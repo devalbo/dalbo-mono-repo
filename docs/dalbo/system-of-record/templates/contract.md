@@ -13,7 +13,9 @@ its zod schema, and its type inferred from the schema** (devalbo, 2026-12-21: "z
 schemas as well"), each function's type over those; the schemas the build
 imports, never writes again; each new step sentence a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
 exceptions because they're not implemented or chained together)... we should do this going forward as well"): it matches its words, parses each capture into the
-branded type the contract gives it, and throws, the verifier writing its body in place. Both are committed on the slice's branch before the halves branch from it;
+branded type the contract gives it, and throws, the verifier writing its body in place. **Each sentence and each printed line is
+one definition, both ways** (`sentence`, `tableRow`), **and each exposed function a stub in its own file** (`notBuilt`), so the steps have something to run
+against (devalbo, 2026-12-22; [planning.md](../../../guide/processes/planning.md) 2). Both are committed on the slice's branch before the halves branch from it;
 this file keeps the meanings, the cases and the answers. **Done well, never changed** ("if the job was done well, those
 contract files wouldn't be changed (but it's ok to change them as clankers learn more about problem/testing it)").
 **The interactions and the data first, the words roughly** ("for UI elements and text (e.g. CLI wording) rough
@@ -31,6 +33,7 @@ other slices call, and what the tests reach (devalbo, 2026-12-21: "these methods
 exposed functinoality"). A helper inside a file is the builder's, named in its plan, never here.
 
 - **Its name, specific** ([software principles](../../../guide/software-principles.md) 2): `WorkspaceConfig`, not `Config`.
+- **An outside library's function it names:** run on a real file of ours, and the dependency it needs, with its exact version (devalbo, 2026-12-23).
 - **Its signature,** as TypeScript: each parameter and the result by its **branded type** (`Agent`, `Timestamp`,
   `SlikNumber`, never a bare `string` or `number`), `async` or not, and a `CommandResult<…>` where it can refuse.
 - **The structure it gives,** its zod schema, written in the `*.contract.ts` at design, its type `Inferred<typeof …>`.
@@ -49,7 +52,11 @@ to last (cl-rp1, 2026-12-21, slice-012e's design review round 4, as slice-012d's
 
 **Every option that takes an agent, a slice or an id, with each odd value** (slice-012e's retro, cl-albo1: `nobody`
 answered "no messages" at the build, answer 19): for each such option, what `--self`, `nobody`, an unknown name and a
-retired one each give, a refusal or a result, in its own row.
+retired one each give, a refusal or a result, in its own row; and a list of them, `a,b`, with each of those in it
+(devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 1).
+
+**The order of every list a command prints or returns,** by a key of the rows' own, written here: a list whose order
+isn't said is one no test may rely on (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 1, 3).
 
 **The order of every list** a command prints or a function returns, and its tie-break (slice-012e's retro: a
 message's addressees came back in Evolu's order, SLIKS-01b, answer 18): `by <key>, then <key>`, never "as stored".
@@ -104,11 +111,22 @@ Each shared fixture: its path, what it holds, and how it's made (by a command, n
 **A row names one command and one place;** one that would name two is two cases (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 3).
 
 Every case, by its id, its kind (scenario, unit, property, by hand) and what it shows; the verifier writes the
-scenarios from these, apart, adding cases its own reading finds through this file.
+scenarios from these, apart, adding cases its own reading finds through this file. **One by hand says why it can't be a test** (devalbo, 2026-12-23, slice-031b's retro proposal 2). **A new check's or rule's are what's refused and what's let by,** each a row, for the verifier to write as tests before it's built, halves or none (proposal 1).
 
 | Case | Kind | Shows |
 | ---- | ---- | ----- |
 
+## What waits for the build
+
+Each answer still open when the contract is approved, and who settles it (devalbo, 2026-12-22, slice-012's retro
+proposal 4: "Take it (Recommended)"). **Words may wait; data, and how commands affect each other, may not:** one of
+those here means the contract isn't ready to approve.
+
+| Waits | Settled by |
+| ----- | ---------- |
+
 ## Changes
 
-Dated, each with who asked and why; never a line rewritten without one here.
+Dated, each with who asked and why; never a line rewritten without one here. **An answer that replaces another marks the
+old one in the same edit** (devalbo, 2026-12-22, slice-012f's retro proposal 2: "Take it (Recommended)"): struck through,
+with the new one's date, so nobody builds to the old.

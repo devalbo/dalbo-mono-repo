@@ -20,6 +20,8 @@ archive's design 015, "Areas of code", renamed.
 
 ## The regions
 
+**Behind the code, 2026-12-23:** slice-031b took `packages/facts/`, `store-sqlite/`, `store-json/`, `store-evolu/` and `store-tests/` out of `dalbo`, and `packages/limits/` and `packages/vitest-preset/` were never here. Backlog item 232 gives each its area and owner.
+
 | Region             | Members                                                                                                                                                                                           | Principal | Concerned        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------- |
 | `dalbo`            | `packages/dalbo/`                                                                                                                                                                                 | cl-vk7    | cl-albo1, cl-rv1 |

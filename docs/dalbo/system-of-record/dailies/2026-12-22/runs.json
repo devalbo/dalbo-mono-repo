@@ -1,0 +1,2530 @@
+[
+  {
+    "machine": {
+      "started": "2026-12-23T00:23:55Z",
+      "load": [1.65, 4.15, 12.88],
+      "cpus": 14,
+      "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+      "head": "c7c83638354bfa6764ded8950db9b135aae4bf9c",
+      "main": "c7c83638354bfa6764ded8950db9b135aae4bf9c",
+      "node": "v26.15.1",
+      "pnpm": "12.30.1",
+      "moon": "moon 2.6.10",
+      "oxlint": "Version: 1.98.0",
+      "dalbo_author": "cl-ops1",
+      "ended": "2026-12-23T00:24:21Z"
+    },
+    "parts": [
+      {
+        "part": "6",
+        "name": "a timing",
+        "commands": [
+          "/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null",
+          "/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null",
+          "/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null"
+        ],
+        "env": {
+          "DALBO_TIMINGS": "1"
+        },
+        "started": "2026-12-23T00:23:56Z",
+        "load_before": [1.65, 4.15, 12.88],
+        "wall_s": 2.263,
+        "ended": "2026-12-23T00:23:58Z",
+        "load_after": [1.92, 4.17, 12.83],
+        "exit_codes": [0, 0, 0],
+        "output": {
+          "file": "2026-12-22/6.txt",
+          "lines": 80,
+          "sha256": "045deb924a9addb03220fa1fd3bc33e4cc9874bbb3823af167fef4f42b1641e7"
+        },
+        "measured": {
+          "runs": [
+            {
+              "dalbo_ms": 442.5,
+              "wall_s": 0.82,
+              "steps_ms": {
+                "git rev-list \u00d711": 109.6,
+                "jsonl-fs open": 0.2,
+                "sqlite open": 0.9,
+                "evolu open": 31.8,
+                "sqlite list sliceAdded": 2.2,
+                "jsonl-fs list sliceAdded": 84.7,
+                "evolu list sliceAdded": 113.7,
+                "sqlite list sliceStateSet": 0.8,
+                "jsonl-fs list sliceStateSet": 50.7,
+                "evolu list sliceStateSet": 62.7,
+                "sqlite list sliceOwnerSet": 0.6,
+                "jsonl-fs list sliceOwnerSet": 47.9,
+                "evolu list sliceOwnerSet": 52.4,
+                "sqlite list sliceStartedOnBranch": 0.7,
+                "jsonl-fs list sliceStartedOnBranch": 44.4,
+                "evolu list sliceStartedOnBranch": 48.6,
+                "evolu close": 1.2,
+                "sqlite close": 0.6,
+                "jsonl-fs close": 0.0,
+                "git rev-parse \u00d79": 99.5,
+                "git ls-tree \u00d72": 17.2,
+                "git diff-tree \u00d72": 17.0
+              }
+            },
+            {
+              "dalbo_ms": 429.0,
+              "wall_s": 0.71,
+              "steps_ms": {
+                "git rev-list \u00d711": 114.9,
+                "jsonl-fs open": 0.2,
+                "sqlite open": 0.8,
+                "evolu open": 30.0,
+                "sqlite list sliceAdded": 2.4,
+                "jsonl-fs list sliceAdded": 71.0,
+                "evolu list sliceAdded": 94.5,
+                "sqlite list sliceStateSet": 0.8,
+                "jsonl-fs list sliceStateSet": 49.8,
+                "evolu list sliceStateSet": 61.2,
+                "sqlite list sliceOwnerSet": 0.4,
+                "jsonl-fs list sliceOwnerSet": 48.2,
+                "evolu list sliceOwnerSet": 53.5,
+                "sqlite list sliceStartedOnBranch": 0.3,
+                "jsonl-fs list sliceStartedOnBranch": 46.9,
+                "evolu list sliceStartedOnBranch": 53.0,
+                "evolu close": 1.2,
+                "sqlite close": 0.9,
+                "jsonl-fs close": 0.0,
+                "git rev-parse \u00d79": 89.2,
+                "git ls-tree \u00d72": 20.0,
+                "git diff-tree \u00d72": 17.3
+              }
+            },
+            {
+              "dalbo_ms": 419.5,
+              "wall_s": 0.7,
+              "steps_ms": {
+                "git rev-list \u00d711": 107.5,
+                "jsonl-fs open": 0.2,
+                "sqlite open": 0.8,
+                "evolu open": 27.0,
+                "sqlite list sliceAdded": 2.1,
+                "jsonl-fs list sliceAdded": 78.9,
+                "evolu list sliceAdded": 103.2,
+                "sqlite list sliceStateSet": 0.7,
+                "jsonl-fs list sliceStateSet": 49.7,
+                "evolu list sliceStateSet": 61.8,
+                "sqlite list sliceOwnerSet": 0.5,
+                "jsonl-fs list sliceOwnerSet": 45.6,
+                "evolu list sliceOwnerSet": 53.0,
+                "sqlite list sliceStartedOnBranch": 0.3,
+                "jsonl-fs list sliceStartedOnBranch": 44.1,
+                "evolu list sliceStartedOnBranch": 47.8,
+                "evolu close": 1.1,
+                "sqlite close": 0.9,
+                "jsonl-fs close": 0.0,
+                "git rev-parse \u00d79": 87.7,
+                "git ls-tree \u00d72": 19.6,
+                "git diff-tree \u00d72": 17.7
+              }
+            }
+          ]
+        }
+      },
+      {
+        "part": "5",
+        "name": "fresh property seed 87283",
+        "commands": ["DALBO_SEED=87283 npx moon run :property"],
+        "env": {},
+        "started": "2026-12-23T00:23:58Z",
+        "load_before": [1.92, 4.17, 12.83],
+        "wall_s": 19.661,
+        "ended": "2026-12-23T00:24:18Z",
+        "load_after": [2.5, 4.19, 12.69],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/5.txt",
+          "lines": 51,
+          "sha256": "53da0dfb28cebfa988b46131010b18d980515d8cdcdd2d0bef003a7e243a58bf"
+        },
+        "measured": {
+          "tests": "85 passed (85)",
+          "vitest_duration_s": 18.71
+        },
+        "seed": 87283
+      },
+      {
+        "part": "3",
+        "name": "links",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/check-links.py ~/Projects/devalbo.com/dalbo-mono-repo-records --other ~/Projects/devalbo.com/dalbo-mono-repo-candidate"
+        ],
+        "env": {},
+        "started": "2026-12-23T00:24:18Z",
+        "load_before": [2.5, 4.19, 12.69],
+        "wall_s": 0.357,
+        "ended": "2026-12-23T00:24:18Z",
+        "load_after": [2.54, 4.17, 12.63],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/3.txt",
+          "lines": 4,
+          "sha256": "23a0368f9fab8999413fcee2ff0391822aafe00b32c3872987292aff4052245f"
+        },
+        "measured": {
+          "first": [
+            "1184 relative links; 3 broken; 23 resolving on the other branch only; 30 in plan drafts left out"
+          ],
+          "lines": 4
+        }
+      },
+      {
+        "part": "8",
+        "name": "code smells",
+        "commands": ["npx oxlint -c .oxlintrc.smells.json packages"],
+        "env": {},
+        "started": "2026-12-23T00:24:18Z",
+        "load_before": [2.54, 4.17, 12.63],
+        "wall_s": 0.199,
+        "ended": "2026-12-23T00:24:18Z",
+        "load_after": [2.54, 4.17, 12.63],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/8.txt",
+          "lines": 284,
+          "sha256": "120ab187e9f63083aa0ba285d8b80c417269bb481cd9c30747e94330050ba23f"
+        },
+        "measured": {
+          "warnings": 284,
+          "by_rule": {
+            "complexity": 34,
+            "max-lines": 17,
+            "max-params": 154,
+            "max-lines-per-function": 58,
+            "max-statements": 18,
+            "max-nested-callbacks": 3
+          },
+          "by_folder": {
+            "limits/src/limitsApproved": 1,
+            "dalbo/src/commands": 104,
+            "dalbo/src/pages": 3,
+            "dalbo/src/sliks": 10,
+            "dalbo/src/poll": 2,
+            "dalbo/src/facts": 77,
+            "dalbo/src/adapters": 13,
+            "dalbo/src/recording": 25,
+            "packages/dalbo/vitest.scenarios.config.ts": 1,
+            "dalbo/src/catalog": 11,
+            "brands/src/words.ts": 2,
+            "dalbo/src/secrets": 4,
+            "limits/src/folderSizes": 1,
+            "dalbo/src/commits": 2,
+            "dalbo/src/cli": 27,
+            "vitest-preset/src/exclusions.ts": 1
+          }
+        }
+      },
+      {
+        "part": "10",
+        "name": "the catalog against dalbo",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/check-catalog.py ~/Projects/devalbo.com/dalbo-mono-repo-records ~/Projects/devalbo.com/dalbo-mono-repo-candidate"
+        ],
+        "env": {},
+        "started": "2026-12-23T00:24:18Z",
+        "load_before": [2.54, 4.17, 12.63],
+        "wall_s": 1.049,
+        "ended": "2026-12-23T00:24:19Z",
+        "load_after": [2.54, 4.17, 12.63],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/10.txt",
+          "lines": 6,
+          "sha256": "781b5c8b7e8f1af24cf7db42822cc70fd0aa7fb982fb8a238ba8d7ee4c94221e"
+        },
+        "measured": {
+          "first": [
+            "statuses: {'built': 23, 'by hand': 2, 'designed': 29, 'other': 20, 'wish': 40}"
+          ],
+          "lines": 6
+        }
+      },
+      {
+        "part": "13",
+        "name": "findings riding",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/check-findings.py ~/Projects/devalbo.com/dalbo-mono-repo-records"
+        ],
+        "env": {},
+        "started": "2026-12-23T00:24:19Z",
+        "load_before": [2.54, 4.17, 12.63],
+        "wall_s": 0.018,
+        "ended": "2026-12-23T00:24:19Z",
+        "load_after": [2.54, 4.17, 12.63],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/13.txt",
+          "lines": 16,
+          "sha256": "1cfdcf805730f7067e78d1bbfcd2b3054dae13402cd3be07880fde85156ec06b"
+        },
+        "measured": {
+          "first": [
+            "slice-003a3: 4 riders, 2 placed; not said: [\"1. **The plan's record lags its state:** the State line, Closeout, Retro and Review are th\", \"3. **`init` makes a mistyped root:** should `init --root` refuse a root whose parent isn't\"]"
+          ],
+          "lines": 16
+        }
+      },
+      {
+        "part": "14",
+        "name": "sessions scanned",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/check-sessions.py ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/sliks"
+        ],
+        "env": {},
+        "started": "2026-12-23T00:24:19Z",
+        "load_before": [2.54, 4.17, 12.63],
+        "wall_s": 0.687,
+        "ended": "2026-12-23T00:24:20Z",
+        "load_after": [2.54, 4.17, 12.63],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/14.txt",
+          "lines": 17,
+          "sha256": "b59d884ad60b5fc316b119408462f2cb92caba8c996fb9489e690f599f1144c2"
+        },
+        "measured": {
+          "first": [
+            "2026-12-10-devalbo-cl-albo1-session-1c74c4c8 17444 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}"
+          ],
+          "lines": 17
+        }
+      },
+      {
+        "part": "17",
+        "name": "the backlog",
+        "commands": ["echo \"=== slices\"; node packages/dalbo/bin/dalbo.ts slices"],
+        "env": {},
+        "started": "2026-12-23T00:24:20Z",
+        "load_before": [2.54, 4.17, 12.63],
+        "wall_s": 0.718,
+        "ended": "2026-12-23T00:24:21Z",
+        "load_after": [2.54, 4.17, 12.63],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/17.txt",
+          "lines": 135,
+          "sha256": "42f0d538b67b4618afff0daae665dd0ea1f277a6f947429dbabf949912c688bf"
+        },
+        "measured": {
+          "counts": {
+            "on_main": 99,
+            "on_main_open": 97,
+            "to_carry": 126,
+            "slices": 123,
+            "by_state": {
+              "-": 33,
+              "backlog": 6,
+              "building": 3,
+              "dropped": 1,
+              "landed-on-main": 23,
+              "landed-on-parent": 52,
+              "planned": 5
+            }
+          },
+          "since": {
+            "daily": "2026-12-21",
+            "added": [
+              "carry:184",
+              "carry:185",
+              "carry:186",
+              "carry:187",
+              "carry:188",
+              "carry:189",
+              "carry:190",
+              "carry:191",
+              "carry:192",
+              "carry:193",
+              "carry:194",
+              "carry:195",
+              "carry:196",
+              "carry:197",
+              "carry:198",
+              "carry:199",
+              "carry:200",
+              "carry:201",
+              "carry:202",
+              "carry:203",
+              "carry:204",
+              "carry:205",
+              "carry:206",
+              "carry:207",
+              "carry:208",
+              "carry:209",
+              "carry:210",
+              "carry:211",
+              "carry:212",
+              "carry:213",
+              "carry:214",
+              "carry:215",
+              "carry:216",
+              "carry:217",
+              "carry:218",
+              "carry:219",
+              "carry:220"
+            ],
+            "carried_to_main": [],
+            "removed": [],
+            "closed": [],
+            "slices_added": [
+              "slice-012e.implementation",
+              "slice-012e.reconciliation",
+              "slice-012e.verification",
+              "slice-012f.implementation",
+              "slice-012f.reconciliation",
+              "slice-012f.verification",
+              "slice-031",
+              "slice-031a",
+              "slice-031b",
+              "slice-031c",
+              "slice-031d",
+              "slice-031e",
+              "slice-031f",
+              "slice-032",
+              "slice-033",
+              "slice-033.implementation",
+              "slice-033.reconciliation",
+              "slice-033.verification",
+              "slice-033a",
+              "slice-033a.implementation",
+              "slice-033a.reconciliation",
+              "slice-033a.verification",
+              "slice-033b",
+              "slice-033b.implementation",
+              "slice-033b.reconciliation",
+              "slice-033b.verification",
+              "slice-034",
+              "slice-035",
+              "slice-035a"
+            ],
+            "into_underway": ["slice-031a: none -> building"],
+            "state_changes": [
+              "slice-012d.implementation: building -> landed-on-parent",
+              "slice-012d.reconciliation: building -> landed-on-parent",
+              "slice-012d.verification: building -> landed-on-parent",
+              "slice-012d: building -> landed-on-main",
+              "slice-012e: - -> landed-on-main",
+              "slice-012f: - -> landed-on-main",
+              "slice-020: - -> backlog"
+            ]
+          },
+          "now": {
+            "items_on_main": {
+              "1": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The linters that came over, wired in; and bfg's approved-list checks (slice-010, as a baseline). Not"
+              },
+              "2": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "bfg's codemods, as packages/codemods (devalbo, 2026-12-06: \"those lintes aren't really required, but"
+              },
+              "3": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Runs and writes signed from the shell (being built in slice-002a2, with the stores kept in"
+              },
+              "4": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Every state-changing command logs itself: arguments, author, exit code, its output, the"
+              },
+              "5": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A store restart command. devalbo: \"having restart command would be good\". Moves both stores"
+              },
+              "6": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "An informal way to record things in dalbo: a backlog item that isn't a slice yet, with no"
+              },
+              "7": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The checks and dalbo all: the verdict back. pnpm check runs moon and then dalbo's verdict"
+              },
+              "8": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo status names its store: the store opened (dalbo-db.sqlite, or Evolu's database"
+              },
+              "9": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The dalbo-work skill (slice-008, built: landed on main at 3a8c90b, 2026-12-11): how clankers work wi"
+              },
+              "10": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Each command's help generated from its parser, so the help can't drift from it, and"
+              },
+              "11": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Command replay, after 4: the logged state-changing commands run again into a fresh store,"
+              },
+              "12": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Node's SQLite warning, said once or not at all. Every dalbo command prints ExperimentalWarning:"
+              },
+              "13": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Relay messages recorded by dalbo. Clankers talk only through devalbo: today the sending"
+              },
+              "14": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Store snapshots, kept automatically. The stores live outside git, in"
+              },
+              "15": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The facts exported into git, off the machine (facts export built in slice-003a2d, the same"
+              },
+              "16": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Slices recovered from git. dalbo facts recover --from-git, into an empty store only"
+              },
+              "17": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Daily maintenance: what dalbo watches over time, for the user and their agents. devalbo,"
+              },
+              "18": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Several slices added in one command. devalbo, 2026-12-10, after adding slice-003's three"
+              },
+              "19": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A user guide, a page per top-level command. devalbo, 2026-12-10, looking for a list of every"
+              },
+              "20": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "\"Subslice\", never \"part\", for a slice under a slice. devalbo, 2026-12-10: \"we're going to"
+              },
+              "21": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Code regions, recorded by dalbo. devalbo, 2026-12-10: \"i think we do need to add the concept"
+              },
+              "22": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo status: what's going on, from the facts (practice P2, \"Designed: dalbo renders it\";"
+              },
+              "23": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo audit: the process checked against the facts (P3, the scribe; P15). A move made"
+              },
+              "24": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Stories rendered from the facts (P15). The plan as started, how it changed, the check runs"
+              },
+              "25": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo slik: a relay message written and recorded (P22). dalbo slik <to> \"<text>\""
+              },
+              "26": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Branch kinds and content, known to dalbo. devalbo, 2026-12-10: \"i think we need to classify"
+              },
+              "27": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "References: a link to every dalbo noun. devalbo, 2026-12-10: \"we need the idea of links to"
+              },
+              "28": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A web frontend, built from the atoms. devalbo, 2026-12-10: \"dalbo exists because i'm"
+              },
+              "29": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "devalbo's BBN notes, incorporated into the principles (slice-004). devalbo, 2026-12-10: \"i think my "
+              },
+              "30": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Public and private: what's personal, and what's withheld. devalbo, 2026-12-10: \"ideally,"
+              },
+              "31": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Spike: Linked Data and content addressing for dalbo's facts and references (slice-005). devalbo,"
+              },
+              "32": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Versioned systems of record, not migrations. devalbo, 2026-12-10: \"i think what's going to"
+              },
+              "33": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Observations, from anywhere, and agents' own assessments of them (slice-006). devalbo, 2026-12-10: s"
+              },
+              "34": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A slice's goal, definition of done and reason to exist, directly inferable. devalbo,"
+              },
+              "35": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Commands not built yet, handled by a clanker, and counted. devalbo, 2026-12-10: \"is there a"
+              },
+              "36": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Slice dependencies, recorded and reported on. devalbo, 2026-12-10, on the theory test's"
+              },
+              "37": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A Datalog and Prolog export, in layers. devalbo, 2026-12-10: \"can an export be created to"
+              },
+              "38": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The commit-msg hook checks a subject's kind (slice-009). devalbo, 2026-12-10, of cl-rv1's V5 on"
+              },
+              "39": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The lifecycle redrawn, and its diagrams generated from dalbo/workflows.json. cl-rp1's P11"
+              },
+              "40": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "slice start writes plans where they now live. cl-rp1's P4d and cl-rv1's V4 on slice-002:"
+              },
+              "41": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A slice renamed: slice set --name. slice-002 drops \"with roles\" from its name (devalbo,"
+              },
+              "42": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo init: a repo set up, its store made and its first person recorded. devalbo,"
+              },
+              "43": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Several stores at once, unaware of each other, shown equal by export and import (the test"
+              },
+              "44": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo slice show <slice>: one slice at a glance. devalbo, 2026-12-11, asked \"what is 2a2"
+              },
+              "45": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo daily: the dailies, the changelog and every part. devalbo, 2026-12-11: \"i am also using the"
+              },
+              "46": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Command words as constants, renamed from usage. devalbo, 2026-12-11, after naming"
+              },
+              "47": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Spike: a slice mapped one to one to an issue in another tracker (slice-007). devalbo, 2026-12-11:"
+              },
+              "48": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Safe mode: dalbo prints its git writes for a person to run. devalbo, 2026-12-11: \"so"
+              },
+              "49": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The command catalog: every command, defined once, at the level of what it means. devalbo,"
+              },
+              "50": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Reviewers drawn by lot, by default. devalbo, 2026-12-11, of cl-albo1's answer to"
+              },
+              "51": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Completion: commands, options and values, as typed. devalbo, 2026-12-11: \"will dalbo"
+              },
+              "52": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Retention: kept, temporary, rederivable; tombstones; offers to keep. devalbo, 2026-12-11:"
+              },
+              "53": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Nits: the group's commons of nice-to-haves. devalbo, 2026-12-11: \"i like that nits are"
+              },
+              "54": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A SQLite store that can't be written says so, and recovers. cl-vk7's second finding on"
+              },
+              "55": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Smell checks on slice set: warnings that need more than the move. slice-002a1's"
+              },
+              "56": {
+                "section": "Not yet ordered",
+                "closed": true,
+                "title": "A command's facts written all or none. Closed by slice-003a1 (2026-12-12, its"
+              },
+              "57": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A merged branch, deleted before its slice is set landed, said so. cl-rv1's F1 in slice-002a's"
+              },
+              "58": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A concept store: names in waiting, concepts grouped, a conceptual backlog. devalbo,"
+              },
+              "59": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo inbox and dalbo ping: messages found, not pasted. devalbo, 2026-12-12: \"do we have"
+              },
+              "60": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo wish: a suggestion box for commands. devalbo, 2026-12-12: \"another good command"
+              },
+              "61": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo usage: dalbo's own use, kept and read. devalbo, 2026-12-12: \"maybe dalbo should keep"
+              },
+              "62": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Smells, first class: typed, recorded, watched daily. devalbo, 2026-12-12: \"a process smell is"
+              },
+              "63": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Asks: every agent's backlog, the user backlog a person's. devalbo, 2026-12-12: \"we might need"
+              },
+              "64": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The session clanker and the author, apart. devalbo, 2026-12-12: \"maybe we need to formalize"
+              },
+              "65": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Spike: Petri nets for coordinating larger slices. devalbo, 2026-12-12: \"we should add a spike"
+              },
+              "66": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A candidate's checks, set by the packages and areas it touches. devalbo, 2026-12-12, in a"
+              },
+              "67": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The record's home: a branch, a companion repo, or a submodule. devalbo, 2026-12-12: \"with"
+              },
+              "68": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Plans authored as facts, the .md a rendering. devalbo, 2026-12-12, after slice start"
+              },
+              "69": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The sniff test and the review process as skills. devalbo, 2026-12-12, of the sniff test, the"
+              },
+              "70": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Formatting per content type, a repo's contract. devalbo, 2026-12-12, after making the"
+              },
+              "71": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A given command's run and output recorded: dalbo cmd. devalbo, 2026-12-12: \"maybe we"
+              },
+              "72": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Readers optimistic, judging what they read. devalbo, 2026-12-12: \"readers who didn't do the"
+              },
+              "73": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A versioned changelog, and tags. devalbo, 2026-12-12, asked whether the dailies record a"
+              },
+              "74": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Commands through the ports, browser-ready. slice-003a2's Design 9; devalbo, 2026-12-12: \"i"
+              },
+              "75": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo review fresh <slice>, and its skill, fresh-reader. devalbo, 2026-12-12: \"i feel"
+              },
+              "76": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "slice start's printed commit subject, to the rule. It prints git commit -m 'slice-NNN its"
+              },
+              "77": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A read-only SQLite store folder is refused in words, not a crash. cl-rv1's first finding in"
+              },
+              "78": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo facts restore: a backup put back. devalbo, 2026-12-13, asked whether a store's backup"
+              },
+              "79": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo tests: the tests, by kind, listed and counted. devalbo, 2026-12-13: \"also, a list of"
+              },
+              "80": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo agent start <clanker>: a clanker's session start command, from its soul. devalbo,"
+              },
+              "81": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "An interim landing isn't a landing: slices holds back \"merged\" while a subslice is open."
+              },
+              "82": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A stub for every command that isn't built. devalbo, 2026-12-13: \"can we stub out implementations for"
+              },
+              "83": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Ids given out by one factory, under the store's lock. devalbo, 2026-12-13: \"we might need an ID gene"
+              },
+              "84": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A slice that only groups others starts its children on its target, unasked. Seen by cl-albo1,"
+              },
+              "85": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "An llms.txt for the agents that crawl the project, by hand now, rendered by dalbo later. devalbo,"
+              },
+              "86": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "No node: in the core's commands. Found by cl-vk7, 2026-12-14, building slice-013a's part 4 (its msg "
+              },
+              "87": {
+                "section": "Not yet ordered",
+                "closed": true,
+                "title": "The size limits written and checked here. Closed by slice-017 (2026-12-15): the limits typed in"
+              },
+              "88": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "init.test.ts's V9 flakes. Seen by cl-rv1, 2026-12-14 (its msg 97): V9, two inits at once (slice-003a"
+              },
+              "89": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A check for what nothing reaches: dead code, and tests no run takes in. From slice-014's retro (cl-r"
+              },
+              "90": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "v8 ignore comments refused. A rider of slice-014 (cl-rp1's landing review), put on the backlog by it"
+              },
+              "91": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "vitest named in each package that runs it. A rider of slice-014 (cl-rp1's): the preset reaches vites"
+              },
+              "92": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "slice-003a2c's four riders. Put on the backlog by its retro (cl-rv1's 1 to 3, and step 8's): Ctrl-D "
+              },
+              "93": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "The repo interface, its implementers the levels of trust. devalbo, 2026-12-14, asked what a dalbo cm"
+              },
+              "94": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "slice-013a's riders. Put on the backlog by its retro (cl-vk7, its owner, msg 105, 2026-12-14; slices"
+              },
+              "95": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Spike: substores, what a store is for. devalbo, 2026-12-14: \"maybe we should have the concept of sto"
+              },
+              "96": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "dalbo on a plain folder of documents, no repo, every change made by hand. devalbo, 2026-12-14: \"make"
+              },
+              "97": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Several repos, or contexts: short ids within one, qualified across, as references are. devalbo, 2026"
+              },
+              "98": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "A JSON store made by facts import. facts import takes a store's type (DALBO_STORE: sqlite, evolu, pa"
+              },
+              "99": {
+                "section": "Not yet ordered",
+                "closed": false,
+                "title": "Under TEST_DALBO_STORE_DIR, git is asked for the repo's name when package.json has none. repoOf fall"
+              }
+            },
+            "items_to_carry": {
+              "100": {
+                "section": null,
+                "closed": true,
+                "title": "slice start's commit in the AGENTS.md form. Closed by slice-029 (2026-12-20). It prints git commit -"
+              },
+              "101": {
+                "section": null,
+                "closed": false,
+                "title": "Views: named, built-in reads, dalbo view <name>. devalbo, 2026-12-15: \"so maybe i want the concept o"
+              },
+              "102": {
+                "section": null,
+                "closed": false,
+                "title": "Spike: a Datalog-style rules layer for views. devalbo, 2026-12-15, of views: \"this might be a good p"
+              },
+              "103": {
+                "section": null,
+                "closed": false,
+                "title": "A tool for the daily's sessions part: what it found, without the reader loading it. devalbo, 2026-12"
+              },
+              "104": {
+                "section": null,
+                "closed": false,
+                "title": "dalbo slices over its 1 s ceiling under load. The 2026-12-15 daily's part 6 (cl-ops1 msg 97): 1.22 t"
+              },
+              "105": {
+                "section": null,
+                "closed": false,
+                "title": "Why a slice can't start: the slices it needs and its blockers, recorded and watched (slice-020, J1KC"
+              },
+              "106": {
+                "section": null,
+                "closed": false,
+                "title": "Many operations, one opening of the stores. devalbo, 2026-12-15, after a block of 14 slice sets: \"th"
+              },
+              "107": {
+                "section": null,
+                "closed": false,
+                "title": "Blocks given through dalbo, in one form, and kept as given: the inverse of commandRan. devalbo, 2026"
+              },
+              "108": {
+                "section": null,
+                "closed": false,
+                "title": "A VS Code plugin showing where the work stands, for any project dalbo is in, however it's set up. de"
+              },
+              "109": {
+                "section": null,
+                "closed": false,
+                "title": "The questions waiting on anyone, a person or a clanker: a view of each, framed, and of what waits on"
+              },
+              "110": {
+                "section": null,
+                "closed": false,
+                "title": "Before a round is sent, a checklist of what to gather, and a tool that gathers it at once. devalbo, "
+              },
+              "111": {
+                "section": null,
+                "closed": false,
+                "title": "A secret read from a file or stdin, never typed. Slice-012b's retro, as cl-ops1 tempered proposals 1"
+              },
+              "112": {
+                "section": null,
+                "closed": false,
+                "title": "Each command's help, and the catalog, say which options take a secret and what the record keeps. dev"
+              },
+              "113": {
+                "section": null,
+                "closed": false,
+                "title": "A hand-off received, acknowledged, and what the reviews use gathered. devalbo, 2026-12-15, through c"
+              },
+              "114": {
+                "section": null,
+                "closed": false,
+                "title": "The people on a team, addressed and asked through devalbo, and tracked. devalbo, 2026-12-15, through"
+              },
+              "115": {
+                "section": null,
+                "closed": false,
+                "title": "Agents known and available: one validator for the project, and three refusals. devalbo, 2026-12-15, "
+              },
+              "116": {
+                "section": null,
+                "closed": false,
+                "title": "Two smells about strings' sizes: a string with no most, and a most kept apart from its brand. devalb"
+              },
+              "117": {
+                "section": null,
+                "closed": false,
+                "title": "The critical path, computed: the steps left to the top of the order landing, and who holds the next."
+              },
+              "118": {
+                "section": null,
+                "closed": false,
+                "title": "Every check run's times kept, per task and per test file, for what's grown and where. devalbo, 2026-"
+              },
+              "119": {
+                "section": null,
+                "closed": false,
+                "title": "The blocks clankers give, by kind: one shared name each, and the dalbo command each becomes. devalbo"
+              },
+              "120": {
+                "section": null,
+                "closed": false,
+                "title": "The rebuild's integration test, split: its logic in memory, its power cuts on the real disk, measure"
+              },
+              "121": {
+                "section": null,
+                "closed": false,
+                "title": "The secret tests generate the secret, not only its place. devalbo, 2026-12-15, asked how comfortable"
+              },
+              "122": {
+                "section": null,
+                "closed": false,
+                "title": "Property tests a folder pattern for every package, run in the dailies with a fresh seed. devalbo, 20"
+              },
+              "123": {
+                "section": null,
+                "closed": false,
+                "title": "Every kind of test runs its files together, as the machine allows. devalbo, 2026-12-15, through cl-o"
+              },
+              "124": {
+                "section": null,
+                "closed": false,
+                "title": "Secret-shaped test values never written whole, and a scan before a push. GitHub refused slice-012a's"
+              },
+              "125": {
+                "section": null,
+                "closed": false,
+                "title": "The JSON store's type named for what and where it keeps: jsonl-fs. devalbo, 2026-12-15, through cl-o"
+              },
+              "126": {
+                "section": null,
+                "closed": false,
+                "title": "PLAN_INVALID says which line it read. cl-rv1, 2026-12-16 (msg 166): slice-022a's start was refused \""
+              },
+              "127": {
+                "section": null,
+                "closed": false,
+                "title": "A slice's title set after it's added. cl-albo1, 2026-12-16: slice-022a's row still reads \"tests made"
+              },
+              "128": {
+                "section": null,
+                "closed": false,
+                "title": ":memory: SQLite where a unit test doesn't test its files. devalbo, 2026-12-16: \"could we use an in-m"
+              },
+              "129": {
+                "section": null,
+                "closed": false,
+                "title": "STORE_MISSING names the store that's lost. cl-rp1's nit 2 on slice-022b's landing (msg 95), in cl-vk"
+              },
+              "130": {
+                "section": null,
+                "closed": false,
+                "title": "slices advises the state a merge reached, by where it merged. cl-ops1, landing slice-022b (msg 146):"
+              },
+              "131": {
+                "section": null,
+                "closed": false,
+                "title": "Every one of bfg-mono-repo's code checks here, run with the dailies. devalbo, 2026-12-16, asked whet"
+              },
+              "132": {
+                "section": null,
+                "closed": false,
+                "title": "A run with its own setup files keeps the temp folders' cleanup. cl-vk7's nit 4 on slice-022a (msg 15"
+              },
+              "133": {
+                "section": null,
+                "closed": false,
+                "title": "The rebuild's stops halt, not fail one call. cl-vk7's nit 1 on slice-022a (its closeout): StoppingPr"
+              },
+              "134": {
+                "section": null,
+                "closed": false,
+                "title": "The mkdtemp lint holds every way in. cl-vk7's nit 4 on slice-022a: oxlint.config.ts refuses mkdtemp "
+              },
+              "135": {
+                "section": null,
+                "closed": false,
+                "title": "Timings files named by the test file's path. cl-vk7's nit 5 on slice-022a: keepTimings names its fil"
+              },
+              "136": {
+                "section": null,
+                "closed": false,
+                "title": "lockedRefusal's words for an init that only names. cl-vk7's nit 7 on slice-022a: with A16, an init t"
+              },
+              "137": {
+                "section": null,
+                "closed": false,
+                "title": "RelaySlow.relay, and StoreUnreadable's fields, branded. cl-vk7's nit 8 on slice-022a: A17's RELAY_SL"
+              },
+              "138": {
+                "section": null,
+                "closed": false,
+                "title": "init.ts split, and A16's doc comment written whole again. slice-022a's retro (cl-rv1): init.ts reach"
+              },
+              "139": {
+                "section": null,
+                "closed": true,
+                "title": "The secrets scan before a push takes its files itself. Closed by slice-024 (2026-12-20): scrubCheck"
+              },
+              "140": {
+                "section": null,
+                "closed": true,
+                "title": "The secrets scan before a push leaves plans' prose about secrets alone. Closed by slice-024"
+              },
+              "141": {
+                "section": null,
+                "closed": false,
+                "title": "A block stops at its first failed line. cl-ops1 (msg 156): land-ops1-24's merge was refused (an unco"
+              },
+              "142": {
+                "section": null,
+                "closed": false,
+                "title": "The seeded helper's loop written once. cl-vk7's nit 5 on slice-022c: generated and generatedAsync in"
+              },
+              "143": {
+                "section": null,
+                "closed": false,
+                "title": "The dailies' part 17 reads moves from the store's facts, not two snapshots. cl-ops1 (msg 158, findin"
+              },
+              "144": {
+                "section": null,
+                "closed": false,
+                "title": "dalbo published as a versioned, canonical tool: every catalogued command known, the unbuilt ones ref"
+              },
+              "145": {
+                "section": null,
+                "closed": false,
+                "title": "A command's record keeps a home folder as . cl-albo1, 2026-12-16, checking the records before a chec"
+              },
+              "146": {
+                "section": null,
+                "closed": false,
+                "title": "A repo's own proposed commands, where its config says. devalbo, 2026-12-16, asked by cl-vk7 whether "
+              },
+              "147": {
+                "section": null,
+                "closed": false,
+                "title": "Known use cases as scenarios: Givens that drive there, the When tested. devalbo, 2026-12-16, after s"
+              },
+              "148": {
+                "section": null,
+                "closed": false,
+                "title": "Agents' canonical names in the workspace config. devalbo, 2026-12-16, of cl-vk7's msg 166 (slice-012"
+              },
+              "149": {
+                "section": null,
+                "closed": false,
+                "title": "Page templates configurable per project. devalbo, 2026-12-16, of slice-012c's templates as data: \"te"
+              },
+              "150": {
+                "section": null,
+                "closed": false,
+                "title": "A spike: the JSON store as content collections. devalbo, 2026-12-16, walking through slice-012c: \"i "
+              },
+              "151": {
+                "section": null,
+                "closed": false,
+                "title": "The doc types dalbo's work generates, tracked, each a candidate for structure. devalbo, 2026-12-16: "
+              },
+              "152": {
+                "section": null,
+                "closed": false,
+                "title": "What was owed before the migration, worked out from the rows. devalbo, 2026-12-16, of slice-012c's i"
+              },
+              "153": {
+                "section": null,
+                "closed": false,
+                "title": "A merge commit has no body either. devalbo, 2026-12-16, at the interview on the unanswered items, sl"
+              },
+              "154": {
+                "section": null,
+                "closed": false,
+                "title": "Investigate Backstage for viewing where the work stands on the web. devalbo, 2026-12-17, through cl-"
+              },
+              "155": {
+                "section": null,
+                "closed": false,
+                "title": "The secrets scan at the records' checkpoint, before its push. slice-024's design (devalbo, 2026-12-2"
+              },
+              "156": {
+                "section": null,
+                "closed": false,
+                "title": "Every unfinished slice, slices --open, and the backlog doc after it. devalbo, 2026-12-20, making ite"
+              },
+              "157": {
+                "section": null,
+                "closed": true,
+                "title": "slice start's printed commit is the repo's form. Closed by slice-029 (2026-12-20). cl-albo1, 2026-12"
+              },
+              "158": {
+                "section": null,
+                "closed": false,
+                "title": "Read commands and rendered pages as routes of one router, built in one pass. slice-026 (cBvyrpBA), a"
+              },
+              "159": {
+                "section": null,
+                "closed": false,
+                "title": "A quick check: the unit tests and scenarios touching what a change modified. devalbo, 2026-12-20, to"
+              },
+              "160": {
+                "section": null,
+                "closed": false,
+                "title": "slice add --owner <agent>: a slice added and its owner assigned in one command. devalbo, 2026-12-20,"
+              },
+              "161": {
+                "section": null,
+                "closed": true,
+                "title": "The commit-msg hook lets a merge's body through. Closed by slice-029 (2026-12-20). cl-rp1, 2026-12-2"
+              },
+              "162": {
+                "section": null,
+                "closed": false,
+                "title": "Version control systems other than git: jujutsu and fossil named. Its spike is slice-028 (aUorWhRE),"
+              },
+              "163": {
+                "section": null,
+                "closed": false,
+                "title": "A block's pass or fail said in colour by dalbo itself. devalbo, 2026-12-20, through cl-ops1's msg 17"
+              },
+              "164": {
+                "section": null,
+                "closed": false,
+                "title": "The scenarios organized by store set, a feature run only where it's for. devalbo, 2026-12-20, throug"
+              },
+              "165": {
+                "section": null,
+                "closed": true,
+                "title": "docs/dalbo/slice-lifecycle.md on main brought up to the guide's processes. Closed by slice-029 (2026"
+              },
+              "166": {
+                "section": null,
+                "closed": false,
+                "title": "facts import into a JSON store, and facts copy filling a trio's. Rides in slice-012c (devalbo, 2026-"
+              },
+              "167": {
+                "section": null,
+                "closed": false,
+                "title": "A read of the other half's branch before one's own hand-off, flagged. devalbo, 2026-12-20, asked whe"
+              },
+              "168": {
+                "section": null,
+                "closed": false,
+                "title": "Every Outline's ids a tagged Examples table each, the 81 rows converted. devalbo, 2026-12-20, throug"
+              },
+              "169": {
+                "section": null,
+                "closed": false,
+                "title": "Spike: bfg-mono-repo's loadlock, so full checks run in turns on one machine. devalbo, 2026-12-20, sl"
+              },
+              "170": {
+                "section": null,
+                "closed": true,
+                "title": "dalbo's Node check compares the whole pinned version. Closed by slice-029 (2026-12-20). devalbo, 202"
+              },
+              "171": {
+                "section": null,
+                "closed": false,
+                "title": "Every behaviour held end to end only by @e2e scenarios, found and listed. devalbo, 2026-12-20, slice"
+              },
+              "172": {
+                "section": null,
+                "closed": false,
+                "title": "slice assign refuses an assign that changes nothing. devalbo, 2026-12-20: \"add backlog item for refu"
+              },
+              "173": {
+                "section": null,
+                "closed": false,
+                "title": "Slices related by what they cover: one duplicating another, or a subset of it, and disposed of for i"
+              },
+              "174": {
+                "section": null,
+                "closed": false,
+                "title": "A plain facts migrate's STORE_REQUIRED names every store of the config. cl-rp1, slice-012c's landing"
+              },
+              "175": {
+                "section": null,
+                "closed": false,
+                "title": "slices read from Evolu alone says \"no slices\". cl-rp1, slice-012c's landing review (msg 146, 2), reh"
+              },
+              "176": {
+                "section": null,
+                "closed": false,
+                "title": "dalbo handoff flags a design changed after the plan reviewer's approved version. devalbo, 2026-12-21"
+              },
+              "177": {
+                "section": null,
+                "closed": false,
+                "title": "A @fails scenario names its reason. devalbo, 2026-12-21, slice-012c's retro proposal 3 (\"@fails name"
+              },
+              "178": {
+                "section": null,
+                "closed": false,
+                "title": "slice set's advice names landed-on-main where the branch merged into main. devalbo, 2026-12-21,"
+              },
+              "179": {
+                "section": null,
+                "closed": false,
+                "title": "A branch's name from a title isn't cut at an apostrophe. cl-ops1, slice-030 (msg 201; cl-rp1's landi"
+              },
+              "180": {
+                "section": null,
+                "closed": false,
+                "title": "slice start leaves the slice building. cl-ops1, slice-030 (msg 201): slice-029 and slice-030 each ne"
+              },
+              "181": {
+                "section": null,
+                "closed": false,
+                "title": "Evolu's database opened by its path, never by changing the process's working directory. cl-ops1, sli"
+              },
+              "182": {
+                "section": null,
+                "closed": false,
+                "title": "Commands that answer the same question, reviewed. devalbo, 2026-12-21, while slice-012e was designed"
+              },
+              "183": {
+                "section": null,
+                "closed": false,
+                "title": "No agent signs as another. devalbo, 2026-12-21, after slice-012d's answer 27 refused --self naming a"
+              },
+              "184": {
+                "section": null,
+                "closed": false,
+                "title": "pnpm check faster: the scenarios, its whole length, made shorter. Next after slice-012, before anyth"
+              },
+              "95": {
+                "section": null,
+                "closed": false,
+                "title": "Spike: substores, what a store is for. devalbo, 2026-12-14: \"maybe we should have the concept of sto"
+              },
+              "96": {
+                "section": null,
+                "closed": false,
+                "title": "dalbo on a plain folder of documents, no repo, every change made by hand. devalbo, 2026-12-14: \"make"
+              },
+              "97": {
+                "section": null,
+                "closed": false,
+                "title": "Several repos, or contexts: short ids within one, qualified across, as references are. devalbo, 2026"
+              },
+              "98": {
+                "section": null,
+                "closed": false,
+                "title": "A JSON store made by facts import. facts import takes a store's type (DALBO_STORE: sqlite, evolu, pa"
+              },
+              "99": {
+                "section": null,
+                "closed": false,
+                "title": "Under TEST_DALBO_STORE_DIR, git is asked for the repo's name when package.json has none. repoOf fall"
+              },
+              "185": {
+                "section": null,
+                "closed": false,
+                "title": "dalbo's config behind one interface, ctx.workspaceConfig, a section at a time (devalbo, 2026-12-21: "
+              },
+              "186": {
+                "section": null,
+                "closed": false,
+                "title": "Spike: D2 for the graphs dalbo draws, slices and what each needs first. Added as slice-032 (L_q3qhKM"
+              },
+              "187": {
+                "section": null,
+                "closed": false,
+                "title": "A poll that waits: poll <agent>|--self --wait <duration>, blocking till a message is new for the age"
+              },
+              "188": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "The software principles ship with dalbo. devalbo, 2026-12-21: \"it'd be good to state them in here, s"
+              },
+              "189": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "sliks tx refuses nobody with any other addressee. cl-rp1, slice-012e's landing review, 1 (msg 170):"
+              },
+              "190": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A check that shows its progress as it runs. devalbo, 2026-12-21, while candidate-ops1-32 ran: \"it wo"
+              },
+              "191": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A slice's note set on its own. slice set refuses a note given alone, NOTHING_TO_SET (\"a note goes on"
+              },
+              "192": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A slice's kind, recorded. (devalbo, 2026-12-21: \"i guess the \"type\" of slice needs to be spelled out"
+              },
+              "193": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A slik's draft, unsent till its sender is ready (a wish, its use not settled). devalbo, 2026-12-21: "
+              },
+              "194": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "slice-012f's migration script removed (cl-rp1's slice-012f round 5, 19; its contract's answer 32): o"
+              },
+              "195": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Closed: the hook is kept (devalbo, 2026-12-22: \"let's keep the hook, but can we have it print a line"
+              },
+              "196": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A slice that lands in parts, its state saying so. cl-ops1, slice-012f's build land (msg 226): the bu"
+              },
+              "197": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "The layout rules' warnings fixed in bulk. devalbo, 2026-12-22, at slice-023's interview: \"Fix in bul"
+              },
+              "198": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Every design rule of slice-023 a gate, by a ratchet. devalbo, 2026-12-22: \"Every design rule\", asked"
+              },
+              "199": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "../ imports to #src/\u2026, by a codemod. devalbo, 2026-12-22, taking on bfg's import smells: \"Yes, both,"
+              },
+              "200": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A plan's approval is a link to the approval's own fact. devalbo, 2026-12-22, as a plan's State line "
+              },
+              "201": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Many dalbos at once, tried hard, each daily. devalbo, 2026-12-22, of the two-at-once runs made by ha"
+              },
+              "202": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Two files dalbo's lock doesn't cover. Found by cl-albo1, 2026-12-22, by reading, when devalbo asked "
+              },
+              "203": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "pages render --check holds the store's lock for about a minute. 57.4 s on the shared store, 1,818 pa"
+              },
+              "204": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A write can go into a store's old file as facts migrate moves it aside. cl-vk7 msg 284, from the cod"
+              },
+              "205": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "On SQLite with Evolu, one author's Evolu database can have two writers. cl-rv1 msg 319, by reading, "
+              },
+              "206": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A body that throws leaves the same thing in every store. cl-rp1 msg 231, of slice-031a, 2026-12-22. "
+              },
+              "207": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "slice-034: A slice's life as a Petri net, drawn and checked. devalbo, 2026-12-22: \"i'd like to model"
+              },
+              "208": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "slice-035: Messages that say what they do, in fields dalbo checks. devalbo, 2026-12-22: \"when a clan"
+              },
+              "209": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Whom to poll next, and why: dalbo view polls. devalbo, 2026-12-22: \"it would be good to see who to p"
+              },
+              "210": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A changed package reruns the checks of those that use it. Found by cl-albo1, 2026-12-22, for slice-0"
+              },
+              "211": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "What a small change after a hand-off has to run. From slice-012's retro, cl-vk7's; devalbo, 2026-12-"
+              },
+              "212": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A block that stops itself when a condition isn't met. devalbo, 2026-12-22, on slice-012f's retro pro"
+              },
+              "213": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Offer quickpickle the passing of Gherkin's tags to Vitest's own. devalbo, 2026-12-22: \"this might be"
+              },
+              "214": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A write judges the store again once it has the lock. Found by cl-albo1, 2026-12-22, by reading, from"
+              },
+              "215": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A small file of each full test run, kept and read across. devalbo, 2026-12-22: \"just store stuff in "
+              },
+              "216": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Scenarios a person new to dalbo could run by hand. devalbo, 2026-12-22: \"i would REALLY like them wr"
+              },
+              "217": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A render of every page finishes sooner beside a busy writer. cl-vk7's msg 315, #1, at slice-033b's b"
+              },
+              "218": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "init --store trio presumes three stores too. devalbo, 2026-12-22, of slice-031f's tag of that name: "
+              },
+              "219": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "A scenario that fails says what dalbo printed. cl-ops1, 2026-12-22 (msg 259): slice-033b's scenarios"
+              },
+              "220": {
+                "section": "Words for `docs/dalbo/plans/TEMPLATE.md`",
+                "closed": false,
+                "title": "Several polls at once wait near the lock's limit. cl-rp1, 2026-12-22 (msg 260), on a copy of the sha"
+              }
+            },
+            "slices": {
+              "slice-001": "landed-on-main",
+              "slice-002": "backlog",
+              "slice-002a": "landed-on-parent",
+              "slice-002a1": "landed-on-parent",
+              "slice-002a2": "landed-on-parent",
+              "slice-002a3": "landed-on-parent",
+              "slice-002a3a": "landed-on-parent",
+              "slice-002b": "backlog",
+              "slice-002c": "-",
+              "slice-002d": "-",
+              "slice-002e": "-",
+              "slice-002f": "dropped",
+              "slice-002g": "-",
+              "slice-003": "building",
+              "slice-003a": "planned",
+              "slice-003a1": "landed-on-parent",
+              "slice-003a1.implementation": "landed-on-parent",
+              "slice-003a1.verification": "landed-on-parent",
+              "slice-003a2": "planned",
+              "slice-003a2.reconciliation": "-",
+              "slice-003a2a": "landed-on-parent",
+              "slice-003a2a.implementation": "landed-on-parent",
+              "slice-003a2a.reconciliation": "landed-on-parent",
+              "slice-003a2a.verification": "landed-on-parent",
+              "slice-003a2b": "backlog",
+              "slice-003a2b.implementation": "planned",
+              "slice-003a2b.reconciliation": "planned",
+              "slice-003a2b.verification": "planned",
+              "slice-003a2c": "landed-on-parent",
+              "slice-003a2c.implementation": "landed-on-parent",
+              "slice-003a2c.reconciliation": "landed-on-parent",
+              "slice-003a2c.verification": "landed-on-parent",
+              "slice-003a2d": "landed-on-parent",
+              "slice-003a3": "landed-on-main",
+              "slice-003a3.implementation": "landed-on-parent",
+              "slice-003a3.reconciliation": "landed-on-parent",
+              "slice-003a3.verification": "landed-on-parent",
+              "slice-003a4": "-",
+              "slice-003b": "-",
+              "slice-003c": "-",
+              "slice-004": "building",
+              "slice-005": "-",
+              "slice-006": "-",
+              "slice-007": "-",
+              "slice-008": "landed-on-main",
+              "slice-009": "-",
+              "slice-010": "-",
+              "slice-011": "-",
+              "slice-012": "-",
+              "slice-012a": "landed-on-main",
+              "slice-012a.implementation": "landed-on-parent",
+              "slice-012a.reconciliation": "landed-on-parent",
+              "slice-012a.verification": "landed-on-parent",
+              "slice-012b": "landed-on-main",
+              "slice-012c": "landed-on-main",
+              "slice-012c.implementation": "landed-on-parent",
+              "slice-012c.reconciliation": "landed-on-parent",
+              "slice-012c.verification": "landed-on-parent",
+              "slice-012d": "landed-on-main",
+              "slice-012d.implementation": "landed-on-parent",
+              "slice-012d.reconciliation": "landed-on-parent",
+              "slice-012d.verification": "landed-on-parent",
+              "slice-012e": "landed-on-main",
+              "slice-012e.implementation": "landed-on-parent",
+              "slice-012e.reconciliation": "landed-on-parent",
+              "slice-012e.verification": "landed-on-parent",
+              "slice-012f": "landed-on-main",
+              "slice-012f.implementation": "landed-on-parent",
+              "slice-012f.reconciliation": "landed-on-parent",
+              "slice-012f.verification": "landed-on-parent",
+              "slice-013": "-",
+              "slice-013a": "landed-on-main",
+              "slice-013a.implementation": "landed-on-parent",
+              "slice-013a.reconciliation": "landed-on-parent",
+              "slice-013a.verification": "landed-on-parent",
+              "slice-014": "landed-on-main",
+              "slice-015": "landed-on-main",
+              "slice-016": "-",
+              "slice-016a": "landed-on-main",
+              "slice-016b": "-",
+              "slice-017": "landed-on-main",
+              "slice-018": "-",
+              "slice-019": "-",
+              "slice-020": "backlog",
+              "slice-021": "-",
+              "slice-022": "landed-on-main",
+              "slice-022a": "landed-on-main",
+              "slice-022b": "landed-on-main",
+              "slice-022c": "landed-on-main",
+              "slice-023": "-",
+              "slice-024": "landed-on-main",
+              "slice-024.implementation": "landed-on-parent",
+              "slice-024.reconciliation": "landed-on-parent",
+              "slice-024.verification": "landed-on-parent",
+              "slice-025": "-",
+              "slice-026": "-",
+              "slice-027": "landed-on-main",
+              "slice-028": "-",
+              "slice-029": "landed-on-main",
+              "slice-030": "landed-on-main",
+              "slice-031": "-",
+              "slice-031a": "building",
+              "slice-031b": "-",
+              "slice-031c": "-",
+              "slice-031d": "-",
+              "slice-031e": "-",
+              "slice-031f": "-",
+              "slice-032": "backlog",
+              "slice-033": "landed-on-main",
+              "slice-033.implementation": "landed-on-parent",
+              "slice-033.reconciliation": "landed-on-parent",
+              "slice-033.verification": "landed-on-parent",
+              "slice-033a": "landed-on-parent",
+              "slice-033a.implementation": "landed-on-parent",
+              "slice-033a.reconciliation": "landed-on-parent",
+              "slice-033a.verification": "landed-on-parent",
+              "slice-033b": "landed-on-parent",
+              "slice-033b.implementation": "landed-on-parent",
+              "slice-033b.reconciliation": "landed-on-parent",
+              "slice-033b.verification": "landed-on-parent",
+              "slice-034": "backlog",
+              "slice-035": "-",
+              "slice-035a": "-"
+            }
+          }
+        }
+      },
+      {
+        "part": "19",
+        "name": "command ideas aged",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/check-named.py ~/Projects/devalbo.com/dalbo-mono-repo-records 2026-12-22"
+        ],
+        "env": {},
+        "started": "2026-12-23T00:24:21Z",
+        "load_before": [2.54, 4.17, 12.63],
+        "wall_s": 0.644,
+        "ended": "2026-12-23T00:24:21Z",
+        "load_after": [2.54, 4.17, 12.63],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/19.txt",
+          "lines": 43,
+          "sha256": "370d0b286778c20d2b173d6eaaf6588972ecbba6ddbacfb0cbc68926957a0b6e"
+        },
+        "measured": {
+          "first": ["42 wishes; 0 named 14 days or more before 2026-12-22; 0 not yet committed"],
+          "lines": 43
+        }
+      }
+    ]
+  },
+  {
+    "machine": {
+      "started": "2026-12-23T00:24:55Z",
+      "load": [2.94, 4.1, 12.26],
+      "cpus": 14,
+      "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+      "head": "c7c83638354bfa6764ded8950db9b135aae4bf9c",
+      "main": "c7c83638354bfa6764ded8950db9b135aae4bf9c",
+      "node": "v26.15.1",
+      "pnpm": "12.30.1",
+      "moon": "moon 2.6.10",
+      "oxlint": "Version: 1.98.0",
+      "dalbo_author": "cl-ops1",
+      "ended": "2026-12-23T00:25:00Z"
+    },
+    "parts": [
+      {
+        "part": "4",
+        "name": "dependencies",
+        "commands": [
+          "pnpm outdated -r",
+          "cat .moon/toolchains.yml",
+          "echo \"latest pnpm: $(npm view pnpm version)\"",
+          "major=$(sed -n '/^node:/,/version/s/.*\"\\([0-9]*\\)\\..*/\\1/p' .moon/toolchains.yml); echo \"latest node: $(curl -fsS https://nodejs.org/dist/index.json | python3 -I -c \"import json,sys; print(next(r['version'] for r in json.load(sys.stdin) if r['version'].startswith('v$major.')))\")\""
+        ],
+        "env": {},
+        "started": "2026-12-23T00:24:55Z",
+        "load_before": [2.94, 4.1, 12.26],
+        "wall_s": 1.065,
+        "ended": "2026-12-23T00:24:57Z",
+        "load_after": [2.94, 4.1, 12.26],
+        "exit_codes": [1, 0, 0, 0],
+        "output": {
+          "file": "2026-12-22/4.txt",
+          "lines": 23,
+          "sha256": "44410e3bc14ac4babb4a82fa63516d17328c7f3e99c8fdc8aa59455fa001fc02"
+        },
+        "measured": {
+          "newer": [
+            {
+              "package": "oxfmt",
+              "current": "0.83.0",
+              "latest": "0.84.0"
+            },
+            {
+              "package": "oxlint",
+              "current": "1.98.0",
+              "latest": "1.99.0"
+            },
+            {
+              "package": "drizzle-kit",
+              "current": "1.0.0-rc.6",
+              "latest": "1.0.0-rc.5-5935859"
+            },
+            {
+              "package": "drizzle-orm",
+              "current": "1.0.0-rc.6",
+              "latest": "1.0.0-rc.5-5935859"
+            }
+          ],
+          "moon_pins": [
+            {
+              "tool": "node",
+              "pinned": "26.15.1",
+              "latest": "26.15.1",
+              "newer": false
+            },
+            {
+              "tool": "pnpm",
+              "pinned": "12.30.1",
+              "latest": "12.30.1",
+              "newer": false
+            }
+          ]
+        }
+      },
+      {
+        "part": "9",
+        "name": "branches",
+        "commands": [
+          "for b in $(git for-each-ref --format='%(refname:short)' refs/heads/); do m=$(git merge-base --is-ancestor $b main && echo yes || echo no); if git rev-parse -q --verify origin/$b >/dev/null; then o=$(git rev-list --count origin/$b..$b); x=$(git rev-list --count $b..origin/$b); else o=none; x=none; fi; echo $b $(git rev-list --count $b..main) $(git rev-list --count main..$b) $m $o $x; done"
+        ],
+        "env": {},
+        "started": "2026-12-23T00:24:57Z",
+        "load_before": [2.94, 4.1, 12.26],
+        "wall_s": 3.854,
+        "ended": "2026-12-23T00:25:00Z",
+        "load_after": [2.78, 4.05, 12.2],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/9.txt",
+          "lines": 86,
+          "sha256": "06e09229e66c5fe0442965c501186d57fefed9739c8c1cbe8eb19adee4a0919d"
+        },
+        "measured": {
+          "rows": [
+            {
+              "branch": "main",
+              "behind": "0",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "records",
+              "behind": "1759",
+              "ahead": "14",
+              "in_main": "no",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-001-promote-minimum",
+              "behind": "1919",
+              "ahead": "19",
+              "in_main": "no",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-001-promote-minimum-squashed",
+              "behind": "1916",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-002-slice-start",
+              "behind": "1521",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-002a-template-start",
+              "behind": "1557",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-002a1-validation-fixes",
+              "behind": "1797",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-002a2-parity-dalbo-author",
+              "behind": "1756",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-002a3-gherkin-integration-tests",
+              "behind": "1787",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-002a3a-gherkin-style",
+              "behind": "1789",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003-own-merges",
+              "behind": "1265",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a-format-release",
+              "behind": "1061",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a1-own-stores",
+              "behind": "1437",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a1.implementation",
+              "behind": "1467",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a1.verification",
+              "behind": "1468",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2-format-release",
+              "behind": "1091",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a2.reconciliation",
+              "behind": "1091",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2a-facts",
+              "behind": "1094",
+              "ahead": "1",
+              "in_main": "no",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a2a.implementation",
+              "behind": "1260",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2a.reconciliation",
+              "behind": "1095",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2a.verification",
+              "behind": "1096",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "172",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a2b-workflows",
+              "behind": "1094",
+              "ahead": "27",
+              "in_main": "no",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a2b.implementation",
+              "behind": "1094",
+              "ahead": "12",
+              "in_main": "no",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2b.reconciliation",
+              "behind": "1094",
+              "ahead": "28",
+              "in_main": "no",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2b.verification",
+              "behind": "1094",
+              "ahead": "29",
+              "in_main": "no",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2c-store-config",
+              "behind": "1288",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a2c.implementation",
+              "behind": "1354",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2c.reconciliation",
+              "behind": "1290",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a2c.verification",
+              "behind": "1296",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a2d-facts-export",
+              "behind": "1211",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a3-json-store",
+              "behind": "888",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-003a3.implementation",
+              "behind": "891",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a3.reconciliation",
+              "behind": "890",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-003a3.verification",
+              "behind": "890",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-004-bbn-principles",
+              "behind": "1744",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-008-dalbo-work-skill",
+              "behind": "1679",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012a-secret-scrubber",
+              "behind": "700",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-012a.implementation",
+              "behind": "711",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012a.reconciliation",
+              "behind": "700",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012a.verification",
+              "behind": "796",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012b-command-words",
+              "behind": "859",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-012c-the-sliks-relations",
+              "behind": "430",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012c.reconciliation",
+              "behind": "431",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012c.verification",
+              "behind": "447",
+              "ahead": "1",
+              "in_main": "no",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012d-sliks-tx-rx-poll",
+              "behind": "306",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012d.implementation",
+              "behind": "347",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012d.reconciliation",
+              "behind": "307",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012d.verification",
+              "behind": "315",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012e-inbox-sliks-status",
+              "behind": "291",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012e.implementation",
+              "behind": "247",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012e.reconciliation",
+              "behind": "241",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012e.verification",
+              "behind": "247",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012f-boxes-migrated",
+              "behind": "140",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012f.implementation",
+              "behind": "135",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012f.reconciliation",
+              "behind": "127",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-012f.verification",
+              "behind": "139",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-013a-commands-recorded",
+              "behind": "989",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-013a.implementation",
+              "behind": "995",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-013a.reconciliation",
+              "behind": "995",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-013a.verification",
+              "behind": "1046",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-014-test-layout",
+              "behind": "1243",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-015-rules-2026-12-14",
+              "behind": "970",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-016a-catalog",
+              "behind": "596",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-017-size-limits",
+              "behind": "823",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-022a-rebuild-test",
+              "behind": "649",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-022b-jsonl-fs",
+              "behind": "687",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-022c-secret-tests",
+              "behind": "632",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-024-the-secrets-scan",
+              "behind": "563",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-024.reconciliation",
+              "behind": "566",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-024.verification",
+              "behind": "585",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-027-deps-latest",
+              "behind": "538",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-029-maintenance-slice-start",
+              "behind": "525",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "0",
+              "origin_extra": "0"
+            },
+            {
+              "branch": "slice-030-facts-migrate-s",
+              "behind": "417",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-031a-sounder",
+              "behind": "2",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033-store-holding",
+              "behind": "1",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033.implementation",
+              "behind": "84",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033.reconciliation",
+              "behind": "77",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033.verification",
+              "behind": "96",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033a-lock-timings",
+              "behind": "44",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033a.implementation",
+              "behind": "59",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033a.reconciliation",
+              "behind": "44",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033a.verification",
+              "behind": "64",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033b-records-checkpoint",
+              "behind": "1",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033b.implementation",
+              "behind": "19",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033b.reconciliation",
+              "behind": "3",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            },
+            {
+              "branch": "slice-033b.verification",
+              "behind": "22",
+              "ahead": "0",
+              "in_main": "yes",
+              "origin_missing": "none",
+              "origin_extra": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "machine": {
+      "started": "2026-12-23T00:25:49Z",
+      "load": [3.33, 4.03, 11.72],
+      "cpus": 14,
+      "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+      "head": "c7c83638354bfa6764ded8950db9b135aae4bf9c",
+      "main": "c7c83638354bfa6764ded8950db9b135aae4bf9c",
+      "node": "v26.15.1",
+      "pnpm": "12.30.1",
+      "moon": "moon 2.6.10",
+      "oxlint": "Version: 1.98.0",
+      "dalbo_author": "cl-ops1",
+      "ended": "2026-12-23T00:25:51Z"
+    },
+    "parts": [
+      {
+        "part": "14",
+        "name": "sessions scanned",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/check-sessions.py ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/sliks"
+        ],
+        "env": {},
+        "started": "2026-12-23T00:25:50Z",
+        "load_before": [3.33, 4.03, 11.72],
+        "wall_s": 0.897,
+        "ended": "2026-12-23T00:25:51Z",
+        "load_after": [3.33, 4.03, 11.72],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-22/14.txt",
+          "lines": 22,
+          "sha256": "64c7ec6e10c1efa02798b99c7aeac53c7c5606c5a7fc057478a64273c0188c3f"
+        },
+        "measured": {
+          "first": [
+            "2026-12-10-devalbo-cl-albo1-session-1c74c4c8 17444 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}"
+          ],
+          "lines": 22
+        }
+      }
+    ]
+  }
+]

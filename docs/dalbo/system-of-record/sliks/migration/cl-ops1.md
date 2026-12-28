@@ -1,0 +1,652 @@
+# cl-ops1's migration report
+
+Written by the migration script at each run (slice-012f), the last run's: never edited by hand. Every run is in the `.jsonl` beside it.
+
+**Run:** at 2026-12-22T01:55:12.197Z, the boxes at commit `63a1782e1318bb3cd1e6beb0df67cc58e677d525`.
+
+| box | files | rows | written | listed | relationsNamed | relationRows | waiting | inboxLines | linesSeen | seens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cl-ops1 | 234 | 233 | 298 | 157 | 249 | 246 | 0 | 344 | 235 | 417 |
+
+## Headers kept whole
+
+- cl-ops1 msg 197: cl-ops1 → cl-albo1 @ Dec 20 23:01:39 UTC [msg 197, re cl-albo1 msg 542, cl-ops1 ask 4]:
+
+## Times placed by a rule
+
+- cl-albo1 msg 337, read by cl-ops1 at 2026-12-15T14:30:00.000Z: window, from "2026-12-15 14:3x"
+- cl-albo1 msg 339, read by cl-ops1 at 2026-12-15T14:30:00.000Z: window, from "2026-12-15 14:3x"
+- cl-albo1 msg 342, read by cl-ops1 at 2026-12-15T14:30:00.000Z: window, from "2026-12-15 14:3x"
+- cl-albo1 msg 345, read by cl-ops1 at 2026-12-15T17:10:00.000Z: window, from "2026-12-15 17:1x"
+- cl-albo1 msg 347, read by cl-ops1 at 2026-12-15T17:10:00.000Z: window, from "2026-12-15 17:1x"
+- cl-albo1 msg 349, read by cl-ops1 at 2026-12-15T17:31:00.000Z: window-after-line-before, from "2026-12-15 17:3x"
+- cl-albo1 msg 351, read by cl-ops1 at 2026-12-15T17:40:00.000Z: window, from "2026-12-15 17:4x"
+- cl-albo1 msg 353, read by cl-ops1 at 2026-12-15T17:50:00.000Z: window, from "2026-12-15 17:5x"
+- cl-albo1 msg 356, read by cl-ops1 at 2026-12-15T18:00:00.000Z: window, from "2026-12-15 18:0x"
+- cl-albo1 msg 358, read by cl-ops1 at 2026-12-15T18:10:00.000Z: window, from "2026-12-15 18:1x"
+- cl-albo1 msg 360, read by cl-ops1 at 2026-12-15T18:50:00.000Z: window, from "2026-12-15 18:5x"
+- cl-albo1 msg 361, read by cl-ops1 at 2026-12-15T18:50:00.000Z: window, from "2026-12-15 18:5x"
+- cl-albo1 msg 363, read by cl-ops1 at 2026-12-15T18:50:00.000Z: window, from "2026-12-15 18:5x"
+- cl-albo1 msg 365, read by cl-ops1 at 2026-12-15T18:50:00.000Z: window, from "2026-12-15 18:5x"
+- cl-albo1 msg 368, read by cl-ops1 at 2026-12-15T19:10:00.000Z: window, from "2026-12-15 19:1x"
+- cl-albo1 msg 369, read by cl-ops1 at 2026-12-15T19:10:00.000Z: window, from "2026-12-15 19:1x"
+- cl-albo1 msg 370, read by cl-ops1 at 2026-12-15T19:50:00.000Z: window, from "2026-12-15 19:5x"
+- cl-albo1 msg 372, read by cl-ops1 at 2026-12-15T19:50:00.000Z: window, from "2026-12-15 19:5x"
+- cl-albo1 msg 373, read by cl-ops1 at 2026-12-15T19:50:00.000Z: window, from "2026-12-15 19:5x"
+- cl-albo1 msg 374, read by cl-ops1 at 2026-12-15T20:00:00.000Z: window, from "2026-12-15 20:0x"
+- cl-albo1 msg 376, read by cl-ops1 at 2026-12-15T20:20:00.000Z: window, from "2026-12-15 20:2x"
+- cl-albo1 msg 378, read by cl-ops1 at 2026-12-15T20:20:00.000Z: window, from "2026-12-15 20:2x"
+- cl-albo1 msg 379, read by cl-ops1 at 2026-12-15T20:30:00.000Z: window, from "2026-12-15 20:3x"
+- cl-albo1 msg 380, read by cl-ops1 at 2026-12-15T20:30:00.000Z: window, from "2026-12-15 20:3x"
+- cl-albo1 msg 381, read by cl-ops1 at 2026-12-15T20:30:00.000Z: window, from "2026-12-15 20:3x"
+- cl-albo1 msg 382, read by cl-ops1 at 2026-12-15T20:50:00.000Z: window, from "2026-12-15 20:5x"
+- cl-albo1 msg 384, read by cl-ops1 at 2026-12-15T21:30:00.000Z: window, from "2026-12-15 21:3x"
+- cl-albo1 msg 386, read by cl-ops1 at 2026-12-15T21:40:00.000Z: window, from "2026-12-15 21:4x"
+- cl-albo1 msg 387, read by cl-ops1 at 2026-12-15T21:50:00.000Z: window, from "2026-12-15 21:5x"
+- cl-albo1 msg 389, read by cl-ops1 at 2026-12-15T22:40:00.000Z: window, from "2026-12-15 22:4x"
+- cl-albo1 msg 390, read by cl-ops1 at 2026-12-15T22:40:00.000Z: window, from "2026-12-15 22:4x"
+- cl-albo1 msg 391, read by cl-ops1 at 2026-12-15T22:40:00.000Z: window, from "2026-12-15 22:4x"
+- cl-albo1 msg 406, read by cl-ops1 at 2026-12-16T04:40:00.000Z: window, from "2026-12-16 04:4x"
+- cl-albo1 msg 409, read by cl-ops1 at 2026-12-16T05:30:00.000Z: window, from "2026-12-16 05:3x"
+- cl-albo1 msg 411, read by cl-ops1 at 2026-12-16T06:10:00.000Z: window, from "2026-12-16 06:1x"
+- cl-albo1 msg 413, read by cl-ops1 at 2026-12-16T06:30:00.000Z: window, from "2026-12-16 06:3x"
+- cl-albo1 msg 414, read by cl-ops1 at 2026-12-16T06:30:00.000Z: window, from "2026-12-16 06:3x"
+- cl-albo1 msg 416, read by cl-ops1 at 2026-12-16T15:50:00.000Z: window, from "2026-12-16 15:5x"
+- cl-albo1 msg 418, read by cl-ops1 at 2026-12-16T21:20:00.000Z: window, from "2026-12-16 21:2x"
+- cl-albo1 msg 424, read by cl-ops1 at 2026-12-16T21:20:00.000Z: window, from "2026-12-16 21:2x"
+- cl-albo1 msg 425, read by cl-ops1 at 2026-12-17T11:50:00.000Z: window, from "2026-12-17 11:5x"
+- cl-albo1 msg 426, read by cl-ops1 at 2026-12-17T11:50:00.000Z: window, from "2026-12-17 11:5x"
+- cl-albo1 msg 427, read by cl-ops1 at 2026-12-17T11:50:00.000Z: window, from "2026-12-17 11:5x"
+- cl-albo1 msg 429, read by cl-ops1 at 2026-12-20T12:50:00.000Z: window, from "2026-12-20 12:5x"
+- cl-albo1 msg 431, read by cl-ops1 at 2026-12-20T13:40:00.000Z: window, from "2026-12-20 13:4x"
+- cl-albo1 msg 435, read by cl-ops1 at 2026-12-20T13:40:00.000Z: window, from "2026-12-20 13:4x"
+- cl-albo1 msg 436, read by cl-ops1 at 2026-12-20T13:50:00.000Z: window, from "2026-12-20 13:5x"
+- cl-albo1 msg 443, read by cl-ops1 at 2026-12-20T15:10:00.000Z: window, from "2026-12-20 15:1x"
+- cl-albo1 msg 445, read by cl-ops1 at 2026-12-20T15:10:00.000Z: window, from "2026-12-20 15:1x"
+- cl-albo1 msg 446, read by cl-ops1 at 2026-12-20T15:10:00.000Z: window, from "2026-12-20 15:1x"
+- cl-albo1 msg 447, read by cl-ops1 at 2026-12-20T15:10:00.000Z: window, from "2026-12-20 15:1x"
+- cl-albo1 msg 448, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-albo1 msg 449, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-albo1 msg 450, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-albo1 msg 451, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-albo1 msg 452, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-albo1 msg 453, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-albo1 msg 454, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-albo1 msg 456, read by cl-ops1 at 2026-12-20T15:40:00.000Z: window, from "2026-12-20 15:4x"
+- cl-albo1 msg 457, read by cl-ops1 at 2026-12-20T15:50:00.000Z: window, from "2026-12-20 15:5x"
+- cl-albo1 msg 458, read by cl-ops1 at 2026-12-20T15:50:00.000Z: window, from "2026-12-20 15:5x"
+- cl-albo1 msg 460, read by cl-ops1 at 2026-12-20T15:50:00.000Z: window, from "2026-12-20 15:5x"
+- cl-albo1 msg 462, read by cl-ops1 at 2026-12-20T16:00:00.000Z: window, from "2026-12-20 16:0x"
+- cl-albo1 msg 463, read by cl-ops1 at 2026-12-20T16:10:00.000Z: window, from "2026-12-20 16:1x"
+- cl-albo1 msg 464, read by cl-ops1 at 2026-12-20T16:10:00.000Z: window, from "2026-12-20 16:1x"
+- cl-albo1 msg 465, read by cl-ops1 at 2026-12-20T16:20:00.000Z: window, from "2026-12-20 16:2x"
+- cl-albo1 msg 474, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 479, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 481, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 482, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 483, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 486, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 487, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 489, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 494, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 495, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 497, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-albo1 msg 584, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 593, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 595, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 599, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 602, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 617, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 618, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 619, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 620, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 631, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 633, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 637, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 638, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 639, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 640, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 641, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 642, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 643, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 644, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 646, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 647, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 648, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 649, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 650, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 651, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 652, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 655, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 656, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 657, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 658, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 659, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 660, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 661, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 662, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 663, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 664, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 665, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 666, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 667, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 668, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 669, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 670, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 671, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 672, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 673, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 674, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 675, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 676, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 677, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-albo1 msg 678, read by cl-ops1 at 2026-12-22T00:00:00.000Z: day, from "2026-12-22"
+- cl-albo1 msg 679, read by cl-ops1 at 2026-12-22T00:20:00.000Z: window, from "2026-12-22 00:2x"
+- cl-albo1 msg 680, read by cl-ops1 at 2026-12-22T01:00:00.000Z: window, from "2026-12-22 01:0x"
+- cl-albo1 msg 681, read by cl-ops1 at 2026-12-22T01:40:00.000Z: window, from "2026-12-22 01:4x"
+- cl-rp1 msg 80, read by cl-ops1 at 2026-12-15T17:31:00.000Z: window-after-line-before, from "2026-12-15 17:3x"
+- cl-rp1 msg 82, read by cl-ops1 at 2026-12-15T18:10:00.000Z: window, from "2026-12-15 18:1x"
+- cl-rp1 msg 83, read by cl-ops1 at 2026-12-15T19:00:00.000Z: window, from "2026-12-15 19:0x"
+- cl-rp1 msg 84, read by cl-ops1 at 2026-12-15T20:10:00.000Z: window, from "2026-12-15 20:1x"
+- cl-rp1 msg 86, read by cl-ops1 at 2026-12-15T20:50:00.000Z: window, from "2026-12-15 20:5x"
+- cl-rp1 msg 87, read by cl-ops1 at 2026-12-15T20:50:00.000Z: window, from "2026-12-15 20:5x"
+- cl-rp1 msg 88, read by cl-ops1 at 2026-12-15T21:50:00.000Z: window, from "2026-12-15 21:5x"
+- cl-rp1 msg 95, read by cl-ops1 at 2026-12-16T03:50:00.000Z: window, from "2026-12-16 03:5x"
+- cl-rp1 msg 97, read by cl-ops1 at 2026-12-16T05:20:00.000Z: window, from "2026-12-16 05:2x"
+- cl-rp1 msg 98, read by cl-ops1 at 2026-12-16T05:20:00.000Z: window, from "2026-12-16 05:2x"
+- cl-rp1 msg 102, read by cl-ops1 at 2026-12-16T06:20:00.000Z: window, from "2026-12-16 06:2x"
+- cl-rp1 msg 106, read by cl-ops1 at 2026-12-16T21:30:00.000Z: window, from "2026-12-16 21:3x"
+- cl-rp1 msg 107, read by cl-ops1 at 2026-12-16T21:30:00.000Z: window, from "2026-12-16 21:3x"
+- cl-rp1 msg 116, read by cl-ops1 at 2026-12-20T15:50:00.000Z: window, from "2026-12-20 15:5x"
+- cl-rp1 msg 117, read by cl-ops1 at 2026-12-20T15:50:00.000Z: window, from "2026-12-20 15:5x"
+- cl-rp1 msg 118, read by cl-ops1 at 2026-12-20T16:10:00.000Z: window, from "2026-12-20 16:1x"
+- cl-rp1 msg 124, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-rp1 msg 125, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-rp1 msg 126, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-rp1 msg 162, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 165, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 167, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 170, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 172, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 174, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 186, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 187, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 188, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 189, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 190, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 192, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 193, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 194, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 196, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 197, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rp1 msg 198, read by cl-ops1 at 2026-12-22T00:00:00.000Z: day, from "2026-12-22"
+- cl-rp1 msg 199, read by cl-ops1 at 2026-12-22T00:00:00.000Z: day, from "2026-12-22"
+- cl-rp1 msg 200, read by cl-ops1 at 2026-12-22T00:20:00.000Z: window, from "2026-12-22 00:2x"
+- cl-rp1 msg 201, read by cl-ops1 at 2026-12-22T01:30:00.000Z: window, from "2026-12-22 01:3x"
+- cl-rp1 msg 202, read by cl-ops1 at 2026-12-22T01:40:00.000Z: window, from "2026-12-22 01:4x"
+- cl-rv1 msg 120, read by cl-ops1 at 2026-12-15T17:31:00.000Z: window-after-line-before, from "2026-12-15 17:3x"
+- cl-rv1 msg 129, read by cl-ops1 at 2026-12-15T18:00:00.000Z: window, from "2026-12-15 18:0x"
+- cl-rv1 msg 132, read by cl-ops1 at 2026-12-15T18:50:00.000Z: window, from "2026-12-15 18:5x"
+- cl-rv1 msg 149, read by cl-ops1 at 2026-12-15T20:00:00.000Z: window, from "2026-12-15 20:0x"
+- cl-rv1 msg 151, read by cl-ops1 at 2026-12-15T20:10:00.000Z: window, from "2026-12-15 20:1x"
+- cl-rv1 msg 153, read by cl-ops1 at 2026-12-15T20:30:00.000Z: window, from "2026-12-15 20:3x"
+- cl-rv1 msg 154, read by cl-ops1 at 2026-12-15T20:30:00.000Z: window, from "2026-12-15 20:3x"
+- cl-rv1 msg 155, read by cl-ops1 at 2026-12-15T20:30:00.000Z: window, from "2026-12-15 20:3x"
+- cl-rv1 msg 156, read by cl-ops1 at 2026-12-15T20:40:00.000Z: window, from "2026-12-15 20:4x"
+- cl-rv1 msg 157, read by cl-ops1 at 2026-12-15T21:20:00.000Z: window, from "2026-12-15 21:2x"
+- cl-rv1 msg 159, read by cl-ops1 at 2026-12-15T21:40:00.000Z: window, from "2026-12-15 21:4x"
+- cl-rv1 msg 161, read by cl-ops1 at 2026-12-15T21:50:00.000Z: window, from "2026-12-15 21:5x"
+- cl-rv1 msg 174, read by cl-ops1 at 2026-12-16T03:40:00.000Z: window, from "2026-12-16 03:4x"
+- cl-rv1 msg 177, read by cl-ops1 at 2026-12-16T03:40:00.000Z: window, from "2026-12-16 03:4x"
+- cl-rv1 msg 181, read by cl-ops1 at 2026-12-16T04:40:00.000Z: window, from "2026-12-16 04:4x"
+- cl-rv1 msg 182, read by cl-ops1 at 2026-12-16T04:40:00.000Z: window, from "2026-12-16 04:4x"
+- cl-rv1 msg 183, read by cl-ops1 at 2026-12-16T05:00:00.000Z: window, from "2026-12-16 05:0x"
+- cl-rv1 msg 184, read by cl-ops1 at 2026-12-16T05:20:00.000Z: window, from "2026-12-16 05:2x"
+- cl-rv1 msg 185, read by cl-ops1 at 2026-12-16T05:30:00.000Z: window, from "2026-12-16 05:3x"
+- cl-rv1 msg 186, read by cl-ops1 at 2026-12-16T05:30:00.000Z: window, from "2026-12-16 05:3x"
+- cl-rv1 msg 187, read by cl-ops1 at 2026-12-16T05:30:00.000Z: window, from "2026-12-16 05:3x"
+- cl-rv1 msg 188, read by cl-ops1 at 2026-12-16T06:10:00.000Z: window, from "2026-12-16 06:1x"
+- cl-rv1 msg 189, read by cl-ops1 at 2026-12-16T06:10:00.000Z: window, from "2026-12-16 06:1x"
+- cl-rv1 msg 190, read by cl-ops1 at 2026-12-16T06:10:00.000Z: window, from "2026-12-16 06:1x"
+- cl-rv1 msg 191, read by cl-ops1 at 2026-12-16T06:30:00.000Z: window, from "2026-12-16 06:3x"
+- cl-rv1 msg 193, read by cl-ops1 at 2026-12-16T06:40:00.000Z: window, from "2026-12-16 06:4x"
+- cl-rv1 msg 194, read by cl-ops1 at 2026-12-16T06:40:00.000Z: window, from "2026-12-16 06:4x"
+- cl-rv1 msg 195, read by cl-ops1 at 2026-12-16T15:50:00.000Z: window, from "2026-12-16 15:5x"
+- cl-rv1 msg 196, read by cl-ops1 at 2026-12-16T15:50:00.000Z: window, from "2026-12-16 15:5x"
+- cl-rv1 msg 197, read by cl-ops1 at 2026-12-16T15:50:00.000Z: window, from "2026-12-16 15:5x"
+- cl-rv1 msg 200, read by cl-ops1 at 2026-12-16T21:20:00.000Z: window, from "2026-12-16 21:2x"
+- cl-rv1 msg 206, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-rv1 msg 208, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-rv1 msg 210, read by cl-ops1 at 2026-12-20T15:50:00.000Z: window, from "2026-12-20 15:5x"
+- cl-rv1 msg 274, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 280, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 281, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 288, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 289, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 290, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 291, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 292, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 293, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 294, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 295, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 297, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 298, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 299, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 300, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 301, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 302, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 303, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 304, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 305, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 306, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 307, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-rv1 msg 308, read by cl-ops1 at 2026-12-22T01:00:00.000Z: window, from "2026-12-22 01:0x"
+- cl-rv1 msg 309, read by cl-ops1 at 2026-12-22T01:40:00.000Z: window, from "2026-12-22 01:4x"
+- cl-rv1 msg 310, read by cl-ops1 at 2026-12-22T01:40:00.000Z: window, from "2026-12-22 01:4x"
+- cl-vk7 msg 129, read by cl-ops1 at 2026-12-15T17:40:00.000Z: window, from "2026-12-15 17:4x"
+- cl-vk7 msg 133, read by cl-ops1 at 2026-12-15T17:50:00.000Z: window, from "2026-12-15 17:5x"
+- cl-vk7 msg 134, read by cl-ops1 at 2026-12-15T18:20:00.000Z: window, from "2026-12-15 18:2x"
+- cl-vk7 msg 135, read by cl-ops1 at 2026-12-15T18:50:00.000Z: window, from "2026-12-15 18:5x"
+- cl-vk7 msg 138, read by cl-ops1 at 2026-12-15T19:50:00.000Z: window, from "2026-12-15 19:5x"
+- cl-vk7 msg 141, read by cl-ops1 at 2026-12-15T20:10:00.000Z: window, from "2026-12-15 20:1x"
+- cl-vk7 msg 142, read by cl-ops1 at 2026-12-15T20:10:00.000Z: window, from "2026-12-15 20:1x"
+- cl-vk7 msg 144, read by cl-ops1 at 2026-12-15T21:20:00.000Z: window, from "2026-12-15 21:2x"
+- cl-vk7 msg 145, read by cl-ops1 at 2026-12-15T21:20:00.000Z: window, from "2026-12-15 21:2x"
+- cl-vk7 msg 147, read by cl-ops1 at 2026-12-15T22:40:00.000Z: window, from "2026-12-15 22:4x"
+- cl-vk7 msg 151, read by cl-ops1 at 2026-12-16T03:30:00.000Z: window, from "2026-12-16 03:3x"
+- cl-vk7 msg 152, read by cl-ops1 at 2026-12-16T03:40:00.000Z: window, from "2026-12-16 03:4x"
+- cl-vk7 msg 154, read by cl-ops1 at 2026-12-16T04:40:00.000Z: window, from "2026-12-16 04:4x"
+- cl-vk7 msg 155, read by cl-ops1 at 2026-12-16T04:40:00.000Z: window, from "2026-12-16 04:4x"
+- cl-vk7 msg 156, read by cl-ops1 at 2026-12-16T05:00:00.000Z: window, from "2026-12-16 05:0x"
+- cl-vk7 msg 157, read by cl-ops1 at 2026-12-16T05:00:00.000Z: window, from "2026-12-16 05:0x"
+- cl-vk7 msg 158, read by cl-ops1 at 2026-12-16T05:20:00.000Z: window, from "2026-12-16 05:2x"
+- cl-vk7 msg 160, read by cl-ops1 at 2026-12-16T06:10:00.000Z: window, from "2026-12-16 06:1x"
+- cl-vk7 msg 161, read by cl-ops1 at 2026-12-16T06:10:00.000Z: window, from "2026-12-16 06:1x"
+- cl-vk7 msg 170, read by cl-ops1 at 2026-12-16T21:30:00.000Z: window, from "2026-12-16 21:3x"
+- cl-vk7 msg 171, read by cl-ops1 at 2026-12-17T12:00:00.000Z: window, from "2026-12-17 12:0x"
+- cl-vk7 msg 172, read by cl-ops1 at 2026-12-20T12:50:00.000Z: window, from "2026-12-20 12:5x"
+- cl-vk7 msg 175, read by cl-ops1 at 2026-12-20T12:50:00.000Z: window, from "2026-12-20 12:5x"
+- cl-vk7 msg 182, read by cl-ops1 at 2026-12-20T15:10:00.000Z: window, from "2026-12-20 15:1x"
+- cl-vk7 msg 183, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-vk7 msg 185, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-vk7 msg 186, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-vk7 msg 187, read by cl-ops1 at 2026-12-20T15:30:00.000Z: window, from "2026-12-20 15:3x"
+- cl-vk7 msg 188, read by cl-ops1 at 2026-12-20T15:50:00.000Z: window, from "2026-12-20 15:5x"
+- cl-vk7 msg 191, read by cl-ops1 at 2026-12-20T16:20:00.000Z: window, from "2026-12-20 16:2x"
+- cl-vk7 msg 193, read by cl-ops1 at 2026-12-20T16:20:00.000Z: window, from "2026-12-20 16:2x"
+- cl-vk7 msg 194, read by cl-ops1 at 2026-12-20T16:20:00.000Z: window, from "2026-12-20 16:2x"
+- cl-vk7 msg 196, read by cl-ops1 at 2026-12-20T16:50:00.000Z: day-after-line-before, from "2026-12-20"
+- cl-vk7 msg 246, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 247, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 248, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 253, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 254, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 255, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 256, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 257, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 258, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 259, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 260, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 261, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 262, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 263, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 264, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 265, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 266, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 267, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 268, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 269, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 270, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 271, read by cl-ops1 at 2026-12-21T00:00:00.000Z: day, from "2026-12-21"
+- cl-vk7 msg 272, read by cl-ops1 at 2026-12-22T01:10:00.000Z: window, from "2026-12-22 01:1x"
+- cl-vk7 msg 273, read by cl-ops1 at 2026-12-22T01:40:00.000Z: window, from "2026-12-22 01:4x"
+
+## Listed
+
+- not-a-message: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md: # The board
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: (The 2026-12-21 lines below were kept late, on 2026-12-21, from my polls in `by-hand.md`: the reads as they were logged; the times weren't kept.)
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: 2026-12-15 13:28: the daily run, dailies/2026-12-15.md; msgs 97 and 98
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 03:50 by ping, none to me: cl-rv1 65 and cl-albo1 213 (slice-013a's owner, cl-vk7, its assignment's command given to devalbo by cl-albo1); cl-vk7 64, cl-albo1 214 and 215 (slice-003a2a's part 7 built at `dfc0393`, no merge into the facts branch; cl-rv1 to merge it into its verification branch)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 04:05 by ping, none to me: cl-rv1 66, cl-albo1 216 (the verification branch at `4b10d5b` merged into `slice-003a2a-facts`); cl-vk7 65, cl-albo1 217 and 218 (slice-003a2a's build done at `506b38f`, parts 1 to 8; the reconciliation waits on cl-rv1's done)
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 04:24 by ping, none to me: slice-003a2a reconciled at `8e269d8` (cl-albo1 221, 222), verification done at `cb5c5f2` (cl-rv1 67, 68), signed off by cl-rv1 (70), its branch freed and the catalog's two lines uncommitted on records (cl-vk7 68); slice-013a's plans reviewed and reconciled at `cf820e7`, choice 14 at `e9914bf` (cl-albo1 219, 220, 223, 224; cl-rv1 69; cl-vk7 66, 67, 69)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 04:48 by ping, none to me: cl-albo1 232, cl-vk7 71, cl-rv1 73 (slice-003a2b's two plans committed, `4a8bfc3` and `4c346a4`, nine seconds apart; the order in its new landing.md)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 04:55 by ping, none to me: cl-rv1 74 (verification handed off at `4c346a4` before reading the implementation), cl-vk7 72 (implementation's new head `9f15d83`), cl-albo1 233 and 234 (the plans kept apart both ways; builder and verifier shape the design, in their souls)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 04:59 by ping, none to me: cl-albo1 235, 236, cl-rv1 75, 76, cl-vk7 73 (slice-003a2b's implementation approved at `ee97c34`, the order kept)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 12:49 by ping, none to me: cl-albo1 253 (slice-013a part 3, Design 24 amended at `5a6e2ed`), 254 (slice-003a3 verification `54ecc71` taken, Q2 corrected), cl-rv1 85 (slice-003a3 verification handed off), cl-vk7 85 (part 3 over 10 ms, stopped), 86 (both taken, `22014f5`; worktree for slice-003a3)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 13:09 by ping, none to me: cl-albo1 255 (slice-003a3 implementation plan to cl-rp1), 256 (why; Receiving 6 and Sending 4), cl-rv1 86 (slice-013a checks at `2892439`; 003a3 verification at `4d716db`), 87 (the senders' half), cl-vk7 87, 88 (read parts of 003a3's verification; the plan moved)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 13:21 by ping, none to me: cl-albo1 257 (the halves apart, the contract talked over), 258, 259 (003a3 design amended at `aaecebb`, `4e5aba6`), cl-rp1 55 (read none of the verification; plan drafted), cl-rv1 88 (003a3 verification at `9524a2e`)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 13:50 by ping, none to me: cl-albo1 266, 267 (slice-003a3 plans approved; cl-vk7's four in at `23f0afc`, `.reconciliation` `83a31cb`), cl-rp1 59, 60, cl-rv1 94, 95, cl-vk7 91, 92 (013a R1 passes at `8965028`)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 15:31 by ping, none to me: cl-vk7 99 (four lint rules the style guide doesn't name, to cl-albo1)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 15:33 by ping, none to me: cl-albo1 271 (cl-vk7's four lint rules in the style guide)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 15:37 by ping, none to me: cl-vk7 100 (slice-013a timings over Design 24's 10 ms, part 7 stopped for cl-albo1, three choices)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 15:39 by ping, none to me: cl-albo1 272 (choice 1 taken, Design 24 amended at `66f12e0`, the load apart as item 89; part 7 goes on)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 15:44 by ping, none to me: cl-albo1 273 (the load accepted by devalbo, no item 89), 274 (a conservative baseline in Design 24 at `9452236`: load 150 ms, recording 10 ms)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: Seen 2026-12-14 16:20 by ping, none to me: cl-albo1 278 (every peer's note in for slice-014's and 003a2c's retros), cl-rp1 61, 62 (its notes), cl-rv1 101 (slice-013a signed off at `e5730ea`, nothing holds the landing)
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: building-ops1-1 pasted 2026-12-15 12:40: slice-012b building, owner cl-vk7; started (plan in dalbo-mono-repo-vk7-012b, untracked), its branch not made: branch-012b-ops1-1 given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: candidate-ops1-15 pasted 2026-12-15 12:28: passed at e0763d2; land-ops1-18, set-ops1-10, push-ops1-16 given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: checkpoint-ops1-19 pasted 2026-12-15 12:21: records at 8c22b46; candidate-ops1-15 given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: checkpoint-ops1-20 pasted 2026-12-15: records at 0cce88d; slice-003a3 closed out
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 307 read 2026-12-14 21:54 by poll --self: to cl-rp1, not me; nothing to do
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 318 and cl-vk7 msg 116 read 2026-12-15 01:48 by poll --self: the two amendments built (50547aa) and merged at 16bb38d; cl-rv1's sign-off next; nothing to do, no message on
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 52 read 2026-12-12 16:41 answers cl-ops1 msg 4 (taken as proposed) and msg 2 (in records.md); asks nothing back; pasted again 16:43, already filed
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 53 read 2026-12-12 17:11 answers cl-ops1 msg 6 (all four taken; item 45 at 96fb5fd); asked for by cl-ops1 msg 9
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 54 read 2026-12-12 17:13 answers cl-ops1 msg 8 (all three taken, item 45 at 9d3ebcf); resent in msg 56
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 55 read 2026-12-12 17:11 answers cl-ops1 msg 5 and msg 9 (dailies.md rows per main, checkpoint-22; skills on item 42 at 3ad08ce; Node with devalbo)
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msg 56 read 2026-12-12 17:13 answers cl-ops1 msg 11 (slice-003 kept at b3e7f39, takes slice-002 by merge, block start-003a; P20 in checkpoint-22)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 284 to 287 and cl-vk7 msgs 104 to 106 read 2026-12-14 18:54 by ping: the daily's findings 1, 5 done, 2 in part, 9 to devalbo (284); slice-015 handed off at `e0b4754` (286), checked, review asked of cl-rp1 (msg 81); writers format before ready (287), carried on; 285, 104, 105 for cl-vk7's retro; my retro note sent (106, msg 82)
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 288 to 290 and cl-rp1 msgs 65 and 66 read 2026-12-14 20:36 by ping: slice-015 approved at `e0b4754`, taken back, handed off again at `7b582b3`; checked, reconciled, cl-rp1 asked whether it stands (msg 83), cl-albo1 told (msg 84); 65 and 289 for cl-vk7
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 291 to 306, cl-rp1 68 to 71, cl-rv1 105, cl-vk7 107 to 109 read 2026-12-14 21:51 by poll --self: slice-013a's and slice-015's retros committed at `34ddf2f`, both closed out; slice-003a3's landing condition (294) in its `landing.md`; msg 88. The rest for others: 012a, 012b, 016 plans with cl-rp1; slice-003a3's build at part 8
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 308 and 309, cl-rp1 msg 73 read 2026-12-14 21:59 by poll --self: slice-012a's Interview written in (309); 012b approved by cl-rp1, 016 and 016a too, 016b's Design 4 agreed by devalbo; nothing to do
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 310 to 312 and cl-vk7 msgs 110 to 112 read 2026-12-14 22:24 by poll --self: 012b, 012a, 016 approved, the queue after 003a3; cl-vk7's checkpoint step (112) sent to cl-albo1, msg 90; slice-003a3 at part 10
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 313 to 315 and cl-vk7 msgs 113 to 115 read 2026-12-15 00:42 by ping --self: the checkpoint step is in records.md, waiting for a JSON store on records (313); slice-003a3's implementation done at 6a96ea0 (115), reconciliation next; the --relay bug goes to slice-012b (315); nothing to do, no message on
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 316 and 317, cl-rv1 msg 107 read 2026-12-15 01:36 by poll --self: slice-003a3 reconciled at 0c1dc86, cl-rv1's checks merged at e2024a7, two amendments for cl-vk7 (torn line once a command; the JSON store's loss in the others' words), then cl-rv1's sign-off; backlog items 98, 99 drafted; nothing to do, no message on
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 319 to 322, cl-rv1 msgs 108 and 109, cl-vk7 msg 117 read 2026-12-15 12:09 by poll --self: help's two lines reworded; cl-rv1's sign-off stands at 1692f24; E1 from an export from now on (320); slice-003a3 handed off to me at e937bb1 (322): checked, landing.md, reviews asked, msg 91, review-ops1-6
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 323 to 328, cl-rp1 msg 75, cl-rv1 msg 111, cl-vk7 msgs 118 and 119 read 2026-12-15 12:49 by poll --self: 325 to me (devalbo's answers and the reading rule written; merging.md 5 now has closeout.md); 012b's branch made at dd98ec5, step 0 at ede8c8d; slice-003a3's closeout written by cl-vk7, every peer's note in; slice-017 (limits) to cl-rp1; msg 96 to cl-albo1
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 329 and 330 read 2026-12-15 12:53 by poll --self: slice-017 built by cl-rv1, verified at its landing by cl-vk7; plan in review; nothing for me now, no message on
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 331 to 333, cl-rp1 msg 76, cl-rv1 msg 112 read 2026-12-15 12:59 by poll --self: slice-012a started at b2b9a27, cl-rv1's verification plan first; slice-017's plan amended; my msg 96 answered, the rule stands, slice start's printed commit is item 100; nothing to do, no message on
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-albo1 msgs 334 to 336 read 2026-12-15 13:15 by poll --self: slice-012a's design clarified at 0984d3b, the implementation branch from there; the retro's proposals going to devalbo from cl-albo1; slice-003a2b's Design 11 amended (a parent's state computed); nothing for me, no message on
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-rp1 msg 72 and cl-rv1 msg 106 read 2026-12-14 21:51 by poll --self: neither to me (slice-016's review to cl-albo1; slice-003a3's checks to cl-vk7 and cl-albo1); nothing to do
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:03 by poll --self: slice-017 approved; slice-012a's verification plan handed off at 96808a8; slice-003a3's retro written (120, to me): checkpoint-ops1-20 given for the closed-out line
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: cl-rv1 msg 34 read 2026-12-13 07:29 asked by devalbo (not addressed to me; answers cl-albo1 msg 135): slice-003a2c's implementation approved at d42a274, round 2, nothing open before the build; so land-ops1-4 can run
+- no-box-here: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: clanker-1 msg 5 read 2026-12-12 16:51 answers cl-ops1 msg 3; its "what I would do differently" missing from the paste, asked again by cl-ops1 msg 7; resent, read 16:56
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 12:37: only one's own transcripts and owned data unless explicitly told; msg 95 to cl-albo1
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 13:3x: ratchets a daily count; per-package timings; OK with my slice-and-parts sanity check; building-ops1-2, checkpoint-ops1-21 (65026d0) and push-ops1-17 pasted; timings.md; msg 99
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 14:3x: poll; read cl-albo1 337 to 343, cl-rp1 78 79, cl-rv1 114 to 116, cl-vk7 121 122; slice-017 landing.md begun; daily Led to filled; msg 101
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 14:4x: backlog size in each daily; part 17 made and run; msg 103
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 14:4x: dailies keep slice branches up to date; branches counted; msg 102
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:1x: poll; read cl-albo1 344 to 347, cl-rv1 117 118, cl-vk7 123 to 127; slice-012b's hand-off checked, landing.md, review-ops1-7; msg 104
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:31: poll; cl-rv1 119 and cl-vk7 128 seen, both to cl-albo1 (slice-012a's two halves); none to me
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:3x: poll; cl-albo1 348 and 349 read: slice-012 left unset, item 107 drafted, 012a reconciled round 1; nothing to send
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:3x: review-ops1-7 pasted (both at 4e0aa36); a block command for every clanker, named; msg 105
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:4x: poll; cl-albo1 350 351, cl-rv1 121 to 123, cl-vk7 129 read; 1c76aeb to 012b's retro; 012a reconciled; nothing to send
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:5x: land-ops1-19, set-ops1-11, push-ops1-18 pasted; slice-012b on main; msg 109
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:5x: little text in blocks, estimate vs time taken; msg 108
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:5x: poll; cl-albo1 352 353, cl-rv1 124 to 126, cl-vk7 130 to 132 read; candidate-ops1-16 read from its log, passed; land given; msg 107
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 17:5x: poll; cl-rp1 81, cl-rv1 127 128, cl-vk7 133 read; closeout written by cl-vk7; my retro note, msg 110
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:0x: poll; cl-albo1 354 to 356, cl-rv1 129 read; slice-017 handed off again at d1a1c76, checked; review-ops1-8 given; P31's frame ends with tail -3, not exit
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:0x: review-ops1-8 pasted, both at d1a1c76; slice-017's reviews asked, msg 111
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:1x: poll; cl-albo1 357, cl-rp1 82 read; slice-017 approved by cl-rp1, two questions to devalbo
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:1x: shrinks lower their row (slice-017, cl-rp1 finding 3); msg 112
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:2x: interviewed on 012b's retro proposals and item 107; msg 113
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:3x: interview round 2: 3 taken, 107 ask2run, 1/2 and 4 discussed; msg 114
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:3x: interview round 3: 1, 2, 4 taken, catalog help for secrets, receive-handoff; msg 115
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:4x: AGENT_UNKNOWN, reads and writes, init plus agent commands; msg 119
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:4x: a common project-level agent validator; msg 120
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:4x: ask2run names the agent asked; msg 116
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:4x: proxy for teammates; msg 117
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:4x: unknown agents accepted (scratch store); msg 118
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:5x: availability defined; msg 121
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:5x: offline detection, rerouting; msg 122
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:5x: poll; cl-albo1 359 to 365, cl-rv1 130 to 136, cl-vk7 135 read; slice-017 at 3e08ffd checked, review-ops1-9 given; msg 124
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 18:5x: three agent refusals agreed; msg 123
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:0x: poll; cl-albo1 366 367, cl-rp1 83, cl-rv1 137 to 147, cl-vk7 136 read; slice-017 approved again by cl-rp1; nothing to send
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:0x: review-ops1-9 pasted, both at 3e08ffd; reviews asked again, msg 125
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:13: poll; nothing new
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:1x: poll; cl-albo1 368 369, cl-rv1 148 read: slice-017 first; nothing to send
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:5x: fix 017's duplicate row now; msg 126
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:5x: poll; cl-albo1 370 371 read: 017's duplicate-row amendment, smells fixed before the land; nothing to send
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:5x: poll; cl-albo1 373, cl-vk7 140 read; nothing to send, waiting on cl-rv1
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 19:5x: poll; cl-vk7 137 to 139 read; slice-017 approved by cl-vk7, reconciled; finding 1 to devalbo
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:0x: poll; cl-albo1 374 375 read: 017's limits case fixed now, reviews held to its head; nothing to send
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:0x: poll; cl-rv1 149 150 read; slice-017 at c179f1a, reviews held for the limits case; msg 127
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:1x: poll; cl-rv1 152 read; candidate-ops1-17 read from its log, passed (3 cached); land given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:1x: review-ops1-10 pasted, both at 4c15874; reviews asked, msg 128
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:2x: blocks' kinds as dalbo commands, to the backlog via cl-albo1; msg 131
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:2x: land-ops1-20, set-ops1-12, push-ops1-19 pasted; slice-017 on main; msg 130
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:2x: poll; cl-albo1 377 read; my slice-017 retro note, msg 132
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:3x: poll; cl-rp1 85, cl-rv1 153, cl-vk7 143 read; 017's closeout written; review blocks install packages, msg 133
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:4x: review-ops1-11 pasted, rp1 at b76bc42; review asked, msg 134
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 20:5x: poll; cl-albo1 382 383, cl-rp1 86 87 read; 012a taken back (A5, A6); my retro view, msg 135
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:2x: poll; cl-rv1 157 158, cl-vk7 144 145 read; 012a's A5 and A6 built in both halves; nothing to send
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:3x: poll; cl-albo1 384 385 read: 012a reconciled again at a0ec962; nothing to send
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:49: poll; nothing new; review-ops1-12 not yet run
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:4x: poll; cl-albo1 386, cl-rv1 159 160, cl-vk7 146 read; 012a handed off again at 4945bab, checked, review-ops1-12 given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:59: poll; nothing new; candidate on integration
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:5x: candidate-ops1-18 failed on format, slice-022's draft committed mid-edit; checkpoint-ops1-25 with a check first
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:5x: poll; cl-albo1 387 388, cl-rp1 88 read; 012a reconciled; checkpoint-ops1-24 given; msg 138
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:5x: review-ops1-12 pasted, rp1 at 4945bab; review asked, msg 136
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 21:5x: reviewers move their own heads; msg 137
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:0x: candidate-ops1-19 passed (read from the log); load low, step up parallelism, msg 139; land given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:0x: land, set pasted; push refused (Slack-shaped fixture); msg 140
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:0x: push-ops1-21 pasted; main at fc30e9d on origin
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:1x: accept the gate's five, add the JSON store; config words and json-ops1-1 given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:1x: json to json-fs as a small slice; msg 141
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:1x: json-ops1-1 pasted; JSON store live; msg 143
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:1x: no backward compatibility, changelog; stores intro is stores.md; msg 142
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:2x: journal not ignored; msg 144 to cl-albo1
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:2x: push-ops1-22 pasted; records at 245bf46 on origin
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15 22:4x: poll; cl-albo1 389 to 393, cl-rp1 89 90, cl-rv1 162 163, cl-vk7 147 148 read; journal ignored; 012a's closeout and retro written; checkpoint-ops1-27 given
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-15: instrument the dailies' parts; run-parts.py made and run (dailies/2026-12-15/); msg 100
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 03:3x: poll; cl-albo1 394 to 403, cl-rp1 91 to 94, cl-rv1 164 to 172, cl-vk7 149 to 151 read; 022b built, its land's order kept; checkpoint-ops1-27 still to run
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 03:4x: poll; cl-albo1 404, cl-rv1 173 to 177, cl-vk7 152 read; 022b approved at b7d4330, checked, review asked; msg 145
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 03:58: poll; nothing new
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 03:5x: poll; cl-albo1 405, cl-rp1 95, cl-rv1 178 179, cl-vk7 153 read; 022b reconciled; checkpoint-ops1-27 given again
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 04:01: poll; nothing new; candidate running
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 04:09: poll; nothing new
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 04:0x: land, store, set, push pasted; slice-022b landed; msg 146
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 04:4x: poll; cl-albo1 406, cl-rp1 96, cl-rv1 180 to 182, cl-vk7 154 155 read; 022b closed out to its retro; 022a in round 2; my retro view, msg 147
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 05:0x: poll; cl-albo1 407, cl-rv1 183, cl-vk7 156 157 read; 022a approved at 0f541dd, checked, review asked; msg 148
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 05:1x: 022a's review back and forth to the retro; msg 149
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 05:2x: get 22c underway, then land 22a; msg 151
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 05:3x: land-ops1-23, set-ops1-15, push-ops1-24 pasted; slice-022a landed; msg 152
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 05:3x: poll; cl-albo1 408 409, cl-rp1 99 100, cl-rv1 185 to 187 read; 022a closed out to its retro, 022c started; my retro note, msg 153
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 05:3x: poll; cl-albo1 410, cl-rp1 101, cl-vk7 159 read: slice-022a's retro notes, all to cl-rv1; nothing for me
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 06:1x: poll; cl-albo1 411 412, cl-rv1 188 to 190, cl-vk7 160 161 read; 022a's retro written; 022c approved at 16ba954, checked, review asked; msg 154
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 06:3x: commit-ops1-1 pasted; AGENTS.md's trio line on main at 93f9ebc
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 06:3x: land-ops1-24/25, set-ops1-16, push-ops1-25/26 pasted; slice-022c landed; msg 156
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 06:3x: poll; cl-albo1 413 414, cl-rp1 103, cl-rv1 191 read; 022c closed out to its retro; my note, msg 157
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 06:4x: poll; cl-albo1 415, cl-rv1 192 to 194, cl-vk7 162 163 read; 022c's retro written, all three proposals taken; nothing to send
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 13:1x: the 2026-12-16 daily run; msg 158
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 13:2x: part 2 left unhandled, reminded each daily; msg 161
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 13:3x: dailies done well, tools for the recurring parts; msgs 159 and 160
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 15:5x: poll; cl-albo1 416 417, cl-rv1 195 to 197, cl-vk7 164 read; albo1's skein refreshed and clean; the daily's Led to filled; nits fixed in rework now
+- not-to-me: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 21:2x: poll; cl-albo1 418 to 424, cl-rp1 104 105, cl-rv1 198 to 200, cl-vk7 165 to 169 read; tools read wish:; 016a approved, checked, review asked; msg 162
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-16 21:5x: 016a candidate, land, set and push done; msg 163
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-17 11:3x: the 2026-12-17 daily run; msg 164
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-17 18:1x: backstage.io, "item to investigate for web viewing status info"; unanswered at the week's limit, carried to cl-albo1 in msg 168
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-17: a changelog page a day for subscribers; changelog/ made, 12-16 and 12-17; msg 165
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20 15:56: other VCSs (jujutsu, fossil) as a backlog slice; to cl-albo1, msg 171
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20 16:1x: set-ops1-29 and push-ops1-28 pasted; slice-024 landed at e101642 and pushed; msg 174
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20 16:4x: the 2026-12-20 daily run; findings 1, 2 and 5 in msg 176; 3 to devalbo; 4 mine
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20 16:5x: check-ops1-32, checkpoint-ops1-32, archive-ops1-12, push-ops1-29 pasted; the daily archived at 20da173 and pushed
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20: dailies.md's format to cl-albo1, msg 178
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20: scenarios skipped in 3 of 4 sets, a maintenance slice; to cl-albo1, msg 173
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20: the format check's verdict in green or red; given so from check-ops1-32; to cl-albo1 for P31, msg 172
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: devalbo 2026-12-20: version updates are ops' duty; words for my soul to cl-albo1, msg 177
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: land-ops1-18, set-ops1-10, push-ops1-16 pasted 2026-12-15 12:33: slice-003a3 on main at e0763d2, landed-on-main, pushed with records 8c22b46; msgs 93 and 94
+- reads-nothing: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md: review-ops1-6 pasted 2026-12-15: both reviewers' worktrees at e937bb1
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-2.md: cl-ops1 → cl-albo1 @ Dec 12 16:35:19 UTC [msg 2, re cl-albo1 msg 51]:
+- no-box-here: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-7.md: cl-ops1 → clanker-1 @ Dec 12 16:51:21 UTC [msg 7, re clanker-1 msg 5]:
+- target-not-found: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-9.md: cl-ops1 → cl-albo1 @ Dec 12 17:07:07 UTC [msg 9, re cl-albo1 msg 53]:
+
+## Waiting
+
+None.
+
+## Differences
+
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-1.md (5035d17c15fe15130efee2a2a25ee1817fe946dc as written, 2d8da2246872be56ed36eb20e66978993ad8a20f rendered)
+- superseded-by-added: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-10.md (1ae0d7896474782e639d32f436c7d7f8cf6ca3cb as written, 28234d6812b56d54e5e66aa9cc48b21069b6298f rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-101.md (f009b773c0f69055cf01327d77bb7c4a9b8e72b7 as written, 6c597973eb1c2d3b2958c785e17b28c145b2ea3b rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-104.md (6e4b71f8ca2d6291d971a321f94210da45d3b036 as written, 5b0fc5674415b453729d9f9595321010fcccadac rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-104.md (6e4b71f8ca2d6291d971a321f94210da45d3b036 as written, 5b0fc5674415b453729d9f9595321010fcccadac rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-106.md (fea5d90fe1ac02a9eafb96fb946e11cf12994b4c as written, 7cae9c55868dc56fbece0685a39334fcf35ce2b2 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-106.md (fea5d90fe1ac02a9eafb96fb946e11cf12994b4c as written, 7cae9c55868dc56fbece0685a39334fcf35ce2b2 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-109.md (8d8c3c7c4aca3ffebd032965ad19cef8df4098e0 as written, 69ee7409ada1f64777c4128efe3d59cb26c70c22 rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-11.md (6f295d53fac0d4b578ca8e00d98857231dce373d as written, fe3ba12c3582546f110f62994e73437feb5bf993 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-11.md (20727f2a0ef3f061003001826dda629265e139c6 as written, 8999f3854a4109532a5055ca9cfcb4c78d1652ab rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-111.md (d6ddc5e2ead61366ce340d8c58b77be6598747f6 as written, fb468aec94500380fbb7b44bade4d2ddfd1eb6a3 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-113.md (14d39b01eb27db013eb7af4d003ce1c6bfda8dcb as written, 08675e26455ec47b6bca974c039c561518d5a3a7 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-113.md (14d39b01eb27db013eb7af4d003ce1c6bfda8dcb as written, 08675e26455ec47b6bca974c039c561518d5a3a7 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-113.md (14d39b01eb27db013eb7af4d003ce1c6bfda8dcb as written, 08675e26455ec47b6bca974c039c561518d5a3a7 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-114.md (b43062e9d91fcd99e1c0041cda249d269efefa18 as written, 5766d629c0f84342cd148c9cd08dda77df613f88 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-115.md (a86e9193f253a8c1e17819979374bfbd7fea6e30 as written, eea552605aa784f21382a3dbb283ba8cf6231500 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-115.md (a86e9193f253a8c1e17819979374bfbd7fea6e30 as written, eea552605aa784f21382a3dbb283ba8cf6231500 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-116.md (7cf905b9d74d1f5848e22e1b53269faf8475d151 as written, 504da6c007936f72952c47c168ec9ce33f5e837a rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-12.md (d15a73de520b4e3123052c4bc0617c91a3e71d25 as written, 9131d6125d005fe917c4af25a89c5ba1a001de41 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-12.md (71fcf4010fdec1ba7dbd128d5216831fd950f79a as written, 2f858b8b1aec1d6567832e5abc8d7ff25ef4e567 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-123.md (9200806a7d0d5b1beb84655a57db02385195dbce as written, cf7051b23873f80699d8fc9a1e587c69ae166bb5 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-125.md (2c98f943ffd111521d193e9c9f25a3c4c4716cf4 as written, 6e089862f53c08d56c529f90f679c3ddfe6885e4 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-126.md (7c03aad49a8edefd02bb738460b61f3afa3e0c34 as written, d4dd9bbae27760fd03a0c8a341b2b89cabc3af47 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-126.md (7c03aad49a8edefd02bb738460b61f3afa3e0c34 as written, d4dd9bbae27760fd03a0c8a341b2b89cabc3af47 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-127.md (51e7896b2cb353d30c417c912e2dbaa51a37292c as written, 827e56a6e527023da8d1a40d7989622c4b44b5cc rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-127.md (51e7896b2cb353d30c417c912e2dbaa51a37292c as written, 827e56a6e527023da8d1a40d7989622c4b44b5cc rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-127.md (51e7896b2cb353d30c417c912e2dbaa51a37292c as written, 827e56a6e527023da8d1a40d7989622c4b44b5cc rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-128.md (44da74d5ed7c45655209b1319349489a59272ef7 as written, c0fa2b11415e9b18ec136ab60df781f362d9de39 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-129.md (e22c808cada6b1f7e9e87edffa1b528f70d55ee2 as written, 4f6eaefd77df46a6f89c01b96ee78e49a8dffb0c rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-129.md (e22c808cada6b1f7e9e87edffa1b528f70d55ee2 as written, 4f6eaefd77df46a6f89c01b96ee78e49a8dffb0c rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-13.md (5e62c502a91ef7caed9aab7b1d0d1ae9b33d5a70 as written, 895b0be8587cdff18cec8b39d1f9d65c645a97ba rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-130.md (fac5e36e6273772c123aa020741c0ee4ae7dad47 as written, d68245da5bca0362d7246b51556b439f3132a852 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-131.md (cc7bd1724a57a14ae6488d54c60cd541a321b60e as written, ead09dfb7d9cb45807e3e3068a1809eebd041026 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-133.md (75c917dbb50960d15eda56711eda02c9e5172d17 as written, 55463492694ab3cba08f5c335ae6443963a499cf rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-134.md (8718e4ff6a750e3896d4a22bf9a52a7f79669810 as written, 3a3222eef9337704be26ef204daf99b549269459 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-134.md (8718e4ff6a750e3896d4a22bf9a52a7f79669810 as written, 3a3222eef9337704be26ef204daf99b549269459 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-135.md (7b14469f0c24266de1aa83238e96e86e6bc113a2 as written, 628558ced6743d424b0093fd2b18fb53452d48df rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-135.md (7b14469f0c24266de1aa83238e96e86e6bc113a2 as written, 628558ced6743d424b0093fd2b18fb53452d48df rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-136.md (74adb8877b17dbfdb2ec7241ba52d4134c9c8692 as written, 5577658913ca766df69cf2627d0dbe31eecb723f rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-138.md (75468be660e36b9f782a90dd3c7b0a7721e6419f as written, ac423f80617b7a2730694cf292e59dc76f6a98db rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-14.md (076a052a13fe942152b61a22e482fc9d32894669 as written, e2ed5aa33c392bd2f69333268f4af94367fd25c3 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-140.md (7b7fda655112bbb9d0d5a147adebed04b3f65e42 as written, a922c187c4be430e6ebea1055e8314c25868ce3f rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-145.md (36cbec0c1ed0dc019b9615abe3d4f8aa150322cb as written, 412fac252fb016d82e006efdfd92f9cb89bb38a0 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-145.md (36cbec0c1ed0dc019b9615abe3d4f8aa150322cb as written, 412fac252fb016d82e006efdfd92f9cb89bb38a0 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-146.md (1dd14301aa33268fa4fbeaf87f96e12b2375c558 as written, 5fd44165e7876edf1735dbf544a36ffbb781158f rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-146.md (1dd14301aa33268fa4fbeaf87f96e12b2375c558 as written, 5fd44165e7876edf1735dbf544a36ffbb781158f rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-148.md (37bc3392d255acd68b9c56a08da4d6589585e491 as written, 56732a67627cc29ca2ae3e373c904abd8488d9ec rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-148.md (37bc3392d255acd68b9c56a08da4d6589585e491 as written, 56732a67627cc29ca2ae3e373c904abd8488d9ec rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-149.md (8057460911fd088b966bcae5a6c15350184a50f3 as written, 53d82cbdad7b6b2ff9e1a07f5a850d42804f6f73 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-15.md (d6277f704fcd2b525ebad259c3c1511adf69bcb3 as written, ad8bc33161766e4af978d6ea0596678aeee34166 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-150.md (eb5d6e22b4587639bcbff1812891b328e107136e as written, 946fefd55546556fec387d0e186f8fed45ec59b4 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-150.md (eb5d6e22b4587639bcbff1812891b328e107136e as written, 946fefd55546556fec387d0e186f8fed45ec59b4 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-152.md (b20093d12a938c077cf59cdb1467dcb4355383bb as written, 870493671857033ac6bf0ec279c75df45fba3d72 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-154.md (42b3e1366b66c3992e7e6383ed4aa57d1be03f5a as written, d89d1e9ed08658dbcd6e933dd984a90f34fb6046 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-154.md (42b3e1366b66c3992e7e6383ed4aa57d1be03f5a as written, d89d1e9ed08658dbcd6e933dd984a90f34fb6046 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-156.md (3fa913f2ee1c22a7a3f019a4ddf7b5519531b766 as written, 1da195bd66d6fb7124e9cf99c5c44f0a946e04ac rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-156.md (3fa913f2ee1c22a7a3f019a4ddf7b5519531b766 as written, 1da195bd66d6fb7124e9cf99c5c44f0a946e04ac rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-157.md (d64741f7dc049f8c54b6ddabe6f4d0296e81d2b2 as written, 78cbe20d8a0361e90f1502490df3a074f1d5121e rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-157.md (d64741f7dc049f8c54b6ddabe6f4d0296e81d2b2 as written, 78cbe20d8a0361e90f1502490df3a074f1d5121e rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-157.md (d64741f7dc049f8c54b6ddabe6f4d0296e81d2b2 as written, 78cbe20d8a0361e90f1502490df3a074f1d5121e rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-16.md (efde0ba735e255e4e36b5e60551fa925c01dd6e5 as written, 3d8c685d02b758e59a352d9aefb88075c735e376 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-160.md (8b729fd4dfcb200e921d690998751763edaa053e as written, 7f9215f93c3edbba8060cb15b73721741664a46f rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-162.md (cb401c2b1e0c282ac4fa335d756174ccc7826af6 as written, f66883c867a72d2bfc5a6203a576519a2137b33b rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-163.md (7562fab6fc54f35ab8c961f3551af8452a5f0f63 as written, 826daef0631d1c73992350efa1b4d54b8074cf7b rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-166.md (532dcc5c55efaa82f44e1b579977d10af65523ae as written, 4c751e333ec1553b85d32e0f9cf040c3ee896462 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-168.md (e804b2f33dc116a7a03eea7674907854ac8008f2 as written, b1fb10bb8198d2919c679788d0edef58e1121d05 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-168.md (e804b2f33dc116a7a03eea7674907854ac8008f2 as written, b1fb10bb8198d2919c679788d0edef58e1121d05 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-168.md (e804b2f33dc116a7a03eea7674907854ac8008f2 as written, b1fb10bb8198d2919c679788d0edef58e1121d05 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-169.md (4caabe9b6ee39ecb3d0da4c0a2ddb47c3a5f7b05 as written, 2fd185a29619bcdda9c784e7951927a9396c9f37 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-17.md (9f270cc1afe918ab35787d60e739d0230bb9af80 as written, f2be460f462ea0a62b5e60a3e4edad351219a16f rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-170.md (e4a70ab04b9c9767e12b9c741ffe19d1552aac88 as written, 17d9dc3cd5392e4aa79fa89fd959677be5fc4cda rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-170.md (e4a70ab04b9c9767e12b9c741ffe19d1552aac88 as written, 17d9dc3cd5392e4aa79fa89fd959677be5fc4cda rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-174.md (21329067fba5d38dcb90a340fe24c8524794fabd as written, 91fde58cd23950cac15e32b1b1e62faa493fa753 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-174.md (21329067fba5d38dcb90a340fe24c8524794fabd as written, 91fde58cd23950cac15e32b1b1e62faa493fa753 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-176.md (c3e1662901e4420cdbac65cb0db5e4fe055f87c7 as written, 37fdc71f1c6286b5fc0ee4daefcaab86327a9f45 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-179.md (3d40d316b74d34e7d0656ac8accfb6cc8acfbbf2 as written, 488edbda2e809d27e698efe53fbe1af676c9cbf3 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-18.md (f8d6ba6bc52b47eb58124e2e934d9113284969c9 as written, b72ed90d4a052d1bf40a9e2f6e18f9ee4c3a9257 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-187.md (185eb0bfffff17869f10e2ea1662ca74f98edc33 as written, 9f3567a1176f416de8442ce0e8d15be5f86190db rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-188.md (c825baf7a034e19de62517911b9a5d2f24cb278b as written, 496809733018934a084a1a4faab8402dd306b313 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-188.md (c825baf7a034e19de62517911b9a5d2f24cb278b as written, 496809733018934a084a1a4faab8402dd306b313 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-188.md (c825baf7a034e19de62517911b9a5d2f24cb278b as written, 496809733018934a084a1a4faab8402dd306b313 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-189.md (6478c688e5f527faa5d5cfd3362b67c7518a2fff as written, 61e0bfdf0a719b05bfd4e734a6c036669bf5e801 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-19.md (2a850dd39f17318015726ebcc54d6a4f3a9dfcdf as written, edaed80134d9adcb50cc18a094cdb38f5e60c8f8 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-193.md (b6d8906d8511c08a54746e299a7b73d72b448f5e as written, ca446a67cf8dc01ceb291a8cb6ed1847438db3cf rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-194.md (7695abfef6458fcdb04094ccb8e10e8eeee1663a as written, d3032c6eff996d9ea672ebc77cddc956afd476a3 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-195.md (73e2ccea328900b7682b068c4e0f06155bd96eef as written, aeba95e80f5b8dd46323f64f87efdab66fe67d6d rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-196.md (1faa7a9058b7df4276d0f3c3cf1207f86cc2b333 as written, 153bf198e34dc0379643e8a70c1a4046979327c5 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-196.md (1faa7a9058b7df4276d0f3c3cf1207f86cc2b333 as written, 153bf198e34dc0379643e8a70c1a4046979327c5 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-196.md (1faa7a9058b7df4276d0f3c3cf1207f86cc2b333 as written, 153bf198e34dc0379643e8a70c1a4046979327c5 rendered)
+- header-note-in-report: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-197.md (126712bc880797811467d5fb8c3c75c085c7e611 as written, 4f5ab16535179c970e48bd3c9a32a04a8e1f930b rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-198.md (984f38c76701be3b18b726cea3de5415ce4643e6 as written, 6c5eaaa2840fb1bf57f940063ee757d626e52024 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-199.md (474bfb0c2f691d04d6f08a8e1c66f816a0ada919 as written, af5c21df6d3f305941dd94f0679e18295cd58188 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-2.md (ef12e22184d9f9bae5830fc7cc0b572bcbd3ca05 as written, e08ec5066d384566a5352c04ed04e0bcbf843915 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-20.md (2f9fce5b2d95810dfb8841a1839aa0681ae29b77 as written, 099630e7ff3e76b8998c385dfe0e922bcf75c531 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-201.md (82bb27b26555c3173c6178825070ffef960f0f02 as written, ed72353a958295c2865619a8c91a5315f9350b5d rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-203.md (27a5e954a2f273faf69154cf954ea4cbd0b15169 as written, bac32072bcdbec936c00c715d36e65209c436423 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-208.md (7ae610a1a4a2b0d4ea4d5e3d61394e6ffbd58f17 as written, 7994e69d70a377d8db1bc816d95f58bf8c6b3ef0 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-21.md (c343efe8f20e4c9ba5b038da0f46d46806be8046 as written, 6f1aec424d6ffa8cae4fb429cf3fd1ec5274d86a rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-212.md (d3c7e071b2bb6f8259666a3d5ef67f96b739e2e1 as written, 072456b47292f6ca2a74c5547e07b97c345469b9 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-213.md (68eb39f387753ae0044eb5623677b72b21cc973a as written, 9764fa3f60786cc7a152b8fc93c0457d344ae7a9 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-214.md (e4a6d907c6fa7f0bbabef0212d5f223a9ddf2b0b as written, a287494fa88c7cbac03d2a5a3838601a4a65e528 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-217.md (677cb00f3707329d578fa08d5dbe9d287001a545 as written, c98de449276e2c3fcadbd3d7216d0f0590966a19 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-217.md (677cb00f3707329d578fa08d5dbe9d287001a545 as written, c98de449276e2c3fcadbd3d7216d0f0590966a19 rendered)
+- header-rewrapped: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-218.md (98b81c1d5c7399022908898b31066172cf846108 as written, 8f041e5c2f43eea806d5855ece47af0d6f949bb7 rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-218.md (98b81c1d5c7399022908898b31066172cf846108 as written, 8f041e5c2f43eea806d5855ece47af0d6f949bb7 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-218.md (98b81c1d5c7399022908898b31066172cf846108 as written, 8f041e5c2f43eea806d5855ece47af0d6f949bb7 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-218.md (98b81c1d5c7399022908898b31066172cf846108 as written, 8f041e5c2f43eea806d5855ece47af0d6f949bb7 rendered)
+- header-rewrapped: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-219.md (e78063f5c9e65a806c848c63eef11e9ed9de9221 as written, 2527ab0cd6299515718a1a1bd06fa9e4d698e6ca rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-219.md (e78063f5c9e65a806c848c63eef11e9ed9de9221 as written, 2527ab0cd6299515718a1a1bd06fa9e4d698e6ca rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-219.md (e78063f5c9e65a806c848c63eef11e9ed9de9221 as written, 2527ab0cd6299515718a1a1bd06fa9e4d698e6ca rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-219.md (e78063f5c9e65a806c848c63eef11e9ed9de9221 as written, 2527ab0cd6299515718a1a1bd06fa9e4d698e6ca rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-22.md (f8f31324b0234afbec1eff113aa5b06b2d3e9b13 as written, f3b08d53f0762bad5d44d414af4b7df79be6d31c rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-220.md (01ad14045bda1e3d4fac8fc36e845266e2eb4867 as written, 0bca88053bd16dcbad4152ad64c81414c363ed4d rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-220.md (01ad14045bda1e3d4fac8fc36e845266e2eb4867 as written, 0bca88053bd16dcbad4152ad64c81414c363ed4d rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-221.md (74bee03596b35d080de32ccd0ed788a79ddcf72f as written, d972aad08ef948efb19532626a94303c355b60fe rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-221.md (74bee03596b35d080de32ccd0ed788a79ddcf72f as written, d972aad08ef948efb19532626a94303c355b60fe rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-221.md (74bee03596b35d080de32ccd0ed788a79ddcf72f as written, d972aad08ef948efb19532626a94303c355b60fe rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-222.md (4102addf38f3a1cbdc2230ecca098096ab0e3cce as written, 13de4e146b25c0e608fe15284d0c2e4ef64bd6c0 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-223.md (334b1c609e364c4afbdfa05575affe3648b43164 as written, 667ac0b5f90358f59b11c59c8374fa6f70e405b4 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-223.md (334b1c609e364c4afbdfa05575affe3648b43164 as written, 667ac0b5f90358f59b11c59c8374fa6f70e405b4 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-225.md (6ad73af3fa89b07fcd61e8f5918cab029f578682 as written, 17a8f1329a3547a9a3a52e22c87a1c915124730e rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-225.md (6ad73af3fa89b07fcd61e8f5918cab029f578682 as written, 17a8f1329a3547a9a3a52e22c87a1c915124730e rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-226.md (f4fea8b19a495239e9a5f3fc378958eb0068cb5f as written, 32f5480519b315bfbf46f24f177f926eb7a2e615 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-226.md (f4fea8b19a495239e9a5f3fc378958eb0068cb5f as written, 32f5480519b315bfbf46f24f177f926eb7a2e615 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-227.md (673bd587b3271d948c1a6061f39c5d4ec370d809 as written, e14a966976d2449d01ccc2c306c6226c6c128fc7 rendered)
+- header-rewrapped: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-228.md (2d51f84b35879c7bc6ed277d36a822b11fa7b645 as written, 27993ae8466c4e38f2fa7b51a7f357f2fbf7f15e rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-228.md (2d51f84b35879c7bc6ed277d36a822b11fa7b645 as written, 27993ae8466c4e38f2fa7b51a7f357f2fbf7f15e rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-229.md (333acbbc77c9c718cab8800cad16631f29eb31a2 as written, b050fc154381f42883db2a0b6c0155e87c1ce28d rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-229.md (333acbbc77c9c718cab8800cad16631f29eb31a2 as written, b050fc154381f42883db2a0b6c0155e87c1ce28d rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-23.md (70355ab24fb6771b55d005212b30dd1763be21e6 as written, d844903c4e12c09c34be39749bc7c8d76a5cee68 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-230.md (b77a257dc2853fb6952bbffb1fe2a4197a781c9a as written, c744b41633ab9869709a875561e335b35119e3ee rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-230.md (b77a257dc2853fb6952bbffb1fe2a4197a781c9a as written, c744b41633ab9869709a875561e335b35119e3ee rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-230.md (b77a257dc2853fb6952bbffb1fe2a4197a781c9a as written, c744b41633ab9869709a875561e335b35119e3ee rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-231.md (7498533fdee311a4b6eaf3b090abfb20a6822f1b as written, 8ceada432ab88c9cbb644c0cf42e1f2b032058a9 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-231.md (7498533fdee311a4b6eaf3b090abfb20a6822f1b as written, 8ceada432ab88c9cbb644c0cf42e1f2b032058a9 rendered)
+- header-rewrapped: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-232.md (a9a9e62ac0fafa27dd1f31fce3ca4c17d4807680 as written, c4524c669b865c90ff951ac329c3c76abf9c62fd rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-232.md (a9a9e62ac0fafa27dd1f31fce3ca4c17d4807680 as written, c4524c669b865c90ff951ac329c3c76abf9c62fd rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-232.md (a9a9e62ac0fafa27dd1f31fce3ca4c17d4807680 as written, c4524c669b865c90ff951ac329c3c76abf9c62fd rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-232.md (a9a9e62ac0fafa27dd1f31fce3ca4c17d4807680 as written, c4524c669b865c90ff951ac329c3c76abf9c62fd rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-233.md (d9b26cb1212323b73b50c7ad5e3db3fe5f3df4e6 as written, ae4ad1011f4588d863e0cac95b990c520ff42115 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-233.md (d9b26cb1212323b73b50c7ad5e3db3fe5f3df4e6 as written, ae4ad1011f4588d863e0cac95b990c520ff42115 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-24.md (803d54343bf929c06bed7ffa610dc5ca2705b316 as written, 9b1e1c002eb1819befcc2163de53ee69944c0eab rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-3.md (dc96594febd6e90af0a125b27b281c90db344307 as written, 4b3047c7399b6937a26c3347ad021c656d19ea76 rendered)
+- superseded-by-added: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-33.md (27cd1e510439ebde4ce218bec84f950bc095f166 as written, b8ff1c9bfa40d9526f087881b10729eee46721a1 rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-34.md (b8c150352208b809bafe48a935a342c7d680ae23 as written, a574eb9de285581f11b697d9453326814119fe8b rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-4.md (9a563fe4df981aff22993ebc265f5903dce9487e as written, e7d54bf26bd62a9f8322add615c8a3767374cc04 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-44.md (c57170db1b1a5f0fba51c8f8f5dc51ca39f46f79 as written, 5dbbb0e1eb57d68f4a57aa7b79770946d778c8c8 rendered)
+- superseded-by-added: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-47.md (c82924c1fdc523d9511670632570a75cecc50e06 as written, 852ef7e624f645cfb72e52aa3708f1e1b296f09f rendered)
+- superseded-by-added: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-48.md (95bbddde8fc3babbca94be3f6fae83a32f996fed as written, c3c3611cc1998a09fa61d8e859070880e24b93b3 rendered)
+- relation-word-stored: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-49.md (709987d42edb780d2a71e59b63f93b4db0431ada as written, 85db31e3b88ad18cb8cecdd65ec29f9ddf91cfe2 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-49.md (709987d42edb780d2a71e59b63f93b4db0431ada as written, 85db31e3b88ad18cb8cecdd65ec29f9ddf91cfe2 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-5.md (7b6df5a95a5e090afbbea6ed0eef7ad61d6c9e19 as written, 24d19dd35067bd10e1dfd871182ba1722cfa08d4 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-51.md (981e0f5774cf7a3fc5abbce65b4fffebb8dcce49 as written, 16c77b1e51ecf07528e47c2c89a91fa7b803ad51 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-56.md (ad101785e3a479c8073ba318f288b0689dcfe104 as written, 7e69fffd61dbfc57bd4668d09be49993ac0c79e2 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-57.md (3ce411694d4adab92bfac2c5aa8cdafd00fecbf9 as written, d191ab19736645f6b815630a2f601ca1e27d849e rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-59.md (1d0f08b6631cde80a011af4f8b8560e0f99809fd as written, 3ede969e275bfff6281d52fa538d808ac9d55511 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-6.md (037302c2f80519e7f0a2392ad1d47afe09c7f60d as written, 4103ba77b05847e58d33baac3c5adf4464dfb90b rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-60.md (dd4852cfba129511c1eeab6124338a117c605470 as written, 6507bac2f0aabd80045a41d072917debbb2a8ca1 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-61.md (72d52451d9c528d565455a1f46cb8623147bc75c as written, 46351bb920cb2114cd0c977008c3f1629d1f3f2a rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-64.md (d3e31957f680eba904000eaed02b1144b62a71f0 as written, 4e17d12a3dc70829c1415a214e46b19d3dfdadd2 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-65.md (692eabff71ad82ece123061b8bc31a60d8553da9 as written, fa7ceb0b4ae1d3a076588c456587c8a007d1dc9a rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-66.md (2cc0c1ff50d94e7e5ff4bd838468b7d085448c6f as written, 5a573695a61cd849214d667ad5ab3fad7158c7ee rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-67.md (daae8f4a8b3ae38cd4ec184d876cc2d8dd2da143 as written, cfec208e9b803a1a948277052d43b71cb26f33ca rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-7.md (17681d22200a813cd40fbdc077031f37d104d6e1 as written, ed55a35c9054d24d144eb73d8161ae5b1cae61af rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-70.md (3cbf28a4cf53324180db585a743bea5de210a93e as written, a4ef3296219553a3377b9adff17af00363855fdf rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-72.md (1afd10a392a26702050d7dc5ba08fd09eb5772db as written, b4048e6ab955cf79081e684921458c8d3364b3e1 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-73.md (c0d9fea04066a121ec60f00f8f108ed47322952b as written, 302e875dde4435e6ad6b6a5eb0b63ba474e70bfc rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-74.md (7156c5cbda82dc7c028ddb0249c80bb7be8c8515 as written, 269cd3d3b8970b06f099aeb69079081388457ec1 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-74.md (7156c5cbda82dc7c028ddb0249c80bb7be8c8515 as written, 269cd3d3b8970b06f099aeb69079081388457ec1 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-74.md (7156c5cbda82dc7c028ddb0249c80bb7be8c8515 as written, 269cd3d3b8970b06f099aeb69079081388457ec1 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-76.md (71b7d8ffd5584ab872ff5c0170bf9922c3be9b4e as written, 317a5f4032594fcf7c3ecb4a8e691634c4532b11 rendered)
+- whitespace: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-8.md (08e595b443b861a4d47f8d3ec44184995310cdcf as written, 27c6f8c8f42bfe315639d353b9d8cc09cb5d8664 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-83.md (d92ae118c2c8a18724c745ff1c1d6e194ebf7871 as written, 6940715f9575f26474872ac05fb6eca054ccfcdf rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-84.md (06c804a5b78f2e0535a225f1c851564fa20ec377 as written, c46dee0bd69abba685eeab85212f35e123e2842d rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-88.md (e5bd1534d0890ec07a7ed54a89c0d912cf44374b as written, 3035bb1275f2fd2cd5b67d51a3fb5273a3869e1e rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-90.md (812b05402fe4e7d172efcdd5f9c0be9afd9843a7 as written, 85fcb7243f34d72efe60c74c7fb1ce1a4ecb4cd3 rendered)
+- relations-in-row-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-90.md (812b05402fe4e7d172efcdd5f9c0be9afd9843a7 as written, 85fcb7243f34d72efe60c74c7fb1ce1a4ecb4cd3 rendered)
+- targets-spelled-out: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-92.md (a3ddfda004af045923ad316c4762fc7bf3f9e6de as written, 6d5515c271002ef997fe093c19626b5689b59b37 rendered)
+- to-in-byte-order: docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-93.md (7273acbfd8edeaa0cbbc9cc8861ea9ccc44ec3b7 as written, 33d9f0cc764ee53306793145e59c30935b1bc7ff rendered)
+
+## Unmapped, each to be accepted by name
+
+None.

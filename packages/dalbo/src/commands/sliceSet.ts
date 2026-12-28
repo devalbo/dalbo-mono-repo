@@ -1,7 +1,8 @@
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
 import {
+  type FilePath,
   type Agent,
   canMove,
   holdsState,
@@ -9,19 +10,17 @@ import {
   type Note,
   type SliceId,
   type SliceState,
-} from "../facts/sliceSchema.ts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
-import {
   agentNameSchema,
   noteFreeTextSchema,
-  sliceStateSchema as kindStateSchema,
+  sliceStateWordSchema,
   type Timestamp,
-} from "../facts/kinds/brands.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
-import { type SomeFacts, type SomeSigned, signAndMaybeWrite } from "./signing.ts";
-import { addedIds, factsIn } from "./sliceAdd.ts";
-import { parentOf } from "./sliceIds.ts";
-import { stateOf } from "./sliceView.ts";
+  type RepoId,
+  parentOf,
+} from "dalbo-facts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
+import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
+import type { SomeFacts, SomeSigned } from "./signing.ts";
+import { addedIds, SLICE_KINDS, sliceFactsIn, type SliceKind, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { optionNamed, suggested } from "../catalog/said.ts";
 
@@ -92,40 +91,35 @@ const nothingWords = (noted: boolean): Message =>
 /**
  * The rows a set writes (slice-003a2a): a `sliceStateSet` for a state, a `sliceOwnerSet` for an
  * owner, both when both are given, at the same time and with the same note, in one write, so both
- * are kept or neither; null when there's neither to write.
+ * are kept or neither; null where there's neither to write.
  */
 const rowsOf = (
   { slice, state, owner, note }: SetAsked,
-  { at, repoId }: { readonly at: Timestamp; readonly repoId: RepoId },
-): SomeFacts | null => {
-  const of = { repoId, atTime: at, sliceId: slice };
+  repoId: RepoId,
+): ((at: Timestamp) => SomeFacts) | null => {
   const said = note === null ? null : noteFreeTextSchema.parse(note);
-  const stateRow =
-    state === null
-      ? []
-      : [
-          {
-            type: "sliceStateSet",
-            ...of,
-            sliceState: kindStateSchema.parse(state),
-            stateReason: null,
-            atCommit: null,
-            note: said,
-          } as const,
-        ];
-  const ownerRow =
-    owner === null
-      ? []
-      : [
-          {
-            type: "sliceOwnerSet",
-            ...of,
-            sliceOwner: agentNameSchema.parse(owner),
-            note: said,
-          } as const,
-        ];
-  const [first, ...rest] = [...stateRow, ...ownerRow];
-  return first === undefined ? null : [first, ...rest];
+  const stateRow = (word: SliceState, at: Timestamp): SomeFacts[0] => ({
+    type: "sliceStateSet",
+    repoId,
+    atTime: at,
+    sliceId: slice,
+    sliceState: sliceStateWordSchema.parse(word),
+    stateReason: null,
+    atCommit: null,
+    note: said,
+  });
+  const ownerRow = (agent: Agent, at: Timestamp): SomeFacts[0] => ({
+    type: "sliceOwnerSet",
+    repoId,
+    atTime: at,
+    sliceId: slice,
+    sliceOwner: agentNameSchema.parse(agent),
+    note: said,
+  });
+  if (state === null) return owner === null ? null : (at) => [ownerRow(owner, at)];
+  return owner === null
+    ? (at) => [stateRow(state, at)]
+    : (at) => [stateRow(state, at), ownerRow(owner, at)];
 };
 
 /**
@@ -144,36 +138,38 @@ export const updateSlice = async (
   if (asked.state === null && asked.owner === null) {
     return failed("NOTHING_TO_SET", nothingWords(asked.note !== null));
   }
-  const done = await signAndMaybeWrite<Omit<SetDone, "signed">>(
+  const done = await settleAndWrite<SliceKind, Omit<SetDone, "signed">>(
     ctx,
-    from,
-    args,
-    async ({ at, asMe, repoId, store }) => {
-      const facts = await factsIn(store, repoId);
-      if (!addedIds(facts).has(asked.slice)) {
-        return failed(
-          "SLICE_NOT_FOUND",
-          message`no slice ${value(asked.slice)}${lineBreak()}add it before setting it`,
-        );
-      }
-      const now = stateOf(facts, asked.slice);
-      const state = stateToWrite(asked, now);
-      if (!state.success) {
-        return state;
-      }
-      const already = asked.state !== null && state.data === null ? now : null;
-      const extra = {
-        already,
-        warning: state.data === null ? null : smellOf(asked.slice, now, state.data, asMe),
-      };
-      const rows = rowsOf({ ...asked, state: state.data }, { at, repoId });
-      if (rows === null && asked.note !== null) {
-        return failed(
-          "NOTHING_TO_SET",
-          message`${value(asked.slice)} is ${value(String(now))} already, and a note goes on a state or an owner set${lineBreak()}give the note with ${optionNamed("owner")}, or with the move it's about`,
-        );
-      }
-      return succeeded({ facts: rows, extra });
+    { from, args },
+    {
+      kinds: SLICE_KINDS,
+      settle: ({ rows, who: { asMe, repoId } }) => {
+        const facts = sliceFactsIn(rows, repoId);
+        if (!addedIds(facts).has(asked.slice)) {
+          return failed(
+            "SLICE_NOT_FOUND",
+            message`no slice ${value(asked.slice)}${lineBreak()}add it before setting it`,
+          );
+        }
+        const now = stateOf(facts, asked.slice);
+        const state = stateToWrite(asked, now);
+        if (!state.success) {
+          return state;
+        }
+        const already = asked.state !== null && state.data === null ? now : null;
+        const extra = {
+          already,
+          warning: state.data === null ? null : smellOf(asked.slice, now, state.data, asMe),
+        };
+        const factsAt = rowsOf({ ...asked, state: state.data }, repoId);
+        if (factsAt === null && asked.note !== null) {
+          return failed(
+            "NOTHING_TO_SET",
+            message`${value(asked.slice)} is ${value(String(now))} already, and a note goes on a state or an owner set${lineBreak()}give the note with ${optionNamed("owner")}, or with the move it's about`,
+          );
+        }
+        return succeeded({ factsAt, extra });
+      },
     },
   );
   return done.success ? succeeded({ signed: done.data.signed, ...done.data.extra }) : done;

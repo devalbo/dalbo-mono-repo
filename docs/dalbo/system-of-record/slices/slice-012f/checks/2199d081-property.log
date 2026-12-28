@@ -1,0 +1,199 @@
+▮▮▮▮ dalbo:exclusions (42595264)
+▮▮▮▮ brands:exclusions (1ef7917c)
+▮▮▮▮ brands:typecheck (cached, 10c093ab)
+▮▮▮▮ brands:lint (2c69e099)
+▮▮▮▮ vitest-preset:lint (7f136b05)
+▮▮▮▮ limits:lint (70e440cc)
+▮▮▮▮ brands:coverage (7d3ce127)
+▮▮▮▮ dalbo:typecheck (1fe1b944)
+▮▮▮▮ dalbo:lint (8163bb37)
+▮▮▮▮ vitest-preset:typecheck (b891d469)
+▮▮▮▮ dalbo:exclusions (357ms, 42595264)
+▮▮▮▮ brands:exclusions (359ms, 1ef7917c)
+▮▮▮▮ root:secrets-scan (bbfd8181)
+▮▮▮▮ limits:typecheck (cached, 4b373555)
+▮▮▮▮ dalbo:seams (6a5fceda)
+▮▮▮▮ vitest-preset:coverage (070c7280)
+▮▮▮▮ limits:coverage (27e9bd42)
+▮▮▮▮ brands:lint (698ms, 2c69e099)
+▮▮▮▮ dalbo:scenarios (e7086fcd)
+▮▮▮▮ dalbo:coverage (7055b7c0)
+▮▮▮▮ dalbo:integration (139ec6ef)
+▮▮▮▮ vitest-preset:typecheck (373ms, b891d469)
+▮▮▮▮ limits:lint (709ms, 70e440cc)
+▮▮▮▮ vitest-preset:exclusions (23515728)
+▮▮▮▮ vitest-preset:lint (741ms, 7f136b05)
+▮▮▮▮ dalbo:property (fffe95a8)
+▮▮▮▮ limits:exclusions (c0e3400f)
+▮▮▮▮ root:format (bbd512c7)
+▮▮▮▮ root:format (175ms, bbd512c7)
+▮▮▮▮ limits:exclusions (471ms, c0e3400f)
+▮▮▮▮ root:limits (6cacfce2)
+▮▮▮▮ vitest-preset:exclusions (609ms, 23515728)
+▮▮▮▮ root:sizes (a05209a1)
+▮▮▮▮ dalbo:typecheck (1s 368ms, 1fe1b944)
+          dalbo:property | 
+          dalbo:property |  RUN  v5.1.2 /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-ops1-012fr/packages/dalbo
+          dalbo:property | 
+▮▮▮▮ root:sizes (516ms, a05209a1)
+▮▮▮▮ root:limits (697ms, 6cacfce2)
+▮▮▮▮ brands:coverage (2s 188ms, 7d3ce127)
+▮▮▮▮ dalbo:lint (2s 544ms, 8163bb37)
+▮▮▮▮ limits:coverage (2s 74ms, 27e9bd42)
+▮▮▮▮ vitest-preset:coverage (2s 272ms, 070c7280)
+          dalbo:property |  ✓ |property| tests/property/secrets/generated.test.ts (8 tests) 135ms
+▮▮▮▮ dalbo:seams (3s 195ms, 6a5fceda)
+▮▮▮▮ root:secrets-scan (3s 605ms, bbfd8181)
+          dalbo:property |  ✓ |property| tests/property/configReadBack.test.ts (4 tests) 784ms
+          dalbo:property |    ✓ P1, a config read back as written (property) (3)
+          dalbo:property |      ✓ reads back equal each config written as init writes it, to a file 657ms
+          dalbo:property |  ✓ |property| tests/property/classifierAccounts.test.ts (1 test) 2751ms
+          dalbo:property |    ✓ P4: the classifier accounts for every old row (slice-003a2a, migration.md 2) (1)
+          dalbo:property |      ✓ every old row named in what it became; nothing made twice or from nothing 2750ms
+          dalbo:property |  ✓ |property| tests/property/resolvedReadsBack.test.ts (2 tests) 1134ms
+          dalbo:property |    ✓ resolvedToCommand reads back (slice-013a, chosen 4) (2)
+          dalbo:property |      ✓ gives slice set's options again, from its resolved form 574ms
+          dalbo:property |      ✓ gives slice add's options again, from its resolved form 559ms
+          dalbo:property |  ✓ |property| tests/property/secrets/scrubPlaces.test.ts (24 tests) 52ms
+          dalbo:property |  ✓ |property| tests/property/secrets/scrubKeeps.test.ts (3 tests) 101ms
+          dalbo:property |  ✓ |property| tests/property/secrets/scrubLeaks.test.ts (3 tests) 822ms
+          dalbo:property |    ✓ slice-012a, V2: no secret is kept (cl-rv1's property test) (3)
+          dalbo:property |      ✓ in a command's words, read or not, at any place, by scrubWords 310ms
+          dalbo:property |      ✓ in a block's line, by scrubWords 505ms
+          dalbo:property |  ✓ |property| tests/property/importRoundTrip.test.ts (3 tests) 7885ms
+          dalbo:property |    ✓ facts import, then facts export, gives back the zip (done-when 2) (3)
+          dalbo:property |      ✓ on sqlite, for every seed 3090ms
+          dalbo:property |      ✓ on evolu, for every seed 2500ms
+          dalbo:property |      ✓ on parity, for every seed 2293ms
+          dalbo:property |  ✓ |property| tests/property/jsonListsBack.test.ts (1 test) 15061ms
+          dalbo:property |    ✓ P1, a fact kept in a JSON store lists back the same (property) (1)
+          dalbo:property |      ✓ every kind, any author: the same rows under the same ids, each line canonical 14972ms
+          dalbo:property |  ✓ |property| tests/property/readerFollowsOptique.test.ts (24 tests) 16160ms
+          dalbo:property |    ✓ the reader follows Optique (slice-012b, Design 1) (24)
+          dalbo:property |      ✓ slice add: each word's part is the trace's, and both readings read back 914ms
+          dalbo:property |      ✓ slice assign: each word's part is the trace's, and both readings read back 715ms
+          dalbo:property |      ✓ slice set: each word's part is the trace's, and both readings read back 740ms
+          dalbo:property |      ✓ slice start: each word's part is the trace's, and both readings read back 896ms
+          dalbo:property |      ✓ slices: each word's part is the trace's, and both readings read back 1045ms
+          dalbo:property |      ✓ facts copy: each word's part is the trace's, and both readings read back 302ms
+          dalbo:property |      ✓ facts migrate: each word's part is the trace's, and both readings read back 592ms
+          dalbo:property |      ✓ facts export: each word's part is the trace's, and both readings read back 517ms
+          dalbo:property |      ✓ facts import: each word's part is the trace's, and both readings read back 598ms
+          dalbo:property |      ✓ pages render: each word's part is the trace's, and both readings read back 458ms
+          dalbo:property |      ✓ label: each word's part is the trace's, and both readings read back 613ms
+          dalbo:property |      ✓ sliks tx: each word's part is the trace's, and both readings read back 1477ms
+          dalbo:property |      ✓ sliks rx: each word's part is the trace's, and both readings read back 646ms
+          dalbo:property |      ✓ sliks owed: each word's part is the trace's, and both readings read back 615ms
+          dalbo:property |      ✓ sliks receipts: each word's part is the trace's, and both readings read back 800ms
+          dalbo:property |      ✓ sliks: each word's part is the trace's, and both readings read back 884ms
+          dalbo:property |      ✓ inbox: each word's part is the trace's, and both readings read back 333ms
+          dalbo:property |      ✓ status: each word's part is the trace's, and both readings read back 552ms
+          dalbo:property |      ✓ poll: each word's part is the trace's, and both readings read back 729ms
+          dalbo:property |      ✓ init: each word's part is the trace's, and both readings read back 432ms
+          dalbo:property |      ✓ relay: each word's part is the trace's, and both readings read back 489ms
+          dalbo:property |      ✓ usage: each word's part is the trace's, and both readings read back 872ms
+          dalbo:property |      ✓ cmd: each word's part is the trace's, and both readings read back 602ms
+          dalbo:property |      ✓ help: each word's part is the trace's, and both readings read back 335ms
+▮▮▮▮ dalbo:scenarios (running for 30s)
+▮▮▮▮ dalbo:integration (running for 30s)
+▮▮▮▮ dalbo:coverage (running for 30s)
+▮▮▮▮ dalbo:property (running for 30s)
+          dalbo:property |  ❯ |property| tests/property/txNumbers.test.ts (2 tests | 1 failed) 57070ms
+          dalbo:property |    ❯ TX-05: sliks tx's numbers under sends at once (slice-012d) (2)
+          dalbo:property |      ✓ on SQLite and the JSON store: each writer's numbers 1 to its count 42807ms
+          dalbo:property |      × on the trio, once: each writer's numbers 1 to its count 14248ms
+▮▮▮▮ dalbo:scenarios (running for 60s)
+▮▮▮▮ dalbo:coverage (running for 60s)
+▮▮▮▮ dalbo:integration (running for 60s)
+▮▮▮▮ dalbo:property (running for 60s)
+▮▮▮▮ dalbo:coverage (1m 4s 220ms, 7055b7c0)
+▮▮▮▮ dalbo:scenarios (running for 90s)
+▮▮▮▮ dalbo:integration (running for 90s)
+▮▮▮▮ dalbo:property (running for 90s)
+          dalbo:property | 
+          dalbo:property | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+          dalbo:property | 
+          dalbo:property |  FAIL  |property| tests/property/txNumbers.test.ts > TX-05: sliks tx's numbers under sends at once (slice-012d) > on the trio, once: each writer's numbers 1 to its count
+          dalbo:property | Error: failed at seed 1 (DALBO_SEED=1 runs it first)
+          dalbo:property |  ❯ generatedAsync ../vitest-preset/src/seeded.ts:58:13
+          dalbo:property |      56|       await check(seededRandom(seed));
+          dalbo:property |      57|     } catch (error) {
+          dalbo:property |      58|       throw new Error(`failed at seed ${seed} (DALBO_SEED=${seed} runs…
+          dalbo:property |        |             ^
+          dalbo:property |      59|         cause: error,
+          dalbo:property |      60|       });
+          dalbo:property |  ❯ tests/property/txNumbers.test.ts:137:7
+          dalbo:property | 
+          dalbo:property | Caused by: AssertionError: process 0 as cl-albo1: exit 0
+          dalbo:property | cl-albo1 → cl-rv1 @ Dec 22 13:27:04 UTC [msg 1]: process 0, send 0
+          dalbo:property |   sliks/messages/by-cl-albo1/msg-1.md on records
+          dalbo:property |   poll cl-rv1
+          dalbo:property | 
+          dalbo:property | process 0 as cl-albo1: exit 0
+          dalbo:property | cl-albo1 → cl-rv1 @ Dec 22 13:27:07 UTC [msg 2]: process 0, send 1
+          dalbo:property |   sliks/messages/by-cl-albo1/msg-2.md on records
+          dalbo:property |   poll cl-rv1
+          dalbo:property | 
+          dalbo:property | process 0 as cl-albo1: exit 0
+          dalbo:property | cl-albo1 → cl-rv1 @ Dec 22 13:27:09 UTC [msg 3]: process 0, send 2
+          dalbo:property |   sliks/messages/by-cl-albo1/msg-3.md on records
+          dalbo:property |   poll cl-rv1
+          dalbo:property | 
+          dalbo:property | process 0 as cl-albo1: exit 0
+          dalbo:property | cl-albo1 → cl-rv1 @ Dec 22 13:27:11 UTC [msg 4]: process 0, send 3
+          dalbo:property |   sliks/messages/by-cl-albo1/msg-4.md on records
+          dalbo:property |   poll cl-rv1
+          dalbo:property | 
+          dalbo:property | process 0 as cl-albo1: exit 0
+          dalbo:property | cl-albo1 → cl-rv1 @ Dec 22 13:27:13 UTC [msg 5]: process 0, send 4
+          dalbo:property |   sliks/messages/by-cl-albo1/msg-5.md on records
+          dalbo:property |   poll cl-rv1
+          dalbo:property | 
+          dalbo:property | process 1 as cl-ops1: exit 2
+          dalbo:property | dalbo: STORE_PARITY: the stores differ: slikWritten rECLvO1D isn't in evolu
+          dalbo:property |   copy what each is missing: pnpm dalbo facts copy --author cl-albo1
+          dalbo:property | 
+          dalbo:property | process 1 as cl-ops1: exit 0
+          dalbo:property | cl-ops1 → cl-rv1 @ Dec 22 13:27:06 UTC [msg 1]: process 1, send 1
+          dalbo:property |   sliks/messages/by-cl-ops1/msg-1.md on records
+          dalbo:property |   poll cl-rv1
+          dalbo:property | : expected [ { process: 1, …(3) } ] to deeply equal []
+          dalbo:property | 
+          dalbo:property | - Expected
+          dalbo:property | + Received
+          dalbo:property | 
+          dalbo:property | - []
+          dalbo:property | + [
+          dalbo:property | +   {
+          dalbo:property | +     "code": 2,
+          dalbo:property | +     "process": 1,
+          dalbo:property | +     "said": "dalbo: STORE_PARITY: the stores differ: slikWritten rECLvO1D isn't in evolu
+          dalbo:property | +   copy what each is missing: pnpm dalbo facts copy --author cl-albo1
+          dalbo:property | + ",
+          dalbo:property | +     "writer": "cl-ops1",
+          dalbo:property | +   },
+          dalbo:property | + ]
+          dalbo:property | 
+          dalbo:property |  ✓ |property| tests/property/rebuildKeepsFacts.test.ts (1 test) 109604ms
+          dalbo:property |    ✓ P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) (1)
+          dalbo:property |      ✓ every read gives the rows written, and each old store is aside, whole 109564ms
+          dalbo:property | 
+          dalbo:property |  Test Files  1 failed | 11 passed (12)
+          dalbo:property |       Tests  1 failed | 75 passed (76)
+          dalbo:property |    Start at  08:26:15
+          dalbo:property |    Duration  112.85s (tests 83%, transform 13%, import 3%, setup 1%)
+          dalbo:property | 
+          dalbo:property | JSON report written to /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-ops1-012fr/packages/dalbo/.check/numbers/property-tests.json
+          dalbo:property |  ❯ sentAtOnce tests/property/txNumbers.test.ts:116:5
+          dalbo:property |  ❯ tests/property/txNumbers.test.ts:138:9
+          dalbo:property |  ❯ generatedAsync ../vitest-preset/src/seeded.ts:56:7
+          dalbo:property |  ❯ tests/property/txNumbers.test.ts:137:7
+          dalbo:property | 
+          dalbo:property | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+          dalbo:property | 
+▮▮▮▮ dalbo:property (1m 53s 726ms, fffe95a8)
+▮▮▮▮ dalbo:integration (1m 53s 786ms, 139ec6ef)
+▮▮▮▮ dalbo:scenarios (1m 53s 798ms, e7086fcd)
+task_runner::run_failed
+  × Task dalbo:property failed to run.
+  ╰─▶ Process vitest failed: exit code 1

@@ -1,0 +1,78 @@
+{
+  "groups": {
+    "now": "This slice: slice-033",
+    "next": "The next one: slice-033a",
+    "free": "Who and what is free"
+  },
+  "places": {
+    "halves-in": ["033: both halves in", "now"],
+    "check-running": ["033: full check running", "now"],
+    "to-fix": ["033: something to fix", "now"],
+    "fixing": ["cl-vk7 fixing it", "now"],
+    "passed": ["033: to sign off", "now"],
+    "signing": ["cl-rv1 reading it", "now"],
+    "signed": ["033: signed off", "now"],
+    "impl-plan": ["033a: build plan to write", "next"],
+    "impl-writing": ["cl-vk7 writing it", "next"],
+    "impl-done": ["033a: build plan written", "next"],
+    "ver-plan": ["033a: checks plan to write", "next"],
+    "ver-writing": ["cl-rv1 writing it", "next"],
+    "ver-done": ["033a: checks plan written", "next"],
+    "next-ready": ["033a: ready to build", "next"],
+    "vk7-free": ["cl-vk7 free", "free"],
+    "rv1-free": ["cl-rv1 free", "free"],
+    "ops1-free": ["cl-ops1 free", "free"],
+    "machine-free": ["the machine free", "free"]
+  },
+  "transitions": {
+    "check-start": [
+      "Start the full check",
+      "cl-ops1",
+      ["halves-in", "ops1-free", "machine-free"],
+      ["check-running", "ops1-free"]
+    ],
+    "check-pass": [
+      "It passes",
+      "nobody: it takes time",
+      ["check-running"],
+      ["passed", "machine-free"]
+    ],
+    "check-fail": [
+      "It fails",
+      "nobody: it takes time",
+      ["check-running"],
+      ["to-fix", "machine-free"],
+      "rework"
+    ],
+    "fix-start": ["Start the fix", "cl-vk7", ["to-fix", "vk7-free"], ["fixing"], "rework"],
+    "fix-end": ["Hand it back", "cl-vk7", ["fixing"], ["halves-in", "vk7-free"], "rework"],
+    "sign-start": ["Start the sign-off", "cl-rv1", ["passed", "rv1-free"], ["signing"]],
+    "sign-end": ["Sign off", "cl-rv1", ["signing"], ["signed", "rv1-free"]],
+    "impl-start": ["Start the build plan", "cl-vk7", ["impl-plan", "vk7-free"], ["impl-writing"]],
+    "impl-end": ["Hand it off", "cl-vk7", ["impl-writing"], ["impl-done", "vk7-free"]],
+    "ver-start": ["Start the checks plan", "cl-rv1", ["ver-plan", "rv1-free"], ["ver-writing"]],
+    "ver-end": ["Hand it off", "cl-rv1", ["ver-writing"], ["ver-done", "rv1-free"]],
+    "join": [
+      "Merge 033, start 033a",
+      "cl-ops1, user",
+      ["signed", "impl-done", "ver-done", "ops1-free"],
+      ["next-ready", "ops1-free"]
+    ]
+  },
+  "start": [
+    "halves-in",
+    "impl-plan",
+    "ver-plan",
+    "vk7-free",
+    "rv1-free",
+    "ops1-free",
+    "machine-free"
+  ],
+  "end": ["next-ready", "vk7-free", "rv1-free", "ops1-free", "machine-free"],
+  "free": {
+    "cl-vk7": "vk7-free",
+    "cl-rv1": "rv1-free",
+    "cl-ops1": "ops1-free"
+  },
+  "while": ["impl-writing", "ver-writing"]
+}

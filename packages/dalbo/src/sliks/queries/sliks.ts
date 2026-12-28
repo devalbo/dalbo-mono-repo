@@ -1,9 +1,14 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { slikNumberSchema, timestampSchema } from "../../facts/kinds/brands.ts";
-import { factIdSchema } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
-import { agentSchema } from "../../facts/sliceSchema.ts";
+import {
+  slikNumberSchema,
+  type Timestamp,
+  timestampSchema,
+  factIdSchema,
+  type Agent,
+  agentSchema,
+  RESPONSES,
+} from "dalbo-facts";
 import {
   pageOfMessage,
   type Slik,
@@ -12,12 +17,12 @@ import {
   type SlikRows,
   toAgentSchema,
 } from "../../pages/sliks.ts";
-import { RESPONSES } from "../labelRules.ts";
+import { type Told, tells } from "./since.ts";
 
 /**
  * Three of `poll`'s four parts as query functions (slice-012d, Design 9; contract, "The
  * interfaces"): each from the sliks' rows to a structure under its zod schema, its words apart,
- * and nothing of where it's mounted. `since` is given, worked out where each is mounted (Design 6).
+ * and nothing of where it's mounted. What a look tells is given, worked out where each is mounted (Design 6).
  */
 
 type Page = Inferred<typeof messagePageSchema>;
@@ -124,7 +129,7 @@ export const receiptsSchema = z.array(
 export type Receipts = Inferred<typeof receiptsSchema>;
 
 /** When `agent` did something with message `id`: its seen, its response, its answers; any other label of its, never. */
-const touchedAt = (rows: SlikRows, id: string, agent: Agent): readonly string[] => [
+const touchedAt = (rows: SlikRows, id: Slik["id"], agent: Agent): readonly Timestamp[] => [
   ...rows.seen.filter((one) => one.slik === id && one.by === agent).map(({ at }) => at),
   ...rows.labels
     .filter(
@@ -137,28 +142,24 @@ const touchedAt = (rows: SlikRows, id: string, agent: Agent): readonly string[] 
     .map(({ at }) => at),
 ];
 
-/** Whether a time is at or after `since`: every one when there's none. */
-const freshSince = (since: string | null) => (when: string) => since === null || when >= since;
-
 /**
- * What's happened to `agent`'s own messages at or after `since` (Design 4): a line a reader whose
+ * What's happened to `agent`'s own messages that a look tells (Design 4; slice-033c, Design 7): a line a reader whose
  * seen, response or answer is that new, with all three as they stand; a line a message the agent
- * superseded since. Oldest message first; null `since`, everything.
+ * superseded since. Oldest message first; an agent's first look, everything.
  */
-export const receipts = (rows: SlikRows, agent: Agent, since: string | null): Receipts =>
+export const receipts = (rows: SlikRows, agent: Agent, told: Told): Receipts =>
   rows.sliks
     .filter((slik) => slik.writer === agent)
     .flatMap((slik): Receipts => {
       const page = pageOfMessage(rows, slik);
-      const fresh = freshSince(since);
       const readers = page.agents.flatMap(({ agent: { agent: reader }, ...rest }): Receipts =>
-        touchedAt(rows, slik.id, reader).some((when) => fresh(when))
+        touchedAt(rows, slik.id, reader).some((when) => tells(told, when))
           ? [{ kind: "reader", number: slik.number, ...rest, reader }]
           : [],
       );
       const superseded = page.supersededBy.flatMap(({ writer, number }): Receipts => {
         const by = rows.sliks.find((one) => one.writer === writer && one.number === number);
-        return by !== undefined && fresh(by.at)
+        return by !== undefined && tells(told, by.at)
           ? [{ kind: "superseded", number: slik.number, by: number }]
           : [];
       });

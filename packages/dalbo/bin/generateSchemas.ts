@@ -6,14 +6,12 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG_JSON_SCHEMA, configJsonSchema } from "../src/facts/layout/config.ts";
+import { kindJsonSchema, labelsJson, ROW_KINDS } from "dalbo-facts";
 import {
   KIND_SCHEMAS_FOLDER,
-  kindJsonSchema,
   kindSchemaFileOf,
   LABELS_FILE,
-  labelsJson,
-} from "../src/facts/kinds/files.ts";
-import { ROW_KINDS } from "../src/facts/kinds/lists.ts";
+} from "../src/workspace/shippedFiles.ts";
 
 const here = join(import.meta.dirname, "..");
 writeFileSync(join(here, CONFIG_JSON_SCHEMA), JSON.stringify(configJsonSchema()));

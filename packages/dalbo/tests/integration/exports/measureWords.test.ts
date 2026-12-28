@@ -2,16 +2,15 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../../src/adapters/ports.ts";
-import { sliceIdSchema } from "../../../src/facts/kinds/brands.ts";
+import { type FilePath, sliceIdSchema, storeTypeSchema } from "dalbo-facts";
 import { knownMigrations } from "../../../src/facts/layout/migrations.ts";
-import { DALBO_SQLITE } from "../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, type SqliteFile } from "dalbo-store-sqlite";
 import { textsOf, zipWith } from "../../helpers/exportZips.ts";
-import { idOf } from "../../helpers/idOf.ts";
+import { idOf } from "dalbo-facts/shared-test";
 import { AS, passed, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeBefore } from "../../helpers/locks/storeBefore.ts";
 import { dalbo, freshFolder, freshWorkspace, storeOf } from "../../helpers/realDalbo.ts";
-import { sqliteIn } from "../../helpers/storeFiles.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /**
  * slice-033a's migration, which adds two words to `measured`, `dalbo` and `percent` (its contract, cases 10 and 21;
@@ -19,15 +18,16 @@ import { sqliteIn } from "../../helpers/storeFiles.ts";
  * migrated; and an export from before it still imports, no row changed.
  */
 
-const SPAWNS_MS = 180_000;
-const STORES = ["sqlite", "evolu", "jsonl-fs"];
+const SPAWNS_MS = 120_000;
+const storeSchema = storeTypeSchema.exclude(["parity"]);
+const STORES = storeSchema.options;
 /** Exported by `main`'s dalbo at f125945f, before the migration: two authors' slices, messages, a label, and runs. */
 const OLDER_EXPORT = join(import.meta.dirname, "../../helpers/locks/olderExport.zip");
 
-type Texts = Readonly<Record<string, string>>;
+type Texts = Readonly<ReturnType<typeof textsOf>>;
 
 /** A row of each file, by its file and whole text, but the header; none of these rows has a line break in it. */
-const rowsOf = (texts: Texts): readonly string[] =>
+const rowsOf = (texts: Texts) =>
   Object.entries(texts).flatMap(([name, text]) =>
     text
       .split("\r\n")
@@ -37,7 +37,7 @@ const rowsOf = (texts: Texts): readonly string[] =>
   );
 
 /** `zip` imported into a store of `kind` with nothing in it, and what that store then exports. */
-const throughStore = async (zip: Uint8Array, kind: string): Promise<Texts> => {
+const throughStore = async (zip: Uint8Array, kind: (typeof STORES)[number]): Promise<Texts> => {
   const workspace = await freshWorkspace();
   const env = { ...AS, DALBO_STORE: kind };
   await writeFile(join(workspace, "given.zip"), zip);
@@ -63,17 +63,14 @@ const NEW_WORDS = [
 ];
 
 /** The export with those two rows in it, named as this dalbo's own. */
-const withNewWords = async (texts: Texts): Promise<{ zip: Uint8Array; lines: string[] }> => {
+const withNewWords = async (texts: Texts) => {
   const header = (texts["measured.csv"] ?? "").split("\r\n")[0] ?? "";
   const lines = NEW_WORDS.map((fact) => {
-    const cells: Readonly<Record<string, string | number | null>> = {
-      ...fact,
-      id: idOf({ type: "measured", ...fact }, "agent-a"),
-      author: "agent-a",
-    };
+    const id = idOf({ type: "measured", ...fact }, "agent-a");
+    const cells = new Map(Object.entries({ ...fact, id, author: "agent-a" }));
     return header
       .split(",")
-      .map((column) => String(cells[column] ?? ""))
+      .map((column) => String(cells.get(column) ?? ""))
       .join(",");
   });
   const version = knownMigrations(DALBO_SQLITE.migrations).at(-1);
@@ -92,8 +89,9 @@ const withNewWords = async (texts: Texts): Promise<{ zip: Uint8Array; lines: str
 const older = async (): Promise<Uint8Array> => new Uint8Array(await readFile(OLDER_EXPORT));
 
 type Worded = "measured_by" | "measure_unit";
+type NewWord = "dalbo" | "percent";
 /** A row of `measured` there already, copied with one word changed, as SQLite takes it or refuses it. */
-const copyRow = (file: string, column: Worded, word: string): void => {
+const copyRow = (file: SqliteFile, column: Worded, word: NewWord): void => {
   using db = new DatabaseSync(file);
   const row = db.prepare("SELECT * FROM measured LIMIT 1").get() ?? {};
   const changed = { ...row, id: idOf({ word }, null), [column]: word };
@@ -128,7 +126,7 @@ describe("the words dalbo and percent (slice-033a, case 10)", () => {
       );
       const env = { ...AS, DALBO_STORE: "sqlite" };
       passed(await dalbo(workspace, ["init", "--store", "sqlite"], env));
-      const copied = (column: Worded, word: string): void => {
+      const copied = (column: Worded, word: NewWord): void => {
         copyRow(sqliteIn(folder), column, word);
       };
       expect(() => {

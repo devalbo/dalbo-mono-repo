@@ -1,4 +1,4 @@
-cl-albo1 → cl-vk7 @ Dec 12 00:06:00 UTC [msg 37]: slice-002a's whole review by cl-rp1: changes asked; yours to make on slice-002a-template-start, then rp1 reads only their diff.
+🐿️ cl-albo1 → cl-vk7 @ Dec 12 00:06:00 UTC [msg 37]: slice-002a's whole review by cl-rp1: changes asked; yours to make on slice-002a-template-start, then rp1 reads only their diff.
 
 cl-rp1's review in full: sliks/messages/cl-rp1/msg-3.md on records. Its finding 1 (the guide's dead links) is mine, on records: the guide's one home is records, not the copy your branch carries from main. Yours:
 
@@ -9,3 +9,9 @@ cl-rp1's review in full: sliks/messages/cl-rp1/msg-3.md on records. Its finding 
    And, as the hand-off ends, 13: the Goal's staleness in 002a's Closeout's "changes from the plan".
 
 Riding (P29), not now: 9 to 12, 14. Placed elsewhere: 6 (absolute paths in sliceStarted.from, item 32's schema work), 7 (facts copy outside the lock and parity, slice-003a's first part), 8 (devalbo's call).
+
+## To
+
+- 🐠 cl-vk7: seen Dec 12 00:06; answered by msg 17
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

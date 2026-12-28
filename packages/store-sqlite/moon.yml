@@ -1,0 +1,5 @@
+tags: ["library"]
+layer: "library"
+fileGroups:
+  # dalbo's tests set up from the shared-test entry too, so a change to it reruns dalbo's checks as one to `src/` does (slice-031b).
+  sources: ["src/**/*", "shared-test/**/*"]

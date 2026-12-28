@@ -1,0 +1,10 @@
+--- a/packages/facts/src/index.ts
++++ b/packages/facts/src/index.ts
+@@ -31,6 +31,7 @@
+   becauseFreeTextSchema,
+   type Blob,
+   blobSchema,
++  blockIdSchema,
+   type BranchName,
+   branchNameSchema,
+   cacheIgnoredSchema,

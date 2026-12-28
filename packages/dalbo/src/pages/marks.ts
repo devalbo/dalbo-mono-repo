@@ -1,7 +1,6 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Agent } from "../facts/sliceSchema.ts";
+import type { Agent } from "dalbo-facts";
 
 /**
  * Each agent's mark, stubbed (slice-012c, Design 2; devalbo, 2026-12-16: "let's stub in a hash

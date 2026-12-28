@@ -1,17 +1,15 @@
 import { type Parser, parse } from "@optique/core";
 import type { Context } from "../../adapters/ports.ts";
-import { commandLineSchema, splitWords } from "../../cli/words.ts";
+import { type CliWord, commandLineSchema, splitWords } from "../../cli/words.ts";
 import { commandWords } from "../../catalog/said.ts";
 import { type CommandId, wordOf } from "../../catalog/ids.ts";
 import { ofRepo } from "../../commands/factRows.ts";
-import type { RepoId } from "../../facts/storeWhere.ts";
-import type { DalboFacts } from "../../facts/schema.ts";
-import type { FactStore } from "../../facts/store.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
+import type { RepoId, DalboFacts, RowsRead, Agent } from "dalbo-facts";
 import { pendingFileOf, rowsWaiting } from "../../recording/pending.ts";
+import { timeOf } from "../../recording/row.ts";
 import { isPlaceholder } from "../../secrets/withheld.ts";
 import type { Who } from "../agentAsked.ts";
-import type { LookedFor, Ran } from "../queries/since.ts";
+import { type LookedFor, type Ran, sinceOf, type Told } from "../queries/since.ts";
 
 /**
  * The looks `since` is worked out from (slice-012d, Design 6), at the mount: every run of the repo,
@@ -19,27 +17,37 @@ import type { LookedFor, Ran } from "../queries/since.ts";
  * words parser, as it ran.
  */
 
-/** Every run of the repo: the store's `commandRan` rows, and the pending file's and its drains', as a write sees them. */
-export const runsIn = async (
-  ctx: Context,
-  store: FactStore<DalboFacts>,
-  repoId: RepoId,
-): Promise<readonly Ran[]> => {
-  const pending = (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId)))
+/** The repo's runs whose rows wait to be written, the pending file's and its drains', as a write sees them: read before the rows, since one leaves here for the store. */
+export const runsWaiting = async (ctx: Context, repoId: RepoId): Promise<readonly Ran[]> => {
+  const waiting = await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId));
+  return waiting
     .filter(({ fact }) => fact.repoId === repoId)
     .map(({ author, fact }) => ({ author, ran: fact }));
-  const kept = ofRepo(await store.list("commandRan"), repoId).map((row) => ({
-    author: row.author,
-    ran: row,
-  }));
-  return [...kept, ...pending];
 };
+
+/** Every run of the repo: those kept, and those waiting. */
+export const runsOf = (
+  rows: RowsRead<DalboFacts, "commandRan">,
+  waiting: readonly Ran[],
+  repoId: RepoId,
+): readonly Ran[] => [
+  ...ofRepo(rows.list("commandRan"), repoId).map((row) => ({ author: row.author, ran: row })),
+  ...waiting,
+];
+
+/** What `agent`'s look tells: from its last, up to when this run of it began. */
+export const toldTo =
+  (ctx: Context, runs: readonly Ran[]) =>
+  (agent: Agent, lookedFor: LookedFor): Told => ({
+    from: sinceOf(runs, agent, lookedFor),
+    until: ctx.recording?.startedAt ?? timeOf(ctx.now()),
+  });
 
 /** The relay's word, given apart or inline (`--relay=…`). */
 const RELAY = wordOf("relay");
 
 /** A word that gave the relay withheld: its option inline, or the value after it. */
-const relayWithheld = (word: string, before: string | undefined): boolean =>
+const relayWithheld = (word: CliWord, before: CliWord | undefined): boolean =>
   (word.startsWith(`${RELAY}=`) && isPlaceholder(word.slice(RELAY.length + 1))) ||
   (before === RELAY && isPlaceholder(word));
 
@@ -47,11 +55,11 @@ const relayWithheld = (word: string, before: string | undefined): boolean =>
  * The words as they read back: a relay kept withheld (slice-012a, A1) left out, since its brand
  * can't read the placeholder, and no look turns on which relay it synced with.
  */
-const readable = (words: readonly string[]): readonly string[] =>
+const readable = (words: readonly CliWord[]): readonly CliWord[] =>
   words.filter(
     (word, at) =>
       !relayWithheld(word, words[at - 1]) &&
-      !(word === RELAY && relayWithheld(words[at + 1] ?? "", word)),
+      !(word === RELAY && words.slice(at + 1, at + 2).some((next) => relayWithheld(next, word))),
   );
 
 /**

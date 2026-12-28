@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   cacheIgnoredSchema,
   commitSchema,
@@ -6,10 +7,11 @@ import {
   targetsFreeTextSchema,
   timestampSchema,
   worktreeNameSchema,
-} from "../../../../src/facts/kinds/brands.ts";
-import type { DalboFacts, FactOf } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+  type DalboFacts,
+  type FactOf,
+  agentSchema,
+  repoIdSchema,
+} from "dalbo-facts";
 import { seedBoth } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
@@ -18,7 +20,7 @@ import { workspace } from "../../../helpers/sliceCommands.ts";
 
 /** A block's run as one written by hand might be: its lines, its kind and its repo as given. */
 const run = (
-  targets: string | null,
+  targets: z.input<typeof targetsFreeTextSchema> | null,
   kind: "command-block" | "check" = "command-block",
   repo = "0123456789ab",
 ): FactOf<DalboFacts, "runStarted"> => ({
@@ -55,7 +57,7 @@ describe("a block's lines, by dalbo usage --block", () => {
     expect(printed.at(-1)).toBe(
       [
         "line 1  passed    3000 ms  dalbo slices",
-        "line 2  failed    5000 ms  dalbo slice set slice-404 --state building",
+        "line 2  failed    3000 ms  dalbo slice set slice-404 --state building",
         "line 3  not run            echo after",
       ].join("\n"),
     );

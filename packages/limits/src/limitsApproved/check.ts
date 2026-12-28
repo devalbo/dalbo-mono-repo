@@ -1,5 +1,5 @@
-import { counted, defaultBranded, nonEmptyFreeText } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { counted, countsInOrder, defaultBranded, nonEmptyFreeText, shownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { LIMIT_NAMES, LIMITS, limitNameSchema } from "../limits.ts";
 import type { LimitName, Most, Overrides } from "../limits.ts";
@@ -10,8 +10,8 @@ import type { CheckReport, RepoPath } from "../report.ts";
  * limits-approved (slice-017, Design 4), from bfg-mono-repo's tooling packages/limitsCheck.ts at
  * 7ce6e0d: a package's own value for one of the style guide's limits, in its package.json's
  * `"limits"`, stricter than the style guide's passes on its own; a looser one must be in
- * limits.approved.json, at that value or more, with devalbo's words; and a row no package loosens
- * to any more fails until it's removed.
+ * limits.approved.json, at that value, with devalbo's words: a row above it fails until it's lowered
+ * to it (slice-023h), and one no package loosens to any more until it's removed.
  */
 
 export const LIST_FILE = repoPathSchema.parse("limits.approved.json");
@@ -38,9 +38,9 @@ export type LimitRow = Inferred<typeof rowSchema>;
  * refused whole, naming both.
  */
 const listedOnce = (rows: readonly LimitRow[], context: z.RefinementCtx): void => {
-  const first = new Map<string, LimitRow>();
+  const first = new Map<ShownWords, LimitRow>();
   for (const [at, row] of rows.entries()) {
-    const key = `${row.package}'s ${row.limit}`;
+    const key = shownWords(`${row.package}'s ${row.limit}`);
     const was = first.get(key);
     if (was === undefined) {
       first.set(key, row);
@@ -81,29 +81,40 @@ const loosenedIn = (packages: readonly OwnLimits[]): readonly Loosened[] =>
   );
 
 /** What the check says of one loosening against `rows`, if it refuses it. */
-const loosenedLines = (each: Loosened, rows: readonly LimitRow[]): readonly string[] => {
+const loosenedLines = (each: Loosened, rows: readonly LimitRow[]): readonly ShownWords[] => {
   const row = rows.find(({ package: pkg, limit }) => pkg === each.name && limit === each.limit);
   const at = `${each.folder}: ${each.limit} at ${String(each.most)}`;
   if (row === undefined) {
     return [
-      `✗ ${at}, looser than the style guide's ${String(LIMITS[each.limit])}, with no row in ${LIST_FILE}: devalbo approves a looser limit`,
+      shownWords(
+        `✗ ${at}, looser than the style guide's ${String(LIMITS[each.limit])}, with no row in ${LIST_FILE}: devalbo approves a looser limit`,
+      ),
     ];
   }
-  return each.most > row.most
-    ? [`✗ ${at}, past the ${String(row.most)} its row in ${LIST_FILE} approves`]
-    : [];
+  if (each.most === row.most) return [];
+  return [
+    shownWords(
+      each.most > row.most
+        ? `✗ ${at}, past the ${String(row.most)} its row in ${LIST_FILE} approves`
+        : `✗ ${at}, below the ${String(row.most)} its row in ${LIST_FILE} approves: lower its row to ${String(each.most)}, so it's kept`,
+    ),
+  ];
 };
 
 /** The rows no package loosens to any more, each said. */
-const staleLines = (loosened: readonly Loosened[], rows: readonly LimitRow[]): readonly string[] =>
+const staleLines = (
+  loosened: readonly Loosened[],
+  rows: readonly LimitRow[],
+): readonly ShownWords[] =>
   rows
     .filter(
       ({ package: pkg, limit }) =>
         !loosened.some((each) => each.name === pkg && each.limit === limit),
     )
-    .map(
-      ({ package: pkg, limit, most }) =>
+    .map(({ package: pkg, limit, most }) =>
+      shownWords(
         `✗ ${LIST_FILE} approves ${pkg}'s ${limit} at ${String(most)}, which it no longer loosens: remove its row`,
+      ),
     );
 
 /** Every package's own limits against the approved rows. */
@@ -116,10 +127,21 @@ export const limitsReport = (
     ...loosened.flatMap((each) => loosenedLines(each, rows)),
     ...staleLines(loosened, rows),
   ];
+  const counts = countsInOrder(
+    loosened.map(({ folder, limit, most }) => ({
+      of: limit,
+      in: folder,
+      many: most,
+      needsApproval: true,
+    })),
+  );
   const own = packages.filter(({ overrides }) => Object.keys(overrides).length > 0).length;
   return lines.length === 0
     ? passing(
-        `limits-approved ✓: ${String(packages.length)} packages, ${String(own)} with limits of their own, ${String(loosened.length)} looser and each approved`,
+        shownWords(
+          `limits-approved ✓: ${String(packages.length)} packages, ${String(own)} with limits of their own, ${String(loosened.length)} looser and each approved`,
+        ),
+        counts,
       )
-    : failing([...lines, `limits-approved ✗: ${String(lines.length)} refused`]);
+    : failing([...lines, shownWords(`limits-approved ✗: ${String(lines.length)} refused`)], counts);
 };

@@ -1,0 +1,3461 @@
+{
+  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"; what's measured, changed since: devalbo, 2026-12-27, \"yes\", asked whether they approve slice-023j with consistent-return turned off and our own bare-return rule added in the same landing; and devalbo, 2026-12-27, of slice-023k: \"don't turn the rules off, just put them into a different bucket for later analysis\"; four counts fall by 1,063 with nothing put right, as those are for later",
+  "measured": {
+    "designRules": {
+      "eslint/complexity": [
+        {
+          "options": [
+            {
+              "max": 8
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "eslint/default-param-last": null,
+      "eslint/func-name-matching": null,
+      "eslint/func-names": null,
+      "eslint/func-style": ["expression"],
+      "eslint/guard-for-in": null,
+      "eslint/id-denylist": null,
+      "eslint/id-match": null,
+      "eslint/init-declarations": null,
+      "eslint/logical-assignment-operators": null,
+      "eslint/max-depth": [
+        {
+          "options": [
+            {
+              "max": 3
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "eslint/max-lines": [
+        {
+          "options": [
+            {
+              "max": 200,
+              "skipBlankLines": true,
+              "skipComments": true
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "eslint/max-lines-per-function": [
+        {
+          "options": [
+            {
+              "max": 30,
+              "skipBlankLines": true,
+              "skipComments": true
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "eslint/max-nested-callbacks": [
+        {
+          "options": [
+            {
+              "max": 3
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "eslint/max-params": [
+        {
+          "options": [
+            {
+              "max": 3
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "eslint/max-statements": [
+        {
+          "options": [
+            {
+              "max": 15
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "eslint/new-cap": null,
+      "eslint/no-continue": null,
+      "eslint/no-extra-label": null,
+      "eslint/no-implicit-coercion": null,
+      "eslint/no-label-var": null,
+      "eslint/no-labels": null,
+      "eslint/no-multi-assign": null,
+      "eslint/no-multi-str": null,
+      "eslint/no-nested-ternary": null,
+      "eslint/no-new-func": null,
+      "eslint/no-return-assign": null,
+      "eslint/no-script-url": null,
+      "eslint/no-template-curly-in-string": null,
+      "eslint/no-unreachable-loop": null,
+      "eslint/no-useless-call": null,
+      "eslint/no-useless-computed-key": null,
+      "eslint/object-shorthand": null,
+      "eslint/operator-assignment": null,
+      "eslint/prefer-arrow-callback": null,
+      "eslint/prefer-const": null,
+      "eslint/prefer-destructuring": null,
+      "eslint/prefer-exponentiation-operator": null,
+      "eslint/prefer-named-capture-group": null,
+      "eslint/prefer-numeric-literals": null,
+      "eslint/prefer-object-has-own": null,
+      "eslint/prefer-object-spread": null,
+      "eslint/prefer-regex-literals": null,
+      "eslint/prefer-rest-params": null,
+      "eslint/prefer-spread": null,
+      "eslint/prefer-template": null,
+      "eslint/yoda": null,
+      "typescript/array-type": null,
+      "typescript/ban-tslint-comment": null,
+      "typescript/class-literal-property-style": null,
+      "typescript/consistent-generic-constructors": null,
+      "typescript/consistent-indexed-object-style": null,
+      "typescript/consistent-type-exports": null,
+      "typescript/consistent-type-imports": null,
+      "typescript/dot-notation": null,
+      "typescript/explicit-module-boundary-types": null,
+      "typescript/method-signature-style": null,
+      "typescript/no-empty-interface": null,
+      "typescript/no-inferrable-types": null,
+      "typescript/no-unnecessary-qualifier": null,
+      "typescript/parameter-properties": null,
+      "typescript/prefer-find": null,
+      "typescript/prefer-for-of": null,
+      "typescript/prefer-function-type": null,
+      "typescript/prefer-readonly": null,
+      "typescript/prefer-reduce-type-parameter": null,
+      "typescript/prefer-regexp-exec": null,
+      "typescript/prefer-return-this-type": null,
+      "typescript/prefer-string-starts-ends-with": null,
+      "typescript/unified-signatures": null,
+      "unicorn/catch-error-name": null,
+      "unicorn/consistent-date-clone": null,
+      "unicorn/consistent-existence-index-check": null,
+      "unicorn/consistent-template-literal-escape": null,
+      "unicorn/custom-error-definition": null,
+      "unicorn/error-message": null,
+      "unicorn/explicit-timer-delay": null,
+      "unicorn/no-abusive-eslint-disable": null,
+      "unicorn/no-array-method-this-argument": null,
+      "unicorn/no-await-expression-member": null,
+      "unicorn/no-console-spaces": null,
+      "unicorn/no-nested-ternary": null,
+      "unicorn/no-unreadable-array-destructuring": null,
+      "unicorn/no-useless-collection-argument": null,
+      "unicorn/no-zero-fractions": null,
+      "unicorn/numeric-separators-style": null,
+      "unicorn/prefer-array-find": null,
+      "unicorn/prefer-array-flat-map": null,
+      "unicorn/prefer-array-index-of": null,
+      "unicorn/prefer-bigint-literals": null,
+      "unicorn/prefer-class-fields": null,
+      "unicorn/prefer-classlist-toggle": null,
+      "unicorn/prefer-default-parameters": null,
+      "unicorn/prefer-dom-node-text-content": null,
+      "unicorn/prefer-export-from": null,
+      "unicorn/prefer-global-this": null,
+      "unicorn/prefer-includes": null,
+      "unicorn/prefer-keyboard-event-key": null,
+      "unicorn/prefer-logical-operator-over-ternary": null,
+      "unicorn/prefer-modern-dom-apis": null,
+      "unicorn/prefer-negative-index": null,
+      "unicorn/prefer-object-from-entries": null,
+      "unicorn/prefer-optional-catch-binding": null,
+      "unicorn/prefer-reflect-apply": null,
+      "unicorn/prefer-response-static-json": null,
+      "unicorn/prefer-set-has": null,
+      "unicorn/prefer-spread": null,
+      "unicorn/prefer-string-raw": null,
+      "unicorn/prefer-string-trim-start-end": null,
+      "unicorn/prefer-structured-clone": null,
+      "unicorn/prefer-ternary": null,
+      "unicorn/relative-url-style": null,
+      "unicorn/require-array-join-separator": null,
+      "unicorn/require-module-attributes": null,
+      "unicorn/text-encoding-identifier-case": null,
+      "unicorn/throw-new-error": null,
+      "boundaries/entry-exported-in-tests": null,
+      "boundaries/no-pass-through-in-tests": null,
+      "boundaries/stay-in-package": null,
+      "closed-sets/no-bare-brand": [
+        {
+          "options": [],
+          "files": ["**/*"],
+          "excludeFiles": ["packages/brands/**"],
+          "on": true
+        }
+      ],
+      "closed-sets/no-bare-closed-name": null,
+      "closed-sets/no-bare-numeric-name": null,
+      "closed-sets/no-enum-as-pattern": null,
+      "closed-sets/no-plain-schema-leaf": null,
+      "closed-sets/no-string-default": null,
+      "closed-sets/no-tag-by-reflection": null,
+      "closed-sets/no-unexplained-as-const": null,
+      "closed-sets/no-untyped-literal-collection": null,
+      "comments/nullable-said-in-docblock": null,
+      "comments/time-as-plain-number": null,
+      "flow/await-stands-alone": null,
+      "flow/calls-nest-three-deep": null,
+      "flow/no-await-in-condition": null,
+      "flow/no-bare-return-beside-value": null,
+      "immutable/inferred-readonly": [
+        {
+          "options": [],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "immutable/no-assign-onto-existing": null,
+      "immutable/readonly-fields": [
+        {
+          "options": [],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "named-shapes/no-unnamed-return-shape": null,
+      "naming/no-capitalised-function": null,
+      "parameters/no-defaults": null,
+      "processes/no-child-process": null,
+      "site-paths/no-root-path": null,
+      "unwritable/no-throw": [
+        {
+          "options": [
+            {
+              "loud": ["StoreLocked"]
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "unwritable/throw-fails-loudly": [
+        {
+          "options": [
+            {
+              "loud": ["StoreLocked"]
+            }
+          ],
+          "files": ["**/*"],
+          "excludeFiles": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "on": true
+        }
+      ],
+      "oxc/no-accumulating-spread": null,
+      "import/default": null,
+      "import/extensions": [
+        "always",
+        {
+          "ignorePackages": true
+        }
+      ],
+      "import/max-dependencies": [
+        {
+          "max": 10
+        }
+      ],
+      "import/namespace": null,
+      "import/no-absolute-path": null,
+      "import/no-anonymous-default-export": null,
+      "import/no-cycle": null,
+      "import/no-empty-named-blocks": null,
+      "import/no-mutable-exports": null,
+      "import/no-named-as-default": null,
+      "import/no-named-as-default-member": null,
+      "import/no-named-default": null,
+      "import/no-namespace": null,
+      "import/no-self-import": null,
+      "import/no-unassigned-import": null,
+      "complexity/complexity": [
+        {
+          "cyclomatic": 10,
+          "cognitive": 10,
+          "minLines": 0
+        }
+      ],
+      "vitest/consistent-each-for": null,
+      "vitest/consistent-test-filename": null,
+      "vitest/consistent-test-it": null,
+      "vitest/consistent-vitest-vi": null,
+      "vitest/expect-expect": null,
+      "vitest/max-expects": [
+        {
+          "max": 5
+        }
+      ],
+      "vitest/max-nested-describe": null,
+      "vitest/no-alias-methods": null,
+      "vitest/no-commented-out-tests": null,
+      "vitest/no-conditional-expect": null,
+      "vitest/no-conditional-in-test": null,
+      "vitest/no-conditional-tests": null,
+      "vitest/no-disabled-tests": null,
+      "vitest/no-duplicate-hooks": null,
+      "vitest/no-focused-tests": null,
+      "vitest/no-identical-title": null,
+      "vitest/no-import-node-test": null,
+      "vitest/no-interpolation-in-snapshots": null,
+      "vitest/no-large-snapshots": null,
+      "vitest/no-mocks-import": null,
+      "vitest/no-restricted-matchers": null,
+      "vitest/no-restricted-vi-methods": null,
+      "vitest/no-standalone-expect": null,
+      "vitest/no-test-prefixes": null,
+      "vitest/no-test-return-statement": null,
+      "vitest/no-unneeded-async-expect-function": null,
+      "vitest/prefer-called-exactly-once-with": null,
+      "vitest/prefer-called-times": null,
+      "vitest/prefer-called-with": null,
+      "vitest/prefer-comparison-matcher": null,
+      "vitest/prefer-each": null,
+      "vitest/prefer-equality-matcher": null,
+      "vitest/prefer-expect-resolves": null,
+      "vitest/prefer-expect-type-of": null,
+      "vitest/prefer-import-in-mock": null,
+      "vitest/prefer-importing-vitest-globals": null,
+      "vitest/prefer-mock-promise-shorthand": null,
+      "vitest/prefer-mock-return-shorthand": null,
+      "vitest/prefer-snapshot-hint": null,
+      "vitest/prefer-spy-on": null,
+      "vitest/prefer-strict-boolean-matchers": null,
+      "vitest/prefer-strict-equal": null,
+      "vitest/prefer-to-be": null,
+      "vitest/prefer-to-be-object": null,
+      "vitest/prefer-to-contain": null,
+      "vitest/prefer-to-have-been-called-times": null,
+      "vitest/prefer-to-have-length": null,
+      "vitest/prefer-todo": null,
+      "vitest/require-awaited-expect-poll": null,
+      "vitest/require-hook": [
+        {
+          "options": [],
+          "files": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
+          "excludeFiles": [],
+          "on": true
+        }
+      ],
+      "vitest/require-local-test-context-for-concurrent-snapshots": null,
+      "vitest/require-mock-type-parameters": null,
+      "vitest/require-to-throw-message": null,
+      "vitest/require-top-level-describe": null,
+      "vitest/valid-describe-callback": null,
+      "vitest/valid-expect": null,
+      "vitest/valid-expect-in-promise": null,
+      "vitest/valid-title": null,
+      "vitest/warn-todo": null,
+      "react/capitalized-calls": null,
+      "react/checked-requires-onchange-or-readonly": null,
+      "react/display-name": null,
+      "react/error-boundaries": null,
+      "react/exhaustive-deps": null,
+      "react/exhaustive-effect-dependencies": null,
+      "react/forward-ref-uses-ref": null,
+      "react/function-component-definition": null,
+      "react/globals": null,
+      "react/hook-use-state": null,
+      "react/hooks": null,
+      "react/iframe-missing-sandbox": null,
+      "react/immutability": null,
+      "react/incompatible-library": null,
+      "react/jsx-boolean-value": null,
+      "react/jsx-fragments": null,
+      "react/jsx-handler-names": null,
+      "react/jsx-key": null,
+      "react/jsx-max-depth": null,
+      "react/jsx-no-comment-textnodes": null,
+      "react/jsx-no-constructed-context-values": null,
+      "react/jsx-no-duplicate-props": null,
+      "react/jsx-no-script-url": null,
+      "react/jsx-no-target-blank": null,
+      "react/jsx-no-undef": null,
+      "react/jsx-no-useless-fragment": null,
+      "react/jsx-pascal-case": null,
+      "react/jsx-props-no-spread-multi": null,
+      "react/jsx-props-no-spreading": null,
+      "react/memo-dependencies": null,
+      "react/no-array-index-key": null,
+      "react/no-children-prop": null,
+      "react/no-danger-with-children": null,
+      "react/no-deriving-state-in-effects": null,
+      "react/no-did-mount-set-state": null,
+      "react/no-did-update-set-state": null,
+      "react/no-direct-mutation-state": null,
+      "react/no-find-dom-node": null,
+      "react/no-is-mounted": null,
+      "react/no-namespace": null,
+      "react/no-object-type-as-default-prop": null,
+      "react/no-redundant-should-component-update": null,
+      "react/no-render-return-value": null,
+      "react/no-set-state": null,
+      "react/no-string-refs": null,
+      "react/no-this-in-sfc": null,
+      "react/no-unescaped-entities": null,
+      "react/no-unsafe": null,
+      "react/no-unstable-nested-components": null,
+      "react/no-will-update-set-state": null,
+      "react/prefer-es6-class": null,
+      "react/preserve-manual-memoization": null,
+      "react/purity": null,
+      "react/refs": null,
+      "react/rules-of-hooks": null,
+      "react/self-closing-comp": null,
+      "react/set-state-in-effect": null,
+      "react/set-state-in-render": null,
+      "react/state-in-constructor": null,
+      "react/static-components": null,
+      "react/style-prop-object": null,
+      "react/use-memo": null,
+      "react/void-dom-elements-no-children": null,
+      "react/void-use-memo": null,
+      "jsx-a11y/alt-text": null,
+      "jsx-a11y/anchor-has-content": null,
+      "jsx-a11y/anchor-is-valid": null,
+      "jsx-a11y/aria-activedescendant-has-tabindex": null,
+      "jsx-a11y/aria-props": null,
+      "jsx-a11y/aria-proptypes": null,
+      "jsx-a11y/aria-role": null,
+      "jsx-a11y/aria-unsupported-elements": null,
+      "jsx-a11y/autocomplete-valid": null,
+      "jsx-a11y/click-events-have-key-events": null,
+      "jsx-a11y/control-has-associated-label": null,
+      "jsx-a11y/heading-has-content": null,
+      "jsx-a11y/html-has-lang": null,
+      "jsx-a11y/iframe-has-title": null,
+      "jsx-a11y/img-redundant-alt": null,
+      "jsx-a11y/interactive-supports-focus": null,
+      "jsx-a11y/label-has-associated-control": null,
+      "jsx-a11y/lang": null,
+      "jsx-a11y/media-has-caption": null,
+      "jsx-a11y/mouse-events-have-key-events": null,
+      "jsx-a11y/no-access-key": null,
+      "jsx-a11y/no-aria-hidden-on-focusable": null,
+      "jsx-a11y/no-autofocus": null,
+      "jsx-a11y/no-distracting-elements": null,
+      "jsx-a11y/no-interactive-element-to-noninteractive-role": null,
+      "jsx-a11y/no-noninteractive-element-interactions": null,
+      "jsx-a11y/no-noninteractive-element-to-interactive-role": null,
+      "jsx-a11y/no-noninteractive-tabindex": null,
+      "jsx-a11y/no-redundant-roles": null,
+      "jsx-a11y/no-static-element-interactions": null,
+      "jsx-a11y/prefer-tag-over-role": null,
+      "jsx-a11y/role-has-required-aria-props": null,
+      "jsx-a11y/role-supports-aria-props": null,
+      "jsx-a11y/scope": null,
+      "jsx-a11y/tabindex-no-positive": null
+    },
+    "countedBySmell": {
+      "closed-sets/no-unexplained-as-const": "as-const"
+    },
+    "forLater": [
+      {
+        "rule": "eslint/new-cap",
+        "letBy": {
+          "capIsNewExceptions": ["Given", "When", "Then", "Before", "After"]
+        },
+        "laterFor": {
+          "is": "scenario-style"
+        },
+        "why": "a step's name is a capital, by Gherkin's own way; a function of ours by one of these names is let by too",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      },
+      {
+        "rule": "vitest/require-hook",
+        "letBy": {
+          "allowedFunctionCalls": ["Given", "When", "Then", "Before", "After"]
+        },
+        "laterFor": {
+          "is": "scenario-style"
+        },
+        "why": "a step is given its code outside any test; a function of ours by one of these names is let by too",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      },
+      {
+        "rule": "vitest/no-standalone-expect",
+        "letBy": {
+          "additionalTestBlockFunctions": ["Given", "When", "Then", "Before", "After"]
+        },
+        "laterFor": {
+          "is": "scenario-style"
+        },
+        "why": "a step is where a scenario expects; a function of ours by one of these names is let by too",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      },
+      {
+        "rule": "vitest/valid-expect",
+        "letBy": {
+          "maxArgs": 2
+        },
+        "laterFor": {
+          "is": "junk-drawer",
+          "toLookAt": "whether what's given to `expect` after the value, the words it fails with, is our style in every test"
+        },
+        "why": "what's given to expect after the value is the words it fails with",
+        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+      }
+    ],
+    "leftOut": [
+      "**/*.spec.ts",
+      "**/*.test.ts",
+      "**/e2e/**",
+      "**/tests/**",
+      "/packages/*/fixtures",
+      "archive",
+      "coverage",
+      "dist",
+      "packages/brands/**"
+    ]
+  },
+  "rows": [
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/brands",
+      "part": "tests",
+      "most": 9
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 41
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 98
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 30
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 24
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 47
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 53
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 77
+    },
+    {
+      "rule": "boundaries/stay-in-package",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "closed-sets/no-bare-brand",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-bare-brand",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 7
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 22
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 52
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "closed-sets/no-bare-closed-name",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-bare-numeric-name",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-bare-numeric-name",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "closed-sets/no-bare-numeric-name",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 7
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 13
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 51
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 12
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 9
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 7
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 20
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 16
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 15
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 38
+    },
+    {
+      "rule": "closed-sets/no-plain-schema-leaf",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 26
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 18
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "closed-sets/no-untyped-literal-collection",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "comments/nullable-said-in-docblock",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 35
+    },
+    {
+      "rule": "comments/nullable-said-in-docblock",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "comments/nullable-said-in-docblock",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "comments/nullable-said-in-docblock",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 40
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "comments/time-as-plain-number",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "complexity/complexity",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 28
+    },
+    {
+      "rule": "complexity/complexity",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 20
+    },
+    {
+      "rule": "complexity/complexity",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "complexity/complexity",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "complexity/complexity",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "complexity/complexity",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "complexity/complexity",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 9
+    },
+    {
+      "rule": "eslint/complexity",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 36
+    },
+    {
+      "rule": "eslint/complexity",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "eslint/complexity",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 9
+    },
+    {
+      "rule": "eslint/complexity",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/complexity",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 8
+    },
+    {
+      "rule": "eslint/func-names",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/guard-for-in",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/init-declarations",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 8
+    },
+    {
+      "rule": "eslint/init-declarations",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/init-declarations",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/init-declarations",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "eslint/init-declarations",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/init-declarations",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "eslint/max-depth",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-lines",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 12
+    },
+    {
+      "rule": "eslint/max-lines",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "eslint/max-lines",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "eslint/max-lines",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-lines",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-lines",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-lines",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 54
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 10
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 7
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 10
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 8
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-lines-per-function",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 9
+    },
+    {
+      "rule": "eslint/max-nested-callbacks",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "eslint/max-nested-callbacks",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-nested-callbacks",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 119
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 16
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 7
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 10
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 8
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 11
+    },
+    {
+      "rule": "eslint/max-params",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "eslint/max-statements",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 17
+    },
+    {
+      "rule": "eslint/max-statements",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-statements",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-statements",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "eslint/max-statements",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/max-statements",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "eslint/new-cap",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/new-cap",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 15
+    },
+    {
+      "rule": "eslint/new-cap",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/no-continue",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 12
+    },
+    {
+      "rule": "eslint/no-continue",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "eslint/no-continue",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/no-continue",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "eslint/no-continue",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "eslint/no-continue",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "eslint/no-multi-str",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/no-nested-ternary",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/no-nested-ternary",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "eslint/no-nested-ternary",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/no-nested-ternary",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/no-nested-ternary",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "eslint/no-nested-ternary",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "eslint/no-template-curly-in-string",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/no-template-curly-in-string",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "eslint/no-template-curly-in-string",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "eslint/no-useless-computed-key",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-destructuring",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "eslint/prefer-destructuring",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 11
+    },
+    {
+      "rule": "eslint/prefer-destructuring",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-destructuring",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-destructuring",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 10
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 238
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 25
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-named-capture-group",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 8
+    },
+    {
+      "rule": "eslint/prefer-template",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "eslint/prefer-template",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 268
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1505
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 122
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 11
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 7
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 19
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 62
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 18
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 69
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 22
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/store-tests",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 15
+    },
+    {
+      "rule": "flow/await-stands-alone",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 48
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 49
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 9
+    },
+    {
+      "rule": "flow/calls-nest-three-deep",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 73
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 28
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/store-tests",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "flow/no-await-in-condition",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "immutable/inferred-readonly",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "immutable/inferred-readonly",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 10
+    },
+    {
+      "rule": "immutable/inferred-readonly",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 7
+    },
+    {
+      "rule": "immutable/inferred-readonly",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "immutable/inferred-readonly",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "immutable/inferred-readonly",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 12
+    },
+    {
+      "rule": "immutable/inferred-readonly",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "immutable/no-assign-onto-existing",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 8
+    },
+    {
+      "rule": "immutable/no-assign-onto-existing",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "immutable/no-assign-onto-existing",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "immutable/no-assign-onto-existing",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "immutable/no-assign-onto-existing",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "immutable/readonly-fields",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 58
+    },
+    {
+      "rule": "immutable/readonly-fields",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 13
+    },
+    {
+      "rule": "immutable/readonly-fields",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "immutable/readonly-fields",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "immutable/readonly-fields",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "immutable/readonly-fields",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "immutable/readonly-fields",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 7
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 56
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 72
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "import/max-dependencies",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "import/no-anonymous-default-export",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "import/no-unassigned-import",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "import/no-unassigned-import",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "import/no-unassigned-import",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 23
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 18
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "named-shapes/no-unnamed-return-shape",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "naming/no-capitalised-function",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "naming/no-capitalised-function",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 8
+    },
+    {
+      "rule": "naming/no-capitalised-function",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "naming/no-capitalised-function",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "naming/no-capitalised-function",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "oxc/no-accumulating-spread",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "oxc/no-accumulating-spread",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/brands",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 28
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 233
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 20
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 23
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 33
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 33
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 14
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 14
+    },
+    {
+      "rule": "parameters/no-defaults",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 36
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 20
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "processes/no-child-process",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 7
+    },
+    {
+      "rule": "react/function-component-definition",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "react/function-component-definition",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "react/function-component-definition",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "react/function-component-definition",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "react/rules-of-hooks",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "typescript/array-type",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "typescript/consistent-generic-constructors",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "typescript/consistent-indexed-object-style",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "typescript/consistent-indexed-object-style",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "typescript/consistent-indexed-object-style",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "typescript/consistent-indexed-object-style",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "typescript/consistent-type-imports",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "typescript/consistent-type-imports",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "typescript/consistent-type-imports",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "typescript/consistent-type-imports",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 16
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 163
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 10
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 7
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 15
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 13
+    },
+    {
+      "rule": "typescript/dot-notation",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 26
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 70
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 9
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 11
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 28
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 8
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/store-tests",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 30
+    },
+    {
+      "rule": "typescript/explicit-module-boundary-types",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 17
+    },
+    {
+      "rule": "typescript/method-signature-style",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "typescript/prefer-string-starts-ends-with",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "typescript/prefer-string-starts-ends-with",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/catch-error-name",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 13
+    },
+    {
+      "rule": "unicorn/catch-error-name",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "unicorn/catch-error-name",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/catch-error-name",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/catch-error-name",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "unicorn/catch-error-name",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/catch-error-name",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/consistent-existence-index-check",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "unicorn/consistent-existence-index-check",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/custom-error-definition",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/custom-error-definition",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 13
+    },
+    {
+      "rule": "unicorn/custom-error-definition",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "unicorn/custom-error-definition",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/custom-error-definition",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/custom-error-definition",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/custom-error-definition",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 43
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 392
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 15
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 14
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 25
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "unicorn/no-await-expression-member",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 3
+    },
+    {
+      "rule": "unicorn/no-nested-ternary",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/no-nested-ternary",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "unicorn/no-nested-ternary",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/no-nested-ternary",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/no-nested-ternary",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/no-nested-ternary",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/no-unreadable-array-destructuring",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "unicorn/no-unreadable-array-destructuring",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/no-unreadable-array-destructuring",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/no-unreadable-array-destructuring",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/numeric-separators-style",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/numeric-separators-style",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-array-find",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/prefer-array-find",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "unicorn/prefer-array-find",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "unicorn/prefer-array-find",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-array-flat-map",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-array-index-of",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-export-from",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "unicorn/prefer-export-from",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-set-has",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/prefer-set-has",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "unicorn/prefer-set-has",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-set-has",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-set-has",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/prefer-set-has",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "unicorn/prefer-spread",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/prefer-string-raw",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "unicorn/prefer-string-raw",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "unicorn/prefer-string-raw",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-string-raw",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-structured-clone",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/prefer-ternary",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/prefer-ternary",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/prefer-ternary",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "unicorn/require-array-join-separator",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "unicorn/require-array-join-separator",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unicorn/require-array-join-separator",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/brands",
+      "part": "src",
+      "most": 7
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/dalbo",
+      "part": "src",
+      "most": 53
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/facts",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 8
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/limits",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/lint",
+      "part": "src",
+      "most": 4
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/shared-dalbo-folder",
+      "part": "src",
+      "most": 11
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/store-evolu",
+      "part": "src",
+      "most": 5
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/store-json",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/store-sqlite",
+      "part": "src",
+      "most": 6
+    },
+    {
+      "rule": "unwritable/no-throw",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 34
+    },
+    {
+      "rule": "vitest/consistent-test-it",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "vitest/consistent-test-it",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 35
+    },
+    {
+      "rule": "vitest/consistent-test-it",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/consistent-test-it",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/consistent-test-it",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/consistent-vitest-vi",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 1
+    },
+    {
+      "rule": "vitest/consistent-vitest-vi",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/expect-expect",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "vitest/expect-expect",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/max-expects",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 79
+    },
+    {
+      "rule": "vitest/max-expects",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 11
+    },
+    {
+      "rule": "vitest/max-expects",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/max-expects",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "vitest/max-expects",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/max-expects",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/no-conditional-expect",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 12
+    },
+    {
+      "rule": "vitest/no-conditional-expect",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/brands",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 212
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 9
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 18
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 21
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 23
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/no-conditional-in-test",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 38
+    },
+    {
+      "rule": "vitest/no-conditional-tests",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/no-standalone-expect",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/prefer-called-with",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/prefer-called-with",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/prefer-comparison-matcher",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 579
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 65
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 7
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 42
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 34
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 18
+    },
+    {
+      "rule": "vitest/prefer-expect-resolves",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/prefer-strict-boolean-matchers",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/brands",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1475
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 98
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 51
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 14
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 142
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 46
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 95
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 34
+    },
+    {
+      "rule": "vitest/prefer-strict-equal",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 328
+    },
+    {
+      "rule": "vitest/prefer-to-be",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/prefer-to-contain",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/prefer-to-have-length",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/prefer-to-have-length",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/prefer-to-have-length",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/prefer-to-have-length",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 9
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 50
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/facts",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 5
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/store-tests",
+      "part": "tests",
+      "most": 8
+    },
+    {
+      "rule": "vitest/require-hook",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-mock-type-parameters",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-mock-type-parameters",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/require-mock-type-parameters",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-to-throw-message",
+      "package": "packages/brands",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/require-to-throw-message",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 2
+    },
+    {
+      "rule": "vitest/require-to-throw-message",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/require-to-throw-message",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-to-throw-message",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-to-throw-message",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-to-throw-message",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 6
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 12
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/limits",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/lint",
+      "part": "tests",
+      "most": 3
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/store-evolu",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/store-json",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/store-sqlite",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/vitest-preset",
+      "part": "src",
+      "most": 2
+    },
+    {
+      "rule": "vitest/require-top-level-describe",
+      "package": "packages/vitest-preset",
+      "part": "tests",
+      "most": 4
+    },
+    {
+      "rule": "vitest/valid-expect",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 1
+    },
+    {
+      "rule": "vitest/valid-title",
+      "package": "packages/dalbo",
+      "part": "tests",
+      "most": 1
+    }
+  ]
+}

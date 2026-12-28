@@ -1,20 +1,27 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
-import { type CommandResult, succeeded } from "../commands/result.ts";
-import { type Made, type Signing, signAndWriteWith, type SignedWith } from "../commands/signing.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
-import type { SlikNumber, Timestamp } from "../facts/kinds/brands.ts";
-import { slikNumberSchema } from "../facts/kinds/brands.ts";
-import { defaultLabelsBlob } from "../facts/kinds/files.ts";
-import { factId } from "../facts/factId.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
+  type FilePath,
+  type SlikNumber,
+  type Timestamp,
+  slikNumberSchema,
+  defaultLabelsBlob,
+  factId,
+  type FactId,
+  type Label,
+  labelSchema,
   type DalboFacts,
   type FactOf,
   factOfSchema,
   FACTS,
   type StoredOf,
-} from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
-import { linesOf, slikNamedSchema } from "../pages/sliks.ts";
+  type Agent,
+} from "dalbo-facts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { checkAndWrite } from "#src/commands/signed/checkedWrites.ts";
+import type { HasBefore } from "#src/commands/signed/signedCommand.ts";
+import type { Made, SignedWith, Signing } from "#src/commands/signing.ts";
+import type { WriteArgs } from "#src/commands/storeAccess.ts";
+import { linesOf, slikNamedSchema } from "#src/pages/sliks.ts";
 import { boxFiles, boxFilesRefusal } from "./reads/boxes.ts";
 import {
   type About,
@@ -24,6 +31,7 @@ import {
   relationsOf,
   textAsked,
   type TxAsked,
+  type TypedText,
 } from "./txRefusals.ts";
 
 export type { TxAsked } from "./txRefusals.ts";
@@ -42,7 +50,7 @@ type Fact = FactOf<DalboFacts>;
 export interface Sent {
   readonly writer: Agent;
   readonly number: SlikNumber;
-  readonly firstLine: string;
+  readonly firstLine: ReturnType<typeof linesOf>["firstLine"];
   readonly at: Timestamp;
   readonly to: readonly Agent[];
   readonly also: readonly Agent[];
@@ -58,6 +66,12 @@ const addresseesOf = ({ asks, to }: TxAsked): Many<readonly Agent[]> => {
     : [to];
 };
 
+/** The label a message that asks is given. */
+const REQUEST = labelSchema.parse("request");
+
+/** Who's sending, and when. */
+type Writing = Pick<Signing, "me" | "at" | "repoId">;
+
 /** One at least. */
 type Many<T> = readonly [T, ...T[]];
 
@@ -66,7 +80,7 @@ const isRequest = (asked: TxAsked, to: readonly Agent[]): boolean =>
   to.length === 1 && !asked.forTheRecord && (asked.asks || asked.re.length === 0);
 
 /** The whole message highlighted about what `--about` names (answer 19); none without it. */
-const highlightOf = (about: About | null, atTime: string, slikId: string): readonly Fact[] =>
+const highlightOf = (about: About | null, atTime: Timestamp, slikId: FactId): readonly Fact[] =>
   about === null
     ? []
     : [
@@ -82,8 +96,8 @@ const highlightOf = (about: About | null, atTime: string, slikId: string): reado
 
 /** A message's rows: written, to each, its labels at entry, its relations, and what it's about. */
 const factsOf = async (
-  { me, at, repoId }: Signing,
-  asked: TxAsked & { readonly text: string },
+  { me, at, repoId }: Writing,
+  asked: TxAsked & { readonly text: TypedText },
   sent: Sent,
 ): Promise<Many<Fact>> => {
   const written = FACT.parse({
@@ -95,7 +109,7 @@ const factsOf = async (
     slikText: asked.text,
   });
   const slikId = await factId(written, me);
-  const labelled = async (label: string) =>
+  const labelled = async (label: Label) =>
     FACT.parse({
       type: "rowLabelled",
       atTime: at,
@@ -107,7 +121,7 @@ const factsOf = async (
       labelledBecause: null,
     });
   const labels = [
-    ...(isRequest(asked, sent.to) ? ["request"] : []),
+    ...(isRequest(asked, sent.to) ? [REQUEST] : []),
     ...(asked.label === null ? [] : [asked.label]),
   ];
   return [
@@ -125,26 +139,26 @@ const factsOf = async (
 
 /** What the checks found, each refusal passed: the text, the messages there, what's named. */
 interface Checked {
-  readonly text: string;
+  readonly text: TypedText;
   readonly written: readonly StoredOf<DalboFacts, "slikWritten">[];
   readonly relations: readonly Relation[];
   readonly about: About | null;
 }
 
+/** What `tx` reads: the messages there, and the slices one may be about; and first, the boxes' files. */
+type TxRead = HasBefore<About["kind"], Awaited<ReturnType<typeof boxFiles>>>;
+
 /** Every refusal, in the contract's order, the first named alone (Design 1). */
-const checked = async (
-  ctx: Context,
-  signing: Signing,
+const checked = (
+  { who: { me, repoId }, rows, first: files }: TxRead,
   asked: TxAsked,
-): Promise<CommandResult<Checked>> => {
-  const text = textAsked(asked, signing.me);
+): CommandResult<Checked> => {
+  const text = textAsked(asked, me);
   if (!text.success) return text;
-  // The boxes' files before the rows, as every read lists them (slice-033, C20).
-  const files = await boxFiles(ctx, signing.root);
-  const written = await signing.store.list("slikWritten");
-  const relations = relationsOf(asked, written, signing.me);
+  const written = rows.list("slikWritten");
+  const relations = relationsOf(asked, written, me);
   if (!relations.success) return relations;
-  const about = await aboutOf(signing, written, asked.about);
+  const about = aboutOf(rows, repoId, asked.about);
   if (!about.success) return about;
   const box = boxFilesRefusal(
     files,
@@ -158,37 +172,35 @@ const checked = async (
   return succeeded({ text: text.data, written, relations: relations.data, about: about.data });
 };
 
-/** The facts of every message sent, or the first refusal, read under the held write. */
-const making =
-  (ctx: Context, asked: TxAsked) =>
-  async (signing: Signing): Promise<CommandResult<Made<readonly Sent[]>>> => {
-    const found = await checked(ctx, signing, asked);
-    if (!found.success) return found;
-    const { text, written, relations, about } = found.data;
-    const highest = Math.max(
-      0,
-      ...written
-        .filter((row) => String(row.writtenByAgent) === signing.me)
-        .map((row) => row.slikNumber),
-    );
-    const sentTo = (to: readonly Agent[], index: number): Sent => ({
-      writer: signing.me,
-      number: slikNumberSchema.parse(highest + index + 1),
-      firstLine: linesOf(text).firstLine,
-      at: signing.at,
-      to,
-      also: asked.asks ? asked.to.filter((one) => !to.includes(one)) : [],
-      relations,
-      about,
-    });
-    const [first, ...rest] = addresseesOf(asked);
-    const one = sentTo(first, 0);
-    const others = rest.map((to, index) => sentTo(to, index + 1));
-    const withText = { ...asked, text };
-    const [head, ...tail] = await factsOf(signing, withText, one);
-    const more = await Promise.all(others.map((each) => factsOf(signing, withText, each)));
-    return succeeded({ facts: [head, ...tail, ...more.flat()], extra: [one, ...others] });
-  };
+/** The facts of every message sent, each numbered after its writer's last. */
+const making = async (
+  asked: TxAsked,
+  { text, written, relations, about }: Checked,
+  writing: Writing,
+): Promise<Made<readonly Sent[]>> => {
+  const { me, at } = writing;
+  const highest = Math.max(
+    0,
+    ...written.filter((row) => String(row.writtenByAgent) === me).map((row) => row.slikNumber),
+  );
+  const sentTo = (to: readonly Agent[], after: ReturnType<Many<Sent>["indexOf"]>): Sent => ({
+    writer: me,
+    number: slikNumberSchema.parse(highest + after + 1),
+    firstLine: linesOf(text).firstLine,
+    at,
+    to,
+    also: asked.asks ? asked.to.filter((one) => !to.includes(one)) : [],
+    relations,
+    about,
+  });
+  const [first, ...rest] = addresseesOf(asked);
+  const one = sentTo(first, 0);
+  const others = rest.map((to, before) => sentTo(to, before + 1));
+  const withText = { ...asked, text };
+  const [head, ...tail] = await factsOf(writing, withText, one);
+  const more = await Promise.all(others.map((each) => factsOf(writing, withText, each)));
+  return { facts: [head, ...tail, ...more.flat()], extra: [one, ...others] };
+};
 
 /** `dalbo sliks tx`: the messages sent, each as written, or the first refusal, nothing written. */
 export const sendSliks = (
@@ -197,4 +209,14 @@ export const sendSliks = (
   args: WriteArgs,
   asked: TxAsked,
 ): Promise<CommandResult<SignedWith<readonly Sent[]>>> =>
-  signAndWriteWith(ctx, from, args, making(ctx, asked));
+  checkAndWrite(
+    ctx,
+    { from, args },
+    {
+      kinds: ["slikWritten", "sliceAdded"],
+      // The boxes' files before the rows, as every read lists them (slice-033, C20).
+      first: ({ root }) => boxFiles(ctx, root),
+      check: (read) => Promise.resolve(checked(read, asked)),
+      make: (found, writing) => making(asked, found, writing),
+    },
+  );

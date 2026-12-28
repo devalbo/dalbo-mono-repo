@@ -1,20 +1,21 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { describe, expect, it } from "vitest";
-import { StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { ValueUnknown } from "../../../../src/facts/kinds/lists.ts";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+import { StoreUnreadable, jsonPathSchema } from "dalbo-store-json";
+import {
+  ValueUnknown,
+  StoreLocked,
+  type DalboFacts,
+  agentSchema,
+  type FactStore,
+  StoreWriteError,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
-import type { DalboFacts } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { FactStore } from "../../../../src/facts/store.ts";
-import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
-import { factStoreContract } from "../../../helpers/factStoreContract.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
-import { type Trio, trioOf } from "../../../helpers/trio.ts";
-import type { HeldStore } from "../../../../src/facts/storeWhere.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { JSON_ROOT, LOCK_FOLDER } from "dalbo-store-json/shared-test";
+import { type Trio, trioOf } from "../../../helpers/sets/trio.ts";
 
 /** A write through the trio, in chosen 1's order: what each refusal undoes, and what's still held. */
 
@@ -38,6 +39,15 @@ const holding = async ({ sqlite, evolu, json }: Trio): Promise<readonly HeldStor
   if ((await json.list("sliceAdded")).length > 0) held.push(JSONL_FS);
   return held;
 };
+
+const rowsHeld = counted("rows a store holds", z.int().nonnegative());
+type RowsHeld = Inferred<typeof rowsHeld>;
+
+/** The JSON store's lock as it is: who has it, and how often it's been asked for. */
+const lockOf = (trio: Trio | null) => ({
+  held: trio?.storage.lock.held.size,
+  tries: trio?.storage.lock.tries(),
+});
 
 const full = (): void => {
   throw new Error("disk full");
@@ -64,19 +74,22 @@ describe.each(WAYS)("%s through the trio (slice-003a3, chosen 1)", (_way, write)
   });
 
   it("takes the JSON store's lock before SQLite's write opens, holding it as Evolu writes", async () => {
-    const locked: number[] = [];
     let seen: Trio | null = null;
+    const looks: ReturnType<typeof lockOf>[] = [];
     const look = () => {
-      locked.push(seen?.storage.lock.held.size ?? -1);
+      looks.push(lockOf(seen));
     };
     const trio = await trioOf({ atSqlite: look, atEvolu: look });
     seen = trio;
     await write(trio.parity);
-    expect(new Set(locked)).toEqual(new Set([1]));
-    expect(locked.length).toBeGreaterThan(1);
-    expect(trio.storage.lock.tries()).toBe(1);
+    expect(looks.length).toBeGreaterThan(1);
+    expect(looks).toEqual(looks.map(() => ({ held: 1, tries: 1 })));
+    // Once more when it's let go, to read what its pages are made from.
+    expect(trio.storage.lock.tries()).toBe(2);
   });
+});
 
+describe.each(WAYS)("%s refused by one of the trio (slice-003a3, chosen 1)", (_way, write) => {
   it("refused by the JSON store, is in none", async () => {
     const trio = await trioOf();
     trio.storage.refusing.add("sliceAdded");
@@ -105,7 +118,7 @@ describe.each(WAYS)("%s through the trio (slice-003a3, chosen 1)", (_way, write)
 describe("an undo that fails too (slice-003a3, chosen 1)", () => {
   it("leaves the JSON store holding all of them or none after its next open, wherever the undo stops", async () => {
     const facts = [FACT, stateSetFact({ sliceId: "slice-002" })];
-    const held: number[] = [];
+    const held: RowsHeld[] = [];
     let failed = true;
     for (let at = 0; failed; at += 1) {
       let stop = full;
@@ -124,7 +137,9 @@ describe("an undo that fails too (slice-003a3, chosen 1)", () => {
       expect(refused).toMatchObject({ store: "evolu", heldBy: failed ? [JSONL_FS] : [] });
       const again = await trio.storage.open(AUTHOR);
       held.push(
-        (await again.list("sliceAdded")).length + (await again.list("sliceStateSet")).length,
+        rowsHeld.parse(
+          (await again.list("sliceAdded")).length + (await again.list("sliceStateSet")).length,
+        ),
       );
     }
     // stopped before its journal is gone, all of them; after, none; never one of the two
@@ -208,18 +223,4 @@ describe("a list of the trio", () => {
       expect(thrown).toMatchObject({ gaps: [{ id: ROW.id, author: AUTHOR, missingFrom: out }] });
     },
   );
-});
-
-factStoreContract("DevParityStore", async () => {
-  const trio = await trioOf();
-  return {
-    open: trio.openAs,
-    refusing: (type) => {
-      trio.storage.refusing.add(type);
-      return Promise.resolve(() => {
-        trio.storage.refusing.delete(type);
-        return Promise.resolve();
-      });
-    },
-  };
 });

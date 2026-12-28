@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { succeeded } from "../../../src/commands/result.ts";
 import { asMeOf, authorOf, builtKindOf } from "../../../src/commands/storeChoice.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { agentSchema } from "dalbo-facts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 

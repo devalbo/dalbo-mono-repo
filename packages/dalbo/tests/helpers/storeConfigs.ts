@@ -1,8 +1,12 @@
-import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
-import { migrationSchema, storeConfigSchema } from "../../src/facts/layout/config.ts";
+import {
+  type Migration,
+  type StoreConfig,
+  migrationSchema,
+  storeConfigSchema,
+} from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
+import { JSONL_FS } from "dalbo-facts";
 
 /**
  * Version 1's five migrations, by name and hash, as drizzle reads them: what the tests judge against,

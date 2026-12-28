@@ -1,17 +1,17 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Repo } from "../sliceSchema.ts";
-import type { Migration, StoreConfig } from "./config.ts";
-import { migrationSchema, storeConfigSchema } from "./config.ts";
-import type { StoreSeen } from "./version.ts";
-import type { JsonRoot } from "../json/jsonFiles.ts";
 import {
+  type Repo,
   type HeldStore,
   JSONL_FS,
   type RepoId,
   STORE_FILES,
   type StoreType,
-} from "../storeWhere.ts";
+  type DatabaseStore,
+} from "dalbo-facts";
+import { type Migration, type StoreConfig, migrationSchema, storeConfigSchema } from "./config.ts";
+import type { StoreSeen } from "./version.ts";
+import type { JsonRoot } from "dalbo-store-json";
 
 /**
  * What `dalbo init` finds, offers and writes (slice-003a2c, Design 1; implementation, choices 3 and
@@ -19,7 +19,7 @@ import {
  */
 
 /** A store in the store folder, which `init` and `import` make, find or leave: SQLite or Evolu. */
-export type Kept = "sqlite" | "evolu";
+export type Kept = DatabaseStore;
 
 /** What `import` is asked to build: one of those, or the pair. */
 export const BUILT_KINDS = ["sqlite", "evolu", "parity"] as const satisfies readonly StoreType[];

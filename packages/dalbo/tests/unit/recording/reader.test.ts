@@ -6,7 +6,7 @@ import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
 import { termWordSchema } from "../../../src/recording/marks.ts";
 import { type Part, type Reading, readWords, UNREAD } from "../../../src/recording/reader.ts";
 import { resolvedOf, typedOf } from "../../../src/recording/typed.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** Words as the shell gives them. */
 const words = (...given: readonly string[]): readonly CliWord[] =>

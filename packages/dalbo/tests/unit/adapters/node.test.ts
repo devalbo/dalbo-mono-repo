@@ -6,27 +6,29 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import { nodeContext, nodeFiles, nodeProcesses } from "../../../src/adapters/node.ts";
+import { nodeContext, nodeFiles, nodeProcesses } from "#src/adapters/node.ts";
+import { toolArgSchema, toolInputSchema, toolSchema } from "../../../src/adapters/ports.ts";
 import {
   fileTextSchema,
   pidSchema,
-  toolArgSchema,
-  toolInputSchema,
-  toolSchema,
-} from "../../../src/adapters/ports.ts";
+  relayAddressSchema,
+  agentSchema,
+  JSONL_FS,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { path } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
-import { tempFolder } from "dalbo-vitest-preset";
-import { wsAt } from "../../helpers/parts.ts";
-import { lockHolder, scratchFolder } from "../../helpers/storeFiles.ts";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { wsAt, scratchFolder } from "dalbo-facts/shared-test";
+import { lockHolder } from "../../helpers/locks/lockHolder.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const NODE = toolSchema.parse(process.execPath);
-const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
+const args = (...raw: readonly unknown[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const HERE = path(tmpdir());
 
 describe("nodeProcesses", () => {
@@ -137,6 +139,27 @@ describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
   });
 });
 
+describe("nodeContext, which dalbo is running (slice-045b)", () => {
+  it("is the source at its checkout's commit, and says none under TEST_DALBO_STORE_DIR", async () => {
+    // Arrange
+    const [real, test] = [
+      nodeContext({ HOME: "/h" }),
+      nodeContext({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t" }),
+    ];
+
+    // Act
+    const said = [
+      await real.code.running(real.env.dalboFolder),
+      await test.code.running(test.env.dalboFolder),
+    ];
+
+    // Assert
+    expect(JSON.stringify(said)).toMatch(
+      /^\[\{"kind":"source","commit":"[0-9a-f]{40}"\},\{"kind":"source","commit":null\}\]$/u,
+    );
+  });
+});
+
 describe("nodeContext, TEST_DALBO_SYNC_WAIT_MS (slice-022a, A17)", () => {
   it("reads it under TEST_DALBO_STORE_DIR alone, and refuses one that isn't whole milliseconds", () => {
     const wait = { HOME: "/h", TEST_DALBO_STORE_DIR: "/t" };
@@ -217,11 +240,15 @@ describe("nodeContext", () => {
     expect(toFile).not.toContain("\n");
     expect(toTerminal.split("\n").length).toBeGreaterThan(1);
   });
+});
 
-  it("takes dalbo's own timings only when DALBO_TIMINGS is set", () => {
+describe("nodeContext, dalbo's own timings", () => {
+  it("are taken only when DALBO_TIMINGS is set", () => {
     expect(nodeContext({ HOME: "/home/me" }).timings.report()).toBeNull();
     const timed = nodeContext({ HOME: "/home/me", DALBO_TIMINGS: "1" });
-    expect(timed.timings.report()).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:$/u);
+    expect(timed.timings.report()).toMatch(
+      /^dalbo: timings, in ms, [\d.]+ in all:\n {2}compile cache: (?:on|off)$/u,
+    );
   });
 });
 

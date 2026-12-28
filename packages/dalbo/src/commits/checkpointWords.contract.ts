@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred, orNone, sentence, wordOf } from "dalbo-brands";
 import { z } from "zod";
-import { branchNameSchema, measureValueSchema, sliceIdSchema } from "../facts/kinds/brands.ts";
+import { branchNameSchema, measureValueSchema, sliceIdSchema } from "dalbo-facts";
 import {
   checkpointPathSchema,
   checkpointSubjectSchema,

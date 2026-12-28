@@ -1,0 +1,183 @@
+import { describe, expect, it } from "vitest";
+import type { DevCheckType } from "#src/daily/checkList.contract.ts";
+import { devCheck } from "#src/daily/devChecks.ts";
+import { changed, OURS, rowsWith, saidOf, scripted, type Written } from "./asked.ts";
+
+/** slice-038a, afresh for slice-047a: a check renamed in one place, or lost, is found, where moon drops it with no word. */
+
+describe("DEVCHECK-01: a check named in our code", () => {
+  it("is one of the list's words, with no cast", () => {
+    // Act
+    const named: DevCheckType = devCheck("coverage");
+
+    // Assert
+    expect(named).toBe("coverage");
+  });
+
+  it("doesn't compile as any other, or as a plain string: the typecheck holds these", () => {
+    // Act
+    // @ts-expect-error a plain string where a check is wanted
+    const plain: DevCheckType = "coverage";
+
+    // Assert
+    // @ts-expect-error a word that isn't in the list
+    expect(() => devCheck("coverrage")).toThrow();
+    expect(plain).toBe("coverage");
+  });
+});
+
+const CHECKS_YML = ".moon/tasks/checks.yml";
+
+describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
+  it("agree", () => {
+    // Act
+    const said = saidOf(OURS);
+
+    // Assert
+    expect(said).toEqual([]);
+  });
+
+  it("don't where a name is changed in the stress script, its package before it", () => {
+    // Act
+    const said = saidOf(scripted("stress", (was) => was.replace("dalbo:stress", "dalbo:strain")));
+
+    // Assert
+    expect(said).toEqual(["never-run stress", "stress-names-another strain"]);
+  });
+
+  it.each([
+    ["the tasks packages inherit", CHECKS_YML, "coverage"],
+    ["a package's own", "packages/dalbo/moon.yml", "test-tags"],
+    ["the root's own", "moon.yml", "secrets-scan"],
+  ])("don't where a name is changed in %s, said by both its names", (_name, file, name) => {
+    // Act
+    const said = saidOf(changed(file, `\n  ${name}:\n`, `\n  ${name}ed:\n`));
+
+    // Assert
+    expect(said).toContain(`task-not-listed ${name}ed`);
+    expect(said).toContain(`no-task ${name}`);
+  });
+
+  it("don't where a name is changed in the list alone", () => {
+    // Act
+    const said = saidOf(OURS, rowsWith("secrets-scan", { name: "secrets-scanned" }));
+
+    // Assert
+    expect(said).toEqual(["no-task secrets-scanned", "task-not-listed secrets-scan"]);
+  });
+});
+
+describe("DEVCHECK-02: a name that's only added, or only looks like one", () => {
+  it("aren't agreed with by a name in a comment, or deeper than a task's", () => {
+    // Act
+    const said = saidOf(
+      changed(
+        "moon.yml",
+        "\n  secrets-scan:\n",
+        "\n  # secrets-scan:\n  other:\n    secrets-scan:\n",
+      ),
+    );
+
+    // Assert
+    expect(said).toContain("no-task secrets-scan");
+    expect(said).toContain("task-not-listed other");
+  });
+
+  it("don't where a name the list has not is only added to moon's files", () => {
+    // Act
+    const said = saidOf(
+      changed("moon.yml", "\ntasks:\n", '\ntasks:\n  planted:\n    command: "a"\n'),
+    );
+
+    // Assert
+    expect(said).toEqual(["task-not-listed planted"]);
+  });
+});
+
+describe("DEVCHECK-02: what isn't looked at", () => {
+  // Else a rename in one of them would pass from moon's cache, this test not run (AGENTS.md; cl-rp1/398#2).
+  it("has each file read named in the inputs of the check that runs this test", () => {
+    // Act
+    const inputs = OURS["packages/vitest-preset/moon.yml"];
+
+    // Assert
+    for (const file of [
+      "/package.json",
+      "/dev-checks.json",
+      "/moon.yml",
+      "/.moon/workspace.yml",
+      "/.moon/tasks/*.yml",
+      "/packages/*/moon.yml",
+    ])
+      expect(inputs).toContain(`"${file}"`);
+  });
+
+  it.each([
+    ["moon run", "moon run :lint"],
+    ["moon exec", "DALBO_TEST_RUN=check moon exec --force :lint :gone"],
+    ["moon check", "moon check --all"],
+    ["moon ci", "moon ci :lint"],
+    ["a word before run", "moon --quiet run :lint"],
+  ])("is another script with %s in it, which is said", (_name, text) => {
+    // Act
+    const said = saidOf(scripted("format", () => text));
+
+    // Assert
+    expect(said).toEqual(["script-not-looked-at format"]);
+  });
+});
+
+const RUN = "node packages/vitest-preset/bin/checkRun.ts";
+const CHECK = "node packages/vitest-preset/bin/check.ts";
+
+describe("DEVCHECK-03: a command that isn't the one that reads the list", () => {
+  it.each([
+    ["check", "moon run by its names", `${RUN} check -- moon run :typecheck :lint`],
+    ["check", "started with no row kept of it", `${CHECK} check`],
+    ["check", "check:all's", `${RUN} check -- ${CHECK} check:all`],
+    ["check:all", "check's", `${RUN} check:all -- ${CHECK} check`],
+    ["check:all", "from the cache each time", `${RUN} check:all -- ${CHECK} check:all --cached`],
+    ["quick", "moon run by its names", `${RUN} quick -- moon run :quick-unit`],
+    ["daily", "another program", `${RUN} daily -- node packages/dalbo/tests/stress/list.ts`],
+  ])("%s is found, %s", (command, _how, text) => {
+    // Act
+    const said = saidOf(scripted(command, () => text));
+
+    // Assert
+    expect(said).toEqual([`not-its-command ${command}`]);
+  });
+});
+
+describe("DEVCHECK-03: a check no script runs", () => {
+  it("is found where its row says stress runs it, and stress's script names another", () => {
+    // Act
+    const said = saidOf(
+      OURS,
+      rowsWith("property", { runs: ["check", "check:all", { daily: "property" }, "stress"] }),
+    );
+
+    // Assert
+    expect(said).toEqual(["never-run property"]);
+  });
+
+  it.each([
+    ["runs no moon", () => "node a.ts"],
+    ["passes whatever happens", (was: Written) => `${was} || true`],
+    ["only prints it", (was: Written) => was.replace("moon run", "echo moon run")],
+    ["keeps no row of its run", (was: Written) => was.replace(/^.* -- moon/u, "moon")],
+  ])("is stress, where its script %s", (_how, text) => {
+    // Act
+    const said = saidOf(scripted("stress", text));
+
+    // Assert
+    expect(said).toEqual(["never-run stress"]);
+  });
+
+  it("is said of stress's script where the row doesn't say it runs it", () => {
+    // Act
+    const said = saidOf(OURS, rowsWith("stress", { runs: [{ daily: "stress" }] }));
+
+    // Assert
+    expect(said).toEqual(["stress-names-another stress"]);
+  });
+});

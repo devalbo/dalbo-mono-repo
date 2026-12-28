@@ -1,5 +1,12 @@
-import { NODE_TIMING } from "../../helpers/locks/timed.ts";
-import { factId } from "../../../src/facts/factId.ts";
+import { NODE_TIMING, sliceAddedFact, readOnly } from "dalbo-facts/shared-test";
+import {
+  factId,
+  agentSchema,
+  sliceStateSchema,
+  STORE_FILES,
+  TEN_SECONDS,
+  realClock,
+} from "dalbo-facts";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
@@ -13,36 +20,25 @@ import {
 } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
-import { agentSchema, sliceStateSchema } from "../../../src/facts/sliceSchema.ts";
-import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
-import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
-import { expanded } from "../../helpers/featureTexts.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import { asShown } from "../../helpers/featureWords.ts";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
+import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { existsSync } from "node:fs";
-import {
-  MAINTAINER,
-  NOTHING_WRITTEN,
-  PLANS,
-  Scenario,
-  storeWords,
-} from "../../helpers/featureWorld.ts";
+import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "../../helpers/featureWorld.ts";
+import { storeWords } from "../../helpers/sets/setStore.ts";
+import { expanded } from "../../helpers/featureTexts.ts";
+import { expectShown } from "../../helpers/sets/shown.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
-import { readOnly } from "../../helpers/storeFaults.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
-import { sqliteIn } from "../../helpers/storeFiles.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
-import { nodeClock } from "../../../src/adapters/node/lock.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
  * slice-002a3a's amends it, and one is added only by a plan that names it. A `Given` says the
  * situation and knows the commands that make it (the Gherkin style guide's rule 2). They run the
- * real binary, each scenario in a workspace and store of its own, and never git: the `@e2e`
- * scenarios' steps are slice-002e's to define.
+ * real binary, each scenario in a workspace and store of its own, and never git: the steps
+ * of those that need git (`@blocked-by:slice-002e`) are slice-002e's to define.
  */
 
 setWorldConstructor(Scenario);
@@ -53,12 +49,6 @@ After(async (world: Scenario) => {
     await world.remove();
   }
 });
-
-/** The whole of an output, matched line for line (asShown); its last line's end is left off. */
-const expectShown = async (shown: string, said: string): Promise<void> => {
-  const whole = shown.replace(/\n$/u, "");
-  expect(whole).toBe(asShown(await expanded(said, storeWords()), whole));
-};
 
 /** A slice add's command, its name quoted. */
 // A purpose subslice (its id ends in one) is added with `--purpose`, as only it can be.
@@ -83,9 +73,9 @@ Given("the store's Evolu folder is read-only", async (world: Scenario) => {
   await world.lock(world.path(join("store", STORE_FILES.evolu)));
 });
 
-// The database file alone: SQLite then makes its -shm file read-only too, and the folder goes after.
+// The database file alone: the folder, and all else in it, as it was.
 Given("the store's SQLite file is read-only", async (world: Scenario) => {
-  await chmod(world.path(join("store", STORE_FILES.sqlite)), 0o444);
+  await world.lockAlone(world.path(join("store", STORE_FILES.sqlite)));
 });
 
 Given("the plans folder is read-only", async (world: Scenario) => {
@@ -199,7 +189,7 @@ Given(
       folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
       author: second,
       relay: world.relay,
-      clock: nodeClock,
+      clock: realClock,
       running: nodeProcesses.running,
     });
     await evolu.keep([{ id, author: second, fact }]);

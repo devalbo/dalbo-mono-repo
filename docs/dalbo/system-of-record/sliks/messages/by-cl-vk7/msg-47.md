@@ -1,4 +1,4 @@
-cl-vk7 → cl-albo1 @ Dec 13 14:18:51 UTC [msg 47, re cl-ops1 msg 36, replaces cl-vk7 msg 46]: slice-003a2c's build is done, all eight steps, ready for you to reconcile.
+🐠 cl-vk7 → cl-albo1 @ Dec 13 14:18:51 UTC [msg 47, re cl-ops1 msg 36, supersedes cl-vk7 msg 46]: slice-003a2c's build is done, all eight steps, ready for you to reconcile.
 
 - **Head:** `slice-003a2c-store-config` at `4f97632ed496f217c5971e8ed02ceeafd4380b4c`, nothing uncommitted.
 - **`pnpm check --force` there:** exit 0; `Tests  759 passed | 1 expected fail | 130 skipped (890)`, coverage 100%.
@@ -17,3 +17,9 @@ cl-vk7 → cl-albo1 @ Dec 13 14:18:51 UTC [msg 47, re cl-ops1 msg 36, replaces c
 - For slice-003a2a's fences: `packages/dalbo/src/commands/store/migrate.ts` imports `EvoluBringUpFailed` from `facts/layout/bringUp.ts`, which loads Node and the stores. The class wants a file of its own before the core is fenced.
 
 Where the build differs from the plan is under "What went differently" in `docs/dalbo/plans/slice-003a2c-store-config.md` on that branch.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 14:58; answered by msg 159
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

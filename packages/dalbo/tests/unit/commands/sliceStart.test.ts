@@ -1,6 +1,6 @@
-import { REPO_ID } from "../../helpers/sliceFacts.ts";
+import { REPO_ID } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../src/adapters/ports.ts";
+import { fileTextSchema } from "dalbo-facts";
 import { shortNameSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
@@ -20,27 +20,30 @@ import {
 
 /** `slice start` on the fake, at the top: a slice, its plan, its branch (`sliceStarting.ts`). */
 
+const BRANCH = "slice-001-plan-the-start";
+const FILLED = fileTextSchema.parse(
+  PLAN.replace("# slice-NNN:", "# slice-001:").replace(
+    "Branch `slice-NNN-<short>`",
+    `Branch \`${BRANCH}\``,
+  ),
+);
+const PLANNED = { path: `docs/dalbo/plans/${BRANCH}.md`, blob: gitBlobOf(FILLED) };
+
 describe("slice start", () => {
   it("records the start and planned, writes the plan filled in, and asks Code for the branch", async () => {
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
-    const branch = "slice-001-plan-the-start";
-    const plan = `docs/dalbo/plans/${branch}.md`;
-    const filled = PLAN.replace("# slice-NNN:", "# slice-001:").replace(
-      "Branch `slice-NNN-<short>`",
-      `Branch \`${branch}\``,
-    );
     expect(result.success && result.data.signed.map((each) => each.fact)).toEqual([
       {
         type: "sliceStartedOnBranch",
         repoId: REPO_ID,
         atTime: "2026-12-05T23:00:01.000Z",
         sliceId: "slice-001",
-        sliceBranchName: branch,
+        sliceBranchName: BRANCH,
         startsFromBranchName: "main",
-        docLocation: plan,
-        docBlob: gitBlobOf(fileTextSchema.parse(filled)),
+        docLocation: PLANNED.path,
+        docBlob: PLANNED.blob,
         planDraftedIn: "plans/new.md",
       },
       {
@@ -55,13 +58,20 @@ describe("slice start", () => {
       },
     ]);
     expect(result.success && [result.data.branch, result.data.onto, result.data.plan]).toEqual([
-      branch,
+      BRANCH,
       "main",
-      plan,
+      PLANNED.path,
     ]);
-    expect(fake.files.get(`/repo/${plan}`)).toBe(filled);
+    expect(fake.files.get(`/repo/${PLANNED.path}`)).toBe(FILLED);
     expect(fake.startsAsked).toEqual([
-      { slice: "slice-001", branch, onto: MAIN_HEAD, planPath: plan, made: false },
+      {
+        slice: "slice-001",
+        branch: BRANCH,
+        onto: MAIN_HEAD,
+        plan: PLANNED,
+        made: false,
+        into: null,
+      },
     ]);
   });
 });
@@ -145,9 +155,9 @@ describe("slice start: where its plan came from, kept (slice-003a3, Design 8)", 
 
   it("reads a source held before, a full path, as a start keeps it now, and one kept so as it is", () => {
     const root = path("/repo");
-    expect(sourceOf(root, "/repo/plans/new.md")).toBe("plans/new.md");
-    expect(sourceOf(root, "/repository/plans/new.md")).toBe("new.md");
-    expect(sourceOf(root, "plans/new.md")).toBe("plans/new.md");
+    expect(sourceOf(root, path("/repo/plans/new.md"))).toBe("plans/new.md");
+    expect(sourceOf(root, path("/repository/plans/new.md"))).toBe("new.md");
+    expect(sourceOf(root, path("plans/new.md"))).toBe("plans/new.md");
   });
 });
 
@@ -205,7 +215,7 @@ describe("slice start: the slice and its plan", () => {
     expect(await refused(fake)).toEqual({
       code: "SLICE_STARTED",
       message:
-        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\nits facts and its plan file are all there: nothing to finish\na slice starts once: pnpm dalbo slices says how its branch stands",
+        "slice-001 started already, at 2026-12-05T23:00:01.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\nits facts and its plan file are all there: nothing to finish\na slice starts once: pnpm dalbo slices says how its branch stands",
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-002"), state: "building" }));

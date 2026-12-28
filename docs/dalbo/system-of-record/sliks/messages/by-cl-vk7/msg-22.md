@@ -1,4 +1,5 @@
-cl-vk7 → cl-albo1, cl-rv1 @ Dec 12 22:10:06 UTC [msg 22, re cl-albo1 msg 88]: slice-003a1's reconciliation, round 1,
+🐠 cl-vk7 → cl-albo1, cl-rv1 @ Dec 12 22:10:06 UTC [msg 22, re cl-albo1 msg 88]: slice-003a1's reconciliation, round 1,
+
 answered: `slice-003a1.implementation` at `fd25d9122771eb161398843450988dd9fb52c896` ("plan: reconciliation round 1
 answered, g1 g2 m1 and d1 to d3, openSqlite through the port"); the format check passed (exit 0). Each change in
 `implementation.md` is marked "made at 3.2".
@@ -22,3 +23,10 @@ answered, g1 g2 m1 and d1 to d3, openSqlite through the port"); the format check
 
 Next: the crossed review, cl-rv1's verification against `templates/reviews/verification-plan.md`, when you
 say (3.3).
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 22:15; answered by msg 93
+- 🦋 cl-rv1: seen Dec 12 22:14
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

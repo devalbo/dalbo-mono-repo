@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import {
   access,
   mkdir,
@@ -10,78 +9,36 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
+import { getCompileCacheDir } from "node:module";
 import { dirname, join, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
-import { checkoutCommit } from "./node/checkout.ts";
+import { lockWaitOf, syncWaitOf, testNowOf } from "#src/adapters/node/testOnly.ts";
+import { checkoutCommit } from "#src/adapters/node/checkout.ts";
+import { compileCacheState } from "./node/compileCache.ts";
+import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
-import { gitCodeByHand } from "./git.ts";
+import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
-import { NO_TIMINGS, timingOn } from "./timings.ts";
+import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
-import { type LockWait, lockWaitMsSchema, TEN_SECONDS } from "../facts/lockWait.ts";
-import { storeFolderSchema } from "../facts/storeWhere.ts";
-import { timestampSchema } from "../facts/kinds/brands.ts";
+import { storeFolderSchema, filePathSchema, fileTextSchema, realClock } from "dalbo-facts";
 import {
   type Context,
   type Environment,
   type EnvValue,
   envValueSchema,
   type Files,
-  filePathSchema,
-  fileTextSchema,
-  type Pid,
-  pidSchema,
-  type ProcessOutput,
   type Processes,
-  toolOutputSchema,
 } from "./ports.ts";
-import { nodeClock } from "./node/lock.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
+import { gitTriedMerges } from "../commits/triedMerges.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
-/** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
-const alive = (pid: Pid): boolean => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error instanceof Error && "code" in error && error.code === "EPERM";
-  }
-};
-
-export const nodeProcesses: Processes = {
-  pid: pidSchema.parse(process.pid),
-  running: (pid) => Promise.resolve(alive(pid)),
-  run: (tool, args, cwd, input = null) =>
-    new Promise<ProcessOutput>((resolve, reject) => {
-      // stdin is a pipe only when there's input for it: a process that never reads stdin would
-      // otherwise fail the write (EPIPE) when it exits first.
-      const child =
-        input === null
-          ? spawn(tool, args, { cwd, stdio: ["ignore", "pipe", "pipe"] })
-          : spawn(tool, args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
-      child.stdin?.end(input);
-      const stdout: Buffer[] = [];
-      const stderr: Buffer[] = [];
-      child.stdout.on("data", (chunk: Buffer) => {
-        stdout.push(chunk);
-      });
-      child.stderr.on("data", (chunk: Buffer) => {
-        stderr.push(chunk);
-      });
-      child.on("error", reject);
-      child.on("close", (code: number | null) => {
-        resolve({
-          code: code ?? 1,
-          stdout: toolOutputSchema.parse(Buffer.concat(stdout).toString("utf8")),
-          stderr: toolOutputSchema.parse(Buffer.concat(stderr).toString("utf8")),
-        });
-      });
-    }),
-};
+export { nodeProcesses };
 
 export const nodeFiles: Files = {
   readText: async (path) => fileTextSchema.parse(await readFile(path, "utf8")),
@@ -137,57 +94,13 @@ type VarName =
   | "DALBO_CLANKER";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
-const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
+const setIn = (vars: Readonly<NodeJS.ProcessEnv>, name: VarName): EnvValue | null => {
   const value = vars[name];
-  return value === undefined || value === "" ? null : value;
-};
-
-/** A variable's value, branded, or null when it's not set. */
-const envValueOrNull = (value: string | null): EnvValue | null =>
-  value === null ? null : envValueSchema.parse(value);
-
-/**
- * `TEST_DALBO_NOW` as the time it names, read under `TEST_DALBO_STORE_DIR` alone (slice-003a3,
- * Design 11), so a test names a log's day; refused when it isn't a time to the millisecond.
- */
-const testNowOf = (value: string | null): number | null => {
-  if (value === null) return null;
-  if (!timestampSchema.safeParse(value).success)
-    throw new Error(`dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: ${value}`);
-  return Date.parse(value);
-};
-
-/**
- * `TEST_DALBO_SYNC_WAIT_MS`, how long an Evolu store waits for its relay, read under
- * `TEST_DALBO_STORE_DIR` alone (slice-022a, A17; devalbo: "Yes, test-only wait"), so a test run
- * under load isn't refused `RELAY_SLOW`; refused when it isn't a whole number of milliseconds.
- */
-const syncWaitOf = (testStoreDir: string | null, value: string | null): number | null => {
-  if (testStoreDir === null || value === null) return null;
-  if (!/^[1-9]\d{0,6}$/u.test(value))
-    throw new Error(
-      `dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: ${value}`,
-    );
-  return Number(value);
-};
-
-/**
- * `TEST_DALBO_LOCK_WAIT_MS`, how long dalbo waits for a store's lock, read under
- * `TEST_DALBO_STORE_DIR` alone (slice-033, Design 1), so a test of a held lock takes a moment;
- * ten seconds without it; refused when it isn't a whole number of milliseconds.
- */
-const lockWaitOf = (testStoreDir: string | null, value: string | null): LockWait => {
-  if (testStoreDir === null || value === null) return TEN_SECONDS;
-  if (!/^\d{1,7}$/u.test(value))
-    throw new Error(`dalbo: TEST_DALBO_LOCK_WAIT_MS is not a whole number of ms, as 200: ${value}`);
-  const waitMs = lockWaitMsSchema.parse(Number(value));
-  return { ms: () => waitMs };
+  return value === undefined || value === "" ? null : envValueSchema.parse(value);
 };
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
-export const environmentFrom = (
-  vars: Readonly<Record<string, string | undefined>>,
-): Environment => {
+export const environmentFrom = (vars: Readonly<NodeJS.ProcessEnv>): Environment => {
   const home = setIn(vars, "HOME");
   if (home === null) {
     throw new Error("dalbo: HOME is not set");
@@ -204,10 +117,10 @@ export const environmentFrom = (
     testStoreDir,
     testNow: testStoreDir === null ? null : testNowOf(setIn(vars, "TEST_DALBO_NOW")),
     node: nodeVersionSchema.parse(process.versions.node),
-    author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
-    store: envValueOrNull(setIn(vars, "DALBO_STORE")),
-    machine: envValueOrNull(setIn(vars, "DALBO_MACHINE")),
-    clanker: envValueOrNull(setIn(vars, "DALBO_CLANKER")),
+    author: setIn(vars, "DALBO_AUTHOR"),
+    store: setIn(vars, "DALBO_STORE"),
+    machine: setIn(vars, "DALBO_MACHINE"),
+    clanker: setIn(vars, "DALBO_CLANKER"),
   };
 };
 
@@ -222,24 +135,38 @@ const printError: Context["printError"] = (words) => {
 };
 
 /** The processes, and git for a checkpoint, which runs by them. */
-const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints"> => ({
+const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints" | "merges"> => ({
   processes,
   checkpoints: gitCheckpoints(processes),
+  merges: gitTriedMerges(processes),
 });
+
+/** stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal. */
+const sayOnStderr = (noColor: ReturnType<typeof setIn>): Context["sayError"] =>
+  sayFor(
+    colorWanted(process.stderr.isTTY, noColor),
+    widthWanted(process.stderr.isTTY, process.stderr.columns),
+  );
+
+/** The timings taken, if any, and whether Node's compile cache was on (slice-031c). */
+const timingsSaid = (timing: Timing | null): Context["timings"] =>
+  withCompileCache(timing?.timings ?? NO_TIMINGS, compileCacheState(getCompileCacheDir()));
+
+/** Which dalbo this is. Under TEST_DALBO_STORE_DIR the source says no commit, so a row is the same whatever checkout a test runs in. */
+const runningIn = ({ testStoreDir }: Context["env"]): Context["code"]["running"] =>
+  runningOver(BUILT, nodeFiles.readText, (folder) =>
+    testStoreDir === null ? checkoutCommit(folder) : Promise.resolve(null),
+  );
 
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
  */
-export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => {
+export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   const colored = colorWanted(process.stdout.isTTY, setIn(vars, "NO_COLOR"));
   const paint = paintFor(colored);
   const say = sayFor(colored, widthWanted(process.stdout.isTTY, process.stdout.columns));
-  // stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal.
-  const sayError = sayFor(
-    colorWanted(process.stderr.isTTY, setIn(vars, "NO_COLOR")),
-    widthWanted(process.stderr.isTTY, process.stderr.columns),
-  );
+  const sayError = sayOnStderr(setIn(vars, "NO_COLOR"));
   const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
   const env = environmentFrom(vars);
@@ -252,7 +179,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
       printError(sayError(words));
     },
     lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
-    clock: nodeClock,
+    clock: realClock,
     lockTimes: timing === null ? times : bothLockTimes(times, timing.lockTimes),
     running: processes.running,
     syncWaitMs,
@@ -263,21 +190,22 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     files: nodeFiles,
     code: {
       ...gitCodeByHand(processes, print, paint),
-      dalboCommit: checkoutCommit,
+      running: runningIn(env),
       // Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8).
       ...(env.testStoreDir === null
         ? {}
         : { filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)) }),
     },
     facts: parityOver(timing === null ? facts : timing.facts(facts)),
-    now: () => env.testNow ?? Date.now(),
+    now: () => (env.testNow === null ? Date.now() : Date.parse(env.testNow)),
     env,
     print,
     printError,
     paint,
     say,
     sayError,
-    timings: timing?.timings ?? NO_TIMINGS,
+    terminalAcross: widthWanted(process.stdout.isTTY, process.stdout.columns),
+    timings: timingsSaid(timing),
     ask: askOver(process.stdin, process.stderr),
   };
 };

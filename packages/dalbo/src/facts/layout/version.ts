@@ -1,7 +1,6 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { JsonRoot } from "../json/jsonFiles.ts";
+import type { JsonRoot } from "dalbo-store-json";
 import {
   jsonRootOf,
   type Migration,
@@ -11,9 +10,14 @@ import {
   type StoreId,
   storesHeldBy,
 } from "./config.ts";
-import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
-import type { HeldStore, RepoId, StoreFolder, StoreType } from "../storeWhere.ts";
-import { JSONL_FS } from "../storeWhere.ts";
+import type { ConfigLine, ConfigRead, Newer } from "./configRead.ts";
+import {
+  type HeldStore,
+  type RepoId,
+  type StoreFolder,
+  type StoreType,
+  JSONL_FS,
+} from "dalbo-facts";
 
 /**
  * A store folder's version, judged from what was read of it, changing nothing (slice-003a2c, Design
@@ -24,6 +28,9 @@ import { JSONL_FS } from "../storeWhere.ts";
 export const sqliteWordsSchema = defaultBranded("SqliteWords", z.string().min(1)).schema();
 export type SqliteWords = Inferred<typeof sqliteWordsSchema>;
 
+/** Whether a store's files are there. */
+type Presence = "absent" | "there";
+
 /** What was read of a folder: the config, and whether each store is there, SQLite's own list. */
 export interface StoreSeen {
   readonly config: ConfigRead;
@@ -31,9 +38,9 @@ export interface StoreSeen {
     | "absent"
     | { readonly unreadable: SqliteWords }
     | { readonly migrations: readonly Migration[] };
-  readonly evolu: "absent" | "there";
+  readonly evolu: Presence;
   /** The JSON store's `<root>/store/`, at the root the config's `jsonl-fs` entry names (slice-003a3, part 4). */
-  readonly [JSONL_FS]: "absent" | "there";
+  readonly [JSONL_FS]: Presence;
 }
 
 export type OlderWhy = {
@@ -43,10 +50,7 @@ export type OlderWhy = {
 };
 
 /** What a newer dalbo, or a draft, wrote. */
-export type Unknown =
-  | { readonly migration: MigrationName }
-  | { readonly format: number }
-  | { readonly storeType: NewerStoreType };
+export type Unknown = { readonly migration: MigrationName } | Newer;
 
 export type StoreVersion =
   // no config; found may be none

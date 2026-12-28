@@ -68,7 +68,7 @@ describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
     const now = "2026-12-14T23:59:59.999Z";
     expect(
       environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: now }).testNow,
-    ).toBe(Date.parse(now));
+    ).toBe(now);
     expect(environmentFrom({ HOME: "/h", TEST_DALBO_NOW: now }).testNow).toBeNull();
     expect(() =>
       environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: "tomorrow" }),

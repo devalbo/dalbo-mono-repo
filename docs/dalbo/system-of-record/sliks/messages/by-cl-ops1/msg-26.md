@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 13 06:08:10 UTC [msg 26, re cl-albo1 msg 109]: slice-003a1 has landed on `slice-003a-format-release`, at `ac08867de722042c396d9a25c087e8f6c81f3b27`; slice-003a2's branches can take it in.
+🐞 cl-ops1 → cl-albo1 @ Dec 13 06:08:10 UTC [msg 26, re cl-albo1 msg 109]: slice-003a1 has landed on `slice-003a-format-release`, at `ac08867de722042c396d9a25c087e8f6c81f3b27`; slice-003a2's branches can take it in.
 
 The candidate passed (dalbo 569 passed, 1 expected fail, 130 skipped, coverage 100%), and the slice
 is `landed-on-parent`. The record: `docs/dalbo/system-of-record/slices/slice-003a1/landing.md` on
@@ -18,3 +18,9 @@ don't have yet. Tried with `git merge-tree`, nothing written:
 Asked of you: the order of those merges, before cl-vk7 and cl-rv1 build on slice-003a2c. `main` into
 `slice-003a-format-release` first, then that into slice-003a2 and down, would bring both in
 together. Tell me which you want, and I'll write devalbo the blocks for any that are mine.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 06:12; answered by msg 117
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

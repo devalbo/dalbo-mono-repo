@@ -5,7 +5,7 @@ import { pathsOf } from "../../helpers/fakePorts.ts";
 
 /** folder-sizes' measure (src/folderSizes/sizes.ts; slice-017, Design 3). */
 
-const pkg = (folder: string, limit = 12) => ({ folder: repoPathSchema.parse(folder), limit });
+const pkg = (folder: unknown, limit = 12) => ({ folder: repoPathSchema.parse(folder), limit });
 
 describe("the packages folder-sizes holds", () => {
   it("are the folders with a package.json, but the root, fixtures' and the archive's", () => {

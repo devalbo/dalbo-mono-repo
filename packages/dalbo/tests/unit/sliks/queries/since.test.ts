@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { KINDS } from "../../../../src/facts/kinds/all.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { KINDS, agentSchema } from "dalbo-facts";
 import { type Ran, sinceOf } from "../../../../src/sliks/queries/since.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 import { ALBO1, at, RV1, VK7 } from "./sliksRows.ts";
 
 /**

@@ -1,13 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { describe, expect, it, vi } from "vitest";
 import { withStoreAdded } from "../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../src/facts/layout/version.ts";
-import type { HeldStore } from "../../../src/facts/storeWhere.ts";
-import { JSON_STORE_FILES, JSONL_FS } from "../../../src/facts/storeWhere.ts";
-import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import {
+  type HeldStore,
+  JSON_STORE_FILES,
+  JSONL_FS,
+  storeFolderSchema,
+  type DalboFacts,
+  type FactOf,
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { cli } from "../../helpers/cli.ts";
 import {
   type Fake,
@@ -16,9 +22,8 @@ import {
   workspaceFiles,
 } from "../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../helpers/fakeLayout.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { JSON_ROOT } from "../../helpers/jsonStores.ts";
-import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
+import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { configOf } from "../../helpers/storeConfigs.ts";
 
 /** `dalbo facts copy` over three stores, and a JSON store added by hand (slice-003a3, Designs 5 and 6). */
@@ -47,13 +52,13 @@ const putIn = async (
   stores: readonly HeldStore[],
   fact: FactOf<DalboFacts>,
   author: Agent,
-): Promise<string> => {
+): Promise<ShownWords> => {
   const id = idOf(fact, author);
   for (const store of stores) {
     if (store !== JSONL_FS) fake.rows[store].set(id, { fact, author });
   }
   if (stores.includes(JSONL_FS)) await (await fake.json.open(author)).keep([{ id, author, fact }]);
-  return id.slice(0, 8);
+  return shownWords(id.slice(0, 8));
 };
 
 /** Every row the JSON store holds of a type: each with whose it is. */
@@ -141,18 +146,19 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     });
   });
 
-  it("is filled with every fact, each with its author, under one hold of the lock, by one write", async () => {
+  it("is filled with every fact, each with its author, under one hold of the lock, by one write, its pages under another", async () => {
     const fake = trio(JUST_ADDED);
     const mine = await putIn(fake, ["sqlite", "evolu"], FIRST, ME);
     const theirs = await putIn(fake, ["sqlite", "evolu"], SECOND, OTHER);
+    const written = vi.spyOn(fake.json.files, "set");
     expect((await cli(fake, ...COPY)).printed).toEqual([
       `dalbo: made ${STORE}, filled from the others`,
       `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
       `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
     ]);
-    expect(fake.json.lock.tries()).toBe(1);
-    const journals = fake.json.last().done.filter((op) => op.endsWith("journal.jsonl"));
-    expect(journals.filter((op) => op.startsWith("writeWhole"))).toHaveLength(1);
+    // Once to write them, and once to read what their pages are made from.
+    expect(fake.json.lock.tries()).toBe(2);
+    expect(written.mock.calls.filter(([path]) => path.endsWith("journal.jsonl"))).toHaveLength(1);
     expect(await inJson(fake, "sliceAdded")).toEqual([
       { id: idOf(FIRST, ME), author: ME },
       { id: idOf(SECOND, OTHER), author: OTHER },

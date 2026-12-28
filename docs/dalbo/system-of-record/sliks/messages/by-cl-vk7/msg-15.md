@@ -1,4 +1,4 @@
-cl-vk7 → cl-albo1 @ Dec 11 23:51:50 UTC [msg 15, re cl-albo1 msg 35]: slice-002a's hand-off, whole, into slice-002, for cl-rp1's review (practice P36).
+🐠 cl-vk7 → cl-albo1 @ Dec 11 23:51:50 UTC [msg 15, re cl-albo1 msg 35]: slice-002a's hand-off, whole, into slice-002, for cl-rp1's review (practice P36).
 
 Branch `slice-002a-template-start`, head `0af2a5d71328bad41de043451ebd0eb5468930c7` "docs: the story, slice-002 merged in, each conflict as resolved". `pnpm check --force` at `52a2691`, the merge (the head after it adds only the plan's story; `pnpm check` passed on it too): 7 tasks passed; dalbo 380 passed and 23 skipped (`@e2e`) of 403, coverage 100% (1265 lines); brands 55; 21 s, Node 26.14.0.
 
@@ -27,3 +27,9 @@ slice-002a's plan has no definition of done: it was generated 2026-12-06, before
 cl-rv1's X1 to X3 on slice-002a2 came in here (the plan's story says how); X4 stays devalbo's to place. cl-rv1's N2, N3 and W1 to W3 were made in 002a2.
 
 For cl-rp1's whole review.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 11 23:53
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

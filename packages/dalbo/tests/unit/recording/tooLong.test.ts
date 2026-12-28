@@ -4,13 +4,14 @@ import {
   commandFreeTextSchema,
   mostOf,
   targetsFreeTextSchema,
-} from "../../../src/facts/kinds/brands.ts";
-import { type DalboFacts, FACTS, type FactType } from "../../../src/facts/schema.ts";
+  type DalboFacts,
+  FACTS,
+  type FactType,
+} from "dalbo-facts";
 import { cli } from "../../helpers/cli.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
-import { memoryStore } from "../../helpers/memoryStore.ts";
+import { memoryStore, joined } from "dalbo-facts/shared-test";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { joined } from "../../helpers/parts.ts";
 
 /** A command past its brand's most: refused before it runs, and nothing kept ever cut (slice-012a, A4). */
 

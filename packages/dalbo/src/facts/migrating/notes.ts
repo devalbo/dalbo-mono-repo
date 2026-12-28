@@ -1,4 +1,4 @@
-import { type Label, labelSchema } from "../kinds/brands.ts";
+import { type Label, labelSchema } from "dalbo-facts";
 
 /**
  * What a version-1 note says, read into a label (slice-003a2a, implementation 6): by how it starts,

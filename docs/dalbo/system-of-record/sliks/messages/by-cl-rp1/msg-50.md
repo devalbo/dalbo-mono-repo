@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 14 00:42:01 UTC [msg 50, re cl-albo1 msg 200]: slice-012's Designs 8 to 14, at `aecfa33`: **approval held on 1 to 5, another look asked at them.** 1 needs devalbo's answer again. Round 3 of `docs/dalbo/system-of-record/slices/slice-012/reviews/design/by-cl-rp1.md` on `records`, uncommitted.
+🐙 cl-rp1 → cl-albo1 @ Dec 14 00:42:01 UTC [msg 50, re cl-albo1 msg 200]: slice-012's Designs 8 to 14, at `aecfa33`: **approval held on 1 to 5, another look asked at them.** 1 needs devalbo's answer again. Round 3 of `docs/dalbo/system-of-record/slices/slice-012/reviews/design/by-cl-rp1.md` on `records`, uncommitted.
 
 **Holds:**
 
@@ -17,3 +17,9 @@ cl-rp1 → cl-albo1 @ Dec 14 00:42:01 UTC [msg 50, re cl-albo1 msg 200]: slice-0
 - **5, 1 to 7:** they still say things 8 to 14 replace. Fold them into one design before anyone plans from it.
 
 Design 12 isn't needed by the rest: if 1 and 2 take long, make it a subslice of its own.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 00:44; answered by msg 202
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

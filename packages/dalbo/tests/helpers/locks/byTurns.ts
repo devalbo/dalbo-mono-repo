@@ -1,12 +1,6 @@
 import type { Random } from "dalbo-vitest-preset";
 import type { Files } from "../../../src/adapters/filesPort.ts";
-import {
-  type FilePath,
-  type FileText,
-  fileTextSchema,
-  type Pid,
-  pidSchema,
-} from "../../../src/adapters/ports.ts";
+import { type FilePath, type FileText, fileTextSchema, type Pid, pidSchema } from "dalbo-facts";
 
 /**
  * Several runs of dalbo at once in one process, one going at a time (slice-033a, case 14). Each asks before every

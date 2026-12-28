@@ -1,0 +1,50 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { chmod, readdir, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { tempFolder } from "dalbo-vitest-preset";
+
+/** A test's own folders: made, compared, and made read-only (slice-031b: whichever store is in them). */
+
+/** A folder of its own for a test, inside one of its own, removed at its file's end (slice-022a, A13). */
+export const scratchFolder = (): { readonly folder: string } => {
+  const folder = join(tempFolder("dalbo-test-"), "store");
+  mkdirSync(folder);
+  return { folder };
+};
+
+/** Every file in a folder, by name: its size, its time and its content's hash, to compare. */
+export const snapshot = (folder: string): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const path = join(entry.parentPath, entry.name);
+        const at = statSync(path);
+        const hash = createHash("sha256").update(readFileSync(path)).digest("hex");
+        return [path.slice(folder.length + 1), `${String(at.size)} ${String(at.mtimeMs)} ${hash}`];
+      }),
+  );
+
+/**
+ * A folder and everything in it made read-only, as a full or locked disk refuses a write; gives what
+ * makes each writable again, as it was. Evolu's database is encrypted, so no trigger can be put in
+ * it: this is how its database is made to fail (slice-003a1, implementation, chosen 7's fallback).
+ */
+export const readOnly = async (folder: string): Promise<() => Promise<void>> => {
+  const paths = [
+    ...(await readdir(folder, { recursive: true })).map((each) => join(folder, each)),
+    folder,
+  ];
+  const modes = await Promise.all(
+    paths.map(async (path) => [path, (await stat(path)).mode] as const),
+  );
+  for (const path of paths) {
+    await chmod(path, 0o555);
+  }
+  return async () => {
+    for (const [path, mode] of modes.toReversed()) {
+      await chmod(path, mode);
+    }
+  };
+};

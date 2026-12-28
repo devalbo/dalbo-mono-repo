@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { CATALOG, CatalogInvalid } from "../../../src/catalog/catalog.ts";
 import { commandIn, optionIn } from "../../../src/catalog/ids.ts";
 import { argumentOf, commandOf, flagOf, markedIn, optionOf } from "../../../src/catalog/parsers.ts";
-import type { Catalog } from "../../../src/catalog/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import type { Catalog, CatalogOption } from "../../../src/catalog/schema.ts";
+import { agentSchema } from "dalbo-facts";
 import { kindOf, markOf, termWordSchema } from "../../../src/recording/marks.ts";
 import { SLICES } from "../../../src/cli/sliceCli.ts";
 
@@ -14,22 +14,35 @@ import { SLICES } from "../../../src/cli/sliceCli.ts";
  */
 
 /** The help Optique keeps for `parser`, as its text. */
-const helpOf = (parser: Parser): string =>
+const helpOf = (parser: Parser) =>
   (parser.getDocFragments({ kind: "unavailable" }).description ?? [])
     .map((term) => (term.type === "text" ? term.text : ""))
     .join("");
 
 /** `CATALOG` with its option `relay` changed by `change`, read as it is, not parsed again. */
-const relayAs = (change: object): Catalog => ({
+const relayAs = (change: Partial<CatalogOption>): Catalog => ({
   ...CATALOG,
   options: CATALOG.options.map((option) =>
     option.id === "relay" ? { ...option, ...change } : option,
   ),
 });
 
+/** What `run` throws, whole; null where it throws nothing. */
+const thrownBy = (run: () => CatalogOption) => {
+  try {
+    run();
+    return null;
+  } catch (error) {
+    return error;
+  }
+};
+
 describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
   it("takes its entry's line as its help: an option, a flag and a command", () => {
+    // Arrange
     const relay = CATALOG.options.find(({ id }) => id === "author");
+
+    // Act, Assert
     expect(helpOf(optionOf("author", agentSchema, "AGENT", agentSchema.parse("devalbo")))).toBe(
       relay?.line,
     );
@@ -38,16 +51,22 @@ describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
   });
 
   it("is marked as its entry is: safe, or withheld with its kind of secret", () => {
+    // Act
     markedIn(CATALOG)("author", flag("--catalog-test-safe"));
     markedIn(CATALOG)("relay", flag("--catalog-test-withheld"));
+
+    // Assert
     expect(markOf(termWordSchema.parse("--catalog-test-safe"))).toBe("safe");
     expect(markOf(termWordSchema.parse("--catalog-test-withheld"))).toBe("withheld");
     expect(kindOf(termWordSchema.parse("--catalog-test-withheld"))).toBe("a relay address");
   });
 
   it("is refused when its entry isn't there, or is withheld with no kind of secret", () => {
-    expect(() => optionIn(CATALOG, "nothing")).toThrow(CatalogInvalid);
-    expect(() => optionIn(CATALOG, "nothing")).toThrow("the catalog has no option nothing");
+    // Act, Assert
+    // Its class too: `toThrow` of an error asks its words alone.
+    expect(thrownBy(() => optionIn(CATALOG, "nothing"))).toStrictEqual(
+      new CatalogInvalid("the catalog has no option nothing"),
+    );
     expect(() => commandIn(CATALOG, "nothing")).toThrow("the catalog has no command nothing");
     // An argument is its own command's (cl-rv1's finding 1): another's, or none, doesn't compile.
     expect(() =>

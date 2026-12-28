@@ -37,7 +37,7 @@ Never a workaround first.
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
 | `@optique/core` 1.4.0               | `packages/dalbo/node_modules/@optique/core/skills/optique/SKILL.md`; `https://optique.dev/llms.txt`, its docs as Markdown | any command's options or parser | `src/cli/args.ts`                                                   |
 | `zod` 4.6.7                         | not yet looked                                                                                                            | any value read, any schema      | `value(schema, metavar, placeholder)`, `src/cli/args.ts`; the kinds |
-| `@evolu/common`, `@evolu/nodejs`    | not yet looked                                                                                                            | Evolu's store                   | `src/facts/evolu*.ts` alone                                         |
+| `@evolu/common`, `@evolu/nodejs`    | not yet looked                                                                                                            | Evolu's store                   | `packages/store-evolu/src/` alone                                   |
 | `drizzle-orm`, `drizzle-kit`        | not yet looked                                                                                                            | SQLite's schema or a migration  | SQLite's store; `pnpm exec drizzle-kit generate`                    |
 | `quickpickle` 1.12.0                | not yet looked                                                                                                            | a feature file or its steps     | `docs/dalbo/features/`; the steps under `tests/`                    |
 | `dalbo-brands` (this repo's)        | `packages/brands/README.md`                                                                                               | any string in a signature       | `defaultBranded`, `shownWords`                                      |
@@ -51,16 +51,19 @@ dependency, and adding it is asked first (AGENTS.md).
 
 Each held by a check or a review; read before the first change, not found by it.
 
+**In zsh, a command held in a variable isn't split** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 5): `$cmd` runs as one word, so each option is
+written as its own word (or the command written out), and each line of its output read against what's claimed of it.
+
 **Every rule the checks hold, in words, is [the style guide](../style-guide.md):** the lint's categories and the rules
 set beyond them, the fences by folder, the types, the format and the commits. What's below is what matters most.
 
 - **Every string branded** (devalbo, 2026-12-05): `dalbo-brands`' `defaultBranded` and `shownWords`; the kinds' brands
-  in `src/facts/kinds/brands.ts`; the CLI's in `src/cli/words.ts` (`CliWord`, `Usage`; slice-013a's, part 4). A plain `string` in a
+  in `packages/facts/src/kinds/brands.ts`; the CLI's in `src/cli/words.ts` (`CliWord`, `Usage`; slice-013a's, part 4). A plain `string` in a
   signature is a brand not yet made. Tests too.
 - **Zod for every value read,** through `value(schema, metavar, placeholder)`, so an option reads into a branded value,
   never a string checked by hand.
 - **Browser-ready** (devalbo, 2026-12-12): `node:*` only in `src/adapters/` and Node's stores, `@evolu/*` only in
-  `src/facts/evolu*.ts`; Web Crypto (`crypto.subtle`, `crypto.randomUUID`), `TextEncoder` and string paths in the
+  `packages/store-evolu/src/`; Web Crypto (`crypto.subtle`, `crypto.randomUUID`), `TextEncoder` and string paths in the
   core, async throughout. A core module mustn't reach `node:*` through what it imports, either. Some of
   `src/commands/` still do, from before (backlog item 86).
 - **What the lint refuses** (`oxlint.config.ts`, run by `pnpm check`): `any`, a non-null `!`, and type assertions

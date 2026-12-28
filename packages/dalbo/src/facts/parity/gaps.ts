@@ -1,6 +1,4 @@
-import type { FactId, FactTypeName } from "../schema.ts";
-import type { Agent } from "../sliceSchema.ts";
-import type { HeldStore } from "../storeWhere.ts";
+import type { FactId, FactTypeName, Agent, HeldStore } from "dalbo-facts";
 
 /** How the stores differ, pure (slice-003a3, Design 11): their lists to the gaps, each named. */
 

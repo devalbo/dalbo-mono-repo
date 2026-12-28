@@ -79,8 +79,8 @@ At any point beside it: `sliceStateSet`, `branchMergedIntoSlice`, anything label
 | `HandledBy`        | `dalbo`, `clanker-by-hand`                                                                         |
 | `CommandOutcome`   | `done`, `refused`, `failed`                                                                        |
 | `TurnKind`         | `reading`, `working`, `replying`                                                                   |
-| `MeasureUnit`      | `ms`, `bytes`, `tokens`, `count`                                                                   |
-| `MeasureSource`    | `daily`, `hook`, `by-hand`                                                                         |
+| `MeasureUnit`      | `ms`, `bytes`, `tokens`, `count`, `percent`                                                        |
+| `MeasureSource`    | `daily`, `hook`, `by-hand`, `dalbo`                                                                |
 | `SlikRelation`     | `re`, `adds`, `corrects`, `after`, `replaces` (slice-012c)                                         |
 | `RowKind`          | any kind of row on this page                                                                       |
 

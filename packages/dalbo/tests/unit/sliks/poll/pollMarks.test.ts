@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema } from "../../../../src/adapters/ports.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+import { filePathSchema, agentSchema, repoIdSchema } from "dalbo-facts";
 import { pollFor } from "../../../../src/poll/poll.ts";
 import { pendingFileOf, rowsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
-import { rowsOf, tx, txWorld } from "../txWorld.ts";
+import { rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `poll`'s marks (slice-012d, Design 7; POLL-03, a unit case): written once every part is shown,
@@ -33,6 +31,25 @@ describe("poll stopped while showing (POLL-03)", () => {
     await expect(stopped).rejects.toThrow("stopped");
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
     expect((await cli(fake, "poll", "cl-vk7")).printed[0]).toMatch(/^## new\npong: 2 new\n/u);
+  });
+});
+
+describe("a message to two agents", () => {
+  it("is marked seen by each as each polls, whichever polled first", async () => {
+    // Arrange
+    const fake = await txWorld();
+    await tx(fake, "one", "--to", "cl-vk7,cl-rp1", "--author", "cl-rv1");
+
+    // Act
+    await cli(fake, "poll", "cl-vk7");
+    const second = await cli(fake, "poll", "cl-rp1", "--author", "cl-rp1");
+
+    // Assert
+    expect(second.printed.join("\n")).toContain("pong: 1 new");
+    expect(rowsOf(fake, "slikSeen").map(({ seenByAgent }) => seenByAgent)).toStrictEqual([
+      "cl-vk7",
+      "cl-rp1",
+    ]);
   });
 });
 

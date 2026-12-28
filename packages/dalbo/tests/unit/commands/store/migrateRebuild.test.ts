@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { manifestFileOf } from "../../../../src/facts/export/manifest.ts";
 import { zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
 import { reviewHashOf } from "../../../../src/facts/migrating/steps.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { seedBoth } from "../../../helpers/fakeContext.ts";
 import {
   BUILDER,

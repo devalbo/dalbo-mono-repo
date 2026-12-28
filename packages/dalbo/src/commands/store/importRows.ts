@@ -1,14 +1,9 @@
 import { csvRowsOf, csvTextSchema } from "../../facts/export/csv.ts";
 import { type ZipName, zipNameSchema } from "../../facts/export/zip.ts";
-import { fieldKindsOf, valueAs } from "../../facts/fieldKinds.ts";
 import {
-  OLD_FACTS,
+  fieldKindsOf,
+  valueAs,
   type OldRow,
-  type Rewriter,
-  rewriteOld,
-  rowWhy,
-} from "../../facts/migrating/rewrite.ts";
-import {
   type DalboFacts,
   FACTS,
   type FactId,
@@ -16,11 +11,14 @@ import {
   type FactSchema,
   type FactType,
   fieldNameSchema,
-} from "../../facts/schema.ts";
-import type { KeptOf } from "../../facts/store.ts";
-import { labelledWhy } from "../../sliks/labelRules.ts";
-import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
-import { ANY_FACT, FACT_TYPES } from "../factsCopy.ts";
+  FACT_TYPES,
+  type KeptOf,
+  labelledWhy,
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
+import { OLD_FACTS, type Rewriter, rewriteOld, rowWhy } from "../../facts/migrating/rewrite.ts";
+import { ANY_FACT } from "../factsCopy.ts";
 
 /**
  * The rows of a zip `facts import` takes (slice-003a2d, Design 3): each kind's CSV read back as

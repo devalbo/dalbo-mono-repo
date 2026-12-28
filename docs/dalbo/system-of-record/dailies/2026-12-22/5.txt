@@ -1,0 +1,51 @@
+▮▮▮▮ dalbo:property (5a869d71)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+
+ ✓ |property| tests/property/resolvedReadsBack.test.ts (2 tests) 235ms
+ ✓ |property| tests/property/classifierAccounts.test.ts (1 test) 550ms
+   ✓ P4: the classifier accounts for every old row (slice-003a2a, migration.md 2) (1)
+     ✓ every old row named in what it became; nothing made twice or from nothing 549ms
+ ✓ |property| tests/property/configReadBack.test.ts (4 tests) 285ms
+ ✓ |property| tests/property/secrets/generated.test.ts (8 tests) 44ms
+ ✓ |property| tests/property/secrets/scrubLeaks.test.ts (3 tests) 281ms
+ ✓ |property| tests/property/json/pagesMade.test.ts (2 tests) 638ms
+   ✓ P-PAGES: the pages made at once are each as it's made alone (property) (2)
+     ✓ every page, the same text, in byte order; none made that a row touches and puts nothing on 636ms
+ ✓ |property| tests/property/secrets/scrubPlaces.test.ts (25 tests) 29ms
+ ✓ |property| tests/property/secrets/scrubKeeps.test.ts (3 tests) 28ms
+ ✓ |property| tests/property/parityLooks.test.ts (1 test) 1116ms
+   ✓ P-ORDER: in any order, a list is given, or says what's truly missing, and ends 1114ms
+ ✓ |property| tests/property/importRoundTrip.test.ts (3 tests) 1181ms
+   ✓ facts import, then facts export, gives back the zip (done-when 2) (3)
+     ✓ on sqlite, for every seed 606ms
+     ✓ on evolu, for every seed 326ms
+ ✓ |property| tests/property/json/renderShares.test.ts (2 tests) 2688ms
+   ✓ P-RENDER: a render that shares its lock (property) (2)
+     ✓ every page right or named stale, never from fewer rows; whoever waits let in; a newer store left 2678ms
+ ✓ |property| tests/property/readerFollowsOptique.test.ts (25 tests) 2845ms
+ ✓ |property| tests/property/json/jsonListsBack.test.ts (1 test) 3189ms
+   ✓ P1, a fact kept in a JSON store lists back the same (property) (1)
+     ✓ every kind, any author: the same rows under the same ids, each line canonical 3133ms
+ ✓ |property| tests/property/pendingKept.test.ts (2 tests) 3555ms
+   ✓ P-PENDING: nothing waiting is lost (slice-033a, case 14) (2)
+     ✓ whatever order the runs go in, and wherever one is stopped 3548ms
+ ✓ |property| tests/property/txNumbers.test.ts (2 tests) 7558ms
+   ✓ TX-05: sliks tx's numbers under sends at once (slice-012d) (2)
+     ✓ on SQLite and the JSON store: each writer's numbers 1 to its count 4946ms
+     ✓ on the trio, once: each writer's numbers 1 to its count 2606ms
+ ✓ |property| tests/property/rebuildKeepsFacts.test.ts (1 test) 17990ms
+   ✓ P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) (1)
+     ✓ every read gives the rows written, and each old store is aside, whole 17971ms
+
+ Test Files  16 passed (16)
+      Tests  85 passed (85)
+   Start at  19:23:59
+   Duration  18.71s (tests 85%, import 11%, transform 3%, setup 1%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/property-tests.json
+▮▮▮▮ dalbo:property (19s 152ms, 5a869d71)
+
+Tasks: 1 completed
+ Time: 19s 224ms
+

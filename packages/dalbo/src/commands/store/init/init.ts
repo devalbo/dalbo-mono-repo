@@ -1,21 +1,25 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Context, FilePath } from "../../../adapters/ports.ts";
-import { jsonFilesAt } from "../../../facts/json/jsonFiles.ts";
+import type { Context } from "../../../adapters/ports.ts";
+import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
+import { jsonFilesAt } from "dalbo-store-json";
 import { jsonRootOf, type StoreConfig } from "../../../facts/layout/config.ts";
 import type { JsonMade } from "../../../facts/layout/make.ts";
-import { whyOf } from "../../../facts/storeWriteError.ts";
-import { madeStoreOf } from "../../../facts/layout/version.ts";
-import type { FoundStore, SetUp } from "../../../facts/layout/setUp.ts";
-import { type Asked, foundIn, type InitStore, setUpFor } from "../../../facts/layout/setUp.ts";
-import type { StoreSeen } from "../../../facts/layout/version.ts";
-import type { RepoId, StoreFolder } from "../../../facts/storeWhere.ts";
+import { madeStoreOf, type StoreSeen } from "../../../facts/layout/version.ts";
+import {
+  type FoundStore,
+  type SetUp,
+  type Asked,
+  foundIn,
+  type InitStore,
+  setUpFor,
+} from "../../../facts/layout/setUp.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "../../result.ts";
 import { configIn } from "../judged.ts";
 import { partwayIn } from "../rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
-import { repoNameSchema } from "../../../facts/kinds/brands.ts";
 import { newestFirst, ofRepo } from "../../factRows.ts";
-import { type Signed, signAndMaybeWrite } from "../../signing.ts";
+import type { Signed } from "../../signing.ts";
+import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import { optionNamed } from "../../../catalog/said.ts";
 import { askedFor } from "./asked.ts";
 
@@ -127,18 +131,22 @@ const setUpUnderLock = async (
  * an older dalbo, is named too.
  */
 const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<Named> => {
-  const named = await signAndMaybeWrite(ctx, from, args, async ({ at, repo, repoId, store }) => {
-    const [newest] = ofRepo(await store.list("repoNamed"), repoId).toSorted(newestFirst);
-    const repoName = repoNameSchema.parse(repo);
-    return succeeded(
-      newest?.repoName === repoName
-        ? { facts: null, extra: null }
-        : {
-            facts: [{ type: "repoNamed", repoId, atTime: at, repoName }] as const,
-            extra: null,
-          },
-    );
-  });
+  const named = await settleAndWrite<"repoNamed", null>(
+    ctx,
+    { from, args },
+    {
+      kinds: ["repoNamed"],
+      settle: ({ rows, who: { repo, repoId } }) => {
+        const [newest] = ofRepo(rows.list("repoNamed"), repoId).toSorted(newestFirst);
+        const repoName = repoNameSchema.parse(repo);
+        if (newest?.repoName === repoName) return succeeded({ factsAt: null, extra: null });
+        return succeeded({
+          factsAt: (at) => [{ type: "repoNamed", repoId, atTime: at, repoName }],
+          extra: null,
+        });
+      },
+    },
+  );
   if (!named.success) return { is: "refused", error: named.error };
   const [signed] = named.data.signed ?? [];
   return signed === undefined ? { is: "there" } : { is: "written", signed };

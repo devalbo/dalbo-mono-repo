@@ -1,0 +1,32 @@
+{
+  "plugins": [],
+  "categories": {
+    "correctness": "off"
+  },
+  "jsPlugins": ["../../bin/smellsPlugin.ts"],
+  "rules": {
+    "code-smells/unknown": "warn",
+    "code-smells/any": "warn",
+    "code-smells/satisfies": "warn",
+    "code-smells/cast": "warn",
+    "code-smells/as-const": "warn",
+    "code-smells/non-null": "warn",
+    "code-smells/ts-suppression": "warn",
+    "code-smells/lint-disable": "warn",
+    "code-smells/loose-shape": "warn",
+    "code-smells/mutable": "warn",
+    "code-smells/untyped-argument": "warn",
+    "code-smells/deep-import": "warn",
+    "code-smells/folder-reach": "warn",
+    "code-smells/parent-import": "warn",
+    "code-smells/subfolder-import": "warn",
+    "code-smells/stray-re-export": "warn",
+    "code-smells/default-export": "warn",
+    "code-smells/let": "warn",
+    "code-smells/hand-narrowing": "warn",
+    "code-smells/aaa-crowded": "warn",
+    "code-smells/no-aaa": "warn",
+    "code-smells/near-file-cap": "warn",
+    "code-smells/near-function-cap": "warn"
+  }
+}

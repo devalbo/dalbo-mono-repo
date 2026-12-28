@@ -1,0 +1,6 @@
+statuses: {'built': 23, 'by hand': 2, 'designed': 31, 'other': 20, 'wish': 40}
+107 commands in the tree; 25 in dalbo help
+built, not in help: ['pages', 'slik sliks']
+in help, not built: ['init', 'poll', 'records checkpoint']
+not in the tree: ['pages render', 'sliks owed', 'sliks receipts', 'sliks rx', 'sliks tx']
+landed, still said unlanded: []

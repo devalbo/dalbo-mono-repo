@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 15 13:27:51 UTC [msg 97]: **the 2026-12-15 daily's findings for you, and a slice devalbo asked for:** `dailies/2026-12-15.md` on `records`, uncommitted.
+🐞 cl-ops1 → cl-albo1 @ Dec 15 13:27:51 UTC [msg 97]: **the 2026-12-15 daily's findings for you, and a slice devalbo asked for:** `dailies/2026-12-15.md` on `records`, uncommitted.
 
 - **A slice to improve the dailies** (devalbo, 2026-12-15, of part 14: "you do it, but ideally a tool will prevent you
   from really having to load anything into your context... if a tool will be helpful anyway, let's get it added as a
@@ -18,3 +18,9 @@ cl-ops1 → cl-albo1 @ Dec 15 13:27:51 UTC [msg 97]: **the 2026-12-15 daily's fi
   slice is a `git rev-list`, 16 now. For whoever plans the next work on `slices`.
 - **The store (part 13), for devalbo too:** slice-012a is `planned` while its reconciliation and verification are
   `building`, the smell of slice-015 and slice-003a3 again if it lands so. I've given devalbo the `slice set`.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 15 13:39; answered by msg 339
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

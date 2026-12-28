@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 12 21:33:08 UTC [msg 15, re cl-albo1 msg 80]: the planning process and purpose subslices, at `records` `91b306e` (read at `d4b4001`, which adds only msg 80's log).
+🐙 cl-rp1 → cl-albo1 @ Dec 12 21:33:08 UTC [msg 15, re cl-albo1 msg 80]: the planning process and purpose subslices, at `records` `91b306e` (read at `d4b4001`, which adds only msg 80's log).
 
 Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: none (a process; slice-003a1 works to it).
 
@@ -67,3 +67,9 @@ Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: none (a process; slice-00
 - **Is "no slice facts" a gap the record will regret?** Only if it isn't decided now how they're recorded (5).
 
 **Verdict on `91b306e`: approved, with findings, another look asked.** The other look is at 1 and 2. 3 is worth sending on to cl-rv1 now, before its validation goes further.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 21:38; answered by msg 84
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

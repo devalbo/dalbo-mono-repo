@@ -1,3 +1,4 @@
+@command:records-checkpoint
 Feature: dalbo records checkpoint
 
   ```text
@@ -22,7 +23,7 @@ Feature: dalbo records checkpoint
 
   Rule: One commit, with the store whole and what was asked for
 
-    @CHECK-09 @json-store
+    @slice:033 @test-id:CHECK-09 @store-setup:with-json @test-phase:quick+
     Scenario: a document named, and another that isn't
       Given docs/notes.md has been changed
       And docs/other.md has been changed
@@ -40,7 +41,7 @@ Feature: dalbo records checkpoint
       And the commit hasn't docs/other.md
       And nothing is staged
 
-    @CHECK-10 @json-store
+    @slice:033 @test-id:CHECK-10 @store-setup:with-json
     Scenario: a page an older template wrote, rendered, then committed
       Given the page slices.md is as an older template wrote it
       When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: the pages' --author devalbo"
@@ -52,7 +53,18 @@ Feature: dalbo records checkpoint
       And it exits 0
       And every log and every page is in the commit
 
-    @CHECK-23a @json-store
+    # A write stopped between its facts and its pages: what it left can't be read, so it's every page (slice-033c, Design 13a).
+    @slice:033c @test-id:CHECK-24 @store-setup:with-json
+    Scenario: a write's pages not written yet, as the checkpoint begins
+      Given records/slices/slice-001/slice.md has been removed
+      And records/store/pages-to-write/0b7c1f5e-3d0a-4c55-9a51-6a4d5e0f7c21.json has been changed
+      When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: both' --author devalbo"
+      Then it exits 0
+      And the commit has records/slices/slice-001/slice.md
+      And every log and every page is in the commit
+      And the commit hasn't records/store/pages-to-write/0b7c1f5e-3d0a-4c55-9a51-6a4d5e0f7c21.json
+
+    @slice:033 @test-id:CHECK-23a @store-setup:with-json
     Scenario: a document removed since it was committed
       Given docs/notes.md has been changed
       And devalbo has run "pnpm dalbo records checkpoint docs/notes.md --subject 'slice-001 records: the notes'"
@@ -62,7 +74,7 @@ Feature: dalbo records checkpoint
       And one commit is made, "slice-001 records: no notes"
       And the commit hasn't docs/notes.md
 
-    @CHECK-23b @json-store
+    @slice:033 @test-id:CHECK-23b @store-setup:with-json
     Scenario Outline: a name git would read as more than a name: <why>
       Given <path> has been changed
       And docs/other.md has been changed
@@ -79,7 +91,7 @@ Feature: dalbo records checkpoint
 
   Rule: A write at the same time is in the commit whole, or not at all
 
-    @CHECK-11a @json-store
+    @slice:033 @test-id:CHECK-11a @store-setup:with-json
     Scenario: a write held partway as the checkpoint begins
       When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: both' --author devalbo" while a write is held partway
       Then it exits 0
@@ -87,7 +99,7 @@ Feature: dalbo records checkpoint
       And the commit holds slice-002
       And every log and every page is in the commit
 
-    @CHECK-11b @json-store
+    @slice:033 @test-id:CHECK-11b @store-setup:with-json
     Scenario: a slice added between the staging and the commit
       Given slice-002 is added as the checkpoint commits
       When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: before' --author devalbo"
@@ -101,7 +113,7 @@ Feature: dalbo records checkpoint
 
   Rule: What's never committed
 
-    @CHECK-22 @json-store
+    @slice:033 @test-id:CHECK-22 @store-setup:with-json
     Scenario: the store's own files, and one half written, inside a folder named
       Given the page slices/slice-001/slice.md holds:
         """
@@ -119,7 +131,7 @@ Feature: dalbo records checkpoint
       And the commit hasn't records/slices/slice-001/slice.md.writing
       And the commit hasn't records/slices/slice-001/slice.md
 
-    @CHECK-22b @json-store
+    @slice:033 @test-id:CHECK-22b @store-setup:with-json
     Scenario Outline: one of them by name: <path>
       Given <path> has been changed
       When I run "pnpm dalbo records checkpoint <path> --subject 'slice-001 records: one' --author devalbo"
@@ -135,7 +147,7 @@ Feature: dalbo records checkpoint
 
   Rule: A page that couldn't be written
 
-    @CHECK-27a @json-store
+    @slice:033 @test-id:CHECK-27a @store-setup:with-json
     Scenario: one a write left named stale, which can be written now
       Given the page slices/slice-001/slice.md can't be written
       And devalbo has run "pnpm dalbo slice set slice-001 --state building"
@@ -145,7 +157,7 @@ Feature: dalbo records checkpoint
       And every log and every page is in the commit
       And slices/slice-001/slice.md has a line with building
 
-    @CHECK-27b @json-store
+    @slice:033 @test-id:CHECK-27b @store-setup:with-json
     Scenario: one that still can't be written: said once, and the rest committed
       Given the page slices/slice-001/slice.md can't be written
       And devalbo has run "pnpm dalbo slice set slice-001 --state building"
@@ -163,7 +175,7 @@ Feature: dalbo records checkpoint
       Then it exits 0
       And slices/slice-001/slice.md has a line with building
 
-    @CHECK-27c @json-store
+    @slice:033 @test-id:CHECK-27c @store-setup:with-json
     Scenario: one kept by hand is left out, unless it's named by itself
       Given the page slices/slice-001/slice.md holds:
         """
@@ -184,13 +196,13 @@ Feature: dalbo records checkpoint
 
   Rule: Refused, with nothing committed
 
-    @CHECK-12 @no-json-store
+    @slice:033 @test-id:CHECK-12 @store-setup:without-json
     Scenario: a store that keeps no JSON store
       When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: none' --author devalbo"
       Then it refuses, JSON_STORE_REQUIRED
       And no commit is made
 
-    @CHECK-13 @json-store
+    @slice:033 @test-id:CHECK-13 @store-setup:with-json
     Scenario Outline: the records aren't checked out: <branch>
       Given the records are on <branch>
       And the page slices.md is as an older template wrote it
@@ -205,7 +217,7 @@ Feature: dalbo records checkpoint
         | main      |
         | no branch |
 
-    @CHECK-14 @json-store
+    @slice:033 @test-id:CHECK-14 @store-setup:with-json
     Scenario: a merge under way
       Given the records have a merge under way
       And the page slices.md is as an older template wrote it
@@ -218,7 +230,7 @@ Feature: dalbo records checkpoint
       And no page changed
       And no commit is made
 
-    @CHECK-15 @json-store
+    @slice:033 @test-id:CHECK-15 @store-setup:with-json
     Scenario: something staged already
       Given docs/notes.md has been staged by hand
       And the page slices.md is as an older template wrote it
@@ -232,7 +244,7 @@ Feature: dalbo records checkpoint
       And no commit is made
       And docs/notes.md is still staged
 
-    @CHECK-16 @json-store
+    @slice:033 @test-id:CHECK-16 @store-setup:with-json
     Scenario: a path with no change
       Given docs/notes.md has been changed
       And the page slices.md is as an older template wrote it
@@ -243,7 +255,7 @@ Feature: dalbo records checkpoint
       And no commit is made
       And nothing is staged
 
-    @CHECK-17 @json-store
+    @slice:033 @test-id:CHECK-17 @store-setup:with-json
     Scenario: the store's lock held past the wait
       Given the page slices.md is as an older template wrote it
       And another dalbo holds the store's folder
@@ -254,7 +266,7 @@ Feature: dalbo records checkpoint
       And no commit is made
       And nothing is staged
 
-    @CHECK-18 @json-store
+    @slice:033 @test-id:CHECK-18 @store-setup:with-json
     Scenario: another git at work in the same repo
       Given another git is using the records
       When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: busy' --author devalbo"
@@ -266,7 +278,7 @@ Feature: dalbo records checkpoint
       And no commit is made
       And nothing is staged
 
-    @CHECK-19 @json-store
+    @slice:033 @test-id:CHECK-19 @store-setup:with-json
     Scenario: nothing to commit
       Given devalbo has run "pnpm dalbo records checkpoint --subject 'slice-001 records: once'"
       When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: twice' --author devalbo", noting the pages
@@ -275,7 +287,7 @@ Feature: dalbo records checkpoint
       And no commit is made
       And nothing is staged
 
-    @CHECK-20 @json-store
+    @slice:033 @test-id:CHECK-20 @store-setup:with-json
     Scenario: something else staged between the staging and the commit
       Given docs/notes.md has been changed
       And docs/other.md is staged by hand as the checkpoint commits
@@ -289,7 +301,7 @@ Feature: dalbo records checkpoint
       And docs/notes.md is still staged
       And docs/other.md is still staged
 
-    @CHECK-21 @json-store
+    @slice:033 @test-id:CHECK-21 @store-setup:with-json
     Scenario: the repo's hook refuses the commit
       Given the hook refuses every commit, saying "a subject says what kind of commit it is"
       When I run "pnpm dalbo records checkpoint --subject 'no kind' --author devalbo"

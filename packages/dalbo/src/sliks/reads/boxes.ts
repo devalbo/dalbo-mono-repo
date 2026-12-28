@@ -1,11 +1,17 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import { type Context, type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type Context } from "../../adapters/ports.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  type SlikNumber,
+  slikNumberSchema,
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
 import { failed } from "../../commands/result.ts";
 import { storeFolderOf } from "../../commands/storeAccess.ts";
 import { jsonRootIn } from "../../facts/layout/configRead.ts";
-import { type SlikNumber, slikNumberSchema } from "../../facts/kinds/brands.ts";
 import type { BoxFiles, BoxFilesRefusal } from "../../facts/storeHolding.contract.ts";
-import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
 import { BOXES_FOLDER } from "../../pages/paths.ts";
 import { slikNamedSchema } from "../../pages/sliks.ts";
 
@@ -22,7 +28,7 @@ interface Box {
 }
 
 /** The last part of a path. */
-const nameOf = (path: FilePath): string => path.slice(path.lastIndexOf("/") + 1);
+const nameOf = (path: FilePath) => path.slice(path.lastIndexOf("/") + 1);
 
 /** Each `by-<agent>` folder in the boxes' folder, by agent in byte order. */
 const boxesIn = async (ctx: Context, folder: FilePath): Promise<readonly Box[]> =>
@@ -61,10 +67,20 @@ export const boxFiles: BoxFiles = async (ctx, root) => {
   return files.flat();
 };
 
-export const boxFilesRefusal: BoxFilesRefusal = (files, held) => {
-  const missing = files.find(
-    (file) => !held.some(({ writer, number }) => writer === file.writer && number === file.number),
+/** Each writer's numbers: `held` gone through once, however many files there are, since a send asks this with the store in its hand. */
+const numbersBy = (
+  held: Parameters<BoxFilesRefusal>[1],
+): ReadonlyMap<Agent, ReadonlySet<SlikNumber>> =>
+  new Map(
+    [...Map.groupBy(held, ({ writer }) => writer)].map(([writer, theirs]) => [
+      writer,
+      new Set(theirs.map(({ number }) => number)),
+    ]),
   );
+
+export const boxFilesRefusal: BoxFilesRefusal = (files, held) => {
+  const by = numbersBy(held);
+  const missing = files.find(({ writer, number }) => by.get(writer)?.has(number) !== true);
   return missing === undefined
     ? null
     : failed(

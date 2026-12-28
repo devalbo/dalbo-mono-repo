@@ -162,3 +162,35 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Blocks:** slice-012d's candidate, and so slice-012e's start.
 - **Answered,** devalbo, 2026-12-21 13:12 UTC: "do them as first steps for 12e... and it's not like this is in production
   yet". Neither (a) nor (b): slice-012d lands at `735008b3`; findings 1 to 3 are slice-012e's first steps.
+
+### cl-ops1 ask 8: slice-012f's build: a script's entry outside coverage; cl-rp1's copy of a rehearser's store; who reads cl-rp1's spot checks (done 2026-12-21 17:17 UTC)
+
+- **Kind:** decide.
+- **Why:** three questions from slice-012f's build, each devalbo's. **A:** cl-vk7's part 0 (`863dcf6f`) brings
+  `scripts/**` into coverage and leaves each script's `bin.ts` out by a pattern in the preset's `exclude`
+  (`packages/vitest-preset/src/preset.ts:91`), not through `coverage-exclusions.approved.json`. I read that as an
+  exclusion, which needs devalbo's approval (AGENTS.md). **B:** answer 46 has cl-rp1 spot-check every rehearsal from
+  "its own copy of the rehearser's store"; copying another clanker's scratch folder needs devalbo's say-so (cl-rp1 msg
+  187, 4). **C:** cl-rp1 now runs every spot check and also reviews the land that weighs them (principle 9; msg 187, 5).
+- **How:** choose under each of A, B and C.
+- **Outcome:** part 0's coverage as built or moved; answer 46's copy named; a reader of cl-rp1's sets named, or
+  `landing.md` saying the land review doesn't vouch for them.
+- **Done when:** devalbo's answers here, quoted.
+- **Asked:** 2026-12-21, at slice-012f's part 0.
+- **Framing:**
+  - **A (a)** approve it as a rule: every script's entry is outside coverage, as `bin/dalbo.ts` is; it's wiring alone
+    (`nodeContext`, `runRecorded`), held by cl-rv1's scenarios through the real binary. **A (b)** the entry moves to
+    `packages/dalbo/bin/migrate-boxes.ts`, nothing excluded, the script split across two folders against answer 32's
+    "removed whole by item 194". **Recommended, A (a),** written into the approved exclusions' page as a rule, so the
+    exclusions check knows it.
+  - **B (a)** cl-rp1 copies the rehearser's migrated scratch store, read-only, once its gate passes: the run checked is
+    the one made; the rehearser names its folder, cl-rp1 never writes there. **B (b)** cl-rp1 makes a fresh copy and
+    runs the sitting itself at the rehearser's commit: no one's folder read, but a different run checked.
+    **Recommended, B (a).**
+  - **C (a)** cl-rv1 reads one of cl-rp1's sets at the sitting against the files, with the time answer 46 freed. **C
+    (b)** devalbo reads one. **C (c)** neither; `landing.md` says the land review doesn't vouch for cl-rp1's own sets.
+    **Recommended, C (a).**
+- **Blocks:** A, part 0 as built going on to the candidate; B and C, the first rehearsal.
+- **Answered** through cl-albo1, msg 653, 17:17 UTC, before this ask reached devalbo: the two crossed, msg 653 sent at
+  17:17:39, after my poll at 17:16 read every message to me then: A, "(a) approve, as a rule" (answer 48); B, "Allow, read-only" (answer 49);
+  C, "devalbo" (answer 50): devalbo reads one of cl-rp1's sets at the sitting, the read in the sitting's blocks.

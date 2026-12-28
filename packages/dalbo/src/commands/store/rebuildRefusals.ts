@@ -1,16 +1,13 @@
-import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
-import { StoreLocked } from "../../facts/json/storeLocked.ts";
+import type { StoreUnreadable } from "dalbo-store-json";
+import { isForEveryCommand } from "dalbo-store-sqlite";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
-import type { StoreConfig } from "../../facts/layout/config.ts";
-import type { GivenHash } from "../../facts/migrating/steps.ts";
+import type { StoreConfig, MigrationName } from "../../facts/layout/config.ts";
+import type { GivenHash, RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
 import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
 import { closedAfter } from "./refusals.ts";
-import { whyOf } from "../../facts/storeWriteError.ts";
-import type { MigrationName } from "../../facts/layout/config.ts";
-import type { RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
-import type { StoreFolder } from "../../facts/storeWhere.ts";
+import { whyOf, type StoreFolder } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import type { Differing } from "./rebuildZips.ts";
 import { suggested } from "../../catalog/said.ts";
@@ -125,7 +122,7 @@ export const storeChanged = (
 
 /**
  * A step of the migration failed, named, with the backup that holds the store as it was. A lock held
- * past its wait is no failure of the step: thrown on, for `runRecorded` to say; the next run names
+ * past its wait, or a file that can't be written, is no failure of the step: thrown on, for `runRecorded` to say; the next run names
  * the backup this one leaves (slice-033, C7).
  */
 export const migrateFailed = (
@@ -134,7 +131,7 @@ export const migrateFailed = (
   backup: BackupPath | null,
 ): CommandResult<never> => {
   const own = bodyError(error);
-  if (own instanceof StoreLocked) throw error;
+  if (isForEveryCommand(own)) throw error;
   const refusal = {
     success: false,
     error: {

@@ -1,11 +1,5 @@
-import {
-  type Context,
-  type FilePath,
-  type FileText,
-  filePathSchema,
-  type Pid,
-  pidSchema,
-} from "../../adapters/ports.ts";
+import { type Context } from "../../adapters/ports.ts";
+import { type FilePath, type FileText, filePathSchema, type Pid, pidSchema } from "dalbo-facts";
 
 /**
  * The pending files (slice-033a, item 202 b): each line, or a settled write's lines, is a file of its

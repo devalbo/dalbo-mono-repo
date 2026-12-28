@@ -1,5 +1,4 @@
-import type { Agent } from "../sliceSchema.ts";
-import { whyOf } from "../storeWriteError.ts";
+import { type Agent, whyOf } from "dalbo-facts";
 
 /**
  * An author's Evolu database that couldn't be brought up: whose, and why. Its own file, so `facts

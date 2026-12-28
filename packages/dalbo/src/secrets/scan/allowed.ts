@@ -1,6 +1,6 @@
-import { type Inferred, nonEmptyFreeText } from "dalbo-brands";
+import { type Inferred, nonEmptyFreeText, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema, type FileText } from "dalbo-facts";
 import { sha256Schema } from "../../facts/export/manifest.ts";
 import { holdsTestValues } from "./files.ts";
 import type { Match } from "./matches.ts";
@@ -24,26 +24,28 @@ const listSchema = z.array(rowSchema);
 /** The list read, or why it can't be used. */
 export type ListRead =
   | { readonly is: "read"; readonly rows: readonly AllowedRow[] }
-  | { readonly is: "unusable"; readonly why: string };
+  | { readonly is: "unusable"; readonly why: ShownWords };
 
-const jsonOf = (text: string): unknown => {
+const unusable = (why: ShownWords): ListRead => ({ is: "unusable", why });
+
+/** A text read as the list; one that isn't JSON at all has none. */
+const listOf = (text: FileText): ReturnType<typeof listSchema.safeParse> | null => {
   try {
-    return JSON.parse(text);
+    return listSchema.safeParse(JSON.parse(text));
   } catch {
-    return undefined;
+    return null;
   }
 };
 
 /** The rows of the list at `path`. */
 export const allowedAt = async (read: ReadFile, path: FilePath): Promise<ListRead> => {
   const file = await read(path);
-  if (file.is !== "read") return { is: "unusable", why: `${path} can't be read` };
-  const json = jsonOf(file.text);
-  if (json === undefined) return { is: "unusable", why: `${path} isn't JSON` };
-  const rows = listSchema.safeParse(json);
+  if (file.is !== "read") return unusable(shownWords(`${path} can't be read`));
+  const rows = listOf(file.text);
+  if (rows === null) return unusable(shownWords(`${path} isn't JSON`));
   if (rows.success) return { is: "read", rows: rows.data };
   const issues = rows.error.issues.map(({ path: at, message }) => `${at.join(".")} ${message}`);
-  return { is: "unusable", why: `${path} isn't a list of accepted matches: ${issues.join("; ")}` };
+  return unusable(shownWords(`${path} isn't a list of accepted matches: ${issues.join("; ")}`));
 };
 
 /** What a row and a match are paired by. */
@@ -53,24 +55,25 @@ export const isFor = (one: Keyed, other: Keyed): boolean =>
   one.file === other.file && one.sha256 === other.sha256;
 
 /** A row's hash as it's shown: enough to find the row by. */
-export const shortOf = ({ sha256 }: Keyed): string => sha256.slice(0, 8);
+export const shortOf = ({ sha256 }: Keyed): ShownWords => shownWords(sha256.slice(0, 8));
 
 /** Whether no row can ever allow a match: a key's is its BEGIN line alone, any key's (Design 9). */
-export const neverAllowed = ({ file, kind }: Pick<Match, "file" | "kind">): string | null => {
-  if (holdsTestValues(file)) return "a test value is built from its parts, never allowed";
-  return kind === "a private key" ? "a private key is never allowed" : null;
+export const neverAllowed = ({ file, kind }: Pick<Match, "file" | "kind">): ShownWords | null => {
+  if (holdsTestValues(file)) {
+    return shownWords("a test value is built from its parts, never allowed");
+  }
+  return kind === "a private key" ? shownWords("a private key is never allowed") : null;
 };
 
 /** Why a row is refused, the first reason that holds, or null when it's good. */
 const refusalOf = (
   row: AllowedRow,
-  at: number,
-  rows: readonly AllowedRow[],
+  before: readonly AllowedRow[],
   matches: readonly Match[],
-): string | null => {
-  if (rows.findIndex((other) => isFor(other, row)) !== at) return "it's listed twice";
+): ShownWords | null => {
+  if (before.some((other) => isFor(other, row))) return shownWords("it's listed twice");
   const match = matches.find((each) => isFor(each, row));
-  if (match === undefined) return "it matches nothing there now, so take it out";
+  if (match === undefined) return shownWords("it matches nothing there now, so take it out");
   return neverAllowed(match);
 };
 
@@ -78,7 +81,7 @@ const refusalOf = (
 export interface Judged {
   readonly allowed: readonly Match[];
   readonly stopped: readonly Match[];
-  readonly refused: readonly string[];
+  readonly refused: readonly ShownWords[];
 }
 
 export const judged = (matches: readonly Match[], rows: readonly AllowedRow[]): Judged => {
@@ -88,8 +91,8 @@ export const judged = (matches: readonly Match[], rows: readonly AllowedRow[]): 
     allowed: matches.filter((match) => isAllowed(match)),
     stopped: matches.filter((match) => !isAllowed(match)),
     refused: rows.flatMap((row, at) => {
-      const why = refusalOf(row, at, rows, matches);
-      return why === null ? [] : [`  ${row.file} ${shortOf(row)}: ${why}`];
+      const why = refusalOf(row, rows.slice(0, at), matches);
+      return why === null ? [] : [shownWords(`  ${row.file} ${shortOf(row)}: ${why}`)];
     }),
   };
 };

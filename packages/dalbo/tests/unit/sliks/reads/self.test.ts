@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
-import { tx, txWorld } from "../txWorld.ts";
+import { tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `--self` must be the run's author (slice-012d, the contract's answer 27): `owed` and `receipts`
@@ -24,7 +24,8 @@ describe("--self naming another than the author (answer 27)", () => {
     await tx(fake, "hi", "--to", "cl-vk7", "--author", "cl-rv1");
     await cli(fake, "sliks", "rx", "cl-vk7");
     await cli(fake, "sliks", "receipts", "--self");
-    const ran = await cli(fake, "sliks", "receipts", "cl-rv1", "--author", "cl-rv1");
+    const later = { ...fake, ctx: { ...fake.ctx, now: () => 1000 } };
+    const ran = await cli(later, "sliks", "receipts", "cl-rv1", "--author", "cl-rv1");
     expect(ran.printed[0]).toMatch(/^ {2}cl-vk7 saw your 1/u);
   });
 

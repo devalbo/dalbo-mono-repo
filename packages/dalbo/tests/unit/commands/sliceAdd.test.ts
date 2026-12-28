@@ -2,8 +2,7 @@ import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { listSlices } from "../../../src/commands/slicesListed.ts";
-import { LETTERS } from "../../../src/commands/sliceIds.ts";
-import { planPathSchema } from "../../../src/facts/sliceSchema.ts";
+import { LETTERS, planPathSchema } from "dalbo-facts";
 import {
   ALL,
   asked,
@@ -15,7 +14,7 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
-import { REPO_ID, sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
+import { REPO_ID, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>

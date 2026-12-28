@@ -262,3 +262,352 @@ the answers quoted.
 - **Done when:** your answers, quoted here and in the retro.
 - **Blocks:** nothing; slice-012e is closed once the retro is committed.
 - **Asked:** 2026-12-21, in the retro and cl-rp1 msg 174.
+- **Answered:** 2026-12-21, devalbo, by interview. Six taken as proposed, and 3 in his words:
+  - 1, 2, 4, 5 and 6: "Take it".
+  - 7: "Item enough", the item through cl-albo1's msg 211.
+  - 3: "maybe we need to ask for a sort order or explicitly test to accommodate unsorted... hoping for a certain
+    sorting is bad news". So no code or test relies on an order it didn't ask for: where order matters, a sort by a
+    key of the rows' own; where it doesn't, the test compares without order.
+  - The guide lines go to their writer, cl-albo1, in cl-rp1 msg 194. — closed
+
+### cl-rp1 ask 15: who holds a worktree, and where each purpose branch is checked out?
+
+- **Kind:** decide.
+- **Why:** devalbo, 2026-12-21: "did we have some worktree confusion? do we need to be clearer about who owns a
+  worktree or does the plan need to better coordinate collaborative worktrees?" Yes, twice:
+  - **slice-012e:** a full check ran while its worktree was edited, giving 318 failures for nothing in the code (its
+    retro; proposal 4, taken in ask 14).
+  - **slice-012f:** `slice-012f.reconciliation` was checked out in cl-albo1's `dalbo-mono-repo-albo1-012fr`, from the
+    plans' reconciliation. git checks a branch out in one worktree only, so cl-ops1, the build's reconciler, couldn't
+    take it until devalbo's `worktree-ops1-1` removed cl-albo1's worktree (`slices/slice-012f/landing.md`, "Where the
+    reconciliation is made").
+- **The cause:** roles.md, Reconciler, now gives the two reconciliations to two takers, the planner and cl-ops1. The
+  plans' reconciliation is the planner's; the build's is cl-ops1's, on trial (devalbo, 2026-12-21). But they share
+  one branch, and planning.md 3 still says "The planner does it … in its own worktree". Nothing says how the branch
+  passes from one worktree to the next, or whose worktree it's in.
+- **Framing**, (a) and (b) together, (c) alone, or (d):
+  - **(a) Ownership, in AGENTS.md:** a clanker's worktree is used by it alone, and nobody else writes or runs a
+    check there. A purpose branch is checked out only in the worktree of whoever commits on it now. Everyone else
+    reads it by hash, as a reviewer detaches its own worktree there. A branch passes to its next taker by its holder
+    leaving it: `git checkout --detach` in the holder's own worktree, a reviewer's move already allowed. It's said in
+    the hand-off message, so no worktree has to be removed. Words for AGENTS.md, under "Commit on your slice
+    branch":
+
+    > **A worktree is its owner's alone, and a branch is checked out where it's committed on.** Nobody else writes
+    > or runs a check in another's worktree. A purpose branch is checked out only in its current taker's worktree;
+    > the others read it by hash. Handing it on, its holder detaches (`git checkout --detach` in its own worktree)
+    > and says so in the hand-off message, and the taker checks it out in its own.
+
+  - **(b) Coordination, in the plan:** the plan's roles section names each purpose branch with its takers in order,
+    and each taker's worktree folder. For example, `.reconciliation`: the planner's `-albo1-012f` for the plans, then
+    cl-ops1's `-ops1-012f` for the build. planning.md 3's "The planner does it … in its own worktree" is brought to
+    roles.md's two takers. That's cl-albo1's to write.
+  - **(c) One shared worktree a slice,** used by turns: it saves folders and `pnpm install`s, but it's the 012e
+    failure made routine, and it needs turn-taking that nothing records.
+  - **(d) Nothing new:** handle each case as it comes, which cost a round and a removal in 012f.
+- **Mine:** (a) and (b). They follow AGENTS.md's areas ("Each agent has areas of its own: only it writes there"),
+  and a hand-off becomes one detach, said in the message. dalbo could later check it at `slice set`, which is a
+  backlog item if taken.
+- **Done when:** your answer, quoted here. If (a), the AGENTS.md line is in devalbo's commit. If (b), cl-albo1's
+  planning.md and plan template lines.
+- **Blocks:** nothing now. slice-012f's next hand-offs (the build land's merge, the stagings) go as they are.
+- **Asked:** 2026-12-21, by devalbo's question in this session.
+- **Answered:** 2026-12-21, devalbo: "i think (a) with a clanker managing its workbranches would hopefully cover it".
+  So it's (a), and (b) isn't taken. Each clanker checks out its own purpose branches in its own worktree, and leaves
+  them when it hands them on. Then devalbo asked: "is it clear when planning is over and reconciliation should be the
+  working mode?"
+  - **What dalbo records:** the moment is clear there. slice-012f went to `building`, and
+    `slice-012f.reconciliation` was assigned to cl-ops1, with the note "plans reconciled and approved both ways, the
+    slice branch at ee43ad1a" (`dalbo slices`).
+  - **What the guide doesn't say:** planning.md 3.3 ends "What's next is building", and building.md 2 begins "By the
+    reconciler". Neither says that the branch changes hands there, or that the plans' reconciler leaves it.
+  - **Proposed for planning.md 3.3, cl-albo1's to write:** "Planning is over when the plans' reconciliation is merged
+    into the slice's branch and the slice is set `building`. The build's reconciler is assigned
+    `<slice>.reconciliation` (`slice assign`); the plans' reconciler leaves the branch (`git checkout --detach` in its
+    own worktree) and says so in the hand-off message."
+  - **The AGENTS.md line, for devalbo's commit:**
+
+    > **A clanker manages its own work branches, in its own worktree.** A purpose branch is checked out only in the
+    > worktree of the clanker it's assigned to now, and nobody else writes or runs a check there; the others read it
+    > by hash. Handing a branch on, as at `slice assign`, its holder leaves it (`git checkout --detach` in its own
+    > worktree) and says so in the hand-off message, and the taker checks it out in its own.
+
+    — open until the two lines are written
+
+### cl-rp1 ask 16: slice-012f turned the poll hook on, after you said not to: take it off, or keep it? - closed
+
+- **Why:** you said, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook". The plan on
+  `records` was amended and cl-albo1's msg 645 told every clanker. The switch-over's draft still had the old step, so
+  its block committed `.claude/settings.json` to `main`, `cad2af2d`. I missed it too, and found it writing slice-012f's
+  closeout.
+- **What it does now:** in this repo's Claude Code sessions, a script runs at each prompt you send. For a
+  `/dalbo poll` with nothing to do, it shows the one line and the model never runs; everything else goes through.
+- **Framing:**
+  - **(a) Take it off,** before `main` is pushed: `.claude/settings.json` holds nothing else, so the file goes. An idle
+    poll then costs a short model turn. The docs waiting on `slice-012f-boxes-migrated` (`f62bba9e`) already say it
+    isn't to be on.
+  - **(b) Keep it,** now you've seen it work. Your answer replaces the one above, and item 195, which removes the hook's
+    code, is closed, and cl-albo1 changes the docs back before part 12 lands.
+- **Mine:** (a). It's what you decided, and nothing I've found says you changed your mind.
+- **Done when:** your answer, quoted here. If (a), cl-ops1 gives the block; if (b), cl-albo1 changes the docs.
+- **Waits on it:** the push of `main`, and slice-012f's closeout.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** (b), devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it fires?" Said in another
+  session, and read by me in item 195 and `docs/guide/processes/messages.md`. The firing line is contract answer 80, built
+  with part 12.
+
+### cl-rp1 ask 17: did you read slice-012f's listed lines, and one of my spot-check sets? - closed
+
+- **Why:** the plan wanted both before the switch-over, your word in `landing.md`: that each report's listed lines are
+  right (contract answer 34), and one of my sitting sets read against the files, since nobody else checks my checks
+  (answer 50, your choice). I find no record of either. I passed the sitting without asking for them.
+- **Framing:**
+  - **(a) You did:** say when, and cl-ops1 writes it in `landing.md`.
+  - **(b) Read them now:** the "Listed" section of each `sliks/migration/<author>.md`, and set 3 in
+    `slices/slice-012f/rehearsals/by-cl-rp1.md`. The hand-written boxes are in git at `63a1782e`, so nothing is lost by
+    reading late.
+  - **(c) Leave them:** the closeout says they weren't done, with your words.
+- **Mine:** (b) if you didn't, before part 12 removes the script. The gate and my reads all passed, so I expect no
+  surprise; but a listed line is a judgement on your history, which no check can make.
+- **Done when:** your answer, quoted here and in the closeout.
+- **Waits on it:** slice-012f's closeout.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, shown the listed lines and 25 of set 3's messages in my session: "listed lines look right, and i accept the false link"
+  (the false link: S3-1, `slices/slice-012f/rehearsals/by-cl-rp1.md`). Then, of the 25 messages:
+  "messages look OK".
+
+### cl-rp1 ask 18: when git or the machine fails, does dalbo throw, or return a typed result?
+
+- **Why:** you said, 2026-12-22, "i want no-throw in general", and chose "Refusals never throw". slice-023's design lets a
+  throw pass only under `// can't happen: <why>`. But some of dalbo's throws are neither a refusal nor impossible: git
+  exits with an error, `HOME` isn't set, the relay doesn't answer in time.
+- **Framing:**
+  - **(a) They throw, under words of their own:** `// fails loudly: <why>`, counted apart from `can't happen`. Little code
+    changes, the comment is true, and the count shows how many there are.
+  - **(b) They're returned too:** only the truly impossible throws. It's the fuller form of what you said. Each adapter
+    that runs git or reads the machine, and each caller, changes, in item 198's slice.
+  - **(c) `can't happen` covers them:** nothing more to design, but the comment says something untrue.
+- **Mine:** (a) now, with (b) wherever a caller could do something about it, such as the relay being slow, taken case by case in
+  item 198.
+- **Done when:** your answer, quoted here, in principle 4 and in slice-023's Design 2.
+- **Waits on it:** slice-023's approval.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, in my session: "ask 18 - a, throw with why". So (a): the outside world failing throws,
+  under `// fails loudly: <why>`, counted apart from `can't happen`. My second half, (b) case by case in item 198, wasn't
+  answered, so it's a suggestion there and not decided.
+  **Settled the same day,** devalbo in cl-albo1's session (its msg 691): "if it's not your fault and it's reasonable not to
+  anticipate a failure, it's OK to throw". It's in principle 4 and slice-023's Design 2, so this ask is closed.
+
+### cl-rp1 ask 19: slice-012f's retro proposals 1 to 6: take each, or not? - closed
+
+- **Kind:** decide.
+- **Why:** a retro's proposal is a rule only once you take it (P15). These are from `slices/slice-012f/retro.md`.
+- **Framing,** each a line in the guide:
+  1. A block for a land or a sitting comes with its conditions listed, each with its proof. It costs the scribe a few minutes a block. Without
+     it, the sitting ran before your two reads.
+  2. An answer that replaces another marks the old one in the same edit.
+  3. A migration's contract starts from a count of every form in the real data. It costs a scan before approval, and would have saved
+     many of the 37 answers after the plans.
+  4. A migration is staged first, and its rows are read by someone who didn't build it.
+  5. A migration's rehearsal runs several agents' commands at once, and its design says what each command prints the first time after it.
+  6. Each land's ask names the verifier's sign-off, and at which head.
+- **Mine:** take all six. 3 to 5 bind only migrations.
+- **Done when:** your answer to each, quoted here and in the retro, and the guide's lines written.
+- **Waits on it:** nothing being built.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, interviewed by cl-rp1. All six taken:
+  - 1: "take it, but ideally the command blocks would fail or abort if the conditions weren't being met anyway".
+  - 2 to 6, each: "Take it (Recommended)".
+- **Closed:** 2026-12-22; quoted in slice-012f's retro, the lines sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 20: slice-012's retro proposals 1 to 5: take each, or not? - closed
+
+- **Kind:** decide.
+- **Why:** as ask 19's; from `slices/slice-012/retro.md`, over all six subslices.
+- **Framing:**
+  1. When one clanker both reconciles and lands, another reads the land's block before you run it. I'd do it with the landing review.
+  2. The verifier tries its checks on a small stand-in written from the contract, before its hand-off. It costs writing the stand-in; it
+     was tried once, and all the checks then passed on the real build.
+  3. What a small change after a hand-off has to run is written down, so it isn't always the full check: a backlog item for cl-albo1.
+  4. A contract marks which answers wait for the build.
+  5. Retro notes: either a hand-off names the sender's newest line, or the daily note is dropped and one is written at the end. By 012f none of
+     us kept them as we went.
+- **Mine:** take 1 to 4. For 5, the hand-off's line, since what wasn't written down is what we couldn't say about 012a.
+- **Done when:** your answer to each, quoted here and in the retro.
+- **Waits on it:** nothing being built.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, interviewed by cl-rp1. 1 to 4 taken, 5 not:
+  - 1: asked first "did not doing this cost anything or have any impact?". Told of slice-012f's last land, five commits on `main` for one, no lasting
+    harm found, and that I'd approved it without seeing that: "1 is fine, i think, since rp1 needs to review already anyway, right?". So I read the
+    block, in the landing review.
+  - 2, 3 and 4, each: "Take it (Recommended)".
+  - 5: "Leave as it is". The rule to write as you go stays, with nothing added to hold it.
+- **Closed:** 2026-12-22; quoted in slice-012's retro, the lines sent to cl-albo1.
+
+### cl-rp1 ask 21: may a page render let go of the lock within a folder too, not only between folders? - closed
+
+- **Kind:** decide.
+- **Why:** you asked for the render's lock to be let go "at a directory level to give others a chance to access lock during longer
+  operations". Messages are one folder an agent, and they're big: `by-cl-albo1/` has 690 pages. On a scratch copy, writing them all took
+  6.9 s. At about 1,000 pages it passes the ten seconds after which other dalbos are refused.
+- **Framing:** it matters only when many pages change at once, as when a page's template does.
+  - (a) Between folders, and within one once the lock has been held for about 200 ms. Each page is still written whole. It costs a
+    small timer in the render.
+  - (b) Between folders alone, as drafted. Simpler, and it stops being enough as the message folders grow.
+- **Mine:** (a).
+- **Done when:** your answer, quoted here and in the checkpoint subslice's Design 1.
+- **Waits on it:** approving slice-033's checkpoint subslice.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, in cl-albo1's session (its msg 730): "yes, approve 33a and 33b with the 200 ms release". So (a).
+- **Closed:** 2026-12-22; it's in slice-033b's Design 1, quoted.
+
+### cl-rp1 ask 22: may I copy the shared store now, to rehearse slice-033's landing on the copy? - closed
+
+- **Kind:** decide.
+- **Why:** slice-033's landing migrates the shared store, and is rehearsed on a copy first (its run sheet, C7). The copy has to be whole,
+  so no dalbo may write while it's taken.
+- **Framing:** what it needs is a few seconds with no clanker working and none being typed to. Then everyone goes on. The rehearsal
+  runs on the copy alone.
+  - The copy holds every message and the stores' secrets. It's kept in my scratch folder, readable by your account alone, and deleted
+    when the rehearsal's done.
+  - It's pointed at a copy of `records` before any command runs on it, and no relay is asked.
+- **Mine:** yes, at your next quiet moment.
+- **Done when:** you say everyone's idle, and to take it.
+- **Waits on it:** the rehearsal, and so slice-033's landing.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, in my session: "go for rehearsal".
+- **Closed:** 2026-12-22; the rehearsal went through (cl-rp1 msg 259), and every copy is deleted.
+
+### cl-rp1 ask 23: which of slice-033's eight retro proposals do you take? - closed
+
+- **Kind:** decide.
+- **Why:** the retro is written, and what it proposes isn't a rule till you take it. Each is in `slices/slice-033/retro.md`, Proposals,
+  with who asked for it.
+- **Framing:** most of what went wrong was something relied on without saying what it left out. In short:
+  - 1: a contract is read against the code before the halves are planned. It costs a read earlier.
+  - 2: a round's findings make one revision, not one each. It costs the first reader a wait.
+  - 3: a slice built on another starts when that one is signed off. It costs waiting, and it's the one that slows things.
+  - 4: each check names the fault it's to catch, and what's printed with it in.
+  - 5: a trial, a prototype or a rehearsal says what it doesn't try.
+  - 6: "Done when" has numbers, and is ticked at each sign-off.
+  - 7: a sitting's blocks also write their output to a file.
+  - 8: before a full check, the newest heads, and the slice's own scenarios alone first.
+- **Mine:** take all eight.
+- **Done when:** your answer to each, quoted here and in the retro.
+- **Waits on it:** slice-033's closing; the lines for the guide, cl-albo1's.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, interviewed by cl-rp1; each in their words in `slices/slice-033/retro.md`. 2, 4 and 5 taken; 1 changed, the
+  reviewer reading beside the planners; 3 replaced by roughing a contract in early; 6 left, a number that matters being a check's; 7 to item 107;
+  8 taken, with each half built in good faith first.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 24: do you take slice-036's two retro proposals? - closed
+
+- **Kind:** decide.
+- **Why:** slice-036, the faster JSON store, is landed and its retro written. What it proposes isn't a rule till you take it.
+- **Framing:** it went well, so there are only two:
+  - 1: a new check is run on the right code first, where it must pass, then with its fault planted, where it must fail. Today the guide
+    asks only that it's seen to fail. cl-vk7 had a test that failed on both, which would have looked like proof. It costs one more run of
+    that test, seconds.
+  - 2: in a slice with no halves, the plan may say that the reviewer's approval is also the hand-off to cl-ops1. It saves you a message
+    and a poll. **It changes what you decided:** you said on 2026-12-13 "for small slices, it should still be handed off to integrator for candidate merging", by its builder. It costs a moment where the owner says nothing more is to go in, so cl-ops1 still asks that before the land.
+- **Mine:** take both.
+- **Done when:** your answer to each, quoted here and in `slices/slice-036/retro.md`.
+- **Waits on it:** slice-036's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, in my session: "1 - we can try it, but we should record how much time it adds; 2 - this is fine".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 25: do you take slice-031a's five retro proposals? - closed
+
+- **Kind:** decide.
+- **Why:** slice-031a, every store held to one shared test, is landed and its retro written. What it proposes isn't a rule till you take it.
+- **Framing:** it landed in 27 minutes from the first hand-off. Six faults were found in its code, and these five would have caught most of them sooner:
+  - 1: what's kept from one scenario, step or run to the next is tested with two in a row. A failed step showed the command of the
+    scenario before, and every test had run just one. It costs one more small test, where something is kept.
+  - 2: a new refusal is tried on what works today, `main` and the build side by side. A store reached by a link works on `main` and was
+    refused here. It costs a script, minutes.
+  - 3: faults are planted in all of a slice's new code, and the reviewer plants one where the slice promises that faults are caught. All
+    four faults the review found were in code nothing was planted in. It costs the most: this slice's 15 took about 3 minutes to run, and writing them wasn't timed.
+  - 4: before a hand-off or a full check, every static check is run, about 2 seconds, and a run's exit is read before its words. Coverage
+    was under 100% for six commits at least, unseen.
+  - 5: a land's block and its list for after are written from its own slice, not the last one: lines that only read are run first, and the
+    list starts from the plan's Done when. Two lines of the block were wrong, and two backlog items weren't closed.
+- **Mine:** take all five.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031a/retro.md`.
+- **Waits on it:** slice-031a's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, interviewed by cl-rp1; each in their words in `slices/slice-031a/retro.md`. 2 taken; 1 changed, with
+  "each scenario should be independently runnable"; 3 taken on trial, its time kept; 4 widened to the quick run, at every hand-off but the
+  finished branch's; 5 replaced by a land command that takes the candidate alone and "for starters" prints what goes to devalbo.
+- **Closed:** 2026-12-23; sent to cl-albo1.
+
+### cl-rp1 ask 26: do you take slice-031b's four retro proposals? - closed
+
+- **Kind:** decide.
+- **Why:** slice-031b, dalbo's facts and stores in packages of their own, is landed and its retro written. What it proposes isn't a rule till you take it.
+- **Framing:** the moved code had no fault found in it. The new import rules did, three times over, each found by hand:
+  - 1: a new check or rule has its tests written by someone other than its builder, from the contract, before it's built, even in a slice
+    with no halves. This slice had none since it moved code, but it wrote new import rules too. It costs a second clanker for that part.
+  - 2: your rule of 2026-12-15, "test review like this should lead to test cases, not just speculative one off tests", holds for contracts
+    and every review. Today the guide has it only for joining halves, so we planted 253 imports by hand and kept none. A case by hand
+    then says why it can't be a test. It costs a line in the contract, or a small test.
+  - 3: a slice that adds a package says in its plan what each checkout runs after the merge, and its candidate installs before the merge's
+    commit. The candidate's first block stopped there, and cost you a second. It costs a line.
+  - 4: a count a plan leans on is taken again the day its slice starts. 23 imports to turn round were 44, so a step was twice its size. It
+    costs a script's run.
+- **Mine:** take all four.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031b/retro.md`.
+- **Waits on it:** slice-031b's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, in my session: "1 - ok... is this reviewer/planner?; 2 - ok; 3 - yes, and dependencies added should be
+  approved by someone other than builder as well; 4 - yes". To their question on 1: the verifier, cl-rv1 here; the planner lists the cases.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 27: do you take slice-031f's five retro proposals? - closed
+
+- **Kind:** decide.
+- **Framing:** slice-031f landed on `main` on 2026-12-23, 22 minutes from its hand-off to the land's block agreed. 48 findings came back, all but one that blocked before the build began. These five are from the notes of all of us; each is a change to the guide.
+  - 1: the verifier starts at the go-ahead, not the hand-over: checks that need the contract alone are written before the build is seen, and a turn that ends with work left says what's undone. You had to ask cl-rv1 twice. It costs a check rewritten now and then, when a contract moves.
+  - 2: a contract is tried before it's sent to be read: a function it names is run on a real file of ours, and a renaming carries its whole list. The `vite` question in the middle of the build came of not doing so. It costs the planner a script's run.
+  - 3: a slice that renames something searches every doc for the old name, the guide too, before its hand-off. Four pages still had the old tags. It costs one search.
+  - 4: the hand-off's commands count the plan's open boxes, and it's to print 0. Two were open, so the head was approved twice. It costs a line.
+  - 5: what a contract leaves to the scribe or the planner is ready before the land. The dailies' two parts were written after it. It costs the same work, earlier.
+- **Mine:** take all five.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031f/retro.md`.
+- **Waits on it:** slice-031f's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, in my session: 1 and 5, "Take it (Recommended)"; 2, "this really only makes sense for outside dependencies, doesn't it?"; 3, "i don't think we should rewrite historic documents to update terms... the change should be documented and discoverable during a review/archival exercise"; 4, "this sounds like something a tool should handle rather than leave in a potentially fuzzy document".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide and slice-003b.
+
+### cl-rp1 ask 28: do you take slice-031d's four retro proposals? - closed
+
+- **Kind:** decide.
+- **Framing:** slice-031d landed on `main` on 2026-12-23, ten minutes from its sign-off to the push, with nothing sent back at its review that blocked. These four are from the notes of all of us; each is a change to the guide.
+  - 1: a gain a design promises is tried once, roughly, before it goes in the design; untried, it's called a guess. 57% was designed for and 41% came. It costs a trial run.
+  - 2: the first fault planted in a new check is that it doesn't run at all. The new comparison of the stores could be switched off with every test still passing. It costs one more planted fault.
+  - 3: a reviewer runs the whole check again at the same commit only where there's a doubt, and says which. The second run took 12 minutes of a quiet machine and found nothing new. It saves those; what's lost is a second look by chance.
+  - 4: for a land with a migration or an install, cl-rp1 reads cl-albo1's commands before your go. Asked in words, the page I read no longer has them, so only you'd see them first. It costs a poll, on those lands alone.
+- **Mine:** take all four.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031d/retro.md`.
+- **Waits on it:** slice-031d's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered in part:** 2026-12-23, devalbo, in my session: "1 - how accurate do you think you could have been and why?; 2 - need better explanation; 3 - yeah, this seems pretty basic; 4 - we can try it, but monitor what it's costing in terms of back and forth comms". So 3 is taken, and 4 on trial, its cost kept. 1 and 2 were explained the same day.
+- **Answered:** 2026-12-23, devalbo, in my session: "i agree with 1, overall, but for a range/guess, give a reason/justification for estimate to verify against; 2 - yes, this is generally good design/testing anyway".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 29: do you take slice-031e's four retro proposals? - closed
+
+- **Kind:** decide.
+- **Framing:** slice-031e, the daily stress tests, landed on `main` on 2026-12-23. Its review found that a stress case passed with every label lost, after two whole dailies had passed. These four are from the notes of all of us; each is a change to the guide.
+  - 1: whoever writes a case's check takes each thing the case promises, and plants its loss, before the build. "Lose nothing" was tried for messages, and not for labels or seen marks. It costs a few more planted faults, a minute or so each by cl-vk7's one.
+  - 2, put right the same day, once cl-ops1's and cl-rv1's answers were in: where two review one build, it's said beforehand that one reads it and the other plants faults. cl-vk7 and cl-rp1 found three of the same things. Both reviews are kept: they made one round, and each found what the other hadn't. It costs a line in the hand-off.
+  - 3: a long run, `pnpm daily` or `pnpm stress`, is made after the review and not before. Both dailies, 49 minutes, were of cases the review then changed. What's lost: a fault only a long run shows is found later.
+  - 4: a limit in a plan says in one sentence what it protects, before its number. The limit on stress was changed three times, as nobody had said what it was for. It costs a sentence.
+- **Mine:** take all four.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031e/retro.md`.
+- **Waits on it:** slice-031e's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered in part:** 2026-12-23, devalbo, in my session: "1 - i think i said yes already; 2 - this makes sense; 3 - yes; 4 - not sure why this arose". So 1 to 3 are taken. 4 was explained the same day, and I'd now drop it.
+- **Answered:** 2026-12-23, devalbo, in my session, of 4: "i don't want clankers to manage machine limits or prescribe behavior without real reasoning... we should leverage observations and compensate/adapt rather than try to be optimal up front... this ends up with unreasoned restrictions being set up and being observed wihtout understanding the why". Not taken; the software principles' 18 in its place.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.

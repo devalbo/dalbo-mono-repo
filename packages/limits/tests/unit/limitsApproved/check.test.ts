@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { limitsReport, listSchema, packageNameSchema } from "../../../src/limitsApproved/check.ts";
 import { overridesOf } from "../../../src/limits.ts";
+import type { Most } from "../../../src/limits.ts";
 import { repoPathSchema } from "../../../src/report.ts";
 
 /** limits-approved's judging (src/limitsApproved/check.ts; slice-017, Design 4). */
 
-const own = (name: string, limits?: unknown) => ({
+const own = (name: unknown, limits?: unknown) => ({
   name: packageNameSchema.parse(name),
-  folder: repoPathSchema.parse(`packages/${name}`),
+  folder: repoPathSchema.parse(`packages/${String(name)}`),
   overrides: overridesOf({ limits }),
 });
 /** limits.approved.json's rows: one approving long's fileLines at `most`. */
-const rows = (most: number) =>
+const rows = (most: Most) =>
   listSchema.parse({
     approved: [
       { package: "long", limit: "fileLines", most, approvedBy: "devalbo, 2026-12-15: yes" },
@@ -33,7 +34,8 @@ describe("limits-approved, passing", () => {
 
     // Assert
     expect(report).toStrictEqual({
-      passed: true,
+      exit: 0,
+      counts: [{ of: "fileLines", in: "packages/long", many: 400, needsApproval: true }],
       lines: [
         "limits-approved ✓: 3 packages, 2 with limits of their own, 1 looser and each approved",
       ],
@@ -56,6 +58,21 @@ describe("limits-approved, refusing", () => {
       "✗ packages/long: fileLines at 400, past the 350 its row in limits.approved.json approves",
       "limits-approved ✗: 1 refused",
     ]);
+  });
+
+  it("refuses a row above what the package loosens to, until it's lowered, and counts what it is", () => {
+    // Act
+    const report = limitsReport([own("long", looser)], rows(500));
+
+    // Assert
+    expect(report).toStrictEqual({
+      exit: 1,
+      counts: [{ of: "fileLines", in: "packages/long", many: 400, needsApproval: true }],
+      lines: [
+        "✗ packages/long: fileLines at 400, below the 500 its row in limits.approved.json approves: lower its row to 400, so it's kept",
+        "limits-approved ✗: 1 refused",
+      ],
+    });
   });
 
   it("refuses a row no package loosens to any more", () => {

@@ -2,14 +2,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { generatedAsync, type Random, seededRandom } from "dalbo-vitest-preset";
-import { rowIdSchema } from "../../src/facts/kinds/brands.ts";
+import { agentSchema, becauseFreeTextSchema, fileTextSchema, rowIdSchema } from "dalbo-facts";
+import { type PendingWorld, pendingWorld } from "#tests/helpers/locks/pending/pendingWorld.ts";
 import {
   type Asked,
   type OneStore,
-  type PendingWorld,
-  pendingWorld,
+  runPlaceSchema,
+  stopAfterSchema,
   type Went,
-} from "../helpers/locks/pending/pendingWorld.ts";
+} from "#tests/helpers/locks/pending/pendingRuns.ts";
 
 /**
  * P-PENDING (slice-033a's contract, case 14; cl-rv1's verification): nothing waiting is lost. By seed, two to four runs
@@ -26,11 +27,11 @@ import {
  */
 
 const CASES = 300;
-const AUTHORS = ["agent-a", "agent-b"];
+const FIRST = agentSchema.parse("agent-a");
+const AUTHORS = [FIRST, agentSchema.parse("agent-b")];
 /** Two lines `main`'s dalbo kept at f125945f: a write still to reach Evolu, and a read in no store yet. */
-const OLDER = readFileSync(
-  join(import.meta.dirname, "../helpers/locks/pending/olderPending.jsonl"),
-  "utf8",
+const OLDER = fileTextSchema.parse(
+  readFileSync(join(import.meta.dirname, "../helpers/locks/pending/olderPending.jsonl"), "utf8"),
 );
 const OLDER_RUNS = [
   { name: "older-write", command: "slice add" },
@@ -46,7 +47,7 @@ const COMMANDS = { write: "slice add", read: "slices", view: "usage" } as const;
  */
 const NAMED = /^\.(?:writing|waiting|draining)-\d+-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u;
 
-const authorOf = (random: Random): string => AUTHORS[random.below(AUTHORS.length)] ?? "agent-a";
+const authorOf = (random: Random) => AUTHORS[random.below(AUTHORS.length)] ?? FIRST;
 
 /** Two to four runs, one of them stopped, and a view. */
 const runsOf = (random: Random): readonly Asked[] => {
@@ -57,18 +58,24 @@ const runsOf = (random: Random): readonly Asked[] => {
   const earlier = random.below(again);
   return [
     ...Array.from({ length: count }, (_, at): Asked => ({
-      name: `run-${String(at)}`,
+      name: becauseFreeTextSchema.parse(`run-${String(at)}`),
       author: authorOf(random),
       kind: random.below(3) === 0 ? "read" : "write",
-      stopAfter: at === stopped ? 1 + random.below(12) : null,
-      sameProcessAs: at === again ? earlier : null,
+      stopAfter: at === stopped ? stopAfterSchema.parse(1 + random.below(12)) : null,
+      sameProcessAs: at === again ? runPlaceSchema.parse(earlier) : null,
     })),
-    { name: "view", author: "agent-a", kind: "view", stopAfter: null, sameProcessAs: null },
+    {
+      name: becauseFreeTextSchema.parse("view"),
+      author: FIRST,
+      kind: "view",
+      stopAfter: null,
+      sameProcessAs: null,
+    },
   ];
 };
 
 /** How many runs of `command` a view printed. */
-const countedIn = (view: Went, command: string): number => {
+const countedIn = (view: Went, command: (typeof COMMANDS)[keyof typeof COMMANDS]) => {
   const line = view.printed
     .join("\n")
     .split("\n")
@@ -76,14 +83,14 @@ const countedIn = (view: Went, command: string): number => {
   return Number(/^\d+/u.exec(line?.slice(command.length).trim() ?? "")?.[0] ?? 0);
 };
 
-const namesIn = (world: PendingWorld): readonly string[] => [
+const namesIn = (world: PendingWorld) => [
   ...world.waiting().map(({ name }) => name),
   ...world.ran().map(([, fact]) => String(fact.invokedBecause)),
 ];
 
 /** What was once whole, wherever: from when it was first seen so. */
 const seenIn = (world: PendingWorld) => {
-  const seen = { runs: new Set<string>(), measured: new Set<string>() };
+  const seen = { runs: new Set<unknown>(), measured: new Set<unknown>() };
   return {
     seen,
     look: () => {
@@ -100,7 +107,7 @@ const expectCounted = (
   begun: readonly Went[],
   old: boolean,
 ) => {
-  if (view.said.includes(NOT_COUNTED)) return;
+  if (view.said.some((words) => words === NOT_COUNTED)) return;
   for (const kind of ["write", "read"] as const) {
     const command = COMMANDS[kind];
     const older = old ? OLDER_RUNS.filter((each) => each.command === command).length : 0;
@@ -117,7 +124,7 @@ const expectKept = (world: PendingWorld, once: ReturnType<typeof seenIn>["seen"]
   const kept = ran.map(([, fact]) => String(fact.invokedBecause));
   expect(new Set(kept).size, `kept twice: ${kept.join(", ")}`).toBe(kept.length);
   const ended = world.went.filter(({ code }) => code !== null).map(({ name }) => name);
-  const mustBe = [...once.runs, ...ended].filter((name) => !name.startsWith("closing"));
+  const mustBe = [...once.runs, ...ended].filter((name) => !String(name).startsWith("closing"));
   expect(kept, "every run that ended, or whose line was whole").toEqual(
     expect.arrayContaining(mustBe),
   );
@@ -144,7 +151,7 @@ const expectKept = (world: PendingWorld, once: ReturnType<typeof seenIn>["seen"]
 /** Each author's next write, twice over: the second takes what the first put back. */
 const closing = (): readonly Asked[] =>
   [...AUTHORS, ...AUTHORS].map((author, at) => ({
-    name: `closing-${String(at)}`,
+    name: becauseFreeTextSchema.parse(`closing-${String(at)}`),
     author,
     kind: "write",
     stopAfter: null,
@@ -190,11 +197,13 @@ const oneCase = async (random: Random): Promise<PendingWorld> => {
 };
 
 describe("P-PENDING: nothing waiting is lost (slice-033a, case 14)", () => {
-  it("whatever order the runs go in, and wherever one is stopped", async () => {
+  it("whatever order the runs go in, and wherever one is stopped", async ({ annotate }) => {
     await generatedAsync(CASES, async (random) => {
       await oneCase(random);
+      await annotate("one more order");
     });
-  }, 60_000);
+    // It took 45 to 50 seconds in checks that passed (slice-031h).
+  }, 120_000);
 
   it("a seed gives one order: the same runs end the same", async () => {
     const twice = [seededRandom(7), seededRandom(7)].map(async (random) => {

@@ -1,6 +1,6 @@
-import type { EvoluSchema } from "../evoluStore.ts";
-import { versionOneIdOf } from "../factId.ts";
-import type { MigrationsFolder, SqliteSchema } from "../sqliteStore.ts";
+import type { EvoluSchema } from "dalbo-store-evolu";
+import { versionOneIdOf } from "dalbo-facts";
+import type { MigrationsFolder, SqliteSchema } from "dalbo-store-sqlite";
 import { V1_EVOLU_TABLES } from "./evoluTables.ts";
 import { V1_FACTS, type V1Facts } from "./schemas.ts";
 import { V1_SQLITE_TABLES } from "./sqliteTables.ts";

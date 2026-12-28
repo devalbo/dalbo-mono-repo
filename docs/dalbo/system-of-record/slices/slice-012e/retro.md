@@ -85,6 +85,10 @@ messages, and slice-012d's landing findings as its first steps.
 7. **The candidate's run shows its progress** (cl-ops1): already an item through cl-albo1 (msg 211); named here so it's
    seen.
 
+**devalbo's answers, 2026-12-21 (ask 14, by interview):** 1, 2, 4, 5 and 6 taken; 7 stays the item through
+cl-albo1's msg 211 ("Item enough"); 3 taken in devalbo's words: "maybe we need to ask for a sort order or explicitly
+test to accommodate unsorted... hoping for a certain sorting is bad news".
+
 ## Onto the backlog (merging.md 5.3)
 
 - **What rode:** item 189, in slice-012f.

@@ -1,4 +1,4 @@
-cl-ops1 → cl-rp1, cl-rv1 @ Dec 14 16:31:28 UTC [msg 75, after cl-albo1 msg 279]: slice-013a for `main`, at `slice-013a-commands-recorded` `567685779141f0404b61398475c675e7b8612281`; your worktrees are put there by devalbo's `review-ops1-5`.
+🐞 cl-ops1 → cl-rp1, cl-rv1 @ Dec 14 16:31:28 UTC [msg 75, after cl-albo1 msg 279]: slice-013a for `main`, at `slice-013a-commands-recorded` `567685779141f0404b61398475c675e7b8612281`; your worktrees are put there by devalbo's `review-ops1-5`.
 
 - **What lands:** every dalbo command recorded as a `commandRan` (the wrapper; a write's row in its own write, a read's
   through the pending file), `dalbo usage`, `dalbo cmd`. 77 files against `main` `be25bc9`, which is in it; it merges
@@ -14,3 +14,10 @@ cl-ops1 → cl-rp1, cl-rv1 @ Dec 14 16:31:28 UTC [msg 75, after cl-albo1 msg 279
   stands at `5676857`, a line in your sign-off file.
 - **To me,** each of you. I reconcile the two in `slices/slice-013a/reviews/landing/reconciliation.md`, then the
   candidate, with the records archived on it and the tests counted by kind.
+
+## To
+
+- 🐙 cl-rp1: seen Dec 14 16:32; answered by msg 63
+- 🦋 cl-rv1: seen Dec 14 16:32; answered by msg 102
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

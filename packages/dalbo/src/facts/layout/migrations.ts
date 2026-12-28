@@ -3,20 +3,30 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type {
-  LockTiming,
-  ReadMigrationsTimed,
-} from "../../recording/usage/lockTimings.contract.ts";
-import { type LockWait, type LockWaitMs, msSince, NEVER } from "../lockWait.ts";
-import { StoreLocked } from "../json/storeLocked.ts";
-import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
-import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
-import type { Clock } from "../json/lockHeld.ts";
-import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
-import type { Migration } from "./config.ts";
-import { migrationSchema } from "./config.ts";
-import type { StoreSeen } from "./version.ts";
-import { sqliteWordsSchema } from "./version.ts";
+import type { ReadMigrationsTimed } from "../../recording/usage/lockTimings.contract.ts";
+import {
+  type LockTiming,
+  type LockWait,
+  type LockWaitMs,
+  msSince,
+  NEVER,
+  StoreLocked,
+  type Clock,
+} from "dalbo-facts";
+import {
+  type MigrationsUrl,
+  migrationsUrlSchema,
+  errcodeOf,
+  isBusy,
+  openedSqlite,
+  primary,
+  sqliteLocked,
+  StoreUnwritable,
+  type MigrationsFolder,
+  type SqliteFile,
+} from "dalbo-store-sqlite";
+import { type Migration, migrationSchema } from "./config.ts";
+import { type StoreSeen, sqliteWordsSchema } from "./version.ts";
 
 /**
  * Migrations: this dalbo's, from its folder, and a store's, from its own list, read while changing
@@ -150,6 +160,7 @@ const tried = async (
       const list = once();
       if (list !== null) return { gave: { migrations: list }, met };
     } catch (error) {
+      if (error instanceof StoreUnwritable) throw error;
       const code = errcodeOf(error);
       const words = (error instanceof Error ? error.message : String(error)) || "no words given";
       if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(words), met };
@@ -169,7 +180,8 @@ const tried = async (
  * Tries `once` until it gives a list: a try that gives null (the files moved under it), and
  * SQLite's momentary errors, are tried again every 2 ms for up to `lockWait`'s time. Busy past it,
  * another dalbo holds `file`: `StoreLocked`, never unreadable (slice-033). Anything else, or
- * another momentary one past the wait, is the file unreadable, in SQLite's words. Its wait is told
+ * another momentary one past the wait, is the file unreadable, in SQLite's words; but one that can't
+ * be written is thrown on: it's a good store (slice-031a). Its wait is told
  * once, as the whole look ends, if any try was busy (slice-033a).
  */
 export const retried = async (

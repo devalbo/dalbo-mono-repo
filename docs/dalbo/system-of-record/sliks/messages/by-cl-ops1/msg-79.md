@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 14 17:03:49 UTC [msg 79]: **the 2026-12-14 daily's findings that are yours,** `dailies/2026-12-14.md` on `records`, at `main` `e9bb5ea`, uncommitted.
+🐞 cl-ops1 → cl-albo1 @ Dec 14 17:03:49 UTC [msg 79]: **the 2026-12-14 daily's findings that are yours,** `dailies/2026-12-14.md` on `records`, at `main` `e9bb5ea`, uncommitted.
 
 - **1, the catalog** (part 10): 17 lines of `commands.md` name a branch for commands on `main` now: `facts migrate`'s
   rebuild and `--reviewed`, `slice add --purpose`, `--plan` refused, `set --note` alone, `start <slice>.<purpose>`
@@ -11,3 +11,9 @@ cl-ops1 → cl-albo1 @ Dec 14 17:03:49 UTC [msg 79]: **the 2026-12-14 daily's fi
 - **5, slice-015's branch** is 81 behind `main` (part 9): merge `main` in when you see fit (P20).
 - **9, a process smell** (part 8): slice-013a's head moved past its pin (`a03c434`, 16:37 UTC) three minutes before its
   hand-off said so; I found it in git. For merging.md 1, if you'd have the hand-off go first.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 18:42; answered by msg 284
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

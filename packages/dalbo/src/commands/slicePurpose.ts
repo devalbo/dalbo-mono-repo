@@ -1,26 +1,29 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
 import {
+  type FilePath,
   type BranchName,
   branchNameSchema,
   type Commit,
   type Purpose,
   type SliceId,
   sliceIdSchema,
-} from "../facts/sliceSchema.ts";
+  parentOf,
+} from "dalbo-facts";
 import type { PlanTitle, ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { type Signing, signAndWriteWith } from "./signing.ts";
-import { factsIn } from "./sliceAdd.ts";
-import { parentOf } from "./sliceIds.ts";
+import { runWritten, type SignedCommand, type Signer } from "#src/commands/signed/signedCommand.ts";
+import type { Made } from "#src/commands/signing.ts";
+import { startsStill } from "#src/commands/starting/startsStill.ts";
 import type { Started } from "./sliceStart.ts";
-import { type Again, againOf, parentEnded } from "./sliceStartChecks.ts";
+import { type Again, againOf, type HeldStart, parentEnded } from "./sliceStartChecks.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
-import type { SliceFacts } from "./sliceView.ts";
+import { SLICE_KINDS, sliceFactsIn, type SliceFacts, type SliceKind } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import type { OptionId } from "../catalog/ids.ts";
 import { optionNamed, suggested } from "../catalog/said.ts";
+import { startedFrom } from "#src/commands/starting/startedFrom.ts";
 
 /**
  * `dalbo slice start` on a purpose subslice (slice-003a2a, Design 6; devalbo, 2026-12-13: "why
@@ -51,11 +54,22 @@ const planOptionOf = ({ planFrom, title, short }: PurposeStartAsked): OptionId |
     ] as const
   ).find(([, given]) => given !== null)?.[0] ?? null;
 
+/** Refused, given any of the plan's options, saying why: it's the first thing either way of starting looks at. */
+export const noPlanGiven = (asked: PurposeStartAsked): CommandResult<null> => {
+  const option = planOptionOf(asked);
+  return option === null
+    ? succeeded(null)
+    : failed(
+        "VALUE_INVALID",
+        message`${value(asked.slice)} is a ${value(asked.purpose)} subslice: it writes one part of its parent's plan, so its start takes no plan${lineBreak()}leave out ${optionNamed(option)}`,
+      );
+};
+
 /**
  * Its branch to start on: its parent's, which has to be started, as there's no other branch to
  * start from (cl-albo1's reconciliation, clarifying Design 6). `--onto` given has to agree.
  */
-const purposeOnto = (
+export const purposeOnto = (
   facts: SliceFacts,
   { slice, onto }: PurposeStartAsked,
   asMe: ShownWords,
@@ -77,6 +91,9 @@ const purposeOnto = (
       );
 };
 
+/** A purpose subslice's branch: its id. */
+export const purposeBranch = (slice: SliceId): BranchName => branchNameSchema.parse(slice);
+
 /** What a purpose subslice's start works out before it writes. */
 interface PurposePrepared {
   readonly branch: BranchName;
@@ -87,6 +104,18 @@ interface PurposePrepared {
   readonly made: boolean;
 }
 
+/** What was found with no lock, and the held start it finishes, or none. */
+interface PurposeFound {
+  readonly prepared: PurposePrepared;
+  readonly had: HeldStart | null;
+}
+/** What it's told of once it's written. */
+interface PurposeSaid extends PurposePrepared, Pick<Started, "warning"> {
+  readonly root: FilePath;
+}
+/** A purpose subslice's start has none. */
+const NO_PLAN = { plan: null, planBlob: null };
+
 /**
  * Every check a purpose subslice's start makes, and what it starts from. Its branch is its id: one
  * there already is its own, switched to rather than refused, as a purpose subslice has no
@@ -94,7 +123,7 @@ interface PurposePrepared {
  */
 const preparePurpose = async (
   ctx: Context,
-  { root, me, asMe }: Signing,
+  { root, me, asMe }: Signer,
   facts: SliceFacts,
   asked: PurposeStartAsked,
 ): Promise<CommandResult<PurposePrepared>> => {
@@ -106,7 +135,7 @@ const preparePurpose = async (
   if (!onto.success) {
     return onto;
   }
-  const branch = branchNameSchema.parse(asked.slice);
+  const branch = purposeBranch(asked.slice);
   const given = { branch, onto: onto.data, plan: null, planBlob: null, from: null };
   const again =
     can.data === null
@@ -129,6 +158,40 @@ const preparePurpose = async (
   });
 };
 
+/** A purpose subslice's start as a signed command: every check with no lock, and what another's start could have changed again under it. */
+const startingPurpose = (
+  ctx: Context,
+  asked: PurposeStartAsked,
+): SignedCommand<SliceKind, null, PurposeFound, Made<PurposeSaid>> => ({
+  begins: "now",
+  kinds: SLICE_KINDS,
+  first: () => Promise.resolve(null),
+  before: async ({ who, rows }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const had = startOf(facts, asked.slice);
+    const prepared = await preparePurpose(ctx, who, facts, asked);
+    return prepared.success
+      ? succeeded({ is: "hold", found: { prepared: prepared.data, had } })
+      : prepared;
+  },
+  decide: ({ who, rows, at, found: { prepared, had } }) => {
+    const facts = sliceFactsIn(rows, who.repoId);
+    const { slice } = asked;
+    const given = { ...prepared, ...NO_PLAN, from: null };
+    const onto = purposeOnto(facts, asked, who.asMe);
+    const again = startsStill(facts, { ...who, slice, had, given, onto });
+    if (!again.success) return Promise.resolve(again);
+    const warning = parentEnded(facts, slice, who.asMe);
+    const recorded = { ...given, source: null, again: again.data };
+    return Promise.resolve(
+      succeeded({
+        facts: startRows({ ...who, at }, facts, slice, recorded),
+        extra: { ...prepared, root: who.root, warning },
+      }),
+    );
+  },
+});
+
 /**
  * `dalbo slice start <slice>` for a purpose subslice: refused with a plan's option, saying why;
  * else checked, recorded, and git's command for its branch printed. Its rows are one write, as
@@ -140,29 +203,9 @@ export const startPurpose = async (
   args: WriteArgs,
   asked: PurposeStartAsked,
 ): Promise<CommandResult<Started>> => {
-  const option = planOptionOf(asked);
-  if (option !== null) {
-    return failed(
-      "VALUE_INVALID",
-      message`${value(asked.slice)} is a ${value(asked.purpose)} subslice: it writes one part of its parent's plan, so its start takes no plan${lineBreak()}leave out ${optionNamed(option)}`,
-    );
-  }
-  const written = await signAndWriteWith(ctx, from, args, async (signing) => {
-    const facts = await factsIn(signing.store, signing.repoId);
-    const prepared = await preparePurpose(ctx, signing, facts, asked);
-    if (!prepared.success) {
-      return prepared;
-    }
-    const recorded = { ...prepared.data, plan: null, planBlob: null, source: null };
-    return succeeded({
-      facts: startRows(signing, facts, asked.slice, recorded),
-      extra: {
-        ...prepared.data,
-        root: signing.root,
-        warning: parentEnded(facts, asked.slice, signing.asMe),
-      },
-    });
-  });
+  const none = noPlanGiven(asked);
+  if (!none.success) return none;
+  const written = await runWritten(ctx, { from, args }, startingPurpose(ctx, asked));
   if (!written.success) {
     return written;
   }
@@ -171,8 +214,11 @@ export const startPurpose = async (
     slice: asked.slice,
     branch,
     onto: ontoCommit,
-    planPath: null,
+    plan: null,
     made,
+    into: null,
   });
-  return succeeded({ signed: written.data.signed, branch, onto, plan: null, warning });
+  const at = await startedFrom(ctx, root, { branch, onto, ontoCommit });
+  const { signed } = written.data;
+  return succeeded({ signed, branch, onto, from: at, folder: root, plan: null, warning });
 };

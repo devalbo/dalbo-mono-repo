@@ -1,8 +1,14 @@
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { SHARED_LOCK } from "../../../src/commits/checkpoint.contract.ts";
-import { everyPageShared } from "../../../src/facts/json/pages/pagesShared.ts";
-import type { PagesFound } from "../../../src/facts/json/pages/pagesWritten.ts";
+import { JSON_STORE_FILES } from "dalbo-facts";
+import { pagesTouched } from "../../../src/pages/kinds.ts";
+import {
+  SHARED_LOCK,
+  everyPageShared,
+  leftToPageSchema,
+  type PagePath,
+  type PagesFound,
+} from "dalbo-store-json";
 import { checkpointsMovedOn } from "../../helpers/pages/render/movedOn.ts";
 import { FILES, pathOf, type Records, recordsBySeed } from "../../helpers/pages/render/records.ts";
 import {
@@ -52,17 +58,37 @@ const ran = async (random: Random): Promise<Ran> => {
   }
 };
 
-/** Each of `pages` that's neither as the logs make it nor named stale. */
-const lost = async ({ records }: Ran, only: (page: string) => boolean) => {
-  const stale = new Set<string>(records.stale());
+/** The pages of whatever stopped writes have left to be written, which the next write does (slice-033c, Design 13a). */
+const askedFor = async ({ records }: Ran): Promise<ReadonlySet<PagePath>> => {
+  const folder = `${FILES.store}/${JSON_STORE_FILES.pagesToWrite}/`;
+  const left = [...records.storage.files].flatMap(([path, text]) =>
+    path.startsWith(folder) && path.endsWith(".json")
+      ? [leftToPageSchema.parse(JSON.parse(text)).rows]
+      : [],
+  );
+  const ids = new Set<unknown>(left.flat());
+  const rows = await records.rows();
+  return new Set(
+    pagesTouched(
+      rows.filter(({ id }) => ids.has(id)),
+      rows,
+    ),
+  );
+};
+
+/** Each of `pages` that's neither as the logs make it, nor named stale, nor asked for by a file a stopped write left. */
+const lost = async (run: Ran, only: (page: PagePath) => boolean) => {
+  const { records } = run;
+  const stale = new Set(records.stale());
+  const asked = await askedFor(run);
   return (await records.made())
     .filter(({ page, text }) => records.storage.files.get(pathOf(page)) !== text)
     .map(({ page }) => page)
-    .filter((page) => only(page) && !stale.has(page));
+    .filter((page) => only(page) && !stale.has(page) && !asked.has(page));
 };
 
 /** How often the render said a page wasn't written. */
-const timesSaid = ({ world }: Ran, page: string): number =>
+const timesSaid = ({ world }: Ran, page: PagePath) =>
   world.said.filter((words) => words.includes(JSON.stringify(page))).length;
 
 const endedWell = async (run: Ran): Promise<void> => {
@@ -91,7 +117,7 @@ const stoppedByANewer = async (run: Ran): Promise<void> => {
   const { course, touched } = run.world;
   expect(run.thrown).toBe(course.movedOn?.thrown);
   expect(new Map(run.records.storage.files)).toEqual(course.movedOn?.files);
-  expect(await lost(run, (page) => [...touched].some((each) => each === page))).toEqual([]);
+  expect(await lost(run, (page) => touched.has(page))).toEqual([]);
 };
 
 const everyWay = ({ world }: Ran): void => {

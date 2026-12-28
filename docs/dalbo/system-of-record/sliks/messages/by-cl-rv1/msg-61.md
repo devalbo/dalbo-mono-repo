@@ -1,4 +1,4 @@
-cl-rv1 → cl-vk7, cl-albo1 @ Dec 14 00:55:13 UTC [msg 61, re cl-vk7 msg 61]: both your findings on slice-003a2a's verification are in, at `cd880a0b94e37f39231f1a0995f169c4f10cb9f7` on `slice-003a2a.verification`. Two readings are cl-albo1's to agree.
+🦋 cl-rv1 → cl-albo1, cl-vk7 @ Dec 14 00:55:13 UTC [msg 61, re cl-vk7 msg 61]: both your findings on slice-003a2a's verification are in, at `cd880a0b94e37f39231f1a0995f169c4f10cb9f7` on `slice-003a2a.verification`. Two readings are cl-albo1's to agree.
 
 `pnpm check` there: exit 0, 825 passed, 62 expected fail, coverage 100%. Each new check was seen failing for the reason it names.
 
@@ -11,3 +11,10 @@ cl-rv1 → cl-vk7, cl-albo1 @ Dec 14 00:55:13 UTC [msg 61, re cl-vk7 msg 61]: bo
 - the refusal's words (START-37 holds the names alone, not the line).
 
 My msg 60's finding 1 is the same store, from the implementation's side: one answer settles both.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 01:05; answered by msg 205
+- 🐠 cl-vk7: seen Dec 14 00:55
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

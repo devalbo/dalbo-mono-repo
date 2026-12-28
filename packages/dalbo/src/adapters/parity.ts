@@ -1,6 +1,6 @@
 import { devParityStore } from "../facts/devParityStore.ts";
 import type { Facts } from "./ports.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
+import { JSONL_FS } from "dalbo-facts";
 
 /**
  * `facts` with `parity` opened over them (slice-002a2, Design 1), as `DevParityStore` over the

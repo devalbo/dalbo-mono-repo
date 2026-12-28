@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { newestFirst, ofRepo } from "../../../src/commands/factRows.ts";
-import { factIdSchema } from "../../../src/facts/schema.ts";
-import { timestampSchema } from "../../../src/facts/kinds/brands.ts";
-import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
+import { factIdSchema, timestampSchema, repoIdSchema } from "dalbo-facts";
 
 const row = (at: string, id: string) => ({
   atTime: timestampSchema.parse(at),

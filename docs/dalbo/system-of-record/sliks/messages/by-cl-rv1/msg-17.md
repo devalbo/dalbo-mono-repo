@@ -1,4 +1,4 @@
-cl-rv1 → cl-vk7, cl-albo1 @ Dec 13 00:37:14 UTC [msg 17, re cl-vk7 msgs 26 and 27]: slice-003a1 signed off at `1e643a5`: approved, with two findings, neither blocking.
+🦋 cl-rv1 → cl-albo1, cl-vk7 @ Dec 13 00:37:14 UTC [msg 17, re cl-vk7 msg 26, re cl-vk7 msg 27]: slice-003a1 signed off at `1e643a5`: approved, with two findings, neither blocking.
 
 The sign-off: `slices/slice-003a1/reviews/sign-off/by-cl-rv1.md` on `records`, V19's log in it. Run in a scratch clone at `1e643a5c8055cac03f3db052c2202eea873566bd` (my worktree not moved), Node v26.14.0, scratch stores.
 
@@ -13,3 +13,10 @@ Findings:
 2. **A nit for the next touch:** SQLite alone's `STORE_WRITE_FAILED` gives Drizzle's `Failed query: INSERT INTO "slice_started" (…)`, not SQLite's reason; the advice under it is right.
 
 Over to devalbo for the landing.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 05:22
+- 🐠 cl-vk7: seen Dec 13 04:39; answered by msg 28
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -1,43 +1,69 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
-import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
-import { JSONL_FS, STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import {
+  agentSchema,
+  JSONL_FS,
+  STORE_FILES,
+  storeFolderSchema,
+  defaultLabelsBlob,
+  repoSchema,
+} from "dalbo-facts";
+import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
-import { factsGiven, lockHolder, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
-import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
+import { factsGiven } from "../../../../shared-test/opening.ts";
+import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
+import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
-import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
-import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());
 
-let place: ReturnType<typeof scratchFolder>;
-let folder: StoreFolder;
-beforeEach(() => {
-  place = scratchFolder();
-  folder = storeFolderSchema.parse(join(place.folder, "made"));
-});
+/** A store folder of a test's own, not made yet. */
+const storeFolder = () => storeFolderSchema.parse(join(scratchFolder().folder, "made"));
+
+/** The JSON store's config, at `root`. */
+const jsonConfigAt = (root: JsonRoot) => {
+  const config = configOf(JSONL_FS);
+  const stores = config.stores.map((entry) =>
+    entry.type === JSONL_FS ? { ...entry, config: { root } } : entry,
+  );
+  return storeConfigSchema.parse({ ...config, stores });
+};
 
 describe("a store made whole (choice 3)", () => {
   it("makes SQLite's file at this dalbo's newest, and closes it, leaving no -wal", async () => {
+    // Arrange
+    const folder = storeFolder();
+
+    // Act
     await facts.make(folder, "sqlite", AUTHOR);
+
+    // Assert
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
     expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
     expect(facts.known).toEqual(VERSION_4);
   });
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
+    // Arrange
+    const folder = storeFolder();
+
+    // Act
     await facts.make(folder, "evolu", AUTHOR);
+
+    // Assert
     expect(
       await facts.authorsIn(judgedStoreOf(folder, { is: "current" }, configOf("parity"))),
     ).toEqual([AUTHOR]);
@@ -47,8 +73,14 @@ describe("a store made whole (choice 3)", () => {
 
 describe("the config written (choice 10)", () => {
   it("is two spaces, the schema's order, a line end last, renamed over the old", async () => {
+    // Arrange
+    const folder = storeFolder();
+
+    // Act
     await facts.writeConfig(folder, configOf("sqlite"));
     await facts.writeConfig(folder, configOf("parity"));
+
+    // Assert
     const text = readFileSync(join(folder, STORE_FILES.config), "utf8");
     expect(text).toBe(configText(configOf("parity")));
     expect(text).toMatch(/^\{\n {2}"format": 1,\n {2}"repo": \{/u);
@@ -63,9 +95,17 @@ describe("the config written (choice 10)", () => {
 
 describe("the lock through the facts (choice 2)", () => {
   it("is held, giving what its body gave, and is `StoreLocked` while another process keeps it", async () => {
+    // Arrange
+    const folder = storeFolder();
+
+    // Act, Assert
     expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toBe(7);
+
+    // Arrange
     const short = factsOver(factsGiven({ lockWait: waitOf(50) }));
     const other = await lockHolder(folder);
+
+    // Act, Assert
     try {
       const started = Date.now();
       await expect(short.holdingLock(folder, () => Promise.resolve(7))).rejects.toThrow(
@@ -78,8 +118,12 @@ describe("the lock through the facts (choice 2)", () => {
   });
 
   it("throws what isn't another's hold", async () => {
+    // Arrange
+    const folder = storeFolder();
     await facts.holdingLock(folder, () => Promise.resolve(null));
     writeFileSync(join(folder, STORE_FILES.lock), "x".repeat(200));
+
+    // Act, Assert
     await expect(facts.holdingLock(folder, () => Promise.resolve(null))).rejects.toThrow(
       "file is not a database",
     );
@@ -88,33 +132,51 @@ describe("the lock through the facts (choice 2)", () => {
 
 describe("the wait, given to what else waits for the store (slice-033, Design 1)", () => {
   it("is the backup's and the bring-up's, SQLite held past it, and nothing is left whole", async () => {
+    // Arrange
+    const folder = storeFolder();
     await facts.make(folder, "sqlite", AUTHOR);
     const short = factsOver(factsGiven({ lockWait: waitOf(20) }));
     using holder = new DatabaseSync(sqliteIn(folder));
     holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
-    const of: BackupOf = { repo: "a/repo", id: null, store: "sqlite" };
+    const of: BackupOf = { repo: repoSchema.parse("a/repo"), id: null, store: "sqlite" };
+
+    // Act, Assert
     await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
     expect((await short.backups(folder, of)).whole).toEqual([]);
+
+    // Arrange
     const by = {
       runner: AUTHOR,
       migration: migrationNameSchema.parse("20261220162356_facts"),
       labelsBlob: await defaultLabelsBlob(),
     };
+
+    // Act, Assert
     await expect(short.bringUp(folder, "sqlite", by)).rejects.toThrow(StoreLocked);
   });
 });
 
 describe("a lost SQLite file filled apart (choice 9)", () => {
   it("deletes one a stopped copy left, makes it current, and puts it in place once done", async () => {
+    // Arrange
+    const folder = storeFolder();
     const left = join(folder, STORE_FILES.filling);
     mkdirSync(left, { recursive: true });
     writeFileSync(join(left, STORE_FILES.sqlite), "part of a store");
+
+    // Act
     const filling = await facts.fillSqlite(folder);
+
+    // Assert
     expect(filling.store.folder).toBe(left);
     expect((await facts.look(storeFolderSchema.parse(left))).sqlite).toEqual({
       migrations: VERSION_4,
     });
+
+    // Act
     await filling.done();
+
+    // Assert
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
     expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
   });
@@ -122,15 +184,14 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
 
 describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
   it("makes it under the root the judged config names, there from then on, and again changes nothing", async () => {
+    // Arrange
+    const folder = storeFolder();
     const root = jsonRootSchema.parse(join(folder, "records"));
-    const [entry] = configOf(JSONL_FS).stores;
-    if (entry?.type !== JSONL_FS) throw new Error("a config of the JSON store has its entry");
-    const config = storeConfigSchema.parse({
-      ...configOf(JSONL_FS),
-      stores: [{ ...entry, config: { root } }],
-    });
+    const config = jsonConfigAt(root);
     await facts.writeConfig(folder, config);
     expect((await facts.look(folder))[JSONL_FS]).toBe("absent");
+
+    // Act, Assert
     expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: true });
     expect((await facts.look(folder))[JSONL_FS]).toBe("there");
     expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: false });
@@ -138,6 +199,10 @@ describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
   });
 
   it("is refused where no config names a root", async () => {
+    // Arrange
+    const folder = storeFolder();
+
+    // Act, Assert
     await expect(facts.makeJson(madeStoreOf(folder, null))).rejects.toThrow(
       "only at a root a config names",
     );

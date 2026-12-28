@@ -3,7 +3,14 @@
 # there's no dalbo verdict, so moon's own result is the check (slice-001's plan, Design §6).
 # Every task names /pnpm-lock.yaml, so a dependency's change runs it again rather than passing from
 # a cache of the old versions (devalbo, 2026-12-20: "locking dependencies is good as a rule";
-# slice-027, Design 4).
+# slice-027, Design 4). Each that reads code names the code of the packages it depends on too,
+# `{ project: "^", group: "sources" }`, a development one's among them, and every package.json, whose
+# `exports` say what's reached: named its own alone, a change in packages/brands left dalbo's checks
+# passing from the cache (slice-031a, item 210). One package deep: a package names each one it uses.
+# Each that runs Vitest names DALBO_TEST_RUN, which says what's skipped, so a daily never takes a check's
+# pass from the cache (slice-031f). A test holds every task to it (packages/vitest-preset, tests/unit/taskInputs.test.ts).
+# Each kind of test names its own folder and the helpers, never another kind's, so an edit to one reruns that one
+# (slice-031d); the lint keeps each from importing another's. The unit run takes every test in no other kind's folder.
 inheritedBy:
   tags: ["tool", "library"]
 fileGroups:
@@ -16,24 +23,35 @@ tasks:
     inputs:
       [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
+        "*.config.ts",
         "tsconfig.json",
         "/tsconfig.base.json",
+        "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
   lint:
     command: "oxlint"
-    args: ["--type-aware", "-c", "$workspaceRoot/oxlint.config.ts", "."]
-    inputs:
-      [
+    args: ["--type-aware", "-c", "../../oxlint.config.ts", "."]
+    inputs: [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
         "/oxlint.config.ts",
         "/packages/limits/src/**/*",
+        # The kinds of test, which the fences between them are made from (slice-047g).
+        "/packages/vitest-preset/src/tags/kinds.contract.ts",
+        # The design rules at none, and bfg's own plugins, which some of them are (slice-023b1).
+        "/packages/lint/src/{immutable,lintCounts,plugins}/**/*",
+        "/packages/lint/src/codeSmells/rules/manifests.ts",
+        "/packages/lint/src/codeSmells/bucket/{bucket.contract,bucketed}.ts",
+        "/packages/lint/bin/{boundariesPlugin,manifestOnDisk}.ts",
         "/pnpm-workspace.yaml",
         "/packages/*/package.json",
+        "/archive/dalbo/package.json",
         "/pnpm-lock.yaml",
       ]
   coverage:
@@ -41,15 +59,15 @@ tasks:
     args: ["run", "--coverage"]
     inputs:
       [
+        "$DALBO_TEST_RUN",
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
+        "!tests/integration/**/*",
+        "!tests/property/**/*",
         "bin/**/*",
         "package.json",
         "vitest.config.ts",
+        "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
-  # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check).
-  exclusions:
-    command: "node"
-    args: ["$workspaceRoot/packages/vitest-preset/bin/coverageExclusions.ts"]
-    inputs: ["package.json", "/coverage-exclusions.approved.json", "/pnpm-lock.yaml"]

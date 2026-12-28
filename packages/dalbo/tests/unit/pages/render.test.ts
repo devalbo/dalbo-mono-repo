@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { cli } from "../../helpers/cli.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { NOTHING } from "../../helpers/fakeLayout.ts";

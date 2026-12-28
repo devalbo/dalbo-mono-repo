@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { limitsApprovedRun, USAGE } from "../../../src/limitsApproved/command.ts";
+import type { Most } from "../../../src/limits.ts";
 import type { FolderPath } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
 
@@ -27,7 +28,8 @@ describe("limitsApprovedRun, reading", () => {
     // Assert
     expect({ report, asked }).toStrictEqual({
       report: {
-        passed: true,
+        exit: 0,
+        counts: [],
         lines: [
           "limits-approved ✓: 2 packages, 1 with limits of their own, 0 looser and each approved",
         ],
@@ -50,7 +52,7 @@ describe("limitsApprovedRun, reading", () => {
     );
 
     // Assert
-    expect(report.passed).toBe(false);
+    expect(report.exit).toBe(1);
   });
 });
 
@@ -97,7 +99,7 @@ describe("limitsApprovedRun, refusing", () => {
 });
 
 /** A row approving `plain`'s `fileLines` up to `most`. */
-const plainRow = (most: number) => ({
+const plainRow = (most: Most) => ({
   package: "plain",
   limit: "fileLines",
   most,
@@ -117,7 +119,8 @@ describe("limitsApprovedRun, a list naming one package's limit twice (amended)",
 
     // Assert
     expect(report).toStrictEqual({
-      passed: false,
+      exit: 2,
+      counts: [],
       lines: [
         "✗ limits.approved.json: not as it should be: approved.1 plain's fileLines is listed twice, at 400 and at 350: each package's limit once",
       ],

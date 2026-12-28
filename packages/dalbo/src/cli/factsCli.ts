@@ -3,32 +3,31 @@ import { merge, object, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import { type Context, filePathSchema } from "../adapters/ports.ts";
+import { type Context } from "../adapters/ports.ts";
+import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
-import { rowWords } from "../commands/storeRefusals.ts";
+import { rowWords } from "#src/commands/signed/storeRefusals.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { givenHashSchema } from "../facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
 import { printMigrated, sayRewritten } from "./migrateCli.ts";
-import { PASSED, settle } from "./args.ts";
+import { PASSED, type refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { recorded } from "../recording/recorded.ts";
 import { argumentOf, commandOf, nameOf, valuedOf } from "../catalog/parsers.ts";
 import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
-import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
-import type { HeldStore } from "../facts/storeWhere.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
+import { jsonFilesAt } from "dalbo-store-json";
 import { suggested } from "../catalog/said.ts";
 
 /** Why a store doesn't take a fact with no author. */
-const NOBODYS = {
-  sqlite: "SQLite won't take it as anyone's",
-  evolu: "no Evolu database takes it",
-  [JSONL_FS]: "the JSON store won't take it as anyone's",
-} as const satisfies Record<HeldStore, string>;
+const NOBODYS: Readonly<Record<HeldStore, Message>> = {
+  sqlite: message`SQLite won't take it as anyone's`,
+  evolu: message`no Evolu database takes it`,
+  [JSONL_FS]: message`the JSON store won't take it as anyone's`,
+};
 
 /**
  * A fact another author's Evolu database lacks, and who's to copy it there: the command names them,
@@ -49,14 +48,14 @@ const leftWords = ({
  * Rows counted by kind, naming only the kinds with rows (slice-003a2a, implementation 6: there are
  * 36), or "no rows" for none.
  */
-const countWords = (counts: readonly { readonly type: string; readonly count: number }[]): string =>
+const countWords = (counts: Exported["rows"]) =>
   counts
     .filter(({ count }) => count > 0)
     .map(({ type, count }) => `${String(count)} ${type}`)
     .join(", ") || "no rows";
 
 /** What `facts copy` did: a line a fact copied, then each left for its author; or nothing to copy. */
-const printCopied = (ctx: Context, done: CopyDone): number => {
+const printCopied = (ctx: Context, done: CopyDone): ReturnType<typeof refuse> => {
   if (done.one) {
     ctx.print(shownWords("dalbo: nothing to copy between: the store is one"));
     return PASSED;
@@ -81,7 +80,7 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
 };
 
 /** What `facts export` wrote: each kind's rows, and where. */
-const printExported = (ctx: Context, { to, rows }: Exported): number => {
+const printExported = (ctx: Context, { to, rows }: Exported): ReturnType<typeof refuse> => {
   const counts = countWords(rows);
   ctx.print(shownWords(`dalbo: exported ${counts} to ${to}`));
   return PASSED;
@@ -91,11 +90,11 @@ const printExported = (ctx: Context, { to, rows }: Exported): number => {
 const printImported = (
   ctx: Context,
   { counts, into, kind, authors, ids, json }: Imported,
-): number => {
+): ReturnType<typeof refuse> => {
   const rows = countWords(counts);
   const whose = authors.length === 0 ? "no one's" : authors.join(", ");
   ctx.print(shownWords(`dalbo: imported ${rows} into ${into}, as ${kind}, for ${whose}`));
-  sayRewritten(ctx, ids);
+  sayRewritten(ctx, { ids });
   const as = ids.size === 0 ? "the zip" : "the zip's rows rewritten";
   ctx.print(shownWords(`dalbo: checked: the store exports as ${as}`));
   if (json !== null) {
@@ -137,7 +136,7 @@ export const FACTS_MIGRATE = recorded(
   async (ctx, asked, cwd) => {
     const args = writeOf(asked);
     return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
-      printMigrated(ctx, said, asMeOf(args.author)),
+      printMigrated(ctx, said, shownWords(asMeOf(args.author))),
     );
   },
 );
