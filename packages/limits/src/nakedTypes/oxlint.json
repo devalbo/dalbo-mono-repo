@@ -1,5 +1,5 @@
 {
-  "jsPlugins": ["./plugin.ts"],
+  "jsPlugins": ["../../bin/nakedTypesPlugin.ts"],
   "categories": { "correctness": "off" },
   "rules": { "brands/no-naked-types": "error" }
 }

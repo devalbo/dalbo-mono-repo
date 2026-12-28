@@ -1,7 +1,7 @@
 import { defaultBranded, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { FolderPath, RepoPath } from "./report.ts";
+import { type FolderPath, type RepoPath, repoPathSchema } from "./report.ts";
 
 /**
  * What the checks read through, so their judging is pure and the unit tests reach it (slice-017,
@@ -30,17 +30,21 @@ export type JsonRead<T> =
   | { readonly kind: "read"; readonly value: T }
   | { readonly kind: "unusable"; readonly why: ShownWords };
 
+/** `text` read as JSON and checked by `schema`; null where it isn't JSON. */
+const checkedIn = <T>(text: FileText, schema: z.ZodType<T>): z.ZodSafeParseResult<T> | null => {
+  try {
+    return schema.safeParse(JSON.parse(text));
+  } catch {
+    return null;
+  }
+};
+
 /** The JSON file at `path`, checked by `schema`. */
 export const readJson = <T>(read: ReadText, path: RepoPath, schema: z.ZodType<T>): JsonRead<T> => {
   const text = read(path);
   if (text === null) return { kind: "unusable", why: shownWords(`${path}: not there`) };
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    return { kind: "unusable", why: shownWords(`${path}: not JSON`) };
-  }
-  const checked = schema.safeParse(json);
+  const checked = checkedIn(text, schema);
+  if (checked === null) return { kind: "unusable", why: shownWords(`${path}: not JSON`) };
   return checked.success
     ? { kind: "read", value: checked.data }
     : {
@@ -49,6 +53,37 @@ export const readJson = <T>(read: ReadText, path: RepoPath, schema: z.ZodType<T>
           `${path}: not as it should be: ${checked.error.issues.map(({ path: at, message }) => `${at.join(".") || "(top)"} ${message}`).join("; ")}`,
         ),
       };
+};
+
+/** A package's folder, and what a check reads of its package.json. */
+interface ManifestRead<T> {
+  readonly folder: RepoPath;
+  readonly manifest: T;
+}
+/** Each package.json that could be read, and a refusal for each that couldn't. */
+interface ManifestsRead<T> {
+  readonly read: readonly ManifestRead<T>[];
+  readonly unusable: readonly ShownWords[];
+}
+
+/** The package.json of each of `folders`, checked by `schema`. */
+export const manifestsIn = <T>(
+  folders: readonly RepoPath[],
+  readText: ReadText,
+  schema: z.ZodType<T>,
+): ManifestsRead<T> => {
+  const all = folders.map((folder) => ({
+    folder,
+    json: readJson(readText, repoPathSchema.parse(`${folder}/package.json`), schema),
+  }));
+  return {
+    read: all.flatMap(({ folder, json }) =>
+      json.kind === "read" ? [{ folder, manifest: json.value }] : [],
+    ),
+    unusable: all.flatMap(({ json }) =>
+      json.kind === "read" ? [] : [shownWords(`✗ ${json.why}`)],
+    ),
+  };
 };
 
 /** The ports at a root: Node's in `bin/`, a test's own in the unit tests. */

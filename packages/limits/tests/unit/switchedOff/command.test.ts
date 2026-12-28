@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ConfigAt, switchedOffRun, USAGE } from "../../../src/switchedOff/command.ts";
-import type { FolderPath } from "../../../src/report.ts";
+import type { Argv, FolderPath } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
 
 /** switched-off-checks over a repo, git, the files and the configs' loading stood in (src/switchedOff/command.ts; slice-040). */
@@ -37,7 +37,7 @@ const configsOf =
 const run = (files: object, configs: object = CONFIGS) =>
   switchedOffRun([], fakePortsAt(fakePorts(files)), configsOf(configs));
 
-const runWithNoGit = (argv: readonly unknown[]) =>
+const runWithNoGit = (argv: Argv) =>
   switchedOffRun(argv, fakePortsAt(fakePorts(REPO, "git can't")), configsOf(CONFIGS));
 
 describe("switched-off-checks, over a repo", () => {

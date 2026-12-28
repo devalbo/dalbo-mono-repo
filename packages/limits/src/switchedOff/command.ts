@@ -1,15 +1,26 @@
-import { countsInOrder, shownWords } from "dalbo-brands";
+import { countsInOrder, type ShownWords, shownWords } from "dalbo-brands";
 import { type PortsAt, readJson } from "../ports.ts";
-import { type CheckReport, failing, type FolderPath, folderPathSchema, unable } from "../report.ts";
+import {
+  type Argv,
+  type CheckReport,
+  failing,
+  type FolderPath,
+  folderPathSchema,
+  type RepoPath,
+  unable,
+} from "../report.ts";
 import { switchedOffIn } from "./found.ts";
 import { switchedOffJudged } from "./judged.ts";
 import { categoriesHeld, rulesOffIn } from "./rulesOff.ts";
 import {
   type HeldSource,
   heldSourceSchema,
+  type LintConfig,
   lintConfigSchema,
   SWITCHED_OFF_LIST,
   type SwitchedOffFound,
+  type SwitchedOffIn,
+  type SwitchedOffList,
   switchedOffListSchema,
 } from "./switchedOff.contract.ts";
 
@@ -21,7 +32,9 @@ import {
 export const USAGE = shownWords("usage: node packages/limits/bin/switchedOff.ts [<root>] [--json]");
 
 /** An oxlint config as its own file gives it, loaded: a TypeScript one is run, as oxlint runs it. */
-export type ConfigAt = (root: FolderPath, file: HeldSource["file"]) => Promise<unknown>;
+export type ConfigAt = (root: FolderPath, file: HeldSource["file"]) => Promise<ConfigGiven>;
+/** One before it's checked: whatever its file gives. */
+type ConfigGiven = Parameters<typeof lintConfigSchema.safeParse>[0];
 
 /** Code of a package, its tests' too, or at the root: not the archive's, nor a document's. */
 const CODE = /^(?:packages\/.+|[^/]+)\.[cm]?[jt]sx?$/u;
@@ -39,40 +52,37 @@ interface ReadSoFar {
   readonly exit: CheckReport["exit"];
 }
 
+/** What a config that's read turns off; and, of the root's own, whether each category is held. */
+const inRead = (config: LintConfig, source: HeldSource): ReadSoFar => {
+  const rules = rulesOffIn(config, source);
+  if (rules.is !== "read")
+    return { found: [], wrong: rules.report.lines, counts: [], exit: rules.report.exit };
+  if (source.file !== ROOTS_OWN) return { found: rules.found, wrong: [], counts: [], exit: 0 };
+  const { exit, lines, counts } = categoriesHeld(config);
+  return { found: rules.found, wrong: exit === 1 ? lines : [], counts, exit };
+};
+
 const inConfig = async (
   root: FolderPath,
   source: HeldSource,
   configAt: ConfigAt,
 ): Promise<ReadSoFar> => {
   const { file } = source;
+  const notRead = (why: ShownWords): ReadSoFar => ({
+    found: [],
+    wrong: [shownWords(`✗ ${file}: not read as an oxlint config: ${why}`)],
+    counts: [],
+    exit: 2,
+  });
   const loaded = await configAt(root, file).then(
     (value) => lintConfigSchema.safeParse(value),
     () => null,
   );
-  if (loaded?.success !== true) {
-    const why = loaded?.error.issues.map(({ path, message }) => `${path.join(" ")} ${message}`);
-    return {
-      found: [],
-      wrong: [
-        shownWords(
-          `✗ ${file}: not read as an oxlint config: ${why?.join("; ") ?? "it couldn't be loaded, and one in JSON may have no comments"}`,
-        ),
-      ],
-      counts: [],
-      exit: 2,
-    };
-  }
-  const rules = rulesOffIn(loaded.data, source);
-  const held = file === ROOTS_OWN ? categoriesHeld(loaded.data) : null;
-  return {
-    found: rules.is === "read" ? rules.found : [],
-    wrong: [
-      ...(rules.is === "read" ? [] : rules.report.lines),
-      ...(held?.exit === 1 ? held.lines : []),
-    ],
-    counts: held?.counts ?? [],
-    exit: rules.is === "read" ? (held?.exit ?? 0) : rules.report.exit,
-  };
+  if (loaded === null)
+    return notRead(shownWords("it couldn't be loaded, and one in JSON may have no comments"));
+  if (loaded.success) return inRead(loaded.data, source);
+  const why = loaded.error.issues.map(({ path, message }) => `${path.join(" ")} ${message}`);
+  return notRead(shownWords(why.join("; ")));
 };
 
 /** What was judged, after what's wrong with what it was judged from: 1 for a category lowered, 2 where something couldn't be read. */
@@ -91,8 +101,45 @@ const withWrong = (
   return couldLook ? failing(lines, countsInOrder([...judged.counts, ...counts])) : unable(lines);
 };
 
+/** A file of code, and what its comments switch off. */
+interface CodeRead {
+  readonly source: HeldSource;
+  readonly said: ReturnType<SwitchedOffIn>;
+}
+
+/** Everything there is to judge from. */
+interface AllRead {
+  readonly code: readonly CodeRead[];
+  readonly configs: readonly ReadSoFar[];
+  /** Those that aren't code: a TypeScript one is held with the code. One that can't be read is said by its config's `wrong`. */
+  readonly jsonConfigs: readonly RepoPath[];
+}
+
+/** Everything read, judged against the list, with what couldn't be read. */
+const judgedOf = ({ code, configs, jsonConfigs }: AllRead, list: SwitchedOffList): CheckReport => {
+  const judged = switchedOffJudged({
+    found: [
+      ...code.flatMap(({ said }) => (said.is === "read" ? said.found : [])),
+      ...configs.flatMap(({ found }) => found),
+    ],
+    list,
+    held: [...code.map(({ source }) => source.file), ...jsonConfigs],
+    read: [
+      ...code.flatMap(({ source, said }) => (said.is === "read" ? [source.file] : [])),
+      ...jsonConfigs,
+    ],
+  });
+  const wrong = [
+    ...code.flatMap(({ said }) => (said.is === "read" ? [] : said.report.lines)),
+    ...configs.flatMap((one) => one.wrong),
+  ];
+  const couldLook =
+    code.every(({ said }) => said.is === "read") && configs.every(({ exit }) => exit < 2);
+  return withWrong(judged, { wrong, counts: configs.flatMap(({ counts }) => counts) }, couldLook);
+};
+
 export const switchedOffRun = async (
-  argv: readonly unknown[],
+  argv: Argv,
   portsAt: PortsAt,
   configAt: ConfigAt,
 ): Promise<CheckReport> => {
@@ -115,25 +162,6 @@ export const switchedOffRun = async (
   const configs = await Promise.all(
     configSources.map((source) => inConfig(root, source, configAt)),
   );
-  /** Those that aren't code: a TypeScript one is held with the code. One that can't be read is said by `wrong`. */
   const jsonConfigs = configSources.map(({ file }) => file).filter((file) => !CODE.test(file));
-  const judged = switchedOffJudged({
-    found: [
-      ...code.flatMap(({ said }) => (said.is === "read" ? said.found : [])),
-      ...configs.flatMap(({ found }) => found),
-    ],
-    list: list.value,
-    held: [...code.map(({ source }) => source.file), ...jsonConfigs],
-    read: [
-      ...code.flatMap(({ source, said }) => (said.is === "read" ? [source.file] : [])),
-      ...jsonConfigs,
-    ],
-  });
-  const wrong = [
-    ...code.flatMap(({ said }) => (said.is === "read" ? [] : said.report.lines)),
-    ...configs.flatMap((one) => one.wrong),
-  ];
-  const couldLook =
-    code.every(({ said }) => said.is === "read") && configs.every(({ exit }) => exit < 2);
-  return withWrong(judged, { wrong, counts: configs.flatMap(({ counts }) => counts) }, couldLook);
+  return judgedOf({ code, configs, jsonConfigs }, list.value);
 };

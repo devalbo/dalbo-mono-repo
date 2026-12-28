@@ -5,7 +5,7 @@ import { packageRulesRun, USAGE } from "../../../src/packageRules/command.ts";
 import type { PackageRule } from "../../../src/packageRules/rules.ts";
 import { packageNameSchema } from "../../../src/limitsApproved/check.ts";
 import type { Ports } from "../../../src/ports.ts";
-import { repoPathSchema } from "../../../src/report.ts";
+import { type Argv, repoPathSchema } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
 
 /** package-rules (slice-031b, case 2): each package.json held to its row, over a repo stood in. */
@@ -42,7 +42,7 @@ const checked = (manifests: unknown, rules = RULES, root: object = {}) => {
     rules,
   );
 };
-const linesOf = (argv: readonly unknown[], ports: Ports) =>
+const linesOf = (argv: Argv, ports: Ports) =>
   packageRulesRun(argv, fakePortsAt(ports), RULES).lines;
 
 describe("package-rules, passing", () => {

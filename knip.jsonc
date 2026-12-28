@@ -41,7 +41,7 @@
     "packages/limits": {
       "vitest": { "config": ["vitest*.config.ts"] },
       // The plugin is loaded by its path, from the oxlint.json beside it.
-      "entry": ["bin/**/*.ts!", "src/nakedTypes/plugin.ts!", "tests/**/*.ts"],
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
     },
     "packages/lint": {

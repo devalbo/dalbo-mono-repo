@@ -9,14 +9,14 @@ import { printReport, toolIn } from "dalbo-brands/print-report";
 
 /** switched-off-checks, `node packages/limits/bin/switchedOff.ts [<root>] [--json]` (src/switchedOff/). */
 
-const moduleSchema = z.object({ default: z.unknown() });
-const jsonSchema = z.string().transform((text): unknown => JSON.parse(text));
+/** A config's own module: what it gives is judged by the check, so all that's held here is that it gives one. */
+const moduleSchema = z.object({ default: z.looseObject({}) });
 
 const configAt: ConfigAt = async (root, file) => {
   const at = resolve(root, file);
-  return file.endsWith(".json")
-    ? jsonSchema.parse(readFileSync(at, "utf8"))
-    : moduleSchema.parse(await import(pathToFileURL(at).href)).default;
+  if (file.endsWith(".json")) return JSON.parse(readFileSync(at, "utf8"));
+  const loaded = moduleSchema.parse(await import(pathToFileURL(at).href));
+  return loaded.default;
 };
 
 await printReport(

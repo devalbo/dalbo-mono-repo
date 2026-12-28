@@ -20,19 +20,22 @@ export type PackageFolder = Inferred<typeof packageFolderSchema>;
 const fileGlobSchema = defaultBranded("LintedFiles", z.string().min(1)).schema();
 type FileGlob = Inferred<typeof fileGlobSchema>;
 
+/** How a file's or a function's lines are counted. */
+interface LinesOptions {
+  readonly max: Most;
+  readonly skipBlankLines: boolean;
+  readonly skipComments: boolean;
+}
 /** `max-lines`, as oxlint takes it: a level, and its options. */
-type MaxLines = ["error", { max: Most; skipBlankLines: boolean; skipComments: boolean }];
+type MaxLines = ["error", LinesOptions];
 
 /** `max-lines-per-function`, as oxlint takes it. */
-type MaxFunctionLines = [
-  "error",
-  { max: Most; skipBlankLines: boolean; skipComments: boolean; IIFEs: boolean },
-];
+type MaxFunctionLines = ["error", LinesOptions & { readonly IIFEs: boolean }];
 
 /** The two limit rules, as oxlint's config takes them: a type, so it fits its map of rules. */
 export type LimitRules = {
-  "max-lines": MaxLines;
-  "max-lines-per-function": MaxFunctionLines;
+  readonly "max-lines": MaxLines;
+  readonly "max-lines-per-function": MaxFunctionLines;
 };
 
 /** The two limit rules, each set from `limits`. */
@@ -55,8 +58,8 @@ export interface PackageLimits {
 
 /** A package's own limit rules, for its files. */
 export interface LimitOverride {
-  files: FileGlob[];
-  rules: LimitRules;
+  readonly files: FileGlob[];
+  readonly rules: LimitRules;
 }
 
 /** The limit rules of each package that overrides any, for its files; none for the rest. */

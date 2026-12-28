@@ -1,4 +1,10 @@
-import { counted, defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
+import {
+  counted,
+  defaultBranded,
+  type Inferred,
+  nonEmptyFreeText,
+  type ShownWords,
+} from "dalbo-brands";
 import { z } from "zod";
 import { type CheckReport, repoPathSchema } from "../report.ts";
 
@@ -86,11 +92,14 @@ export const allowedBy = (row: SwitchedOffRow): ListableSwitchOff =>
     Object.fromEntries(Object.entries(row).filter(([name]) => !Object.hasOwn(APPROVED, name))),
   );
 /** What a row and what's found meet by: one thing switched off, in one file. */
-export const switchOffKey = (file: SwitchedOffFound["file"], what: ListableSwitchOff) =>
-  `${file}: ${Object.values(what).join(" ")}`;
+export const switchOffKey = (
+  file: SwitchedOffFound["file"],
+  what: ListableSwitchOff,
+): SwitchOffKey => `${file}: ${Object.values(what).join(" ")}`;
+type SwitchOffKey = `${SwitchedOffFound["file"]}: ${ReturnType<ShownWords["trim"]>}`;
 /** One file and thing is listed once, or a row over it could hide one under: refused whole, naming both. */
 const listedOnce = (rows: readonly SwitchedOffRow[], context: z.RefinementCtx): void => {
-  const first = new Map<unknown, SwitchedOffRow>();
+  const first = new Map<SwitchOffKey, SwitchedOffRow>();
   for (const [at, row] of rows.entries()) {
     const key = switchOffKey(row.file, allowedBy(row));
     const was = first.get(key);
@@ -136,6 +145,8 @@ export const ruleSettingSchema = z.union([
 ]);
 export type RuleSetting = Inferred<typeof ruleSettingSchema>;
 
+/** A category of rules, as oxlint names it. */
+export const lintCategorySchema = defaultBranded("LintCategory", z.string()).schema();
 const rulesSchema = z.record(lintRuleSchema, ruleSettingSchema).optional();
 /**
  * One of our oxlint configs, as loaded, its `overrides` with it. One with `extends` is refused: a rule turned off in what it extends
@@ -143,7 +154,7 @@ const rulesSchema = z.record(lintRuleSchema, ruleSettingSchema).optional();
  */
 export const lintConfigSchema = z.looseObject({
   extends: z.never().optional(),
-  categories: z.record(z.string(), ruleLevelSchema).optional(),
+  categories: z.record(lintCategorySchema, ruleLevelSchema).optional(),
   rules: rulesSchema,
   overrides: z.array(z.looseObject({ rules: rulesSchema })).optional(),
 });
@@ -165,9 +176,10 @@ export type CategoriesHeld = (config: LintConfig) => CheckReport;
  * Everything found, against the list. `@ts-expect-error` under a `tests/` or `shared-test/` folder needs no row and is
  * counted apart; anywhere else it needs one. `held` is every file git lists, `read` those that were: fewer fails.
  */
-export type SwitchedOffJudged = (asked: {
+export type SwitchedOffJudged = (asked: SwitchedOffAsked) => CheckReport;
+export interface SwitchedOffAsked {
   readonly found: readonly SwitchedOffFound[];
   readonly list: SwitchedOffList;
   readonly held: readonly HeldSource["file"][];
   readonly read: readonly HeldSource["file"][];
-}) => CheckReport;
+}

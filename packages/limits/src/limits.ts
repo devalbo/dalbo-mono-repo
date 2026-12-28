@@ -47,9 +47,12 @@ export type Overrides = Inferred<typeof overridesSchema>;
 
 /** As much of a package.json as its limits are read from. */
 const packageJsonSchema = z.looseObject({ limits: overridesSchema.optional() });
+/** One before it's checked: whatever a file has in it. */
+type PackageJson = Parameters<typeof packageJsonSchema.parse>[0];
 
 /** A package's overrides, read from its package.json, `json`: none where it has no `"limits"`. */
-export const overridesOf = (json: unknown): Overrides => packageJsonSchema.parse(json).limits ?? {};
+export const overridesOf = (json: PackageJson): Overrides =>
+  packageJsonSchema.parse(json).limits ?? {};
 
 /** The limits a package with `overrides` is judged by: the shared ones, its own on top. */
 export const limitsWith = (overrides: Overrides): Limits =>
