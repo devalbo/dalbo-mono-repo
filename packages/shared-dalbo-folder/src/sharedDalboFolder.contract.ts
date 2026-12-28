@@ -136,6 +136,8 @@ export interface RecordChanges {
   readonly progress?: Pick<Suite, "id" | "done" | "of" | "progressAt">;
   readonly run?: CheckRun;
   readonly suite?: Suite;
+  /** A suite that waits needs fewer than it did: its row's `least`, which those behind keep for it. Not a thing that happened, so no row in `changes` (slice-031h4). */
+  readonly needs?: Pick<Suite, "id" | "least">;
   /** Taken now, for a suite that waited. */
   readonly workers?: readonly TakenWorker[];
   /** What this suite's own workers are on. */
