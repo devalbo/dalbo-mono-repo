@@ -26,6 +26,8 @@ export interface ChecksOutside {
   readonly newRun: () => Began["run"];
   /** How busy it is now, and its cores. */
   readonly computer: () => Pick<Began, "loadAtStart" | "coreCount">;
+  /** When this computer was last started: a process from before then is gone, whatever has its number now. */
+  readonly bootedAt: () => Timestamp;
   /** `INIT_CWD`: where it was typed, as pnpm says it, which starts a script at the root. Null where pnpm didn't start this. */
   readonly typedIn: FilePath | null;
   /** `DALBO_CHECK_FOR`: what the run is for, in the words of whoever started it. */

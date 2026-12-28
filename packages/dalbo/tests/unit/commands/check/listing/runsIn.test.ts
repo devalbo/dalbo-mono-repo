@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { beforeSchema } from "#src/commands/check/dalboCheck.contract.ts";
-import { isCommitsPass, runsIn } from "#src/commands/check/runsIn.ts";
+import { isCommitsPass, runsIn } from "#src/commands/check/listing/runsIn.ts";
 import { runBegan, runEnded } from "#tests/helpers/across/checks/checksTold.ts";
 
 /** The runs a log has, and which is a commit's pass (slice-003a4, Designs 3 and 12). */

@@ -68,6 +68,15 @@ describe("this computer and this shell, for a run of checks", () => {
     expect(coreCount).toBeGreaterThan(0);
   });
 
+  it("say when it was last started, before this process was", () => {
+    // Act
+    const booted = Date.parse(outside.bootedAt());
+
+    // Assert
+    expect(booted).toBeGreaterThan(0);
+    expect(booted).toBeLessThan(performance.timeOrigin);
+  });
+
   it("give where it was typed and what it's for, where they say", async () => {
     // Act
     const { typedIn, runFor, waits } = checksOutside(process, {

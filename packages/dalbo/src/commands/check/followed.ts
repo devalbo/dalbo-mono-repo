@@ -25,6 +25,10 @@ const linesIn = (text: FileText, isOver: ReturnType<typeof Boolean>): readonly F
     .map((line) => fileTextSchema.parse(line));
 };
 
+/** All that a program told, once it's over. */
+export const toldWhole = (text: FileText): readonly ToldRead[] =>
+  linesIn(text, true).map((line) => toldRead(line));
+
 /** A program that's running. */
 export interface ProgramRun {
   readonly ends: Promise<Exited>;

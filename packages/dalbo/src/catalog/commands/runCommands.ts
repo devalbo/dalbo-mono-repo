@@ -48,6 +48,38 @@ export const RUN_COMMANDS = [
     contract: "check.feature",
   },
   {
+    id: "runs",
+    word: "runs",
+    line: "the runs of checks this computer has kept, newest first; one, with its stages and each check",
+    arguments: [
+      {
+        id: "run",
+        word: "RUN",
+        kind: "a run's id",
+        line: "one run, by the id the list gives it",
+        needed: false,
+        mark: "safe",
+      },
+    ],
+    options: [
+      {
+        option: "commit",
+        needed: false,
+      },
+      {
+        option: "agent",
+        needed: false,
+      },
+      {
+        option: "author",
+        needed: false,
+      },
+    ],
+    longest: USUAL,
+    concept: "Check run",
+    contract: "runs.feature",
+  },
+  {
     id: "usage",
     word: "usage",
     line: "what's been run here: counts, time and outcomes, by command and agent",

@@ -1,5 +1,7 @@
 import type { z } from "zod";
 import {
+  type CheckLogged,
+  checkLoggedSchema,
   type CheckTold,
   checkToldSchema,
   type RunLogged,
@@ -71,4 +73,34 @@ export const runEnded = (more: Of<LoggedTyped, "ended">): RunLogged =>
     treeMoved: false,
     ...more,
     is: "ended",
+  });
+export const runStage = (more: Of<LoggedTyped, "stage">): RunLogged =>
+  runLoggedSchema.parse({
+    run: RUN,
+    at: "2026-12-28T02:16:00.000Z",
+    stage: "static",
+    how: "began",
+    ...more,
+    is: "stage",
+  });
+
+/** A check's line in the log of results: `lint` in `facts`, run and passed, but for what `result` says. */
+export const checkKept = (
+  { run = RUN }: Partial<Pick<z.input<typeof checkLoggedSchema>, "run">>,
+  result: Partial<ResultTyped>,
+): CheckLogged =>
+  checkLoggedSchema.parse({
+    run,
+    at: "2026-12-28T02:17:00.000Z",
+    stage: "static",
+    result: {
+      check: "lint",
+      place: "facts",
+      how: "passed",
+      fromCache: false,
+      tookMs: 65_000,
+      waitedMs: null,
+      filesRead: "0123456789abcdef",
+      ...result,
+    },
   });

@@ -9,6 +9,7 @@ import { PROGRAM, usageOf } from "#src/catalog/usagePage.ts";
 import { wordOf } from "#src/catalog/ids.ts";
 import { commandOf, groupOf, nameOf } from "#src/catalog/parsers.ts";
 import { commandWords, groupWords } from "#src/catalog/said.ts";
+import { RUNS } from "#src/commands/check/listing/runsCli.ts";
 import { CHECK } from "#src/commands/check/running/checkCli.ts";
 import { nodeFits } from "#src/commands/nodeVersion.ts";
 import { type Bound, type Declared, recorded } from "#src/recording/recorded.ts";
@@ -98,6 +99,7 @@ export const COMMANDS: readonly Declared[] = [
   INIT,
   RELAY,
   CHECK,
+  RUNS,
   USAGE_COMMAND,
   CMD,
   HELP,
@@ -120,6 +122,7 @@ const CONFIG_TOP = commandOf("config", CONFIG.parser);
 const INIT_TOP = commandOf("init", INIT.parser);
 const RELAY_TOP = commandOf("relay", RELAY.parser);
 const CHECK_TOP = commandOf("check", CHECK.parser);
+const RUNS_TOP = commandOf("runs", RUNS.parser);
 const USAGE_TOP = commandOf("usage", USAGE_COMMAND.parser);
 const CMD_TOP = commandOf("cmd", CMD.parser);
 const HELP_TOP = commandOf("help", HELP.parser);
@@ -140,7 +143,7 @@ export const ROOT = or(
   INIT_TOP,
   RELAY_TOP,
   // Together, for the same.
-  or(CHECK_TOP, USAGE_TOP, CMD_TOP),
+  or(CHECK_TOP, RUNS_TOP, USAGE_TOP, CMD_TOP),
   HELP_TOP,
 );
 
@@ -168,6 +171,7 @@ const BY_FIRST_WORD: ReadonlyMap<ShownWords, Parser<"sync", Bound>> = new Map([
   [commandWords("init"), INIT_TOP],
   [commandWords("relay"), RELAY_TOP],
   [commandWords("check"), CHECK_TOP],
+  [commandWords("runs"), RUNS_TOP],
   [commandWords("usage"), USAGE_TOP],
   [commandWords("cmd"), CMD_TOP],
   [commandWords("help"), HELP_TOP],

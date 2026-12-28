@@ -1,6 +1,6 @@
-import { availableParallelism, loadavg } from "node:os";
+import { availableParallelism, loadavg, uptime } from "node:os";
 import { setTimeout } from "node:timers/promises";
-import { durationMsSchema, filePathSchema, runIdSchema } from "dalbo-facts";
+import { durationMsSchema, filePathSchema, runIdSchema, timestampSchema } from "dalbo-facts";
 import { type Stoppable, startsChecksOf } from "#src/adapters/node/processes.ts";
 import type { EnvValue } from "#src/adapters/ports.ts";
 import type { ChecksOutside } from "#src/commands/check/checkPorts.ts";
@@ -39,6 +39,7 @@ export const checksOutside = (
   },
   computer: () =>
     computerSchema.parse({ loadAtStart: loadavg()[0], coreCount: availableParallelism() }),
+  bootedAt: () => timestampSchema.parse(new Date(Date.now() - uptime() * 1000).toISOString()),
   typedIn: filePathSchema.nullable().parse(typedIn),
   runFor: runForSchema.parse(runFor),
 });

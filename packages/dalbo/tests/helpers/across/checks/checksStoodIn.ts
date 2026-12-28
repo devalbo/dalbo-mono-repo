@@ -1,3 +1,4 @@
+import { timestampSchema } from "dalbo-facts";
 import { type ChecksOutside } from "#src/commands/check/checkPorts.ts";
 import { runStart } from "./checksTold.ts";
 
@@ -9,6 +10,7 @@ export const checksStoodIn = (more: Partial<ChecksOutside>): ChecksOutside => ({
   waits: () => Promise.withResolvers<void>().promise,
   newRun: () => runStart().run,
   computer: () => ({ loadAtStart: null, coreCount: null }),
+  bootedAt: () => timestampSchema.parse("2026-12-27T00:00:00.000Z"),
   typedIn: null,
   runFor: null,
   ...more,
