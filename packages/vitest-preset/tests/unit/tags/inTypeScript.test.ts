@@ -121,7 +121,7 @@ describe("a test's options", () => {
 
   it("are read past a place in the list with nothing in it", () => {
     // Act, Assert
-    expect(read(`it("a", { tags: [, "slice:012d"] }, () => {});`)).toEqual(
+    expect(read(`it("a", { tags: [, "slice:012d"] }, () => {});`)).toStrictEqual(
       found([carrying("test", 1, ["slice:012d"])]),
     );
   });
