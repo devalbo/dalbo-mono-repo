@@ -1,51 +1,89 @@
-import { describe, expect, it } from "vitest";
 import { shownWords } from "dalbo-brands";
 import { repoPathSchema } from "dalbo-limits";
+import { describe, expect, it } from "vitest";
 import { reachedBy } from "#src/imports/reachedBy.ts";
 
-const reached = (
-  from: Parameters<typeof repoPathSchema.parse>[0],
-  source: Parameters<typeof shownWords>[0],
-) => reachedBy(repoPathSchema.parse(from), shownWords(source));
+/** Where an import goes, by a dot or by name: the one way a rule finds out (slice-051's contract, `ReachedBy`). */
+
+const FROM = repoPathSchema.parse("packages/toy/src/game/play.ts");
+
+const REACHES = [
+  { by: "a file beside it", source: "./deal.ts", file: "packages/toy/src/game/deal.ts" },
+  { by: "a subfolder", source: "./cards/ace.ts", file: "packages/toy/src/game/cards/ace.ts" },
+  { by: "a folder up", source: "../lobby/seat.ts", file: "packages/toy/src/lobby/seat.ts" },
+  { by: "`#src`", source: "#src/lobby/seat.ts", file: "packages/toy/src/lobby/seat.ts" },
+  {
+    by: "`#tests`",
+    source: "#tests/helpers/seat.ts",
+    file: "packages/toy/tests/helpers/seat.ts",
+  },
+  {
+    by: "`#shared-test`",
+    source: "#shared-test/index.ts",
+    file: "packages/toy/shared-test/index.ts",
+  },
+  { by: "`#bin`", source: "#bin/play.ts", file: "packages/toy/bin/play.ts" },
+  {
+    by: "two folders up, to `bin`",
+    source: "../../bin/play.ts",
+    file: "packages/toy/bin/play.ts",
+  },
+];
 
 describe("the file an import reaches", () => {
+  it.each(REACHES)("is found by $by", ({ source, file }) => {
+    // Act
+    const reached = reachedBy(FROM, shownWords(source));
+
+    // Assert
+    expect(reached).toBe(file);
+  });
+
   it.each([
-    ["../b.ts", "packages/a/src/b.ts"],
-    ["./more/b.ts", "packages/a/src/deep/more/b.ts"],
-    ["#src/b.ts", "packages/a/src/b.ts"],
-    ["#shared-test/b.ts", "packages/a/shared-test/b.ts"],
-  ])("is one in its package, by a dot and by name: %s", (source, file) => {
+    "zod",
+    "node:fs",
+    "dalbo-facts",
+    "dalbo-facts/shared-test",
+    "../../../facts/src/index.ts",
+  ])("is none of this package's for %s", (source) => {
     // Act
-    const found = reached("packages/a/src/deep/x.ts", source);
+    const reached = reachedBy(FROM, shownWords(source));
 
     // Assert
-    expect(found).toBe(file);
+    expect(reached).toBeNull();
   });
 
-  it.each(["zod", "node:fs", "#other/b.ts", "../../../b/src/b.ts"])(
-    "is none where it's not in its package: %s",
-    (source) => {
-      // Act
-      const found = reached("packages/a/src/deep/x.ts", source);
+  it("is in the package of the file that asks, where two packages have the same path", () => {
+    // Arrange
+    const other = repoPathSchema.parse("packages/other/tests/unit/a.test.ts");
 
-      // Assert
-      expect(found).toBeNull();
-    },
-  );
-
-  it("is none by a name, from a file in no package", () => {
     // Act
-    const found = reached("oxlint.config.ts", "#src/b.ts");
+    const reached = reachedBy(other, shownWords("#src/lobby/seat.ts"));
 
     // Assert
-    expect(found).toBeNull();
+    expect(reached).toBe("packages/other/src/lobby/seat.ts");
+  });
+});
+
+describe("the file an import reaches, by a name or a place that's no package's", () => {
+  it("is none by a name that no folder of a package has", () => {
+    // Act
+    const reached = reachedBy(FROM, shownWords("#other/seat.ts"));
+
+    // Assert
+    expect(reached).toBeNull();
   });
 
-  it("is one of the root's own, from a file in no package", () => {
+  it("is one of the root's own by a dot, and none by a name, from a file in no package", () => {
+    // Arrange
+    const root = repoPathSchema.parse("oxlint.config.ts");
+
     // Act
-    const found = reached("oxlint.config.ts", "./packages/a/src/b.ts");
+    const byDot = reachedBy(root, shownWords("./packages/toy/src/index.ts"));
+    const byName = reachedBy(root, shownWords("#src/index.ts"));
 
     // Assert
-    expect(found).toBe("packages/a/src/b.ts");
+    expect(byDot).toBe("packages/toy/src/index.ts");
+    expect(byName).toBeNull();
   });
 });

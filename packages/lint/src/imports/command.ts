@@ -9,7 +9,7 @@ import type {
   SettleRefusal,
   Written,
 } from "./importsByName.contract.ts";
-import { settledBy } from "./settle.ts";
+import { isReadable, settle } from "./settle.ts";
 
 /** `pnpm imports:by-name [--settle]` (slice-051, Designs 1 and 5): every import out of its folder by its package's name for it. */
 
@@ -99,15 +99,19 @@ const refused = (why: SettleRefusal, said: ShownWords) => shownWords(`${why}: ${
 /** What came of one: settled, or why it's still somebody's to settle. */
 const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords | null => {
   if (versions === null) return shownWords(`${file}: a side has no such file`);
-  const formatted: ByName = (path, text) => {
-    const named = byName(path, text);
-    return named && { ...named, text: ports.formatText(path, named.text) };
-  };
-  const merged = settledBy(formatted, versions, ports.mergeFile);
-  if (merged === null)
+  if (!isReadable(versions))
     return shownWords(
       `${file}: ${refused("DOESNT_PARSE", shownWords("a version of it can't be read, so it's as it was"))}`,
     );
+  // Each formatted by the path it had, so that a line its new name made longer is laid out alike in all three.
+  const { base, ours, theirs } = versions;
+  const merged = settle(versions, (mine, was, other) =>
+    ports.mergeFile(
+      ports.formatText(ours.path, mine),
+      ports.formatText(base.path, was),
+      ports.formatText(theirs.path, other),
+    ),
+  );
   ports.writeText(file, merged.text);
   if (merged.is === "still-in-conflict") return shownWords(`${file}: a real one, marked in it`);
   ports.add(file);
