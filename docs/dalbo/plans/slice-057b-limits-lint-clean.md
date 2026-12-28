@@ -86,6 +86,7 @@ To its first commit, at 04:42 UTC, wasn't kept. From there to the last, 28 minut
 | both, put right                    | `b55509ec`, `f9a40f16` | cl-rp1              | every static check passed; each check said what it had, again, but for rules made errors since                               |
 | both, whole                        | `f9a40f16`             | cl-rp1              | `pnpm check` failed: every test passed, and coverage was 99.7% in `limits` and 99.93% in `lint`, by branches of this slice's |
 | those put right                    | `c5fb6657`             | cl-rp1              | `pnpm check` passed, whole; what hadn't changed since its first run came from the cache                                      |
+| cl-rv1's findings 1, 3 and 4       | `86fc5bc8`             | cl-rp1              | `pnpm check` passed, whole, exit 0: 441 in `limits`, 1,160 and 98 in `lint`                                                  |
 
 ## What went differently from the plan, and why
 
@@ -117,6 +118,7 @@ To its first commit, at 04:42 UTC, wasn't kept. From there to the last, 28 minut
   - **checks were made one where they were past five a test,** in `checkers.test.ts` and `dailyRules.test.ts`, with each value there still;
   - **six tests of `lint-counts`' real program wait for their repo.** It was made in a `beforeAll` outside any `describe`; whichever test asks first makes it now, once. `checkers.test.ts`' is the same.
 - **`tests:kept` will tell four tests as gone and added** (item 334), with their titles as they were: two got a `describe`, in `nakedTypes/unguarded.test.ts` and `countsKeep.test.ts`, and two are under a new one in `dailyRules.test.ts`.
+- **cl-rv1's review (881, 884) found `unknown` by another name in two places,** what a schema's `parse` takes. A `package.json` is read by JSON's own schema, held to an object, and an oxlint config by `lintConfigSchema` where it's loaded, so neither type is there. The type of what a JSON file holds is `JsonHeld`, moved from `lint` to `limits`, and the root's `oxlint.config.ts` reads each `package.json` the same way. Four gaps are tried now: a `package.json` that's no object, a schema's own type naming a schema there is, a component known by its JSX alone, and a `z.union` of no list.
 - **Two more of the lint's rules came to none in the whole repo,** and are errors now: `eslint/no-useless-computed-key` and `import/no-anonymous-default-export`.
 
 ## Closeout
@@ -130,4 +132,5 @@ To its first commit, at 04:42 UTC, wasn't kept. From there to the last, 28 minut
 - **2026-12-28 (UTC):** asked for by devalbo, added, drafted, counted.
 - **2026-12-28 (UTC):** approved by devalbo, "57b - approved", and handed to cl-ops1's build queue.
 - **2026-12-28 (UTC):** built by cl-rp1, 23 finds left of 582, and handed to cl-ops1.
-- **Next:** its review, by one who isn't cl-rp1.
+- **2026-12-28 (UTC):** reviewed by cl-rv1 at `5d4b2884`, sent back for two things, and mended.
+- **Next:** what's put on top read by cl-rv1, then its landing.
