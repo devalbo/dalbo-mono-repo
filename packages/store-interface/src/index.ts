@@ -1,0 +1,20 @@
+/**
+ * dalbo-store-interface: what's asked of a store, by whoever isn't one (slice-062a). It names no store: a store's own package gives it, and
+ * `packages/dalbo/src/adapters` alone puts the two together.
+ */
+export {
+  type KeepingIn,
+  type KindsAsWritten,
+  type ListFound,
+  listFoundSchema,
+  type Migration,
+  migrationHashSchema,
+  type MigrationName,
+  migrationNameSchema,
+  migrationSchema,
+  type StoreKeeping,
+  type StoreSaid,
+  storeSaidSchema,
+  type WriteHoldingStore,
+} from "./storeKeeping.contract.ts";
+export { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";

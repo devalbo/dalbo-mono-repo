@@ -36,11 +36,13 @@ export const PACKAGE_RULES: readonly PackageRule[] = [
   rule("dalbo-lint", "lint", ["dalbo-brands", "dalbo-facts", "dalbo-limits"], true),
   rule("dalbo-store-evolu", "store-evolu", ["dalbo-brands", "dalbo-facts"], true),
   rule("dalbo-store-json", "store-json", ["dalbo-brands", "dalbo-facts"], false),
-  rule("dalbo-store-sqlite", "store-sqlite", ["dalbo-brands", "dalbo-facts"], true),
+  // What's asked of a store, and no store: the JSON store and Evolu's name it once they give it (slice-062a).
+  rule("dalbo-store-interface", "store-interface", ["dalbo-brands", "dalbo-facts"], false),
+  rule("dalbo-store-sqlite", "store-sqlite", ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"], true),
   rule(
     "dalbo",
     "dalbo",
-    ["dalbo-brands", "dalbo-facts", "dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"],
+    ["dalbo-brands", "dalbo-facts", "dalbo-store-evolu", "dalbo-store-interface", "dalbo-store-json", "dalbo-store-sqlite"],
     true,
   ),
   // The stores' tests together, with no `src/`: no row uses it.

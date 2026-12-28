@@ -18,6 +18,7 @@
   "dependencies": {
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
+    "dalbo-store-interface": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "zod": "4.6.7"
   },
