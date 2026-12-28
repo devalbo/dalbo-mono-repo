@@ -185,7 +185,7 @@ const runAs = <T extends Kind, F, B, M extends SomeMade, R>(
       const made = await after(ran.data, writer);
       return succeeded(made);
     } catch (error) {
-      const refusal = refusalAfter(error, reached, { command, asMe: writer.asMe });
+      const refusal = refusalAfter(error, reached, { command, ...writer });
       if (refusal === null) throw error;
       return toldOf(ctx, refusal, writer.me);
     } finally {

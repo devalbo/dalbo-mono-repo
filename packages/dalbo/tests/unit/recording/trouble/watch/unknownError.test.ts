@@ -41,6 +41,7 @@ describe("an error dalbo doesn't know (slice-033d)", () => {
       is: "unknown-error",
       name: "SystemError",
       code: "ENOSPC",
+      sqliteNumber: null,
       where: [
         "packages/store-json/src/files/write.ts:40",
         "dist/ab12/app/bin/dalbo-Ab12_x.mjs:900",

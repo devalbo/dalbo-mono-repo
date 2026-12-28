@@ -31,6 +31,8 @@ import {
   type MigrationsFolder,
   type SqliteFile,
 } from "dalbo-store-sqlite";
+import { KEPT_CHANGING, problemIn } from "#src/recording/trouble/problems.ts";
+import type { StoreProblem } from "#src/recording/trouble/trouble.contract.ts";
 import { type Migration, migrationSchema } from "./config.ts";
 import {
   type FileStamp,
@@ -63,7 +65,13 @@ export const knownMigrations = (folder: MigrationsFolder): readonly Migration[] 
 /** A store's list, or why SQLite couldn't read its file: not a database, malformed, not let in. */
 export type ListRead = Exclude<StoreSeen["sqlite"], "absent">;
 
-const unreadable = (words: SqliteWords): ListRead => ({ unreadable: words });
+/** What a try met: SQLite's words, and what was wrong as a report has it. */
+interface Met {
+  readonly words: SqliteWords;
+  readonly problem: StoreProblem;
+}
+
+const unreadable = ({ words, problem }: Met): ListRead => ({ unreadable: words, problem });
 
 /**
  * SQLite's busy, locked, read-only and can't-open: what a store being opened, closed or made gives a
@@ -162,11 +170,22 @@ interface LookEnded {
 const wordsOf = (error: unknown): SqliteWords =>
   sqliteWordsSchema.parse(whyOf(error) || "no words given");
 
-const KEPT_CHANGING = sqliteWordsSchema.parse("the files kept changing while they were read");
+const CHANGING: Met = {
+  words: sqliteWordsSchema.parse("the files kept changing while they were read"),
+  problem: KEPT_CHANGING,
+};
+
+const metWith = (error: unknown): Met => ({
+  words: wordsOf(error),
+  problem: problemIn(error instanceof Error ? error : new Error("not an error")),
+});
 
 /** Why it wasn't read, once the wait for it is out. */
-const stillSaid = (waited: SqliteWords, waitMs: LockWaitMs): ListRead =>
-  unreadable(sqliteWordsSchema.parse(`${waited}, still after ${String(waitMs)} ms`));
+const stillSaid = ({ words, problem }: Met, waitMs: LockWaitMs): ListRead =>
+  unreadable({
+    words: sqliteWordsSchema.parse(`${words}, still after ${String(waitMs)} ms`),
+    problem,
+  });
 
 /** `once`, tried every 2 ms until it gives a list or `since`, the time it's been, is `waitMs`. */
 const tried = async (
@@ -178,7 +197,7 @@ const tried = async (
 ): Promise<LookEnded> => {
   let met = false;
   for (;;) {
-    let waited = KEPT_CHANGING;
+    let waited = CHANGING;
     let busy = false;
     try {
       const list = once();
@@ -186,9 +205,9 @@ const tried = async (
     } catch (error) {
       if (error instanceof StoreUnwritable) throw error;
       const code = errcodeOf(error);
-      const words = wordsOf(error);
-      if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(words), met };
-      waited = words;
+      const now = metWith(error);
+      if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(now), met };
+      waited = now;
       busy = isBusy(error);
       met ||= busy;
     }

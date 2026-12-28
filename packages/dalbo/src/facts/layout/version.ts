@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { JsonRoot } from "dalbo-store-json";
+import type { StoreProblem } from "#src/recording/trouble/trouble.contract.ts";
 import {
   jsonRootOf,
   type Migration,
@@ -40,7 +41,7 @@ export interface StoreSeen {
   readonly config: ConfigRead;
   readonly sqlite:
     | "absent"
-    | { readonly unreadable: SqliteWords }
+    | { readonly unreadable: SqliteWords; readonly problem: StoreProblem }
     | { readonly migrations: readonly Migration[] };
   readonly evolu: Presence;
   /** The JSON store's `<root>/store/`, at the root the config's `jsonl-fs` entry names (slice-003a3, part 4). */
@@ -64,7 +65,12 @@ export type StoreVersion =
   | { readonly is: "current" }
   | { readonly is: "older"; readonly why: readonly OlderWhy[] }
   | { readonly is: "diverged"; readonly unknown: Unknown }
-  | { readonly is: "unreadable"; readonly store: StoreId; readonly why: SqliteWords }
+  | {
+      readonly is: "unreadable";
+      readonly store: StoreId;
+      readonly why: SqliteWords;
+      readonly problem: StoreProblem;
+    }
   // a version, and no file
   | { readonly is: "missing"; readonly stores: readonly StoreId[] }
   // there, and not in the config
@@ -111,7 +117,8 @@ const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): 
   }
   if (seen.sqlite === "absent") return { is: "missing", stores: [entry.id] };
   if ("unreadable" in seen.sqlite) {
-    return { is: "unreadable", store: entry.id, why: seen.sqlite.unreadable };
+    const { unreadable: why, problem } = seen.sqlite;
+    return { is: "unreadable", store: entry.id, why, problem };
   }
   return listAgainst(entry.id, seen.sqlite.migrations, known);
 };

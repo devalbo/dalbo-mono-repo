@@ -35,27 +35,56 @@ export interface Steps {
   readonly within: <R>(what: LabelGiven, body: () => Promise<R>) => Promise<R>;
   /** Each step done since this was last asked. */
   readonly take: () => readonly StepDone[];
+  /** Each step begun and not ended, up to now. */
+  readonly going: () => readonly StepDone[];
 }
+
+/** A step as it begins. */
+type Begun = Pick<StepDone, "step" | "inside" | "from">;
+
+/** Every step begun: those going, and those done. */
+interface Kept extends Pick<Steps, "take" | "going"> {
+  /** What's called with how it ended. */
+  readonly begins: (its: Begun) => (how: Pick<StepDone, "through" | "to">) => void;
+}
+
+const keptBy = (clock: Clock): Kept => {
+  const done: StepDone[] = [];
+  const going = new Set<Begun>();
+  return {
+    begins: (its) => {
+      going.add(its);
+      return (how) => {
+        going.delete(its);
+        done.push({ ...its, ended: true, ...how });
+      };
+    },
+    take: () => done.splice(0),
+    going: () => {
+      const to = momentSchema.parse(clock());
+      return [...going].map((its) => ({ ...its, ended: false, through: null, to }));
+    },
+  };
+};
 
 /** Steps timed by `clock`, their times added to `totals` too. */
 export const stepsInto = (clock: Clock, totals: Totals): Steps => {
-  const done: StepDone[] = [];
+  const { begins, take, going } = keptBy(clock);
   /** Those that others are being done in, the nearest last. */
   const under: TimingLabel[] = [];
   /** A step begun: what's called with what it went through as it ends. */
   const begun = (step: TimingLabel): ((through: Through) => void) => {
     const inside = under.at(-1);
     const from = clock();
+    const ends = begins({
+      step: shownWords(step),
+      inside: inside === undefined ? null : shownWords(inside),
+      from: momentSchema.parse(from),
+    });
     return (through) => {
       const to = clock();
       added(totals, step, to - from);
-      done.push({
-        step: shownWords(step),
-        inside: inside === undefined ? null : shownWords(inside),
-        through,
-        from: momentSchema.parse(from),
-        to: momentSchema.parse(to),
-      });
+      ends({ through, to: momentSchema.parse(to) });
     };
   };
   const time: Time = async (what, work, through) => {
@@ -81,6 +110,7 @@ export const stepsInto = (clock: Clock, totals: Totals): Steps => {
         under.splice(under.lastIndexOf(step), 1);
       }
     },
-    take: () => done.splice(0),
+    take,
+    going,
   };
 };

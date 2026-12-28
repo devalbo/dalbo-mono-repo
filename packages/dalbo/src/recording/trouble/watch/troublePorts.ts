@@ -18,6 +18,9 @@ export interface CameTo extends LocksDone {
   readonly steps: readonly StepDone[];
 }
 
+/** What's still going of them. */
+export type Going = Pick<CameTo, "holds" | "steps">;
+
 /** What a command is held to: its longest times, and the longest wait that's no trouble. */
 export interface Limits {
   readonly longest: Longest;
@@ -34,6 +37,8 @@ export interface TroublePorts {
   readonly now: () => Report["at"];
   /** What's come since this was last asked. */
   readonly since: () => CameTo;
+  /** What's still going: each hold and each step begun and not ended, up to now. */
+  readonly going: () => Going;
   /** Since when a lock has been waited for that isn't had yet; null where none is. */
   readonly waitingFrom: () => Moment | null;
   readonly me: Pick<Report, "process" | "clanker">;
@@ -52,7 +57,7 @@ export interface TroublePorts {
 }
 
 type Fault = Extract<Trouble, { readonly is: "store-fault" }>;
-export type StoreFault = (code: Fault["code"], row: Fault["row"]) => void;
+export type StoreFault = (fault: Omit<Fault, "is" | "message">) => void;
 
 /** `Context` gains it: what a command is watched by, left out where nothing is, as in a test. */
 export interface ContextTrouble {

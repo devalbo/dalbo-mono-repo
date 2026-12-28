@@ -44,8 +44,9 @@ const namesIn = async (folder: FilePath): Promise<readonly ReportName[]> => {
 /** A moment as names begin with it, so that they sort by when they're from. */
 const inNames = (at: Report["at"]) => at.replaceAll(":", "-");
 
-const nameOf = ({ at, process }: Report): ReportName =>
-  reportNameSchema.parse(`${inNames(at)}-${process}.json`);
+/** By when it was first told of, or else written. */
+const nameOf = ({ at, firstToldAt, process }: Report): ReportName =>
+  reportNameSchema.parse(`${inNames(firstToldAt ?? at)}-${process}.json`);
 
 const nothing = (): void => {
   // a report that can't be written, or an old one that can't be removed, changes nothing a command does

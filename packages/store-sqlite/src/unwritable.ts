@@ -12,13 +12,19 @@ import { StoreLocked } from "dalbo-facts";
 export const unwritablePathSchema = defaultBranded("UnwritablePath", z.string().min(1)).schema();
 export type UnwritablePath = Inferred<typeof unwritablePathSchema>;
 
+/** The computer's code for a file, or its folder, that can't be written. */
+export const unwritableCodeSchema = z.enum(["EACCES", "EPERM", "EROFS"]);
+export type UnwritableCode = Inferred<typeof unwritableCodeSchema>;
+
 export class StoreUnwritable extends Error {
   readonly path: UnwritablePath;
+  readonly code: UnwritableCode;
 
-  constructor(path: UnwritablePath) {
+  constructor(path: UnwritablePath, code: UnwritableCode) {
     super(`${path} can't be written`);
     this.name = "StoreUnwritable";
     this.path = path;
+    this.code = code;
   }
 }
 

@@ -104,9 +104,10 @@ const lockBench = () => {
       waits.push({ ...ended(by), wait, refused: how === "refused" });
     },
     held: (lock: HeldLock, by: Ms) => {
-      holds.push({ ...ended(by), lock, since: SINCE });
+      holds.push({ ...ended(by), lock, since: SINCE, ended: true });
     },
     waitingFrom: () => waiting.at(0) ?? null,
+    going: () => ({ holds: [], steps: [] }),
     since: () => ({ waits: waits.splice(0), holds: holds.splice(0), steps: [] }),
   };
 };
@@ -157,7 +158,7 @@ const waitingBench = () => {
 export const bench = ({ limits, keeps }: Given): Bench => {
   const fake = workspace();
   const { reportsIn, ...reports } = reportsBench(keeps);
-  const { moment, waitingFrom, since, ...locks } = lockBench();
+  const { moment, waitingFrom, going, since, ...locks } = lockBench();
   const waiting = waitingBench();
   const last: ShownWords[] = [];
   const { process, clanker, computer } = reportWith({});
@@ -166,6 +167,7 @@ export const bench = ({ limits, keeps }: Given): Bench => {
     ...waiting.ports,
     moment,
     waitingFrom,
+    going,
     since,
     now: () => timeAt(moment()),
     me: { process, clanker },

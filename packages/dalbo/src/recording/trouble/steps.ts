@@ -34,7 +34,7 @@ export const timeIn = (whole: Stretch, stretches: readonly Stretch[]): Step["ms"
   goingFor(within(whole, stretches));
 
 /** The time in `whole` that no step covers: what's between them, found by its ends, so it's never less than none. */
-const inNoStep = (whole: Stretch, steps: readonly Stretch[]): Hold["inNoStepMs"] => {
+export const inNoStep = (whole: Stretch, steps: readonly Stretch[]): Hold["inNoStepMs"] => {
   const end = { from: whole.to, to: whole.to };
   const between = [...joined(within(whole, steps)), end].reduce(
     ({ at, sum }, { from, to }) => ({ at: to, sum: sum + (from - at) }),
@@ -53,14 +53,16 @@ export const stepsOf = (done: readonly StepDone[]): readonly Step[] => {
       inside,
       times: times.length,
       ms: goingFor(times),
+      ended: times.every(({ ended }) => ended),
       through: counts.length === 0 ? null : counts.reduce((sum, count) => sum + count, 0),
     }));
   });
 };
 
-export const holdOf: HoldOf = ({ lock, since, waitedInsideMs, from, to }, steps) => ({
+export const holdOf: HoldOf = ({ lock, since, ended, waitedInsideMs, from, to }, steps) => ({
   lock,
   since,
+  ended,
   ms: durationMsSchema.parse(Math.floor(to - from)),
   waitedInsideMs,
   steps: [...stepsOf(steps)],

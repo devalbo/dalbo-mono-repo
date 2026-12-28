@@ -1,6 +1,7 @@
 import { type CommandName, commandNameSchema, type FilePath } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import { bodyError } from "#src/facts/parity/bodyError.ts";
+import { problemSaid } from "#src/recording/trouble/problems.ts";
 import type { Trouble } from "#src/recording/trouble/trouble.contract.ts";
 import type { AsItEnds } from "./telling.ts";
 import type { StoreFault, TroublePorts } from "./troublePorts.ts";
@@ -41,7 +42,7 @@ const withItsProcess = (
 ): (() => void) => {
   const stops = [
     drained(() => {
-      void ends({ ended: false, more: [{ is: "ended-early" }] });
+      void ends({ ended: false, more: [{ is: "nothing-left-to-wait-for" }] });
     }),
     crashed((error) => ends({ ended: false, more: thrownOnce(error) })),
   ];
@@ -63,8 +64,8 @@ export const watching = async <R>(
   const ends = (how: AsItEnds): Promise<void> =>
     watch({ ...how, more: [...seen, ...how.more] }).catch(nothing);
   const stop = withItsProcess(ports, ends);
-  const storeFault: StoreFault = (code, row) => {
-    seen.push({ is: "store-fault", code, row });
+  const storeFault: StoreFault = (fault) => {
+    seen.push({ is: "store-fault", ...fault, message: problemSaid(fault.problem) });
   };
   try {
     return await run({ ...ctx, storeFault });

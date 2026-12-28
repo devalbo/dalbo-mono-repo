@@ -37,6 +37,7 @@ const step = (name: Parameters<typeof shownWords>[0], from: Ms, to: Ms): StepDon
   step: shownWords(name),
   inside: null,
   through: null,
+  ended: true,
   from: momentSchema.parse(from),
   to: momentSchema.parse(to),
 });
@@ -57,7 +58,7 @@ describe("what a command's locks came to (slice-033d)", () => {
     // Assert
     expect(first).toStrictEqual({
       waits: [{ from: 0, to: 30, wait: waitOf(folder, 30), refused: false }],
-      holds: [{ from: 30, to: 50, lock: "folder", since: NOTED.since }],
+      holds: [{ from: 30, to: 50, lock: "folder", since: NOTED.since, ended: true }],
     });
     expect(again).toStrictEqual({ waits: [], holds: [] });
   });
@@ -127,7 +128,7 @@ describe("what a command's time went on (slice-033d)", () => {
     const steps = [step("before", 0, 50), step("across", 40, 60), step("last", 160, 190)];
 
     // Act
-    const { holds, outside } = wentOn(told.take(), steps);
+    const { holds, outside } = wentOn(told.take(), steps, []);
 
     // Assert
     expect(holds.map((hold) => hold.steps.map((each) => each.step))).toStrictEqual([
@@ -148,7 +149,7 @@ describe("what a command's time went on (slice-033d)", () => {
     told.times.held(folder, ms(60));
 
     // Act
-    const { holds } = wentOn(told.take(), []);
+    const { holds } = wentOn(told.take(), [], []);
 
     // Assert
     expect(holds).toMatchObject([{ ms: 60, waitedInsideMs: 50 }]);

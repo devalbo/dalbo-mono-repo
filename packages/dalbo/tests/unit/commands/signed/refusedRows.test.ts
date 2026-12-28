@@ -57,7 +57,7 @@ describe("the row a store's fault was over (slice-033d)", () => {
     const refused = new RowRefusedError("it isn't one", ROW);
 
     // Act
-    const { error } = refusalOf(new StoreWriteError("sqlite", refused), AS_ME);
+    const { error } = refusalOf(new StoreWriteError("sqlite", refused), AS_ME, ["sqlite"]);
 
     // Assert
     expect(error).toMatchObject({ code: "STORE_WRITE_FAILED", row: ROW });
@@ -66,7 +66,7 @@ describe("the row a store's fault was over (slice-033d)", () => {
   it("is none where what was thrown was over none, or is no error", () => {
     // Act
     const rows = [new Error("disk full"), "stopped"].map(
-      (thrown) => refusalOf(thrown, AS_ME).error.row,
+      (thrown) => refusalOf(thrown, AS_ME, ["sqlite"]).error.row,
     );
 
     // Assert

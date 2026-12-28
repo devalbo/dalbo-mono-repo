@@ -118,9 +118,14 @@ describe("a write the trio refuses", () => {
 
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   const asMe = asMeOf(ME);
+  const TRIO: Parameters<typeof refusalOf>[2] = ["sqlite", "evolu", JSONL_FS];
   it("says the JSON store may hold them, and to make the stores the same first", () => {
     // Act
-    const refused = refusalOf(new StoreWriteError("evolu", new Error("gone"), [JSONL_FS]), asMe);
+    const refused = refusalOf(
+      new StoreWriteError("evolu", new Error("gone"), [JSONL_FS]),
+      asMe,
+      TRIO,
+    );
 
     // Assert
     expect(plainResult(refused)).toEqual({
@@ -136,7 +141,9 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
 
   it("in the JSON store alone, says to look for them first, with nothing to copy between", () => {
     // Act, Assert
-    expect(plainResult(refusalOf(new JournalLeftError(new Error("gone")), asMe))).toMatchObject({
+    expect(
+      plainResult(refusalOf(new JournalLeftError(new Error("gone")), asMe, TRIO)),
+    ).toMatchObject({
       error: {
         message:
           "the JSON store's write failed, and so did its undo: it may hold them after its next open\nlook for them before running it again: pnpm dalbo slices --author cl-vk7",

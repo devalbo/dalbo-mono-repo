@@ -212,15 +212,39 @@ describe("a store's fault (slice-033d, Design 3)", () => {
 
     // Act
     await watching(at.ctx, RUN, ({ storeFault }) => {
-      storeFault?.("STORE_WRITE_FAILED", row);
-      storeFault?.("STORE_PARITY", null);
+      storeFault?.({
+        code: "STORE_WRITE_FAILED",
+        stores: ["sqlite"],
+        problem: { is: "sqlite", number: 1811 },
+        row,
+      });
+      storeFault?.({
+        code: "STORE_PARITY",
+        stores: ["jsonl-fs"],
+        problem: { is: "differ", facts: 3 },
+        row: null,
+      });
       return Promise.resolve("done");
     });
 
     // Assert
     expect(only(at)?.troubles).toStrictEqual([
-      { is: "store-fault", code: "STORE_WRITE_FAILED", row },
-      { is: "store-fault", code: "STORE_PARITY", row: null },
+      {
+        is: "store-fault",
+        code: "STORE_WRITE_FAILED",
+        stores: ["sqlite"],
+        problem: { is: "sqlite", number: 1811 },
+        message: "SQLite error 1811: a trigger refused the row",
+        row,
+      },
+      {
+        is: "store-fault",
+        code: "STORE_PARITY",
+        stores: ["jsonl-fs"],
+        problem: { is: "differ", facts: 3 },
+        message: "3 facts differ",
+        row: null,
+      },
     ]);
   });
 });

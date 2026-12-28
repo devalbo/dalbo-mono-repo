@@ -1,5 +1,6 @@
 import { shownWords, shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
+import { nameOfError, sqliteNumberIn } from "#src/recording/trouble/problems.ts";
 import type { Trouble } from "#src/recording/trouble/trouble.contract.ts";
 
 /**
@@ -9,7 +10,6 @@ import type { Trouble } from "#src/recording/trouble/trouble.contract.ts";
 
 type Unknown = Extract<Trouble, { readonly is: "unknown-error" }>;
 
-const NAME = /^[A-Z][A-Za-z]{0,60}$/u;
 const CODE = /^[A-Z][A-Z0-9_]{0,60}$/u;
 const codedSchema = z.looseObject({
   code: shownWordsSchema.refine((code) => CODE.test(code)),
@@ -32,8 +32,9 @@ export const unknownError = (thrown: Error): Trouble => {
   const coded = codedSchema.safeParse(thrown);
   return {
     is: "unknown-error",
-    name: shownWords(NAME.test(thrown.name) ? thrown.name : "Error"),
+    name: nameOfError(thrown),
     code: coded.success ? coded.data.code : null,
+    sqliteNumber: sqliteNumberIn(thrown),
     where: placesIn(thrown),
   };
 };

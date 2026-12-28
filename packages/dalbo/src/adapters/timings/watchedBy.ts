@@ -87,7 +87,7 @@ const namingTold = (naming: HolderNaming, locks: LocksTold): HolderNaming => ({
 });
 
 export const watchedBy = (
-  { takeSteps }: Pick<Timing, "takeSteps">,
+  { takeSteps, stepsGoing }: Pick<Timing, "takeSteps" | "stepsGoing">,
   naming: HolderNaming,
   { inTest, limitMs }: Watching,
 ): WatchedBy => {
@@ -98,6 +98,7 @@ export const watchedBy = (
     moment,
     now: () => timeOf(Date.now()),
     since,
+    going: () => ({ holds: locks.going(), steps: stepsGoing() }),
     waitingFrom: locks.waitingFrom,
     me: { process: pid, clanker },
     computer,

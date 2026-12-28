@@ -25,6 +25,7 @@ const done = (step: Parameters<typeof shownWords>[0], from: Ms, to: Ms): StepDon
   from: at(from),
   to: at(to),
   through: null,
+  ended: true,
 });
 const inside = (outer: Parameters<typeof shownWords>[0], step: StepDone): StepDone => ({
   ...step,
@@ -43,6 +44,7 @@ const heldWith = (...steps: readonly StepDone[]): Hold => {
     waitedInsideMs: holdSchema.shape.waitedInsideMs.parse(0),
     from: at(1000),
     to: at(1100),
+    ended: true,
   };
   return holdOf(hold, steps);
 };
@@ -82,7 +84,9 @@ describe("a hold's steps (slice-033d)", () => {
     );
 
     // Assert
-    expect(steps).toStrictEqual([{ step: "list", inside: null, times: 2, ms: 40, through: 7 }]);
+    expect(steps).toStrictEqual([
+      { step: "list", inside: null, times: 2, ms: 40, ended: true, through: 7 },
+    ]);
   });
 
   it("are the time one at least was going, where the same is done twice at once", () => {
@@ -106,8 +110,8 @@ describe("a step done in others, or past its hold (slice-033d)", () => {
     expect(steps).toHaveLength(2);
     expect(steps).toStrictEqual(
       expect.arrayContaining([
-        { step: "write", inside: "sqlite writeHeld", times: 1, ms: 10, through: null },
-        { step: "write", inside: "jsonl-fs staging", times: 1, ms: 30, through: null },
+        { step: "write", inside: "sqlite writeHeld", times: 1, ms: 10, ended: true, through: null },
+        { step: "write", inside: "jsonl-fs staging", times: 1, ms: 30, ended: true, through: null },
       ]),
     );
   });

@@ -127,7 +127,7 @@ Feature: What goes wrong leaves a report
     Scenario: a command that waits for what never comes
       Given dalbo reports what takes more than 60000 ms
       When I run "pnpm dalbo slice add --name second --author devalbo", and what it waits for never comes
-      Then its last line on stderr names a report of slice add, ended-early
+      Then its last line on stderr names a report of slice add, nothing-left-to-wait-for
       And that report says it hadn't ended
 
   Rule: Whoever holds a lock for long says so itself

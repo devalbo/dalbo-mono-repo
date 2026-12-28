@@ -23,7 +23,7 @@ interface WaitOnce extends Stretch {
 }
 
 /** A hold, and when it began for people, as its note says, by which a waiter's report is found. */
-interface HeldOnce extends Stretch, Pick<HoldDone, "since"> {
+interface HeldOnce extends Stretch, Pick<HoldDone, "since" | "ended"> {
   readonly lock: HeldLock;
 }
 
@@ -42,6 +42,8 @@ export interface LocksTold {
   readonly looked: () => void;
   /** Since when a lock has been waited for that isn't had yet, by the first look at who has it; null where none is. */
   readonly waitingFrom: () => Moment | null;
+  /** Each lock had and not let go yet, up to now, by its note. */
+  readonly going: () => LocksDone["holds"];
   /** What's come since this was last asked. */
   readonly take: () => LocksDone;
 }
@@ -92,10 +94,13 @@ const endedNow = (to: Moment, ms: DurationMs): Stretch => ({
   to,
 });
 
+/** A lock had: since when, for people and by the clock. */
+type Had = Pick<HoldDone, "since" | "from">;
+
 export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
   const waits: WaitOnce[] = [];
   const holds: HeldOnce[] = [];
-  const since = new Map<HeldLock, HoldDone["since"]>();
+  const had = new Map<HeldLock, Had>();
   const waiting = firstLook(moment);
   const ended = (ms: DurationMs): Stretch => endedNow(moment(), ms);
   return {
@@ -105,8 +110,13 @@ export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
         waits.push({ ...ended(wait.waitedMs), wait, refused: false });
       },
       held: (lock, ms) => {
-        holds.push({ ...ended(ms), lock, since: since.get(lock) ?? timeOf(now() - ms) });
-        since.delete(lock);
+        holds.push({
+          ...ended(ms),
+          lock,
+          ended: true,
+          since: had.get(lock)?.since ?? timeOf(now() - ms),
+        });
+        had.delete(lock);
       },
       refused: (lock) => {
         const last = waits.findLast(({ wait }) => wait.lock === lock);
@@ -114,8 +124,12 @@ export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
         waits.splice(0, waits.length, ...givenUp(waits, lock));
       },
     },
-    had: (lock, holder) => {
-      since.set(lock, holder.since);
+    had: (lock, { since }) => {
+      had.set(lock, { since, from: moment() });
+    },
+    going: () => {
+      const to = moment();
+      return [...had].map(([lock, each]) => ({ lock, ...each, to, ended: false }));
     },
     looked: waiting.looked,
     waitingFrom: waiting.from,
@@ -131,12 +145,16 @@ export interface WentOn {
   readonly outside: readonly Step[];
 }
 
-/** Each step put in every hold it was going in, and a hold's waits for any other lock taken from what it's blamed for. */
-export const wentOn = ({ waits, holds }: LocksDone, steps: readonly StepDone[]): WentOn => ({
+/** Each step put in every hold it was going in, and a hold's waits for any other lock, `waiting` the one that isn't over, taken from what it's blamed for. */
+export const wentOn = (
+  { waits, holds }: LocksDone,
+  steps: readonly StepDone[],
+  waiting: readonly Stretch[],
+): WentOn => ({
   holds: holds.map((hold) => {
     const others = waits.filter(({ wait }) => wait.lock !== hold.lock);
     const its = steps.filter((step) => meets(hold, step));
-    return holdOf({ ...hold, waitedInsideMs: timeIn(hold, others) }, its);
+    return holdOf({ ...hold, waitedInsideMs: timeIn(hold, [...others, ...waiting]) }, its);
   }),
   outside: stepsOf(steps.filter((step) => !holds.some((hold) => meets(hold, step)))),
 });

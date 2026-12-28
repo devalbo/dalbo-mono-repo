@@ -38,7 +38,7 @@ export interface Call {
 
 /** Prints why dalbo can't do what was asked; gives the exit code that says so. */
 export const refuse = (ctx: Context, error: CommandError): number => {
-  ctx.recording?.refused(error.code);
+  ctx.recording?.refused(error);
   if (error.output === undefined) {
     ctx.print(renderError(error, ctx.say));
   } else {

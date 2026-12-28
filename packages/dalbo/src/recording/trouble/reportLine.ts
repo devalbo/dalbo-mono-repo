@@ -1,4 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
+import { storesSaid } from "#src/commands/signed/storeRefusals.ts";
 import { type Kept, type ReportLine, REPORTS_A_DAY, type Trouble } from "./trouble.contract.ts";
 
 /** What each trouble is, in a few words, for the one line a report says (slice-033d, Design 6). */
@@ -14,9 +15,10 @@ const SAID: Said = {
   "waited-long": ({ lock, ms }) => shownWords(`waited ${inSeconds(ms)} for the ${lock} lock`),
   "held-too-long": ({ lock, ms }) => shownWords(`held the ${lock} lock for ${inSeconds(ms)}`),
   "too-slow": ({ ownMs }) => shownWords(`${inSeconds(ownMs)} of its own time`),
-  "store-fault": ({ code }) => shownWords(`a store's fault, ${code}`),
+  "store-fault": ({ stores, message }) => shownWords(`${storesSaid(stores)}: ${message}`),
   "unknown-error": ({ name }) => shownWords(`an error dalbo doesn't know, ${name}`),
-  "ended-early": () => shownWords("it ended before it was done"),
+  "nothing-left-to-wait-for": () =>
+    shownWords("it ended before it was done, with nothing left to wait for"),
 };
 
 const said = <K extends Is>(trouble: Extract<Trouble, { readonly is: K }>): ShownWords => {

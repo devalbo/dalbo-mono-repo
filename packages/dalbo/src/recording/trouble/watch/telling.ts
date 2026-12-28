@@ -24,8 +24,10 @@ interface Ending extends AsItEnds {
 /** Said as it's due, since whatever's stuck may never end. */
 export const toldEarly = async (watched: Watched, went: WentThrough): Promise<Told> => {
   const { ctx, ports } = watched;
+  const at = ports.now();
   const report = await reportOf(watched, {
-    at: ports.now(),
+    at,
+    firstToldAt: at,
     ended: false,
     went,
     troubles: went.troubles,
@@ -40,7 +42,7 @@ const toldOver = async (watched: Watched, { report, kept }: Told, now: Report): 
   if (kept.is !== "kept") return;
   const troubles = now.troubles.length === 0 ? report.troubles : now.troubles;
   const reports = await reportsOf(watched);
-  await reports.again(kept.file, { ...now, at: report.at, troubles });
+  await reports.again(kept.file, { ...now, firstToldAt: report.firstToldAt, troubles });
 };
 
 /** As it ends: over what its timer told, if it did; or by a last line, where there's something wrong. */
@@ -52,7 +54,13 @@ export const toldLast = async (
   const { ports } = watched;
   const troubles = [...went.troubles, ...more];
   if (troubles.length === 0 && early === undefined) return;
-  const report = await reportOf(watched, { at: ports.now(), ended, went, troubles });
+  const report = await reportOf(watched, {
+    at: ports.now(),
+    firstToldAt: null,
+    ended,
+    went,
+    troubles,
+  });
   if (early !== undefined) {
     await toldOver(watched, early, report);
     return;

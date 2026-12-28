@@ -16,7 +16,7 @@ const EACH: readonly Report["troubles"][number]["is"][] = [
   "too-slow",
   "store-fault",
   "unknown-error",
-  "ended-early",
+  "nothing-left-to-wait-for",
 ];
 
 /** A report with every trouble there is. */
@@ -26,9 +26,22 @@ const ALL = reportWith({
     { is: "waited-long", lock: "pages", ms: 6000 },
     { is: "held-too-long", lock: "sqlite", ms: 2100, since: SINCE },
     { is: "too-slow", ownMs: 15_000 },
-    { is: "store-fault", code: "STORE_PARITY", row: null },
-    { is: "unknown-error", name: "SyntaxError", code: null, where: ["src/sliks/tx.ts:40"] },
-    { is: "ended-early" },
+    {
+      is: "store-fault",
+      code: "STORE_PARITY",
+      stores: ["jsonl-fs"],
+      problem: { is: "differ", facts: 3 },
+      message: "3 facts differ",
+      row: null,
+    },
+    {
+      is: "unknown-error",
+      name: "SyntaxError",
+      code: null,
+      sqliteNumber: null,
+      where: ["src/sliks/tx.ts:40"],
+    },
+    { is: "nothing-left-to-wait-for" },
   ],
 });
 

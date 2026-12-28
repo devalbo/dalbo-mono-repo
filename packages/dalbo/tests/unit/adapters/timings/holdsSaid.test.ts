@@ -9,7 +9,7 @@ import { stepping } from "./given.ts";
 
 const computer = () =>
   computerSchema.pick({ load: true, cores: true }).parse({ load: 7.25, cores: 14 });
-const STEP = { step: "sqlite write", inside: null, times: 1, ms: 4, through: null };
+const STEP = { step: "sqlite write", inside: null, times: 1, ms: 4, ended: true, through: null };
 
 /** The folder's lock had for 20 ms, these done in it. */
 const heldWith =
@@ -19,6 +19,7 @@ const heldWith =
       lock: "folder",
       since: "2026-12-28T04:00:00.000Z",
       ms: 20,
+      ended: true,
       waitedInsideMs: 2,
       steps,
       inNoStepMs: 3,
@@ -35,6 +36,7 @@ describe("dalbo's timings with each hold (slice-033d)", () => {
       times: 2,
       ms: 11,
       through: 40,
+      ended: true,
     });
 
     // Act
