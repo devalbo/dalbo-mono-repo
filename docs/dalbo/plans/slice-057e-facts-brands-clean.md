@@ -21,7 +21,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left,** but one named at the hand-off with why it stays:
+- [x] **None of these is left,** but one named at the hand-off with why it stays. 13 of the 155 smells are left, 48 of the design rules' 174, and no plain type: each is in the table under "What went differently", with why.
 
   | What                                              | Here now                                                                                              |
   | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -29,9 +29,9 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | what the lint's design rules flag, but Design 4's | 174: `consistent-test-it` 35, `no-throw` 21, schemas of plain leaves 19, the rest 99                  |
   | plain types                                       | 119, in 29 files                                                                                      |
 
-- [ ] **A fact is what it was:** the same rows are taken and refused, each with the same id, and nothing in any store is written otherwise.
-- [ ] **No test says anything else than it did:** no expected value or title is changed, and `same-tests.mjs`, slice-055a's, finds each the same.
-- [ ] No count of any list has risen, and none is loosened.
+- [x] **A fact is what it was:** the same rows are taken and refused, each with the same id, and nothing in any store is written otherwise. Proof: the code before and after was asked the same of every example row, of each row with each field spoilt, and of what it writes out, and gave the same 10,825 answers, ids and refusals' words among them; and the stores' own tests pass.
+- [x] **No test says anything else than it did:** no expected value or title is changed, and `same-tests.mjs`, slice-055a's, finds each the same. Proof: every test's title in the repo is what it was, 11,996 of them, and by title one unit test of the two packages says otherwise: it's stricter, and is named below. Four more tests are new.
+- [x] No count of any list has risen, and none is loosened. Proof: the two packages' smells are 524 to 282 and their lint's finds 604 to 259, no row up, and `code-smells`, `lint-counts` and `naked-types` pass in the whole check of `0db14fc3`.
 
 ## Design and contracts
 
@@ -73,12 +73,16 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 By slices 055c to 055f a section took minutes to clean and longer to check. Said again at the hand-off.
 
+**As it went, by the commits' times, 2026-12-28 (UTC):** plan approved in 16:49, the source 17:05, the tests 17:24. The tests of the last whole check took 17 m 41 s, with other clankers' runs beside them. What finding and closing the four gaps took wasn't kept.
+
 ## Verification record
 
-| Step                                   | Commit                 | Verified by                                                                                                       | Came back |
-| -------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- | --------- |
-| 1 and 2, the source, brands then facts | `2aaa34f6`, `c1301ed4` | the builder: 73 unit tests of brands and 230 of facts, as they were, passed; its reviewer to come                 |           |
-| 3, the shared cases and the tests      | `adcb120f`             | the builder: facts 230, `store-sqlite` 185, `store-json` 334, `store-evolu` 111, all passed; its reviewer to come |           |
+| Step                                   | Commit                 | Verified by                                                                                                                                     | Came back |
+| -------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1 and 2, the source, brands then facts | `2aaa34f6`, `c1301ed4` | the builder: 73 unit tests of brands and 230 of facts, as they were, passed; its reviewer to come                                               |           |
+| 3, the shared cases and the tests      | `adcb120f`             | the builder: facts 230, `store-sqlite` 185, `store-json` 334, `store-evolu` 111, all passed; its reviewer to come                               |           |
+| 4, the gaps that planted faults found  | `ff432a7c`             | the builder: 48 faults planted in the two packages' source, four that got by, each caught now; brands 75 tests, facts 236; its reviewer to come |           |
+| 5, what the whole check found          | `0db14fc3`             | the builder: `pnpm check`, whole: static and tests passed; its reviewer to come                                                                 |           |
 
 ## What went differently from the plan, and why
 
@@ -98,11 +102,14 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
   | `max-lines`, `loose-shape`         | 1, 1     | `index.ts`; `idOf.ts`, which takes any row                                                            | the package's list of what it exports; and callers in every store's tests give it rows of theirs                                                                             |
 
 - **No plain type is left:** the 28 rows of the two packages are off the list, and no `forGood` was needed, for brands' own words either.
-- **The shared cases are in files by what they're of:** `shared-store/contract/`, `factStoreContract.ts` with its parts beside it; `kinds/`, `kindsContract.ts` the same; `rows/rawOfWork.ts` and `rawOfRuns.ts`, out of `kindRows.ts`; `locks/counter.ts`. In the source, `repoLists/`, out of `kinds/`, with the words a repo's lists are of,, out of `lists.ts`, and `stores/holding/inside.ts`. What the package gives others has the same names.
+- **The shared cases are in files by what they're of:** `shared-store/contract/`, `factStoreContract.ts` with its parts beside it; `kinds/`, `kindsContract.ts` the same; `rows/rawOfWork.ts` and `rawOfRuns.ts`, out of `kindRows.ts`; `locks/counter.ts`. In the source, `src/repoLists/`, out of `kinds/lists.ts`, with the words of a repo's lists out of `kinds/brands.ts`, and `stores/holding/inside.ts`. What the package gives others has the same names.
 - **What other packages needed for it:** `runSteps.ts` in `dalbo`, and four tests' helpers in `dalbo` and `store-json`, in their types alone.
 - **More is compared than was, and never less:** a shared case that looked at two lists by turns looks at both together, and `toEqual` is `toStrictEqual` where its line was changed.
 - **One rule came to none in the whole repo,** `no-conditional-tests`, so `lint` holds it as an error from here.
 - **Four gaps that no test held** were found by planting faults in both packages' source, and each has a case, which catches its fault: a sentence whose words are given in another order than its slots; a brand whose schema JSON Schema has no words for; what an agent is told when it gives the same label twice; and what an enum's value written into SQL can't hold.
+- **One commit has source and tests together,** `adcb120f`, where Design 1 keeps them apart: `basics/enumLiteral.ts` went into `basics/fieldValue.ts`, since a schema that's only imported as a type is never loaded, and left a line that no test covered. `0db14fc3` does too, as a file moved and its imports with it.
+- **The first whole check failed, on two finds of my own making:** `kinds/` had an entry more, and two helpers were given a brand's name, which `brand-names` wants written out. I had run some static checks after the tests' commit, and not all of them.
+- **One expectation is stricter:** the test of a label an agent gives twice asks for the words it's told, and not the code alone.
 - **`same-tests.mjs` can't be used of the shared cases,** whose bodies are what changed, as in slices 057c and 057d. In its place: `pnpm tests:list` before and after, 11,996 tests, the same to the letter.
 
 ## Closeout
