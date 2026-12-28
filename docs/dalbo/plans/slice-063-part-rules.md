@@ -21,10 +21,10 @@ A new way round the stores' interface can't come in unseen, and those there are 
 
 ## Done when
 
-- [ ] **One table says which packages each part of `dalbo` may use,** a part being a folder till it's a package.
-- [ ] **A new import against it fails `pnpm check`,** and says what to use instead.
-- [ ] **The files that go against it today are listed, and the list only gets shorter.**
-- [ ] **A part that becomes a package keeps its row,** and the check goes on.
+- [x] **One table says which packages each part of `dalbo` may use,** a part being a folder till it's a package. _Shown by:_ `PART_TABLE` in `packages/limits/src/partRules/parts.contract.ts`, and `tests/unit/partRules/table.test.ts`.
+- [x] **A new import against it fails `pnpm check`,** and says what to use instead. _Shown by:_ `part-rules` in `moon.yml` and `CHECK_LIST`; `found.test.ts`, each way in by the real lint; and `judged.test.ts`, its words.
+- [x] **The files that go against it today are listed, and the list only gets shorter.** _Shown by:_ `part-rules.approved.json`, devalbo's to approve at the hand-off; `today.test.ts`; and `judged.test.ts`, a row that's no longer so.
+- [x] **A part that becomes a package keeps its row,** and the check goes on. _Shown by:_ `table.test.ts`, a whole package's row beside rows for another's folders.
 
 ## Design and contracts
 
@@ -93,10 +93,20 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit      | Verified by | Came back                                                             |
+| ---- | ----------- | ----------- | --------------------------------------------------------------------- |
+| 1    | `c6b59337f` | cl-vk7      | room made in `packages/limits`: files moved, and nothing else changed |
+| 2, 3 | `ad41e62fa` | cl-vk7      | 542 unit tests, 100% covered; the checkers' own integration tests, 44 |
 
 ## What went differently from the plan, and why
+
+- **`packages/limits/src` and its `tests/unit` were full, at 12,** so `gitList.ts` and `ports.ts` went into `src/reading/`, and three tests into `tests/unit/lint/`, first and by themselves.
+- **What reads the lint's output is shared with `naked-types`** (`src/reading/ruleOutput.ts`), rather than written twice. Its tests pass as they were, but for where two of its types come from.
+- **The lint is never run with no file named,** in either check: it would read every file under the folder, an install's too. The checkers' tests found it, by a run that didn't end.
+- **`createRequire` is refused,** and `PartRulesReport` takes three things, not four (cl-vk7/814).
+- **`mayWorkOut` starts with `bin/here.ts`,** since slice-045d landed first.
+- **342 files are looked at, not 277:** `bin/` and slices landed since.
+- **`counts:keep`'s test took the first four checkers by place,** and a new one moved them. It names them now.
 
 ## Closeout
 
