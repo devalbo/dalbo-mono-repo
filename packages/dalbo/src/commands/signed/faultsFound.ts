@@ -1,14 +1,13 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type HeldStore, JSONL_FS, StoreWriteError } from "dalbo-facts";
-import { JournalLeftError } from "dalbo-store-json";
+import type { HeldStore } from "dalbo-facts";
 import { z } from "zod";
 import { intoOf } from "#src/commands/signing.ts";
 import type { WriterStores } from "#src/commands/storeAccess.ts";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import { type FaultFound, storesAtFault } from "#src/recording/trouble/problems.ts";
-import { storeProblemSchema, problemIn } from "dalbo-store-interface";
+import { storeProblemSchema } from "dalbo-store-interface";
 
-/** What a refusal's fault is about: the rows the stores differ on, in words; and which stores, and what was wrong, for its report (slice-033d, Design 3). */
+/** What a refusal's fault is about: the rows the stores differ on, in words, and for its report (slice-033d, Design 3). */
 
 /**
  * A row as a refusal names it: its kind, its slice where it has one, and its id's start
@@ -48,15 +47,7 @@ export const differing = ({ gaps }: StoreParityError, writer: WriterStores): Fau
     stores: storesAtFault(new Set(gaps.flatMap((gap) => oddIn(gap))), intoOf(writer)),
     // It says they differ, so by one at least
     problem: storeProblemSchema.parse({ is: "differ", facts: Math.max(1, ids.size) }),
+    where: null,
+    writing: null,
   };
 };
-
-/** The store that didn't take it, by what it threw; with none named, the one it was written to. */
-const storesRefusing = (error: Error, into: readonly HeldStore[]): readonly HeldStore[] => {
-  if (error instanceof StoreWriteError) return [error.store];
-  return error instanceof JournalLeftError ? [JSONL_FS] : into;
-};
-export const refusedFault = (error: Error, into: readonly HeldStore[]): FaultFound => ({
-  stores: storesRefusing(error, into),
-  problem: problemIn(error),
-});

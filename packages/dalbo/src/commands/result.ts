@@ -121,7 +121,7 @@ interface Said {
 }
 
 /** A store's fault, which always says which stores, and what was wrong: for a report (slice-033d, Design 3). */
-interface StoreFaulted extends Said {
+export interface StoreFaulted extends Said {
   readonly code: FaultCode;
   readonly fault: FaultFound;
 }
@@ -155,9 +155,13 @@ export const failed = <T>(
   },
 });
 
+/** A refusal that's a store's own fault. */
+export interface Faulted extends Refused {
+  readonly error: StoreFaulted;
+}
+
 /** A failure that's a store's own fault. */
-export const faulted = <T>(
-  code: FaultCode,
-  words: Message,
-  fault: FaultFound,
-): CommandResult<T> => ({ success: false, error: { code, message: words, fault } });
+export const faulted = (code: FaultCode, words: Message, fault: FaultFound): Faulted => ({
+  success: false,
+  error: { code, message: words, fault },
+});

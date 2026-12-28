@@ -27,13 +27,12 @@ import {
   tableNameOf,
 } from "dalbo-store-sqlite";
 import { MAINTAINER, type Scenario } from "#tests/helpers/featureWorld.ts";
-import { commandSchema } from "#tests/helpers/featureWords.ts";
 import { manySchema, reading, wordsOf } from "#tests/integration/steps/reading.ts";
 import { killedWithOpen, sqliteHeld } from "#tests/helpers/locks/otherProcess.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { heldBy, letGo, letGoLater } from "./holders.ts";
+import { heldBy, letGo } from "./holders.ts";
 
 /**
  * slice-033's scenarios about a lock another dalbo holds (its contract, cases 1 to 3, 13, 17, 18 and 21):
@@ -81,16 +80,6 @@ Given("a dalbo was killed with SQLite open", async (world: Scenario) => {
 When("the other dalbo lets go", async (world: Scenario) => {
   await letGo(world);
 });
-
-// Held two seconds from when the command is started. A slow one may begin after that and never wait: where its wait is what's tested, the step is namedSteps.ts's.
-When(
-  /^I run "(.*)" and the other dalbo lets go 2 s later$/u,
-  reading(wordsOf([commandSchema]), async (world, command) => {
-    const running = world.runAsAsked(command);
-    await letGoLater(world);
-    await running;
-  }),
-);
 
 /** SQLite's store as a dalbo one migration behind made it, holding `slice`, then set up by `init`. */
 Given(

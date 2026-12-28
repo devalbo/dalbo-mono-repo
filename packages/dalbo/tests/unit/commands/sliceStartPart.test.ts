@@ -1,7 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
-import { copyFacts } from "#src/commands/factsCopy.ts";
+import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 import type { FactId, DalboFacts } from "dalbo-facts";
 import { type Row, sliceAddedFact } from "dalbo-facts/shared-test";

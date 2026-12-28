@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   type DalboFacts,
+  type FilePath,
+  filePathSchema,
   type StoreFolder,
   JSON_STORE_FILES,
   JSONL_FS,
@@ -25,15 +27,25 @@ const configText = (folder: StoreFolder) => {
 export const configOf = (folder: StoreFolder): Promise<ConfigRead> =>
   Promise.resolve().then(() => readConfig(configText(folder)));
 
+/** What SQLite keeps beside its file, each that's there: a `-wal` left is written over whatever file has the name next (slice-033d2). */
+export const besideSqlite = (folder: StoreFolder): readonly FilePath[] =>
+  ["-wal", "-shm"]
+    .map((end) => filePathSchema.parse(join(folder, `${STORE_FILES.sqlite}${end}`)))
+    .filter((file) => existsSync(file));
+
 /** SQLite's list as `judge` takes it: a file with none of dalbo's is one that lacks them all. */
-const sqliteSeen = (found: ListFound): StoreSeen["sqlite"] => {
+const sqliteSeen = (found: ListFound, folder: StoreFolder): StoreSeen["sqlite"] => {
   switch (found.is) {
     case "no-file":
       return "absent";
     case "none":
       return { migrations: [] };
     case "unreadable":
-      return { unreadable: sqliteWordsSchema.parse(found.why), problem: found.problem };
+      return {
+        unreadable: sqliteWordsSchema.parse(found.why),
+        problem: found.problem,
+        beside: besideSqlite(folder),
+      };
     case "list":
       return { migrations: found.migrations };
   }
@@ -53,7 +65,7 @@ export const lookAt = async (
   const found = await sqliteIn(folder).listFound();
   return {
     config,
-    sqlite: sqliteSeen(found),
+    sqlite: sqliteSeen(found, folder),
     evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
     [JSONL_FS]:
       root !== null && existsSync(join(root, JSON_STORE_FILES.store)) ? "there" : "absent",

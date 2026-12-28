@@ -99,7 +99,11 @@ describe("a store folder that can't be read, looked at (Design 1)", () => {
     // Act, Assert
     expect(await lookAt(folder, keptIn)).toEqual({
       config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
-      sqlite: { unreadable: "file is not a database", problem: { is: "sqlite", number: 26 } },
+      sqlite: {
+        unreadable: "file is not a database",
+        problem: { is: "sqlite", number: 26 },
+        beside: [],
+      },
       evolu: "absent",
       [JSONL_FS]: "absent",
     });

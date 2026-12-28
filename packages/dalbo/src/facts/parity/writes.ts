@@ -61,16 +61,16 @@ const jsonRefusal = (thrown: unknown): unknown =>
 /**
  * What was thrown under SQLite's hold, as the stores say it: a word off the repo's list as it is,
  * the writer's to put right, before any store was asked (slice-003a2a, V3); another store's refusal
- * as it is (SQLite's write undone); SQLite's COMMIT failing after the others stored, held by them,
- * so copying completes it; anything else SQLite's, nothing held (slice-003a1, implementation,
- * chosen 3).
+ * as it is (SQLite's write undone); anything else SQLite's, held by those that had stored: at its
+ * COMMIT, or at a step before it, the others have it, so copying completes it (slice-003a1,
+ * implementation, chosen 3; slice-033d2).
  */
 const heldError = (thrown: unknown, storedIn: readonly HeldStore[]): unknown => {
   if (saidAsItIs(thrown)) return thrown;
-  if (thrown instanceof CommitFailed) {
-    return new StoreWriteError("sqlite", thrown.cause, storedIn);
-  }
-  return thrown instanceof StoreWriteError ? thrown : new StoreWriteError("sqlite", thrown);
+  if (thrown instanceof CommitFailed) return new StoreWriteError("sqlite", thrown.cause, storedIn);
+  return thrown instanceof StoreWriteError
+    ? thrown
+    : new StoreWriteError("sqlite", thrown, storedIn);
 };
 
 /** A write or a keep, as each store takes it. */

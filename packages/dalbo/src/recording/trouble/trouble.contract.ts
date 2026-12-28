@@ -14,10 +14,12 @@ import {
 } from "dalbo-facts";
 import { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "dalbo-store-interface";
 import { z } from "zod";
+import { whereSchema, writingSchema } from "./storeFault.contract.ts";
 
 /**
  * slice-033d: what dalbo says when it's in trouble (devalbo, 2026-12-27: "how hard would it be to assign blame to the lock holding dalbo?"; "if the tool is having
  * issues, we should be able to report basic info on it"). By cl-albo1, 2026-12-27, the third version; and what its trial showed was missing, 2026-12-28 (cl-vk7/720, cl-rv1/871). In `packages/dalbo/src/recording/trouble/`. Who has a lock is slice-033d1's, `holder.contract.ts`, and comes from `dalbo-facts`.
+ * slice-033d2, the leftovers of it, by cl-albo1, 2026-12-28: `whereSchema`, `writingSchema`, `allowed` and `inWords` (cl-vk7/748#1 to #3).
  *
  * **Nothing here is in a store,** so no store's format changes, and an older dalbo reads what this one leaves. Nor does it decide anything: a report that can't be
  * written changes nothing a command does.
@@ -79,6 +81,10 @@ export const troubleSchema = z.discriminatedUnion("is", [
     message: shownWordsSchema,
     /** Null for `STORE_UNREADABLE`, always: no row was got. */
     row: rowAtFaultSchema.nullable(),
+    /** Null where it can't be told; left out by an older dalbo alone. */
+    where: whereSchema.nullable().optional(),
+    /** Null where nothing was being written; left out by an older dalbo alone. */
+    writing: writingSchema.nullable().optional(),
   }),
   /** Thrown, and no refusal dalbo knows. **Never what it said, which can quote a message's text** (cl-vk7/678, cl-rp1/756): its name, its code, and where in our own files. */
   z.strictObject({
@@ -155,6 +161,10 @@ export const reportSchema = z.strictObject({
   outside: z.array(stepSchema),
   outsideInNoStepMs: durationMsSchema,
   computer: computerSchema,
+  /** What its catalog entry allows it, beside what it took. Left out by an older dalbo alone. */
+  allowed: longestSchema.optional(),
+  /** `InWords`, for whoever opens the file. Left out by an older dalbo alone. */
+  inWords: shownWordsSchema.optional(),
 });
 export type Report = Inferred<typeof reportSchema>;
 
@@ -176,6 +186,11 @@ export type Kept =
 
 /** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. **For a store's fault those words are its stores' names and its `message`.** What the command prints, and how it ends, are as they'd have been. */
 export type ReportLine = (report: Report, kept: Kept) => Inferred<typeof shownWordsSchema>;
+/**
+ * The report in a sentence or two, dalbo's own words: what it took and what it's allowed, each lock's hold and what that's allowed, and **"it hadn't ended when this was written"** where that's so. For a store's fault, where it
+ * was, and "nothing was kept", "kept in sqlite and evolu, and not in jsonl-fs", or "jsonl-fs may have it".
+ */
+export type InWords = (report: Omit<Report, "inWords">) => Inferred<typeof shownWordsSchema>;
 /** The timer's: how long till it's worth looking again, by what it's had of its own; null once it's past, and for a command with no longest time. */
 export type LooksAgainIn = (longest: Longest, ownSoFar: DurationMs) => DurationMs | null;
 

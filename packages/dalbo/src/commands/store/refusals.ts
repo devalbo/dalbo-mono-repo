@@ -6,12 +6,20 @@ import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "#src/facts/layout/version.ts";
 import { REBUILDS } from "#src/facts/migrating/steps.ts";
-import type { FilePath, Repo, RepoId, StoreFolder } from "dalbo-facts";
-import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
+import type { Clock, Repo, RepoId, StoreFolder } from "dalbo-facts";
+import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { type CommandError, type CommandResult, failed, faulted } from "#src/commands/result.ts";
+import {
+  type CommandError,
+  type CommandResult,
+  failed,
+  type Faulted,
+  faulted,
+} from "#src/commands/result.ts";
+import { unreadableRefusal } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
+import { fileWhere } from "#src/commands/signed/faultWhere.ts";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { lineProblem } from "#src/recording/trouble/problems.ts";
@@ -94,23 +102,24 @@ export const refusedBy = (
 };
 
 /** A relay silent past the wait, an Evolu database that can't be read, or no config to read a setting from, refused; null for anything else. */
-export const slowOrConfig = (error: unknown): CommandResult<never> | null => {
-  const evolus = error instanceof Error ? evoluRefusal(error) : null;
+export const slowOrConfig = (error: unknown, now: Clock["now"]): CommandResult<never> | null => {
+  const evolus = error instanceof Error ? evoluRefusal(error, now) : null;
   if (evolus !== null) return evolus;
   return error instanceof ConfigInvalid ? { success: false, error: error.refusal } : null;
 };
 
 /**
  * `run`, a relay silent past the wait refused as `relaySlowRefusal` says, and no config to read a setting
- * from as it says itself, for a command under its lock.
+ * from as it says itself, for a command under its lock. `now` is read only for a file to set aside.
  */
 export const slowRefused = async <T>(
+  now: Clock["now"],
   run: () => Promise<CommandResult<T>>,
 ): Promise<CommandResult<T>> => {
   try {
     return await run();
   } catch (thrown) {
-    return refusedBy(thrown, slowOrConfig);
+    return refusedBy(thrown, (error) => slowOrConfig(error, now));
   }
 };
 
@@ -118,17 +127,9 @@ export const slowRefused = async <T>(
 export const storesOf = (config: StoreConfig): readonly StoreId[] =>
   config.stores.filter((entry) => entry.type !== "parity").map((entry) => entry.id);
 
-/** A time in a file's name: `20261213T082200Z`. */
-export const stamp = (now: ReturnType<JudgedWhere["now"]>) =>
-  new Date(now).toISOString().replaceAll(/[-:]/gu, "").replace(/\.\d+/u, "");
-
 /** Where there's no store to fill from: the newest backup, or none (choice 8). */
 export const backupWords = (newest: BackupPath | null): Message =>
-  message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
-
-/** A path in a printed command: in double quotes, `"`, `$`, `` ` `` and `\` escaped (choice 8). */
-export const quoted = (path: FilePath): ShownWords =>
-  shownWords(`"${path.replaceAll(/["$`\\]/gu, String.raw`\$&`)}"`);
+  message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}${lineBreak()}move any ${STORE_FILES.sqlite}-wal and -shm aside before one of its is put back: SQLite would write them over it`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
 
 /**
  * A store lost (Design 1): filled from the others by `facts copy`; Evolu's under new secrets, what a
@@ -173,11 +174,11 @@ export const missingRefusal = (
  * A JSON store's line before its last that isn't a fact (slice-003a3, Design 3, amended): never
  * dropped or repaired; put back from git, or the store moved aside and filled from the others.
  */
-export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): CommandResult<never> =>
+export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): Faulted =>
   faulted(
     "STORE_UNREADABLE",
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
-    { stores: [JSONL_FS], problem: lineProblem(error) },
+    { stores: [JSONL_FS], problem: lineProblem(error), where: fileWhere(error.log), writing: null },
   );
 
 /** Why this dalbo isn't released, as the look at it says. */
@@ -245,13 +246,10 @@ export const refusalFor = (
     );
   }
   if (version.is === "unreadable") {
-    const file = filePathSchema.parse(`${folder}/${fileOf(config, version.store)}`);
-    const moved = filePathSchema.parse(`${file}-aside-${stamp(where.now())}`);
-    const aside = `mv ${quoted(file)} ${quoted(moved)}, then ${suggested("facts copy", [], asMe)}`;
-    return faulted(
-      "STORE_UNREADABLE",
-      message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,
-      { stores: ["sqlite"], problem: version.problem },
+    return unreadableRefusal(
+      version,
+      where,
+      storesOf(config).length === 1 ? backupWords(newest) : null,
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);

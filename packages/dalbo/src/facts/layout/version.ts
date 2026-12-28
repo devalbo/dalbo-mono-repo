@@ -17,6 +17,7 @@ import {
   type StoreFolder,
   type StoreType,
   JSONL_FS,
+  type FilePath,
 } from "dalbo-facts";
 
 /**
@@ -36,7 +37,12 @@ export interface StoreSeen {
   readonly config: ConfigRead;
   readonly sqlite:
     | "absent"
-    | { readonly unreadable: SqliteWords; readonly problem: StoreProblem }
+    | {
+        readonly unreadable: SqliteWords;
+        readonly problem: StoreProblem;
+        /** What SQLite keeps beside it, each that's there. */
+        readonly beside: readonly FilePath[];
+      }
     | { readonly migrations: readonly Migration[] };
   readonly evolu: Presence;
   /** The JSON store's `<root>/store/`, at the root the config's `jsonl-fs` entry names (slice-003a3, part 4). */
@@ -65,6 +71,7 @@ export type StoreVersion =
       readonly store: StoreId;
       readonly why: SqliteWords;
       readonly problem: StoreProblem;
+      readonly beside: readonly FilePath[];
     }
   // a version, and no file
   | { readonly is: "missing"; readonly stores: readonly StoreId[] }
@@ -112,8 +119,8 @@ const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): 
   }
   if (seen.sqlite === "absent") return { is: "missing", stores: [entry.id] };
   if ("unreadable" in seen.sqlite) {
-    const { unreadable: why, problem } = seen.sqlite;
-    return { is: "unreadable", store: entry.id, why, problem };
+    const { unreadable: why, problem, beside } = seen.sqlite;
+    return { is: "unreadable", store: entry.id, why, problem, beside };
   }
   return listAgainst(entry.id, seen.sqlite.migrations, known);
 };

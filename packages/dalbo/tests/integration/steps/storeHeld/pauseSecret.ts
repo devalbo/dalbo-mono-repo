@@ -4,8 +4,9 @@
  * says it's held. With `TEST_PAUSED_WHEN` as `written` it's held once it's written whole (namedSteps.ts): a command that has a
  * lock, and has left its note of it (slice-033d1). As `never` it waits there for what never comes, so Node ends it (slice-033d).
  * As `looked` nothing is held: `TEST_PAUSED_AT` is there once such a file is first read, as a command that waits for a lock looks at who has it.
+ * As `opened`, the same once such a file is asked whether it can be written, right before SQLite opens it: a read's wait is SQLite's own, and it looks at who has the lock only once refused.
  */
-import { existsSync, writeFileSync } from "node:fs";
+import fs, { existsSync, writeFileSync } from "node:fs";
 import fsp from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -15,7 +16,14 @@ const { TEST_PAUSED_WHEN: when } = process.env;
 const written = fsp.writeFile;
 const pausing: typeof fsp.writeFile = async (path, data, options) => {
   const named = typeof path === "string" && path.includes(on ?? "");
-  if (!named || at === undefined || go === undefined || when === "looked" || existsSync(at)) {
+  if (
+    !named ||
+    at === undefined ||
+    go === undefined ||
+    when === "looked" ||
+    when === "opened" ||
+    existsSync(at)
+  ) {
     await written(path, data, options);
     return;
   }
@@ -47,6 +55,17 @@ if (when === "looked") {
         writeFileSync(at, path);
       }
       return Reflect.apply(read, self, args);
+    },
+  });
+}
+if (when === "opened") {
+  fs.accessSync = new Proxy(fs.accessSync, {
+    apply: (asked, self, args: Parameters<typeof fs.accessSync>) => {
+      const [path] = args;
+      if (at !== undefined && typeof path === "string" && path.endsWith(on ?? "")) {
+        writeFileSync(at, path);
+      }
+      Reflect.apply(asked, self, args);
     },
   });
 }
