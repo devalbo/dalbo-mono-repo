@@ -57,10 +57,17 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
     uses: ["dalbo-brands", "dalbo-facts"],
     node: false,
   },
+  // What's asked of a store, and no store: the JSON store and Evolu's name it once they give it (slice-062a).
+  {
+    name: "dalbo-store-interface",
+    folder: "packages/store-interface",
+    uses: ["dalbo-brands", "dalbo-facts"],
+    node: false,
+  },
   {
     name: "dalbo-store-sqlite",
     folder: "packages/store-sqlite",
-    uses: ["dalbo-brands", "dalbo-facts"],
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
     node: true,
   },
   {
@@ -70,6 +77,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
       "dalbo-brands",
       "dalbo-facts",
       "dalbo-store-evolu",
+      "dalbo-store-interface",
       "dalbo-store-json",
       "dalbo-store-sqlite",
     ],

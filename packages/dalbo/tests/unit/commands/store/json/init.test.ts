@@ -1,9 +1,10 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { storeEntrySchema } from "#src/facts/layout/config.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING } from "#tests/helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 import { jsonPathSchema, type JsonRoot } from "dalbo-store-json";
 import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";

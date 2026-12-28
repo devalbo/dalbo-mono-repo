@@ -48,6 +48,12 @@ const NODE_ROWS = [
   ...rows([COMMANDS, BIN, "vitest-preset/src/planted.ts", LIMITS_BIN, BRANDS_BIN], WAYS, null),
   ...rows([BIN, "dalbo/src/adapters/planted.ts"], whole("node:fs/promises"), null),
   ...rows(["store-evolu/src/node/app.ts", "store-sqlite/src/nodeLock.ts"], whole("node:fs"), null),
+  ...rows(["store-sqlite/src/keeping/copied.ts"], whole("node:fs/promises"), null),
+  ...rows(
+    ["store-sqlite/src/keeping/migrations.ts", "store-sqlite/src/keeping/sqliteKeeping.ts"],
+    whole("node:fs"),
+    null,
+  ),
   // Ours, named as Node's are: a fence written as a `group` refused the two with no ending (cl-rv1/385#2).
   ...rows(FREE_OF_NODE, whole("./path/x.ts", "./events.ts", "./process/read.ts"), null),
   ...rows(
@@ -201,6 +207,28 @@ const OVERRIDE_ROWS = [
     ["dalbo/src/facts/layout/backup.ts", "dalbo/src/facts/migrating/readOld.ts"],
     whole("node:sqlite"),
     FENCE["opens SQLite one way"],
+  ),
+  // SQLite's store, by dalbo's adapters alone (slice-062a).
+  ...rows(
+    [
+      ...inEach(["commands", "facts", "recording", "facts/migrating"], "planted.ts").map(
+        (file) => `dalbo/src/${file}`,
+      ),
+      BIN,
+      "dalbo/src/facts/layout/backup.ts",
+      "dalbo/src/facts/migrating/readOld.ts",
+    ],
+    whole("dalbo-store-sqlite"),
+    FENCE["only its src/adapters"],
+  ),
+  ...rows(
+    [
+      "dalbo/src/adapters/planted.ts",
+      "dalbo/src/adapters/node/planted.ts",
+      "dalbo/tests/planted.ts",
+    ],
+    whole("dalbo-store-sqlite"),
+    null,
   ),
   ...rows(
     [

@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { THREE_THERE } from "#tests/helpers/fakeRebuild.ts";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -6,7 +7,7 @@ import { sizeOf } from "#src/cli/migrateCli.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { TEN_SECONDS, JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import { lockedBySomebody } from "dalbo-facts/shared-test";
 import {

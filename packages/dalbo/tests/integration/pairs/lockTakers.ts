@@ -17,18 +17,15 @@ import {
   nodeLock,
   openSqliteStore,
   type OpenSqliteStoreTimed,
+  type ReadMigrationsTimed,
   type SqliteFile,
+  sqliteKeeping,
 } from "dalbo-store-sqlite";
-import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { sqliteIn, readMigrations } from "dalbo-store-sqlite/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
-import { holdingLock } from "#src/facts/layout/lock.ts";
-import { readMigrations } from "#src/facts/layout/migrations.ts";
+import { holdingLockBy } from "#src/facts/layout/lock.ts";
 import { readOldSqlite, sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
-import type {
-  HoldingFolderLockTimed,
-  ReadOldSqliteTimed,
-  SqliteRowsInTimed,
-} from "#src/recording/usage/lockTimings.contract.ts";
+import type { HoldingFolderLockTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import { passedIn } from "#tests/helpers/locks/passedIn.ts";
 import type { Timed } from "#tests/helpers/locks/timed.ts";
 
@@ -41,9 +38,11 @@ const [open, make, holding]: [OpenSqliteStoreTimed, MakeSqliteStoreTimed, Holdin
   makeSqliteStore,
   holdingSqlite,
 ];
-const holdingFolder: HoldingFolderLockTimed = holdingLock;
-const readOld: ReadOldSqliteTimed = readOldSqlite;
-const rowsIn: SqliteRowsInTimed = sqliteRowsIn;
+const holdingFolder: HoldingFolderLockTimed = holdingLockBy(nodeLock);
+const readList: ReadMigrationsTimed = readMigrations;
+/** SQLite's store in any folder, as `adapters` gives it, waiting this long and told of here. */
+const keptWith = (timing: Timed, ms: Ms) =>
+  sqliteKeeping(DALBO_SQLITE, { lockWait: waitOf(ms), timing });
 
 /** A store folder, SQLite's store made in it, untold; or its file with no table yet, for a migration to make them. */
 interface Place {
@@ -216,7 +215,7 @@ const TAKERS: readonly Taker[] = [
     takes: false,
     heldBy: "killed",
     body: false,
-    run: ({ file }, timing, _body, ms) => readMigrations(file, waitOf(ms), timing),
+    run: ({ file }, timing, _body, ms) => readList(file, waitOf(ms), timing),
   },
   {
     name: "sqliteRowsIn",
@@ -224,8 +223,7 @@ const TAKERS: readonly Taker[] = [
     takes: false,
     heldBy: "file",
     body: false,
-    run: ({ file }, timing, _body, ms) =>
-      Promise.resolve().then(() => rowsIn(file, waitOf(ms), timing)),
+    run: ({ folder }, timing, _body, ms) => sqliteRowsIn(keptWith(timing, ms)(folder)),
   },
   {
     // It reads a copy of its own, which nothing can hold.
@@ -234,7 +232,7 @@ const TAKERS: readonly Taker[] = [
     takes: false,
     heldBy: null,
     body: false,
-    run: ({ file }, timing, _body, ms) => readOld(file, waitOf(ms), timing),
+    run: ({ folder }, timing, _body, ms) => readOldSqlite(folder, keptWith(timing, ms)),
   },
 ];
 

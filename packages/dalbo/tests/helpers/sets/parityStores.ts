@@ -1,3 +1,4 @@
+import { VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, NO_RELAY, wsAt } from "dalbo-facts/shared-test";
 import { join } from "node:path";
 import type { Facts } from "#src/adapters/ports.ts";
@@ -27,7 +28,7 @@ import {
   sqliteFileSchema,
 } from "dalbo-store-sqlite";
 import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { configOf, VERSION_4 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A store folder, and its two stores' places, as `DevParityStore` finds them: SQLite made. */

@@ -6,7 +6,10 @@ export {
   type HoldingSqliteTimed,
   type MakeSqliteStoreTimed,
   type OpenSqliteStoreTimed,
+  type ReadMigrationsTimed,
 } from "./given.ts";
+export { knownMigrations } from "#src/keeping/known.ts";
+export { sqliteKeeping } from "#src/keeping/sqliteKeeping.ts";
 export { nodeLock, nodePagesLock } from "./nodeLock.ts";
 export { type MigrationsUrl, migrationsUrlSchema } from "./openableSqlite.ts";
 export { errcodeOf, isBusy, primary } from "./reason.ts";
@@ -36,4 +39,3 @@ export {
   type SqliteTables,
   tableNameOf,
 } from "#src/tables/sqliteTables.ts";
-export { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";
