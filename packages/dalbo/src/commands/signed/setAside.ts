@@ -2,7 +2,7 @@ import { commandLine, lineBreak, type Message, message, value } from "@optique/c
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Clock, type FilePath, filePathSchema, STORE_FILES } from "dalbo-facts";
 import { suggested } from "#src/catalog/said.ts";
-import { type CommandResult, faulted } from "#src/commands/result.ts";
+import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";
 import type { StoreVersion } from "#src/facts/layout/version.ts";
 import { SQLITES } from "./faultWhere.ts";
@@ -44,16 +44,32 @@ const filledAgain = (
   return message`move it aside${withIt} and fill it from the other store: ${commandLine(moves)}`;
 };
 
-/** SQLite's file, not a database: moved aside with what's beside it and filled again, or put back from a backup where it's the only store. */
-export const unreadableRefusal = (
-  version: Extract<StoreVersion, { readonly is: "unreadable" }>,
+/** A SQLite file that's there and is no store: SQLite can't read it, or there's none of dalbo's list in it. */
+export type NoStore = Extract<StoreVersion, { readonly is: "unreadable" | "not-dalbos" }>;
+
+/** What a file that's no store is refused with: what SQLite keeps beside it, and what to do where it's the only store. */
+interface Aside {
+  readonly beside: readonly FilePath[];
+  readonly onlyStore: Message | null;
+}
+
+/** SQLite's file, no store: moved aside with what's beside it and filled again, or put back from a backup where it's the only store. */
+export const noStoreRefusal = (
+  version: NoStore,
   { folder, asMe, now }: JudgedWhere,
-  onlyStore: Message | null,
+  { beside, onlyStore }: Aside,
 ): CommandResult<never> => {
   const file = filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}`);
+  const advice = onlyStore ?? filledAgain([file, ...beside], now(), asMe);
+  if (version.is === "not-dalbos") {
+    return failed(
+      "STORE_MISSING",
+      message`${value(file)} has nothing of dalbo's in it, and ${STORE_FILES.config} says it was made: it's empty, or somebody else's${lineBreak()}${advice}`,
+    );
+  }
   return faulted(
     "STORE_UNREADABLE",
-    message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${onlyStore ?? filledAgain([file, ...version.beside], now(), asMe)}`,
+    message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${advice}`,
     { stores: ["sqlite"], problem: version.problem, where: SQLITES, writing: null },
   );
 };

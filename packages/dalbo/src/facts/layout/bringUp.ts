@@ -26,11 +26,14 @@ import {
   type Agent,
   STORE_FILES,
   type StoreFolder,
+  storeFolderSchema,
   type DatabaseStore,
 } from "dalbo-facts";
 import { bodyError } from "#src/facts/parity/bodyError.ts";
 import type { StoreKeeping } from "dalbo-store-interface";
 import { EvoluBringUpFailed } from "./bringUpFailed.ts";
+import type { BackupPath } from "./backup.ts";
+import { leftOf } from "#src/facts/migrating/stoppedBackup.ts";
 
 /**
  * Each author's Evolu database brought up (Design 2, its 5; cl-rv1's F3): opened as a reader is,
@@ -62,6 +65,12 @@ export const bringUpEvolu = async <S extends FactSchemas<S>>(
   return authors;
 };
 
+/** Who brings it up, and the backup its old rows are in, where a stopped run left SQLite's file past its config; else null. */
+export interface BringingUp {
+  readonly by: Rewriter;
+  readonly rowsFrom: BackupPath | null;
+}
+
 /** A store brought up: the authors whose Evolu databases were opened, and each old id's new one. */
 export interface BroughtUp {
   readonly authors: readonly Agent[];
@@ -81,6 +90,23 @@ const sqliteRewritten = async (
   const rewrite = await rewriteOld(old, by);
   await sqlite.broughtUp();
   if (rewrite.gone.length > 0) await sqlite.rewritten(rewrite.gone, rewrite.written);
+  return { authors: [], ids: rewrite.ids };
+};
+
+/**
+ * SQLite's rewrite that a stopped run left undone, done from the backup it made (slice-062, Design 6): the file's own old rows may have gone
+ * with the table a migration dropped. Done already, there's nothing to write.
+ */
+const sqliteFinished = async (
+  sqlite: StoreKeeping<DalboFacts>,
+  backup: StoreKeeping<DalboFacts>,
+  by: Rewriter,
+): Promise<BroughtUp> => {
+  const old = await sqliteRowsIn(backup);
+  const rewrite = await rewriteOld(old, by);
+  await sqlite.broughtUp();
+  const left = leftOf(rewrite, await sqliteRowsIn(sqlite));
+  if (left.gone.length + left.written.length > 0) await sqlite.rewritten(left.gone, left.written);
   return { authors: [], ids: rewrite.ids };
 };
 
@@ -158,10 +184,14 @@ const evoluRewritten = async (
 export const bringUpIn = async (
   folder: StoreFolder,
   store: DatabaseStore,
-  by: Rewriter,
+  { by, rowsFrom }: BringingUp,
   given: Making,
 ): Promise<BroughtUp> => {
-  if (store === "sqlite") return sqliteRewritten(given.sqliteIn(folder), by);
+  if (store === "sqlite") {
+    const sqlite = given.sqliteIn(folder);
+    if (rowsFrom === null) return sqliteRewritten(sqlite, by);
+    return sqliteFinished(sqlite, given.sqliteIn(storeFolderSchema.parse(rowsFrom)), by);
+  }
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
   const ids = await evoluRewritten(evolu, by, given.running);
   return { authors: await bringUpEvolu(DALBO_EVOLU, evolu), ids };

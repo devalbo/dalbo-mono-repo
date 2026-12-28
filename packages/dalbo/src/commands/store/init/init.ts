@@ -2,9 +2,10 @@ import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "#src/adapters/ports.ts";
 import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
 import { jsonFilesAt } from "dalbo-store-json";
+import { type ListFound, listHeldTo } from "dalbo-store-interface";
 import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
 import type { JsonMade } from "#src/facts/layout/make.ts";
-import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
+import { madeStoreOf } from "#src/facts/layout/version.ts";
 import {
   type FoundStore,
   type SetUp,
@@ -74,28 +75,23 @@ export interface InitArgs extends WriteArgs {
 /** A SQLite file found that can't be read, or holds a migration this dalbo doesn't know. */
 const storeRefusal = (
   ctx: Context,
-  seen: StoreSeen,
+  found: ListFound,
   folder: StoreFolder,
 ): CommandResult<never> | null => {
-  if (typeof seen.sqlite !== "object") return null;
-  if ("unreadable" in seen.sqlite) {
+  const differs = listHeldTo(found, ctx.facts.known);
+  if (differs?.is === "unreadable") {
     return faulted(
       "STORE_UNREADABLE",
-      message`${value(`${folder}/dalbo-db.sqlite`)} isn't a SQLite database: ${seen.sqlite.unreadable}${lineBreak()}move it aside, then run this again`,
-      { stores: ["sqlite"], problem: seen.sqlite.problem, where: SQLITES, writing: null },
+      message`${value(`${folder}/dalbo-db.sqlite`)} isn't a SQLite database: ${differs.why}${lineBreak()}move it aside, then run this again`,
+      { stores: ["sqlite"], problem: differs.problem, where: SQLITES, writing: null },
     );
   }
-  const { known } = ctx.facts;
-  const unknown = seen.sqlite.migrations.find((m, at) => {
-    const ours = known.at(at);
-    return ours === undefined || ours.name !== m.name || ours.hash !== m.hash;
-  });
-  return unknown === undefined
-    ? null
-    : failed(
+  return differs?.is === "diverged"
+    ? failed(
         "STORE_DIVERGED",
-        message`the store at ${value(folder)} is from a dalbo this one doesn't know: its migration ${unknown.name}${lineBreak()}a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside`,
-      );
+        message`the store at ${value(folder)} is from a dalbo this one doesn't know: its migration ${differs.unknown}${lineBreak()}a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside`,
+      )
+    : null;
 };
 
 /** The JSON store's folder made, before any other store, so a root that can't be leaves nothing made. */
@@ -125,7 +121,8 @@ const setUpUnderLock = async (
 ): Promise<CommandResult<InitDone>> => {
   const seen = await ctx.facts.look(place.folder);
   if (seen.config.is === "read") return succeeded({ is: "had", config: seen.config.config });
-  const setUp = setUpFor(foundIn(seen), asked, ctx.facts.known, repo);
+  const found = foundIn(seen, await ctx.facts.sqliteList(place.folder));
+  const setUp = setUpFor(found, asked, ctx.facts.known, repo);
   const json = await jsonMade(ctx, place.folder, setUp.config);
   if (!json.success) return json;
   for (const store of setUp.make) await ctx.facts.make(place.folder, store, place.me);
@@ -196,12 +193,13 @@ export const init = async (
   const seen = await ctx.facts.look(folder);
   const config = configIn(seen.config, folder, repoId);
   if (!config.success) return config;
-  const found = foundIn(seen);
+  const sqlite = await ctx.facts.sqliteList(folder);
+  const found = foundIn(seen, sqlite);
   if (config.data !== null) {
     const had = succeeded({ folder, found, done: { is: "had", config: config.data } } as const);
     return namedUnderLock(ctx, folder, from, args, () => Promise.resolve(had));
   }
-  const refused = storeRefusal(ctx, seen, folder);
+  const refused = storeRefusal(ctx, sqlite, folder);
   if (refused !== null) return refused;
   const asked = await askedFor(ctx, from, args, found);
   if (!asked.success) return asked;

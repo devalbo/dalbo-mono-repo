@@ -17,7 +17,7 @@ import {
   type Faulted,
   faulted,
 } from "#src/commands/result.ts";
-import { unreadableRefusal } from "#src/commands/signed/setAside.ts";
+import type { NoStore } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
 import { fileWhere } from "#src/commands/signed/faultWhere.ts";
 import type { JudgedWhere } from "./judged.ts";
@@ -30,8 +30,7 @@ import { suggested } from "#src/catalog/said.ts";
  * verdicts in words, and the lock's. The judging itself is `judged.ts`.
  */
 
-export const NEWER_ADVICE =
-  "a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside";
+export const NEWER_ADVICE = "a newer dalbo's, or a draft's: run dalbo from main's head";
 
 export const wrongRepo = (
   folder: StoreFolder,
@@ -225,7 +224,7 @@ const olderRefusal = (
 
 /** Each verdict but current, said as the design says it, with what to do. */
 export const refusalFor = (
-  version: Exclude<StoreVersion, { readonly is: "current" }>,
+  version: Exclude<StoreVersion, { readonly is: "current" } | NoStore>,
   config: StoreConfig,
   where: JudgedWhere,
   newest: BackupPath | null = null,
@@ -243,13 +242,6 @@ export const refusalFor = (
     return failed(
       "STORE_UNLISTED",
       message`${version.stores.map((type) => (type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite)).join(" and ")} is in ${value(folder)}, and ${STORE_FILES.config} doesn't name it${lineBreak()}put its entry back, or move it out of the folder`,
-    );
-  }
-  if (version.is === "unreadable") {
-    return unreadableRefusal(
-      version,
-      where,
-      storesOf(config).length === 1 ? backupWords(newest) : null,
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);

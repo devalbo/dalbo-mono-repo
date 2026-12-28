@@ -1,7 +1,7 @@
 import type { Agent, FactId, JSONL_FS, StoreFolder } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import type { BackupPath, Backups } from "#src/facts/layout/backup.ts";
-import type { MigrationName } from "dalbo-store-interface";
+import type { Backup, BackupPath, Backups } from "#src/facts/layout/backup.ts";
+import type { Migration, MigrationName } from "dalbo-store-interface";
 import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
@@ -38,6 +38,8 @@ export interface MigrateSaid {
         readonly backups: Backups;
         /** A whole backup a stopped run left: the store as it was before, the one to keep. */
         readonly before: BackupPath | null;
+        /** The backup its old rows were taken from, where a stopped run left SQLite's file past its config (slice-062, Design 6). */
+        readonly rowsFrom: Backup | null;
         /** The repo's name, as its backups are named. */
         readonly repo: Place["repo"];
       };
@@ -53,6 +55,18 @@ export interface Under {
   readonly entry: StoreConfig["stores"][number];
 }
 
+/** The config with `entry` alone at `version`: SQLite's, put to an old file's own before anything else (slice-062, Design 5). */
+export const atVersion = (
+  config: StoreConfig,
+  entry: StoreEntry,
+  version: Migration,
+): StoreConfig => ({
+  ...config,
+  stores: config.stores.map((each) =>
+    each.id === entry.id && each.type !== "parity" ? { ...each, version } : each,
+  ),
+});
+
 /**
  * The config with `entry` at this dalbo's newest migration, and the repo's name as it is now, since a
  * repo may be renamed (V38): written last (Design 2, its 6). One made for no repo stays so.
@@ -64,12 +78,7 @@ export const broughtUp = (
 ): StoreConfig => {
   const newest = ctx.facts.known.at(-1);
   return {
-    ...config,
+    ...(newest === undefined ? config : atVersion(config, entry, newest)),
     repo: config.repo === null ? null : { ...config.repo, name: place.repo },
-    stores: config.stores.map((each) =>
-      each.id === entry.id && each.type !== "parity" && newest !== undefined
-        ? { ...each, version: newest }
-        : each,
-    ),
   };
 };

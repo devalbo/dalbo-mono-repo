@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { listOnceIn, storeWithList } from "#shared-test/index.ts";
-import { holdingStore } from "#tests/helpers/busyStores.ts";
+import { churningStore, holdingStore } from "#tests/helpers/busyStores.ts";
 import { fileOfFour, LISTS } from "#tests/helpers/listed.ts";
 import { unmadeFile } from "#tests/helpers/madeFile.ts";
 
@@ -47,6 +47,25 @@ describe("a file's list, found", () => {
     expect(listOnceIn(empty)).toStrictEqual({ is: "none" });
     expect(readFileSync(empty, "utf8")).toBe("");
     expect(listOnceIn(unlisted)).toStrictEqual({ is: "none" });
+  });
+});
+
+describe("a file that others use all the while", () => {
+  it("has its whole list, each time, beside one that writes, checkpoints, closes and opens without pause", async () => {
+    // Arrange
+    const file = unmadeFile();
+    const churning = await churningStore(file, LISTS.five);
+    const found = new Set<ReturnType<typeof JSON.stringify>>();
+    const until = Date.now() + 1000;
+
+    // Act
+    while (Date.now() < until) {
+      found.add(JSON.stringify(listOnceIn(file)));
+    }
+    await churning.release();
+
+    // Assert
+    expect([...found]).toStrictEqual([JSON.stringify(FIVE)]);
   });
 });
 

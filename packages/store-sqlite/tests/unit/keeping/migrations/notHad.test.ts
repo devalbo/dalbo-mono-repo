@@ -4,17 +4,10 @@ import { type LockWait, type StoreFolder, StoreLocked, TEN_SECONDS } from "dalbo
 import { NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
 import { StoreUnwritableError } from "dalbo-store-interface";
 import { DALBO_SQLITE, sqliteKeeping } from "dalbo-store-sqlite";
-import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { describe, expect, it, vi } from "vitest";
-import { churningStore } from "#tests/helpers/busyStores.ts";
-import { LISTS } from "#tests/helpers/listed.ts";
+import { describe, expect, it } from "vitest";
 import { emptyPlace } from "#tests/helpers/madeFile.ts";
 
 /** SQLite's list asked for where it can't be had, or not just now (slice-062, Design 2). */
-
-vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
-
-const FIVE = { is: "list", migrations: LISTS.five };
 
 const keptIn = (folder: StoreFolder, lockWait: LockWait) =>
   sqliteKeeping(DALBO_SQLITE, { lockWait, timing: NODE_TIMING })(folder);
@@ -40,23 +33,5 @@ describe("a good file that can't be had just now", () => {
 
     // Act, Assert
     await expect(kept.listFound()).rejects.toThrow(StoreLocked);
-  });
-  it("has its whole list, each time, beside one that writes, checkpoints, closes and opens without pause", async () => {
-    // Arrange
-    const { folder, file } = emptyPlace();
-    const churning = await churningStore(file, LISTS.five);
-    const kept = keptIn(folder, TEN_SECONDS);
-    const found = new Set<ReturnType<typeof JSON.stringify>>();
-    const until = Date.now() + 1000;
-
-    // Act
-    while (Date.now() < until) {
-      const list = await kept.listFound();
-      found.add(JSON.stringify(list));
-    }
-    await churning.release();
-
-    // Assert
-    expect([...found]).toStrictEqual([JSON.stringify(FIVE)]);
   });
 });

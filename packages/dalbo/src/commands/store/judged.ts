@@ -10,11 +10,13 @@ import {
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import {
+  backupWords,
   configInvalid,
   NEWER_ADVICE,
   notSetUp,
   olderUnreleased,
   refusalFor,
+  storesOf,
   unknownWords,
   wrongRepo,
 } from "./refusals.ts";
@@ -30,11 +32,14 @@ import {
 } from "#src/facts/layout/version.ts";
 import type { StoreMovedOnOf } from "#src/commits/checkpoint.contract.ts";
 import type { StillCurrent } from "dalbo-store-json";
+import { noStoreRefusal } from "#src/commands/signed/setAside.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import {
   type HeldStore,
   type RepoId,
   STORE_FILES,
+  type FilePath,
+  filePathSchema,
   type StoreFolder,
   type StoreType,
   type Repo,
@@ -142,6 +147,15 @@ const newestOf = async (
   );
 };
 
+/** What SQLite keeps beside its file, each that's there: a `-wal` left is written over whatever file has the name next (slice-033d2). */
+const besideIn = async (ctx: Context, folder: StoreFolder): Promise<readonly FilePath[]> => {
+  const files = ["-wal", "-shm"].map((end) =>
+    filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}${end}`),
+  );
+  const there = await Promise.all(files.map((file) => ctx.files.exists(file)));
+  return files.filter((_file, at) => there[at] === true);
+};
+
 /**
  * A verdict but current refused: a lost or unreadable store's naming the newest backup; an older
  * shared store's, found by an unreleased dalbo, saying so (Design 4).
@@ -161,9 +175,13 @@ export const refused = async (
   if (version.is === "missing") {
     return refusalFor(version, config, where, await newestOf(ctx, where, config, version.stores));
   }
-  return version.is === "unreadable"
-    ? refusalFor(version, config, where, await newestOf(ctx, where, config, [version.store]))
-    : refusalFor(version, config, where);
+  if (version.is !== "unreadable" && version.is !== "not-dalbos")
+    return refusalFor(version, config, where);
+  const isOnly = storesOf(config).length === 1;
+  return noStoreRefusal(version, where, {
+    beside: await besideIn(ctx, where.folder),
+    onlyStore: isOnly ? backupWords(await newestOf(ctx, where, config, [version.store])) : null,
+  });
 };
 
 /** How `facts copy` finds the folder: one store, nothing to copy between; or several, any lost named. */

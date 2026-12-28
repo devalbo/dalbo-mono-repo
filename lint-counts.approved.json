@@ -588,7 +588,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 50,
+      "most": 22,
       "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
@@ -866,7 +866,7 @@
       "rule": "eslint/max-params",
       "package": "packages/store-sqlite",
       "part": "src",
-      "most": 11
+      "most": 10
     },
     {
       "rule": "eslint/max-params",
@@ -2048,7 +2048,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 34
+      "most": 33
     },
     {
       "rule": "vitest/prefer-strict-equal",

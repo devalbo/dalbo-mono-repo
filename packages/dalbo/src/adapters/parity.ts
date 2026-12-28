@@ -19,10 +19,18 @@ export const parityOver = (facts: Facts): Facts => ({
     const { holds } = judged;
     // One that fails to open closes those opened before it, in the reverse of opening (slice-033).
     await using opened = new AsyncDisposableStack();
-    // The JSON store first: the one whose opening can be refused, a journal replayed as it opens.
-    const json = holds.includes(JSONL_FS) ? opened.use(await facts.openJson(judged, choice)) : null;
+    // SQLite first: opening the JSON store replays a stopped write's journal, and Evolu's brings its tables up, so a dalbo that
+    // its list refuses would have written already (slice-062, Design 3).
     const sqlite = holds.includes("sqlite")
       ? opened.use(await facts.openSqlite(judged, choice.author))
+      : null;
+    // Asked under the folder's lock, before a journal is replayed: the config, then the list of the file that's open (Design 4).
+    const stillCurrent = async (): Promise<void> => {
+      await choice.stillCurrent();
+      await sqlite?.stillItsList();
+    };
+    const json = holds.includes(JSONL_FS)
+      ? opened.use(await facts.openJson(judged, { ...choice, stillCurrent }))
       : null;
     const evolu = holds.includes("evolu")
       ? opened.use(await facts.openEvolu(judged, choice))

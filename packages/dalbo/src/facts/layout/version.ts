@@ -1,8 +1,11 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { z } from "zod";
 import type { JsonRoot } from "dalbo-store-json";
-import { type Migration, type MigrationName } from "dalbo-store-interface";
-import type { StoreProblem } from "dalbo-store-interface";
+import type {
+  ListDiffers,
+  Migration,
+  MigrationName,
+  StoreProblem,
+  StoreSaid,
+} from "dalbo-store-interface";
 import {
   jsonRootOf,
   type StoreConfig,
@@ -17,7 +20,6 @@ import {
   type StoreFolder,
   type StoreType,
   JSONL_FS,
-  type FilePath,
 } from "dalbo-facts";
 
 /**
@@ -25,25 +27,13 @@ import {
  * 1). Pure: nothing of Node's or Evolu's (Design 5), so every case is a row of a table test.
  */
 
-/** Why SQLite couldn't read a store's file, in its words, and whether it was waited for. */
-export const sqliteWordsSchema = defaultBranded("SqliteWords", z.string().min(1)).schema();
-export type SqliteWords = Inferred<typeof sqliteWordsSchema>;
-
 /** Whether a store's files are there. */
 type Presence = "absent" | "there";
 
-/** What was read of a folder: the config, and whether each store is there, SQLite's own list. */
+/** What was read of a folder: the config, and whether each store is there. No store's opened to say so (slice-062, Design 1). */
 export interface StoreSeen {
   readonly config: ConfigRead;
-  readonly sqlite:
-    | "absent"
-    | {
-        readonly unreadable: SqliteWords;
-        readonly problem: StoreProblem;
-        /** What SQLite keeps beside it, each that's there. */
-        readonly beside: readonly FilePath[];
-      }
-    | { readonly migrations: readonly Migration[] };
+  readonly sqlite: Presence;
   readonly evolu: Presence;
   /** The JSON store's `<root>/store/`, at the root the config's `jsonl-fs` entry names (slice-003a3, part 4). */
   readonly [JSONL_FS]: Presence;
@@ -69,10 +59,11 @@ export type StoreVersion =
   | {
       readonly is: "unreadable";
       readonly store: StoreId;
-      readonly why: SqliteWords;
+      readonly why: StoreSaid;
       readonly problem: StoreProblem;
-      readonly beside: readonly FilePath[];
     }
+  // a file, and none of dalbo's lists in it: an empty one, or somebody else's
+  | { readonly is: "not-dalbos"; readonly store: StoreId }
   // a version, and no file
   | { readonly is: "missing"; readonly stores: readonly StoreId[] }
   // there, and not in the config
@@ -82,54 +73,55 @@ type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" | typeof J
 
 const same = (a: Migration, b: Migration): boolean => a.name === b.name && a.hash === b.hash;
 
-/** A store's list against dalbo's: a prefix is older, the whole is current, anything else diverged. */
-const listAgainst = (
+/** A store behind this dalbo, by the migrations it lacks. */
+const olderBy = (
   store: StoreId,
-  list: readonly Migration[],
-  known: readonly Migration[],
-): StoreVersion => {
-  const strange = list.find((migration, at) => {
-    const ours = known[at];
-    return ours === undefined || !same(migration, ours);
-  });
-  if (strange !== undefined) return { is: "diverged", unknown: { migration: strange.name } };
-  if (list.length === known.length) return { is: "current" };
-  const missing = known.slice(list.length).map((migration) => migration.name);
-  return { is: "older", why: [{ why: "migrations", store, missing }] };
-};
+  missing: readonly MigrationName[],
+): Extract<StoreVersion, { readonly is: "older" }> => ({
+  is: "older",
+  why: [{ why: "migrations", store, missing }],
+});
 
-/** Evolu's version is the config's claim (cl-rp1's 6a): where it is in dalbo's list. */
+/** A store's version is the config's claim, for all three alike (slice-062, Design 1): where it is in dalbo's list. */
 const claimAgainst = (
   store: StoreId,
   claim: Migration,
   known: readonly Migration[],
 ): StoreVersion => {
   const at = known.findIndex((migration) => same(migration, claim));
-  return at === -1
-    ? { is: "diverged", unknown: { migration: claim.name } }
-    : listAgainst(store, known.slice(0, at + 1), known);
+  if (at === -1) return { is: "diverged", unknown: { migration: claim.name } };
+  const missing = known.slice(at + 1).map(({ name }) => name);
+  return missing.length === 0 ? { is: "current" } : olderBy(store, missing);
 };
 
-const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion => {
-  // Evolu's and the JSON store's version are the config's claim (slice-003a3, cl-rp1's 3)
-  if (entry.type === "evolu" || entry.type === JSONL_FS) {
-    return seen[entry.type] === "absent"
-      ? { is: "missing", stores: [entry.id] }
-      : claimAgainst(entry.id, entry.version, known);
+/** A store whose own list, asked as it was opened, read or written, isn't this dalbo's (slice-062, Design 4). */
+export const versionFound = (
+  store: StoreId,
+  differs: ListDiffers,
+): Exclude<StoreVersion, { readonly is: "current" }> => {
+  switch (differs.is) {
+    case "older":
+      return olderBy(store, differs.missing);
+    case "diverged":
+      return { is: "diverged", unknown: { migration: differs.unknown } };
+    case "missing":
+      return differs.found === "none"
+        ? { is: "not-dalbos", store }
+        : { is: "missing", stores: [store] };
+    case "unreadable":
+      return { is: "unreadable", store, why: differs.why, problem: differs.problem };
   }
-  if (seen.sqlite === "absent") return { is: "missing", stores: [entry.id] };
-  if ("unreadable" in seen.sqlite) {
-    const { unreadable: why, problem, beside } = seen.sqlite;
-    return { is: "unreadable", store: entry.id, why, problem, beside };
-  }
-  return listAgainst(entry.id, seen.sqlite.migrations, known);
 };
+
+const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion =>
+  seen[entry.type] === "absent"
+    ? { is: "missing", stores: [entry.id] }
+    : claimAgainst(entry.id, entry.version, known);
 
 /** The worst first: what's said is the first of these a judged store is (Design 1). */
 const WORST: readonly StoreVersion["is"][] = [
   "wrong-repo",
   "diverged",
-  "unreadable",
   "unlisted",
   "older",
   "missing",

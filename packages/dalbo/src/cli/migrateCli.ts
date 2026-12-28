@@ -88,6 +88,12 @@ const printRead = (ctx: Context, store: MigrateSaid["store"], done: WasRead): ty
 
 /** What to know of the backups there are: one a stopped run left, one that's none, and a list once there are over three. */
 const warnOfBackups = (ctx: Context, store: MigrateSaid["store"], done: BroughtUp): void => {
+  if (done.rowsFrom !== null) {
+    printWarning(
+      ctx,
+      message`a run stopped partway had left it past its config: the older rows were taken from its backup of ${done.rowsFrom.time}, ${value(done.rowsFrom.path)}, the one to keep`,
+    );
+  }
   if (done.before !== null) {
     printWarning(
       ctx,

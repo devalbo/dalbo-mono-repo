@@ -3,6 +3,7 @@ import { StoreUnreadable } from "dalbo-store-json";
 import type { Context } from "#src/adapters/ports.ts";
 import { type CopyDone, copiedIn } from "./filling.ts";
 import { isStopped, stoppedRefusal } from "./stoppedRefusal.ts";
+import { listRefused } from "#src/commands/store/listRefused.ts";
 import { StoreMovedOn } from "#src/commands/store/judged.ts";
 import { logUnreadable, refusedBy, slowOrConfig } from "#src/commands/store/refusals.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
@@ -30,7 +31,7 @@ export const copyFacts = async (
   }
   const where = await whereOf(ctx, place.data);
   try {
-    return await copiedIn(ctx, place.data, where);
+    return await listRefused(ctx, where, () => copiedIn(ctx, place.data, where));
   } catch (thrown) {
     return refusedBy(thrown, (error) => {
       if (isStopped(error)) return toldOf(ctx, stoppedRefusal(error, place.data), place.data.me);

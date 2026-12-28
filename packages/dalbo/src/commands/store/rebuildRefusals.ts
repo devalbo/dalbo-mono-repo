@@ -133,7 +133,12 @@ export const storeChanged = (
 };
 
 /** A step of the migration, as a refusal names it: its own words, or a store's. */
-type MigrateStep = "backing up" | "the config" | "the JSON store's logs" | ShownWords;
+type MigrateStep =
+  | "backing up"
+  | "the backup a stopped run left"
+  | "the config"
+  | "the JSON store's logs"
+  | ShownWords;
 
 /**
  * A step of the migration failed, named, with the backup that holds the store as it was. A lock held
