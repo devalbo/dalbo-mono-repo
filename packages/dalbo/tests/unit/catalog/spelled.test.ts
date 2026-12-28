@@ -63,6 +63,8 @@ describe("a word of dalbo's that's git's too", () => {
 
     // Act, Assert
     expect(spelled("adapters/git/branchesAt.ts", code)).toStrictEqual([]);
-    expect(spelled("adapters/git/git.ts", code)).toStrictEqual(["adapters/git/git.ts spells --format"]);
+    expect(spelled("adapters/git/git.ts", code)).toStrictEqual([
+      "adapters/git/git.ts spells --format",
+    ]);
   });
 });
