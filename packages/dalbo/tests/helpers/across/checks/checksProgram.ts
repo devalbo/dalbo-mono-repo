@@ -15,7 +15,7 @@ import type { Exited } from "#src/commands/check/followed.ts";
 
 /** This repo's own program for its checks, run with a moon and a git that stand in (slice-003a4, Design 2). */
 
-const PROGRAM = join(import.meta.dirname, "../../../../../vitest-preset/bin/checks.ts");
+export const PROGRAM = join(import.meta.dirname, "../../../../../vitest-preset/bin/checks.ts");
 
 /** Every task it's given passes, in one package, but those of the check named in `fails`. */
 const MOON = `#!${process.execPath}
