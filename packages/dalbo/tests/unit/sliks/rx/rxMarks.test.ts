@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { SlikNumber } from "dalbo-facts";
 import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
 import { takeSliks } from "../../../../src/sliks/rx.ts";
 import { idOf } from "dalbo-facts/shared-test";
@@ -44,7 +45,7 @@ describe("sliks rx, a message written after the read (RX-06)", () => {
       slikText: "three",
     });
     const thirdId = idOf(third, "cl-rv1");
-    const shown: number[] = [];
+    const shown: SlikNumber[] = [];
     const ran = await takeSliks(fake.ctx, IN_REPO, READ, VK7, (taken) => {
       shown.push(...taken.map(({ page }) => page.number));
       fake.rows.sqlite.set(thirdId, { fact: third, author: agentSchema.parse("cl-rv1") });

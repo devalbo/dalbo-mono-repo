@@ -10,8 +10,8 @@ const RESPOND =
   '  respond: dalbo label cl-rv1/1 accepted | declined --reason "<why>" | questioned [--reason "<why>"]';
 
 /** cl-rv1's request to cl-vk7, its note to it, and a message to cl-albo1. */
-const sent = async (store: "sqlite" | "trio" = "sqlite", clanker?: string) => {
-  const fake = await txWorld(store, clanker);
+const sent = async (...world: Parameters<typeof txWorld>) => {
+  const fake = await txWorld(...world);
   await tx(fake, "please look\n\nat this", "--to", "cl-vk7", "--author", "cl-rv1");
   await tx(fake, "fyi", "--to", "cl-vk7", "--for-the-record", "--author", "cl-rv1");
   await tx(fake, "to albo", "--to", "cl-albo1", "--author", "cl-rv1");

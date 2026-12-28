@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Words } from "#tests/unit/sliks/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
@@ -7,7 +8,7 @@ import { rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
  * owed, a line each, oldest first, with its response.
  */
 
-const owed = async (...words: readonly string[]) => {
+const owed = async (...words: Words) => {
   const fake = await txWorld("sqlite", "cl-vk7");
   await tx(fake, "please look", "--to", "cl-vk7", "--author", "cl-rv1");
   await tx(fake, "and this", "--to", "cl-vk7", "--author", "cl-rv1");

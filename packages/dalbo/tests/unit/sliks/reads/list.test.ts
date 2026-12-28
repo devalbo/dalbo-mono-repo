@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Words } from "#tests/unit/sliks/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
@@ -10,7 +11,7 @@ import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 const T = "Jan 1 00:00:00 UTC";
 
-const sliks = (fake: Fake, ...words: readonly string[]) => cli(fake, "sliks", ...words);
+const sliks = (fake: Fake, ...words: Words) => cli(fake, "sliks", ...words);
 
 /** Three messages: a request answered, a group message superseded, and a note to nobody. */
 const world = async (): Promise<Fake> => {
@@ -65,7 +66,7 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
 describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
   it("--from, --to, --unseen and --owed narrowing", async () => {
     const fake = await world();
-    const firsts = async (...words: readonly string[]) =>
+    const firsts = async (...words: Words) =>
       ((await sliks(fake, ...words)).printed[0] ?? "")
         .split("\n")
         .filter((line) => !line.startsWith("    "))

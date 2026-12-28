@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { SlikNumber } from "dalbo-facts";
 import { type FactId, factOfSchema, FACTS, agentSchema } from "dalbo-facts";
 import { pollFor } from "../../../../src/poll/poll.ts";
 import { cli } from "../../../helpers/cli.ts";
@@ -44,7 +45,7 @@ describe("poll, a message written while it shows (RX-06)", () => {
     const fake = await txWorld();
     await tx(fake, "one", "--to", "cl-vk7", "--author", "cl-rv1");
     await tx(fake, "two", "--to", "cl-vk7", "--author", "cl-rv1");
-    const shown: number[] = [];
+    const shown: SlikNumber[] = [];
     let thirdId: FactId | null = null;
     const ran = await pollFor(fake.ctx, IN_REPO, READ, { agent: VK7, check: false }, (polled) => {
       shown.push(...polled.fresh.map(({ page }) => page.number));

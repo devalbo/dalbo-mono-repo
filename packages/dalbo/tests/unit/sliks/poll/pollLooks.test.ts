@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { KINDS, agentSchema } from "dalbo-facts";
+import { keptRun } from "#tests/unit/sliks/keptRun.ts";
+import type { Words } from "#tests/unit/sliks/words.ts";
 import { POLL_LOOKS } from "../../../../src/poll/pollWords.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
-import { rawRowOf } from "dalbo-facts/shared-test";
 import { rowsOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
@@ -13,9 +13,12 @@ import { rowsOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
  */
 
 /** The same fake, its rows and files, its clock at `ms`. */
-const at = (fake: Fake, ms: number): Fake => ({ ...fake, ctx: { ...fake.ctx, now: () => ms } });
+const at = (fake: Fake, ms: ReturnType<Fake["ctx"]["now"]>): Fake => ({
+  ...fake,
+  ctx: { ...fake.ctx, now: () => ms },
+});
 
-const poll = (fake: Fake, ...words: readonly string[]) => cli(fake, "poll", ...words);
+const poll = (fake: Fake, ...words: Words) => cli(fake, "poll", ...words);
 
 /** cl-vk7's request to cl-rv1, which cl-rv1 takes in at 1 s; the clock then at 2 s. */
 const seenByRv1 = async () => {
@@ -52,19 +55,6 @@ describe("poll --check (POLL-09)", () => {
   });
 });
 
-/** A kept `poll` run, typed as `typed`. */
-const ran = (typed: string) => ({
-  author: agentSchema.parse("cl-vk7"),
-  ran: KINDS.commandRan.parse(
-    rawRowOf("commandRan", {
-      commandName: "poll",
-      commandTyped: typed,
-      commandOutcome: "done",
-      startedAt: "2026-12-21T00:00:00.000Z",
-    }),
-  ),
-});
-
 describe("a poll read back as a look", () => {
   it.each([
     ["dalbo poll cl-vk7", "cl-vk7"],
@@ -73,6 +63,6 @@ describe("a poll read back as a look", () => {
     ["dalbo poll cl-vk7 --no-such-word", null],
     ["dalbo poll", null],
   ])("%s: %s (POLL-10: words that don't read back, none)", (typed, agent) => {
-    expect(POLL_LOOKS(ran(typed))).toBe(agent);
+    expect(POLL_LOOKS(keptRun("cl-vk7", "poll", typed))).toBe(agent);
   });
 });

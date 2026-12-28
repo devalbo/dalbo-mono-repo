@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { Words } from "#tests/unit/sliks/words.ts";
+import type { z } from "zod";
+import type { agentSchema, slikNumberSchema } from "dalbo-facts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { countOf, ROOT, tx, txWorld } from "../../../helpers/across/txWorld.ts";
@@ -12,7 +15,7 @@ import { countOf, ROOT, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 const BOXES = `${ROOT}/sliks/messages`;
 
 /** Each read, as cl-vk7 runs it for itself. */
-const READS: readonly (readonly string[])[] = [
+const READS: readonly Words[] = [
   ["sliks", "rx", "cl-vk7"],
   ["sliks", "owed", "cl-vk7"],
   ["sliks", "receipts", "cl-vk7"],
@@ -31,7 +34,7 @@ const sentWorld = async (): Promise<Fake> => {
   return fake;
 };
 
-const refusal = (agent: string, n: number) =>
+const refusal = (agent: z.input<typeof agentSchema>, n: z.input<typeof slikNumberSchema>) =>
   `dalbo: BOX_NOT_IMPORTED: ${agent}'s box holds msg-${String(n)}.md, and the store has no row for it\n  its messages are imported first (slice-012f)`;
 
 describe("the reads refuse a box not imported (IMP-01)", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Word, Words } from "#tests/unit/sliks/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
@@ -7,7 +8,7 @@ import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
  * `DALBO_CLANKER`, another's name; each exit 2, nothing marked.
  */
 
-const REFUSED: readonly (readonly [string, string | undefined, readonly string[], string])[] = [
+const REFUSED: readonly (readonly [Word, Word | undefined, Words, Word])[] = [
   [
     "neither an agent nor --self",
     "cl-vk7",

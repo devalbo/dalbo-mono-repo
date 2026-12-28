@@ -13,7 +13,10 @@ import { rowsOf, txWorld } from "../../../helpers/across/txWorld.ts";
  */
 
 /** The same fake, its rows and files, its clock at `ms`. */
-const at = (fake: Fake, ms: number): Fake => ({ ...fake, ctx: { ...fake.ctx, now: () => ms } });
+const at = (fake: Fake, ms: ReturnType<Fake["ctx"]["now"]>): Fake => ({
+  ...fake,
+  ctx: { ...fake.ctx, now: () => ms },
+});
 
 /** devalbo adds slice-001, gives it to cl-vk7 at 1 s, and sets it building with a note at 2 s. */
 const given = async () => {

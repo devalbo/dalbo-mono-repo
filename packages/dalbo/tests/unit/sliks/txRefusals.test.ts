@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Word, Words } from "./words.ts";
 import { countOf, ROOT, tx, txWorld } from "../../helpers/across/txWorld.ts";
 
 /**
@@ -7,13 +8,13 @@ import { countOf, ROOT, tx, txWorld } from "../../helpers/across/txWorld.ts";
  */
 
 /** A world with cl-rv1's msg 1 to cl-vk7 in it, written as cl-rv1. */
-const withTheirs = async (store: "sqlite" | "trio" = "sqlite") => {
+const withTheirs = async (store: Parameters<typeof txWorld>[0]) => {
   const fake = await txWorld(store);
   await tx(fake, "theirs", "--to", "cl-vk7", "--author", "cl-rv1");
   return fake;
 };
 
-const refusedWith = async (fake: Awaited<ReturnType<typeof txWorld>>, ...words: string[]) => {
+const refusedWith = async (fake: Awaited<ReturnType<typeof txWorld>>, ...words: Words) => {
   const before = countOf(fake);
   const ran = await tx(fake, ...words);
   expect(countOf(fake)).toBe(before);
@@ -21,7 +22,7 @@ const refusedWith = async (fake: Awaited<ReturnType<typeof txWorld>>, ...words: 
 };
 
 /** Each refusal: its case, the words, and what it says first (contract, 1 to 6). */
-const REFUSALS: readonly (readonly [string, readonly string[], string])[] = [
+const REFUSALS: readonly (readonly [Word, Words, Word])[] = [
   ["no text", ["--to", "cl-rv1"], "dalbo: TEXT_REQUIRED: no text: give it, or --file"],
   ["a blank text", ["  \n", "--to", "cl-rv1"], "dalbo: TEXT_REQUIRED: no text: give it, or --file"],
   [
@@ -68,7 +69,7 @@ const REFUSALS: readonly (readonly [string, readonly string[], string])[] = [
 
 describe("each refusal alone, nothing written (TX-04)", () => {
   it.each(REFUSALS)("%s", async (_name, words, said) => {
-    const ran = await refusedWith(await withTheirs(), ...words);
+    const ran = await refusedWith(await withTheirs("sqlite"), ...words);
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n").startsWith(said)).toBe(true);
   });
@@ -117,7 +118,7 @@ describe("the first refusal of the order alone (TX-10)", () => {
   it("names the earlier of two faults, every pair in order", async () => {
     const fake = await withTheirs("trio");
     fake.files.set(`${ROOT}/sliks/messages/by-cl-vk7/msg-7.md`, "old");
-    const firstOf = async (...words: string[]) =>
+    const firstOf = async (...words: Words) =>
       (await refusedWith(fake, ...words)).printed[0]?.split(":")[1]?.trim();
     expect(await firstOf("--to", "cl-vk7")).toBe("TEXT_REQUIRED");
     expect(await firstOf("hi", "--to", "cl-vk7", "--re", "x/1")).toBe("TX_TO_SELF");

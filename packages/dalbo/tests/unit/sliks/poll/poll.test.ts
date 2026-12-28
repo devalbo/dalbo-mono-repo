@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Words } from "#tests/unit/sliks/words.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { countOf, rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
@@ -8,7 +9,7 @@ import { countOf, rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts
  * headings, a blank line between blocks, the new messages marked seen; with nothing to do, one line.
  */
 
-const poll = (fake: Fake, ...words: readonly string[]) => cli(fake, "poll", ...words);
+const poll = (fake: Fake, ...words: Words) => cli(fake, "poll", ...words);
 
 /** cl-rv1's request to cl-vk7, cl-vk7 started as itself. */
 const asked = async () => {
