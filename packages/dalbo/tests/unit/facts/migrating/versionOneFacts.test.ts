@@ -21,11 +21,13 @@ describe("the slice facts", () => {
   };
 
   it("reads a slice and a change to one, field for field, as the archive's dalbo wrote them", () => {
+    // Act, Assert
     expect(V1_FACTS.slice.parse(slice)).toEqual(slice);
     expect(V1_FACTS.sliceUpdate.parse(update)).toEqual(update);
   });
 
   it("refuses a field it doesn't know, and a state that isn't one", () => {
+    // Act, Assert
     expect(V1_FACTS.slice.safeParse({ ...slice, extra: "x" }).success).toBe(false);
     expect(V1_FACTS.sliceUpdate.safeParse({ ...update, state: "done" }).success).toBe(false);
   });
@@ -33,6 +35,7 @@ describe("the slice facts", () => {
 
 describe("a slice's start", () => {
   it("reads a slice's start, and refuses one whose branch or hash isn't one", () => {
+    // Arrange
     const started = {
       repo: "dalbo-mono-repo",
       slice: "slice-003",
@@ -43,6 +46,8 @@ describe("a slice's start", () => {
       from: "/tmp/plans/some.md",
       at: "2026-12-06T12:00:00.000Z",
     };
+
+    // Act, Assert
     expect(V1_FACTS.sliceStarted.parse(started)).toEqual(started);
     expect(planSourceSchema.safeParse("").success).toBe(false);
     for (const bad of [

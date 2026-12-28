@@ -23,14 +23,14 @@ import { StoppingProvider } from "./stoppingProvider.ts";
 /** What a store's own files say, standing for SQLite's contents: the old store or the new. */
 type Mark = "old" | "new";
 
-const SQLITE_FILES = [STORE_FILES.sqlite, `${STORE_FILES.sqlite}-wal`] as const;
+const SQLITE_FILES = [STORE_FILES.sqlite, `${STORE_FILES.sqlite}-wal`];
 const EVOLU_SECRET = join(STORE_FILES.evolu, "authors", "devalbo.secret");
 
 /** A store's files written in `at`, each marked: both stores', or `only` one's. */
 const storesIn = (
   at: Parameters<typeof join>[0],
   mark: Mark,
-  only: "sqlite" | "evolu" | null = null,
+  only: "sqlite" | "evolu" | null,
 ): void => {
   mkdirSync(join(at, STORE_FILES.evolu, "authors"), { recursive: true });
   if (only !== "evolu") for (const name of SQLITE_FILES) writeFileSync(join(at, name), mark);
@@ -49,7 +49,7 @@ export const treeOf = (): Tree => {
   const mount = create(provider);
   mount.mount();
   const folder = storeFolderSchema.parse(join(mount.mountPoint, "home", "store"));
-  storesIn(folder, "old");
+  storesIn(folder, "old", null);
   writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("parity", FAKE_REPO)));
   return { mount, provider, folder };
 };

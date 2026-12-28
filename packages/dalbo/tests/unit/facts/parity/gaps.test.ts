@@ -16,10 +16,12 @@ const A = agentSchema.parse("agent-a");
 const B = agentSchema.parse("agent-b");
 
 /** A row of an id, told apart by its letter, as `author`'s. */
-const row = (letter: string, author: Agent | null = A) => ({
+const rowBy = (letter: "a" | "b" | "c", author: Agent | null) => ({
   id: factIdSchema.parse(letter.repeat(22)),
   author,
 });
+/** A row as agent-a's. */
+const row = (letter: Parameters<typeof rowBy>[0]) => rowBy(letter, A);
 type Row = { readonly id: FactId; readonly author: Agent | null };
 
 const lists = (
@@ -38,11 +40,13 @@ const said = (given: readonly ListedIn<Row>[]) =>
 
 describe("gapsIn", () => {
   it("is none when the three hold the same, or nothing", () => {
+    // Act, Assert
     expect(said(lists([row("a")], [row("a")], [row("a")]))).toEqual([]);
     expect(said(lists([], [], []))).toEqual([]);
   });
 
   it("names each store a fact is missing from, whichever holds it", () => {
+    // Act, Assert
     expect(said(lists([row("a"), row("b")], [row("a"), row("c")], [row("a")]))).toEqual([
       "b evolu",
       "b jsonl-fs",
@@ -52,13 +56,19 @@ describe("gapsIn", () => {
   });
 
   it("compares authors store by store, Evolu agreeing with either of two it holds a fact under", () => {
-    const both = [row("a", A), row("a", B)];
-    expect(said(lists([row("a", B)], both, [row("a", A)]))).toEqual(["a neither"]);
-    expect(said(lists([row("a", B)], both, [row("a", B)]))).toEqual([]);
+    // Arrange
+    const both = [rowBy("a", A), rowBy("a", B)];
+
+    // Act, Assert
+    expect(said(lists([rowBy("a", B)], both, [rowBy("a", A)]))).toEqual(["a neither"]);
+    expect(said(lists([rowBy("a", B)], both, [rowBy("a", B)]))).toEqual([]);
   });
 
   it("names the two stores that hold a fact under different authors, and whose each says it is", () => {
-    const [gap, ...rest] = gapsIn(TYPE, lists([row("a")], [row("a")], [row("a", null)]));
+    // Act
+    const [gap, ...rest] = gapsIn(TYPE, lists([row("a")], [row("a")], [rowBy("a", null)]));
+
+    // Assert
     expect(rest).toEqual([]);
     expect(gap).toMatchObject({
       missingFrom: "neither",
