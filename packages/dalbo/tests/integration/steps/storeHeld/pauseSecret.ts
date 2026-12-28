@@ -3,6 +3,7 @@
  * between the two for the first file whose path has `TEST_PAUSED_ON`, till `TEST_PAUSED_GO` is there. `TEST_PAUSED_AT`
  * says it's held. With `TEST_PAUSED_WHEN` as `written` it's held once it's written whole (namedSteps.ts): a command that has a
  * lock, and has left its note of it (slice-033d1). As `never` it waits there for what never comes, so Node ends it (slice-033d).
+ * As `looked` nothing is held: `TEST_PAUSED_AT` is there once such a file is first read, as a command that waits for a lock looks at who has it.
  */
 import { existsSync, writeFileSync } from "node:fs";
 import fsp from "node:fs/promises";
@@ -14,7 +15,7 @@ const { TEST_PAUSED_WHEN: when } = process.env;
 const written = fsp.writeFile;
 const pausing: typeof fsp.writeFile = async (path, data, options) => {
   const named = typeof path === "string" && path.includes(on ?? "");
-  if (!named || at === undefined || go === undefined || existsSync(at)) {
+  if (!named || at === undefined || go === undefined || when === "looked" || existsSync(at)) {
     await written(path, data, options);
     return;
   }
@@ -38,4 +39,15 @@ const pausing: typeof fsp.writeFile = async (path, data, options) => {
   await file.close();
 };
 fsp.writeFile = pausing;
+if (when === "looked") {
+  fsp.readFile = new Proxy(fsp.readFile, {
+    apply: (read, self, args: Parameters<typeof fsp.readFile>) => {
+      const [path] = args;
+      if (at !== undefined && typeof path === "string" && path.includes(on ?? "")) {
+        writeFileSync(at, path);
+      }
+      return Reflect.apply(read, self, args);
+    },
+  });
+}
 syncBuiltinESMExports();

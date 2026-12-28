@@ -3,7 +3,6 @@ import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { setTimeout as sleep } from "node:timers/promises";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { NO_REPO_ID } from "#src/commands/storeAccess.ts";
@@ -34,7 +33,7 @@ import { killedWithOpen, sqliteHeld } from "#tests/helpers/locks/otherProcess.ts
 import { storeOf } from "#tests/helpers/realDalbo.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { heldBy, letGo } from "./holders.ts";
+import { heldBy, letGo, letGoLater } from "./holders.ts";
 
 /**
  * slice-033's scenarios about a lock another dalbo holds (its contract, cases 1 to 3, 13, 17, 18 and 21):
@@ -83,13 +82,12 @@ When("the other dalbo lets go", async (world: Scenario) => {
   await letGo(world);
 });
 
-// Two seconds is the time it's held for, not a time to be ready in: a slow machine only waits longer.
+// Held two seconds from when the command is started. A slow one may begin after that and never wait: where its wait is what's tested, the step is namedSteps.ts's.
 When(
   /^I run "(.*)" and the other dalbo lets go 2 s later$/u,
   reading(wordsOf([commandSchema]), async (world, command) => {
     const running = world.runAsAsked(command);
-    await sleep(2000);
-    await letGo(world);
+    await letGoLater(world);
     await running;
   }),
 );
