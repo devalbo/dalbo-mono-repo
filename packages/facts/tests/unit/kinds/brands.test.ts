@@ -11,7 +11,6 @@ import {
   docLocationSchema,
   durationMsSchema,
   errorFreeTextSchema,
-  labelSchema,
   machineNameSchema,
   measureValueSchema,
   mergeMessageFreeTextSchema,
@@ -23,13 +22,13 @@ import {
   sliceNameSchema,
   slikFreeTextSchema,
   slikNumberSchema,
-  stageNameSchema,
   stillOpenFreeTextSchema,
   targetsFreeTextSchema,
   timestampSchema,
   tokenCountSchema,
   worktreeNameSchema,
 } from "#src/kinds/brands.ts";
+import { labelSchema, stageNameSchema } from "#src/repoLists/listWords.ts";
 import { joined } from "#shared-test/rows/parts.ts";
 import { type MostCharacters, mostOf } from "#src/basics/textMost.ts";
 

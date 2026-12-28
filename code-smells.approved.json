@@ -22,7 +22,7 @@
       "package": "packages/brands",
       "part": "src",
       "smell": "unknown",
-      "most": 11
+      "most": 1
     },
     {
       "package": "packages/brands",
@@ -149,7 +149,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 102,
+      "most": 94,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -161,92 +161,19 @@
     {
       "package": "packages/facts",
       "part": "src",
-      "smell": "as-const",
-      "most": 23
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
       "smell": "hand-narrowing",
       "most": 2
     },
     {
       "package": "packages/facts",
       "part": "src",
-      "smell": "let",
-      "most": 2
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
-      "smell": "loose-shape",
-      "most": 7
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
-      "smell": "near-file-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
-      "smell": "satisfies",
-      "most": 3
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
-      "smell": "stray-re-export",
-      "most": 1
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
       "smell": "unknown",
-      "most": 16
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
-      "smell": "as-const",
-      "most": 12
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
-      "smell": "let",
       "most": 6
     },
     {
       "package": "packages/facts",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 13
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
-      "smell": "near-file-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
-      "smell": "no-aaa",
-      "most": 35
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
-      "smell": "unknown",
-      "most": 18,
-      "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
-      "smell": "untyped-argument",
       "most": 1
     },
     {

@@ -1,4 +1,5 @@
-import { FACTS, type DalboFacts, type FactOf } from "#src/schema.ts";
+import type { FieldValue } from "#src/basics/fieldValue.ts";
+import { FACTS, type DalboFacts, type FactOf, type FactType } from "#src/schema.ts";
 import { repoIdSchema } from "#src/stores/storeWhere.ts";
 import { type Commit, commitSchema } from "#src/kinds/brands.ts";
 
@@ -16,11 +17,16 @@ export const REPO_ID = repoIdSchema.parse(ROOT_COMMIT.slice(0, 12));
 /** What a row about slice-001 in the fake repo holds. */
 const OF_SLICE_001 = { repoId: REPO_ID, sliceId: "slice-001" };
 
+/** What a test gives in place of a kind's own fields, before the kind's schema reads it. */
+type Changes<T extends FactType<DalboFacts>> = Partial<
+  Readonly<Record<keyof FactOf<DalboFacts, T>, FieldValue | undefined>>
+>;
+
 /** A slice as `slice add` writes it. */
 export const sliceAddedFact = (
-  fields: Partial<Record<keyof FactOf<DalboFacts, "sliceAdded">, unknown>> = {},
-) => ({
-  type: "sliceAdded" as const,
+  fields: Changes<"sliceAdded"> = {},
+): FactOf<DalboFacts, "sliceAdded"> => ({
+  type: "sliceAdded",
   ...FACTS.sliceAdded.parse({
     ...OF_SLICE_001,
     sliceName: "promote the minimum from the archive",
@@ -32,9 +38,9 @@ export const sliceAddedFact = (
 
 /** A slice's state as `slice set --state` writes it. */
 export const stateSetFact = (
-  fields: Partial<Record<keyof FactOf<DalboFacts, "sliceStateSet">, unknown>> = {},
-) => ({
-  type: "sliceStateSet" as const,
+  fields: Changes<"sliceStateSet"> = {},
+): FactOf<DalboFacts, "sliceStateSet"> => ({
+  type: "sliceStateSet",
   ...FACTS.sliceStateSet.parse({
     ...OF_SLICE_001,
     sliceState: "building",
@@ -48,9 +54,9 @@ export const stateSetFact = (
 
 /** A slice's owner as `slice assign` or `slice set --owner` writes it. */
 export const ownerSetFact = (
-  fields: Partial<Record<keyof FactOf<DalboFacts, "sliceOwnerSet">, unknown>> = {},
-) => ({
-  type: "sliceOwnerSet" as const,
+  fields: Changes<"sliceOwnerSet"> = {},
+): FactOf<DalboFacts, "sliceOwnerSet"> => ({
+  type: "sliceOwnerSet",
   ...FACTS.sliceOwnerSet.parse({
     ...OF_SLICE_001,
     sliceOwner: "clanker-d-albo-1",
@@ -62,9 +68,9 @@ export const ownerSetFact = (
 
 /** A slice started as `slice start` writes it. */
 export const sliceStartedOnBranchFact = (
-  fields: Partial<Record<keyof FactOf<DalboFacts, "sliceStartedOnBranch">, unknown>> = {},
-) => ({
-  type: "sliceStartedOnBranch" as const,
+  fields: Changes<"sliceStartedOnBranch"> = {},
+): FactOf<DalboFacts, "sliceStartedOnBranch"> => ({
+  type: "sliceStartedOnBranch",
   ...FACTS.sliceStartedOnBranch.parse({
     ...OF_SLICE_001,
     sliceBranchName: "slice-001-promote-the-minimum",

@@ -16,10 +16,8 @@ type GivenAddress = z.input<z.ZodURL>;
  * An address as the URL standard writes it (`ws://localhost:4499` as `ws://localhost:4499/`); one
  * that isn't a URL as it is, left to the URL's own refusal.
  */
-const writtenOf = (address: unknown): GivenAddress => {
-  const given = String(address);
-  return URL.canParse(given) ? new URL(given).href : given;
-};
+const writtenOf = (address: GivenAddress): GivenAddress =>
+  URL.canParse(address) ? new URL(address).href : address;
 
 /** What Evolu refuses in an address the standard writes: a user, a password, a fragment, port 0. */
 const isRelayable = (address: GivenAddress): boolean => {
@@ -43,7 +41,7 @@ export const relayAddressSchema = defaultBranded(
       abort: true,
     })
     .refine((address) => writtenOf(address) === address, {
-      error: (issue) => `give it as the URL standard writes it: ${writtenOf(issue.input)}`,
+      error: (issue) => `give it as the URL standard writes it: ${writtenOf(String(issue.input))}`,
     }),
 ).schema();
 export type RelayAddress = Inferred<typeof relayAddressSchema>;

@@ -11,10 +11,9 @@ import {
   planSourceSchema,
   sliceIdSchema,
   sliceNameSchema,
-  sliceStateWordSchema,
   timestampSchema,
-  workflowNameSchema,
 } from "./brands.ts";
+import { sliceStateWordSchema, workflowNameSchema } from "#src/repoLists/listWords.ts";
 import { stateReasonSchema } from "./lists.ts";
 import { bothOrNeither } from "./rules.ts";
 
@@ -64,4 +63,4 @@ export const SLICE_KINDS = {
     ...OF_A_SLICE,
     mergedInBranchName: branchNameSchema,
   }),
-} as const;
+};

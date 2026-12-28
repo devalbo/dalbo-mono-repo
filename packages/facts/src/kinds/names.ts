@@ -14,4 +14,4 @@ export const NAME_KINDS = {
     agentName: agentNameSchema,
     agentKind: agentKindSchema,
   }),
-} as const;
+};

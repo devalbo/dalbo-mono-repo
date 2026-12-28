@@ -1,7 +1,8 @@
+import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { enumLiteralSchema } from "#src/basics/enumLiteral.ts";
-import { brandNameSchema } from "#src/kinds/lists.ts";
-import { type FactSchema, type FieldName, fieldNameSchema, type FieldValue } from "./schema.ts";
+import { brandNameSchema } from "#src/repoLists/repoLists.ts";
+import { enumLiteralSchema, type FieldValue } from "#src/basics/fieldValue.ts";
+import { type FactSchema, type FieldName, fieldNameSchema } from "./schema.ts";
 
 /**
  * What kind of value a fact's field holds (slice-003a2a): text, one of an enum's values, a whole
@@ -16,7 +17,10 @@ const jsonTextSchema = z.object({
   enum: z.array(enumLiteralSchema).optional(),
   brand: brandNameSchema.optional(),
 });
-const jsonIntegerSchema = z.object({ type: z.literal("integer"), minimum: z.number() });
+const jsonIntegerSchema = z.object({
+  type: z.literal("integer"),
+  minimum: counted("the least it may be", z.number()),
+});
 const jsonBooleanSchema = z.object({ type: z.literal("boolean") });
 const jsonKindSchema = z.union([jsonTextSchema, jsonIntegerSchema, jsonBooleanSchema]);
 /** A field of yes, no or null, as zod gives it: its types in a list. */
@@ -29,7 +33,7 @@ const jsonFieldSchema = z.union([
 ]);
 
 /** A field's kind, and whether it may be null. */
-export type FieldKind = z.output<typeof jsonKindSchema> & { readonly nullable: boolean };
+export type FieldKind = Inferred<typeof jsonKindSchema> & { readonly nullable: boolean };
 
 /** A field's kind, from its schema. */
 export const fieldKindOf = (field: z.core.$ZodType): FieldKind => {

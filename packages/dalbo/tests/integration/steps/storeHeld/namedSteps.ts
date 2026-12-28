@@ -2,12 +2,12 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Agent, FilePath } from "dalbo-facts";
-import { Given, Then } from "quickpickle";
+import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
-import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { type RealRun, storeOf } from "#tests/helpers/realDalbo.ts";
 import { thereBeforeEnd } from "#tests/helpers/across/thereBeforeEnd.ts";
-import { heldBy } from "./holders.ts";
+import { heldBy, letGoLater } from "./holders.ts";
 
 /** Two real dalbos, one holding the lock and one refused, which names it (slice-033d1). */
 
@@ -20,8 +20,8 @@ interface Stopped {
   readonly vars: ShownWords;
 }
 
-/** A command stopped as its note of the lock is `written`, till it's let go on; or there for ever, waiting for nothing. */
-export const stoppedBy = (world: Scenario, when: "written" | "never"): Stopped => {
+/** A command stopped as its note of the lock is `written`, till it's let go on; or there for ever, waiting for nothing. Or not stopped, and said to be waiting once it has `looked` at who has the lock. */
+export const stoppedBy = (world: Scenario, when: "written" | "never" | "looked"): Stopped => {
   const [at, go] = [world.path("note-left"), world.path("goes-on")];
   const on = `NODE_OPTIONS=--import=${HOLD} TEST_PAUSED_ON=.holder.json TEST_PAUSED_WHEN=${when}`;
   return { at, go, vars: shownWords(`${on} TEST_PAUSED_AT=${at} TEST_PAUSED_GO=${go}`) };
@@ -42,6 +42,23 @@ Given(
     });
     const left = await thereBeforeEnd(at, running);
     expect(left, "it ended, and never left a note").toBe(true);
+  },
+);
+
+const ranAsAsked = async (world: Scenario, command: ShownWords): Promise<RealRun> => {
+  await world.runAsAsked(command);
+  return world.ran;
+};
+
+// Timed from when it began to wait, and not from when it was started: on a slow machine the two are seconds apart.
+When(
+  /^I run "(?<command>.*)" and the other dalbo lets go 2 s after it began to wait$/u,
+  async (world: Scenario, command: ShownWords) => {
+    const { at, vars } = stoppedBy(world, "looked");
+    const running = ranAsAsked(world, shownWords(`${vars} ${command}`));
+    await expect(thereBeforeEnd(at, running), "it waited before it ended").resolves.toBe(true);
+    await letGoLater(world);
+    await running;
   },
 );
 

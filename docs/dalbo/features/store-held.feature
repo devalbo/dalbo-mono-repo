@@ -49,7 +49,7 @@ Feature: Any number of dalbos, one store
     @slice:033 @test-id:HELD-07b @store-setup:folder-lock
     Scenario: the folder's lock held as a command writes, and let go
       Given another dalbo holds the store's folder
-      When I run "pnpm dalbo slice add --name second --author devalbo" and the other dalbo lets go 2 s later
+      When I run "pnpm dalbo slice add --name second --author devalbo" and the other dalbo lets go 2 s after it began to wait
       Then it exits 0
       And slices lists:
         """
