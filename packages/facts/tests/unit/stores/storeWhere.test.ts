@@ -47,7 +47,9 @@ describe("where a store is", () => {
     // which store is the config's to say, by DALBO_STORE's id (slice-003a3, part 4)
     expect(storeWhereSchema.safeParse({ ...where, kind: "sqlite" }).success).toBe(false);
   });
+});
 
+describe("where a store is, by its folder's and files' names", () => {
   it("is under the home's .local/share/dalbo, its last slash or none", () => {
     for (const home of ["/home/me", "/home/me/"]) {
       expect(sharedBaseOf(filePathSchema.parse(home))).toBe("/home/me/.local/share/dalbo");
@@ -56,16 +58,17 @@ describe("where a store is", () => {
 
   it("keeps each store under a name based on dalbo's, the folder's own as dalbo-store and dalbo-pages, and the config's copy", () => {
     expect(
-      Object.values(STORE_FILES).filter((name) => !/^dalbo-(config|db|pages|store)\b/u.test(name)),
+      Object.values(STORE_FILES).filter(
+        (name) => !/^dalbo-(?:config|db|pages|store)\b/u.test(name),
+      ),
     ).toEqual([]);
   });
 
   it("is told by its path's last part, whichever slash it's written with", () => {
     const named = isNamed(STORE_FILES.sqlite);
-    expect(["/a/dalbo-db.sqlite", "C:\\a\\dalbo-db.sqlite"].map((path) => named(path))).toEqual([
-      true,
-      true,
-    ]);
+    expect(
+      ["/a/dalbo-db.sqlite", String.raw`C:\a\dalbo-db.sqlite`].map((path) => named(path)),
+    ).toEqual([true, true]);
     expect(["/a/dalbo-db.sqlite/b", "/a/my-dalbo-db.sqlite"].map((path) => named(path))).toEqual([
       false,
       false,

@@ -9,7 +9,17 @@ import { TEN_SECONDS } from "../../../src/stores/lockWait.ts";
 const folder = storeFolderSchema.parse("/stores/a");
 
 /** The body that only says it ran, holding `hold`'s folder. */
-const ran = (hold: LockHold): Promise<string> => Promise.resolve(`ran under ${hold.folder}`);
+const ran = (hold: LockHold) => Promise.resolve(`ran under ${hold.folder}`);
+
+/** A clock whose third sleep lets the holder go: `release`, or nothing where it was never had. */
+const lettingGo = (
+  release: Awaited<ReturnType<ReturnType<typeof memoryLock>["port"]["tryTake"]>>,
+) => {
+  const clock = steppedClock(0, () => {
+    if (clock.slept.length === 3) void release?.();
+  });
+  return clock;
+};
 
 describe("holdLock, held and let go (chosen 2)", () => {
   it("runs its body given the hold, gives what it gave, and lets go", async () => {
@@ -63,15 +73,15 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
   it("is had once its holder lets go during the wait", async () => {
     const lock = memoryLock();
     const release = await lock.port.tryTake(folder);
-    const clock = steppedClock(0, () => {
-      if (clock.slept.length === 3) void release?.();
-    });
+    const clock = lettingGo(release);
     expect(await holdLock(lock.port, timedBy(clock), folder, ran, waitOf(1000))).toBe(
       "ran under /stores/a",
     );
     expect(clock.slept).toEqual([20, 20, 20]);
   });
+});
 
+describe("holdLock, waiting under its own hold (Design 11)", () => {
   it("waits, under its own hold, as any other take does: never had by counting", async () => {
     const lock = memoryLock();
     const clock = steppedClock();
@@ -91,9 +101,7 @@ describe("the folder's lock, told (slice-033a)", () => {
   it("its wait as it's had, and its hold once it's let go, however the body ends", async () => {
     const lock = memoryLock();
     const release = await lock.port.tryTake(folder);
-    const clock = steppedClock(0, () => {
-      if (clock.slept.length === 3) void release?.();
-    });
+    const clock = lettingGo(release);
     const { timing, told } = toldBy(clock);
     const failing = holdLock(
       lock.port,
@@ -131,7 +139,7 @@ describe("a hold, made by holdLock alone (chosen 2)", () => {
 });
 
 /** A store's locking over a lock whose takes are counted, opened under `held`. */
-const over = (held: LockHold | null = null) => {
+const over = (held: LockHold | null) => {
   const lock = memoryLock();
   const timing = timedBy(steppedClock());
   return { lock, ...lockedOver({ folder, held, lock: lock.port, timing, lockWait: waitOf(0) }) };
@@ -139,7 +147,7 @@ const over = (held: LockHold | null = null) => {
 
 describe("a store that takes its folder's lock itself (slice-033)", () => {
   it("takes the lock for each write, and once for all those in its exclusive", async () => {
-    const { lock, locking, exclusive } = over();
+    const { lock, locking, exclusive } = over(null);
     expect(await locking(ran)).toBe("ran under /stores/a");
     await locking(ran);
     expect(lock.tries()).toBe(2);
@@ -148,7 +156,7 @@ describe("a store that takes its folder's lock itself (slice-033)", () => {
   });
 
   it("takes it again after an exclusive that failed", async () => {
-    const { lock, locking, exclusive } = over();
+    const { lock, locking, exclusive } = over(null);
     await expect(exclusive(() => Promise.reject(new Error("refused")))).rejects.toThrow("refused");
     expect(lock.held.size).toBe(0);
     await locking(ran);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { realClock } from "../../../src/basics/clock.ts";
 import { pidSchema } from "../../../src/basics/processes.ts";
 
@@ -13,25 +13,23 @@ describe("the real clock", () => {
   });
 
   it("runs what's asked for later, once", async () => {
-    let ran = 0;
+    const ran = vi.fn<() => void>();
     await new Promise<void>((resolve) => {
       realClock.later(() => {
-        ran += 1;
+        ran();
         resolve();
       }, 1);
     });
     await realClock.sleep(5);
-    expect(ran).toBe(1);
+    expect(ran).toHaveBeenCalledTimes(1);
   });
 
   it("never runs what's cancelled before its time", async () => {
-    let ran = 0;
-    const cancel = realClock.later(() => {
-      ran += 1;
-    }, 5);
+    const ran = vi.fn<() => void>();
+    const cancel = realClock.later(ran, 5);
     cancel();
     await realClock.sleep(15);
-    expect(ran).toBe(0);
+    expect(ran).not.toHaveBeenCalled();
   });
 });
 

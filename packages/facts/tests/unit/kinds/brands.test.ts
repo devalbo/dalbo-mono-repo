@@ -127,6 +127,10 @@ describe("the kinds' brands: times, places, words and numbers (slice-003a2a)", (
   });
 });
 
+/** Whether `schema` takes a word as it's written. */
+const isTaken = (schema: z.ZodType) => (raw: z.input<typeof noteFreeTextSchema>) =>
+  schema.safeParse(raw).success;
+
 describe("the kinds' brands: numbers, yes or no, and names (slice-003a2a)", () => {
   it("takes whole numbers, from 0, or from 1 for a slik's number", () => {
     for (const schema of [durationMsSchema, tokenCountSchema, measureValueSchema]) {
@@ -146,13 +150,19 @@ describe("the kinds' brands: numbers, yes or no, and names (slice-003a2a)", () =
   });
 
   it("names a command in lowercase words, a refusal in capitals, an agent and a row as they're written", () => {
-    expect(commandNameSchema.safeParse("slice add").success).toBe(true);
-    expect(commandNameSchema.safeParse("Slice  add").success).toBe(false);
-    expect(refusalCodeSchema.safeParse("STORE_REQUIRED").success).toBe(true);
-    expect(refusalCodeSchema.safeParse("store_required").success).toBe(false);
+    expect(["slice add", "Slice  add"].map(isTaken(commandNameSchema))).toStrictEqual([
+      true,
+      false,
+    ]);
+    expect(["STORE_REQUIRED", "store_required"].map(isTaken(refusalCodeSchema))).toStrictEqual([
+      true,
+      false,
+    ]);
     expect(agentNameSchema.safeParse("cl-vk7").success).toBe(true);
-    expect(rowIdSchema.safeParse("MtHWG-7GbtnFuy2RgEN2Fw").success).toBe(true);
-    expect(rowIdSchema.safeParse("MtHWG").success).toBe(false);
+    expect(["MtHWG-7GbtnFuy2RgEN2Fw", "MtHWG"].map(isTaken(rowIdSchema))).toStrictEqual([
+      true,
+      false,
+    ]);
   });
 });
 

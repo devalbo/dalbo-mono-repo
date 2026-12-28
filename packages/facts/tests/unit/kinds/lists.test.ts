@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { labelSchema } from "../../../src/kinds/brands.ts";
 import {
   ANY_LABEL,
@@ -14,7 +15,8 @@ import {
 } from "../../../src/kinds/lists.ts";
 
 /** A label as dalbo defines it. */
-const owed = (word: string) => DEFAULT_LABELS.find((defined) => defined.label === word);
+const owed = (word: z.input<typeof labelSchema>) =>
+  DEFAULT_LABELS.find((defined) => defined.label === word);
 
 describe("the lists (slice-003a2a; the data's closed lists)", () => {
   it("names 36 kinds of row, each once", () => {
@@ -32,7 +34,9 @@ describe("the lists (slice-003a2a; the data's closed lists)", () => {
       DEFAULT_LABELS.filter((defined) => defined.blocksAtEntry).map((defined) => defined.label),
     ).toEqual(["gap", "mismatch"]);
   });
+});
 
+describe("the lists a repo starts with (slice-003a2a)", () => {
   it("starts a repo with version 1's six states, dalbo's labels, and no stages or measures", () => {
     expect(DEFAULT_LISTS.states).toEqual([
       "planned",
@@ -86,11 +90,15 @@ describe("a repo's words, checked at write (slice-003a2a, V3)", () => {
 describe("the labels' rules (slice-012c, Design 1a)", () => {
   it("gives every label its rules, the three responses theirs (slice-012c, Design 1a)", () => {
     const response = { on: ["slikWritten"], by: "addressee", stands: "once-per-agent" };
-    expect(owed("accepted")).toMatchObject({ ...response, because: "none" });
-    expect(owed("declined")).toMatchObject({ ...response, because: "needed" });
-    expect(owed("questioned")).toMatchObject({ ...response, because: "optional" });
-    expect(owed("status")).toMatchObject({ ...ANY_LABEL, stands: "latest-per-agent" });
-    expect(owed("migrated")).toMatchObject({ ...ANY_LABEL, because: "needed" });
+    expect([owed("accepted"), owed("declined"), owed("questioned")]).toMatchObject([
+      { ...response, because: "none" },
+      { ...response, because: "needed" },
+      { ...response, because: "optional" },
+    ]);
+    expect([owed("status"), owed("migrated")]).toMatchObject([
+      { ...ANY_LABEL, stands: "latest-per-agent" },
+      { ...ANY_LABEL, because: "needed" },
+    ]);
     const others = DEFAULT_LABELS.filter(
       ({ label }) => !["accepted", "declined", "questioned", "status", "migrated"].includes(label),
     );

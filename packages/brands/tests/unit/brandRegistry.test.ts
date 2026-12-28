@@ -40,7 +40,9 @@ describe("a brand registry", () => {
     expect(again.safeParse("abc").success).toBe(true);
     expect(registry.schemaOf(brandNameOf("Letters"))).toBe(first);
   });
+});
 
+describe("a brand registry, a name defined twice", () => {
   it("refuses a name defined differently", () => {
     const registry = new BrandRegistry();
     branded("Letters", z.string().regex(/^[a-z]+$/u), registry).schema();

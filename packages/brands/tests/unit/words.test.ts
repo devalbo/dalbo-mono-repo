@@ -15,13 +15,17 @@ const name = branded("Name", z.string().regex(/^[a-z]+(?: [a-z]+)*$/u), registry
 const whole = branded("Whole", z.int().min(0), registry).schema();
 const ms = withUnit(wordOf(whole), "ms");
 
+/** What each slot of `pattern` holds in `words`, none where they don't match. */
+const slotsIn = (pattern: RegExp, words: Parameters<RegExp["exec"]>[0]) =>
+  pattern.exec(words)?.slice(1) ?? [];
+
 describe("words", () => {
   it("a brand's word, from its schema alone, both ways", () => {
     expect(wordOf(name).parse("ab")).toBe("ab");
     expect(wordOf(whole).parse("61")).toBe(61);
     expect(z.encode(wordOf(whole), whole.parse(61))).toBe("61");
     for (const wrong of ["007", "x", "-1", "1.5", ""]) {
-      expect(() => wordOf(whole).parse(wrong)).toThrow();
+      expect(() => wordOf(whole).parse(wrong)).toThrow(z.ZodError);
     }
   });
 
@@ -37,7 +41,7 @@ describe("words", () => {
       "poll's (a+b) folder took 0 ms, 7 ms",
     ]) {
       expect(line.say(line.read(words))).toBe(words);
-      expect(line.captured(line.pattern.exec(words)?.slice(1) ?? [])).toEqual(line.read(words));
+      expect(line.captured(slotsIn(line.pattern, words))).toStrictEqual(line.read(words));
     }
     expect(line.read("poll's (a+b) folder took 0 ms, -")).toEqual({
       who: "poll",
@@ -46,8 +50,8 @@ describe("words", () => {
       hold: null,
     });
     expect(() => line.read("poll's (a+b) sqxlite took 0 ms, -")).toThrow("isn't");
-    expect(() => line.read("Poll's (a+b) folder took 0 ms, -")).toThrow();
-    expect(() => line.read("poll's (a+b) folder took 0 s, -")).toThrow();
+    expect(() => line.read("Poll's (a+b) folder took 0 ms, -")).toThrow(z.ZodError);
+    expect(() => line.read("poll's (a+b) folder took 0 s, -")).toThrow(z.ZodError);
   });
 });
 

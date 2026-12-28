@@ -48,12 +48,15 @@ describe("slice id shapes", () => {
 
 describe("the slice facts' fields", () => {
   it("takes repos, agents and times in their shapes only", () => {
-    expect(repoSchema.safeParse("dalbo-mono-repo").success).toBe(true);
-    expect(repoSchema.safeParse("Dalbo Mono").success).toBe(false);
-    expect(agentSchema.safeParse("clanker-d-albo-1").success).toBe(true);
-    expect(agentSchema.safeParse("-clanker").success).toBe(false);
-    expect(atSchema.safeParse("2026-12-05T23:10:39.894Z").success).toBe(true);
-    expect(atSchema.safeParse("yesterday").success).toBe(false);
+    expect(
+      ["dalbo-mono-repo", "Dalbo Mono"].map((raw) => repoSchema.safeParse(raw).success),
+    ).toStrictEqual([true, false]);
+    expect(
+      ["clanker-d-albo-1", "-clanker"].map((raw) => agentSchema.safeParse(raw).success),
+    ).toStrictEqual([true, false]);
+    expect(
+      ["2026-12-05T23:10:39.894Z", "yesterday"].map((raw) => atSchema.safeParse(raw).success),
+    ).toStrictEqual([true, false]);
   });
 
   it("refuses an empty name, plan or note", () => {
@@ -103,16 +106,22 @@ describe("the slice's state machine", () => {
   });
 
   it("moves only as the table says, and never out of a landed state", () => {
-    expect(canMove("planned", "building")).toBe(true);
-    expect(canMove("building", "landed-on-main")).toBe(true);
-    expect(canMove("building", "planned")).toBe(true);
-    expect(canMove("dropped", "planned")).toBe(true);
-    expect(canMove("dropped", "building")).toBe(false);
-    expect(canMove("building", "building")).toBe(false);
-    const final = ["landed-on-parent", "landed-on-main"] as const;
+    expect([
+      canMove("planned", "building"),
+      canMove("building", "landed-on-main"),
+      canMove("building", "planned"),
+      canMove("dropped", "planned"),
+    ]).toStrictEqual([true, true, true, true]);
+    expect([canMove("dropped", "building"), canMove("building", "building")]).toStrictEqual([
+      false,
+      false,
+    ]);
+    const final: readonly (typeof SLICE_STATES)[number][] = ["landed-on-parent", "landed-on-main"];
     expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
   });
+});
 
+describe("the slice's state machine, its landings and drops", () => {
   it("smells a landing that skipped the building, and no other move", () => {
     const smelly = SLICE_STATES.flatMap((from) =>
       SLICE_STATES.filter((to) => isSmelly(from, to)).map((to) => `${from} ${to}`),
@@ -131,8 +140,8 @@ describe("the slice's state machine", () => {
   });
 
   it("can drop a slice from every state that isn't final, or dropped", () => {
-    const open = SLICE_STATES.filter(
-      (state) => SLICE_MOVES[state].length > 0 && state !== "dropped",
+    const open = SLICE_STATES.filter((state) => SLICE_MOVES[state].length > 0).filter(
+      (state) => state !== "dropped",
     );
     expect(open.filter((state) => !canMove(state, "dropped"))).toEqual([]);
   });

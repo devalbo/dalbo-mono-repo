@@ -23,12 +23,6 @@
     {
       "package": "packages/brands",
       "part": "tests",
-      "smell": "mutable",
-      "most": 3
-    },
-    {
-      "package": "packages/brands",
-      "part": "tests",
       "smell": "no-aaa",
       "most": 18
     },
@@ -42,12 +36,6 @@
       "package": "packages/brands",
       "part": "tests",
       "smell": "ts-suppression",
-      "most": 3
-    },
-    {
-      "package": "packages/brands",
-      "part": "tests",
-      "smell": "unknown",
       "most": 3
     },
     {
@@ -298,7 +286,7 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "as-const",
-      "most": 16
+      "most": 12
     },
     {
       "package": "packages/facts",
@@ -315,20 +303,14 @@
     {
       "package": "packages/facts",
       "part": "tests",
-      "smell": "hand-narrowing",
-      "most": 1
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
       "smell": "let",
-      "most": 8
+      "most": 6
     },
     {
       "package": "packages/facts",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 14
+      "most": 13
     },
     {
       "package": "packages/facts",

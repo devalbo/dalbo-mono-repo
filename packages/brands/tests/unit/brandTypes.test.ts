@@ -18,7 +18,7 @@ const takesLower = (lower: Lower): Lower => lower;
 describe("brands, to the compiler", () => {
   it("parses into the brand, and only a parse makes one", () => {
     const lower = lowerSchema.parse("abc");
-    expectTypeOf(lower).toEqualTypeOf<Branded<string, "TypeTestLower">>();
+    expectTypeOf(lower).toEqualTypeOf<Branded<z.output<z.ZodString>, "TypeTestLower">>();
     expect(takesLower(lower)).toBe("abc");
     // @ts-expect-error a plain string isn't a brand until it's parsed
     takesLower("abc");

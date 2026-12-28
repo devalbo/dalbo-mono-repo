@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   depthOf,
   LETTERS,
@@ -11,19 +12,24 @@ import {
 } from "../../../src/basics/sliceIds.ts";
 import { type SliceId, sliceIdSchema } from "../../../src/sliceSchema.ts";
 
-const id = (raw: string): SliceId => sliceIdSchema.parse(raw);
-const ids = (...raw: readonly string[]): ReadonlySet<SliceId> =>
+type Written = z.input<typeof sliceIdSchema>;
+
+const id = (raw: Written): SliceId => sliceIdSchema.parse(raw);
+const ids = (...raw: readonly Written[]): ReadonlySet<SliceId> =>
   new Set(raw.map((each) => id(each)));
 
 describe("slice ids", () => {
   it("reads a slice's parent and depth from its id, a letter or a number at a time", () => {
-    expect(parentOf(id("slice-007a1"))).toBe("slice-007a");
-    expect(parentOf(id("slice-007a"))).toBe("slice-007");
-    expect(parentOf(id("slice-273c12"))).toBe("slice-273c");
-    expect(parentOf(id("slice-273c12a"))).toBe("slice-273c12");
-    expect(parentOf(id("slice-007"))).toBeNull();
-    expect([depthOf(id("slice-007")), depthOf(id("slice-007a1"))]).toEqual([0, 2]);
-    expect(depthOf(id("slice-273c12a1"))).toBe(4);
+    const parents = ["slice-007a1", "slice-007a", "slice-273c12", "slice-273c12a", "slice-007"];
+    expect(parents.map((raw) => parentOf(id(raw)))).toStrictEqual([
+      "slice-007a",
+      "slice-007",
+      "slice-273c",
+      "slice-273c12",
+      null,
+    ]);
+    const depths = ["slice-007", "slice-007a1", "slice-273c12a1"];
+    expect(depths.map((raw) => depthOf(id(raw)))).toStrictEqual([0, 2, 4]);
   });
 
   it("numbers a new top-level slice one past the highest ever, three digits at least", () => {
@@ -31,7 +37,9 @@ describe("slice ids", () => {
     expect(nextTopId(ids("slice-007a", "slice-003"))).toBe("slice-008");
     expect(nextTopId(ids("slice-999"))).toBe("slice-1000");
   });
+});
 
+describe("slice ids, a new child's", () => {
   it("gives a child under a number its parent's first free letter, and none after z", () => {
     expect(nextChildId(id("slice-007"), ids())).toBe("slice-007a");
     expect(nextChildId(id("slice-007"), ids("slice-007a", "slice-007c"))).toBe("slice-007b");
@@ -84,7 +92,9 @@ describe("slice ids with a purpose, read and made (slice-003a2a, Design 6)", () 
     expect(depthOf(id("slice-001.verification.a"))).toBe(2);
     expect(depthOf(id("slice-003a1.implementation.a1b"))).toBe(6);
   });
+});
 
+describe("slice ids with a purpose, a child's and the purpose itself (slice-003a2a, Design 6)", () => {
   it("gives a purpose slice's first child a letter after a dot, then goes on as any slice's", () => {
     expect(nextChildId(id("slice-003a1.implementation"), ids())).toBe(
       "slice-003a1.implementation.a",

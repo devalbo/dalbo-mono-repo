@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { becauseFreeTextSchema, labelSchema } from "../../../src/kinds/brands.ts";
 import { agentSchema } from "../../../src/sliceSchema.ts";
 import { type Labelling, type Said, standingOf, writerRefusal } from "../../../src/labelRules.ts";
@@ -10,31 +11,38 @@ import { type Labelling, type Said, standingOf, writerRefusal } from "../../../s
 
 const [VK7, RV1] = [agentSchema.parse("cl-vk7"), agentSchema.parse("cl-rv1")];
 
-const asking = (raw: string, why: string | null = null): Labelling => ({
+type Word = z.input<typeof labelSchema>;
+type Why = z.input<typeof becauseFreeTextSchema>;
+
+/** A label asked for on a message, with no reason. */
+const asking = (raw: Word): Labelling => ({
   label: labelSchema.parse(raw),
   aboutKind: "slikWritten",
-  labelledBecause: why === null ? null : becauseFreeTextSchema.parse(why),
+  labelledBecause: null,
 });
-const said = (raw: string, author: typeof VK7, why: string | null = null): Said => ({
-  ...asking(raw, why),
-  author,
+
+/** A label an agent has given already, with no reason, and with one. */
+const said = (raw: Word, author: typeof VK7): Said => ({ ...asking(raw), author });
+const saidWhy = (raw: Word, author: typeof VK7, why: Why): Said => ({
+  ...said(raw, author),
+  labelledBecause: becauseFreeTextSchema.parse(why),
 });
 
 describe("the first response stands (slice-012c, R11, C1)", () => {
   it("stands on an agent's first response, by the order written, when a store holds two", () => {
-    const rows = [said("declined", VK7, "not mine"), said("accepted", VK7)];
+    const rows = [saidWhy("declined", VK7, "not mine"), said("accepted", VK7)];
     expect(standingOf(rows, VK7, labelSchema.parse("accepted"))).toEqual(rows[0]);
   });
 
   it("still stands on the latest status, a label of latest-per-agent", () => {
-    const rows = [said("status", VK7, "reading"), said("status", VK7, "building")];
+    const rows = [saidWhy("status", VK7, "reading"), saidWhy("status", VK7, "building")];
     expect(standingOf(rows, VK7, labelSchema.parse("status"))?.labelledBecause).toBe("building");
   });
 });
 
 describe("a second response refused, naming the one given and the way on (slice-012c, R11)", () => {
   it("says the response given, its reason, and that a change of mind is a new message re it", () => {
-    const rows = [said("declined", VK7, "not mine")];
+    const rows = [saidWhy("declined", VK7, "not mine")];
     expect(writerRefusal(asking("accepted"), VK7, [VK7], rows)).toMatchObject({
       code: "ALREADY_SAID",
       message:

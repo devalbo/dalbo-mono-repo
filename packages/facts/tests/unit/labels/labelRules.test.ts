@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { becauseFreeTextSchema, labelSchema } from "../../../src/kinds/brands.ts";
 import { agentSchema } from "../../../src/sliceSchema.ts";
 import {
@@ -14,25 +15,36 @@ import {
 const [VK7, RV1, ALBO1] = ["cl-vk7", "cl-rv1", "cl-albo1"].map((raw) => agentSchema.parse(raw));
 if (VK7 === undefined || RV1 === undefined || ALBO1 === undefined) throw new Error("three agents");
 
-const because = (raw: string) => becauseFreeTextSchema.parse(raw);
-const onSlik = (raw: string, why: string | null = null): Labelling => ({
+type Word = z.input<typeof labelSchema>;
+type Why = z.input<typeof becauseFreeTextSchema>;
+
+/** A label on a message, with no reason, and with one. */
+const onSlik = (raw: Word): Labelling => ({
   label: labelSchema.parse(raw),
   aboutKind: "slikWritten",
-  labelledBecause: why === null ? null : because(why),
+  labelledBecause: null,
 });
-const said = (raw: string, author: typeof VK7, why: string | null = null): Said => ({
-  ...onSlik(raw, why),
+const onSlikWhy = (raw: Word, why: Why): Labelling => ({
+  ...onSlik(raw),
+  labelledBecause: becauseFreeTextSchema.parse(why),
+});
+
+/** A label an agent has given already, with no reason, and with one. */
+const said = (raw: Word, author: typeof VK7): Said => ({ ...onSlik(raw), author });
+const saidWhy = (raw: Word, author: typeof VK7, why: Why): Said => ({
+  ...onSlikWhy(raw, why),
   author,
 });
 
 describe("a label's on and because, over the fact (slice-012c, Design 7, B)", () => {
   it("takes each response as its rules say, and any other label anywhere", () => {
+    const onASlice: Labelling = { ...onSlik("nit"), aboutKind: "sliceAdded" };
     for (const taken of [
       onSlik("accepted"),
-      onSlik("declined", "not mine"),
+      onSlikWhy("declined", "not mine"),
       onSlik("questioned"),
-      onSlik("questioned", "which store?"),
-      { ...onSlik("nit"), aboutKind: "sliceAdded" as const },
+      onSlikWhy("questioned", "which store?"),
+      onASlice,
     ]) {
       expect(labelRefusal(taken), taken.label).toBeNull();
     }
@@ -47,12 +59,14 @@ describe("a label's on and because, over the fact (slice-012c, Design 7, B)", ()
       code: "REASON_NEEDED",
       message: "declined: it needs a reason: say why",
     });
-    expect(labelRefusal(onSlik("accepted", "yes"))).toMatchObject({
+    expect(labelRefusal(onSlikWhy("accepted", "yes"))).toMatchObject({
       code: "REASON_NOT_TAKEN",
       message: "accepted: it takes no reason: give it without one",
     });
   });
+});
 
+describe("a label's on and because, as checkFacts asks (slice-012c, Design 7, B)", () => {
   it("throws for checkFacts on a rowLabelled refused, and passes any other fact", () => {
     expect(() => {
       checkLabelled({ type: "rowLabelled", ...onSlik("declined") });
@@ -84,26 +98,30 @@ describe("a label's by, and what's said already, before a writer writes (Design 
         "questioned: cl-vk7 has responded already, questioned; a change of mind is a new message re it",
     });
     expect(writerRefusal(onSlik("accepted"), VK7, [VK7, RV1], rows)?.code).toBe("ALREADY_SAID");
-    expect(writerRefusal(onSlik("declined", "too big"), VK7, [VK7], rows)?.code).toBe(
+    expect(writerRefusal(onSlikWhy("declined", "too big"), VK7, [VK7], rows)?.code).toBe(
       "ALREADY_SAID",
     );
     expect(writerRefusal(onSlik("accepted"), RV1, [VK7, RV1], rows)).toBeNull();
     expect(
-      writerRefusal(onSlik("accepted"), VK7, [VK7], [said("status", VK7, "on it")]),
+      writerRefusal(onSlik("accepted"), VK7, [VK7], [saidWhy("status", VK7, "on it")]),
     ).toBeNull();
   });
+});
 
+describe("a label's by, given again by its agent (Design 7, B)", () => {
   it("refuses a status the same as the agent's latest, and takes a change of it", () => {
-    const rows = [said("status", VK7, "reading"), said("status", VK7, "building")];
-    expect(writerRefusal(onSlik("status", "building"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
-    expect(writerRefusal(onSlik("status", "reading"), VK7, [], rows)).toBeNull();
+    const rows = [saidWhy("status", VK7, "reading"), saidWhy("status", VK7, "building")];
+    expect(writerRefusal(onSlikWhy("status", "building"), VK7, [], rows)?.code).toBe(
+      "ALREADY_SAID",
+    );
+    expect(writerRefusal(onSlikWhy("status", "reading"), VK7, [], rows)).toBeNull();
   });
 
   it("refuses a label of each kind the agent gave already, the same words, and takes it with others", () => {
-    const rows = [said("nit", VK7, "a typo"), said("nit", RV1, "a typo")];
-    expect(writerRefusal(onSlik("nit", "a typo"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
-    expect(writerRefusal(onSlik("nit", "another"), VK7, [], rows)).toBeNull();
-    expect(writerRefusal(onSlik("nit", "a typo"), ALBO1, [], rows)).toBeNull();
+    const rows = [saidWhy("nit", VK7, "a typo"), saidWhy("nit", RV1, "a typo")];
+    expect(writerRefusal(onSlikWhy("nit", "a typo"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
+    expect(writerRefusal(onSlikWhy("nit", "another"), VK7, [], rows)).toBeNull();
+    expect(writerRefusal(onSlikWhy("nit", "a typo"), ALBO1, [], rows)).toBeNull();
   });
 });
 
@@ -115,20 +133,27 @@ describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", 
       said("questioned", VK7),
       said("accepted", RV1),
       said("accepted", VK7),
-      said("status", VK7, "on part 6"),
+      saidWhy("status", VK7, "on part 6"),
     ];
-    expect(standingOf(rows, VK7, accepted)?.label).toBe("questioned");
-    expect(standingOf(rows, VK7, labelSchema.parse("declined"))?.label).toBe("questioned");
-    expect(standingOf(rows, RV1, accepted)?.label).toBe("accepted");
+    const declined = labelSchema.parse("declined");
+    expect([
+      standingOf(rows, VK7, accepted)?.label,
+      standingOf(rows, VK7, declined)?.label,
+      standingOf(rows, RV1, accepted)?.label,
+    ]).toStrictEqual(["questioned", "questioned", "accepted"]);
     expect(standingOf(rows, VK7, status)?.labelledBecause).toBe("on part 6");
-    expect(standingOf(rows, RV1, status)).toBeNull();
-    expect(standingOf(rows, ALBO1, accepted)).toBeNull();
+    expect([standingOf(rows, RV1, status), standingOf(rows, ALBO1, accepted)]).toStrictEqual([
+      null,
+      null,
+    ]);
   });
 
   it("refuses a status said already as the agent's standing, the same words, never a response's", () => {
-    const rows = [said("status", VK7, "on part 6"), said("accepted", VK7)];
-    expect(writerRefusal(onSlik("status", "on part 6"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
-    expect(writerRefusal(onSlik("status", "on part 7"), VK7, [], rows)).toBeNull();
+    const rows = [saidWhy("status", VK7, "on part 6"), said("accepted", VK7)];
+    expect(writerRefusal(onSlikWhy("status", "on part 6"), VK7, [], rows)?.code).toBe(
+      "ALREADY_SAID",
+    );
+    expect(writerRefusal(onSlikWhy("status", "on part 7"), VK7, [], rows)).toBeNull();
     expect(writerRefusal(onSlik("accepted"), VK7, [VK7], rows)?.code).toBe("ALREADY_SAID");
   });
 });
