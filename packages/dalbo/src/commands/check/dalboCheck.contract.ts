@@ -14,6 +14,7 @@ import { z } from "zod";
 /**
  * slice-003a4: `dalbo check`, over whatever program a repo runs its checks by. By cl-albo1, 2026-12-28, the first version. In
  * `packages/dalbo/src/commands/check/`. The words of `--before` and `--reviewing` are the program's to give, so dalbo has none of them in its code.
+ * What `dalbo runs` reads is in `runsListed.contract.ts`.
  */
 
 /** How the repo's checks are started, the program and its first words. */
@@ -244,47 +245,6 @@ export const runLoggedSchema = z.discriminatedUnion("is", [
   }),
 ]);
 export type RunLogged = Inferred<typeof runLoggedSchema>;
-
-const unreadableCountSchema = counted("lines that can't be read", z.number().int().min(0));
-
-/** Every run a log has, newest first, and how many of its lines couldn't be read. An `ended` or a `stage` of a run that never began is one of those. */
-export type RunsIn = (lines: readonly RunLogged[]) => readonly RunListed[];
-export interface LogRead {
-  readonly lines: readonly RunLogged[];
-  readonly unreadable: Inferred<typeof unreadableCountSchema>;
-}
-
-/** A run as `dalbo runs` has it. */
-export const runListedSchema = z.strictObject({
-  run: runIdSchema,
-  who: agentSchema,
-  how: runShownSchema,
-  commit: commitSchema,
-  /** Null for checks named one by one. */
-  before: beforeSchema.nullable(),
-  tree: runTreeSchema,
-  /** Null where the program ended without a word, or had nothing to run. */
-  cache: cacheUsedSchema.nullable(),
-  /** False where its end couldn't be added to the log: how it ended is from its report. */
-  endRecorded: z.boolean(),
-  runFor: nonEmptyFreeText("what a run of checks was for").nullable(),
-  startedCommand: startedCommandSchema,
-  typedInFolder: typedInFolderSchema,
-});
-export type RunListed = Inferred<typeof runListedSchema>;
-/**
- * Whether it's its commit's pass of `step`, as a hand-off asks for `review`'s: passed, whole, `before` that step and no other, `as-committed`, and its `cache`
- * `none` or `allowed`.
- */
-export type IsCommitsPass = (run: RunListed, step: Inferred<typeof beforeSchema>) => boolean;
-
-/** What `dalbo runs` asks for. */
-export const runsAskedSchema = z.strictObject({
-  run: runIdSchema.nullable(),
-  commit: commitSchema.nullable(),
-  agent: agentSchema.nullable(),
-});
-export type RunsAsked = Inferred<typeof runsAskedSchema>;
 
 /** `dalbo check`'s own refusals, before anything is started, each naming `pnpm check:direct`. Once it has, the exit is the program's. */
 export const checkRefusalSchema = z.enum(["NO_CHECKS_SET", "CHECKS_NOT_STARTED", "NOT_OFFERED"]);

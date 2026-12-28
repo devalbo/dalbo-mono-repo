@@ -1,5 +1,5 @@
 import type { CheckLogs } from "#src/commands/check/checkLogs.ts";
-import type { LogRead, RunsAsked } from "#src/commands/check/dalboCheck.contract.ts";
+import type { LogRead, RunsAsked } from "#src/commands/check/runsListed.contract.ts";
 import { type CheckSeen, checksSeen } from "./checksSeen.ts";
 import { endFound } from "./endFound.ts";
 import type { EndsBy } from "./endPorts.ts";

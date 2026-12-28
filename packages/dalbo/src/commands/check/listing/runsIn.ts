@@ -1,10 +1,5 @@
-import {
-  type IsCommitsPass,
-  type RunListed,
-  type RunLogged,
-  type RunsIn,
-  runTreeSchema,
-} from "#src/commands/check/dalboCheck.contract.ts";
+import { type RunLogged, runTreeSchema } from "#src/commands/check/dalboCheck.contract.ts";
+import type { IsCommitsPass, RunListed, RunsIn } from "#src/commands/check/runsListed.contract.ts";
 
 /** The runs a log has, and which of them is a commit's pass (slice-003a4, Designs 3 and 12). By its lines alone. */
 
@@ -26,6 +21,8 @@ const listedOf = (began: LoggedOf<"began">, ended: LoggedOf<"ended"> | undefined
   who: began.who,
   how: ended?.how ?? { is: "no-end-recorded" },
   commit: began.commit,
+  began: began.at,
+  endedAt: ended?.at ?? null,
   before: began.before,
   tree: ended === undefined ? NOT_KNOWN : treeAt(began, ended),
   cache: began.cache,
@@ -42,12 +39,10 @@ export const isCommitsPass: IsCommitsPass = ({ how, before, tree, cache }, step)
   tree === "as-committed" &&
   (cache === "none" || cache === "allowed");
 
-/** A run as it's listed, with its own first line, and when it ended. */
+/** A run as it's listed, with its own first line. */
 export interface RunSeen {
   readonly listed: RunListed;
   readonly began: LoggedOf<"began">;
-  /** Null where the log has no end for it. */
-  readonly endedAt: LoggedOf<"ended">["at"] | null;
 }
 
 /** Newest first. */
@@ -57,10 +52,7 @@ export const runsSeenIn = (lines: readonly RunLogged[]): readonly RunSeen[] => {
   return lines
     .flatMap((line) => (line.is === "began" ? [line] : []))
     .toSorted((one, other) => Date.parse(other.at) - Date.parse(one.at))
-    .map((began) => {
-      const end = ends.get(began.run);
-      return { listed: listedOf(began, end), began, endedAt: end?.at ?? null };
-    });
+    .map((began) => ({ listed: listedOf(began, ends.get(began.run)), began }));
 };
 
 export const runsIn: RunsIn = (lines) => runsSeenIn(lines).map((run) => run.listed);

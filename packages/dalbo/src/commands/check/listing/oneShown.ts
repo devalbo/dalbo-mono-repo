@@ -1,6 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { DurationMs } from "dalbo-facts";
-import type { RunListed } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunListed } from "#src/commands/check/runsListed.contract.ts";
 import { type Column, tableOf } from "#src/recording/usage/table.ts";
 import type { CheckSeen } from "./checksSeen.ts";
 import { endSaid, minuteOf, type RunShownWith, tookSaid } from "./howSaid.ts";
@@ -47,7 +47,7 @@ const factsOf = (run: RunShownWith): readonly Fact[] => {
     { name: "over", said: treeSaid(listed) },
     { name: "cache", said: listed.cache },
     { name: "left out", said: leftOutSaid(run) },
-    { name: "began", said: minuteOf(began.at) },
+    { name: "began", said: minuteOf(listed.began) },
     { name: "ended", said: endSaid(run) },
     { name: "started", said: listed.startedCommand.join(" ") },
     { name: "worktree", said: began.worktreeName },

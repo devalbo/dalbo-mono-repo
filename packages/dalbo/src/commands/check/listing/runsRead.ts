@@ -2,7 +2,7 @@ import { message, text } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type FilePath, whyOf } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import type { RunsAsked } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunsAsked } from "#src/commands/check/runsListed.contract.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { rootOf } from "#src/commands/storeAccess.ts";
 import { portsOf } from "./endPorts.ts";

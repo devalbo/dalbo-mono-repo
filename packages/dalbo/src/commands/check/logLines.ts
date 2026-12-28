@@ -3,10 +3,10 @@ import type { z } from "zod";
 import {
   type CheckLogged,
   checkLoggedSchema,
-  type LogRead,
   type RunLogged,
   runLoggedSchema,
 } from "./dalboCheck.contract.ts";
+import type { LogRead } from "./runsListed.contract.ts";
 
 /** The two logs' lines, written and read (slice-003a4, Designs 3 and 13). One that can't be read is passed over, and counted. */
 

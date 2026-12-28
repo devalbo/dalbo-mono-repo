@@ -1,6 +1,7 @@
 import type { MachineName, Timestamp } from "dalbo-facts";
 import type { Processes } from "#src/adapters/ports.ts";
-import type { RunListed, RunLogged } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunLogged } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunListed } from "#src/commands/check/runsListed.contract.ts";
 import { howToldEnded } from "#src/commands/check/howItEnded.ts";
 import { shownBy } from "./standsOn.ts";
 import type { ReportRead } from "./reportRead.ts";

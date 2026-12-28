@@ -21,6 +21,20 @@ describe("a log's runs", () => {
     expect(second).toMatchObject({ how: { is: "passed", partial: false }, endRecorded: true });
   });
 
+  it("say when each began, and when it ended where that's known", () => {
+    // Arrange
+    const began = "2026-12-28T02:14:00.000Z";
+    const endedAt = "2026-12-28T02:25:00.000Z";
+
+    // Act
+    const [ended] = runsIn([runBegan({ at: began }), runEnded({ at: endedAt })]);
+    const [going] = runsIn([runBegan({ at: began })]);
+
+    // Assert
+    expect(ended).toMatchObject({ began, endedAt });
+    expect(going).toMatchObject({ began, endedAt: null });
+  });
+
   it.each([
     { tree: "as-committed", lines: [runBegan({}), runEnded({})] },
     { tree: "not-committed", lines: [runBegan({ filesUncommitted: true }), runEnded({})] },

@@ -1,4 +1,5 @@
-import type { CheckLogged, RunListed } from "#src/commands/check/dalboCheck.contract.ts";
+import type { CheckLogged } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunListed } from "#src/commands/check/runsListed.contract.ts";
 
 /** A run's checks, and which run really ran one that came from the cache (slice-003a4, Design 13). */
 

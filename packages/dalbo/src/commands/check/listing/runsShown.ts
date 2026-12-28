@@ -10,7 +10,7 @@ const COLUMNS: readonly Column<RunShownWith>[] = [
   { head: "WHO", cell: ({ listed }) => listed.who, flush: "left" },
   { head: "BEFORE", cell: ({ listed }) => listed.before ?? "-", flush: "left" },
   { head: "COMMIT", cell: ({ listed }) => hashSaid(listed.commit), flush: "left" },
-  { head: "BEGAN", cell: ({ began }) => minuteOf(began.at), flush: "left" },
+  { head: "BEGAN", cell: ({ listed }) => minuteOf(listed.began), flush: "left" },
   { head: "HOW IT ENDED", cell: endSaid, flush: "left" },
 ];
 

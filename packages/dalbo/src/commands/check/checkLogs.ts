@@ -9,7 +9,8 @@ import {
 } from "dalbo-facts";
 import type { Files } from "#src/adapters/filesPort.ts";
 import type { AddsToLog } from "./checkPorts.ts";
-import type { CheckLogged, LogRead, RunLogged } from "./dalboCheck.contract.ts";
+import type { CheckLogged, RunLogged } from "./dalboCheck.contract.ts";
+import type { LogRead } from "./runsListed.contract.ts";
 import { type ChecksLogRead, checksLogRead, loggedText, runsLogRead } from "./logLines.ts";
 
 /** The two logs of checks, in the store's folder and no store of dalbo's (slice-003a4, Designs 3, 4 and 13): one that can't be written costs the record, and never the checks. */

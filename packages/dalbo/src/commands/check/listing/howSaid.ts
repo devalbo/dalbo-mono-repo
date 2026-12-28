@@ -1,6 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type DurationMs, durationMsSchema, type Timestamp } from "dalbo-facts";
-import type { RunListed } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunListed } from "#src/commands/check/runsListed.contract.ts";
 import type { RunSeen } from "./runsIn.ts";
 
 /** How a run ended, in words (slice-003a4, Designs 3 to 5): a pass that's no commit's says why it isn't. */
@@ -54,7 +54,9 @@ const passSaid = (listed: RunListed, partial: ReturnType<typeof Boolean>) =>
   [
     partial ? "passed in part" : "passed",
     treeSaid(listed),
-    listed.cache === "not-for-this-step" ? "from the cache, which its step can't be" : null,
+    listed.cache === "not-for-this-step"
+      ? "from the cache, and this step asks for a fresh run"
+      : null,
   ].filter((words) => words !== null);
 
 const howSaid = ({
@@ -85,16 +87,14 @@ const isUnrecorded = ({ how, endRecorded }: RunListed) =>
   !endRecorded && ["passed", "failed", "disagrees", "nothing-changed"].includes(how.is);
 
 /** How long it took, where it's known to have ended. */
-const lasted = ({ began, endedAt }: Pick<RunShownWith, "began" | "endedAt">) => {
+const lasted = ({ began, endedAt }: Pick<RunListed, "began" | "endedAt">) => {
   if (endedAt === null) return [];
-  const ms = Date.parse(endedAt) - Date.parse(began.at);
+  const ms = Date.parse(endedAt) - Date.parse(began);
   return [tookSaid(durationMsSchema.parse(Math.max(0, ms)))];
 };
 
 /** How it ended, and how long it took. */
-export const endSaid = ({ listed, began, endedAt, stoodOn }: RunShownWith): ShownWords => {
+export const endSaid = ({ listed, stoodOn }: RunShownWith): ShownWords => {
   const unrecorded = isUnrecorded(listed) ? ["end not recorded"] : [];
-  return shownWords(
-    [...howSaid({ listed, stoodOn }), ...lasted({ began, endedAt }), ...unrecorded].join(", "),
-  );
+  return shownWords([...howSaid({ listed, stoodOn }), ...lasted(listed), ...unrecorded].join(", "));
 };

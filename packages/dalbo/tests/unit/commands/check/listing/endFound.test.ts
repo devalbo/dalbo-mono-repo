@@ -49,7 +49,7 @@ describe("a run whose end is in the log", () => {
   it.each([
     { said: "passed, files not committed, 11 m", began: runBegan({ filesUncommitted: true }) },
     {
-      said: "passed, from the cache, which its step can't be, 11 m",
+      said: "passed, from the cache, and this step asks for a fresh run, 11 m",
       began: runBegan({ cache: "not-for-this-step" }),
     },
   ])("is said as $said", async ({ said, began }) => {
