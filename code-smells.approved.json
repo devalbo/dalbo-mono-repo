@@ -632,31 +632,13 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "deep-import",
-      "most": 19
+      "most": 11
     },
     {
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 10
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "smell": "let",
-      "most": 2
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "smell": "mutable",
-      "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "smell": "near-function-cap",
-      "most": 1
+      "most": 4
     },
     {
       "package": "packages/store-evolu",
@@ -668,13 +650,7 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "smell": "parent-import",
-      "most": 20
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "smell": "unknown",
-      "most": 1
+      "most": 12
     },
     {
       "package": "packages/store-json",

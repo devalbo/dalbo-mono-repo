@@ -31,9 +31,8 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
     await other.write([sliceAddedFact({ sliceId: "slice-002", sliceName: "two" })]);
     const store = everyEvoluStore(own, othersOf([other]));
     const rows = await store.list("sliceAdded");
-    expect(new Set(rows.map(({ author, sliceName }) => `${String(author)} ${sliceName}`))).toEqual(
-      new Set(["cl-x two", "devalbo one"]),
-    );
+    const read = rows.map(({ author, sliceName }) => `${String(author)} ${sliceName}`);
+    expect(read.toSorted()).toStrictEqual(["cl-x two", "devalbo one"]);
   });
 
   it("keeps the same words by two authors as two rows, each its author's, whoever reads (Design 3)", async () => {
@@ -43,7 +42,7 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
     const asA = await everyEvoluStore(a, othersOf([b])).list("sliceAdded");
     const asB = await everyEvoluStore(b, othersOf([a])).list("sliceAdded");
     expect(asA).toHaveLength(2);
-    expect(new Set(asA.map(({ author }) => author))).toEqual(new Set(["cl-x", "devalbo"]));
+    expect(asA.map(({ author }) => String(author)).toSorted()).toStrictEqual(["cl-x", "devalbo"]);
     expect(new Set(asB)).toEqual(new Set(asA));
   });
 
@@ -82,14 +81,14 @@ describe("an Evolu store read with every author's database, as the runner's own"
     );
     await store.list("sliceAdded");
     expect(store.batches).toBe(own.batches);
-    expect(await store.exclusive(() => store.write([sliceAddedFact()]))).toMatchObject({
-      written: 1,
-    });
-    expect(await own.list("sliceAdded")).toHaveLength(1);
-    expect(await other.list("sliceAdded")).toHaveLength(0);
+    const wrote = await store.exclusive(() => store.write([sliceAddedFact()]));
+    const ownRows = await own.list("sliceAdded");
+    const otherRows = await other.list("sliceAdded");
+    expect([ownRows.length, otherRows.length]).toStrictEqual([1, 0]);
     const kept = sliceAddedFact({ sliceId: "slice-002" });
     const row = { id: idOf(kept, "devalbo"), author: agentSchema.parse("devalbo"), fact: kept };
-    expect(await store.keep([row])).toMatchObject({ written: 1 });
+    const keptOne = await store.keep([row]);
+    expect([wrote, keptOne]).toMatchObject([{ written: 1 }, { written: 1 }]);
     expect(await own.list("sliceAdded")).toHaveLength(2);
     await store[Symbol.asyncDispose]();
     expect(closed).toEqual(["second", "first", "own"]);

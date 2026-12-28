@@ -11,8 +11,11 @@ import {
 } from "../../src/evoluTables.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
+type Column = EvoluTable[keyof EvoluTable];
+type Given = Parameters<Column["~standard"]["validate"]>[0];
+
 /** Whether a column takes a value, by its Standard Schema, as Evolu asks it. */
-const takes = (column: EvoluTable[string] | undefined, value: unknown): boolean => {
+const takes = (column: Column | undefined, value: Given): boolean => {
   const result = column?.["~standard"].validate(value);
   return result !== undefined && !(result instanceof Promise) && result.issues === undefined;
 };
@@ -29,10 +32,10 @@ describe("evolu's tables", () => {
 
   it("check each column with the fact's own schema, and keep yes or no as 1 or 0", () => {
     const table = evoluTableOf(FACTS.sliceAdded);
-    expect(takes(table.sliceId, "not-a-slice")).toBe(false);
-    expect(takes(table.sliceId, "slice-001")).toBe(true);
-    expect(takes(table.author, null)).toBe(true);
-    expect(takes(table.author, "Not An Agent")).toBe(false);
+    const ids = ["not-a-slice", "slice-001"].map((value) => takes(table.sliceId, value));
+    expect(ids).toStrictEqual([false, true]);
+    const authors = [null, "Not An Agent"].map((value) => takes(table.author, value));
+    expect(authors).toStrictEqual([true, false]);
     const started = evoluTableOf(KINDS.runStarted);
     expect([0, 1, true, 2].map((value) => takes(started.cacheIgnored, value))).toEqual([
       true,
@@ -60,11 +63,11 @@ describe("a fact's yes or no in evolu (slice-003a2a)", () => {
       count: 3,
     });
     expect(toEvolu({ cacheIgnored: false })).toEqual({ cacheIgnored: 0 });
-    expect(() => toEvolu({ when: new Date(0) })).toThrow();
+    expect(() => toEvolu({ when: new Date(0) })).toThrow(z.ZodError);
     const row = { id: "x", cacheIgnored: 0, durationMs: 1, runKind: "check" };
     expect(fromEvolu(KINDS.runStarted, row)).toEqual({ ...row, cacheIgnored: false });
-    expect(fromEvolu(KINDS.runStarted, { cacheIgnored: 1 })).toEqual({ cacheIgnored: true });
-    expect(fromEvolu(KINDS.runStarted, { cacheIgnored: 2 })).toEqual({ cacheIgnored: 2 });
+    const read = [1, 2].map((cacheIgnored) => fromEvolu(KINDS.runStarted, { cacheIgnored }));
+    expect(read).toStrictEqual([{ cacheIgnored: true }, { cacheIgnored: 2 }]);
   });
 
   it("take a fact's content id as a row's id", () => {

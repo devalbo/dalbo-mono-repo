@@ -1,9 +1,9 @@
 import { maxMutationSize } from "@evolu/common";
-import { fieldsOf, type JsonField, KIND_NAMES } from "dalbo-facts/shared-test";
+import { fieldsOf, KIND_NAMES } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 
 /** The most bytes a field's value takes, as Evolu measures: three a character, sixteen a number. */
-const mostBytesOf = ([name, json]: readonly [string, JsonField]): number => {
+const mostBytesOf = ([name, json]: ReturnType<typeof fieldsOf>[number]) => {
   const longest =
     json.enum?.reduce((most, value) => Math.max(most, value.length), 0) ?? json.maxLength ?? 64;
   return name.length + (json.type === "string" ? longest * 3 : 16);

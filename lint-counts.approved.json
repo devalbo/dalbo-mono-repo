@@ -563,7 +563,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 24
+      "most": 11
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -723,12 +723,6 @@
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "closed-sets/no-plain-schema-leaf",
       "package": "packages/store-json",
       "part": "src",
       "most": 4
@@ -786,12 +780,6 @@
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 1
-    },
-    {
-      "rule": "closed-sets/no-untyped-literal-collection",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 2
     },
     {
       "rule": "closed-sets/no-untyped-literal-collection",
@@ -984,12 +972,6 @@
       "package": "packages/limits",
       "part": "src",
       "most": 1
-    },
-    {
-      "rule": "eslint/init-declarations",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 2
     },
     {
       "rule": "eslint/init-declarations",
@@ -1493,7 +1475,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 62
+      "most": 45
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1707,12 +1689,6 @@
     },
     {
       "rule": "immutable/no-assign-onto-existing",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "immutable/no-assign-onto-existing",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 1
@@ -1800,12 +1776,6 @@
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 5
-    },
-    {
-      "rule": "import/max-dependencies",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 2
     },
     {
       "rule": "import/max-dependencies",
@@ -2021,12 +1991,6 @@
       "rule": "parameters/no-defaults",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 2
-    },
-    {
-      "rule": "parameters/no-defaults",
-      "package": "packages/store-evolu",
-      "part": "tests",
       "most": 2
     },
     {
@@ -2525,7 +2489,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 14
+      "most": 1
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -2925,12 +2889,6 @@
     },
     {
       "rule": "vitest/max-expects",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 5
-    },
-    {
-      "rule": "vitest/max-expects",
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 1
@@ -3003,12 +2961,6 @@
     },
     {
       "rule": "vitest/prefer-called-with",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/prefer-called-with",
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 1
@@ -3047,7 +2999,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 42
+      "most": 38
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -3113,7 +3065,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 46
+      "most": 42
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -3154,12 +3106,6 @@
     {
       "rule": "vitest/prefer-to-have-length",
       "package": "packages/facts",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "vitest/prefer-to-have-length",
-      "package": "packages/store-evolu",
       "part": "tests",
       "most": 1
     },
@@ -3261,12 +3207,6 @@
     },
     {
       "rule": "vitest/require-to-throw-message",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "vitest/require-to-throw-message",
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 6
@@ -3294,12 +3234,6 @@
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 1
-    },
-    {
-      "rule": "vitest/require-top-level-describe",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 4
     },
     {
       "rule": "vitest/require-top-level-describe",

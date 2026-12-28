@@ -1,0 +1,58 @@
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
+import { NEW, VK7, as, oneSlice } from "#tests/helpers/oneSlice.ts";
+import { describe, expect, it } from "vitest";
+import { evoluAuthorsIn, evoluFileOf } from "#src/node/files.ts";
+import { mkdir, writeFile } from "node:fs/promises";
+import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { agentSchema } from "dalbo-facts";
+import { freshFolder } from "#tests/helpers/evoluFolder.ts";
+import { join } from "node:path";
+import { openEvoluReader } from "#src/evoluReader.ts";
+
+/** What the Evolu store does that dalbo asks of it when it reads others' databases or brings one up (slice-031b). */
+
+describe("whose databases a folder holds", () => {
+  it("is nobody's in a folder with no authors yet", async () => {
+    const folder = freshFolder();
+    await mkdir(folder);
+    expect(await evoluAuthorsIn(folder)).toEqual([]);
+  });
+
+  it("leaves out an author with a secret and no database, so none is made for them", async () => {
+    const folder = await oneSlice();
+    await writeFile(join(folder, "authors", "cl-rv1.secret"), "a secret");
+    expect(await evoluFileOf(folder, agentSchema.parse("cl-rv1"))).toBeNull();
+    expect(await evoluAuthorsIn(folder)).toEqual([VK7]);
+  });
+});
+
+describe("a database open to read", () => {
+  it("refuses a write and a keep, naming whose it is, and gives what it holds", async () => {
+    const folder = await oneSlice();
+    const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
+    const refused = "cl-vk7's Evolu database is open to read: it's never written";
+    await expect(reader.write([stateSetFact()])).rejects.toThrow(refused);
+    await expect(reader.keep([])).rejects.toThrow(refused);
+    expect(await reader.exclusive(() => reader.list("sliceAdded"))).toHaveLength(1);
+    expect(await reader.list("sliceStateSet")).toEqual([]);
+    await reader[Symbol.asyncDispose]();
+  });
+});
+
+describe("a database asked by id (slice-033c)", () => {
+  it("gives a kind's ids alone, and the rows of those asked for that it has", async () => {
+    // Arrange
+    await using store = await openEvoluStore(DALBO_EVOLU, { ...as, folder: freshFolder() });
+    await store.write([sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })]);
+    const rows = await store.list("sliceAdded");
+    const second = rows.filter(({ sliceId }) => sliceId === "slice-002");
+
+    // Act
+    const ids = await store.idsOf("sliceAdded");
+    const asked = await store.rowsOf("sliceAdded", new Set([NEW, ...second.map(({ id }) => id)]));
+
+    // Assert
+    expect(ids).toStrictEqual(new Set(rows.map(({ id }) => id)));
+    expect(asked).toStrictEqual(second);
+  });
+});

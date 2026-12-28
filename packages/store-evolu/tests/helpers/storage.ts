@@ -31,7 +31,7 @@ import { otherAuthorsIn } from "../../src/otherAuthors.ts";
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 /** The stores in `top`, opened with every author's database, their writes under `lock`. */
-export const openIn =
+const openIn =
   (top: FilePath, lock: MemoryLock): SharedStorage["open"] =>
   async (author, lockWait) => {
     const folder = evoluFolderSchema.parse(join(top, STORE_FILES.evolu));
@@ -53,7 +53,7 @@ export const openIn =
   };
 
 /** One lock for every store in this process; the one apart needs none of it, since the test's own only lists beside it. */
-export const freshStorage: FreshStorage = () => {
+const freshStorage: FreshStorage = () => {
   const top = filePathSchema.parse(tempFolder("dalbo-evolu-"));
   const main = filePathSchema.parse(join(import.meta.dirname, "otherDalbo.ts"));
   const open = openIn(top, memoryLock());
@@ -64,3 +64,5 @@ export const freshStorage: FreshStorage = () => {
     refusing: () => readOnly(join(top, STORE_FILES.evolu)),
   });
 };
+
+export { openIn, freshStorage };

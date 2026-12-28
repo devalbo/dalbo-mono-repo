@@ -2,11 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { evoluWhy, RelaySlow, settlesBatch, type Watched, waitFor } from "../../src/waitFor.ts";
 import { steppedClock, joined, wsAt } from "dalbo-facts/shared-test";
 
-/** A watched number the test changes. */
-const watched = (start: number) => {
+/** How far along it is. */
+type Step = 0 | 1 | 2;
+
+/** A watched step the test changes. */
+const watched = (start: Step) => {
   const listeners = new Set<() => void>();
   const value = { now: start };
-  const store: Watched<number> = {
+  const store: Watched<Step> = {
     get: () => value.now,
     subscribe: (listener) => {
       listeners.add(listener);
@@ -15,7 +18,7 @@ const watched = (start: number) => {
       };
     },
   };
-  const set = (next: number) => {
+  const set = (next: Step) => {
     value.now = next;
     for (const listener of listeners) {
       listener();
@@ -47,7 +50,7 @@ describe("waitFor", () => {
     expect(done).not.toHaveBeenCalled();
     set(2);
     expect(await waiting).toBe("done");
-    expect(done).toHaveBeenCalled();
+    expect(done).toHaveBeenCalledWith();
   });
 
   it("gives up after the wait, saying it timed out (slice-022a, A17)", async () => {
@@ -83,7 +86,7 @@ describe("settlesBatch", () => {
     const reject = vi.fn<(error: Error) => void>();
     const last = settlesBatch(1, 2, resolve, reject);
     last.onSuccess?.();
-    expect(resolve).toHaveBeenCalled();
+    expect(resolve).toHaveBeenCalledWith();
     last.onError?.({ type: "SqliteError" });
     expect(reject).toHaveBeenCalledWith(new Error("Evolu didn't store the facts: SqliteError"));
   });

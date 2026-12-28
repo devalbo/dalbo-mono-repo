@@ -62,7 +62,8 @@ describe("an author who first writes while a store is open", () => {
   it("is said when their database can't be opened, and tried again by the next list", async () => {
     const { theirs, log, is, others } = arriving();
     await theirs.write([sliceAddedFact()]);
-    Object.assign(is, { there: true, fails: true });
+    is.there = true;
+    is.fails = true;
     const store = everyEvoluStore(databaseOf(VK7), others);
     await expect(store.list("sliceAdded")).rejects.toThrow("can't be read");
     is.fails = false;
