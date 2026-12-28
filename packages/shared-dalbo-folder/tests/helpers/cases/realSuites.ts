@@ -4,7 +4,7 @@ import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { onTestFinished } from "vitest";
 import { endsWithSuite } from "dalbo-vitest-preset";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, freeText, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { FolderPath } from "#src/node/places.ts";
 import { REPO, VITEST } from "./madeUpRepo.ts";
@@ -27,11 +27,15 @@ export interface Started {
 }
 type Env = Readonly<NodeJS.ProcessEnv>;
 
+const wordSchema = freeText("a word a program is started with, or a part of a path");
+const wordsSchema = z.array(wordSchema);
+type Words = Readonly<z.input<typeof wordsSchema>>;
+
 /** A file's text; nothing where it isn't there. */
-type Words = Readonly<Parameters<typeof join>>;
 export const textAt = (...path: Words): Text => {
+  const file = join(...wordsSchema.parse(path));
   try {
-    return textSchema.parse(readFileSync(join(...path), "utf8"));
+    return textSchema.parse(readFileSync(file, "utf8"));
   } catch {
     return textSchema.parse("");
   }
@@ -54,9 +58,10 @@ const FILES_MADE = { many: 0 };
 export const started = (
   home: FolderPath,
   cwd: FolderPath,
-  [program, ...args]: Words,
+  words: Words,
   more: Env = {},
 ): Started => {
+  const [program, ...args] = wordsSchema.parse(words);
   FILES_MADE.many += 1;
   const file = join(home, `wrote-${FILES_MADE.many}.txt`);
   const to = openSync(file, "a");

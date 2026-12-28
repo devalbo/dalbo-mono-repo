@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { type Workers, workersSchema } from "#src/machine.contract.ts";
 import type { FolderPath } from "#src/node/places.ts";
 import type { Wait } from "#src/sharedDalboFolder.contract.ts";
-import { acting } from "#tests/helpers/cases/acting.ts";
+import { acting, type Tick } from "#tests/helpers/cases/acting.ts";
 import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { aHome } from "#tests/helpers/underHome.ts";
 
@@ -20,8 +20,8 @@ const LANES = [1, 2, 3, 4, 5, 6, 7, 8];
 
 interface Held {
   readonly workers: Workers;
-  readonly from: ReturnType<typeof Date.now>;
-  readonly till: ReturnType<typeof Date.now>;
+  readonly from: Tick;
+  readonly till: Tick;
 }
 /** One process that asks for workers, killed within three seconds or so: what it had, if it had any by then. */
 const killedAtRandom = async (home: FolderPath, random: Random): Promise<readonly Held[]> => {
@@ -40,7 +40,7 @@ const killedAtRandom = async (home: FolderPath, random: Random): Promise<readonl
   return had !== null && had.from < till ? [{ ...had, till }] : [];
 };
 /** One after another, till `until`. */
-const lane = async (home: FolderPath, random: Random, until: Held["till"]) => {
+const lane = async (home: FolderPath, random: Random, until: Tick) => {
   const held: Held[] = [];
   while (Date.now() < until) {
     const its = await killedAtRandom(home, random);

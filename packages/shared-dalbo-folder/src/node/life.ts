@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync, statSync, utimesSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
@@ -24,6 +24,9 @@ const GONE = z.object({ code: z.literal("ENOENT") });
 const NO_PROCESS = z.object({ code: z.literal("ESRCH") });
 
 const NAME = /^(?<id>[0-9a-f-]{36})\.(?<pid>[1-9]\d*)$/u;
+/** What SQLite calls a file's journal: the file's name, and this. */
+const JOURNAL = "-journal";
+const JOURNAL_NAME = /^(?<id>[0-9a-f-]{36})\.(?<pid>[1-9]\d*)-journal$/u;
 const namedSchema = z.object({
   id: checkRunIdSchema,
   pid: z.preprocess(Number, checkRunSchema.shape.pid),
@@ -38,6 +41,19 @@ const filesIn = (running: FolderPath): readonly LifeFile[] =>
     const named = namedSchema.safeParse(NAME.exec(name)?.groups);
     const file = folderPathSchema.parse(join(running, name));
     return named.success ? [{ ...named.data, file }] : [];
+  });
+
+/** What SQLite makes beside a file that's held, and leaves there when its process is killed or ends without closing it. */
+interface Journal extends LifeFile {
+  readonly journal: FolderPath;
+}
+
+const journalsIn = (running: FolderPath): readonly Journal[] =>
+  readdirSync(running).flatMap((name) => {
+    const named = namedSchema.safeParse(JOURNAL_NAME.exec(name)?.groups);
+    const journal = folderPathSchema.parse(join(running, name));
+    const file = folderPathSchema.parse(journal.slice(0, -JOURNAL.length));
+    return named.success ? [{ ...named.data, file, journal }] : [];
   });
 
 /** The file's time set to now; where somebody emptied the folder there's none, and that's no reason to stop a suite. */
@@ -100,9 +116,13 @@ const livingIn = (running: FolderPath): readonly Living[] =>
     return [{ id, pid, keptAt: momentSchema.parse(its.mtime.toISOString()) }];
   });
 
+/** The files of processes that aren't there now, then each journal whose file is gone: those just taken away, and any left before. */
 const deadCleared = (running: FolderPath) => {
   for (const each of filesIn(running)) {
     if (!isProcess(each.pid) && !isHeld(each.file)) rmSync(each.file, { force: true });
+  }
+  for (const { pid, file, journal } of journalsIn(running)) {
+    if (!isProcess(pid) && !existsSync(file)) rmSync(journal, { force: true });
   }
 };
 
