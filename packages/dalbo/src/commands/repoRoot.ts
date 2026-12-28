@@ -1,6 +1,6 @@
 import { dirname, join } from "node:path";
 import { z } from "zod";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import { type FilePath, type FileText, filePathSchema, type Repo, repoSchema } from "dalbo-facts";
 
 /** The workspace root: the nearest folder at or above `from` holding pnpm-workspace.yaml. */

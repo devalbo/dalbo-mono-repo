@@ -3,7 +3,7 @@ import { durationMsSchema, type RelayAddress } from "dalbo-facts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { factsOver, untilStopped } from "#src/adapters/facts.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";
-import { factsGiven } from "../../../../shared-test/opening.ts";
+import { factsGiven } from "#shared-test/opening.ts";
 import { freshFolder, JSON_CHOICE, realFacts, stopper } from "./given.ts";
 
 const SIGNALS: readonly ("SIGINT" | "SIGTERM")[] = ["SIGINT", "SIGTERM"];

@@ -1,10 +1,10 @@
 import { spawn } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import { toolOutputSchema } from "../../../../src/adapters/ports.ts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import type { RealRun } from "../../../helpers/realDalbo.ts";
-import { standInGit } from "../standInGit.ts";
+import { toolOutputSchema } from "#src/adapters/ports.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import type { RealRun } from "#tests/helpers/realDalbo.ts";
+import { standInGit } from "#tests/integration/steps/standInGit.ts";
 
 /**
  * A secrets scan scenario's repo (slice-024): what its files hold, git's list of them, the allow

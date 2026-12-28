@@ -15,7 +15,7 @@ import {
   scenarioSpanSchema,
 } from "#src/quick/quick.contract.ts";
 import { CONTRACT } from "#src/quick/tasks.ts";
-import { argumentsOf, ran } from "../ran.ts";
+import { argumentsOf, ran } from "#bin/ran.ts";
 
 /** What `pnpm quick` is given: the packages, the checks, what git says changed, and the scenarios' lines (slice-031g). */
 

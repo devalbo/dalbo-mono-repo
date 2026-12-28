@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type FilePath, filePathSchema } from "../basics/paths.ts";
+import { type FilePath, filePathSchema } from "#src/basics/paths.ts";
 
 /**
  * Which store a command opened, so a clanker can see it's the one the others use (devalbo,

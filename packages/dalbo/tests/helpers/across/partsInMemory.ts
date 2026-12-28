@@ -1,8 +1,8 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { devParityStore } from "../../../src/facts/devParityStore.ts";
+import { devParityStore } from "#src/facts/devParityStore.ts";
 import type { JsonStore, JsonWritten } from "dalbo-store-json";
-import type { ParityParts } from "../../../src/facts/parity/writes.ts";
+import type { ParityParts } from "#src/facts/parity/writes.ts";
 import {
   type DalboFacts,
   FACTS,

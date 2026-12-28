@@ -6,9 +6,9 @@ import {
   type SwitchedOffFound,
   switchedOffFoundSchema,
   switchedOffListSchema,
-} from "../../../src/switchedOff/switchedOff.contract.ts";
-import { switchedOffIn } from "../../../src/switchedOff/found.ts";
-import { switchedOffJudged } from "../../../src/switchedOff/judged.ts";
+} from "#src/switchedOff/switchedOff.contract.ts";
+import { switchedOffIn } from "#src/switchedOff/found.ts";
+import { switchedOffJudged } from "#src/switchedOff/judged.ts";
 
 /** What OFF-01 to 04 give the check, and what it says, in few words (slice-040). By cl-vk7, who doesn't build it. */
 

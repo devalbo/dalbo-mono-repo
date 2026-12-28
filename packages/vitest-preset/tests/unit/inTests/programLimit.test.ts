@@ -10,8 +10,8 @@ import {
   PROGRAM_LIMIT_MS,
   refuseOver,
   type Running,
-} from "../../../src/inTests/programLimit.ts";
-import { PROGRAM_LIMIT_HELD } from "../../../src/preset.ts";
+} from "#src/inTests/programLimit.ts";
+import { PROGRAM_LIMIT_HELD } from "#src/preset.ts";
 
 /** A test that starts a program has a minute at least (slice-031h, Design 9). */
 

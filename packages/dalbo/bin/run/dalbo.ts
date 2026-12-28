@@ -1,8 +1,8 @@
-import { nodeContext } from "../../src/adapters/node.ts";
-import { exitOf } from "../../src/adapters/node/exit.ts";
+import { nodeContext } from "#src/adapters/node.ts";
+import { exitOf } from "#src/adapters/node/exit.ts";
 import { filePathSchema } from "dalbo-facts";
-import { cliWordSchema } from "../../src/cli/words.ts";
-import { runCli } from "../../src/cli/commands.ts";
+import { cliWordSchema } from "#src/cli/words.ts";
+import { runCli } from "#src/cli/commands.ts";
 
 const run = async (): Promise<number> => {
   const ctx = nodeContext(process.env);

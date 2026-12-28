@@ -4,13 +4,13 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { knownMigrations } from "../../../../src/facts/layout/migrations.ts";
+import { knownMigrations } from "#src/facts/layout/migrations.ts";
 import { DALBO_SQLITE } from "dalbo-store-sqlite";
 import { STORE_FILES } from "dalbo-facts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { setStoreId } from "../../../helpers/sets/setStore.ts";
-import { changed } from "../../../helpers/heldStores.ts";
-import { dalbo, type RealRun, storeOf } from "../../../helpers/realDalbo.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { setStoreId } from "#tests/helpers/sets/setStore.ts";
+import { changed } from "#tests/helpers/heldStores.ts";
+import { dalbo, type RealRun, storeOf } from "#tests/helpers/realDalbo.ts";
 import { snapshot } from "dalbo-facts/shared-test";
 import { goneProcess, heldBy, idling } from "./holders.ts";
 

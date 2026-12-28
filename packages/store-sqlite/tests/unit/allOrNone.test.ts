@@ -2,7 +2,7 @@ import { CommitFailed, StoreWriteError, TEN_SECONDS } from "dalbo-facts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "#src/sqliteStore.ts";
 import { NODE_TIMING, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { failingCommitsIn, refusingIn } from "../../shared-test/sqliteFaults.ts";
+import { failingCommitsIn, refusingIn } from "#shared-test/sqliteFaults.ts";
 import { madeFile } from "#tests/helpers/madeFile.ts";
 
 /** A SQLite store's write kept whole or not at all, whatever refuses it, and what it's refused with. */

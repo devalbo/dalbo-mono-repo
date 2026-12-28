@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { factIdSchema, type LockHold, STORE_FILES } from "dalbo-facts";
 import { stateSetFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT } from "../../../shared-test/index.ts";
+import { JSON_ROOT } from "#shared-test/index.ts";
 import { jsonPathSchema } from "#src/fileOps.ts";
 import { EVERY_WORDS, PagesAfterStore } from "#src/pages/pagesAfter.ts";
 import {

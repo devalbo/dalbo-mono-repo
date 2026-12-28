@@ -1,12 +1,12 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import type { Context, ProcessOutput } from "../../../../src/adapters/ports.ts";
+import type { Context, ProcessOutput } from "#src/adapters/ports.ts";
 import { type DalboFacts, FACTS, type FactType, commitSchema } from "dalbo-facts";
 import { memoryStore } from "dalbo-facts/shared-test";
-import { type Fake, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { out } from "../../../helpers/git/scriptedGit.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { out } from "#tests/helpers/git/scriptedGit.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** `dalbo cmd` (slice-013a, Designs 6 and 11; implementation, chosen 8 and 9): a block run and kept. */
 

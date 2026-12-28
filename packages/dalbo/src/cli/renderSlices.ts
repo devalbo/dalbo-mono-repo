@@ -7,14 +7,14 @@ import {
   values,
 } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Paint, Say, Style } from "../adapters/ports.ts";
-import type { CommandError } from "../commands/result.ts";
-import type { Signed } from "../commands/signing.ts";
+import type { Paint, Say, Style } from "#src/adapters/ports.ts";
+import type { CommandError } from "#src/commands/result.ts";
+import type { Signed } from "#src/commands/signing.ts";
 import { storesSaid } from "#src/commands/signed/storeRefusals.ts";
 import { depthOf, type SliceId } from "dalbo-facts";
-import type { SliceView } from "../commands/sliceView.ts";
+import type { SliceView } from "#src/commands/sliceView.ts";
 import { told } from "./told.ts";
-import { suggested } from "../catalog/said.ts";
+import { suggested } from "#src/catalog/said.ts";
 
 /**
  * A refusal: `dalbo: <CODE>: ` and its message, what to do on the lines after it, indented, so

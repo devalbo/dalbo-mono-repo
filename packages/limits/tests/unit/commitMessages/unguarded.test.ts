@@ -3,8 +3,8 @@ import { chmodSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { branchCommitSchema } from "../../../src/commitMessages/commitMessages.contract.ts";
-import { messagesJudged } from "../../../src/commitMessages/judge.ts";
+import { branchCommitSchema } from "#src/commitMessages/commitMessages.contract.ts";
+import { messagesJudged } from "#src/commitMessages/judge.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });

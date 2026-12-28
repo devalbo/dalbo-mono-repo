@@ -1,7 +1,7 @@
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { JSON_STORE_FILES } from "dalbo-facts";
-import { pagesTouched } from "../../../src/pages/kinds.ts";
+import { pagesTouched } from "#src/pages/kinds.ts";
 import {
   SHARED_LOCK,
   everyPageShared,
@@ -9,15 +9,15 @@ import {
   type PagePath,
   type PagesFound,
 } from "dalbo-store-json";
-import { checkpointsMovedOn } from "../../helpers/pages/render/movedOn.ts";
-import { FILES, pathOf, type Records, recordsBySeed } from "../../helpers/pages/render/records.ts";
+import { checkpointsMovedOn } from "#tests/helpers/pages/render/movedOn.ts";
+import { FILES, pathOf, type Records, recordsBySeed } from "#tests/helpers/pages/render/records.ts";
 import {
   PAGE_MS,
   type RenderWorld,
   renderWorld,
   STALE_MS,
-} from "../../helpers/pages/render/renderWorld.ts";
-import { keptBySeed } from "../../helpers/pages/rowsBySeed.ts";
+} from "#tests/helpers/pages/render/renderWorld.ts";
+import { keptBySeed } from "#tests/helpers/pages/rowsBySeed.ts";
 
 /**
  * P-RENDER (slice-033b's contract, cases 2 to 5 and 8): a render that shares its lock, over records and orders of things

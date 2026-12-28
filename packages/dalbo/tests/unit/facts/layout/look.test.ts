@@ -2,7 +2,7 @@ import { NODE_TIMING, scratchFolder, snapshot } from "dalbo-facts/shared-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { lookAt } from "../../../../src/facts/layout/look.ts";
+import { lookAt } from "#src/facts/layout/look.ts";
 import {
   type StoreFolder,
   JSON_STORE_FILES,
@@ -11,8 +11,8 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { storeWithList } from "#tests/helpers/sqlite/sqliteFiles.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /** A store folder of a test's own, empty. */

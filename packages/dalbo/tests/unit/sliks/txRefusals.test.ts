@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Word, Words } from "./words.ts";
-import { countOf, ROOT, tx, txWorld } from "../../helpers/across/txWorld.ts";
+import { countOf, ROOT, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `sliks tx`'s refusals (slice-012d, Design 1; TX-04, TX-07 and TX-10 as units): each alone, in the

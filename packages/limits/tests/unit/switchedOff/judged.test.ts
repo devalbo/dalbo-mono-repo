@@ -16,8 +16,8 @@ import {
   SRC,
   TEST,
 } from "./asked.ts";
-import { switchedOffIn } from "../../../src/switchedOff/found.ts";
-import { heldSourceSchema } from "../../../src/switchedOff/switchedOff.contract.ts";
+import { switchedOffIn } from "#src/switchedOff/found.ts";
+import { heldSourceSchema } from "#src/switchedOff/switchedOff.contract.ts";
 
 /** OFF-02 to OFF-04 (slice-040): what's found, against the list. */
 

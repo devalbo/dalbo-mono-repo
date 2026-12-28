@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
-import { readConfig } from "../../../src/facts/layout/configRead.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
 import {
   type HeldStore,
   JSON_STORE_FILES,
@@ -11,17 +11,17 @@ import {
   type Agent,
   agentSchema,
 } from "dalbo-facts";
-import { cli } from "../../helpers/cli.ts";
+import { cli } from "#tests/helpers/cli.ts";
 import {
   type Fake,
   fakeContext,
   type FakeOptions,
   workspaceFiles,
-} from "../../helpers/fakeContext.ts";
-import { FAKE_REPO, SET_UP } from "../../helpers/fakeLayout.ts";
+} from "#tests/helpers/fakeContext.ts";
+import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { configOf } from "../../helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 
 /** `dalbo facts copy` over three stores, and a JSON store added by hand (slice-003a3, Designs 5 and 6). */
 

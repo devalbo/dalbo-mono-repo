@@ -3,10 +3,10 @@ import { dirname, join } from "node:path";
 import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { fileTextSchema, branchNameSchema } from "dalbo-facts";
-import { changedFileSchema } from "../../../../src/commits/checkpoint.contract.ts";
+import { changedFileSchema } from "#src/commits/checkpoint.contract.ts";
 import { CHECKPOINT_SENTENCES } from "#tests/helpers/across/checkpointSentences.ts";
-import { beforeEachCommand, MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
-import { saidBy } from "../../../helpers/jsonStoreHeld.ts";
+import { beforeEachCommand, MAINTAINER, type Scenario } from "#tests/helpers/featureWorld.ts";
+import { saidBy } from "#tests/helpers/jsonStoreHeld.ts";
 import {
   countCommits,
   inBoth,

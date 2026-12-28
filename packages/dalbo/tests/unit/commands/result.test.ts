@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { errorCodeSchema, failed, succeeded } from "../../../src/commands/result.ts";
-import { errorOf, plainResult } from "../../helpers/plainError.ts";
+import { errorCodeSchema, failed, succeeded } from "#src/commands/result.ts";
+import { errorOf, plainResult } from "#tests/helpers/plainError.ts";
 import { message, value } from "@optique/core/message";
 
 describe("a command's result", () => {

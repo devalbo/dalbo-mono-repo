@@ -3,16 +3,16 @@ import { loadavg } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { shownWords } from "dalbo-brands";
-import { editedTests } from "../src/quick/edited.ts";
-import { noTestKnown } from "../src/quick/owner.ts";
+import { editedTests } from "#src/quick/edited.ts";
+import { noTestKnown } from "#src/quick/owner.ts";
 import {
   branchSchema,
   changedPathSchema,
   folderSchema,
   quickRunSchema,
-} from "../src/quick/quick.contract.ts";
-import { coverageSeen } from "../src/quick/ran.ts";
-import { reachWith } from "../src/quick/reach.ts";
+} from "#src/quick/quick.contract.ts";
+import { coverageSeen } from "#src/quick/ran.ts";
+import { reachWith } from "#src/quick/reach.ts";
 import {
   contractSumSchema,
   packageChanges,
@@ -20,10 +20,10 @@ import {
   runsIn,
   type Sums,
   tookBefore,
-} from "../src/quick/runs.ts";
-import { quickSaid } from "../src/quick/said.ts";
-import { tasksToRun, testsLeftOut } from "../src/quick/tasks.ts";
-import type { testReportOf } from "../src/reports.ts";
+} from "#src/quick/runs.ts";
+import { quickSaid } from "#src/quick/said.ts";
+import { tasksToRun, testsLeftOut } from "#src/quick/tasks.ts";
+import type { testReportOf } from "#src/reports.ts";
 import {
   changedSince,
   names,
@@ -36,8 +36,8 @@ import {
   usersOf,
   withContract,
   withUnitTests,
-} from "./quick/given.ts";
-import { begin, moon, NUMBERS, runEdited, say, testsRun } from "./quick/runs.ts";
+} from "#bin/quick/given.ts";
+import { begin, moon, NUMBERS, runEdited, say, testsRun } from "#bin/quick/runs.ts";
 
 /**
  * `pnpm quick` (slice-031g): what a change is likeliest to break, between steps. Every static check, the unit tests of what

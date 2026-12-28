@@ -1,6 +1,6 @@
 import { After } from "quickpickle";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { type Other, started } from "../../../helpers/locks/otherProcess.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { type Other, started } from "#tests/helpers/locks/otherProcess.ts";
 
 /** The other processes a scenario has running, each let go when it says, or as it ends. */
 

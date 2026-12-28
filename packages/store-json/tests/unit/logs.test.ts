@@ -6,7 +6,7 @@ import {
   type sliceIdSchema,
   type timestampSchema,
 } from "dalbo-facts";
-import { lineOf, logOf, placedSchema, readLog } from "../../src/logs.ts";
+import { lineOf, logOf, placedSchema, readLog } from "#src/logs.ts";
 import { emptyRawOf, fullRawOf, rowOf } from "dalbo-facts/shared-test";
 import type { z } from "zod";
 

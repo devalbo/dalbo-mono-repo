@@ -1,14 +1,14 @@
 import { envVar, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context } from "../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type StoreConfig,
   type StoreEntry,
   type StoreId,
   storeIdSchema,
-} from "../../facts/layout/config.ts";
-import type { ConfigRead } from "../../facts/layout/configRead.ts";
-import type { BackupPath } from "../../facts/layout/backup.ts";
+} from "#src/facts/layout/config.ts";
+import type { ConfigRead } from "#src/facts/layout/configRead.ts";
+import type { BackupPath } from "#src/facts/layout/backup.ts";
 import {
   configInvalid,
   NEWER_ADVICE,
@@ -27,10 +27,10 @@ import {
   judgedStoreOf,
   storesIn,
   toFillOf,
-} from "../../facts/layout/version.ts";
-import type { StoreMovedOnOf } from "../../commits/checkpoint.contract.ts";
+} from "#src/facts/layout/version.ts";
+import type { StoreMovedOnOf } from "#src/commits/checkpoint.contract.ts";
 import type { StillCurrent } from "dalbo-store-json";
-import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
+import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import {
   type HeldStore,
   type RepoId,

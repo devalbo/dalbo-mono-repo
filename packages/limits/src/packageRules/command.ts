@@ -1,10 +1,10 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
-import { packagesIn } from "../folderSizes/sizes.ts";
-import { readJson } from "../ports.ts";
-import type { PortsAt } from "../ports.ts";
-import { unable, folderPathSchema, repoPathSchema } from "../report.ts";
-import type { CheckReport } from "../report.ts";
+import { packagesIn } from "#src/folderSizes/sizes.ts";
+import { readJson } from "#src/ports.ts";
+import type { PortsAt } from "#src/ports.ts";
+import { unable, folderPathSchema, repoPathSchema } from "#src/report.ts";
+import type { CheckReport } from "#src/report.ts";
 import { packageRulesReport } from "./check.ts";
 import type { PackageAsIs } from "./check.ts";
 import { manifestSchema } from "./manifest.ts";

@@ -1,11 +1,11 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import { limitsWith, overridesOf } from "../limits.ts";
-import { readJson } from "../ports.ts";
-import type { PortsAt, ReadText } from "../ports.ts";
-import { unable, folderPathSchema, repoPathSchema } from "../report.ts";
-import type { CheckReport, RepoPath } from "../report.ts";
+import { limitsWith, overridesOf } from "#src/limits.ts";
+import { readJson } from "#src/ports.ts";
+import type { PortsAt, ReadText } from "#src/ports.ts";
+import { unable, folderPathSchema, repoPathSchema } from "#src/report.ts";
+import type { CheckReport, RepoPath } from "#src/report.ts";
 import { LIST_FILE, listSchema, sizesReport } from "./check.ts";
 import { folderSizesOf, packagesIn } from "./sizes.ts";
 import type { HeldPackage } from "./sizes.ts";

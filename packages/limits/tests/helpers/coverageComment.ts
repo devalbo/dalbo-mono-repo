@@ -1,4 +1,4 @@
-import { type HeldSource, heldSourceSchema } from "../../src/switchedOff/switchedOff.contract.ts";
+import { type HeldSource, heldSourceSchema } from "#src/switchedOff/switchedOff.contract.ts";
 
 /**
  * A sample of coverage's own comment, put together as the test runs (slice-040). The coverage tool reads each line of a

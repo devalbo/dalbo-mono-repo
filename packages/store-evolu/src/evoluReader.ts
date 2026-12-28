@@ -1,4 +1,4 @@
-import { appIn } from "./node/app.ts";
+import { appIn } from "#src/node/app.ts";
 import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
 import type { EvoluSchema } from "./evoluStore.ts";
 import type {
@@ -14,7 +14,7 @@ import type {
 } from "dalbo-facts";
 import type { EvoluStoreOptions, OtherAuthors } from "./given.ts";
 
-export { evoluAuthorsIn } from "./node/files.ts";
+export { evoluAuthorsIn } from "#src/node/files.ts";
 
 /**
  * Another author's Evolu database, opened to read it (slice-002a2, Design 1): no relay, no sync,

@@ -2,9 +2,9 @@ import { spawn } from "node:child_process";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { Given, type DocString, When } from "quickpickle";
-import { toolOutputSchema } from "../../../src/adapters/ports.ts";
-import type { Scenario } from "../../helpers/featureWorld.ts";
-import { freshFolder } from "../../helpers/realDalbo.ts";
+import { toolOutputSchema } from "#src/adapters/ports.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { freshFolder } from "#tests/helpers/realDalbo.ts";
 
 /**
  * The commit-msg hook's steps (slice-029, Design 2): the message written in the scenario's folder,

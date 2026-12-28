@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { keptRun } from "#tests/unit/sliks/keptRun.ts";
 import type { Words } from "#tests/unit/sliks/words.ts";
-import { POLL_LOOKS as pollLooks } from "../../../../src/poll/pollWords.ts";
-import type { Fake } from "../../../helpers/fakeContext.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { rowsOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import { POLL_LOOKS as pollLooks } from "#src/poll/pollWords.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { rowsOf, rx, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `poll` as a look (slice-012d, Design 6 and answer 29): its runs move `receipts`' and `--changed`'s

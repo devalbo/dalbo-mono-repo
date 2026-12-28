@@ -10,7 +10,7 @@ import {
 } from "dalbo-facts";
 import type { JsonStore } from "dalbo-store-json";
 import type { SqliteStore } from "dalbo-store-sqlite";
-import type { CompileCacheState } from "./node/compileCache.contract.ts";
+import type { CompileCacheState } from "#src/adapters/node/compileCache.contract.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
 
 /**

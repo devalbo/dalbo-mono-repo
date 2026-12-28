@@ -4,7 +4,7 @@ import { counted } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { configDefaults, type ViteUserConfig } from "vitest/config";
 import { z } from "zod";
-import { type TestReport, testReportOf } from "../reports.ts";
+import { type TestReport, testReportOf } from "#src/reports.ts";
 import type { Workers } from "dalbo-shared-dalbo-folder";
 import type { CheckWorkers } from "./workerPool.contract.ts";
 

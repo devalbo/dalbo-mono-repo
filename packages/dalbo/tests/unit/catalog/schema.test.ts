@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type CatalogRead, catalogOf } from "../../../src/catalog/read.ts";
-import type { CatalogInput } from "../../../src/catalog/schema.ts";
+import { type CatalogRead, catalogOf } from "#src/catalog/read.ts";
+import type { CatalogInput } from "#src/catalog/schema.ts";
 
 /**
  * slice-016a, Done when 1: the catalog parsed through its zod schema, one that isn't valid refused

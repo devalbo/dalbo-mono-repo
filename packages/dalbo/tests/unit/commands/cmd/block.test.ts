@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { blockNameSchema, blockOf } from "../../../../src/commands/cmd/block.ts";
-import { commandLineSchema } from "../../../../src/recording/typed.ts";
-import { plainResult } from "../../../helpers/plainError.ts";
+import { blockNameSchema, blockOf } from "#src/commands/cmd/block.ts";
+import { commandLineSchema } from "#src/recording/typed.ts";
+import { plainResult } from "#tests/helpers/plainError.ts";
 
 /** A block read and checked whole (slice-013a, Designs 12, 19 and 20). */
 

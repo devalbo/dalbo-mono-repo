@@ -1,15 +1,15 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
+import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
 import { type DataTable, Given, Then } from "quickpickle";
 import { expect } from "vitest";
-import { columnsOf } from "../../../../src/commands/store/export.ts";
-import { type CsvRow, csvOf } from "../../../../src/facts/export/csv.ts";
-import { MANIFEST, manifestFileOf, manifestSchema } from "../../../../src/facts/export/manifest.ts";
-import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
+import { columnsOf } from "#src/commands/store/export.ts";
+import { type CsvRow, csvOf } from "#src/facts/export/csv.ts";
+import { MANIFEST, manifestFileOf, manifestSchema } from "#src/facts/export/manifest.ts";
+import { filesOf, type ZipFile, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import { type DalboFacts, type FactType, fieldNameSchema } from "dalbo-facts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
 
 /**
  * slice-012c's verification: messages put in a scenario's store as a user would, by `facts import` of

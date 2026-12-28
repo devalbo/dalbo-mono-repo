@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { filePathSchema, storeFolderSchema } from "dalbo-facts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
-import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /**

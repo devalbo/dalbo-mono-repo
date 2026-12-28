@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { HeldRows, Row } from "../running/held.ts";
+import type { HeldRows, Row } from "#tests/stress/running/held.ts";
 import type { Ran, TryFault } from "./judged.contract.ts";
 import { allAlike, fault, twice, wrongWith } from "./judged.ts";
 

@@ -8,16 +8,16 @@ import {
   pagesMade,
   jsonStorage,
   jsonStorageWith,
-} from "../../helpers/madeUp.ts";
+} from "#tests/helpers/madeUp.ts";
 import { describe, expect, it } from "vitest";
-import { type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
-import { jsonFilesAt } from "../../../src/jsonFiles.ts";
+import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
+import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { staleIn } from "#src/pages/staleNames.ts";
 import { agentSchema } from "dalbo-facts";
-import { type PagePath, pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
-import { logOf, placedSchema } from "../../../src/logs.ts";
+import { type PagePath, pagePathSchema } from "#src/pages/pagesOfRows.ts";
+import { logOf, placedSchema } from "#src/logs.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT, type JsonStorage, LOCK_FOLDER, logged } from "../../../shared-test/index.ts";
+import { JSON_ROOT, type JsonStorage, LOCK_FOLDER, logged } from "#shared-test/index.ts";
 
 /** slice-033b: the JSON store's own pages, rendered and staged from, and its journal, never replayed on a store moved on. */
 

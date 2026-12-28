@@ -1,4 +1,4 @@
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   type DalboFacts,
@@ -18,12 +18,17 @@ import {
   JSONL_FS,
 } from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type JudgedWhere, judgedToCopy, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
+import {
+  type JudgedWhere,
+  judgedToCopy,
+  stillCurrentBy,
+  StoreMovedOn,
+} from "#src/commands/store/judged.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { pagesLeft } from "#src/pages/pagesLeft.ts";
 import { type JsonRoot, StoreUnreadable, type StillCurrent } from "dalbo-store-json";
-import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
+import { logUnreadable, refusedBy, relaySlowRefusal } from "#src/commands/store/refusals.ts";
 import { RelaySlow } from "dalbo-store-evolu";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */

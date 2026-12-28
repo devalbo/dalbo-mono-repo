@@ -1,8 +1,8 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { commitMessagesRun, USAGE } from "../../../src/commitMessages/command.ts";
-import { gitPrintedSchema } from "../../../src/commitMessages/onBranch.ts";
-import type { GitAnswer } from "../../../src/commitMessages/onBranch.ts";
+import { commitMessagesRun, USAGE } from "#src/commitMessages/command.ts";
+import { gitPrintedSchema } from "#src/commitMessages/onBranch.ts";
+import type { GitAnswer } from "#src/commitMessages/onBranch.ts";
 
 /** commit-messages over a git stood in (slice-023g): which commits it reads, and when it can't say. No git is run. */
 

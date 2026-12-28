@@ -1,5 +1,5 @@
-import type { DurationMs } from "../../src/kinds/brands.ts";
-import type { HeldLock, LockTimes } from "../../src/basics/lockTiming.ts";
+import type { DurationMs } from "#src/kinds/brands.ts";
+import type { HeldLock, LockTimes } from "#src/basics/lockTiming.ts";
 
 /** One thing a `LockTimes` was told. */
 export interface LockTold {

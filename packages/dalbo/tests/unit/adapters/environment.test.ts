@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { environmentFrom } from "../../../src/adapters/node.ts";
+import { environmentFrom } from "#src/adapters/node.ts";
 
 /** What dalbo reads of its environment (`environmentFrom`), out of `node.test.ts` as it grew. */
 

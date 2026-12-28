@@ -3,7 +3,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 
 /** The brands version 1 shares with the kinds of row, defined once there (kinds/brands.ts). */
-export { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "./kinds/brands.ts";
+export { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "#src/kinds/brands.ts";
 
 /**
  * The slice facts: a slice, and a change to one. Their shapes are exactly the archive's, so a fact's

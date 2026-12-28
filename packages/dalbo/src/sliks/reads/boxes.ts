@@ -1,5 +1,5 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import { type Context } from "../../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -8,11 +8,11 @@ import {
   type Agent,
   agentSchema,
 } from "dalbo-facts";
-import { failed } from "../../commands/result.ts";
-import { storeFolderOf } from "../../commands/storeAccess.ts";
-import { jsonRootIn } from "../../facts/layout/configRead.ts";
-import type { BoxFiles, BoxFilesRefusal } from "../../facts/storeHolding.contract.ts";
-import { BOXES_FOLDER } from "../../pages/paths.ts";
+import { failed } from "#src/commands/result.ts";
+import { storeFolderOf } from "#src/commands/storeAccess.ts";
+import { jsonRootIn } from "#src/facts/layout/configRead.ts";
+import type { BoxFiles, BoxFilesRefusal } from "#src/facts/storeHolding.contract.ts";
+import { BOXES_FOLDER } from "#src/pages/paths.ts";
 import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
 import { numbered } from "#src/sliks/queries/lookups.ts";
 

@@ -1,8 +1,8 @@
 import { defaultConfig, Given, gherkinStep, When } from "quickpickle";
 import { expect, it, type TestContext } from "vitest";
-import { Scenario } from "../../../helpers/featureWorld.ts";
+import { Scenario } from "#tests/helpers/featureWorld.ts";
 import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
-import "../steps.ts";
+import "#tests/integration/steps/steps.ts";
 import "./failedSteps.ts";
 
 /** What a step that fails shows of the command it failed on (slice-031a, item 219), on the real binary. */

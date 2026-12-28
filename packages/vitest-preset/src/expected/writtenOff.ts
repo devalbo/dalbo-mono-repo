@@ -1,6 +1,6 @@
 import { type DeepReadonly, shownWords } from "dalbo-brands";
 import type { TestCase, TestModule, TestSpecification, Vitest } from "vitest/node";
-import { reportLineSchema, type TestTag, testTagSchema } from "../tags/tags.contract.ts";
+import { reportLineSchema, type TestTag, testTagSchema } from "#src/tags/tags.contract.ts";
 import type { RefuseRun } from "./expectedFailures.ts";
 import {
   type RunAsked,

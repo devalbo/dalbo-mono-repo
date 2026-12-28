@@ -3,8 +3,8 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type Agent, agentSchema, type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
-import { storeConfigSchema, storeEntrySchema } from "../../src/facts/layout/config.ts";
-import { dalbo, relayForTests, setUpWorkspace, storeOf } from "../helpers/realDalbo.ts";
+import { storeConfigSchema, storeEntrySchema } from "#src/facts/layout/config.ts";
+import { dalbo, relayForTests, setUpWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
 
 /**
  * A JSON store added to the pair by hand, as the README's words say, then `facts copy`, on real

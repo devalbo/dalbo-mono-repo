@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { z } from "zod";
-import { repoPathSchema } from "../report.ts";
+import { repoPathSchema } from "#src/report.ts";
 import { type ListText, nakedCountSchema, type NakedListIn } from "./naked.contract.ts";
 
 /** naked-types.approved.json, read (slice-038b, Design 5): each file's count, and why where it has to have them. */

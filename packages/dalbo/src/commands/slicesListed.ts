@@ -1,4 +1,4 @@
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import type { FilePath, Agent, Blob, PlanPath, SliceState } from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
 import {

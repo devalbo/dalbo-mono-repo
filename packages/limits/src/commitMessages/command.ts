@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
-import { folderPathSchema } from "../report.ts";
-import type { CheckReport, FolderPath } from "../report.ts";
+import { folderPathSchema } from "#src/report.ts";
+import type { CheckReport, FolderPath } from "#src/report.ts";
 import { messagesJudged } from "./judge.ts";
 import { commitsOnBranch } from "./onBranch.ts";
 import type { AskGit } from "./onBranch.ts";

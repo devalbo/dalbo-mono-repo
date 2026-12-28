@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { limitsReport, listSchema, packageNameSchema } from "../../../src/limitsApproved/check.ts";
-import { overridesOf } from "../../../src/limits.ts";
-import type { Most } from "../../../src/limits.ts";
-import { repoPathSchema } from "../../../src/report.ts";
+import { limitsReport, listSchema, packageNameSchema } from "#src/limitsApproved/check.ts";
+import { overridesOf } from "#src/limits.ts";
+import type { Most } from "#src/limits.ts";
+import { repoPathSchema } from "#src/report.ts";
 
 /** limits-approved's judging (src/limitsApproved/check.ts; slice-017, Design 4). */
 

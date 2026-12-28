@@ -1,9 +1,9 @@
 import { dataOf } from "#tests/helpers/plainError.ts";
-import { fakeContext, workspaceFiles, seedBoth } from "../../helpers/fakeContext.ts";
+import { fakeContext, workspaceFiles, seedBoth } from "#tests/helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
-import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { updateSlice } from "../../../src/commands/sliceSet.ts";
-import { listSlices } from "../../../src/commands/slicesListed.ts";
+import { assignSlice, defineSlice } from "#src/commands/sliceAdd.ts";
+import { updateSlice } from "#src/commands/sliceSet.ts";
+import { listSlices } from "#src/commands/slicesListed.ts";
 import {
   ALL,
   asked,
@@ -16,7 +16,7 @@ import {
   set,
   WRITE,
   workspace,
-} from "../../helpers/sliceCommands.ts";
+} from "#tests/helpers/sliceCommands.ts";
 import {
   ownerSetFact,
   sliceAddedFact,

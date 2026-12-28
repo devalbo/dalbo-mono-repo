@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type QuickRun, quickRunSchema, secondsSchema } from "../../../src/quick/quick.contract.ts";
-import { quickSaid } from "../../../src/quick/said.ts";
+import { type QuickRun, quickRunSchema, secondsSchema } from "#src/quick/quick.contract.ts";
+import { quickSaid } from "#src/quick/said.ts";
 
 /** QUICK-04 and 05 (slice-031g): what a quick run says, each of the contract's texts whole, and its exit. */
 

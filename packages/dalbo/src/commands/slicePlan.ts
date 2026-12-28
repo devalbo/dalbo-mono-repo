@@ -1,7 +1,7 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { join, resolve } from "node:path";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -24,7 +24,7 @@ import {
 } from "./planFile.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
-import { optionNamed } from "../catalog/said.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 import { startedFrom } from "#src/commands/starting/startedFrom.ts";
 
 /**

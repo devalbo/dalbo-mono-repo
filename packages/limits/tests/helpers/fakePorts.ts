@@ -1,7 +1,7 @@
-import { fileTextSchema } from "../../src/ports.ts";
-import type { Ports, PortsAt } from "../../src/ports.ts";
-import { repoPathSchema } from "../../src/report.ts";
-import type { FolderPath, RepoPath } from "../../src/report.ts";
+import { fileTextSchema } from "#src/ports.ts";
+import type { Ports, PortsAt } from "#src/ports.ts";
+import { repoPathSchema } from "#src/report.ts";
+import type { FolderPath, RepoPath } from "#src/report.ts";
 
 /**
  * A repo for the checks' unit tests: its files by path, each with its text, as git would list

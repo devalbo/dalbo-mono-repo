@@ -6,12 +6,12 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema, relayAddressSchema, TEN_SECONDS } from "dalbo-facts";
-import { v1SqliteOf } from "../../src/facts/v1/stores.ts";
+import { v1SqliteOf } from "#src/facts/v1/stores.ts";
 import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { VERSION_1 } from "./storeConfigs.ts";
-import { makeVersionOne } from "./older/versionOne.ts";
+import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 
 /**
  * Stores on real files for slice-003a2c's checks (cl-rv1's verification): version 1's, by two

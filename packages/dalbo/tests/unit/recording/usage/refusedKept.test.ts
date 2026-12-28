@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { cli } from "../../../helpers/cli.ts";
-import type { Fake } from "../../../helpers/fakeContext.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /**
  * The runs a write takes with it are put back when it's refused (slice-013a, chosen 10; slice-033a, case 14): its

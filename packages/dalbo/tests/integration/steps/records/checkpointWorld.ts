@@ -2,15 +2,12 @@ import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { expect } from "vitest";
-import {
-  changedFileSchema,
-  type CheckpointPath,
-} from "../../../../src/commits/checkpoint.contract.ts";
-import type { CommitMade } from "../../../helpers/git/gitByHand.ts";
-import { textAt } from "../../../helpers/git/standIn/state.ts";
-import { type StandInRepo, standInRepo } from "../../../helpers/git/standIn/standInRepo.ts";
-import { MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
-import { filesUnder, journalOf, logsOf, rootOf, saidBy } from "../../../helpers/jsonStoreHeld.ts";
+import { changedFileSchema, type CheckpointPath } from "#src/commits/checkpoint.contract.ts";
+import type { CommitMade } from "#tests/helpers/git/gitByHand.ts";
+import { textAt } from "#tests/helpers/git/standIn/state.ts";
+import { type StandInRepo, standInRepo } from "#tests/helpers/git/standIn/standInRepo.ts";
+import { MAINTAINER, type Scenario } from "#tests/helpers/featureWorld.ts";
+import { filesUnder, journalOf, logsOf, rootOf, saidBy } from "#tests/helpers/jsonStoreHeld.ts";
 
 /** A scenario's repo, its git the stand-in, and what's been committed in it (slice-033b). */
 

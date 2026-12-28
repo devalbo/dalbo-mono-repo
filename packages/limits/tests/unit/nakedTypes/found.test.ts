@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { linted } from "./linted.ts";
-import { nakedTypeSchema } from "../../../src/nakedTypes/naked.contract.ts";
+import { nakedTypeSchema } from "#src/nakedTypes/naked.contract.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });

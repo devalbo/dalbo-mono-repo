@@ -1,5 +1,5 @@
 import { countsOf, shownWords } from "dalbo-brands";
-import { failing, passing, unable } from "../report.ts";
+import { failing, passing, unable } from "#src/report.ts";
 import {
   type CategoriesHeld,
   type HeldSource,

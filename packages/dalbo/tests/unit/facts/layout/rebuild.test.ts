@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { type BackupOf, backupPathSchema } from "../../../../src/facts/layout/backup.ts";
-import { MIGRATING, type Rename, rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
+import { type BackupOf, backupPathSchema } from "#src/facts/layout/backup.ts";
+import { MIGRATING, type Rename, rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import {
   timestampSchema,
   storeFolderSchema,
@@ -11,11 +11,7 @@ import {
   type StoreFolder,
   repoSchema,
 } from "dalbo-facts";
-import {
-  reviewHashSchema,
-  type Steps,
-  stepsSchema,
-} from "../../../../src/facts/migrating/steps.ts";
+import { reviewHashSchema, type Steps, stepsSchema } from "#src/facts/migrating/steps.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A rebuild's folder and its moves (slice-003a2a, implementation 5; G11). */

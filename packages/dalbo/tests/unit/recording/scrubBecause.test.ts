@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pendingIn } from "./pendingRows.ts";
-import { cli } from "../../helpers/cli.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** Why a command was run, scrubbed before it's cut (slice-012a, Design 1). */

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  askedOf,
-  type FileCollected,
-  refusingWrittenOff,
-} from "../../../src/expected/writtenOff.ts";
+import { askedOf, type FileCollected, refusingWrittenOff } from "#src/expected/writtenOff.ts";
 
 /** What a run is told of the tests written off, the run stood in (src/expected/writtenOff.ts; slice-040, OFF-05). */
 

@@ -2,10 +2,10 @@ import { readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "dalbo-facts";
-import { textsOf } from "../helpers/exportZips.ts";
-import { KINDS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
-import { dalbo, storeOf } from "../helpers/realDalbo.ts";
-import { migrateEach, storesOfKind } from "../helpers/rebuilt.ts";
+import { textsOf } from "#tests/helpers/exportZips.ts";
+import { KINDS, SPAWNS_MS, versionOneIn } from "#tests/helpers/older/olderStores.ts";
+import { dalbo, storeOf } from "#tests/helpers/realDalbo.ts";
+import { migrateEach, storesOfKind } from "#tests/helpers/rebuilt.ts";
 
 /**
  * slice-003a2a's `facts migrate`, V13 (cl-rv1's verification; migration.md 5, "nothing lost"):

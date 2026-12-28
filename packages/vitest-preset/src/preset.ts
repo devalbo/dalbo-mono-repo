@@ -4,11 +4,11 @@ import type { DeepReadonly, Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
-import { refusedByExit, refusingExpectedFailures } from "./expected/expectedFailures.ts";
-import { refusingWrittenOff } from "./expected/writtenOff.ts";
+import { refusedByExit, refusingExpectedFailures } from "#src/expected/expectedFailures.ts";
+import { refusingWrittenOff } from "#src/expected/writtenOff.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
 import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
-import { tagsOfPackage } from "./tags/ofRun.ts";
+import { tagsOfPackage } from "#src/tags/ofRun.ts";
 
 /**
  * Every package's Vitest settings, copied from bfg-mono-repo's preset (its src/preset.ts at

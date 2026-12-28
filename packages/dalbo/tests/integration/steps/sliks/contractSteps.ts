@@ -1,7 +1,7 @@
 import { Given } from "quickpickle";
 import { expect } from "vitest";
 import { sliceIdSchema, agentSchema } from "dalbo-facts";
-import { MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
+import { MAINTAINER, type Scenario } from "#tests/helpers/featureWorld.ts";
 
 /**
  * slice-012e's new step sentences (the contract as code; devalbo, 2026-12-21: "stub implementations of gherkin steps …

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, CatalogInvalid } from "../../../src/catalog/catalog.ts";
-import { optionIn, optionLineIn } from "../../../src/catalog/ids.ts";
+import { CATALOG, CatalogInvalid } from "#src/catalog/catalog.ts";
+import { optionIn, optionLineIn } from "#src/catalog/ids.ts";
 
 /**
  * The line a command gives an option it takes (slice-012e, cl-rv1's F2 at the sign-off): its use's own where it gives

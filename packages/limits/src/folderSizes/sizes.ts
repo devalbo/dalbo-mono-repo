@@ -1,9 +1,9 @@
 import { counted, defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Most } from "../limits.ts";
-import { repoPathSchema } from "../report.ts";
-import type { RepoPath } from "../report.ts";
+import type { Most } from "#src/limits.ts";
+import { repoPathSchema } from "#src/report.ts";
+import type { RepoPath } from "#src/report.ts";
 
 /**
  * folder-sizes' measure (slice-017, Design 3), from bfg-mono-repo's tooling folderSizes/sizes.ts at

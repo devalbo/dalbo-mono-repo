@@ -2,12 +2,12 @@ import { spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
-import { toolArgSchema } from "../../../src/adapters/ports.ts";
+import { toolArgSchema } from "#src/adapters/ports.ts";
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import { filesOf, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
-import { rowsOfCsv } from "../../helpers/commandsRun.ts";
-import { pendingTextOf } from "../../helpers/locks/pending/pendingFiles.ts";
-import { dalbo, freshFolder, setUpWorkspace } from "../../helpers/realDalbo.ts";
+import { filesOf, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
+import { rowsOfCsv } from "#tests/helpers/commandsRun.ts";
+import { pendingTextOf } from "#tests/helpers/locks/pending/pendingFiles.ts";
+import { dalbo, freshFolder, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
 
 /**
  * The files slice-012a's V8 gives `bin/scrubCheck.ts`, in dalbo's own row forms: an export's zip and

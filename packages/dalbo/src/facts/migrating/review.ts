@@ -2,7 +2,7 @@ import type { Timestamp, FactId } from "dalbo-facts";
 import type { Classified, OldRows } from "./classify.ts";
 import type { RebuiltStore, ReviewHash } from "./steps.ts";
 import { V1_TYPES } from "./oldFiles.ts";
-import { suggested } from "../../catalog/said.ts";
+import { suggested } from "#src/catalog/said.ts";
 
 /**
  * `review.md` (slice-003a2a, implementation 5): what a person reads between the two runs. Each old

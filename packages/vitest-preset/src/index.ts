@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { ViteUserConfig } from "vitest/config";
 import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
 import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
-import { everyPackageWithWorkers, withWorkers } from "./pool/withWorkers.ts";
+import { everyPackageWithWorkers, withWorkers } from "#src/pool/withWorkers.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
 export const manifestIn = (root: PackageRoot): PackageManifest =>
@@ -43,7 +43,7 @@ export {
   workspacePackageNameSchema,
 } from "./preset.ts";
 export type { PackageManifest, PackageRoot } from "./preset.ts";
-export { withWorkers } from "./pool/withWorkers.ts";
+export { withWorkers } from "#src/pool/withWorkers.ts";
 export { COVERAGE_FOLDER, testReportSchema, testReportOf } from "./reports.ts";
 
 export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
@@ -51,25 +51,30 @@ export { checksOf } from "#src/daily/checksOf.ts";
 
 export { keepTimings, stepNameSchema, stopwatch, timingsFileOf, timingsSchema } from "./timings.ts";
 export type { Timing } from "./timings.ts";
-export { tempFolder } from "./inTests/tempFolders.ts";
+export { tempFolder } from "#src/inTests/tempFolders.ts";
 
 export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
-export { PROGRAM_LIMIT_MS } from "./inTests/programLimit.ts";
-export { firstSeed, generated, generatedAsync, seededRandom } from "./inTests/seeded.ts";
-export type { Random } from "./inTests/seeded.ts";
+export { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
+export { firstSeed, generated, generatedAsync, seededRandom } from "#src/inTests/seeded.ts";
+export type { Random } from "#src/inTests/seeded.ts";
 export { testTagsCounts } from "#src/checks/checkCounts.ts";
 export { changedTestsKept } from "#src/daily/testsKept/changedTests.ts";
 export type { ChangedTests } from "#src/daily/testsKept/changedTests.ts";
-export { notOnceQuick } from "./quick/notOnceQuick.ts";
-export { spansIn } from "./quick/spans.ts";
-export { tagFaults } from "./tags/faults.ts";
-export { testRunOf } from "./tags/forVitest.ts";
-export { taggedInFeature } from "./tags/inFeature.ts";
-export { taggedInTypeScript } from "./tags/inTypeScript.ts";
-export { featureTagsBeside, tagsOfFeatures } from "./tags/ofRun.ts";
-export { featureTags } from "./tags/plugin.ts";
-export { tagsReport } from "./tags/report.ts";
+export { notOnceQuick } from "#src/quick/notOnceQuick.ts";
+export { spansIn } from "#src/quick/spans.ts";
+export { tagFaults } from "#src/tags/faults.ts";
+export { testRunOf } from "#src/tags/forVitest.ts";
+export { taggedInFeature } from "#src/tags/inFeature.ts";
+export { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
+export { featureTagsBeside, tagsOfFeatures } from "#src/tags/ofRun.ts";
+export { featureTags } from "#src/tags/plugin.ts";
+export { tagsReport } from "#src/tags/report.ts";
 
 export { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
-export { RETIRED, TAG_GROUPS, testFileSchema, testFileTextSchema } from "./tags/tags.contract.ts";
-export type { ParseGherkin, TaggedInFile, TestFile, TestRun } from "./tags/tags.contract.ts";
+export {
+  RETIRED,
+  TAG_GROUPS,
+  testFileSchema,
+  testFileTextSchema,
+} from "#src/tags/tags.contract.ts";
+export type { ParseGherkin, TaggedInFile, TestFile, TestRun } from "#src/tags/tags.contract.ts";

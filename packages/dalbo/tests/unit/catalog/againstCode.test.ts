@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, CatalogInvalid, catalogFrom } from "../../../src/catalog/catalog.ts";
+import { CATALOG, CatalogInvalid, catalogFrom } from "#src/catalog/catalog.ts";
 import { type CommandId, optionIn } from "#src/catalog/ids.ts";
-import type { Catalog, CatalogCommand } from "../../../src/catalog/schema.ts";
-import { COMMANDS } from "../../../src/cli/commands.ts";
+import type { Catalog, CatalogCommand } from "#src/catalog/schema.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
 import { differences } from "./againstCode.ts";
 
 /**

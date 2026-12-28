@@ -4,8 +4,8 @@ import {
   listTextSchema,
   type NakedType,
   nakedTypeSchema,
-} from "../../../src/nakedTypes/naked.contract.ts";
-import { nakedListIn } from "../../../src/nakedTypes/list.ts";
+} from "#src/nakedTypes/naked.contract.ts";
+import { nakedListIn } from "#src/nakedTypes/list.ts";
 
 /** What NAKED-02 to 04 give the check: files, findings and lists, in few words (slice-038). */
 

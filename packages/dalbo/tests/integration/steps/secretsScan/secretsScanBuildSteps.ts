@@ -5,9 +5,9 @@ import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
-import { matchesIn } from "../../../../src/secrets/scan/matches.ts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { standInList } from "../../../helpers/realDalbo.ts";
+import { matchesIn } from "#src/secrets/scan/matches.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { standInList } from "#tests/helpers/realDalbo.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**

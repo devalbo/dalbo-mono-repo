@@ -5,9 +5,9 @@ import {
   type SyncState,
   syncStateToRelaySyncStates,
 } from "@evolu/common/local-first";
-import { appIn } from "./node/app.ts";
+import { appIn } from "#src/node/app.ts";
 import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
-import { madeWhole } from "./node/madeWhole.ts";
+import { madeWhole } from "#src/node/madeWhole.ts";
 import type { EvoluStoreGiven } from "./given.ts";
 import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
 import { writerOver } from "./evoluWriter.ts";

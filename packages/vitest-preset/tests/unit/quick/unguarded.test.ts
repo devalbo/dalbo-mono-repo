@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { changedIn } from "../../../src/quick/changed.ts";
-import { ownerIn, quickInputsSchema } from "../../../src/quick/owner.ts";
+import { changedIn } from "#src/quick/changed.ts";
+import { ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
 import {
   changedPathSchema,
   fileTextSchema,
   packageNameSchema,
   quickRunSchema,
   taskSchema,
-} from "../../../src/quick/quick.contract.ts";
-import { tasksRan } from "../../../src/quick/ran.ts";
-import { reachWith } from "../../../src/quick/reach.ts";
-import { packageChanges, quickRunKeptSchema } from "../../../src/quick/runs.ts";
-import { quickSaid } from "../../../src/quick/said.ts";
-import { spansIn } from "../../../src/quick/spans.ts";
-import { taggedInSchema, testFileTextSchema } from "../../../src/tags/tags.contract.ts";
+} from "#src/quick/quick.contract.ts";
+import { tasksRan } from "#src/quick/ran.ts";
+import { reachWith } from "#src/quick/reach.ts";
+import { packageChanges, quickRunKeptSchema } from "#src/quick/runs.ts";
+import { quickSaid } from "#src/quick/said.ts";
+import { spansIn } from "#src/quick/spans.ts";
+import { taggedInSchema, testFileTextSchema } from "#src/tags/tags.contract.ts";
 
 /** What a planted fault got past slice-031g's other cases by, each held here (cl-rv1's review). */
 

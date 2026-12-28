@@ -1,6 +1,6 @@
-import type { RepoPath } from "../report.ts";
-import { repoPathSchema } from "../report.ts";
-import { type PackageName, packageNameSchema } from "../limitsApproved/check.ts";
+import type { RepoPath } from "#src/report.ts";
+import { repoPathSchema } from "#src/report.ts";
+import { type PackageName, packageNameSchema } from "#src/limitsApproved/check.ts";
 
 /**
  * Every package, and what each may depend on (slice-031b): `folder` where it is, `uses` every package of this repo in

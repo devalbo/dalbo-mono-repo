@@ -1,9 +1,9 @@
 import { writeFile } from "node:fs/promises";
 import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { beforeEachCommand, type Scenario } from "../../../helpers/featureWorld.ts";
-import { asShown } from "../../../helpers/featureWords.ts";
-import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
+import { beforeEachCommand, type Scenario } from "#tests/helpers/featureWorld.ts";
+import { asShown } from "#tests/helpers/featureWords.ts";
+import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
 import { exported, type Row } from "./exportSteps.ts";
 
 /**

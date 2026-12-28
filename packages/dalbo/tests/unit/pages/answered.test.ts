@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { slikNumberSchema, agentSchema } from "dalbo-facts";
-import { messagePageQuery, slikRowsOf } from "../../../src/pages/sliks.ts";
+import { messagePageQuery, slikRowsOf } from "#src/pages/sliks.ts";
 import { relates, type Relation, SLIK_ROWS, written } from "./slikFixture.ts";
 
 /**

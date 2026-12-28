@@ -3,13 +3,13 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { type FilePath, sliceIdSchema, storeTypeSchema } from "dalbo-facts";
-import { knownMigrations } from "../../../src/facts/layout/migrations.ts";
+import { knownMigrations } from "#src/facts/layout/migrations.ts";
 import { DALBO_SQLITE, type SqliteFile } from "dalbo-store-sqlite";
-import { textsOf, zipWith } from "../../helpers/exportZips.ts";
+import { textsOf, zipWith } from "#tests/helpers/exportZips.ts";
 import { idOf } from "dalbo-facts/shared-test";
-import { AS, passed, rootOf } from "../../helpers/jsonStoreHeld.ts";
-import { storeBefore } from "../../helpers/locks/storeBefore.ts";
-import { dalbo, freshFolder, freshWorkspace, storeOf } from "../../helpers/realDalbo.ts";
+import { AS, passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeBefore } from "#tests/helpers/locks/storeBefore.ts";
+import { dalbo, freshFolder, freshWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /**

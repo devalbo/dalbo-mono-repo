@@ -9,15 +9,15 @@ export { EVOLU_TABLES, evoluTableOf, type EvoluTables } from "./evoluTables.ts";
 export { type GoneRow, rewriterOver, writerOver } from "./evoluWriter.ts";
 export { folderLocked } from "./folderLocked.ts";
 export { type OtherAuthors } from "./given.ts";
-export { appIn } from "./node/app.ts";
-export { startRelay } from "./node/evoluRelay.ts";
+export { appIn } from "#src/node/app.ts";
+export { startRelay } from "#src/node/evoluRelay.ts";
 export {
   evoluAuthorsIn,
   evoluFileOf,
   evoluFileSchema,
   type EvoluFolder,
   evoluFolderSchema,
-} from "./node/files.ts";
-export { madeWhole, MAKING } from "./node/madeWhole.ts";
+} from "#src/node/files.ts";
+export { madeWhole, MAKING } from "#src/node/madeWhole.ts";
 export { otherAuthorsIn } from "./otherAuthors.ts";
 export { RelaySlow } from "./waitFor.ts";

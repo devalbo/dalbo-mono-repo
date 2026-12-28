@@ -1,6 +1,12 @@
 import { countsInOrder, shownWords } from "dalbo-brands";
-import { type PortsAt, readJson } from "../ports.ts";
-import { type CheckReport, failing, type FolderPath, folderPathSchema, unable } from "../report.ts";
+import { type PortsAt, readJson } from "#src/ports.ts";
+import {
+  type CheckReport,
+  failing,
+  type FolderPath,
+  folderPathSchema,
+  unable,
+} from "#src/report.ts";
 import { switchedOffIn } from "./found.ts";
 import { switchedOffJudged } from "./judged.ts";
 import { categoriesHeld, rulesOffIn } from "./rulesOff.ts";

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
-import { switchedOffRun } from "../src/switchedOff/command.ts";
-import type { ConfigAt } from "../src/switchedOff/command.ts";
+import { switchedOffRun } from "#src/switchedOff/command.ts";
+import type { ConfigAt } from "#src/switchedOff/command.ts";
 import { nodePortsAt } from "./nodePorts.ts";
 import { printReport, toolIn } from "dalbo-brands/print-report";
 

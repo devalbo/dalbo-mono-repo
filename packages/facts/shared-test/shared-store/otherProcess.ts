@@ -1,8 +1,8 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { on, once } from "node:events";
 import { z } from "zod";
-import type { LockWait } from "../../src/stores/lockWait.ts";
-import type { Agent } from "../../src/sliceSchema.ts";
+import type { LockWait } from "#src/stores/lockWait.ts";
+import type { Agent } from "#src/sliceSchema.ts";
 import { type FromOther, fromOtherSchema, type ToOther } from "./otherMessages.ts";
 import type { FilePath } from "#src/basics/paths.ts";
 import type { OtherDalbo, RealStore } from "./sharedStore.contract.ts";

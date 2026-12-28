@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type EvoluFolder, evoluFolderSchema } from "dalbo-store-evolu";
-import { evoluRowsIn } from "../../../../src/facts/migrating/readOld.ts";
-import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import { evoluRowsIn } from "#src/facts/migrating/readOld.ts";
+import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import {
   type Agent,
   durationMsSchema,
@@ -10,9 +10,9 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import { ALBO1, OLD_MESSAGES, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
+import { ALBO1, OLD_MESSAGES, REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { broughtUp } from "#tests/helpers/older/oldStore.ts";
-import { evoluOldAuthorMade } from "../../../helpers/storeFiles.ts";
+import { evoluOldAuthorMade } from "#tests/helpers/storeFiles.ts";
 import { scratchFolder } from "dalbo-facts/shared-test";
 
 /**

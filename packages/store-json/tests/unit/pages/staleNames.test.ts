@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { jsonFilesAt } from "../../../src/jsonFiles.ts";
+import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { staleIn, staleSettled } from "#src/pages/staleNames.ts";
-import { pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
-import { HOLDING_PAGES, JSON_ROOT } from "../../../shared-test/jsonStores.ts";
-import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
+import { pagePathSchema } from "#src/pages/pagesOfRows.ts";
+import { HOLDING_PAGES, JSON_ROOT } from "#shared-test/jsonStores.ts";
+import { memoryFileOps } from "#shared-test/memoryFileOps.ts";
 
 /** slice-033b: the stale list settled by a render that let writes in, so a name it didn't see stays. */
 

@@ -1,5 +1,5 @@
 import { map, merge, object, optional, or } from "@optique/core";
-import { WHY } from "../recording/why.ts";
+import { WHY } from "#src/recording/why.ts";
 import { lineBreak, message, value as valueOf } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import {
@@ -13,25 +13,25 @@ import {
   sliceNameSchema,
   sliceStateSchema,
 } from "dalbo-facts";
-import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
-import { updateSlice } from "../commands/sliceSet.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { assignSlice, defineSlice } from "#src/commands/sliceAdd.ts";
+import { updateSlice } from "#src/commands/sliceSet.ts";
 import { runStart, START_WORDS } from "#src/commands/starting/startCli.ts";
 import { printStartsAgain } from "#src/commands/starting/startsAgain.ts";
-import { listSlices } from "../commands/slicesListed.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
-import { asMeOf } from "../commands/storeChoice.ts";
-import { recorded } from "../recording/recorded.ts";
-import { author, relay } from "../catalog/common.ts";
-import { argumentOf, commandOf, flagOf, nameOf, valuedOf } from "../catalog/parsers.ts";
-import { whoWords } from "../sliks/agentAsked.ts";
-import { showChanged } from "../sliks/reads/changedCli.ts";
-import { POLL_LOOKS } from "../poll/pollWords.ts";
-import { anyOf, lookedForBy } from "../sliks/reads/looks.ts";
+import { listSlices } from "#src/commands/slicesListed.ts";
+import type { WriteArgs } from "#src/commands/storeAccess.ts";
+import { asMeOf } from "#src/commands/storeChoice.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { author, relay } from "#src/catalog/common.ts";
+import { argumentOf, commandOf, flagOf, nameOf, valuedOf } from "#src/catalog/parsers.ts";
+import { whoWords } from "#src/sliks/agentAsked.ts";
+import { showChanged } from "#src/sliks/reads/changedCli.ts";
+import { POLL_LOOKS } from "#src/poll/pollWords.ts";
+import { anyOf, lookedForBy } from "#src/sliks/reads/looks.ts";
 import { PASSED, refuse, sayUnread, settle, UNABLE } from "./args.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, wrote } from "./slicePrint.ts";
-import { optionNamed } from "../catalog/said.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 
 /** Values Optique stands in while it reads: any of each type does. */
 const SLICE = sliceIdSchema.parse("slice-001");
@@ -40,7 +40,7 @@ const AGENT = agentSchema.parse("devalbo");
 /** The slice command `command` acts on: its own entry's words, as `slice start`'s say a purpose subslice. */
 const sliceOf = (command: "slice assign" | "slice set" | "slice start") =>
   argumentOf(command, "slice", sliceIdSchema, SLICE);
-export { author, relay } from "../catalog/common.ts";
+export { author, relay } from "#src/catalog/common.ts";
 const state = valuedOf("state", sliceStateSchema, "STATE", "planned");
 const owner = valuedOf("owner", agentSchema, "AGENT", AGENT);
 const note = valuedOf("note", noteSchema, "TEXT", noteSchema.parse("-"));

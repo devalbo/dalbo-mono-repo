@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANY_FACT } from "../../../src/commands/factsCopy.ts";
+import { ANY_FACT } from "#src/commands/factsCopy.ts";
 import { FACT_TYPES, FACTS, agentSchema } from "dalbo-facts";
 import {
   idOf,
@@ -7,9 +7,9 @@ import {
   sliceStartedOnBranchFact,
   stateSetFact,
 } from "dalbo-facts/shared-test";
-import { cli } from "../../helpers/cli.ts";
-import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** `dalbo facts copy` (slice-002a2, Design 5), on the fake's two stores. */
 

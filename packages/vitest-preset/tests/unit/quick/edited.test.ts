@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { editedTests } from "../../../src/quick/edited.ts";
-import { type ChangedFile, changedFileSchema } from "../../../src/quick/quick.contract.ts";
-import { spansIn } from "../../../src/quick/spans.ts";
-import {
-  type Tagged,
-  taggedInSchema,
-  testFileTextSchema,
-} from "../../../src/tags/tags.contract.ts";
+import { editedTests } from "#src/quick/edited.ts";
+import { type ChangedFile, changedFileSchema } from "#src/quick/quick.contract.ts";
+import { spansIn } from "#src/quick/spans.ts";
+import { type Tagged, taggedInSchema, testFileTextSchema } from "#src/tags/tags.contract.ts";
 
 /** QUICK-02 (slice-031g): which edited tests are run by themselves, by the lines that changed. */
 

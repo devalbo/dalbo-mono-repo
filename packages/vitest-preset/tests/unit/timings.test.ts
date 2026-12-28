@@ -8,8 +8,8 @@ import {
   type Timing,
   timingsFileOf,
   timingsSchema,
-} from "../../src/index.ts";
-import { tempFolder } from "../../src/inTests/tempFolders.ts";
+} from "#src/index.ts";
+import { tempFolder } from "#src/inTests/tempFolders.ts";
 
 /** The measuring helper (src/timings.ts; slice-022a, Designs 1 and 4). */
 

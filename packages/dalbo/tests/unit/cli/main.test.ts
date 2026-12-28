@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { USAGE } from "../../../src/cli/commands.ts";
-import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { cli } from "../../helpers/cli.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { USAGE } from "#src/cli/commands.ts";
+import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 import type { SliceState } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
 

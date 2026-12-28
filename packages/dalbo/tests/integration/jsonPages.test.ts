@@ -1,7 +1,7 @@
 import { chmod, readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";
+import { dalbo, freshWorkspace } from "#tests/helpers/realDalbo.ts";
 
 /** Each test spawns dalbo up to five times. */
 const SPAWNS_MS = 60_000;

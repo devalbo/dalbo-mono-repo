@@ -2,11 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { kindJsonSchema, labelsJson, ROW_KINDS } from "dalbo-facts";
-import {
-  KIND_SCHEMAS_FOLDER,
-  kindSchemaFileOf,
-  LABELS_FILE,
-} from "../../../src/workspace/shippedFiles.ts";
+import { KIND_SCHEMAS_FOLDER, kindSchemaFileOf, LABELS_FILE } from "#src/workspace/shippedFiles.ts";
 
 const PACKAGE = join(import.meta.dirname, "..", "..", "..");
 const REGENERATE = "run `pnpm --filter dalbo schemas:generate`";

@@ -1,9 +1,9 @@
 import { join } from "node:path";
 import { type DocString, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { setStoreId } from "../../../helpers/sets/setStore.ts";
-import { pollHook } from "../../../helpers/realDalbo.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { setStoreId } from "#tests/helpers/sets/setStore.ts";
+import { pollHook } from "#tests/helpers/realDalbo.ts";
 
 /**
  * The poll hook's bin as Claude Code runs it (slice-012d, Design 7): its input on stdin, the

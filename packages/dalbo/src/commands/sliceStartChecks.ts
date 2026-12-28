@@ -1,7 +1,7 @@
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -19,7 +19,7 @@ import {
 } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { ENDED, type SliceFacts, stateOf } from "./sliceView.ts";
-import { optionNamed, suggested } from "../catalog/said.ts";
+import { optionNamed, suggested } from "#src/catalog/said.ts";
 
 /**
  * A start run again (slice-003a1, Design 5; backlog item 56): what a held start, the first one

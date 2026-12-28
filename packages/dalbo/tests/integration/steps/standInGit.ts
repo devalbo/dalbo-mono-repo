@@ -1,7 +1,7 @@
 import { chmod, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type FilePath } from "dalbo-facts";
-import { freshFolder } from "../../helpers/realDalbo.ts";
+import { freshFolder } from "#tests/helpers/realDalbo.ts";
 
 /**
  * A stand-in for git, for the secrets scan's scenarios (slice-024, A2 1: "git's list served by a

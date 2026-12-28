@@ -10,7 +10,7 @@ import {
   type FreshStores,
   sqliteAs,
 } from "#tests/helpers/sets/parityStores.ts";
-import { factsGiven } from "../../../../shared-test/opening.ts";
+import { factsGiven } from "#shared-test/opening.ts";
 import { AGENT_A, gapsOf, openAs } from "./opened.ts";
 
 /** The parity store's write held open, one store refusing it (slice-003a1, V10). */

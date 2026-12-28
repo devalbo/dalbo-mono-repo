@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { type Files } from "../../src/adapters/ports.ts";
+import { type Files } from "#src/adapters/ports.ts";
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
 
 /** `at` made absolute, each of `links` (a link's path to where it points) followed. */

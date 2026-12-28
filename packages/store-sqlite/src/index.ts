@@ -34,5 +34,5 @@ export {
   sqliteTableOf,
   type SqliteTables,
   tableNameOf,
-} from "./tables/sqliteTables.ts";
+} from "#src/tables/sqliteTables.ts";
 export { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";

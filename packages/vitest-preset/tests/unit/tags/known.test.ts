@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { storeSetupSchema, TAG_GROUPS, testTagSchema } from "../../../src/tags/tags.contract.ts";
+import { storeSetupSchema, TAG_GROUPS, testTagSchema } from "#src/tags/tags.contract.ts";
 
 /** The one list: each group's values, and one of each that isn't (slice-031f, TAG-01). */
 

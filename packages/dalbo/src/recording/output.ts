@@ -1,5 +1,5 @@
 import type { ShownWords } from "dalbo-brands";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,

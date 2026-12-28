@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { delimiter, dirname, join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { tempFolder } from "../../../src/index.ts";
+import { tempFolder } from "#src/index.ts";
 
 /**
  * slice-031g's rule as moon runs it (QUICK-01): the repo's own quick tasks, only what each runs changed for a line of

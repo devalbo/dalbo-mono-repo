@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pathsIn } from "../../../../src/secrets/scan/files.ts";
+import { pathsIn } from "#src/secrets/scan/files.ts";
 import { gitListOf } from "./fakeScan.ts";
 
 /** Which files the secrets scan reads, from git's list (slice-024, Design 2). */

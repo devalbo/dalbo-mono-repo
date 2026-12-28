@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { notOnceQuick } from "../../../src/quick/notOnceQuick.ts";
+import { notOnceQuick } from "#src/quick/notOnceQuick.ts";
 import {
   TAG_GROUPS,
   taggedInSchema,
   type TaggedInFile,
   testFileSchema,
-} from "../../../src/tags/tags.contract.ts";
+} from "#src/tags/tags.contract.ts";
 
 /** QUICK-06 (slice-031g): each of the catalog's commands has one `quick+` scenario, and it's one that runs. */
 

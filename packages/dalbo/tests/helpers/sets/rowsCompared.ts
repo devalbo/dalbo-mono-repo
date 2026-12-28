@@ -1,6 +1,6 @@
 import { type DalboFacts, FACT_TYPES, type FactStore, type FilePath } from "dalbo-facts";
-import { loggedIn } from "../jsonStoreHeld.ts";
-import { storeOf } from "../realDalbo.ts";
+import { loggedIn } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
 import type { EndsApart } from "./endsApart.ts";
 import {
   type RowDifference,

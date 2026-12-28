@@ -2,13 +2,13 @@ import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { TEMP_CLEANUP } from "../../../src/preset.ts";
+import { TEMP_CLEANUP } from "#src/preset.ts";
 import {
   removeTempFolders,
   type TempFolder,
   tempFolder,
   tempPrefixSchema,
-} from "../../../src/inTests/tempFolders.ts";
+} from "#src/inTests/tempFolders.ts";
 
 describe("a test's temp folders (slice-022a, A13)", () => {
   it("makes a new, empty folder under the system's temp folder, named from its prefix", () => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { keptRun } from "#tests/unit/sliks/keptRun.ts";
-import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
-import { POLL_LOOKS as pollLooks } from "../../../../src/poll/pollWords.ts";
-import { RECEIPTS_LOOKS } from "../../../../src/sliks/reads/receiptsCli.ts";
+import { CHANGED_LOOKS } from "#src/cli/sliceCli.ts";
+import { POLL_LOOKS as pollLooks } from "#src/poll/pollWords.ts";
+import { RECEIPTS_LOOKS } from "#src/sliks/reads/receiptsCli.ts";
 
 /**
  * A look kept with a value withheld (slice-012d, Design 6; slice-012a, A1): a `--relay` is kept as

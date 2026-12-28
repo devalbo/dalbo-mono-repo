@@ -1,5 +1,5 @@
-import { csvRowsOf, csvTextSchema } from "../../facts/export/csv.ts";
-import { type ZipName, zipNameSchema } from "../../facts/export/zip.ts";
+import { csvRowsOf, csvTextSchema } from "#src/facts/export/csv.ts";
+import { type ZipName, zipNameSchema } from "#src/facts/export/zip.ts";
 import {
   fieldKindsOf,
   valueAs,
@@ -17,8 +17,8 @@ import {
   type Agent,
   agentSchema,
 } from "dalbo-facts";
-import { OLD_FACTS, type Rewriter, rewriteOld, rowWhy } from "../../facts/migrating/rewrite.ts";
-import { ANY_FACT } from "../factsCopy.ts";
+import { OLD_FACTS, type Rewriter, rewriteOld, rowWhy } from "#src/facts/migrating/rewrite.ts";
+import { ANY_FACT } from "#src/commands/factsCopy.ts";
 
 /**
  * The rows of a zip `facts import` takes (slice-003a2d, Design 3): each kind's CSV read back as

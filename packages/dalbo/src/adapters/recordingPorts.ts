@@ -1,4 +1,4 @@
-import type { ErrorCode } from "../commands/result.ts";
+import type { ErrorCode } from "#src/commands/result.ts";
 import type { DalboFacts, FactOf, Agent, HeldStore, RepoId, Timestamp } from "dalbo-facts";
 
 /** Where a run's store is, once judged. */

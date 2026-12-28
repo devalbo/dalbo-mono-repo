@@ -4,17 +4,17 @@ import {
   type FactSchemas,
   type FactType,
   type StoredOf,
-} from "../schema.ts";
-import { fieldKindsOf } from "../fieldKinds.ts";
+} from "#src/schema.ts";
+import { fieldKindsOf } from "#src/fieldKinds.ts";
 import {
   DEFAULT_LISTS,
   isKnown,
   listOfBrand,
   type RepoLists,
   ValueUnknown,
-} from "../kinds/lists.ts";
-import type { Agent } from "../sliceSchema.ts";
-import { checkLabelled } from "../labelRules.ts";
+} from "#src/kinds/lists.ts";
+import type { Agent } from "#src/sliceSchema.ts";
+import { checkLabelled } from "#src/labelRules.ts";
 
 /**
  * What a write did: facts it added, and facts already there (by id), which it left alone; and the

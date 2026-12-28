@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { taggedInTypeScript } from "../../../src/tags/inTypeScript.ts";
-import { carrying, fileAt, textOf } from "../../helpers/tagged.ts";
+import { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
+import { carrying, fileAt, textOf } from "#tests/helpers/tagged.ts";
 
 /** A TypeScript file's tags, read from its text (slice-031f, TAG-03). */
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { type ConfigAt, switchedOffRun, USAGE } from "../../../src/switchedOff/command.ts";
-import type { FolderPath } from "../../../src/report.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { type ConfigAt, switchedOffRun, USAGE } from "#src/switchedOff/command.ts";
+import type { FolderPath } from "#src/report.ts";
+import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 
 /** switched-off-checks over a repo, git, the files and the configs' loading stood in (src/switchedOff/command.ts; slice-040). */
 

@@ -2,24 +2,24 @@ import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { type CsvRow, csvOf, csvRowsOf, csvTextSchema } from "../../../../src/facts/export/csv.ts";
+import { type CsvRow, csvOf, csvRowsOf, csvTextSchema } from "#src/facts/export/csv.ts";
 import {
   type Manifest,
   MANIFEST,
   manifestFileOf,
   manifestSchema,
-} from "../../../../src/facts/export/manifest.ts";
-import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
+} from "#src/facts/export/manifest.ts";
+import { filesOf, type ZipFile, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import { fieldNameSchema, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
-import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
-import { setStore } from "../../../helpers/sets/setStore.ts";
-import { expectShown } from "../../../helpers/sets/shown.ts";
+import { NAMING } from "#src/facts/migrating/rewrite.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { filesUnder, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
+import { setStore } from "#tests/helpers/sets/setStore.ts";
+import { expectShown } from "#tests/helpers/sets/shown.ts";
 import { importOf } from "./sliksSteps.ts";
 import { join } from "node:path";
 

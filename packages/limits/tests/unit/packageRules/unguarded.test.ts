@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { packageRulesRun } from "../../../src/packageRules/command.ts";
-import type { PackageRule } from "../../../src/packageRules/rules.ts";
-import { packageNameSchema } from "../../../src/limitsApproved/check.ts";
-import { repoPathSchema } from "../../../src/report.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { packageRulesRun } from "#src/packageRules/command.ts";
+import type { PackageRule } from "#src/packageRules/rules.ts";
+import { packageNameSchema } from "#src/limitsApproved/check.ts";
+import { repoPathSchema } from "#src/report.ts";
+import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 
 /** What faults planted in slice-023e's three lines of package-rules got by, at de893f73 (cl-rv1). */
 

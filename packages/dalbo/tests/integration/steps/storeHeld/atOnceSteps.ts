@@ -1,7 +1,7 @@
 import { type DataTable, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import type { RealRun } from "../../../helpers/realDalbo.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import type { RealRun } from "#tests/helpers/realDalbo.ts";
 
 /** Commands started together (slice-033's contract, cases 14 and 18): each one's exit and words kept. */
 

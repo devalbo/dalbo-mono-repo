@@ -7,7 +7,7 @@ export { LIMITS, limitsWith, overridesOf, overridesSchema } from "./limits.ts";
 export type { Limits, Most } from "./limits.ts";
 export { limitOverrides, packageFolderSchema, sharedLimitRules } from "#src/lint/limitRules.ts";
 export { PACKAGE_RULES } from "#src/packageRules/rules.ts";
-export { packagesIn } from "./folderSizes/sizes.ts";
+export { packagesIn } from "#src/folderSizes/sizes.ts";
 export { fileTextSchema, readJson } from "./ports.ts";
 export type { FileText, JsonRead, Ports, PortsAt, ReadText } from "./ports.ts";
 export { failing, folderPathSchema, passing, repoPathSchema, unable } from "./report.ts";

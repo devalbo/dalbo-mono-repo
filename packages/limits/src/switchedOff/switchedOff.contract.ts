@@ -1,6 +1,6 @@
 import { counted, defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { z } from "zod";
-import { type CheckReport, repoPathSchema } from "../report.ts";
+import { type CheckReport, repoPathSchema } from "#src/report.ts";
 
 /**
  * slice-040: each check switched off in the code, and the approved list. By cl-albo1, 2026-12-23. In

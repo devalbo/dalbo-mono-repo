@@ -1,12 +1,12 @@
 import { flag, type Parser } from "@optique/core";
 import { describe, expect, it } from "vitest";
-import { CATALOG, CatalogInvalid } from "../../../src/catalog/catalog.ts";
-import { commandIn, optionIn } from "../../../src/catalog/ids.ts";
-import { argumentOf, commandOf, flagOf, markedIn, optionOf } from "../../../src/catalog/parsers.ts";
-import type { Catalog, CatalogOption } from "../../../src/catalog/schema.ts";
+import { CATALOG, CatalogInvalid } from "#src/catalog/catalog.ts";
+import { commandIn, optionIn } from "#src/catalog/ids.ts";
+import { argumentOf, commandOf, flagOf, markedIn, optionOf } from "#src/catalog/parsers.ts";
+import type { Catalog, CatalogOption } from "#src/catalog/schema.ts";
 import { agentSchema } from "dalbo-facts";
-import { kindOf, markOf, termWordSchema } from "../../../src/recording/marks.ts";
-import { SLICES } from "../../../src/cli/sliceCli.ts";
+import { kindOf, markOf, termWordSchema } from "#src/recording/marks.ts";
+import { SLICES } from "#src/cli/sliceCli.ts";
 
 /**
  * slice-016a, Designs 2 and 3, R12: each parser takes its word, its help and its mark from its

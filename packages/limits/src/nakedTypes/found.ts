@@ -1,6 +1,6 @@
 import { type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { unable } from "../report.ts";
+import { unable } from "#src/report.ts";
 import type { LintOutput, NakedIn, NakedType } from "./naked.contract.ts";
 import { nakedTypeSchema } from "./naked.contract.ts";
 

@@ -1,5 +1,5 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
-import type { BodyError } from "../storeHolding.contract.ts";
+import type { BodyError } from "#src/facts/storeHolding.contract.ts";
 
 /**
  * What `await using` throws when a body fails and then a close does: a `SuppressedError`, the close's

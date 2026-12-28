@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
-import { limitRules } from "../../src/lint/limitRules.ts";
-import { limitsWith, overridesOf } from "../../src/limits.ts";
+import { limitRules } from "#src/lint/limitRules.ts";
+import { limitsWith, overridesOf } from "#src/limits.ts";
 
 /**
  * The repo's oxlint.config.ts read back (slice-017, Done when 2): each package's file and function

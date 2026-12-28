@@ -16,15 +16,15 @@ import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
 import { lockWaitOf, syncWaitOf, testNowOf } from "#src/adapters/node/testOnly.ts";
 import { checkoutCommit } from "#src/adapters/node/checkout.ts";
-import { compileCacheState } from "./node/compileCache.ts";
+import { compileCacheState } from "#src/adapters/node/compileCache.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
-import { folderFilesAt } from "./node/committedFiles.ts";
+import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";
-import { nodeVersionSchema } from "../commands/nodeVersion.ts";
+import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import { storeFolderSchema, filePathSchema, fileTextSchema, realClock } from "dalbo-facts";
 import {
   type Context,
@@ -34,10 +34,10 @@ import {
   type Files,
   type Processes,
 } from "./ports.ts";
-import { gitCheckpoints } from "../commits/checkpoint.ts";
-import { gitTriedMerges } from "../commits/triedMerges.ts";
+import { gitCheckpoints } from "#src/commits/checkpoint.ts";
+import { gitTriedMerges } from "#src/commits/triedMerges.ts";
 import { thisCommand } from "#src/adapters/node/thisCommand.ts";
-import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
+import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
 
 export { nodeProcesses };
 

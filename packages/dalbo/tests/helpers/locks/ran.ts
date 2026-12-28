@@ -1,5 +1,5 @@
 import { object } from "@optique/core";
-import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
+import { cliWordSchema, usageSchema } from "#src/cli/words.ts";
 import {
   factId,
   blobSchema,
@@ -10,8 +10,8 @@ import {
   agentSchema,
   repoIdSchema,
 } from "dalbo-facts";
-import { commandRow, type Ending } from "../../../src/recording/row.ts";
-import type { RanStored } from "../../../src/recording/usage/usage.ts";
+import { commandRow, type Ending } from "#src/recording/row.ts";
+import type { RanStored } from "#src/recording/usage/usage.ts";
 
 /** Runs' rows for the tests of `usage`, made as dalbo makes them. */
 

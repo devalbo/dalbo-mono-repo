@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { KINDS, type Kinds } from "../src/kinds/all.ts";
-import { measureNameSchema, stageNameSchema } from "../src/kinds/brands.ts";
-import { DEFAULT_LISTS, type RepoLists, ROW_KINDS, ValueUnknown } from "../src/kinds/lists.ts";
-import { type Agent, agentSchema } from "../src/sliceSchema.ts";
-import type { FactStore } from "../src/stores/store.ts";
-import { factFrom, factOf } from "./rows/kindFacts.ts";
-import { LabelRefused } from "../src/labelRules.ts";
-import { emptyRawOf, fullRawOf } from "./rows/kindRowsFilled.ts";
-import { idOf } from "./rows/idOf.ts";
+import { KINDS, type Kinds } from "#src/kinds/all.ts";
+import { measureNameSchema, stageNameSchema } from "#src/kinds/brands.ts";
+import { DEFAULT_LISTS, type RepoLists, ROW_KINDS, ValueUnknown } from "#src/kinds/lists.ts";
+import { type Agent, agentSchema } from "#src/sliceSchema.ts";
+import type { FactStore } from "#src/stores/store.ts";
+import { factFrom, factOf } from "#shared-test/rows/kindFacts.ts";
+import { LabelRefused } from "#src/labelRules.ts";
+import { emptyRawOf, fullRawOf } from "#shared-test/rows/kindRowsFilled.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
 
 /**
  * Opens a store under the kinds, as an author, with the repo's lists, on the same storage each time

@@ -1,12 +1,12 @@
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { freshFolder } from "../../../helpers/realDalbo.ts";
+import { freshFolder } from "#tests/helpers/realDalbo.ts";
 import { type DataTable, type DocString, Given, When } from "quickpickle";
 import { expect } from "vitest";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { EVERY_SECRET, fileBytes, filled, hashOf, matchesIn, sha256 } from "./secretsScanNames.ts";
 import { APPROVED, LIST, repoOf, runCheck, WHY, writeList } from "./secretsScanRepo.ts";
-import { hexOf } from "../standInGit.ts";
+import { hexOf } from "#tests/integration/steps/standInGit.ts";
 
 /**
  * The secrets scan's steps (slice-024, A2 1: "Scenarios, runner widened"): files and git's list put in

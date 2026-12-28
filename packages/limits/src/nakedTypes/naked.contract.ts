@@ -1,7 +1,7 @@
 import { defaultBranded, type FreeText, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { CheckReport, RepoPath } from "../report.ts";
-import { repoPathSchema } from "../report.ts";
+import type { CheckReport, RepoPath } from "#src/report.ts";
+import { repoPathSchema } from "#src/report.ts";
 
 /** naked-types' contract, as types (slice-038b; cl-rv1, from its design, before it was built). */
 

@@ -1,9 +1,9 @@
 import type { EveryPageShared, SharedRenderPorts, TurnNext } from "./sharing.ts";
 import type { HeldRow, PageMade, PagePath, PagesOfRows } from "./pagesOfRows.ts";
 import { type MeasureValue, measureValueSchema, msSince, FACTS } from "dalbo-facts";
-import type { JsonFiles } from "../jsonFiles.ts";
-import { type LogTexts, logTexts, readIn, readLogs, sameTexts } from "../jsonRead.ts";
-import { replayJournal } from "../jsonWrite.ts";
+import type { JsonFiles } from "#src/jsonFiles.ts";
+import { type LogTexts, logTexts, readIn, readLogs, sameTexts } from "#src/jsonRead.ts";
+import { replayJournal } from "#src/jsonWrite.ts";
 import { nextOfTurn } from "./nextOfTurn.ts";
 import {
   pageAt,

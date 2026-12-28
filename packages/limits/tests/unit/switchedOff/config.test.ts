@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  heldSourceSchema,
-  lintConfigSchema,
-} from "../../../src/switchedOff/switchedOff.contract.ts";
-import { categoriesHeld, rulesOffIn } from "../../../src/switchedOff/rulesOff.ts";
+import { heldSourceSchema, lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
+import { categoriesHeld, rulesOffIn } from "#src/switchedOff/rulesOff.ts";
 import { wordsOf } from "./asked.ts";
 
 /** OFF-01 and OFF-02 (slice-040): what a config of ours turns off, and the three categories it holds. */

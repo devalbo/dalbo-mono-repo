@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { counted, type Inferred } from "dalbo-brands";
 import { relayAddressSchema } from "dalbo-facts";
 import { z } from "zod";
-import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
-import { migrateEach, readsExpected, readsOf } from "../helpers/rebuilt.ts";
+import { dalbo, freshWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
+import { migrateEach, readsExpected, readsOf } from "#tests/helpers/rebuilt.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
-import { v1SliceFact, v1SliceUpdateFact } from "../helpers/older/v1Facts.ts";
-import { type Authored, makeVersionOne } from "../helpers/older/versionOne.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
+import { type Authored, makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 /**

@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -11,9 +11,9 @@ import {
   sharedBaseOf,
 } from "dalbo-facts";
 import { scrubbedRow } from "./row.ts";
-import { measuredRows } from "./usage/lockTimes.ts";
-import { putBeside, takenAside, textsWaiting } from "./usage/pendingFiles.ts";
-import { linesOf, type PendingRow, rowsIn } from "./usage/pendingLines.ts";
+import { measuredRows } from "#src/recording/usage/lockTimes.ts";
+import { putBeside, takenAside, textsWaiting } from "#src/recording/usage/pendingFiles.ts";
+import { linesOf, type PendingRow, rowsIn } from "#src/recording/usage/pendingLines.ts";
 
 /**
  * The pending file (slice-013a, Designs 7, 9, 22 and 24): a command's `commandRan` not in every

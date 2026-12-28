@@ -1,5 +1,5 @@
-import { realClock, type Clock } from "../../src/basics/clock.ts";
-import type { HeldLock, LockTimes, LockTiming } from "../../src/basics/lockTiming.ts";
+import { realClock, type Clock } from "#src/basics/clock.ts";
+import type { HeldLock, LockTimes, LockTiming } from "#src/basics/lockTiming.ts";
 import { type HolderNaming, holderSchema, waitSeenSchema } from "#src/stores/holder.contract.ts";
 import type { LockWaitMs } from "#src/stores/lockWait.ts";
 import { StoreLocked } from "#src/stores/storeLocked.ts";

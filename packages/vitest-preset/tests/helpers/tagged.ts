@@ -1,4 +1,4 @@
-import { taggedInTypeScript } from "../../src/tags/inTypeScript.ts";
+import { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
 import {
   type GherkinFeature,
   lineNumberSchema,
@@ -10,7 +10,7 @@ import {
   testFileSchema,
   testFileTextSchema,
   writtenTagSchema,
-} from "../../src/tags/tags.contract.ts";
+} from "#src/tags/tags.contract.ts";
 
 /** Test files as text, for the tags' own tests: none of it on disk. */
 

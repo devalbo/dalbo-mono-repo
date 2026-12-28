@@ -23,15 +23,15 @@ import { z } from "zod";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { existsSync } from "node:fs";
-import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "../../helpers/featureWorld.ts";
-import { storeWords } from "../../helpers/sets/setStore.ts";
-import { expanded } from "../../helpers/featureTexts.ts";
-import { expectShown } from "../../helpers/sets/shown.ts";
-import { storeOf } from "../../helpers/realDalbo.ts";
-import { logsOf } from "../../helpers/jsonStoreHeld.ts";
-import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
+import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "#tests/helpers/featureWorld.ts";
+import { storeWords } from "#tests/helpers/sets/setStore.ts";
+import { expanded } from "#tests/helpers/featureTexts.ts";
+import { expectShown } from "#tests/helpers/sets/shown.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { logsOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { nodeProcesses } from "../../../src/adapters/node.ts";
+import { nodeProcesses } from "#src/adapters/node.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as

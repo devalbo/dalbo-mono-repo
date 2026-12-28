@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { switchedOffRun } from "../../../src/switchedOff/command.ts";
-import { rulesOffIn } from "../../../src/switchedOff/rulesOff.ts";
-import {
-  heldSourceSchema,
-  lintConfigSchema,
-} from "../../../src/switchedOff/switchedOff.contract.ts";
-import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+import { switchedOffRun } from "#src/switchedOff/command.ts";
+import { rulesOffIn } from "#src/switchedOff/rulesOff.ts";
+import { heldSourceSchema, lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
+import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { found, judged, NEXT, RULE_OFF } from "./asked.ts";
 
 /** What faults planted in slice-040 got by, at 2a04324b (cl-vk7, who wrote its checks and didn't build it). */
