@@ -1,6 +1,6 @@
 import { type ParameterDeclaration, type SourceFile, SyntaxKind } from "ts-morph";
-import type { Code } from "../code.ts";
-import type { Sweeping } from "../sweep.ts";
+import type { Code, Text } from "#src/sweeps/code.ts";
+import type { Sweeping } from "#src/sweeps/sweep.ts";
 import { type CalledBy, type Calls, callsOf } from "./calls.ts";
 
 /** The functions with a default, and what each default is (slice-064a, Design 9). */
@@ -19,20 +19,25 @@ const LITERALS: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
 export const isUndefined = (value: Code): boolean =>
   value.asKind(SyntaxKind.Identifier)?.getText() === "undefined";
 
+/** What a list or an object has in it; null for one that takes a name in it as it is, and for what's neither. */
+const partsOf = (value: Code): readonly Code[] | null => {
+  const items = value.asKind(SyntaxKind.ArrayLiteralExpression)?.getElements();
+  const fields = value.asKind(SyntaxKind.ObjectLiteralExpression)?.getProperties() ?? [];
+  const given = fields.flatMap(
+    (each) => each.asKind(SyntaxKind.PropertyAssignment)?.getInitializer() ?? [],
+  );
+  const isObject = value.getKind() === SyntaxKind.ObjectLiteralExpression;
+  return items ?? (isObject && given.length === fields.length ? given : null);
+};
+
 /** Whether its text means the same at every call: a literal, or a list or an object of them. */
 const isCopyable = (value: Code): boolean => {
   const signed = value.asKind(SyntaxKind.PrefixUnaryExpression)?.getOperand();
-  const items = value.asKind(SyntaxKind.ArrayLiteralExpression)?.getElements();
-  const fields = value.asKind(SyntaxKind.ObjectLiteralExpression)?.getProperties();
+  const isLiteral = LITERALS.has(value.getKind()) || isUndefined(value);
   return (
-    LITERALS.has(value.getKind()) ||
-    isUndefined(value) ||
+    isLiteral ||
     signed?.getKind() === SyntaxKind.NumericLiteral ||
-    items?.every((each) => isCopyable(each)) === true ||
-    fields?.every((each) => {
-      const given = each.asKind(SyntaxKind.PropertyAssignment)?.getInitializer();
-      return given !== undefined && isCopyable(given);
-    }) === true
+    partsOf(value)?.every((each) => isCopyable(each)) === true
   );
 };
 
@@ -51,12 +56,12 @@ export interface Default {
   readonly index: ReturnType<Code["getStart"]>;
   readonly value: Code;
   /** In words, why it can't be copied; null where it can. */
-  readonly why: ReturnType<Code["getText"]> | null;
+  readonly why: Text | null;
 }
 
 /** A function with a default, its calls, and what it's called, for a person. */
 export interface Defaulted {
-  readonly named: ReturnType<Code["getText"]>;
+  readonly named: Text;
   readonly calls: Calls;
   readonly defaults: readonly Default[];
 }

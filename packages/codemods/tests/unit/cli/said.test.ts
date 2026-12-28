@@ -8,8 +8,10 @@ const A = "packages/a/x.test.ts";
 const B = "packages/a/y.test.ts";
 const NOTHING = { changed: [], left: [], names: [], grown: [] };
 
-const reported = (report: unknown) => reportSaid(codemodReportSchema.parse(report));
-const refused = (refusal: unknown) => refusalSaid(codemodRefusedSchema.parse(refusal));
+const reported = (report: Parameters<typeof codemodReportSchema.parse>[0]) =>
+  reportSaid(codemodReportSchema.parse(report));
+const refused = (refusal: Parameters<typeof codemodRefusedSchema.parse>[0]) =>
+  refusalSaid(codemodRefusedSchema.parse(refusal));
 
 const strictEqual = { codemod: "strict-equal", under: ["packages/a", "packages/b"] };
 const awaitAlone = {

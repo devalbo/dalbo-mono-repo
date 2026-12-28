@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { NOTHING, swept, sweptIn, sweptWith } from "#tests/unit/helpers/alone.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** What a moved await is called: for what it holds, and never a name that's taken, `awaited…` or a number (slice-064a, Design 8). */
 
 const RAN = [{ called: "cli", gives: "ran" }];
 
-type Row = readonly unknown[];
+type Row = readonly Text[];
 
 /** What's awaited, and its const's name. */
 const NAMED: readonly Row[] = [
@@ -25,10 +26,10 @@ const NAMED: readonly Row[] = [
 describe("the name of a moved await", () => {
   it.each(NAMED)("is what it holds, from %s", async (_what, operand, name) => {
     // Arrange, Act
-    const { flat } = await sweptIn(`return [await ${String(operand)}];`);
+    const { flat } = await sweptIn(`return [await ${operand}];`);
 
     // Assert
-    expect(flat).toContain(`const ${String(name)} = await `);
+    expect(flat).toContain(`const ${name} = await `);
   });
 
   it("is what codemods.json gives, before the key it's the value of", async () => {

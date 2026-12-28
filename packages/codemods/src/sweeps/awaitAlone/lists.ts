@@ -4,8 +4,8 @@ import {
   VariableDeclarationKind,
   type VariableStatement,
 } from "ts-morph";
-import type { Code } from "../code.ts";
-import { type Edit, pieceOf } from "../edits.ts";
+import type { Code } from "#src/sweeps/code.ts";
+import { type Edit, pieceOf } from "#src/sweeps/edits.ts";
 
 /** `const [a, b] = [await x(), y]`, a list taken apart only to name its items: a `const` for each, so each await has the name it was given (slice-064a, Design 8). */
 
@@ -27,17 +27,26 @@ const isName = (element: Code): boolean => {
   );
 };
 
+/** A `const` alone in its statement, with no type written. */
+const onlyConst = (statement: Parts) => {
+  const [declaration, ...others] = statement.getDeclarations();
+  const isConst = statement.getDeclarationKind() === VariableDeclarationKind.Const;
+  const isTyped = declaration?.getTypeNode() !== undefined;
+  return isConst && !isTyped && others.length === 0 ? declaration : undefined;
+};
+
+/** The names a list's taken apart into, and what's in the list; none for anything else. */
+const sidesOf = (declaration: Code | undefined) => {
+  const parts = declaration?.asKind(SyntaxKind.VariableDeclaration);
+  const names = parts?.getNameNode().asKind(SyntaxKind.ArrayBindingPattern)?.getElements();
+  const items = parts?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression)?.getElements();
+  return names === undefined || items === undefined ? { names: [], items: [] } : { names, items };
+};
+
 /** Each item with its name; none where it's anything more: a type written, a rest, a default, a hole or a spread. */
 const namedItems = (statement: Parts): readonly Named[] => {
-  const [declaration, ...others] = statement.getDeclarations();
-  const names =
-    declaration?.getNameNode().asKind(SyntaxKind.ArrayBindingPattern)?.getElements() ?? [];
-  const items =
-    declaration?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression)?.getElements() ?? [];
+  const { names, items } = sidesOf(onlyConst(statement));
   const isPlain =
-    statement.getDeclarationKind() === VariableDeclarationKind.Const &&
-    others.length === 0 &&
-    declaration?.getTypeNode() === undefined &&
     names.length === items.length &&
     names.every((each) => isName(each)) &&
     items.every((each) => each.getKind() !== SyntaxKind.SpreadElement);

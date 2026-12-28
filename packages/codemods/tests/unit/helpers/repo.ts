@@ -9,15 +9,16 @@ import {
 } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { CodemodAround } from "#src/codemod.contract.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** A file of a made-up repo: its path from the root, and what's in it. */
-export type Written = readonly [path: unknown, text: unknown];
+export type Written = readonly [path: Text, text: Text];
 
 /** What a run did to a made-up repo besides its files: what it asked and had formatted, each time. */
 export interface MadeRepo extends CodemodAround {
   readonly asked: readonly (readonly RepoPath[])[];
   readonly formatted: readonly (readonly RepoPath[])[];
-  readonly textOf: (path: unknown) => FileText;
+  readonly textOf: (path: Text) => FileText;
 }
 
 /** A workspace of one package, `packages/one`, and `files`, in a folder of its own. `dirty` are those not committed. */
@@ -29,9 +30,9 @@ export const madeRepo = (files: readonly Written[], dirty: readonly RepoPath[]):
     ...files,
   ];
   for (const [path, text] of all) {
-    const at = join(root, String(path));
+    const at = join(root, path);
     mkdirSync(dirname(at), { recursive: true });
-    writeFileSync(at, String(text));
+    writeFileSync(at, text);
   }
   const asked: (readonly RepoPath[])[] = [];
   const formatted: (readonly RepoPath[])[] = [];
@@ -47,7 +48,9 @@ export const madeRepo = (files: readonly Written[], dirty: readonly RepoPath[]):
       formatted.push(paths);
       return Promise.resolve();
     },
-    textOf: (path) =>
-      fileTextSchema.parse(readFileSync(join(root, repoPathSchema.parse(path)), "utf8")),
+    textOf: (path) => {
+      const at = join(root, repoPathSchema.parse(path));
+      return fileTextSchema.parse(readFileSync(at, "utf8"));
+    },
   };
 };

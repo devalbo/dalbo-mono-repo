@@ -4,7 +4,7 @@ import {
   SyntaxKind,
   VariableDeclarationKind,
 } from "ts-morph";
-import type { Code } from "../code.ts";
+import type { Code } from "#src/sweeps/code.ts";
 
 /** Which awaits stand alone, as `flow/await-stands-alone` has it: a `const`'s whole value, a statement of its own, a `return`'s, or an arrow's body; brackets and `as` looked through. */
 

@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { askedBy } from "#src/cli/asked.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** What's typed after `pnpm codemod`, read (slice-064a). */
 
-const typed = (line: unknown) => askedBy(String(line).split(" "));
+const typed = (line: Text) => askedBy(line.split(" "));
 
 /** Why it was refused; what was read, where it wasn't. */
-const becauseOf = (line: unknown) => {
+const becauseOf = (line: Text) => {
   const read = typed(line);
-  return "because" in read ? read.because : JSON.stringify(read);
+  return read.kind === "refused" ? read.refusal.because : JSON.stringify(read);
 };
 
 const LENGTHS = "--longest-function 50,49 --longest-file 300,294";
@@ -17,6 +18,7 @@ describe("what's typed after pnpm codemod", () => {
   it("is a codemod and its folders, and only says what it would do", () => {
     // Arrange, Act, Assert
     expect(typed("strict-equal --under packages/a --under packages/b")).toStrictEqual({
+      kind: "read",
       asked: { codemod: "strict-equal", under: ["packages/a", "packages/b"] },
       saving: "only-says",
     });

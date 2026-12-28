@@ -5,10 +5,11 @@ import { describe, expect, it } from "vitest";
 import { packageFolders } from "#src/workspace/packageFolders.ts";
 import { pathOf, projectAt } from "#src/workspace/project.ts";
 import { madeRepo } from "#tests/unit/helpers/repo.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** Which files a run reads (slice-064a, Design 2). */
 
-const packagesBy = (workspace: unknown) => {
+const packagesBy = (workspace: Text) => {
   const { root } = madeRepo(
     [
       ["packages/two/package.json", "{}"],
@@ -18,7 +19,7 @@ const packagesBy = (workspace: unknown) => {
     ],
     [],
   );
-  writeFileSync(join(root, "pnpm-workspace.yaml"), String(workspace));
+  writeFileSync(join(root, "pnpm-workspace.yaml"), workspace);
   return packageFolders(root);
 };
 

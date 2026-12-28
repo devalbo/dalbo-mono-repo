@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { codemodCommand } from "#src/cli/command.ts";
 import { toldByStatus } from "#src/cli/committed.ts";
 import { madeRepo } from "#tests/unit/helpers/repo.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** `pnpm codemod …`, from what's typed to what it ends with (slice-064a). */
 
 const FILE = "packages/one/a.test.ts";
 const TEXT = 'import { expect } from "vitest";\nexpect([1]).toEqual([1]);\n';
 
-const ran = (line: unknown) =>
-  codemodCommand(String(line).split(" "), madeRepo([[FILE, TEXT]], []));
+const ran = (line: Text) => codemodCommand(line.split(" "), madeRepo([[FILE, TEXT]], []));
 
 describe("pnpm codemod", () => {
   it("ends 0 with a report, though it's only said", async () => {

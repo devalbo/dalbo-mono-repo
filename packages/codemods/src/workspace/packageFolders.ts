@@ -27,7 +27,8 @@ const foldersFor = (root: FolderPath, glob: RepoPath): readonly RepoPath[] => {
 
 export const packageFolders = (root: FolderPath): readonly RepoPath[] =>
   listedLines(root)
-    .flatMap((line) => ENTRY.exec(line)?.groups?.["glob"] ?? [])
+    .map((line) => ENTRY.exec(line)?.groups ?? {})
+    .flatMap(({ glob }) => glob ?? [])
     .filter((glob) => !glob.startsWith("archive/"))
     .flatMap((glob) => foldersFor(root, repoPathSchema.parse(glob)))
     .filter((folder) => existsSync(join(root, folder, "package.json")));

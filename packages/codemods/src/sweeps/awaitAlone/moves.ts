@@ -1,8 +1,8 @@
 import type { AwaitExpression, SourceFile } from "ts-morph";
 import type { CodeName, CodemodsFile, Left } from "#src/codemod.contract.ts";
-import type { Code } from "../code.ts";
-import { type Edit, pieceOf, pieceWith } from "../edits.ts";
-import type { IsPure } from "../pure.ts";
+import type { Code } from "#src/sweeps/code.ts";
+import { type Edit, pieceOf, pieceWith } from "#src/sweeps/edits.ts";
+import type { IsPure } from "#src/sweeps/pure.ts";
 import { calledIn, keyOf, namesFor } from "./naming.ts";
 import { type Place, placeOf } from "./placing.ts";
 import { awaitsNotAlone, standingOf } from "./standing.ts";

@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import { type CallExpression, type Symbol as Named, SyntaxKind } from "ts-morph";
 import type { CodemodsFile } from "#src/codemod.contract.ts";
+import type { Text } from "./code.ts";
 import type { Sweeping } from "./sweep.ts";
 import { isVitests } from "./vitestsExpect.ts";
 
@@ -18,7 +19,10 @@ const INSTALLED = /^.*\/node_modules\/(?<name>(?:@[^/]+\/)?[^/]+)\//u;
 /** The package a module's name begins with; none for a path. */
 const FROM_PACKAGE = /^(?<name>(?:@[^/]+\/)?[^./#@][^/]*)/u;
 
-const nameIn = (pattern: RegExp, text: unknown) => pattern.exec(String(text))?.groups?.["name"];
+const nameIn = (pattern: RegExp, text: Text) => {
+  const { name } = pattern.exec(text)?.groups ?? {};
+  return name;
+};
 
 /** The packages a name was imported from, as it's written where it's used. */
 const importedFrom = (symbol: Named) =>
@@ -34,10 +38,15 @@ const calledBy = (call: CallExpression) => {
   return called.asKind(SyntaxKind.PropertyAccessExpression)?.getNameNode() ?? called;
 };
 
+/** What a call calls: as it's named where it's written, and where it's defined. */
+interface Called {
+  readonly written: Named;
+  readonly own: Named;
+}
+
 /** Whether one of a function's own declarations is where a row says. */
 const isDefined = (
-  written: Named,
-  own: Named,
+  { written, own }: Called,
   definedIn: DefinedIn,
   pathOf: Sweeping["pathOf"],
 ): boolean => {
@@ -70,7 +79,7 @@ export const pureBy = ({ kept, pathOf }: Pick<Sweeping, "kept" | "pathOf">): IsP
     const own = ownOf(written);
     return kept.pure.some(
       ({ called, definedIn }) =>
-        called === own.getName() && isDefined(written, own, definedIn, pathOf),
+        called === own.getName() && isDefined({ written, own }, definedIn, pathOf),
     );
   };
   return (call) => isExpects(call) || isListed(call);

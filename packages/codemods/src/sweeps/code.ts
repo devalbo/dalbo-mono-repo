@@ -17,6 +17,9 @@ export type Code = Pick<
   | "getText"
 >;
 
+/** What a piece of code says, or a word of it. */
+export type Text = ReturnType<Code["getText"]>;
+
 const FUNCTIONS: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
   SyntaxKind.ArrowFunction,
   SyntaxKind.Constructor,

@@ -1,6 +1,6 @@
 import { type AwaitExpression, SyntaxKind, ts } from "ts-morph";
 import { type CodeName, codeNameSchema, type CodemodsFile } from "#src/codemod.contract.ts";
-import type { Code } from "../code.ts";
+import type { Code, Text } from "#src/sweeps/code.ts";
 
 /**
  * The name a moved await's `const` takes (slice-064a, Design 8): what `codemods.json` says its function gives; else the key it was the value of; else what the call holds, its verb and
@@ -15,7 +15,7 @@ const PREPOSITIONS = /(?<=[a-z\d])(?:Of|For|From|In|By|With|At|To|On)+$/u;
 const FINDER = /^find(?:All)?By[A-Z]/u;
 
 /** What a call holds where its function's name is a verb alone. */
-const PARTICIPLES = new Map<unknown, unknown>([
+const PARTICIPLES = new Map<Text, Text>([
   ["create", "created"],
   ["make", "made"],
   ["generate", "generated"],
@@ -44,17 +44,17 @@ const PARTICIPLES = new Map<unknown, unknown>([
 ]);
 
 /** `Profile` as `profile`, `URLText` as `urlText`. */
-const lowerFirst = (word: unknown) =>
-  String(word).replace(/^[A-Z]+(?=[A-Z][a-z])|^[A-Z]+$|^[A-Z]/u, (head) => head.toLowerCase());
+const lowerFirst = (word: Text): Text =>
+  word.replace(/^[A-Z]+(?=[A-Z][a-z])|^[A-Z]+$|^[A-Z]/u, (head) => head.toLowerCase());
 
-const heldBy = (called: CodeName): unknown => {
+const heldBy = (called: CodeName): Text => {
   if (FINDER.test(called)) return "found";
   const held = lowerFirst(called.replace(PREPOSITIONS, "").replace(LEADING_VERB, ""));
   return PARTICIPLES.get(held) ?? held;
 };
 
 /** `name` as one the code could use; null where it's a word of the language's own, or no name. */
-const usable = (name: unknown): CodeName | null => {
+const usable = (name: Text | undefined): CodeName | null => {
   const read = codeNameSchema.safeParse(name);
   if (!read.success) return null;
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, true);
@@ -89,14 +89,14 @@ export const calledIn = (awaited: AwaitExpression): CodeName | null => {
 };
 
 /** What's held by what's no call: the name it reads, or what a `new` makes. */
-const heldByOther = (awaited: AwaitExpression): unknown => {
+const heldByOther = (awaited: AwaitExpression): Text => {
   const operand = operandOf(awaited.getExpression());
   const made = operand.asKind(SyntaxKind.NewExpression)?.getExpression();
   return lowerFirst(nameOf(made ?? operand) ?? "");
 };
 
 /** The key `standing` is the whole value of. */
-export const keyOf = (standing: Code): unknown => {
+export const keyOf = (standing: Code): Text | undefined => {
   const property = standing.getParentIfKind(SyntaxKind.PropertyAssignment);
   return property?.getNameNode().asKind(SyntaxKind.Identifier)?.getText();
 };

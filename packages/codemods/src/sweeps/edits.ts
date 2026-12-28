@@ -1,9 +1,9 @@
 import type { Node, SourceFile } from "ts-morph";
+import type { Text } from "./code.ts";
 
 /** A file's text changed in places, all found before the first is changed, so none moves another. */
 
 type Place = ReturnType<Node["getStart"]>;
-type Text = ReturnType<Node["getText"]>;
 
 /** What's from one place to another, put as `text`; where the two are one, put in there. */
 export interface Edit {

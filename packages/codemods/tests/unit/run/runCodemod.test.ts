@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { codemodAskedSchema } from "#src/codemod.contract.ts";
 import { runCodemod } from "#src/run/runCodemod.ts";
 import { madeRepo, type Written } from "#tests/unit/helpers/repo.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
-const askedUnder = (...under: readonly unknown[]) =>
+const askedUnder = (...under: readonly Text[]) =>
   codemodAskedSchema.parse({ codemod: "strict-equal", under });
 
 const LOOSE = 'import { expect } from "vitest";\nexpect(1).toEqual(1);\nexpect(2).toEqual(2);\n';
@@ -128,7 +129,9 @@ describe("a run that's refused saves nothing", () => {
     expect(refused).toStrictEqual({ refused: "no-source", under: "packages/on" });
     expect(repo.textOf(A)).toBe(LOOSE);
   });
+});
 
+describe("a run over what can't be read saves nothing", () => {
   it("over syntax it can't read, wherever that is", async () => {
     // Arrange
     const bad = "packages/one/src/bad.ts";

@@ -2,16 +2,17 @@ import { describe, expect, it } from "vitest";
 import { codemodAskedSchema } from "#src/codemod.contract.ts";
 import { runCodemod } from "#src/run/runCodemod.ts";
 import { madeRepo } from "#tests/unit/helpers/repo.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** required-parameter: a default dropped, and given at each call that left it out (slice-064a, Design 9). */
 
-type Row = readonly [what: unknown, source: unknown, made: unknown];
+type Row = readonly [what: Text, source: Text, made: Text];
 
 const FILE = "packages/one/a/f.ts";
 const USE = "packages/one/b/use.ts";
 
 /** Both files after a run under `under` that writes. */
-const swept = async (under: unknown, source: unknown, use: unknown) => {
+const swept = async (under: Text, source: Text, use: Text) => {
   const repo = madeRepo(
     [
       [FILE, source],
@@ -24,7 +25,7 @@ const swept = async (under: unknown, source: unknown, use: unknown) => {
   return { report, text: repo.textOf(FILE), use: repo.textOf(USE) };
 };
 
-const sweptIn = (source: unknown) => swept("packages", source, "");
+const sweptIn = (source: Text) => swept("packages", source, "");
 
 const MOVED: readonly Row[] = [
   [
@@ -101,6 +102,18 @@ describe("a default that goes", () => {
         { file: USE, places: 2 },
       ],
     });
+  });
+
+  it("is given where it's called through all its file exports", async () => {
+    // Arrange, Act
+    const { use } = await swept(
+      "packages",
+      "export const f = (n = 2) => n;\n",
+      'import * as all from "../a/f.ts";\nall.f();\n',
+    );
+
+    // Assert
+    expect(use).toBe('import * as all from "../a/f.ts";\nall.f(2);\n');
   });
 
   it("is nothing told of where it's a field's, in what a function's given", async () => {

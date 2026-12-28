@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { codemodAskedSchema, type Saving } from "#src/codemod.contract.ts";
 import { runCodemod } from "#src/run/runCodemod.ts";
 import { madeRepo, type Written } from "#tests/unit/helpers/repo.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 const ASKED = codemodAskedSchema.parse({ codemod: "expect-resolves", under: ["packages"] });
 const FILE = "packages/one/tests/a.test.ts";
@@ -14,7 +15,7 @@ import { said } from "./said.ts";
 declare const p: () => Promise<number>;
 declare const either: number | Promise<number>;
 declare const plain: number;
-declare const unknown: any;
+declare const Text: any;
 declare const box: { readonly n: number };
 const one = 1;
 let moving = 1;
@@ -30,11 +31,11 @@ const PURE = {
 };
 
 /** What `line`, in an async function, comes to. */
-const madeOf = async (line: unknown, more: readonly Written[]) => {
+const madeOf = async (line: Text, more: readonly Written[]) => {
   const before = `${HEAD}export const t = async () => {\n  `;
   const repo = madeRepo(
     [
-      [FILE, `${before}${String(line)}\n};\n`],
+      [FILE, `${before}${line}\n};\n`],
       [SAID, "export const said = (n: number) => n;\n"],
       ["codemods.json", JSON.stringify(PURE)],
       ...more,

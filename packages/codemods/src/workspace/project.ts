@@ -10,7 +10,7 @@ import { packageFolders } from "./packageFolders.ts";
  */
 
 /** Never read: what's installed or built, and a check's fixtures, which are wrong on purpose. */
-const PASSED_BY = ["node_modules", "dist", ".check", "fixtures"] as const;
+const PASSED_BY = ["node_modules", "dist", ".check", "fixtures"];
 
 /** The repo's own options where it has them. */
 const emptyProject = (root: FolderPath): Project => {

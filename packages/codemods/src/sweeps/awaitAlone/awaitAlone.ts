@@ -5,10 +5,10 @@ import {
   codeLineSchema,
   placeCountSchema,
 } from "#src/codemod.contract.ts";
-import { isFunction } from "../code.ts";
-import { type Edit, edited, pieceOf, pieceWith } from "../edits.ts";
-import { pureBy } from "../pure.ts";
-import type { Sweep, Sweeping } from "../sweep.ts";
+import { isFunction } from "#src/sweeps/code.ts";
+import { type Edit, edited, pieceOf, pieceWith } from "#src/sweeps/edits.ts";
+import { pureBy } from "#src/sweeps/pure.ts";
+import type { Sweep, Sweeping } from "#src/sweeps/sweep.ts";
 import { listsApart } from "./lists.ts";
 import { editsOf, type Move, planned } from "./moves.ts";
 
@@ -25,10 +25,9 @@ const linesIn = (text: Edit["text"]) => text.replace(/\n$/u, "").split("\n").len
 /** The functions of a file, and the file, that these edits make longer, to `tellFrom` lines or more. By the line each begins at now, since it's split before. */
 const grownIn = (
   file: SourceFile,
-  path: Grown["file"],
   edits: readonly Edit[],
   { longestFunction, longestFile }: Asked,
-): readonly Grown[] => {
+): readonly Omit<Grown, "file">[] => {
   const whole = file.getFullText();
   const all = { from: 0, to: whole.length };
   const functions = file
@@ -47,11 +46,7 @@ const grownIn = (
       after: linesIn(pieceWith(whole, piece, edits)),
     }))
     .filter(({ before, after, tellFrom }) => after > before && after >= tellFrom)
-    .map(({ functionAt, after }) => ({
-      file: path,
-      functionAt,
-      lines: codeLineSchema.parse(after),
-    }));
+    .map(({ functionAt, after }) => ({ functionAt, lines: codeLineSchema.parse(after) }));
 };
 
 /** Each name given, by the function it's for, the most given first. */
@@ -80,7 +75,7 @@ const sweptIn = (asked: Asked, file: SourceFile, sweeping: Sweeping) => {
       line: codeLineSchema.parse(awaited.getStartLineNumber()),
       left: why,
     })),
-    grown: grownIn(file, path, edits, asked),
+    grown: grownIn(file, edits, asked).map((each) => ({ file: path, ...each })),
   };
 };
 

@@ -1,24 +1,31 @@
-import type { ShownWords } from "dalbo-brands";
-import type { z } from "zod";
+import type { Inferred, ShownWords } from "dalbo-brands";
 import { askedBy } from "#src/cli/asked.ts";
 import { refusalSaid, reportSaid } from "#src/cli/said.ts";
-import type { CodemodAround, codemodExitSchema } from "#src/codemod.contract.ts";
+import {
+  type CodemodAround,
+  type codemodExitSchema,
+  codemodRefusedSchema,
+  codemodReportSchema,
+} from "#src/codemod.contract.ts";
 import { runCodemod } from "#src/run/runCodemod.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** What's printed, and what it ends with: a report on stdout, a refusal on stderr. */
 export interface Ended {
   readonly lines: readonly ShownWords[];
-  readonly exit: z.infer<typeof codemodExitSchema>;
+  readonly exit: Inferred<typeof codemodExitSchema>;
 }
 
 /** `pnpm codemod …`, from what's typed to what's printed (slice-064a). */
 export const codemodCommand = async (
-  argv: readonly unknown[],
+  argv: readonly Text[],
   around: CodemodAround,
 ): Promise<Ended> => {
   const read = askedBy(argv);
-  const came = "refused" in read ? read : await runCodemod(read.asked, read.saving, around);
-  return "refused" in came
-    ? { lines: refusalSaid(came), exit: 2 }
-    : { lines: reportSaid(came), exit: 0 };
+  if (read.kind === "refused") return { lines: refusalSaid(read.refusal), exit: 2 };
+  const came = await runCodemod(read.asked, read.saving, around);
+  const refused = codemodRefusedSchema.safeParse(came);
+  return refused.success
+    ? { lines: refusalSaid(refused.data), exit: 2 }
+    : { lines: reportSaid(codemodReportSchema.parse(came)), exit: 0 };
 };

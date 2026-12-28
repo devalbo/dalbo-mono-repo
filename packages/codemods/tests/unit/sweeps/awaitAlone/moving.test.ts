@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { FILE, NOTHING, swept, sweptIn, sweptWith } from "#tests/unit/helpers/alone.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** Each await that doesn't stand alone, moved to a const before its statement, or first in its arrow (slice-064a, Design 8). */
 
-type Row = readonly [what: unknown, body: unknown, made: unknown];
+type Row = readonly [what: Text, body: Text, made: Text];
 
 /** Each await that moves, and what it comes to. */
 const MOVED: readonly Row[] = [

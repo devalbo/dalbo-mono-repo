@@ -1,9 +1,9 @@
 import { nonEmptyFreeText } from "dalbo-brands";
 import { Node, SyntaxKind, ts } from "ts-morph";
 import type { Left } from "#src/codemod.contract.ts";
-import { type Code, isFunction } from "../code.ts";
-import type { IsPure } from "../pure.ts";
-import { type IsMoved, wouldRunBefore } from "../running.ts";
+import { type Code, isFunction } from "#src/sweeps/code.ts";
+import type { IsPure } from "#src/sweeps/pure.ts";
+import { type IsMoved, wouldRunBefore } from "#src/sweeps/running.ts";
 
 /**
  * Where an await moves to: a `const` before the statement that has it, or first in an arrow's body, made a block (slice-064a, Design 8). It's left where, moved, it

@@ -2,8 +2,8 @@ import { nonEmptyFreeText } from "dalbo-brands";
 import type { RepoPath } from "dalbo-limits";
 import type { CallExpression } from "ts-morph";
 import { codeLineSchema, type Left } from "#src/codemod.contract.ts";
-import { type Edit, edited, pieceOf } from "../edits.ts";
-import type { Sweep, Sweeping } from "../sweep.ts";
+import { type Edit, edited, pieceOf } from "#src/sweeps/edits.ts";
+import type { Sweep, Sweeping } from "#src/sweeps/sweep.ts";
 import { type Default, type Defaulted, defaultedIn, isUndefined } from "./defaults.ts";
 
 /**

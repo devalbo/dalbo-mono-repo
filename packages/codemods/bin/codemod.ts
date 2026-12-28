@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { folderPathSchema, type RepoPath } from "dalbo-limits";
-import { codemodCommand } from "../src/cli/command.ts";
-import { toldByStatus } from "../src/cli/committed.ts";
+import { codemodCommand } from "#src/cli/command.ts";
+import { toldByStatus } from "#src/cli/committed.ts";
 
 /** `pnpm codemod <name> --under <folder> [--write]` (slice-064a, src/cli/). */
 

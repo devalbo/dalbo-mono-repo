@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { FILE, NOTHING, sweptIn, sweptWith } from "#tests/unit/helpers/alone.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 /** Where an await is left, since moved it would run before what it runs after now, or when it mightn't have (slice-064a, Design 8). */
 
 const PURE = [{ called: "g", definedIn: { is: "file", file: FILE }, why: "it adds" }];
 
-type Row = readonly [what: unknown, body: unknown, before: unknown];
+type Row = readonly [what: Text, body: Text, before: Text];
 
 /** Each await that's left, and what it would run before. */
 const LEFT: readonly Row[] = [
@@ -51,7 +52,7 @@ describe("an await that's left where it is, for what it would run before", () =>
     const { flat, report } = await sweptIn(body);
 
     // Assert
-    expect(flat).toContain(String(body).replaceAll(/\s+/gu, " "));
+    expect(flat).toContain(body.replaceAll(/\s+/gu, " "));
     expect(report).toMatchObject({ changed: [], left: [{ left: { why: "order", before } }] });
   });
 

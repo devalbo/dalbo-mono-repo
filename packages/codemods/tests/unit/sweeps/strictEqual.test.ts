@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import { codemodAskedSchema, type Saving } from "#src/codemod.contract.ts";
 import { runCodemod } from "#src/run/runCodemod.ts";
 import { madeRepo } from "#tests/unit/helpers/repo.ts";
+import type { Text } from "#src/sweeps/code.ts";
 
 const ASKED = codemodAskedSchema.parse({ codemod: "strict-equal", under: ["packages"] });
 const FILE = "packages/one/tests/a.test.ts";
 const WRITES: Saving = "writes";
 
 /** What `lines` come to, with vitest's `expect` imported before them. */
-const madeOf = async (lines: unknown) => {
+const madeOf = async (lines: Text) => {
   const from = 'import { expect } from "vitest";\n';
-  const repo = madeRepo([[FILE, `${from}${String(lines)}\n`]], []);
+  const repo = madeRepo([[FILE, `${from}${lines}\n`]], []);
   const report = await runCodemod(ASKED, WRITES, repo);
   return { report, text: repo.textOf(FILE).replace(from, "").trimEnd() };
 };

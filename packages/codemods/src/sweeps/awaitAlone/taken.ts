@@ -1,12 +1,12 @@
 import { type AwaitExpression, SymbolFlags, SyntaxKind } from "ts-morph";
-import { type Code, isFunction } from "../code.ts";
+import { type Code, isFunction, type Text } from "#src/sweeps/code.ts";
 
 /** The names a new `const` can't have: one the function it's in uses anywhere, or that's declared around it in its file (slice-064a, Design 8). */
 
 /** Where a moved await's `const` is seen: its own function, or its file at the top; and the names used there or declared around it. */
 export interface Reach {
   readonly own: Code;
-  readonly names: ReadonlySet<unknown>;
+  readonly names: ReadonlySet<Text>;
 }
 
 /** What has a name of its own that's no variable's. One with a word before its name, as `readonly`, is taken for a variable's, and costs a name at most. */
@@ -53,11 +53,14 @@ export const reachOf = (awaited: AwaitExpression): Reach => {
 const isAround = (outer: Code, inner: Code): boolean =>
   outer === inner || inner.getAncestors().some((each) => each === outer);
 
+/** A name given already, and where its `const` is seen. */
+interface Given {
+  readonly name: Text;
+  readonly reach: Reach;
+}
+
 /** `reach`'s names, and those given already to a `const` it would hide, or be hidden by. */
-export const takenIn = (
-  reach: Reach,
-  given: readonly { readonly name: unknown; readonly reach: Reach }[],
-): ReadonlySet<unknown> =>
+export const takenIn = (reach: Reach, given: readonly Given[]): ReadonlySet<Text> =>
   new Set([
     ...reach.names,
     ...given
