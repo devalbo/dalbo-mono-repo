@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { asShown, commandSchema, readCommand } from "../../helpers/featureWords.ts";
 
-const read = (command: string) => readCommand(commandSchema.parse(command));
+const read = (command: z.input<typeof commandSchema>) => readCommand(commandSchema.parse(command));
 
 describe("readCommand", () => {
   it("reads dalbo's words, quotes taken off, and the variables before them", () => {

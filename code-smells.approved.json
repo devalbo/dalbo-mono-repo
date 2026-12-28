@@ -146,7 +146,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 16
+      "most": 14
     },
     {
       "package": "packages/dalbo",

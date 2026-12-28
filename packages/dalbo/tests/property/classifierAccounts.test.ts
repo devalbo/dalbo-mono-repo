@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Kinds } from "dalbo-facts";
 import {
   versionOneIdOf,
   type FactId,
@@ -55,11 +56,11 @@ const pick = <T>(random: Random, from: readonly T[]): T => {
 };
 
 /** A time on 2026-12-06, to the millisecond, the `n`th apart from every other. */
-const timeOf = (random: Random, n: number): string =>
+const timeOf = (random: Random, n: Parameters<Random["below"]>[0]) =>
   new Date(Date.UTC(2026, 11, 6, 1, 0, n, random.below(1000))).toISOString();
 
 /** A version-1 fact as its store lists it: its id version 1's way, and its author. */
-const stored = async <F extends { readonly type: string }>(
+const stored = async <F extends Readonly<Record<"type", PropertyKey>>>(
   { type, ...fields }: F,
   author: Agent,
 ) => ({
@@ -114,10 +115,10 @@ const someOld = async (random: Random): Promise<OldRows> => {
 };
 
 /** What an old row is to become: each kind by its author, then a label by the migrator. */
-type Becomes = readonly (readonly [string, Agent | null])[];
+type Becomes = readonly (readonly [keyof Kinds, Agent | null])[];
 
 /** A label, by the migrator, when the note's words give one. */
-const labelled = (note: string | null): Becomes =>
+const labelled = (note: Parameters<typeof readNote>[0] | null): Becomes =>
   note !== null && readNote(note) !== null ? [["rowLabelled", MIGRATOR]] : [];
 
 /** Each old row's id, and what it's to become. */

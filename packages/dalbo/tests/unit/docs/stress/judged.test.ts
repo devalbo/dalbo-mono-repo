@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { judgeAfterKill, judgeKilled, judgeSends } from "../../../stress/judging/judged.ts";
 import {
   afterRunsSchema,
@@ -9,10 +10,18 @@ import {
 
 /** DAILY-01b (slice-031e): each thing a stress case looks for, given to what judges its try, fails it. */
 
-const run = (typed: string, over: Partial<Record<keyof typeof RIGHT, unknown>> = {}) =>
+type RanTyped = z.input<typeof ranSchema>;
+type Held = z.input<typeof sendsTriedSchema>["before"][number];
+const RIGHT = { exit: 0, pastItsBound: false, stdout: "", stderr: "" };
+const ranAs = (typed: RanTyped["typed"], over: Partial<RanTyped>) =>
   ranSchema.parse({ ...RIGHT, typed, ...over });
-const RIGHT = { typed: "a", exit: 0, pastItsBound: false, stdout: "", stderr: "" };
-const sent = (by: string, words: string, number: number) => ({ by, words, number });
+/** One that ended well, with nothing said. */
+const run = (typed: RanTyped["typed"]) => ranAs(typed, {});
+const sent = (by: Held["by"], words: Held["words"], number: Held["number"]): Held => ({
+  by,
+  words,
+  number,
+});
 
 /** Two sends at once by an author who had sent one, right in both stores. */
 const ONE = sent("cl-b", "one", 2);
@@ -27,10 +36,12 @@ const SENDS = {
   held: { sqlite: [ONE, TWO], evolu: [TWO, ONE] },
 };
 /** Each store's name, and what it has. */
-const heldOf = (held: object) =>
-  Object.entries(held).map(([store, has]: [string, unknown]) => ({ store, has }));
+const heldOf = (held: Readonly<Record<PropertyKey, unknown>>) =>
+  Object.entries(held).map(([store, has]) => ({ store, has }));
 const sends = (
-  over: Partial<Record<"ran" | "asked", unknown>> & { readonly held?: object } = {},
+  over: Partial<Record<"ran" | "asked", unknown>> & {
+    readonly held?: Parameters<typeof heldOf>[0];
+  } = {},
 ) => {
   const { held, ...rest } = { ...SENDS, ...over };
   return judgeSends(sendsTriedSchema.parse({ ...rest, held: heldOf(held) })).map(({ is, store }) =>
@@ -109,11 +120,11 @@ describe("a try's commands", () => {
     ["killed at its bound", { exit: null, pastItsBound: true }, "past-its-bound"],
     ["right, with something on stderr", { stderr: "(node:1) Warning" }, "said-on-stderr"],
   ])("fail it when one is %s, though every message is there", (_name, over, fault) => {
-    expect(sends({ ran: [SENDS.ran[0], run("slices", over)] })).toEqual([fault]);
+    expect(sends({ ran: [SENDS.ran[0], ranAs("slices", over)] })).toEqual([fault]);
   });
 
   it("each say so, and which it was", () => {
-    const ran = [run("sliks tx one", { exit: 1 }), run("sliks tx two", { exit: 1 })];
+    const ran = [ranAs("sliks tx one", { exit: 1 }), ranAs("sliks tx two", { exit: 1 })];
     const given = sendsTriedSchema.parse({
       ...SENDS,
       ran,
@@ -135,8 +146,8 @@ describe("a try's commands", () => {
 });
 
 const OK = run("slices");
-const PARITY = run("slices", { exit: 1, stderr: "dalbo: the stores differ\nSTORE_PARITY\n" });
-const LOCKED = run("slices", { exit: 1, stderr: "STORE_LOCKED" });
+const PARITY = ranAs("slices", { exit: 1, stderr: "dalbo: the stores differ\nSTORE_PARITY\n" });
+const LOCKED = ranAs("slices", { exit: 1, stderr: "STORE_LOCKED" });
 const after = (slices: unknown, copied: unknown = null, write: unknown = OK) =>
   judgeAfterKill(afterRunsSchema.parse({ slices, copied, write }));
 
@@ -158,7 +169,7 @@ describe("what comes after a kill", () => {
     ["the stores differ and nothing was copied", PARITY, null, OK],
     ["the copy is refused", PARITY, { copy: LOCKED, slices: OK }, OK],
     ["the stores still differ after the copy", PARITY, { copy: OK, slices: PARITY }, OK],
-    ["it hangs", run("slices", { exit: null, pastItsBound: true }), null, OK],
+    ["it hangs", ranAs("slices", { exit: null, pastItsBound: true }), null, OK],
     ["a write is refused after", OK, null, LOCKED],
     ["a write is refused after the copy", PARITY, { copy: OK, slices: OK }, LOCKED],
   ])("is broken where %s, saying what was printed", (_name, slices, copied, write) => {
@@ -171,7 +182,11 @@ describe("what comes after a kill", () => {
 });
 
 const WORKED: unknown = { is: "worked" };
-const killed = (held: Readonly<Record<string, number>>, how = WORKED) =>
+type KilledHeld = z.input<typeof killedTriedSchema>["held"][number];
+const killedThen = (
+  how: unknown,
+  held: Readonly<Partial<Record<KilledHeld["store"], KilledHeld["rows"]>>>,
+) =>
   judgeKilled(
     killedTriedSchema.parse({
       after: how,
@@ -179,12 +194,15 @@ const killed = (held: Readonly<Record<string, number>>, how = WORKED) =>
       held: Object.entries(held).map(([store, rows]) => ({ store, rows })),
     }),
   ).map(({ is, store }) => (store === null ? is : `${is} in ${store}`));
+const killed = (held: Parameters<typeof killedThen>[1]) => killedThen(WORKED, held);
 
 describe("a killed writer's try", () => {
   it("is right with its write whole, or not there, in every store", () => {
     expect(killed({ sqlite: 3, evolu: 3 })).toEqual([]);
     expect(killed({ sqlite: 0, evolu: 0 })).toEqual([]);
-    expect(killed({ sqlite: 3 }, { is: "worked-by-its-advice", code: "STORE_PARITY" })).toEqual([]);
+    expect(killedThen({ is: "worked-by-its-advice", code: "STORE_PARITY" }, { sqlite: 3 })).toEqual(
+      [],
+    );
   });
 
   it("fails on a slice half there, or more than there", () => {
@@ -200,7 +218,9 @@ describe("a killed writer's try", () => {
   });
 
   it("fails where nothing worked after, though it's whole, and where no store was looked at", () => {
-    expect(killed({ sqlite: 3 }, { is: "broken", printed: "STORE_LOCKED" })).toEqual(["broken"]);
+    expect(killedThen({ is: "broken", printed: "STORE_LOCKED" }, { sqlite: 3 })).toEqual([
+      "broken",
+    ]);
     expect(killed({})).toEqual(["nothing-looked-at"]);
   });
 });

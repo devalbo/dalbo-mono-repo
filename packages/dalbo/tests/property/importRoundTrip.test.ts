@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { generated as eachSeed } from "dalbo-vitest-preset";
 import { exportFacts } from "../../src/commands/store/export.ts";
 import { importFacts } from "../../src/commands/store/import.ts";
 import {
@@ -26,11 +27,12 @@ import {
  * its seed, rather than by a library, which would be a dependency to ask for.
  */
 
-const SEEDS = 40;
+type Seed = Parameters<typeof eachSeed>[0];
+const SEEDS: Seed = 40;
 const AGAIN = "/repo/packages/p/again.zip";
 
 /** Park and Miller's generator: the same numbers for the same seed, each in (0, 1). */
-const randomFrom = (seed: number): (() => number) => {
+const randomFrom = (seed: Seed) => {
   let state = seed;
   return () => {
     state = (state * 48_271) % 2_147_483_647;
@@ -48,7 +50,7 @@ const AUTHORS: readonly Agent[] = ["devalbo", "cl-vk7", "cl-rv1"].map((raw) =>
  * A generated store's facts, each with its author: a few of the slice kinds, with text a CSV
  * quotes, and of any of the 36 from the kinds' own rows; times often the same.
  */
-const generated = (seed: number) => {
+const generated = (seed: Seed) => {
   const random = randomFrom(seed);
   const pick = <T>(from: readonly T[]): T => {
     const picked = from.at(Math.floor(random() * from.length));

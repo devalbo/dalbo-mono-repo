@@ -611,7 +611,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 42
+      "most": 40
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -647,7 +647,7 @@
       "rule": "closed-sets/no-bare-numeric-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 3
+      "most": 2
     },
     {
       "rule": "closed-sets/no-bare-numeric-name",
@@ -2003,7 +2003,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 202
+      "most": 200
     },
     {
       "rule": "parameters/no-defaults",

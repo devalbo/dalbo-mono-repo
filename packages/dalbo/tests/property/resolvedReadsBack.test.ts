@@ -1,5 +1,6 @@
 import { parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { SLICE_ADD, SLICE_SET } from "../../src/cli/sliceCli.ts";
 import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
 import type { Declared } from "../../src/recording/recorded.ts";
@@ -14,15 +15,16 @@ import { generated, type Random } from "dalbo-vitest-preset";
 
 const TEXT = `ab c"'=$*~-`;
 
-const of = (random: Random, alphabet: string, length: number): string =>
-  Array.from({ length }, () => alphabet[random.below(alphabet.length)]).join("");
+type Typed = z.input<typeof cliWordSchema>;
 
 /** A value that's text, not an option: it never starts with `-`. */
 const aText = (random: Random): CliWord =>
-  cliWordSchema.parse(`x${of(random, TEXT, random.below(12))}`);
+  cliWordSchema.parse(
+    `x${Array.from({ length: random.below(12) }, () => TEXT[random.below(TEXT.length)]).join("")}`,
+  );
 
 /** An option given as two words, or as one with `=`. */
-const given = (random: Random, option: string, value: string): readonly CliWord[] =>
+const given = (random: Random, option: Typed, value: Typed): readonly CliWord[] =>
   (random.below(2) === 0 ? [option, value] : [`${option}=${value}`]).map((word) =>
     cliWordSchema.parse(word),
   );

@@ -1,5 +1,6 @@
 import { parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { COMMANDS } from "../../src/cli/commands.ts";
 import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
 import { leavesOf, termWordSchema, type UsageLeaf } from "../../src/recording/marks.ts";
@@ -17,8 +18,11 @@ import { wsAt } from "dalbo-facts/shared-test";
  * command's own usage, by a seeded generator, so a failure names its seed and runs again the same.
  */
 
+/** A word as it's typed, before it's read as one. */
+type Typed = z.input<typeof cliWordSchema>;
+
 /** Values each metavar may take: some its schema refuses, and some that begin with a dash. */
-const VALUES: Readonly<Record<string, readonly string[]>> = {
+const VALUES: Readonly<Record<Typed, readonly Typed[]>> = {
   NAME: ["the json store", "slices", "short-x", "--owner"],
   SLICE: ["slice-001", "slice-003a3"],
   PURPOSE: ["implementation", "verification"],
@@ -44,11 +48,11 @@ const VALUES: Readonly<Record<string, readonly string[]>> = {
 const pick = <T>(random: Random, items: readonly T[]): T | undefined =>
   items[random.below(items.length)];
 
-const words = (given: readonly string[]): readonly CliWord[] =>
+const words = (given: readonly Typed[]): readonly CliWord[] =>
   given.map((word) => cliWordSchema.parse(word));
 
 /** An option given or not: a flag alone, a value after it, or after `=`. */
-const anOption = (random: Random, leaf: UsageLeaf & { type: "option" }): readonly string[] => {
+const anOption = (random: Random, leaf: UsageLeaf & { type: "option" }): readonly Typed[] => {
   const [name = ""] = leaf.names;
   if (random.below(2) === 0) return [];
   if (leaf.metavar === undefined) return [name];
@@ -74,10 +78,10 @@ const wordsFor = (random: Random, command: Declared): readonly CliWord[] => {
 };
 
 /** A word and its part, as one line: so two readings compare as sorted lists. */
-const said = (word: string, part: Part): string => `${word} ${JSON.stringify(part)}`;
+const said = (word: Typed, part: Part) => `${word} ${JSON.stringify(part)}`;
 
 /** What Optique's trace says of each word it took: an option, its value, an argument. */
-const tracedParts = (entries: readonly TraceEntry[]): readonly string[] =>
+const tracedParts = (entries: readonly TraceEntry[]) =>
   entries.flatMap(({ kind, consumed }) => {
     const [first = "", value] = consumed;
     // an argument's word is the last it consumed: under an `or()`, Optique counts the `--` before it too
@@ -90,7 +94,7 @@ const tracedParts = (entries: readonly TraceEntry[]): readonly string[] =>
   });
 
 /** What the reader says of the same words: flags and `--` aside, as the trace has no entry for them. */
-const readParts = (command: Declared, given: readonly CliWord[]): readonly string[] => {
+const readParts = (command: Declared, given: readonly CliWord[]) => {
   const takes = takesValueIn(command.options.usage);
   return readWords(given, { named: 0, options: command.options.usage, read: true }).flatMap(
     ({ word, part }) => {
