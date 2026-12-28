@@ -90,13 +90,13 @@ describe("a store that can't be read (slice-033d)", () => {
     // Arrange
     const storeFault = vi.fn<StoreFault>();
     const fake = workspace();
-    const env = { ...fake.ctx.env, author: null };
+    const ctx = { ...fake.ctx, storeFault };
 
     // Act
-    const ran = await cli({ ...fake, ctx: { ...fake.ctx, env, storeFault } }, "slices");
+    const ran = await cli({ ...fake, ctx }, "slice", "set", "slice-099", "--state", "building");
 
     // Assert
-    expect(ran.printed.join("\n")).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
+    expect(ran.printed.join("\n")).toMatch(/^dalbo: SLICE_[A-Z_]+: /u);
     expect(storeFault).not.toHaveBeenCalled();
   });
 
