@@ -27,20 +27,23 @@ const EVERY_KIND: readonly (keyof typeof KINDS)[] = [
   "an index",
 ];
 
+const kindsOf = (alone: ReturnType<typeof madeAlone>) =>
+  EVERY_KIND.filter((kind) => alone.some(({ page }) => KINDS[kind](page)));
+
 describe("P-PAGES: the pages made at once are each as it's made alone (property)", () => {
   it("every page, the same text, in byte order; none made that a row touches and puts nothing on", () => {
     const met = new Set<keyof typeof KINDS>();
-    let without = 0;
+    const without: boolean[] = [];
     generated(300, (random) => {
       const rows = rowsBySeed(random);
       const alone = madeAlone(rows);
       expect(PAGES.of(rows).made()).toEqual(alone);
-      if (alone.length < pagesTouched(rows, rows).length) without += 1;
-      for (const kind of EVERY_KIND) if (alone.some(({ page }) => KINDS[kind](page))) met.add(kind);
+      without.push(alone.length < pagesTouched(rows, rows).length);
+      for (const kind of kindsOf(alone)) met.add(kind);
     });
     // Its seeds met each kind of page, and a page touched that nothing is put on.
     expect([...met].toSorted()).toEqual([...EVERY_KIND].toSorted());
-    expect(without).toBeGreaterThan(0);
+    expect(without).toContain(true);
   });
 
   it("no rows, no pages", () => {

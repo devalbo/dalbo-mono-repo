@@ -57,7 +57,7 @@ const sendsOf = async (
   sends: Nth,
 ): Promise<readonly Sent[]> => {
   const sent: Sent[] = [];
-  for (let each = 0; each < sends; each += 1) {
+  for (const each of Array.from({ length: sends }).keys()) {
     const run = await dalbo(
       workspace,
       ["sliks", "tx", `process ${String(process)}, send ${String(each)}`, "--to", READER],
@@ -76,7 +76,9 @@ const numbersOf = (sent: readonly Sent[]) =>
   Object.fromEntries(
     byWriter(sent).map(([writer, its]) => [
       writer,
-      its.map((each) => Number(/\[msg (\d+)/u.exec(saidIn(each))?.[1])).toSorted((a, b) => a - b),
+      its
+        .map((each) => Number(/\[msg (?<number>\d+)/u.exec(saidIn(each))?.groups?.["number"]))
+        .toSorted((a, b) => a - b),
     ]),
   );
 
@@ -121,8 +123,9 @@ describe("TX-05: sliks tx's numbers under sends at once (slice-012d)", () => {
   it(
     "on SQLite and the JSON store: each writer's numbers 1 to its count",
     async ({ annotate }) => {
+      expect.hasAssertions();
       await generatedAsync(3, async (random) => {
-        await sentAtOnce(random, pick(random, ["sqlite", "jsonl-fs"] as const));
+        await sentAtOnce(random, pick<StoreKind>(random, ["sqlite", "jsonl-fs"]));
         await annotate("one more store");
       });
     },
@@ -132,6 +135,7 @@ describe("TX-05: sliks tx's numbers under sends at once (slice-012d)", () => {
   it(
     "on the trio, once: each writer's numbers 1 to its count",
     async ({ annotate }) => {
+      expect.hasAssertions();
       await generatedAsync(1, async (random) => {
         await sentAtOnce(random, "trio");
         await annotate("the trio");

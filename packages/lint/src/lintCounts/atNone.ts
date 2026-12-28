@@ -7,7 +7,7 @@ import { rulesNamed } from "./rulesNamed.ts";
 export const AT_NONE = rulesNamed({
   eslint: `
     default-param-last func-name-matching func-style id-denylist id-match logical-assignment-operators
-    no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-new-func no-return-assign
+    no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-multi-str no-new-func no-return-assign
     no-script-url no-unreachable-loop no-useless-call object-shorthand operator-assignment prefer-arrow-callback
     prefer-const prefer-exponentiation-operator prefer-numeric-literals prefer-object-has-own
     prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread yoda`,
