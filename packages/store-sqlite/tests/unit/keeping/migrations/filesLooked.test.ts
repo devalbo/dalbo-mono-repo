@@ -1,5 +1,5 @@
 import { knownMigrations, migrationsFolderSchema, sqliteFileSchema } from "dalbo-store-sqlite";
-import { mkdirSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, renameSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -41,6 +41,32 @@ describe("a file's stamp", () => {
     utimesSync(file, 1, 1);
 
     // Assert
+    expect(stamp(file)).not.toBe(before);
+  });
+});
+
+describe("a file's stamp, its time as it was", () => {
+  it("is another once the file has more in it, or is another file", () => {
+    // Arrange
+    const folder = tempFolder("dalbo-stamp-");
+    const file = filePathSchema.parse(join(folder, "a"));
+    const other = filePathSchema.parse(join(folder, "b"));
+    const written = (path: Parameters<typeof stamp>[0], text: "one" | "more") => {
+      writeFileSync(path, text);
+      utimesSync(path, 1, 1);
+      return stamp(file);
+    };
+
+    // Act
+    const before = written(file, "one");
+    const longer = written(file, "more");
+    const again = written(file, "one");
+    written(other, "one");
+    renameSync(other, file);
+
+    // Assert
+    expect(again).toBe(before);
+    expect(longer).not.toBe(before);
     expect(stamp(file)).not.toBe(before);
   });
 });
