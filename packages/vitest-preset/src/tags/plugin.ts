@@ -137,9 +137,13 @@ const ownCode = (): ReturnType<CacheKeyIdGenerator> => {
   return hash.digest("hex");
 };
 
+/** A file's key by its name alone, which is all this looks at. */
+type KeyOf = (
+  file: Pick<Parameters<CacheKeyIdGenerator>[0], "id">,
+) => ReturnType<CacheKeyIdGenerator>;
 /** What this needs of what Vitest gives a plugin. */
 interface KeysKept {
-  readonly defineCacheKeyGenerator: (generator: CacheKeyIdGenerator) => void;
+  readonly defineCacheKeyGenerator: (generator: KeyOf) => void;
 }
 interface FeatureTags {
   readonly name: "dalbo-feature-tags";
