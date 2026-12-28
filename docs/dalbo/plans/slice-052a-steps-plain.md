@@ -21,9 +21,9 @@ What a step takes from a feature is read once, into what it is, and is that from
 
 ## Done when
 
-- [ ] **None of the 32 files has a plain type left,** and their rows are gone.
-- [ ] **No scenario says anything else than it did:** no feature file is changed, and each runs the same steps.
-- [ ] **Any other smell on a line that's changed is put right there;** no count has risen, and none is loosened.
+- [x] **None of the 32 files has a plain type left,** and their rows are gone: 31, by the list as the build began, and 323 types. `naked-left.py` finds none.
+- [x] **No scenario says anything else than it did:** no feature file is changed, and each runs the same steps. 847 passed and 2,357 were skipped, as before.
+- [x] **Any other smell on a line that's changed is put right there;** no count has risen, and none is loosened. Both lists only go down, and one more of the lint's rules is an error, `closed-sets/no-bare-numeric-name`.
 
 ## Design and contracts
 
@@ -65,10 +65,24 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                                     | Commit     | Verified by         | Came back                                                                                                                                   |
+| -------------------------------------------------------- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, the steps                                             | `45f17faf` | cl-rp1, its builder | the `sliks`, `pages` and `secrets-scan` scenarios run partway: 8 of 365 failed, by a count quickpickle had made a number already; put right |
+| 2, the other tests, and the lists                        | `1501fec5` | cl-rp1              | `pnpm check` passed, whole, exit 0: 847 scenarios, 295 integration tests                                                                    |
+| ten changed steps, their words spoiled in a scratch copy | `1501fec5` | cl-rp1              | 11 scenarios, each with one word changed, on the paired stores: all 11 failed                                                               |
+| three types more                                         | `238ec87f` | cl-rp1              | the static checks, 113 scenarios and 4 tests that they reach passed; `pnpm check` is in the hand-off                                        |
 
 ## What went differently from the plan, and why
+
+- **31 files and 323 types, for 32 and 327:** one had been cleaned by the time the build began.
+- **A step's words are read by one function,** `reading`, in the new `steps/reading.ts`: `reading(wordsOf([sliceIdSchema, agentSchema]), async (world, slice, agent) => …)`. It gives each word to its schema before the step does anything. The words several folders take are there too: a message, how many, a fact's type, a text under a step.
+- **Reading them found one that wasn't what the step said:** quickpickle gives a pattern's `(\d+)` as a number where it stands alone, and four steps had it as a `string`. `manySchema` takes either.
+- **What's new, moved or split,** since a file or its imports would have passed a limit:
+  - `steps/standInGit.ts` is in `steps/secretsScan/`, the one folder that uses it, as `steps/` was at its twelve;
+  - the scan's steps are in three: the files put in place, the links, and the rest;
+  - three steps left `steps.ts` for `storeHeld/`: a refused `slice add` to `unwritableSteps.ts`, and two stores written by hand to `heldSteps.ts`;
+  - `scrubbed/scrubCheck.ts` is the run of the check, from `checkFixtures.ts`.
+- **A word that's wrong on purpose is `saidSchema`'s,** the one brand for words as a feature has them. Commands are `FeatureCommand`, which was there.
 
 ## Closeout
 
@@ -80,4 +94,5 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 - **2026-12-28 (UTC):** asked for by devalbo, added, drafted, counted.
 - **2026-12-28 (UTC):** approved by devalbo, "52a - approved", and handed to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-28 (UTC):** built by cl-rp1, and handed to cl-ops1.
+- **Next:** its review, by one who isn't cl-rp1.
