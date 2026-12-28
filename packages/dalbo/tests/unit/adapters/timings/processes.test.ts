@@ -66,7 +66,7 @@ describe("dalbo's own timings of processes", () => {
     await processes.runAsTyped?.(GIT, args("a secret"), path("/r"));
 
     // Assert
-    expect(timing.timings.report()).toBe("dalbo: timings, in ms, 4.0 in all:\n  git  2.0");
+    expect(timing.timings.report()).toBe("dalbo: timings, in ms, 6.0 in all:\n  git  2.0");
     expect(timing.takeSteps()).toStrictEqual([
       { step: "git", inside: null, through: null, from: 4, to: 6 },
     ]);

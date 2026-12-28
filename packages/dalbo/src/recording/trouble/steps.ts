@@ -35,10 +35,11 @@ export const timeIn = (whole: Stretch, stretches: readonly Stretch[]): Step["ms"
 
 /** The time in `whole` that no step covers: what's between them, found by its ends, so it's never less than none. */
 const inNoStep = (whole: Stretch, steps: readonly Stretch[]): Hold["inNoStepMs"] => {
-  const covered = joined(within(whole, steps));
-  const starts = [...covered.map(({ from }) => from), whole.to];
-  const ends = [whole.from, ...covered.map(({ to }) => to)];
-  const between = starts.reduce((sum, start, at) => sum + (start - (ends[at] ?? start)), 0);
+  const end = { from: whole.to, to: whole.to };
+  const between = [...joined(within(whole, steps)), end].reduce(
+    ({ at, sum }, { from, to }) => ({ at: to, sum: sum + (from - at) }),
+    { at: whole.from, sum: 0 },
+  ).sum;
   return durationMsSchema.parse(Math.floor(between));
 };
 
@@ -46,18 +47,14 @@ const inNoStep = (whole: Stretch, steps: readonly Stretch[]): Hold["inNoStepMs"]
 export const stepsOf = (done: readonly StepDone[]): readonly Step[] => {
   const byStep = Map.groupBy(done, ({ step, inside }) => JSON.stringify([step, inside]));
   return [...byStep.values()].flatMap((times) => {
-    const [first] = times;
-    if (first === undefined) return [];
     const counts = times.flatMap(({ through }) => (through === null ? [] : [through]));
-    return [
-      {
-        step: first.step,
-        inside: first.inside,
-        times: times.length,
-        ms: goingFor(times),
-        through: counts.length === 0 ? null : counts.reduce((sum, count) => sum + count, 0),
-      },
-    ];
+    return times.slice(0, 1).map(({ step, inside }) => ({
+      step,
+      inside,
+      times: times.length,
+      ms: goingFor(times),
+      through: counts.length === 0 ? null : counts.reduce((sum, count) => sum + count, 0),
+    }));
   });
 };
 
