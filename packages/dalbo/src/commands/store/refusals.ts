@@ -11,11 +11,11 @@ import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import {
-  type CommandError,
   type CommandResult,
   failed,
   type Faulted,
   faulted,
+  type Refused,
 } from "#src/commands/result.ts";
 import { unreadableRefusal } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
@@ -82,10 +82,7 @@ export const notSetUp = (
   );
 
 /** `refusal`, with what a store's close threw after it, if one did: `closed`, in words. */
-export const closedAfter = (
-  refusal: { readonly success: false; readonly error: CommandError },
-  closed: ShownWords | null,
-): CommandResult<never> =>
+export const closedAfter = (refusal: Refused, closed: ShownWords | null): Refused =>
   closed === null ? refusal : { success: false, error: { ...refusal.error, closeError: closed } };
 
 /**
@@ -95,7 +92,7 @@ export const closedAfter = (
 export const refusedBy = (
   thrown: unknown,
   told: (error: unknown) => CommandResult<never> | null,
-): CommandResult<never> => {
+): Refused => {
   const refusal = told(bodyError(thrown));
   if (refusal === null || refusal.success) throw thrown;
   return closedAfter(refusal, closeErrorOf(thrown));
