@@ -104,15 +104,12 @@ const differing = (added: HeldRows): readonly Row["type"][] => {
 };
 
 /** `was` is what the try began with, and `added` each store's rows since. */
-export const judgeKept = ({
-  was,
-  added,
-  asked,
-}: {
+interface Judged {
   readonly was: readonly Row[];
   readonly added: HeldRows;
   readonly asked: readonly Kept[];
-}): readonly TryFault[] => [
+}
+export const judgeKept = ({ was, added, asked }: Judged): readonly TryFault[] => [
   ...(added.size === 0 || asked.length === 0
     ? [fault("nothing-looked-at", "no store, or nothing asked to be kept")]
     : []),

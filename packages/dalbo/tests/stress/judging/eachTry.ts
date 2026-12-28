@@ -25,12 +25,19 @@ export interface Outcome {
   readonly failures: readonly Failure[];
 }
 
+/** How many tries, the first one's seed, and how many go at a time. */
+interface Trying {
+  readonly tries: Tries;
+  readonly first: Seed;
+  readonly atOnce: Count;
+}
+
 /**
  * Each try made, even after one has failed, `atOnce` at a time: the first has the seed `first`, and each after it one
  * more. One that throws stops the rest: it's the test that's broken, and not a try that failed.
  */
 export const eachTry = async (
-  { tries, first, atOnce }: { readonly tries: Tries; readonly first: Seed; readonly atOnce: Count },
+  { tries, first, atOnce }: Trying,
   run: (seed: Seed) => Promise<Tried>,
 ): Promise<Outcome> => {
   const failures: Failure[] = [];
