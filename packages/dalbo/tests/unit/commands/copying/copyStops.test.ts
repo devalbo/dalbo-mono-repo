@@ -37,7 +37,9 @@ const STOPS: readonly Stop[] = [
     options: { failing: "evolu", failTimes: 1 },
     begin: nothing,
     mend: nothing,
-    said: shownWords("kept in sqlite, and not in evolu and jsonl-fs"),
+    said: shownWords(
+      "kept in sqlite, and not in evolu, which lacked 1 of them, and jsonl-fs, which lacked 1 of them",
+    ),
     writing: wroteAs("kept", "not-kept", "not-kept"),
     after: ["sqlite"],
   },
@@ -50,7 +52,7 @@ const STOPS: readonly Stop[] = [
     mend: (fake) => {
       fake.json.refusing.clear();
     },
-    said: shownWords("kept in sqlite and evolu, and not in jsonl-fs"),
+    said: shownWords("kept in sqlite and evolu, and not in jsonl-fs, which lacked 1 of them"),
     writing: wroteAs("kept", "kept", "not-kept"),
     after: ["sqlite", "evolu"],
   },
@@ -115,6 +117,37 @@ describe("facts copy, a lost SQLite file that can't be put in its place", () => 
     // Assert
     expect(words).toMatch(/^dalbo: STORE_WRITE_FAILED: sqlite didn't take them \(disk full\)/u);
     expect(words).toContain("kept in evolu and jsonl-fs, and not in sqlite: put that right");
+  });
+});
+
+describe("facts copy, a lost SQLite file still where it's filled, and the JSON store refusing", () => {
+  it("says SQLite has nothing yet, though its file had them", async () => {
+    // Arrange
+    const fake = await eachLacking({ seen: { ...TRIO_SEEN, sqlite: "absent" } });
+    fake.rows.sqlite.clear();
+    fake.json.refusing.add("sliceAdded");
+
+    // Act
+    const { told, words } = await copyTold(fake);
+
+    // Assert
+    expect(fake.layout.filled).toStrictEqual(["begun"]);
+    expect(told).toMatchObject([
+      {
+        stores: [JSONL_FS],
+        writing: {
+          rows: [{ type: "sliceAdded", many: 2 }],
+          stores: [
+            { store: "sqlite", lacked: 2, has: "not-kept" },
+            { store: "evolu", lacked: 1, has: "kept" },
+            { store: JSONL_FS, lacked: 1, has: "not-kept" },
+          ],
+        },
+      },
+    ]);
+    expect(words).toContain(
+      "kept in evolu, and not in sqlite, and jsonl-fs, which lacked 1 of them: put that right",
+    );
   });
 });
 

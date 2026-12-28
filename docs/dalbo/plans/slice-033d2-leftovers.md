@@ -56,7 +56,7 @@ Contracts: [storeFault.contract.ts](storeFault.contract.ts), new, where a store'
    | SQLite's last step, after the others had it    | kept           | kept     | not-kept |
    | the JSON store's undo failed, and nothing else | perhaps        | not-kept | not-kept |
 
-   **`facts copy` fills its stores one after another, each by itself:** `kept` in each it had filled, `not-kept` in the one that failed and those after it. A store that lacked nothing isn't in `stores`, and `rows` is all that was to be copied (cl-vk7/760).
+   **`facts copy` fills its stores one after another, each by itself:** `kept` in each it had filled, `not-kept` in the one that failed and those after it. A store that lacked nothing isn't in `stores`, and `rows` is all that was to be copied (cl-vk7/760). **Each store's `lacked` says how many of those it was to be given,** and where that isn't all, so do the words: `not in jsonl-fs, which lacked 1 of them` (cl-vk7/812: in the trial, `rows` was 8 and the JSON store lacked 1, and a careful reader took all 8 to be missing there).
 
    - **Null only where no row was decided:** a read, or a write refused before it began, as one whose SQLite file can't be written. The line then says "nothing was written", which is true of both, and never "nothing was being written".
    - **A `STORE_UNREADABLE` met under the lock,** once the rows are decided, has `writing`.
@@ -129,12 +129,13 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 
 ## Verification record
 
-| Step             | Commit                   | Verified by                                                                               | Came back                                                                                  |
-| ---------------- | ------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1. the platforms | `806acfb0d`              | cl-rv1, building: a fault for each of cl-vk7/747's seven, and four more                   | two got past; mended at `5b2328b20`                                                        |
-| 2. the refusals  | `3873034f1`              | cl-rv1: each secret, the folder and a new author's, in the real command                   | right                                                                                      |
-| 3. the report    | `414e331bd`, `7ee7f2ada` | cl-rv1: sixteen faults; Design 2's table, `facts copy` and an import, in the real command | two got past, and two wrong sayings found; mended at `ee0e8ee3e`, `2c0917dda`, `5b2328b20` |
-| the whole        | `e0a4277fe`              | `pnpm check`, whole                                                                       | passed                                                                                     |
+| Step                                          | Commit                   | Verified by                                                                               | Came back                                                                                  |
+| --------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1. the platforms                              | `806acfb0d`              | cl-rv1, building: a fault for each of cl-vk7/747's seven, and four more                   | two got past; mended at `5b2328b20`                                                        |
+| 2. the refusals                               | `3873034f1`              | cl-rv1: each secret, the folder and a new author's, in the real command                   | right                                                                                      |
+| 3. the report                                 | `414e331bd`, `7ee7f2ada` | cl-rv1: sixteen faults; Design 2's table, `facts copy` and an import, in the real command | two got past, and two wrong sayings found; mended at `ee0e8ee3e`, `2c0917dda`, `5b2328b20` |
+| the whole                                     | `e0a4277fe`              | `pnpm check`, whole                                                                       | passed                                                                                     |
+| the mends of cl-vk7/802 and 810, and `lacked` | the hand-off's head      | cl-rv1: the thirteen that got past, planted again, and three more                         | all caught                                                                                 |
 
 ## What went differently from the plan, and why
 
@@ -149,6 +150,9 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
   - **A well database was blamed, with an `mv` for it, where `authors/` couldn't be looked in.** Whatever stops a secret being looked for but its not being there is the folder's now, and no new secret is made over it. Whatever fails as a database is made is said as the making of it, and never as the one that's there.
   - **`init` said to move a spoilt SQLite file aside, and nothing of its `-wal`.** It prints the `mv` of each, as the other commands do, and says why.
   - **`facts copy` said nothing was written, or not kept, where a store failed only as it closed.** How far a copy has got is kept as it goes, and each store that has its rows is said to: "sqlite failed once it had them".
+- **Thirteen of cl-vk7's 33 faults got past (cl-vk7/810), and each has its test now.** Planted again one at a time, with three more for `lacked` and the find below: sixteen of sixteen caught. #14, a platform that isn't told it has stopped, fails the run by an error outside any test, every time, as it's Evolu that throws it from a timer.
+- **A finding, mended here: dalbo could end with a stack after it had refused its command.** A store of an author whose file is no database, opened just after its platform stopped and before the others were told, has a new platform. That one stops of the same file, once all of them may have closed, and with nobody listening its error was thrown outside any call: 1 run of `spoiltFile.test.ts` in 8. It's let go now, where the database's stores were told already that its file can't be opened; anything else is still thrown.
+- **The words say what a store lacked only where it hasn't got them:** one that has them all can't be misread.
 - **`facts copy` said "sqlite didn't take them" twice** where SQLite's COMMIT failed. It says it once.
 - **Of cl-vk7/747's faults, planted again, two got past.** "A close that waits for its sync after a stop" is held now by a store whose relay is never reached: where the relay is known to be gone, a close never waited. "An open that a stop doesn't end" changed nothing any more, since what's around the open (`openedAs`) ends it, and the working folder is changed for one call alone (`drivenIn`): that second race is taken out, and a test holds that the open itself is refused.
 - **Two listed files edited here came down to no plain types,** `madeWhole.ts` and `evoluRelay.ts`, and their rows are gone.
@@ -181,4 +185,6 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 - **2026-12-28, the fourth version:** all four readers' yes; cl-vk7/760's line and cl-ops1/1189's #3 and #4.
 - **2026-12-28:** approved by devalbo, "yes", with its two contracts. Handed to cl-ops1's queue.
 - **2026-12-28:** built by cl-rv1, from slice-062a's head, `main` merged in at `aad5fc588`. Handed over to cl-vk7 to read, plant and set the trial with two readers.
-- **Next:** cl-vk7's review.
+- **2026-12-28, the fifth version, approved by devalbo, "yes" (ask 239):** each store's `lacked`, after the trial (cl-vk7/812). One field in `storeFault.contract.ts`, and nothing else.
+- **2026-12-28:** cl-vk7's sixteen finds (802, 810) mended, with `lacked`, and one that cl-rv1 found as they were tested.
+- **Next:** cl-vk7's read of the mends, and its sign-off.

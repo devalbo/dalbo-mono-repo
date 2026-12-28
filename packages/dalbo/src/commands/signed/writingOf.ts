@@ -13,7 +13,16 @@ export type HasIt = (store: HeldStore) => Has;
 
 const manySchema = counted("rows", z.int().positive());
 
-/** Rows of `types`, one for each, on their way to `into`; null where there are none, or nowhere for them to go. */
+/** Where rows of `types` go, each of them to each of `stores`, as every write's do but `facts copy`'s. */
+export const eachTo = (
+  types: readonly FactTypeName[],
+  stores: readonly HeldStore[],
+): readonly HeldStore[] => types.flatMap(() => stores);
+
+/**
+ * Rows of `types`, one for each, on their way to `into`, which names a store once for each row it's to be given; null where there are
+ * none, or nowhere for them to go.
+ */
 export const writingOf = (
   types: readonly FactTypeName[],
   into: readonly HeldStore[],
@@ -23,7 +32,11 @@ export const writingOf = (
     type,
     many: manySchema.parse(each.length),
   }));
-  const stores = [...new Set(into)].map((store) => ({ store, has: has(store) }));
+  const stores = [...Map.groupBy(into, (store) => store)].map(([store, its]) => ({
+    store,
+    lacked: manySchema.parse(its.length),
+    has: has(store),
+  }));
   return rows.length === 0 || stores.length === 0 ? null : { rows, stores };
 };
 

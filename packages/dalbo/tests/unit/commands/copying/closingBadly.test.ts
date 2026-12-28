@@ -42,7 +42,9 @@ describe("facts copy, a store failing only as it closes", () => {
   }>([
     {
       at: "sqlite",
-      said: shownWords("kept in sqlite, and not in evolu and jsonl-fs"),
+      said: shownWords(
+        "kept in sqlite, and not in evolu, which lacked 1 of them, and jsonl-fs, which lacked 1 of them",
+      ),
       writing: wroteAs("kept", "not-kept", "not-kept"),
       after: ["sqlite"],
     },

@@ -23,17 +23,29 @@ const placeSaid = (where: Where): ShownWords | null => {
   }
 };
 
+/** Stores that haven't what was being written: each with how many it lacked where that wasn't all there were, as in `facts copy` (cl-vk7/812). */
+const lackingSaid = ({ rows, stores }: Writing): ShownWords => {
+  const all = rows.reduce((sum, { many }) => sum + many, 0);
+  if (stores.every(({ lacked }) => lacked === all))
+    return storesSaid(stores.map((each) => each.store));
+  const each = stores.map(({ store, lacked }) =>
+    lacked === all ? store : `${store}, which lacked ${String(lacked)} of them`,
+  );
+  return shownWords(each.join(", and "));
+};
+
 /** What each store has of what was being written. Null says no row was decided: a read, or a write refused before it began. */
 export const outcomeSaid = (writing: Writing | null): ShownWords => {
   if (writing === null) return shownWords("nothing was written");
-  const withIt = (has: Has) =>
-    writing.stores.filter((each) => each.has === has).map(({ store }) => store);
+  const withIt = (has: Has) => writing.stores.filter((each) => each.has === has);
   const [kept, not, perhaps] = [withIt("kept"), withIt("not-kept"), withIt("perhaps")];
   if (kept.length + perhaps.length === 0) return shownWords("nothing was kept");
   const parts = [
-    kept.length === 0 ? null : `kept in ${storesSaid(kept)}`,
-    kept.length === 0 || not.length === 0 ? null : `not in ${storesSaid(not)}`,
-    perhaps.length === 0 ? null : `${storesSaid(perhaps)} may have it`,
+    kept.length === 0 ? null : `kept in ${storesSaid(kept.map(({ store }) => store))}`,
+    kept.length === 0 || not.length === 0
+      ? null
+      : `not in ${lackingSaid({ ...writing, stores: not })}`,
+    perhaps.length === 0 ? null : `${storesSaid(perhaps.map(({ store }) => store))} may have it`,
   ].filter((part) => part !== null);
   return shownWords(parts.join(", and "));
 };

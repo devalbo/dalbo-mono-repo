@@ -32,6 +32,8 @@ type Told = (stopped: WorkerStoppedError) => void;
 const LISTENING = new Map<Told, FilePath>();
 /** Which database each error was of, by the error itself: one stop is never taken for another. */
 const NOT_OPENED = new WeakMap<Error, Name>();
+/** Each database whose stores have been told that its file can't be opened. */
+const TOLD_OF = new Set<FilePath>();
 
 /** `driver`, noting the database it couldn't open; what it throws goes on as it was. */
 export const notingDriver =
@@ -49,14 +51,20 @@ export const notingDriver =
     return opened;
   };
 
-/** Every open store of the database `whose` told of what was thrown, or, with none, it's thrown outside any call. */
+/**
+ * Every open store of the database `whose` told of what was thrown, or, with none, it's thrown outside any call. But that its file can't
+ * be opened is let go once any of its stores was told: one opened between the stop and the telling has a new platform, which stops of
+ * the same file once all of them may have closed, and would end a process that has refused its command already (slice-033d2).
+ */
 const tell = (whose: FilePath, thrown: Error): void => {
   const its = [...LISTENING].filter(([, of]) => of === whose);
+  const notOpened = NOT_OPENED.get(thrown) ?? null;
   if (its.length === 0) {
-    reportDefectAfterMicrotask(thrown);
+    if (notOpened === null || !TOLD_OF.has(whose)) reportDefectAfterMicrotask(thrown);
     return;
   }
-  const stopped = new WorkerStoppedError(NOT_OPENED.get(thrown) ?? null, thrown);
+  if (notOpened !== null) TOLD_OF.add(whose);
+  const stopped = new WorkerStoppedError(notOpened, thrown);
   for (const [told] of its) told(stopped);
 };
 

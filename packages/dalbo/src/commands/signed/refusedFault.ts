@@ -9,7 +9,7 @@ import { problemIn } from "dalbo-store-interface";
 import { JournalLeftError } from "dalbo-store-json";
 import type { FaultFound } from "#src/recording/trouble/problems.ts";
 import { writeWhere } from "./faultWhere.ts";
-import { leftBy, writingOf } from "./writingOf.ts";
+import { eachTo, leftBy, writingOf } from "./writingOf.ts";
 
 /** A write a store refused, for its report: which store, what was wrong and where, and what each store has of it (slice-033d2, Designs 1 and 2). */
 
@@ -39,6 +39,6 @@ export const refusedFault = (error: Error, { me, into, types }: Refusing): Fault
     stores,
     problem: problemIn(error),
     where,
-    writing: writingOf(types, into, leftBy(error)),
+    writing: writingOf(types, eachTo(types, into), leftBy(error)),
   };
 };

@@ -45,7 +45,7 @@ describe("what each store has of a write that failed", () => {
 describe("what was being written", () => {
   const ADDED = factTypeNameSchema.parse("sliceAdded");
   const RAN = factTypeNameSchema.parse("commandRan");
-  it("is the rows by kind, each store once", () => {
+  it("is the rows by kind, and each store once, with how many it was to be given", () => {
     // Act
     const writing = writingOf([ADDED, RAN, ADDED], ["sqlite", "sqlite"], () => "kept");
 
@@ -55,7 +55,7 @@ describe("what was being written", () => {
         { type: "sliceAdded", many: 2 },
         { type: "commandRan", many: 1 },
       ],
-      stores: [{ store: "sqlite", has: "kept" }],
+      stores: [{ store: "sqlite", lacked: 2, has: "kept" }],
     });
   });
 

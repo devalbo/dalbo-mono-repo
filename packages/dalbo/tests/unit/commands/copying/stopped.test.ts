@@ -33,8 +33,8 @@ const PARTWAY: SoFar = {
 const ONE_IN_SQLITE = writingSchema.parse({
   rows: [{ type: "sliceAdded", many: 1 }],
   stores: [
-    { store: "sqlite", has: "kept" },
-    { store: JSONL_FS, has: "not-kept" },
+    { store: "sqlite", lacked: 1, has: "kept" },
+    { store: JSONL_FS, lacked: 1, has: "not-kept" },
   ],
 });
 
@@ -81,7 +81,7 @@ describe("facts copy, SQLite's COMMIT failing", () => {
 
     // Assert
     expect(message).toBe("sqlite didn't take them (disk full)");
-    expect(writing?.stores[0]).toStrictEqual({ store: "sqlite", has: "not-kept" });
+    expect(writing?.stores[0]).toStrictEqual({ store: "sqlite", lacked: 1, has: "not-kept" });
   });
 });
 
@@ -92,8 +92,8 @@ describe("a lost SQLite file being filled, apart", () => {
 
     // Assert
     expect(writing?.stores).toStrictEqual([
-      { store: "sqlite", has: "not-kept" },
-      { store: JSONL_FS, has: "not-kept" },
+      { store: "sqlite", lacked: 1, has: "not-kept" },
+      { store: JSONL_FS, lacked: 1, has: "not-kept" },
     ]);
   });
 
@@ -104,8 +104,8 @@ describe("a lost SQLite file being filled, apart", () => {
 
     // Assert
     expect(writing?.stores).toStrictEqual([
-      { store: "sqlite", has: "kept" },
-      { store: JSONL_FS, has: "perhaps" },
+      { store: "sqlite", lacked: 1, has: "kept" },
+      { store: JSONL_FS, lacked: 1, has: "perhaps" },
     ]);
   });
 });

@@ -16,7 +16,8 @@ import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { withStore } from "#src/commands/storeAccess.ts";
 import { asMeOf } from "#src/commands/storeChoice.ts";
 import { type FakeOptions, fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { idOf, ownerSetFact, sliceAddedFact } from "dalbo-facts/shared-test";
+import type { Joined, Recording } from "#src/adapters/recordingPorts.ts";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { plainResult } from "#tests/helpers/plainError.ts";
 import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
@@ -81,11 +82,51 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
 const IN_NONE = {
   rows: [{ type: "sliceAdded", many: 1 }],
   stores: [
-    { store: "sqlite", has: "not-kept" },
-    { store: "evolu", has: "not-kept" },
-    { store: JSONL_FS, has: "not-kept" },
+    { store: "sqlite", lacked: 1, has: "not-kept" },
+    { store: "evolu", lacked: 1, has: "not-kept" },
+    { store: JSONL_FS, lacked: 1, has: "not-kept" },
   ],
 };
+
+/** Two rows of an earlier run's, for the next write to take with it. */
+const EARLIER: Joined = {
+  facts: [ownerSetFact(), ownerSetFact()],
+  settle: () => Promise.resolve(),
+};
+const nothing = () => {};
+const RECORDING: Omit<Recording, "joining"> = {
+  startedAt: FACT.atTime,
+  refused: nothing,
+  found: nothing,
+  placed: nothing,
+};
+
+describe("a write that carries an earlier run's rows, refused", () => {
+  it("counts them among what was being written", async () => {
+    // Arrange
+    const { ctx } = onTrio({ failing: "evolu" });
+    const recording = { ...RECORDING, joining: () => Promise.resolve(EARLIER) };
+
+    // Act
+    const run = { from: IN_REPO, args: WRITE };
+    const refused = await writeSigned({ ...ctx, recording }, run, [FACT]);
+
+    // Assert
+    expect(refused).toMatchObject({
+      error: {
+        fault: {
+          writing: {
+            rows: [
+              { type: "sliceAdded", many: 1 },
+              { type: "sliceOwnerSet", many: 2 },
+            ],
+            stores: ["sqlite", "evolu", JSONL_FS].map((store) => ({ store, lacked: 3 })),
+          },
+        },
+      },
+    });
+  });
+});
 
 describe("a write the trio refuses", () => {
   it("is written in none when Evolu refuses: run it again", async () => {

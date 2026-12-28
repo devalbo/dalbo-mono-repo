@@ -7,7 +7,7 @@ import type { CommandError, CommandResult, Refused } from "#src/commands/result.
 import { intoOf, NOTHING_JOINED } from "#src/commands/signing.ts";
 import type { SignedAs, Writer } from "#src/commands/storeAccess.ts";
 import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
-import { withWriting, writingOf } from "./writingOf.ts";
+import { eachTo, withWriting, writingOf } from "./writingOf.ts";
 
 /** How far a signed command has got, the run's rows it carries, and what's said of a throw by how far that was. */
 
@@ -85,6 +85,6 @@ export const sayingWhatWasWritten = <B, T>(
   const has = got(reached, "wrote") ? "kept" : "not-kept";
   return withWriting(
     error,
-    writingOf(given.types, given.into, () => has),
+    writingOf(given.types, eachTo(given.types, given.into), () => has),
   );
 };
