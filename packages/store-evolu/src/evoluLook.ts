@@ -14,6 +14,7 @@ import {
 } from "dalbo-facts";
 import type { EvoluSchema } from "#src/evoluStore.ts";
 import { thrownFrom, type Whose } from "#src/faults/thrownFrom.ts";
+import { watchingWorkers, type WorkerWatch } from "#src/faults/workerFaults.ts";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
 
 /** One author's Evolu database, a store by itself, asked for its ids and for rows by them too (slice-033c, Design 4). */
@@ -101,22 +102,29 @@ export const lookOver = <S extends FactSchemas<S>>(
   };
 };
 
-/** The database `opening` gives, with whatever Evolu throws as it opens, and from it after, said as `whose` (slice-033d, Design 3). */
+/**
+ * The database `open` gives, with whatever Evolu throws as it opens, and from it after, said as `whose`; and what stops Evolu's
+ * worker, which no call is told of, ending each that waits (slice-033d, Design 3).
+ */
 export const openedAs = async <S extends FactSchemas<S>>(
-  opening: Promise<EvoluDatabase<S>>,
+  open: (stopped: WorkerWatch["stopped"]) => Promise<EvoluDatabase<S>>,
   whose: Whose,
 ): Promise<EvoluDatabase<S>> => {
   const thrown = thrownFrom(whose);
-  const database = await opening.catch(thrown);
+  await using opening = new AsyncDisposableStack();
+  const { stopped } = opening.use(watchingWorkers());
+  const told = <R>(asked: Promise<R>): Promise<R> => Promise.race([asked, stopped]).catch(thrown);
+  const database = opening.use(await told(open(stopped)));
+  const opened = opening.move();
   return {
     batches: database.batches,
-    write: (facts) => database.write(facts).catch(thrown),
-    keep: (rows) => database.keep(rows).catch(thrown),
-    list: (kind) => database.list(kind).catch(thrown),
-    idsOf: (kind) => database.idsOf(kind).catch(thrown),
-    rowsOf: (kind, ids) => database.rowsOf(kind, ids).catch(thrown),
-    everyRowOf: (kind, ids) => database.everyRowOf(kind, ids).catch(thrown),
+    write: (facts) => told(database.write(facts)),
+    keep: (rows) => told(database.keep(rows)),
+    list: (kind) => told(database.list(kind)),
+    idsOf: (kind) => told(database.idsOf(kind)),
+    rowsOf: (kind, ids) => told(database.rowsOf(kind, ids)),
+    everyRowOf: (kind, ids) => told(database.everyRowOf(kind, ids)),
     exclusive: (body) => database.exclusive(body),
-    [Symbol.asyncDispose]: () => database[Symbol.asyncDispose](),
+    [Symbol.asyncDispose]: () => opened.disposeAsync(),
   };
 };

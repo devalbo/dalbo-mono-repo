@@ -167,9 +167,11 @@ A hold and a whole command, before and after, by medians of ten.
 - **Evolu's store names itself too** (cl-vk7/736): what Evolu rejects with is no `Error`, so its number was lost, and a file it couldn't read was told as an `unknown-error` with no store.
   - **A write it refuses, and a database it can't open or read, are errors of dalbo's own now,** `EvoluRefusedError` and `EvoluUnreadableError`, with SQLite's number, made in `packages/store-evolu/src/faults/`.
   - **The second is refused, `STORE_UNREADABLE`,** naming the author's file, for every command. It printed Evolu's own object before, with its stack. It says to run the command again first, since another may only have been using the file.
+  - **A database Evolu can't open ends every call that waits on it.** It stops Evolu's worker, and Evolu answers none of them, so dalbo ended only by chance, by what was thrown outside any call, and a program that reads the store, as a scenario does, waited for ever. Each open store is told now (`faults/workerFaults.ts`), and the next one opened has a new worker.
+  - **TROUBLE-18 and 19 say their store was broken by hand,** so their rows aren't compared as they end: the steps cl-vk7 wrote left that out.
   - **`facts copy` refuses a config it can't read a setting from,** `CONFIG_INVALID`, as the others do: it ends by the same function now.
   - **Three tests of `waitFor.test.ts` moved to `tests/unit/faults/`,** with what they test: each says all it did, and the write's has the number too.
-  - **Left as it is:** a new author's Evolu folder that can't be made (cl-vk7/736#3) is still an `unknown-error`, `EACCES`, with the place in our files. It's the making of a store, which the contract has no code for.
+  - **Left as it is:** a new author's Evolu folder that can't be made (cl-vk7/736#3) is still an `unknown-error`, `EACCES`, with the place in our files. It's the making of a store, which the contract has no code for, so it goes to slice-062, asked of cl-albo1 (cl-rv1/909).
 - **`usage --json` needs `--trouble`,** and is refused by itself: the other tables have no such form.
 - **`tests/unit/catalog/spelled.ts` lets two files spell `--json`,** `checkPrinted.ts` and `asked.ts`: it's the checkers' own programs' option (slice-023h), and is now a word of dalbo's too.
 - **A store that can't be read leaves a report too,** `STORE_UNREADABLE`, with no row (devalbo, 2026-12-28: "yes"). It's told where every command's refusal is kept, so it's a JSON store's log and a SQLite file alike.

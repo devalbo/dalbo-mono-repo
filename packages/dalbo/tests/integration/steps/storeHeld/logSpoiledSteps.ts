@@ -22,5 +22,6 @@ Given(
   /^(?<slice>slice-\d+)'s logs in the JSON store have been moved away$/u,
   async (world: Scenario, slice: SliceId) => {
     await rename(join(logsOf(world.folder), "slices", slice), join(world.folder, "moved-away"));
+    world.brokenByHand();
   },
 );

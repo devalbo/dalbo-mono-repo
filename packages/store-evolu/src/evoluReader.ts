@@ -46,7 +46,7 @@ const readerFor = async <S extends FactSchemas<S>>(
 export const openEvoluReader = <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: Whose,
-): Promise<EvoluDatabase<S>> => openedAs(readerFor(schema, options), options);
+): Promise<EvoluDatabase<S>> => openedAs(() => readerFor(schema, options), options);
 
 /** Two authors compared by their characters' codes, as no locale changes; none last. */
 const byAuthor = (a: Pick<StoredHead, "author">, b: Pick<StoredHead, "author">) =>

@@ -32,5 +32,6 @@ Given(
     await rm(`${path}-wal`, { force: true });
     await rm(`${path}-shm`, { force: true });
     await writeFile(path, "not a database, written over\n");
+    world.brokenByHand();
   },
 );

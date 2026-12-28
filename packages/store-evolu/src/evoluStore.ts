@@ -108,6 +108,7 @@ const checkOwn = <S extends FactSchemas<S>>(rows: readonly KeptOf<S>[], author: 
 const openedFor = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: EvoluStoreGiven,
+  stopped: Promise<never>,
 ): Promise<EvoluDatabase<S>> => {
   const { folder, author, clock, syncWaitMs } = options;
   const waitMs = syncWaitMs === undefined ? SYNC_WAIT_MS : durationMsSchema.parse(syncWaitMs);
@@ -119,7 +120,8 @@ const openedFor = async <S extends FactSchemas<S>>(
   evolu.useOwner(group, {
     transports: [createOwnerWebSocketTransport({ url, ownerId: group.id })],
   });
-  const synced = syncedOver(evolu, deps, group, url, { waitMs, clock });
+  const syncing = syncedOver(evolu, deps, group, url, { waitMs, clock });
+  const synced = () => Promise.race([syncing(), stopped]);
   // Reached and silent past the wait: refused, never read without the other authors' facts (A17);
   // a connection still being made is a relay not reached, and goes on as an unreachable one does.
   if ((await synced()) === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
@@ -163,4 +165,4 @@ const openedFor = async <S extends FactSchemas<S>>(
 export const openEvoluStore = <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: EvoluStoreGiven,
-): Promise<EvoluDatabase<S>> => openedAs(openedFor(schema, options), options);
+): Promise<EvoluDatabase<S>> => openedAs((stopped) => openedFor(schema, options, stopped), options);

@@ -1,5 +1,6 @@
 import type { Agent } from "dalbo-facts";
-import { type EvoluFolder, evoluFileOf } from "#src/node/files.ts";
+import { type EvoluFolder, evoluFileNamed, evoluFileOf } from "#src/node/files.ts";
+import { WorkerStoppedError } from "./workerFaults.ts";
 import { EvoluRefusedError } from "./evoluRefusedError.ts";
 import { EvoluUnreadableError } from "./evoluUnreadableError.ts";
 import { sqliteNumberOf, type Thrown } from "./faultRead.ts";
@@ -14,7 +15,11 @@ export interface Whose {
 export const thrownFrom =
   ({ folder, author }: Whose) =>
   async (thrown: Thrown): Promise<never> => {
-    const file = await evoluFileOf(folder, author).catch(() => null);
+    const stoppedAt = thrown instanceof WorkerStoppedError ? thrown.database : null;
+    const file =
+      stoppedAt === null
+        ? await evoluFileOf(folder, author).catch(() => null)
+        : evoluFileNamed(folder, stoppedAt);
     const isOurs = thrown instanceof Error && sqliteNumberOf(thrown) === null;
     throw isOurs || thrown instanceof EvoluRefusedError
       ? thrown
