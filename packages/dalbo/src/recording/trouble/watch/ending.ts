@@ -51,11 +51,17 @@ export const reportOf = async (
   };
 };
 
-/** The reports of the repo at or above where it's run, `trouble/` in its own folder. A test's store has its own, in no repo. */
+/** Where a repo's reports are: `trouble/`, in dalbo's own folder for it. */
+export const troubleFolderOf = async (ctx: Context, root: FilePath): Promise<FilePath> => {
+  const folder = await storeFolderOf(ctx, root);
+  return filePathSchema.parse(join(folder, "trouble"));
+};
+
+/** The reports of the repo at or above where it's run. A test's store has its own, in no repo. */
 export const reportsOf = async ({ ctx, ports, cwd }: Watched): Promise<TroubleReports> => {
   const found = await findRoot(ctx, cwd);
-  const folder = await storeFolderOf(ctx, found ?? cwd);
-  return ports.reportsIn(filePathSchema.parse(join(folder, "trouble")));
+  const folder = await troubleFolderOf(ctx, found ?? cwd);
+  return ports.reportsIn(folder);
 };
 
 export const kept = async (watched: Watched, report: Report): Promise<Kept> => {

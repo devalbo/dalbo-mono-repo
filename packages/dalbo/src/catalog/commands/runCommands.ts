@@ -42,6 +42,14 @@ export const RUN_COMMANDS = [
         needed: false,
       },
       {
+        option: "trouble",
+        needed: false,
+      },
+      {
+        option: "json",
+        needed: false,
+      },
+      {
         option: "author",
         needed: false,
       },

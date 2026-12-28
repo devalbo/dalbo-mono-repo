@@ -57,6 +57,8 @@ export type StoreFault = (code: Fault["code"], row: Fault["row"]) => void;
 /** `Context` gains it: what a command is watched by, left out where nothing is, as in a test. */
 export interface ContextTrouble {
   readonly trouble?: TroublePorts;
+  /** The reports in a folder, for `usage --trouble`, there whether or not anything's watched. */
+  readonly troubleReports?: ReportsIn;
   /** Told a store's fault as it's refused, and the row it was over where that's known; left out where nothing's watched. */
   readonly storeFault?: StoreFault;
 }

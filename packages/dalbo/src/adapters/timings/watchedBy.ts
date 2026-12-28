@@ -105,6 +105,6 @@ export const watchedBy = (
   return {
     times: locks.times,
     naming: namingTold(naming, locks),
-    trouble: off ? {} : { trouble },
+    trouble: { troubleReports: nodeReports, ...(off ? {} : { trouble }) },
   };
 };

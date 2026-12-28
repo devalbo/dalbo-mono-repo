@@ -1565,7 +1565,7 @@
       "rule": "flow/calls-nest-three-deep",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 47
+      "most": 46
     },
     {
       "rule": "flow/calls-nest-three-deep",
