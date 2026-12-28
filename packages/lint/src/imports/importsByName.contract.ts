@@ -20,11 +20,9 @@ export const waitsForASliceSchema = z.strictObject({
   is: z.literal("waits-for-a-slice"),
   slice: sliceNamedSchema,
 });
-export type WaitsForASlice = Inferred<typeof waitsForASliceSchema>;
 
 /** The folders of a package that have a name, each `"#<it>/*.ts": "./<it>/*.ts"` in its `package.json`'s `imports`, where the folder is there. `config-by-convention` holds it. */
 export const namedFolderSchema = z.enum(["src", "tests", "shared-test", "bin"]);
-export type NamedFolder = Inferred<typeof namedFolderSchema>;
 
 /** A module by its package's name for it. */
 export const importByNameSchema = defaultBranded(

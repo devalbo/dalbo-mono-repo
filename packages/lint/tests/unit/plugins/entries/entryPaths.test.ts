@@ -17,6 +17,8 @@ describe("path helpers", () => {
     // Act, Assert
     expect(moduleFileBeside(FILES, TEST, "../src/a.ts")).toBe(`${AT}/src/a.ts`);
     expect(moduleFileBeside(FILES, TEST, "../src/missing.ts")).toBeUndefined();
+    expect(moduleFileBeside(FILES, TEST, "#src/a.ts")).toBe(`${AT}/src/a.ts`);
+    expect(moduleFileBeside(FILES, TEST, "vitest")).toBeUndefined();
   });
 
   it("knows a package's test file", () => {
@@ -25,9 +27,11 @@ describe("path helpers", () => {
     expect(isPackageTestFile(`${AT}/src/a.ts`, AT)).toBe(false);
   });
 
-  it("knows a relative import under src", () => {
+  it("knows an import under src, by a dot and by name", () => {
     // Act, Assert
     expect(resolvedSrcImport(FILES, TEST, "../src/a.ts", AT)).toBe(`${AT}/src/a.ts`);
+    expect(resolvedSrcImport(FILES, TEST, "#src/a.ts", AT)).toBe(`${AT}/src/a.ts`);
+    expect(resolvedSrcImport(FILES, TEST, "#tests/helper.ts", AT)).toBeUndefined();
     expect(resolvedSrcImport(FILES, TEST, "./helper.ts", AT)).toBeUndefined();
     expect(resolvedSrcImport(FILES, TEST, "vitest", AT)).toBeUndefined();
   });

@@ -1,9 +1,10 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/sourceSmells.ts at 7ce6e0de0. */
-import { posix, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { defineRule } from "@oxlint/plugins";
 import type { Context, ESTree, Rule } from "@oxlint/plugins";
 import { defaultBranded } from "dalbo-brands";
 import { z } from "zod";
+import { reachedFrom } from "#src/imports/reachedBy.ts";
 import { manifestOver } from "./manifests.ts";
 import type { ManifestAt } from "./manifests.ts";
 
@@ -20,12 +21,13 @@ type SourceFile = Context["filename"];
 /** A module path, as an import names it. */
 type Specifier = ESTree.StringLiteral["value"];
 
-/** A node naming a module: an import, a re-export or an `import()`. */
+/** A node naming a module: an import, a re-export, an `import()` or a type's. */
 type Importing =
   | ESTree.ImportDeclaration
   | ESTree.ExportNamedDeclaration
   | ESTree.ExportAllDeclaration
-  | ESTree.ImportExpression;
+  | ESTree.ImportExpression
+  | ESTree.TSImportType;
 
 /** The module `node` imports or exports from, when it names one in a string. */
 const sourceOf = ({ source }: Importing): Specifier | undefined =>
@@ -47,26 +49,27 @@ const deepImportRule = defineRule({
       ExportNamedDeclaration: check,
       ExportAllDeclaration: check,
       ImportExpression: check,
+      TSImportType: check,
     };
   },
 });
 
-/** One relative import of a file in another folder: the import, and the folder and file it reaches. */
+/** One import of a file in another folder: the import, and the folder and file it reaches. */
 interface Reach {
   readonly node: ESTree.Node;
-  readonly folder: Specifier;
-  readonly file: Specifier;
+  readonly folder: SourceFile;
+  readonly file: SourceFile;
 }
 
-/** The folder and file `source`, a relative path, reaches, when it's another folder's. */
-const reachOf = (node: Importing): Reach | undefined => {
+/** The folder and file `node`, in the file at `from`, reaches by a dot or by name, when it's another folder's. */
+const reachOf = (from: SourceFile, node: Importing): Reach | undefined => {
   const source = sourceOf(node);
-  if (source === undefined || !source.startsWith(".")) {
+  const file = source === undefined ? null : reachedFrom(from, source);
+  if (file === null) {
     return undefined;
   }
-  const file = posix.normalize(source);
-  const folder = posix.dirname(file);
-  return folder === "." ? undefined : { node, folder, file };
+  const folder = dirname(file);
+  return folder === dirname(from) ? undefined : { node, folder, file };
 };
 
 /** The reaches into a folder whose files `reaches` takes two or more of. */
@@ -88,7 +91,7 @@ const folderReachRule = defineRule({
     /** @mutable each import of another folder's file, gathered as the file is walked */
     const reaches: Reach[] = [];
     const gather = (node: Importing): void => {
-      const reach = reachOf(node);
+      const reach = reachOf(context.filename, node);
       if (reach !== undefined) {
         reaches.push(reach);
       }
@@ -98,7 +101,10 @@ const folderReachRule = defineRule({
       ImportExpression: gather,
       "Program:exit": () => {
         for (const { node, folder } of crowded(reaches)) {
-          context.report({ node, message: `one of two or more files reached in ${folder}` });
+          context.report({
+            node,
+            message: `one of two or more files reached in ${relative(context.cwd, folder)}`,
+          });
         }
       },
     };
@@ -120,6 +126,7 @@ const leavingRule = (leaves: (source: Specifier) => boolean, message: Specifier)
         ExportNamedDeclaration: check,
         ExportAllDeclaration: check,
         ImportExpression: check,
+        TSImportType: check,
       };
     },
   });

@@ -539,49 +539,64 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/brands",
       "part": "tests",
-      "most": 9
+      "most": 19,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 30
+      "most": 75,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/facts",
       "part": "tests",
-      "most": 98
+      "most": 155,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/limits",
       "part": "tests",
-      "most": 30
+      "most": 35,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+    },
+    {
+      "rule": "boundaries/entry-exported-in-tests",
+      "package": "packages/shared-dalbo-folder",
+      "part": "tests",
+      "most": 35,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 11
+      "most": 50,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 37
+      "most": 95,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 33
+      "most": 64,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 73
+      "most": 113,
+      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
       "rule": "boundaries/stay-in-package",

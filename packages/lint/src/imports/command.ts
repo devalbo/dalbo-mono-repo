@@ -2,7 +2,13 @@ import { checkExitSchema, type CheckExit, shownWords, type ShownWords } from "da
 import type { FileText, ReadText, RepoPath } from "dalbo-limits";
 import type { Argv } from "#src/repo/syntaxCheck.ts";
 import { byName } from "./byName.ts";
-import type { ByName, InConflict, Settle, Written } from "./importsByName.contract.ts";
+import type {
+  ByName,
+  InConflict,
+  Settle,
+  SettleRefusal,
+  Written,
+} from "./importsByName.contract.ts";
 import { settledBy } from "./settle.ts";
 
 /** `pnpm imports:by-name [--settle]` (slice-051, Designs 1 and 5): every import out of its folder by its package's name for it. */
@@ -88,6 +94,9 @@ const everyImport = (ports: ByNamePorts): ByNameRun => {
     : ended(2, ...said, shownWords(`✗ written, and not formatted: ${failed}`));
 };
 
+/** Why nothing, or one file, is settled, by the contract's own word for it. */
+const refused = (why: SettleRefusal, said: ShownWords) => shownWords(`${why}: ${said}`);
+
 /** What came of one: settled, or why it's still somebody's to settle. */
 const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords | null => {
   if (versions === null) return shownWords(`${file}: a side has no such file`);
@@ -97,7 +106,9 @@ const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords 
   };
   const merged = settledBy(formatted, versions, ports.mergeFile);
   if (merged === null)
-    return shownWords(`${file}: DOESNT_PARSE: a version of it can't be read, so it's as it was`);
+    return shownWords(
+      `${file}: ${refused("DOESNT_PARSE", shownWords("a version of it can't be read, so it's as it was"))}`,
+    );
   ports.writeText(file, merged.text);
   if (merged.is === "still-in-conflict") return shownWords(`${file}: a real one, marked in it`);
   ports.add(file);
@@ -107,7 +118,12 @@ const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords 
 const settled = (ports: ByNamePorts): ByNameRun => {
   const conflicts = ports.conflicts();
   if (conflicts === null)
-    return ended(2, shownWords("✗ NO_MERGE: no merge is stopped here, so nothing's to settle"));
+    return ended(
+      2,
+      shownWords(
+        `✗ ${refused("NO_MERGE", shownWords("no merge is stopped here, so nothing's to settle"))}`,
+      ),
+    );
   const left = conflicts.map((one) => settling(ports, one)).filter((why) => why !== null);
   return ended(
     left.length > 0 ? 1 : 0,

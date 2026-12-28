@@ -13,16 +13,16 @@ package's source and in its tests, and holds each count to its row in `code-smel
 past its row fails, naming each site. One under its row fails too, till the row is lowered, so the list only goes down.
 Its exits: 0 as the list has it, 1 not, 2 when oxlint or git couldn't run.
 
-| Smells                                                                                | What each is                                                                               |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `unknown`, `any`, `loose-shape`, `untyped-argument`                                   | a type left open, or an object type written in place on a parameter                        |
-| `satisfies`, `cast`, `as-const`, `non-null`                                           | the compiler overridden, or nudged                                                         |
-| `ts-suppression`, `lint-disable`                                                      | a comment that lets an error by                                                            |
-| `mutable`                                                                             | a `@mutable` tag in source; in tests, a field or list with no `readonly`                   |
-| `let`, `hand-narrowing`, `default-export`                                             | a `let`; `typeof x === "object"` or `"key" in x`; a default export no tool asks for        |
-| `parent-import`, `deep-import`, `subfolder-import`, `folder-reach`, `stray-re-export` | an import out of its folder, which `#src/…` and `#tests/…` say instead; a hidden re-export |
-| `no-aaa`, `aaa-crowded`                                                               | a test with no Arrange, Act or Assert, or one with no blank line before it                 |
-| `near-file-cap`, `near-function-cap`                                                  | a file or function at 98% of its package's limit, or more                                  |
+| Smells                                                                                | What each is                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unknown`, `any`, `loose-shape`, `untyped-argument`                                   | a type left open, or an object type written in place on a parameter                                                                                                                |
+| `satisfies`, `cast`, `as-const`, `non-null`                                           | the compiler overridden, or nudged                                                                                                                                                 |
+| `ts-suppression`, `lint-disable`                                                      | a comment that lets an error by                                                                                                                                                    |
+| `mutable`                                                                             | a `@mutable` tag in source; in tests, a field or list with no `readonly`                                                                                                           |
+| `let`, `hand-narrowing`, `default-export`                                             | a `let`; `typeof x === "object"` or `"key" in x`; a default export no tool asks for                                                                                                |
+| `parent-import`, `deep-import`, `subfolder-import`, `folder-reach`, `stray-re-export` | an import out of its folder, which `#src/…`, `#tests/…`, `#shared-test/…` and `#bin/…` say instead; two files or more of another folder's, by a dot or by name; a hidden re-export |
+| `no-aaa`, `aaa-crowded`                                                               | a test with no Arrange, Act or Assert, or one with no blank line before it                                                                                                         |
+| `near-file-cap`, `near-function-cap`                                                  | a file or function at 98% of its package's limit, or more                                                                                                                          |
 
 A plain `string` or `number` is `naked-types`', in `packages/limits`.
 
@@ -69,9 +69,9 @@ Neither list is edited or merged by hand. Its exits: 0 as the list has it; 1 not
 couldn't run, or oxlint ran another number of rules than the list has.
 
 **Some finds are for later: counted, and failing nothing** (slice-023k). A rule whose finds in scenario code nobody has judged yet is at
-`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's words. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios, or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
+`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's words. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios; `waits-for-a-slice`, till the slice it names brings it down; or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
 with that option, over the files the rule found something in: what it finds even so is held to its row, and the rest is for later. A smell can be put
-there whole, at `forLater` in `code-smells.approved.json`; none is.
+there whole, at `forLater` in `code-smells.approved.json`: `folder-reach` is, till slice-065 (slice-051).
 
 ```sh
 pnpm counts:for-later                    # how many, by which rule, why, and in which files
@@ -89,6 +89,18 @@ that `pnpm check` didn't hold, its own eleven plugins' too, and the seven smells
 `--json` the shape every checker has, and exits 0 whatever it counted; 2, with nothing on stdout, where oxlint couldn't run, or ran another number of
 rules than the list has. A rule joins by its name in `src/lintCounts/dailyRules.ts`, under `DESIGN` or `LAYOUT`; its settings, if it has any, are in `bfgBase.ts` beside it.
 An upgrade of oxlint with a new rule of bfg's categories fails a test until it's there, or left out with why.
+
+## Imports by name
+
+**`pnpm imports:by-name`** (`bin/importsByName.ts`, slice-051) writes every import, re-export, `import()` and type's `import()` in a package's files that leaves its
+folder, by `../` or into a subfolder by `./`, by its package's name for it: `#src/…`, `#tests/…`, `#shared-test/…` or `#bin/…`. It changes nothing else in a file but its format, a
+second run writes none, and it names what has no such name, as a file of the root's. Where a file can't be read as TypeScript it writes nothing at all.
+
+**`pnpm imports:by-name --settle`** is for a merge that's stopped, before any conflict is settled by hand. It writes the imports by name in all three versions git kept of each
+`.ts` file in conflict, and merges those by git's own `merge-file`. What then agrees is written and added; what doesn't is marked in the file, not added, and named. It never picks a side.
+
+**A rule finds where an import goes by `reachedFrom`, in `src/imports/reachedBy.ts`, and in no other way,** so one written by name is seen as one written by dots is: `folder-reach` and
+`boundaries/entry-exported-in-tests` do. A file's package is the nearest `packages/<name>` over it.
 
 ## Over the whole repo
 
@@ -123,13 +135,14 @@ repo's own is in its `config-conventions.json`, whose shape is `src/convention/c
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | a `tsconfig*.json` that sets otherwise what the shared file it extends sets, turns one of `strict`'s flags off, or extends something else | `tsconfigs`                              |
 | a `tsconfig.json` whose `include` isn't every package's, or that has `exclude` or `files`                                                 | `include`, or null where they may differ |
+| a `package.json` whose `imports` hasn't a name for each folder it has of those listed, `"#src/*.ts": "./src/*.ts"`, or has another        | `namedFolders`                           |
 | a package without a task every package has, or that runs a shared one by another line                                                     | `sharedTasks`, each in `every` or `some` |
 | a folder of tests in a package with no task that runs it, and a test by an ending no run reads                                            | `tests`, `testFilesEnd`                  |
 | a package left out, by `notJudged`, or a task listed, that isn't there                                                                    | the file itself                          |
 
 A package left out by `notJudged` has why, and the words that approve it, as a row of the list does.
 
-Each of the first three can be let by, by a row of `config-conventions.approved.json` with why and the words that
+Each but the names, the tests and the file itself can be let by, by a row of `config-conventions.approved.json` with why and the words that
 approve it. A row nothing needs any more is refused, so the list only goes down; `--today` takes such rows out, and
 `--today --approved-by "<their words>"` makes the first list of a repo that has none. Its exits: 0 as it should be, 1 not, 2
 when git or moon couldn't be asked.
@@ -212,5 +225,5 @@ throw new Error(`couldn't write ${file}`);
 What a `catch` caught may be thrown on as it is. A class of its own is counted whatever is above it, since it's named to be
 caught, but for those under `loud` in the rule's options (`ownPlugins.ts`, beside the list), which only devalbo adds to: `StoreLocked`.
 
-**`boundaries` reads the package's files,** so it's loaded from `bin/boundariesPlugin.ts`, which hands it the disk. **What it
-can't tell:** an import by `#src/…` isn't a relative path, so none is counted.
+**`boundaries` reads the package's files,** so it's loaded from `bin/boundariesPlugin.ts`, which hands it the disk. It sees an import
+by `#src/…` as it does one by `../src/…` (slice-051).

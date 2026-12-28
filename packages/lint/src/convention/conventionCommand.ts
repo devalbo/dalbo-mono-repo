@@ -16,6 +16,7 @@ import {
   unable,
 } from "dalbo-limits";
 import { z } from "zod";
+import { foldersNamed } from "#src/imports/foldersNamed.ts";
 import {
   approvedBySchema,
   type ConventionList,
@@ -162,6 +163,7 @@ const judgedAt = (
     folders,
     findings: [
       ...tsconfigs.findings,
+      ...foldersNamed(conventions, folders, { readText, paths }),
       ...taskFindings(taskDifferences(folders, sharedTasks, tasks)),
       ...testsNotRun(conventions, { folders, paths }, tasks),
     ],

@@ -2,7 +2,12 @@ import { shownWords } from "dalbo-brands";
 import { fileTextSchema } from "dalbo-limits";
 import { parseSync, Visitor } from "oxc-parser";
 import type { ExportAllDeclaration, ImportExpression, TSImportType } from "oxc-parser";
-import { type ByName, importByNameSchema, type ReachedBy } from "./importsByName.contract.ts";
+import {
+  type ByName,
+  type ImportByName,
+  importByNameSchema,
+  type ReachedBy,
+} from "./importsByName.contract.ts";
 import { reachedBy } from "./reachedBy.ts";
 
 /** Each import that leaves its folder, written by its package's name for it (slice-051, Design 1). */
@@ -15,7 +20,7 @@ type Words = Parameters<ReachedBy>[1];
 const LEAVES = /^(?:\.\.\/|\.\/[^/]+\/)/u;
 
 /** Its name for the file `words` reaches from `file`; null where it has none. */
-const nameFor = (file: Parameters<ByName>[0], words: Words) => {
+const nameFor = (file: Parameters<ByName>[0], words: Words): ImportByName | null => {
   const inside = reachedBy(file, words)?.replace(/^packages\/[^/]+\//u, "");
   return importByNameSchema.safeParse(`#${String(inside)}`).data ?? null;
 };

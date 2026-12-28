@@ -57,14 +57,14 @@ const specifierOf = (name: PublishedName, subpath: Subpath): SourceText =>
 export const isPackageTestFile = (file: Path, packageFolder: Path): boolean =>
   relative(packageFolder, file).startsWith(`tests${sep}`);
 
-/** The module under `packageFolder/src/` that `source`, a relative import in `file`, reaches, when it does. */
+/** The module under `packageFolder/src/` that `source`, an import in `file`, reaches, when it does. */
 export const resolvedSrcImport = (
   files: SourceFiles,
   file: Path,
   source: SourceText,
   packageFolder: Path,
 ): Path | undefined => {
-  const target = source.startsWith(".") ? moduleFileBeside(files, file, source) : undefined;
+  const target = moduleFileBeside(files, file, source);
   return target?.startsWith(join(packageFolder, "src", sep)) === true ? target : undefined;
 };
 

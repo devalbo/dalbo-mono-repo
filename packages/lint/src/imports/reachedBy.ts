@@ -1,7 +1,6 @@
 import { dirname, join, normalize, relative } from "node:path";
 import { repoPathSchema } from "dalbo-limits";
-import type { RepoPath } from "dalbo-limits";
-import type { ReachedBy } from "./importsByName.contract.ts";
+import { namedFolderSchema, type ReachedBy } from "./importsByName.contract.ts";
 
 /** Where an import goes, by a dot or by its package's name for it: the one way a rule of ours finds out (slice-051, Design 4). */
 
@@ -10,20 +9,22 @@ type Path = ReturnType<typeof join>;
 /** What an import says after `from`. */
 export type Source = Parameters<ReachedBy>[1] | Path;
 
-const BY_NAME = /^#(?:src|tests|shared-test|bin)\/./u;
+const BY_NAME = new RegExp(`^#(?:${namedFolderSchema.options.join("|")})/.`, "u");
 
-/** The path `source` reaches from `file`, both of the package at `folder`; null where it leaves the package, or names another. */
-export const reachedIn = (folder: Path, file: Path, source: Source): Path | null => {
-  if (BY_NAME.test(source)) return join(folder, source.slice(1));
+/** The package's folder a file is in, `packages/<name>`, the nearest over it; null for one in none, as the root's own. */
+const packageOver = (file: Path): Path | null =>
+  /^(?:.*\/)?packages\/[^/]+(?=\/)/u.exec(file)?.[0] ?? null;
+
+/** The path `source` reaches from `file`, on disk or in the repo; null where it leaves the file's package, or names another. */
+export const reachedFrom = (file: Path, source: Source): Path | null => {
+  const folder = packageOver(file);
+  if (BY_NAME.test(source)) return folder === null ? null : join(folder, source.slice(1));
   if (!source.startsWith(".")) return null;
   const reached = normalize(join(dirname(file), source));
-  return relative(folder, reached).startsWith("..") ? null : reached;
+  return folder !== null && relative(folder, reached).startsWith("..") ? null : reached;
 };
 
-/** The folder of the package `file` is in; the root's own, for one in none. */
-const packageOver = (file: RepoPath): Path => /^packages\/[^/]+/u.exec(file)?.[0] ?? ".";
-
 export const reachedBy: ReachedBy = (from, source) => {
-  const reached = reachedIn(packageOver(from), from, source);
+  const reached = reachedFrom(from, source);
   return reached === null ? null : repoPathSchema.parse(reached);
 };
