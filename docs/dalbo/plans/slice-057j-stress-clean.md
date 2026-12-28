@@ -21,7 +21,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left,** but one named at the hand-off with why it stays:
+- [x] **None of these is left,** but one named at the hand-off with why it stays: `require-hook`, 23, under "What went differently":
 
   | What                              | Here now                                                                                                                                                 |
   | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,8 +29,8 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | what the lint's design rules flag | 70: `dot-notation` 28, `require-hook` 11, `no-plain-schema-leaf` 5, `no-untyped-literal-collection` 3, `max-dependencies` 3, `no-unnamed-return-shape` 3 |
   | plain types                       | 65                                                                                                                                                       |
 
-- [ ] **Each case tries and judges what it did:** `pnpm stress:list` names the same cases, and no number of tries, dalbos or seconds is changed.
-- [ ] No count of any list has risen, and none is loosened.
+- [x] **Each case tries and judges what it did:** `pnpm stress:list` names the same cases, and no number of tries, dalbos or seconds is changed. Proof: `pnpm stress:list` in `main` and here is the same to the letter, 8 cases; no feature is changed; and each number is where it was, or moved with its function. The stress runs before and after are still to come, below.
+- [x] No count of any list has risen, and none is loosened. Proof: against `main` at `aad5fc58`, no row of `code-smells` or `lint-counts` is up or new, 691 smells to 640 and 8,193 finds to 8,133; and the files' rows of plain types are off that list.
 
 ## Design and contracts
 
@@ -75,8 +75,12 @@ By slices 055c to 057d a section took minutes to clean and longer to check. Said
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                            | Commit                                     | Verified by                                                                                       | Came back  |
+| ------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------- |
+| the source and steps cleaned    | `4ff6b274d8864d5b06684e7b8dd47df0275fbfdc` | the builder: 37 faults planted in what judges a try, in a copy                                    | two got by |
+| the two gaps closed             | `43fbe4c24b932dcf547a3682fa8151af60a664de` | the builder: both caught, and the 165 unit tests of it pass                                       |            |
+| `main` merged in                | `b2e7f9834d8f04024f1daebefbb0d8208c685ece` | the builder: `pnpm check`, whole: static passed, tests passed                                     |            |
+| `pnpm stress`, before and after | `98f885d4`, then this branch               | the builder: the first is going, the second follows it, and what they say is sent to the reviewer |            |
 
 ## What went differently from the plan, and why
 
@@ -97,3 +101,4 @@ By slices 055c to 057d a section took minutes to clean and longer to check. Said
 - **2026-12-28:** approved and added, "yes".
 - **2026-12-28:** built by cl-rp1. 37 faults planted in what judges a try, in a copy made from `4ff6b274d`: 35 caught, and the other two once the tests for them were written. The step counter gives the same steps as before for one write, 24 on SQLite and 283 on Evolu.
 - **Next:** `pnpm stress` before and after, and `pnpm check`, once the check of slices 062a and 057e has ended; then cl-rv1.
+- **2026-12-28:** `main` with slices 062a and 057e merged in, and the whole check passed there. Handed over with the stress runs still going, since they're one after the other and a review needn't wait for them.
