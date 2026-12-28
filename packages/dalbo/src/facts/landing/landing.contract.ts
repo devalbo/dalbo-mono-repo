@@ -87,7 +87,13 @@ export interface LandingFound {
 
 /**
  * The rule drawn, as Mermaid's own text: every question, what each can get, and every answer. Given what was found of a slice, the way it went and its answer are
- * marked; null, the rule alone. **Drawn from the same table the rule is worked out by,** so the drawing can't say otherwise.
+ * marked; null, the rule alone. **Drawn from the same table the rule is worked out by,** so the drawing can't say otherwise. How it's written (cl-vk7/687):
+ *
+ * - **A question's node is named by its `asked`:** `is-it-a-purpose{"Is it a purpose subslice?"}`. An answer's by its `is`, with `-more-since` after it where that's its `whole`: `landed-on-main-more-since(["landed on main, more since"])`.
+ *   "All there" and "not known" are one answer here. What a box says is the builder's.
+ * - **An arrow is one line,** with what it gets in this contract's own words, and a comma and a space between those that go the same way: `where-is-open-work -->|"nothing-yet, own-work"| being-built`.
+ * - **The way is the last line,** the questions in the order asked and then the answer, with a `classDef way` line before it: `class is-it-a-purpose,what-is-said,dropped way`. Given null, neither is there.
+ * - **`docs/dalbo/slice-lifecycle.md` has `landingDrawn(null)` whole,** in a `mermaid` block, and a test compares the two as they are.
  */
 export type LandingDrawn = (found: LandingFound | null) => ShownWords;
 
@@ -117,7 +123,7 @@ export type BranchAt = Inferred<typeof branchAtSchema>;
  *
  * - which branches there are, once: `git for-each-ref --format=%(refname:lstrip=2) refs/heads`
  * - which are all on a line, once a line: `git for-each-ref --merged=refs/heads/<line> --format=%(refname:lstrip=2) refs/heads`
- * - which plans are on it, once a line: `git ls-tree -r --name-only refs/heads/<line> -- <plan> …`
+ * - which plans are on it, once a line: `git ls-tree -r --full-tree --name-only refs/heads/<line> -- <plan> …`, since without `--full-tree` it answers by the folder it's run in (cl-vk7/684)
  *
  * `refs/heads/` whole and `lstrip=2`, since git takes a tag of the same name first. A line that isn't there is known from the first, so the other two are never asked of it.
  */
