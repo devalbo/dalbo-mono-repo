@@ -80,13 +80,14 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Verification record
 
-| Step                | Commit                             | Verified by         | Came back                                                             |
-| ------------------- | ---------------------------------- | ------------------- | --------------------------------------------------------------------- |
-| 1, the JSON store's | `fb29987a`                         | cl-rp1, its builder | the static checks and its unit tests passed                           |
-| 1, SQLite's         | `dadeb59b`                         | cl-rp1              | the same, 180 tests                                                   |
-| 1, Evolu's          | `d975a3a0`                         | cl-rp1              | the same, 95 tests                                                    |
-| 1, two moves        | `1bb4b775`                         | cl-rp1              | by the whole check, at `847aae66`                                     |
-| 2, the laying out   | `dc06c933`, `8b043087`, `847aae66` | cl-rp1              | `same-tests.mjs`: 207 tests, 0 not the same; then `pnpm check` passed |
+| Step                                            | Commit                             | Verified by         | Came back                                                                                          |
+| ----------------------------------------------- | ---------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
+| 1, the JSON store's                             | `fb29987a`                         | cl-rp1, its builder | the static checks and its unit tests passed                                                        |
+| 1, SQLite's                                     | `dadeb59b`                         | cl-rp1              | the same, 180 tests                                                                                |
+| 1, Evolu's                                      | `d975a3a0`                         | cl-rp1              | the same, 95 tests                                                                                 |
+| 1, two moves                                    | `1bb4b775`                         | cl-rp1              | by the whole check, at `847aae66`                                                                  |
+| 2, the laying out                               | `dc06c933`, `8b043087`, `847aae66` | cl-rp1              | `same-tests.mjs`: 207 tests, 0 not the same; then `pnpm check` passed                              |
+| `main` with slices 055e, 023c1, 059 and 055f in | `da2fe58e`                         | cl-rp1              | the static checks and the three stores' 609 unit tests passed, coverage at 100%; not a whole check |
 
 ## What went differently from the plan, and why
 
@@ -96,6 +97,8 @@ This is one. A builder, and a reviewer who isn't the builder.
 - **Evolu's tests each start the relay they need, and stop it as they end.** One was started for the whole file, by hooks at its top. The file takes no longer: 3.0 s, and 3.4 s before, run side by side. The relay's own lines are printed for each test that has one now, not once a file.
 - **A store's file, or folder, is made by a function each test calls,** in `helpers/madeFile.ts` (SQLite's), `helpers/evoluFolder.ts` and `helpers/oneSlice.ts` (Evolu's), where a `beforeEach` set a variable. What the stores both have is cleaned the same way in each.
 - **Files were split, for their length or for what they take in:** the JSON store's `pages/pagesShared`, `pages/pagesWritten` and `jsonStoreRead`; SQLite's `unwritable` (a folder now) and `sqliteStore` (its `allOrNone`), the lock file's test moved to `nodeLock`; Evolu's `evoluStore` (its `relaySilent`) and `ownFolder` (its `rewritten` and `overSize`), what's about its folder in `ownFolder/`.
+- **Five `describe`s were split in the laying out's commits,** `1bb4b775` to `847aae66`, beside the comments and blank lines (cl-rv1/837). No test's title or body changed by it.
+- **`main` was merged in after the review, with five test files to decide:** this slice's form is kept in each, with slice-023c1's new places to import from. `pagesShared.test.ts` stays split in three. `prefer-template` has come to none, so it's an error now, in `atNone.ts`.
 - **`describe`s were split too,** so `tests:kept` will call those tests gone and added (item 334). No title changed.
 - **Two refusals that passed on any throw now name it:** a time given to Evolu, `z.ZodError`, and the JSON store's undo that's stopped, by its words.
 
@@ -111,4 +114,5 @@ This is one. A builder, and a reviewer who isn't the builder.
 - **2026-12-27 (UTC):** added to dalbo.
 - **2026-12-27 (UTC):** approved by devalbo, "yes".
 - **2026-12-28 (UTC):** started, built, and handed off.
-- **Next:** its review, by cl-rv1.
+- **2026-12-28 (UTC):** signed off by cl-rv1 at `82ba27b3` (837), then `main` merged in.
+- **Next:** cl-rv1 reads what was decided by hand in the merge.
