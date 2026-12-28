@@ -2,7 +2,6 @@ import { globSync, readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, join } from "node:path";
 import {
-  COLLECTIONS_TO_CLEAR,
   type FolderPath,
   folderPathSchema,
   limitOverrides,
@@ -11,14 +10,14 @@ import {
   PACKAGE_RULES,
   packageFolderSchema,
   type PackageLimits,
-  PARAMETERS_TO_CLEAR,
   READONLY_COLLECTIONS,
   READONLY_PARAMETERS,
+  SECTIONS_TO_CLEAR,
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
 import { AT_NONE_OVERRIDES, AT_NONE_PLUGINS } from "./packages/lint/src/lintCounts/dailyLint.ts";
 import { kindWithFolderSchema } from "./packages/vitest-preset/src/tags/kinds.contract.ts";
-import { defineConfig, type DummyRuleMap, type OxlintOverride } from "oxlint";
+import { defineConfig, type DummyRuleMap } from "oxlint";
 
 /**
  * The repo's lint (slice-017, Design 2): what .oxlintrc.json held until then, word for word, with
@@ -71,6 +70,11 @@ const FENCES = {
     group: ["node:sqlite"],
     message:
       "dalbo opens SQLite one way: only dalbo-store-sqlite's src/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1), and dalbo-shared-dalbo-folder's src/node/sqlite.ts for the computer's record (slice-031h2)",
+  },
+  store: {
+    group: ["dalbo-store-sqlite"],
+    message:
+      "dalbo asks a store by dalbo-store-interface: only its src/adapters says which store it is (slice-062a)",
   },
   evolu: {
     group: ["@evolu/*", "@evolu/*/**"],
@@ -233,20 +237,19 @@ export default defineConfig({
     },
     {
       files: ["packages/dalbo/src/**/*.ts", "packages/dalbo/bin/**/*.ts"],
-      rules: { ...refusing("sqlite", "evolu", "v1"), ...NO_EVOLU_TIMES },
+      rules: { ...refusing("sqlite", "store", "evolu", "v1"), ...NO_EVOLU_TIMES },
     },
-    { files: ["packages/dalbo/src/facts/**/*.ts"], rules: refusing("evolu", "node", "v1") },
+    { files: ["packages/dalbo/src/adapters/**/*.ts"], rules: refusing("sqlite", "evolu", "v1") },
+    {
+      files: ["packages/dalbo/src/facts/**/*.ts"],
+      rules: refusing("evolu", "node", "store", "v1"),
+    },
     // Node's stores: each that uses it, by name.
     {
-      files: [
-        "packages/dalbo/src/facts/layout/backup.ts",
-        "packages/dalbo/src/facts/layout/bringUp.ts",
-        "packages/dalbo/src/facts/layout/look.ts",
-        "packages/dalbo/src/facts/layout/make.ts",
-        "packages/dalbo/src/facts/layout/migrations.ts",
-        "packages/dalbo/src/facts/layout/rebuild.ts",
-      ],
-      rules: refusing("sqlite", "evolu", "v1"),
+      files: ["backup", "bringUp", "look", "make", "rebuild"].map(
+        (name) => `packages/dalbo/src/facts/layout/${name}.ts`,
+      ),
+      rules: refusing("sqlite", "store", "evolu", "v1"),
     },
     // Evolu's store, the one that reads Evolu's own times: free of Node but for the four that use it, by name.
     { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing("node", "v1") },
@@ -257,18 +260,21 @@ export default defineConfig({
       rules: refusing("sqlite", "v1"),
     },
     // The migration's classifier and review are pure; Node stays in readOld.ts, its one reader of a store (slice-003a2a).
-    { files: ["packages/dalbo/src/facts/migrating/*.ts"], rules: refusing("evolu", "node") },
+    {
+      files: ["packages/dalbo/src/facts/migrating/*.ts"],
+      rules: refusing("evolu", "node", "store"),
+    },
     {
       files: ["packages/dalbo/src/facts/migrating/readOld.ts"],
-      rules: refusing("sqlite", "evolu"),
+      rules: refusing("sqlite", "store", "evolu"),
     },
-    // SQLite's store: free of Node but for the two that name files, and the one that opens SQLite.
+    // SQLite's store: free of Node but for the two that name files, those that look after one, and the one that opens SQLite.
     {
       files: ["packages/store-sqlite/src/**/*.ts"],
       rules: { ...refusing("node", "evolu", "v1"), ...NO_EVOLU_TIMES },
     },
     {
-      files: ["packages/store-sqlite/src/sqliteStore.ts", "packages/store-sqlite/src/nodeLock.ts"],
+      files: ["packages/store-sqlite/src/{sqliteStore,nodeLock,keeping/*}.ts"],
       rules: refusing("sqlite", "evolu", "v1"),
     },
     { files: ["packages/store-sqlite/src/sqliteFile.ts"], rules: refusing("evolu", "v1") },
@@ -280,14 +286,6 @@ export default defineConfig({
     ...testsIn("packages/dalbo/tests", "dalbosTests"),
     ...testsIn("packages/store-tests/tests"),
     ...limitOverrides(workspacePackages(folderPathSchema.parse(import.meta.dirname))),
-    // One block a section, so taking one out is one fewer switched off (slice-040a, Design 2).
-    ...PARAMETERS_TO_CLEAR.map((section): OxlintOverride => ({
-      files: [`${section}/**`],
-      rules: { "typescript/prefer-readonly-parameter-types": "off" },
-    })),
-    ...COLLECTIONS_TO_CLEAR.map((section): OxlintOverride => ({
-      files: [`${section}/**`],
-      rules: { "typescript/no-restricted-types": "off" },
-    })),
+    ...SECTIONS_TO_CLEAR,
   ],
 });

@@ -1,3 +1,4 @@
+import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
@@ -9,12 +10,17 @@ import {
   type FilePath,
   STORE_FILES,
   storeFolderSchema,
+  type StoreType,
   TEN_SECONDS,
 } from "dalbo-facts";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluReader } from "dalbo-store-evolu";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
+import {
+  DALBO_SQLITE,
+  openSqliteStore,
+  sqliteFileSchema,
+  knownMigrations,
+} from "dalbo-store-sqlite";
 import { lookAt } from "#src/facts/layout/look.ts";
-import { knownMigrations } from "#src/facts/layout/migrations.ts";
 import { judge } from "#src/facts/layout/version.ts";
 
 /**
@@ -27,8 +33,8 @@ const KNOWN = knownMigrations(DALBO_SQLITE.migrations);
 /** The stores the folder's config names, by type, and whether each is current: opening one that isn't would change it. */
 export const configuredIn = async (
   store: FilePath,
-): Promise<{ readonly types: readonly string[]; readonly current: boolean }> => {
-  const seen = await lookAt(storeFolderSchema.parse(store), TEN_SECONDS, NODE_TIMING);
+): Promise<{ readonly types: readonly StoreType[]; readonly current: boolean }> => {
+  const seen = await lookAt(storeFolderSchema.parse(store), keptIn);
   if (seen.config.is !== "read") return { types: [], current: false };
   const entries = seen.config.config.stores.filter(({ type }) => type !== "parity");
   const ids = entries.map(({ id }) => id);

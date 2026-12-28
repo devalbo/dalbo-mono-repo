@@ -2,7 +2,7 @@ import { shownWords } from "dalbo-brands";
 import { storeFolderSchema } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import { NO_VERSION } from "#src/recording/conditions.ts";
-import { storeProblemSchema } from "#src/recording/trouble/trouble.contract.ts";
+import { storeProblemSchema } from "dalbo-store-interface";
 import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
 import { watching } from "#src/recording/trouble/watch/watching.ts";
 import { fakeContext, path } from "#tests/helpers/fakeContext.ts";

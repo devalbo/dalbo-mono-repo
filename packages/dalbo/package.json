@@ -26,6 +26,7 @@
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
     "dalbo-store-evolu": "workspace:*",
+    "dalbo-store-interface": "workspace:*",
     "dalbo-store-json": "workspace:*",
     "dalbo-store-sqlite": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",

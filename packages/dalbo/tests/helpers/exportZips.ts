@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { csvRowOf, exportFacts } from "#src/commands/store/export.ts";
 import { csvOf } from "#src/facts/export/csv.ts";
 import { OLD_FACTS } from "#src/facts/migrating/rewrite.ts";
@@ -11,11 +12,10 @@ import {
 } from "dalbo-facts";
 import { manifestFileOf } from "#src/facts/export/manifest.ts";
 import { filesOf, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
-import type { Migration } from "#src/facts/layout/config.ts";
+import type { Migration } from "dalbo-store-interface";
 import { path, seedBoth } from "./fakeContext.ts";
 import { FAKE_REPO } from "./fakeLayout.ts";
 import { IN_REPO, READ, workspace } from "./sliceCommands.ts";
-import { VERSION_1 } from "./storeConfigs.ts";
 
 /**
  * Zips as `facts export` writes them, for the tests of `facts import` (slice-003a2d): one exported

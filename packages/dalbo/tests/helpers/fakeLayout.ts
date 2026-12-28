@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { lockedBySomebody, timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 import {
   agentSchema,
@@ -18,13 +19,14 @@ import {
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import { type Answer, answerSchema, type Ask, type Facts } from "#src/adapters/ports.ts";
-import type { Migration, StoreConfig } from "#src/facts/layout/config.ts";
+import type { Migration } from "dalbo-store-interface";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { Kept } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
 import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
-import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
+import { SET_UP } from "./storeConfigs.ts";
 import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
 import {
   type FakeRebuild,

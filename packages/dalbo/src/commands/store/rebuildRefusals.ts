@@ -1,13 +1,15 @@
 import type { StoreUnreadable } from "dalbo-store-json";
-import { isForEveryCommand } from "dalbo-store-sqlite";
+import { isForEveryCommand } from "dalbo-store-interface";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "#src/adapters/ports.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
-import type { StoreConfig, MigrationName } from "#src/facts/layout/config.ts";
-import type { GivenHash, RebuiltStore, Steps } from "#src/facts/migrating/steps.ts";
+import type { MigrationName } from "dalbo-store-interface";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
+import type { GivenHash, RebuiltStore, ReviewHash, Steps } from "#src/facts/migrating/steps.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { closedAfter } from "./refusals.ts";
-import { whyOf, type StoreFolder } from "dalbo-facts";
+import { type FactId, type FilePath, whyOf, type StoreFolder } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import type { Differing } from "./rebuildZips.ts";
 import { suggested } from "#src/catalog/said.ts";
@@ -18,18 +20,22 @@ import { suggested } from "#src/catalog/said.ts";
  */
 
 /** The second run's command for `store`, as a person runs it. */
-export const reviewedCommand = (store: RebuiltStore, hash: string, asMe: string): string =>
-  `DALBO_STORE=${store} ${suggested("facts migrate", [["reviewed", hash]], asMe)}`;
+export const reviewedCommand = (
+  store: RebuiltStore,
+  hash: ReviewHash,
+  asMe: ShownWords,
+): ShownWords =>
+  shownWords(`DALBO_STORE=${store} ${suggested("facts migrate", [["reviewed", hash]], asMe)}`);
 
 /** The first run's command. */
-const reviewCommand = (asMe: string) => commandLine(suggested("facts migrate", [], asMe));
+const reviewCommand = (asMe: ShownWords) => commandLine(suggested("facts migrate", [], asMe));
 
 /** Between a store's two moves: every command refused until its second run is run again (M4). */
 export const partway = (
   folder: StoreFolder,
   { store }: NonNullable<Steps["moving"]>,
   steps: Steps,
-  asMe: string,
+  asMe: ShownWords,
 ): CommandResult<never> =>
   failed(
     "STORE_PARTWAY",
@@ -40,7 +46,7 @@ export const partway = (
 export const partwayIn = async (
   ctx: Context,
   folder: StoreFolder,
-  asMe: string,
+  asMe: ShownWords,
 ): Promise<CommandResult<null>> => {
   const steps = await ctx.facts.rebuilding(folder).steps();
   return steps?.moving === null || steps === null
@@ -52,7 +58,7 @@ export const partwayIn = async (
 export const halfDone = (
   steps: Steps,
   [done]: Steps["rebuilt"],
-  asMe: string,
+  asMe: ShownWords,
 ): CommandResult<never> => {
   const others = steps.stores.filter((store) => store !== done?.store);
   return failed(
@@ -66,15 +72,21 @@ export const storesDiffer = (
   [first, second]: readonly RebuiltStore[],
   { onlyFirst, onlySecond }: Differing,
   at: MigrationName | undefined,
-  asMe: string,
+  asMe: ShownWords,
 ): CommandResult<never> =>
   failed(
     "MIGRATE_STORES_DIFFER",
     message`${String(first)} and ${String(second)} don't hold the same rows: ${String(onlyFirst)} only in ${String(first)}, ${String(onlySecond)} only in ${String(second)}${lineBreak()}bring them level with the dalbo that wrote them, at ${String(at)}: ${commandLine(suggested("facts copy", [], asMe))}`,
   );
 
+/** A row the classifier can't make, and why. */
+interface RowRefused {
+  readonly id: FactId;
+  readonly why: ShownWords;
+}
+
 /** A row the classifier can't make: nothing is made, so no store's `keep` refuses one partway. */
-export const rowInvalid = (id: string, why: string): CommandResult<never> =>
+export const rowInvalid = ({ id, why }: RowRefused): CommandResult<never> =>
   failed(
     "MIGRATE_ROW_INVALID",
     message`${id} can't be migrated: ${why}${lineBreak()}nothing was changed: the store can't be rebuilt while it holds the row`,
@@ -88,7 +100,7 @@ export const jsonRowInvalid = ({ log, line, why }: StoreUnreadable): CommandResu
   );
 
 /** `--reviewed` with no first run. */
-export const notStarted = (folder: StoreFolder, asMe: string): CommandResult<never> =>
+export const notStarted = (folder: StoreFolder, asMe: ShownWords): CommandResult<never> =>
   failed(
     "MIGRATE_NOT_STARTED",
     message`there's nothing reviewed to build from in ${value(folder)}${lineBreak()}make the review first: ${reviewCommand(asMe)}`,
@@ -96,10 +108,10 @@ export const notStarted = (folder: StoreFolder, asMe: string): CommandResult<nev
 
 /** A hash that isn't `new.zip`'s: only what was read is built. */
 export const notReviewed = (
-  given: string,
+  given: GivenHash,
   folder: StoreFolder,
   steps: Steps,
-  review: string,
+  review: FilePath,
 ): CommandResult<never> =>
   failed(
     "MIGRATE_NOT_REVIEWED",
@@ -109,16 +121,19 @@ export const notReviewed = (
 /** The store isn't `old.zip`'s any more: what's built would lose what was written since. */
 export const storeChanged = (
   store: RebuiltStore,
-  rows: number,
+  { onlyFirst, onlySecond }: Differing,
   steps: Steps,
-  asMe: string,
+  asMe: ShownWords,
 ): CommandResult<never> => {
   const [other] = steps.rebuilt;
   return failed(
     "MIGRATE_STORE_CHANGED",
-    message`${store} was written to since the review made at ${steps.madeAt}: ${String(rows)} rows${lineBreak()}${other === undefined ? message`make the review again: ${reviewCommand(asMe)}` : message`${other.store} is rebuilt already: put its backup back, ${value(other.aside)}, then make the review again`}`,
+    message`${store} was written to since the review made at ${steps.madeAt}: ${String(onlyFirst + onlySecond)} rows${lineBreak()}${other === undefined ? message`make the review again: ${reviewCommand(asMe)}` : message`${other.store} is rebuilt already: put its backup back, ${value(other.aside)}, then make the review again`}`,
   );
 };
+
+/** A step of the migration, as a refusal names it: its own words, or a store's. */
+type MigrateStep = "backing up" | "the config" | "the JSON store's logs" | ShownWords;
 
 /**
  * A step of the migration failed, named, with the backup that holds the store as it was. A lock held
@@ -126,7 +141,7 @@ export const storeChanged = (
  * the backup this one leaves (slice-033, C7).
  */
 export const migrateFailed = (
-  step: string,
+  step: MigrateStep,
   error: unknown,
   backup: BackupPath | null,
 ): CommandResult<never> => {
@@ -149,7 +164,7 @@ export const migrateFailed = (
  */
 export const oneAtATime = (
   config: StoreConfig,
-  asMe: string,
+  asMe: ShownWords,
   hash: GivenHash | null,
 ): CommandResult<never> => {
   const reviewed = hash === null ? [] : [["reviewed", hash] as const];

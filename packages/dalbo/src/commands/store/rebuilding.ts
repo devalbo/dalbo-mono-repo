@@ -3,7 +3,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Context } from "#src/adapters/ports.ts";
 import { checkedZip } from "#src/facts/export/manifest.ts";
 import type { ZipName } from "#src/facts/export/zip.ts";
-import type { Timestamp } from "dalbo-facts";
+import { filePathSchema, type Timestamp } from "dalbo-facts";
 import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
 import type { Importing } from "#src/facts/layout/make.ts";
 import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
@@ -98,8 +98,8 @@ const unchanged = async (
   const rows = await run.ctx.facts.readOld(run.where.folder, run.entry.type);
   const now = await oldZipOf(rows, repo, versionsOf(run.ctx).old);
   if (sameBytes(now, oldZip)) return succeeded(null);
-  const { onlyFirst, onlySecond } = differingOf(zipFilesOf(now), zipFilesOf(oldZip));
-  return storeChanged(run.entry.type, onlyFirst + onlySecond, run.steps, run.where.asMe);
+  const apart = differingOf(zipFilesOf(now), zipFilesOf(oldZip));
+  return storeChanged(run.entry.type, apart, run.steps, run.where.asMe);
 };
 
 /** `new.zip` refused: it isn't as the first run wrote it. */
@@ -184,7 +184,12 @@ export const rebuild = async (
   if (steps === null || zips === null) return notStarted(where.folder, where.asMe);
   const reviewed = await reviewHashOf(zips.newZip);
   if (hash !== givenHashSchema.parse(reviewed))
-    return notReviewed(hash, where.folder, steps, `${rebuilding.at}/review.md`);
+    return notReviewed(
+      hash,
+      where.folder,
+      steps,
+      filePathSchema.parse(`${rebuilding.at}/review.md`),
+    );
   const run = { ctx, ...given, broughtUp, rebuilding, steps, hash: reviewed };
   if (steps.moving !== null) return finishing(run, steps.moving);
   const unreleased = await unreleasedOn(ctx, where.folder, where.repo);

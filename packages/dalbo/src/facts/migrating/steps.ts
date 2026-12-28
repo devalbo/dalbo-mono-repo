@@ -8,7 +8,7 @@ import {
   type DatabaseStore,
   databaseStoreSchema,
 } from "dalbo-facts";
-import { migrationNameSchema } from "#src/facts/layout/config.ts";
+import { migrationNameSchema } from "dalbo-store-interface";
 
 /**
  * Where a rebuild stands (slice-003a2a, implementation 5): `steps.json` in `dalbo-store-migrating/`,

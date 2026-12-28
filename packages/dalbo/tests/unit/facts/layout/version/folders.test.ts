@@ -1,7 +1,8 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { type ConfigRead, readConfig } from "#src/facts/layout/configRead.ts";
 import { judge, type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
-import { rawConfigOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { rawConfigOf } from "#tests/helpers/storeConfigs.ts";
 import {
   claiming,
   configAs,

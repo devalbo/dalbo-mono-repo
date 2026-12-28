@@ -9,7 +9,8 @@ import {
   type StoreType,
   type DatabaseStore,
 } from "dalbo-facts";
-import { type Migration, type StoreConfig, migrationSchema, storeConfigSchema } from "./config.ts";
+import { type Migration, migrationSchema } from "dalbo-store-interface";
+import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { StoreSeen } from "./version.ts";
 import type { JsonRoot } from "dalbo-store-json";
 

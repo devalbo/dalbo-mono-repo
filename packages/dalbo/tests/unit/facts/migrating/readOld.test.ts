@@ -1,15 +1,22 @@
+import { keptIn } from "#tests/helpers/sqlite/kept.ts";
+import { v1SqliteOf } from "#tests/helpers/older/v1SqliteTables.ts";
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, wsAt } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { evoluFolderSchema } from "dalbo-store-evolu";
-import { relayAddressSchema, agentSchema, STORE_FILES, TEN_SECONDS } from "dalbo-facts";
+import {
+  relayAddressSchema,
+  agentSchema,
+  storeFolderSchema,
+  STORE_FILES,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
 import { readOldEvolu, readOldSqlite } from "#src/facts/migrating/readOld.ts";
-import { v1SqliteOf } from "#src/facts/v1/stores.ts";
 import { snapshotOf } from "#tests/helpers/rebuilt.ts";
-import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
 import { makeVersionOne, VERSION_1_FACTS } from "#tests/helpers/older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -36,11 +43,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     const before = await snapshotOf(store);
 
     // Act
-    const old = await readOldSqlite(
-      sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
-      TEN_SECONDS,
-      NODE_TIMING,
-    );
+    const old = await readOldSqlite(storeFolderSchema.parse(store), keptIn);
 
     // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
@@ -68,7 +71,7 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     try {
       await writer.write([v1SliceFact({ slice: "slice-003", name: "third" })]);
       expect(existsSync(`${file}-wal`)).toBe(true);
-      expect((await readOldSqlite(file, TEN_SECONDS, NODE_TIMING)).slice).toHaveLength(3);
+      expect((await readOldSqlite(storeFolderSchema.parse(store), keptIn)).slice).toHaveLength(3);
     } finally {
       await writer[Symbol.asyncDispose]();
     }
@@ -80,11 +83,7 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     await makeVersionOne(store, "sqlite", NO_RELAY, VERSION_1.length - 4, VERSION_1_FACTS);
 
     // Act
-    const old = await readOldSqlite(
-      sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
-      TEN_SECONDS,
-      NODE_TIMING,
-    );
+    const old = await readOldSqlite(storeFolderSchema.parse(store), keptIn);
 
     // Assert
     expect([old.slice.length, old.sliceUpdate, old.sliceStarted]).toEqual([2, [], []]);

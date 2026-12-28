@@ -14,8 +14,7 @@ export { failing, folderPathSchema, passing, repoPathSchema, unable } from "./re
 export type { CheckReport, FolderPath, RepoPath } from "./report.ts";
 export type { PackageLimits } from "#src/lint/limitRules.ts";
 export {
-  COLLECTIONS_TO_CLEAR,
-  PARAMETERS_TO_CLEAR,
   READONLY_COLLECTIONS,
   READONLY_PARAMETERS,
+  SECTIONS_TO_CLEAR,
 } from "#src/lint/readonlyTypes.ts";

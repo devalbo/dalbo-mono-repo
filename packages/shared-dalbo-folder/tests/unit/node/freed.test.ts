@@ -1,9 +1,10 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { lifeInFiles } from "#src/node/life.ts";
 import { placesIn } from "#src/node/places.ts";
+import { momentSchema } from "#src/sharedRecord.contract.ts";
 import { aFolder, newId } from "#tests/helpers/lifeFolder.ts";
 import { aHome, byHand, change, homeWithOne, opened } from "#tests/helpers/recordOnDisk.ts";
 
@@ -69,5 +70,48 @@ describe("the file of a process that isn't one of ours", () => {
 
     // Assert
     expect(existsSync(join(running, `${id}.999999`))).toBe(true);
+  });
+});
+
+const AT = momentSchema.parse("2026-12-28T00:00:00.000Z");
+
+/** `process.kill` as it answers for one that's there when it's looked for, and refuses the kill by `code`. */
+const refusingTheKill = (code: ShownWords) => {
+  const kill = vi.spyOn(process, "kill").mockImplementation((_pid, signal) => {
+    if (signal === "SIGKILL") throw Object.assign(new Error(code), { code });
+    return true;
+  });
+  onTestFinished(() => {
+    kill.mockRestore();
+  });
+};
+
+describe("a process that's to be ended", () => {
+  it("is ended where it went between the look and the kill", () => {
+    // Arrange
+    const { life } = aFolder();
+    refusingTheKill(shownWords("ESRCH"));
+
+    // Act
+    const ending = () => {
+      life.end({ id: newId(), pid: 999_999, keptAt: AT });
+    };
+
+    // Assert
+    expect(ending).not.toThrow();
+  });
+
+  it("is thrown where we may not end it", () => {
+    // Arrange
+    const { life } = aFolder();
+    refusingTheKill(shownWords("EPERM"));
+
+    // Act
+    const ending = () => {
+      life.end({ id: newId(), pid: 999_999, keptAt: AT });
+    };
+
+    // Assert
+    expect(ending).toThrow("EPERM");
   });
 });

@@ -1,7 +1,8 @@
 import type { Agent, FactId, JSONL_FS, StoreFolder } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { BackupPath, Backups } from "#src/facts/layout/backup.ts";
-import type { MigrationName, StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
+import type { MigrationName } from "dalbo-store-interface";
+import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";

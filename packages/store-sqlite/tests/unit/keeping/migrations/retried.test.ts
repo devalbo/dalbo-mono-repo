@@ -1,20 +1,13 @@
+import { retried } from "#src/keeping/tried.ts";
 import { type StoreFolder, StoreLocked, storeFolderSchema } from "dalbo-facts";
-import {
-  lockedBySomebody,
-  scratchFolder,
-  steppedClock,
-  timedBy,
-  toldBy,
-  waitOf,
-} from "dalbo-facts/shared-test";
-import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { lockedBySomebody, steppedClock, timedBy, toldBy, waitOf } from "dalbo-facts/shared-test";
+import { LISTS } from "#tests/helpers/listed.ts";
+import { fileIn, unmadeFile } from "#tests/helpers/madeFile.ts";
 import { describe, expect, it, vi } from "vitest";
-import { retried } from "#src/facts/layout/migrations.ts";
-import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
 
 /** A read of a store's migrations tried again while it's busy, and for how long (F2; slice-033a). */
 
-const FOUR = VERSION_1.slice(0, 4);
+const FOUR = LISTS.four;
 
 /** Thrown where something not an Error is, which some libraries throw. */
 class NotAnError {
@@ -32,7 +25,7 @@ const sqliteError = (errcode: Errcode, message: Error["message"]): Error =>
 const FOLDER: StoreFolder = storeFolderSchema.parse("/stores/a");
 
 /** The file a stubbed read is of. */
-const HELD = sqliteIn(FOLDER);
+const HELD = fileIn(FOLDER);
 
 /** Throws `error`, an Error or not: by a signal, which throws whatever it was given. */
 const throwing = (error: Error | NotAnError) => () => {
@@ -55,7 +48,10 @@ describe("what's tried again, and for how long (F2)", () => {
         .fn<Read>(() => FOUR)
         .mockImplementationOnce(throwing(sqliteError(errcode, "for a moment")))
         .mockReturnValueOnce(null);
-      const ended = await retried(HELD, once, waitOf(1000), timedBy(steppedClock()));
+      const ended = await retried(HELD, once, {
+        lockWait: waitOf(1000),
+        timing: timedBy(steppedClock()),
+      });
       expect(ended).toStrictEqual({ migrations: FOUR });
       expect(once).toHaveBeenCalledTimes(3);
     }
@@ -69,7 +65,7 @@ describe("what's said once the wait is out (F2)", () => {
     const clock = steppedClock();
 
     // Act
-    const shut = await retried(HELD, cantOpen, waitOf(20), timedBy(clock));
+    const shut = await retried(HELD, cantOpen, { lockWait: waitOf(20), timing: timedBy(clock) });
 
     // Assert
     expect(shut).toStrictEqual({
@@ -79,7 +75,10 @@ describe("what's said once the wait is out (F2)", () => {
     expect(clock.slept).toStrictEqual(Array.from({ length: 10 }, () => 2));
 
     // Act
-    const moving = await retried(HELD, () => null, waitOf(20), timedBy(steppedClock()));
+    const moving = await retried(HELD, () => null, {
+      lockWait: waitOf(20),
+      timing: timedBy(steppedClock()),
+    });
 
     // Assert
     expect(moving).toStrictEqual({
@@ -96,7 +95,7 @@ describe("what's said once the wait is out (F2)", () => {
     for (const errcode of codes) {
       const busy = throwing(sqliteError(errcode, "database is locked"));
       const refusal = lockedBySomebody(FOLDER, waitOf(20).ms(), "sqlite");
-      const ending = retried(HELD, busy, waitOf(20), timedBy(steppedClock()));
+      const ending = retried(HELD, busy, { lockWait: waitOf(20), timing: timedBy(steppedClock()) });
       await expect(ending).rejects.toThrow(refusal);
     }
   });
@@ -108,7 +107,10 @@ describe("what isn't tried again (F2)", () => {
     const once = vi.fn<Read>(throwing(sqliteError(11, "database disk image is malformed")));
 
     // Act
-    const malformed = await retried(HELD, once, waitOf(1000), timedBy(steppedClock()));
+    const malformed = await retried(HELD, once, {
+      lockWait: waitOf(1000),
+      timing: timedBy(steppedClock()),
+    });
 
     // Assert
     expect(malformed).toStrictEqual({
@@ -132,7 +134,10 @@ describe("what isn't tried again (F2)", () => {
       { error: new NotAnError(), unreadable: "not an error", problem: unnumbered },
       { error: wordless, unreadable: "no words given", problem: unnumbered },
     ]) {
-      const ended = await retried(HELD, throwing(error), waitOf(1000), timedBy(steppedClock()));
+      const ended = await retried(HELD, throwing(error), {
+        lockWait: waitOf(1000),
+        timing: timedBy(steppedClock()),
+      });
       expect(ended).toStrictEqual({ unreadable, problem });
     }
   });
@@ -147,8 +152,8 @@ const looking = (tries: Parameters<typeof waitOf>[0], waitMs: Parameters<typeof 
   const once = vi.fn<Read>(() => []);
   for (const busy of Array.from({ length: tries }, () => sqliteError(5, "database is locked")))
     once.mockImplementationOnce(throwing(busy));
-  const file = sqliteIn(scratchFolder().folder);
-  return { ending: retried(file, once, waitOf(waitMs), timing), told };
+  const file = unmadeFile();
+  return { ending: retried(file, once, { lockWait: waitOf(waitMs), timing }), told };
 };
 
 describe("a look at the migrations, told once as it ends", () => {
