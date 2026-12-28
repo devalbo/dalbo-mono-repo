@@ -109,12 +109,11 @@ describe("a package's contract", () => {
       sums,
     });
   const whatOf = (now: object, ...before: readonly object[]) =>
-    packageChanges(
-      [name],
-      () => [],
-      kept(now).sums,
-      before.map((sums) => kept(sums)),
-    )[0]?.what;
+    packageChanges([name], {
+      usedBy: () => [],
+      now: kept(now).sums,
+      runs: before.map((sums) => kept(sums)),
+    })[0]?.what;
 
   it("has changed where there's none, and there was none", () => {
     // Act, Assert

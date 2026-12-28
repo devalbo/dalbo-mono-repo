@@ -16,15 +16,17 @@ export interface Random {
   readonly below: (n: Whole) => Whole;
 }
 
+const STEP = 0x6d_2b_79_f5;
 /** mulberry32: small, fast, and the same everywhere for a seed. */
 export const seededRandom = (seed: Whole): Random => {
-  let state = seed >>> 0;
+  // The one number it goes on from, in 32 bits, so an addition past them wraps as mulberry32's does.
+  const state = Uint32Array.of(seed);
   const next = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    Atomics.add(state, 0, STEP);
+    const at = Atomics.load(state, 0);
+    const mixed = Math.imul(at ^ (at >>> 15), at | 1);
+    const again = mixed ^ (mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61));
+    return ((again ^ (again >>> 14)) >>> 0) / 2 ** 32;
   };
   return { below: (n) => Math.floor(next() * n) };
 };
@@ -41,10 +43,15 @@ export const firstSeed = (
   return Number(raw);
 };
 
+/** As many seeds as there are cases, from DALBO_SEED, or 1. */
+const seedsFor = (cases: Whole): readonly Whole[] => {
+  const first = firstSeed();
+  return Array.from({ length: cases }, (_, index) => first + index);
+};
+
 /** Runs `check` for `cases` seeds from DALBO_SEED, or 1; a failure says which seed. */
 export const generated = (cases: Whole, check: (random: Random) => void): void => {
-  const first = firstSeed();
-  for (let seed = first; seed < first + cases; seed += 1) {
+  for (const seed of seedsFor(cases)) {
     try {
       check(seededRandom(seed));
     } catch (error) {
@@ -60,8 +67,7 @@ export const generatedAsync = async (
   cases: Whole,
   check: (random: Random) => Promise<void>,
 ): Promise<void> => {
-  const first = firstSeed();
-  for (let seed = first; seed < first + cases; seed += 1) {
+  for (const seed of seedsFor(cases)) {
     try {
       await check(seededRandom(seed));
     } catch (error) {

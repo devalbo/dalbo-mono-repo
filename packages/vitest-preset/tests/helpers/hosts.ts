@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import type { z } from "zod";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
 import { RUN_HAS } from "#src/pool/loadedFor.ts";
-import type { Host } from "#src/pool/withWorkers.ts";
+import type { Host } from "#src/pool/host.ts";
 import type { checkWorkersSchema } from "#src/pool/workerPool.contract.ts";
 import { packageRootSchema } from "#src/preset.ts";
 

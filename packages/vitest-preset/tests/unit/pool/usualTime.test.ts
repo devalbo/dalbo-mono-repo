@@ -62,13 +62,19 @@ const ASKED = [
 describe("what a suite asks of a pool that lets it have 13", () => {
   it.each(ASKED)("is $what", ({ usual, files, asks }) => {
     // Act, Assert
-    expect(askedBy(usual, files, 13, RULES)).toEqual(asks);
+    expect(askedBy({ usual, files, most: 13 }, RULES)).toEqual(asks);
   });
 
   it("is never more than it's let have, its least neither", () => {
     // Act, Assert
-    expect(askedBy(7_800_000, 140, 3, RULES)).toMatchObject({ want: 3, least: 3 });
-    expect(askedBy(undefined, 34, 1, RULES)).toMatchObject({ want: 1, least: 1 });
+    expect(askedBy({ usual: 7_800_000, files: 140, most: 3 }, RULES)).toMatchObject({
+      want: 3,
+      least: 3,
+    });
+    expect(askedBy({ usual: undefined, files: 34, most: 1 }, RULES)).toMatchObject({
+      want: 1,
+      least: 1,
+    });
   });
 });
 

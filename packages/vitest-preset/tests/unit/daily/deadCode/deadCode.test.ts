@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { deadCodeOf } from "../../../../src/daily/deadCode/deadCode.ts";
+import { deadCodeOf, type KnipJson } from "../../../../src/daily/deadCode/deadCode.ts";
 
 /** What a daily keeps of knip's two reports (slice-023c). */
 
 const knipPackage = { name: "knip", version: "6.57.0" };
-const report = (...issues: readonly object[]) => ({ issues, suppressed: {} });
+const report = (...issues: readonly KnipJson[]) => ({ issues, suppressed: {} });
 const NONE = report();
 const words = { file: "src/words.ts", exports: [{ name: "plural", line: 3 }], types: [] };
 

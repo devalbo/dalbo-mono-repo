@@ -6,6 +6,7 @@ import {
   type ChangedPath,
   changedPathSchema,
   type FileText,
+  fileTextSchema,
   lineSchema,
 } from "./quick.contract.ts";
 
@@ -32,28 +33,37 @@ const linesAt = (at: Hunk["at"], come: Hunk["come"]): Lines =>
     : Array.from({ length: come }, (_none, index) => at + index)
   ).map((line) => lineSchema.parse(line));
 
-/** By file, from `git diff --unified=0`. A hunk's own lines are passed over by its counts, so one like a heading isn't taken for one. */
+/** Where a line leaves the reading: the file it's in, how many of a hunk's own lines are still to come, and the hunk it begins. */
+interface At {
+  readonly path: ChangedPath | null;
+  readonly within: Hunk["gone"];
+  readonly hunk: Hunk | null;
+}
+const START: At = { path: null, within: countSchema.parse(0), hunk: null };
+const pathNamedIn = (line: FileText) =>
+  changedPathSchema.safeParse(NAMED.exec(line)?.groups?.["path"]).data;
+/** A hunk's own lines are passed over by its counts, so one like a heading isn't taken for one. */
+const after = (at: At, line: FileText): At => {
+  if (at.within > 0 && /^[-+]/u.test(line))
+    return { ...at, within: countSchema.parse(at.within - 1), hunk: null };
+  if (STARTS.test(line)) return { ...at, path: null, hunk: null };
+  const path = pathNamedIn(line) ?? at.path;
+  const hunk = hunkSchema.safeParse(HUNK.exec(line)?.groups).data;
+  return hunk === undefined
+    ? { ...at, path, hunk: null }
+    : { path, within: countSchema.parse(hunk.gone + hunk.come), hunk };
+};
+
+/** By file, from `git diff --unified=0`. */
 const linesIn = (diff: FileText): ReadonlyMap<ChangedPath, Lines> => {
   const found = new Map<ChangedPath, Lines>();
-  let path: ChangedPath | null = null;
-  let within = 0;
-  for (const line of diff.split("\n")) {
-    if (within > 0 && /^[-+]/u.test(line)) {
-      within -= 1;
-    } else if (STARTS.test(line)) {
-      path = null;
-    } else {
-      path = changedPathSchema.safeParse(NAMED.exec(line)?.groups?.["path"]).data ?? path;
-      const hunk = hunkSchema.safeParse(HUNK.exec(line)?.groups).data;
-      if (hunk !== undefined) {
-        within = hunk.gone + hunk.come;
-        // A file taken away whole has no name after, and its lines aren't asked for.
-        if (path !== null) {
-          found.set(path, [...(found.get(path) ?? []), ...linesAt(hunk.at, hunk.come)]);
-        }
-      }
-    }
-  }
+  diff.split("\n").reduce((at, line) => {
+    const now = after(at, fileTextSchema.parse(line));
+    // A file taken away whole has no name after, and its lines aren't asked for.
+    if (now.hunk !== null && now.path !== null)
+      found.set(now.path, [...(found.get(now.path) ?? []), ...linesAt(now.hunk.at, now.hunk.come)]);
+    return now;
+  }, START);
   return found;
 };
 

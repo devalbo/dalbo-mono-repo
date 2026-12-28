@@ -4,11 +4,11 @@ import type { DeepReadonly, Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
-import { refusedByExit, refusingExpectedFailures } from "./expected/expectedFailures.ts";
-import { refusingWrittenOff } from "./expected/writtenOff.ts";
+import { refusedByExit, refusingExpectedFailures } from "#src/expected/expectedFailures.ts";
+import { refusingWrittenOff } from "#src/expected/writtenOff.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
 import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
-import { tagsOfPackage } from "./tags/ofRun.ts";
+import { tagsOfPackage } from "#src/tags/ofRun.ts";
 
 /**
  * Every package's Vitest settings, copied from bfg-mono-repo's preset (its src/preset.ts at
@@ -50,11 +50,11 @@ const ownKindSchema = kindWithFolderSchema.exclude(["unit"]);
 export type OwnKind = z.input<typeof ownKindSchema>;
 
 /** Each one's folder, by the kinds there are: a kind that's added has its own here, and is left out of the unit run. */
-export const ownFolderOf = (kind: OwnKind) => `tests/${kind}` as const;
+export const ownFolderOf = (kind: OwnKind): `tests/${OwnKind}` => `tests/${kind}`;
 export const OWN_FOLDERS = ownKindSchema.options.map((kind) => ownFolderOf(kind));
 
 /** How long a test or a hook may run, in milliseconds, as Vitest takes it: three times its default. */
-export const TEST_TIMEOUT_MS = 15_000;
+export const TEST_TIMEOUT_MS: NonNullable<TestUserConfig["testTimeout"]> = 15_000;
 
 /** The setup file every kind's run takes: each test file's temp folders removed at its end (A13). */
 export const TEMP_CLEANUP = fileURLToPath(new URL("inTests/tempCleanup.ts", import.meta.url));
@@ -69,7 +69,11 @@ export const PROGRAM_LIMIT_HELD = fileURLToPath(
  */
 export const setupFilesWith = (
   own: DeepReadonly<NonNullable<TestUserConfig["setupFiles"]>> = [],
-) => [TEMP_CLEANUP, PROGRAM_LIMIT_HELD, ...(typeof own === "string" ? [own] : own)];
+): Extract<TestUserConfig["setupFiles"], readonly (typeof TEMP_CLEANUP)[]> => [
+  TEMP_CLEANUP,
+  PROGRAM_LIMIT_HELD,
+  ...[own].flat(),
+];
 
 /** A run's reporters, `default` unless it names its own, and the two that refuse an expected failure and a test written off. */
 const reportersWith = ({ reporters: own = "default" }: TestUserConfig) => [

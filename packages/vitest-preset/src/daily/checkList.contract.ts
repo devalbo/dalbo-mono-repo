@@ -14,8 +14,10 @@ const EVERY: CheckRow["runs"] = ["check", "check:all", "quick"];
 // distinct set: the commands a row is run by, where MoonStartOf's are the two it can start.
 const FULL: CheckRow["runs"] = ["check", "check:all"];
 
+/** The rows as they're given, each name the very word it's written as: so a word that isn't in the list doesn't compile. */
+const listOf = <const Rows extends readonly CheckRow[]>(rows: Rows): Rows => rows;
 /** The list. Its order is the order the commands name them in. */
-export const CHECK_LIST = [
+export const CHECK_LIST = listOf([
   {
     name: "typecheck",
     for: "the types agree",
@@ -219,7 +221,7 @@ export const CHECK_LIST = [
     heldTo: "fixed-rule",
     runs: ["quick"],
   },
-] as const satisfies readonly CheckRow[];
+]);
 
 /** One of them; a name from outside, moon's or `dev-checks.json`'s, is parsed by this. In place of slice-038a's, whose words it was. */
 export const devCheckTypeSchema = defaultBranded(

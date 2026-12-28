@@ -52,12 +52,11 @@ describe("the runs kept", () => {
 });
 
 const whatOf = (now: object, ...runs: Parameters<typeof kept>[0][]) =>
-  packageChanges(
-    named("dalbo-facts"),
-    () => named("dalbo"),
-    sumsSchema.parse(now),
-    runs.map((run) => kept(run)),
-  );
+  packageChanges(named("dalbo-facts"), {
+    usedBy: () => named("dalbo"),
+    now: sumsSchema.parse(now),
+    runs: runs.map((run) => kept(run)),
+  });
 
 describe("a changed package", () => {
   const CONTRACT = [{ package: "dalbo-facts", what: "contract", usedBy: ["dalbo"] }];

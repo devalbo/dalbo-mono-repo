@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { featureTags, withTags } from "../../../src/tags/plugin.ts";
 import { tempFolder } from "../../../src/inTests/tempFolders.ts";
-import { FEATURE, parseTo, textOf } from "../../helpers/tagged.ts";
+import { FEATURE, fileAt, parseTo, textOf } from "../../helpers/tagged.ts";
 
 /** quickpickle's code given its tags and its lines, on code like its own; the real thing is dalbo's (slice-031f, TAG-06). */
 
@@ -102,7 +102,7 @@ describe("a feature whose tests can't be told apart", () => {
     );
 
     // Arrange
-    const feature = { id: "a.feature", text: textOf("") };
+    const feature = { id: fileAt("a.feature"), text: textOf("") };
 
     // Act, Assert
     expect(() => withTags(textOf(""), feature, { is: "does-not-parse", line: null })).toThrow(

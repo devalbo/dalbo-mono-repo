@@ -67,7 +67,10 @@ describe("what git says changed", () => {
   });
 });
 
-const action = (label: "a:lint" | "b:lint" | "c:lint", status: unknown) => ({
+const action = (
+  label: "a:lint" | "b:lint" | "c:lint",
+  status: "passed" | "cached" | "aborted",
+) => ({
   label: `RunTask(${label})`,
   status,
   duration: { secs: 1, nanos: 500_000_000 },
@@ -136,7 +139,7 @@ const measured = (total: 0 | 1000, short = 0) => {
   };
 };
 
-const seen = (...summaries: readonly unknown[]) =>
+const seen = (...summaries: Parameters<typeof coverageSeen>[0]) =>
   coverageSeen(summaries, changedPathSchema.parse("/repo"));
 
 describe("what the unit tests that ran cover", () => {

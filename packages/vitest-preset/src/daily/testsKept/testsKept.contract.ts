@@ -10,7 +10,7 @@ import {
   type TestFileText,
   type TestPhase,
   testPhaseSchema,
-  writtenTagSchema,
+  type writtenTagSchema,
 } from "#src/tags/tags.contract.ts";
 
 /**
@@ -90,7 +90,10 @@ export const testsRecordSchema = z.strictObject({
   commit: listedCommitSchema,
   kinds: z.array(
     z.strictObject({
-      kind: z.union([wasSeams, z.string()]).pipe(kindNameSchema),
+      kind: z.union([
+        z.literal("seams").transform(() => kindNameSchema.parse("integration")),
+        kindNameSchema,
+      ]),
       files: z.array(testsOfFileSchema),
     }),
   ),

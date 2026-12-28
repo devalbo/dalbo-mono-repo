@@ -1,13 +1,16 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { isOfAPair, placeOf, typeByFolder, typeWordSchema } from "./places.ts";
 import {
   lineNumberSchema,
   type RetiredTag,
   SEVERAL,
   TAG_GROUPS,
+  type TagGroup,
+  tagGroupSchema,
   type Tagged,
   type TagFault,
   type TagFaults,
-  tagGroupSchema,
   TEST_ID_FORMS,
   type TestFile,
   testTagSchema,
@@ -18,19 +21,34 @@ import {
 type Written = Tagged["tags"][number];
 type Tag = Written["tag"];
 
+const tagValueSchema = defaultBranded("TagValue", z.string()).schema();
+/** A tag's two halves: its group, null where there's no such group, and its value, empty where it has none. */
+interface TagCut {
+  readonly group: TagGroup | null;
+  readonly value: Inferred<typeof tagValueSchema>;
+}
+
 /** A tag's group and value, cut at its first `:`. */
-export const cut = (tag: Tag) => {
-  const at = tag.indexOf(":");
-  return at === -1
-    ? { group: tag, value: "" }
-    : { group: tag.slice(0, at), value: tag.slice(at + 1) };
+export const cut = (tag: Tag): TagCut => {
+  const [group, ...value] = tag.split(":");
+  return {
+    group: tagGroupSchema.safeParse(group).data ?? null,
+    value: tagValueSchema.parse(value.join(":")),
+  };
 };
+
 export const isTestId = ({ tag }: Written): boolean => cut(tag).group === "test-id";
 /** The row that ended a tag: it whole, or every one of its group. */
-export const retiredBy = (tag: Tag, retired: readonly RetiredTag[]): RetiredTag | undefined =>
-  retired.find(({ was }) => [tag, cut(tag).group].some((said) => said === String(was)));
+export const retiredBy = (tag: Tag, retired: readonly RetiredTag[]): RetiredTag | undefined => {
+  const [group] = tag.split(":");
+  return retired.find(({ was }) => [String(tag), group].includes(was));
+};
 
-const ON_ITS_OWN: readonly Tagged["on"][] = ["scenario", "examples", "test"];
+const ON_ITS_OWN: ReadonlySet<Tagged["on"]> = new Set<Tagged["on"]>([
+  "scenario",
+  "examples",
+  "test",
+]);
 
 /** One thing that carries tags: what it's under, outermost first, and the first test under it, if it isn't one. */
 interface Carrying extends Tagged {
@@ -46,7 +64,7 @@ const carryingIn = (tagged: readonly Tagged[]): readonly Carrying[] =>
       .filter(({ on, line }) => on !== "test" && one.under.includes(line)),
     firstUnder: tagged
       .slice(index + 1)
-      .find(({ on, under }) => ON_ITS_OWN.includes(on) && under.includes(one.line)),
+      .find(({ on, under }) => ON_ITS_OWN.has(on) && under.includes(one.line)),
   }));
 
 /** A test ID, and where it's written. */
@@ -78,44 +96,53 @@ const typeOf = ({ carrying, before }: Judged) => {
   return tagged.data ?? typeByFolder(carrying.file);
 };
 
+/** The form a test's ID has: a feature's, a shared test's, or its type's. */
+const formOf = (judged: Judged) => {
+  const place = placeOf(judged.carrying.file);
+  if (place === "features") return TEST_ID_FORMS.feature;
+  return TEST_ID_FORMS[place === "shared-test" ? "shared" : typeOf(judged)];
+};
+
 const idFault = (judged: Judged): Found => {
   const { written, carrying, firstWith } = judged;
   const { file, on, firstUnder } = carrying;
-  if (!ON_ITS_OWN.includes(on)) {
+  if (!ON_ITS_OWN.has(on)) {
     return found("ID_TWICE", firstUnder === undefined ? null : { file, line: firstUnder.line });
   }
   const first = firstWith({ ...written, file });
   if (first !== undefined) return found("ID_TWICE", { file: first.file, line: first.line });
-  const place = placeOf(file);
-  const form =
-    place === "features" ? "feature" : place === "shared-test" ? "shared" : typeOf(judged);
-  return TEST_ID_FORMS[form].test(cut(written.tag).value) ? null : found("ID_OF_ANOTHER_TYPE");
+  return formOf(judged).test(cut(written.tag).value) ? null : found("ID_OF_ANOTHER_TYPE");
 };
 
 const typeFault = ({ carrying: { file }, written }: Judged): Found => {
   if (placeOf(file) === "shared-test") return found("TYPE_IN_SHARED_TEST");
-  const strict = file.includes("/tests/unit/") && cut(written.tag).value !== "unit";
+  const strict = file.includes("/tests/unit/") && String(cut(written.tag).value) !== "unit";
   return strict ? found("TYPE_IN_UNIT_FOLDER") : null;
 };
 
-/** The first thing wrong with a tag. */
-const faultOf = (
-  judged: Judged,
-  commands: Parameters<TagFaults>[1],
+/** What's wrong with a tag whatever its group: it has ended, there's none such, or it's said twice. */
+const saidFault = (
+  { written, carrying, before }: Judged,
   retired: readonly RetiredTag[],
 ): Found => {
-  const { written, carrying, before } = judged;
   // Asked first: one that has ended may be out of the list, and what took its place is what helps.
   if (retiredBy(written.tag, retired) !== undefined) return found("TAG_RETIRED");
   if (!testTagSchema.safeParse(written.tag).success) return found("TAG_NOT_KNOWN");
-  const { group, value } = cut(written.tag);
+  const { group } = cut(written.tag);
   const said = SEVERAL.some((each) => each === group)
     ? undefined
     : before.find(({ tag }) => cut(tag).group === group);
-  if (said !== undefined) return found("TAG_SAID_TWICE", { file: carrying.file, line: said.line });
+  return said === undefined
+    ? null
+    : found("TAG_SAID_TWICE", { file: carrying.file, line: said.line });
+};
+
+/** What's wrong with a tag by its own group's rule. */
+const groupFault = (judged: Judged, commands: Parameters<TagFaults>[1]): Found => {
+  const { group, value } = cut(judged.written.tag);
   if (group === "test-id") return idFault(judged);
   if (group === "test-type") return typeFault(judged);
-  if (group === "joins" && !isOfAPair(carrying.file)) return found("PAIR_OUT_OF_PLACE");
+  if (group === "joins" && !isOfAPair(judged.carrying.file)) return found("PAIR_OUT_OF_PLACE");
   const known = TAG_GROUPS.command.safeParse(value).data;
   return group === "command" && known !== undefined && !commands.has(known)
     ? found("COMMAND_NOT_KNOWN")
@@ -143,31 +170,45 @@ const pairNotNamed = (file: TestFile, carriers: readonly Carrying[]): readonly T
   return lines.map((line) => ({ code: "PAIR_NOT_NAMED", file, line, tag: null, also: null }));
 };
 
+/** What's wrong with each tag of one thing that carries them, by `faultOf`. */
+const faultsOn = (
+  carrying: Carrying,
+  faultOf: (judged: Omit<Judged, "firstWith">) => Found,
+): readonly TagFault[] => {
+  const above = carrying.above.flatMap(({ tags }) => tags);
+  return carrying.tags.flatMap((written, index) => {
+    const before = [...above, ...carrying.tags.slice(0, index)];
+    const fault = faultOf({ written, carrying, before });
+    return fault === null
+      ? []
+      : [{ ...fault, file: carrying.file, line: written.line, tag: written.tag }];
+  });
+};
+
 export const tagFaults: TagFaults = (files, commands, retired) => {
   const firstWith = idsMet();
+  /** The first thing wrong with a tag. An ID is met only where nothing else is wrong before it. */
+  const faultOf = (asked: Omit<Judged, "firstWith">): Found => {
+    const judged = { ...asked, firstWith };
+    return saidFault(judged, retired) ?? groupFault(judged, commands);
+  };
   const inOrder = [...files].toSorted(([one], [other]) => (one < other ? -1 : 1));
   return inOrder.flatMap(([file, read]): readonly TagFault[] => {
     if (read.is === "does-not-parse") {
       const line = read.line ?? lineNumberSchema.parse(1);
-      return [{ code: "FILE_NOT_PARSED", file, line, tag: null, also: null } as const];
+      return [{ code: "FILE_NOT_PARSED", file, line, tag: null, also: null }];
     }
     const carriers = carryingIn(read.tagged);
-    const wrong = carriers.flatMap((carrying) =>
-      carrying.tags.flatMap((written, index) => {
-        const before = [
-          ...carrying.above.flatMap(({ tags }) => tags),
-          ...carrying.tags.slice(0, index),
-        ];
-        const fault = faultOf({ written, carrying, before, firstWith }, commands, retired);
-        return fault === null ? [] : [{ ...fault, file, line: written.line, tag: written.tag }];
-      }),
-    );
-    const notRead = read.notRead.map(
-      (line) => ({ code: "TAG_NOT_READ", file, line, tag: null, also: null }) as const,
-    );
+    const wrong = carriers.flatMap((carrying) => faultsOn(carrying, faultOf));
+    const notRead = read.notRead.map((line): TagFault => ({
+      code: "TAG_NOT_READ",
+      file,
+      line,
+      tag: null,
+      also: null,
+    }));
     return [...wrong, ...notRead, ...pairNotNamed(file, carriers)].toSorted(
       (one, other) => one.line - other.line,
     );
   });
 };
-export const groupOf = (tag: Tag) => tagGroupSchema.safeParse(cut(tag).group).data;

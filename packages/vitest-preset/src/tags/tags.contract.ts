@@ -1,5 +1,5 @@
-import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
-import type { TestTagDefinition } from "vitest";
+import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
+import type { InlineConfig } from "vitest/node";
 import { z } from "zod";
 import {
   joinsFaultSchema,
@@ -17,7 +17,7 @@ import {
 
 const SLICE = String.raw`\d{3}[a-z0-9]*`;
 /** A test's ID, a form each for its type (Design 3a). A feature file's scenarios have one of their own. */
-export const TEST_ID_FORMS = {
+export const TEST_ID_FORMS: Readonly<Record<TestTypeWord | "feature" | "shared", RegExp>> = {
   feature: /^(?![UPIETC]-)[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[A-Z]?\d+[a-z]?\d*$/u,
   unit: /^U(?:-[A-Z0-9]+)+$/u,
   property: /^P(?:-[A-Z0-9]+)+$/u,
@@ -26,7 +26,10 @@ export const TEST_ID_FORMS = {
   stress: /^T(?:-[A-Z0-9]+)+$/u,
   /** In a `shared-test/`: a case several packages run, as a unit test in one and an integration test in another. */
   shared: /^C(?:-[A-Z0-9]+)+$/u,
-} as const;
+};
+const ANY_TEST_ID = Object.values(TEST_ID_FORMS)
+  .map(({ source }) => `(?:${source})`)
+  .join("|");
 export const testPhaseSchema = z.enum(["quick+", "check+", "daily+", "by-hand"]);
 export type TestPhase = Inferred<typeof testPhaseSchema>;
 export const storeSetupSchema = z.enum([
@@ -46,42 +49,40 @@ export const storeSetupSchema = z.enum([
   "none",
 ]);
 
-const words = (form: RegExp, says: ShownWords) => z.string().regex(form, says);
 /** Every group, and its values: the one table. A script in the dailies holds the guide's to it. */
 export const TAG_GROUPS = {
   slice: defaultBranded(
     "SliceTagValue",
-    words(new RegExp(`^${SLICE}$`, "u"), shownWords("a slice, as 012d")),
+    z.string().regex(new RegExp(`^${SLICE}$`, "u"), shownWords("a slice, as 012d")),
   ).schema(),
   "test-id": defaultBranded(
     "TestId",
-    words(
-      new RegExp(
-        Object.values(TEST_ID_FORMS)
-          .map((form) => `(?:${form.source})`)
-          .join("|"),
-        "u",
+    z
+      .string()
+      .regex(
+        new RegExp(ANY_TEST_ID, "u"),
+        shownWords("capitals and a number, as TX-02, or U-, P-, I-, E-, T- or C- and words"),
       ),
-      shownWords("capitals and a number, as TX-02, or U-, P-, I-, E-, T- or C- and words"),
-    ),
   ).schema(),
   command: defaultBranded(
     "CommandTagValue",
-    words(/^[a-z]+(?:-[a-z]+)*$/u, shownWords("a command, as sliks-tx")),
+    z.string().regex(/^[a-z]+(?:-[a-z]+)*$/u, shownWords("a command, as sliks-tx")),
   ).schema(),
   "test-type": testTypeSchema,
   "test-phase": testPhaseSchema,
   "blocked-by": defaultBranded(
     "BlockedByValue",
-    words(
-      new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
-      shownWords("slice-002e, or item-12"),
-    ),
+    z
+      .string()
+      .regex(
+        new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
+        shownWords("slice-002e, or item-12"),
+      ),
   ).schema(),
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
   joins: joinsValueSchema,
-} as const;
+};
 export const tagGroupSchema = z.enum([
   "slice",
   "test-id",
@@ -95,7 +96,7 @@ export const tagGroupSchema = z.enum([
 ]);
 export type TagGroup = Inferred<typeof tagGroupSchema>;
 /** Those a test may have several of; of every other, one, counting its describe's, its Rule's and its Feature's. */
-export const SEVERAL = ["slice", "command", "blocked-by", "flaky"] as const satisfies TagGroup[];
+export const SEVERAL: readonly TagGroup[] = ["slice", "command", "blocked-by", "flaky"];
 /** Tags that have ended, by what's written before the value, and what took the place of each. None yet. */
 export const retiredTagSchema = z.strictObject({
   was: defaultBranded("RetiredTag", z.string().min(1)).schema(),
@@ -149,23 +150,27 @@ export const taggedInSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("does-not-parse"), line: lineNumberSchema.nullable() }),
 ]);
 export type TaggedInFile = Inferred<typeof taggedInSchema>;
-/** A node of a feature, as far as this looks: what quickpickle's `parseGherkin` gives fits it. */
+interface GherkinLocation {
+  readonly line: z.input<typeof lineNumberSchema>;
+}
+/** A node of a feature, as far as this looks: what quickpickle's `parseGherkin` gives fits it. Each name and line is read by its schema. */
 export interface GherkinNode {
-  readonly location: { readonly line: unknown };
+  readonly location: GherkinLocation;
   readonly tags: readonly {
-    readonly name: unknown;
-    readonly location: { readonly line: unknown };
+    readonly name: z.input<typeof writtenTagSchema>;
+    readonly location: GherkinLocation;
   }[];
 }
 export interface GherkinScenario extends GherkinNode {
   readonly examples: readonly GherkinNode[];
 }
+export interface GherkinRule extends GherkinNode {
+  readonly children: readonly { readonly scenario?: GherkinScenario }[];
+}
 export interface GherkinFeature extends GherkinNode {
   readonly children: readonly {
     readonly scenario?: GherkinScenario;
-    readonly rule?: GherkinNode & {
-      readonly children: readonly { readonly scenario?: GherkinScenario }[];
-    };
+    readonly rule?: GherkinRule;
   }[];
 }
 /** quickpickle's, handed in by `dalbo`, since the preset hasn't it; it throws where a feature doesn't parse. */
@@ -243,4 +248,7 @@ export type TestRun = Inferred<typeof testRunSchema>;
  * since it stops a filter that names one too. `skip` on `blocked-by:…` and `test-phase:by-hand`
  * always, and on `test-phase:daily+` and `test-type:stress` but in `daily`.
  */
-export type TagsForVitest = (files: Iterable<TaggedInFile>, run: TestRun) => TestTagDefinition[];
+export type TagsForVitest = (
+  files: Iterable<TaggedInFile>,
+  run: TestRun,
+) => NonNullable<InlineConfig["tags"]>;

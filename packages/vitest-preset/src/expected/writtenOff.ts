@@ -45,7 +45,7 @@ export const askedOf = (
 
 /** A collected test, and its file, as far as this looks. */
 type Collected = DeepReadonly<
-  Pick<TestCase, "fullName" | "tags"> & { options: Pick<TestCase["options"], "mode"> }
+  Pick<TestCase, "fullName" | "tags"> & { readonly options: Pick<TestCase["options"], "mode"> }
 >;
 export interface FileCollected {
   readonly relativeModuleId: TestModule["relativeModuleId"];
@@ -70,9 +70,12 @@ const skippedByIn = ({ project }: FileCollected): ReadonlySet<TestTag> =>
       .map(({ name }) => testTagSchema.parse(name)),
   );
 
+interface WithFilters {
+  readonly config: Filters;
+}
 /** What Vitest calls of a reporter, as far as this one hears it. */
 interface OfRun {
-  readonly onInit: (vitest: { readonly config: Filters }) => void;
+  readonly onInit: (vitest: WithFilters) => void;
   readonly onTestRunStart: (files: readonly FileAsked[]) => void;
   readonly onTestRunEnd: (files: Iterable<FileCollected>) => void;
 }
@@ -83,19 +86,23 @@ const HEADING =
 
 /** Says each such test at a run's end, and has the run fail: `refuse` is told the lines. */
 export const refusingWrittenOff = (refuse: RefuseRun): OfRun => {
-  let filters: Filters = {};
-  let asked: RunAsked = "every-test";
+  // As Vitest told them, the last of each what holds: what this run was, and a watched one's next.
+  const filters: Filters[] = [{}];
+  const asked: RunAsked[] = ["every-test"];
   return {
     onInit: ({ config }) => {
-      filters = config;
+      filters.push(config);
     },
     onTestRunStart: (files) => {
-      asked = askedOf(filters, files);
+      asked.push(...filters.slice(-1).map((last) => askedOf(last, files)));
     },
     onTestRunEnd: (files) => {
-      const lines = [...files].flatMap((file) =>
-        writtenOffRefused(asked, writtenOffIn(file), skippedByIn(file)),
-      );
+      const all = [...files];
+      const lines = asked
+        .slice(-1)
+        .flatMap((last) =>
+          all.flatMap((file) => writtenOffRefused(last, writtenOffIn(file), skippedByIn(file))),
+        );
       if (lines.length > 0) refuse(shownWords([HEADING, ...lines, ""].join("\n")));
     },
   };
