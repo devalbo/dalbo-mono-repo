@@ -121,7 +121,7 @@ const aConfig = (random: Random): Config => {
 };
 
 /** Each a way to break a config that leaves its repo's id readable: the field it breaks, and how. */
-const BREAKS: readonly ((config: Config, random: Random) => void)[] = [
+const BREAKS: readonly ((config: Config, random: Random) => boolean | undefined)[] = [
   (config) => Reflect.deleteProperty(config, "relay"),
   (config) => Reflect.set(config, "extra", true),
   (config) => Reflect.set(config.stores[0] ?? {}, "id", "Ab"),
