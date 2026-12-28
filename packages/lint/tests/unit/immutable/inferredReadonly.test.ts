@@ -22,6 +22,10 @@ const ALLOWED: readonly Allowed[] = [
     code: "import type { z } from 'zod';\nexport declare const read: <S extends z.ZodType>(s: S) => z.output<S>;",
   },
   {
+    name: "the same, in a function of its own that has no type parameter",
+    code: "import type { z } from 'zod';\nexport type Read = <S extends z.ZodType>(s: S) => () => z.output<S>;",
+  },
+  {
     name: "zod's input type, before a schema reads it",
     code: "import type { z } from 'zod';\nexport type In<S extends z.ZodType> = z.input<S>;",
   },
