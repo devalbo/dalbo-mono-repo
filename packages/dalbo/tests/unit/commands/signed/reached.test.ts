@@ -4,6 +4,7 @@ import { factTypeNameSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { faulted } from "#src/commands/result.ts";
 import { reachedFrom, sayingWhatWasWritten } from "#src/commands/signed/reached.ts";
+import { withWriting, writingOf } from "#src/commands/signed/writingOf.ts";
 
 /** A store that couldn't be read once its command's rows were decided (slice-033d2, Design 2). */
 
@@ -36,6 +37,17 @@ describe("a store refused as it closed, what was written there already", () => {
         },
       },
     });
+  });
+
+  it("is as the write itself said it, where it did", () => {
+    // Arrange
+    const kept = writingOf(TYPES, ["evolu"], () => "kept");
+    const refused = withWriting(UNREADABLE.error, kept);
+    const reached = reachedFrom<null>();
+    reached.add({ is: "given", types: TYPES, into: ["evolu"] });
+
+    // Act, Assert
+    expect(sayingWhatWasWritten(refused, reached)).toBe(refused);
   });
 
   it("is as it was, where no row had been decided", () => {
