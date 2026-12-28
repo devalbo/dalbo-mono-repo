@@ -10,7 +10,10 @@ const WORDS = freeText("words");
 
 describe("a field's kind (slice-003a2a)", () => {
   it("is read from its schema: text, an enum, a whole number, yes or no, each nullable or not", () => {
-    expect(fieldKindOf(WORDS)).toStrictEqual({ type: "string", nullable: false });
+    expect([z.literal("a"), WORDS].map((field) => fieldKindOf(field))).toStrictEqual([
+      { type: "string", nullable: false },
+      { type: "string", brand: "FreeText", nullable: false },
+    ]);
     expect(fieldKindOf(z.enum(["a", "b"]).nullable())).toEqual({
       type: "string",
       enum: ["a", "b"],
