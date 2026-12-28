@@ -23,12 +23,6 @@
     {
       "package": "packages/brands",
       "part": "tests",
-      "smell": "no-aaa",
-      "most": 18
-    },
-    {
-      "package": "packages/brands",
-      "part": "tests",
       "smell": "parent-import",
       "most": 2
     },
@@ -322,7 +316,7 @@
       "package": "packages/facts",
       "part": "tests",
       "smell": "no-aaa",
-      "most": 134
+      "most": 35
     },
     {
       "package": "packages/facts",

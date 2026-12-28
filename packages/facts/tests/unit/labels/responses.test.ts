@@ -30,19 +30,28 @@ const saidWhy = (raw: Word, author: typeof VK7, why: Why): Said => ({
 
 describe("the first response stands (slice-012c, R11, C1)", () => {
   it("stands on an agent's first response, by the order written, when a store holds two", () => {
+    // Arrange
     const rows = [saidWhy("declined", VK7, "not mine"), said("accepted", VK7)];
+
+    // Act, Assert
     expect(standingOf(rows, VK7, labelSchema.parse("accepted"))).toEqual(rows[0]);
   });
 
   it("still stands on the latest status, a label of latest-per-agent", () => {
+    // Arrange
     const rows = [saidWhy("status", VK7, "reading"), saidWhy("status", VK7, "building")];
+
+    // Act, Assert
     expect(standingOf(rows, VK7, labelSchema.parse("status"))?.labelledBecause).toBe("building");
   });
 });
 
 describe("a second response refused, naming the one given and the way on (slice-012c, R11)", () => {
   it("says the response given, its reason, and that a change of mind is a new message re it", () => {
+    // Arrange
     const rows = [saidWhy("declined", VK7, "not mine")];
+
+    // Act, Assert
     expect(writerRefusal(asking("accepted"), VK7, [VK7], rows)).toMatchObject({
       code: "ALREADY_SAID",
       message:
@@ -51,7 +60,10 @@ describe("a second response refused, naming the one given and the way on (slice-
   });
 
   it("says one given without a reason as it is", () => {
+    // Arrange
     const rows = [said("questioned", RV1)];
+
+    // Act, Assert
     expect(writerRefusal(asking("questioned"), RV1, [RV1], rows)?.message).toBe(
       "questioned: cl-rv1 has responded already, questioned; a change of mind is a new message re it",
     );

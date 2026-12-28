@@ -38,7 +38,10 @@ const saidWhy = (raw: Word, author: typeof VK7, why: Why): Said => ({
 
 describe("a label's on and because, over the fact (slice-012c, Design 7, B)", () => {
   it("takes each response as its rules say, and any other label anywhere", () => {
+    // Arrange
     const onASlice: Labelling = { ...onSlik("nit"), aboutKind: "sliceAdded" };
+
+    // Act, Assert
     for (const taken of [
       onSlik("accepted"),
       onSlikWhy("declined", "not mine"),
@@ -51,6 +54,7 @@ describe("a label's on and because, over the fact (slice-012c, Design 7, B)", ()
   });
 
   it("refuses one on a row it isn't put on, one missing a because it needs, and one given one it takes none of", () => {
+    // Act, Assert
     expect(labelRefusal({ ...onSlik("accepted"), aboutKind: "sliceAdded" })).toMatchObject({
       code: "LABEL_NOT_HERE",
       message: "accepted: it's put on slikWritten, not a sliceAdded",
@@ -68,6 +72,7 @@ describe("a label's on and because, over the fact (slice-012c, Design 7, B)", ()
 
 describe("a label's on and because, as checkFacts asks (slice-012c, Design 7, B)", () => {
   it("throws for checkFacts on a rowLabelled refused, and passes any other fact", () => {
+    // Act, Assert
     expect(() => {
       checkLabelled({ type: "rowLabelled", ...onSlik("declined") });
     }).toThrow("declined: it needs a reason");
@@ -82,6 +87,7 @@ describe("a label's on and because, as checkFacts asks (slice-012c, Design 7, B)
 
 describe("a label's by, and what's said already, before a writer writes (Design 7, B)", () => {
   it("refuses a response from an agent the message isn't to, and takes one from an addressee", () => {
+    // Act, Assert
     expect(writerRefusal(onSlik("accepted"), ALBO1, [VK7, RV1], [])).toMatchObject({
       code: "LABEL_NOT_YOURS",
       message: "accepted: only an agent the message is to gives it, and cl-albo1 isn't one",
@@ -91,7 +97,10 @@ describe("a label's by, and what's said already, before a writer writes (Design 
   });
 
   it("refuses any second response by an agent, the same or another (R11); takes another agent's", () => {
+    // Arrange
     const rows = [said("questioned", VK7)];
+
+    // Act, Assert
     expect(writerRefusal(onSlik("questioned"), VK7, [VK7, RV1], rows)).toMatchObject({
       code: "ALREADY_SAID",
       message:
@@ -110,7 +119,10 @@ describe("a label's by, and what's said already, before a writer writes (Design 
 
 describe("a label's by, given again by its agent (Design 7, B)", () => {
   it("refuses a status the same as the agent's latest, and takes a change of it", () => {
+    // Arrange
     const rows = [saidWhy("status", VK7, "reading"), saidWhy("status", VK7, "building")];
+
+    // Act, Assert
     expect(writerRefusal(onSlikWhy("status", "building"), VK7, [], rows)?.code).toBe(
       "ALREADY_SAID",
     );
@@ -118,7 +130,10 @@ describe("a label's by, given again by its agent (Design 7, B)", () => {
   });
 
   it("refuses a label of each kind the agent gave already, the same words, and takes it with others", () => {
+    // Arrange
     const rows = [saidWhy("nit", VK7, "a typo"), saidWhy("nit", RV1, "a typo")];
+
+    // Act, Assert
     expect(writerRefusal(onSlikWhy("nit", "a typo"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
     expect(writerRefusal(onSlikWhy("nit", "another"), VK7, [], rows)).toBeNull();
     expect(writerRefusal(onSlikWhy("nit", "a typo"), ALBO1, [], rows)).toBeNull();
@@ -127,6 +142,7 @@ describe("a label's by, given again by its agent (Design 7, B)", () => {
 
 describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", () => {
   it("stands on each agent's first response (R11, C1), its own alone, a status kept apart", () => {
+    // Arrange
     const accepted = labelSchema.parse("accepted");
     const status = labelSchema.parse("status");
     const rows = [
@@ -136,6 +152,8 @@ describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", 
       saidWhy("status", VK7, "on part 6"),
     ];
     const declined = labelSchema.parse("declined");
+
+    // Act, Assert
     expect([
       standingOf(rows, VK7, accepted)?.label,
       standingOf(rows, VK7, declined)?.label,
@@ -149,7 +167,10 @@ describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", 
   });
 
   it("refuses a status said already as the agent's standing, the same words, never a response's", () => {
+    // Arrange
     const rows = [saidWhy("status", VK7, "on part 6"), said("accepted", VK7)];
+
+    // Act, Assert
     expect(writerRefusal(onSlikWhy("status", "on part 6"), VK7, [], rows)?.code).toBe(
       "ALREADY_SAID",
     );
@@ -160,7 +181,10 @@ describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", 
 
 describe("a labelling told of, not thrown, as an import asks (slice-031b)", () => {
   it("is why it's refused, and nothing for one taken or any other fact", () => {
+    // Arrange
     const refused = onSlik("declined");
+
+    // Act, Assert
     expect(labelledWhy({ type: "rowLabelled", ...refused })).toBe(
       "declined: it needs a reason: say why",
     );
@@ -169,6 +193,7 @@ describe("a labelling told of, not thrown, as an import asks (slice-031b)", () =
   });
 
   it("stands for nobody who hasn't said one of its group", () => {
+    // Act, Assert
     expect(standingOf([said("accepted", RV1)], VK7, labelSchema.parse("accepted"))).toBeNull();
     expect(standingOf([], VK7, labelSchema.parse("nit"))).toBeNull();
   });

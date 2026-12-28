@@ -19,6 +19,7 @@ import {
 
 describe("slice id shapes", () => {
   it("accepts levels alternating a letter and a number, a letter first, and nothing else", () => {
+    // Arrange
     const accepted = [
       "slice-273",
       "slice-273c",
@@ -41,6 +42,8 @@ describe("slice id shapes", () => {
       "slice-007ab",
       "slice-225cca1",
     ];
+
+    // Act, Assert
     expect(accepted.filter((id) => !sliceIdSchema.safeParse(id).success)).toEqual([]);
     expect(refused.filter((id) => sliceIdSchema.safeParse(id).success)).toEqual([]);
   });
@@ -48,6 +51,7 @@ describe("slice id shapes", () => {
 
 describe("the slice facts' fields", () => {
   it("takes repos, agents and times in their shapes only", () => {
+    // Act, Assert
     expect(
       ["dalbo-mono-repo", "Dalbo Mono"].map((raw) => repoSchema.safeParse(raw).success),
     ).toStrictEqual([true, false]);
@@ -60,6 +64,7 @@ describe("the slice facts' fields", () => {
   });
 
   it("refuses an empty name, plan or note", () => {
+    // Act, Assert
     expect(
       [sliceNameSchema, planPathSchema, noteSchema].map((s) => s.safeParse("").success),
     ).toEqual([false, false, false]);
@@ -68,8 +73,11 @@ describe("the slice facts' fields", () => {
 
 describe("git's names", () => {
   it("takes a commit or a blob in full, SHA-1 or SHA-256, and nothing shorter or upper case", () => {
+    // Arrange
     const sha1 = "0123456789abcdef0123456789abcdef01234567";
     const sha256 = `${sha1}0123456789abcdef01234567`;
+
+    // Act, Assert
     for (const schema of [commitSchema, blobSchema]) {
       expect([sha1, sha256].map((hash) => schema.safeParse(hash).success)).toEqual([true, true]);
       expect(
@@ -81,6 +89,7 @@ describe("git's names", () => {
   });
 
   it("takes a branch name as git would, cut to letters, digits and ._/-", () => {
+    // Arrange
     const accepted = ["main", "slice-003-some-short-name", "feature/x.y", "v1.2_rc"];
     const refused = [
       "",
@@ -95,6 +104,8 @@ describe("git's names", () => {
       "a:b",
       "a~1",
     ];
+
+    // Act, Assert
     expect(accepted.filter((name) => !branchNameSchema.safeParse(name).success)).toEqual([]);
     expect(refused.filter((name) => branchNameSchema.safeParse(name).success)).toEqual([]);
   });
@@ -102,10 +113,12 @@ describe("git's names", () => {
 
 describe("the slice's state machine", () => {
   it("lets a slice with no state yet take any state", () => {
+    // Act, Assert
     expect(SLICE_STATES.filter((to) => !canMove(null, to))).toEqual([]);
   });
 
   it("moves only as the table says, and never out of a landed state", () => {
+    // Act, Assert
     expect([
       canMove("planned", "building"),
       canMove("building", "landed-on-main"),
@@ -116,16 +129,23 @@ describe("the slice's state machine", () => {
       false,
       false,
     ]);
+
+    // Arrange
     const final: readonly (typeof SLICE_STATES)[number][] = ["landed-on-parent", "landed-on-main"];
+
+    // Act, Assert
     expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
   });
 });
 
 describe("the slice's state machine, its landings and drops", () => {
   it("smells a landing that skipped the building, and no other move", () => {
+    // Act
     const smelly = SLICE_STATES.flatMap((from) =>
       SLICE_STATES.filter((to) => isSmelly(from, to)).map((to) => `${from} ${to}`),
     );
+
+    // Assert
     expect(smelly.toSorted()).toEqual([
       "backlog landed-on-main",
       "backlog landed-on-parent",
@@ -135,14 +155,18 @@ describe("the slice's state machine, its landings and drops", () => {
   });
 
   it("holds landed-on-parent only for a subslice", () => {
+    // Act, Assert
     expect(SLICE_STATES.filter((state) => !holdsState(state, false))).toEqual(["landed-on-parent"]);
     expect(SLICE_STATES.filter((state) => !holdsState(state, true))).toEqual([]);
   });
 
   it("can drop a slice from every state that isn't final, or dropped", () => {
+    // Arrange
     const open = SLICE_STATES.filter((state) => SLICE_MOVES[state].length > 0).filter(
       (state) => state !== "dropped",
     );
+
+    // Act, Assert
     expect(open.filter((state) => !canMove(state, "dropped"))).toEqual([]);
   });
 });

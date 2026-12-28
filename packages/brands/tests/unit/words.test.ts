@@ -21,6 +21,7 @@ const slotsIn = (pattern: RegExp, words: Parameters<RegExp["exec"]>[0]) =>
 
 describe("words", () => {
   it("a brand's word, from its schema alone, both ways", () => {
+    // Act, Assert
     expect(wordOf(name).parse("ab")).toBe("ab");
     expect(wordOf(whole).parse("61")).toBe(61);
     expect(z.encode(wordOf(whole), whole.parse(61))).toBe("61");
@@ -30,12 +31,15 @@ describe("words", () => {
   });
 
   it("a sentence: its pattern, its data and its words, the same three ways", () => {
+    // Arrange
     const line = sentence("{who…}'s (a+b) {lock} took {wait…}, {hold…}", {
       who: name,
       lock: z.enum(["folder", "sq.lite"]),
       wait: ms,
       hold: orNone(ms, "-"),
     });
+
+    // Act, Assert
     for (const words of [
       "slice add's (a+b) sq.lite took 61 ms, -",
       "poll's (a+b) folder took 0 ms, 7 ms",
@@ -57,14 +61,20 @@ describe("words", () => {
 
 describe("a sentence's slots, and a row", () => {
   it("a sentence with no slots, and one whose slots and words differ", () => {
+    // Arrange
     const still = sentence("nothing is staged", {});
+
+    // Act, Assert
     expect(still.say(still.read("nothing is staged"))).toBe("nothing is staged");
     expect(() => sentence("{a} b", {})).toThrow("has slots a");
     expect(sentence("{who} is on", { who: name }).read("poll is on")).toEqual({ who: "poll" });
   });
 
   it("a row, however it's lined up", () => {
+    // Arrange
     const cells = tableRow({ who: name, runs: wordOf(whole), hold: orNone(ms, "-") });
+
+    // Act, Assert
     expect(cells.read("  slice add     12       -")).toEqual({
       who: "slice add",
       runs: 12,
@@ -75,12 +85,23 @@ describe("a sentence's slots, and a row", () => {
   });
 
   it("never says what it couldn't read back", () => {
+    // Arrange
     const text = branded("Text", z.string(), registry).schema();
     const two = sentence("{a…} on {b…}", { a: text, b: text });
+
+    // Act, Assert
     expect(() => two.say({ a: text.parse("x on y"), b: text.parse("z") })).toThrow("other data");
+
+    // Arrange
     const one = sentence("{a} is on", { a: text });
+
+    // Act, Assert
     expect(() => one.say({ a: text.parse("x y") })).toThrow("isn't");
+
+    // Arrange
     const cells = tableRow({ a: text, b: orNone(text, "-") });
+
+    // Act, Assert
     expect(() => cells.say({ a: text.parse("x  y"), b: null })).toThrow("has 3 cells");
     expect(() => cells.say({ a: text.parse("x"), b: text.parse("-") })).toThrow("other data");
   });

@@ -14,6 +14,7 @@ const isUnbounded = (json: JsonField) =>
 
 describe("the kinds' fields (slice-003a2a, V4)", () => {
   it("never take a column a store keeps for itself", () => {
+    // Arrange
     const own = new Set<ReturnType<typeof fieldsOf>[number][0]>([
       "id",
       "author",
@@ -23,6 +24,8 @@ describe("the kinds' fields (slice-003a2a, V4)", () => {
       "isDeleted",
       "ownerId",
     ]);
+
+    // Act, Assert
     for (const kind of KIND_NAMES) {
       expect(
         Object.keys(KINDS[kind].shape).filter((field) => own.has(field)),
@@ -32,13 +35,17 @@ describe("the kinds' fields (slice-003a2a, V4)", () => {
   });
 
   it("hold a repo's name in repoNamed alone: every other kind names its repo by its id", () => {
+    // Act
     const naming = KIND_NAMES.filter((kind) => Object.keys(KINDS[kind].shape).includes("repoName"));
+
+    // Assert
     expect(naming).toEqual(["repoNamed"]);
   });
 });
 
 describe("the kinds' text (slice-003a2a, V5)", () => {
   it("is bounded, every field of it: a maximum, an enum's values, or a pattern of a fixed length", () => {
+    // Act, Assert
     for (const kind of KIND_NAMES) {
       const unbounded = fieldsOf(kind)
         .filter(([, json]) => isUnbounded(json))

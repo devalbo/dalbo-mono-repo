@@ -81,19 +81,24 @@ const TAKEN: readonly (readonly [keyof Kinds, Over])[] = [
 
 describe("the 36 kinds of row (slice-003a2a, Design 1)", () => {
   it("are RowKind's, in its order, and each takes a row of its own", () => {
+    // Assert
     expect(KIND_NAMES).toEqual([...ROW_KINDS]);
+
+    // Act, Assert
     for (const kind of KIND_NAMES) {
       expect(refusalsOf(kind, {}), kind).toStrictEqual([]);
     }
   });
 
   it("each refuses a field it hasn't got", () => {
+    // Act, Assert
     for (const kind of KIND_NAMES) {
       expect(refusalsOf(kind, { stray: "x" }), kind).not.toStrictEqual([]);
     }
   });
 
   it("each has atTime, and repoId where no id in it says which repo", () => {
+    // Act, Assert
     for (const kind of KIND_NAMES) {
       const fields = Object.keys(KINDS[kind].shape);
       expect(fields, kind).toContain("atTime");
@@ -105,10 +110,12 @@ describe("the 36 kinds of row (slice-003a2a, Design 1)", () => {
 
 describe("the rules across a row's fields (slice-003a2a, Design 4)", () => {
   it.each(REFUSED)("%s with %o is refused: %s", (kind, fields, words) => {
+    // Act, Assert
     expect(refusalsOf(kind, fields).join("; ")).toContain(words);
   });
 
   it.each(TAKEN)("%s with %o is taken", (kind, fields) => {
+    // Act, Assert
     expect(refusalsOf(kind, fields)).toStrictEqual([]);
   });
 });

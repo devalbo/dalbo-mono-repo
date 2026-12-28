@@ -68,8 +68,13 @@ describe("the kinds' brands (slice-003a2a, Design 7)", () => {
   it.each(MAXIMUMS)(
     "$name takes $most characters at most, and says so past it",
     ({ schema, most: max, made: of }) => {
+      // Act, Assert
       expect(schema.safeParse(of(max)).success).toBe(true);
+
+      // Act
       const over = schema.safeParse(of(max + 1));
+
+      // Assert
       expect(over.success).toBe(false);
       expect(over.error?.issues).toContainEqual(
         expect.objectContaining({ code: "too_big", maximum: max }),
@@ -78,6 +83,7 @@ describe("the kinds' brands (slice-003a2a, Design 7)", () => {
   );
 
   it("takes no free text or name that's empty", () => {
+    // Act, Assert
     for (const schema of [
       noteFreeTextSchema,
       sliceNameSchema,
@@ -91,6 +97,7 @@ describe("the kinds' brands (slice-003a2a, Design 7)", () => {
 
 describe("the kinds' brands: times, places, words and numbers (slice-003a2a)", () => {
   it("keeps a time to the millisecond: exactly three digits after the second, in UTC (G2)", () => {
+    // Act, Assert
     expect(timestampSchema.safeParse("2026-12-05T23:10:39.894Z").success).toBe(true);
     for (const time of [
       "2026-12-05T23:10:39Z",
@@ -103,6 +110,7 @@ describe("the kinds' brands: times, places, words and numbers (slice-003a2a)", (
   });
 
   it("never takes a location with a credential in it", () => {
+    // Act, Assert
     for (const location of [
       "docs/guide/data/README.md",
       "https://github.com/a/b/blob/main/x.md",
@@ -119,6 +127,7 @@ describe("the kinds' brands: times, places, words and numbers (slice-003a2a)", (
   });
 
   it("takes a repo's words as lowercase, digits and single dashes", () => {
+    // Act, Assert
     expect(stageNameSchema.safeParse("line-1").success).toBe(true);
     expect(labelSchema.safeParse("picked-up").success).toBe(true);
     for (const word of ["Line-1", "line--1", "-line", "line-", "1line", "line 1"]) {
@@ -133,6 +142,7 @@ const isTaken = (schema: z.ZodType) => (raw: z.input<typeof noteFreeTextSchema>)
 
 describe("the kinds' brands: numbers, yes or no, and names (slice-003a2a)", () => {
   it("takes whole numbers, from 0, or from 1 for a slik's number", () => {
+    // Act, Assert
     for (const schema of [durationMsSchema, tokenCountSchema, measureValueSchema]) {
       expect([0, 12].map((value) => schema.safeParse(value).success)).toEqual([true, true]);
       expect([-1, 1.5].map((value) => schema.safeParse(value).success)).toEqual([false, false]);
@@ -150,6 +160,7 @@ describe("the kinds' brands: numbers, yes or no, and names (slice-003a2a)", () =
   });
 
   it("names a command in lowercase words, a refusal in capitals, an agent and a row as they're written", () => {
+    // Act, Assert
     expect(["slice add", "Slice  add"].map(isTaken(commandNameSchema))).toStrictEqual([
       true,
       false,
@@ -168,6 +179,7 @@ describe("the kinds' brands: numbers, yes or no, and names (slice-003a2a)", () =
 
 describe("the most a text brand holds (slice-012a, A4)", () => {
   it("is read from the brand, one with none refused", () => {
+    // Act, Assert
     expect(mostOf(noteFreeTextSchema)).toBe(noteFreeTextSchema.maxLength);
     expect(() => mostOf({ maxLength: null })).toThrow("a brand with no most has none to read");
   });
