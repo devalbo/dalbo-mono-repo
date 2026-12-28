@@ -31,31 +31,32 @@ interface Given {
   readonly on: OnSlice | null;
 }
 
-/** What nothing dalbo writes can lead to: said, and never answered round. */
-const notSo = ({ slice }: KeptOfSlice, what: ShownWords): never => {
-  // can't happen: no command lets it be so, as each that asks for this says
-  throw new Error(`${slice} ${what}: no command lets it be so`);
+/** What has to be there by the time it's asked for; where it isn't, nothing dalbo writes led to it, so it's said and never answered round. */
+const thereIn = <T>(value: T | null, { slice }: KeptOfSlice, lacks: ShownWords): T => {
+  if (value === null) {
+    // can't happen: no command lets it be so, as each that asks for this says
+    throw new Error(`${slice} ${lacks}: no command lets it be so`);
+  }
+  return value;
 };
 
 type Said = Extract<LandingStep, { readonly asked: "what-is-said" }>["got"];
 /** What's said of it, of the five the rule tells apart. */
 const saidOf = ({ kept, on }: Given): Said => {
   const { state } = kept;
-  if (state === "landed-on-parent" && on === null)
+  if (state === "landed-on-parent") {
     // no command sets it on a slice that has no parent (`holdsState`)
-    return notSo(kept, shownWords("is said to be landed on its parent, and has none"));
+    thereIn(on, kept, shownWords("is said to be landed on its parent, and has none"));
+  }
   return state === null || state === "planned" || state === "backlog" ? "open" : state;
 };
 
 type YesNo = Extract<LandingStep, { readonly asked: "is-it-a-purpose" }>["got"];
 const yesNo = (yes: boolean): YesNo => (yes ? "yes" : "no");
 
-/** Its branch by git, for a slice whose start is kept. */
-const openWorkOf = ({ kept, at }: Given): BranchAt => {
-  // git is asked of every branch whose start is kept
-  if (at === null) return notSo(kept, shownWords("has a start, and git wasn't asked of it"));
-  return at;
-};
+/** Its branch by git, which is asked of every slice whose start is kept. */
+const openWorkOf = ({ kept, at }: Given): BranchAt =>
+  thereIn(at, kept, shownWords("has a start, and git wasn't asked of it"));
 
 /** Landed on `main`, whatever came after it on its own branch aside: with more since, what landed isn't known. */
 const isLanded = (on: OnSlice | null): boolean =>
@@ -110,27 +111,17 @@ const wayFrom = (asked: Asked, given: Given): Way => {
 const wholeOf = ({ at }: Given): Whole =>
   at === null || at === "gone" ? "not-known" : "all-there";
 
-/** The start of one that's answered by its branch. */
-const startOf = ({ kept }: Given): BranchAsked => {
-  // the rule asks whether a start is kept before it asks where the branch is
-  if (kept.started === null) return notSo(kept, shownWords("has no start"));
-  return kept.started;
-};
+/** The start of one that's answered by its branch: whether one's kept is asked before where the branch is. */
+const startOf = ({ kept }: Given): BranchAsked =>
+  thereIn(kept.started, kept, shownWords("has no start"));
 
-/** The slice a purpose is for. */
-const isFor = ({ kept }: Given): SliceId => {
-  const slice = parentOf(kept.slice);
-  // a purpose's id has its slice's in it
-  if (slice === null) return notSo(kept, shownWords("is a purpose of no slice"));
-  return slice;
-};
+/** The slice a purpose is for, which its id has in it. */
+const isFor = ({ kept }: Given): SliceId =>
+  thereIn(parentOf(kept.slice), kept, shownWords("is a purpose of no slice"));
 
-/** The slice it's on. */
-const isOn = ({ kept, on }: Given): SliceId => {
-  // one said to be landed on its parent with none was refused as it was read
-  if (on === null) return notSo(kept, shownWords("is on no slice"));
-  return on.slice;
-};
+/** The slice it's on: one said to be landed on its parent with none was refused as it was read. */
+const isOn = ({ kept, on }: Given): SliceId =>
+  thereIn(on, kept, shownWords("is on no slice")).slice;
 
 /** Each answer, with all it says. */
 const SAID: Readonly<Record<AnswerKey, (given: Given) => Landing>> = {

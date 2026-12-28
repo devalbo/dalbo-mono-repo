@@ -30,6 +30,18 @@ const keptOf = (facts: SliceFacts, slice: SliceId): KeptOfSlice => ({
   started: startedOf(facts, slice),
 });
 
+/** What's kept of each slice asked for, worked out once: one that others are on is met on the way up from each. */
+const keptOnce = (facts: SliceFacts): ((slice: SliceId) => KeptOfSlice) => {
+  const known = new Map<SliceId, KeptOfSlice>();
+  return (slice) => {
+    const before = known.get(slice);
+    if (before !== undefined) return before;
+    const kept = keptOf(facts, slice);
+    known.set(slice, kept);
+    return kept;
+  };
+};
+
 /** Those `met`, the slice, and each one up from it, till one that's at the top or was met already. */
 const wayUp = (facts: SliceFacts, slice: SliceId, met: readonly SliceId[]): readonly SliceId[] => {
   const on = sliceItIsOn(facts, slice);
@@ -54,16 +66,15 @@ const seenIn = async (
 
 export const landingsOf: LandingsOf = async (asks, facts, slices) => {
   const every = new Set(slices.flatMap((slice) => wayUp(facts, slice, [])));
-  const kept = new Map([...every].map((slice) => [slice, keptOf(facts, slice)]));
-  const seen = await seenIn(asks, [...kept.values()]);
+  const kept = keptOnce(facts);
+  const seen = await seenIn(asks, [...every].map(kept));
   /** The slice it's on is worked out first; one that's among those `below` has been met on the way up. */
   const found = (slice: SliceId, below: readonly SliceId[]): SliceLanding => {
     const met = [...below, slice];
     const up = sliceItIsOn(facts, slice);
     const on: OnSlice | null =
       up === null ? null : { slice: up, landing: met.includes(up) ? null : found(up, met).landing };
-    const its = kept.get(slice) ?? keptOf(facts, slice);
-    return { slice, ...landingOf(its, seen.get(slice) ?? null, on) };
+    return { slice, ...landingOf(kept(slice), seen.get(slice) ?? null, on) };
   };
   return slices.map((slice) => found(slice, []));
 };
