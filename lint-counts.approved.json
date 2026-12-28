@@ -1106,7 +1106,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 18
+      "most": 16
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1172,7 +1172,7 @@
       "rule": "flow/calls-nest-three-deep",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 3
+      "most": 2
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -1640,7 +1640,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 26
+      "most": 25
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -1808,7 +1808,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 5
+      "most": 4
     },
     {
       "rule": "unicorn/no-await-expression-member",

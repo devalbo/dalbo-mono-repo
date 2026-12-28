@@ -81,7 +81,11 @@ describe("an author's file that's no database", () => {
     const reading = read(options);
 
     // Assert
-    const said = { name: "EvoluUnreadableError", file, errcode: 26 };
+    const said = {
+      name: "EvoluUnreadableError",
+      failed: { is: "database", author: AGENT_A, files: [file] },
+      errcode: 26,
+    };
     await expect(reading).rejects.toMatchObject(said);
   });
 });
@@ -210,7 +214,11 @@ describe("a second reader of the author whose file is no database", () => {
     const asking = asked(second);
 
     // Assert
-    await expect(asking).rejects.toMatchObject({ name: "EvoluUnreadableError", file, errcode: 26 });
+    await expect(asking).rejects.toMatchObject({
+      name: "EvoluUnreadableError",
+      failed: { is: "database", author: AGENT_A, files: [file] },
+      errcode: 26,
+    });
   });
 });
 

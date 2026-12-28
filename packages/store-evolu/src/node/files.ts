@@ -1,5 +1,5 @@
 import { readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { Name } from "@evolu/common";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
@@ -11,6 +11,7 @@ import {
   isNamed,
   STORE_FILES,
 } from "dalbo-facts";
+import { EvoluUnreadableError } from "#src/faults/evoluUnreadableError.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
 export const evoluFolderSchema = defaultBranded(
@@ -64,14 +65,35 @@ export const evoluFileOf = async (
   return name === undefined ? null : evoluFileSchema.parse(join(folder, name));
 };
 
+/** `file` and those SQLite keeps beside it, each that's there; none where there's no `file`. */
+export const thereWith = async (
+  folder: EvoluFolder,
+  file: EvoluFile | null,
+): Promise<readonly FilePath[]> => {
+  const names = new Set(await readdir(folder));
+  if (file === null || !names.has(basename(file))) return [];
+  return ["", "-wal", "-shm"]
+    .map((end) => filePathSchema.parse(`${file}${end}`))
+    .filter((each) => names.has(basename(each)));
+};
+
+/** No such folder: nobody has written there yet. */
+const NOT_THERE = z.object({ code: z.literal("ENOENT") });
+/** The names in the authors' folder, none where it isn't there; one that can't be listed is said, since whose facts are missing can't be. */
+const secretsIn = (folder: EvoluFolder) =>
+  readdir(join(folder, "authors")).catch((error: Error) =>
+    NOT_THERE.safeParse(error).success
+      ? []
+      : Promise.reject(new EvoluUnreadableError(folder, { is: "folder" }, error)),
+  );
+
 /**
  * The authors whose Evolu database is in the folder: each with a secret and a file. An author with
  * a secret and no file yet is left out, so dalbo never makes a database for someone else.
  */
 export const evoluAuthorsIn = async (folder: EvoluFolder): Promise<readonly Agent[]> => {
-  const secrets = (await readdir(join(folder, "authors")).catch(() => [])).filter((name) =>
-    name.endsWith(".secret"),
-  );
+  const names = await secretsIn(folder);
+  const secrets = names.filter((name) => name.endsWith(".secret"));
   const named = secrets.map((name) => agentSchema.parse(name.slice(0, -".secret".length)));
   const kept = await Promise.all(
     named.map(async (each) => ((await evoluFileOf(folder, each)) === null ? null : each)),

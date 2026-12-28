@@ -213,7 +213,7 @@ const importedThenPages = async (
   importable: Importable,
 ): Promise<CommandResult<Imported>> => {
   const done = await ctx.facts.holdingLock(place.folder, () =>
-    slowRefused(() => importUnderLock(ctx, place, importable)),
+    slowRefused(ctx.now, () => importUnderLock(ctx, place, importable)),
   );
   if (!done.success) return done;
   const json = await pagesOf(ctx, place, done.data);

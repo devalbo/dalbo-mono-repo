@@ -42,14 +42,18 @@ describe("thrownFrom", () => {
     },
     { what: "none", thrown: { type: "AbortError", reason: {} }, errcode: null },
   ])(
-    "gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, $what",
+    "gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, $what",
     async ({ thrown, errcode }) => {
       // Act
       const raised = thrownFrom(WHOSE)(thrown);
 
       // Assert
       await expect(raised).rejects.toBeInstanceOf(EvoluUnreadableError);
-      await expect(raised).rejects.toMatchObject({ file: WHOSE.folder, errcode });
+      await expect(raised).rejects.toMatchObject({
+        folder: WHOSE.folder,
+        failed: { is: "folder" },
+        errcode,
+      });
     },
   );
 
@@ -61,5 +65,28 @@ describe("thrownFrom", () => {
     // Act, Assert
     await expect(thrownFrom(WHOSE)(own)).rejects.toBe(own);
     await expect(thrownFrom(WHOSE)(refused)).rejects.toBe(refused);
+  });
+});
+
+describe("an error with a code", () => {
+  it("of the computer's own is given, by its call and with no path, under a close that failed too", async () => {
+    // Arrange
+    const full = Object.assign(new Error("disk full"), { code: "ENOSPC", syscall: "write" });
+    const under = new Error("it couldn't be made", { cause: full });
+    const thrown = new SuppressedError(new Error("close"), under, "a close failed");
+
+    // Act
+    const raised = thrownFrom(WHOSE)(thrown);
+
+    // Assert
+    await expect(raised).rejects.toMatchObject({ name: "EvoluUnreadableError", cause: full });
+  });
+
+  it("and no call isn't the computer's, and is thrown on as it is", async () => {
+    // Arrange
+    const own = Object.assign(new Error("a setting's wrong"), { code: "ERR_INVALID_ARG_VALUE" });
+
+    // Act, Assert
+    await expect(thrownFrom(WHOSE)(own)).rejects.toBe(own);
   });
 });

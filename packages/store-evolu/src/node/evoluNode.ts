@@ -9,7 +9,6 @@ import {
   createSharedWorker,
   createWebSocket,
   createWorker,
-  type ReportDefect,
   testCreateLockManager,
   ok,
 } from "@evolu/common";
@@ -22,6 +21,7 @@ import {
 import { createNodeJsSqliteDriver } from "@evolu/nodejs";
 import type { Agent, FilePath } from "dalbo-facts";
 import { drivenIn } from "./drivenIn.ts";
+import { untilStopped } from "./untilStopped.ts";
 import { databaseOf, type EvoluFolder } from "./files.ts";
 import { notingDriver, workerStopped } from "#src/faults/workerFaults.ts";
 
@@ -52,25 +52,36 @@ interface Platform extends AsyncDisposable {
 /** Each author's database's platform, while its worker goes; none before its first store. */
 const SHARED = new Map<FilePath, EvoluDeps>();
 
+/** A console that prints nothing, the platform's and the workers' alike: dalbo says what Evolu refused itself, in its own words, not Evolu's error objects and stacks (slice-002a2). */
+const silent = () => {
+  const output = createConsoleStoreOutput();
+  return { output, console: createConsole({ output, level: "silent" }) };
+};
+
 /**
  * A platform that keeps its databases in `at`, whose channels are named for it alone, and whose locks are its own, by the lock manager Evolu
  * gives its tests for that: so none takes another in this process for another build, nor waits for the locks of one whose worker
- * stopped, which are never let go. What its worker fails of goes to `reportDefect` (`workerStopped`).
+ * stopped, which are never let go. Its worker's stop is told to the stores of `whose`, and `ended` called.
  */
-const createPlatform = (at: EvoluFolder | FilePath, reportDefect: ReportDefect): Platform => {
+const createPlatform = (
+  at: EvoluFolder | FilePath,
+  whose: FilePath,
+  ended?: () => void,
+): Platform => {
   const name = crypto.randomUUID();
   const lockManager = testCreateLockManager();
+  const stopping = new AbortController();
   const channel: typeof createBroadcastChannel = (each) =>
     createBroadcastChannel(`${name}:${each}`);
-  const output = createConsoleStoreOutput();
-  // Silent, the platform's and the workers' alike: dalbo says what Evolu refused itself, in its own
-  // words, not Evolu's error objects and stacks (slice-002a2).
-  const console = createConsole({ output, level: "silent" });
+  const { output, console } = silent();
   const run = createRun({
     console,
     consoleStoreOutputEntry: output.entry,
     lockManager,
-    reportDefect,
+    reportDefect: workerStopped(whose, () => {
+      stopping.abort();
+      ended?.();
+    }),
     createWebSocket,
     createBroadcastChannel: channel,
     createMessageChannel,
@@ -89,7 +100,7 @@ const createPlatform = (at: EvoluFolder | FilePath, reportDefect: ReportDefect):
       }),
     createStoredWorker: () =>
       createSharedWorker((self) => {
-        void run(initSharedWorker(self));
+        void run(initSharedWorker(untilStopped(self, stopping.signal)));
       }),
     createBroadcastChannel: channel,
     createMessageChannel,
@@ -109,10 +120,9 @@ export const nodeEvoluDeps = (folder: EvoluFolder, author: Agent): EvoluDeps => 
   const whose = databaseOf(folder, author);
   const there = SHARED.get(whose);
   if (there !== undefined) return there;
-  const stopped = workerStopped(whose, () => {
+  const { deps } = createPlatform(folder, whose, () => {
     SHARED.delete(whose);
   });
-  const { deps } = createPlatform(folder, stopped);
   SHARED.set(whose, deps);
   return deps;
 };
@@ -124,4 +134,4 @@ export const nodeEvoluDeps = (folder: EvoluFolder, author: Agent): EvoluDeps => 
  * It keeps the database in `making`, and its stop is told to the stores of `whose`: the one that's having it made waits on it.
  */
 export const platformApart = (whose: FilePath, making: FilePath): Platform =>
-  createPlatform(making, workerStopped(whose));
+  createPlatform(making, whose);

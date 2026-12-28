@@ -283,7 +283,7 @@ export const copyFacts = async (
     return refusedBy(thrown, (error) => {
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
-      return slowOrConfig(error);
+      return slowOrConfig(error, where.now);
     });
   }
 };

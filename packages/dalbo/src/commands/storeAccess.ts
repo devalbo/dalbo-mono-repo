@@ -243,7 +243,7 @@ export const withOpened = async <S extends AsyncDisposable, T>(
       if (error instanceof StoreParityError)
         return toldOf(ctx, parityRefusal(error, writer), writer.me);
       if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
-      return slowOrConfig(error);
+      return slowOrConfig(error, ctx.now);
     });
   }
 };
