@@ -4,7 +4,7 @@ Branch `slice-045d-built-here`. Decided by devalbo.
 
 Affects: `packages/dalbo`: `bin/build.ts`, a bin more, `src/workspace/shipped/`, its `package.json`; the root's `package.json`; `.claude/settings.json`; the README, `AGENTS.md`, `.claude/commands/dalbo.md`
 
-**State: approved by devalbo, 2026-12-27, "yes" (ask 150), the eighth version:** it lands with the built dalbo switched off, and is tried by use. The seventh was approved that day (ask 137), and cl-rv1 is building; its step 1 is as it was. By cl-albo1. What's changed: the Goal, Done when, Designs 4, 6 and 11, the steps and Validation.
+**State: approved by devalbo, 2026-12-28 (UTC), "yes" (ask 154), the eighth version with its readers' six corrections;** its contract passes the contract check against `main` at `b88865925e03b0319a24fc75af69b17600cd131b`. **The eighth was approved 2026-12-27, "yes" (ask 150):** it lands with the built dalbo switched off, and is tried by use. The seventh was approved that day (ask 137), and cl-rv1 is building; its step 1 is as it was. By cl-albo1. What's changed: the Goal, Done when, Designs 4, 6 and 11, the steps and Validation.
 
 ## Why this slice
 
@@ -175,5 +175,4 @@ What's known: a build 0.6 s, and its libraries 0.9 s; a start 0.22 s by the buil
 - **2026-12-27 (UTC), the eighth version:** a flag, by devalbo's word, so it lands sooner and is tried by use; the launcher called that.
 - **2026-12-27 (UTC):** approved by devalbo, "yes", before its readers had answered.
 - **2026-12-27 (UTC), corrected:** cl-rp1's six (753), cl-rv1's two (781) and cl-ops1's line (969) are in. The refusal in a worktree with no main checkout is gone, since it could never be reached; `--for` adds. Told to devalbo.
-- **2026-12-27 (UTC), approved as corrected:** by devalbo, "yes" (ask 154), in cl-rv1's session, shown each change. In the branch, the launcher that was written before it put right to it.
-- **Next:** `main` with slice-033c, then step 2.
+- **Next:** this in the slice's branch, by cl-rv1, then step 2.
