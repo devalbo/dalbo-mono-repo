@@ -1,4 +1,5 @@
-import { chmodSync, statSync } from "node:fs";
+import { chmodSync, mkdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { agentSchema, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -22,7 +23,8 @@ describe("SQLite's file copied", () => {
     chmodSync(file, 0o600);
     await using store = opened(file);
     await store.write([sliceAddedFact()]);
-    const folder = tempFolder("dalbo-it's-a-copy-");
+    const folder = join(tempFolder("dalbo-copy-"), "it's a copy");
+    mkdirSync(folder);
 
     // Act
     await sqliteCopied(file, storeFolderSchema.parse(folder), {

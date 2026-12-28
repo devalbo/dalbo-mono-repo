@@ -1,5 +1,15 @@
-import { agentSchema, FACTS, factTypeNameSchema, StoreLocked, TEN_SECONDS } from "dalbo-facts";
-import { factOf, KIND_NAMES, NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
+import {
+  agentSchema,
+  DEFAULT_LISTS,
+  FACTS,
+  factTypeNameSchema,
+  measureNameSchema,
+  type RepoLists,
+  stageNameSchema,
+  StoreLocked,
+  TEN_SECONDS,
+} from "dalbo-facts";
+import { emptyRawOf, factOf, KIND_NAMES, NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
 import type { KindsAsWritten } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import type { SqliteWaiting } from "#src/given.ts";
@@ -18,11 +28,24 @@ const EVERY_KIND: KindsAsWritten = new Map(
 
 const WAITING: SqliteWaiting = { lockWait: TEN_SECONDS, timing: NODE_TIMING };
 
-/** A store with a row of every kind, and those rows as the store itself lists them. */
+/** dalbo's lists, with the measure and the stage the rows here name. */
+const LISTS: RepoLists = {
+  ...DEFAULT_LISTS,
+  stages: [stageNameSchema.parse("build")],
+  measures: [measureNameSchema.parse("check-time")],
+};
+
+/** A store with each kind's rows, one full and one with all that can be empty so, and those rows as the store itself lists them. */
 const withEveryKind = async () => {
   const file = madeFile();
-  await using store = openSqliteStore(DALBO_SQLITE, file, BUILDER, TEN_SECONDS, NODE_TIMING);
-  await store.write(KIND_NAMES.map((kind) => factOf(kind)));
+  await using store = openSqliteStore(
+    { ...DALBO_SQLITE, lists: LISTS },
+    file,
+    BUILDER,
+    TEN_SECONDS,
+    NODE_TIMING,
+  );
+  await store.write(KIND_NAMES.flatMap((kind) => [factOf(kind), factOf(kind, emptyRawOf(kind))]));
   const lists = await Promise.all(
     KIND_NAMES.map(async (type) => {
       const rows = await store.list(type);
@@ -41,7 +64,7 @@ describe("SQLite's rows as they were written", () => {
     const rows = sqliteRowsAsWritten(file, EVERY_KIND, WAITING);
 
     // Assert
-    expect(rows).toHaveLength(KIND_NAMES.length);
+    expect(rows).toHaveLength(listed.size);
     expect(new Map(rows.map((row) => [row.id, row]))).toStrictEqual(listed);
   });
 
@@ -54,7 +77,7 @@ describe("SQLite's rows as they were written", () => {
     const rows = sqliteRowsAsWritten(file, new Map([[asked, FACTS.sliceAdded]]), WAITING);
 
     // Assert
-    expect(rows.map(({ type }) => type)).toStrictEqual(["sliceAdded"]);
+    expect([...new Set(rows.map(({ type }) => type))]).toStrictEqual([asked]);
   });
 
   it("are none where a file has no table of dalbo's", () => {
