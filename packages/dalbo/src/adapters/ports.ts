@@ -3,7 +3,10 @@ import type { TerminalWidth } from "../pages/views/view.contract.ts";
 import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
 import type { ContextMerges } from "#src/commits/triedMerges.ts";
-import type { ContextLockTimes } from "#src/recording/usage/lockTimings.contract.ts";
+import type {
+  ContextAsCommand,
+  ContextLockTimes,
+} from "#src/recording/usage/lockTimings.contract.ts";
 import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type {
@@ -233,7 +236,8 @@ export interface Ask {
   readonly text: (question: ShownWords) => Promise<Answer>;
 }
 
-export interface Context extends ContextLockTimes, ContextCheckpoints, ContextMerges {
+export interface Context
+  extends ContextLockTimes, ContextAsCommand, ContextCheckpoints, ContextMerges {
   readonly processes: Processes;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */

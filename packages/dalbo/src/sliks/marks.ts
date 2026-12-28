@@ -6,6 +6,7 @@ import {
   factIdSchema,
   factOfSchema,
   FACTS,
+  heldBy,
   marksOf,
   type RowsRead,
   type StoreLockedOf,
@@ -13,14 +14,14 @@ import {
 } from "dalbo-facts";
 import type { CommandError } from "#src/commands/result.ts";
 import type { SomeFacts } from "#src/commands/signing.ts";
-import { waited } from "#src/commands/store/refusals.ts";
+import { waited } from "#src/commands/signed/lockedWords.ts";
 import type { NewSliks } from "#src/sliks/queries/sliks.ts";
 
 /** The seen marks a poll and `sliks rx` make of what they showed, and what's said where they can't. */
 
 /** The lock not had once a poll, or `sliks rx`, had shown its new messages: they're shown, and none is marked (slice-033c, Design 9). */
 export const shownNotMarked = (
-  { folder, waitMs }: StoreLockedOf,
+  { folder, waitMs, wait }: StoreLockedOf,
   shown: readonly FactId[],
 ): CommandError => {
   const said =
@@ -30,7 +31,7 @@ export const shownNotMarked = (
   const next = `the next poll shows ${shown.length === 1 ? "it" : "them"} again`;
   return {
     code: "STORE_LOCKED",
-    message: message`another dalbo has been using the store at ${value(folder)} for ${waited(waitMs)}${lineBreak()}${said}${lineBreak()}${next}`,
+    message: message`another dalbo has been using the store at ${value(folder)} for ${waited(waitMs)}${lineBreak()}who had it: ${heldBy(wait)}${lineBreak()}${said}${lineBreak()}${next}`,
   };
 };
 

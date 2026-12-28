@@ -132,7 +132,7 @@ describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", (
     // Assert
     expect([ran.code, ran.printed.join("\n")]).toEqual([
       2,
-      `dalbo: STORE_LOCKED: another dalbo has been using the store at ${FOLDER} for more than 10 s\n  run this again once it's done`,
+      `dalbo: STORE_LOCKED: another dalbo has been using the store at ${FOLDER} for more than 10 s\n  who had it: a dalbo that left no note\n  run this again once it's done`,
     ]);
   });
 });

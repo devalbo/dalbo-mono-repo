@@ -1,0 +1,72 @@
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import {
+  type FilePath,
+  filePathSchema,
+  type HeldLock,
+  type Holder,
+  type HolderNaming,
+  holderSchema,
+  lockFileOf,
+  type NoteFound,
+  type StoreFolder,
+} from "dalbo-facts";
+import type { Processes } from "#src/adapters/ports.ts";
+
+/**
+ * Who has each of a store folder's locks, on Node: a small file beside the lock's own (slice-033d1). It's a note, and never the
+ * lock: one that can't be written, read or taken away changes nothing.
+ */
+
+const noteBeside = (folder: StoreFolder, lock: HeldLock): FilePath =>
+  filePathSchema.parse(join(folder, `${lockFileOf(lock)}.holder.json`));
+
+const nothing = (): void => {
+  // a note's only for whoever waits: with none, they're told that none was left
+};
+
+/** What the note says; null for none there, and one that can't be read, half written say. */
+const readNote = async (note: FilePath): Promise<Holder | null> => {
+  try {
+    const text = await readFile(note, "utf8");
+    return holderSchema.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
+};
+
+/** This process, and which others run. */
+export type KnownProcesses = Pick<Processes, "pid" | "running">;
+
+/** The notes of every store's folder, for this process: which it has left is known here, so it takes away no other's. */
+export const nodeHolderNotes = ({ pid, running }: KnownProcesses): HolderNaming["notesIn"] => {
+  const left = new Set<FilePath>();
+  return (folder) => {
+    const there = async (lock: HeldLock): Promise<NoteFound | null> => {
+      const holder = await readNote(noteBeside(folder, lock));
+      if (holder === null) return null;
+      const runs = await running(holder.process);
+      return runs ? { beside: lock, holder } : null;
+    };
+    return {
+      had: async (lock, holder) => {
+        // the folder's, held round SQLite's, says it already
+        if (lock === "sqlite" && left.has(noteBeside(folder, "folder"))) return;
+        const note = noteBeside(folder, lock);
+        left.add(note);
+        await writeFile(note, JSON.stringify(holder)).catch(nothing);
+      },
+      letGo: async (lock) => {
+        const note = noteBeside(folder, lock);
+        if (left.delete(note)) await rm(note, { force: true }).catch(nothing);
+      },
+      who: async (lock) => {
+        const found = await there(lock);
+        if (found !== null || lock !== "sqlite") return found;
+        const round = await there("folder");
+        // never its own: it may have the folder's as it waits for SQLite's
+        return round?.holder.process === pid ? null : round;
+      },
+    };
+  };
+};

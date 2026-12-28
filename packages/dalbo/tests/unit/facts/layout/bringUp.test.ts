@@ -1,4 +1,10 @@
-import { NODE_TIMING, factOf, scratchFolder, wsAt } from "dalbo-facts/shared-test";
+import {
+  lockedBySomebody,
+  NODE_TIMING,
+  factOf,
+  scratchFolder,
+  wsAt,
+} from "dalbo-facts/shared-test";
 import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -16,7 +22,6 @@ import { bringUpEvolu, bringUpIn, bringUpSqlite } from "../../../../src/facts/la
 import { EvoluBringUpFailed } from "../../../../src/facts/layout/bringUpFailed.ts";
 import { readMigrations } from "../../../../src/facts/layout/migrations.ts";
 import {
-  StoreLocked,
   relayAddressSchema,
   agentSchema,
   storeFolderSchema,
@@ -178,7 +183,7 @@ describe("Evolu not brought up, one author's database refused (Design 2)", () =>
     // Arrange
     const evolu = evoluFolder();
     await evoluAuthorMade(evolu, AUTHOR);
-    const locked = new StoreLocked(storeFolder(), TEN_SECONDS.ms(), "folder");
+    const locked = lockedBySomebody(storeFolder(), TEN_SECONDS.ms(), "folder");
 
     // Act
     const failing = bringUpEvolu(INVENTED_EVOLU, evolu, () => Promise.reject(locked));

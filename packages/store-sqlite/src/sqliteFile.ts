@@ -1,17 +1,21 @@
-import { sqliteReason } from "./reason.ts";
+import { isBusy, sqliteReason } from "./reason.ts";
 import { accessSync, constants, lstatSync, realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import {
+  type DurationMs,
+  type FilePath,
+  filePathSchema,
   StoreLocked,
   type LockTiming,
   type LockWaitMs,
   msSince,
   NEVER,
+  type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import type { HoldingSqliteTimed, IsBusy, OpenedSqlite } from "./given.ts";
+import type { HoldingSqliteTimed, OpenedSqlite } from "./given.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
 import { StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";
 import type { SqliteFile } from "./sqliteStore.ts";
@@ -30,7 +34,7 @@ export type SqliteConnection = DatabaseSync;
 const REFUSED: ReadonlySet<unknown> = new Set(["EACCES", "EPERM", "EROFS"]);
 
 /** Whether a path can be written, asked once: asked first whether it's there, it could go in between. */
-export type Asking = (path: string) => "yes" | "no" | "not there";
+export type Asking = (path: FilePath) => "yes" | "no" | "not there";
 
 const askingNode: Asking = (path) => {
   try {
@@ -45,9 +49,9 @@ const askingNode: Asking = (path) => {
 };
 
 /** The file a store's file leads to, where it's a link: SQLite keeps its `-wal` and `-shm` beside that one. */
-const followed = (path: string): string => {
+const followed = (path: FilePath): FilePath => {
   try {
-    return lstatSync(path).isSymbolicLink() ? realpathSync(path) : path;
+    return lstatSync(path).isSymbolicLink() ? filePathSchema.parse(realpathSync(path)) : path;
   } catch {
     // Not there yet, or its link leads nowhere: SQLite's to make, or to refuse.
     return path;
@@ -61,15 +65,19 @@ const followed = (path: string): string => {
  */
 export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode): void => {
   if (file === ":memory:") return;
-  const path = followed(typeof file === "string" ? file : fileURLToPath(new URL(file.href)));
-  const checked = (each: string): ReturnType<Asking> => {
+  const named = typeof file === "string" ? file : fileURLToPath(new URL(file.href));
+  const path = followed(filePathSchema.parse(named));
+  const checked = (each: FilePath): ReturnType<Asking> => {
     const said = asking(each);
     if (said === "no") throw new StoreUnwritable(unwritablePathSchema.parse(each));
     return said;
   };
   checked(path);
-  const beside = [checked(`${path}-wal`), checked(`${path}-shm`)];
-  if (beside.includes("not there")) checked(dirname(path));
+  const beside = [
+    checked(filePathSchema.parse(`${path}-wal`)),
+    checked(filePathSchema.parse(`${path}-shm`)),
+  ];
+  if (beside.includes("not there")) checked(filePathSchema.parse(dirname(path)));
 };
 
 /**
@@ -89,27 +97,15 @@ export const openedSqlite: OpenedSqlite = (file, { waitMs, readOnly }) => {
 export const openedLock = (file: LockFile): SqliteConnection =>
   new DatabaseSync(file, { timeout: NEVER });
 
-/** SQLite's busy: another connection holds what's asked for. */
-const BUSY = 5;
+/** The store's folder, which SQLite's file is in. */
+export const folderOf = (file: SqliteFile): StoreFolder => storeFolderSchema.parse(dirname(file));
 
-/** SQLite's result code, or null for what isn't SQLite's error. */
-export const errcodeOf = (thrown: unknown): number | null =>
-  thrown instanceof Error && "errcode" in thrown && typeof thrown.errcode === "number"
-    ? thrown.errcode
-    : null;
-
-/** A result code without what extends it, its low byte: 261, busy while the `-wal` is recovered, is 5. */
-export const primary = (code: number): number => code % 256;
-
-/** Whether SQLite was busy: by the error's code, or its cause's, since Drizzle throws its own round SQLite's. */
-export const isBusy: IsBusy = (thrown) => {
-  const code = errcodeOf(thrown) ?? errcodeOf(thrown instanceof Error ? thrown.cause : null);
-  return code !== null && primary(code) === BUSY;
-};
-
-/** SQLite's lock on `file` not had in `waitMs`, as dalbo says it. */
-export const sqliteLocked = (file: SqliteFile, waitMs: LockWaitMs): StoreLocked =>
-  new StoreLocked(storeFolderSchema.parse(dirname(file)), waitMs, "sqlite");
+/** SQLite's lock on `file` not had in `waitMs`, as dalbo says it, by one that couldn't look who had it (`namedOnce`). */
+export const sqliteLocked = (
+  file: SqliteFile,
+  waitMs: LockWaitMs,
+  waitedMs: DurationMs,
+): StoreLocked => new StoreLocked(folderOf(file), waitMs, { lock: "sqlite", waitedMs, seen: [] });
 
 /**
  * `run`, SQLite's busy thrown as `StoreLocked`: round whatever can wait for another's lock. A `run`
@@ -128,9 +124,10 @@ export const lockedWhenBusy = <R>(
     return run();
   } catch (thrown) {
     if (!isBusy(thrown)) throw sqliteReason(thrown);
-    times.waited("sqlite", msSince(clock, from));
+    const waitedMs = msSince(clock, from);
+    times.waited("sqlite", waitedMs);
     times.refused("sqlite");
-    throw sqliteLocked(file, waitMs);
+    throw sqliteLocked(file, waitMs, waitedMs);
   }
 };
 

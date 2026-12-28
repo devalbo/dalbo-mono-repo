@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { madeWhole, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
 import type { FactsTimed } from "../../recording/usage/lockTimings.contract.ts";
 import {
+  type FilePath,
+  filePathSchema,
+  type FileText,
+  fileTextSchema,
   type LockTiming,
   type LockWait,
   type Agent,
@@ -20,7 +24,7 @@ import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
 /** What making, or bringing up, a store is given: how long to wait for a lock, what times it, and which processes run. */
-export type Making = Pick<FactsTimed, "lockWait" | "running" | "clock" | "lockTimes">;
+export type Making = Pick<FactsTimed, "lockWait" | "running" | "clock" | "lockTimes" | "naming">;
 
 /**
  * A store made whole, then closed (slice-003a2c, implementation, choice 3): SQLite's file made and
@@ -47,8 +51,8 @@ export const makeStore = async (
 };
 
 /** The config as a person would want to read it: two spaces, the schema's order, a line end last. */
-export const configText = (config: StoreConfig): string =>
-  `${JSON.stringify(storeConfigSchema.parse(config), null, 2)}\n`;
+export const configText = (config: StoreConfig): FileText =>
+  fileTextSchema.parse(`${JSON.stringify(storeConfigSchema.parse(config), null, 2)}\n`);
 
 /**
  * The config written whole: to `dalbo-store.json.new`, then renamed over, so a reader finds the old
@@ -115,7 +119,7 @@ export interface ImportingJson {
 }
 
 /** A folder moved whole, copied then deleted where a rename can't, as across two disks. */
-export const moved = async (from: string, to: string, renaming = rename): Promise<void> => {
+export const moved = async (from: FilePath, to: FilePath, renaming = rename): Promise<void> => {
   try {
     await renaming(from, to);
   } catch {
@@ -163,7 +167,10 @@ export const importingInto = async (
       for (const name of [STORE_FILES.sqlite, STORE_FILES.evolu]) {
         if (existsSync(join(at, name))) await rename(join(at, name), join(folder, name));
       }
-      if (json !== null) await moved(jsonFilesAt(built).store, jsonFilesAt(json.root).store);
+      if (json !== null) {
+        const [from, to] = [jsonFilesAt(built).store, jsonFilesAt(json.root).store];
+        await moved(filePathSchema.parse(from), filePathSchema.parse(to));
+      }
       await drop();
     },
     drop,
