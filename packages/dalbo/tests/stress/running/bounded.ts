@@ -1,15 +1,9 @@
 import { spawn } from "node:child_process";
-import {
-  durationMsSchema,
-  exitCodeSchema,
-  type FilePath,
-  type FileText,
-  fileTextSchema,
-  type RelayAddress,
-} from "dalbo-facts";
+import { durationMsSchema, exitCodeSchema, type FilePath, type RelayAddress } from "dalbo-facts";
 import type { ToolArg } from "#src/adapters/ports.ts";
 import { BIN, envIn } from "#tests/helpers/realDalbo.ts";
 import { type Ran, ranSchema } from "#tests/stress/judging/judged.contract.ts";
+import { saidOn } from "./saidOn.ts";
 
 /** One of a stress case's commands, run on the real binary (slice-031e): past its bound, it's killed, and that's a failure. */
 
@@ -41,14 +35,8 @@ export const bounded = async (
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
-  const stdout: FileText[] = [];
-  const stderr: FileText[] = [];
-  child.stdout.on("data", (chunk: Buffer) => {
-    stdout.push(fileTextSchema.parse(chunk.toString()));
-  });
-  child.stderr.on("data", (chunk: Buffer) => {
-    stderr.push(fileTextSchema.parse(chunk.toString()));
-  });
+  const stdout = saidOn(child.stdout);
+  const stderr = saidOn(child.stderr);
   const bound = new AbortController();
   const timer = setTimeout(() => {
     bound.abort();
@@ -64,7 +52,7 @@ export const bounded = async (
     typed: typedOf(args),
     exit,
     pastItsBound: bound.signal.aborted,
-    stdout: stdout.join(""),
-    stderr: stderr.join(""),
+    stdout: stdout(),
+    stderr: stderr(),
   });
 };

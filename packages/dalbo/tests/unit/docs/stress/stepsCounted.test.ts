@@ -45,6 +45,16 @@ const calledTo = (used: Used, at: 0 | 1) => {
   return { steps, signal, stderr, untouched: same && !existsSync(join(folder, "new")) };
 };
 
+/** A file opened to read, its flags left out or `undefined`, with the module loaded: the steps counted. */
+const openedWith = (more: "" | ", undefined") => {
+  const log = join(tempFolder("dalbo-steps-"), "steps");
+  const opens = `const { openSync } = await import("node:fs"); openSync(process.execPath${more});`;
+  const args = ["--import", MODULE, "--input-type=module", "--eval", opens];
+  const env = { ...process.env, TEST_STEPS: log };
+  const { status, stderr } = spawnSync(process.execPath, args, { env, encoding: "utf8" });
+  return { status, stderr, isCounted: existsSync(log) };
+};
+
 const called = (used: Used) => calledTo(used, 0);
 /** What's used in the text of one file, `a.ts`. */
 const usedInOne = (text: FileText) => fsUsedIn(new Map([[filePathSchema.parse("a.ts"), text]]));
@@ -114,4 +124,14 @@ describe("a function that changes a file", () => {
     // Act, Assert
     expect(calledTo(used, 1)).toMatchObject({ signal: "SIGKILL", untouched: true });
   });
+});
+
+describe("a file opened to read", () => {
+  it.each<Parameters<typeof openedWith>[0]>(["", ", undefined"])(
+    "is no step, its flags given as '%s'",
+    (more) => {
+      // Act, Assert
+      expect(openedWith(more)).toStrictEqual({ status: 0, stderr: "", isCounted: false });
+    },
+  );
 });

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import promises from "node:fs/promises";
 import { registerHooks, syncBuiltinESMExports } from "node:module";
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 
 /**
@@ -19,10 +19,27 @@ const { appendFileSync } = fs;
 /** What a call is given first, or what it does, in words: a path, a statement, or a query of Evolu's, by its `sql`. */
 const wordsSchema = defaultBranded("StepWordsGiven", z.string()).schema();
 type Words = Inferred<typeof wordsSchema>;
-const anySchema = defaultBranded("AnyGiven", z.coerce.string())
-  .schema()
-  .transform((given) => wordsSchema.parse(given));
-const givenSchema = z.union([z.object({ sql: anySchema }).transform(({ sql }) => sql), anySchema]);
+const saying = (what: z.input<typeof wordsSchema>): Words => wordsSchema.parse(what);
+/** A query, as Evolu's driver is given it. */
+const querySchema = z.union([
+  wordsSchema,
+  z.object({ sql: wordsSchema }).transform(({ sql }) => sql),
+]);
+type Query = z.input<typeof querySchema>;
+/** What a call can be given first, in words. */
+const givenSchema = z.union([
+  querySchema,
+  z.instanceof(URL).transform(({ href }) => saying(href)),
+  z.instanceof(Uint8Array).transform((bytes) => saying(new TextDecoder().decode(bytes))),
+  counted("an open file's number", z.number()).transform((file) => saying(String(file))),
+]);
+/** What a call is given: that, or how it's to be done. */
+type Given =
+  | z.input<typeof givenSchema>
+  | fs.MakeDirectoryOptions
+  | fs.RmOptions
+  | Exclude<fs.WriteFileOptions, BufferEncoding>
+  | undefined;
 
 /** Every step taken, in order. */
 const taken: Words[] = [];
@@ -50,7 +67,7 @@ const step = (does: Words): void => {
 /** A call as it's made: its first two arguments, and the statement it's of, where it's one's. */
 interface Called {
   readonly first: Words;
-  /** Null where it was given none. */
+  /** Null where it was given none, or `undefined`, which Node takes as none. */
   readonly second: Words | null;
   readonly statement: StatementSync | null;
 }
@@ -59,14 +76,10 @@ type Said = (called: Called) => Words | null;
 
 const NOT_WORDS = wordsSchema.parse("(not words)");
 /** Flags, for `open`; for another, bytes or a number as often, which are never turned into words. */
-const secondIn = ([, ...rest]: readonly never[]): Words | null => {
-  if (rest.length === 0) return null;
-  const { data } = wordsSchema.safeParse(rest[0]);
-  return data ?? NOT_WORDS;
-};
+const secondIn = ([, second]: readonly Given[]): Words | null =>
+  second === undefined ? null : (wordsSchema.safeParse(second).data ?? NOT_WORDS);
 
 /** Evolu's driver, by what's counted of it: a query is its `sql` and its parameters. */
-type Query = Parameters<typeof givenSchema.parse>[0];
 type Exec = (query: Query) => void;
 interface EvoluStatement {
   readonly exec: Exec;
@@ -85,14 +98,14 @@ type Counting =
   | EvoluStatement;
 /** What a call gives back: handed on as it is, and never looked at. */
 type Gave = ReturnType<StatementSync["all"]> | ReturnType<StatementSync["run"]> | undefined;
-const callSchema = z.custom<(...args: readonly never[]) => Gave>(
+const callSchema = z.custom<(...args: readonly Given[]) => Gave>(
   (given) => typeof given === "function",
 );
 
 /** Puts `said` before each call of `from`'s `name`; one that has no such function throws. */
-const counted = <From extends Counting>(from: From, name: keyof From, said: Said): void => {
+const stepping = <From extends Counting>(from: From, name: keyof From, said: Said): void => {
   const stepped = new Proxy(callSchema.parse(from[name]), {
-    apply: (call, self: StatementSync, args: never[]) => {
+    apply: (call, self: StatementSync, args: readonly Given[]) => {
       const does = said({
         first: givenSchema.safeParse(args[0]).data ?? NOT_WORDS,
         second: secondIn(args),
@@ -104,8 +117,6 @@ const counted = <From extends Counting>(from: From, name: keyof From, said: Said
   });
   Reflect.set(from, name, stepped);
 };
-const saying = (what: z.input<typeof wordsSchema>): Words => wordsSchema.parse(what);
-
 const CHANGES_A_FILE = z.enum([
   "appendFile",
   "chmod",
@@ -128,21 +139,21 @@ const opened: Said = ({ first, second }) =>
   second === null || second === "r" ? null : saying(`open ${baseOf(first)}`);
 
 for (const name of CHANGES_A_FILE) {
-  counted(fs, `${name}Sync`, ({ first }) => saying(`${name}Sync ${baseOf(first)}`));
-  counted(promises, name, ({ first }) => saying(`${name} ${baseOf(first)}`));
+  stepping(fs, `${name}Sync`, ({ first }) => saying(`${name}Sync ${baseOf(first)}`));
+  stepping(promises, name, ({ first }) => saying(`${name} ${baseOf(first)}`));
 }
-counted(fs, "openSync", opened);
-counted(promises, "open", opened);
+stepping(fs, "openSync", opened);
+stepping(promises, "open", opened);
 
 const ONLY_READS = /^\s*(?:select|pragma)/iu;
 const CHANGES = /insert|update|delete|begin|commit|rollback/iu;
 const short = (sql: Words): Words => saying(sql.replaceAll(/\s+/gu, " ").trim().slice(0, 60));
 
-counted(DatabaseSync.prototype, "exec", ({ first: sql }) =>
+stepping(DatabaseSync.prototype, "exec", ({ first: sql }) =>
   ONLY_READS.test(sql) ? null : saying(`exec ${short(sql)}`),
 );
 for (const name of z.enum(["run", "all", "get"]).options) {
-  counted(StatementSync.prototype, name, ({ statement }) => {
+  stepping(StatementSync.prototype, name, ({ statement }) => {
     const sql = saying(statement?.sourceSQL ?? "");
     return !ONLY_READS.test(sql) && CHANGES.test(sql) ? saying(`${name} ${short(sql)}`) : null;
   });
@@ -151,15 +162,15 @@ syncBuiltinESMExports();
 
 /** The driver, as it's opened: each statement that changes something is a step. */
 const steppedEvolu = (driver: EvoluDriver): EvoluDriver => {
-  counted(driver, "exec", ({ first: sql }) =>
+  stepping(driver, "exec", ({ first: sql }) =>
     ONLY_READS.test(sql) ? null : saying(`evolu ${short(sql)}`),
   );
   const prepare = driver.prepare.bind(driver);
   const prepared: EvoluDriver["prepare"] = (query) => {
     const statement = prepare(query);
-    const sql = givenSchema.parse(query);
+    const sql = querySchema.parse(query);
     // `evolu_skiplist_insert` writes, though it's a select.
-    if (CHANGES.test(sql)) counted(statement, "exec", () => saying(`evolu ${short(sql)}`));
+    if (CHANGES.test(sql)) stepping(statement, "exec", () => saying(`evolu ${short(sql)}`));
     return statement;
   };
   Reflect.set(driver, "prepare", prepared);

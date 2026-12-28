@@ -66,7 +66,7 @@ const wrongIn = (
 export const comparedSchema = defaultBranded("StressCompared", z.string().min(1)).schema();
 export type Compared = Inferred<typeof comparedSchema>;
 /** Whether the lists are the same whatever their order. */
-export const allAlike = (lists: readonly (readonly Compared[])[]): ReturnType<typeof Boolean> =>
+export const allAlike = (lists: readonly (readonly Compared[])[]): boolean =>
   new Set(lists.map((list) => JSON.stringify(list.toSorted()))).size <= 1;
 
 export const judgeSends: JudgeSends = (tried) => {
