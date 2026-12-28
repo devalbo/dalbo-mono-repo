@@ -50,7 +50,11 @@ package anywhere. **What it doesn't see:**
 - a file that imports from a store's package and exports it again by its own name, which `code-smells` counts as `stray-re-export`;
 - one part's use of another;
 - a file started by its path, as a `Worker`'s, and a path to a store's folder that no import has;
-- a package's tests, and its config files.
+- a package's tests, and its config files;
+- a type named in a JavaScript file's `/** @type {import(…)} */`, which nothing here reads.
+
+A `/// <reference …>` is seen, though it's a comment. A store's package under another name is `package-rules`' to refuse, or
+`config-by-convention`'s where it's a `#` name.
 
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.

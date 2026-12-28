@@ -8,12 +8,15 @@ import { BY_NAME, LET_BY, NOT_TOLD } from "./ways.ts";
 
 const saidOf = (text: Words) => {
   const said: Words[] = [];
-  const rule = plugin.rules["what-it-uses"].create({
+  const { Program: whole, ...rule } = plugin.rules["what-it-uses"].create({
     report: ({ message }) => {
       said.push(message);
     },
   });
-  new Visitor(rule).visit(parseSync("a.ts", text).program);
+  const { program, comments } = parseSync("a.ts", text);
+  // The lint gives a file's comments with it, and this parser beside it.
+  whole({ type: "Program", comments });
+  new Visitor(rule).visit(program);
   return said;
 };
 

@@ -106,6 +106,7 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 - **`createRequire` is refused,** and `PartRulesReport` takes three things, not four (cl-vk7/814).
 - **`mayWorkOut` starts with `bin/here.ts`,** since slice-045d landed first.
 - **342 files are looked at, not 277:** `bin/` and slices landed since.
+- **Two found by planting, and closed:** `/// <reference types="dalbo-store-json" />` went by every check, and a package twice in one row counted as two uses.
 - **`counts:keep`'s test took the first four checkers by place,** and a new one moved them. It names them now.
 
 ## Closeout

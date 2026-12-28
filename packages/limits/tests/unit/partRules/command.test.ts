@@ -25,6 +25,7 @@ const REPO = {
   "packages/dalbo/tests/unit/a.test.ts": "",
   "packages/dalbo/shared-test/index.ts": "",
   "packages/dalbo-other/src/a.ts": "",
+  "packages/dal/src/a.ts": "",
   "packages/store-json/src/a.ts": "",
   "oxlint.config.ts": "",
 };
@@ -111,6 +112,11 @@ describe("part-rules, where it can't look", () => {
       "a list with a file twice",
       { ...REPO, [LIST]: `{"approval":"d","files":{"${A}":["a"],"${A}":["b"]}}` },
       `✗ ${LIST}: listed twice, where each is once: ${A}`,
+    ],
+    [
+      "a list with a package twice in a file's row",
+      { ...REPO, [LIST]: listText({ [A]: [JSON_STORE, JSON_STORE] }) },
+      `✗ ${LIST}: listed twice, where each is once: a package of ${A}'s`,
     ],
     [
       "a package whose name can't be read",

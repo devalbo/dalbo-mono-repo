@@ -51,6 +51,14 @@ interface Context {
   readonly report: (found: Found) => void;
 }
 
+/** A comment, `value` being what's after its `//`. */
+interface Comment extends Node {
+  readonly value: Text;
+}
+interface Whole extends Node {
+  readonly comments: readonly Comment[];
+}
+
 /** Where what's found is said, and the sources already said, each seen before the text within it is. */
 interface Saying {
   readonly report: Context["report"];
@@ -123,6 +131,18 @@ const stringsIn = ({ report, said }: Saying) => {
   };
 };
 
+/** `/// <reference types="…" />`, and by a path: a type's use of a package that's written as a comment. */
+const REFERENCE = /^\/\s*<reference\s[^>]*?\b(?:types|path)\s*=\s*["'](?<text>[^"']*)["']/u;
+
+const referencesIn = ({ report }: Saying) => ({
+  Program: ({ comments }: Whole) => {
+    for (const node of comments) {
+      const text = REFERENCE.exec(node.value)?.groups?.text;
+      if (text !== undefined) report({ node, message: `used: ${text}` });
+    }
+  },
+});
+
 const loadersIn = ({ report }: Saying) => {
   const loader = (node: Node, { name, value }: Written): void => {
     if (name === LOADER || String(value) === LOADER) report({ node, message: "worked-out" });
@@ -145,6 +165,7 @@ const whatItUses = {
       ...exportsIn(saying),
       ...stringsIn(saying),
       ...loadersIn(saying),
+      ...referencesIn(saying),
     };
   },
 };
