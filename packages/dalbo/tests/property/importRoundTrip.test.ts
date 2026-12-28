@@ -95,7 +95,7 @@ const generated = (seed: Seed) => {
   });
 };
 
-type StoreIn = NonNullable<NonNullable<Parameters<typeof workspace>[0]>["store"]>;
+type StoreIn = "sqlite" | "evolu" | "parity";
 
 describe("facts import, then facts export, gives back the zip (done-when 2)", () => {
   it.each<StoreIn>(["sqlite", "evolu", "parity"])("on %s, for every seed", async (store) => {
