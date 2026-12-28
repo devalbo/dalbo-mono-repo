@@ -143,14 +143,23 @@ export const REPORTS_A_DAY = 200;
 /** With a test's store there's no report and no line, unless this gives every limit, in ms: tests hold stderr to be empty, and on a busy computer a right command goes over. */
 export const TEST_LIMIT_NAMED_BY = "TEST_DALBO_TROUBLE_MS";
 
+/**
+ * What came of keeping a report (cl-rv1/830, 834; cl-albo1, 2026-12-28): its file; or none, and which of the two it was, since the line says so:
+ * "not kept, 200 today already", or "not kept: " and why.
+ */
+export type Kept =
+  | { readonly is: "kept"; readonly file: FilePath }
+  | { readonly is: "day-full" }
+  | { readonly is: "not-written"; readonly why: Inferred<typeof shownWordsSchema> };
+
 /** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. What the command prints, and how it ends, are as they'd have been. */
-export type ReportLine = (report: Report, file: FilePath) => Inferred<typeof shownWordsSchema>;
-/** The timer's: how long till it's worth looking again, by what it's had of its own; null once it's past. */
+export type ReportLine = (report: Report, kept: Kept) => Inferred<typeof shownWordsSchema>;
+/** The timer's: how long till it's worth looking again, by what it's had of its own; null once it's past, and for a command with no longest time. */
 export type LooksAgainIn = (longest: Longest, ownSoFar: DurationMs) => DurationMs | null;
 
 /**
  * `dalbo usage --trouble`: one row a trouble and command, over the files since a time. No store is opened. `longestMs` is, for each report, the trouble's own `ms` where it has one; for `lock-refused`, that lock's longest `waitedMs`;
- * for any other, `tookMs`. **`worst` is the file it came from.** `heldMost` and `heldMostBy` are the clanker and the command seen holding in most of them, each by itself: who ran a lot, and what to make faster.
+ * for any other, `tookMs`. **`worst` is the file it came from.** `heldMost` and `heldMostBy` are the clanker and the command seen holding in most of them, each by itself: who ran a lot, and what to make faster; the first by name where two are level. The same trouble twice in one report is one, by its longest. The rows with the most reports come first, then the longest (cl-vk7/699).
  */
 export const troubleRowSchema = z.strictObject({
   trouble: shownWordsSchema,
@@ -195,12 +204,12 @@ export type HoldOf = (hold: HoldDone, steps: readonly StepDone[]) => Hold;
 /**
  * The reports in a folder, `trouble/`, on Node: `nodeReports`. **None of the three ever throws:** a report that can't be written changes nothing.
  *
- * - `keep` writes one, in a file of its own, then its `diskWriteMs` by a rename; takes away those over 14 days; null where the day has its 200, or it couldn't be written.
+ * - `keep` writes one, in a file of its own, then its `diskWriteMs` by a rename; takes away those over 14 days; and says what came of it.
  * - `again` writes the same file over, whole, as the command its timer told of ends.
  * - `all` is each file from a time on, by its name's, null for one that can't be read.
  */
 export interface TroubleReports {
-  readonly keep: (report: Report) => Promise<FilePath | null>;
+  readonly keep: (report: Report) => Promise<Kept>;
   readonly again: (file: FilePath, report: Report) => Promise<void>;
   readonly all: (since: Report["at"] | null) => Promise<ReadonlyMap<FilePath, Report | null>>;
 }
