@@ -44,7 +44,10 @@ const isUnder = (folder: FilePath, { folder: above }: NotJudged) =>
   folder === above || folder.startsWith(`${above}/`);
 
 /** The packages judged. */
-export const judgedOf = (folders: readonly FilePath[], { notJudged }: Conventions) =>
+export const judgedOf = (
+  folders: readonly FilePath[],
+  { notJudged }: Conventions,
+): readonly FilePath[] =>
   folders.filter((folder) => !notJudged.some((each) => isUnder(folder, each)));
 
 /** What of the settings does nothing: a folder left out that's no package's, and a task listed that no package has. */

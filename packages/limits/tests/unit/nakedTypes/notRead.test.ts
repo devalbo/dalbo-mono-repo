@@ -4,6 +4,7 @@ import { linted } from "./linted.ts";
 import { held } from "./asked.ts";
 import { lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
 import { nakedIn } from "../../../src/nakedTypes/found.ts";
+import type { Count, Words } from "#tests/helpers/written.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -21,9 +22,18 @@ const NAKED = {
   filename: A,
   labels: [{ span: { offset: 14, length: 6, line: 1, column: 15 } }],
 };
-const output = (over: object = {}) =>
+type Finding = Readonly<{ [K in keyof typeof NAKED]: (typeof NAKED)[K] | undefined }>;
+interface Output {
+  readonly diagnostics?: readonly Finding[];
+  readonly number_of_files?: Count;
+  readonly number_of_rules?: Count;
+}
+const output = (over: Output = {}) =>
   JSON.stringify({ diagnostics: [NAKED], number_of_files: 1, number_of_rules: 1, ...over });
-const read = (text: unknown, files = held(A)) => nakedIn(lintOutputSchema.parse(text), files);
+const read = (text: Words, files = held(A)) => nakedIn(lintOutputSchema.parse(text), files);
+/** Why it wasn't read; nothing where it was. */
+const whyOf = (said: ReturnType<typeof read>) =>
+  said.is === "not-read" ? said.report.lines.join("") : "";
 
 describe("the lint's output", () => {
   it("is read where it's whole", () => {
@@ -61,7 +71,7 @@ describe("the lint's output", () => {
 
     // Assert
     expect(said).toMatchObject({ is: "not-read", report: { exit: 2 } });
-    expect(said.is === "not-read" ? said.report.lines.join("") : "").not.toBe("");
+    expect(whyOf(said)).not.toBe("");
   });
 });
 

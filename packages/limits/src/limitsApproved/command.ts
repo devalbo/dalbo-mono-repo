@@ -1,14 +1,12 @@
 import { shownWords } from "dalbo-brands";
-import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { packagesIn } from "../folderSizes/sizes.ts";
 import { overridesSchema } from "../limits.ts";
-import { readJson } from "../ports.ts";
+import { manifestsIn, readJson } from "../ports.ts";
 import type { PortsAt } from "../ports.ts";
-import { unable, folderPathSchema, repoPathSchema } from "../report.ts";
-import type { CheckReport } from "../report.ts";
+import { unable, folderPathSchema } from "../report.ts";
+import type { Argv, CheckReport } from "../report.ts";
 import { LIST_FILE, limitsReport, listSchema, packageNameSchema } from "./check.ts";
-import type { OwnLimits } from "./check.ts";
 
 /**
  * limits-approved, `node packages/limits/bin/limitsApproved.ts [<root>]` (slice-017, Design 4), from
@@ -27,26 +25,19 @@ const manifestSchema = z.looseObject({
   limits: overridesSchema.optional(),
 });
 
-export const limitsApprovedRun = (argv: readonly unknown[], portsAt: PortsAt): CheckReport => {
+export const limitsApprovedRun = (argv: Argv, portsAt: PortsAt): CheckReport => {
   if (argv.length > 1) return unable([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
   const paths = listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
   if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);
-  const own: OwnLimits[] = [];
-  const unusable: ShownWords[] = [];
-  for (const folder of packagesIn(paths)) {
-    const manifest = readJson(
-      readText,
-      repoPathSchema.parse(`${folder}/package.json`),
-      manifestSchema,
-    );
-    if (manifest.kind === "read") {
-      own.push({ name: manifest.value.name, folder, overrides: manifest.value.limits ?? {} });
-    } else {
-      unusable.push(shownWords(`✗ ${manifest.why}`));
-    }
-  }
-  return unusable.length > 0 ? unable(unusable) : limitsReport(own, list.value.approved);
+  const { read, unusable } = manifestsIn(packagesIn(paths), readText, manifestSchema);
+  if (unusable.length > 0) return unable(unusable);
+  const own = read.map(({ folder, manifest }) => ({
+    name: manifest.name,
+    folder,
+    overrides: manifest.limits ?? {},
+  }));
+  return limitsReport(own, list.value.approved);
 };

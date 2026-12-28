@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import type { FileText } from "dalbo-limits";
 import { z } from "zod";
@@ -15,7 +15,7 @@ const wordSchema = defaultBranded("MoonWord", z.string()).schema();
 const optionsSchema = z.looseObject({
   allowFailure: z.boolean(),
   expectFailure: z.boolean(),
-  retryCount: z.int().nonnegative(),
+  retryCount: counted("how many times more moon tries a task", z.int().nonnegative()),
   runInCI: z.union([z.boolean(), wordSchema]),
 });
 const taskSchema = z.looseObject({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commitAt, dailyOver } from "#tests/helpers/history.ts";
+import { commitAt, dailyOver } from "#tests/helpers/repos/history.ts";
 import { listOf } from "#tests/helpers/smells.ts";
 
 /** What each landing did to the counts (src/codeSmells/daily/landing.ts; bfg's slice-424's criteria 3, 4 and 5). */
@@ -153,7 +153,7 @@ describe("a landing's kind, by a package's own limits", () => {
   ])("is code where %s", (_where, was, is) => {
     // Act
     const { landings } = dailyOver([
-      was === undefined ? START : { ...START, limits: was },
+      { ...START, limits: was },
       { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
     ]);
 

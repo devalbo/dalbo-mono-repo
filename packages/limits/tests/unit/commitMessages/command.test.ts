@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { commitMessagesRun, USAGE } from "../../../src/commitMessages/command.ts";
 import { gitPrintedSchema } from "../../../src/commitMessages/onBranch.ts";
 import type { GitAnswer } from "../../../src/commitMessages/onBranch.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** commit-messages over a git stood in (slice-023g): which commits it reads, and when it can't say. No git is run. */
 
 const [MAIN, HEAD, ORIGIN] = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
-const printed = (text: unknown): GitAnswer => ({
+const printed = (text: Words): GitAnswer => ({
   kind: "printed",
   text: gitPrintedSchema.parse(text),
 });
@@ -15,14 +16,15 @@ const NONE: GitAnswer = { kind: "none" };
 const FAILED: GitAnswer = { kind: "failed", why: shownWords("fatal: not a git repository") };
 
 const SHALLOW = "rev-parse --is-shallow-repository";
-const ref = (name: unknown) => `rev-parse --verify --quiet ${String(name)}^{commit}`;
-const log = (base: unknown, head: unknown) =>
-  `--no-replace-objects log -z --no-show-signature --encoding=UTF-8 --format=%H%n%B ${String(base)}..${String(head)} --`;
+const ref = (name: Words) => `rev-parse --verify --quiet ${name}^{commit}`;
+const log = (base: Words, head: Words) =>
+  `--no-replace-objects log -z --no-show-signature --encoding=UTF-8 --format=%H%n%B ${base}..${head} --`;
 
 /** A branch a commit ahead of `main`, each answer by the words it's asked in; `changed` lays others over. */
-const run = (changed: Readonly<Record<PropertyKey, GitAnswer>> = {}) => {
-  const answers = new Map<unknown, GitAnswer>(
-    Object.entries({
+type Answers = Readonly<Record<PropertyKey, GitAnswer>>;
+const run = (changed: Answers = {}) => {
+  const answers = new Map(
+    Object.entries<GitAnswer>({
       [SHALLOW]: printed("false\n"),
       [ref("HEAD")]: printed(`${HEAD}\n`),
       [ref("refs/heads/main")]: printed(`${MAIN}\n`),
@@ -39,7 +41,7 @@ const run = (changed: Readonly<Record<PropertyKey, GitAnswer>> = {}) => {
       },
   );
 };
-const judged = (passed: boolean, ...lines: readonly unknown[]) => ({
+const judged = (passed: boolean, ...lines: readonly Words[]) => ({
   kind: "judged",
   report: {
     exit: passed ? 0 : 1,
@@ -93,7 +95,7 @@ describe("commit-messages, what it reads", () => {
 });
 
 const NOT_A_REPO = "fatal: not a git repository";
-const unable = [
+const unable: readonly (readonly [what: Words, changed: Answers, why: Words])[] = [
   [
     "a clone without its history",
     { [SHALLOW]: printed("true\n") },
@@ -110,7 +112,7 @@ const unable = [
   ],
   ["git log failing", { [log(MAIN, HEAD)]: FAILED }, NOT_A_REPO],
   ["git log silent", { [log(MAIN, HEAD)]: NONE }, `git log had nothing to say of ${MAIN}..${HEAD}`],
-] as const;
+];
 
 describe("commit-messages, when git can't say", () => {
   it.each(unable)("never passes: %s", (_what, changed, why) => {

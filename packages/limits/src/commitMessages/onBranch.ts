@@ -8,6 +8,7 @@ import type { BranchCommit, CommitsOnBranch } from "./commitMessages.contract.ts
 
 /** One word given to git. */
 export const gitWordSchema = defaultBranded("GitWord", z.string().min(1)).schema();
+type WordGiven = z.input<typeof gitWordSchema>;
 /** What git printed. */
 export const gitPrintedSchema = defaultBranded("GitPrinted", z.string()).schema();
 type GitPrinted = Inferred<typeof gitPrintedSchema>;
@@ -19,11 +20,11 @@ export type GitAnswer =
   | { readonly kind: "failed"; readonly why: ShownWords };
 export type AskGit = (words: readonly Inferred<typeof gitWordSchema>[]) => GitAnswer;
 
-const asked = (git: AskGit, ...words: readonly unknown[]): GitAnswer =>
+const asked = (git: AskGit, ...words: readonly WordGiven[]): GitAnswer =>
   git(words.map((word) => gitWordSchema.parse(word)));
 /** The commit a ref names. A ref's whole name, since a tag named `main` would be taken first. */
-const commitAt = (git: AskGit, ref: unknown): GitAnswer =>
-  asked(git, "rev-parse", "--verify", "--quiet", `${String(ref)}^{commit}`);
+const commitAt = (git: AskGit, ref: WordGiven): GitAnswer =>
+  asked(git, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`);
 
 const unreadable = (why: ShownWords): ReturnType<CommitsOnBranch> => ({ kind: "unreadable", why });
 const notSaid = (answer: Exclude<GitAnswer, { readonly kind: "printed" }>, none: ShownWords) =>
@@ -64,22 +65,34 @@ const between = (git: AskGit, base: GitPrinted, head: GitPrinted): ReturnType<Co
     : notSaid(log, shownWords(`git log had nothing to say of ${range}`));
 };
 
+/** Why this clone's history can't be gone by; null where it's whole. */
+const notWhole = (git: AskGit): ReturnType<CommitsOnBranch> | null => {
+  const shallow = asked(git, "rev-parse", "--is-shallow-repository");
+  if (shallow.kind !== "printed") return notSaid(shallow, shownWords("git gave no answer"));
+  return shallow.text.trim() === "false"
+    ? null
+    : unreadable(shownWords("this clone hasn't its whole history: git fetch --unshallow"));
+};
+
+/** On `main` itself: those `origin/main` hasn't, or none where there's no such branch. */
+const sinceOrigin = (git: AskGit, head: GitPrinted): ReturnType<CommitsOnBranch> => {
+  const origin = commitAt(git, "refs/remotes/origin/main");
+  if (origin.kind === "none") return { kind: "read", commits: [] };
+  return origin.kind === "failed" ? unreadable(origin.why) : between(git, origin.text, head);
+};
+
 export const commitsOnBranch =
   (git: AskGit): CommitsOnBranch =>
   () => {
-    const shallow = asked(git, "rev-parse", "--is-shallow-repository");
-    if (shallow.kind !== "printed") return notSaid(shallow, shownWords("git gave no answer"));
-    if (shallow.text.trim() !== "false") {
-      return unreadable(shownWords("this clone hasn't its whole history: git fetch --unshallow"));
-    }
+    const shallow = notWhole(git);
+    if (shallow !== null) return shallow;
     const head = commitAt(git, "HEAD");
     if (head.kind !== "printed") return notSaid(head, shownWords("HEAD has no commit"));
     const main = commitAt(git, "refs/heads/main");
     if (main.kind !== "printed") {
       return notSaid(main, shownWords("there's no branch main here to compare with"));
     }
-    if (head.text !== main.text) return between(git, main.text, head.text);
-    const origin = commitAt(git, "refs/remotes/origin/main");
-    if (origin.kind === "none") return { kind: "read", commits: [] };
-    return origin.kind === "failed" ? unreadable(origin.why) : between(git, origin.text, head.text);
+    return head.text === main.text
+      ? sinceOrigin(git, head.text)
+      : between(git, main.text, head.text);
   };

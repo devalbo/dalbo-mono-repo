@@ -106,15 +106,9 @@ const refusalLines = ({ unlisted, grown, shrunk, stale }: Measured): readonly Sh
     ),
   ].map((line) => shownWords(line));
 
-/** Every held folder's size against the list. */
-export const sizesReport = (
-  sizes: readonly FolderSize[],
-  rows: readonly OversizedRow[],
-): CheckReport => {
-  const found = measured(sizes, rows);
-  const lines = refusalLines(found);
-  /** Each past its limit, listed or not, at what it holds. */
-  const counts = countsInOrder(
+/** Each folder past its limit, listed or not, at what it holds. */
+const countsPast = (sizes: readonly FolderSize[]) =>
+  countsInOrder(
     sizes
       .filter(({ entries, limit }) => entries > limit)
       .map(({ folder, entries }) => ({
@@ -124,6 +118,15 @@ export const sizesReport = (
         needsApproval: true,
       })),
   );
+
+/** Every held folder's size against the list. */
+export const sizesReport = (
+  sizes: readonly FolderSize[],
+  rows: readonly OversizedRow[],
+): CheckReport => {
+  const found = measured(sizes, rows);
+  const lines = refusalLines(found);
+  const counts = countsPast(sizes);
   const count = `${String(sizes.length)} folder${sizes.length === 1 ? "" : "s"}`;
   return lines.length === 0
     ? passing(

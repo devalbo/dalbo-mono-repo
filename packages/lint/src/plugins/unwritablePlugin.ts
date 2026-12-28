@@ -60,12 +60,19 @@ const classThrown = ({ argument }: ESTree.ThrowStatement): Name | undefined =>
     ? argument.callee.name
     : undefined;
 
+/** Whether what's thrown is what the `catch` around it caught. */
+const isPassedOn = ({ argument, parent }: ESTree.ThrowStatement): boolean =>
+  argument.type === "Identifier" && argument.name === caughtAround(parent);
+
+/** What the comment above a throw says of it, by its first words; undefined where it says neither. */
+const saidAbove = (node: ESTree.ThrowStatement, { sourceCode }: Context) =>
+  WHY.exec(commentAbove(sourceCode.lines, node.loc.start.line))?.groups?.["said"];
+
 const throwOf = (node: ESTree.ThrowStatement, context: Context): Throw => {
-  if (node.argument.type === "Identifier" && node.argument.name === caughtAround(node.parent)) {
+  if (isPassedOn(node)) {
     return "passed on";
   }
-  const above = commentAbove(context.sourceCode.lines, node.loc.start.line);
-  const said = WHY.exec(above)?.groups?.["said"];
+  const said = saidAbove(node, context);
   const thrown = classThrown(node) ?? "";
   if (said === "fails loudly" && (thrown === "Error" || loudIn(context.options).has(thrown))) {
     return "fails loudly";

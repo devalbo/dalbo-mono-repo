@@ -1,8 +1,9 @@
 import { shownWords } from "dalbo-brands";
-import type { PortsAt } from "dalbo-limits";
+import type { CheckReport, PortsAt } from "dalbo-limits";
 import {
   type ImportSpecifier,
   type MemberExpression,
+  type Program,
   type PropertyKey,
   type Span,
   Visitor,
@@ -35,49 +36,48 @@ interface Found {
 const inOrder = (found: readonly Found[]): readonly Fault[] =>
   found.toSorted((a, b) => a.at - b.at).map(({ fault }) => fault);
 
+const ASKS_FOR_HOME: Fault = {
+  of: "asks-for-home",
+  said: shownWords("asks Node for the home folder"),
+};
+
+const foundIn = (program: Program): readonly Found[] => {
+  const found: Found[] = [];
+  const asks = ({ start }: Span) => {
+    found.push({ at: start, fault: ASKS_FOR_HOME });
+  };
+  const names = ({ start }: Span, words: Parameters<typeof IN_IT.test>[0]) => {
+    const said = shownWords(`names dalbo's folder there: "${words}"`);
+    if (IN_IT.test(words)) found.push({ at: start, fault: { of: "names-the-folder", said } });
+  };
+  new Visitor({
+    ImportSpecifier: (node) => {
+      if (isAsks(node.imported)) asks(node);
+    },
+    MemberExpression: (node) => {
+      if (isAsks(node.property)) asks(node);
+    },
+    Property: (node) => {
+      // `const { homedir: home } = await import("node:os")`
+      if (isAsks(node.key)) asks(node);
+    },
+    Literal: (node) => {
+      if (typeof node.value === "string") names(node, node.value);
+    },
+    TemplateElement: (node) => {
+      names(node, node.value.raw);
+    },
+  }).visit(program);
+  return found;
+};
+
 const CHECK: SyntaxCheck = {
   name: shownWords("one-way-to-home"),
   usage: shownWords("usage: node packages/lint/bin/homeFolder.ts [<root>] [--json]"),
   reads: (path) => CODE.test(path) && !ITS_OWN.test(path),
-  faultsIn: (program) => {
-    const found: Found[] = [];
-    const asks = ({ start }: Span) => {
-      found.push({
-        at: start,
-        fault: { of: "asks-for-home", said: shownWords("asks Node for the home folder") },
-      });
-    };
-    const names = ({ start }: Span, words: Parameters<typeof IN_IT.test>[0]) => {
-      if (IN_IT.test(words))
-        found.push({
-          at: start,
-          fault: {
-            of: "names-the-folder",
-            said: shownWords(`names dalbo's folder there: "${words}"`),
-          },
-        });
-    };
-    new Visitor({
-      ImportSpecifier: (node) => {
-        if (isAsks(node.imported)) asks(node);
-      },
-      MemberExpression: (node) => {
-        if (isAsks(node.property)) asks(node);
-      },
-      Property: (node) => {
-        // `const { homedir: home } = await import("node:os")`
-        if (isAsks(node.key)) asks(node);
-      },
-      Literal: (node) => {
-        if (typeof node.value === "string") names(node, node.value);
-      },
-      TemplateElement: (node) => {
-        names(node, node.value.raw);
-      },
-    }).visit(program);
-    return inOrder(found);
-  },
+  faultsIn: (program) => inOrder(foundIn(program)),
   toDo: shownWords("go through dalbo-shared-dalbo-folder, the one way there"),
 };
 
-export const homeFolderRun = (argv: Argv, portsAt: PortsAt) => syntaxCheckRun(CHECK, argv, portsAt);
+export const homeFolderRun = (argv: Argv, portsAt: PortsAt): CheckReport =>
+  syntaxCheckRun(CHECK, argv, portsAt);

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { counted, freeText } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -18,12 +19,13 @@ const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
 const LINT_DAILIES = join(REPO, "packages/lint/bin/lintDailies.ts");
 const SETTINGS = "oxlint.dailies.config.ts";
 
-const packageSchema = z.object({ version: z.string() });
+const versionSchema = freeText("oxlint's version");
+const packageSchema = z.object({ version: versionSchema });
 const countsSchema = z.object({
-  oxlintVersion: z.string(),
-  rulesRun: z.int(),
-  design: z.record(z.string(), z.json()),
-  layoutTotal: z.int(),
+  oxlintVersion: versionSchema,
+  rulesRun: counted("the rules oxlint ran", z.int()),
+  design: z.record(freeText("a rule"), z.json()),
+  layoutTotal: counted("the layout rules' finds", z.int()),
 });
 
 const FOUR = "export const four = (a: 1, b: 2, c: 3, d: 4) => [a, b, c, d];\n";
@@ -72,7 +74,7 @@ describe("pnpm lint-dailies", () => {
       "typescript/dot-notation": { "one/src": 1 },
       "vitest/require-hook": { "one/tests": 1 },
     });
-    expect(counts.design["eslint/max-params"]).toEqual({
+    expect(new Map(Object.entries(counts.design)).get("eslint/max-params")).toEqual({
       "one/bin": 1,
       "one/shared-test": 1,
       "one/src/deep": 1,
