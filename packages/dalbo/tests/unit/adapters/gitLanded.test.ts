@@ -47,7 +47,9 @@ describe("Code.landed: whether dalbo is released (Design 4; V35)", () => {
       expect(seen).toHaveLength(1);
     }
   });
+});
 
+describe("Code.landed: not released, or git failing (Design 4; V35)", () => {
   it("isn't, by its commit: off main's first-parent line, or no main", async () => {
     const off = scripted({ ...released, [MAIN_LINE]: out(`${OTHER}\n`) });
     expect(await off.code.landed(DALBO)).toEqual({ is: "not-landed", why: "commit" });
