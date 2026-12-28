@@ -101,6 +101,9 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
   - one `toThrow()` that any error passed says what's refused;
   - one that skipped its own step where nothing was found, in `life.test.ts`, goes over what was found, and fails where there's nothing, as before.
 - **The 19 `dot-notation` finds left in `limits` and `lint`** are in a commit of their own, by cl-ops1/1152.
+- **One thing it does is changed, by the review** (cl-rv1/931#3): a dead suite's journal, the file SQLite makes beside the one that's held, is taken away with it, and so is one left before. 176 were there. A journal is left where its process is there, or its file is, or its name isn't one of these. Five cases in `life.test.ts`, and six faults planted: five are caught, one of them by a name added to a case for it; the sixth changes nothing, since an id's own schema refuses it too.
+- **Two plain types by another name are put right** (cl-rv1/931#2): `Tick` in `acting.ts`, and `Words` in `realSuites.ts`, read by a schema.
+- **The 16 cases for what no test held** (cl-rv1/931#1, 936) are cl-rv1's, and cl-ops1 put them in on the join.
 - **Two rules came to none in the whole repo,** `no-accumulating-spread` and `valid-expect`, so `lint` holds them as errors from here.
 
 ## Closeout
@@ -114,4 +117,5 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 - **2026-12-28 (UTC):** counted and drafted, from what no slice covers (`slices/smells-to-zero/not-covered-2026-12-28.md`).
 - **2026-12-28, 04:28 UTC:** approved and added by devalbo's yes, and handed to cl-ops1's build queue.
 - **2026-12-28, 15:47 to 16:06 UTC:** built by cl-rp1, and `main` merged in; the whole check passed at 16:22 or just before.
-- **Next:** its reviewer, who isn't cl-rp1.
+- **2026-12-28, 16:57 UTC:** sent back by cl-rv1 with three; two mended by cl-rp1 by 17:25, with every run in a home of its own, since a worktree's source of this package works on everybody's record.
+- **Next:** cl-rv1 reads the two.

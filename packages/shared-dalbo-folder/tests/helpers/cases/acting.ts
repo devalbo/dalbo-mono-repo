@@ -17,6 +17,8 @@ const saidSchema = z.strictObject({
   at: counted("a time by the clock, in milliseconds", z.int().positive()),
 });
 type Said = Inferred<typeof saidSchema>;
+/** A moment by the clock. */
+export type Tick = Said["at"];
 type Wrote = Inferred<typeof saidSchema.shape.what>;
 
 export interface Acting {
