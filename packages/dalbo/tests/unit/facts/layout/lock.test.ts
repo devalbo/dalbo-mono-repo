@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
+import { holdingLock } from "../../../../src/facts/layout/lock.ts";
+import { StoreLocked } from "dalbo-facts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
 

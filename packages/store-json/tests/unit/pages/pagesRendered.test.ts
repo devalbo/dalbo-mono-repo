@@ -15,7 +15,7 @@ import { at, plain } from "#tests/helpers/afterWrite.ts";
 import { describe, expect, it } from "vitest";
 import type { Message } from "@optique/core/message";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
-import { staleIn } from "#src/pages/pagesWritten.ts";
+import { staleIn } from "#src/pages/staleNames.ts";
 
 /** Design 7, by `pages render`: every page made again from the rows, or looked at. */
 

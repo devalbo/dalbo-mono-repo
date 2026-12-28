@@ -1,4 +1,5 @@
-import { agentSchema, type OldRow } from "dalbo-facts";
+import { shownWords } from "dalbo-brands";
+import { agentSchema, fileTextSchema, type OldRow } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { JSON_ROOT, type MemoryFileOps, memoryFileOps } from "../../shared-test/index.ts";
@@ -37,14 +38,15 @@ const logFor = ({ fact }: typeof OLD): JsonPath => FILES.at(logOf(placedSchema.p
 const holding = (...rows: readonly (typeof OLD)[]) => {
   const files: MemoryFileOps["files"] = new Map();
   for (const row of rows) {
-    files.set(logFor(row), `${files.get(logFor(row)) ?? ""}${lineFor(row)}`);
+    const before = files.get(logFor(row)) ?? "";
+    files.set(logFor(row), fileTextSchema.parse(`${before}${lineFor(row)}`));
   }
   return files;
 };
 
 const isOld = (row: OldRow): boolean => row.fields["sliceName"] === "old";
 const BY: OldRowsRewriter = {
-  whyNot: (row) => (row.fields["sliceName"] === "wrong" ? "its name is wrong" : null),
+  whyNot: (row) => (row.fields["sliceName"] === "wrong" ? shownWords("its name is wrong") : null),
   rewrite: (rows) => {
     const gone = rows.filter((row) => isOld(row)).map(({ id }) => id);
     return Promise.resolve({ gone, written: gone.length === 0 ? [] : NEW, ids: new Map() });
@@ -108,7 +110,7 @@ describe("a store with a line that can't be rewritten", () => {
   ])("is refused for %s, its line named and nothing written", async (_what, line, why) => {
     // Arrange
     const files = holding(OLD);
-    files.set(logFor(OLD), `${line}${lineFor(OLD)}`);
+    files.set(logFor(OLD), fileTextSchema.parse(`${line}${lineFor(OLD)}`));
     const memory = memoryFileOps(new Map(files));
 
     // Act

@@ -6,7 +6,8 @@ import {
   running,
 } from "#tests/helpers/evoluFolder.ts";
 import { type Agent, type RelayAddress, realClock } from "dalbo-facts";
-import { DALBO_EVOLU, type EvoluFolder, openEvoluStore } from "#src/evoluStore.ts";
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
+import type { EvoluFolder } from "#src/node/files.ts";
 import { NO_RELAY, kindsContract, sliceAddedFact } from "dalbo-facts/shared-test";
 import { chmod, mkdir, readdir, stat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";

@@ -16,7 +16,7 @@ import type { SliceFacts } from "../../commands/sliceView.ts";
  */
 
 export const viewNameSchema = z.enum(["roadmap", "conflicts", "questions", "clankers"]);
-export type ViewName = Inferred<typeof viewNameSchema>;
+
 export const viewFormatSchema = z.enum(["table", "markdown"]);
 export type ViewFormat = Inferred<typeof viewFormatSchema>;
 
@@ -142,4 +142,3 @@ export const viewListedSchema = z.strictObject({
   view: viewNameSchema,
   answers: nonEmptyFreeText("the question a view answers"),
 });
-export type ViewListed = Inferred<typeof viewListedSchema>;

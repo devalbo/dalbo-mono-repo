@@ -1,4 +1,5 @@
-import { DALBO_EVOLU, type EvoluFolder, openEvoluStore } from "#src/evoluStore.ts";
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
+import type { EvoluFolder } from "#src/node/files.ts";
 import { NO_RELAY, sliceAddedFact, steppedClock } from "dalbo-facts/shared-test";
 import { agentSchema, factIdSchema } from "dalbo-facts";
 import { freshFolder, running } from "./evoluFolder.ts";

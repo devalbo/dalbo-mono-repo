@@ -1,21 +1,19 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { timestampSchema, type Agent, agentSchema, type Timestamp } from "dalbo-facts";
-import { messagePageSchema, pageOfMessage, type Slik, slikNamedSchema } from "../../pages/sliks.ts";
+import { pageOfMessage, type Slik, slikNamedSchema } from "../../pages/sliks.ts";
 import { ownersNow } from "./changed.ts";
 import { isRequest, newSliks, owed } from "./sliks.ts";
 import {
   type AgentsOf,
-  type Listed,
   type ListedOf,
-  type Unread,
   type UnreadOf,
   unseenCountSchema,
 } from "./views.contract.ts";
 
 /**
  * The views over the messages (slice-012e, Design 5; the contract's IF-02): each from the rows to
- * a structure under its zod schema, held to the contract's type, its words apart. Unseen and owed
+ * a structure of the contract's type, its words apart. Unseen and owed
  * are slice-012d's `newSliks` and `owed`, never a second definition.
  */
 
@@ -30,8 +28,6 @@ export const namedSchema = agentSchema.refine((agent) => agent !== NOBODY, {
 /** Byte order, of names never equal: each is once in what's sorted. */
 const byBytes = <T extends Agent | Timestamp>(a: T, b: T) => (a < b ? -1 : 1);
 
-export const agentsSchema = z.array(agentSchema);
-
 export const agentsOf: AgentsOf = (rows, slices) => {
   // an owner's name and an agent's are one pattern, so every owner reads as one
   const owners = [...ownersNow(slices).values()].map((owner) => agentSchema.parse(owner));
@@ -41,10 +37,6 @@ export const agentsOf: AgentsOf = (rows, slices) => {
 
 const oldestSchema = z.strictObject({ ...slikNamedSchema.shape, at: timestampSchema });
 type Oldest = Inferred<typeof oldestSchema>;
-
-export const unreadSchema: z.ZodType<Unread> = z.array(
-  z.strictObject({ agent: agentSchema, count: unseenCountSchema, oldest: oldestSchema }),
-);
 
 /** The earlier of two messages: by the time written, then writer, then number (answer 8). */
 const earlier = (a: Oldest, b: Oldest) =>
@@ -62,10 +54,6 @@ export const unread: UnreadOf = (rows, slices) =>
     if (oldest === undefined) return [];
     return [{ agent, count: unseenCountSchema.parse(newSliks(rows, agent).length), oldest }];
   });
-
-export const listedSchema: z.ZodType<Listed> = z.array(
-  z.strictObject({ page: messagePageSchema, request: z.boolean() }),
-);
 
 /** `<writer>/<N>`: a message's key, by which `owed`'s lines are matched. */
 const keyOf = ({ writer, number }: Pick<Slik, "writer" | "number">) =>

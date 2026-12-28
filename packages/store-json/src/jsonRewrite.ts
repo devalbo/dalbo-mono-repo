@@ -7,6 +7,7 @@ import {
   factIdSchema,
   agentSchema,
 } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import type { OldRowsRewriter } from "./given.ts";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
@@ -36,9 +37,10 @@ interface LogRows {
 }
 
 /** A line's row, checked: an old row as its kind had it, any other as this dalbo's; or why not. */
-const rowOf = (row: unknown, whyNot: OldRowsRewriter["whyNot"]): OldRow | string => {
+const rowOf = (row: unknown, whyNot: OldRowsRewriter["whyNot"]): OldRow | ShownWords => {
   const head = headSchema.safeParse(row);
-  if (!head.success) return "not a stored fact: its type, id or author is missing or wrong";
+  if (!head.success)
+    return shownWords("not a stored fact: its type, id or author is missing or wrong");
   const { type, id, author, ...fields } = head.data;
   const old = { type, id, author, fields };
   return whyNot(old) ?? old;
@@ -63,16 +65,21 @@ const rowsIn = (
   });
 
 /** A row's line, as the logs hold it. */
-const lineFor = ({ type, id, author, fields }: OldRow): string =>
+const lineFor = ({ type, id, author, fields }: OldRow): ReturnType<typeof lineOf> =>
   lineOf({ ...fields, type, id, author });
+
+/** Rows as a log's whole text. */
+const textOf = (rows: readonly OldRow[]): FileText =>
+  fileTextSchema.parse(rows.map((row) => lineFor(row)).join(""));
 
 /** Each log the rewrite touches, its whole new text: its rows kept, then the rows written into it. */
 const textsOf = (logs: readonly LogRows[], rewrite: Rewrite): ReadonlyMap<LogPath, FileText> => {
-  const gone = new Set<string>(rewrite.gone);
-  const texts = new Map<LogPath, string>();
+  const gone = new Set(rewrite.gone);
+  const texts = new Map<LogPath, FileText>();
   for (const { log, rows } of logs) {
     if (rows.some(({ id }) => gone.has(id))) {
-      texts.set(log, rows.flatMap((row) => (gone.has(row.id) ? [] : [lineFor(row)])).join(""));
+      const stay = rows.filter(({ id }) => !gone.has(id));
+      texts.set(log, textOf(stay));
     }
   }
   const held = new Set(logs.flatMap(({ rows }) => rows.map(({ id }) => id)));
@@ -80,14 +87,10 @@ const textsOf = (logs: readonly LogRows[], rewrite: Rewrite): ReadonlyMap<LogPat
     if (held.has(id)) continue;
     const log = logOf(placedSchema.parse(fact));
     const text =
-      texts.get(log) ??
-      logs
-        .find((one) => one.log === log)
-        ?.rows.map((row) => lineFor(row))
-        .join("");
-    texts.set(log, `${text ?? ""}${lineOf({ ...fact, id, author })}`);
+      texts.get(log) ?? textOf(logs.filter((one) => one.log === log).flatMap(({ rows }) => rows));
+    texts.set(log, fileTextSchema.parse(`${text}${lineOf({ ...fact, id, author })}`));
   }
-  return new Map([...texts].map(([log, text]) => [log, fileTextSchema.parse(text)]));
+  return texts;
 };
 
 /** The JSON store's old rows rewritten, all or none by its journal; what was rewritten. */

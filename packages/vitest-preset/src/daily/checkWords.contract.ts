@@ -62,11 +62,3 @@ export const checkRowSchema = z.strictObject({
   runs: z.tuple([runByCommandSchema], runByCommandSchema).readonly(),
 });
 export type CheckRow = z.input<typeof checkRowSchema>;
-
-/** For a person: the step a command comes before, and what can still be wrong once it has passed. */
-const stepFreeTextSchema = defaultBranded("DevCheckStepText", z.string().min(1).max(120)).schema();
-export const thoroughnessSchema = z.strictObject({
-  before: stepFreeTextSchema,
-  stillAtRisk: stepFreeTextSchema,
-});
-export type Thoroughness = z.input<typeof thoroughnessSchema>;

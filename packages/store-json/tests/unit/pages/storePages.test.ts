@@ -12,7 +12,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
 import { jsonFilesAt } from "../../../src/jsonFiles.ts";
-import { staleIn } from "../../../src/pages/pagesWritten.ts";
+import { staleIn } from "#src/pages/staleNames.ts";
 import { agentSchema } from "dalbo-facts";
 import { type PagePath, pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
 import { logOf, placedSchema } from "../../../src/logs.ts";

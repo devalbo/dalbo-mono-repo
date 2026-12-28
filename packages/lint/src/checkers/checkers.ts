@@ -1,11 +1,11 @@
-import { checkerNameSchema, defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
+import { checkerNameSchema, defaultBranded, type Inferred } from "dalbo-brands";
 import { repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 
 /**
- * Every checker of ours, by its command (slice-023h, Designs 6 and 14): each takes `--json`, and prints what it found in the one shape. And
- * those checks that run a program of ours and count nothing, each with why. A check that runs one and is in neither fails the test
- * that reads both, so a checker can't come in with a shape of its own unseen.
+ * Every checker of ours, by its command (slice-023h, Designs 6 and 14): each takes `--json`, and prints what it found in the one shape. A
+ * check that runs a program of ours and isn't here fails `checkers.test.ts`, which names those that count nothing, each with why. So a
+ * checker can't come in with a shape of its own unseen.
  */
 
 /** A check's name, as moon has it. */
@@ -90,18 +90,4 @@ export const CHECKERS: readonly Checker[] = z.array(checkerSchema).parse([
     root: "word-after-its-folder",
     task: null,
   },
-]);
-
-const countsNothingSchema = z.strictObject({
-  task: checkTaskSchema,
-  why: nonEmptyFreeText("why a check that runs a program of ours counts nothing"),
-});
-
-export const COUNT_NOTHING = z.array(countsNothingSchema).parse([
-  { task: "contract", why: "it writes what `pnpm quick` reads, and holds nothing" },
-  {
-    task: "stress",
-    why: "it runs the stress cases, as a suite does, by a program that starts Vitest",
-  },
-  { task: "tests-load", why: "it lists the tests, and what can't load is Vitest's to say" },
 ]);

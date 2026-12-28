@@ -17,10 +17,17 @@ import {
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it, vi } from "vitest";
 import { fileTextSchema, agentSchema } from "dalbo-facts";
-import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import { jsonFilesAt } from "#src/jsonFiles.ts";
-import { type PagePath, pagePathSchema, type PagesOfRows } from "#src/pages/pagesOfRows.ts";
-import { pagesOwed, rewritePages, staleIn } from "#src/pages/pagesWritten.ts";
+import type { FileOps, JsonPath } from "#src/fileOps.ts";
+import {
+  jsonFilesAt,
+  jsonPathSchema,
+  type PagePath,
+  pagePathSchema,
+  type PagesOfRows,
+  rewritePages,
+  staleIn,
+} from "#src/index.ts";
+import { pagesOwed } from "#src/pages/pagesWritten.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /**

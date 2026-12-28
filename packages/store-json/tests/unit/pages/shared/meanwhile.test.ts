@@ -3,7 +3,7 @@ import { type Mock, describe, expect, it, vi } from "vitest";
 import { everyPageShared } from "#src/pages/pagesShared.ts";
 import { renderSharingSchema } from "#src/pages/sharing.ts";
 import { renderingOver } from "#tests/helpers/madeUp.ts";
-import { staleIn } from "#src/pages/pagesWritten.ts";
+import { staleIn } from "#src/pages/staleNames.ts";
 
 /** slice-033b, Design 1: a render that lets the lock go between its turns, and what a write can do meanwhile. */
 

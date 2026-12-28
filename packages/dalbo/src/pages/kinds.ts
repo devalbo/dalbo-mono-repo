@@ -68,10 +68,6 @@ export const pageTextFrom = (page: PagePath, read: RowsRead): FileText | null =>
     : slicePageText(slicePageQuery(read.slices(), slice));
 };
 
-/** One page rendered from the rows, as `pageTextFrom`: for more than one, read the rows once. */
-export const pageText = (page: PagePath, rows: readonly PageRow[]): FileText | null =>
-  pageTextFrom(page, rowsRead(rows));
-
 /** The line every page dalbo renders carries, its generated-file marker: what it's from, and never edited by hand. */
 const GENERATED = /^Rendered by dalbo from .+ never edited by hand\./mu;
 
@@ -81,7 +77,7 @@ const GENERATED = /^Rendered by dalbo from .+ never edited by hand\./mu;
  * five kinds, and the file there is absent or carries the generated line. So a box kept by hand,
  * with no such line, is never written over, and `board.md`, of no kind, never written.
  */
-export const mayWrite = (page: PagePath, present: string | null): boolean =>
+export const mayWrite = (page: PagePath, present: FileText | null): boolean =>
   (pageSliceOf(page) !== undefined || isSlikPage(page)) &&
   (present === null || GENERATED.test(present));
 

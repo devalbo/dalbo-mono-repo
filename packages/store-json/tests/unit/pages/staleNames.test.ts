@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { jsonFilesAt } from "../../../src/jsonFiles.ts";
-import { staleSettled } from "../../../src/pages/pagesShared.ts";
-import { staleIn } from "../../../src/pages/pagesWritten.ts";
+import { staleIn, staleSettled } from "#src/pages/staleNames.ts";
 import { pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
 import { HOLDING_PAGES, JSON_ROOT } from "../../../shared-test/jsonStores.ts";
 import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
