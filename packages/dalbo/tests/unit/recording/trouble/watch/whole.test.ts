@@ -39,7 +39,7 @@ describe("a report of a store's fault (slice-033d2)", () => {
     });
     expect(report?.allowed).toStrictEqual(longestOf(RUN.name));
     expect(report?.inWords).toMatch(
-      /^sqlite: SQLite error 1811: a trigger refused the row; nothing was kept\. label took /u,
+      /^sqlite: SQLite error 1811: a trigger refused the row; nothing was kept\. label took .*, and is allowed [\d.]+ s of its own/u,
     );
   });
 });

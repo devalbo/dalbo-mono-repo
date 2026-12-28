@@ -90,6 +90,19 @@ describe("an author's file that's no database", () => {
   });
 });
 
+describe("the open of a file that's no database", () => {
+  it("is refused itself, and no store given", async () => {
+    // Arrange
+    const { options } = await spoilt({ isOpen: false });
+
+    // Act
+    const opening = openEvoluStore(DALBO_EVOLU, options);
+
+    // Assert
+    await expect(opening).rejects.toMatchObject({ name: "EvoluUnreadableError", errcode: 26 });
+  });
+});
+
 type Store = EvoluDatabase<DalboFacts>;
 
 /** Every call of a store, and what it gives where nobody has written: a write, how many rows it kept. */

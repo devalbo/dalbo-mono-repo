@@ -125,6 +125,8 @@ Contracts: [storeFault.contract.ts](storeFault.contract.ts), new, where a store'
 
 Opening and reading six more authors' databases took 19 to 64 ms each with one platform, and 18 to 40 with one each, but for a first at 114, on a busy computer. **Too slow:** `slices` over every author, on a copy of its size, taking a tenth longer than before: 20 runs of each, old and new by turns, by their middles, since one opening alone went from 19 to 64 ms (cl-ops1/1189#4).
 
+**Came to, 2026-12-28:** a throwaway trio of 60,000 rows by six authors, `main` at `aad5fc588` and this at `2c0917dda` by turns, 20 runs of each: 1.83 s before and 1.81 s now, by their middles, at a load of 47 to 96. Not slower.
+
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
@@ -140,6 +142,9 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 - **`STORE_UNREADABLE` prints an `mv` for the `-wal` and the `-shm` too, each that's there** (devalbo, 2026-12-28: "about the sqlite being reported as not a database, should the error message include that caution?"), and says why. **They're named `<file>-aside-<time>-wal`,** and Evolu's the same: SQLite finds a log by its database's whole name, so the ones set aside still open together. With nothing beside the file, the words are as they were.
 - **Found by trying Design 2's table in the real command, and mended here: a row could be said not written when two stores had it.** Where SQLite failed at a step between the others' writes and its COMMIT, as its savepoint is let go, dalbo said "they weren't written: run it again". It says now which stores have it, as at the COMMIT itself. It was so before this slice.
 - **`facts copy` said "sqlite didn't take them" twice** where SQLite's COMMIT failed. It says it once.
+- **Of cl-vk7/747's faults, planted again, two got past.** "A close that waits for its sync after a stop" is held now by a store whose relay is never reached: where the relay is known to be gone, a close never waited. "An open that a stop doesn't end" changed nothing any more, since what's around the open (`openedAs`) ends it, and the working folder is changed for one call alone (`drivenIn`): that second race is taken out, and a test holds that the open itself is refused.
+- **The tries of the Validation list were made with the real command on throwaway trios,** a fault put in by a module loaded before dalbo. One row of Design 2's table wasn't reached so, the JSON store's own undo failing with nothing else: the unit tests hold it. A full disk was `ENOSPC` thrown as the secret is written, and not a limit on a file's size.
+- **Of slice-033d's sixteen trial reports the last six are read,** as an older dalbo's. The first ten were made before its contract was settled, and weren't to be.
 - **In `storeFault.contract.ts` one group of a pattern is `(?:…)`,** which matches the same: the lint counts a group with no name.
 - **`trouble.contract.ts` takes `sqliteNumberSchema` and `storeProblemSchema` from `dalbo-store-interface`,** where slice-062a put them, and the slice's own copy spells them out.
 - **Tests that hold something else now:** "goes on throwing what's none of these", of `facts copy`, was for the bare error that Design 2 ends; it's "says a store that won't take them, as a write is, and not as a bare error".

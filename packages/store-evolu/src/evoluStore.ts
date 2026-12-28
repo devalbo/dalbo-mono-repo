@@ -57,7 +57,7 @@ const openedFor = async <S extends FactSchemas<S>>(
   const app = opening.use(await appIn(tables, folder, author));
   const { evolu, group } = app;
   const { synced, reached } = groupSynced(app, options, watch.over);
-  await Promise.race([watch.stopped, reached()]);
+  await reached();
   // Closed, it syncs first, then ends its app, though that sync fails.
   opening.defer(async () => {
     await synced();
