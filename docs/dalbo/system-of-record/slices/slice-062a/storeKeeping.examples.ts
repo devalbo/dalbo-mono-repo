@@ -7,7 +7,16 @@ export const EXAMPLES = {
     refuses: [{ name: migration.name }, { ...migration, hash: "a" }],
   },
   listFoundSchema: {
-    takes: [{ is: "no-file" }, { is: "none" }, { is: "list", migrations: [migration] }],
-    refuses: [{ is: "list", migrations: [] }, { is: "unreadable" }],
+    takes: [
+      { is: "no-file" },
+      { is: "none" },
+      { is: "list", migrations: [migration] },
+      { is: "unreadable", why: "file is not a database", problem: { is: "sqlite", number: 26 } },
+    ],
+    refuses: [
+      { is: "list", migrations: [] },
+      { is: "unreadable" },
+      { is: "unreadable", why: "file is not a database" },
+    ],
   },
 };

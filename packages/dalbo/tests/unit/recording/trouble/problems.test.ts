@@ -9,7 +9,7 @@ import {
   sqliteNumberIn,
   storesAtFault,
 } from "#src/recording/trouble/problems.ts";
-import { storeProblemSchema } from "#src/recording/trouble/trouble.contract.ts";
+import { storeProblemSchema } from "dalbo-store-interface";
 
 /** What was wrong in a store, and its words: dalbo's own, never the error's (slice-033d, Design 3). */
 

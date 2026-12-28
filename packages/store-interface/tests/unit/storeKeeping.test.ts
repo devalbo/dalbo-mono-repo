@@ -15,17 +15,20 @@ describe("a migration", () => {
 });
 
 describe("a store's list, as it's found", () => {
-  it.each([{ is: "no-file" }, { is: "none" }, { is: "list", migrations: [MIGRATION] }])(
-    "can be $is",
-    (found) => {
-      // Act, Assert
-      expect(listFoundSchema.parse(found)).toStrictEqual(found);
-    },
-  );
+  it.each([
+    { is: "no-file" },
+    { is: "none" },
+    { is: "list", migrations: [MIGRATION] },
+    { is: "unreadable", why: "file is not a database", problem: { is: "sqlite", number: 26 } },
+  ])("can be $is", (found) => {
+    // Act, Assert
+    expect(listFoundSchema.parse(found)).toStrictEqual(found);
+  });
 
   it.each([
     { what: "a list with nothing in it", found: { is: "list", migrations: [] } },
     { what: "unreadable, with no reason", found: { is: "unreadable" } },
+    { what: "unreadable, with no problem", found: { is: "unreadable", why: "malformed" } },
   ])("is never $what", ({ found }) => {
     // Act, Assert
     expect(listFoundSchema.safeParse(found).success).toBe(false);

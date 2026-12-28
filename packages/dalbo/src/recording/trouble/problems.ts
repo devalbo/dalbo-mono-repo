@@ -2,13 +2,8 @@ import { type ShownWords, shownWords, shownWordsSchema } from "dalbo-brands";
 import { heldStoreSchema } from "dalbo-facts";
 import type { StoreUnreadable } from "dalbo-store-json";
 import { z } from "zod";
-import {
-  type ProblemSaid,
-  sqliteNumberSchema,
-  type StoreProblem,
-  storeProblemSchema,
-  type Trouble,
-} from "./trouble.contract.ts";
+import { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "dalbo-store-interface";
+import { type ProblemSaid, type Trouble } from "./trouble.contract.ts";
 
 /** What was wrong in a store, found in what was thrown, and said in dalbo's own words (slice-033d, Design 3): never the error's, which can quote what it was given. */
 

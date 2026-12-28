@@ -24,3 +24,4 @@ export {
   unwritableErrorSchema,
   unwritablePathSchema,
 } from "./unwritable.ts";
+export { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "./storeProblem.ts";

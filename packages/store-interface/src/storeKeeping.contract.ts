@@ -15,6 +15,7 @@ import type {
   Written,
 } from "dalbo-facts";
 import { z } from "zod";
+import { storeProblemSchema } from "./storeProblem.ts";
 
 /**
  * A store looked after, with nothing said of what it's kept in. By cl-albo1, 2026-12-28, the third version, for slice-062's first part, the move. In
@@ -49,7 +50,11 @@ export type StoreSaid = Inferred<typeof storeSaidSchema>;
 export const listFoundSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("no-file") }),
   z.strictObject({ is: z.literal("none") }),
-  z.strictObject({ is: z.literal("unreadable"), why: storeSaidSchema }),
+  z.strictObject({
+    is: z.literal("unreadable"),
+    why: storeSaidSchema,
+    problem: storeProblemSchema,
+  }),
   z.strictObject({ is: z.literal("list"), migrations: z.array(migrationSchema).min(1) }),
 ]);
 export type ListFound = Inferred<typeof listFoundSchema>;
