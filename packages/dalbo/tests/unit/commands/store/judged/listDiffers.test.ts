@@ -67,6 +67,29 @@ describe("a SQLite file whose own list isn't what its config says", () => {
   });
 });
 
+describe("a SQLite file whose own list differs, and a store beside it that can't close", () => {
+  it("is refused for its list, and what the close said is said after it", async () => {
+    // Arrange
+    const fake = fakeOn({ ...SET_UP, list: NEWER });
+    const open: typeof fake.ctx.facts.open = async (...asked) => {
+      await using beside = new AsyncDisposableStack();
+      beside.defer(() => Promise.reject(new Error("disk full")));
+      const opened = await fake.ctx.facts.open(...asked);
+      return opened;
+    };
+    const facts = { ...fake.ctx.facts, open };
+
+    // Act
+    const { printed } = await cli({ ...fake, ctx: { ...fake.ctx, facts } }, "slices");
+
+    // Assert
+    expect(printed.join("\n")).toMatch(/^dalbo: STORE_DIVERGED: /u);
+    expect(fake.printedError).toStrictEqual([
+      "dalbo: closing the store failed too: Error: disk full",
+    ]);
+  });
+});
+
 describe("a store that changes as its SQLite file is found to differ", () => {
   it.each<{ readonly now: ConfigRead; readonly code: ErrorCode }>([
     { now: NOTHING.config, code: "STORE_NOT_SET_UP" },

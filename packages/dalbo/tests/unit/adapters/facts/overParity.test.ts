@@ -106,23 +106,48 @@ const listShortened = (folder: StoreFolder): void => {
   db.exec("DELETE FROM __drizzle_migrations WHERE id = (SELECT max(id) FROM __drizzle_migrations)");
 };
 
+/** The three with a fact in each, and a write to the JSON store that stopped. */
+const trioWithJournal = async () => {
+  const folder = freshFolder();
+  await judgedAt(folder);
+  const root = filePathSchema.parse(join(folder, "..", "records-trio"));
+  const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
+  await using trio = await parityOver(realFacts()).open(judged, { ...JSON_CHOICE, kind: "parity" });
+  await trio.write([sliceAddedFact()]);
+  appendFileSync(join(root, "store", "journal.jsonl"), "a write that stopped\n");
+  return { folder, root, judged };
+};
+
 describe("parityOver, SQLite's list not its config's (slice-062, Design 3)", () => {
   it("is refused with a stopped write's journal left as it is, no store written", async () => {
     // Arrange
-    const folder = freshFolder();
-    await judgedAt(folder);
-    const root = filePathSchema.parse(join(folder, "..", "records-trio"));
-    const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
-    const facts = parityOver(realFacts());
-    const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
-    await trio.write([sliceAddedFact()]);
-    await trio[Symbol.asyncDispose]();
+    const { folder, root, judged } = await trioWithJournal();
     listShortened(folder);
-    appendFileSync(join(root, "store", "journal.jsonl"), "a write that stopped\n");
     const before = snapshot(root);
 
     // Act
-    const opened = facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+    const opened = parityOver(realFacts()).open(judged, { ...JSON_CHOICE, kind: "parity" });
+
+    // Assert
+    await expect(opened).rejects.toThrow(StoreListDiffersError);
+    expect(snapshot(root)).toStrictEqual(before);
+  });
+
+  it("is asked again under the folder's lock, before a journal is replayed, though it was the config's as it was opened", async () => {
+    // Arrange
+    const { folder, root, judged } = await trioWithJournal();
+    const facts = realFacts();
+    const openJson: typeof facts.openJson = (at, choice) => {
+      listShortened(folder);
+      return facts.openJson(at, choice);
+    };
+    const before = snapshot(root);
+
+    // Act
+    const opened = parityOver({ ...facts, openJson }).open(judged, {
+      ...JSON_CHOICE,
+      kind: "parity",
+    });
 
     // Assert
     await expect(opened).rejects.toThrow(StoreListDiffersError);

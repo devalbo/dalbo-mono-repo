@@ -3,9 +3,9 @@ import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
-import { stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
+import { leftOf, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
-import { sixthHolding } from "#tests/helpers/older/oldStore.ts";
+import { lastRedrafted, sixthHolding } from "#tests/helpers/older/oldStore.ts";
 import { keptIn, MAKING } from "#tests/helpers/sqlite/kept.ts";
 import {
   backedUp,
@@ -68,6 +68,34 @@ describe("which backup a stopped run left", () => {
     expect(found?.path).toBe(backup);
   });
 
+  it("is the newest, where an earlier run that stopped as soon left one of the same version", async () => {
+    // Arrange
+    const { folder } = await backedUp(OLD_MESSAGES);
+    const newest = await backUpAt(folder, LATER);
+    await migrated(folder);
+
+    // Act
+    const found = await stoppedBackupIn(folder, stoppedAtSixth(REWRITER), keptIn);
+
+    // Assert
+    expect(found?.path).toBe(newest);
+  });
+});
+
+describe("where no backup is a stopped run's", () => {
+  it("is none where its last migration has the version's name, and another's SQL", async () => {
+    // Arrange
+    const { folder, backup } = await backedUp(OLD_MESSAGES);
+    await migrated(folder);
+    lastRedrafted(sqliteIn(backup));
+
+    // Act
+    const found = await stoppedBackupIn(folder, stoppedAtSixth(REWRITER), keptIn);
+
+    // Assert
+    expect(found).toBeNull();
+  });
+
   it("is none where its own SQLite file can't be read", async () => {
     // Arrange
     const { folder, backup } = await backedUp(OLD_MESSAGES);
@@ -96,5 +124,25 @@ describe("which backup a stopped run left", () => {
 
     // Assert
     expect(found).toStrictEqual([null, null]);
+  });
+});
+
+describe("what a stopped run's rewrite has left to write", () => {
+  it("is all of it at first, and nothing once the file has it", async () => {
+    // Arrange
+    const made = await rewriteOld(OLD_MESSAGES, REWRITER);
+    const done = made.written.map(({ id, author, fact: { type, ...fields } }) => ({
+      type,
+      id,
+      author,
+      fields,
+    }));
+
+    // Act
+    const [first, last] = [leftOf(made, OLD_MESSAGES), leftOf(made, done)];
+
+    // Assert
+    expect(first).toStrictEqual({ gone: made.gone, written: made.written });
+    expect(last).toStrictEqual({ gone: [], written: [] });
   });
 });

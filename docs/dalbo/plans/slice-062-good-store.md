@@ -139,6 +139,24 @@ One open of the file fewer a command, and a small query more at each read and wr
 
 ## What went differently from the plan, and why
 
+- **`ListDiffers` carries what was wrong with a file that can't be read** (`problem`), as slice-033d2 added to `ListFound`, and the error is `StoreListDiffersError`: a class of an error's name ends `Error` here. Both are to go in the contract on `records`.
+- **Seven test files went with what they tested** (Design 8), and these hold what's still so:
+
+  | Gone                                         | What it held                                                                                                                          | Held now by                                                                          |
+  | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+  | `read.test.ts`                               | the list of a store that's closed, open elsewhere, stopped with its `-wal` left, or empty; what's no database; a busy store beside it | `found.test.ts`, each of them; `openedBusy.test.ts`, two more ways for it to be busy |
+  | `filesLooked.test.ts`                        | no copy left, a file's stamp, files that move as they're read; this dalbo's migrations are the folders alone                          | the last by `known.test.ts`; the rest by nothing: no copy, no stamp                  |
+  | `copyRead.test.ts`, `replacedAsRead.test.ts` | a copy's read, and a file replaced as its list was read                                                                               | nothing: no copy is made, and the list is read in a transaction                      |
+  | `notWritable.test.ts`                        | a file that can't be written isn't called broken                                                                                      | `notHad.test.ts`, the same                                                           |
+  | `retried.test.ts`                            | which errors were tried again, and that a held lock is said as one                                                                    | the lock by `notHad.test.ts`; the tries are gone, and the open waits as any does     |
+  | `waitTold.test.ts`                           | the look's own wait, told                                                                                                             | nothing: the look opens no store, so has no wait                                     |
+
+- **A step of ALL-23 changed.** "the store has a migration dalbo doesn't know" put it in SQLite's file alone. The config's is judged first now, so the step leaves both as a newer dalbo does.
+- **Files were split for their size,** by what they're about: `commands/store/refusing/`, `helpers/fakeFolder/`, `steps/storeVersions/` and `facts/migrating/rewrites/`. The three rewrite tests in the last are moved, not changed.
+- **`failed` gives a refusal, typed as one,** so what's always a refusal needs no case for a success.
+- **Five of the sixteen faults planted got past,** and each has its test now: a journal replayed without SQLite's list being asked again, rows of a finished rewrite written again, the older of two backups taken, a backup matched by its migration's name with another's SQL, and what a store's close said lost behind the list's refusal.
+- **cl-vk7's `mid-read-by-cl-vk7.ts` proves less than the plan hoped.** Its rows that spoil the file truly are told as unreadable, number 11, which is right. The one that writes in the gap as the `-wal` is looked at never ran: nothing looks at the `-wal` any more, so there's no gap to write in.
+
 ## Closeout
 
 ## Retro
