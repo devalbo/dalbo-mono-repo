@@ -100,10 +100,12 @@ describe("which backup a stopped run left", () => {
 });
 
 describe("what a stopped run has left to write", () => {
-  it("is all of it, where the file's labels are about nothing it wrote", async () => {
+  it.each([
+    { what: "are about no row", fields: { label: "migrated", aboutId: null } },
+    { what: "are others' own", fields: { label: "accepted", aboutId: oldIdOf("A") } },
+  ])("is all of it, where the file's labels $what", async ({ fields }) => {
     // Arrange
     const made = await rewriteOld(OLD_MESSAGES, REWRITER);
-    const fields = { label: "migrated", aboutId: "slice-001" };
     const file = [{ type: "rowLabelled", id: oldIdOf("Z"), author: null, fields }];
 
     // Act

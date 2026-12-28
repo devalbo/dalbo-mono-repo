@@ -1,5 +1,5 @@
 // A second process for tests of reading a store that's busy (slice-003a2c, step 2): makes the
-// SQLite file given with `__drizzle_migrations` holding the rows on its argv (name=hash), says
+// SQLite file given with `__drizzle_migrations` holding the rows on its argv (name=hash), or, given none, the list it has already, says
 // "ready", then until its stdin closes opens the file, writes to a table of its own, checkpoints
 // every third time, and closes it, without pause: the list never changes, the files under it do.
 // Run by `churningStore` in `busyStores.ts`.
@@ -11,7 +11,7 @@ const file = sqliteFileSchema.parse(given);
 const made = new DatabaseSync(file);
 made.exec("PRAGMA journal_mode = WAL;");
 made.exec(
-  "CREATE TABLE __drizzle_migrations (id INTEGER PRIMARY KEY, hash text NOT NULL, created_at numeric, name text, applied_at TEXT); CREATE TABLE churn (n INTEGER);",
+  "CREATE TABLE IF NOT EXISTS __drizzle_migrations (id INTEGER PRIMARY KEY, hash text NOT NULL, created_at numeric, name text, applied_at TEXT); CREATE TABLE IF NOT EXISTS churn (n INTEGER);",
 );
 const insert = made.prepare("INSERT INTO __drizzle_migrations (name, hash) VALUES (?, ?)");
 for (const row of rows) {
