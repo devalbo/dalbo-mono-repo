@@ -55,26 +55,40 @@ const REWRITTEN = holding(KEPT, OTHER, ...NEW);
 
 describe("a store's old rows rewritten", () => {
   it("takes the old row out and puts the new ones in, each in its log, the rest as they were", async () => {
+    // Arrange
     const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
+
+    // Act, Assert
     expect((await rewriteJson(memory.ops, FILES, BY)).gone).toEqual([OLD.id]);
     expect(memory.files).toEqual(REWRITTEN);
   });
 
   it("writes nothing when no row is old", async () => {
+    // Arrange
     const memory = memoryFileOps(holding(KEPT));
+
+    // Act, Assert
     expect((await rewriteJson(memory.ops, FILES, BY)).gone).toEqual([]);
     expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toEqual([]);
   });
 
   it("puts no row in twice: one there already is left", async () => {
+    // Arrange
     const memory = memoryFileOps(holding(OLD, KEPT, OTHER, ...NEW));
+
+    // Act
     await rewriteJson(memory.ops, FILES, BY);
+
+    // Assert
     expect(memory.files).toEqual(REWRITTEN);
   });
 
   it("is finished by the next, wherever it was stopped", async () => {
+    // Arrange
     const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
     await rewriteJson(whole.ops, FILES, BY);
+
+    // Act, Assert
     for (const count of whole.done.keys()) {
       const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
       stopped.stopAfter(count);
@@ -92,10 +106,15 @@ describe("a store with a line that can't be rewritten", () => {
     ["a row with no id", `${JSON.stringify({ type: "sliceAdded" })}\n`, "not a stored fact"],
     ["a row the rewriter can't read", lineFor(slice("slice-001", "wrong")), "its name is wrong"],
   ])("is refused for %s, its line named and nothing written", async (_what, line, why) => {
+    // Arrange
     const files = holding(OLD);
     files.set(logFor(OLD), `${line}${lineFor(OLD)}`);
     const memory = memoryFileOps(new Map(files));
+
+    // Act
     const refused = rewriteJson(memory.ops, FILES, BY);
+
+    // Assert
     await expect(refused).rejects.toBeInstanceOf(StoreUnreadable);
     await expect(refused).rejects.toThrow(why);
     expect(memory.files).toEqual(files);

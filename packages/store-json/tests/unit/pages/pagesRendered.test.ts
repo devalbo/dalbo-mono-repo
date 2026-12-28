@@ -27,26 +27,40 @@ const staleNames = (files: MemoryFileOps["files"]) => staleIn(files.get(FILES.pa
 
 describe("every page rendered again (slice-012c, part 8: pages render)", () => {
   it("writes each page the rows put there, then finds each current", async () => {
+    // Arrange
     const { ops, files } = memoryFileOps();
     logged(files, MADE_UP_ROWS);
+
+    // Act
     const first = (await everyPageOver(ops, false)).pages;
+
+    // Assert
     expect([...new Set(first.map(({ found }) => found))]).toStrictEqual(["written"]);
     expect(first.map(({ page }) => page)).toContain(MESSAGE_6);
     expect(files.get(at(MESSAGE_6))).toContain("slikWritten ");
+
+    // Act
     const again = (await everyPageOver(ops, false)).pages;
+
+    // Assert
     expect(again.map(({ found }) => found)).toEqual(first.map(() => "current"));
   });
 });
 
 describe("every page looked at, or one of them kept by hand (slice-012c, part 8: pages render)", () => {
   it("checked, writes nothing, naming each page missing or stale", async () => {
+    // Arrange
     const { ops, files } = memoryFileOps();
     logged(files, MADE_UP_ROWS);
     await everyPageOver(ops, false);
     files.delete(at(MESSAGE_6));
     files.set(at(MESSAGE_1), `${MADE_UP_LINE}\nchanged\n`);
     const before = new Map(files);
+
+    // Act
     const checked = (await everyPageOver(ops, true)).pages;
+
+    // Assert
     expect(checked.filter(({ found }) => found !== "current")).toEqual([
       { page: MESSAGE_1, found: "stale" },
       { page: MESSAGE_6, found: "missing" },
@@ -55,15 +69,20 @@ describe("every page looked at, or one of them kept by hand (slice-012c, part 8:
   });
 
   it("leaves a page kept by hand, says so, finds it stale and names it so", async () => {
+    // Arrange
     const { ops, files } = memoryFileOps();
     logged(files, MADE_UP_ROWS);
     files.set(at(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
+
+    // Act
     const { pages: found } = await everyPageOver(ops, false, {
       said: (words) => {
         said.push(words);
       },
     });
+
+    // Assert
     expect(found.filter(({ found: each }) => each !== "written")).toEqual([
       { page: MESSAGE_1, found: "stale" },
     ]);

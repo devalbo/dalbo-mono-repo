@@ -47,6 +47,7 @@ describe("what a render's turn does next", () => {
     ["the most it holds reached", seen("same", [2, 3], 200), "let go"],
     ["two empty turns, but the logs the same", seenAfter(2, "same", [2, 3], null), "write a page"],
   ])("sharing the lock, %s", (_what, at, next) => {
+    // Act, Assert
     expect(nextOfTurn(at, SHARED_LOCK)).toBe(next);
   });
 
@@ -59,6 +60,7 @@ describe("what a render's turn does next", () => {
     ["none left in the folder, but more elsewhere", seen("same", [0, 3], 10), "write a page"],
     ["none left", seen("same", [0, 0], 10), "done"],
   ])("under a hold given, one go: %s", (_what, at, next) => {
+    // Act, Assert
     expect(nextOfTurn(at, null)).toBe(next);
   });
 });

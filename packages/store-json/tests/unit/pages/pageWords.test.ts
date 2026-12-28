@@ -5,6 +5,7 @@ import { codeSpan, said, valueSaid } from "../../../src/pages/pageWords.ts";
 
 describe("words on a page", () => {
   it("are written plain when they're words, paths and times", () => {
+    // Act, Assert
     expect(said("promote the minimum, from the archive (again)")).toBe(
       "promote the minimum, from the archive (again)",
     );
@@ -12,6 +13,7 @@ describe("words on a page", () => {
   });
 
   it("are put in a code span when Markdown would read them: emphasis, a link, a heading, a break", () => {
+    // Act, Assert
     expect(said("the *pages*")).toBe("`the *pages*`");
     expect(said("[a](b)")).toBe("`[a](b)`");
     expect(said("# not a heading")).toBe("`# not a heading`");
@@ -20,6 +22,7 @@ describe("words on a page", () => {
   });
 
   it("fence a code span with the fewest backticks no run in it matches, as the formatter does, padded when it must be", () => {
+    // Act, Assert
     expect(codeSpan("a `b` c")).toBe("``a `b` c``");
     expect(codeSpan("`x")).toBe("`` `x ``");
     expect(codeSpan("x``")).toBe("` x`` `");
@@ -28,6 +31,7 @@ describe("words on a page", () => {
   });
 
   it("write none for nothing, numbers and yes or no as they are, and anything else as its JSON", () => {
+    // Act, Assert
     expect(valueSaid(null)).toBe("none");
     expect(valueSaid(3)).toBe("3");
     expect(valueSaid("the *pages*")).toBe("`the *pages*`");

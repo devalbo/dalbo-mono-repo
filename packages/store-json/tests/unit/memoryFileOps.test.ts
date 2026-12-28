@@ -30,8 +30,13 @@ const STOPS = [
 
 describe("file operations in memory (Design 11)", () => {
   it("records each operation, in order", async () => {
+    // Arrange
     const memory = memoryFileOps();
+
+    // Act
     await write(memory.ops);
+
+    // Assert
     expect(memory.done.map((op) => op.split(" ")[0])).toEqual([
       "writeWhole",
       "sync",
@@ -44,6 +49,7 @@ describe("file operations in memory (Design 11)", () => {
   });
 
   it("stops after each operation, the files as they were then, and reopens on them", async () => {
+    // Act, Assert
     for (const { count, left } of STOPS) {
       const memory = memoryFileOps();
       memory.stopAfter(count);
@@ -57,10 +63,17 @@ describe("file operations in memory (Design 11)", () => {
 
 describe("file operations in memory, one by one (Design 11)", () => {
   it("reads, cuts by bytes, and lists under a folder", async () => {
+    // Arrange
     const memory = memoryFileOps();
+
+    // Act, Assert
     expect(await memory.ops.read(log)).toBeNull();
+
+    // Act
     await memory.ops.append(log, text("é1\npartial"));
     await memory.ops.cutTo(log, 4);
+
+    // Act, Assert
     expect(await memory.ops.read(log)).toBe("é1\n");
     expect(await memory.ops.list(jsonPathSchema.parse("/root/store"))).toEqual([log]);
     expect(await memory.ops.list(jsonPathSchema.parse("/root/store/slices/slice-1/slice"))).toEqual(

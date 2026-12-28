@@ -11,9 +11,12 @@ const LOG = jsonPathSchema.parse(`${JSON_ROOT}/store/slices/slice-001/slice.log.
 
 describe("a log listed and gone by its read (Design 3)", () => {
   it("reads as empty, as an undo may remove a log it made while another reads", async () => {
+    // Arrange
     const memory = memoryFileOps();
     const files = jsonFilesAt(JSON_ROOT);
     const ops = { ...memory.ops, list: () => Promise.resolve([LOG]) };
+
+    // Act, Assert
     expect((await readingAll(ops, files, FACTS, null)()).rows).toEqual([]);
   });
 });

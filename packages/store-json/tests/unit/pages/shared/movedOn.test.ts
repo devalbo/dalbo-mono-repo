@@ -34,6 +34,7 @@ describe("a store that moved on while the lock was free (case 8)", () => {
   it.each(REFUSED)(
     "is refused at %s, no page written and the journal still there",
     async (_which, turn, check, journals) => {
+      // Arrange
       const { ops, files } = storeOf(rowsFor(2, 1), "none");
       for (const journal of journals) files.set(journal, NEWER_JOURNAL);
       const { ports } = renderingOver(ops, {
@@ -43,6 +44,8 @@ describe("a store that moved on while the lock was free (case 8)", () => {
           files.set(FILES.journal, NEWER_JOURNAL);
         },
       });
+
+      // Act, Assert
       await expect(everyPageShared(ports, FILES, check)).rejects.toThrow("moved on");
       expect(files.get(FILES.journal)).toBe(NEWER_JOURNAL);
       expect([...files.keys()].filter((path) => path.endsWith(".md"))).toEqual([]);
@@ -50,8 +53,11 @@ describe("a store that moved on while the lock was free (case 8)", () => {
   );
 
   it("keeps the pages it wrote before, whole", async () => {
+    // Arrange
     const rows = rowsFor(2, 1);
     const { ops, files } = storeOf(rows, "none");
+
+    // Act, Assert
     await expect(everyPageOver(ops, false, { stillCurrent: movedAt(3) })).rejects.toThrow(
       "moved on",
     );

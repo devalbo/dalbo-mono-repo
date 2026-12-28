@@ -64,18 +64,28 @@ const refusing = (
 
 describe("a write's pages (Design 7)", () => {
   it("are written after its facts, each fact's, and nothing is left stale", async () => {
+    // Arrange
     const storage = jsonStorage();
+
+    // Act
     await (await storage.open(AUTHOR)).write([sliceAddedFact(), stateSetFact()]);
+
+    // Assert
     expect(storage.files.get(where(SLICE_001))).toContain("sliceStateSet ");
     expect(storage.files.has(FILES.pagesStale)).toBe(false);
     expect(storage.said).toEqual([]);
   });
 
   it("are asked of the rows once a write, however many it writes (slice-031b)", async () => {
+    // Arrange
     const of = vi.fn<PagesOfRows["of"]>(MADE_UP.of);
     const storage = jsonStorageOf({ ...madeUp(), pages: { ...MADE_UP, of } });
     const store = await storage.open(AUTHOR);
+
+    // Act
     await store.write([sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })]);
+
+    // Assert
     expect([storage.files.has(where(SLICE_001)), storage.files.has(where(SLICE_002))]).toEqual([
       true,
       true,
@@ -84,14 +94,20 @@ describe("a write's pages (Design 7)", () => {
   });
 
   it("are none for a write about no slice, the stale list not touched", async () => {
+    // Arrange
     const storage = jsonStorage();
+
+    // Act
     await (await storage.open(AUTHOR)).write([]);
+
+    // Assert
     expect([...storage.files.keys()].filter((path) => path.endsWith(".md"))).toEqual([]);
   });
 });
 
 describe("a page that can't be written", () => {
   it("is said, the facts kept, and named stale; the next write writes it and the name goes", async () => {
+    // Arrange
     const { files } = memoryFileOps();
     const said: Message[] = [];
     const say = (words: Message) => {
@@ -99,14 +115,22 @@ describe("a page that can't be written", () => {
     };
     const failing = refusing(files, "writeWhole", where(SLICE_001));
     const pages = await pagesOwed(pagePortsOver(failing), FILES, ALL);
+
+    // Act, Assert
     expect(await rewritten(pagePortsOver(failing, say), pages)).toEqual([SLICE_001]);
     expect(plain(said)).toEqual([
       "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
     ]);
     expect([files.has(where(SLICE_002)), staleNames(files)]).toStrictEqual([true, [SLICE_001]]);
+
+    // Arrange
     const { ops } = memoryFileOps(files);
+
+    // Act
     const next = await pagesOwed(pagePortsOver(ops), FILES, NONE);
     const left = await rewritten(pagePortsOver(ops, say), next);
+
+    // Assert
     expect([next, left]).toStrictEqual([[SLICE_001], []]);
     expect([files.has(where(SLICE_001)), files.has(FILES.pagesStale)]).toStrictEqual([true, false]);
   });
@@ -162,18 +186,24 @@ describe("a page that can't be named stale, or worked out", () => {
 
 describe("the stale list", () => {
   it("is read a page a line, a torn line, another file's line and one naming no page left out", () => {
+    // Arrange
     const text = fileTextSchema.parse(
       '{"page":"slices/slice-002/slice.md"}\n{"page":"slices/slice-001/sl\n{"log":"x"}\n{"page":"roadmap.md"}\n',
     );
+
+    // Act, Assert
     expect(staleIn(text)).toEqual([SLICE_002, "roadmap.md"]);
     expect(staleIn(null)).toEqual([]);
   });
 
   it("writes a named page that isn't one, as roadmap.md, never, and drops its name", async () => {
+    // Arrange
     const { files } = memoryFileOps();
     files.set(FILES.pagesStale, '{"page":"roadmap.md"}\n');
     const { ops } = memoryFileOps(files);
     const pages = await pagesOwed(pagePortsOver(ops), FILES, NONE);
+
+    // Act, Assert
     expect(await rewritten(pagePortsOver(ops), pages)).toEqual([]);
     expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
     expect(files.has(FILES.pagesStale)).toBe(false);
@@ -184,6 +214,7 @@ const HAND_KEPT = "🐠 cl-vk7 → cl-rv1 @ Dec 20 10:00:00 UTC [msg 1]: kept by
 
 describe("the write check (slice-012c, Design 2)", () => {
   it("leaves a file at a page's path with no generated line as it is, says so, and names it stale", async () => {
+    // Arrange
     const { files } = memoryFileOps();
     files.set(where(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
@@ -191,7 +222,11 @@ describe("the write check (slice-012c, Design 2)", () => {
     const ports = pagePortsOver(ops, (words) => {
       said.push(words);
     });
+
+    // Act
     const left = await rewritten(ports, [MESSAGE_1]);
+
+    // Assert
     expect([left, files.get(where(MESSAGE_1))]).toEqual([[MESSAGE_1], HAND_KEPT]);
     expect(plain(said)).toEqual([
       `dalbo: ${MESSAGE_1} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`,
