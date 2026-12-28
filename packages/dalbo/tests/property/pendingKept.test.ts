@@ -39,7 +39,12 @@ const OLDER_RUNS = [
 ];
 const NOT_COUNTED =
   "dalbo: some runs were being written as this was read, so they may not be counted";
-const COMMANDS = { write: "slice add", read: "slices", view: "usage" } as const;
+type Command = "slice add" | "slices" | "usage";
+const COMMANDS: Readonly<Record<Asked["kind"], Command>> = {
+  write: "slice add",
+  read: "slices",
+  view: "usage",
+};
 
 /**
  * The contract's names. A count in place of the UUID starts over in each process; here every run shares one, so a count
@@ -75,7 +80,7 @@ const runsOf = (random: Random): readonly Asked[] => {
 };
 
 /** How many runs of `command` a view printed. */
-const countedIn = (view: Went, command: (typeof COMMANDS)[keyof typeof COMMANDS]) => {
+const countedIn = (view: Went, command: Command) => {
   const line = view.printed
     .join("\n")
     .split("\n")
@@ -88,9 +93,11 @@ const namesIn = (world: PendingWorld) => [
   ...world.ran().map(([, fact]) => String(fact.invokedBecause)),
 ];
 
+type Name = ReturnType<typeof namesIn>[number];
+
 /** What was once whole, wherever: from when it was first seen so. */
 const seenIn = (world: PendingWorld) => {
-  const seen = { runs: new Set<unknown>(), measured: new Set<unknown>() };
+  const seen = { runs: new Set<Name>(), measured: new Set<Name>() };
   return {
     seen,
     look: () => {
@@ -108,7 +115,8 @@ const expectCounted = (
   old: boolean,
 ) => {
   if (view.said.some((words) => words === NOT_COUNTED)) return;
-  for (const kind of ["write", "read"] as const) {
+  const kinds: readonly Asked["kind"][] = ["write", "read"];
+  for (const kind of kinds) {
     const command = COMMANDS[kind];
     const older = old ? OLDER_RUNS.filter((each) => each.command === command).length : 0;
     const of = (runs: readonly Went[]) => runs.filter((each) => each.kind === kind).length + older;
@@ -124,7 +132,7 @@ const expectKept = (world: PendingWorld, once: ReturnType<typeof seenIn>["seen"]
   const kept = ran.map(([, fact]) => String(fact.invokedBecause));
   expect(new Set(kept).size, `kept twice: ${kept.join(", ")}`).toBe(kept.length);
   const ended = world.went.filter(({ code }) => code !== null).map(({ name }) => name);
-  const mustBe = [...once.runs, ...ended].filter((name) => !String(name).startsWith("closing"));
+  const mustBe = [...once.runs, ...ended].filter((name) => !name.startsWith("closing"));
   expect(kept, "every run that ended, or whose line was whole").toEqual(
     expect.arrayContaining(mustBe),
   );
@@ -164,15 +172,14 @@ const oneCase = async (random: Random): Promise<PendingWorld> => {
   const old = store === "evolu" && random.below(2) === 0;
   const world = pendingWorld(random, store, old ? OLDER : null);
   const { seen, look } = seenIn(world);
-  let before: readonly Went[] = [];
-  let begun: readonly Went[] = [];
+  const before: Went[] = [];
   look();
   await world.run(runsOf(random), (went) => {
     look();
-    if (went.kind === "view") before = world.went.filter(({ code }) => code !== null);
+    if (went.kind === "view") before.push(...world.went.filter(({ code }) => code !== null));
   });
   look();
-  begun = world.went.filter((each) => each.began);
+  const begun = world.went.filter((each) => each.began);
   for (const each of world.went.filter(({ stopAfter }) => stopAfter === null)) {
     expect(each.code, `${each.name}: ${each.printed.join("\n")}`).toBe(0);
   }
@@ -198,6 +205,7 @@ const oneCase = async (random: Random): Promise<PendingWorld> => {
 
 describe("P-PENDING: nothing waiting is lost (slice-033a, case 14)", () => {
   it("whatever order the runs go in, and wherever one is stopped", async ({ annotate }) => {
+    expect.hasAssertions();
     await generatedAsync(CASES, async (random) => {
       await oneCase(random);
       await annotate("one more order");

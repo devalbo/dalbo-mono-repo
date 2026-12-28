@@ -51,8 +51,10 @@ const pick = <T>(random: Random, items: readonly T[]): T | undefined =>
 const words = (given: readonly Typed[]): readonly CliWord[] =>
   given.map((word) => cliWordSchema.parse(word));
 
+type OptionLeaf = UsageLeaf & Readonly<Record<"type", "option">>;
+
 /** An option given or not: a flag alone, a value after it, or after `=`. */
-const anOption = (random: Random, leaf: UsageLeaf & { type: "option" }): readonly Typed[] => {
+const anOption = (random: Random, leaf: OptionLeaf): readonly Typed[] => {
   const [name = ""] = leaf.names;
   if (random.below(2) === 0) return [];
   if (leaf.metavar === undefined) return [name];
@@ -115,12 +117,12 @@ const relayIn = (command: Declared, given: readonly CliWord[]): boolean =>
 
 /** One case: skipped where Optique refuses the words, as the reader is held only to what it read. */
 const holds = (command: Declared, given: readonly CliWord[]): boolean => {
-  const entries = tracedParse(command, given);
+  const traced = tracedParse(command, given);
   const asked = parseSync(command.options, given);
-  expect(entries !== null && asked.success, given.join(" ")).toBe(asked.success);
-  if (entries === null || !asked.success) return false;
+  expect(traced.is === "traced" && asked.success, given.join(" ")).toBe(asked.success);
+  if (traced.is === "refused" || !asked.success) return false;
   expect(readParts(command, given).toSorted(), given.join(" ")).toEqual(
-    tracedParts(entries).toSorted(),
+    tracedParts(traced.entries).toSorted(),
   );
   const named = command.name.split(" ");
   const resolved = resolvedOf(command.name, given, command.options);
@@ -144,14 +146,16 @@ const holds = (command: Declared, given: readonly CliWord[]): boolean => {
 };
 
 describe("the reader follows Optique (slice-012b, Design 1)", () => {
-  it.each(COMMANDS.map((command) => [command.name, command] as const))(
+  it.each(COMMANDS.map((command): [Declared["name"], Declared] => [command.name, command]))(
     "%s: each word's part is the trace's, and both readings read back",
     (_, command) => {
-      let read = 0;
+      const held: boolean[] = [];
       generated(300, (random) => {
-        if (holds(command, wordsFor(random, command))) read += 1;
+        held.push(holds(command, wordsFor(random, command)));
       });
-      expect(read, `cases Optique read of ${command.name}`).toBeGreaterThan(20);
+      expect(held.filter(Boolean).length, `cases Optique read of ${command.name}`).toBeGreaterThan(
+        20,
+      );
     },
   );
 });

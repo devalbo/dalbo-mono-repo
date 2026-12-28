@@ -72,12 +72,14 @@ const readsBack = (command: Declared, words: readonly CliWord[]): void => {
 
 describe("resolvedToCommand reads back (slice-013a, chosen 4)", () => {
   it("gives slice set's options again, from its resolved form", () => {
+    expect.hasAssertions();
     generated(200, (random) => {
       readsBack(SLICE_SET, aSet(random));
     });
   });
 
   it("gives slice add's options again, from its resolved form", () => {
+    expect.hasAssertions();
     generated(200, (random) => {
       readsBack(SLICE_ADD, anAdd(random));
     });

@@ -14,7 +14,11 @@ import { z } from "zod";
 type Trace = NonNullable<ExecutionContext["trace"]>;
 
 /** One entry of the trace: its kind, the words it consumed, the option's names or the metavar. */
-export type TraceEntry = NonNullable<ReturnType<Trace["get"]>>;
+type TraceEntry = NonNullable<ReturnType<Trace["get"]>>;
+
+type Traced =
+  | { readonly is: "refused" }
+  | { readonly is: "traced"; readonly entries: readonly TraceEntry[] };
 
 /** Where an entry is in the trace: its path, as one text. */
 const traceKeySchema = defaultBranded("TraceKey", z.string()).schema();
@@ -36,13 +40,10 @@ const traceOf = (entries: Entries): Trace => {
 };
 
 /**
- * The entries of a parse of `words` by `command`'s options, stepped as Optique's own `parseSync`
- * steps it; null when a step refuses them or takes nothing, as `parseSync` would refuse them.
+ * A parse of `words` by `command`'s options, stepped as Optique's own `parseSync` steps it: refused when a step
+ * refuses them or takes nothing, as `parseSync` would refuse them.
  */
-export const tracedParse = (
-  command: Pick<Declared, "options">,
-  words: readonly CliWord[],
-): readonly TraceEntry[] | null => {
+const tracedParse = (command: Pick<Declared, "options">, words: readonly CliWord[]): Traced => {
   const parser = command.options;
   let context = createParserContext(
     { buffer: words, state: parser.initialState, optionsTerminated: false },
@@ -50,9 +51,14 @@ export const tracedParse = (
   );
   while (context.buffer.length > 0) {
     const result = parser.parse(context);
-    if (!result.success || result.next.buffer.length === context.buffer.length) return null;
+    if (!result.success || result.next.buffer.length === context.buffer.length) {
+      return { is: "refused" };
+    }
     context = result.next;
   }
   const trace = context.exec?.trace;
-  return trace === undefined ? [] : [...(KEPT.get(trace)?.values() ?? [])];
+  const entries = trace === undefined ? undefined : KEPT.get(trace);
+  return { is: "traced", entries: [...(entries?.values() ?? [])] };
 };
+
+export { type TraceEntry, tracedParse };

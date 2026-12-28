@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Kinds } from "dalbo-facts";
 import {
+  type Kinds,
   versionOneIdOf,
   type FactId,
   blobSchema,
@@ -32,7 +32,7 @@ import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../helpers/o
 
 const AUTHORS = ["devalbo", "cl-albo1", "cl-vk7"].map((name) => agentSchema.parse(name));
 const MIGRATOR = agentSchema.parse("devalbo");
-const STATES = ["planned", "backlog", "building", "dropped"] as const;
+const STATES = ["planned", "backlog", "building", "dropped"];
 const NOTES = [
   "picked up",
   "landed at abc1234",
@@ -40,7 +40,7 @@ const NOTES = [
   "held on a dependency not yet on main",
   "something else said",
   "folded into slice-002",
-] as const;
+];
 
 const GIVEN: ClassifyWith = {
   repo: { id: REPO_ID, name: repoSchema.parse("dalbo-mono-repo") },
@@ -121,25 +121,36 @@ type Becomes = readonly (readonly [keyof Kinds, Agent | null])[];
 const labelled = (note: Parameters<typeof readNote>[0] | null): Becomes =>
   note !== null && readNote(note) !== null ? [["rowLabelled", MIGRATOR]] : [];
 
-/** Each old row's id, and what it's to become. */
-const expectedOf = (old: OldRows): readonly { readonly id: FactId; readonly kinds: Becomes }[] => [
-  ...old.slice.map(({ id, author }) => ({ id, kinds: [["sliceAdded", author] as const] })),
+/** One row of `kind` by `author`, where the old row says it. */
+const becoming = (kind: keyof Kinds, author: Agent | null, is: boolean): Becomes =>
+  is ? [[kind, author]] : [];
+
+/** An old row's id, and what it's to become. */
+interface Expected {
+  readonly id: FactId;
+  readonly kinds: Becomes;
+}
+
+const expectedOf = (old: OldRows): readonly Expected[] => [
+  ...old.slice.map(({ id, author }) => ({ id, kinds: becoming("sliceAdded", author, true) })),
   ...old.sliceStarted.map(({ id, author }) => ({
     id,
-    kinds: [["sliceStartedOnBranch", author] as const],
+    kinds: becoming("sliceStartedOnBranch", author, true),
   })),
   ...old.sliceUpdate.map(({ id, author, state, owner, note }) => ({
     id,
     kinds: [
-      ...(state === null ? [] : [["sliceStateSet", author] as const]),
-      ...(owner === null ? [] : [["sliceOwnerSet", author] as const]),
+      ...becoming("sliceStateSet", author, state !== null),
+      ...becoming("sliceOwnerSet", author, owner !== null),
       ...labelled(note),
     ],
   })),
 ];
 
+type AllClassified = Extract<Classified, Readonly<Record<"is", "classified">>>;
+
 /** The classified rows, each old row's held to what it's to become; none made twice or from nothing. */
-const heldToOld = (old: OldRows, result: Extract<Classified, { is: "classified" }>): void => {
+const heldToOld = (old: OldRows, result: AllClassified): void => {
   const byId = new Map(result.rows.map((row) => [row.id, row]));
   expect(byId.size, "no row made twice").toBe(result.rows.length);
   const expected = expectedOf(old);
@@ -170,12 +181,17 @@ const notReadOf = (old: OldRows): readonly FactId[] =>
     .map(({ id }) => id)
     .toSorted();
 
+const classified = async (old: OldRows): Promise<AllClassified> => {
+  const result = await classify(old, GIVEN);
+  if (result.is === "refused") throw new Error(`refused ${result.id}: ${result.why}`);
+  return result;
+};
+
 describe("P4: the classifier accounts for every old row (slice-003a2a, migration.md 2)", () => {
   it("every old row named in what it became; nothing made twice or from nothing", async () => {
     await generatedAsync(200, async (random) => {
       const old = await someOld(random);
-      const result = await classify(old, GIVEN);
-      if (result.is === "refused") throw new Error(`refused ${result.id}: ${result.why}`);
+      const result = await classified(old);
       heldToOld(old, result);
       expect([...result.notRead].toSorted()).toEqual(notReadOf(old));
     });

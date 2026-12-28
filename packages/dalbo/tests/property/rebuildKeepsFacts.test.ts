@@ -18,9 +18,9 @@ import { wsAt } from "dalbo-facts/shared-test";
  */
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
-const AUTHORS = ["devalbo", "cl-albo1", "cl-vk7"] as const;
-const KINDS = ["sqlite", "evolu", "parity"] as const;
-const STATES = ["planned", "backlog", "building", "dropped"] as const;
+const AUTHORS = ["devalbo", "cl-albo1", "cl-vk7"];
+const KINDS: readonly Parameters<typeof makeVersionOne>[1][] = ["sqlite", "evolu", "parity"];
+const STATES = ["planned", "backlog", "building", "dropped"];
 
 /** Never reached: Evolu writes to its own files, with no relay. */
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));

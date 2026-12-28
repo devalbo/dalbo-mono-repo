@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { StoreParityError } from "../../src/facts/parity/gaps.ts";
 import type { DalboFacts, FactId, FactOf } from "dalbo-facts";
@@ -14,30 +14,34 @@ import { endsWithin, turnsGone } from "../helpers/across/turns.ts";
  * has no way to since slice-033c, whose Design 5 gives it the rows it decides by.
  */
 
-const KINDS = ["sliceAdded", "sliceStateSet", "sliceOwnerSet"] as const;
-type Kind = (typeof KINDS)[number];
+type Kind = "sliceAdded" | "sliceStateSet" | "sliceOwnerSet";
+const KINDS: readonly Kind[] = ["sliceAdded", "sliceStateSet", "sliceOwnerSet"];
 type Slice = ReturnType<typeof sliceAddedFact>["sliceId"];
 type Whole = ReturnType<Random["below"]>;
-const SLICE = (n: Whole): Slice =>
+const sliceAt = (n: Whole): Slice =>
   sliceAddedFact({ sliceId: `slice-${String(n).padStart(3, "0")}` }).sliceId;
 const factOf = (kind: Kind, n: Whole): FactOf<DalboFacts> =>
   ({
-    sliceAdded: sliceAddedFact({ sliceId: SLICE(n) }),
-    sliceStateSet: stateSetFact({ sliceId: SLICE(n) }),
-    sliceOwnerSet: ownerSetFact({ sliceId: SLICE(n) }),
+    sliceAdded: sliceAddedFact({ sliceId: sliceAt(n) }),
+    sliceStateSet: stateSetFact({ sliceId: sliceAt(n) }),
+    sliceOwnerSet: ownerSetFact({ sliceId: sliceAt(n) }),
   })[kind];
+
+type Gave =
+  | { readonly is: "rows"; readonly slices: readonly Slice[] }
+  | { readonly is: "parity"; readonly missing: readonly FactId[] };
 
 /** What one list gave, and what had landed as it began. */
 interface Listed {
   readonly kind: Kind;
   readonly before: readonly Slice[];
-  readonly gave: readonly Slice[] | { readonly missing: readonly FactId[] };
+  readonly gave: Gave;
 }
 
 const pick = (random: Random): Kind => KINDS[random.below(KINDS.length)] ?? "sliceAdded";
 
 type Stores = ReturnType<typeof partsInMemory>;
-type Landed = Record<Kind, Slice[]>;
+type Landed = Record<Kind, readonly Slice[]>;
 
 /** One list of `kind`, with what had landed as it began. */
 const listingOver =
@@ -46,10 +50,11 @@ const listingOver =
     const before = [...landed[kind]];
     try {
       const rows = await parity.list(kind);
-      return { kind, before, gave: rows.map(({ sliceId }) => sliceId) };
+      return { kind, before, gave: { is: "rows", slices: rows.map(({ sliceId }) => sliceId) } };
     } catch (error) {
       if (!(error instanceof StoreParityError)) throw error;
-      return { kind, before, gave: { missing: error.gaps.map(({ id }) => id) } };
+      const missing = error.gaps.map(({ id }) => id);
+      return { kind, before, gave: { is: "parity", missing } };
     }
   };
 
@@ -61,14 +66,15 @@ const judge = (
 ): void => {
   const missing = stranded.get(kind);
   if (missing !== undefined) {
-    expect("missing" in gave ? new Set(gave.missing) : gave, kind).toEqual(new Set([missing]));
+    const said = gave.is === "parity" ? new Set(gave.missing) : gave;
+    expect(said, kind).toEqual(new Set([missing]));
     return;
   }
-  if ("missing" in gave) {
+  if (gave.is === "parity") {
     throw new Error(`${kind}: nothing is missing, and it said ${gave.missing.join(", ")}`);
   }
-  expect(before.filter((slice) => !gave.includes(slice))).toEqual([]);
-  expect(gave.filter((slice) => !landed[kind].includes(slice))).toEqual([]);
+  expect(before.filter((slice) => !gave.slices.includes(slice))).toEqual([]);
+  expect(gave.slices.filter((slice) => !landed[kind].includes(slice))).toEqual([]);
 };
 
 /** A command's `exclusive`, held for a while; and a list as it's let go. */
@@ -102,12 +108,12 @@ const story = async (random: Random): Promise<void> => {
     const kind = pick(random);
     await turnsGone(random.below(12));
     await land(factOf(kind, n + 1), pause);
-    landed[kind].push(SLICE(n + 1));
+    landed[kind] = [...landed[kind], sliceAt(n + 1)];
   });
   // None, one, or two: never at once (C13), the second often begun while a list from the first's time still looks (C21).
   const bodies = async (): Promise<readonly Listed[]> => {
     const all: Listed[] = [];
-    for (let each = random.below(3); each > 0; each -= 1) {
+    for (const _ of Array.from({ length: random.below(3) }).keys()) {
       all.push(await bodyOver(random, parity, listing));
     }
     return all;
@@ -117,10 +123,13 @@ const story = async (random: Random): Promise<void> => {
   for (const listed of all.flat()) judge(listed, stranded, landed);
 };
 
-it(
-  "P-ORDER: in any order, a list is given, or says what's truly missing, and ends",
-  { timeout: 60_000 },
-  async () => {
-    await generatedAsync(300, story);
-  },
-);
+describe("the stores' lists beside other writers (slice-033)", () => {
+  it(
+    "P-ORDER: in any order, a list is given, or says what's truly missing, and ends",
+    { timeout: 60_000 },
+    async () => {
+      expect.hasAssertions();
+      await generatedAsync(300, story);
+    },
+  );
+});
