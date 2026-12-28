@@ -22,10 +22,10 @@ Any command can ask where a slice has got to, and gets one answer it can act on.
 
 ## Done when
 
-- [ ] **Asked of any slice, it gives one of nine answers:** a purpose subslice, not started, its branch unknown, its branch not there, being built, merged and still open, landed on `main`, landed on another slice's branch, or dropped.
-- [ ] **Each row of the table below has its test,** with no real git.
+- [x] **Asked of any slice, it gives one of nine answers:** a purpose subslice, not started, its branch unknown, its branch not there, being built, merged and still open, landed on `main`, landed on another slice's branch, or dropped. _Shown by:_ `rule.test.ts` and `purpose.test.ts`, passing at `b50869b9`.
+- [x] **Each row of the table below has its test,** with no real git. _Shown by:_ `rule.test.ts`, each row a case of its own, and `branchesAt.test.ts`, by canned output.
 - [x] **Asked of every slice in this repo's own store, once and by hand,** it says what a script written apart from it says at the same moment, or each difference is explained. It isn't a test: tests touch neither the shared store nor real git. _Shown by:_ the verification record, 2026-12-28.
-- [ ] **Its rule can be drawn, and so can the way one slice went through it, to its answer.** The drawing is made from the rule, and a page has it, held to the rule by a test.
+- [x] **Its rule can be drawn, and so can the way one slice went through it, to its answer.** The drawing is made from the rule, and a page has it, held to the rule by a test. _Shown by:_ `landingDrawn.test.ts`, and `landingPage.test.ts` for the page.
 - [x] **No command does otherwise than before:** none asks it yet. slice-059a is the first. _Shown by:_ nothing outside `src/facts/landing/` calls it: `branchesAt` on the port, and no more.
 
 ## Design and contracts
@@ -159,10 +159,12 @@ Asked for: every slice of this repo, once. Too slow is over half a second, since
 
 ## Verification record
 
-| Step              | Commit     | Verified by | Came back                                                                                                                                                                                                                                      |
-| ----------------- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 to 4, the build | `cdc1fd14` | cl-rv1      | every static check passes. The unit tests of `tests/unit/docs` and `tests/unit/adapters/git`, 270, pass. Its own tests are cl-vk7's, not run by cl-rv1                                                                                         |
-| 3, by hand        | `cdc1fd14` | cl-rv1      | asked of every slice in the committed logs, no store opened, 2026-12-28 at 00:54 UTC: the same as [landing-tried.py](landing-tried.py), run minutes after, group by group, for all 180 that aren't a purpose's, and `purpose` for the other 45 |
+| Step                                              | Commit     | Verified by | Came back                                                                                                                                                                                                                                      |
+| ------------------------------------------------- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 to 4, the build                                 | `cdc1fd14` | cl-rv1      | every static check passes. The unit tests of `tests/unit/docs` and `tests/unit/adapters/git`, 270, pass. Its own tests are cl-vk7's, not run by cl-rv1                                                                                         |
+| 3, by hand                                        | `cdc1fd14` | cl-rv1      | asked of every slice in the committed logs, no store opened, 2026-12-28 at 00:54 UTC: the same as [landing-tried.py](landing-tried.py), run minutes after, group by group, for all 180 that aren't a purpose's, and `purpose` for the other 45 |
+| the build and its checks, joined, with slice-055d | `b50869b9` | cl-ops1     | dalbo's 2,512 unit tests pass, coverage at 100%, and every static check (cl-ops1/1032)                                                                                                                                                         |
+| 3 again, by hand                                  | `b50869b9` | cl-rp1      | the same as the script a few seconds apart: 183 slices that aren't a purpose's, and `purpose` for the other 45; 15 git commands, 138 ms                                                                                                        |
 
 ## What went differently from the plan, and why
 
