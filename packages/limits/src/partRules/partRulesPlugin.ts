@@ -1,0 +1,150 @@
+import type { Argv } from "#src/report.ts";
+import { PART_TABLE } from "./parts.contract.ts";
+
+/**
+ * The rule that finds what each file uses (slice-063, Design 3), a plugin for the lint, by oxlint.json beside it and by nothing else. It
+ * says each import as it's written, and each string that names a package kept from some parts; found.ts tells whose it is, and check.ts
+ * judges. The nodes have the few parts it reads.
+ */
+
+/** What the parser calls a node, and what the code has in it. */
+type Text = Argv[number];
+interface Node {
+  readonly type: Text;
+}
+interface Quasi extends Node {
+  readonly value: { readonly cooked: Text | null };
+}
+/** What a literal has: a text, a number, a pattern, or null. */
+type Value = { readonly toString: () => Text } | null;
+/** A name or a text: a literal's is its value, and a template's is in its quasis. */
+interface Written extends Node {
+  readonly name?: Text | Node;
+  readonly value?: Value;
+  readonly quasis?: readonly Quasi[];
+}
+interface Sourced extends Node {
+  readonly source: Written | null;
+}
+interface Called extends Node {
+  readonly callee: Written;
+  readonly arguments: readonly Written[];
+}
+interface Required extends Node {
+  readonly expression: Written;
+}
+interface Specifier extends Node {
+  readonly imported: Written;
+}
+interface Member extends Node {
+  readonly property: Written;
+}
+interface Found {
+  readonly node: Node;
+  readonly message: Text;
+}
+interface Context {
+  readonly report: (found: Found) => void;
+}
+
+/** Where what's found is said, and the sources already said, each seen before the text within it is. */
+interface Saying {
+  readonly report: Context["report"];
+  readonly said: {
+    readonly has: (node: Node) => boolean;
+    readonly add: (node: Node) => void;
+  };
+}
+
+/** It gives a way to load by a name nobody can follow, so having it at all is an import that can't be told. */
+const LOADER = "createRequire";
+const KEPT = PART_TABLE.kept.flatMap(({ packages }) => packages);
+
+/** A source's text as it's written; null where it's worked out. */
+const textOf = ({ type, value, quasis }: Written): Text | null => {
+  if (type === "Literal") return String(value);
+  const [only, ...more] = quasis ?? [];
+  return only === undefined || more.length > 0 ? null : String(only.value.cooked);
+};
+
+const saySource = ({ report, said }: Saying, node: Written, is: "used" | "passed-on"): void => {
+  const text = textOf(node);
+  if (text === null) {
+    report({ node, message: "worked-out" });
+    return;
+  }
+  for (const seen of [node, ...(node.quasis ?? [])]) said.add(seen);
+  report({ node, message: `${is}: ${text}` });
+};
+
+/** Each import, a type's too, and `require`'s. */
+const importsIn = (saying: Saying) => {
+  const used = ({ source }: Sourced): void => {
+    if (source !== null) saySource(saying, source, "used");
+  };
+  return {
+    ImportDeclaration: used,
+    ImportExpression: used,
+    TSImportType: used,
+    TSExternalModuleReference: ({ expression }: Required) => {
+      saySource(saying, expression, "used");
+    },
+    CallExpression: ({ callee, arguments: [first] }: Called) => {
+      if (callee.name === "require" && first !== undefined) saySource(saying, first, "used");
+    },
+  };
+};
+
+const exportsIn = (saying: Saying) => {
+  const passedOn = ({ source }: Sourced): void => {
+    if (source !== null) saySource(saying, source, "passed-on");
+  };
+  return { ExportNamedDeclaration: passedOn, ExportAllDeclaration: passedOn };
+};
+
+/** Each string with a name in it of a package that's kept: the whole of it, or a folder of a path. */
+const stringsIn = ({ report, said }: Saying) => {
+  const named = (node: Node, text: Text): void => {
+    if (said.has(node)) return;
+    const parts = new Set(text.split(/[/\\]/u));
+    for (const name of KEPT) if (parts.has(name)) report({ node, message: `named: ${name}` });
+  };
+  return {
+    Literal: (node: Written) => {
+      named(node, String(node.value));
+    },
+    TemplateElement: (node: Quasi) => {
+      named(node, String(node.value.cooked));
+    },
+  };
+};
+
+const loadersIn = ({ report }: Saying) => {
+  const loader = (node: Node, { name, value }: Written): void => {
+    if (name === LOADER || String(value) === LOADER) report({ node, message: "worked-out" });
+  };
+  return {
+    ImportSpecifier: (node: Specifier) => {
+      loader(node, node.imported);
+    },
+    MemberExpression: (node: Member) => {
+      loader(node, node.property);
+    },
+  };
+};
+
+const whatItUses = {
+  create: ({ report }: Context) => {
+    const saying = { report, said: new Set<Node>() };
+    return {
+      ...importsIn(saying),
+      ...exportsIn(saying),
+      ...stringsIn(saying),
+      ...loadersIn(saying),
+    };
+  },
+};
+
+const partRulesPlugin = { meta: { name: "parts" }, rules: { "what-it-uses": whatItUses } };
+
+export default partRulesPlugin;

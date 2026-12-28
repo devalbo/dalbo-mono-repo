@@ -1,0 +1,81 @@
+import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
+import { z } from "zod";
+import type { PackageName } from "#src/limitsApproved/check.ts";
+import {
+  type FoundAt,
+  type LintOutput,
+  type RuleFound,
+  ruleFound,
+} from "#src/reading/ruleOutput.ts";
+import type { Argv, RepoPath } from "#src/report.ts";
+import { type PackageUse, packageUseSchema } from "./parts.contract.ts";
+
+/** What the lint found each file uses (slice-063, Design 3): each import told as a package of this repo's, a path out of its own, or neither. */
+
+type Text = Argv[number];
+type Untold = Extract<PackageUse, { readonly is: "untold" }>;
+
+const SAID = /^(?<is>used|passed-on|named): (?<text>.*)$/su;
+const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
+const IS_PATH = /^(?:\.{1,2})?(?:[/\\]|$)/u;
+
+const writtenSchema = z.object({
+  is: z.enum(["used", "passed-on", "named"]),
+  text: defaultBranded("ImportWritten", z.string()).schema(),
+});
+type Written = Inferred<typeof writtenSchema>;
+
+const untold = (at: FoundAt, by: Untold["by"]): readonly PackageUse[] => [
+  packageUseSchema.parse({ is: "untold", ...at, by }),
+];
+
+/** Whether an import's path leaves the package its file is in: by dots, from the disk's root, or by a URL. */
+const leavesItsPackage = (file: RepoPath, text: Text): boolean => {
+  if (HAS_SCHEME.test(text)) return !text.startsWith("node:");
+  if (!IS_PATH.test(text)) return false;
+  const [packages = "", own = ""] = file.split("/");
+  const inside = new URL(`${packages}/${own}/`, "file:///").pathname;
+  return !new URL(text, new URL(file, "file:///")).pathname.startsWith(inside);
+};
+
+/** The package an import names, by its name or by a path into where it's installed, a deeper entry of it too; null for one not of `names`. */
+const packageNamed = (text: Text, names: readonly PackageName[]): PackageName | null => {
+  const asked = text.split("node_modules/").at(-1) ?? text;
+  return names.find((name) => asked === name || asked.startsWith(`${name}/`)) ?? null;
+};
+
+/** What an import, or a string with a package's name in it, comes to: nothing, for a package that isn't this repo's. */
+const writtenAs = (
+  { is, text }: Written,
+  at: FoundAt,
+  names: readonly PackageName[],
+): readonly PackageUse[] => {
+  if (is !== "named" && leavesItsPackage(at.file, text)) return untold(at, "leaves-its-package");
+  const uses = packageNamed(text, names);
+  const kind = is === "passed-on" ? is : "used";
+  return uses === null ? [] : [packageUseSchema.parse({ is: kind, ...at, uses })];
+};
+
+/** What one thing the rule said comes to; null where it said no such thing. */
+const toldBy = (
+  { file, line }: FoundAt,
+  said: Text,
+  names: readonly PackageName[],
+): readonly PackageUse[] | null => {
+  const at = line === undefined ? { file } : { file, line };
+  if (said === "worked-out") return untold(at, "worked-out");
+  const written = writtenSchema.safeParse(SAID.exec(said)?.groups).data;
+  return written === undefined ? null : writtenAs(written, at, names);
+};
+
+/** Every use in `held`, `names` being every package of this repo; or why the lint can't be believed. */
+export const usesIn = (
+  printed: LintOutput,
+  held: readonly RepoPath[],
+  names: readonly PackageName[],
+): RuleFound<PackageUse> =>
+  ruleFound(printed, held, {
+    checker: shownWords("part-rules"),
+    rule: shownWords("parts(what-it-uses)"),
+    readAs: (at, said) => toldBy(at, said, names),
+  });

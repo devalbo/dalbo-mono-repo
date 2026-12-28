@@ -74,6 +74,16 @@ export const LISTS: readonly List[] = [
       ),
     rowOf: (count) => shownWords(count.in),
   }),
+  list("part-rules", "part-rules.approved.json", {
+    rows: z
+      .looseObject({ files: z.record(word, z.array(word)) })
+      .transform(({ files }) =>
+        Object.entries(files).flatMap(([file, packages]) =>
+          packages.map((uses) => row(shownWords(`${file}: ${uses}`), null)),
+        ),
+      ),
+    rowOf: (count) => shownWords(`${count.in}: ${count.of}`),
+  }),
   list("code-smells", "code-smells.approved.json", {
     rows: z
       .looseObject({

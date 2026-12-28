@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { linted } from "./linted.ts";
 import { held } from "./asked.ts";
-import { lintOutputSchema } from "#src/nakedTypes/naked.contract.ts";
+import { lintOutputSchema } from "#src/reading/ruleOutput.ts";
 import { nakedIn } from "#src/nakedTypes/found.ts";
 import type { Count, Words } from "#tests/helpers/written.ts";
 
