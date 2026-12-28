@@ -24,6 +24,10 @@ interface Written extends Node {
   readonly quasis?: readonly Quasi[];
 }
 interface Sourced extends Node {
+  readonly source: Written;
+}
+/** An export, which has a source only where it's from another module. */
+interface Exported extends Node {
   readonly source: Written | null;
 }
 interface Called extends Node {
@@ -80,7 +84,7 @@ const saySource = ({ report, said }: Saying, node: Written, is: "used" | "passed
 /** Each import, a type's too, and `require`'s. */
 const importsIn = (saying: Saying) => {
   const used = ({ source }: Sourced): void => {
-    if (source !== null) saySource(saying, source, "used");
+    saySource(saying, source, "used");
   };
   return {
     ImportDeclaration: used,
@@ -96,7 +100,7 @@ const importsIn = (saying: Saying) => {
 };
 
 const exportsIn = (saying: Saying) => {
-  const passedOn = ({ source }: Sourced): void => {
+  const passedOn = ({ source }: Exported): void => {
     if (source !== null) saySource(saying, source, "passed-on");
   };
   return { ExportNamedDeclaration: passedOn, ExportAllDeclaration: passedOn };

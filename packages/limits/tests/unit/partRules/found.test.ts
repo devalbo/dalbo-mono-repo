@@ -1,6 +1,9 @@
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { A, untold, used } from "./asked.ts";
+import { usesIn } from "#src/partRules/found.ts";
+import { lintOutputSchema } from "#src/reading/ruleOutput.ts";
+import { pathsOf } from "#tests/helpers/fakePorts.ts";
+import { A, NAMES, untold, used } from "./asked.ts";
 import { foundOnEach, linted } from "./linted.ts";
 import { BY_NAME, LET_BY, NOT_TOLD } from "./ways.ts";
 
@@ -19,6 +22,27 @@ describe("each way a file can use a package", () => {
     },
     PROGRAM_LIMIT_MS,
   );
+});
+
+describe("a finding with no place", () => {
+  it("isn't believed, since which line it's on can't be said", () => {
+    // Arrange
+    const printed = lintOutputSchema.parse(
+      JSON.stringify({
+        diagnostics: [
+          { message: "worked-out", code: "parts(what-it-uses)", filename: A, labels: [] },
+        ],
+        number_of_files: 1,
+        number_of_rules: 1,
+      }),
+    );
+
+    // Act
+    const read = usesIn(printed, pathsOf(A), NAMES);
+
+    // Assert
+    expect(read).toMatchObject({ is: "not-read", report: { exit: 2 } });
+  });
 });
 
 describe("what the lint finds a file uses", () => {

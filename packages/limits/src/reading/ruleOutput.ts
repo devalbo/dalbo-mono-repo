@@ -119,6 +119,7 @@ export const ruleFound = <Found>(
     finding,
     read: readOne(finding, files, asked),
   }));
+  const found = each.flatMap(({ read }) => read ?? []);
   const wrong = [
     ...each
       .filter(({ read }) => read === null)
@@ -127,7 +128,5 @@ export const ruleFound = <Found>(
       ),
     ...notAsAsked(output, files),
   ];
-  return wrong.length === 0
-    ? { is: "read", found: each.flatMap(({ read }) => read ?? []) }
-    : notRead(wrong);
+  return wrong.length === 0 ? { is: "read", found } : notRead(wrong);
 };

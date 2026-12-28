@@ -17,6 +17,7 @@ type Untold = Extract<PackageUse, { readonly is: "untold" }>;
 
 const SAID = /^(?<is>used|passed-on|named): (?<text>.*)$/su;
 const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
+const INSTALLED = /^.*node_modules\//su;
 const IS_PATH = /^(?:\.{1,2})?(?:[/\\]|$)/u;
 
 const writtenSchema = z.object({
@@ -33,14 +34,14 @@ const untold = (at: FoundAt, by: Untold["by"]): readonly PackageUse[] => [
 const leavesItsPackage = (file: RepoPath, text: Text): boolean => {
   if (HAS_SCHEME.test(text)) return !text.startsWith("node:");
   if (!IS_PATH.test(text)) return false;
-  const [packages = "", own = ""] = file.split("/");
-  const inside = new URL(`${packages}/${own}/`, "file:///").pathname;
+  const own = file.split("/", 2).join("/");
+  const inside = new URL(`${own}/`, "file:///").pathname;
   return !new URL(text, new URL(file, "file:///")).pathname.startsWith(inside);
 };
 
 /** The package an import names, by its name or by a path into where it's installed, a deeper entry of it too; null for one not of `names`. */
 const packageNamed = (text: Text, names: readonly PackageName[]): PackageName | null => {
-  const asked = text.split("node_modules/").at(-1) ?? text;
+  const asked = text.replace(INSTALLED, "");
   return names.find((name) => asked === name || asked.startsWith(`${name}/`)) ?? null;
 };
 
@@ -56,13 +57,14 @@ const writtenAs = (
   return uses === null ? [] : [packageUseSchema.parse({ is: kind, ...at, uses })];
 };
 
-/** What one thing the rule said comes to; null where it said no such thing. */
+/** What one thing the rule said comes to; null where it said no such thing, or not where. */
 const toldBy = (
   { file, line }: FoundAt,
   said: Text,
   names: readonly PackageName[],
 ): readonly PackageUse[] | null => {
-  const at = line === undefined ? { file } : { file, line };
+  if (line === undefined) return null;
+  const at = { file, line };
   if (said === "worked-out") return untold(at, "worked-out");
   const written = writtenSchema.safeParse(SAID.exec(said)?.groups).data;
   return written === undefined ? null : writtenAs(written, at, names);
