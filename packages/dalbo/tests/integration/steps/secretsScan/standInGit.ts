@@ -1,7 +1,9 @@
 import { chmod, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { type FilePath } from "dalbo-facts";
-import { freshFolder } from "../../helpers/realDalbo.ts";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import type { FilePath } from "dalbo-facts";
+import { z } from "zod";
+import { freshFolder } from "#tests/helpers/realDalbo.ts";
 
 /**
  * A stand-in for git, for the secrets scan's scenarios (slice-024, A2 1: "git's list served by a
@@ -11,11 +13,15 @@ import { freshFolder } from "../../helpers/realDalbo.ts";
  * too. Anything else, or a list it's told it can't give, fails as git does outside a repo.
  */
 
-/** The names git would list, each as its bytes in hex, so a name that isn't UTF-8 can be one. */
+/** A file's name as git has it, its bytes in hex, so one that isn't UTF-8 can be said. */
+const gitNameSchema = defaultBranded("GitNameInHex", z.hex()).schema();
+export type GitName = Inferred<typeof gitNameSchema>;
+
+/** The names git would list. */
 export interface GitList {
-  readonly tracked: readonly string[];
-  readonly added: readonly string[];
-  readonly ignored: readonly string[];
+  readonly tracked: readonly GitName[];
+  readonly added: readonly GitName[];
+  readonly ignored: readonly GitName[];
   readonly lists: boolean;
 }
 
@@ -57,4 +63,5 @@ export const standInGit = async (list: GitList): Promise<FilePath> => {
 };
 
 /** A name as the stand-in takes it. */
-export const hexOf = (name: string | Uint8Array): string => Buffer.from(name).toString("hex");
+export const hexOf = (name: FilePath | Uint8Array): GitName =>
+  gitNameSchema.parse(Buffer.from(name).toString("hex"));

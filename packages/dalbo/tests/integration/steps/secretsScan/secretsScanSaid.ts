@@ -1,7 +1,23 @@
-import { type DataTable, type DocString, Then } from "quickpickle";
+import { type DataTable, Then } from "quickpickle";
 import { expect } from "vitest";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { anySecretIn, filled, hashOf, matchesIn, sha256 } from "./secretsScanNames.ts";
+import { filePathSchema } from "dalbo-facts";
+import type { Sha256 } from "#src/facts/export/manifest.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import {
+  reading,
+  type Said,
+  saidSchema,
+  textSchema,
+  wordsOf,
+} from "#tests/integration/steps/reading.ts";
+import {
+  anySecretIn,
+  filled,
+  hashOf,
+  matchesIn,
+  secretNameSchema,
+  sha256,
+} from "./secretsScanNames.ts";
 import { repoOf } from "./secretsScanRepo.ts";
 
 /**
@@ -10,27 +26,33 @@ import { repoOf } from "./secretsScanRepo.ts";
  */
 
 /** Everything it said, stdout then stderr, a line each. */
-const saidBy = (world: Scenario): readonly string[] =>
-  `${world.ran.stdout}\n${world.ran.stderr}`.split("\n");
+const shown = (world: Scenario): Said =>
+  saidSchema.parse(`${world.ran.stdout}\n${world.ran.stderr}`);
 
-const shown = (world: Scenario): string => saidBy(world).join("\n");
+const saidBy = (world: Scenario) => shown(world).split("\n");
 
 /** Each match's hash in the scenario's files. */
-const hashesIn = (world: Scenario): readonly string[] =>
+const hashesIn = (world: Scenario): readonly Sha256[] =>
   [...repoOf(world).texts.values()].flatMap((text) =>
     text.split("\n").flatMap((line) => matchesIn(line).map((match) => sha256(match))),
   );
 
-Then("it says these lines:", (world: Scenario, lines: DocString) => {
-  const said = saidBy(world);
-  for (const line of filled(lines.toString()).split("\n")) {
-    expect(said, `"${line}" in what it said:\n${shown(world)}`).toContain(line);
-  }
-});
+Then(
+  "it says these lines:",
+  reading(wordsOf([textSchema]), (world, lines) => {
+    const said = saidBy(world);
+    for (const line of filled(lines).split("\n")) {
+      expect(said, `"${line}" in what it said:\n${shown(world)}`).toContain(line);
+    }
+  }),
+);
 
-Then(/^it names (.+)$/u, (world: Scenario, name: string) => {
-  expect(shown(world)).toContain(filled(name));
-});
+Then(
+  /^it names (.+)$/u,
+  reading(wordsOf([saidSchema]), (world, name) => {
+    expect(shown(world)).toContain(filled(name));
+  }),
+);
 
 Then("nothing is left out", (world: Scenario) => {
   expect(shown(world)).not.toMatch(/left out|gone/u);
@@ -45,18 +67,24 @@ Then("it says how it's used", (world: Scenario) => {
   expect(shown(world)).toContain("usage:");
 });
 
-Then(/^it refuses the row for (.+) in (\S+)$/u, (world: Scenario, secret: string, file: string) => {
-  const hash = hashOf(secret);
-  const named = saidBy(world).filter(
-    (line) => line.includes(file) && line.includes(hash.slice(0, 8)),
-  );
-  expect(named, shown(world)).not.toEqual([]);
-  expect(shown(world)).not.toContain(hash);
-});
+Then(
+  /^it refuses the row for (.+) in (\S+)$/u,
+  reading(wordsOf([secretNameSchema, filePathSchema]), (world, secret, file) => {
+    const hash = hashOf(secret);
+    const named = saidBy(world).filter(
+      (line) => line.includes(file) && line.includes(hash.slice(0, 8)),
+    );
+    expect(named, shown(world)).not.toEqual([]);
+    expect(shown(world)).not.toContain(hash);
+  }),
+);
 
-Then(/^it says nothing of (.+)'s hash$/u, (world: Scenario, secret: string) => {
-  expect(shown(world)).not.toContain(hashOf(secret).slice(0, 8));
-});
+Then(
+  /^it says nothing of (.+)'s hash$/u,
+  reading(wordsOf([secretNameSchema]), (world, secret) => {
+    expect(shown(world)).not.toContain(hashOf(secret).slice(0, 8));
+  }),
+);
 
 // Never the text, and no hash at a stop or an allowed match (Design 5): no 8 characters running.
 Then("nothing of a secret, nor of its hash, is said", (world: Scenario) => {
@@ -78,7 +106,7 @@ Then("it prints these rows:", (world: Scenario, table: DataTable) => {
   expect(printed, shown(world)).toEqual(
     table.hashes().map(({ file = "", secret = "" }) => ({
       file,
-      sha256: hashOf(secret),
+      sha256: hashOf(secretNameSchema.parse(secret)),
       why: "",
       approved: "",
     })),

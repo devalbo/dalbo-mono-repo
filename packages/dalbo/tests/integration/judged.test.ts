@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { type FilePath, storeFolderSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, storeFolderSchema } from "dalbo-facts";
 import {
   dalbo,
   freshWorkspace,
@@ -26,26 +26,34 @@ const configFileSchema = z.looseObject({
   ),
 });
 
-const configAt = (workspace: FilePath): string => join(storeOf(workspace), "dalbo-store.json");
+const configAt = (workspace: FilePath): FilePath =>
+  filePathSchema.parse(join(storeOf(workspace), "dalbo-store.json"));
 
-/** The config with each `version` of the entry `id` set to `name`, as a newer or older dalbo's. */
-const versionSet = async (workspace: FilePath, id: string, name: string): Promise<void> => {
-  const config = configFileSchema.parse(JSON.parse(await readFile(configAt(workspace), "utf8")));
+/** The config with Evolu's `version` named `name`, as a newer or older dalbo's. */
+const evoluAt = async (
+  workspace: FilePath,
+  name: "20261206040501_facts" | "20261213000000_draft",
+): Promise<void> => {
+  const text = await readFile(configAt(workspace), "utf8");
+  const config = configFileSchema.parse(JSON.parse(text));
   for (const entry of config.stores) {
-    if (entry.id === id && entry.version !== undefined) entry.version.name = name;
+    if (entry.id === "evolu" && entry.version !== undefined) entry.version.name = name;
   }
   await writeFile(configAt(workspace), JSON.stringify(config));
 };
 
+/** Makes a store's trouble in a workspace. */
+type Trouble = (workspace: FilePath) => Promise<void>;
+
 /** Evolu's trouble, made on real files. */
-const EVOLU_TROUBLE: Readonly<Record<string, (workspace: FilePath) => Promise<void>>> = {
-  older: (workspace) => versionSet(workspace, "evolu", "20261206040501_facts"),
-  diverged: (workspace) => versionSet(workspace, "evolu", "20261213000000_draft"),
+const EVOLU_TROUBLE: Readonly<Record<"older" | "diverged" | "missing", Trouble>> = {
+  older: (workspace) => evoluAt(workspace, "20261206040501_facts"),
+  diverged: (workspace) => evoluAt(workspace, "20261213000000_draft"),
   missing: (workspace) => rm(join(storeOf(workspace), "dalbo-db-evolu"), { recursive: true }),
 };
 
 /** SQLite's trouble, made on real files. */
-const SQLITE_TROUBLE: Readonly<Record<string, (workspace: FilePath) => Promise<void>>> = {
+const SQLITE_TROUBLE: Readonly<Record<"older" | "diverged" | "missing" | "unreadable", Trouble>> = {
   older: (workspace) => {
     const db = new DatabaseSync(join(storeOf(workspace), "dalbo-db.sqlite"));
     db.exec(
