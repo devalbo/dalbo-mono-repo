@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { changed } from "../../../../src/sliks/queries/changed.ts";
 import { at, VK7 } from "./sliksRows.ts";
 import { toldFrom } from "./told.ts";
-import { added, merged, owner, sliceRowsOf, started, state, workflow } from "./sliceRows.ts";
+import {
+  added,
+  merged,
+  owner,
+  ownerSaid,
+  sliceRowsOf,
+  started,
+  state,
+  stateSaid,
+  workflow,
+} from "./sliceRows.ts";
 
 /**
  * `changed` (slice-012d, Design 5; CHG-01 as a unit): each fact of an agent's slices at or after
@@ -18,8 +28,8 @@ describe("each fact of the agent's slices since its last look (CHG-01)", () => {
   it("gives a state set by another, and the agent's own, who and when", () => {
     const rows = sliceRowsOf(
       MINE,
-      state("slice-007", "building", 3, "cl-albo1"),
-      state("slice-007", "reviewing", 5, "cl-vk7"),
+      stateSaid("slice-007", "building", 3, { by: "cl-albo1", note: null }),
+      stateSaid("slice-007", "reviewing", 5, { by: "cl-vk7", note: null }),
     );
     expect(changed(rows, VK7, toldFrom(at(3)))).toStrictEqual([
       {
@@ -128,9 +138,9 @@ describe("in answer 2's kinds", () => {
 
   it("gives a note after the set it came with, once for a write that set state and owner both", () => {
     const rows = sliceRowsOf(
-      state("slice-007", "building", 2, "devalbo", "go"),
-      owner("slice-007", "cl-vk7", 2, "devalbo", "go"),
-      state("slice-007", "reviewing", 3, "devalbo", "look"),
+      stateSaid("slice-007", "building", 2, { by: "devalbo", note: "go" }),
+      ownerSaid("slice-007", "cl-vk7", 2, { by: "devalbo", note: "go" }),
+      stateSaid("slice-007", "reviewing", 3, { by: "devalbo", note: "look" }),
     );
     expect(changed(rows, VK7, toldFrom(null)).map(({ change }) => change)).toStrictEqual([
       { kind: "state", state: "building" },

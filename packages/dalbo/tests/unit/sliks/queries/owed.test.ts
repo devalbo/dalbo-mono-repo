@@ -1,16 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { owed } from "../../../../src/sliks/queries/sliks.ts";
-import { ALBO1, labelled, message, relates, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts";
+import {
+  ALBO1,
+  asRequest,
+  labelled,
+  message,
+  relates,
+  rowsOf,
+  RV1,
+  seen,
+  VK7,
+  request,
+} from "./sliksRows.ts";
 
 /**
  * `owed` (slice-012d, Design 3; OWED-01 to OWED-06 as units): each direct request to an agent it has
  * seen and not answered (an `re` by the agent), declined or superseded, oldest first.
  */
 
-const numbers = (rows: Parameters<typeof owed>[0], agent = RV1) =>
+const numbersFor = (agent: Parameters<typeof owed>[1], rows: Parameters<typeof owed>[0]) =>
   owed(rows, agent).map(({ writer, number }) => `${writer}/${String(number)}`);
+const numbers = (rows: Parameters<typeof owed>[0]) => numbersFor(RV1, rows);
 
-const REQUEST = message("A", "cl-vk7", 1, 0, ["cl-rv1"], { request: true });
+const REQUEST = request("A", "cl-vk7", 1, 0, ["cl-rv1"]);
 
 describe("owed, a request seen and not answered (OWED-01)", () => {
   it("owes a request the agent has seen", () => {
@@ -56,12 +68,15 @@ describe("owed, accepted and questioned stay owed (OWED-02)", () => {
 });
 
 describe("owed, only an re by the agent answers (OWED-03)", () => {
-  it.each(["adds", "corrects"])("still owes one the agent %s (OWED-07)", (relation) => {
-    const more = message("B", "cl-rv1", 1, 2, ["cl-vk7"]);
-    expect(
-      numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), more, relates("B", "A", relation, 2))),
-    ).toEqual(["cl-vk7/1"]);
-  });
+  it.each<Parameters<typeof relates>[2]>(["adds", "corrects"])(
+    "still owes one the agent %s (OWED-07)",
+    (relation) => {
+      const more = message("B", "cl-rv1", 1, 2, ["cl-vk7"]);
+      expect(
+        numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), more, relates("B", "A", relation, 2))),
+      ).toEqual(["cl-vk7/1"]);
+    },
+  );
 
   it("still owes one another agent answered", () => {
     const theirs = message("B", "cl-albo1", 1, 2, ["cl-vk7"]);
@@ -80,7 +95,7 @@ describe("owed, only an re by the agent answers (OWED-03)", () => {
 
 describe("owed, a superseded request (OWED-04)", () => {
   it("owes nothing for one superseded, and owes the one superseding it only once seen", () => {
-    const newer = message("B", "cl-vk7", 2, 2, ["cl-rv1"], { request: true });
+    const newer = request("B", "cl-vk7", 2, 2, ["cl-rv1"]);
     const rows = [REQUEST, seen("A", "cl-rv1", 1), newer, relates("B", "A", "supersedes", 2)];
     expect(numbers(rowsOf(...rows))).toEqual([]);
     expect(numbers(rowsOf(...rows, seen("B", "cl-rv1", 3)))).toEqual(["cl-vk7/2"]);
@@ -93,24 +108,21 @@ describe("owed, never from unseen, a group, or what isn't a request (OWED-06)", 
   });
 
   it("owes nothing for a group message, nor for one that isn't a request", () => {
-    const group = message("B", "cl-vk7", 2, 1, ["cl-rv1", "cl-albo1"], { request: true });
+    const group = request("B", "cl-vk7", 2, 1, ["cl-rv1", "cl-albo1"]);
     const plain = message("C", "cl-vk7", 3, 1, ["cl-rv1"]);
     const rows = rowsOf(group, plain, seen("B", "cl-rv1", 2), seen("C", "cl-rv1", 2));
     expect(numbers(rows)).toEqual([]);
   });
 
   it("owes nothing for a note to nobody, though it were labelled a request", () => {
-    const note = [
-      ...message("B", "cl-vk7", 2, 1, []),
-      labelled("B", "cl-vk7", "request", null, 1, true),
-    ];
+    const note = [...message("B", "cl-vk7", 2, 1, []), asRequest("B", "cl-vk7", 1)];
     expect(numbers(rowsOf(note, seen("B", "cl-rv1", 2)))).toEqual([]);
   });
 
   it("owes another agent's requests to that agent alone, oldest first", () => {
-    const toAlbo = message("B", "cl-vk7", 2, 1, ["cl-albo1"], { request: true });
-    const later = message("C", "cl-rv1", 1, 2, ["cl-albo1"], { request: true });
+    const toAlbo = request("B", "cl-vk7", 2, 1, ["cl-albo1"]);
+    const later = request("C", "cl-rv1", 1, 2, ["cl-albo1"]);
     const rows = rowsOf(REQUEST, toAlbo, later, seen("C", "cl-albo1", 3), seen("B", "cl-albo1", 4));
-    expect(numbers(rows, ALBO1)).toEqual(["cl-vk7/2", "cl-rv1/1"]);
+    expect(numbersFor(ALBO1, rows)).toEqual(["cl-vk7/2", "cl-rv1/1"]);
   });
 });

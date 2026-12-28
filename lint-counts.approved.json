@@ -611,7 +611,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 45
+      "most": 43
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -2003,7 +2003,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 222
+      "most": 207
     },
     {
       "rule": "parameters/no-defaults",
@@ -2327,7 +2327,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 65
+      "most": 58
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -3197,7 +3197,7 @@
       "rule": "vitest/require-hook",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 47
+      "most": 45
     },
     {
       "rule": "vitest/require-hook",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { newSliks } from "../../../../src/sliks/queries/sliks.ts";
-import { labelled, message, relates, rowsOf, RV1, seen } from "./sliksRows.ts";
+import { labelled, message, relates, rowsOf, RV1, seen, request } from "./sliksRows.ts";
 
 /**
  * `newSliks` (slice-012d, Design 2; RX-01, RX-02 and RX-04 as units): the messages to an agent it
@@ -38,7 +38,7 @@ describe("new messages, unseen, oldest first (RX-01)", () => {
 describe("a respond line under a request still owed (RX-02)", () => {
   it("asks a response to a direct request, never to a message that isn't one", () => {
     const rows = rowsOf(
-      message("A", "cl-vk7", 1, 1, ["cl-rv1"], { request: true }),
+      request("A", "cl-vk7", 1, 1, ["cl-rv1"]),
       message("B", "cl-vk7", 2, 2, ["cl-rv1"]),
     );
     expect(shown(rows).map(({ respond }) => respond)).toEqual([true, false]);
@@ -46,8 +46,8 @@ describe("a respond line under a request still owed (RX-02)", () => {
 
   it("never asks one of a group message, nor of a request answered before it was seen", () => {
     const rows = rowsOf(
-      message("A", "cl-vk7", 1, 1, ["cl-rv1", "cl-albo1"], { request: true }),
-      message("B", "cl-vk7", 2, 2, ["cl-rv1"], { request: true }),
+      request("A", "cl-vk7", 1, 1, ["cl-rv1", "cl-albo1"]),
+      request("B", "cl-vk7", 2, 2, ["cl-rv1"]),
       message("C", "cl-rv1", 1, 3, ["cl-vk7"]),
       relates("C", "B", "re", 3),
     );
@@ -56,10 +56,10 @@ describe("a respond line under a request still owed (RX-02)", () => {
 
   it("never asks one already given, nor of a request superseded", () => {
     const rows = rowsOf(
-      message("A", "cl-vk7", 1, 1, ["cl-rv1"], { request: true }),
+      request("A", "cl-vk7", 1, 1, ["cl-rv1"]),
       labelled("A", "cl-rv1", "accepted", null, 2),
-      message("B", "cl-vk7", 2, 2, ["cl-rv1"], { request: true }),
-      message("C", "cl-vk7", 3, 3, ["cl-rv1"], { request: true }),
+      request("B", "cl-vk7", 2, 2, ["cl-rv1"]),
+      request("C", "cl-vk7", 3, 3, ["cl-rv1"]),
       relates("C", "B", "supersedes", 3),
     );
     expect(shown(rows).map(({ respond }) => respond)).toEqual([false, false, true]);

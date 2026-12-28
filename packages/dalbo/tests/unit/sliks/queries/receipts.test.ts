@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { receipts } from "../../../../src/sliks/queries/sliks.ts";
-import { at, labelled, message, relates, rowsOf, seen, VK7 } from "./sliksRows.ts";
+import { at, labelled, message, relates, rowsOf, seen, VK7, request } from "./sliksRows.ts";
 import { toldFrom } from "./told.ts";
 
 /**
@@ -8,7 +8,7 @@ import { toldFrom } from "./told.ts";
  * messages at or after `since`, a line a reader with news and a line a message superseded.
  */
 
-const REQUEST = message("A", "cl-vk7", 1, 0, ["cl-rv1"], { request: true });
+const REQUEST = request("A", "cl-vk7", 1, 0, ["cl-rv1"]);
 const ANSWER = [message("B", "cl-rv1", 1, 3, ["cl-vk7"]), relates("B", "A", "re", 3)];
 
 describe("each reader's seen, response and answer (REC-01)", () => {
@@ -76,7 +76,7 @@ describe("a reader's other labels aren't news (Design 4)", () => {
 
 describe("a message superseded (REC-03)", () => {
   it("gives a line for a message the agent superseded, once, at or after since", () => {
-    const newer = message("C", "cl-vk7", 2, 5, ["cl-rv1"], { request: true });
+    const newer = request("C", "cl-vk7", 2, 5, ["cl-rv1"]);
     const rows = rowsOf(REQUEST, newer, relates("C", "A", "supersedes", 5));
     expect(receipts(rows, VK7, toldFrom(at(5)))).toStrictEqual([
       { kind: "superseded", number: 1, by: 2 },

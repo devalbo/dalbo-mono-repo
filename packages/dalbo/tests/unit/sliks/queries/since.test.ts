@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KINDS, agentSchema } from "dalbo-facts";
+import type { Kinds } from "dalbo-facts";
+import type { z } from "zod";
 import { type Ran, sinceOf } from "../../../../src/sliks/queries/since.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { ALBO1, at, RV1, VK7 } from "./sliksRows.ts";
@@ -9,17 +11,26 @@ import { ALBO1, at, RV1, VK7 } from "./sliksRows.ts";
  * its own that succeeded; the mount says what was a look, and for whom.
  */
 
-const ran = (by: string, typed: string, minute: number, outcome = "done"): Ran => ({
+type Typed = z.input<Kinds["commandRan"]>;
+type Minute = Parameters<typeof at>[0];
+const ranTo = (
+  commandOutcome: Typed["commandOutcome"],
+  by: z.input<typeof agentSchema>,
+  commandTyped: Typed["commandTyped"],
+  minute: Minute,
+): Ran => ({
   author: agentSchema.parse(by),
   ran: KINDS.commandRan.parse(
     rawRowOf("commandRan", {
       commandName: "poll",
-      commandTyped: typed,
-      commandOutcome: outcome,
+      commandTyped,
+      commandOutcome,
       startedAt: at(minute),
     }),
   ),
 });
+const ran = (by: z.input<typeof agentSchema>, typed: Typed["commandTyped"], minute: Minute): Ran =>
+  ranTo("done", by, typed, minute);
 
 /** `poll`'s looks as its parser would read them: `--self` or a name; a `--check`, or words it refuses, none. */
 const polled: Parameters<typeof sinceOf>[2] = ({ author, ran: { commandTyped } }) => {
@@ -44,8 +55,8 @@ describe("the agent's last look, its own, done (Design 6)", () => {
   it("never counts a run refused or failed (SINCE-01)", () => {
     const runs = [
       ran("cl-vk7", "poll --self", 2),
-      ran("cl-vk7", "poll --self", 4, "refused"),
-      ran("cl-vk7", "poll --self", 5, "failed"),
+      ranTo("refused", "cl-vk7", "poll --self", 4),
+      ranTo("failed", "cl-vk7", "poll --self", 5),
     ];
     expect(sinceOf(runs, VK7, polled)).toBe(at(2));
   });

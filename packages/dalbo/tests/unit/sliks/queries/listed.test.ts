@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SliksFilter } from "../../../../src/sliks/queries/views.contract.ts";
 import { listed } from "../../../../src/sliks/queries/views.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { ALBO1, message, relates, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts";
+import { ALBO1, message, relates, rowsOf, RV1, seen, VK7, request } from "./sliksRows.ts";
 
 /**
  * `listed` (slice-012e, Design 2; IF-02): each message the filter keeps, oldest first, its page and
@@ -12,10 +12,10 @@ import { ALBO1, message, relates, rowsOf, RV1, seen, VK7 } from "./sliksRows.ts"
 const EVERY: SliksFilter = { from: null, to: null, unseen: false, owed: false };
 
 const ROWS = rowsOf(
-  message("A", "cl-vk7", 1, 0, ["cl-rv1"], { request: true }),
+  request("A", "cl-vk7", 1, 0, ["cl-rv1"]),
   message("B", "cl-rv1", 1, 1, ["cl-vk7", "cl-albo1"]),
   message("C", "cl-albo1", 1, 2, []),
-  message("D", "cl-vk7", 2, 3, ["cl-rv1"], { request: true }),
+  request("D", "cl-vk7", 2, 3, ["cl-rv1"]),
   seen("A", "cl-rv1", 4),
 );
 
@@ -28,7 +28,7 @@ const kept = (filter: Partial<SliksFilter>): readonly ShownWords[] =>
 describe("listed: every message, oldest first, the filters narrowing", () => {
   it("unfiltered, every one, a message to nobody among them, requests said", () => {
     expect(kept({})).toEqual(["cl-vk7/1", "cl-rv1/1", "cl-albo1/1", "cl-vk7/2"]);
-    expect(listed(ROWS, EVERY).map(({ request }) => request)).toEqual([true, false, false, true]);
+    expect(listed(ROWS, EVERY).map((one) => one.request)).toEqual([true, false, false, true]);
   });
 
   it("--from, --to, and both, one agent both ways taken (answer 6)", () => {
