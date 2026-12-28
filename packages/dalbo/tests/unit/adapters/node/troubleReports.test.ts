@@ -11,6 +11,7 @@ import { basename, dirname, join } from "node:path";
 import { durationMsSchema, type FilePath, filePathSchema, timestampSchema } from "dalbo-facts";
 import { scratchFolder } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { nodeReports } from "#src/adapters/node/troubleReports.ts";
 import {
   KEPT_FOR_DAYS,
@@ -42,9 +43,9 @@ const reportsFolder = (): ReportsFolder => {
 
 /** A report's file, which was written. */
 const kept = async (reports: TroubleReports, report: Report): Promise<FilePath> => {
-  const file = await reports.keep(report);
-  expect(file).not.toBeNull();
-  return filePathSchema.parse(file);
+  const came = await reports.keep(report);
+  expect(came).toMatchObject({ is: "kept" });
+  return z.looseObject({ file: filePathSchema }).parse(came).file;
 };
 
 /** `file` again under the names of so many other processes. */
@@ -84,7 +85,7 @@ describe("a report kept (slice-033d)", () => {
     const ten = Array.from({ length: 10 }, (_, n) => reportWith({ at: noon(0), process: 100 + n }));
 
     // Act
-    const files = await Promise.all(ten.map((report) => reports.keep(report)));
+    const files = await Promise.all(ten.map((report) => kept(reports, report)));
 
     // Assert
     expect(new Set(files).size).toBe(10);
@@ -139,7 +140,7 @@ describe("how many reports are kept (slice-033d)", () => {
     const next = await reports.keep(reportWith({ at: noon(0), process: 9003 }));
 
     // Assert
-    expect([last === null, past, next === null]).toStrictEqual([false, null, false]);
+    expect([last.is, past, next.is]).toStrictEqual(["kept", { is: "day-full" }, "kept"]);
     expect(readdirSync(folder)).toHaveLength(REPORTS_A_DAY + 1);
   });
 
@@ -206,15 +207,18 @@ describe("the reports read (slice-033d)", () => {
 });
 
 describe("a report that can't be written (slice-033d)", () => {
-  it("is null, and throws nothing, nor does writing it again or reading", async () => {
+  it("says it wasn't written and why, and throws nothing, nor does writing it again or reading", async () => {
     // Arrange
     const file = join(scratchFolder().folder, "a-file");
     writeFileSync(file, "");
     const under = filePathSchema.parse(join(file, "trouble"));
     const reports = nodeReports(under);
 
-    // Act, Assert
-    await expect(reports.keep(reportWith({}))).resolves.toBeNull();
+    // Act
+    const came = await reports.keep(reportWith({}));
+
+    // Assert
+    expect(JSON.stringify(came)).toMatch(/^\{"is":"not-written","why":"\S/u);
     await expect(
       reports.again(filePathSchema.parse(join(under, "a.json")), reportWith({})),
     ).resolves.toBeUndefined();

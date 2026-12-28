@@ -1,12 +1,13 @@
+import { shownWords } from "dalbo-brands";
 import { filePathSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { reportLine } from "#src/recording/trouble/reportLine.ts";
-import type { Report } from "#src/recording/trouble/trouble.contract.ts";
+import type { Kept, Report } from "#src/recording/trouble/trouble.contract.ts";
 import { reportWith } from "./reports.ts";
 
 /** The one line a command in trouble says (slice-033d, Design 6). */
 
-const FILE = filePathSchema.parse("/stores/trouble/a.json");
+const KEPT: Kept = { is: "kept", file: filePathSchema.parse("/stores/trouble/a.json") };
 const SINCE = "2026-12-27T21:00:00.000Z";
 const EACH: readonly Report["troubles"][number]["is"][] = [
   "lock-refused",
@@ -36,7 +37,7 @@ describe("a report's line (slice-033d)", () => {
     // Act
     const line = reportLine(
       { ...ALL, troubles: ALL.troubles.filter((one) => one.is === is) },
-      FILE,
+      KEPT,
     );
 
     // Assert
@@ -46,10 +47,28 @@ describe("a report's line (slice-033d)", () => {
 
   it("is one all the same, whatever the troubles", () => {
     // Act
-    const line = reportLine(ALL, FILE);
+    const line = reportLine(ALL, KEPT);
 
     // Assert
     expect(line).toMatch(/^dalbo: trouble: \S/u);
     expect(line.trimEnd()).not.toContain("\n");
+  });
+});
+
+describe("a report that wasn't kept (slice-033d)", () => {
+  it.each<readonly [Kept["is"], Kept, RegExp]>([
+    ["day-full", { is: "day-full" }, /not kept, 200 today already$/u],
+    [
+      "not-written",
+      { is: "not-written", why: shownWords("ENOSPC: no space left") },
+      /not kept: ENOSPC: no space left$/u,
+    ],
+  ])("has its line all the same, and says which, for %s", (_is, kept, ends) => {
+    // Act
+    const line = reportLine(ALL, kept);
+
+    // Assert
+    expect(line).toMatch(/^dalbo: trouble: \S/u);
+    expect(line.trimEnd()).toMatch(ends);
   });
 });
