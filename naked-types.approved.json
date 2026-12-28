@@ -78,7 +78,6 @@
     "packages/dalbo/tests/helpers/git/standIn/standInRepo.ts": 2,
     "packages/dalbo/tests/helpers/git/standIn/state.ts": 17,
     "packages/dalbo/tests/helpers/heldStores.ts": 13,
-    "packages/dalbo/tests/helpers/invented.ts": 2,
     "packages/dalbo/tests/helpers/jsonStoreHeld.ts": 14,
     "packages/dalbo/tests/helpers/locks/byTurns.ts": 6,
     "packages/dalbo/tests/helpers/locks/otherProcess.ts": 4,
