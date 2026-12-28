@@ -63,20 +63,24 @@ export const copied = async (): Promise<Copied> => {
   return { dist, name, said: made.said };
 };
 
-interface TwoAfter {
+interface ThreeAfter {
   readonly broken: BuildName;
+  readonly cutShort: BuildName;
   readonly last: BuildName;
 }
-/** Two builds put in use after `name`: one with its libraries gone, so it can't run, then a whole one. */
-export const twoAfter = async (dist: FilePath, name: BuildName): Promise<TwoAfter> => {
+/** Three builds put in use after `name`: one with its libraries gone and one with its `build.json` cut short, so neither runs, then a whole one. */
+export const threeAfter = async (dist: FilePath, name: BuildName): Promise<ThreeAfter> => {
   const broken = buildNameSchema.parse(`${"b".repeat(12)}-20261228T100000000Z`);
-  const last = buildNameSchema.parse(`${"c".repeat(12)}-20261228T110000000Z`);
+  const cutShort = buildNameSchema.parse(`${"c".repeat(12)}-20261228T103000000Z`);
+  const last = buildNameSchema.parse(`${"d".repeat(12)}-20261228T110000000Z`);
   await cp(join(dist, name), join(dist, broken), { recursive: true, verbatimSymlinks: true });
+  await cp(join(dist, name), join(dist, cutShort), { recursive: true, verbatimSymlinks: true });
   await cp(join(dist, name), join(dist, last), { recursive: true, verbatimSymlinks: true });
   await rm(join(dist, broken, "node_modules"), { recursive: true });
+  await writeFile(join(dist, cutShort, "build.json"), '{ "builtAt": ');
   await writeFile(
     join(dist, "in-use.json"),
-    JSON.stringify({ builds: [name, broken, last], left: [] }),
+    JSON.stringify({ builds: [name, broken, cutShort, last], left: [] }),
   );
-  return { broken, last };
+  return { broken, cutShort, last };
 };

@@ -37,12 +37,14 @@ export const notUsed = (why: Why): CameOf => ({
   now: inUseNow() === null ? "the source" : "the one in use",
 });
 
-/** What a build in `dist/` says it is; null for one that can't. */
+/** What a build in `dist/` says it is; null for one that can't, as where its file is gone or cut short. */
 export const buildNamed = (name: BuildName): Build | null => {
-  const file = join(DIST, name, BUILD_FILE);
-  if (!existsSync(file)) return null;
-  const read = buildSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
-  return read.success ? read.data : null;
+  try {
+    const text = readFileSync(join(DIST, name, BUILD_FILE), "utf8");
+    return buildSchema.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
 };
 
 /** Written beside itself and renamed over, so whoever reads it has the one before or this one. */
