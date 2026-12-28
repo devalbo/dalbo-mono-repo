@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { SETTINGS_UNSET } from "#src/decide/workersInAll.ts";
 import { suiteStarted } from "#src/open/suiteStarting.ts";
 import { another, asking, ME } from "#tests/helpers/asking.ts";
-import { busyAt, LONG, longOneWaits, othersGoAt } from "#tests/helpers/inMemory/longOne.ts";
+import {
+  busyAt,
+  leastsOfOthers,
+  LONG,
+  longOneWaits,
+  othersGoAt,
+} from "#tests/helpers/inMemory/longOne.ts";
 import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
 import { aHome, change, opened } from "#tests/helpers/recordOnDisk.ts";
 
@@ -13,7 +19,7 @@ const aComputer = () => machineInMemory(14, SETTINGS_UNSET);
 type Where = "in memory" | "in SQLite";
 const withItsRecord = (where: Where) => {
   const machine = aComputer();
-  another(machine, 9);
+  another(machine, 9, { least: 9 });
   if (where === "in memory") return { machine, own: {} };
   const places = aHome();
   for (const { run, suites } of machine.record.running()) {
@@ -56,6 +62,7 @@ describe("a long suite with 4 workers free for as long as it waits", () => {
     (where) => {
       // Arrange
       const { machine, own } = withItsRecord(where);
+      const others = leastsOfOthers(machine.record);
 
       // Act
       const waited = longOneWaits(machine, own);
@@ -65,7 +72,7 @@ describe("a long suite with 4 workers free for as long as it waits", () => {
         { from: 0, least: 9 },
         { from: 180, least: 7 },
       ]);
-      expect(waited).toMatchObject({ had: 4, at: 1097, suite: { most: 13, least: 4 } });
+      expect(waited).toMatchObject({ had: 4, at: 1097, suite: { most: 13, least: 4 }, others });
     },
   );
 
@@ -119,7 +126,7 @@ describe("a number typed that's more than one suite may have", () => {
       most: 9,
     },
     {
-      settings: { pool: { coresPercent: 95, maxWorkersPerSuite: 5 } },
+      settings: { pool: { coresPercent: 94, maxWorkersPerSuite: 5 } },
       why: "maxWorkersPerSuite in ~/.dalbo/settings.json",
       most: 5,
     },
@@ -133,7 +140,7 @@ describe("a number typed that's more than one suite may have", () => {
 
     // Assert
     expect(starting).toThrow(
-      `dalbo:unit was told to have 13 workers, and one suite may have ${most}: ${why}. To let it, make that file { "pool": { "coresPercent": 95, "maxWorkersPerSuite": 13 } }`,
+      `dalbo:unit was told to have 13 workers, and one suite may have ${most}: ${why}. To let it, make that file { "pool": { "coresPercent": ${settings.pool.coresPercent}, "maxWorkersPerSuite": 13 } }`,
     );
     expect(machine.record.running()).toStrictEqual([]);
     expect([...machine.record.suites.values()].map(({ ended }) => ended)).toStrictEqual([

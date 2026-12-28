@@ -19,7 +19,16 @@ interface Waited {
   readonly at: Wait;
   readonly leasts: readonly LeastFrom[];
   readonly suite: Suite;
+  /** What everybody else's rows say they need, once it has started. */
+  readonly others: readonly Suite["least"][];
 }
+/** What the rows of everybody else say they need. */
+export const leastsOfOthers = ({
+  running,
+}: Pick<SharedFolderNeeds["record"], "running">): readonly Suite["least"][] =>
+  suitesOf(running())
+    .filter(({ pid }) => pid !== ME)
+    .map(({ least }) => least);
 
 /** The record, busy at each of these seconds, whoever has it. */
 export const busyAt = (
@@ -52,5 +61,6 @@ export const longOneWaits = (machine: MachineInMemory, own: Partial<SharedFolder
     machine.seconds.pause(wait, ME);
   };
   const { workers, suite } = suiteStarted({ ...needs, pause }, LONG);
-  return { had: workers.length, at: machine.life.seconds(), leasts, suite };
+  const others = leastsOfOthers(needs.record);
+  return { had: workers.length, at: machine.life.seconds(), leasts, suite, others };
 };
