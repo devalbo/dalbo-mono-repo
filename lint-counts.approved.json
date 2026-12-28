@@ -557,7 +557,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/limits",
       "part": "tests",
-      "most": 27
+      "most": 25
     },
     {
       "rule": "boundaries/entry-exported-in-tests",

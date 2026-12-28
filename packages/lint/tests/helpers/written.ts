@@ -1,7 +1,7 @@
 import type { shownWords } from "dalbo-brands";
 import type { z } from "zod";
 import type { smellSiteSchema } from "#src/codeSmells/codeSmells.contract.ts";
-import type { JsonHeld } from "#src/codeSmells/rules/manifests.ts";
+import type { JsonHeld } from "dalbo-limits";
 
 /** What a test writes before any schema has read it, right or wrong (slice-057b). */
 

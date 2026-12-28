@@ -16,8 +16,10 @@ const HELD = { correctness: "error", suspicious: "error", pedantic: "error" };
 const offIn = (rules: Fields, text: Words) =>
   rulesOffIn(lintConfigSchema.parse({ rules }), heldSourceSchema.parse({ file: CONFIG, text }));
 /** The root's config holding its categories, and any other turning a rule off. */
-const configAt: ConfigAt = (_root, file) =>
-  Promise.resolve(file === CONFIG ? { categories: HELD } : { rules: { "no-eval": "off" } });
+const configAt: ConfigAt = (_root, file) => {
+  const config = file === CONFIG ? { categories: HELD } : { rules: { "no-eval": "off" } };
+  return Promise.resolve(lintConfigSchema.safeParse(config));
+};
 
 describe("where a rule is turned off", () => {
   it.each(["off", "allow"])("is the line that turns it %s, not one that speaks of it", (word) => {

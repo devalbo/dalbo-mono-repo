@@ -121,7 +121,7 @@ const repoWith = (list: Words | undefined) => {
   return list === undefined ? rest : { ...rest, "folder-sizes.approved.json": list };
 };
 
-describe("folderSizesRun, refusing its files", () => {
+describe("folderSizesRun, refusing its list", () => {
   it.each(UNUSABLE_LISTS)("names a list that's $what", ({ list, says }) => {
     // Arrange
     const repo = repoWith(list);
@@ -136,6 +136,25 @@ describe("folderSizesRun, refusing its files", () => {
       says: true,
     });
   });
+});
+
+describe("folderSizesRun, refusing a package.json", () => {
+  it.each(["[]", '["limits"]', "3", "null"])(
+    "names a package.json that's %s, no object",
+    (text) => {
+      // Arrange
+      const repo = { ...REPO, "p/package.json": text };
+
+      // Act
+      const report = folderSizesRun([], fakePortsAt(fakePorts(repo)));
+
+      // Assert
+      expect(report).toMatchObject({
+        exit: 2,
+        lines: [expect.stringMatching(/^✗ p\/package\.json: not as it should be: \(top\) /u)],
+      });
+    },
+  );
 
   it("names a package.json that can't be read, measuring nothing", () => {
     // Act, Assert

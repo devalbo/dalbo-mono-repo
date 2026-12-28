@@ -16,7 +16,7 @@ import {
   type HeldSource,
   heldSourceSchema,
   type LintConfig,
-  lintConfigSchema,
+  type lintConfigSchema,
   SWITCHED_OFF_LIST,
   type SwitchedOffFound,
   type SwitchedOffIn,
@@ -31,10 +31,9 @@ import {
 
 export const USAGE = shownWords("usage: node packages/limits/bin/switchedOff.ts [<root>] [--json]");
 
-/** An oxlint config as its own file gives it, loaded: a TypeScript one is run, as oxlint runs it. */
-export type ConfigAt = (root: FolderPath, file: HeldSource["file"]) => Promise<ConfigGiven>;
-/** One before it's checked: whatever its file gives. */
-type ConfigGiven = Parameters<typeof lintConfigSchema.safeParse>[0];
+/** An oxlint config loaded and read by its schema where it's loaded, or why it isn't one: a TypeScript one is run, as oxlint runs it. */
+export type ConfigAt = (root: FolderPath, file: HeldSource["file"]) => Promise<ConfigRead>;
+type ConfigRead = ReturnType<typeof lintConfigSchema.safeParse>;
 
 /** Code of a package, its tests' too, or at the root: not the archive's, nor a document's. */
 const CODE = /^(?:packages\/.+|[^/]+)\.[cm]?[jt]sx?$/u;
@@ -74,10 +73,7 @@ const inConfig = async (
     counts: [],
     exit: 2,
   });
-  const loaded = await configAt(root, file).then(
-    (value) => lintConfigSchema.safeParse(value),
-    () => null,
-  );
+  const loaded = await configAt(root, file).catch(() => null);
   if (loaded === null)
     return notRead(shownWords("it couldn't be loaded, and one in JSON may have no comments"));
   if (loaded.success) return inRead(loaded.data, source);

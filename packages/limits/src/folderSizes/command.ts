@@ -1,6 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import { z } from "zod";
-import { limitsWith, overridesOf } from "../limits.ts";
+import { limitsWith, overridesOf, packageJsonSchema } from "../limits.ts";
 import { manifestsIn, readJson } from "../ports.ts";
 import type { PortsAt } from "../ports.ts";
 import { unable, folderPathSchema } from "../report.ts";
@@ -24,7 +23,7 @@ export const folderSizesRun = (argv: Argv, portsAt: PortsAt): CheckReport => {
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
   if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);
-  const { read, unusable } = manifestsIn(packagesIn(paths), readText, z.looseObject({}));
+  const { read, unusable } = manifestsIn(packagesIn(paths), readText, packageJsonSchema);
   if (unusable.length > 0) return unable(unusable);
   /** Each package with its folder limit, from its package.json's `"limits"`. */
   const held = read.map(({ folder, manifest }) => ({

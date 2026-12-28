@@ -1,10 +1,11 @@
 import { globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
+
 import config from "../../../../oxlint.config.ts";
 import { limitRules } from "../../src/lint/limitRules.ts";
-import { limitsWith, overridesOf } from "../../src/limits.ts";
+import { limitsWith, overridesOf, packageJsonSchema } from "dalbo-limits";
+
 import type { Words } from "#tests/helpers/written.ts";
 
 /**
@@ -26,9 +27,10 @@ const rulesFor = (folder: Words) => {
   );
 };
 
+const textAt = (path: Words) => readFileSync(join(ROOT, path), "utf8");
 const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((path) => ({
   folder: dirname(path),
-  json: z.json().parse(JSON.parse(readFileSync(join(ROOT, path), "utf8"))),
+  json: packageJsonSchema.parse(JSON.parse(textAt(path))),
 }));
 
 describe("the repo's lint, read back", () => {

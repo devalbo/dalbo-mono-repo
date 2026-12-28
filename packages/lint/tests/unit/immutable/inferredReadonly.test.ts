@@ -18,6 +18,10 @@ const ALLOWED: readonly Allowed[] = [
     code: "import type { z } from 'zod';\nexport type Of<S extends z.ZodType> = z.ZodType<z.output<S>, z.input<S>>;",
   },
   {
+    name: "a schema's own type naming the output of a schema there is",
+    code: "import { z } from 'zod';\nconst s = z.object({});\nexport type Of = z.ZodType<z.output<typeof s>>;",
+  },
+  {
     name: "a helper over any schema, naming its type parameter's output",
     code: "import type { z } from 'zod';\nexport declare const read: <S extends z.ZodType>(s: S) => z.output<S>;",
   },

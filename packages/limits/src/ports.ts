@@ -39,6 +39,17 @@ const checkedIn = <T>(text: FileText, schema: z.ZodType<T>): z.ZodSafeParseResul
   }
 };
 
+/** What a JSON file holds, read only: zod's own type of it is one that can be changed. */
+export type JsonHeld =
+  | Exclude<Json, readonly Json[] | Readonly<Record<JsonName, Json>>>
+  | readonly JsonHeld[]
+  | JsonObject;
+type Json = z.core.util.JSONType;
+type JsonName = z.input<z.ZodString>;
+interface JsonObject {
+  readonly [name: JsonName]: JsonHeld;
+}
+
 /** The JSON file at `path`, checked by `schema`. */
 export const readJson = <T>(read: ReadText, path: RepoPath, schema: z.ZodType<T>): JsonRead<T> => {
   const text = read(path);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ConfigAt, switchedOffRun, USAGE } from "../../../src/switchedOff/command.ts";
+import { lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
 import type { Argv, FolderPath } from "../../../src/report.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
 import type { Fields, Json, Keeps, Words } from "#tests/helpers/written.ts";
@@ -36,7 +37,7 @@ const configsOf =
     const loaded = new Map(Object.entries(configs)).get(file);
     return loaded === undefined
       ? Promise.reject(new Error("no such config"))
-      : Promise.resolve(loaded);
+      : Promise.resolve(lintConfigSchema.safeParse(loaded));
   };
 const run = (files: FakeFiles, configs: Configs = CONFIGS) =>
   switchedOffRun([], fakePortsAt(fakePorts(files)), configsOf(configs));

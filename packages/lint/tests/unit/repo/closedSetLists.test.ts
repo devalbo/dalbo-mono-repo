@@ -58,6 +58,8 @@ describe("the closed sets a source spells out", () => {
     { what: "another call", text: 'const side = z.union(["a", "b"]);' },
     { what: "a z.literal of one", text: 'const side = z.literal("one");' },
     { what: "an enum of nothing", text: "const side = z.enum();" },
+    { what: "a z.union of something named elsewhere", text: "const side = z.union(SIDES);" },
+    { what: "a z.union of nothing", text: "const side = z.union();" },
     { what: "a computed enum", text: 'const side = z["enum"](["a", "b"]);' },
     { what: "a declarator with no value", text: "let side;" },
     { what: "a declarator with another value", text: "const side = 1;" },

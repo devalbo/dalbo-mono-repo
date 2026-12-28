@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { switchedOffRun } from "../src/switchedOff/command.ts";
 import type { ConfigAt } from "../src/switchedOff/command.ts";
+import { lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
 import { nodePortsAt } from "./nodePorts.ts";
 import { printReport, toolIn } from "dalbo-brands/print-report";
 
@@ -14,9 +15,10 @@ const moduleSchema = z.object({ default: z.looseObject({}) });
 
 const configAt: ConfigAt = async (root, file) => {
   const at = resolve(root, file);
-  if (file.endsWith(".json")) return z.json().parse(JSON.parse(readFileSync(at, "utf8")));
+  if (file.endsWith(".json"))
+    return lintConfigSchema.safeParse(JSON.parse(readFileSync(at, "utf8")));
   const loaded = moduleSchema.parse(await import(pathToFileURL(at).href));
-  return loaded.default;
+  return lintConfigSchema.safeParse(loaded.default);
 };
 
 await printReport(

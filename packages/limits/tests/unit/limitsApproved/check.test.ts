@@ -11,7 +11,7 @@ import type { Words } from "#tests/helpers/written.ts";
 const own = (name: Words, limits?: z.input<typeof overridesSchema>) => ({
   name: packageNameSchema.parse(name),
   folder: repoPathSchema.parse(`packages/${name}`),
-  overrides: overridesOf({ limits }),
+  overrides: overridesOf(limits === undefined ? {} : { limits }),
 });
 /** limits.approved.json's rows: one approving long's fileLines at `most`. */
 const rows = (most: Most) =>
