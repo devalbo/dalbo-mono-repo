@@ -30,7 +30,7 @@ describe("an error dalbo doesn't know (slice-033d)", () => {
       "open (node:fs:12:3)",
       "write (file:///Users/a-name/repo/packages/store-json/src/files/write.ts:40:7)",
       "run (/Users/a-name/repo/node_modules/packages/dalbo/other.js:1:1)",
-      "async (/opt/dalbo/dist/bin/dalbo.js:900:12)",
+      "async (file:///opt/dalbo/dist/ab12/app/bin/dalbo-Ab12_x.mjs:900:12)",
     );
 
     // Act
@@ -41,7 +41,10 @@ describe("an error dalbo doesn't know (slice-033d)", () => {
       is: "unknown-error",
       name: "SystemError",
       code: "ENOSPC",
-      where: ["packages/store-json/src/files/write.ts:40", "dist/bin/dalbo.js:900"],
+      where: [
+        "packages/store-json/src/files/write.ts:40",
+        "dist/ab12/app/bin/dalbo-Ab12_x.mjs:900",
+      ],
     });
   });
 
