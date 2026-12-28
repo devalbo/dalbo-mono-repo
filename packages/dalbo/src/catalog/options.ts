@@ -254,6 +254,20 @@ export const OPTIONS = [
     mark: "safe",
   },
   {
+    id: "trouble",
+    word: "--trouble",
+    kind: "no value",
+    line: "the troubles dalbo has reported on this computer, in place of the counts",
+    mark: "safe",
+  },
+  {
+    id: "json",
+    word: "--json",
+    kind: "no value",
+    line: "with --trouble: all of it, as JSON",
+    mark: "safe",
+  },
+  {
     id: "subject",
     word: "--subject",
     kind: "text",

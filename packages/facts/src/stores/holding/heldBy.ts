@@ -32,11 +32,11 @@ const whose = ({ clanker, command }: Holder): ShownWords =>
  */
 const BY_THE_FOLDERS = shownWords(`, by the folder's lock, or ${NO_NOTE}`);
 
-/** One hold: how much of the wait it was seen for, and nothing said of that where it was seen but once in a longer one. */
+/** One hold: how much of the wait it was seen for. Seen at one look alone, as where SQLite refuses at once, it's named and no time is said (cl-rp1/779#3). */
 const oneHold = ({ holder, seenForMs }: SeenHolding, waitedMs: DurationMs): ShownWords => {
-  if (waitedMs - seenForMs <= LOOKS_EVERY_MS) return shownWords(`${whose(holder)}, for all of it`);
-  return seenForMs === 0
-    ? whose(holder)
+  if (seenForMs === 0) return whose(holder);
+  return waitedMs - seenForMs <= LOOKS_EVERY_MS
+    ? shownWords(`${whose(holder)}, for all of it`)
     : shownWords(`${whose(holder)}, for at least ${inSeconds(seenForMs, "down")}`);
 };
 

@@ -563,7 +563,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 11
+      "most": 10
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -621,12 +621,6 @@
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
-      "package": "packages/store-evolu",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/store-json",
       "part": "src",
       "most": 3
@@ -677,7 +671,7 @@
       "rule": "closed-sets/no-plain-schema-leaf",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 4
+      "most": 2
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -719,12 +713,6 @@
       "rule": "closed-sets/no-untyped-literal-collection",
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "closed-sets/no-untyped-literal-collection",
-      "package": "packages/store-sqlite",
-      "part": "src",
       "most": 1
     },
     {
@@ -786,12 +774,6 @@
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "comments/time-as-plain-number",
-      "package": "packages/store-evolu",
-      "part": "src",
-      "most": 4
     },
     {
       "rule": "comments/time-as-plain-number",
@@ -929,7 +911,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 54
+      "most": 53
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -995,7 +977,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 117
+      "most": 116
     },
     {
       "rule": "eslint/max-params",
@@ -1019,7 +1001,7 @@
       "rule": "eslint/max-params",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 10
+      "most": 9
     },
     {
       "rule": "eslint/max-params",
@@ -1271,7 +1253,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 19
+      "most": 18
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1325,7 +1307,7 @@
       "rule": "flow/calls-nest-three-deep",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 47
+      "most": 46
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -1385,7 +1367,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/store-evolu",
       "part": "src",
-      "most": 5
+      "most": 4
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1464,12 +1446,6 @@
       "package": "packages/limits",
       "part": "src",
       "most": 2
-    },
-    {
-      "rule": "immutable/readonly-fields",
-      "package": "packages/store-evolu",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "immutable/readonly-fields",
@@ -2075,7 +2051,7 @@
       "rule": "unicorn/catch-error-name",
       "package": "packages/store-sqlite",
       "part": "src",
-      "most": 5
+      "most": 4
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -2651,7 +2627,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 42
+      "most": 41
     },
     {
       "rule": "vitest/prefer-strict-equal",

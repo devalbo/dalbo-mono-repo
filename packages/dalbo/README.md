@@ -56,7 +56,7 @@ dalbo view: questions answered from the facts
   dalbo view [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
-dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [(--block BLOCK | --locks)] [--author AGENT] [--relay URL]
+dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [(--block BLOCK | --locks | --trouble [--json])] [--author AGENT] [--relay URL]
 dalbo cmd [--author AGENT] [--relay URL] BLOCK LINE...
 dalbo help
 
@@ -611,7 +611,17 @@ From the repo's root: `pnpm dalbo <command>`.
   by `--command`, `--agent`, `--since` (an ISO date, or a time in UTC). With `--block <id>`, a
   block's last run, a line each, passed, failed or not run. With `--locks` (slice-033a), what each
   command waited for the folder's lock, SQLite's and the pages', and how long it held them, a line a command and
-  lock: its runs, those refused, the median and longest wait and hold.
+  lock: its runs, those refused, the median and longest wait and hold. With `--trouble` (slice-033d), the reports of
+  trouble left on this computer, a line a trouble and command: how many, the longest, who held the lock in most of them and
+  with what, and the worst one's file; `--json` gives it whole. That opens no store, so it works while the store is stuck.
+- **When something's wrong dalbo leaves a report** (slice-033d), and says so on a last line on stderr, begun
+  `dalbo: trouble:`: a lock refused, or had after more than 5 s; a hold, or a command, past its longest time, `longest` in its
+  catalog entry; a store's fault: which store, what was wrong in dalbo's own words (`SQLite error 1811: a trigger refused the row`), on that
+  line too, and the row it was over, or none for a store that can't be read; an error dalbo doesn't know; a command that ended before it was
+  done, with nothing left to wait for. It's a JSON file in `trouble/`, in dalbo's own folder for the repo: each wait and who had the lock, each hold by its
+  steps with the time in none of them, and the time in none outside a hold; what was still going, which says so; the load, and how long a small write took. None of the command's words are in it. It's
+  kept for 14 days, 200 a day at most. A command past its time is told of as it runs, and goes on. Under
+  `TEST_DALBO_STORE_DIR` there's none, unless `TEST_DALBO_TROUBLE_MS` gives every limit in ms.
 - **`dalbo cmd <id> -- <line>…`** (slice-013a, Designs 6, 11, 12, 19, 20): a block given to the
   maintainer, run a line at a time, stopping at the first that fails. Each line is `dalbo …` or
   `pnpm dalbo …`, run in the same process; git with `switch`, `add`, `commit`, `merge`, `branch`,
@@ -694,8 +704,10 @@ From the repo's root: `pnpm dalbo <command>`.
   its output, on stderr, how long each store's open, writes, lists and close took (SQLite and
   Evolu apart), each git command by its first word, the waits for the folder's lock and SQLite's write lock and the
   holds of each, added up (slice-033a), and the whole, in milliseconds. The stores and
-  processes are wrapped where they come in (`src/adapters/timings.ts`), so no command changes.
+  processes are wrapped where they come in (`src/adapters/timings/`), so no command changes.
   Last, `compile cache: on`, or `off` (slice-031c).
+  With `DALBO_TIMINGS=holds` it says each hold of a lock by itself too, by its steps, and the load (slice-033d): what a
+  stress try over its gate prints of each command.
 - **A start doesn't work out again what hasn't changed** (slice-031c): each bin turns Node's compile cache on before it
   loads anything else, in `node_modules/.cache/dalbo` in dalbo's own package, so each worktree has its own, git ignores
   it, and nobody sets a variable. Node keeps each file by its own text, so an edit is run as edited at the next command. Where it

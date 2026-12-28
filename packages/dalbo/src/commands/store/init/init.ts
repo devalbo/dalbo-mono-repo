@@ -13,7 +13,7 @@ import {
   type InitStore,
   setUpFor,
 } from "../../../facts/layout/setUp.ts";
-import { type CommandError, type CommandResult, failed, succeeded } from "../../result.ts";
+import { type CommandError, type CommandResult, failed, faulted, succeeded } from "../../result.ts";
 import { configIn } from "../judged.ts";
 import { partwayIn } from "../rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
@@ -72,9 +72,10 @@ const storeRefusal = (
 ): CommandResult<never> | null => {
   if (typeof seen.sqlite !== "object") return null;
   if ("unreadable" in seen.sqlite) {
-    return failed(
+    return faulted(
       "STORE_UNREADABLE",
       message`${value(`${folder}/dalbo-db.sqlite`)} isn't a SQLite database: ${seen.sqlite.unreadable}${lineBreak()}move it aside, then run this again`,
+      { stores: ["sqlite"], problem: seen.sqlite.problem },
     );
   }
   const { known } = ctx.facts;

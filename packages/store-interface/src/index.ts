@@ -17,4 +17,10 @@ export {
   storeSaidSchema,
   type WriteHoldingStore,
 } from "./storeKeeping.contract.ts";
-export { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";
+export {
+  isForEveryCommand,
+  StoreUnwritable,
+  type UnwritableCode,
+  unwritableErrorSchema,
+  unwritablePathSchema,
+} from "./unwritable.ts";
