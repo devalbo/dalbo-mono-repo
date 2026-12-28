@@ -123,6 +123,53 @@ Feature: What goes wrong leaves a report
       And its last line on stderr names a report of slices, store-fault
       And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "sqlite: SQLite error 26: it isn't a SQLite database"
 
+    @slice:033d @test-id:TROUBLE-15 @store-setup:sqlite-only
+    Scenario: a row SQLite won't take, left by an earlier run
+      Given I run "pnpm dalbo slices --author devalbo"
+      And SQLite refuses each new commandRan, saying "a secret in the error"
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it exits 2
+      And its last line on stderr names a report of slice add, store-fault
+      And that report's fault is STORE_WRITE_FAILED, over a commandRan, said on that line too as "sqlite: SQLite error 1811: a trigger refused the row"
+      And no report has "a secret in the error" in it
+
+    @slice:033d @test-id:TROUBLE-16 @store-setup:json-only
+    Scenario: a JSON store whose logs can't be written
+      Given the JSON store's logs of slices are read-only
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it exits 2
+      And its last line on stderr names a report of slice add, store-fault
+      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "jsonl-fs: file error EACCES: it isn't allowed"
+
+    @slice:033d @test-id:TROUBLE-17 @store-setup:with-evolu
+    Scenario: Evolu's store, not to be written
+      Given the store's Evolu folder is read-only
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it exits 2
+      And its last line on stderr names a report of slice add, store-fault
+      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "evolu: SQLite error 1544: it can't be written"
+
+    @slice:033d @test-id:TROUBLE-18 @store-setup:with-evolu
+    Scenario: Evolu's file, not a database
+      Given devalbo's file in Evolu's store isn't a database
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it exits 2
+      And its last line on stderr names a report of slices, store-fault
+      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "evolu: SQLite error 26: it isn't a SQLite database"
+
+    @slice:033d @test-id:TROUBLE-19 @store-setup:all-together
+    Scenario: three stores, one of them without a fact the others have
+      Given slice-001's logs in the JSON store have been moved away
+      And dalbo reports what takes more than 60000 ms
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it exits 2
+      And its last line on stderr names a report of slices, store-fault
+      And that report's fault is STORE_PARITY, over a sliceAdded, said on that line too as "jsonl-fs: 1 fact differs"
+
     @slice:033d @test-id:TROUBLE-08 @store-setup:sqlite-only
     Scenario: a command that waits for what never comes
       Given dalbo reports what takes more than 60000 ms

@@ -1,4 +1,11 @@
-import { type HeldLock, heldLockSchema, type Holder, timestampSchema } from "dalbo-facts";
+import {
+  commandNameSchema,
+  type HeldLock,
+  heldLockSchema,
+  type Holder,
+  pidSchema,
+  timestampSchema,
+} from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { shownWords } from "dalbo-brands";
 import { type LocksTold, locksTold, wentOn } from "#src/recording/trouble/held.ts";
@@ -128,6 +135,51 @@ describe("when a lock's been waited for (slice-033d)", () => {
 
     // Assert
     expect([before, during, told.waitingFrom()]).toStrictEqual([null, 10, null]);
+  });
+});
+
+describe("a look at who has a lock, after it's refused (slice-033d, cl-rp1/799#7)", () => {
+  const seen = [
+    {
+      beside: sqlite,
+      seenForMs: ms(1),
+      holder: {
+        process: pidSchema.parse(7),
+        clanker: null,
+        command: commandNameSchema.parse("label"),
+        since: NOTED.since,
+      },
+    },
+  ];
+
+  it("is the refusal's own where nobody was seen, and the next wait counts from its first", () => {
+    // Arrange
+    const { told, pass } = locks();
+    told.times.waited(waitOf(sqlite, 1));
+    told.times.refused(sqlite);
+    told.looked();
+    const after = told.waitingFrom();
+    pass(40);
+
+    // Act
+    told.looked();
+
+    // Assert
+    expect([after, told.waitingFrom()]).toStrictEqual([null, 40]);
+  });
+
+  it("is the next wait's where somebody was seen, since none's had after such a refusal", () => {
+    // Arrange
+    const { told, pass } = locks();
+    told.times.waited({ ...waitOf(sqlite, 1), seen });
+    told.times.refused(sqlite);
+    pass(40);
+
+    // Act
+    told.looked();
+
+    // Assert
+    expect(told.waitingFrom()).toBe(40);
   });
 });
 

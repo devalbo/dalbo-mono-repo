@@ -69,6 +69,18 @@ describe("an error dalbo doesn't know (slice-033d)", () => {
 });
 
 describe("an error whose words look like our files (slice-033d)", () => {
+  it("has no place where what it says was changed since, as the old words are still in its stack", () => {
+    // Arrange
+    const old = `${SECRET}\n    at a line of it (packages/dalbo/src/told.ts:1:1)`;
+    const stack = stackOf(old, "write (/repo/packages/store-json/src/write.ts:40:7)");
+
+    // Act
+    const trouble = unknownError(errorWith({ message: "other words", stack }));
+
+    // Assert
+    expect(trouble).toMatchObject({ is: "unknown-error", where: [] });
+  });
+
   it("takes no call from what it said, though that's a file of ours", () => {
     // Arrange
     const said = "it's this:\n    at packages/facts/src/said.ts:1:1";
