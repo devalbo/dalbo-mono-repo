@@ -1,6 +1,6 @@
 import { parseSync, Visitor } from "vite";
 import { describe, expect, it } from "vitest";
-import { nakedTypesPlugin as plugin } from "../../../src/nakedTypes/plugin.ts";
+import plugin from "../../../src/nakedTypes/nakedTypesPlugin.ts";
 
 /** The rule itself, in this process, where coverage sees it (slice-038b): found.test.ts has the lint run it. */
 

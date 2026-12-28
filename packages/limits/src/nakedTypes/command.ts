@@ -15,7 +15,7 @@ import {
 
 /**
  * naked-types, `node packages/limits/bin/nakedTypes.ts [<root>]` (slice-038b): every TypeScript file of a package, and
- * the root's own, asked of the lint by the rule in plugin.ts, and judged against the root's list.
+ * the root's own, asked of the lint by the rule in nakedTypesPlugin.ts, and judged against the root's list.
  */
 
 export const USAGE = shownWords("usage: node packages/limits/bin/nakedTypes.ts [<root>] [--json]");

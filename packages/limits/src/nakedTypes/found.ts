@@ -9,7 +9,7 @@ import { nakedTypeSchema } from "./naked.contract.ts";
  * is 1 for a naked type and for no files found alike.
  */
 
-/** The rule in plugin.ts, as the lint names it in what it prints. */
+/** The rule in nakedTypesPlugin.ts, as the lint names it in what it prints. */
 const RULE = "brands(no-naked-types)";
 const WORD = /^a naked (?<word>string|number):/u;
 

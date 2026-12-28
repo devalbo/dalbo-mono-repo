@@ -3,8 +3,7 @@ import type { NakedType } from "./naked.contract.ts";
 
 /**
  * The rule that finds a `string` or `number` written as a type (slice-038b, Design 3), a plugin for the lint, by
- * oxlint.json beside it and by nothing else, through bin/nakedTypesPlugin.ts, since oxlint takes a plugin by its default
- * export: in `pnpm check`'s own lint every listed file would fail. It only finds;
+ * oxlint.json beside it and by nothing else: in `pnpm check`'s own lint every listed file would fail. It only finds;
  * check.ts judges. The nodes have the few parts it reads.
  */
 
@@ -77,7 +76,9 @@ const noNakedTypes = {
   },
 };
 
-export const nakedTypesPlugin = {
+const nakedTypesPlugin = {
   meta: { name: "brands" },
   rules: { "no-naked-types": noNakedTypes },
 };
+
+export default nakedTypesPlugin;
