@@ -5,7 +5,6 @@
 export { type AlarmClock, type Clock, realClock } from "./basics/clock.ts";
 export { type EnumLiteral } from "./basics/enumLiteral.ts";
 export {
-  type FolderLock,
   type HeldLock,
   heldLockSchema,
   type LockTimes,
@@ -195,11 +194,8 @@ export {
   type AddedSince,
   addedSinceIn,
   type AskedById,
-  broughtUp,
   type Look,
-  type LookedAt,
   type Readings,
-  READINGS_BEFORE_THE_LOCK,
   type ReadTogether,
   readTogetherOver,
   type RowsOf,
@@ -207,19 +203,12 @@ export {
   rowsReadBy,
   rowsReadFrom,
   type Since,
-  type WriteUnderWayEnds,
 } from "#src/stores/readings.ts";
 export {
   type Before,
-  type Decided,
-  type HasRead,
   type HoldAndWrite,
   marksOf,
-  type Reading,
   type ReadingBegins,
-  type ReadsOnly,
-  type ReadsThenWrites,
-  type ReadThenWrite,
   type ShortHolds,
   shortHoldsOver,
 } from "#src/stores/shortHolds.ts";

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { withStoreAdded } from "../../../src/facts/layout/config.ts";
+import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
 import { readConfig } from "../../../src/facts/layout/configRead.ts";
 import {
   type HeldStore,

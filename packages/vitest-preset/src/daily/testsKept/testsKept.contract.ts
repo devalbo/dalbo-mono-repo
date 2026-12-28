@@ -21,7 +21,6 @@ import {
 
 /** A test's name with those it's under, its trailing tags taken off, so a tag more isn't another test. As written, or as Vitest gives it. */
 export const testNameSchema = defaultBranded("TestNameKept", z.string().min(1)).schema();
-export type TestName = Inferred<typeof testNameSchema>;
 
 /**
  * What a test is counted as: **one of the types there are, `testTypeSchema`'s, every one** (devalbo, 2026-12-24: "we should count all test
@@ -38,7 +37,7 @@ const keptTypeSchema = z.union([countedTypeSchema, wasSeams]);
  * or its type's usual one.
  */
 export const runsFromSchema = z.enum([...testPhaseSchema.options, "blocked"]);
-export type RunsFrom = Inferred<typeof runsFromSchema>;
+
 export type UsualRun = Readonly<Record<TestTypeWord, TestPhase>>;
 export const USUAL_RUN: UsualRun = {
   unit: "check+",

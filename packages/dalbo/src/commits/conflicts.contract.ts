@@ -1,4 +1,4 @@
-import { counted, type Inferred, type ShownWords } from "dalbo-brands";
+import { type Inferred, type ShownWords } from "dalbo-brands";
 import {
   type BranchName,
   branchNameSchema,
@@ -65,12 +65,6 @@ export type ConflictsOf = (
   cwd: FilePath,
   slices: readonly SliceToTry[],
 ) => Promise<ConflictsAnswer>;
-
-/** How many files a row has: what the table shows. */
-export const conflictFilesSchema = counted(
-  "files of a branch that conflict",
-  z.int().nonnegative(),
-);
 
 /** The answer in words: the table, then each conflict with its files. */
 export type ConflictsPrinted = (answer: ConflictsAnswer) => ShownWords;

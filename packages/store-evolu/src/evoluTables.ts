@@ -1,11 +1,5 @@
-import {
-  booleanToSqliteBoolean,
-  type Evolu,
-  FiniteNumber,
-  id,
-  SqliteBoolean,
-  type TableId,
-} from "@evolu/common";
+import { booleanToSqliteBoolean, type Evolu, FiniteNumber, id, SqliteBoolean } from "@evolu/common";
+import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   type FieldKind,
@@ -26,7 +20,9 @@ import {
  * already. One table brand serves them all, since an id is unique across every fact type.
  */
 export const FACT_ROW_ID = id("Fact");
-export type FactRowId = TableId<"Fact">;
+
+/** A fact type's fields, by name. */
+type Fields = FactSchema["shape"];
 
 /** A value Evolu keeps, as it's given. */
 const evoluValueSchema = z.union([
@@ -51,17 +47,19 @@ const evoluValueOf = (field: z.ZodType<FieldValue>): z.ZodType<EvoluValue> =>
 const authorColumn = agentSchema.nullable();
 
 /** What an Evolu column holds: what SQLite keeps, a number finite, a yes or no as 1 or 0. */
-export type EvoluValue = string | FiniteNumber | SqliteBoolean | null;
+export type EvoluValue = Inferred<typeof evoluValueSchema> | SqliteBoolean;
 
 /** A fact type's columns in Evolu, by field: each a Standard Schema of what it holds. */
-export type EvoluShape = { readonly [field: string]: z.ZodType<EvoluValue> };
+export type EvoluShape = { readonly [K in keyof Fields]: z.ZodType<EvoluValue> };
 
+type EvoluColumns = {
+  readonly [K in keyof Fields]: z.ZodType<EvoluValue> | typeof FACT_ROW_ID;
+};
 /** One fact type's Evolu table: its fields' columns, and the id and author. */
-export type EvoluTable = {
-  readonly [column: string]: z.ZodType<EvoluValue> | typeof FACT_ROW_ID;
+export interface EvoluTable extends EvoluColumns {
   readonly id: typeof FACT_ROW_ID;
   readonly author: typeof authorColumn;
-};
+}
 
 /** Evolu's tables for a set of fact types: one per type, by the type's name. */
 export type EvoluTables<S extends FactSchemas<S>> = { readonly [K in FactType<S>]: EvoluTable };
@@ -91,7 +89,7 @@ export const evoluTableOf = (schema: FactSchema): EvoluTable => {
 };
 
 /** A fact's fields as Evolu keeps them: yes or no as 1 or 0. */
-export const toEvolu = (fields: object): Readonly<Record<string, EvoluValue>> =>
+export const toEvolu = (fields: object): { readonly [K in keyof Fields]: EvoluValue } =>
   Object.fromEntries(
     Object.entries(fields).map(([field, value]) => [
       field,
@@ -100,7 +98,7 @@ export const toEvolu = (fields: object): Readonly<Record<string, EvoluValue>> =>
   );
 
 /** A row Evolu gives, its 1 or 0 as yes or no where `schema` has a field of yes or no. */
-export const fromEvolu = (schema: FactSchema, row: unknown): Readonly<Record<string, unknown>> => {
+export const fromEvolu = (schema: FactSchema, row: unknown): Inferred<typeof rowSchema> => {
   const kinds = fieldKindsOf(schema);
   return Object.fromEntries(
     Object.entries(rowSchema.parse(row)).map(([raw, value]) => [
@@ -157,7 +155,7 @@ export const EVOLU_TABLES = {
  * generic over its schema, and Evolu's own types check a schema they can see whole, so the store
  * hands Evolu its tables as this, which every `EvoluTables<S>` is.
  */
-export type AnyTables = { readonly [type: string]: EvoluTable };
+export type AnyTables = { readonly [K in keyof Fields]: EvoluTable };
 
 /** An Evolu app over a store's tables. */
 export type FactsEvolu = Evolu<AnyTables>;

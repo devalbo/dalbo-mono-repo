@@ -125,7 +125,6 @@ export const pendingLineSchema = z.strictObject({
   missing: z.array(heldStoreSchema).nullable(),
   locks: measuresWaitingSchema.nullable().default(null),
 });
-export type PendingLine = Inferred<typeof pendingLineSchema>;
 
 /** A run's measures as rows: about the run by the id it has as it's written, its `atTime` the run's. */
 export type MeasuredRows = (

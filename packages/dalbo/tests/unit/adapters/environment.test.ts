@@ -9,6 +9,7 @@ const DALBO_FOLDER = fileURLToPath(new URL("../../..", import.meta.url)).replace
 
 describe("environmentFrom", () => {
   it("reads home, the store overrides, DALBO_AUTHOR, DALBO_STORE, DALBO_MACHINE and DALBO_CLANKER", () => {
+    // Act, Assert
     expect(
       environmentFrom({
         HOME: "/home/me",
@@ -36,6 +37,7 @@ describe("environmentFrom", () => {
 
 describe("environmentFrom, unset and empty", () => {
   it("takes an unset or empty override as none", () => {
+    // Act, Assert
     expect(
       environmentFrom({
         HOME: "/home/me",
@@ -58,6 +60,7 @@ describe("environmentFrom, unset and empty", () => {
   });
 
   it("throws without a home", () => {
+    // Act, Assert
     expect(() => environmentFrom({})).toThrow("dalbo: HOME is not set");
     expect(() => environmentFrom({ HOME: "" })).toThrow("dalbo: HOME is not set");
   });
@@ -65,7 +68,10 @@ describe("environmentFrom, unset and empty", () => {
 
 describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
   it("reads TEST_DALBO_NOW under TEST_DALBO_STORE_DIR alone, and refuses one that isn't a time", () => {
+    // Arrange
     const now = "2026-12-14T23:59:59.999Z";
+
+    // Act, Assert
     expect(
       environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: now }).testNow,
     ).toBe(now);

@@ -32,7 +32,6 @@ export const laterForSchema = z.discriminatedUnion("is", [
     toLookAt: nonEmptyFreeText("what's to be looked at, for whoever comes to it later"),
   }),
 ]);
-export type LaterFor = Inferred<typeof laterForSchema>;
 
 /** A function by the name it's called by, one that's a method's among them: `Given`, `tester.run`. */
 export const calledNameSchema = defaultBranded(
@@ -101,7 +100,6 @@ export const laterNameSchema = defaultBranded(
   "LaterName",
   z.string().regex(/^for-later\/[a-z@][\w@-]*(?:\/[a-z][\w-]*)?$/u),
 ).schema();
-export type LaterName = Inferred<typeof laterNameSchema>;
 
 /**
  * `laterLines`, in `bucket/said.ts`. `pnpm counts:for-later`, `packages/lint/bin/countsForLater.ts`, which takes a root as the other two do: by what it's for later for, the junk drawer last and each of its with what's to be looked at: each rule or smell with its count and why, the most first; under it each file with its own. `--of <rule or smell>` for one, with each line; one with nothing for later says so in a line. It ends 0 whatever

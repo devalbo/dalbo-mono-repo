@@ -155,23 +155,5 @@ export const stepsDoneSchema = z.discriminatedUnion("is", [
 ]);
 export type StepsDone = Inferred<typeof stepsDoneSchema>;
 
-/**
- * What's there already, as a start finds it. `own` is what an earlier try of this same start left, known with no row:
- * a branch by its name, from a commit on `--onto`'s line, with nothing on it or the one commit adding this plan by its
- * hash; a folder by its being that branch's or, with no branch yet, by this start's mark, at a commit on `--onto`'s line
- * with nothing else changed, and never the main checkout;
- * the plan by its hash. The own folder's commit, or the own branch's, is the start's: `--onto` isn't looked up afresh.
- */
-export const foundBeforeSchema = z.enum(["nothing", "own", "another's"]);
-export type FoundBefore = Inferred<typeof foundBeforeSchema>;
-
 /** Takes the list. Two of them: one prints it, one runs it, and neither changes a word of it. */
 export type DoSteps = (steps: StartSteps) => Promise<StepsDone>;
-
-/**
- * The one refusal `--in` brings: the folder is there and isn't this start's own, or it's gone and git still has it, said
- * with the command that clears it. Every other is today's, by today's code. `BRANCH_EXISTS` gains
- * two: this start's own branch checked out in another folder, which it names, and one that has an earlier version of this plan.
- */
-export const startInRefusalSchema = z.enum(["FOLDER_TAKEN"]);
-export type StartInRefusal = Inferred<typeof startInRefusalSchema>;

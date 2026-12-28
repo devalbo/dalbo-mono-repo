@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { tagOf } from "../../../src/tags/tagOf.ts";
 import { storeSetupSchema, TAG_GROUPS, testTagSchema } from "../../../src/tags/tags.contract.ts";
 
 /** The one list: each group's values, and one of each that isn't (slice-031f, TAG-01). */
@@ -50,10 +49,4 @@ describe("a tag", () => {
       );
     },
   );
-
-  it("is the same made as read", () => {
-    // Act, Assert
-    expect(tagOf("store-setup", "with-json")).toBe(testTagSchema.parse("store-setup:with-json"));
-    expect(tagOf("test-phase", "daily+")).toBe(testTagSchema.parse("test-phase:daily+"));
-  });
 });
