@@ -7,10 +7,20 @@ import type { z } from "zod";
 /** A folder on disk, as oxlint gives a rule its source file's path. */
 type Folder = Context["filename"];
 
+/** What a JSON file holds, read only: zod's own type of it is one that can be changed. */
+export type JsonHeld =
+  | Exclude<Json, readonly Json[] | Readonly<Record<Folder, Json>>>
+  | readonly JsonHeld[]
+  | JsonObject;
+type Json = z.core.util.JSONType;
+interface JsonObject {
+  readonly [key: Folder]: JsonHeld;
+}
+
 /** A package.json, and its folder: `json` is null where it can't be read as JSON. */
 export interface Manifest {
   readonly folder: Folder;
-  readonly json: z.input<z.ZodJSONSchema>;
+  readonly json: JsonHeld;
 }
 
 /** The package.json in `folder`, or null where it has none. */

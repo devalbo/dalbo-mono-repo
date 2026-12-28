@@ -2,6 +2,7 @@ import { shownWords } from "dalbo-brands";
 import { parseSync } from "vite";
 import { unable } from "../report.ts";
 import {
+  formatterSchema,
   type HeldSource,
   lintRuleSchema,
   type NeverAllowed,
@@ -70,16 +71,14 @@ const hiddenFromCoverage: Reading = ({ type, value }) => {
   }));
 };
 
-const FORMATTERS: readonly Extract<Listable, { readonly kind: "format-hidden" }>["tool"][] = [
-  "oxfmt",
-  "prettier",
-];
 /** The word alone: with anything after it, a why too, the formatter takes no notice. */
 const hiddenFromFormat: Reading = ({ value }) =>
-  FORMATTERS.filter((tool) => value.trim() === `${tool}-ignore`).map((tool) => ({
-    kind: "format-hidden",
-    tool,
-  }));
+  formatterSchema.options
+    .filter((tool) => value.trim() === `${tool}-ignore`)
+    .map((tool) => ({
+      kind: "format-hidden",
+      tool,
+    }));
 
 const READINGS = [hiddenFromLint, hiddenFromTypes, hiddenFromCoverage, hiddenFromFormat];
 

@@ -34,7 +34,8 @@ const COVERAGE_HIDDEN = {
   kind: z.literal("coverage-hidden"),
   hides: z.enum(["next", "if", "else", "file", "start"]),
 };
-const FORMAT_HIDDEN = { kind: z.literal("format-hidden"), tool: z.enum(["oxfmt", "prettier"]) };
+export const formatterSchema = z.enum(["oxfmt", "prettier"]);
+const FORMAT_HIDDEN = { kind: z.literal("format-hidden"), tool: formatterSchema };
 const LINT_RULE_OFF = { kind: z.literal("lint-rule-off"), rule: lintRuleSchema };
 
 /** One thing switched off that a row could allow. */

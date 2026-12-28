@@ -14,7 +14,7 @@ const moduleSchema = z.object({ default: z.looseObject({}) });
 
 const configAt: ConfigAt = async (root, file) => {
   const at = resolve(root, file);
-  if (file.endsWith(".json")) return JSON.parse(readFileSync(at, "utf8"));
+  if (file.endsWith(".json")) return z.json().parse(JSON.parse(readFileSync(at, "utf8")));
   const loaded = moduleSchema.parse(await import(pathToFileURL(at).href));
   return loaded.default;
 };
