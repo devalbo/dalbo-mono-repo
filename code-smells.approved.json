@@ -97,7 +97,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "parent-import",
-      "most": 408
+      "most": 407
     },
     {
       "package": "packages/dalbo",

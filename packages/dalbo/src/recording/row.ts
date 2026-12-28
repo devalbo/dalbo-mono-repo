@@ -20,8 +20,7 @@ import {
   type DalboFacts,
   type RepoId,
 } from "dalbo-facts";
-import type { Conditions } from "./conditions.ts";
-import type { KeptOutput } from "./output.ts";
+import type { Conditions, KeptOutput } from "./conditions.ts";
 import type { Reading } from "./reader.ts";
 import { scrubLine, scrubText, WITHHELD } from "./scrub.ts";
 import {
