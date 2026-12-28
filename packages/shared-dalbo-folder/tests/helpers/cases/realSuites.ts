@@ -4,6 +4,8 @@ import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { onTestFinished } from "vitest";
 import { endsWithSuite } from "dalbo-vitest-preset";
+import { defaultBranded, freeText, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { FolderPath } from "#src/node/places.ts";
 import { REPO, VITEST } from "./madeUpRepo.ts";
 
@@ -13,21 +15,29 @@ import { REPO, VITEST } from "./madeUpRepo.ts";
 export const CORES = availableParallelism();
 export const IN_ALL = Math.max(1, Math.floor(CORES * 0.95));
 
+/** All a program or a file has in it, however many lines. */
+const textSchema = defaultBranded("TextWritten", z.string()).schema();
+type Text = Inferred<typeof textSchema>;
+
 export interface Started {
   readonly child: ChildProcess;
   /** All it has written so far, to either. */
-  readonly wrote: () => ReturnType<typeof textAt>;
+  readonly wrote: () => Text;
   readonly ended: Promise<ChildProcess["exitCode"]>;
 }
 type Env = Readonly<NodeJS.ProcessEnv>;
 
+const wordSchema = freeText("a word a program is started with, or a part of a path");
+const wordsSchema = z.array(wordSchema);
+type Words = Readonly<z.input<typeof wordsSchema>>;
+
 /** A file's text; nothing where it isn't there. */
-type Words = Readonly<Parameters<typeof join>>;
-export const textAt = (...path: Words) => {
+export const textAt = (...path: Words): Text => {
+  const file = join(...wordsSchema.parse(path));
   try {
-    return readFileSync(join(...path), "utf8");
+    return textSchema.parse(readFileSync(file, "utf8"));
   } catch {
-    return "";
+    return textSchema.parse("");
   }
 };
 
@@ -36,8 +46,8 @@ const envUnder = (home: FolderPath, more: Env): NodeJS.ProcessEnv => {
   const bins = join(REPO, "node_modules", ".bin");
   return {
     HOME: home,
-    PATH: `${more["PATH"] ?? ""}:${bins}:${process.env["PATH"] ?? ""}`,
-    TMPDIR: process.env["TMPDIR"],
+    PATH: `${more.PATH ?? ""}:${bins}:${process.env.PATH ?? ""}`,
+    TMPDIR: process.env.TMPDIR,
     NO_COLOR: "1",
     ...Object.fromEntries(Object.entries(more).filter(([name]) => name !== "PATH")),
   };
@@ -48,9 +58,10 @@ const FILES_MADE = { many: 0 };
 export const started = (
   home: FolderPath,
   cwd: FolderPath,
-  [program, ...args]: Words,
+  words: Words,
   more: Env = {},
 ): Started => {
+  const [program, ...args] = wordsSchema.parse(words);
   FILES_MADE.many += 1;
   const file = join(home, `wrote-${FILES_MADE.many}.txt`);
   const to = openSync(file, "a");

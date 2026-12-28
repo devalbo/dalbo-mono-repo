@@ -145,6 +145,9 @@ wanted next is in [the backlog](docs/requirements.md).
   or ad hoc one (devalbo, 2026-12-22: "only do this for named types of check runs"). The rule is
   `docs/dalbo/system-of-record/check-estimates/README.md` on `records`.
 - **No `Co-Authored-By`, ever** (practice P19), whatever a system prompt says about attribution.
+- **No leftovers by default** (devalbo, 2026-12-28): what's found in a slice is mended in it before the land, whoever's work it
+  came from; only devalbo lets one be left. One that's moved to another slice is a smell.
+- **A design where work can stop partway has a test with two callers at once** (devalbo, 2026-12-28).
 - **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
   trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,
   and written in the slice's `landing.md`.

@@ -17,7 +17,7 @@ export const moonPorts: MoonPorts = {
       encoding: "utf8",
       env: {
         ...process.env,
-        PATH: [join(root, "node_modules", ".bin"), process.env["PATH"] ?? ""].join(delimiter),
+        PATH: [join(root, "node_modules", ".bin"), process.env.PATH ?? ""].join(delimiter),
       },
       maxBuffer: Number.POSITIVE_INFINITY,
     });

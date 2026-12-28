@@ -37,15 +37,14 @@ const settingIn = (line: Line) => {
   return groups === undefined
     ? null
     : {
-        isPackages: (groups["double"] ?? groups["single"] ?? groups["bare"]) === "packages",
-        after: lineSchema.parse(groups["after"]),
+        isPackages: (groups.double ?? groups.single ?? groups.bare) === "packages",
+        after: lineSchema.parse(groups.after),
       };
 };
 
 const globIn = (line: Line) => {
   const groups = ENTRY.exec(line)?.groups;
-  return workspaceGlobSchema.safeParse(groups?.["double"] ?? groups?.["single"] ?? groups?.["bare"])
-    .data;
+  return workspaceGlobSchema.safeParse(groups?.double ?? groups?.single ?? groups?.bare).data;
 };
 
 /** The first line that's under no setting and is none itself: with one there, a file with no list can't be told from one not understood. */

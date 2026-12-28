@@ -27,7 +27,7 @@ describe("workers, with nobody waiting", () => {
     const suite = asks();
 
     // Act
-    const got = workersFor(suite, [], [], LIMITS);
+    const got = workersFor(suite, { running: [], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toEqual(upTo(13));
@@ -42,7 +42,7 @@ describe("workers, with nobody waiting", () => {
     const suite = asks();
 
     // Act
-    const got = workersFor(suite, [taken(many)], [], LIMITS);
+    const got = workersFor(suite, { running: [taken(many)], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toEqual(expected);
@@ -53,7 +53,7 @@ describe("workers, with nobody waiting", () => {
     const running = [having(HERE, [2, 4])];
 
     // Act
-    const got = workersFor(asks({ most: 3, least: 1 }), running, [], LIMITS);
+    const got = workersFor(asks({ most: 3, least: 1 }), { running, queue: [] }, LIMITS);
 
     // Assert
     expect(got).toEqual([1, 3, 5]);
@@ -69,7 +69,7 @@ describe("workers, typed or by a limit that's come down", () => {
     const suite = asks({ most: 6, least: 6, typed: 1 });
 
     // Act
-    const got = workersFor(suite, [taken(many)], [], LIMITS);
+    const got = workersFor(suite, { running: [taken(many)], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toEqual(expected);
@@ -80,7 +80,7 @@ describe("workers, typed or by a limit that's come down", () => {
     const running = [having(HERE, [10, 11])];
 
     // Act
-    const got = workersFor(asks({ least: 1 }), running, [], limitsOf(4));
+    const got = workersFor(asks({ least: 1 }), { running, queue: [] }, limitsOf(4));
 
     // Assert
     expect(got).toEqual([1, 2]);
@@ -99,7 +99,7 @@ describe("workers, with others ahead", () => {
       const suite = asks({ most, least: 1 });
 
       // Act
-      const got = workersFor(suite, [taken(many)], [asks()], LIMITS);
+      const got = workersFor(suite, { running: [taken(many)], queue: [asks()] }, LIMITS);
 
       // Assert
       expect(got).toEqual(expected);
@@ -112,7 +112,7 @@ describe("workers, with others ahead", () => {
     const running = [having(HERE, [1], { watching: 1 })];
 
     // Act
-    const got = workersFor(asks({ most: 1, least: 1 }), running, [never], LIMITS);
+    const got = workersFor(asks({ most: 1, least: 1 }), { running, queue: [never] }, LIMITS);
 
     // Assert
     expect(got).toEqual([2]);
@@ -123,7 +123,11 @@ describe("workers, with others ahead", () => {
     const lost = suiteOf(runOf(), { least: 13 });
 
     // Act
-    const got = workersFor(asks({ most: 1, least: 1 }), [taken(4)], [lost], LIMITS);
+    const got = workersFor(
+      asks({ most: 1, least: 1 }),
+      { running: [taken(4)], queue: [lost] },
+      LIMITS,
+    );
 
     // Assert
     expect(got).toEqual([5]);
@@ -141,7 +145,7 @@ describe("workers, with a run left open", () => {
     const suite = asks({ most: many, least: many, typed: 1 });
 
     // Act
-    const got = workersFor(suite, [open], [], LIMITS);
+    const got = workersFor(suite, { running: [open], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toEqual(expected);
@@ -155,7 +159,7 @@ describe("workers, with a run left open", () => {
     const suite = asks();
 
     // Act
-    const got = workersFor(suite, [open], [], limitsOf(inAll));
+    const got = workersFor(suite, { running: [open], queue: [] }, limitsOf(inAll));
 
     // Assert
     expect(got).toEqual(expected);
@@ -170,7 +174,7 @@ describe("workers, under a project's own limit", () => {
     const suite = asks({ ...own, least: 1 });
 
     // Act
-    const got = workersFor(suite, [taken(6)], [], LIMITS);
+    const got = workersFor(suite, { running: [taken(6)], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toEqual([7, 8]);
@@ -181,7 +185,7 @@ describe("workers, under a project's own limit", () => {
     const suite = asks({ ...own, most: 1, least: 1 });
 
     // Act
-    const got = workersFor(suite, [taken(6)], [asks(own)], LIMITS);
+    const got = workersFor(suite, { running: [taken(6)], queue: [asks(own)] }, LIMITS);
 
     // Assert
     expect(got).toBe("wait");
@@ -197,7 +201,7 @@ describe("workers, with two projects", () => {
     const running = [having(THERE, upTo(6)), row];
 
     // Act
-    const got = workersFor(asks({ least: 7 }), running, [suite], LIMITS);
+    const got = workersFor(asks({ least: 7 }), { running, queue: [suite] }, LIMITS);
 
     // Assert
     expect(got).toEqual([7, 8, 9, 10, 11, 12, 13]);
@@ -209,7 +213,7 @@ describe("workers, with two projects", () => {
     const running = [having(THERE, upTo(4)), row];
 
     // Act
-    const got = workersFor(asks({ least: 6 }), running, [suite], LIMITS);
+    const got = workersFor(asks({ least: 6 }), { running, queue: [suite] }, LIMITS);
 
     // Assert
     expect(got).toBe("wait");
@@ -220,7 +224,7 @@ describe("workers, with two projects", () => {
     const open = having(HERE, [1], { watching: 1 });
 
     // Act
-    const got = workersFor(asks({ workspaceMost: 1 }), [open], [], LIMITS);
+    const got = workersFor(asks({ workspaceMost: 1 }), { running: [open], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toBe("never");

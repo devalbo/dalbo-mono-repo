@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { SharedDalboFolder } from "#src/sharedDalboFolder.contract.ts";
 import {
   type Asked,
   asks,
@@ -25,13 +26,12 @@ const withOne = (more: Asked = {}) => {
 
 describe("40, 41 and 47: one that's still going", () => {
   it.each([
-    ["in a run", true],
-    ["by itself", false],
-  ])("is waited for ten minutes, and nobody is ended: %s", (_what, inRun) => {
+    ["in a run", (command: SharedDalboFolder) => command.checkRunStarting(CHECK)],
+    ["by itself", () => null],
+  ])("is waited for ten minutes, and nobody is ended: %s", (_what, runOn) => {
     // Arrange
     const machine = machineInMemory();
-    const command = opened(machine, 9);
-    const run = inRun ? command.checkRunStarting(CHECK) : null;
+    const run = runOn(opened(machine, 9));
     const its = opened(machine, 1);
     its.suiteStarting(asks({ package: "site", run }));
     atEach(machine, every(20, 580), (done) => {

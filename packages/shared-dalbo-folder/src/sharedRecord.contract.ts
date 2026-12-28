@@ -36,7 +36,7 @@ export type Moment = Inferred<typeof momentSchema>;
 // distinct set: yes or no in a row, and not how a command ends
 const yesOrNoSchema = z.union([z.literal(0), z.literal(1)]);
 /** Short words in the record are never a closed set: a newer dalbo may have one more, which an older one has to read. */
-const SHORT_WORD = z.string().regex(/^[a-z0-9][a-z0-9:._-]*$/u);
+const SHORT_WORD = /^[a-z0-9][a-z0-9:._-]*$/u;
 
 /**
  * A row a check run: everything one command started, as one `pnpm check` with its many suites (devalbo, 2026-12-24: "database schema
@@ -46,9 +46,9 @@ const SHORT_WORD = z.string().regex(/^[a-z0-9][a-z0-9:._-]*$/u);
 export const checkRunSchema = z.strictObject({
   id: checkRunIdSchema,
   /** Who started it: `DALBO_CLANKER`, as `cl-ops1`. */
-  who: defaultBranded("WhoRuns", SHORT_WORD).schema().nullable(),
+  who: defaultBranded("WhoRuns", z.string().regex(SHORT_WORD)).schema().nullable(),
   /** What was typed: `check`, `check:all`, `quick`, `daily`, `stress`; `vitest` for a suite by itself. */
-  command: defaultBranded("CheckCommand", SHORT_WORD).schema(),
+  command: defaultBranded("CheckCommand", z.string().regex(SHORT_WORD)).schema(),
   /** What it's for, as whoever started it said: "the candidate of slice-043". */
   purpose: defaultBranded("CheckPurpose", z.string().regex(/^[^\n]{1,120}$/u))
     .schema()
@@ -81,9 +81,9 @@ export const suiteSchema = z.strictObject({
   id: suiteIdSchema,
   /** Its run's row, which stays till its last suite is gone. */
   run: checkRunIdSchema,
-  package: defaultBranded("SuitePackage", SHORT_WORD).schema(),
+  package: defaultBranded("SuitePackage", z.string().regex(SHORT_WORD)).schema(),
   /** The kind of test: `unit`, `scenarios`. */
-  tests: defaultBranded("SuiteTests", SHORT_WORD).schema(),
+  tests: defaultBranded("SuiteTests", z.string().regex(SHORT_WORD)).schema(),
   most: workersSchema,
   least: workersSchema,
   /** 1 where a person typed the number, so it's that many or none; and 1 for a run a person has open, to watch files or to step through a test, which ends when they say. */
@@ -107,7 +107,7 @@ export const suiteSchema = z.strictObject({
   progressAt: momentSchema.nullable(),
   /** Null till it ends. How: `finished`, `gone` where its process went without a word, `abandoned`, `refused` where it could never have had its least. The row stays, as history. */
   endedAt: momentSchema.nullable(),
-  ended: defaultBranded("SuiteEnded", SHORT_WORD).schema().nullable(),
+  ended: defaultBranded("SuiteEnded", z.string().regex(SHORT_WORD)).schema().nullable(),
 });
 export type Suite = Inferred<typeof suiteSchema>;
 
@@ -157,7 +157,7 @@ export const recordChangeSchema = z.strictObject({
 export type RecordChange = Inferred<typeof recordChangeSchema>;
 const usedSchema = counted("workers in use", z.number().int().nonnegative());
 export const changeSchema = recordChangeSchema.extend({
-  what: defaultBranded("RecordChanged", SHORT_WORD).schema(),
+  what: defaultBranded("RecordChanged", z.string().regex(SHORT_WORD)).schema(),
   /** Null for `made` alone. */
   run: checkRunIdSchema.nullable(),
   suite: suiteIdSchema.nullable(),
