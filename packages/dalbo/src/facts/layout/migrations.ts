@@ -1,3 +1,4 @@
+import { StoreUnwritable } from "dalbo-store-interface";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,7 +27,6 @@ import {
   openedSqlite,
   primary,
   sqliteLocked,
-  StoreUnwritable,
   type MigrationsFolder,
   type SqliteFile,
 } from "dalbo-store-sqlite";

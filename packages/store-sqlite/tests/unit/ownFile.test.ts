@@ -3,7 +3,7 @@ import { sqliteReason } from "../../src/reason.ts";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { TEN_SECONDS, factIdSchema, agentSchema, storeFolderSchema } from "dalbo-facts";
-import { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "../../src/unwritable.ts";
+import { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "dalbo-store-interface";
 import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
 import {
   DALBO_SQLITE,

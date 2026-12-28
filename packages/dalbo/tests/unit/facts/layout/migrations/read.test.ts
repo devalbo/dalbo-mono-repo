@@ -1,4 +1,5 @@
-import { StoreUnwritable, openedSqlite, DALBO_SQLITE, makeSqliteStore } from "dalbo-store-sqlite";
+import { StoreUnwritable } from "dalbo-store-interface";
+import { openedSqlite, DALBO_SQLITE, makeSqliteStore } from "dalbo-store-sqlite";
 import { NODE_TIMING, scratchFolder, snapshot, waitOf } from "dalbo-facts/shared-test";
 import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

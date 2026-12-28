@@ -17,7 +17,7 @@ import {
 } from "dalbo-facts";
 import type { HoldingSqliteTimed, OpenedSqlite } from "./given.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
-import { StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";
+import { StoreUnwritable, unwritablePathSchema } from "dalbo-store-interface";
 import type { SqliteFile } from "./sqliteStore.ts";
 
 /**

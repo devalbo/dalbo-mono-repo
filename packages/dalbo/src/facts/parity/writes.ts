@@ -20,7 +20,8 @@ import {
   type JsonWritten,
   JournalLeftError,
 } from "dalbo-store-json";
-import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
+import { isForEveryCommand } from "dalbo-store-interface";
+import type { SqliteStore } from "dalbo-store-sqlite";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /**

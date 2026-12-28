@@ -2,7 +2,7 @@ import type { Joined } from "#src/adapters/recordingPorts.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import { StoreLocked, type StoreLockedOf } from "dalbo-facts";
 import { StoreUnreadable } from "dalbo-store-json";
-import { isForEveryCommand } from "dalbo-store-sqlite";
+import { isForEveryCommand } from "dalbo-store-interface";
 import type { CommandError, CommandResult } from "#src/commands/result.ts";
 import { intoOf, NOTHING_JOINED } from "#src/commands/signing.ts";
 import type { Writer } from "#src/commands/storeAccess.ts";

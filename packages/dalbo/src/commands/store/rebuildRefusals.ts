@@ -1,5 +1,5 @@
 import type { StoreUnreadable } from "dalbo-store-json";
-import { isForEveryCommand } from "dalbo-store-sqlite";
+import { isForEveryCommand } from "dalbo-store-interface";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";

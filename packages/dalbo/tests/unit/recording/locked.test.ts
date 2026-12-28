@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
-import { StoreUnwritable, unwritablePathSchema } from "dalbo-store-sqlite";
+import { StoreUnwritable, unwritablePathSchema } from "dalbo-store-interface";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
 import { lockedBySomebody, waitOf } from "dalbo-facts/shared-test";

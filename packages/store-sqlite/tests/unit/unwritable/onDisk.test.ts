@@ -1,7 +1,7 @@
 import { chmodSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { folderOf, opened, whileReadOnly, write } from "./given.ts";
-import { StoreUnwritable } from "#src/unwritable.ts";
+import { StoreUnwritable } from "dalbo-store-interface";
 import { madeFile } from "#tests/helpers/madeFile.ts";
 import { migrationsUrlSchema } from "#src/openableSqlite.ts";
 import { pathToFileURL } from "node:url";

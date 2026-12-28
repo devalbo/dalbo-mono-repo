@@ -1,7 +1,7 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { heldBy, type LockWaitMs, type StoreLockedOf } from "dalbo-facts";
-import type { StoreUnwritable } from "dalbo-store-sqlite";
+import type { StoreUnwritable } from "dalbo-store-interface";
 import type { CommandError } from "#src/commands/result.ts";
 
 /** A wait in seconds, whatever its length, as slice-033's contract has it: `10 s`, `0.2 s`. */
