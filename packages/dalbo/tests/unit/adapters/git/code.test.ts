@@ -58,7 +58,9 @@ describe("Code in git: the repo", () => {
       "git rev-parse --show-toplevel failed (exit 128): fatal: not a repo",
     );
   });
+});
 
+describe("Code in git: what the repo holds", () => {
   it("says whether the working tree has changes", async () => {
     const status = "status --porcelain";
     expect(await scripted({ [status]: out(" M a.ts\n") }).code.hasUncommitted(HERE)).toBe(true);

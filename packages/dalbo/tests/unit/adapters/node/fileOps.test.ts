@@ -45,7 +45,9 @@ describe("Node's file operations, writing (Design 11)", () => {
     }
     expect(readFileSync(page, "utf8")).toBe("old\n");
   });
+});
 
+describe("Node's file operations, cutting and removing (Design 11)", () => {
   it("cuts a file back to its first bytes, counted as bytes", async () => {
     const at = placed();
     const log = at("a.jsonl");
@@ -86,7 +88,9 @@ describe("Node's file operations, reading and syncing (Design 11)", () => {
     await nodeFileOps.remove(journal);
     await expect(nodeFileOps.sync(journal)).resolves.toBeUndefined();
   });
+});
 
+describe("Node's file operations, what they can't do (Design 11)", () => {
   it("says what it can't do, other than a file not there", async () => {
     const at = placed();
     const locked = at("locked");

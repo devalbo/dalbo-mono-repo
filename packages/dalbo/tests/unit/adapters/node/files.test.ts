@@ -26,7 +26,9 @@ describe("nodeFiles", () => {
       join(folder, "nor"),
     );
   });
+});
 
+describe("nodeFiles, writing", () => {
   it("writes a file, making its folders", async () => {
     const folder = tempFolder("dalbo-files-");
     const file = path(join(folder, "made", "here", "b.md"));

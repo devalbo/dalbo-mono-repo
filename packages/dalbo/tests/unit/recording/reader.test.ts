@@ -150,7 +150,9 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
       `dalbo facts export -- "--relay=<withheld: a relay address>"`,
     );
   });
+});
 
+describe("a relay's value after a lone --relay, withheld (cl-rv1's review of slice-012b, 1)", () => {
   it("withholds the word after a lone --relay after -- in a command read (cl-albo1 msg 344)", () => {
     const reading = { named: 1, options: CMD.options.usage, read: true };
     const given = words(

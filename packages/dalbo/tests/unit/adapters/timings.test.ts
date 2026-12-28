@@ -70,7 +70,9 @@ describe("dalbo's own timings", () => {
     );
     expect(withCompileCache(NO_TIMINGS, compileCacheState("/cache")).report()).toBeNull();
   });
+});
 
+describe("dalbo's own timings, by store", () => {
   it("time each store's open, writes, lists and close apart, and pass the rest through", async () => {
     const timing = timingOn(stepping());
     const facts: Facts = timing.facts(fakeContext().ctx.facts);

@@ -54,7 +54,9 @@ describe("ask, over readline (choice 11)", () => {
   it("is refused when the input ends with no choice made", async () => {
     await expect(asked(["4"])).rejects.toThrow("no choice was made before the input ended");
   });
+});
 
+describe("ask for a text, and where there's a terminal (choice 11)", () => {
   it("takes any words typed as a text, trimmed, asking again for an empty line", async () => {
     const [input, output] = [new PassThrough(), new PassThrough()];
     const shown = shownOn(output);

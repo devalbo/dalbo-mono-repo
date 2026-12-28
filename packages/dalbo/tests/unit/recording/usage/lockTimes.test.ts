@@ -43,7 +43,9 @@ describe("a run's lock times, gathered", () => {
       { measureName: "sqlite-lock-refused", measuredValue: 1, measureUnit: "count" },
     ]);
   });
+});
 
+describe("a run's locks refused, counted", () => {
   it("counts each refusal, and is emptied by the asking, so the next run has its own", () => {
     const { times, take } = gatheredLockTimes();
     times.refused("folder");

@@ -38,7 +38,9 @@ describe("Code in git: starting a slice, by hand", () => {
     ]);
     expect(seen).toEqual([]);
   });
+});
 
+describe("Code in git: how the commands to start a slice are shown", () => {
   it("styles the commands as commands, and not the line that introduces them", async () => {
     const { code, printed } = scripted({}, (style, words) =>
       shownWords(`<${style}>${words}</${style}>`),

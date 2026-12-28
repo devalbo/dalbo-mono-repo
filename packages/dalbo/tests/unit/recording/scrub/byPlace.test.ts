@@ -64,7 +64,9 @@ describe("what a command not read keeps (A2)", () => {
       scrubbed(SLICES_UNREAD, "slices", "--owner=cl-vk7", "x", "y", "--", "--relay", wsAt("z")),
     ).toEqual(["slices", "--owner=cl-vk7", WITHHELD, "--", "--relay", RELAY]);
   });
+});
 
+describe("a key's armor in a command not read (A2)", () => {
   it("withholds a key's armor given as a dashed word, no option's name having a space", () => {
     const key = joined(
       "-",

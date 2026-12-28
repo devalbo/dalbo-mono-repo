@@ -46,7 +46,9 @@ describe("filesAt in git", () => {
     expect(await code.filesAt(HERE, AT, BOXES)).toEqual([]);
     expect(seen).toHaveLength(2);
   });
+});
 
+describe("filesAt in git, where it can't be read", () => {
   it("is COMMIT_UNKNOWN for a commit git doesn't have", async () => {
     const { code } = scripted({ [KNOWN]: out("", 1) });
     await expect(code.filesAt(HERE, AT, BOXES)).rejects.toBeInstanceOf(CommitUnknown);

@@ -50,7 +50,9 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
       "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (13 bytes)",
     ]);
   });
+});
 
+describe("factsOver, the JSON store, where the config names none (slice-003a3, chosen 9)", () => {
   it("refuses it where the judged config names no JSON store", async () => {
     const judged = judgedStoreOf(freshFolder(), { is: "current" }, configOf("parity"));
     await expect(realFacts().open(judged, JSON_CHOICE)).rejects.toThrow(

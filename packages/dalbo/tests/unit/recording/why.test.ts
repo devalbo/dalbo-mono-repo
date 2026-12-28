@@ -84,7 +84,9 @@ describe("--keep-output: what it printed, as a file of its own", () => {
     await cli(fake, "slice", "add", "--name", "two");
     expect(ranIn(fake).toSorted()).toEqual(["slice add", "slice add"]);
   });
+});
 
+describe("--keep-output: where the file is", () => {
   it("keeps outputs beside the store a test gives, or under DALBO_STORE_DIR", async () => {
     const printed = [shownWords("one"), shownWords("two")];
     const tested = fakeContext({ testStoreDir: "/work/space/store" });

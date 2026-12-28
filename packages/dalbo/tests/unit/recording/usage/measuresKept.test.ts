@@ -122,7 +122,9 @@ describe("where a run's measures go", () => {
       expect(factsIn(fake, store, "commandRan")).toHaveLength(2);
     }
   });
+});
 
+describe("where a read's measures go, and where one store has them", () => {
   it("wait with a read's run, and both go in together", async () => {
     const fake = waiting([3], {});
     await cli(fake, "slices");
@@ -163,7 +165,9 @@ describe("whose measures they are", () => {
     await cli(fake, "slices", "--author", "devalbo");
     expect(linesIn(fake)).toMatchObject([{ locks: null }]);
   });
+});
 
+describe("whose measures they are, and which are kept", () => {
   it("name the id their run is written with, its words changed by a newer scrubber (case 13)", async () => {
     const fake = waiting([5], {});
     await cli(fake, "slices", "--because", "first");

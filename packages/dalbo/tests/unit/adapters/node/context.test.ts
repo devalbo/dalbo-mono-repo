@@ -87,7 +87,9 @@ describe("nodeContext", () => {
     });
     expect(ctx.now()).toBe(Date.parse("2026-12-14T00:00:00.000Z"));
   });
+});
 
+describe("nodeContext, on stderr", () => {
   it("prints a refusal that comes with output to stderr (Design 21)", () => {
     const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     nodeContext({ HOME: "/home/me" }).printError(shownWords("dalbo: CODE: no"));

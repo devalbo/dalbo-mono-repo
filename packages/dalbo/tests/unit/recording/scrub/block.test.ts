@@ -32,7 +32,9 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
     expect(named).toBe('dalbo slices --because "token:<withheld: a named secret>"');
     expect(line(named)).toBe(named);
   });
+});
 
+describe("a block's lines that aren't dalbo's, or can't be read (Design 1, In a block)", () => {
   it("judges git, echo and cd by shape alone", () => {
     expect(line('git commit -m "--rely hunter2"')).toBe('git commit -m "--rely hunter2"');
     expect(line(joined("git commit -m p", "assword=x"))).toBe(
