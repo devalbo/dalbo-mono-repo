@@ -17,10 +17,11 @@ const codedSchema = z.looseObject({
 /** A file of ours, and its line, in a checkout or a build. */
 const PLACE = /(?:packages\/[a-z-]+|dist)\/(?:[\w.-]+\/)*[\w.-]+\.[jt]s:\d+/u;
 
-/** The calls it went through, the nearest first: after what it said, which its stack begins with. */
+/** The calls it went through, the nearest first: after what it said, which its stack begins with. None where it isn't there, its message changed since, as what's left of the old one could be read as calls. */
 const placesIn = ({ stack, message }: Error): Unknown["where"] => {
   const whole = stack ?? "";
-  const calls = whole.slice(whole.indexOf(message) + message.length).split("\n");
+  const at = whole.indexOf(message);
+  const calls = at === -1 ? [] : whole.slice(at + message.length).split("\n");
   return calls
     .filter((line) => /^\s+at /u.test(line) && !line.includes("node_modules"))
     .flatMap((line) => PLACE.exec(line)?.[0] ?? [])
