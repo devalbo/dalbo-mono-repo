@@ -34,7 +34,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   **Shown:** each file's finds listed again at `ad402e81`. Left, all by Design 2: eight files that import from more than ten places (`layout/backup`, `bringUp`, `make`, `migrateHeld`, `migrating/readOld`, `rebuild/onTheTree`, `sets/rowsCompared` and `v1`), since fewer would need a helper designed to gather what they open; and five methods in `rebuild/vfs.d.ts`, which `StoppingProvider` overrides, so they can't be said as properties.
 
 - [x] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out. **Shown:** from `e55c3d9f` to `ad402e81`, 36 files and 228 tests, 0 not the same; with one expected value changed in `export/zip.test.ts`, it names that test and fails. The section's tests are 256 before and after, by the same titles, 35 of them under another heading (below), and 329 pass as they did, cases counted.
-- [x] No count of any list has risen, and none is loosened. **Shown:** at `ad402e81`, each row that changed since `f97b6809` is lower, and with slice-033c in, none is above `main`'s or slice-033c's; 17 files' rows are off `naked-types.approved.json`, and `unicorn/error-message` has come to none, so it's an error now, named in `atNone.ts`.
+- [x] No count of any list has risen, and none is loosened. **Shown:** at `ad402e81`, each row that changed since `f97b6809` is lower, and with slice-033c in, none is above `main`'s or slice-033c's; 18 files' rows are off `naked-types.approved.json`, and `unicorn/error-message` has come to none, so it's an error now, named in `atNone.ts`.
 
 ## Design and contracts
 
@@ -55,7 +55,7 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ### What it changes, and what that reaches
 
-- **Adds:** nothing. **Reworks:** tests and their own helpers, never `src/`: one that needs `src/` changed is left and named. **Takes out:** 17 files' rows of plain types; rows of the other two lists are lowered.
+- **Adds:** nothing. **Reworks:** tests and their own helpers, never `src/`: one that needs `src/` changed is left and named. **Takes out:** 18 files' rows of plain types; rows of the other two lists are lowered.
 - **Crosses:** slice-023c1, whose builder comes to dalbo's tests later and takes `main` with this in it; slice-051, which changes import lines alone.
 - **The guide's pages, and their words:** none; `style-guide.md` says it already.
 
@@ -79,12 +79,13 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 
 ## Verification record
 
-| Step                        | Commit     | Verified by         | Came back                                                                                                                                                                                                                                                                                          |
-| --------------------------- | ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1                           | `e55c3d9f` | cl-rp1, its builder | the 329 tests of `facts/` passed; a group split off without its time limit failed first, and a title my rename had changed was found by comparing titles                                                                                                                                           |
-| 2                           | `ad402e81` | cl-rp1, its builder | `pnpm check` failed on two timeouts, `rebuild/timings.test.ts` and the clean-up after `limits`' `fences.test.ts`; everything else passed. cl-vk7's programs were writing to the disk on purpose at the time (cl-vk7/679), and the first failed in cl-ops1's candidate too, which hasn't this slice |
-| slice-033c merged in        | `02ac884f` | cl-rp1, its builder | `limits`' 436 and `dalbo`'s 2,429 unit tests passed, those two among them                                                                                                                                                                                                                          |
-| slice-033c's last commit in | `5506766c` | cl-rp1, its builder | `pnpm check` passed                                                                                                                                                                                                                                                                                |
+| Step                                | Commit     | Verified by         | Came back                                                                                                                                                                                                                                                                                          |
+| ----------------------------------- | ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                                   | `e55c3d9f` | cl-rp1, its builder | the 329 tests of `facts/` passed; a group split off without its time limit failed first, and a title my rename had changed was found by comparing titles                                                                                                                                           |
+| 2                                   | `ad402e81` | cl-rp1, its builder | `pnpm check` failed on two timeouts, `rebuild/timings.test.ts` and the clean-up after `limits`' `fences.test.ts`; everything else passed. cl-vk7's programs were writing to the disk on purpose at the time (cl-vk7/679), and the first failed in cl-ops1's candidate too, which hasn't this slice |
+| slice-033c merged in                | `02ac884f` | cl-rp1, its builder | `limits`' 436 and `dalbo`'s 2,429 unit tests passed, those two among them                                                                                                                                                                                                                          |
+| slice-033c's last commit in         | `5506766c` | cl-rp1, its builder | `pnpm check` passed                                                                                                                                                                                                                                                                                |
+| `main` merged in, and cl-vk7's find | `0480249f` | cl-rp1, its builder | `pnpm check` passed                                                                                                                                                                                                                                                                                |
 
 ## What went differently from the plan, and why
 
@@ -96,6 +97,7 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **35 tests are under another heading,** nearly all from splitting a group, so `tests:kept` will call them gone and added.
 - **Checks made stricter where the line was rewritten:** `migrating/oldKinds` asks for exactly one label that's a nit; `layout/bringUp`, for the whole list of migrations, not its last; `export/manifest`, that what's refused names `"version"`; a refused row's reason in `migrating/jsonRewrite`, that the files are untouched where a line isn't JSON too. `toEqual` is `toStrictEqual` on most lines changed.
 - **Checks joined where a test had more than five:** each value that was checked still is.
+- **One helper that was edited still had two plain types,** `tests/helpers/invented.ts`, found by cl-vk7 (685#1). They're none now: how many migrations an older dalbo had is 4, 5 or 6, so `bringUp.test.ts` says 5 where it said its list's length.
 - **One file outside the section,** `packages/lint/src/lintCounts/atNone.ts`, one word, as `lint-counts` asks when a rule comes to none.
 
 ## Closeout
@@ -111,4 +113,5 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **2026-12-27 (UTC):** approved by devalbo, "yes".
 - **2026-12-27 (UTC):** to start before slice-055c is signed off, by devalbo, "yes".
 - **2026-12-27 (UTC):** started, and built by cl-rp1.
-- **Next:** reviewed, by whoever cl-ops1 names.
+- **2026-12-28 (UTC):** `main` merged in, with slice-033c on it; cl-vk7's find put right.
+- **Next:** cl-vk7's six planted faults left to run, then the candidate.
