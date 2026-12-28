@@ -98,7 +98,7 @@ export interface Here {
 /**
  * Which dalbo `pnpm dalbo` and the poll hook run. **Not switched on, the source of `thisFolder`, as before this slice, and nothing said.** Switched on: **the main checkout's build, in a worktree too** (devalbo, 2026-12-27: "i'd rather worktrees also run from the same
  * install"), by its own folder's path. With none, the main checkout's source and never the worktree's, `pnpm dalbo` saying so in one line on stderr with the command that
- * makes one, and the hook nothing. **With no main checkout found there is no flag to read, so it's nobody's,** and the source of `thisFolder` is run (cl-rp1/753#1).
+ * makes one, and the hook nothing. **With no main checkout there's no flag to read, so it's on for nobody** (cl-rp1/753#1).
  */
 export type WhichDalbo = (
   here: Here,
@@ -122,8 +122,18 @@ export const DEV_NAMED_BY = "DALBO_STORE_DIR";
 /** One line on stderr before anything else, so stdout is as the source prints it. */
 export type DevLine = (store: FilePath) => ShownWords;
 
-/** `pnpm dalbo:use`: `built`, `built --for <agent> …`, or `source`. It says who it's on for now. `built` with no build in use is refused, and changes nothing. */
-export type UseAsked = BuiltFor | { readonly is: "source" };
+/**
+ * `pnpm dalbo:use`: `built`, `source`, each `--for <agent> …` or for everyone; with no words, `tell`. **`built --for` adds to who's on, and `source --for` takes off.** Each says the build in use,
+ * its commit and who's on. `built` with no build in use is refused, and changes nothing.
+ */
+export type UseAsked =
+  | { readonly is: "tell" }
+  | { readonly is: "built" | "source"; readonly for: BuiltFor };
+/** Who's on after it; null for nobody, and the file is removed. **One taken off while it's on for everyone is refused, `undefined`:** who's left isn't known, so name who stays. */
+export type OnAfter = (
+  before: BuiltFor | null,
+  asked: Exclude<UseAsked, { readonly is: "tell" }>,
+) => BuiltFor | null | undefined;
 
 /** The bins chosen so. `commitMsg` and `scrubCheck` aren't: each is run by path, on the source it checks. */
 export const CHOSEN_BINS: readonly ["dalbo", "pollHook"] = ["dalbo", "pollHook"];
@@ -198,7 +208,7 @@ export type CameOf =
   | {
       readonly is: "not-used";
       readonly why: NotUsed | { readonly because: "none-before" | "none-before-runs" };
-      /** What everyone runs now: the source only where there was never a build here. */
+      /** What those it's switched on for run now: the source only where there was never a build here. */
       readonly now: "the one in use" | "the source";
     };
 export type SaidOf = (came: CameOf) => readonly ShownWords[];
