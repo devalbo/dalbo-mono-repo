@@ -41,7 +41,13 @@ This is one, a part of slice-033d. A builder, another for its tests, and a revie
    - **SQLite's own wait is made of the same turns:** `BEGIN IMMEDIATE` waits 200 ms, the note's looked at, and it's begun again till the 10 s are out. A `BEGIN` that's refused has started nothing.
    - **SQLite's wait is the connection's, so it's put back to the whole 10 s once the `BEGIN` is had or given up.** Else the next statement would be refused in 200 ms (cl-rv1/800, tried).
    - A migration's wait isn't async, and looks once, as it's refused.
-3. **What `STORE_LOCKED` says:** "cl-rp1's `sliks tx`, for all of it"; "at least 7 dalbos, none for more than 1.4 s, the longest cl-rp1's `sliks tx`"; "a dalbo run by nobody named, its `usage`"; and "a dalbo that left no note", as one on older code leaves none.
+3. **What `STORE_LOCKED` says,** on a line of its own begun `who had it:`. A hold is looked at every 200 ms, so each is longer than it was seen, and the words say so (cl-rv1/812):
+   - "cl-rp1's `sliks tx`, for all of it", or "for at least 6.2 s";
+   - "cl-rp1's `sliks tx`, at least 3 times, none seen for more than 1.4 s";
+   - "at least 7 dalbos, none seen for more than 1.4 s, the longest cl-rp1's `sliks tx`";
+   - "a dalbo run by nobody named, its `usage`";
+   - "a dalbo that left no note", as one on older code leaves none;
+   - **"cl-rp1's `sliks tx`, by the folder's lock, or a dalbo that left no note",** where one waits for SQLite's and found only the folder's note. Its holder mostly has both, but may be waiting for SQLite's too, so it isn't said for certain (cl-rp1/767).
 4. **A note that can't be written or read changes nothing:** the command goes on.
 5. **Nothing's added to a store,** so an older dalbo and a newer one share it as they do.
 6. **Node's part, the notes' files, is in an adapter.**
@@ -61,7 +67,7 @@ This is one, a part of slice-033d. A builder, another for its tests, and a revie
 ## Validation
 
 - **On each kind of store:** one long hold; several short; two holds by one process; a holder with no clanker.
-- **Two locks and two holders:** each wait names who had the one waited for. One that waits for SQLite's alone, while another has both, names it. One that holds the folder's as it waits for SQLite's never names itself.
+- **Two locks and two holders:** each wait names who had the one waited for. One that waits for SQLite's alone, while another has both, names it. One that holds the folder's as it waits for SQLite's never names itself. **And three:** one has the folder's and waits for SQLite's, which one with no note has; a third that waits for SQLite's too isn't told it's surely the first.
 - **No note:** a process that's gone; a note that can't be read; one that can't be written; a holder on older code. The command goes on, and the words say none was left.
 - **A statement after a `BEGIN` that waited, and after one that was refused,** has its 10 s.
 - **None of a command's words in a note.**
@@ -84,6 +90,7 @@ A hold and a whole command, before and after, by medians of ten.
 - **The notes are given by the folder they're in** (`HolderNaming.notesIn`), where the contract's first draft named one place for all: a store's folder isn't known until it's opened.
 - **`STORE_LOCKED` has a line of its own for it,** `who had it: …`, under the one there was, so what that says is unchanged but for the new line; the tests and the feature that hold its words were given it.
 - **No test was taken out, and none is weaker.**
+- **Where the longest of several holds was found by the folder's note,** its words end the same way as one's: ", by the folder's lock, or a dalbo that left no note". Of one alone no time is said, since how long it had the folder's isn't how long it had SQLite's.
 
 ## Closeout
 
@@ -95,5 +102,6 @@ A hold and a whole command, before and after, by medians of ten.
 
 - **2026-12-28 (UTC):** cut out of slice-033d's third version.
 - **2026-12-28 (UTC):** approved by devalbo, "yes".
+- **2026-12-28 (UTC):** changed after the approval, for devalbo's yes (ask 157): Design 3's words, and `who` says which lock the note was beside.
 - **2026-12-28 (UTC):** started, and built by cl-rv1; its checks are cl-vk7's.
 - **Next:** its tests' results, then handed to cl-vk7 and cl-rp1.

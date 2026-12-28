@@ -22,6 +22,12 @@ const whose = ({ clanker, command }: Holder): ShownWords =>
       : `${clanker}'s \`${command}\``,
   );
 
+/**
+ * Said after one that was found by the folder's note, waiting for SQLite's: it mostly has both, but may be waiting for SQLite's as
+ * well, and then one that left no note has it.
+ */
+const BY_THE_FOLDERS = shownWords(`, by the folder's lock, or ${NO_NOTE}`);
+
 /** One hold: how much of the wait it was seen for, and nothing said of that where it was seen but once in a longer one. */
 const oneHold = ({ holder, seenForMs }: SeenHolding, waitedMs: DurationMs): ShownWords => {
   if (waitedMs - seenForMs <= LOOKS_EVERY_MS) return shownWords(`${whose(holder)}, for all of it`);
@@ -33,7 +39,7 @@ const oneHold = ({ holder, seenForMs }: SeenHolding, waitedMs: DurationMs): Show
 /** Several holds: by how many, or how many times by the one, and the longest. */
 const severalHolds = (seen: WaitSeen["seen"], longest: SeenHolding): ShownWords => {
   const processes = new Set(seen.map(({ holder }) => holder.process));
-  const most = `none for more than ${inSeconds(longest.seenForMs)}`;
+  const most = `none seen for more than ${inSeconds(longest.seenForMs)}`;
   return shownWords(
     processes.size === 1
       ? `${whose(longest.holder)}, at least ${String(seen.length)} times, ${most}`
@@ -41,8 +47,15 @@ const severalHolds = (seen: WaitSeen["seen"], longest: SeenHolding): ShownWords 
   );
 };
 
-export const heldBy: HeldBy = ({ seen, waitedMs }) => {
+export const heldBy: HeldBy = ({ lock, seen, waitedMs }) => {
   const [longest] = seen.toSorted((one, other) => other.seenForMs - one.seenForMs);
   if (longest === undefined) return NO_NOTE;
-  return seen.length === 1 ? oneHold(longest, waitedMs) : severalHolds(seen, longest);
+  const elsewhere = longest.beside !== lock;
+  if (seen.length > 1) {
+    return shownWords(`${severalHolds(seen, longest)}${elsewhere ? BY_THE_FOLDERS : ""}`);
+  }
+  // how long it had the folder's isn't how long it had this one
+  return elsewhere
+    ? shownWords(`${whose(longest.holder)}${BY_THE_FOLDERS}`)
+    : oneHold(longest, waitedMs);
 };

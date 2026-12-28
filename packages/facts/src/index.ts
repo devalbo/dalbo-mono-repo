@@ -162,6 +162,7 @@ export {
   type HolderNotes,
   holderSchema,
   LOOKS_EVERY_MS,
+  type NoteFound,
   type SeenHolding,
   seenHoldingSchema,
   type WaitSeen,

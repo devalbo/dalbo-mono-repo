@@ -24,6 +24,12 @@ export const holderSchema = z.strictObject({
 });
 export type Holder = Inferred<typeof holderSchema>;
 
+/** A note that was found, and the lock it was beside: `folder` for one who waits for SQLite's and found none there, so it's never said for certain (cl-rp1/767, cl-rv1/809). */
+export interface NoteFound {
+  readonly beside: HeldLock;
+  readonly holder: Holder;
+}
+
 /**
  * The notes, by a port. **`who` is null where nobody can be named:** no note, one that can't be read, or one whose process has gone. **For `sqlite`, where there's none beside its file, it's the folder's** (cl-rp1/764), but never
  * the asker's own, who may hold the folder's as it waits. None of the three ever throws.
@@ -31,7 +37,7 @@ export type Holder = Inferred<typeof holderSchema>;
 export interface HolderNotes {
   readonly had: (lock: HeldLock, holder: Holder) => Promise<void>;
   readonly letGo: (lock: HeldLock) => Promise<void>;
-  readonly who: (lock: HeldLock) => Promise<Holder | null>;
+  readonly who: (lock: HeldLock) => Promise<NoteFound | null>;
 }
 
 /**
@@ -40,8 +46,9 @@ export interface HolderNotes {
  */
 export const LOOKS_EVERY_MS = durationMsSchema.parse(200);
 
-/** One hold as a waiter saw it: whose, and from the first look that had it to the last. Two holds by one process are two, by `since`. */
+/** One hold as a waiter saw it: whose, beside which lock its note was, and from the first look that had it to the last. Two holds by one process are two, by `since`. */
 export const seenHoldingSchema = z.strictObject({
+  beside: heldLockSchema,
   holder: holderSchema,
   seenForMs: durationMsSchema,
 });
@@ -56,19 +63,20 @@ export const waitSeenSchema = z.strictObject({
 export type WaitSeen = Inferred<typeof waitSeenSchema>;
 
 /**
- * Who had it, for `STORE_LOCKED`'s own words, and never nothing:
+ * Who had it, for `STORE_LOCKED`'s own words, and never nothing. **A time is what was seen, and a hold is always longer than that,** as it's looked at every 200 ms (cl-rv1/812).
  *
- * - one: "cl-rp1's `sliks tx`, for all of it", or "for at least 6.2 s"
- * - several: "at least 7 dalbos, none for more than 1.4 s, the longest cl-rp1's `sliks tx`"
+ * - one hold: "cl-rp1's `sliks tx`, for all of it", or "for at least 6.2 s"; its name alone, where only one look was had
+ * - several, by one process: "cl-rp1's `sliks tx`, at least 3 times, none seen for more than 1.4 s"
+ * - several, by more than one: "at least 7 dalbos, none seen for more than 1.4 s, the longest cl-rp1's `sliks tx`"
  * - one with no clanker: "a dalbo run by nobody named, its `usage`"
+ * - found by the folder's note, waiting for SQLite's: "cl-rp1's `sliks tx`, by the folder's lock, or a dalbo that left no note". It mostly has both, and may only be waiting for SQLite's as well
  * - nobody seen: "a dalbo that left no note", as one from before this slice leaves none
  */
 export type HeldBy = (wait: WaitSeen) => Inferred<typeof shownWordsSchema>;
 
 /**
- * What each lock is given to say who has it, beside its clock and its times: a store folder's notes, and who this command is
- * as it takes a lock, `since` read then. By cl-rv1, for the two halves: `LockTiming` has it as `naming`, and `StoreLockedOf`
- * has the `WaitSeen` as `wait`.
+ * What each lock is given to say who has it, beside its clock and its times: a store folder's notes, and who this command is as it takes a lock, `since` read then. By cl-rv1, for the two halves: `LockTiming` has it as `naming`,
+ * and `StoreLockedOf` has the `WaitSeen` as `wait`.
  */
 export interface HolderNaming {
   readonly notesIn: (folder: StoreFolder) => HolderNotes;

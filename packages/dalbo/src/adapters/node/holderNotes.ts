@@ -8,6 +8,7 @@ import {
   type HolderNaming,
   holderSchema,
   lockFileOf,
+  type NoteFound,
   type StoreFolder,
 } from "dalbo-facts";
 import type { Processes } from "#src/adapters/ports.ts";
@@ -41,11 +42,11 @@ export type KnownProcesses = Pick<Processes, "pid" | "running">;
 export const nodeHolderNotes = ({ pid, running }: KnownProcesses): HolderNaming["notesIn"] => {
   const left = new Set<FilePath>();
   return (folder) => {
-    const there = async (lock: HeldLock): Promise<Holder | null> => {
+    const there = async (lock: HeldLock): Promise<NoteFound | null> => {
       const holder = await readNote(noteBeside(folder, lock));
       if (holder === null) return null;
       const runs = await running(holder.process);
-      return runs ? holder : null;
+      return runs ? { beside: lock, holder } : null;
     };
     return {
       had: async (lock, holder) => {
@@ -60,11 +61,11 @@ export const nodeHolderNotes = ({ pid, running }: KnownProcesses): HolderNaming[
         if (left.delete(note)) await rm(note, { force: true }).catch(nothing);
       },
       who: async (lock) => {
-        const holder = await there(lock);
-        if (holder !== null || lock !== "sqlite") return holder;
+        const found = await there(lock);
+        if (found !== null || lock !== "sqlite") return found;
         const round = await there("folder");
         // never its own: it may have the folder's as it waits for SQLite's
-        return round?.process === pid ? null : round;
+        return round?.holder.process === pid ? null : round;
       },
     };
   };

@@ -4,6 +4,7 @@ import {
   type Holder,
   type HolderNotes,
   LOOKS_EVERY_MS,
+  type NoteFound,
   type WaitSeen,
 } from "#src/stores/holder.contract.ts";
 import { msSince } from "#src/stores/lockWait.ts";
@@ -18,9 +19,8 @@ interface Which {
   readonly lock: HeldLock;
 }
 
-/** One hold, and when it was first seen and last. */
-interface Looked {
-  readonly holder: Holder;
+/** One hold, by the note that was found of it, and when it was first seen and last. */
+interface Looked extends NoteFound {
   readonly first: ReturnType<LockTiming["clock"]["now"]>;
   readonly last: ReturnType<LockTiming["clock"]["now"]>;
 }
@@ -46,10 +46,10 @@ export const watching = ({ clock, naming }: LockTiming, { folder, lock }: Which)
   const look: Watching["look"] = async () => {
     const now = clock.now();
     looked.push(now);
-    const holder = await notes.who(lock);
-    if (holder === null) return;
-    const key = keyOf(holder);
-    holds.set(key, { holder, first: holds.get(key)?.first ?? now, last: now });
+    const found = await notes.who(lock);
+    if (found === null) return;
+    const key = keyOf(found.holder);
+    holds.set(key, { ...found, first: holds.get(key)?.first ?? now, last: now });
   };
   return {
     look,
@@ -60,7 +60,8 @@ export const watching = ({ clock, naming }: LockTiming, { folder, lock }: Which)
     seen: (waitedMs) => ({
       lock,
       waitedMs,
-      seen: [...holds.values()].map(({ holder, first, last }) => ({
+      seen: [...holds.values()].map(({ beside, holder, first, last }) => ({
+        beside,
         holder,
         seenForMs: msSince({ now: () => last }, first),
       })),
@@ -93,9 +94,9 @@ export const namedOnce = async <R>(
   } catch (error) {
     if (!(error instanceof StoreLocked) || error.wait.seen.length > 0) throw error;
     const { folder, waitMs, wait } = error;
-    const holder = await naming.notesIn(folder).who(wait.lock);
-    if (holder === null) throw error;
+    const found = await naming.notesIn(folder).who(wait.lock);
+    if (found === null) throw error;
     const seenForMs = msSince({ now: () => 0 }, 0);
-    return notHad(folder, waitMs, { ...wait, seen: [{ holder, seenForMs }] });
+    return notHad(folder, waitMs, { ...wait, seen: [{ ...found, seenForMs }] });
   }
 };
