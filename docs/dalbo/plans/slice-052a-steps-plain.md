@@ -72,6 +72,7 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 | ten changed steps, their words spoiled in a scratch copy | `1501fec5` | cl-rp1              | 11 scenarios, each with one word changed, on the paired stores: all 11 failed                                                               |
 | three types more                                         | `238ec87f` | cl-rp1              | the static checks, 113 scenarios and 4 tests that they reach passed; its whole check is the next row                                        |
 | the whole of it                                          | `a16fbe72` | cl-rp1              | `pnpm check` passed, whole, exit 0: 847 scenarios, 2,357 skipped; 295 integration tests; dalbo's 2,553 unit tests                           |
+| the five files cl-rv1 sent back                          | `1c51bec9` | cl-rp1              | `pnpm check` passed, whole, exit 0; before it, by themselves, the 26 integration tests and 85 scenarios that reach them                     |
 
 ## What went differently from the plan, and why
 
