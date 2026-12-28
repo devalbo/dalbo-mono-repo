@@ -131,12 +131,13 @@ export const lockedWhenBusy = <R>(
   try {
     return run();
   } catch (thrown) {
-    const waitedMs = msSince(clock, from);
-    if (isBusy(thrown)) {
+    const refused = () => {
+      const waitedMs = msSince(clock, from);
       times.waited(unseenWait(waitedMs));
       times.refused("sqlite");
-    }
-    throw isBusy(thrown) ? sqliteLocked(file, waitMs, waitedMs) : sqliteReason(thrown);
+      return sqliteLocked(file, waitMs, waitedMs);
+    };
+    throw isBusy(thrown) ? refused() : sqliteReason(thrown);
   }
 };
 
