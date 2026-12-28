@@ -705,6 +705,8 @@ From the repo's root: `pnpm dalbo <command>`.
   holds of each, added up (slice-033a), and the whole, in milliseconds. The stores and
   processes are wrapped where they come in (`src/adapters/timings/`), so no command changes.
   Last, `compile cache: on`, or `off` (slice-031c).
+  With `DALBO_TIMINGS=holds` it says each hold of a lock by itself too, by its steps, and the load (slice-033d): what a
+  stress try over its gate prints of each command.
 - **A start doesn't work out again what hasn't changed** (slice-031c): each bin turns Node's compile cache on before it
   loads anything else, in `node_modules/.cache/dalbo` in dalbo's own package, so each worktree has its own, git ignores
   it, and nobody sets a variable. Node keeps each file by its own text, so an edit is run as edited at the next command. Where it

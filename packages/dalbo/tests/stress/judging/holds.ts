@@ -8,8 +8,8 @@ import { fault, wrongWith } from "#tests/stress/judging/judged.ts";
  * pages' own lock is counted apart, by a name of its own: nobody waits for the store meanwhile (cl-rp1/703#7).
  */
 
-/** What a command is run with to say its holds, on stderr, once it's done. */
-export const TIMED = { DALBO_TIMINGS: "1" };
+/** What a command is run with to say its holds, each by its steps too, on stderr, once it's done. */
+export const TIMED = { DALBO_TIMINGS: "holds" };
 /** Its timings, from their first line to the end of the lines under it. */
 const TIMINGS = /^dalbo: timings, in ms, .*(?:\n {2}.*)*\n?/mu;
 /** A lock's holds, however many, in ms: the folder's, which is had around SQLite's where there's one; else SQLite's. */

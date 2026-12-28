@@ -214,7 +214,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     say,
     sayError,
     terminalAcross: widthWanted(process.stdout.isTTY, process.stdout.columns),
-    timings: timing.said,
+    timings: watched.said,
     ...watched.trouble,
     ask: askOver(process.stdin, process.stderr),
   };

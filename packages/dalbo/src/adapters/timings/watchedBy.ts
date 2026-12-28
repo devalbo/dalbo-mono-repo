@@ -10,6 +10,7 @@ import {
   type Moment,
   momentSchema,
 } from "#src/recording/trouble/trouble.contract.ts";
+import { type HoldsKept, keptSince } from "#src/recording/trouble/watch/gathering.ts";
 import type {
   ContextTrouble,
   Limits,
@@ -31,6 +32,7 @@ export interface WatchedBy {
   readonly times: LockTimes;
   readonly naming: HolderNaming;
   readonly trouble: ContextTrouble;
+  readonly seen: Pick<HoldsKept, "holds"> & Pick<TroublePorts, "computer">;
 }
 
 const limitsOf = (longest: Longest, ms: DurationMs | null): Limits => {
@@ -87,10 +89,11 @@ export const watchedBy = (
 ): WatchedBy => {
   const locks = locksTold({ moment, now: () => Date.now() });
   const { process: pid, clanker } = naming.me();
+  const { since, holds } = keptSince(() => ({ ...locks.take(), steps: takeSteps() }));
   const trouble: TroublePorts = {
     moment,
     now: () => timeOf(Date.now()),
-    since: () => ({ ...locks.take(), steps: takeSteps() }),
+    since,
     waitingFrom: locks.waitingFrom,
     me: { process: pid, clanker },
     computer,
@@ -106,5 +109,6 @@ export const watchedBy = (
     times: locks.times,
     naming: namingTold(naming, locks),
     trouble: { troubleReports: nodeReports, ...(off ? {} : { trouble }) },
+    seen: { holds, computer },
   };
 };
