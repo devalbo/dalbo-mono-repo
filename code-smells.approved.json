@@ -43,13 +43,13 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "deep-import",
-      "most": 160
+      "most": 157
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "folder-reach",
-      "most": 240
+      "most": 238
     },
     {
       "package": "packages/dalbo",
@@ -73,13 +73,13 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "near-file-cap",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "parent-import",
-      "most": 408
+      "most": 404
     },
     {
       "package": "packages/dalbo",

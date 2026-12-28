@@ -53,6 +53,23 @@ describe("a message to two agents", () => {
   });
 });
 
+describe("nothing new for an agent", () => {
+  it("names the last message it saw itself, though another has seen one since", async () => {
+    // Arrange
+    const fake = await twoSent();
+    await cli(fake, "poll", "cl-vk7");
+    await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1", "--re", "cl-rv1/2");
+    await tx(fake, "three", "--to", "cl-rp1", "--author", "cl-rv1");
+    await cli(fake, "poll", "cl-rp1", "--author", "cl-rp1");
+
+    // Act
+    const again = await cli(fake, "poll", "cl-vk7");
+
+    // Assert
+    expect(again.printed.join("\n")).toContain("since cl-rv1/2");
+  });
+});
+
 describe("poll for an agent not the runner's", () => {
   it("is refused AGENT_NOT_YOU, nothing shown or marked", async () => {
     const fake = await twoSent();
