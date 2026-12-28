@@ -21,9 +21,9 @@ A word changed in any refusal of messages fails a scenario.
 
 ## Done when
 
-- [ ] **Each sentence messages can refuse with is in a scenario in full,** every line of it, as `main` prints it.
-- [ ] **No "…" stands for words of a refusal** of theirs. One that stands for a time, a row's id or a folder stays.
-- [ ] **Nothing else is changed:** no code, no test in TypeScript, and no scenario tries less than it did.
+- [x] **Each sentence messages can refuse with is in a scenario in full,** every line of it, as `main` prints it.
+- [x] **No "…" stands for words of a refusal** of theirs. One that stands for a time, a row's id or a folder stays.
+- [x] **Nothing else is changed:** no code, no test in TypeScript, and no scenario tries less than it did.
 
 ## Design and contracts
 
@@ -82,8 +82,19 @@ None: one scenario more.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                  | Commit                                     | Verified by                                                                                                                                               | Came back |
+| ------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| the scenarios filled in, and one more | `798a9fc5cb2b520d1a42d0e3bd04e3a84a58114c` | the builder: a word changed in each of the 47 lines messages refuse with, 29 first and 18 second, in copies of it: each caught, by a scenario named below |           |
+| every scenario still there            | `aef96746d6f61fe55239e1dfb050437c0e7cfacf` | the builder: `pnpm tests:list` beside `main`'s: one more, and three rows by a new id                                                                      |           |
+
+**Which scenario caught each,** by the words changed:
+
+- `sliks tx`: TX-04 no text, to its writer, `--asks` to nobody, a message not there, another's superseded; TX-04i a label not on the list, one not said at entry; TX-04b too long; TX-04f a command too long; TX-04g no file; TX-04h `nobody` beside another; TX-11c a slice, or a message, not there; TX-11d any other reference.
+- a box not imported: TX-07b, TX-07d, IMP-01, IMP-01b, IMP-01c, IMP-01f.
+- `label`: LABEL-06a a reason needed, one not taken, not an agent it's to; LABEL-06b no such message, a label not on the list, not a message; LABEL-04, 07, 07b and 07c responded already; LABEL-07d and 08b said already.
+- who it's for: POLL-02b, RX-05 and RX-05b; POLL-11 and 11b `DALBO_CLANKER`; RX-05d no author.
+- the lock not had: POLL-20, and POLL-20b of one message.
+- `sliks` and `status`: SLIKS-04d no `--to`; SLIKS-05c and STATUS-02e `nobody`.
 
 ## What went differently from the plan, and why
 
