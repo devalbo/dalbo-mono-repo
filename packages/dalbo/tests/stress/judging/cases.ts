@@ -73,8 +73,8 @@ export const stressCasesIn = (feature: FileText): readonly StressCase[] =>
 const ROW = /^\| *(?<id>STRESS-\S+) *\| *(?<tries>[^|]+?) *\| *(?<title>[^|]+?) *\|/gmu;
 
 export const stressRowsIn = (readme: FileText): readonly StressCase[] =>
-  [...readme.matchAll(ROW)].map(({ groups = {} }) => {
-    const { tries = "" } = groups;
+  [...readme.matchAll(ROW)].map(({ groups }) => {
+    const { tries = "" } = groups ?? {};
     const said = /^\d+$/u.test(tries) ? Number(tries) : tries;
     return stressCaseSchema.parse({ ...groups, tries: said });
   });

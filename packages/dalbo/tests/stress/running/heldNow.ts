@@ -43,7 +43,7 @@ const inSqlite = (store: FilePath): Promise<readonly Row[]> =>
 const inEvolu = async (store: FilePath): Promise<readonly Row[]> => {
   const folder = join(store, STORE_FILES.evolu);
   const authors = existsSync(join(folder, "authors")) ? readdirSync(join(folder, "authors")) : [];
-  const rows = new Map<string, Row>();
+  const rows = new Map<Row["id"], Row>();
   for (const secret of authors) {
     const author = agentSchema.parse(secret.replace(/\.secret$/u, ""));
     const reader = await openEvoluReader(DALBO_EVOLU, {

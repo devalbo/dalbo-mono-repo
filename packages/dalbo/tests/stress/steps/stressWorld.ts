@@ -5,7 +5,7 @@ import { type FilePath, filePathSchema } from "dalbo-facts";
 import { firstSeed, tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
 import { z } from "zod";
-import { envValueSchema, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
+import { envValueSchema, type ToolArg, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { freshWorkspace, NO_RELAY, storeOf } from "#tests/helpers/realDalbo.ts";
 import { bounded } from "#tests/stress/running/bounded.ts";
@@ -30,7 +30,7 @@ import {
   settingIn,
 } from "#tests/stress/judging/setting.ts";
 import type { LongestLocks } from "#tests/stress/judging/rowsKept.ts";
-import { holding } from "#tests/stress/running/gate.ts";
+import { gatePortSchema, holding } from "#tests/stress/running/gate.ts";
 import { relayStarted } from "#tests/stress/running/relayed.ts";
 
 /** A stress case: the store every try starts from, a copy each, and its row once they're made (slice-031e). */
@@ -59,9 +59,11 @@ export interface OneTry {
   readonly mostTogether: () => Count;
 }
 
+const argsOf = (args: Typed): readonly ToolArg[] => args.map((arg) => toolArgSchema.parse(arg));
+type Relay = Parameters<typeof bounded>[2];
 /** A command of the case's own beginning: it has to do what it says. */
-const done = async (...asked: Parameters<typeof bounded>): Promise<void> => {
-  const ran = await bounded(...asked);
+const done = async (folder: FilePath, args: Typed, relay: Relay): Promise<void> => {
+  const ran = await bounded(folder, argsOf(args), relay, {});
   if (ran.exit !== 0) throw new Error(`${ran.typed}: ${ran.stdout}${ran.stderr}`);
 };
 
@@ -127,7 +129,7 @@ export class StressCase extends QuickPickleWorld {
       most = Math.max(most, running);
       const ran = await bounded(
         folder,
-        args.map((arg) => toolArgSchema.parse(arg)),
+        argsOf(args),
         // `pages render` reads this store alone, and takes no relay.
         args[0] === "pages" ? null : (relay?.address ?? NO_RELAY),
         environmentSchema.parse(more ?? {}),
@@ -152,7 +154,7 @@ export class StressCase extends QuickPickleWorld {
   /** `use`, with as many places at the gate as it runs dalbos at once; more than the setting is refused. */
   private held<T>(needs: Count, use: () => Promise<T>): Promise<T> {
     enoughFor(needs, this.atOnce);
-    return holding(Number(process.env["DALBO_STRESS_GATE"]), needs, use);
+    return holding(gatePortSchema.parse(Number(process.env["DALBO_STRESS_GATE"])), needs, use);
   }
 
   /** Makes the case's tries, `needs` dalbos at once, and keeps its row, a failed one's too. */

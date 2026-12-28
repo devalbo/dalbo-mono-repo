@@ -112,23 +112,21 @@ export const judgeKept = ({
   readonly was: readonly Row[];
   readonly added: HeldRows;
   readonly asked: readonly Kept[];
-}): readonly TryFault[] => {
-  return [
-    ...(added.size === 0 || asked.length === 0
-      ? [fault("nothing-looked-at", "no store, or nothing asked to be kept")]
-      : []),
-    ...[...added].flatMap(([store, rows]) => {
-      const names = namesIn(was, rows);
-      const there = rows.flatMap((row) => wordsOf(row, names));
-      return [
-        ...asked.filter((one) => !there.includes(one)).map((one) => fault("lost", one, store)),
-        ...twice(there).map((one) => fault("kept-twice", one, store)),
-        ...there.filter((one) => !asked.includes(one)).map((one) => fault("not-sent", one, store)),
-      ];
-    }),
-    ...differing(added).map((kind) => fault("stores-differ", `their ${kind} rows`)),
-  ];
-};
+}): readonly TryFault[] => [
+  ...(added.size === 0 || asked.length === 0
+    ? [fault("nothing-looked-at", "no store, or nothing asked to be kept")]
+    : []),
+  ...[...added].flatMap(([store, rows]) => {
+    const names = namesIn(was, rows);
+    const there = rows.flatMap((row) => wordsOf(row, names));
+    return [
+      ...asked.filter((one) => !there.includes(one)).map((one) => fault("lost", one, store)),
+      ...twice(there).map((one) => fault("kept-twice", one, store)),
+      ...there.filter((one) => !asked.includes(one)).map((one) => fault("not-sent", one, store)),
+    ];
+  }),
+  ...differing(added).map((kind) => fault("stores-differ", `their ${kind} rows`)),
+];
 
 /** A relay that kept nothing had nothing synced with it, so the try was one with no relay. Null where the case has none. */
 export const judgeRelay = (kept: Count | null): readonly TryFault[] =>
