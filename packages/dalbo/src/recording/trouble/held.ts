@@ -63,18 +63,25 @@ interface FirstLook {
   readonly looked: () => void;
   readonly from: () => Moment | null;
   readonly over: () => void;
+  /** Given up with nobody seen: one look more is had at who has it, by `namedOnce`, and waits for nothing. */
+  readonly oneMore: () => void;
 }
 
 /** When a lock that's waited for was first looked at, till the wait's over. */
 const firstLook = (moment: ToldBy["moment"]): FirstLook => {
   const looks: Moment[] = [];
+  const more = new Set<"look">();
   return {
     looked: () => {
-      if (looks.length === 0) looks.push(moment());
+      if (!more.delete("look") && looks.length === 0) looks.push(moment());
     },
     from: () => looks.at(0) ?? null,
     over: () => {
       looks.splice(0);
+      more.clear();
+    },
+    oneMore: () => {
+      more.add("look");
     },
   };
 };
@@ -102,6 +109,8 @@ export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
         since.delete(lock);
       },
       refused: (lock) => {
+        const last = waits.findLast(({ wait }) => wait.lock === lock);
+        if (last?.wait.seen.length === 0) waiting.oneMore();
         waits.splice(0, waits.length, ...givenUp(waits, lock));
       },
     },

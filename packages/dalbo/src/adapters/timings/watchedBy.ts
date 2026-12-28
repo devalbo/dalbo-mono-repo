@@ -54,11 +54,15 @@ const after: TroublePorts["after"] = (ms, run) => {
   };
 };
 
-/** On stderr as the process ends, so after whatever it was that went wrong. */
+const LAST_WORDS: Parameters<TroublePorts["sayLast"]>[0][] = [];
+const saidAsItEnds = (): void => {
+  for (const words of LAST_WORDS.splice(0)) process.stderr.write(`${words}\n`);
+};
+
+/** On stderr as the process ends, so after whatever it was that went wrong. One listener for them all: Node warns of an eleventh, and a `dalbo cmd` may have that many lines in trouble. */
 const sayLast: TroublePorts["sayLast"] = (words) => {
-  process.once("exit", () => {
-    process.stderr.write(`${words}\n`);
-  });
+  if (LAST_WORDS.length === 0) process.once("exit", saidAsItEnds);
+  LAST_WORDS.push(words);
 };
 
 const moment = (): Moment => momentSchema.parse(performance.now());

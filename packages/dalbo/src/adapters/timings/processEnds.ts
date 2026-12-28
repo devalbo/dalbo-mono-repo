@@ -30,7 +30,16 @@ export const drained: TroublePorts["drained"] = (told) => {
 
 export const crashed: TroublePorts["crashed"] = (told) => among(CRASHED, told);
 
-/** Something was thrown outside any call: the command that was running tells of it, before the process is ended. */
+/** Each thrown so that's being told of. */
+const TELLING = new Set<Promise<void>>();
+
+/**
+ * Something was thrown outside any call: the command that was running tells of it, before the process is ended. A second one, as from Evolu's worker, waits
+ * for the first's report too, or it would end the process with that half written.
+ */
 export const crashing = async (error: Error): Promise<void> => {
-  await [...CRASHED].at(-1)?.(error);
+  const telling = [...CRASHED].at(-1)?.(error) ?? Promise.resolve();
+  TELLING.add(telling);
+  await Promise.all(TELLING);
+  TELLING.delete(telling);
 };
