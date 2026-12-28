@@ -27,19 +27,20 @@ export interface Stopped {
   readonly by: Rewriter;
 }
 
-/** The row a `migrated` label is about; null for any other row. */
-const migratedOf = ({ type, fields: { label, aboutId } }: KindAndFields): FactId | null =>
-  type === "rowLabelled" && label === MIGRATED
-    ? (factIdSchema.safeParse(aboutId).data ?? null)
-    : null;
+/** Whether a row is a `migrated` label of one of `ids`. */
+const isLabelOf = (
+  ids: ReadonlySet<FactId>,
+  { type, fields: { label, aboutId } }: KindAndFields,
+): boolean => {
+  const about = factIdSchema.safeParse(aboutId);
+  return type === "rowLabelled" && label === MIGRATED && about.success && ids.has(about.data);
+};
 
 /** Whether every row the file has came from the backup: held in it, made by the rewrite, or a `migrated` label of one it made, whoever signed it. */
 const isFrom = (file: readonly OldRow[], backup: readonly OldRow[], made: Rewrite): boolean => {
-  const madeIds = new Set<FactId | null>(made.written.map(({ id }) => id));
+  const madeIds = new Set(made.written.map(({ id }) => id));
   const ids = new Set(backup.map(({ id }) => id));
-  return file.every(
-    (row) => ids.has(row.id) || madeIds.has(row.id) || madeIds.has(migratedOf(row)),
-  );
+  return file.every((row) => ids.has(row.id) || madeIds.has(row.id) || isLabelOf(madeIds, row));
 };
 
 /** What a stopped run's rewrite has left to write: a row the file has isn't written again, nor labelled again by whoever finishes it. */
@@ -47,12 +48,11 @@ export const leftOf = (
   { gone, written }: Rewrite,
   file: readonly OldRow[],
 ): Pick<Rewrite, "gone" | "written"> => {
-  const held = new Set<FactId | null>(file.map(({ id }) => id));
+  const held = new Set(file.map(({ id }) => id));
   return {
     gone: gone.filter((id) => held.has(id)),
     written: written.filter(
-      ({ id, fact: { type, ...fields } }) =>
-        !held.has(id) && !held.has(migratedOf({ type, fields })),
+      ({ id, fact: { type, ...fields } }) => !held.has(id) && !isLabelOf(held, { type, fields }),
     ),
   };
 };

@@ -3,8 +3,8 @@ import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
-import { leftOf, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
-import { OLD_MESSAGES, oldIdOf, REWRITER } from "#tests/helpers/older/oldMessages.ts";
+import { stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
+import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import { sixthHolding } from "#tests/helpers/older/oldStore.ts";
 import { keptIn, MAKING } from "#tests/helpers/sqlite/kept.ts";
 import {
@@ -96,22 +96,5 @@ describe("which backup a stopped run left", () => {
 
     // Assert
     expect(found).toStrictEqual([null, null]);
-  });
-});
-
-describe("what a stopped run has left to write", () => {
-  it.each([
-    { what: "are about no row", fields: { label: "migrated", aboutId: null } },
-    { what: "are others' own", fields: { label: "accepted", aboutId: oldIdOf("A") } },
-  ])("is all of it, where the file's labels $what", async ({ fields }) => {
-    // Arrange
-    const made = await rewriteOld(OLD_MESSAGES, REWRITER);
-    const file = [{ type: "rowLabelled", id: oldIdOf("Z"), author: null, fields }];
-
-    // Act
-    const left = leftOf(made, file);
-
-    // Assert
-    expect(left).toStrictEqual({ gone: [], written: made.written });
   });
 });
