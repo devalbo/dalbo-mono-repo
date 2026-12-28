@@ -29,14 +29,15 @@ export const untimed = (ran: Ran): TimedRun => {
   const [timings] = TIMINGS.exec(ran.stderr) ?? [];
   if (timings === undefined) return { ran, heldMs: null };
   const held = FOLDER_HELD.exec(timings) ?? SQLITE_HELD.exec(timings);
+  const { ms = 0 } = held?.groups ?? {};
   return {
     ran: ranSchema.parse({ ...ran, stderr: ran.stderr.replace(timings, "") }),
-    heldMs: heldSchema.parse(Number(held?.groups?.["ms"] ?? 0)),
+    heldMs: heldSchema.parse(Number(ms)),
   };
 };
 
 /** Ten one after another have to fit in the 10 s each waits, with some to spare. */
-const MOST_MS = 8000;
+const MOST_MS = heldSchema.parse(8000);
 export const judgeHolds = (runs: readonly TimedRun[]): readonly TryFault[] => {
   const held = runs.flatMap(({ heldMs }) => (heldMs === null ? [] : [heldMs]));
   if (held.length < runs.length)

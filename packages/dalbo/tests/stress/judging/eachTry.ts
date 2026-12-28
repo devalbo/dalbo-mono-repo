@@ -75,6 +75,12 @@ const faultsOf = ({ seed, faults }: Failure): ShownWords =>
       .join(""),
   );
 
+/** How a command ended, as a failed case prints it. */
+const endOf = ({ exit, pastItsBound }: Ran): ShownWords => {
+  if (pastItsBound) return shownWords("killed at its bound");
+  return shownWords(exit === null ? "ended by a signal" : `exit ${exit}`);
+};
+
 /** What a failed case prints: the first try that failed, whole; what was wrong with each other; and the line that runs the first again. */
 export const saidOf = (
   id: StressRow["case"],
@@ -87,10 +93,7 @@ export const saidOf = (
   const faults = first.faults.map(
     ({ is, store, what }) => `  ${is}${store === null ? "" : ` in ${store}`}: ${what}\n`,
   );
-  const ran = first.ran.map(
-    ({ typed, exit, pastItsBound, stdout, stderr }) =>
-      `  ${typed}: ${pastItsBound ? "killed at its bound" : exit === null ? "ended by a signal" : `exit ${exit}`}\n${indented({ stdout, stderr })}`,
-  );
+  const ran = first.ran.map((one) => `  ${one.typed}: ${endOf(one)}\n${indented(one)}`);
   return shownWords(`${id} on ${set}: ${failures.length} of ${tries} tries failed, the first at seed ${first.seed}
 ${faults.join("")}${ran.join("")}${others.map((each) => faultsOf(each)).join("")}  again: DALBO_SEED=${first.seed} pnpm stress --tagsFilter test-id:${id} --project ${project}`);
 };

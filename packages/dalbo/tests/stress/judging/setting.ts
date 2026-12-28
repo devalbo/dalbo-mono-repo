@@ -21,9 +21,11 @@ const fileSchema = z.strictObject({
   dalbosAtOnce: dalbosAtOnceSchema,
   fullStore: fullStoreSchema.optional(),
 });
-const typedSchema = z
-  .string()
-  .regex(/^[1-9]\d*$/u, "a whole number, in digits")
+const typedSchema = defaultBranded(
+  "TypedAtOnce",
+  z.string().regex(/^[1-9]\d*$/u, "a whole number, in digits"),
+)
+  .schema()
   .transform(Number)
   .pipe(dalbosAtOnceSchema);
 

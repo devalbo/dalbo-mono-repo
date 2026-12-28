@@ -143,14 +143,17 @@ export interface LongestLocks {
   readonly longestHoldMs: LockMs | null;
 }
 
+/** The longest there were, and what was wrong with what said so. */
+interface LocksRead {
+  readonly longest: LongestLocks;
+  readonly faults: readonly TryFault[];
+}
+
 /**
  * The longest any lock was waited for and held, `before` counted in, from what `usage --locks` printed. It's the first
  * command after the others, so where the stores differ it's the one refused; and a line read nowhere is a fault, not 0 ms.
  */
-export const locksRead = (
-  usage: Ran,
-  before: LongestLocks,
-): { readonly longest: LongestLocks; readonly faults: readonly TryFault[] } => {
+export const locksRead = (usage: Ran, before: LongestLocks): LocksRead => {
   const ended = wrongWith(usage);
   if (ended !== null) return { longest: before, faults: [ended] };
   const lines = [...usage.stdout.matchAll(LOCK_LINE)];
