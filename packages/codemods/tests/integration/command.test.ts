@@ -12,6 +12,9 @@ const FILES: Files = {
   [SRC]: `${TOP}expect([1]).not.toEqual([2]);\n`,
 };
 const TYPED = ["strict-equal", "--under", "packages/a"];
+const FUNCTIONS = ["--longest-function", "50,49"];
+const FILE_LENGTHS = ["--longest-file", "300,294"];
+const AWAITS = ["await-alone", "--under", "packages/a"];
 
 describe("pnpm codemod, typed without --write", () => {
   it(
@@ -55,6 +58,25 @@ describe("pnpm codemod, typed without --write", () => {
   );
 });
 
+describe("pnpm codemod await-alone, typed with how long is too long", () => {
+  it(
+    "takes the most and from how many it's told of, and says them first as they were typed",
+    async () => {
+      // Arrange
+      const workspace = await workspaceOf(FILES);
+
+      // Act
+      const ran = await typed(workspace, [...AWAITS, ...FUNCTIONS, ...FILE_LENGTHS]);
+
+      // Assert
+      expect([ran.exit, ran.err]).toStrictEqual(["0", ""]);
+      expect(firstLineOf(ran)).toContain("--longest-function 50,49");
+      expect(firstLineOf(ran)).toContain("--longest-file 300,294");
+    },
+    PROGRAM_LIMIT_MS,
+  );
+});
+
 describe("pnpm codemod, typed wrongly", () => {
   it.each([
     ["a codemod there isn't", ["no-such", "--under", "packages/a"], "no-such"],
@@ -62,6 +84,16 @@ describe("pnpm codemod, typed wrongly", () => {
     ["no folder", ["strict-equal"], "under"],
     ["an option there isn't", [...TYPED, "--wrote"], "--wrote"],
     ["a folder with no source", ["strict-equal", "--under", "packages/none"], "packages/none"],
+    ["await-alone without a function's lengths", [...AWAITS, ...FILE_LENGTHS], "longest-function"],
+    ["await-alone without a file's", [...AWAITS, ...FUNCTIONS], "longest-file"],
+    [
+      "a function's most alone",
+      [...AWAITS, "--longest-function", "50", ...FILE_LENGTHS],
+      "longest-function",
+    ],
+    ["a file's most alone", [...AWAITS, ...FUNCTIONS, "--longest-file", "300"], "longest-file"],
+    ["a function's lengths for another codemod", [...TYPED, ...FUNCTIONS], "longest-function"],
+    ["a file's lengths for another codemod", [...TYPED, ...FILE_LENGTHS], "longest-file"],
   ])(
     "ends with 2 for %s, says which on stderr, and nothing on stdout",
     async (_what, words, named) => {
