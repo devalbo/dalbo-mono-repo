@@ -67,7 +67,9 @@ const targetsOf = (block: Block) => {
 /** A git line run in `folder`: what it printed passed on, and its `commandRan`, by git's words. */
 const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath, run: InRun) => {
   const startedAt = ctx.now();
-  const output = await ctx.processes.run(
+  const { processes } = ctx;
+  const runs = processes.runAsTyped ?? processes.run;
+  const output = await runs(
     toolSchema.parse("git"),
     words.map((word) => toolArgSchema.parse(word)),
     folder,

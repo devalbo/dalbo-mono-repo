@@ -25,7 +25,7 @@ export interface Conditions {
 }
 
 /** dalbo's version where it can't say: the source under `TEST_DALBO_STORE_DIR` or in no checkout, or a build that doesn't know. */
-const NO_VERSION = "0".repeat(40);
+export const NO_VERSION = dalboVersionSchema.parse("0".repeat(40));
 
 /** What's kept of which dalbo ran: its commit alone (slice-045b, Design 12). */
 const commitKeptOf = (running: RunningDalbo): DalboVersion => {
@@ -33,6 +33,12 @@ const commitKeptOf = (running: RunningDalbo): DalboVersion => {
   return dalboVersionSchema.parse(
     running.kind === "source" ? (running.commit ?? NO_VERSION) : NO_VERSION,
   );
+};
+
+/** Which dalbo runs, as it's kept. */
+export const dalboVersionOf = async (ctx: Context): Promise<DalboVersion> => {
+  const running = await ctx.code.running(ctx.env.dalboFolder);
+  return commitKeptOf(running);
 };
 
 /** A machine no one has named (slice-013a, Asked 2, settled): `DALBO_MACHINE` unset. */
@@ -56,9 +62,9 @@ export const blobOf = async (
  * `unnamed`.
  */
 export const conditionsOf = async (ctx: Context, usage: Usage): Promise<Conditions> => {
-  const running = await ctx.code.running(ctx.env.dalboFolder);
+  const dalboVersion = await dalboVersionOf(ctx);
   return {
-    dalboVersion: commitKeptOf(running),
+    dalboVersion,
     catalogBlob: await blobOf("SHA-256", new TextEncoder().encode(usage)),
     machineName: machineNameSchema.parse((ctx.env.machine ?? UNNAMED).slice(0, 250)),
   };

@@ -69,6 +69,7 @@ export const timingOn = (clock: Clock): Timing => {
         steps.time(`${tool} ${args[0] ?? ""}`.trim(), () =>
           processes.run(tool, args, cwd, input, given),
         ),
+      runAsTyped: (tool, ...rest) => steps.time(tool, () => processes.run(tool, ...rest)),
     }),
   };
 };

@@ -246,5 +246,6 @@ export {
   type StoreWhere,
   storeWhereSchema,
 } from "./stores/storeWhere.ts";
+export { type RowAt, rowAt, RowRefusedError, rowRefusedIn } from "#src/basics/rowRefused.ts";
 export { StoreWriteError, whyOf } from "./stores/storeWriteError.ts";
 export { mostOf } from "#src/basics/textMost.ts";

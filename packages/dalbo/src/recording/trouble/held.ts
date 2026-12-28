@@ -1,4 +1,5 @@
 import type { DurationMs, HeldLock, Holder, LockTimes, WaitSeen } from "dalbo-facts";
+import { type ClockMs, timeOf } from "#src/recording/row.ts";
 import { holdOf, stepsOf, timeIn } from "./steps.ts";
 import {
   type Hold,
@@ -15,9 +16,10 @@ import {
  * is worked out from that, by the clock the steps are timed by.
  */
 
-/** A wait, and who was seen to have the lock meanwhile. */
+/** A wait, who was seen to have the lock meanwhile, and whether it was given up. */
 interface WaitOnce extends Stretch {
   readonly wait: WaitSeen;
+  readonly refused: boolean;
 }
 
 /** A hold, and when it began for people, as its note says, by which a waiter's report is found. */
@@ -36,6 +38,10 @@ export interface LocksTold {
   readonly times: LockTimes;
   /** A lock had, as its note's left: whose `since` the hold has. */
   readonly had: (lock: HeldLock, holder: Pick<Holder, "since">) => void;
+  /** Who has a lock looked at, as one that waits for it does. */
+  readonly looked: () => void;
+  /** Since when a lock has been waited for that isn't had yet, by the first look at who has it; null where none is. */
+  readonly waitingFrom: () => Moment | null;
   /** What's come since this was last asked. */
   readonly take: () => LocksDone;
 }
@@ -43,34 +49,67 @@ export interface LocksTold {
 /** What the locks are told by: the steps' own clock, and the time for people. */
 interface ToldBy {
   readonly moment: () => Moment;
-  readonly now: () => HoldDone["since"];
+  readonly now: () => ClockMs;
 }
+
+/** The last wait for `lock`, told just before, marked as given up. */
+const givenUp = (waits: readonly WaitOnce[], lock: HeldLock): readonly WaitOnce[] => {
+  const last = waits.findLastIndex(({ wait }) => wait.lock === lock);
+  return waits.map((each, at) => (at === last ? { ...each, refused: true } : each));
+};
+
+/** A wait's first look at who has the lock. */
+interface FirstLook {
+  readonly looked: () => void;
+  readonly from: () => Moment | null;
+  readonly over: () => void;
+}
+
+/** When a lock that's waited for was first looked at, till the wait's over. */
+const firstLook = (moment: ToldBy["moment"]): FirstLook => {
+  const looks: Moment[] = [];
+  return {
+    looked: () => {
+      if (looks.length === 0) looks.push(moment());
+    },
+    from: () => looks.at(0) ?? null,
+    over: () => {
+      looks.splice(0);
+    },
+  };
+};
+
+/** What's ended at `to`, `ms` long. */
+const endedNow = (to: Moment, ms: DurationMs): Stretch => ({
+  from: momentSchema.parse(to - ms),
+  to,
+});
 
 export const locksTold = ({ moment, now }: ToldBy): LocksTold => {
   const waits: WaitOnce[] = [];
   const holds: HeldOnce[] = [];
   const since = new Map<HeldLock, HoldDone["since"]>();
-  /** What's just ended, `ms` long. */
-  const ended = (ms: DurationMs): Stretch => {
-    const to = moment();
-    return { from: momentSchema.parse(to - ms), to };
-  };
+  const waiting = firstLook(moment);
+  const ended = (ms: DurationMs): Stretch => endedNow(moment(), ms);
   return {
     times: {
       waited: (wait) => {
-        waits.push({ ...ended(wait.waitedMs), wait });
+        waiting.over();
+        waits.push({ ...ended(wait.waitedMs), wait, refused: false });
       },
       held: (lock, ms) => {
-        holds.push({ ...ended(ms), lock, since: since.get(lock) ?? now() });
+        holds.push({ ...ended(ms), lock, since: since.get(lock) ?? timeOf(now() - ms) });
         since.delete(lock);
       },
-      refused: () => {
-        // its wait is told, and the refusal says who had it
+      refused: (lock) => {
+        waits.splice(0, waits.length, ...givenUp(waits, lock));
       },
     },
     had: (lock, holder) => {
       since.set(lock, holder.since);
     },
+    looked: waiting.looked,
+    waitingFrom: waiting.from,
     take: () => ({ waits: waits.splice(0), holds: holds.splice(0) }),
   };
 };

@@ -2465,7 +2465,7 @@
       "rule": "unicorn/catch-error-name",
       "package": "packages/store-sqlite",
       "part": "src",
-      "most": 5
+      "most": 4
     },
     {
       "rule": "unicorn/catch-error-name",

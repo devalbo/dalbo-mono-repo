@@ -1,5 +1,6 @@
 import { type Message, message } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
+import type { RowAt } from "dalbo-facts";
 import { z } from "zod";
 
 /**
@@ -113,13 +114,19 @@ export interface CommandError {
    * command that goes on after its facts says what it didn't do.
    */
   readonly partly?: true;
+  /** The row a store's fault was over, where that's known: for a report, and never said here (slice-033d). */
+  readonly row?: RowAt;
   /** What a store's close threw after the refusal: said on stderr after it, never in its place (slice-033, C8). */
   readonly closeError?: ShownWords;
 }
 
-export type CommandResult<T> =
-  | { readonly success: true; readonly data: T }
-  | { readonly success: false; readonly error: CommandError };
+/** A command that couldn't do what was asked. */
+export interface Refused {
+  readonly success: false;
+  readonly error: CommandError;
+}
+
+export type CommandResult<T> = { readonly success: true; readonly data: T } | Refused;
 
 export const succeeded = <T>(data: T): CommandResult<T> => ({ success: true, data });
 

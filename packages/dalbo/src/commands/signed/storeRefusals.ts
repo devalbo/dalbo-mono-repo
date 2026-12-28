@@ -3,8 +3,15 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { JournalLeftError } from "dalbo-store-json";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
-import { StoreWriteError, whyOf, type HeldStore } from "dalbo-facts";
-import { type CommandResult, failed } from "#src/commands/result.ts";
+import {
+  type HeldStore,
+  type RowAt,
+  rowAt,
+  rowRefusedIn,
+  StoreWriteError,
+  whyOf,
+} from "dalbo-facts";
+import type { CommandError, CommandResult, Refused } from "#src/commands/result.ts";
 import type { Writer } from "#src/commands/storeAccess.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
@@ -52,18 +59,28 @@ const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): ShownWord
     ? suggested("facts copy", [], writer.asMe)
     : suggested("facts copy", [["author", author]]);
 
+/** A row as an error carries it, where it's known. */
+const over = (row: RowAt | null): Pick<CommandError, "row"> => (row === null ? {} : { row });
+
+/** The first the stores differ on. */
+const firstOf = ({ gaps: [gap] }: StoreParityError): Pick<CommandError, "row"> =>
+  over(gap === undefined ? null : rowAt({ ...gap.fact, type: gap.type }, gap.author));
+
 /**
  * The stores differ: each fact one holds and another doesn't, then what to do: copy them over,
  * each by whoever can (slice-002a2, Designs 1 and 5; cl-rv1's validation, 2026-12-11: the copy
  * once named only, so another author's gap sent the runner round in a circle).
  */
-export const parityRefusal = (error: StoreParityError, writer: Writer): CommandResult<never> =>
-  failed(
-    "STORE_PARITY",
-    error.gaps.some((gap) => gap.missingFrom === "neither")
+export const parityRefusal = (error: StoreParityError, writer: Writer): Refused => ({
+  success: false,
+  error: {
+    code: "STORE_PARITY",
+    message: error.gaps.some((gap) => gap.missingFrom === "neither")
       ? message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}a fact under two authors is a store gone wrong: start the stores again`
       : message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
-  );
+    ...firstOf(error),
+  },
+});
 
 /** What to do about a write other stores hold all the same, or may (slice-003a3, chosen 1). */
 const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): ShownWords =>
@@ -98,8 +115,12 @@ export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never
   }
   return error instanceof JournalLeftError
     ? partly(shownWords(`look for them before running it again: ${suggested("slices", [], asMe)}`))
-    : failed(
-        "STORE_WRITE_FAILED",
-        message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
-      );
+    : {
+        success: false,
+        error: {
+          code: "STORE_WRITE_FAILED",
+          message: message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
+          ...over(error instanceof Error ? rowRefusedIn(error) : null),
+        },
+      };
 };
