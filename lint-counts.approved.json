@@ -575,7 +575,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 53
+      "most": 52
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -929,7 +929,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 28
+      "most": 27
     },
     {
       "rule": "complexity/complexity",

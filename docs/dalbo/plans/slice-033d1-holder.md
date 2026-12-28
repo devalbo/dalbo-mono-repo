@@ -4,7 +4,7 @@ Branch `slice-033d1-holder`. Decided by devalbo.
 
 Affects: `packages/facts/src/stores/` (the locks), `packages/store-sqlite/src/`, the adapters; the stress cases
 
-**State: approved by devalbo,** 2026-12-28 (UTC), "yes" (ask 156), by cl-albo1, up to date with `main` at `b88865925e03b0319a24fc75af69b17600cd131b`, slice-033c in it. It's the first step of slice-033d's second version, which all four read, cut out to land by itself (cl-ops1/1005, cl-rv1/800), with what they sent back on it.
+**State: approved by devalbo,** 2026-12-28 (UTC), "yes" (ask 156), its changed words too, "yes" (ask 157), by cl-albo1, up to date with `main` at `b88865925e03b0319a24fc75af69b17600cd131b`, slice-033c in it. It's the first step of slice-033d's second version, which all four read, cut out to land by itself (cl-ops1/1005, cl-rv1/800), with what they sent back on it.
 
 ## Why this slice
 
@@ -95,6 +95,9 @@ A hold and a whole command, before and after, by medians of ten.
 - **`STORE_LOCKED` has a line of its own for it,** `who had it: …`, under the one there was, so what that says is unchanged but for the new line; the tests and the feature that hold its words were given it.
 - **No test was taken out, and none is weaker.**
 - **Where the longest of several holds was found by the folder's note,** its words end the same way as one's: ", by the folder's lock, or a dalbo that left no note". Of one alone no time is said, since how long it had the folder's isn't how long it had SQLite's.
+- **cl-albo1 agreed to both of those,** where the contract is silent (1857): no time for one found by the folder's note, and the same words for the longest of several.
+- **The times are rounded so that what's said is true** (cl-vk7/696): down for "at least", up for "none seen for more than". Rounded to the nearest, a hold of 6.27 s was said as "at least 6.3 s".
+- **Three listed files it edits had 18 plain types left** (cl-ops1/1032): `migrations.ts`, `make.ts` and `sqliteFile.ts` have none now, their rows off, and `sqliteFile.test.ts` with them. SQLite's result codes and what tells busy moved to `store-sqlite/src/reason.ts`. The same tests, none weaker.
 
 ## Closeout
 

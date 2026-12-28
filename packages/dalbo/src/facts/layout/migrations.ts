@@ -5,6 +5,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ReadMigrationsTimed } from "../../recording/usage/lockTimings.contract.ts";
 import {
+  type DurationMs,
+  type FilePath,
+  filePathSchema,
   type LockTiming,
   type LockWait,
   type LockWaitMs,
@@ -13,6 +16,7 @@ import {
   NEVER,
   StoreLocked,
   type Clock,
+  whyOf,
 } from "dalbo-facts";
 import {
   type MigrationsUrl,
@@ -27,7 +31,13 @@ import {
   type SqliteFile,
 } from "dalbo-store-sqlite";
 import { type Migration, migrationSchema } from "./config.ts";
-import { type StoreSeen, sqliteWordsSchema } from "./version.ts";
+import {
+  type FileStamp,
+  fileStampSchema,
+  type SqliteWords,
+  sqliteWordsSchema,
+  type StoreSeen,
+} from "./version.ts";
 
 /**
  * Migrations: this dalbo's, from its folder, and a store's, from its own list, read while changing
@@ -52,7 +62,7 @@ export const knownMigrations = (folder: MigrationsFolder): readonly Migration[] 
 /** A store's list, or why SQLite couldn't read its file: not a database, malformed, not let in. */
 export type ListRead = Exclude<StoreSeen["sqlite"], "absent">;
 
-const unreadable = (words: string): ListRead => ({ unreadable: sqliteWordsSchema.parse(words) });
+const unreadable = (words: SqliteWords): ListRead => ({ unreadable: words });
 
 /**
  * SQLite's busy, locked, read-only and can't-open: what a store being opened, closed or made gives a
@@ -62,21 +72,22 @@ const unreadable = (words: string): ListRead => ({ unreadable: sqliteWordsSchema
  */
 const MOMENTARY = new Set([5, 6, 8, 14]);
 
-/** A file's inode, size and time, to tell whether it moved while it was read; null when absent. */
-const stamp = (path: string): string | null => {
+/** The file's stamp; null when it's absent. */
+const stamp = (path: FilePath): FileStamp | null => {
   try {
     const at = statSync(path);
-    return `${String(at.ino)}:${String(at.size)}:${String(at.mtimeMs)}`;
+    return fileStampSchema.parse(`${String(at.ino)}:${String(at.size)}:${String(at.mtimeMs)}`);
   } catch {
     return null;
   }
 };
 
-const sizeOf = (path: string): number => {
+/** Whether the file has something in it: one that's absent has nothing. */
+const isFilled = (path: FilePath): boolean => {
   try {
-    return statSync(path).size;
+    return statSync(path).size > 0;
   } catch {
-    return 0;
+    return false;
   }
 };
 
@@ -93,14 +104,14 @@ const listIn = (url: MigrationsUrl): readonly Migration[] => {
     .map((row) => migrationSchema.parse({ name: row["name"], hash: row["hash"] }));
 };
 
-const urlOf = (path: string, query: string): MigrationsUrl => {
+/** How a file is asked of SQLite: as it is, sharing its `-shm` unwritten, or as one nobody writes. */
+type HowAsked = "" | "?mode=ro&readonly_shm=1" | "?immutable=1";
+
+const urlOf = (path: FilePath, query: HowAsked): MigrationsUrl => {
   const url = pathToFileURL(path);
   url.search = query;
   return migrationsUrlSchema.parse(url);
 };
-
-const isGone = (error: unknown): boolean =>
-  error instanceof Error && "code" in error && error.code === "ENOENT";
 
 /**
  * A copy of the file and its `-wal`, read where it can't change, then deleted. Read and written
@@ -110,13 +121,13 @@ const isGone = (error: unknown): boolean =>
 export const listOfCopy = (file: SqliteFile): readonly Migration[] | null => {
   const folder = mkdtempSync(join(tmpdir(), "dalbo-look-"));
   try {
-    const copy = join(folder, "dalbo-db.sqlite");
+    const copy = filePathSchema.parse(join(folder, "dalbo-db.sqlite"));
     writeFileSync(copy, readFileSync(file));
     writeFileSync(`${copy}-wal`, readFileSync(`${file}-wal`));
     return listIn(urlOf(copy, ""));
   } catch (error) {
     // the -wal checkpointed away, or the file moved, since it was looked at: the files moved
-    if (isGone(error)) return null;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
     throw error;
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -129,14 +140,15 @@ export const listOfCopy = (file: SqliteFile): readonly Migration[] | null => {
  * `-wal` with something in it and no `-shm`, read from a copy. Null when the files moved under it.
  */
 const tryList = (file: SqliteFile): readonly Migration[] | null => {
-  const wal = `${file}-wal`;
-  const walled = sizeOf(wal) > 0;
-  if (walled && stamp(`${file}-shm`) !== null) {
-    return listIn(urlOf(file, "?mode=ro&readonly_shm=1"));
+  const path = filePathSchema.parse(file);
+  const wal = filePathSchema.parse(`${file}-wal`);
+  const walled = isFilled(wal);
+  if (walled && stamp(filePathSchema.parse(`${file}-shm`)) !== null) {
+    return listIn(urlOf(path, "?mode=ro&readonly_shm=1"));
   }
-  const before = `${String(stamp(file))}|${String(stamp(wal))}`;
-  const list = walled ? listOfCopy(file) : listIn(urlOf(file, "?immutable=1"));
-  return before === `${String(stamp(file))}|${String(stamp(wal))}` ? list : null;
+  const before = `${String(stamp(path))}|${String(stamp(wal))}`;
+  const list = walled ? listOfCopy(file) : listIn(urlOf(path, "?immutable=1"));
+  return before === `${String(stamp(path))}|${String(stamp(wal))}` ? list : null;
 };
 
 /** How a look ended: what it read, or its refusal; and whether any try of it was busy. */
@@ -145,17 +157,27 @@ interface LookEnded {
   readonly met: boolean;
 }
 
-/** `once`, tried every 2 ms until it gives a list or `waitMs` is out since `from`. */
+/** What an error says; SQLite may say nothing. */
+const wordsOf = (error: unknown): SqliteWords =>
+  sqliteWordsSchema.parse(whyOf(error) || "no words given");
+
+const KEPT_CHANGING = sqliteWordsSchema.parse("the files kept changing while they were read");
+
+/** Why it wasn't read, once the wait for it is out. */
+const stillSaid = (waited: SqliteWords, waitMs: LockWaitMs): ListRead =>
+  unreadable(sqliteWordsSchema.parse(`${waited}, still after ${String(waitMs)} ms`));
+
+/** `once`, tried every 2 ms until it gives a list or `since`, the time it's been, is `waitMs`. */
 const tried = async (
   file: SqliteFile,
   once: () => readonly Migration[] | null,
   waitMs: LockWaitMs,
-  clock: Clock,
-  from: number,
+  clock: Pick<Clock, "sleep">,
+  since: () => DurationMs,
 ): Promise<LookEnded> => {
   let met = false;
   for (;;) {
-    let waited = "the files kept changing while they were read";
+    let waited = KEPT_CHANGING;
     let busy = false;
     try {
       const list = once();
@@ -163,15 +185,15 @@ const tried = async (
     } catch (error) {
       if (error instanceof StoreUnwritable) throw error;
       const code = errcodeOf(error);
-      const words = (error instanceof Error ? error.message : String(error)) || "no words given";
+      const words = wordsOf(error);
       if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(words), met };
       waited = words;
       busy = isBusy(error);
       met ||= busy;
     }
-    if (clock.now() >= from + waitMs) {
-      const still = unreadable(`${waited}, still after ${String(waitMs)} ms`);
-      return { gave: busy ? sqliteLocked(file, waitMs, msSince(clock, from)) : still, met };
+    if (since() >= waitMs) {
+      const gave = busy ? sqliteLocked(file, waitMs, since()) : stillSaid(waited, waitMs);
+      return { gave, met };
     }
     await clock.sleep(2);
   }
@@ -192,7 +214,7 @@ export const retried = async (
   { clock, times }: LockTiming,
 ): Promise<ListRead> => {
   const from = clock.now();
-  const { gave, met } = await tried(file, once, lockWait.ms(), clock, from);
+  const { gave, met } = await tried(file, once, lockWait.ms(), clock, () => msSince(clock, from));
   if (met) times.waited("sqlite", msSince(clock, from));
   if (gave instanceof StoreLocked) {
     times.refused("sqlite");

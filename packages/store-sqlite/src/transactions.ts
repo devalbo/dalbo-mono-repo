@@ -13,7 +13,8 @@ import {
 } from "dalbo-facts";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
-import { folderOf, isBusy, lockedWhenBusy, type SqliteConnection } from "./sqliteFile.ts";
+import { folderOf, lockedWhenBusy, type SqliteConnection } from "./sqliteFile.ts";
+import { isBusy } from "./reason.ts";
 import type { SqliteFile, SqliteSchema } from "./sqliteStore.ts";
 
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */

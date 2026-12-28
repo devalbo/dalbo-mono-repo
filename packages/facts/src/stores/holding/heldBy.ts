@@ -12,7 +12,11 @@ import {
 
 const NO_NOTE = shownWords("a dalbo that left no note");
 
-const inSeconds = (ms: DurationMs): ShownWords => shownWords(`${(ms / 1000).toFixed(1)} s`);
+/** A time by tenths, rounded so that what's said of it is true: "at least" down, "no more than" up. */
+const inSeconds = (ms: DurationMs, rounded: "down" | "up"): ShownWords => {
+  const tenths = rounded === "down" ? Math.floor(ms / 100) : Math.ceil(ms / 100);
+  return shownWords(`${(tenths / 10).toFixed(1)} s`);
+};
 
 /** Whose command it was: its name alone, none of its words. */
 const whose = ({ clanker, command }: Holder): ShownWords =>
@@ -33,13 +37,13 @@ const oneHold = ({ holder, seenForMs }: SeenHolding, waitedMs: DurationMs): Show
   if (waitedMs - seenForMs <= LOOKS_EVERY_MS) return shownWords(`${whose(holder)}, for all of it`);
   return seenForMs === 0
     ? whose(holder)
-    : shownWords(`${whose(holder)}, for at least ${inSeconds(seenForMs)}`);
+    : shownWords(`${whose(holder)}, for at least ${inSeconds(seenForMs, "down")}`);
 };
 
 /** Several holds: by how many, or how many times by the one, and the longest. */
 const severalHolds = (seen: WaitSeen["seen"], longest: SeenHolding): ShownWords => {
   const processes = new Set(seen.map(({ holder }) => holder.process));
-  const most = `none seen for more than ${inSeconds(longest.seenForMs)}`;
+  const most = `none seen for more than ${inSeconds(longest.seenForMs, "up")}`;
   return shownWords(
     processes.size === 1
       ? `${whose(longest.holder)}, at least ${String(seen.length)} times, ${most}`
