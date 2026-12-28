@@ -616,9 +616,10 @@ From the repo's root: `pnpm dalbo <command>`.
   with what, and the worst one's file; `--json` gives it whole. That opens no store, so it works while the store is stuck.
 - **When something's wrong dalbo leaves a report** (slice-033d), and says so on a last line on stderr, begun
   `dalbo: trouble:`: a lock refused, or had after more than 5 s; a hold, or a command, past its longest time, `longest` in its
-  catalog entry; a store's fault, with the row it was over, or a store that can't be read, with none; an error dalbo doesn't know; a command that ended before it was
-  done. It's a JSON file in `trouble/`, in dalbo's own folder for the repo: each wait and who had the lock, each hold by its
-  steps with the time in none of them, the load, and how long a small write took. None of the command's words are in it. It's
+  catalog entry; a store's fault: which store, what was wrong in dalbo's own words (`SQLite error 1811: a trigger refused the row`), on that
+  line too, and the row it was over, or none for a store that can't be read; an error dalbo doesn't know; a command that ended before it was
+  done, with nothing left to wait for. It's a JSON file in `trouble/`, in dalbo's own folder for the repo: each wait and who had the lock, each hold by its
+  steps with the time in none of them, and the time in none outside a hold; what was still going, which says so; the load, and how long a small write took. None of the command's words are in it. It's
   kept for 14 days, 200 a day at most. A command past its time is told of as it runs, and goes on. Under
   `TEST_DALBO_STORE_DIR` there's none, unless `TEST_DALBO_TROUBLE_MS` gives every limit in ms.
 - **`dalbo cmd <id> -- <line>…`** (slice-013a, Designs 6, 11, 12, 19, 20): a block given to the
