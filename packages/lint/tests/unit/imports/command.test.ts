@@ -124,7 +124,7 @@ describe("pnpm imports:by-name --settle", () => {
 
 describe("pnpm imports:by-name --settle, a file it lets be", () => {
   it.each([
-    ["a version of it can't be read", inConflict(A, ["a;", "let let", "c;"]), "DOESNT_PARSE"],
+    ["a version of it can't be read", inConflict(A, ["a;", "const = ;", "c;"]), "DOESNT_PARSE"],
     ["a side has none", { ...inConflict(A, ["a;", "b;", "c;"]), versions: null }, "no such file"],
   ])("is as git left it, and named: %s", (_what, conflict, said) => {
     // Arrange

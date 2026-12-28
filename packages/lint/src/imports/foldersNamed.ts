@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import { defaultBranded, shownWords } from "dalbo-brands";
 import type { FilePath } from "dalbo-facts";
 import { type Ports, readJson, repoPathSchema } from "dalbo-limits";
@@ -27,12 +28,12 @@ const wrongIn = (
   { folder, paths, readText }: PackageAt,
   named: Conventions["namedFolders"],
 ): readonly ConventionFinding["words"][] => {
-  const file = repoPathSchema.parse(`${folder}/package.json`);
+  const file = repoPathSchema.parse(posix.join(folder, "package.json"));
   const read = readJson(readText, file, manifestSchema);
-  if (read.kind === "unusable") return [shownWords(`✗ ${read.why}`)];
-  const { imports: has } = read.value;
+  if (read.kind === "unusable" && readText(file) !== null) return [shownWords(`✗ ${read.why}`)];
+  const has = read.kind === "unusable" ? [] : read.value.imports;
   const wants = named
-    .filter((each) => paths.some((path) => path.startsWith(`${folder}/${each}/`)))
+    .filter((each) => paths.some((path) => path.startsWith(posix.join(folder, each, "/"))))
     .map((each) => shownWords(`"#${each}/*.ts": "./${each}/*.ts"`));
   return [
     ...wants

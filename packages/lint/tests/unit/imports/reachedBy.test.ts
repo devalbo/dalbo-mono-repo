@@ -33,6 +33,14 @@ describe("the file an import reaches", () => {
     },
   );
 
+  it("is none by a name, from a file in no package", () => {
+    // Act
+    const found = reached("oxlint.config.ts", "#src/b.ts");
+
+    // Assert
+    expect(found).toBeNull();
+  });
+
   it("is one of the root's own, from a file in no package", () => {
     // Act
     const found = reached("oxlint.config.ts", "./packages/a/src/b.ts");

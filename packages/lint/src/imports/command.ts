@@ -71,14 +71,13 @@ const everyImport = (ports: ByNamePorts): ByNameRun => {
   const paths = ports.listPaths();
   if (paths === null) return ended(2, shownWords("✗ git couldn't list the root's files"));
   const all = paths.filter((path) => isRead(path)).flatMap(namedAt(ports));
-  const unread = all.filter(({ named }) => named === null);
-  if (unread.length > 0)
+  const read = all.flatMap(({ file, named }) => (named === null ? [] : [{ file, ...named }]));
+  if (read.length < all.length)
     return ended(
       2,
       shownWords("✗ nothing's written, as these can't be read as TypeScript:"),
-      ...unread.map(({ file }) => shownWords(`  ${file}`)),
+      ...all.filter(({ named }) => named === null).map(({ file }) => shownWords(`  ${file}`)),
     );
-  const read = all.flatMap(({ file, named }) => (named === null ? [] : [{ file, ...named }]));
   const changed = read.filter(({ written }) => written > 0);
   for (const { file, text } of changed) ports.writeText(file, text);
   const failed = changed.length === 0 ? null : ports.format(changed.map(({ file }) => file));
