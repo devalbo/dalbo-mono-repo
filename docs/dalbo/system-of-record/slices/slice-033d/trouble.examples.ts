@@ -6,11 +6,25 @@ const holder = {
 };
 const since = "2026-12-27T21:00:00.000Z";
 const computer = { load: 110.4, cores: 14, diskWriteMs: 5 };
-const step = { step: "sqlite commit", inside: null, times: 1, ms: 40, through: null };
-const hold = { lock: "sqlite", since, ms: 417, waitedInsideMs: 0, steps: [step], inNoStepMs: 119 };
+const step = { step: "sqlite commit", inside: null, times: 1, ms: 40, ended: true, through: null };
+const hold = {
+  lock: "sqlite",
+  since,
+  ended: true,
+  ms: 417,
+  waitedInsideMs: 0,
+  steps: [step],
+  inNoStepMs: 119,
+};
 const row = { type: "measured", author: "cl-vk7", at: since, dalbo: null };
+const fault = {
+  stores: ["sqlite"],
+  problem: { is: "sqlite", number: 1811 },
+  message: "SQLite error 1811: a trigger refused the row",
+};
 const report = {
   at: "2026-12-27T21:00:10.000Z",
+  firstToldAt: null,
   process: 4712,
   clanker: null,
   command: "label",
@@ -23,6 +37,7 @@ const report = {
   ],
   holds: [hold],
   outside: [{ ...step, step: "sqlite readTogether", through: 60_000 }],
+  outsideInNoStepMs: 12,
   computer,
 };
 const added = {
@@ -48,27 +63,85 @@ export const EXAMPLES = {
     ],
   },
   rowAtFaultSchema: { takes: [row], refuses: [{ ...row, words: "text" }] },
+  storeProblemSchema: {
+    takes: [
+      fault.problem,
+      { is: "file", code: "ENOSPC" },
+      { is: "log-line", log: "store/slices.jsonl", line: 12 },
+      { is: "differ", facts: 3 },
+      { is: "other", name: "TypeError" },
+    ],
+    refuses: [{ is: "sqlite" }, { is: "other", name: "TypeError", said: "a message" }],
+  },
   troubleSchema: {
     takes: [
       { is: "too-slow", ownMs: 16_000 },
       { is: "waited-long", lock: "pages", ms: 6_000 },
       { is: "lock-refused", lock: "sqlite" },
-      { is: "store-fault", code: "STORE_WRITE_FAILED", row },
-      { is: "unknown-error", name: "SyntaxError", code: null, where: ["src/sliks/tx.ts:40"] },
-      { is: "ended-early" },
+      { is: "store-fault", code: "STORE_WRITE_FAILED", ...fault, row },
+      {
+        is: "store-fault",
+        code: "STORE_UNREADABLE",
+        stores: ["jsonl-fs"],
+        problem: { is: "log-line", log: "store/slices.jsonl", line: 12 },
+        message: "line 12 of store/slices.jsonl is no fact",
+        row: null,
+      },
+      {
+        is: "store-fault",
+        code: "STORE_PARITY",
+        stores: ["sqlite", "evolu"],
+        problem: { is: "differ", facts: 3 },
+        message: "3 facts differ",
+        row: null,
+      },
+      {
+        is: "unknown-error",
+        name: "SyntaxError",
+        code: null,
+        sqliteNumber: null,
+        where: ["src/sliks/tx.ts:40"],
+      },
+      { is: "nothing-left-to-wait-for" },
     ],
     refuses: [
-      { is: "store-fault", code: "VALUE_INVALID", row: null },
-      { is: "unknown-error", name: "SyntaxError", code: null, where: [], said: "a message" },
+      { is: "store-fault", code: "VALUE_INVALID", ...fault, row: null },
+      { is: "store-fault", code: "STORE_PARITY", ...fault, stores: ["parity"], row: null },
+      { is: "store-fault", code: "STORE_UNREADABLE", ...fault, stores: [], row: null },
+      { is: "store-fault", code: "STORE_UNREADABLE", ...fault, message: undefined, row: null },
+      { is: "store-fault", code: "STORE_WRITE_FAILED", row },
+      {
+        is: "unknown-error",
+        name: "SyntaxError",
+        code: null,
+        sqliteNumber: null,
+        where: [],
+        said: "a message",
+      },
+      { is: "ended-early" },
       { is: "slow" },
       { is: "lock-refused", lock: "pages" },
     ],
   },
   stepSchema: {
-    takes: [step, { ...step, through: 5_000 }, { ...step, inside: "sqlite writeHeld" }],
-    refuses: [{ ...step, times: 0 }],
+    takes: [
+      step,
+      { ...step, ended: false },
+      { ...step, through: 5_000 },
+      { ...step, inside: "sqlite writeHeld" },
+    ],
+    refuses: [
+      { ...step, times: 0 },
+      { ...step, ended: undefined },
+    ],
   },
-  holdSchema: { takes: [hold], refuses: [{ ...hold, inNoStepMs: -1 }] },
+  holdSchema: {
+    takes: [hold, { ...hold, ended: false }],
+    refuses: [
+      { ...hold, inNoStepMs: -1 },
+      { ...hold, ended: undefined },
+    ],
+  },
   troubleRowSchema: {
     takes: [added, { ...added, heldMost: null, heldMostBy: null }],
     refuses: [{}],
@@ -82,8 +155,10 @@ export const EXAMPLES = {
   },
   computerSchema: { takes: [computer, { ...computer, diskWriteMs: null }], refuses: [{}] },
   reportSchema: {
-    takes: [report],
+    takes: [report, { ...report, ended: false, firstToldAt: report.at }],
     refuses: [
+      { ...report, firstToldAt: undefined },
+      { ...report, outsideInNoStepMs: undefined },
       { ...report, troubles: [] },
       { ...report, words: ["--to"] },
     ],

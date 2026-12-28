@@ -7,6 +7,7 @@ import {
   durationMsSchema,
   type FilePath,
   heldLockSchema,
+  heldStoreSchema,
   pidSchema,
   timestampSchema,
   waitSeenSchema,
@@ -15,7 +16,7 @@ import { z } from "zod";
 
 /**
  * slice-033d: what dalbo says when it's in trouble (devalbo, 2026-12-27: "how hard would it be to assign blame to the lock holding dalbo?"; "if the tool is having
- * issues, we should be able to report basic info on it"). By cl-albo1, 2026-12-27, the third version. In `packages/dalbo/src/recording/trouble/`. Who has a lock is slice-033d1's, `holder.contract.ts`, and comes from `dalbo-facts`.
+ * issues, we should be able to report basic info on it"). By cl-albo1, 2026-12-27, the third version; and what its trial showed was missing, 2026-12-28 (cl-vk7/720, cl-rv1/871). In `packages/dalbo/src/recording/trouble/`. Who has a lock is slice-033d1's, `holder.contract.ts`, and comes from `dalbo-facts`.
  *
  * **Nothing here is in a store,** so no store's format changes, and an older dalbo reads what this one leaves. Nor does it decide anything: a report that can't be
  * written changes nothing a command does.
@@ -24,7 +25,7 @@ import { z } from "zod";
 /**
  * How long a command may take before dalbo reports it, in its catalog entry as `"longest"`. **Never left out,** so a new command can't be added without one (devalbo, 2026-12-27: "maybe
  * each command should have a "max allowed" length"). `ownMs` is its whole time less what it waited for locks, since one that waited 9 s for another isn't the slow one. `why` is where the
- * numbers come from. `none` is for what runs till it's stopped, or as long as what it's given: **it has a longest hold all the same,** since `cmd` writes as any command does (cl-rv1/800).
+ * numbers come from. `none` is for what runs till it's stopped, as long as what it's given, or till a person has answered, as `init` does (cl-rp1/799#6): **it has a longest hold all the same,** since `cmd` writes as any command does (cl-rv1/800).
  */
 export const longestSchema = z.discriminatedUnion("is", [
   z.strictObject({
@@ -47,6 +48,37 @@ export const rowAtFaultSchema = z.strictObject({
 });
 export type RowAtFault = Inferred<typeof rowAtFaultSchema>;
 
+/** SQLite's own result number, whole and never its low byte: 1811 says a trigger refused it, where 19 says only that something did. Looked for in the error's cause too, since Drizzle puts its own round SQLite's. */
+export const sqliteNumberSchema = counted("SQLite's result number", z.int().positive());
+
+/**
+ * What was wrong in a store, as its kind of store knows it (devalbo, 2026-12-28: "a message with info about the error (e.g. SQLite error number, but other store types might have issue
+ * details, also)"). A store of a new kind adds its own here, and a `switch` over this has no `default`.
+ */
+export const storeProblemSchema = z.discriminatedUnion("is", [
+  /** SQLite's, in its own store and in Evolu's, which is kept in one. */
+  z.strictObject({ is: z.literal("sqlite"), number: sqliteNumberSchema }),
+  /** The computer wouldn't: its own code, as `ENOSPC` for a full disk or `EACCES` for a file that can't be written. */
+  z.strictObject({ is: z.literal("file"), code: shownWordsSchema }),
+  /** The JSON store: a line of a log that's no fact. The log's path is from the store's root. */
+  z.strictObject({
+    is: z.literal("log-line"),
+    log: placeSchema,
+    line: counted("a line of a log", z.int().positive()),
+  }),
+  /** The stores hold different facts: how many are in one and not in another. */
+  z.strictObject({
+    is: z.literal("differ"),
+    facts: counted("facts that differ", z.int().positive()),
+  }),
+  /** None of these: the error's name. */
+  z.strictObject({ is: z.literal("other"), name: shownWordsSchema }),
+]);
+export type StoreProblem = Inferred<typeof storeProblemSchema>;
+
+/** A store's problem in words, "SQLite error 1811: a trigger refused the row". **dalbo's own words, made from the problem,** and never what the error said, which can quote what it was given. */
+export type ProblemSaid = (problem: StoreProblem) => Inferred<typeof shownWordsSchema>;
+
 /** A wait that's a trouble though the lock was had: half of what anyone waits. Many short holds are seen there and nowhere else. */
 export const LONG_WAIT_MS = durationMsSchema.parse(5000);
 
@@ -55,7 +87,7 @@ export const troubleSchema = z.discriminatedUnion("is", [
   /** The pages' lock isn't one: whoever gives up on it leaves the pages to the next, and nobody's refused. A long wait for it is `waited-long`. */
   z.strictObject({ is: z.literal("lock-refused"), lock: heldLockSchema.exclude(["pages"]) }),
   z.strictObject({ is: z.literal("waited-long"), lock: heldLockSchema, ms: durationMsSchema }),
-  /** `ms` is less what was waited in it for another lock. Left by the holder; `since` is its note's, by which a waiter's report is found. */
+  /** `ms` is less what was waited in it for another lock. One still going that's over its time is told too, by its time so far. Left by the holder; `since` is its note's, by which a waiter's report is found. */
   z.strictObject({
     is: z.literal("held-too-long"),
     lock: heldLockSchema,
@@ -67,6 +99,11 @@ export const troubleSchema = z.discriminatedUnion("is", [
   z.strictObject({
     is: z.literal("store-fault"),
     code: z.enum(["STORE_WRITE_FAILED", "STORE_PARITY", "STORE_UNREADABLE"]),
+    /** Which store, always; both where they differ and neither is the one. A path is a store's own, so it says which. */
+    stores: z.array(heldStoreSchema).min(1),
+    problem: storeProblemSchema,
+    /** `problem` in words, by `ProblemSaid`. */
+    message: shownWordsSchema,
     /** Null for `STORE_UNREADABLE`, always: no row was got. */
     row: rowAtFaultSchema.nullable(),
   }),
@@ -75,10 +112,13 @@ export const troubleSchema = z.discriminatedUnion("is", [
     is: z.literal("unknown-error"),
     name: shownWordsSchema,
     code: shownWordsSchema.nullable(),
+    /** Null where it isn't SQLite's. */
+    sqliteNumber: sqliteNumberSchema.nullable(),
+    /** Empty where what it said isn't in its stack as it stands, since a line of it could then be taken for a place (cl-vk7/719#1). */
     where: z.array(placeSchema),
   }),
   /** The process ended with the command not done, as Node ends one that waits for what never comes. One that's killed, or stopped by Ctrl-C, leaves nothing. */
-  z.strictObject({ is: z.literal("ended-early") }),
+  z.strictObject({ is: z.literal("nothing-left-to-wait-for") }),
 ]);
 export type Trouble = Inferred<typeof troubleSchema>;
 
@@ -88,19 +128,22 @@ const timesSchema = counted("how many times a step was done", z.int().positive()
  * A step of a hold, or of the command outside one: `DALBO_TIMINGS`' own labels, but a program run as it was given, by `dalbo cmd`, is its name alone, `git`, since its next word was typed. `through` is null where there's
  * nothing to count. **Counts, and never which.** `ms` is the time at least one of them was going, so two side by side aren't counted twice. **`inside` is the step it was done in, null for none:** `sqlite writeHeld` has Evolu's
  * write in it, and would be blamed for it (cl-rv1/800). The same step in two others is two rows.
+ * **`ended` is false where one of its times was still going as the report was made,** with that one's time so far in `ms`: in a command that's stuck, it's the one that's wanted.
  */
 export const stepSchema = z.strictObject({
   step: shownWordsSchema,
   inside: shownWordsSchema.nullable(),
   times: timesSchema,
   ms: durationMsSchema,
+  ended: z.boolean(),
   through: goneThroughSchema.nullable(),
 });
 export type Step = Inferred<typeof stepSchema>;
-/** One hold: its time, its steps, and **the time that no step covers, by when each began and ended,** worked out here and never left to be (cl-rv1/794). Never the hold less their sum, since they overlap. */
+/** One hold: its time, its steps, and **the time that no step covers, by when each began and ended,** worked out here and never left to be (cl-rv1/794). Never the hold less their sum, since they overlap. **One still going is here too, `ended` false,** its times so far, and its steps in it and never in `outside`. */
 export const holdSchema = z.strictObject({
   lock: heldLockSchema,
   since: timestampSchema,
+  ended: z.boolean(),
   ms: durationMsSchema,
   waitedInsideMs: durationMsSchema,
   steps: z.array(stepSchema),
@@ -120,9 +163,13 @@ export type Computer = Inferred<typeof computerSchema>;
 /**
  * A report: `trouble/<when>-<process>.json` in dalbo's own folder for this repo, beside the store and never in it, since the store may be what's stuck. **None of the command's words are
  * in it,** nor any message's text: its name alone. `outside` are its steps in no hold. Written once no lock is held, but by a timer.
+ *
+ * `at` is when what's in the file was written. `firstToldAt` is when a timer first told it, null where none did; the file is named by the first of the two, and that's what `--since` goes by.
+ * `outsideInNoStepMs` is the command's own time in no step and no hold: all of it less its holds, its waits for locks and its steps, by when each began and ended.
  */
 export const reportSchema = z.strictObject({
   at: timestampSchema,
+  firstToldAt: timestampSchema.nullable(),
   process: pidSchema,
   clanker: agentSchema.nullable(),
   command: commandNameSchema,
@@ -133,6 +180,7 @@ export const reportSchema = z.strictObject({
   waits: z.array(waitSeenSchema),
   holds: z.array(holdSchema),
   outside: z.array(stepSchema),
+  outsideInNoStepMs: durationMsSchema,
   computer: computerSchema,
 });
 export type Report = Inferred<typeof reportSchema>;
@@ -153,7 +201,7 @@ export type Kept =
   | { readonly is: "day-full" }
   | { readonly is: "not-written"; readonly why: Inferred<typeof shownWordsSchema> };
 
-/** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. What the command prints, and how it ends, are as they'd have been. */
+/** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. **For a store's fault those words are its stores' names and its `message`.** What the command prints, and how it ends, are as they'd have been. */
 export type ReportLine = (report: Report, kept: Kept) => Inferred<typeof shownWordsSchema>;
 /** The timer's: how long till it's worth looking again, by what it's had of its own; null once it's past, and for a command with no longest time. */
 export type LooksAgainIn = (longest: Longest, ownSoFar: DurationMs) => DurationMs | null;
@@ -193,11 +241,12 @@ export interface Stretch {
   readonly to: Moment;
 }
 
-/** A step, each time it was done: what it was, the step it was done in, and how much it went through. */
-export interface StepDone extends Stretch, Pick<Step, "step" | "inside" | "through"> {}
+/** A step, each time it was done: what it was, the step it was done in, and how much it went through. One still going has `ended` false, and `to` is the moment it was looked at; a hold the same. */
+export interface StepDone extends Stretch, Pick<Step, "step" | "inside" | "ended" | "through"> {}
 
 /** A hold as it's timed: its lock, when it began for people and by the clock, and what was waited in it. */
-export interface HoldDone extends Stretch, Pick<Hold, "lock" | "since" | "waitedInsideMs"> {}
+export interface HoldDone
+  extends Stretch, Pick<Hold, "lock" | "since" | "ended" | "waitedInsideMs"> {}
 
 /** A hold with its steps added up: `holdOf`. A step that began before it or ended after counts here only for its time in it, and in `steps` whole. */
 export type HoldOf = (hold: HoldDone, steps: readonly StepDone[]) => Hold;
