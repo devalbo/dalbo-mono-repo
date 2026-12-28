@@ -15,9 +15,6 @@ import {
 import { leftNames, seenTo } from "./leftToPage.ts";
 import { staleIn, staleSettled } from "./staleNames.ts";
 
-export { nextOfTurn } from "./nextOfTurn.ts";
-export { staleSettled } from "./staleNames.ts";
-
 /**
  * Every page rendered again, the folder's lock let go between (slice-033b, Design 1): the logs read under it, the pages
  * made and compared without it, then written a turn at a time, each turn looking first whether the logs are still

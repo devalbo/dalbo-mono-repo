@@ -1,9 +1,6 @@
+import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
 import { describe, expect, it } from "vitest";
-import {
-  storeConfigSchema,
-  storeEntrySchema,
-  withStoreAdded,
-} from "../../../../src/facts/layout/config.ts";
+import { storeConfigSchema, storeEntrySchema } from "../../../../src/facts/layout/config.ts";
 import {
   type configLineSchema,
   lineOf,

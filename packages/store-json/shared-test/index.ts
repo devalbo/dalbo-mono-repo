@@ -5,7 +5,6 @@ export {
   type JsonStorage,
   jsonStorageOf,
   LOCK_FOLDER,
-  type OpenOptions,
   pagePortsOf,
   type PagesGiven,
 } from "./jsonStores.ts";

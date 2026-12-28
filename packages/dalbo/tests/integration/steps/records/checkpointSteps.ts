@@ -4,7 +4,7 @@ import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { fileTextSchema, branchNameSchema } from "dalbo-facts";
 import { changedFileSchema } from "../../../../src/commits/checkpoint.contract.ts";
-import { CHECKPOINT_SENTENCES } from "../../../../src/commits/checkpointWords.contract.ts";
+import { CHECKPOINT_SENTENCES } from "#tests/helpers/across/checkpointSentences.ts";
 import { beforeEachCommand, MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
 import { saidBy } from "../../../helpers/jsonStoreHeld.ts";
 import {
@@ -24,6 +24,8 @@ import {
  */
 
 const said = CHECKPOINT_SENTENCES;
+/** What a step's pattern took from its words, in order. */
+type Captures = Parameters<typeof said.file.captured>[0];
 
 Before(async (world: Scenario) => {
   if (world.info.steps.some((step) => step.includes("records checkpoint"))) await madeARepo(world);
@@ -32,12 +34,12 @@ beforeEachCommand(countCommits);
 
 // How the repo is.
 
-Given(said.branch.pattern, (world: Scenario, ...words: string[]) =>
+Given(said.branch.pattern, (world: Scenario, ...words: Captures) =>
   repoOf(world).git.branch(branchNameSchema.nullable().parse(said.branch.captured(words).branch)),
 );
 Given(said.merging.pattern, (world: Scenario) => repoOf(world).git.merging(true));
 Given(said.busy.pattern, (world: Scenario) => repoOf(world).git.busy(true));
-Given(said.hook.pattern, (world: Scenario, ...words: string[]) =>
+Given(said.hook.pattern, (world: Scenario, ...words: Captures) =>
   repoOf(world).git.refusing(said.hook.captured(words).words),
 );
 
@@ -48,7 +50,7 @@ const changed = () => {
   return fileTextSchema.parse(`changed by hand, ${String(changes)}\n`);
 };
 
-Given(said.file.pattern, async (world: Scenario, ...words: string[]) => {
+Given(said.file.pattern, async (world: Scenario, ...words: Captures) => {
   const { path, how } = said.file.captured(words);
   const { git, top } = repoOf(world);
   const name = changedFileSchema.parse(path);
@@ -58,7 +60,7 @@ Given(said.file.pattern, async (world: Scenario, ...words: string[]) => {
 });
 
 // Between the staging and the commit, each time one's made.
-Given(said.between.pattern, (world: Scenario, ...words: string[]) => {
+Given(said.between.pattern, (world: Scenario, ...words: Captures) => {
   const { path } = said.between.captured(words);
   const { git } = repoOf(world);
   const name = changedFileSchema.parse(path);
@@ -68,7 +70,7 @@ Given(said.between.pattern, (world: Scenario, ...words: string[]) => {
   });
 });
 
-Given(said.added.pattern, (world: Scenario, ...words: string[]) => {
+Given(said.added.pattern, (world: Scenario, ...words: Captures) => {
   const { slice } = said.added.captured(words);
   return repoOf(world).git.beforeCommit(async () => {
     const add = await world.run(`pnpm dalbo slice add --name between --author ${MAINTAINER}`);
@@ -80,19 +82,20 @@ Given(said.added.pattern, (world: Scenario, ...words: string[]) => {
 // A page's folder closed to every write, and opened again.
 Given(
   /^the page (\S+) (can't be written|can be written again)$/u,
-  async (world: Scenario, page: string, can: string) => {
-    if (can === "can't be written") await world.lock(world.path(dirname(join("records", page))));
+  async (world: Scenario, ...[page, can]: Captures) => {
+    if (can === "can't be written")
+      await world.lock(world.path(dirname(join("records", String(page)))));
     else await world.remove();
   },
 );
 
-When(said.heldPartway.pattern, (world: Scenario, ...words: string[]) =>
+When(said.heldPartway.pattern, (world: Scenario, ...words: Captures) =>
   runWhileHeld(world, said.heldPartway.captured(words).command),
 );
 
 // What was committed, and what's staged.
 
-Then(said.made.pattern, async (world: Scenario, ...words: string[]) => {
+Then(said.made.pattern, async (world: Scenario, ...words: Captures) => {
   const made = await madeByLast(world);
   expect(
     made.map(({ subject }) => subject),
@@ -104,7 +107,7 @@ Then(said.notMade.pattern, async (world: Scenario) => {
   expect(await madeByLast(world), saidBy(world.ran)).toEqual([]);
 });
 
-Then(said.inCommit.pattern, async (world: Scenario, ...words: string[]) => {
+Then(said.inCommit.pattern, async (world: Scenario, ...words: Captures) => {
   const { has, path } = said.inCommit.captured(words);
   const { committed, now } = await inBoth(world, path);
   if (has === "hasn't") {
@@ -126,7 +129,7 @@ Then(said.whole.pattern, async (world: Scenario) => {
   await world.setUp(`pnpm dalbo pages render --check --author ${MAINTAINER}`);
 });
 
-Then(said.holds.pattern, async (world: Scenario, ...words: string[]) => {
+Then(said.holds.pattern, async (world: Scenario, ...words: Captures) => {
   const { slice } = said.holds.captured(words);
   const { logs, pages } = await naming(world, slice);
   expect(logs, saidBy(world.ran)).toContain(`records/store/slices/${slice}/slice.log.jsonl`);
@@ -135,7 +138,7 @@ Then(said.holds.pattern, async (world: Scenario, ...words: string[]) => {
   );
 });
 
-Then(said.holdsNothing.pattern, async (world: Scenario, ...words: string[]) => {
+Then(said.holdsNothing.pattern, async (world: Scenario, ...words: Captures) => {
   const { slice } = said.holdsNothing.captured(words);
   expect(await naming(world, slice), saidBy(world.ran)).toEqual({ logs: [], pages: [] });
 });
@@ -144,6 +147,6 @@ Then(said.unstaged.pattern, async (world: Scenario) => {
   expect(await repoOf(world).git.staged(), saidBy(world.ran)).toEqual([]);
 });
 
-Then(said.stillStaged.pattern, async (world: Scenario, ...words: string[]) => {
+Then(said.stillStaged.pattern, async (world: Scenario, ...words: Captures) => {
   expect(await repoOf(world).git.staged()).toContain(said.stillStaged.captured(words).path);
 });

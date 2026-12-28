@@ -45,7 +45,6 @@ export const storeSetupSchema = z.enum([
   "json-only",
   "none",
 ]);
-export type StoreSetup = Inferred<typeof storeSetupSchema>;
 
 const words = (form: RegExp, says: ShownWords) => z.string().regex(form, says);
 /** Every group, and its values: the one table. A script in the dailies holds the guide's to it. */
@@ -106,7 +105,7 @@ export const retiredTagSchema = z.strictObject({
 export type RetiredTag = Inferred<typeof retiredTagSchema>;
 export const RETIRED: readonly RetiredTag[] = [];
 
-/** A tag, as Vitest has it: `group:value`, with no `@`. Made by `TagOf`, or read from a file, and nothing else. */
+/** A tag, as Vitest has it: `group:value`, with no `@`. Read from a file, and made nowhere else. */
 export const testTagSchema = defaultBranded(
   "TestTag",
   z.string().refine((tag) => {
@@ -116,10 +115,6 @@ export const testTagSchema = defaultBranded(
   }, "a tag is group:value, both from the list"),
 ).schema();
 export type TestTag = Inferred<typeof testTagSchema>;
-export type TagOf = <G extends TagGroup>(
-  group: G,
-  value: Inferred<(typeof TAG_GROUPS)[G]>,
-) => TestTag;
 
 // ---- Tags as they're written
 

@@ -19,7 +19,6 @@ export const tempPrefixSchema = defaultBranded(
   "TempPrefix",
   z.string().regex(/^[a-z][a-z0-9-]{0,60}-$/u),
 ).schema();
-export type TempPrefix = Inferred<typeof tempPrefixSchema>;
 
 /** A folder made here, whole, as the system named it. */
 const tempFolderSchema = defaultBranded("TempFolder", z.string().min(1)).schema();

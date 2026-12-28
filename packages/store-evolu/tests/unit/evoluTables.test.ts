@@ -12,7 +12,7 @@ import {
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** Whether a column takes a value, by its Standard Schema, as Evolu asks it. */
-const takes = (column: EvoluTable[string] | undefined, value: unknown): boolean => {
+const takes = (column: EvoluTable[keyof EvoluTable] | undefined, value: unknown): boolean => {
   const result = column?.["~standard"].validate(value);
   return result !== undefined && !(result instanceof Promise) && result.issues === undefined;
 };

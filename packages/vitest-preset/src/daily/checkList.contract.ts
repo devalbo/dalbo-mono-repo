@@ -1,11 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type {
-  CheckCommand,
-  CheckCommandWord,
-  CheckRow,
-  Thoroughness,
-} from "./checkWords.contract.ts";
+import type { CheckCommand, CheckRow } from "./checkWords.contract.ts";
 
 /**
  * slice-047a: every check of dalbo's own code, in one list: what it's for, and which commands run it (devalbo, 2026-12-24: "yes, avoid
@@ -18,15 +13,6 @@ import type {
 const EVERY: CheckRow["runs"] = ["check", "check:all", "quick"];
 // distinct set: the commands a row is run by, where MoonStartOf's are the two it can start.
 const FULL: CheckRow["runs"] = ["check", "check:all"];
-
-/** How thorough each command is, by the risk it accepts (devalbo, 2026-12-26: "what level of risk is acceptable when transitioning between process stages?"). */
-export const THOROUGHNESS: Readonly<Record<CheckCommandWord, Thoroughness>> = {
-  quick: { before: "the next edit", stillAtRisk: "a break somewhere unlikely" },
-  check: { before: "review", stillAtRisk: "stores that differ, and a pass kept in the cache" },
-  "check:all": { before: "main", stillAtRisk: "what shows once in many tries" },
-  daily: { before: "the next day", stillAtRisk: "what no test covers" },
-  stress: { before: "nothing: by hand", stillAtRisk: "all that isn't many dalbos at once" },
-};
 
 /** The list. Its order is the order the commands name them in. */
 export const CHECK_LIST = [

@@ -12,7 +12,7 @@ import type { Agent } from "dalbo-facts";
  */
 
 export const agentIconSchema = defaultBranded("AgentIcon", z.string()).schema();
-export type AgentIcon = Inferred<typeof agentIconSchema>;
+
 export const hexColorSchema = defaultBranded(
   "HexColor",
   z.string().regex(/^#[0-9a-f]{6}$/u, "a colour is # and six lowercase hex digits"),
@@ -46,34 +46,37 @@ const ICONS = [
   "🦡",
 ] as const;
 
-/** FNV-1a's 32 bits over the name's UTF-8: the same in a browser and in Node, no crypto needed. */
-const hashOf = (name: string): number => {
-  let hash = 0x81_1c_9d_c5;
-  for (const byte of new TextEncoder().encode(name)) {
-    hash = Math.imul(hash ^ byte, 0x01_00_01_93) >>> 0;
-  }
-  return hash;
-};
+const nameHashSchema = defaultBranded("AgentNameHash", z.int().nonnegative()).schema();
+type NameHash = Inferred<typeof nameHashSchema>;
 
-/** A hue's colour, at a saturation and lightness either a light or a dark page shows (HSL to RGB). */
-const colorOf = (hue: number): HexColor => {
-  const [saturation, lightness] = [0.6, 0.45];
-  const reach = saturation * Math.min(lightness, 1 - lightness);
-  const channel = (n: number): string => {
+/** FNV-1a's 32 bits over the name's UTF-8: the same in a browser and in Node, no crypto needed. */
+const hashOf = (agent: Agent): NameHash =>
+  nameHashSchema.parse(
+    [...new TextEncoder().encode(agent)].reduce(
+      (hash, byte) => Math.imul(hash ^ byte, 0x01_00_01_93) >>> 0,
+      0x81_1c_9d_c5,
+    ),
+  );
+
+const SATURATION = 0.6;
+const LIGHTNESS = 0.45;
+const REACH = SATURATION * Math.min(LIGHTNESS, 1 - LIGHTNESS);
+
+/** Its hue's colour, at a saturation and lightness either a light or a dark page shows (HSL to RGB). */
+const colorOf = (hash: NameHash): HexColor => {
+  const hue = hash % 360;
+  const channels = [0, 8, 4].map((n) => {
     const k = (n + hue / 30) % 12;
-    const value = lightness - reach * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    const value = LIGHTNESS - REACH * Math.max(-1, Math.min(k - 3, 9 - k, 1));
     return Math.round(value * 255)
       .toString(16)
       .padStart(2, "0");
-  };
-  return hexColorSchema.parse(`#${channel(0)}${channel(8)}${channel(4)}`);
+  });
+  return hexColorSchema.parse(`#${channels.join("")}`);
 };
 
 /** An agent's mark, from its canonical name: the icon its hash picks, and its hash's hue. */
 export const markOf = (agent: Agent): Mark => {
   const hash = hashOf(agent);
-  return {
-    icon: agentIconSchema.parse(ICONS[hash % ICONS.length]),
-    color: colorOf(hash % 360),
-  };
+  return { icon: agentIconSchema.parse(ICONS[hash % ICONS.length]), color: colorOf(hash) };
 };

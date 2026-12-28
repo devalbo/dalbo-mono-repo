@@ -6,6 +6,7 @@ import { StoreWriteError, whyOf } from "../../../src/stores/storeWriteError.ts";
 
 describe("why something failed", () => {
   it("is an error's message, or what was thrown", () => {
+    // Act, Assert
     expect([whyOf(new Error("disk full")), whyOf("stopped"), whyOf(7)]).toEqual([
       "disk full",
       "stopped",
@@ -16,8 +17,13 @@ describe("why something failed", () => {
 
 describe("a write a store didn't take", () => {
   it("names the store and why, keeps what was thrown, and says who holds the facts", () => {
+    // Arrange
     const thrown = new Error("disk full");
+
+    // Act
     const error = new StoreWriteError("evolu", thrown, ["sqlite"]);
+
+    // Assert
     expect(error).toMatchObject({
       name: "StoreWriteError",
       message: "evolu didn't take them (disk full)",
@@ -25,11 +31,16 @@ describe("a write a store didn't take", () => {
       store: "evolu",
       heldBy: ["sqlite"],
     });
+
+    // Act, Assert
     expect(new StoreWriteError("evolu", thrown).heldBy).toEqual([]);
   });
 
   it("is SQLite's own when its COMMIT failed, held by none", () => {
+    // Act
     const error = new CommitFailed(new Error("disk full"));
+
+    // Assert
     expect(error).toBeInstanceOf(StoreWriteError);
     expect(error).toMatchObject({
       name: "CommitFailed",
