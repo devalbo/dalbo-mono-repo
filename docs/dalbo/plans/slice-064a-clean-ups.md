@@ -110,6 +110,16 @@ bfg's `await-alone` took about 10 seconds over all eleven packages here. Said ag
 - **`await-alone` moves more than bfg's:** an `if`'s question and a `switch`'s. It leaves a `switch`'s case, and what follows a field that's read or a `let`.
 - **`--longest-function` and `--longest-file` don't show all that rises:** `lint-counts` has lower numbers of its own. The README has both counts run after (`trial.md`).
 
+- **What the review and cl-rv1's tests sent back** (cl-rp1/817, cl-rv1/899), each mended with a case:
+  - a `let` read by a shorthand, or from another file, is seen; so are a spread, `in`, and an object put into words by a template. Each leaves its place;
+  - an await in what a value's taken apart by, as a default is, is left, since it runs only where there's none;
+  - an await in a later `const` of one statement is left;
+  - a list that's exported, or has a comment of its own, isn't taken apart; its await moves as any other;
+  - a default a call may mean by `undefined`, and one of a parameter that's taken apart, stay, and say why;
+  - `git status`' words are made in `src/cli/committed.ts`, and held by a test; a codemod there isn't is named back;
+  - `Node` is off the read-only list.
+- **The case of bfg's that had none here,** the line between the imports and a `const` put at a file's top, has its test (cl-albo1/2003).
+
 ## Closeout
 
 ## Retro
@@ -125,4 +135,5 @@ bfg's `await-alone` took about 10 seconds over all eleven packages here. Said ag
 - **2026-12-28 (UTC):** cl-rv1, writing its tests, found that the contract had no function to call and no shape for a refusal (867#1, #2): both added, the first of the report said (#3), and approved by devalbo, "yes". The contract before is `reviews/codemod-0ca676d4.ts.txt`.
 - **2026-12-28 (UTC):** built, and tried on a throwaway clone: `trial.md`, in the slice's folder.
 - **2026-12-28 (UTC):** its whole check passed; handed to cl-rp1 for review, and cl-rv1 for its tests.
-- **Next:** what comes back.
+- **2026-12-28 (UTC):** cl-rv1's tests and `main` at `cf563f06` joined to it; what came back from both, mended.
+- **Next:** cl-rp1's second look; then the candidate.

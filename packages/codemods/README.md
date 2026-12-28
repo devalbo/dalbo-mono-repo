@@ -14,14 +14,14 @@ pnpm codemod await-alone --under packages/brands --longest-function 50,49 --long
 
 Run them in this order: the first clears awaits that would otherwise need a name and a line.
 
-| Codemod              | What it does                                                              | What it leaves                                                                                                                |
-| -------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `expect-resolves`    | `expect(await x).toBe(1)` becomes `await expect(x).resolves.toBe(1)`      | where the matcher or the message has something that mustn't be worked out sooner, and where `x` isn't always a promise        |
-| `await-alone`        | an await inside something else goes to a `const` before its statement     | where it would run before something it follows now, or when it mightn't have; and where it has no good name                   |
-| `strict-equal`       | `toEqual` becomes `toStrictEqual`                                         | after `.not`, where strict is easier to pass                                                                                  |
-| `required-parameter` | a parameter's default is dropped, and given at each call that left it out | where a call can't be seen, or is in a file `--under` hasn't; where the default isn't a literal; and any after one that stays |
+| Codemod              | What it does                                                              | What it leaves                                                                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `expect-resolves`    | `expect(await x).toBe(1)` becomes `await expect(x).resolves.toBe(1)`      | where the matcher or the message has something that mustn't be worked out sooner, and where `x` isn't always a promise                                                                     |
+| `await-alone`        | an await inside something else goes to a `const` before its statement     | where it would run before something it follows now, or when it mightn't have; and where it has no good name                                                                                |
+| `strict-equal`       | `toEqual` becomes `toStrictEqual`                                         | after `.not`, where strict is easier to pass                                                                                                                                               |
+| `required-parameter` | a parameter's default is dropped, and given at each call that left it out | where a call can't be seen, or is in a file `--under` hasn't; where the default isn't a literal, or its parameter is taken apart or may be given `undefined`; and any after one that stays |
 
-**What mustn't be worked out sooner:** a call that isn't `pure`, a `new`, another await that stays, a field that's read, and a name that's a `let`.
+**What mustn't be worked out sooner:** a call that isn't `pure`, a `new`, another await that stays, a field that's read, by a spread or an `in` too, an object put into words by a template, and a name that's a `let`.
 
 ## `codemods.json`, at the root
 

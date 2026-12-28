@@ -2,15 +2,14 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { folderPathSchema, type RepoPath } from "dalbo-limits";
 import { codemodCommand } from "#src/cli/command.ts";
-import { toldByStatus } from "#src/cli/committed.ts";
+import { statusAsked, toldByStatus } from "#src/cli/committed.ts";
 
 /** `pnpm codemod <name> --under <folder> [--write]` (slice-064a, src/cli/). */
 
 const ROOT = folderPathSchema.parse(join(import.meta.dirname, "..", "..", ".."));
 
 const notCommitted = (files: readonly RepoPath[]): Promise<readonly RepoPath[]> => {
-  const asked = ["status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"];
-  const { status, stdout, stderr } = spawnSync("git", [...asked, "--ignored", "--", ...files], {
+  const { status, stdout, stderr } = spawnSync("git", statusAsked(files), {
     cwd: ROOT,
     encoding: "utf8",
     maxBuffer: Number.POSITIVE_INFINITY,

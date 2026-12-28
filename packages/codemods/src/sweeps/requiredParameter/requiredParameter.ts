@@ -36,7 +36,7 @@ const whyStays = (
   { named, calls }: Defaulted,
   { files, pathOf }: Sweeping,
 ): Left["left"] | null => {
-  const whole = `${named}'s ${each.parameter.getName()}`;
+  const whole = `${named}'s ${each.parameter.getName().replaceAll(/\s+/gu, " ")}`;
   const why = calls.kind === "unseen" ? calls.why : each.why;
   if (calls.kind === "unseen" || why !== null) {
     return { why: "not-every-call", because: becauseSchema.parse(`${whole}: ${String(why)}`) };

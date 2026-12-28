@@ -42,7 +42,11 @@ describe("what's typed after pnpm codemod", () => {
 
 describe("what's typed wrongly after pnpm codemod", () => {
   it.each([
-    ["no such codemod", "tidy --under packages/a", /^name one codemod: expect-resolves, /u],
+    [
+      "no such codemod",
+      "tidy --under packages/a",
+      /^name one codemod: expect-resolves, .*, and not tidy$/u,
+    ],
     ["two of them", "strict-equal await-alone --under a", /no other word: await-alone$/u],
     ["no folder", "strict-equal", /^--under is a folder/u],
     ["an option there isn't", "strict-equal --under a --force", /--force/u],

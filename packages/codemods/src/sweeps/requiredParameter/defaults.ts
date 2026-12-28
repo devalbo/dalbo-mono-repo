@@ -1,4 +1,4 @@
-import { type ParameterDeclaration, type SourceFile, SyntaxKind } from "ts-morph";
+import { type ParameterDeclaration, type SourceFile, SyntaxKind, type Type } from "ts-morph";
 import type { Code, Text } from "#src/sweeps/code.ts";
 import type { Sweeping } from "#src/sweeps/sweep.ts";
 import { type CalledBy, type Calls, callsOf } from "./calls.ts";
@@ -66,23 +66,33 @@ export interface Defaulted {
   readonly defaults: readonly Default[];
 }
 
+/** Whether it may be given `undefined` with no word from the types: a call that does means its default. */
+const takesUndefined = (type: Type | undefined): boolean =>
+  type !== undefined &&
+  (type.isUndefined() ||
+    type.isAny() ||
+    type.isUnknown() ||
+    (type.isUnion() && type.getUnionTypes().some((each) => each.isUndefined())));
+
+/** Why a default can't be copied to its calls; null where it can. */
+const whyNot = (parameter: ParameterDeclaration, value: Code): Default["why"] => {
+  const typed = parameter.getTypeNode();
+  if (parameter.getNameNode().getKind() !== SyntaxKind.Identifier)
+    return "it's taken apart where it's given: write what's missing at its calls";
+  if (!isCopyable(value)) return `its default, ${value.getText()}, isn't a literal`;
+  if (typed === undefined && UNTYPED.has(value.getKind()))
+    return "its type comes from its default: give it a type first";
+  return !isUndefined(value) && takesUndefined(typed?.getType())
+    ? "a call may give it undefined and mean its default: take undefined out of its type first"
+    : null;
+};
+
 const defaultOf = (
   parameter: ParameterDeclaration,
   index: Default["index"],
 ): readonly Default[] => {
   const value = parameter.getInitializer();
-  if (value === undefined || parameter.getNameNode().getKind() !== SyntaxKind.Identifier) return [];
-  const isTyped = parameter.getTypeNode() !== undefined;
-  const why = isCopyable(value) ? null : `its default, ${value.getText()}, isn't a literal`;
-  const untyped = "its type comes from its default: give it a type first";
-  return [
-    {
-      parameter,
-      index,
-      value,
-      why: why ?? (!isTyped && UNTYPED.has(value.getKind()) ? untyped : null),
-    },
-  ];
+  return value === undefined ? [] : [{ parameter, index, value, why: whyNot(parameter, value) }];
 };
 
 /** Every function that can have a default. */

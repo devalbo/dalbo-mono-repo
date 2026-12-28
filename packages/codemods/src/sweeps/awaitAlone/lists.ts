@@ -15,7 +15,15 @@ interface Named {
   readonly item: Code;
 }
 
-type Parts = Pick<VariableStatement, "getDeclarationKind" | "getDeclarations">;
+type Parts = Pick<
+  VariableStatement,
+  | "getDeclarationKind"
+  | "getDeclarations"
+  | "getDescendants"
+  | "getEnd"
+  | "getModifiers"
+  | "getStart"
+>;
 
 /** Whether it's a name alone, with no rest and no default. */
 const isName = (element: Code): boolean => {
@@ -35,6 +43,19 @@ const onlyConst = (statement: Parts) => {
   return isConst && !isTyped && others.length === 0 ? declaration : undefined;
 };
 
+/** Whether it has a comment that's in none of `kept`, which would be lost. */
+const losesComment = (statement: Parts, kept: readonly Code[]): boolean =>
+  statement
+    .getDescendants()
+    .flatMap((each) => [...each.getLeadingCommentRanges(), ...each.getTrailingCommentRanges()])
+    .filter((each) => each.getPos() >= statement.getStart() && each.getEnd() <= statement.getEnd())
+    .some(
+      (comment) =>
+        !kept.some(
+          (each) => each.getStart() <= comment.getPos() && comment.getEnd() <= each.getEnd(),
+        ),
+    );
+
 /** The names a list's taken apart into, and what's in the list; none for anything else. */
 const sidesOf = (declaration: Code | undefined) => {
   const parts = declaration?.asKind(SyntaxKind.VariableDeclaration);
@@ -43,11 +64,13 @@ const sidesOf = (declaration: Code | undefined) => {
   return names === undefined || items === undefined ? { names: [], items: [] } : { names, items };
 };
 
-/** Each item with its name; none where it's anything more: a type written, a rest, a default, a hole or a spread. */
+/** Each item with its name; none where it's anything more: a type written, a rest, a default, a hole, a spread, an `export`, or a comment of the list's own. */
 const namedItems = (statement: Parts): readonly Named[] => {
   const { names, items } = sidesOf(onlyConst(statement));
   const isPlain =
     names.length === items.length &&
+    statement.getModifiers().length === 0 &&
+    !losesComment(statement, [...names, ...items]) &&
     names.every((each) => isName(each)) &&
     items.every((each) => each.getKind() !== SyntaxKind.SpreadElement);
   return isPlain
@@ -64,7 +87,6 @@ export interface ListApart {
 export const listsApart = (file: SourceFile): readonly ListApart[] =>
   file
     .getDescendantsOfKind(SyntaxKind.VariableStatement)
-
     .map((statement) => ({ statement, items: namedItems(statement) }))
     .map(({ statement, items }) => ({
       edit: {

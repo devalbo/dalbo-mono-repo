@@ -112,6 +112,18 @@ describe("an await that moves", () => {
   });
 });
 
+describe("an await at the top of its file", () => {
+  it("moves to after the imports, the line between them and its statement kept", async () => {
+    // Arrange, Act
+    const { text } = await swept('import { f, load } from "./b.ts";\n\nf(await load());\n');
+
+    // Assert
+    expect(text).toBe(
+      'import { f, load } from "./b.ts";\n\nconst loaded = await load();\nf(loaded);\n',
+    );
+  });
+});
+
 describe("an await that stands alone", () => {
   it.each([
     ["a const's whole value", "const a = await load();"],
@@ -149,6 +161,8 @@ describe("a list taken apart only to name its items", () => {
     ["more items than names", "const [a] = [await load(), 2];"],
     ["a let", "let [a, b] = [await load(), 2];"],
     ["two declared", "const [a, b] = [await load(), 2], c = 3;"],
+    ["a comment in its list", "const [a, b] = [await load(), /* why */ 2];"],
+    ["a comment in its names", "const [a /* why */, b] = [await load(), 2];"],
   ])("is kept whole with %s, and its await moves", async (_what, line) => {
     // Arrange, Act
     const { flat } = await sweptIn(line);
@@ -157,6 +171,24 @@ describe("a list taken apart only to name its items", () => {
     expect(flat).toContain(
       `const loaded = await load(); ${line.replace("await load()", "loaded")}`,
     );
+  });
+});
+
+describe("a list with more to it than its names and items", () => {
+  it("is taken apart with the comments that are before it, or in an item", async () => {
+    // Arrange, Act
+    const { flat } = await sweptIn("/* one */ const [a, b] = [await load(), g(/* two */)];");
+
+    // Assert
+    expect(flat).toContain("{ /* one */ const a = await load(); const b = g(/* two */); }");
+  });
+
+  it("is kept whole where it's exported, and its await moves", async () => {
+    // Arrange, Act
+    const { text } = await swept("export const [a, b] = [await load(), 2];\n");
+
+    // Assert
+    expect(text).toBe("const loaded = await load();\nexport const [a, b] = [loaded, 2];\n");
   });
 
   it("is let be with no await in it", async () => {

@@ -3,6 +3,7 @@ import { SyntaxKind } from "ts-morph";
 import type { Left } from "#src/codemod.contract.ts";
 import { type Code, isFunction } from "./code.ts";
 import type { IsPure } from "./pure.ts";
+import { readsWhatChanges } from "./reading.ts";
 import { isVitests } from "./vitestsExpect.ts";
 
 /** What in a piece of code does something as it runs, or reads what may have changed: what mustn't be moved before, or worked out sooner (slice-064a, Design 6). */
@@ -47,27 +48,6 @@ const isGiven = (node: Pick<Code, "getParent">): boolean => {
   return sum?.getLeft() === node && sum.getOperatorToken().getKind() === SyntaxKind.EqualsToken;
 };
 
-/** Whether it's a name that's a `let` or a `var`, which may have been given something else by then; one only declared, as JavaScript's own `Error` is, isn't, nor is the name where it's declared. */
-const isChangeable = (node: Found & Pick<Code, "getParent">): boolean =>
-  (node.asKind(SyntaxKind.Identifier)?.getSymbol()?.getDeclarations() ?? []).some(
-    (each) =>
-      each !== node.getParent() &&
-      !each.getSourceFile().isDeclarationFile() &&
-      /^(?:let|var)\b/u.test(
-        each.getFirstAncestorByKind(SyntaxKind.VariableDeclarationList)?.getText() ?? "",
-      ),
-  );
-
-/** Whether it reads a field: `a.b` or `a[0]`, but not the name of what's called. */
-const readsField = (node: Pick<Code, "getKind" | "getParent">): boolean => {
-  const called = node.getParent()?.asKind(SyntaxKind.CallExpression)?.getExpression();
-  return (
-    called !== node &&
-    (node.getKind() === SyntaxKind.PropertyAccessExpression ||
-      node.getKind() === SyntaxKind.ElementAccessExpression)
-  );
-};
-
 /** Whether it's a step on the way from `expect(…)` to its matcher, as `.not`: it reads nothing that changes. */
 const isExpects = (node: Found): boolean => {
   const read = node.asKind(SyntaxKind.PropertyAccessExpression)?.getExpression();
@@ -93,8 +73,7 @@ export const wouldRunBefore = (
 ): Order | undefined => {
   const first = runningIn(within, isMoved ?? (() => false)).find(
     (each) =>
-      doesSomething(each, isPure) ||
-      (!isGiven(each) && (isChangeable(each) || (readsField(each) && !isExpects(each)))),
+      doesSomething(each, isPure) || (!isGiven(each) && readsWhatChanges(each) && !isExpects(each)),
   );
   return first === undefined
     ? undefined

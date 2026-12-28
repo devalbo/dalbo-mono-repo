@@ -56,8 +56,8 @@ const MOVED: readonly Row[] = [
   ],
   [
     "a list or an object",
-    "const f = (a: readonly string[] = ['a', `b`], o: O = { n: 1, s: null }) => a;\nf();\n",
-    "const f = (a: readonly string[], o: O) => a;\nf(['a', `b`], { n: 1, s: null });\n",
+    "interface O {}\nconst f = (a: readonly string[] = ['a', `b`], o: O = { n: 1, s: null }) => a;\nf();\n",
+    "interface O {}\nconst f = (a: readonly string[], o: O) => a;\nf(['a', `b`], { n: 1, s: null });\n",
   ],
   [
     "undefined, with a type",
@@ -127,6 +127,9 @@ describe("a default that goes", () => {
 
 const METHOD = "a method: its calls through an interface or a base class aren't all found";
 const NAMELESS = "it has no name its calls are found by";
+const TAKEN_APART = "it's taken apart where it's given: write what's missing at its calls";
+const MAY_BE_UNDEFINED =
+  "a call may give it undefined and mean its default: take undefined out of its type first";
 const UNTYPED = "its type comes from its default: give it a type first";
 
 const LEFT: readonly Row[] = [
@@ -139,6 +142,19 @@ const LEFT: readonly Row[] = [
   ],
   ["a list with no type", "const f = (n = []) => n;\n", `f's n: ${UNTYPED}`],
   ["null with no type", "const f = (n = null) => n;\n", `f's n: ${UNTYPED}`],
+  ["taken apart", "const f = ({ b = 1 } = {}) => b;\nf();\n", `f's { b = 1 }: ${TAKEN_APART}`],
+  [
+    "that a call may mean by undefined",
+    "const f = (n: number | undefined = 2) => n;\nf(maybe);\n",
+    `f's n: ${MAY_BE_UNDEFINED}`,
+  ],
+  [
+    "of a type of its own that has undefined in it",
+    "type N = number | undefined; const f = (n: N = 2) => n;\n",
+    `f's n: ${MAY_BE_UNDEFINED}`,
+  ],
+  ["of any type at all", "const f = (n: unknown = 2) => n;\n", `f's n: ${MAY_BE_UNDEFINED}`],
+  ["of any", "const f = (n: any = 2) => n;\n", `f's n: ${MAY_BE_UNDEFINED}`],
   ["a method's", "class C { go(n = 2) {} }\n", `a function with no name's n: ${METHOD}`],
   [
     "a constructor's",

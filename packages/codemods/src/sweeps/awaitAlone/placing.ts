@@ -42,6 +42,29 @@ const DECIDES: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
 
 const isOptional = (node: Code): boolean => (node.getFlags() & ts.NodeFlags.OptionalChain) !== 0;
 
+const TAKES_APART: ReadonlySet<SyntaxKind | undefined> = new Set<SyntaxKind>([
+  SyntaxKind.ObjectLiteralExpression,
+  SyntaxKind.ArrayLiteralExpression,
+]);
+
+/** The value that's given by an `=` to what `child` takes it apart by, as `box` in `({ a = 1 } = box)`. */
+const assignedTo = (parent: Code, child: Code): Code | undefined => {
+  const sum = parent.asKind(SyntaxKind.BinaryExpression);
+  const isTaken =
+    sum?.getLeft() === child &&
+    sum.getOperatorToken().getKind() === SyntaxKind.EqualsToken &&
+    TAKES_APART.has(child.getKind());
+  return isTaken ? sum.getRight() : undefined;
+};
+
+/** What runs before all of `child`, where that's what a value is taken apart by: a default in it runs only where there's none. */
+const takenFrom = (parent: Code, child: Code): Code | undefined => {
+  const declared = parent.asKind(SyntaxKind.VariableDeclaration);
+  return declared?.getNameNode() === child
+    ? (declared.getInitializer() ?? child)
+    : assignedTo(parent, child);
+};
+
 /** What decides whether `child` runs at all, in `parent`; nothing where it always does. */
 const deciderOf = (parent: Code, child: Code): Code | undefined => {
   const sum = parent.asKind(SyntaxKind.BinaryExpression);
@@ -51,6 +74,12 @@ const deciderOf = (parent: Code, child: Code): Code | undefined => {
   const choice = parent.asKind(SyntaxKind.ConditionalExpression)?.getCondition();
   const called = isOptional(parent) ? parent.forEachChildAsArray()[0] : undefined;
   return [choice, called].find((each) => each !== undefined && each !== child);
+};
+
+/** One declared before it in the same statement, which a `const` before them all couldn't use. */
+const declaredBefore = (parent: Code, child: Code): Code | undefined => {
+  const [first] = parent.asKind(SyntaxKind.VariableDeclarationList)?.getDeclarations() ?? [];
+  return first === child ? undefined : first;
 };
 
 /** The first thing written before `child` in `parent` that it would run before. */
@@ -100,7 +129,9 @@ export const placeOf = (child: Code, moving: Moving): Place => {
   const parent = child.getParentOrThrow();
   const held = heldBackBy(parent, child, moving);
   if (held !== undefined) return { kind: "left", left: held };
-  const decider = deciderOf(parent, child);
+  const decider = [takenFrom, deciderOf, declaredBefore]
+    .map((each) => each(parent, child))
+    .find((each) => each !== undefined);
   if (decider !== undefined) return leftBefore(decider);
   if (parent.asKind(SyntaxKind.ArrowFunction)?.getBody() === child) {
     return { kind: "arrow", at: child };

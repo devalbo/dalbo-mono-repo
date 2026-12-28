@@ -24,6 +24,18 @@ const LEFT: readonly Row[] = [
   ["a let is added to", "let i = 1;\n  i += await load();", "i"],
   ["a step is before it", "f(i++, await load());", "i++"],
   ["an assignment is before it", "f((i = 2), await load());", "i = 2"],
+  ["a list is spread before it", "f(...[1], await load());", "...[1]"],
+  ["it's what a missing field is given", "const { m = await load() } = box;", "box"],
+  ["it's what a missing item is given", "const [m = await load()] = box;", "box"],
+  ["it's the name of the field that's taken", "const { [await load()]: m } = box;", "box"],
+  ["it's given in a list that's assigned", "[m.n = await load()] = box;", "box"],
+  ["it's given in an object that's assigned", "({ m = await load() } = box);", "box"],
+  [
+    "it's given in what a loop takes apart",
+    "for (const { m = await load() } of box) {}",
+    "{ m = await load() }",
+  ],
+  ["it's in a later const of one statement", "const a = 1, b = [await load(a)];", "a = 1"],
   ["a branch has no braces", "if (ok) f(await load());", "if (ok) f(await load());"],
   ["a loop has no braces", "while (ok) f(await load());", "while (ok) f(await load());"],
   [

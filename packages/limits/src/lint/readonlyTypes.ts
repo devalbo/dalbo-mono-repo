@@ -36,7 +36,6 @@ export const READONLY_PARAMETERS = {
         "AwaitExpression",
         "CallExpression",
         "Identifier",
-        "Node",
         "ParameterDeclaration",
         "Project",
         "SourceFile",

@@ -11,13 +11,16 @@ const WRITES: Saving = "writes";
 
 const HEAD = `import { expect } from "vitest";
 import { shown } from "words";
-import { said } from "./said.ts";
+import { count, said } from "./said.ts";
 declare const p: () => Promise<number>;
 declare const either: number | Promise<number>;
 declare const plain: number;
 declare const Text: any;
+declare const kind: "a" | undefined;
+declare const marked: string & { readonly mark: true };
 declare const box: { readonly n: number };
 const one = 1;
+const many = [1];
 let moving = 1;
 const own = (n: number) => n;
 `;
@@ -36,7 +39,7 @@ const madeOf = async (line: Text, more: readonly Written[]) => {
   const repo = madeRepo(
     [
       [FILE, `${before}${line}\n};\n`],
-      [SAID, "export const said = (n: number) => n;\n"],
+      [SAID, "export const said = (n: number) => n;\nexport let count = 1;\n"],
       ["codemods.json", JSON.stringify(PURE)],
       ...more,
     ],
@@ -84,6 +87,8 @@ describe("an await given to expect", () => {
 
   it.each([
     ["a const", "one"],
+    ["a const by its name alone", "{ one }"],
+    ["words with what can't change", `\`\${one} \${said(1)} \${kind} \${marked}\``],
     ["a function, not called yet", "(n: number) => own(n)"],
     ["a pure function of a file", "said(one)"],
     ["a pure function of a package", "shown(1)"],
@@ -105,6 +110,12 @@ describe("an await that's left where it is", () => {
     ["a field that's read", "box.n", "box.n"],
     ["a place in a list", "[1][0]", "[1][0]"],
     ["a let", "moving", "moving"],
+    ["a let by its name alone", "{ moving }", "moving"],
+    ["a let of another file", "count", "count"],
+    ["all of a list", "[...many]", "...many"],
+    ["all of an object", "{ ...box }", "...box"],
+    ["whether a field's there", "'n' in box", "'n' in box"],
+    ["an object in words", `\`\${box}\``, "box"],
     ["an assignment", "(moving = 2)", "moving = 2"],
     ["a step before", "++moving", "++moving"],
     ["a step after", "moving++", "moving++"],
@@ -120,7 +131,7 @@ describe("an await that's left where it is", () => {
     expect(text).toBe(line);
     expect(report).toMatchObject({
       changed: [],
-      left: [{ file: FILE, line: 13, left: { why: "order", before } }],
+      left: [{ file: FILE, line: 16, left: { why: "order", before } }],
     });
   });
 });

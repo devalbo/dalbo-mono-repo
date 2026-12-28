@@ -1,6 +1,7 @@
+import { repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { codemodCommand } from "#src/cli/command.ts";
-import { toldByStatus } from "#src/cli/committed.ts";
+import { statusAsked, toldByStatus } from "#src/cli/committed.ts";
 import { madeRepo } from "#tests/unit/helpers/repo.ts";
 import type { Text } from "#src/sweeps/code.ts";
 
@@ -30,6 +31,28 @@ describe("pnpm codemod", () => {
   ])("ends 2 where %s", async (_what, line) => {
     // Arrange, Act, Assert
     await expect(ran(line)).resolves.toMatchObject({ exit: 2 });
+  });
+});
+
+describe("what git's asked", () => {
+  it("is of each file by itself, one ignored or not known to it too", () => {
+    // Arrange
+    const file = repoPathSchema.parse(FILE);
+
+    // Act
+    const asked = statusAsked([file]);
+
+    // Assert
+    expect(asked).toStrictEqual([
+      "status",
+      "--porcelain",
+      "-z",
+      "--no-renames",
+      "--untracked-files=all",
+      "--ignored",
+      "--",
+      FILE,
+    ]);
   });
 });
 

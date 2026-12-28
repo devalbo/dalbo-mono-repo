@@ -96,7 +96,10 @@ const readFrom = (typed: Typed): Read | Refused => {
   const fields = read.error.issues.flatMap((issue) =>
     issue.code === "unrecognized_keys" ? issue.keys : issue.path.slice(0, 1),
   );
-  return refusedFor([...new Set(fields)].map((field) => WANTED.get(field)).join("; "));
+  const typedName =
+    fields.includes("codemod") && codemod !== undefined ? `, and not ${codemod}` : "";
+  const wanted = [...new Set(fields)].map((field) => WANTED.get(field)).join("; ");
+  return refusedFor(`${wanted}${typedName}`);
 };
 
 export const askedBy = (argv: readonly Text[]): Read | Refused => {
