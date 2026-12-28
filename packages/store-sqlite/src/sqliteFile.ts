@@ -18,7 +18,12 @@ import {
 } from "dalbo-facts";
 import type { HoldingSqliteTimed, OpenedSqlite } from "./given.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
-import { StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";
+import {
+  StoreUnwritable,
+  type UnwritableCode,
+  unwritableErrorSchema,
+  unwritablePathSchema,
+} from "./unwritable.ts";
 import type { SqliteFile } from "./sqliteStore.ts";
 
 /**
@@ -31,11 +36,8 @@ import type { SqliteFile } from "./sqliteStore.ts";
 /** A SQLite file, open. Named here, so no other file needs `node:sqlite` for its type. */
 export type SqliteConnection = DatabaseSync;
 
-/** The codes a file, or its folder, that can't be written gives. */
-const REFUSED: ReadonlySet<unknown> = new Set(["EACCES", "EPERM", "EROFS"]);
-
-/** Whether a path can be written, asked once: asked first whether it's there, it could go in between. */
-export type Asking = (path: FilePath) => "yes" | "no" | "not there";
+/** Whether a path can be written, or the computer's code for why not, asked once: asked first whether it's there, it could go in between. */
+export type Asking = (path: FilePath) => "yes" | "not there" | UnwritableCode;
 
 const askingNode: Asking = (path) => {
   try {
@@ -43,9 +45,7 @@ const askingNode: Asking = (path) => {
     return "yes";
   } catch (error) {
     // Anything else, a folder's name that's a file's, say, is SQLite's to refuse.
-    return REFUSED.has(error instanceof Error && "code" in error && error.code)
-      ? "no"
-      : "not there";
+    return unwritableErrorSchema.safeParse(error).data?.code ?? "not there";
   }
 };
 
@@ -70,8 +70,8 @@ export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode)
   const path = followed(filePathSchema.parse(named));
   const checked = (each: FilePath): ReturnType<Asking> => {
     const said = asking(each);
-    if (said === "no") throw new StoreUnwritable(unwritablePathSchema.parse(each));
-    return said;
+    if (said === "yes" || said === "not there") return said;
+    throw new StoreUnwritable(unwritablePathSchema.parse(each), said);
   };
   checked(path);
   const beside = [

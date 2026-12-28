@@ -1,6 +1,5 @@
 import { lineBreak, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { z } from "zod";
 import { JournalLeftError } from "dalbo-store-json";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import {
@@ -13,6 +12,7 @@ import {
 } from "dalbo-facts";
 import type { CommandError, Refused } from "#src/commands/result.ts";
 import type { Writer } from "#src/commands/storeAccess.ts";
+import { differing, gapWords, refusedFault } from "./faultsFound.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
@@ -21,33 +21,6 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 /** Stores as a sentence names them: `sqlite`, `sqlite and evolu`, `sqlite, evolu and jsonl-fs`. */
 export const storesSaid = (stores: readonly HeldStore[]): ShownWords =>
   shownWords(stores.join(", ").replace(/, (?=[^,]+$)/u, " and "));
-
-/**
- * A row as a refusal names it: its kind, its slice where it has one, and its id's start
- * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`).
- */
-export const rowWords = (
-  type: ParityGap["type"],
-  fact: ParityGap["fact"],
-  id: ParityGap["id"],
-): ShownWords => {
-  const ofSlice = OF_A_SLICE.safeParse(fact);
-  const short = id.slice(0, 8);
-  return shownWords(
-    ofSlice.success ? `${type} ${ofSlice.data.sliceId} ${short}` : `${type} ${short}`,
-  );
-};
-
-/** A row that names a slice. */
-const OF_A_SLICE = z.looseObject({ sliceId: z.string() });
-
-/** A gap said as its row (`rowWords`) and where it's missing, or whose each store says it is. */
-const gapWords = ({ type, id, fact, missingFrom, heldAs }: ParityGap): ShownWords =>
-  shownWords(
-    heldAs === undefined
-      ? `${rowWords(type, fact, id)} isn't in ${missingFrom}`
-      : `${rowWords(type, fact, id)} is ${heldAs.map(({ store, author }) => `${author ?? "no one"}'s in ${store}`).join(" and ")}`,
-  );
 
 /**
  * Who copies a gap closed: anyone, into SQLite or the JSON store; into Evolu, only the fact's
@@ -78,6 +51,7 @@ export const parityRefusal = (error: StoreParityError, writer: Writer): Refused 
     message: error.gaps.some((gap) => gap.missingFrom === "neither")
       ? message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}a fact under two authors is a store gone wrong: start the stores again`
       : message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
+    fault: differing(error, writer),
     ...firstOf(error),
   },
 });
@@ -98,29 +72,32 @@ const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): Shown
  * (Design 5). For `writeTo`, and for a COMMIT failing at the end of `exclusive`, after the body
  * (`signAndWriteWith`).
  */
-export const refusalOf = (error: unknown, asMe: ShownWords): Refused => {
+export const refusalOf = (
+  error: unknown,
+  asMe: ShownWords,
+  into: readonly HeldStore[],
+): Refused => {
   if (error instanceof ConfigInvalid) return { success: false, error: error.refusal };
-  // Held by another store, or perhaps the JSON store alone: written in part, for a command that
-  // goes on after its facts to say so.
-  const partly = (advice: ShownWords): Refused => ({
+  const fault = refusedFault(error instanceof Error ? error : new Error("not an error"), into);
+  const refused = (advice: ShownWords, more: Pick<CommandError, "partly" | "row">): Refused => ({
     success: false,
     error: {
       code: "STORE_WRITE_FAILED",
       message: message`${whyOf(error)}${lineBreak()}${advice}`,
-      partly: true,
+      fault,
+      ...more,
     },
   });
-  if (error instanceof StoreWriteError && error.heldBy.length > 0) {
-    return partly(completing(error, asMe));
+  // Held by another store, or perhaps the JSON store alone: written in part, for a command that
+  // goes on after its facts to say so.
+  if (error instanceof StoreWriteError && error.heldBy.length > 0)
+    return refused(completing(error, asMe), { partly: true });
+  if (error instanceof JournalLeftError) {
+    const look = suggested("slices", [], asMe);
+    return refused(shownWords(`look for them before running it again: ${look}`), { partly: true });
   }
-  return error instanceof JournalLeftError
-    ? partly(shownWords(`look for them before running it again: ${suggested("slices", [], asMe)}`))
-    : {
-        success: false,
-        error: {
-          code: "STORE_WRITE_FAILED",
-          message: message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
-          ...over(error instanceof Error ? rowRefusedIn(error) : null),
-        },
-      };
+  return refused(
+    shownWords("they weren't written: run it again"),
+    over(error instanceof Error ? rowRefusedIn(error) : null),
+  );
 };

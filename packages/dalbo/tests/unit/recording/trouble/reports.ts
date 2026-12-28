@@ -12,6 +12,7 @@ const AT = "2026-12-27T21:00:00.000Z";
 /** A `label` of cl-vk7's, refused the folder's lock, and nobody seen. */
 const REFUSED: Written = {
   at: AT,
+  firstToldAt: null,
   process: 4712,
   clanker: "cl-vk7",
   command: "label",
@@ -22,6 +23,7 @@ const REFUSED: Written = {
   waits: [{ lock: "folder", waitedMs: 10_020, seen: [] }],
   holds: [],
   outside: [],
+  outsideInNoStepMs: 0,
   computer: { load: 12.5, cores: 14, diskWriteMs: 5 },
 };
 

@@ -1,4 +1,4 @@
-import { USUAL, WHOLE_STORE } from "./longest.ts";
+import { TILL_ANSWERED, USUAL, WHOLE_STORE } from "./longest.ts";
 
 /** The `facts` commands, and `init`, built (slice-016a, R12): data the catalog's schema checks at load. */
 export const FACTS_COMMANDS = [
@@ -135,7 +135,7 @@ export const FACTS_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
-    longest: USUAL,
+    longest: TILL_ANSWERED,
     concept: "Store",
     contract: "init.feature",
   },

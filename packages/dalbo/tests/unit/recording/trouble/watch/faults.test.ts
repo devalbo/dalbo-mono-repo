@@ -23,15 +23,23 @@ const UNREADABLE = new StoreUnreadable(
   3,
   "it's no JSON",
 );
-const refusedWith = (code: Refused["error"]["code"], row: RowAt | undefined): Refused => ({
+const FAULT: NonNullable<Refused["error"]["fault"]> = {
+  stores: ["jsonl-fs"],
+  problem: { is: "differ", facts: 1 },
+};
+const faultOver = (row: RowAt | undefined): Refused => ({
   success: false,
   error: {
-    code,
+    code: "STORE_PARITY",
     message: message`they differ`,
+    fault: FAULT,
     ...(row === undefined ? {} : { row }),
   },
 });
-const faultOver = (row: RowAt | undefined) => refusedWith("STORE_PARITY", row);
+const ASKERS: Refused = {
+  success: false,
+  error: { code: "AUTHOR_REQUIRED", message: message`who`, row: ROW },
+};
 
 describe("a store's fault told (slice-033d)", () => {
   it.each<readonly [Parameters<typeof shownWords>[0], RowAt | undefined, RowAt | null]>([
@@ -48,7 +56,7 @@ describe("a store's fault told (slice-033d)", () => {
 
     // Assert
     expect(same).toBe(refused);
-    expect(storeFault.mock.calls).toStrictEqual([["STORE_PARITY", told]]);
+    expect(storeFault.mock.calls).toStrictEqual([[{ code: "STORE_PARITY", ...FAULT, row: told }]]);
   });
 
   it("is none for a refusal that's the asker's to put right", () => {
@@ -56,7 +64,7 @@ describe("a store's fault told (slice-033d)", () => {
     const storeFault = vi.fn<StoreFault>();
 
     // Act
-    toldOf({ storeFault }, refusedWith("AUTHOR_REQUIRED", ROW), DEVALBO);
+    toldOf({ storeFault }, ASKERS, DEVALBO);
 
     // Assert
     expect(storeFault).not.toHaveBeenCalled();
@@ -83,9 +91,20 @@ describe("a store that can't be read (slice-033d)", () => {
 
     // Assert
     expect(ran.code).toBe(2);
-    expect(storeFault.mock.calls).toStrictEqual([["STORE_UNREADABLE", null]]);
+    expect(storeFault.mock.calls).toStrictEqual([
+      [
+        {
+          code: "STORE_UNREADABLE",
+          stores: ["jsonl-fs"],
+          problem: { is: "log-line", log: "store/days/d.log.jsonl", line: 3 },
+          row: null,
+        },
+      ],
+    ]);
   });
+});
 
+describe("a refusal, by whether it's a store's fault and watched (slice-033d)", () => {
   it("is told for no other refusal", async () => {
     // Arrange
     const storeFault = vi.fn<StoreFault>();

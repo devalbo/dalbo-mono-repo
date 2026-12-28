@@ -2,6 +2,7 @@ import { type Message, message } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import type { RowAt } from "dalbo-facts";
 import { z } from "zod";
+import type { FaultCode, FaultFound } from "#src/recording/trouble/problems.ts";
 
 /**
  * The failures a command expects, and reports; a programming error throws instead. A closed set:
@@ -99,8 +100,7 @@ export type ErrorCode = z.infer<typeof errorCodeSchema>;
  * (slice-002a1's plan, Design 13): what was found, the options and commands it names, and what to
  * do, said in dalbo's styles where they're shown.
  */
-export interface CommandError {
-  readonly code: ErrorCode;
+interface Said {
   readonly message: Message;
   /**
    * What the command gives with its refusal, for its output: printed on stdout, the refusal then
@@ -120,6 +120,17 @@ export interface CommandError {
   readonly closeError?: ShownWords;
 }
 
+/** A store's fault, which always says which stores, and what was wrong: for a report (slice-033d, Design 3). */
+interface StoreFaulted extends Said {
+  readonly code: FaultCode;
+  readonly fault: FaultFound;
+}
+interface OtherError extends Said {
+  readonly code: Exclude<ErrorCode, FaultCode>;
+  readonly fault?: never;
+}
+export type CommandError = StoreFaulted | OtherError;
+
 /** A command that couldn't do what was asked. */
 export interface Refused {
   readonly success: false;
@@ -132,7 +143,7 @@ export const succeeded = <T>(data: T): CommandResult<T> => ({ success: true, dat
 
 /** A failure, its words a message or (not moved over yet) plain words, and any output it gives. */
 export const failed = <T>(
-  code: ErrorCode,
+  code: OtherError["code"],
   why: Message | ShownWords,
   output?: ShownWords,
 ): CommandResult<T> => ({
@@ -143,3 +154,10 @@ export const failed = <T>(
     ...(output === undefined ? {} : { output }),
   },
 });
+
+/** A failure that's a store's own fault. */
+export const faulted = <T>(
+  code: FaultCode,
+  words: Message,
+  fault: FaultFound,
+): CommandResult<T> => ({ success: false, error: { code, message: words, fault } });

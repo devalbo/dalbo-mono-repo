@@ -49,6 +49,9 @@ export interface Bench extends Waiting {
   readonly pass: (by: Ms) => void;
   /** A wait that's just ended, `by` long; refused, where it says so. */
   readonly waited: (lock: HeldLock, by: Ms, how?: "refused") => void;
+  /** A lock had from now on, till `held`; and a step begun, and never ended. */
+  readonly has: (lock: HeldLock) => void;
+  readonly does: (step: ShownWords) => void;
   /** A hold that's just ended. */
   readonly held: (lock: HeldLock, by: Ms) => void;
   /** A lock's waited for from now on, till `waited`. */
@@ -82,6 +85,30 @@ const until = <T>(all: Set<T>, each: T): (() => void) => {
   };
 };
 
+/** What's begun by a clock and hasn't ended. */
+const goingBench = (moment: () => Moment) => {
+  const had = new Map<HeldLock, Moment>();
+  const begun = new Map<ShownWords, Moment>();
+  const going: TroublePorts["going"] = () => {
+    const now = { to: moment(), ended: false };
+    const nowhere = { inside: null, through: null };
+    return {
+      holds: [...had].map(([lock, from]) => ({ lock, from, since: SINCE, ...now })),
+      steps: [...begun].map(([step, from]) => ({ step, from, ...nowhere, ...now })),
+    };
+  };
+  return {
+    going,
+    ends: (lock: HeldLock) => had.delete(lock),
+    has: (lock: HeldLock) => {
+      had.set(lock, moment());
+    },
+    does: (step: ShownWords) => {
+      begun.set(step, moment());
+    },
+  };
+};
+
 /** The clock, and what's come of the locks by it. */
 const lockBench = () => {
   const now: Moment[] = [momentSchema.parse(1000)];
@@ -89,6 +116,7 @@ const lockBench = () => {
   const waits: CameTo["waits"][number][] = [];
   const holds: CameTo["holds"][number][] = [];
   const moment = () => now.at(-1) ?? momentSchema.parse(0);
+  const { ends, ...begun } = goingBench(moment);
   const ended = (by: Ms) => ({ from: momentSchema.parse(moment() - by), to: moment() });
   return {
     moment,
@@ -103,8 +131,10 @@ const lockBench = () => {
       const wait = { lock, waitedMs: ms(by), seen: [] };
       waits.push({ ...ended(by), wait, refused: how === "refused" });
     },
+    ...begun,
     held: (lock: HeldLock, by: Ms) => {
-      holds.push({ ...ended(by), lock, since: SINCE });
+      ends(lock);
+      holds.push({ ...ended(by), lock, since: SINCE, ended: true });
     },
     waitingFrom: () => waiting.at(0) ?? null,
     since: () => ({ waits: waits.splice(0), holds: holds.splice(0), steps: [] }),
@@ -157,7 +187,7 @@ const waitingBench = () => {
 export const bench = ({ limits, keeps }: Given): Bench => {
   const fake = workspace();
   const { reportsIn, ...reports } = reportsBench(keeps);
-  const { moment, waitingFrom, since, ...locks } = lockBench();
+  const { moment, waitingFrom, going, since, ...locks } = lockBench();
   const waiting = waitingBench();
   const last: ShownWords[] = [];
   const { process, clanker, computer } = reportWith({});
@@ -166,6 +196,7 @@ export const bench = ({ limits, keeps }: Given): Bench => {
     ...waiting.ports,
     moment,
     waitingFrom,
+    going,
     since,
     now: () => timeAt(moment()),
     me: { process, clanker },

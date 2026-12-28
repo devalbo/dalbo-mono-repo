@@ -2,10 +2,16 @@ import { type CommandName, type DurationMs, durationMsSchema } from "dalbo-facts
 import { CATALOG } from "#src/catalog/catalog.ts";
 import { USUAL } from "#src/catalog/commands/longest.ts";
 import { looksAgainIn } from "#src/recording/trouble/looksAgainIn.ts";
-import { type Longest, longestSchema } from "#src/recording/trouble/trouble.contract.ts";
+import {
+  type Longest,
+  longestSchema,
+  type Moment,
+  type Stretch,
+} from "#src/recording/trouble/trouble.contract.ts";
 import { ownTime, type WentThrough, wentThrough } from "./cameTo.ts";
 import type { Watched } from "./ending.ts";
 import { gathering } from "./gathering.ts";
+import type { CameTo, TroublePorts } from "./troublePorts.ts";
 import { type AsItEnds, toldEarly, toldLast } from "./telling.ts";
 
 /** One run's watch: what's seen of it, its timer, and what's told as it ends (slice-033d, Design 7). */
@@ -27,6 +33,18 @@ interface Seen {
   readonly ended: () => void;
 }
 
+/** What's come to it, and what of it is still going: begun since it began, as what's older is of the command it's run in. */
+const withGoing = (came: CameTo, began: Moment, { going }: Pick<TroublePorts, "going">): CameTo => {
+  const { holds, steps } = going();
+  const its = <Each extends Stretch>(all: readonly Each[]): readonly Each[] =>
+    all.filter(({ from }) => from >= began);
+  return {
+    waits: came.waits,
+    holds: [...came.holds, ...its(holds)],
+    steps: [...came.steps, ...its(steps)],
+  };
+};
+
 const seenOf = ({ ports, command }: Watched): Seen => {
   const came = gathering(ports);
   const began = ports.moment();
@@ -34,7 +52,11 @@ const seenOf = ({ ports, command }: Watched): Seen => {
   const whole = () => ({ from: began, to: ports.moment() });
   return {
     longest: limits.longest,
-    went: () => wentThrough(whole(), came.soFar(), { limits, waitingFrom: ports.waitingFrom() }),
+    went: () =>
+      wentThrough(whole(), withGoing(came.soFar(), began, ports), {
+        limits,
+        waitingFrom: ports.waitingFrom(),
+      }),
     own: () => ownTime(whole(), came.soFar(), ports.waitingFrom()),
     ended: came.ended,
   };

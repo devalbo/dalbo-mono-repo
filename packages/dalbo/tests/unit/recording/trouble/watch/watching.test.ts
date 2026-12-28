@@ -2,6 +2,8 @@ import { shownWords } from "dalbo-brands";
 import { storeFolderSchema } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import { NO_VERSION } from "#src/recording/conditions.ts";
+import { storeProblemSchema } from "#src/recording/trouble/trouble.contract.ts";
+import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
 import { watching } from "#src/recording/trouble/watch/watching.ts";
 import { fakeContext, path } from "#tests/helpers/fakeContext.ts";
 import { DEVALBO } from "#tests/helpers/sliceCommands.ts";
@@ -200,27 +202,38 @@ describe("a command run in another, as a line of `dalbo cmd` (slice-033d, Design
 });
 
 describe("a store's fault (slice-033d, Design 3)", () => {
+  const NOT_TAKEN: Parameters<StoreFault>[0] = {
+    code: "STORE_WRITE_FAILED",
+    stores: ["sqlite"],
+    problem: storeProblemSchema.parse({ is: "sqlite", number: 1811 }),
+    row: { type: shownWords("sliceAdded"), author: DEVALBO, at: SINCE, dalbo: null },
+  };
+  const DIFFER: Parameters<StoreFault>[0] = {
+    code: "STORE_PARITY",
+    stores: ["jsonl-fs"],
+    problem: storeProblemSchema.parse({ is: "differ", facts: 3 }),
+    row: null,
+  };
+
   it("is told with the row it was over, or none where that isn't known", async () => {
     // Arrange
     const at = bench({});
-    const row = {
-      type: shownWords("sliceAdded"),
-      author: DEVALBO,
-      at: SINCE,
-      dalbo: null,
-    };
 
     // Act
     await watching(at.ctx, RUN, ({ storeFault }) => {
-      storeFault?.("STORE_WRITE_FAILED", row);
-      storeFault?.("STORE_PARITY", null);
+      storeFault?.(NOT_TAKEN);
+      storeFault?.(DIFFER);
       return Promise.resolve("done");
     });
 
     // Assert
     expect(only(at)?.troubles).toStrictEqual([
-      { is: "store-fault", code: "STORE_WRITE_FAILED", row },
-      { is: "store-fault", code: "STORE_PARITY", row: null },
+      {
+        is: "store-fault",
+        ...NOT_TAKEN,
+        message: "SQLite error 1811: a trigger refused the row",
+      },
+      { is: "store-fault", ...DIFFER, message: "3 facts differ" },
     ]);
   });
 });

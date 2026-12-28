@@ -25,28 +25,28 @@ export interface Watched {
 }
 
 /** What's reported of it, one trouble at least. */
-interface Telling extends Pick<Report, "at" | "ended"> {
+interface Telling extends Pick<Report, "at" | "firstToldAt" | "ended"> {
   readonly went: WentThrough;
   readonly troubles: readonly Trouble[];
 }
 
 export const reportOf = async (
   { ctx, ports, command }: Watched,
-  { at, ended, went, troubles }: Telling,
+  { went, troubles, ...told }: Telling,
 ): Promise<Report> => {
-  const { tookMs, waits, holds, outside } = went;
+  const { tookMs, waits, holds, outside, outsideInNoStepMs } = went;
   const dalbo = await dalboVersionOf(ctx).catch(() => NO_VERSION);
   return {
-    at,
+    ...told,
     ...ports.me,
     command,
     dalbo,
-    ended,
     troubles: [...troubles],
     tookMs,
     waits,
     holds,
     outside,
+    outsideInNoStepMs,
     computer: { ...ports.computer(), diskWriteMs: null },
   };
 };

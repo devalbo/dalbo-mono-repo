@@ -36,7 +36,7 @@ export const keptSince = (since: TroublePorts["since"]): HoldsKept => {
     holds: () => {
       asked();
       const all = cameTogether(came);
-      return wentOn(all, all.steps).holds;
+      return wentOn(all, all.steps, []).holds;
     },
   };
 };

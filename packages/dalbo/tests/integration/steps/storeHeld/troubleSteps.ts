@@ -80,9 +80,13 @@ Then(/^that report's fault is over a (?<kind>\w+)$/u, (world: Scenario, kind: Sh
 });
 
 Then(
-  /^that report's fault is (?<code>[A-Z_]+), over no row$/u,
-  (world: Scenario, code: ShownWords) => {
-    expect(lastNamed(world)?.troubles).toStrictEqual([{ is: "store-fault", code, row: null }]);
+  /^that report's fault is (?<code>[A-Z_]+), over no row, said on that line too as "(?<said>.+)"$/u,
+  (world: Scenario, code: ShownWords, said: ShownWords) => {
+    const [store, ...message] = said.split(": ");
+    expect(lastNamed(world)?.troubles).toMatchObject([
+      { is: "store-fault", code, stores: [store], message: message.join(": "), row: null },
+    ]);
+    expect(world.ran.stderr).toContain(`: ${said}: `);
   },
 );
 

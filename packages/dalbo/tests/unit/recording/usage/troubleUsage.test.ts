@@ -36,7 +36,11 @@ const readJson = ({ printed }: Ran) => troubleAddedUpSchema.parse(JSON.parse(pri
 
 const THREE = [
   ...refusedBy([["cl-rp1", "sliks tx"]], [["cl-rp1", "poll"]]),
-  reportWith({ clanker: "cl-ops1", command: "poll", troubles: [{ is: "ended-early" }] }),
+  reportWith({
+    clanker: "cl-ops1",
+    command: "poll",
+    troubles: [{ is: "nothing-left-to-wait-for" }],
+  }),
 ];
 
 describe("dalbo usage --trouble (slice-033d)", () => {
@@ -57,7 +61,7 @@ describe("dalbo usage --trouble (slice-033d)", () => {
     ).toStrictEqual([
       ["trouble", "command", "reports", "longest", "held most by", "with", "the worst"],
       ["lock-refused", "label", "2", "10000 ms", "cl-rp1", "poll", "/stores/trouble/a.json"],
-      ["ended-early", "poll", "1", "10120 ms", "-", "-", "/stores/trouble/c.json"],
+      ["nothing-left-to-wait-for", "poll", "1", "10120 ms", "-", "-", "/stores/trouble/c.json"],
     ]);
     expect(folders).toStrictEqual([expect.stringMatching(/\/trouble$/u)]);
     expect(fake.opened).toStrictEqual([]);
@@ -88,7 +92,10 @@ describe("which reports dalbo usage --trouble adds up (slice-033d)", () => {
     const mine = await usage(fake, "--json", "--agent", "cl-vk7");
 
     // Assert
-    expect(readJson(poll)).toMatchObject({ rows: [{ trouble: "ended-early" }], notRead: 1 });
+    expect(readJson(poll)).toMatchObject({
+      rows: [{ trouble: "nothing-left-to-wait-for" }],
+      notRead: 1,
+    });
     expect(readJson(mine)).toMatchObject({
       rows: [{ trouble: "lock-refused", reports: 2 }],
       notRead: 1,

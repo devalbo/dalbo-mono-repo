@@ -35,6 +35,8 @@ export interface Timing {
   readonly lockTimes: LockTimes;
   /** Each step done since this was last asked, for a hold's time by its steps (slice-033d, Design 4). */
   readonly takeSteps: () => readonly StepDone[];
+  /** Each step begun and not ended, up to now. */
+  readonly stepsGoing: () => readonly StepDone[];
 }
 
 /** The locks' waits and holds, added to `totals` as they're told. */
@@ -62,6 +64,7 @@ export const timingOn = (clock: Clock): Timing => {
     timings: { report: () => summary(totals, clock() - began) },
     lockTimes: lockTimesInto(totals),
     takeSteps: () => steps.take(),
+    stepsGoing: () => steps.going(),
     facts: (facts) => factsTimed(facts, steps),
     processes: (processes) => ({
       ...processes,

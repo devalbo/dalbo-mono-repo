@@ -25,7 +25,10 @@ const oneSqlite = (sqlite: StoreSeen["sqlite"]): StoreSeen => ({
   evolu: "absent",
   [JSONL_FS]: "absent",
 });
-const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database") };
+const UNREADABLE: StoreSeen["sqlite"] = {
+  unreadable: sqliteWordsSchema.parse("file is not a database"),
+  problem: { is: "sqlite", number: 26 },
+};
 
 describe("refusals naming the newest backup (choice 8)", () => {
   it("a lost Evolu: its secrets are in the newest backup", async () => {

@@ -144,16 +144,26 @@ Each happened on 2026-12-27.
 A hold and a whole command, before and after, by medians of ten.
 
 - **Watched, against `main` with slice-033d1 in it:** a `slice add` on a SQLite store, twenty of each, turn about, load 14: the hold 3.0 ms against 3.0, the worst 3.0 against 4.0; the whole command 284 ms against 280. The note's part, slice-033d1's own figure, is 0.9 ms on a hold.
+- **With what the trial asked for in it,** the same way, `main` at `824fe408`, twenty of each, load 15: the hold 3.0 ms against 3.0, the worst 8.0 against 8.0; the whole command 363 ms against 359.
 
 ## Verification record
 
-| Step | Commit                                                                                                          | Verified by | Came back                                                                                                                                                                                        |
-| ---- | --------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1, 2 | `3e4fcc10fbe73d41baeae9e63bd15e14e58ab589`, by cl-rv1; the checks to `d31194fd1cd05454248a495a558fd8b2e7f4a12c` | cl-vk7      | `pnpm check` passed at `d31194fd`, with `main` at `2d92c82a` in it. 55 faults were planted one at a time: 48 were caught, the tests were made stronger for the other seven, and then all 55 were |
+| Step | Commit                                                                                                          | Verified by     | Came back                                                                                                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, 2 | `3e4fcc10fbe73d41baeae9e63bd15e14e58ab589`, by cl-rv1; the checks to `d31194fd1cd05454248a495a558fd8b2e7f4a12c` | cl-vk7          | `pnpm check` passed at `d31194fd`, with `main` at `2d92c82a` in it. 55 faults were planted one at a time: 48 were caught, the tests were made stronger for the other seven, and then all 55 were |
+| 3, 4 | `631212dbfc124eee1690e99c5c0a97c6c7faa612`, by cl-rv1                                                           | cl-vk7, to come | `pnpm check` passed at `631212db`, with `main` at `824fe408` in it: 2,835 unit tests of dalbo's, 877 scenarios, 314 integration and 97 property tests.                                           |
 
 ## What went differently from the plan, and why
 
 - **Each hold by its steps is under `DALBO_TIMINGS=holds`,** and the load with it, for the stress print. `DALBO_TIMINGS=1` prints what it did, since scenario ALL-18 holds it to that. A stress try that fails now prints its commands with their timings, where they were taken out.
+- **What the trial showed was missing is built, by cl-rv1,** as the contract of 2026-12-28 has it (ask 188):
+  - **`problem` and `stores` go with the refusal itself,** in its type: a `CommandError` with one of the three codes can't be made without them.
+  - **A difference is put down to one store only where two others agree without it.** In a pair, or where two of three lack the fact, all that were compared are named.
+  - **SQLite's number for a file that can't be read** is kept beside its words from the look at the store on. Files that kept changing while they were read threw nothing, so that one is `other`, named `KeptChanging`.
+  - **A SQLite file that can't be written says the computer's code,** `EACCES`, `EPERM` or `EROFS`, which was looked at and dropped.
+  - **What's still going is counted for the command it was begun in.** One run inside `cmd` doesn't have `cmd`'s own hold in its report.
+  - **`slice start` written in part** keeps its refusal whole now, with which store it was. What it prints is the same.
+- **A test's words changed with the shape:** a report over its time has `at` for when it was written and `firstToldAt` for the timer's, where the case held `at` to the timer's. Every case whose report, hold or step gained a field says it, and none was taken out or made weaker.
 - **`usage --json` needs `--trouble`,** and is refused by itself: the other tables have no such form.
 - **`tests/unit/catalog/spelled.ts` lets two files spell `--json`,** `checkPrinted.ts` and `asked.ts`: it's the checkers' own programs' option (slice-023h), and is now a word of dalbo's too.
 - **A store that can't be read leaves a report too,** `STORE_UNREADABLE`, with no row (devalbo, 2026-12-28: "yes"). It's told where every command's refusal is kept, so it's a JSON store's log and a SQLite file alike.
@@ -179,4 +189,5 @@ A hold and a whole command, before and after, by medians of ten.
 - **2026-12-28 (UTC):** built by cl-rv1, its checks by cl-vk7 and joined to it, `main` with slices 055h, 055i and 061 taken in.
 - **2026-12-28 (UTC), the trial:** ten reports, two readers. Most were told rightly; what couldn't be is in Designs 3, 4 and 6 now. The version before is `reviews/design/plan-draft.before-the-trial.md.txt`.
 - **2026-12-28 (UTC):** those approved by devalbo: "if a store fails, the store name should be returned and a message with info about the error (e.g. SQLite error number, but other store types might have issue details, also)... otherwise, i'm good with 33d contract". That's in.
-- **Next:** their build by cl-rv1, their checks by cl-vk7, and the second trial.
+- **2026-12-28 (UTC):** built by cl-rv1, with `main` at `824fe408` in it.
+- **Next:** cl-vk7's checks of what's added, and the second, small trial; then cl-rp1's review of what's on top.

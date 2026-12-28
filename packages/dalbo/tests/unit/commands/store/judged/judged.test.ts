@@ -79,7 +79,10 @@ describe("a store judged past use", () => {
       (
         await said({
           ...SET_UP,
-          sqlite: { unreadable: sqliteWordsSchema.parse("file is not a database") },
+          sqlite: {
+            unreadable: sqliteWordsSchema.parse("file is not a database"),
+            problem: { is: "sqlite", number: 26 },
+          },
         })
       ).words,
     ).toMatch(

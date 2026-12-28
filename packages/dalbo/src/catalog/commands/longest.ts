@@ -55,6 +55,13 @@ export const TILL_STOPPED: LongestGiven = {
   why: "it runs till it's stopped; a hold is a fifth of what anyone waits for a lock",
 };
 
+/** `init`, which asks a person which stores to keep. */
+export const TILL_ANSWERED: LongestGiven = {
+  is: "none",
+  holdMs: 2000,
+  why: "it waits for a person's answer; a hold is a fifth of what anyone waits for a lock",
+};
+
 /** `cmd`, which runs what it's given: each dalbo line of it has its own command's time. */
 export const AS_ITS_LINES: LongestGiven = {
   is: "none",

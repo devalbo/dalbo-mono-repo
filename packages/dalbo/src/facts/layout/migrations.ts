@@ -16,7 +16,6 @@ import {
   NEVER,
   StoreLocked,
   type Clock,
-  whyOf,
 } from "dalbo-facts";
 import {
   type MigrationsUrl,
@@ -33,12 +32,13 @@ import {
 } from "dalbo-store-sqlite";
 import { type Migration, migrationSchema } from "./config.ts";
 import {
+  CHANGING,
   type FileStamp,
   fileStampSchema,
-  type SqliteWords,
-  sqliteWordsSchema,
-  type StoreSeen,
-} from "./version.ts";
+  type ListRead,
+  metWith,
+  stillUnread,
+} from "#src/facts/migrating/listRead.ts";
 
 /**
  * Migrations: this dalbo's, from its folder, and a store's, from its own list, read while changing
@@ -59,11 +59,6 @@ export const knownMigrations = (folder: MigrationsFolder): readonly Migration[] 
           .digest("hex"),
       }),
     );
-
-/** A store's list, or why SQLite couldn't read its file: not a database, malformed, not let in. */
-export type ListRead = Exclude<StoreSeen["sqlite"], "absent">;
-
-const unreadable = (words: SqliteWords): ListRead => ({ unreadable: words });
 
 /**
  * SQLite's busy, locked, read-only and can't-open: what a store being opened, closed or made gives a
@@ -158,16 +153,6 @@ interface LookEnded {
   readonly met: boolean;
 }
 
-/** What an error says; SQLite may say nothing. */
-const wordsOf = (error: unknown): SqliteWords =>
-  sqliteWordsSchema.parse(whyOf(error) || "no words given");
-
-const KEPT_CHANGING = sqliteWordsSchema.parse("the files kept changing while they were read");
-
-/** Why it wasn't read, once the wait for it is out. */
-const stillSaid = (waited: SqliteWords, waitMs: LockWaitMs): ListRead =>
-  unreadable(sqliteWordsSchema.parse(`${waited}, still after ${String(waitMs)} ms`));
-
 /** `once`, tried every 2 ms until it gives a list or `since`, the time it's been, is `waitMs`. */
 const tried = async (
   file: SqliteFile,
@@ -178,7 +163,7 @@ const tried = async (
 ): Promise<LookEnded> => {
   let met = false;
   for (;;) {
-    let waited = KEPT_CHANGING;
+    let waited = CHANGING;
     let busy = false;
     try {
       const list = once();
@@ -186,14 +171,14 @@ const tried = async (
     } catch (error) {
       if (error instanceof StoreUnwritable) throw error;
       const code = errcodeOf(error);
-      const words = wordsOf(error);
-      if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(words), met };
-      waited = words;
+      const now = metWith(error);
+      if (code === null || !MOMENTARY.has(primary(code))) return { gave: now, met };
+      waited = now;
       busy = isBusy(error);
       met ||= busy;
     }
     if (since() >= waitMs) {
-      const gave = busy ? sqliteLocked(file, waitMs, since()) : stillSaid(waited, waitMs);
+      const gave = busy ? sqliteLocked(file, waitMs, since()) : stillUnread(waited, waitMs);
       return { gave, met };
     }
     await clock.sleep(2);

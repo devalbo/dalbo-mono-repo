@@ -11,9 +11,10 @@ import type { FilePath, Repo, RepoId, StoreFolder } from "dalbo-facts";
 import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { type CommandError, type CommandResult, failed } from "#src/commands/result.ts";
+import { type CommandError, type CommandResult, failed, faulted } from "#src/commands/result.ts";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
+import { lineProblem } from "#src/recording/trouble/problems.ts";
 import { suggested } from "#src/catalog/said.ts";
 
 /**
@@ -182,9 +183,10 @@ export const missingRefusal = (
  * dropped or repaired; put back from git, or the store moved aside and filled from the others.
  */
 export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): CommandResult<never> =>
-  failed(
+  faulted(
     "STORE_UNREADABLE",
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
+    { stores: [JSONL_FS], problem: lineProblem(error) },
   );
 
 /** Why this dalbo isn't released, as the look at it says. */
@@ -255,9 +257,10 @@ export const refusalFor = (
     const file = filePathSchema.parse(`${folder}/${fileOf(config, version.store)}`);
     const moved = filePathSchema.parse(`${file}-aside-${stamp(where.now())}`);
     const aside = `mv ${quoted(file)} ${quoted(moved)}, then ${suggested("facts copy", [], asMe)}`;
-    return failed(
+    return faulted(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,
+      { stores: ["sqlite"], problem: version.problem },
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);

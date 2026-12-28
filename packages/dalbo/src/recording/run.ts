@@ -95,9 +95,9 @@ interface Run {
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
 const toldOf = (ctx: Context) => {
   const told: { refusal: ErrorCode | null; found: boolean } = { refusal: null, found: false };
-  const refused: Recording["refused"] = (code) => {
-    told.refusal ??= code;
-    unreadableTold(ctx, code);
+  const refused: Recording["refused"] = (error) => {
+    told.refusal ??= error.code;
+    unreadableTold(ctx, error);
   };
   const found: Recording["found"] = () => {
     told.found = true;

@@ -50,7 +50,7 @@ describe("a command past its time (slice-033d, Design 7)", () => {
     ]);
   });
 
-  it("goes on, and as it ends the same file has the whole of it, from when it was first told, with no second line", async () => {
+  it("goes on, and as it ends the same file has the whole of it, named by when it was first told, with no second line", async () => {
     // Arrange
     const at = bench({});
 
@@ -62,7 +62,8 @@ describe("a command past its time (slice-033d, Design 7)", () => {
 
     // Assert
     expect(only(at)).toMatchObject({
-      at: "2026-12-28T04:00:00.100Z",
+      at: "2026-12-28T04:00:00.160Z",
+      firstToldAt: "2026-12-28T04:00:00.100Z",
       ended: true,
       tookMs: 160,
       troubles: [{ is: "held-too-long" }, { is: "too-slow", ownMs: 160 }],
@@ -201,7 +202,7 @@ describe("a process that ends before its command does (slice-033d, Design 3)", (
     // Assert
     expect(only(at)).toMatchObject({
       ended: false,
-      troubles: [{ is: "lock-refused" }, { is: "ended-early" }],
+      troubles: [{ is: "lock-refused" }, { is: "nothing-left-to-wait-for" }],
     });
     expect(at.last).toHaveLength(1);
   });

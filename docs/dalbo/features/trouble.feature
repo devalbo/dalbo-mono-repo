@@ -106,7 +106,7 @@ Feature: What goes wrong leaves a report
         """
       And it exits 2
       And its last line on stderr names a report of slices, store-fault
-      And that report's fault is STORE_UNREADABLE, over no row
+      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "jsonl-fs: line 1 of store/slices/slice-001/slice.log.jsonl is no fact"
       And no report has "half a row" in it
 
     @slice:033d @test-id:TROUBLE-14 @store-setup:sqlite-and-evolu
@@ -121,13 +121,13 @@ Feature: What goes wrong leaves a report
         """
       And it exits 2
       And its last line on stderr names a report of slices, store-fault
-      And that report's fault is STORE_UNREADABLE, over no row
+      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "sqlite: SQLite error 26: it isn't a SQLite database"
 
     @slice:033d @test-id:TROUBLE-08 @store-setup:sqlite-only
     Scenario: a command that waits for what never comes
       Given dalbo reports what takes more than 60000 ms
       When I run "pnpm dalbo slice add --name second --author devalbo", and what it waits for never comes
-      Then its last line on stderr names a report of slice add, ended-early
+      Then its last line on stderr names a report of slice add, nothing-left-to-wait-for
       And that report says it hadn't ended
 
   Rule: Whoever holds a lock for long says so itself
