@@ -1,4 +1,4 @@
-import { agentSchema, factIdSchema } from "dalbo-facts";
+import { agentSchema, factIdSchema, type FieldValue } from "dalbo-facts";
 import { ownerSetFact, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import type { SliceFacts } from "../../../../src/commands/sliceView.ts";
 import {
@@ -11,21 +11,21 @@ import {
 
 /** `added` is the minute it was added in; left out, its place in the list; null, it never was. */
 export interface Given {
-  readonly slice: unknown;
-  readonly parent?: unknown;
-  readonly state?: unknown;
-  readonly owner?: unknown;
-  readonly name?: unknown;
-  readonly added?: unknown;
+  readonly slice: FieldValue;
+  readonly parent?: FieldValue;
+  readonly state?: FieldValue;
+  readonly owner?: FieldValue;
+  readonly name?: FieldValue;
+  readonly added?: FieldValue;
   /** Its `sliceAdded` row's id, where a case looks it up. */
-  readonly id?: unknown;
+  readonly id?: FieldValue;
 }
 
 const MINUTES = Array.from({ length: 60 }, (_, at) =>
   new Date(Date.UTC(2026, 11, 5, 12, at)).toISOString(),
 );
 const by = { author: agentSchema.parse("devalbo") };
-const idAt = (at: unknown) => factIdSchema.parse(String(at).padStart(22, "A"));
+const idAt = (at: NonNullable<FieldValue>) => factIdSchema.parse(String(at).padStart(22, "A"));
 
 export const factsOf = (...given: readonly Given[]): SliceFacts => ({
   sliceAdded: given.flatMap(({ slice, parent = null, name = "a name", added, id }, at) =>

@@ -1,11 +1,11 @@
-import { type HeldStore, JSONL_FS } from "../../src/stores/storeWhere.ts";
+import { type HeldStore, JSONL_FS } from "#src/stores/storeWhere.ts";
 import { z } from "zod";
 import { defaultBranded, type Inferred } from "dalbo-brands";
-import { measureValueSchema } from "../../src/kinds/brands.ts";
-import type { LockWait } from "../../src/stores/lockWait.ts";
-import type { DalboFacts, FactType } from "../../src/schema.ts";
-import type { Agent } from "../../src/sliceSchema.ts";
-import type { DisposableStore } from "../../src/stores/store.ts";
+import { measureValueSchema } from "#src/kinds/brands.ts";
+import type { LockWait } from "#src/stores/lockWait.ts";
+import type { DalboFacts, FactType } from "#src/schema.ts";
+import type { Agent } from "#src/sliceSchema.ts";
+import type { DisposableStore } from "#src/stores/store.ts";
 
 /** slice-031a's contract as code, and slice-031b's: what the shared store test is given, by each store's own package and by `dalbo`. */
 

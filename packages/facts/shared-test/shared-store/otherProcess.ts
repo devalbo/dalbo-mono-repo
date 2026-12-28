@@ -1,8 +1,8 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { on, once } from "node:events";
 import { z } from "zod";
-import type { LockWait } from "../../src/stores/lockWait.ts";
-import type { Agent } from "../../src/sliceSchema.ts";
+import type { LockWait } from "#src/stores/lockWait.ts";
+import type { Agent } from "#src/sliceSchema.ts";
 import { type FromOther, fromOtherSchema, type ToOther } from "./otherMessages.ts";
 import type { FilePath } from "#src/basics/paths.ts";
 import type { OtherDalbo, RealStore } from "./sharedStore.contract.ts";
@@ -20,17 +20,22 @@ export const forked =
       stdio: ["ignore", "ignore", "pipe", "ipc"],
     });
 
+/** What Node hands over of a message: the message, and no handle with it. */
+const heardSchema = z.tuple([fromOtherSchema, z.undefined()]);
+
 /** What the other says, in order: `next` waits for it, and throws, with its words, once it has gone. */
 const heardFrom = (child: ChildProcess) => {
-  let words = "";
+  const words: Buffer[] = [];
   child.stderr?.on("data", (chunk: Buffer) => {
-    words += chunk.toString();
+    words.push(chunk);
   });
   const heard = on(child, "message", { close: ["close"] });
   return async (): Promise<FromOther> => {
     const { value, done } = await heard.next();
-    if (done === true) throw new Error(`the other dalbo ended by itself: ${words}`);
-    return fromOtherSchema.parse(z.tuple([z.unknown(), z.unknown()]).parse(value)[0]);
+    if (done === true)
+      throw new Error(`the other dalbo ended by itself: ${Buffer.concat(words).toString()}`);
+    const [said] = heardSchema.parse(value);
+    return said;
   };
 };
 

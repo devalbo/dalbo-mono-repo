@@ -5,7 +5,7 @@
 export { readOnly, scratchFolder, snapshot } from "./folders.ts";
 export { commitFailing, heldOver } from "./heldInMemory.ts";
 export { type Helper, startedIn } from "./helperProcess.ts";
-export { kindsContract } from "./kindsContract.ts";
+export { kindsContract } from "./kinds/kindsContract.ts";
 export {
   type MemoryLock,
   memoryLock,
@@ -39,7 +39,7 @@ export {
   sliceStartedOnBranchFact,
   stateSetFact,
 } from "./rows/sliceFacts.ts";
-export { factStoreContract } from "./shared-store/factStoreContract.ts";
+export { factStoreContract } from "./shared-store/contract/factStoreContract.ts";
 export { memoryStorage } from "./shared-store/memoryStorage.ts";
 export { otherHere } from "./shared-store/otherHere.ts";
 export { forked, otherRunning } from "./shared-store/otherProcess.ts";

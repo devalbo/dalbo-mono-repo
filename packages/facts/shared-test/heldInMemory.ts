@@ -1,8 +1,7 @@
-import { counted, type Inferred } from "dalbo-brands";
-import { z } from "zod";
 import type { FactId, FactOf, FactSchemas } from "#src/schema.ts";
 import { CommitFailed } from "#src/stores/commitFailed.ts";
 import type { KeptOf, Written } from "#src/stores/store.ts";
+import { Counter, type Times } from "./locks/counter.ts";
 import type { MemoryStore, Row } from "./memoryStore.ts";
 
 /** The store in memory with its writes held and undone, and a COMMIT that can fail. */
@@ -24,17 +23,50 @@ const undoIn = <S extends FactSchemas<S>>(
   }
 };
 
+/** The ids written in the running `exclusive` body, for its COMMIT to undo; null outside one. */
+class InBody {
+  #ids: Set<FactId> | null = null;
+
+  /** Adds `ids` to the running body's: false where there's none. */
+  add(ids: ReadonlySet<FactId>): boolean {
+    for (const id of ids) this.#ids?.add(id);
+    return this.#ids !== null;
+  }
+
+  /** `body` run as an `exclusive` one, given the ids written in it. */
+  async during<R>(body: (written: ReadonlySet<FactId>) => Promise<R>): Promise<R> {
+    const written = new Set<FactId>();
+    this.#ids = written;
+    try {
+      return await body(written);
+    } finally {
+      this.#ids = null;
+    }
+  }
+}
+
+/** What a held write needs beside the store. */
+interface Holding<S extends FactSchemas<S>> {
+  readonly rows: Map<FactId, Row<S>>;
+  readonly inBody: InBody;
+  readonly failingCommit: () => boolean;
+}
+
+/** A COMMIT that fails as on a full disk: what was written undone, and why. */
+const commitFailedIn = <S extends FactSchemas<S>>(
+  rows: Map<FactId, Row<S>>,
+  ids: Iterable<FactId>,
+): CommitFailed => {
+  undoIn(rows, ids);
+  return new CommitFailed(new Error("disk full"));
+};
+
 /**
  * A write or a keep held: undone when what it waits on throws; then its ids added to the running
  * exclusive body's, or, outside one, its COMMIT failed while `failingCommit` says so.
  */
 const heldBy =
-  <S extends FactSchemas<S>>(
-    rows: Map<FactId, Row<S>>,
-    body: () => Set<FactId> | null,
-    failingCommit: () => boolean,
-    failed: (ids: Iterable<FactId>) => CommitFailed,
-  ) =>
+  <S extends FactSchemas<S>>({ rows, inBody, failingCommit }: Holding<S>) =>
   async (run: () => Promise<Written>, then: () => Promise<void>): Promise<Written> => {
     const written = await run();
     try {
@@ -43,16 +75,22 @@ const heldBy =
       undoIn(rows, written.ids);
       throw error;
     }
-    const inBody = body();
-    if (inBody !== null) {
-      for (const id of written.ids) {
-        inBody.add(id);
-      }
-    } else if (failingCommit()) {
-      throw failed(written.ids);
-    }
+    if (!inBody.add(written.ids) && failingCommit()) throw commitFailedIn(rows, written.ids);
     return written;
   };
+
+/** An `exclusive` body run, then its COMMIT, which undoes what the body wrote when it fails. */
+const committing =
+  <S extends FactSchemas<S>, R>(
+    { rows, inBody, failingCommit }: Holding<S>,
+    body: () => Promise<R>,
+  ) =>
+  (): Promise<R> =>
+    inBody.during(async (written) => {
+      const result = await body();
+      if (failingCommit()) throw commitFailedIn(rows, written);
+      return result;
+    });
 
 /**
  * A memory store as the pair takes SQLite (slice-003a1, implementation, chosen 2): its held write
@@ -65,13 +103,8 @@ export const heldOver = <S extends FactSchemas<S>>(
   rows: Map<FactId, Row<S>>,
   failingCommit: () => boolean = () => false,
 ): HeldInMemory<S> => {
-  const failed = (ids: Iterable<FactId>): CommitFailed => {
-    undoIn(rows, ids);
-    return new CommitFailed(new Error("disk full"));
-  };
-  // The ids written in the running exclusive body, for its COMMIT to undo; null outside one.
-  let inBody: Set<FactId> | null = null;
-  const held = heldBy(rows, () => inBody, failingCommit, failed);
+  const holding = { rows, inBody: new InBody(), failingCommit };
+  const held = heldBy(holding);
   const writeHeld: HeldInMemory<S>["writeHeld"] = (facts, then) =>
     held(() => store.write(facts), then);
   const keepHeld: HeldInMemory<S>["keepHeld"] = (kept, then) => held(() => store.keep(kept), then);
@@ -85,32 +118,15 @@ export const heldOver = <S extends FactSchemas<S>>(
       undoIn(rows, gone);
       await store.keep(kept);
     },
-    exclusive: (body) =>
-      store.exclusive(async () => {
-        const written = new Set<FactId>();
-        inBody = written;
-        try {
-          const result = await body();
-          if (failingCommit()) {
-            throw failed(written);
-          }
-          return result;
-        } finally {
-          inBody = null;
-        }
-      }),
+    exclusive: (body) => store.exclusive(committing(holding, body)),
   };
 };
 
 /** Whether SQLite's COMMIT fails, asked at each: `times` times when that's given, then taken. */
-const timesSchema = counted("times a commit fails", z.int().nonnegative());
-export const commitFailing = (
-  failing: boolean,
-  times?: Inferred<typeof timesSchema>,
-): (() => boolean) => {
-  let asked = 0;
+export const commitFailing = (failing: boolean, times?: Times): (() => boolean) => {
+  const asked = new Counter();
   return () => {
-    asked += 1;
-    return failing && (times === undefined || asked <= times);
+    const nth = asked.next();
+    return failing && (times === undefined || nth <= times);
   };
 };

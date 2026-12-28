@@ -3,8 +3,7 @@
  * in browsers. For its tests, and every store's, `dalbo-facts/shared-test`.
  */
 export { type AlarmClock, type Clock, realClock } from "./basics/clock.ts";
-export type { FieldValue } from "#src/basics/fieldValue.ts";
-export { type EnumLiteral } from "./basics/enumLiteral.ts";
+export type { EnumLiteral, FieldValue } from "#src/basics/fieldValue.ts";
 export {
   type HeldLock,
   heldLockSchema,

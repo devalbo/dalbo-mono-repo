@@ -1,4 +1,4 @@
-import { agentSchema } from "../../src/sliceSchema.ts";
+import { agentSchema } from "#src/sliceSchema.ts";
 import { waitOf } from "../locks/memoryLock.ts";
 import { doingOver, refusedBy } from "./doing.ts";
 import { type FromOther, type ToOther, toOtherSchema } from "./otherMessages.ts";
