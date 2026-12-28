@@ -17,7 +17,7 @@ import {
 import type { Joined, Placed, Recording } from "#src/adapters/recordingPorts.ts";
 import { findRoot } from "#src/commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "#src/commands/result.ts";
-import { lockedError, unwritableError } from "#src/commands/store/refusals.ts";
+import { lockedError, unwritableError } from "#src/commands/signed/lockedWords.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { isForEveryCommand } from "dalbo-store-sqlite";
 import { authorOf } from "#src/commands/storeChoice.ts";
@@ -190,7 +190,7 @@ const saidWhenHeldOff = async (
  * unchanged but a lock held past its wait or a file not writable, refused by `refuse`. When the row can't be kept anywhere,
  * that's said once, and the exit is the body's.
  */
-export const runRecorded = async <T>(
+const recordedRun = async <T>(
   ctx: Context,
   cwd: FilePath,
   ran: Ran,
@@ -223,4 +223,10 @@ export const runRecorded = async <T>(
       ctx.printError(shownWords(`dalbo: this command wasn't recorded: ${String(error)}`));
     }
   }
+};
+
+/** `recordedRun`, each lock it takes had by the command of this name (slice-033d1). */
+export const runRecorded: typeof recordedRun = (ctx, ...rest) => {
+  const [, { name }] = rest;
+  return ctx.asCommand(name, () => recordedRun(ctx, ...rest));
 };

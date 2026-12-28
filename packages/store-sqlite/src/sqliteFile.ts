@@ -4,11 +4,13 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import {
+  type DurationMs,
   StoreLocked,
   type LockTiming,
   type LockWaitMs,
   msSince,
   NEVER,
+  type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
 import type { HoldingSqliteTimed, IsBusy, OpenedSqlite } from "./given.ts";
@@ -107,9 +109,15 @@ export const isBusy: IsBusy = (thrown) => {
   return code !== null && primary(code) === BUSY;
 };
 
-/** SQLite's lock on `file` not had in `waitMs`, as dalbo says it. */
-export const sqliteLocked = (file: SqliteFile, waitMs: LockWaitMs): StoreLocked =>
-  new StoreLocked(storeFolderSchema.parse(dirname(file)), waitMs, "sqlite");
+/** The store's folder, which SQLite's file is in. */
+export const folderOf = (file: SqliteFile): StoreFolder => storeFolderSchema.parse(dirname(file));
+
+/** SQLite's lock on `file` not had in `waitMs`, as dalbo says it, by one that couldn't look who had it (`namedOnce`). */
+export const sqliteLocked = (
+  file: SqliteFile,
+  waitMs: LockWaitMs,
+  waitedMs: DurationMs,
+): StoreLocked => new StoreLocked(folderOf(file), waitMs, { lock: "sqlite", waitedMs, seen: [] });
 
 /**
  * `run`, SQLite's busy thrown as `StoreLocked`: round whatever can wait for another's lock. A `run`
@@ -128,9 +136,10 @@ export const lockedWhenBusy = <R>(
     return run();
   } catch (thrown) {
     if (!isBusy(thrown)) throw sqliteReason(thrown);
-    times.waited("sqlite", msSince(clock, from));
+    const waitedMs = msSince(clock, from);
+    times.waited("sqlite", waitedMs);
     times.refused("sqlite");
-    throw sqliteLocked(file, waitMs);
+    throw sqliteLocked(file, waitMs, waitedMs);
   }
 };
 

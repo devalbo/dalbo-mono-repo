@@ -1,4 +1,10 @@
-import { NODE_TIMING, factOf, scratchFolder, wsAt } from "dalbo-facts/shared-test";
+import {
+  lockedBySomebody,
+  NODE_TIMING,
+  factOf,
+  scratchFolder,
+  wsAt,
+} from "dalbo-facts/shared-test";
 import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +21,6 @@ import { bringUpEvolu, bringUpIn, bringUpSqlite } from "../../../../src/facts/la
 import { EvoluBringUpFailed } from "../../../../src/facts/layout/bringUpFailed.ts";
 import { readMigrations } from "../../../../src/facts/layout/migrations.ts";
 import {
-  StoreLocked,
   relayAddressSchema,
   agentSchema,
   storeFolderSchema,
@@ -139,7 +144,7 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
 
   it("passes a lock held past its wait on, no author's database failing (slice-033)", async () => {
     await evoluAuthorMade(evolu(), AUTHOR);
-    const locked = new StoreLocked(folder(), TEN_SECONDS.ms(), "folder");
+    const locked = lockedBySomebody(folder(), TEN_SECONDS.ms(), "folder");
     const failing = bringUpEvolu(INVENTED_EVOLU, evolu(), () => Promise.reject(locked));
     await expect(failing).rejects.toBe(locked);
   });

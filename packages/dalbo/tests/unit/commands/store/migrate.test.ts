@@ -8,7 +8,8 @@ import { cli } from "../../../helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { StoreLocked, TEN_SECONDS, JSONL_FS, storeFolderSchema, factIdSchema } from "dalbo-facts";
+import { TEN_SECONDS, JSONL_FS, storeFolderSchema, factIdSchema } from "dalbo-facts";
+import { lockedBySomebody } from "dalbo-facts/shared-test";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const FOURTH = VERSION_1.at(3);
@@ -145,7 +146,7 @@ describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", (
       seen: SQLITE_OLDER,
       store: "sqlite",
     });
-    const locked = new StoreLocked(
+    const locked = lockedBySomebody(
       storeFolderSchema.parse("/stores/a"),
       TEN_SECONDS.ms(),
       "sqlite",

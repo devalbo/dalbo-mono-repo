@@ -235,7 +235,9 @@ export {
   type ShortHolds,
   shortHoldsOver,
 } from "#src/stores/shortHolds.ts";
-export { StoreLocked } from "./stores/storeLocked.ts";
+export { heldBy } from "#src/stores/holding/heldBy.ts";
+export { namedOnce, noted, type Watching, watching } from "#src/stores/holding/watching.ts";
+export { lockFileOf, notHad, StoreLocked } from "./stores/storeLocked.ts";
 export {
   type DatabaseStore,
   databaseStoreSchema,

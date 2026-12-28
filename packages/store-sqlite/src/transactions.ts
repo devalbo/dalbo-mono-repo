@@ -1,7 +1,18 @@
-import { CommitFailed, type FactSchemas, type LockWaitMs, type LockTiming } from "dalbo-facts";
+import {
+  CommitFailed,
+  type FactSchemas,
+  LOOKS_EVERY_MS,
+  type LockTiming,
+  type LockWaitMs,
+  lockWaitMsSchema,
+  msSince,
+  noted,
+  notHad,
+  watching,
+} from "dalbo-facts";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
-import { lockedWhenBusy, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
+import { folderOf, isBusy, lockedWhenBusy, type SqliteConnection } from "./sqliteFile.ts";
 import type { SqliteFile, SqliteSchema } from "./sqliteStore.ts";
 
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
@@ -45,6 +56,72 @@ const committed = async <R>(client: SqliteConnection, body: () => Promise<R>): P
   return result;
 };
 
+/** Which file, and what its lock is waited for by. */
+interface Waited {
+  readonly file: SqliteFile;
+  readonly waitMs: LockWaitMs;
+  readonly timing: LockTiming;
+}
+
+/** The whole wait in turns of 200 ms, the last what's left; one of none for a wait of none. */
+const turnsOf = (waitMs: LockWaitMs): readonly LockWaitMs[] => {
+  const count = Math.max(1, Math.ceil(waitMs / LOOKS_EVERY_MS));
+  return Array.from({ length: count }, (_, n) =>
+    lockWaitMsSchema.parse(Math.min(LOOKS_EVERY_MS, waitMs - n * LOOKS_EVERY_MS)),
+  );
+};
+
+/** How long the connection waits for another's lock, from here on. */
+const waitsFor = (client: SqliteConnection, waitMs: LockWaitMs): void => {
+  client.exec(`PRAGMA busy_timeout = ${String(waitMs)}`);
+};
+
+/** A transaction begun within one turn: false where the lock is another's still. The wait is the connection's, so the whole one is put back. */
+const begunWithin = (
+  client: SqliteConnection,
+  turn: LockWaitMs,
+  { waitMs }: Pick<Waited, "waitMs">,
+): boolean => {
+  waitsFor(client, turn);
+  try {
+    client.exec("BEGIN IMMEDIATE");
+    return true;
+  } catch (error) {
+    if (isBusy(error)) return false;
+    throw error;
+  } finally {
+    waitsFor(client, waitMs);
+  }
+};
+
+/**
+ * `BEGIN IMMEDIATE`, begun again each turn till it's had or the wait's out, then `StoreLocked`, with who was seen to have it. Its
+ * wait is told either way. Gives what tells the hold, called once the lock is let go.
+ */
+export const begunInTurns = async (
+  client: SqliteConnection,
+  { file, waitMs, timing }: Waited,
+): Promise<() => void> => {
+  const { clock, times } = timing;
+  const folder = folderOf(file);
+  const watch = watching(timing, { folder, lock: "sqlite" });
+  const from = clock.now();
+  for (const turn of turnsOf(waitMs)) {
+    if (begunWithin(client, turn, { waitMs })) {
+      times.waited("sqlite", msSince(clock, from));
+      const had = clock.now();
+      return () => {
+        times.held("sqlite", msSince(clock, had));
+      };
+    }
+    await watch.look();
+  }
+  const waitedMs = msSince(clock, from);
+  times.waited("sqlite", waitedMs);
+  times.refused("sqlite");
+  return notHad(folder, waitMs, watch.seen(waitedMs));
+};
+
 /**
  * The SQLite store's transactions on its connection. A failure can end the transaction itself (a
  * trigger's RAISE(ROLLBACK), a full disk), so it's undone only while it's still open; a failed
@@ -59,11 +136,14 @@ export const transactionsOn = (
   timing: LockTiming,
 ): Transactions => ({
   transacted: async (body) => {
-    const letGo = writeLocked(file, waitMs, timing, () => {
-      client.exec("BEGIN IMMEDIATE");
-    });
+    const letGo = await begunInTurns(client, { file, waitMs, timing });
     try {
-      return await committed(client, body);
+      // one in memory is nobody else's: no note of it is left
+      return await committed(client, () =>
+        file === ":memory:"
+          ? body()
+          : noted(timing, { folder: folderOf(file), lock: "sqlite" }, body),
+      );
     } finally {
       letGo();
     }
@@ -80,13 +160,6 @@ export const transactionsOn = (
     }
   },
 });
-
-/** Which file, and what its lock is waited for by. */
-interface Waited {
-  readonly file: SqliteFile;
-  readonly waitMs: LockWaitMs;
-  readonly timing: LockTiming;
-}
 
 /** The schema's migrations run on the file, one held off refused as any lock's is, and any failure said in SQLite's words. */
 export const migrated = <S extends FactSchemas<S>>(

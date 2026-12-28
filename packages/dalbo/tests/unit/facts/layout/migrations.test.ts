@@ -7,16 +7,13 @@ import {
   snapshot,
   steppedClock,
   waitOf,
+  lockedBySomebody,
 } from "dalbo-facts/shared-test";
 import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import {
-  knownMigrations,
-  listOfCopy,
-  readMigrations,
-  retried,
-} from "../../../../src/facts/layout/migrations.ts";
+import { knownMigrations, listOfCopy } from "#src/facts/layout/migrations.ts";
+import { readMigrations, retried } from "#src/facts/layout/migrations.ts";
 import type { Migration } from "../../../../src/facts/layout/config.ts";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { churningStore, holdingStore, storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
@@ -191,7 +188,7 @@ describe("what's tried again, and for how long (F2)", () => {
     for (const errcode of [5, 261]) {
       const busy = throwing(sqliteError(errcode, "database is locked"));
       await expect(retried(HELD, busy, waitOf(20), timedBy(steppedClock()))).rejects.toThrow(
-        new StoreLocked(storeFolderSchema.parse("/stores/a"), waitOf(20).ms(), "sqlite"),
+        lockedBySomebody(storeFolderSchema.parse("/stores/a"), waitOf(20).ms(), "sqlite"),
       );
     }
   });

@@ -20,7 +20,7 @@ import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
 /** What making, or bringing up, a store is given: how long to wait for a lock, what times it, and which processes run. */
-export type Making = Pick<FactsTimed, "lockWait" | "running" | "clock" | "lockTimes">;
+export type Making = Pick<FactsTimed, "lockWait" | "running" | "clock" | "lockTimes" | "naming">;
 
 /**
  * A store made whole, then closed (slice-003a2c, implementation, choice 3): SQLite's file made and

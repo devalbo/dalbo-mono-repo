@@ -1,5 +1,7 @@
 import {
+  type CommandName,
   type HeldLock,
+  type HolderNaming,
   type LockTimes,
   type LockTiming,
   type FilePath,
@@ -79,6 +81,8 @@ export type BothLockTimes = (one: LockTimes, other: LockTimes) => LockTimes;
 /** `factsOver` is given it, and gives it to all that takes a lock. */
 export interface FactsTimed extends FactsGiven {
   readonly lockTimes: LockTimes;
+  /** Who has each lock, and who this command is (slice-033d1). */
+  readonly naming: HolderNaming;
 }
 
 /** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */
@@ -108,6 +112,11 @@ export type SqliteRowsInTimed = (
 /** `Context` gains it: the run asks once its command has ended. */
 export interface ContextLockTimes {
   readonly lockTimes: Pick<LockTimesGathered, "take">;
+}
+
+/** `Context` gains it: `run` as the command of this name, which each lock it has says; null for words that named none (slice-033d1). */
+export interface ContextAsCommand {
+  readonly asCommand: <R>(name: CommandName | null, run: () => Promise<R>) => Promise<R>;
 }
 
 /** A run's measures, waiting: the stores they're still to reach, null for every one. */

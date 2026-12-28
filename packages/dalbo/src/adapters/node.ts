@@ -36,6 +36,7 @@ import {
 } from "./ports.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
 import { gitTriedMerges } from "../commits/triedMerges.ts";
+import { thisCommand } from "#src/adapters/node/thisCommand.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
 export { nodeProcesses };
@@ -158,6 +159,19 @@ const runningIn = ({ testStoreDir }: Context["env"]): Context["code"]["running"]
     testStoreDir === null ? checkoutCommit(folder) : Promise.resolve(null),
   );
 
+/** Where the code is kept. Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8). */
+const codeBy = ({
+  processes,
+  env,
+  paint,
+}: Pick<Context, "processes" | "env" | "paint">): Context["code"] => ({
+  ...gitCodeByHand(processes, print, paint),
+  running: runningIn(env),
+  ...(env.testStoreDir === null
+    ? {}
+    : { filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)) }),
+});
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -173,6 +187,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   const syncWaitMs = syncWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS"));
   // The run's own times always, and DALBO_TIMINGS' lines with them when it's set (slice-033a).
   const { times, take } = gatheredLockTimes();
+  const { naming, asCommand } = thisCommand(processes, env);
   const facts = factsOver({
     stopper: process,
     said: (words) => {
@@ -181,21 +196,16 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
     clock: realClock,
     lockTimes: timing === null ? times : bothLockTimes(times, timing.lockTimes),
+    naming,
     running: processes.running,
     syncWaitMs,
   });
   return {
     lockTimes: { take },
+    asCommand,
     ...ranBy(processes),
     files: nodeFiles,
-    code: {
-      ...gitCodeByHand(processes, print, paint),
-      running: runningIn(env),
-      // Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8).
-      ...(env.testStoreDir === null
-        ? {}
-        : { filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)) }),
-    },
+    code: codeBy({ processes, env, paint }),
     facts: parityOver(timing === null ? facts : timing.facts(facts)),
     now: () => (env.testNow === null ? Date.now() : Date.parse(env.testNow)),
     env,
