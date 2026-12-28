@@ -1,6 +1,6 @@
 import { generated } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { type Queue, queuePlayed } from "#tests/helpers/inMemory/bothAges.ts";
+import { leftIn, type Queue, queuePlayed, withBoth } from "#tests/helpers/inMemory/bothAges.ts";
 
 /** An older dalbo's suites and this one's in one queue (slice-031h4): the older ones ask for all they want, and never write what they need. */
 
@@ -31,10 +31,7 @@ describe("suites of an older dalbo and of this one, in one queue", () => {
     const queues = played();
 
     // Assert
-    const left = queues.flatMap(({ there }) => there.filter(({ workers }) => workers.length === 0));
-    expect(left).toStrictEqual([]);
-    expect(
-      queues.filter(({ started }) => started.older > 2 && started.newer > 2).length,
-    ).toBeGreaterThan(ORDERS / 2);
+    expect(leftIn(queues)).toStrictEqual([]);
+    expect(withBoth(queues).length).toBeGreaterThan(ORDERS / 2);
   });
 });

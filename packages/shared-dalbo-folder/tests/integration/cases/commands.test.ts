@@ -7,14 +7,14 @@ import { z } from "zod";
 import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { madeUpRepo, RAN, REPO, withItsScripts } from "#tests/helpers/cases/madeUpRepo.ts";
 import { started, suiteIn, textAt } from "#tests/helpers/cases/realSuites.ts";
-import { aHome } from "#tests/helpers/underHome.ts";
+import { aHome, aHomeUnset } from "#tests/helpers/underHome.ts";
 
 /** cl-rp1's cases 20 and 65 of slice-031h2, marked P: the repo's own commands, and a home they can't write in. */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const aHomeNobodyCanWriteIn = () => {
-  const home = aHome();
+  const home = aHomeUnset();
   mkdirSync(join(home, ".dalbo"));
   chmodSync(join(home, ".dalbo"), 0o500);
   return home;

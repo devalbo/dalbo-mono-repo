@@ -1,15 +1,16 @@
 import type { AsksNow } from "#src/decide/askingNow.contract.ts";
 import { askingNow } from "#src/decide/askingNow.ts";
 import { mostPerSuiteOf, workersInAllOf } from "#src/decide/workersInAll.ts";
-import type { MachineSettings, Workers } from "#src/machine.contract.ts";
+import type { Workers } from "#src/machine.contract.ts";
+import type { TypedOver } from "#src/say/refused.ts";
 import type { SharedFolderNeeds, SuiteStarting } from "#src/sharedDalboFolder.contract.ts";
 import { LOOK_MS, type Watch } from "./watching.ts";
 
 /** What a suite asks for at this look, by the settings as they are now (slice-031h4, Designs 1 and 5). */
 export interface AskingAt extends AsksNow {
   readonly inAll: Workers;
-  /** Where somebody typed more than one suite may have: the most, and the settings that say so. It's refused, and asks for what was typed. */
-  readonly typedOver: { readonly most: Workers; readonly settings: MachineSettings } | null;
+  /** Null where nobody did. It's refused, and asks for what was typed. */
+  readonly typedOver: TypedOver | null;
 }
 
 export const askingAt = (

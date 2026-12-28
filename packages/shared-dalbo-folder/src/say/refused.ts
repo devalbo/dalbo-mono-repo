@@ -42,11 +42,16 @@ const settingsWith = ({ pool }: MachineSettings, most: Workers) =>
     " ",
   );
 
+/** The most one suite may have, and the settings that say so, where somebody typed more. */
+export interface TypedOver {
+  readonly most: Workers;
+  readonly settings: MachineSettings;
+}
 /** Why a number somebody typed is refused where it's more than one suite may have, and what to write for it (slice-031h4, Design 5). */
 export const overTheMostLine = (
   { package: name, tests, least }: Pick<SuiteStarting, "package" | "tests" | "least">,
   inAll: Workers,
-  { most, settings }: { readonly most: Workers; readonly settings: MachineSettings },
+  { most, settings }: TypedOver,
 ): ShownWords => {
   const file = `~/${MACHINE_SETTINGS_FILE}`;
   const why =

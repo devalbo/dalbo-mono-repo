@@ -1,8 +1,8 @@
+import { workersSchema } from "dalbo-shared-dalbo-folder";
 import { workersFor } from "#src/decide/workersFor.ts";
-import { workersSchema } from "#src/machine.contract.ts";
 import type { Wait } from "#src/sharedDalboFolder.contract.ts";
 import { type RunAndSuites, type Suite, suiteSchema } from "#src/sharedRecord.contract.ts";
-import type { MachineInMemory } from "#tests/helpers/machineInMemory.ts";
+import type { MachineInMemory } from "./machine.ts";
 import { runOf, suiteOf } from "#tests/helpers/rows.ts";
 
 /** Small suites that keep coming to a computer in memory while a long one waits there (slice-031h4): the case of 2026-12-28. */
@@ -48,19 +48,29 @@ const looks = ({ record, life }: MachineInMemory, suite: Suite) => {
 const secondsSince = ({ life }: MachineInMemory, { startedAt }: Suite) =>
   (Date.parse(life.now()) - Date.parse(startedAt ?? life.now())) / 1000;
 
-/** From now till `last`, one comes every half minute, those that wait look each second, and each that's had its time ends. */
+/** Each that's had its time ends. */
+const overOnesEnd = (machine: MachineInMemory): void => {
+  const { record, life } = machine;
+  const over = smallIn(record.running()).filter(
+    ({ suite }) => secondsSince(machine, suite) >= LASTS,
+  );
+  const ids = over.flatMap(({ suite }) => [suite.id, suite.run]);
+  record.apply({ ended: ids.map((id) => ({ id, how: FINISHED, exitCode: null })) }, life.now());
+};
+
+/** What happens in a second: those over end, one comes each half minute, and those that wait look. */
+const secondGoes = (machine: MachineInMemory, second: Wait): void => {
+  overOnesEnd(machine);
+  if (second % COMES_EACH === 0) comes(machine);
+  const waiting = smallIn(machine.record.running()).filter(({ suite }) => suite.startedAt === null);
+  for (const { suite } of waiting) looks(machine, suite);
+};
+
+/** Small ones, from now till `last`. */
 export const smallOnesCome = (machine: MachineInMemory, last: Wait): void => {
   for (const second of Array.from({ length: last }, (_, at) => at + 1)) {
     machine.life.at(second, () => {
-      const { record, life } = machine;
-      for (const { suite } of smallIn(record.running())) {
-        const ended = [suite.id, suite.run].map((id) => ({ id, how: FINISHED, exitCode: null }));
-        if (secondsSince(machine, suite) >= LASTS) record.apply({ ended }, life.now());
-      }
-      if (second % COMES_EACH === 0) comes(machine);
-      for (const { suite } of smallIn(record.running())) {
-        if (suite.startedAt === null) looks(machine, suite);
-      }
+      secondGoes(machine, second);
     });
   }
 };

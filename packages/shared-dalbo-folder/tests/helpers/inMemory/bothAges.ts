@@ -1,8 +1,8 @@
+import { type SuiteStarting, type Workers, workersSchema } from "dalbo-shared-dalbo-folder";
 import type { Random } from "dalbo-vitest-preset";
+import type { WaitedSoFar } from "#src/decide/askingNow.contract.ts";
 import { askingNow } from "#src/decide/askingNow.ts";
 import { workersFor } from "#src/decide/workersFor.ts";
-import { type Workers, workersSchema } from "#src/machine.contract.ts";
-import type { SuiteStarting } from "#src/sharedDalboFolder.contract.ts";
 import type { RunAndSuites, Suite } from "#src/sharedRecord.contract.ts";
 import { asking } from "#tests/helpers/asking.ts";
 import { runOf, suiteOf } from "#tests/helpers/rows.ts";
@@ -15,7 +15,7 @@ import { runOf, suiteOf } from "#tests/helpers/rows.ts";
 const RUN = runOf();
 const IN_ALL = workersSchema.parse(13);
 const MOST = workersSchema.parse(9);
-const STEP_MS = 30_000;
+const STEP_MS: WaitedSoFar["waitedMs"] = 30_000;
 type Step = Suite["asked"];
 
 interface There {
@@ -24,6 +24,7 @@ interface There {
   readonly suite: Suite;
   readonly workers: readonly Workers[];
 }
+const waits = ({ workers }: There) => workers.length === 0;
 /** What can't be: over the limit, or a suite started on what one ahead of it needs. */
 interface Wrong {
   readonly what: "over" | "on another's";
@@ -38,6 +39,13 @@ export interface Queue {
 }
 export const NOBODY: Queue = { there: [], started: { older: 0, newer: 0 }, wrong: [] };
 
+/** Those where more than a couple of each age started. */
+export const withBoth = (queues: readonly Queue[]): readonly Queue[] =>
+  queues.filter(({ started }) => Math.min(started.older, started.newer) > 2);
+/** Those still waiting. */
+export const leftIn = (queues: readonly Queue[]): readonly There[] =>
+  queues.flatMap(({ there }) => there.filter((each) => waits(each)));
+
 const KINDS: readonly Partial<SuiteStarting>[] = [
   { most: 13, least: 4, patienceMs: 1_096_200 },
   { most: 13, least: 4, patienceMs: 100_000 },
@@ -46,7 +54,6 @@ const KINDS: readonly Partial<SuiteStarting>[] = [
   { most: 6, least: 6, typed: 1 },
 ];
 
-const waits = ({ workers }: There) => workers.length === 0;
 const usedIn = (there: readonly There[]) => there.flatMap(({ workers }) => workers);
 
 /** What it takes at the most, what it starts with, and what its row says it needs, each by its own dalbo's rule. */
@@ -75,21 +82,11 @@ const runningIn = (there: readonly There[]): readonly RunAndSuites[] => [
   },
 ];
 
-/** One that waits looks: its row written, and its workers taken where it starts. */
-const looked = (now: Queue, id: Suite["id"], at: Step): Queue => {
-  const mine = now.there.find(({ suite }) => suite.id === id);
-  if (mine === undefined) return now;
-  const { most, need, row } = askedBy(mine, at);
-  const its = { ...mine, suite: { ...mine.suite, least: row } };
-  const thereWith = (one: There) => now.there.map((each) => (each === mine ? one : each));
-  const ahead = now.there.filter((each) => waits(each) && each.suite.asked < mine.suite.asked);
-  const got = workersFor(
-    { ...its.suite, most, least: need },
-    { running: runningIn(now.there), queue: ahead.map(({ suite }) => suite) },
-    { inAll: IN_ALL, workspace: RUN.workspace },
-  );
-  if (got === "wait" || got === "never") return { ...now, there: thereWith(its) };
-  const there = thereWith({ ...its, workers: got });
+const thereWith = ({ there }: Queue, one: There) =>
+  there.map((each) => (each.suite.id === one.suite.id ? one : each));
+/** It starts, with what's wrong with that. */
+const startedAs = (now: Queue, its: There, ahead: readonly There[], at: Step): Queue => {
+  const there = thereWith(now, its);
   const kept = ahead.reduce((sum, { suite }) => sum + suite.least, 0);
   const used = usedIn(there);
   const over = new Set(used).size < used.length || used.length > IN_ALL;
@@ -99,9 +96,25 @@ const looked = (now: Queue, id: Suite["id"], at: Step): Queue => {
   ];
   return {
     there,
-    started: { ...now.started, [mine.age]: now.started[mine.age] + 1 },
+    started: { ...now.started, [its.age]: now.started[its.age] + 1 },
     wrong: [...now.wrong, ...wrong],
   };
+};
+
+/** One that waits looks: its row written, and its workers taken where it starts. */
+const looked = (now: Queue, id: Suite["id"], at: Step): Queue => {
+  const mine = now.there.find(({ suite }) => suite.id === id);
+  if (mine === undefined) return now;
+  const { most, need, row } = askedBy(mine, at);
+  const its = { ...mine, suite: { ...mine.suite, least: row } };
+  const ahead = now.there.filter((each) => waits(each) && each.suite.asked < mine.suite.asked);
+  const got = workersFor(
+    { ...its.suite, most, least: need },
+    { running: runningIn(now.there), queue: ahead.map(({ suite }) => suite) },
+    { inAll: IN_ALL, workspace: RUN.workspace },
+  );
+  if (got === "wait" || got === "never") return { ...now, there: thereWith(now, its) };
+  return startedAs(now, { ...its, workers: got }, ahead, at);
 };
 
 /** One that's going ends, by chance, or one more asks, of either age. */

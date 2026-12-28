@@ -4,7 +4,7 @@ import type { SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import { another, ME } from "#tests/helpers/asking.ts";
 import { LONG, longOneWaits } from "#tests/helpers/inMemory/longOne.ts";
 import { smallOnesCome } from "#tests/helpers/inMemory/smallOnes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
 
 /** The case of 2026-12-28, played (slice-031h4): 6 of 13 workers held for long, the whole scenarios asking, and small suites all the time. */
 
@@ -34,7 +34,7 @@ describe("a long suite with small ones coming all the time", () => {
     const machine = thatDay();
 
     // Act
-    const { had, at } = longOneWaits(machine);
+    const { had, at } = longOneWaits(machine, {});
 
     // Assert
     expect({ had, at }).toStrictEqual({ had: 7, at: 180 });

@@ -13,11 +13,6 @@ import type { SuiteStarting } from "#src/sharedDalboFolder.contract.ts";
  * (2026-12-28: "cap any single suite at 9 workers"); a share, since 9 of 30 would leave 21 free (cl-rp1/879).
  */
 export const PERCENT_PER_SUITE_UNSET = 70;
-/**
- * How long it holds out for all it may have, before half will do. By 26 landings played again: half at once was done no sooner, and halving each minute, down to 4, ran 9 of them with
- * under 7 workers, which takes a landing far longer.
- */
-export const HALF_AFTER_MS = 180_000;
 
 const msSchema = counted("milliseconds, whole", z.number().int().nonnegative());
 
@@ -28,6 +23,11 @@ export const waitedSoFarSchema = z.strictObject({
   patienceMs: msSchema,
 });
 export type WaitedSoFar = Inferred<typeof waitedSoFarSchema>;
+/**
+ * How long it holds out for all it may have, before half will do. By 26 landings played again: half at once was done no sooner, and halving each minute, down to 4, ran 9 of them with
+ * under 7 workers, which takes a landing far longer.
+ */
+export const HALF_AFTER_MS: WaitedSoFar["waitedMs"] = 180_000;
 
 export const asksNowSchema = z.strictObject({
   /** The most it takes. */

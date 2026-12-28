@@ -12,7 +12,7 @@ import {
   progress,
   suiteOf,
 } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory } from "#tests/helpers/machineInMemory.ts";
+import { machineInMemory } from "#tests/helpers/inMemory/machine.ts";
 
 /** cl-rp1's cases 40 to 42, 47, 48, 50, 51 and 56 of slice-031h2, those marked M: who's abandoned, and who isn't. */
 

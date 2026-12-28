@@ -6,7 +6,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
-} from "#tests/helpers/machineInMemory.ts";
+} from "#tests/helpers/inMemory/machine.ts";
 import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
 import { having, runOf, upTo } from "#tests/helpers/rows.ts";
 

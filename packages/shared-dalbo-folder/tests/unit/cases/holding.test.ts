@@ -13,7 +13,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
-} from "#tests/helpers/machineInMemory.ts";
+} from "#tests/helpers/inMemory/machine.ts";
 
 /** cl-rp1's cases 19, 21 and 46 of slice-031h2, and the halves of 39 and 47 the others leave: who has the workers, and what's said. */
 

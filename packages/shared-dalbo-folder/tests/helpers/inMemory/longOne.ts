@@ -2,7 +2,7 @@ import { suiteStarted } from "#src/open/suiteStarting.ts";
 import type { SharedFolderNeeds, Wait } from "#src/sharedDalboFolder.contract.ts";
 import type { Suite } from "#src/sharedRecord.contract.ts";
 import { asking, ME, suitesOf } from "#tests/helpers/asking.ts";
-import { type MachineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import { type MachineInMemory, processOn } from "./machine.ts";
 
 /** The whole scenarios as they ask on this computer (slice-031h4): 13 wanted, 4 at the least, 18 minutes' patience; and what its row says of it. */
 
@@ -21,11 +21,27 @@ interface Waited {
   readonly suite: Suite;
 }
 
-/** It asks, on `own` where that's given, and its row is read at the end of each second it waits. */
-export const longOneWaits = (
+/** The record, busy at each of these seconds, whoever has it. */
+export const busyAt = (
   machine: MachineInMemory,
-  own: Partial<SharedFolderNeeds> = {},
-): Waited => {
+  ...seconds: readonly Wait[]
+): Pick<SharedFolderNeeds, "record"> => {
+  const { record } = processOn(machine, ME);
+  const isBusy = () => seconds.includes(machine.life.seconds());
+  return {
+    record: { ...record, atOnce: (work) => (isBusy() ? { is: "busy" } : record.atOnce(work)) },
+  };
+};
+
+/** Everybody else's suites are gone at that second. */
+export const othersGoAt = ({ life }: MachineInMemory, second: Wait): void => {
+  life.at(second, () => {
+    for (const { id } of life.living().filter(({ pid }) => pid !== ME)) life.goes(id);
+  });
+};
+
+/** It asks, on `own` where that's given, and its row is read at the end of each second it waits. */
+export const longOneWaits = (machine: MachineInMemory, own: Partial<SharedFolderNeeds>): Waited => {
   const needs = { ...processOn(machine, ME), ...own };
   const leasts: LeastFrom[] = [];
   const pause: SharedFolderNeeds["pause"] = (wait) => {

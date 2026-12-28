@@ -9,10 +9,10 @@ import {
   type RecordChange,
   suiteIdSchema,
 } from "#src/sharedRecord.contract.ts";
-import { type LifeInMemory, lifeInMemory } from "./inMemory/life.ts";
-import { type SecondsInMemory, secondsInMemory } from "./inMemory/seconds.ts";
-import { type RecordInMemory, recordInMemory } from "./inMemory/record.ts";
-import { runOf } from "./rows.ts";
+import { type LifeInMemory, lifeInMemory } from "./life.ts";
+import { type SecondsInMemory, secondsInMemory } from "./seconds.ts";
+import { type RecordInMemory, recordInMemory } from "./record.ts";
+import { runOf } from "#tests/helpers/rows.ts";
 
 /** A computer in memory, for the package's cases (slice-031h2): its record, who's there, and what's been said and ended. */
 export interface MachineInMemory {

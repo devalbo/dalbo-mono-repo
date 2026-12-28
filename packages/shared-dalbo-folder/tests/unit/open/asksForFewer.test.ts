@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { SETTINGS_UNSET } from "#src/decide/workersInAll.ts";
 import { suiteStarted } from "#src/open/suiteStarting.ts";
 import { another, asking, ME } from "#tests/helpers/asking.ts";
-import { LONG, longOneWaits } from "#tests/helpers/inMemory/longOne.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import { busyAt, LONG, longOneWaits, othersGoAt } from "#tests/helpers/inMemory/longOne.ts";
+import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
 import { aHome, change, opened } from "#tests/helpers/recordOnDisk.ts";
 
 /** A suite that asks for fewer the longer it waits (slice-031h4), on a computer of 13 workers with no settings, so 9 are the most for one. */
@@ -61,7 +61,7 @@ describe("a long suite with 4 workers free for as long as it waits", () => {
     const before = machine.record.change();
 
     // Act
-    longOneWaits(machine);
+    longOneWaits(machine, {});
 
     // Assert
     expect(machine.record.change() - before).toBe(3);
@@ -72,13 +72,9 @@ describe("a long suite that comes to need fewer", () => {
   it("has what it needs written at the next look, where the record was busy", () => {
     // Arrange
     const { machine } = withItsRecord("in memory");
-    const { record } = processOn(machine, ME);
-    const busy = () => [180, 181].includes(machine.life.seconds());
 
     // Act
-    const { leasts } = longOneWaits(machine, {
-      record: { ...record, atOnce: (work) => (busy() ? { is: "busy" } : record.atOnce(work)) },
-    });
+    const { leasts } = longOneWaits(machine, busyAt(machine, 180, 181));
 
     // Assert
     expect(leasts.at(-1)).toStrictEqual({ from: 182, least: 7 });
@@ -87,12 +83,10 @@ describe("a long suite that comes to need fewer", () => {
   it("says each minute how many it needs by then", () => {
     // Arrange
     const { machine } = withItsRecord("in memory");
-    machine.life.at(190, () => {
-      for (const { id, pid } of machine.life.living()) if (pid !== ME) machine.life.goes(id);
-    });
+    othersGoAt(machine, 190);
 
     // Act
-    longOneWaits(machine);
+    longOneWaits(machine, {});
 
     // Assert
     expect(machine.lines().map((line) => line.split(",")[0])).toStrictEqual([

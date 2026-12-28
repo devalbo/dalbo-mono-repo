@@ -1,5 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { needsOnNode } from "#src/node/onNode.ts";
@@ -179,7 +178,6 @@ describe("21 and 36: the settings and the view, as files", () => {
     // Arrange
     const home = aHome();
     const { settings } = placesIn(home);
-    mkdirSync(dirname(settings), { recursive: true });
     writeFileSync(
       settings,
       JSON.stringify({ pool: { coresPercent: 50, maxWorkersPerSuite: 7, fromLater: 1 } }),

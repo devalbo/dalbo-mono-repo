@@ -162,15 +162,23 @@ const heldBackSaid = ({ say }: SharedFolderNeeds) => {
   };
 };
 
+/** Once a minute, how many it needs by now, and who has them. */
+const sayEachMinute = (needs: SharedFolderNeeds, { asks, watch }: Asker): void => {
+  if (watch.looks() % LOOKS_A_MINUTE !== 0) return;
+  const { need } = askingAt(needs, asks, watch);
+  needs.say.line(needs.say.waiting(need, needs.record.running()));
+};
+
 /** Waited for in turn, however long: each look says who it waits for once a minute. */
 export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Started => {
   const id = needs.newId.suite();
   needs.life.hold(id);
   needs.life.clearDead();
   const watch = watching(needs, id);
+  const asker = { asks, id, watch };
   const sayHeldBack = heldBackSaid(needs);
   for (;;) {
-    const once = tried(needs, watch, (now) => triedAt(needs, { asks, id, watch }, now));
+    const once = tried(needs, watch, (now) => triedAt(needs, asker, now));
     if (once.is === "done") {
       const { answer } = once;
       if (answer.is === "refused") throw new Error(answer.line);
@@ -178,9 +186,6 @@ export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Sta
       sayHeldBack(answer.line);
     }
     watch.look();
-    if (watch.looks() % LOOKS_A_MINUTE === 0) {
-      const { need } = askingAt(needs, asks, watch);
-      needs.say.line(needs.say.waiting(need, needs.record.running()));
-    }
+    sayEachMinute(needs, asker);
   }
 };
