@@ -19,11 +19,11 @@ export interface Random {
 const STEP = 0x6d_2b_79_f5;
 /** mulberry32: small, fast, and the same everywhere for a seed. */
 export const seededRandom = (seed: Whole): Random => {
-  // The one number it goes on from, in 32 bits, so an addition past them wraps as mulberry32's does.
-  const state = Uint32Array.of(seed);
+  // The one number it goes on from, held to 32 bits, as mulberry32's is.
+  const state = { at: seed >>> 0 };
   const next = () => {
-    Atomics.add(state, 0, STEP);
-    const at = Atomics.load(state, 0);
+    state.at = (state.at + STEP) >>> 0;
+    const { at } = state;
     const mixed = Math.imul(at ^ (at >>> 15), at | 1);
     const again = mixed ^ (mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61));
     return ((again ^ (again >>> 14)) >>> 0) / 2 ** 32;

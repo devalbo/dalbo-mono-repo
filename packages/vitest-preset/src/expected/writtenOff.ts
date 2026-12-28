@@ -80,29 +80,28 @@ interface OfRun {
   readonly onTestRunEnd: (files: Iterable<FileCollected>) => void;
 }
 
+/** What Vitest told last: a watched run is told of again before its next. */
+const toldFirst = (filters: Filters, asked: RunAsked) => ({ filters, asked });
+
 /** An `only` gives the rest of its file the mode `skip` too, and nothing tells them apart; it fails by its own name. */
 const HEADING =
   "A test skipped where it's written says why (slice-040). Where one here isn't, its file has an `only`: take that off:";
 
 /** Says each such test at a run's end, and has the run fail: `refuse` is told the lines. */
 export const refusingWrittenOff = (refuse: RefuseRun): OfRun => {
-  // As Vitest told them, the last of each what holds: what this run was, and a watched one's next.
-  const filters: Filters[] = [{}];
-  const asked: RunAsked[] = ["every-test"];
+  const told = toldFirst({}, "every-test");
   return {
     onInit: ({ config }) => {
-      filters.push(config);
+      told.filters = config;
     },
     onTestRunStart: (files) => {
-      asked.push(...filters.slice(-1).map((last) => askedOf(last, files)));
+      told.asked = askedOf(told.filters, files);
     },
     onTestRunEnd: (files) => {
       const all = [...files];
-      const lines = asked
-        .slice(-1)
-        .flatMap((last) =>
-          all.flatMap((file) => writtenOffRefused(last, writtenOffIn(file), skippedByIn(file))),
-        );
+      const lines = all.flatMap((file) =>
+        writtenOffRefused(told.asked, writtenOffIn(file), skippedByIn(file)),
+      );
       if (lines.length > 0) refuse(shownWords([HEADING, ...lines, ""].join("\n")));
     },
   };
