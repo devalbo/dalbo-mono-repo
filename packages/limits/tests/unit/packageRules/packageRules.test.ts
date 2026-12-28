@@ -3,7 +3,7 @@ import type { FoundIn } from "dalbo-brands";
 
 import { packageRulesRun, USAGE } from "#src/packageRules/command.ts";
 
-import type { Ports } from "#src/ports.ts";
+import type { Ports } from "#src/reading/ports.ts";
 import type { Argv } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { rule } from "#tests/helpers/packageRule.ts";

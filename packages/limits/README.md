@@ -87,4 +87,4 @@ never passing, where git can't say: no `main`, or a clone without its whole hist
 the commits again, which changes their hashes, so that's the maintainer's.
 
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
-and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
+and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/reading/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.

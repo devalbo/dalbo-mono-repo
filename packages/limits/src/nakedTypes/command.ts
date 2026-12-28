@@ -1,6 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { PortsAt, ReadText } from "#src/ports.ts";
+import type { PortsAt, ReadText } from "#src/reading/ports.ts";
 import { unable, folderPathSchema } from "#src/report.ts";
 import type { Argv, CheckReport, FolderPath, RepoPath } from "#src/report.ts";
 import { nakedReport } from "./check.ts";
