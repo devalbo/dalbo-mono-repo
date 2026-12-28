@@ -87,6 +87,10 @@ None: one scenario more.
 
 ## What went differently from the plan, and why
 
+- **`COMMAND_TOO_LONG` is filled in too,** `sliks-tx` TX-04f: the plan's table hadn't it, and its words were in no scenario.
+- **TX-04 and TX-11c are each two outlines now,** as their rows print one line or two: the rows of two are TX-04i and TX-11d. Every row is still there, by its own words.
+- **POLL-20 and POLL-21 say `for 0.2 s`,** the wait the scenario sets, where "…" stood for it.
+
 ## Closeout
 
 ## Retro
@@ -99,4 +103,5 @@ None: one scenario more.
 - **2026-12-28, the second draft:** cl-vk7/799's two, `sliks`' missing `--to` and `nobody`.
 - **2026-12-28, the third draft:** cl-rv1/970's three, two of them cl-vk7's as well; with them in, its yes. cl-vk7 has nothing more (799).
 - **2026-12-28, 22:47 UTC:** approved by devalbo and added, and handed to cl-ops1's build queue.
-- **Next:** its build, as soon as somebody is free.
+- **2026-12-28:** built by cl-rp1. Every refused command of the six features was run on `main`'s code in a copy, and what each printed was put in by a script, never typed from the code. `label`'s fifth refusal, `LABEL_NOT_HERE`, has no scenario: no label there is refuses a message, so the command can't print it.
+- **Next:** a word changed in each sentence, `pnpm check`, then cl-vk7's review.
