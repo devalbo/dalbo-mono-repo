@@ -88,6 +88,8 @@ export interface Ran {
 export interface Workspace {
   readonly root: CodemodAround["root"];
   readonly run: (asked: Omit<Asked, "files">) => Promise<Ran>;
+  /** Each of its files, as it is now. */
+  readonly asItIs: () => Promise<Ran["after"]>;
 }
 
 const writeAll = async (root: CodemodAround["root"], files: Files): Promise<void> => {
@@ -121,6 +123,7 @@ export const workspaceOf = async (files: Files): Promise<Workspace> => {
   const paths = Object.keys(files).map((path) => repoPathSchema.parse(path));
   return {
     root,
+    asItIs: () => allAt(root, paths),
     run: async ({ asked, saving, given, notCommitted }) => {
       if (given !== undefined) {
         await writeAll(root, { "codemods.json": JSON.stringify(given) });
