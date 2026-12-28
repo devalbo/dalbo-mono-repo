@@ -1,19 +1,20 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
-import { type RepoPath, repoPathSchema } from "dalbo-limits";
+import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
 import { z } from "zod";
 import type {
+  CodemodAround,
   CodemodAsked,
+  CodemodRefused,
   CodemodReport,
   codemodsFileSchema,
   Saving,
 } from "#src/codemod.contract.ts";
-import type { CodemodAround, CodemodRefused } from "#src/run/runCodemod.contract.ts";
 import { runCodemod } from "#src/run/runCodemod.ts";
 
-/** A codemod run on a small workspace of a test's own (slice-064a). Git is given, never run, and nothing is formatted. */
+/** A codemod run on a small workspace of a test's own (slice-064a). Git and the formatter are given, never run. */
 
 /** TypeScript as a test writes it. */
 const sourceSchema = defaultBranded("CodemodSource", z.string()).schema();
@@ -81,6 +82,8 @@ export interface Ran {
   readonly after: ReadonlyMap<RepoPath, Read>;
   /** The files git was asked about, a list each time it was. */
   readonly askedOfGit: readonly (readonly RepoPath[])[];
+  /** The files the formatter was given, a list each time it was, each with what was in it then. */
+  readonly formatted: readonly Ran["after"][];
 }
 export interface Workspace {
   readonly root: CodemodAround["root"];
@@ -103,9 +106,17 @@ const readAt = async (
   return [path, sourceSchema.parse(text)];
 };
 
+const allAt = async (
+  root: CodemodAround["root"],
+  paths: readonly RepoPath[],
+): Promise<ReadonlyMap<RepoPath, Read>> => {
+  const read = await Promise.all(paths.map((path) => readAt(root, path)));
+  return new Map(read);
+};
+
 /** A workspace of `files`, on which a codemod can be run more than once. */
 export const workspaceOf = async (files: Files): Promise<Workspace> => {
-  const root = tempFolder("codemods-");
+  const root = folderPathSchema.parse(tempFolder("codemods-"));
   await writeAll(root, { ...AROUND, ...files });
   const paths = Object.keys(files).map((path) => repoPathSchema.parse(path));
   return {
@@ -115,16 +126,19 @@ export const workspaceOf = async (files: Files): Promise<Workspace> => {
         await writeAll(root, { "codemods.json": JSON.stringify(given) });
       }
       const askedOfGit: (readonly RepoPath[])[] = [];
+      const formatted: Ran["after"][] = [];
       const answer = await runCodemod(asked, saving ?? "writes", {
         root,
         notCommitted: (changing) => {
           askedOfGit.push(changing);
           return Promise.resolve(changing.filter((file) => notCommitted?.includes(file) ?? false));
         },
-        format: () => Promise.resolve(),
+        format: async (saved) => {
+          formatted.push(await allAt(root, saved));
+        },
       });
-      const read = await Promise.all(paths.map((path) => readAt(root, path)));
-      return { answer, after: new Map(read), askedOfGit };
+      const after = await allAt(root, paths);
+      return { answer, after, askedOfGit, formatted };
     },
   };
 };

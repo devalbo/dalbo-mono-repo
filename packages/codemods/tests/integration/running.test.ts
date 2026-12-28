@@ -16,9 +16,9 @@ const repoPath = (path: Source) => repoPathSchema.parse(path);
 const asIt = (files: Files) => new Map(Object.entries(files));
 
 describe("without --write", () => {
-  it("says what it would change, saves nothing, and asks git nothing", async () => {
+  it("says what it would change, saves nothing, and asks nothing of git or the formatter", async () => {
     // Act
-    const { answer, after, askedOfGit } = await ranOn({
+    const { answer, after, askedOfGit, formatted } = await ranOn({
       files: BOTH,
       asked: ASKED,
       saving: "only-says",
@@ -27,6 +27,7 @@ describe("without --write", () => {
     // Assert
     expect(after).toStrictEqual(asIt(BOTH));
     expect(askedOfGit).toStrictEqual([]);
+    expect(formatted).toStrictEqual([]);
     expect(answer).toMatchObject({
       asked: ASKED,
       saving: "only-says",
@@ -51,6 +52,19 @@ describe("with --write", () => {
     expect(answer).toStrictEqual({ refused: "not-committed", files: [TWO] });
     expect(after).toStrictEqual(asIt(BOTH));
     expect(askedOfGit).toStrictEqual([[ONE, TWO]]);
+  });
+
+  it("gives the formatter all it saved, once, and nothing where nothing changed", async () => {
+    // Arrange
+    const { run } = await workspaceOf(BOTH);
+
+    // Act
+    const { after, formatted } = await run({ asked: ASKED });
+    const again = await run({ asked: ASKED });
+
+    // Assert
+    expect(formatted).toStrictEqual([after]);
+    expect(again.formatted).toStrictEqual([]);
   });
 
   it("isn't refused for one it wouldn't change", async () => {
