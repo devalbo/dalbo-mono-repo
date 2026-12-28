@@ -1,5 +1,5 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
-import { type STORE_FILES, timestampSchema } from "dalbo-facts";
+import { timestampSchema } from "dalbo-facts";
 import { z } from "zod";
 
 /**
@@ -15,7 +15,7 @@ export const settingNameSchema = defaultBranded(
   "SettingName",
   z.string().regex(/^[a-z]+(?:[A-Z][a-z]+)+\.[a-z][a-zA-Z]*$/u),
 ).schema();
-export type SettingName = Inferred<typeof settingNameSchema>;
+
 /** Two words or more, so that it says what it holds: `clankerMonitor`, and never `monitor` (devalbo, 2026-12-23: "i'd like the section names to be more descriptive"). */
 export const sectionNameSchema = defaultBranded(
   "ConfigSectionName",
@@ -34,8 +34,6 @@ export const settingMayBeFreeTextSchema = defaultBranded("SettingMayBeFreeText",
 
 /** The one file, under the JSON store's root: an object of sections by name, each an object of settings by name. */
 export const CONFIG_FILE = "config.json";
-/** The copy of the last right one, in the store's own folder, outside the repo: `STORE_FILES`' too. To restore from by hand, and never gone by (devalbo, 2026-12-24). */
-export const CONFIG_BACKUP_FILE: (typeof STORE_FILES)["configBackup"] = "dalbo-config.backup.json";
 
 export const settingAboutSchema = z.strictObject({
   does: settingDoesFreeTextSchema,
@@ -116,17 +114,6 @@ export const configShownSchema = z.strictObject({
   problems: z.array(configProblemSchema),
 });
 export type ConfigShown = Inferred<typeof configShownSchema>;
-
-export const configRefusalSchema = z.enum([
-  /**
-   * The file is wrong, or gone where there's a copy: any command that reads a setting, `poll` and `poll --check` among them. It says each fault,
-   * and where the copy is and from when, or that there's no copy of a right one. Where all that's wrong is `not-known`, it says this dalbo may be older than the file, and to use
-   * `main`'s (cl-ops1/367#3). `FLAGS_INVALID` goes.
-   */
-  "CONFIG_INVALID",
-  /** `dalbo config <name>` of one there isn't, with the nearest there is. A section's name alone lists its settings. */
-  "SETTING_NOT_FOUND",
-]);
 
 /**
  * `ctx.workspaceConfig.read(section)`: what's in force, each of the file's settings in place of what's shipped, whole, never

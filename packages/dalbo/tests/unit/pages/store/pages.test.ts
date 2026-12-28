@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type SliceId, sliceIdSchema } from "dalbo-facts";
-import { pagesTouched, pageText } from "../../../../src/pages/kinds.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import { pageSliceOf, SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
 import { type PageRow, pagePathSchema } from "dalbo-store-json";
 import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "../../../../src/pages/slices.ts";
@@ -114,9 +114,11 @@ describe("the pages a write touches", () => {
       stateSetFact(),
     ];
 
+    const named = [{ type: "repoNamed", repoName: "dalbo" }];
+
     // Act, Assert
-    expect(pagesTouched(rows)).toEqual([page("slices/slice-001/slice.md"), SLICES_PAGE]);
-    expect(pagesTouched([{ type: "repoNamed", repoName: "dalbo" }])).toEqual([]);
+    expect(PAGES.touched(rows, rows)).toEqual([page("slices/slice-001/slice.md"), SLICES_PAGE]);
+    expect(PAGES.touched(named, named)).toEqual([]);
   });
 
   it("are read back to their slice, or slices.md's null, and no other path is a page", () => {
@@ -128,7 +130,7 @@ describe("the pages a write touches", () => {
       pageSliceOf(page("slices/Not A Slice/slice.md")),
       pageSliceOf(page("roadmap.md")),
     ]).toStrictEqual([undefined, undefined, undefined]);
-    expect(pageText(page("roadmap.md"), PAGE_ROWS)).toBeNull();
-    expect(pageText(SLICES_PAGE, PAGE_ROWS)).toBe(golden("slices"));
+    expect(PAGES.of(PAGE_ROWS).textOf(page("roadmap.md"))).toBeNull();
+    expect(PAGES.of(PAGE_ROWS).textOf(SLICES_PAGE)).toBe(golden("slices"));
   });
 });

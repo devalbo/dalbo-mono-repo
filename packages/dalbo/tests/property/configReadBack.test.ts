@@ -1,9 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CONFIG_FILE, storeConfigSchema } from "../../src/facts/layout/config.ts";
+import { z } from "zod";
+import { storeConfigSchema } from "../../src/facts/layout/config.ts";
 import { writeConfig } from "../../src/facts/layout/make.ts";
-import { JSONL_FS, storeFolderSchema } from "dalbo-facts";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { JSONL_FS, STORE_FILES, storeFolderSchema } from "dalbo-facts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import { generated, generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";
 
@@ -15,33 +17,40 @@ import { generated, generatedAsync, type Random, tempFolder } from "dalbo-vitest
  * a pair, or in the trio, its parity entry naming every store there is (Design 6, amended).
  */
 
-const LETTERS = "abcdefghijklmnopqrstuvwxyz";
-const HEX = "0123456789abcdef";
+const madeSchema = defaultBranded("MadeText", z.string()).schema();
+type Made = Inferred<typeof madeSchema>;
+const made = (text: z.input<typeof madeSchema>): Made => madeSchema.parse(text);
 
-const of = (random: Random, alphabet: string, length: number): string =>
-  Array.from({ length }, () => alphabet[random.below(alphabet.length)]).join("");
+const LETTERS = made("abcdefghijklmnopqrstuvwxyz");
+const DIGITS = made("0123456789");
+const HEX = made("0123456789abcdef");
+const PLAIN = made(`${LETTERS}${DIGITS}`);
+const DASHED = made(`${PLAIN}-`);
 
-const anId = (random: Random): string =>
-  of(random, LETTERS, 1) + of(random, `${LETTERS}0123456789-`, random.below(12));
+const of = (random: Random, alphabet: Made, length: ReturnType<Random["below"]>): Made =>
+  made(Array.from({ length }, () => alphabet[random.below(alphabet.length)]).join(""));
+
+const anId = (random: Random): Made =>
+  made(`${of(random, LETTERS, 1)}${of(random, DASHED, random.below(12))}`);
 
 const aVersion = (random: Random) => ({
-  name: `2026${of(random, "0123456789", 10)}_${of(random, `${LETTERS}0123456789_`, 1 + random.below(8))}`,
+  name: `2026${of(random, DIGITS, 10)}_${of(random, made(`${PLAIN}_`), 1 + random.below(8))}`,
   hash: of(random, HEX, 64),
 });
 
 const aRepo = (random: Random) =>
   random.below(4) === 0
     ? null
-    : { id: of(random, HEX, 12), name: of(random, `${LETTERS}0123456789`, 1 + random.below(20)) };
+    : { id: of(random, HEX, 12), name: of(random, PLAIN, 1 + random.below(20)) };
 
 /** An entry as generated: loose, so a check can break any field of it. */
-type Entry = { readonly type: string } & Record<string, unknown>;
-interface Config {
-  readonly format: number;
-  readonly repo: { readonly id: string; readonly name: string } | null;
-  stores: Entry[];
-  readonly relay: { readonly folder: string };
-}
+const looseConfigSchema = z.strictObject({
+  format: z.literal(1),
+  repo: z.strictObject({ id: madeSchema, name: madeSchema }).nullable(),
+  stores: z.array(z.looseObject({ type: madeSchema })),
+  relay: z.strictObject({ folder: madeSchema }),
+});
+type Config = z.infer<typeof looseConfigSchema>;
 
 /** `items` in an order of `random`'s. */
 const shuffled = <T>(random: Random, items: readonly T[]): T[] => {
@@ -52,12 +61,16 @@ const shuffled = <T>(random: Random, items: readonly T[]): T[] => {
 };
 
 /** An absolute root, as a person gives it (slice-003a3, Design 1). */
-const aRoot = (random: Random): string =>
-  `/${Array.from({ length: 1 + random.below(4) }, () => of(random, `${LETTERS}0123456789-`, 1 + random.below(10))).join("/")}`;
+const aRoot = (random: Random): Made => {
+  const parts = Array.from({ length: 1 + random.below(4) }, () =>
+    of(random, DASHED, 1 + random.below(10)),
+  );
+  return made(`/${parts.join("/")}`);
+};
 
 /** A config the schema takes: one store, two or three with a parity entry, ids distinct, a repo or none. */
 const aConfig = (random: Random): Config => {
-  const ids = new Set<string>();
+  const ids = new Set<Made>();
   while (ids.size < 4) ids.add(anId(random));
   const [sqliteId, evoluId, parityId, jsonId] = [...ids];
   const sqlite = {
@@ -94,12 +107,12 @@ const aConfig = (random: Random): Config => {
     },
   };
   const stores = kept.length === 1 ? kept : shuffled(random, [...kept, named]);
-  return {
+  return looseConfigSchema.parse({
     format: 1,
     repo: aRepo(random),
     stores,
     relay: { folder: "dalbo-db-relay" },
-  };
+  });
 };
 
 /** Each a way to break a config that leaves its repo's id readable: the field it breaks, and how. */
@@ -150,7 +163,10 @@ const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
       const ids: unknown = Reflect.get(named, "stores");
       if (Array.isArray(ids)) Reflect.set(named, "stores", ids.slice(1));
     } else
-      config.stores.push({ ...structuredClone(config.stores[0] ?? { type: "" }), id: "another" });
+      config.stores.push({
+        ...structuredClone(config.stores[0] ?? { type: made("") }),
+        id: "another",
+      });
   },
 ];
 
@@ -172,7 +188,7 @@ describe("P1, a config read back as written (property)", () => {
     await generatedAsync(60, async (random) => {
       const config = storeConfigSchema.parse(aConfig(random));
       await writeConfig(folder, config);
-      const read = readConfig(await readFile(join(folder, CONFIG_FILE), "utf8"));
+      const read = readConfig(await readFile(join(folder, STORE_FILES.config), "utf8"));
       expect(read).toEqual({ is: "read", config, repoId: config.repo?.id ?? null });
     });
   });

@@ -18,9 +18,10 @@ const DATA = /^catalog\/(?:\w*[Oo]ptions|commands\/\w+Commands)\.ts$/u;
 /** Where `safe(` and `withheld(` may be called: the parsers built from the catalog, and their definitions. */
 const MARKING = new Set(["catalog/parsers.ts", "recording/marks.ts"]);
 
-/** Another program's option that's a word of dalbo's too, in the one file that gives it to that program: git's reason for a lock. */
+/** Another program's option that's a word of dalbo's too, in the one file that gives it to that program: git's reason for a lock, and what it prints of a branch. */
 const ANOTHERS: ReadonlySet<ShownWords> = new Set([
   shownWords("adapters/git/stepsFor.ts spells --reason"),
+  shownWords("adapters/git/branchesAt.ts spells --format"),
 ]);
 
 /** Every `.ts` file under `folder`, by its path from there. */

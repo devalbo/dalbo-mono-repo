@@ -15,6 +15,8 @@
     "oxlint.dailies.config.ts": ["exports"],
     // A plugin oxlint loads by its path, from packages/lint/src/codeSmells/oxlint.json (slice-023a).
     "packages/lint/bin/smellsPlugin.ts": ["exports"],
+    // The same, from packages/lint/src/lintCounts/ownPlugins.ts (slice-023c1).
+    "packages/lint/bin/boundariesPlugin.ts": ["exports"],
   },
   // The archive is a snapshot nobody changes.
   "ignoreWorkspaces": ["archive/dalbo"],
@@ -29,7 +31,7 @@
       // oxlint.dailies.config.ts names in its `jsPlugins`, as words and not an import (slice-023b).
       "ignoreDependencies": ["@commitlint/cli", "oxlint-plugin-complexity"],
     },
-    // What ends in `!` is the program's: the run without tests reads that alone.
+    // What ends in `!` is the program's. The run without tests is these settings with `tests/` left out, made as it runs (slice-023c1).
     "packages/*": {
       // Its configs are named here, not as entries: what an entry exports is listed where nothing takes it.
       "vitest": { "config": ["vitest*.config.ts"] },
@@ -58,9 +60,10 @@
       "vitest": { "config": ["vitest*.config.ts"] },
       "entry": ["tests/**/*.ts"],
       "project": ["tests/**/*.ts"],
-      // It's all tests, so the run without them would find each of these unused; `!` is that run alone.
+      // It's all tests, so the run without them would find each of these unused; `!` is that run alone, by the settings it makes.
       "ignoreDependencies": [
         "dalbo!",
+        "dalbo-brands!",
         "dalbo-facts!",
         "dalbo-store-evolu!",
         "dalbo-store-json!",

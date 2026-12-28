@@ -1,10 +1,7 @@
 import type { Said } from "dalbo-brands";
+import { CHECKPOINT_SENTENCES } from "#tests/helpers/across/checkpointSentences.ts";
 import { describe, expect, it } from "vitest";
-import {
-  CHECKPOINT_SENTENCES,
-  COMMITTED_LINE,
-  RENDERED_LINE,
-} from "../../../src/commits/checkpointWords.contract.ts";
+import { COMMITTED_LINE, RENDERED_LINE } from "../../../src/commits/checkpointWords.contract.ts";
 
 import {
   checkpointPathSchema,
