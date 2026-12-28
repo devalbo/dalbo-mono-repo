@@ -132,6 +132,13 @@ SQLite is 3.54.1, in Node 26.15.1; Drizzle is `drizzle-orm` 1.0.0-rc.6. Read 202
 
 One open of the file fewer a command, and a small query more at each read and write. Said at the hand-off, by `DALBO_TIMINGS`, before and after.
 
+**Measured 2026-12-28,** fifteen of each by turns, on throwaway stores of SQLite alone, the load at 40, so a difference of some tens of ms is noise:
+
+| Command     | `main`, median (least) | This slice, median (least) |
+| ----------- | ---------------------- | -------------------------- |
+| `slices`    | 549 ms (479)           | 525 ms (444)               |
+| `slice add` | 550 ms (497)           | 578 ms (505)               |
+
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
