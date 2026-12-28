@@ -1,5 +1,5 @@
+import { openedSqlite } from "dalbo-store-sqlite";
 import { readMigrations } from "#src/keeping/migrations.ts";
-import { openedSqlite } from "#src/sqliteFile.ts";
 import { NODE_TIMING, snapshot, waitOf } from "dalbo-facts/shared-test";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

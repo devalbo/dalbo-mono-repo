@@ -1,3 +1,4 @@
+import { DALBO_SQLITE, openSqliteStore, type SqliteFile } from "dalbo-store-sqlite";
 import { chmodSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { agentSchema, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
@@ -5,7 +6,6 @@ import { NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { sqliteCopied } from "#src/keeping/copied.ts";
-import { DALBO_SQLITE, openSqliteStore, type SqliteFile } from "#src/sqliteStore.ts";
 import { fileIn, madeFile } from "#tests/helpers/madeFile.ts";
 
 /** What a backup of SQLite's file is made by (slice-062a). */

@@ -1,12 +1,11 @@
+import { knownMigrations, migrationsFolderSchema, sqliteFileSchema } from "dalbo-store-sqlite";
 import { mkdirSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { knownMigrations } from "#src/keeping/known.ts";
 import { listOfCopy } from "#src/keeping/listIn.ts";
 import { stamp, unmoved } from "#src/keeping/stamped.ts";
-import { migrationsFolderSchema, sqliteFileSchema } from "#src/sqliteStore.ts";
 import { fileOfFour } from "#tests/helpers/listed.ts";
 
 /** The files a look goes by, and what it leaves (slice-062a; most are cl-vk7's cases). */

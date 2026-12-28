@@ -1,10 +1,10 @@
+import { openedSqlite } from "dalbo-store-sqlite";
 import { defaultBranded } from "dalbo-brands";
 import { agentSchema, factIdSchema, factTypeNameSchema, TEN_SECONDS } from "dalbo-facts";
 import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { sqliteRowsAsWritten } from "#src/keeping/rowsAsWritten.ts";
-import { openedSqlite } from "#src/sqliteFile.ts";
 import { unmadeFile } from "#tests/helpers/madeFile.ts";
 
 /** A yes or no with nothing in it, read as it was written (slice-062a; cl-vk7's case). */

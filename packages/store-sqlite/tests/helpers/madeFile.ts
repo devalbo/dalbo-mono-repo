@@ -1,4 +1,4 @@
-import { DALBO_SQLITE, makeSqliteStore, type SqliteFile } from "#src/sqliteStore.ts";
+import { DALBO_SQLITE, makeSqliteStore, type SqliteFile } from "dalbo-store-sqlite";
 import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import { type StoreFolder, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { sqliteIn } from "#shared-test/sqliteIn.ts";

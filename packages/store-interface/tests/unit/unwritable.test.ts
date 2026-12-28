@@ -1,7 +1,11 @@
+import {
+  isForEveryCommand,
+  StoreUnwritableError,
+  unwritablePathSchema,
+} from "dalbo-store-interface";
 import { storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { lockedBySomebody } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { isForEveryCommand, StoreUnwritableError, unwritablePathSchema } from "#src/unwritable.ts";
 
 describe("a refusal every command meets the same way", () => {
   it("is a lock's or a file that can't be written, and nothing else thrown", () => {

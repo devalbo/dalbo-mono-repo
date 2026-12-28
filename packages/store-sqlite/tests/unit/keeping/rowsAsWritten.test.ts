@@ -1,3 +1,4 @@
+import { openedSqlite, DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import {
   agentSchema,
   DEFAULT_LISTS,
@@ -14,8 +15,6 @@ import type { KindsAsWritten } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import type { SqliteWaiting } from "#src/given.ts";
 import { sqliteRowsAsWritten } from "#src/keeping/rowsAsWritten.ts";
-import { openedSqlite } from "#src/sqliteFile.ts";
-import { DALBO_SQLITE, openSqliteStore } from "#src/sqliteStore.ts";
 import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
 
 /** A store's rows read with no migration run, as whoever brings one up reads them (slice-062a). */

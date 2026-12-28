@@ -1,7 +1,7 @@
+import type { SqliteFile } from "dalbo-store-sqlite";
 import { join } from "node:path";
 import { type Helper, startedIn } from "dalbo-facts/shared-test";
 import type { Migration } from "dalbo-store-interface";
-import type { SqliteFile } from "#src/sqliteStore.ts";
 
 /** A SQLite file held open, or written without pause, by another process. */
 

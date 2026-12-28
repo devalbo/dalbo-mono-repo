@@ -34,26 +34,26 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 53,
+      "most": 51,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 31
+      "most": 30
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "let",
-      "most": 44
+      "most": 41
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "loose-shape",
-      "most": 9
+      "most": 6
     },
     {
       "package": "packages/dalbo",
@@ -65,7 +65,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "satisfies",
-      "most": 8
+      "most": 7
     },
     {
       "package": "packages/dalbo",
@@ -77,7 +77,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 68
+      "most": 67
     },
     {
       "package": "packages/dalbo",
@@ -101,7 +101,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 51
+      "most": 49
     },
     {
       "package": "packages/dalbo",
@@ -156,7 +156,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 15
+      "most": 14
     },
     {
       "package": "packages/facts",
@@ -406,7 +406,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "unknown",
-      "most": 6
+      "most": 5
     },
     {
       "package": "packages/store-sqlite",

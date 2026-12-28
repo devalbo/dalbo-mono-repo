@@ -1,5 +1,5 @@
+import { type SqliteFile, sqliteFileSchema } from "dalbo-store-sqlite";
 import { type Asking, checkWritable } from "#src/sqliteFile.ts";
-import { type SqliteFile, sqliteFileSchema } from "#src/sqliteStore.ts";
 import { describe, expect, it, vi } from "vitest";
 import { filePathSchema } from "dalbo-facts";
 

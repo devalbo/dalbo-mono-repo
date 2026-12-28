@@ -1,8 +1,7 @@
+import { problemIn, sqliteNumberIn, type storeProblemSchema } from "dalbo-store-interface";
 import type { shownWordsSchema } from "dalbo-brands";
 import type { z } from "zod";
 import { describe, expect, it } from "vitest";
-import { problemIn, sqliteNumberIn } from "#src/problemIn.ts";
-import type { storeProblemSchema } from "#src/storeProblem.ts";
 
 /** What was wrong in a store, found in what was thrown, and never in the error's own words (slice-033d, Design 3). */
 

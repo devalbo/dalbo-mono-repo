@@ -1,5 +1,5 @@
+import { listFoundSchema, migrationSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { listFoundSchema, migrationSchema } from "#src/storeKeeping.contract.ts";
 
 /** What a store's list of migrations can be found to be: the contract's own examples (slice-062a). */
 

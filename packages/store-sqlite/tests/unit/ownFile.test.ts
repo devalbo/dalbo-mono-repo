@@ -1,16 +1,16 @@
-import { DrizzleQueryError } from "drizzle-orm";
-import { sqliteReason } from "#src/reason.ts";
-import { DatabaseSync } from "node:sqlite";
-import { describe, expect, it } from "vitest";
-import { TEN_SECONDS, factIdSchema, agentSchema } from "dalbo-facts";
-import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
   VersionOneRowsHeld,
-} from "#src/sqliteStore.ts";
+} from "dalbo-store-sqlite";
+import { DrizzleQueryError } from "drizzle-orm";
+import { sqliteReason } from "#src/reason.ts";
+import { DatabaseSync } from "node:sqlite";
+import { describe, expect, it } from "vitest";
+import { TEN_SECONDS, factIdSchema, agentSchema } from "dalbo-facts";
+import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
 import { NODE_TIMING, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { refusingIn } from "#shared-test/sqliteFaults.ts";
 

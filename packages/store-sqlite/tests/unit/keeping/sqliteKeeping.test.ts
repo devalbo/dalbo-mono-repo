@@ -1,3 +1,4 @@
+import { sqliteKeeping, DALBO_SQLITE } from "dalbo-store-sqlite";
 import { writeFileSync } from "node:fs";
 import {
   agentSchema,
@@ -9,8 +10,6 @@ import {
 import { factOf, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { sqliteKeeping } from "#src/keeping/sqliteKeeping.ts";
-import { DALBO_SQLITE } from "#src/sqliteStore.ts";
 import { LISTS } from "#tests/helpers/listed.ts";
 import { fileIn } from "#tests/helpers/madeFile.ts";
 
