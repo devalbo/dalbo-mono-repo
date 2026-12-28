@@ -131,6 +131,14 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 - **A run with no end in the log is `no-end-recorded` by the log alone.** `runs` makes that `running` or `never-ended` by this computer's record, or the report's own end, once it has looked there.
 - **The run's report has the id of dalbo's process** (cl-albo1/2111, answering how Design 5 tells a run that's going from one that never ended). It's in `start.json` alone, never in the log or the store. A run whose process is gone, or that began before this computer was last started, is `never-ended`; the rest are `running`, with the time since they began.
 - **`--before` and the other options' words are the catalog's data,** in `catalog/commands/checkOptions.ts`, since `catalog/` is full; the test that finds a word spelled anywhere else knows that file as data.
+- **`pnpm quick` stays its own script** till slice-047e (devalbo, 2026-12-28: "change 2 - ok"), so three of the four are `dalbo check`.
+- **A word typed after `pnpm check` no longer goes on to moon,** as `--force` did: `dalbo check` takes its own options alone. `check:all` runs everything afresh.
+- **A run with nothing to run is `nothing-changed`,** told with the commit it's the same as, and `runs` names the pass it stands on (devalbo, 2026-12-28, "yes"). So quick tells its own beginning and end, and `checks.ts` the others'.
+- **The daily, told to stop, stops all of moon, begins no more, and tells what had passed.** It ended with nothing told before.
+- **`checks.ts` puts its worktree's own `node_modules/.bin` first,** since dalbo may be started with no pnpm, or by another worktree's.
+- **`dalbo runs` shows each run's id whole, and `--commit` takes a full hash.** It has two refusals of its own, `RUN_NOT_FOUND` and `RUNS_UNREADABLE`.
+- **What `dalbo runs` reads is in `runsListed.contract.ts`,** the last part of the contract, split off at 298 lines; nothing in it changed.
+- **`recorded.ts` went into `running/`, and `runsIn.ts` into `listing/`,** for room.
 
 ## Closeout
 
