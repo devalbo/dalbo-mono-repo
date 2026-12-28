@@ -5,9 +5,12 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { z } from "zod";
 import { type FolderPath, folderPathSchema, placesIn } from "#src/node/places.ts";
 
-const settingsTextSchema = defaultBranded("SettingsText", z.string()).schema();
-const settingsAre = (home: FolderPath, text: Inferred<typeof settingsTextSchema>) => {
-  const { settings } = placesIn(home);
+export const settingsTextSchema = defaultBranded("SettingsText", z.string()).schema();
+/** The settings file of these places, made with this in it. */
+export const settingsAre = (
+  { settings }: Pick<ReturnType<typeof placesIn>, "settings">,
+  text: Inferred<typeof settingsTextSchema>,
+): void => {
   mkdirSync(dirname(settings), { recursive: true });
   writeFileSync(settings, text);
 };
@@ -21,12 +24,12 @@ export const aHomeUnset = (): FolderPath => folderPathSchema.parse(tempFolder("s
 /** The same, where one suite may have every worker. */
 export const aHome = (): FolderPath => {
   const home = aHomeUnset();
-  settingsAre(home, ALL_FOR_ONE);
+  settingsAre(placesIn(home), ALL_FOR_ONE);
   return home;
 };
 
 /** All of its settings file, with one setting no dalbo knows. */
 const WITH_ONE_UNKNOWN = settingsTextSchema.parse('{"pool": {"coresPercent": 100, "light": 2}}');
 export const settingsWithOneUnknown = (home: FolderPath): void => {
-  settingsAre(home, WITH_ONE_UNKNOWN);
+  settingsAre(placesIn(home), WITH_ONE_UNKNOWN);
 };
