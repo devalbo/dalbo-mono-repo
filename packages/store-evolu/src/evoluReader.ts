@@ -14,7 +14,7 @@ import type {
 } from "dalbo-facts";
 import type { EvoluStoreOptions, OtherAuthors } from "./given.ts";
 
-export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./node/files.ts";
+export { evoluAuthorsIn } from "./node/files.ts";
 
 /**
  * Another author's Evolu database, opened to read it (slice-002a2, Design 1): no relay, no sync,

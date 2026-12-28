@@ -101,7 +101,18 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
   `whole`, or `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
 - **The checks are one list,** `CHECK_LIST` (`src/daily/checkList.contract.ts`, slice-047a): a row each, with what it's for,
   what's under review, what its result is held to, and which of `check`, `check:all`, `quick`, `daily` and `stress` run it. The
-  commands read it, so none has names of its own but `stress`. `THOROUGHNESS`, beside it, says what each command can still miss.
+  commands read it, so none has names of its own but `stress`.
+  - **How thorough each command is, by the risk it accepts** (devalbo, 2026-12-26: "what level of risk is acceptable when
+    transitioning between process stages?"):
+
+    | Command     | Run before       | What can still be wrong once it has passed       |
+    | ----------- | ---------------- | ------------------------------------------------ |
+    | `quick`     | the next edit    | a break somewhere unlikely                       |
+    | `check`     | review           | stores that differ, and a pass kept in the cache |
+    | `check:all` | `main`           | what shows once in many tries                    |
+    | `daily`     | the next day     | what no test covers                              |
+    | `stress`    | nothing: by hand | all that isn't many dalbos at once               |
+
   - **To add a check:** its row there, its task in moon's files, then `pnpm dev-checks:write`. A row that doesn't say when it runs
     doesn't compile, and one with no task, or a task with no row, fails a test by its name.
   - **In code a check is named by `devCheck("coverage")`,** and a word that isn't in the list doesn't compile.

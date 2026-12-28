@@ -12,7 +12,6 @@ export const brandNameWrittenSchema = defaultBranded(
   "BrandNameWritten",
   z.string().refine((written) => isBrandName(written), { error: "a brand's name" }),
 ).schema();
-export type BrandNameWritten = Inferred<typeof brandNameWrittenSchema>;
 
 /** Where a name is defined. */
 export const brandPlaceSchema = z.strictObject({

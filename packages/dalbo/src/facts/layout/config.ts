@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { repoSchema, type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from "dalbo-facts";
@@ -9,8 +9,6 @@ import { repoSchema, type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from 
  * in at run time"). The schema is the source; the types are inferred from it, and its JSON Schema
  * is generated from it.
  */
-
-export const CONFIG_FILE = STORE_FILES.config;
 
 /** An entry's id, what `DALBO_STORE` names: lowercase letters, digits and dashes, a letter first. */
 export const storeIdSchema = defaultBranded(
@@ -31,7 +29,6 @@ export const migrationHashSchema = defaultBranded(
   "MigrationHash",
   z.string().regex(/^[0-9a-f]{64}$/u, "64 lowercase hex digits"),
 ).schema();
-export type MigrationHash = Inferred<typeof migrationHashSchema>;
 
 /** A migration is known by its name and its hash, both (Design 1). */
 export const migrationSchema = z.strictObject({
@@ -72,23 +69,27 @@ export type StoreEntry = Inferred<typeof storeEntrySchema>;
 type Stores = readonly StoreEntry[];
 
 /** Each refinement, in words: what's wrong, or null. */
-const refinements: readonly ((stores: Stores) => string | null)[] = [
+const refinements: readonly ((stores: Stores) => ShownWords | null)[] = [
   (stores) => {
     const ids = stores.map((entry) => entry.id);
     const twice = ids.filter((id, at) => ids.indexOf(id) !== at);
-    return twice.length === 0 ? null : `an id is given once: ${[...new Set(twice)].join(", ")}`;
+    return twice.length === 0
+      ? null
+      : shownWords(`an id is given once: ${[...new Set(twice)].join(", ")}`);
   },
   (stores) => {
     const types = stores.map((entry) => entry.type);
     const twice = types.filter((type, at) => types.indexOf(type) !== at);
-    return twice.length === 0 ? null : `one entry of each type at most: ${twice[0]}`;
+    return twice.length === 0 ? null : shownWords(`one entry of each type at most: ${twice[0]}`);
   },
   (stores) =>
-    stores.some((entry) => entry.type !== "parity") ? null : "one store at least: there's no store",
+    stores.some((entry) => entry.type !== "parity")
+      ? null
+      : shownWords("one store at least: there's no store"),
   (stores) =>
     stores.filter((entry) => entry.type !== "parity").length >= 2 &&
     !stores.some((entry) => entry.type === "parity")
-      ? "two stores or three only with a parity entry"
+      ? shownWords("two stores or three only with a parity entry")
       : null,
   (stores) => {
     const parity = stores.find((entry) => entry.type === "parity");
@@ -101,11 +102,15 @@ const refinements: readonly ((stores: Stores) => string | null)[] = [
       each.has(undefined) ||
       each.has("parity")
     ) {
-      return "the parity entry names two or three stores by their ids, one of each type";
+      return shownWords(
+        "the parity entry names two or three stores by their ids, one of each type",
+      );
     }
     // a store left out would take no write, and never be compared (slice-003a3, part 5)
     const out = stores.find((entry) => !each.has(entry.type) && entry.type !== "parity");
-    return out === undefined ? null : `the parity entry names every store there is: not ${out.id}`;
+    return out === undefined
+      ? null
+      : shownWords(`the parity entry names every store there is: not ${out.id}`);
   },
 ];
 
@@ -149,18 +154,3 @@ export const CONFIG_JSON_SCHEMA = "schemas/dalbo-store.schema.json";
  * out by the formatter, so the file is held equal to this as JSON, not as text.
  */
 export const configJsonSchema = (): unknown => z.toJSONSchema(storeConfigSchema, { io: "input" });
-
-/**
- * `config` with `entry` added, and its id in the parity entry's list (slice-003a3, Design 6 and
- * 11): the edit a person makes by hand to add a store, as one function, checked by the schema, so
- * a step does it the same way, and the command to come calls it. With no parity entry, one is made
- * over the stores there and the one added.
- */
-export const withStoreAdded = (config: StoreConfig, entry: StoreEntry): StoreConfig => {
-  const held = config.stores.filter((each) => each.type !== "parity");
-  const parity = config.stores.find((each) => each.type === "parity");
-  const over = [...(parity?.config.stores ?? held.map(({ id }) => id)), entry.id];
-  const id = parity?.id ?? storeIdSchema.parse("parity");
-  const stores = [...held, entry, { id, type: "parity", config: { stores: over } }];
-  return storeConfigSchema.parse({ ...config, stores });
-};

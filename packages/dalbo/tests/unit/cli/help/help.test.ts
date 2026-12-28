@@ -1,6 +1,5 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import type { CatalogLine, OptionId } from "#src/catalog/schema.ts";
 import { CATALOG } from "#src/catalog/catalog.ts";
 import { type DalboFacts, FACTS, type FactType } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
@@ -23,11 +22,13 @@ const helpRuns = async (fake: Fake) => {
   return (await rowsOf(fake, "commandRan")).filter(({ commandName }) => commandName === "help");
 };
 
+type OptionUse = (typeof CATALOG)["commands"][number]["options"][number];
+
 /**
  * An option's row, its word and line, when a page shows it: not `--plan` (hidden) nor `--help` or `--version` (the runner's); the
  * line the command's use gives, where it gives one (`sliks`' `--to`).
  */
-const shownRow = (id: OptionId, used?: CatalogLine) => {
+const shownRow = ({ option: id, line: used }: Pick<OptionUse, "option" | "line">) => {
   const option = CATALOG.options.find((each) => each.id === id);
   return option === undefined || option.hidden || option.runner
     ? []
@@ -44,8 +45,8 @@ const PAGES = [
     words: command.id.split(" "),
     lines: [command.line, ...command.more],
     rows: [
-      ...command.options.flatMap(({ option, line }) => shownRow(option, line)),
-      ...CATALOG.everyCommand.flatMap((id) => shownRow(id)),
+      ...command.options.flatMap((use) => shownRow(use)),
+      ...CATALOG.everyCommand.flatMap((option) => shownRow({ option })),
       ...command.arguments.map(({ word, line }) => ({
         word: shownWords(word),
         line: shownWords(line),

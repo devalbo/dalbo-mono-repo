@@ -293,4 +293,3 @@ export const fakeLayout = (
     ask: fakeAsk(options.answers, layout),
   };
 };
-export const asked = shownWords;

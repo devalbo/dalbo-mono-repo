@@ -2,9 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   agentSchema,
   atSchema,
-  blobSchema,
-  branchNameSchema,
-  commitSchema,
   canMove,
   holdsState,
   isSmelly,
@@ -14,8 +11,8 @@ import {
   SLICE_MOVES,
   SLICE_STATES,
   sliceIdSchema,
-  sliceNameSchema,
 } from "../../src/sliceSchema.ts";
+import { blobSchema, branchNameSchema, commitSchema, sliceNameSchema } from "#src/kinds/brands.ts";
 
 describe("slice id shapes", () => {
   it("accepts levels alternating a letter and a number, a letter first, and nothing else", () => {
