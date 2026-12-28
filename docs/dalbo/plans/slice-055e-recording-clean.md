@@ -4,7 +4,7 @@ Branch `slice-055e-recording-clean`. Decided by devalbo.
 
 Affects: 47 test files in `packages/dalbo/tests/unit/`: `recording/`, `adapters/`, `commits/` and `pages/`; `code-smells.approved.json`, `lint-counts.approved.json`, `naked-types.approved.json`
 
-**State: approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 145); the second version, by cl-albo1, read against `main` at `625ac3849fd0e0baa99693931e085d245bc9817d`. slice-055e, `ytL3eieY`. Designs 4 and 5 changed that day, so it can start now.
+**State: built, for its review,** at `2e88ddda`, 2026-12-28 (UTC). **Approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 145); the second version, by cl-albo1, read against `main` at `625ac3849fd0e0baa99693931e085d245bc9817d`. slice-055e, `ytL3eieY`. Designs 4 and 5 changed that day, so it can start now.
 
 ## Why this slice
 
@@ -22,7 +22,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left in these files,** but one named in the plan with why it stays:
+- [x] **None of these is left in these files,** but one named in the plan with why it stays:
 
   | What                                                                                                      | Here now        |
   | --------------------------------------------------------------------------------------------------------- | --------------- |
@@ -31,8 +31,10 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | plain types                                                                                               | 71, in 26 files |
   | what the lint's design rules flag, but what Design 3 leaves                                               | 106             |
 
-- [ ] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out.
-- [ ] No count of any list has risen, and none is loosened.
+  Left: nine finds of two lint rules, named below with why. By the lint, `naked-types` and `naked-left.py`, at `2e88ddda`.
+
+- [x] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out. The 374 titles are the ones there were, and `same-tests.mjs` finds 337 tests the same from `05d7b952` to `e1004c7a`; it failed on one value changed on purpose.
+- [x] No count of any list has risen, and none is loosened. `code-smells`, `lint-counts` and `naked-types` pass, by `--today`.
 
 ## Design and contracts
 
@@ -70,14 +72,27 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Timings
 
-Asked for: how long it took, the cleaning and the laying out apart, for the sizing of what's left.
+- **The cleaning:** about 14 minutes, 00:46 to its commit at 01:00 UTC, 2026-12-28, for 47 files, with polls answered in it. When it began is from this session's notes, so it's an estimate.
+- **The laying out:** about 8 minutes, 01:00 to its commit at 01:08 UTC, with the blocks split for it. Moving the timings' folder after the first `pnpm check` is outside both.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                   | Commit                             | Verified by         | Came back                                            |
+| ---------------------- | ---------------------------------- | ------------------- | ---------------------------------------------------- |
+| 1, the cleaning        | `e898943b`                         | cl-rp1, its builder | the four folders' unit tests passed                  |
+| 1, the splits          | `918dfde0`, `41d73ed3`, `05d7b952` | cl-rp1              | the static checks passed                             |
+| 2, the laying out      | `e1004c7a`                         | cl-rp1              | `same-tests.mjs`: 337 tests, 0 not the same          |
+| 2, the timings' folder | `2e88ddda`                         | cl-rp1              | `pnpm check` passed, static 1 m 30 s, then its tests |
 
 ## What went differently from the plan, and why
+
+- **Nine finds are left, each with why:**
+  - five files take in more than ten others (`max-dependencies`): `adapters/facts/json`, `adapters/facts/overParity`, `adapters/timings/stores`, `commits/checkpoint/given` and `recording/usage/measuresKept`. Each needs what it takes in, and splitting them again would spread one subject over more files;
+  - four lines of `adapters/node/context.test.ts` set whether `process.stdout` and `process.stderr` are terminals (`no-assign-onto-existing`). Node has no other way to say it.
+- **Eight files were split,** for their length or for what they take in: `recording/run`, `scrub`; `adapters/facts`, `git`, `node` and `timings`; `commits/checkpoint`; and `pages/store/throughTheStore` (its `pagesRewritten`). `recording/scrubWithin` moved to `scrub/within`.
+- **`describe`s were split too,** so `tests:kept` will call those tests gone and added (item 334). No title changed.
+- **The timings' tests were moved after the laying out,** at `2e88ddda`: their shared clock had made `tests/helpers` one file more than its limit, which the first `pnpm check` found. No test changed.
+- **Two refusals that passed on any throw now name it:** a tool that isn't there, `ENOENT`, and a config that can't be read, `ConfigInvalid`. A checkpoint's refusals are matched by `toMatch`, the same words. Calls counted by hand are counted by a mock.
 
 ## Closeout
 
@@ -90,4 +105,5 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **2026-12-27 (UTC):** asked for by devalbo, added, drafted.
 - **2026-12-27 (UTC), the second version:** the whole section cleaned, by devalbo, in place of its layout and plain types alone. Counted on `main` at `625ac384`.
 - **2026-12-27 (UTC):** approved by devalbo, "yes".
-- **Next:** started; built, then reviewed.
+- **2026-12-28 (UTC):** started, built, and handed off.
+- **Next:** its review, by cl-rv1.
