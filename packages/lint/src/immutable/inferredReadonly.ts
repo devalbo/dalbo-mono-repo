@@ -54,14 +54,15 @@ const HAS_TYPE_PARAMETERS: Readonly<Record<WithTypeParameters["type"], true>> = 
 const hasTypeParameters = (node: ESTree.Node): node is WithTypeParameters =>
   Object.hasOwn(HAS_TYPE_PARAMETERS, node.type);
 
-/** Whether a declaration around `node` has a type parameter named `name`. */
-const isTypeParameterAround = ({ parent }: ESTree.Node, name: Name): boolean => {
-  if (parent === null) {
-    return false;
-  }
-  const declared = hasTypeParameters(parent) ? (parent.typeParameters?.params ?? []) : [];
-  return declared.some((each) => each.name.name === name) || isTypeParameterAround(parent, name);
+/** Whether `node` itself declares a type parameter named `name`. */
+const declaresTypeParameter = (node: ESTree.Node, name: Name): boolean => {
+  const declared = hasTypeParameters(node) ? (node.typeParameters?.params ?? []) : [];
+  return declared.some((each) => each.name.name === name);
 };
+
+/** Whether a declaration around `node` has a type parameter named `name`. */
+const isTypeParameterAround = ({ parent }: ESTree.Node, name: Name): boolean =>
+  parent !== null && (declaresTypeParameter(parent, name) || isTypeParameterAround(parent, name));
 
 /**
  * Whether `node`'s schema is a type parameter (`z.output<S>` in a helper over any schema): the

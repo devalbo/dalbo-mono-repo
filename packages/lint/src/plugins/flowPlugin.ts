@@ -202,13 +202,13 @@ const WHOLE: ReadonlySet<Kind> = new Set<Kind>(["ExpressionStatement", "ReturnSt
 /** Whether `node`, as its parent holds it, is a `const`'s whole value, a statement or a return. */
 const standsAlone = (node: ESTree.Node): boolean => {
   const { parent } = node;
-  if (parent === null) {
-    return false;
-  }
-  if (parent.type === "VariableDeclarator") {
+  if (parent?.type === "VariableDeclarator") {
     return parent.init === node && isConstDeclaration(parent.parent);
   }
-  return parent.type === "ArrowFunctionExpression" ? parent.body === node : WHOLE.has(parent.type);
+  if (parent?.type === "ArrowFunctionExpression") {
+    return parent.body === node;
+  }
+  return parent !== null && WHOLE.has(parent.type);
 };
 
 const awaitStandsAlone = defineRule({

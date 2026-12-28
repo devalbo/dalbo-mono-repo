@@ -29,6 +29,7 @@ describe("the rule", () => {
     ["type A = [String, Number];", [STRING, NUMBER]],
     ["type A = ReturnType<typeof String>;", [STRING]],
     ["type A = ReturnType<() => Brand>;", []],
+    ["type A = ReturnType<typeof z.String>;", []],
     ["type A = ReturnType;", []],
     ["type A = z.String;", []],
     ["type A = Brand<Other>;", []],

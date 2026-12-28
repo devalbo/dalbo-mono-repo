@@ -89,13 +89,11 @@ const NAMED: ReadonlySet<Kind> = new Set<Kind>([
  * (TSDeclareFunction), `export namespace`, and `export const { a } = …`.
  */
 const declaredBy = ({ declaration }: NamedExport): readonly Name[] => {
-  if (declaration === null) {
-    return [];
-  }
-  if (declaration.type === "VariableDeclaration") {
+  if (declaration?.type === "VariableDeclaration") {
     return declaration.declarations.flatMap(({ id }) => wordOf(id));
   }
-  return NAMED.has(declaration.type) && declaration.id !== null ? wordOf(declaration.id) : [];
+  const named = declaration !== null && NAMED.has(declaration.type);
+  return named && declaration.id !== null ? wordOf(declaration.id) : [];
 };
 
 const exportedBy = (statement: Node, at: At): readonly Exported[] => {
