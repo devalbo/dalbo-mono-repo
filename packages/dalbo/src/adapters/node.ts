@@ -16,7 +16,7 @@ import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
 import { lockWaitOf, syncWaitOf, testNowOf } from "#src/adapters/node/testOnly.ts";
 import { checkoutCommit } from "#src/adapters/node/checkout.ts";
-import { compileCacheState } from "./node/compileCache.ts";
+import { compileCacheState } from "./node/compileCache/compileCache.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
