@@ -103,7 +103,7 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 - **One line taken out of a test:** in `problemIn.test.ts`, that the words haven't the secret, beside a `toStrictEqual` that already allows nothing else.
 - **`listFound`'s list of none** has a case in `look.test.ts`, since `dalbo`'s own tests no longer went through it.
 - **Seven files on the list of plain types keep theirs,** their import lines alone changed (AGENTS.md, 2026-12-28).
-- **Nothing fails if a file outside `adapters` imports `dalbo-store-sqlite` again:** it's found by a search, as the plan has it.
+- **A fence was added:** `dalbo-store-sqlite` in `dalbo`'s `src/` or `bin/`, but in `adapters`, fails the lint, where the plan had a search alone. Nothing is left over (devalbo, 2026-12-28), and it's a few lines, held by `fences.test.ts`.
 
 ## Closeout
 

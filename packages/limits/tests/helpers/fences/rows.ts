@@ -208,6 +208,28 @@ const OVERRIDE_ROWS = [
     whole("node:sqlite"),
     FENCE["opens SQLite one way"],
   ),
+  // SQLite's store, by dalbo's adapters alone (slice-062a).
+  ...rows(
+    [
+      ...inEach(["commands", "facts", "recording", "facts/migrating"], "planted.ts").map(
+        (file) => `dalbo/src/${file}`,
+      ),
+      BIN,
+      "dalbo/src/facts/layout/backup.ts",
+      "dalbo/src/facts/migrating/readOld.ts",
+    ],
+    whole("dalbo-store-sqlite"),
+    FENCE["only its src/adapters"],
+  ),
+  ...rows(
+    [
+      "dalbo/src/adapters/planted.ts",
+      "dalbo/src/adapters/node/planted.ts",
+      "dalbo/tests/planted.ts",
+    ],
+    whole("dalbo-store-sqlite"),
+    null,
+  ),
   ...rows(
     [
       "dalbo/src/facts/layout/backup.ts",
