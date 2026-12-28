@@ -19,11 +19,11 @@
     },
     {
       "folder": "packages/dalbo/tests/unit/commands",
-      "entries": 23
+      "entries": 20
     },
     {
       "folder": "packages/dalbo/tests/unit/commands/store",
-      "entries": 14
+      "entries": 13
     }
   ]
 }

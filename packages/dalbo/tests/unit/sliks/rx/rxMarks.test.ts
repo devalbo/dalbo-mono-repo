@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { SlikNumber } from "dalbo-facts";
 import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
 import { takeSliks } from "../../../../src/sliks/rx.ts";
 import { idOf } from "dalbo-facts/shared-test";
@@ -22,18 +23,26 @@ const twoSent = async () => {
 
 describe("sliks rx stopped while showing (RX-03)", () => {
   it("marks nothing seen, and the next run shows them all", async () => {
+    // Arrange
     const fake = await twoSent();
+
+    // Act
     const stopped = takeSliks(fake.ctx, IN_REPO, READ, VK7, () => {
       throw new Error("stopped");
     });
+
+    // Assert
     await expect(stopped).rejects.toThrow("stopped");
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
+
+    // Act, Assert
     expect((await rx(fake, "cl-vk7")).printed[0]).toMatch(/^pong: 2 new\n/u);
   });
 });
 
 describe("sliks rx, a message written after the read (RX-06)", () => {
   it("is left unseen, for the next run, the ones shown marked by id", async () => {
+    // Arrange
     const fake = await twoSent();
     const third = factOfSchema(FACTS).parse({
       type: "slikWritten",
@@ -44,7 +53,9 @@ describe("sliks rx, a message written after the read (RX-06)", () => {
       slikText: "three",
     });
     const thirdId = idOf(third, "cl-rv1");
-    const shown: number[] = [];
+    const shown: SlikNumber[] = [];
+
+    // Act
     const ran = await takeSliks(fake.ctx, IN_REPO, READ, VK7, (taken) => {
       shown.push(...taken.map(({ page }) => page.number));
       fake.rows.sqlite.set(thirdId, { fact: third, author: agentSchema.parse("cl-rv1") });
@@ -56,10 +67,14 @@ describe("sliks rx, a message written after the read (RX-06)", () => {
       });
       fake.rows.sqlite.set(idOf(to, "cl-rv1"), { fact: to, author: agentSchema.parse("cl-rv1") });
     });
+
+    // Assert
     expect(ran.success).toBe(true);
     expect(shown).toEqual([1, 2]);
     expect(rowsOf(fake, "slikSeen").map((row) => row["slikId"])).not.toContain(thirdId);
     expect(rowsOf(fake, "slikSeen")).toHaveLength(2);
+
+    // Act, Assert
     expect((await rx(fake, "cl-vk7")).printed[0]).toMatch(/^pong: 1 new\n.*\[msg 3\]: three/u);
   });
 });

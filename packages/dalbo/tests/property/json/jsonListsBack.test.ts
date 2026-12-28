@@ -34,7 +34,7 @@ const AUTHORS: readonly Agent[] = ["devalbo", "cl-vk7", "cl-rv1"].map((raw) =>
   agentSchema.parse(raw),
 );
 /** Text with what JSON escapes, and what isn't ASCII. */
-const LETTERS = ["a", "b", ",", " ", '"', "\\", "\n", "\t", "é", "😀", " ", "`", "x"];
+const LETTERS = ["a", "b", ",", " ", '"', "\\", "\n", "\t", "é", "😀", "\u2028", "`", "x"];
 
 const pick = <T>(random: Random, from: readonly T[]): T => {
   const picked = from[random.below(from.length)];
@@ -55,22 +55,25 @@ const timeOf = (random: Random) =>
 const aFact = (random: Random): FactOf<DalboFacts> => {
   const sliceId = `slice-${String(100 + random.below(5))}`;
   switch (random.below(3)) {
-    case 0:
+    case 0: {
       return sliceAddedFact({ sliceId, sliceName: text(random), atTime: timeOf(random) });
-    case 1:
+    }
+    case 1: {
       return stateSetFact({
         sliceId,
         sliceState: "building",
         note: random.below(2) === 0 ? null : text(random),
         atTime: timeOf(random),
       });
-    default:
+    }
+    default: {
       return factOf(pick(random, FACT_TYPES), { atTime: timeOf(random) });
+    }
   }
 };
 
-/** A JSON store at `folder`'s root, on Node's own ports, as `author`; what it says, kept in `said`. */
-const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
+/** A JSON store at `folder`'s root, on Node's own ports, as `author`; what it says, told to `say`. */
+const openedIn = (folder: FilePath, say: (words: Message) => void, author: Agent) => {
   const root = jsonRootSchema.parse(rootOf(folder));
   return openJsonStore(
     FACTS,
@@ -81,9 +84,7 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
       pagesLock: nodePagesLock,
       timing: NODE_TIMING,
       lockWait: TEN_SECONDS,
-      said: (words) => {
-        said.push(words);
-      },
+      said: say,
       featureFlags: () => Promise.resolve({ messagePages: true }),
       pages: PAGES,
       stillCurrent: JUST_BUILT,
@@ -103,10 +104,17 @@ describe("P1, a fact kept in a JSON store lists back the same (property)", () =>
   it(
     "every kind, any author: the same rows under the same ids, each line canonical",
     async () => {
+      // Act, Assert
       await generatedAsync(25, async (random) => {
         const folder = filePathSchema.parse(tempFolder("dalbo-json-p1-"));
         const said: Message[] = [];
-        const store = await openedIn(folder, said, pick(random, AUTHORS));
+        const store = await openedIn(
+          folder,
+          (words) => {
+            said.push(words);
+          },
+          pick(random, AUTHORS),
+        );
         const rows = await Promise.all(
           Array.from({ length: 1 + random.below(12) }, async () => {
             const fact = aFact(random);

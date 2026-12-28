@@ -4,7 +4,7 @@ import { serveRelay, storeWhereOf, withStore } from "../../../src/commands/store
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema, agentSchema } from "dalbo-facts";
-import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { type FakeOptions, fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceAddedFact, idOf, wsAt } from "dalbo-facts/shared-test";
 import { plainResult } from "../../helpers/plainError.ts";
 
@@ -12,26 +12,32 @@ const ME = agentSchema.parse("clanker-d-albo-1");
 const OTHER_RELAY = relayAddressSchema.parse(wsAt("localhost:5000/"));
 const OTHER = agentSchema.parse("cl-b");
 const IN_REPO = path("/repo/packages/p");
-const WRITE = { author: ME, relay: null } as const;
+const WRITE: Parameters<typeof withStore>[2] = { author: ME, relay: null };
 const nothing = () => Promise.resolve(succeeded(null));
-const inWorkspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
-  fakeContext({ files: workspaceFiles(), ...options });
+const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFiles(), ...options });
 
 describe("storeWhereOf", () => {
   it("puts the stores under the home folder, by the repo's id", async () => {
-    expect(await storeWhereOf(inWorkspace().ctx, path("/repo"))).toEqual({
+    // Act, Assert
+    expect(await storeWhereOf(inWorkspace({}).ctx, path("/repo"))).toEqual({
       folder: "/home/me/.local/share/dalbo/0123456789ab",
       repoId: "0123456789ab",
     });
   });
 
   it("puts them under DALBO_STORE_DIR when it's set", async () => {
+    // Arrange
     const { ctx } = inWorkspace({ storeDir: "/shared" });
+
+    // Act, Assert
     expect((await storeWhereOf(ctx, path("/repo"))).folder).toBe("/shared/0123456789ab");
   });
 
   it("takes TEST_DALBO_STORE_DIR as the folder itself, with no repo id", async () => {
+    // Arrange
     const { ctx } = inWorkspace({ testStoreDir: "/test-store" });
+
+    // Act, Assert
     expect(await storeWhereOf(ctx, path("/repo"))).toEqual({
       folder: "/test-store",
       repoId: null,
@@ -41,13 +47,20 @@ describe("storeWhereOf", () => {
 
 describe("withStore (slice-002a2, Design 1)", () => {
   it("opens one store, parity unless DALBO_STORE says, as the author, on dalbo's relay or the one named", async () => {
-    const fake = inWorkspace();
+    // Arrange
+    const fake = inWorkspace({});
+
+    // Act
     const seen = await withStore(fake.ctx, IN_REPO, WRITE, (_store, writer) =>
       Promise.resolve(succeeded([writer.kind, writer.repo, writer.root, writer.asMe])),
     );
+
+    // Assert
     expect(seen).toEqual(
       succeeded(["parity", "dalbo-mono-repo", "/repo", " --author clanker-d-albo-1"]),
     );
+
+    // Act
     await withStore(fake.ctx, IN_REPO, { author: ME, relay: OTHER_RELAY }, nothing);
     await withStore(
       inWorkspace({ store: "sqlite", author: "cl-vk7" }).ctx,
@@ -55,6 +68,8 @@ describe("withStore (slice-002a2, Design 1)", () => {
       { author: null, relay: null },
       nothing,
     );
+
+    // Assert
     // Parity is SQLite (through openSqlite, which takes no relay) and the author's own Evolu,
     // opened over the fake's stores (parityOver).
     expect(fake.opened.map(({ choice }) => choice)).toEqual([
@@ -64,14 +79,17 @@ describe("withStore (slice-002a2, Design 1)", () => {
       { kind: "evolu", author: ME, relay: OTHER_RELAY, held: null, stillCurrent: JUST_BUILT },
     ]);
   });
+});
 
+describe("withStore, refused before a store is opened", () => {
   it("refuses outside a workspace, without an author, and with a DALBO_STORE it can't read", async () => {
+    // Act, Assert
     expect(await withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
     expect(
-      await withStore(inWorkspace().ctx, IN_REPO, { author: null, relay: null }, nothing),
+      await withStore(inWorkspace({}).ctx, IN_REPO, { author: null, relay: null }, nothing),
     ).toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
     expect(await withStore(inWorkspace({ store: "x" }).ctx, IN_REPO, WRITE, nothing)).toMatchObject(
       {
@@ -84,33 +102,45 @@ describe("withStore (slice-002a2, Design 1)", () => {
 
 describe("withStore: stores that differ", () => {
   it("refuses stores that differ, naming each fact and where it's missing, then facts copy", async () => {
-    const fake = inWorkspace();
+    // Arrange
+    const fake = inWorkspace({});
     await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact()]);
     fake.rows.evolu.clear();
+
+    // Act
     const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) =>
       succeeded(await store.list("sliceAdded")),
     );
+
+    // Assert
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: sliceAdded slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
+        message: `the stores differ: sliceAdded slice-001 ${idOf(sliceAddedFact(), ME).slice(0, 8)} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
       },
     });
   });
+});
 
+describe("withStore: what it says of a gap, or of any other failure", () => {
   it("names who copies each gap: anyone into SQLite, only its author into Evolu (cl-rv1's validation)", async () => {
+    // Arrange
     const fake = inWorkspace({ author: "devalbo" });
     const theirs = sliceAddedFact({ sliceId: "slice-002" });
     const evoluOnly = sliceAddedFact({ sliceId: "slice-003" });
     fake.rows.sqlite.set(idOf(theirs, OTHER), { fact: theirs, author: OTHER });
     fake.rows.evolu.set(idOf(evoluOnly, OTHER), { fact: evoluOnly, author: OTHER });
+
+    // Act
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
       async (store) => succeeded(await store.list("sliceAdded")),
     );
+
+    // Assert
     const short = (fact: typeof theirs) => idOf(fact, OTHER).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
@@ -122,14 +152,16 @@ describe("withStore: stores that differ", () => {
   });
 
   it("lets any other failure through", async () => {
+    // Act, Assert
     await expect(
-      withStore(inWorkspace().ctx, IN_REPO, WRITE, () => Promise.reject(new Error("broken"))),
+      withStore(inWorkspace({}).ctx, IN_REPO, WRITE, () => Promise.reject(new Error("broken"))),
     ).rejects.toThrow("broken");
   });
 });
 
 describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002a)", () => {
   it("refuses a fact under two authors, naming each, and says to start the stores again (cl-rp1's finding 8)", async () => {
+    // Arrange
     const fake = inWorkspace({ author: "devalbo" });
     const nobodysInSqlite = sliceAddedFact({ sliceId: "slice-002" });
     const nobodysInEvolu = sliceAddedFact({ sliceId: "slice-003" });
@@ -137,12 +169,16 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
     fake.rows.evolu.set(idOf(nobodysInSqlite, OTHER), { fact: nobodysInSqlite, author: OTHER });
     fake.rows.sqlite.set(idOf(nobodysInEvolu, OTHER), { fact: nobodysInEvolu, author: OTHER });
     fake.rows.evolu.set(idOf(nobodysInEvolu, OTHER), { fact: nobodysInEvolu, author: null });
+
+    // Act
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
       async (store) => succeeded(await store.list("sliceAdded")),
     );
+
+    // Assert
     const short = (fact: typeof nobodysInSqlite) => idOf(fact, OTHER).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
@@ -155,13 +191,18 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
 });
 
 describe("a write a store refuses", () => {
-  it.each(["sqlite", "evolu"] as const)(
+  it.each<NonNullable<FakeOptions["failing"]>>(["sqlite", "evolu"])(
     "names %s when it fails under parity, keeping none in either, and says run it again (V10)",
     async (failing) => {
+      // Arrange
       const fake = inWorkspace({ failing });
+
+      // Act
       const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [
         sliceAddedFact(),
       ]);
+
+      // Assert
       expect(plainResult(result)).toEqual({
         success: false,
         error: {
@@ -174,8 +215,13 @@ describe("a write a store refuses", () => {
   );
 
   it("says copying completes a write Evolu holds, SQLite's COMMIT having failed after it", async () => {
+    // Arrange
     const fake = inWorkspace({ failingCommit: true });
+
+    // Act
     const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact()]);
+
+    // Assert
     expect(plainResult(result)).toEqual({
       success: false,
       error: {
@@ -190,8 +236,11 @@ describe("a write a store refuses", () => {
 
 describe("serveRelay", () => {
   it("serves the relay from the repo's store folder, and says where", async () => {
-    const fake = inWorkspace();
+    // Arrange
+    const fake = inWorkspace({});
     const heard: RelayAddress[] = [];
+
+    // Act, Assert
     expect(
       await serveRelay(fake.ctx, IN_REPO, 4398, (address) => {
         heard.push(address);
@@ -201,6 +250,7 @@ describe("serveRelay", () => {
   });
 
   it("refuses outside a workspace", async () => {
+    // Act, Assert
     expect(await serveRelay(fakeContext().ctx, IN_REPO, 4398, () => {})).toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },

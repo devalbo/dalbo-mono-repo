@@ -1,85 +1,102 @@
-import { type Kinds, timestampSchema, agentSchema } from "dalbo-facts";
+import { timestampSchema, agentSchema } from "dalbo-facts";
+import type { Kinds, Timestamp } from "dalbo-facts";
 import type { PageRow } from "dalbo-store-json";
-import { slikRowsOf, type SlikRows } from "../../../../src/pages/sliks.ts";
+import { slikRowsOf } from "#src/pages/sliks.ts";
+import type { SlikRows } from "#src/pages/sliks.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
+import type { z } from "zod";
 
 /**
  * Rows of messages, built a row at a time for the query functions' tests (slice-012d, IF-01): each
  * message by a letter, its time by the minute, the rows as a store keeps them.
  */
 
-export const VK7 = agentSchema.parse("cl-vk7");
-export const RV1 = agentSchema.parse("cl-rv1");
-export const ALBO1 = agentSchema.parse("cl-albo1");
+/** A kind's row as it's typed, before its schema reads it. */
+type Typed<Kind extends keyof Kinds> = z.input<Kinds[Kind]>;
+type Agent = Typed<"slikSeen">["seenByAgent"];
+type Label = Typed<"rowLabelled">["label"];
+type Because = Typed<"rowLabelled">["labelledBecause"];
+type Relation = Typed<"slikRelatesTo">["relation"];
+type SlikNumber = Typed<"slikWritten">["slikNumber"];
+type Letter = "A" | "B" | "C" | "D";
+type Minute = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 20 | 21;
 
-const idOf = (letter: string): string => `${letter.repeat(21)}A`;
-export const at = (minute: number) =>
+const VK7 = agentSchema.parse("cl-vk7");
+const RV1 = agentSchema.parse("cl-rv1");
+const ALBO1 = agentSchema.parse("cl-albo1");
+
+const idOf = (letter: Letter): Typed<"slikSeen">["slikId"] => `${letter.repeat(21)}A`;
+const at = (minute: Minute): Timestamp =>
   timestampSchema.parse(`2026-12-21T10:${String(minute).padStart(2, "0")}:00.000Z`);
 
-let made = 0;
-const row = (
-  type: keyof Kinds,
-  author: string | null,
-  fields: Record<string, unknown>,
-): PageRow => {
-  made += 1;
-  return { ...rawRowOf(type, fields), type, id: `row${String(made).padStart(18, "0")}A`, author };
-};
-const keyed = (
-  type: keyof Kinds,
-  letter: string,
-  author: string,
-  fields: Record<string, unknown>,
-) => ({
-  ...row(type, author, fields),
-  id: idOf(letter),
+/** Each row's number, none given twice. */
+const numbers = Array.from({ length: 10_000 }).keys();
+const row = (type: keyof Kinds, author: Agent | null, fields: PageRow): PageRow => ({
+  ...rawRowOf(type, fields),
+  type,
+  id: `row${String(numbers.next().value).padStart(18, "0")}A`,
+  author,
 });
 
-/** A message: its letter, writer, number, minute, text and whom it's to; labelled `request` when asked. */
-export const message = (
-  letter: string,
-  writer: string,
-  number: number,
-  minute: number,
-  to: readonly string[],
-  { text = `message ${letter}\n\nits body`, request = false } = {},
+/** A message: its letter, writer, number, minute and whom it's to. */
+const message = (
+  letter: Letter,
+  writer: Agent,
+  slikNumber: SlikNumber,
+  minute: Minute,
+  to: readonly Agent[],
 ): readonly PageRow[] => [
-  keyed("slikWritten", letter, writer, {
-    writtenByAgent: writer,
-    slikNumber: number,
-    atTime: at(minute),
-    slikText: text,
-  }),
+  {
+    ...row("slikWritten", writer, {
+      writtenByAgent: writer,
+      slikNumber,
+      atTime: at(minute),
+      slikText: `message ${letter}\n\nits body`,
+    }),
+    id: idOf(letter),
+  },
   ...to.map((agent) =>
     row("slikAddressedTo", writer, { slikId: idOf(letter), toAgent: agent, atTime: at(minute) }),
   ),
-  ...(request ? [labelled(letter, writer, "request", null, minute, true)] : []),
 ];
 
 /** `agent` saw message `letter` at `minute`. */
-export const seen = (letter: string, agent: string, minute: number): PageRow =>
+const seen = (letter: Letter, agent: Agent, minute: Minute): PageRow =>
   row("slikSeen", agent, { slikId: idOf(letter), seenByAgent: agent, atTime: at(minute) });
 
-/** `agent` labelled message `letter`. */
-export const labelled = (
-  letter: string,
-  agent: string,
-  label: string,
-  because: string | null,
-  minute: number,
-  atEntry = false,
-): PageRow =>
+const labelling = (letter: Letter, agent: Agent, minute: Minute, fields: PageRow): PageRow =>
   row("rowLabelled", agent, {
     aboutKind: "slikWritten",
     aboutId: idOf(letter),
-    label,
-    labelledBecause: because,
-    labelledAtEntry: atEntry,
     atTime: at(minute),
+    ...fields,
   });
 
+/** `agent` labelled message `letter`, after it was written. */
+const labelled = (
+  letter: Letter,
+  agent: Agent,
+  label: Label,
+  labelledBecause: Because,
+  minute: Minute,
+): PageRow => labelling(letter, agent, minute, { label, labelledBecause, labelledAtEntry: false });
+
+/** Message `letter` labelled a request by its writer, as it was written. */
+const asRequest = (letter: Letter, writer: Agent, minute: Minute): PageRow =>
+  labelling(letter, writer, minute, {
+    label: "request",
+    labelledBecause: null,
+    labelledAtEntry: true,
+  });
+
+/** A message as `message` makes it, labelled a request. */
+const request = (...given: Parameters<typeof message>): readonly PageRow[] => {
+  const [letter, writer, , minute] = given;
+  return [...message(...given), asRequest(letter, writer, minute)];
+};
+
 /** Message `from` relates to message `onto`. */
-export const relates = (from: string, onto: string, relation: string, minute: number): PageRow =>
+const relates = (from: Letter, onto: Letter, relation: Relation, minute: Minute): PageRow =>
   row("slikRelatesTo", null, {
     slikId: idOf(from),
     toSlikId: idOf(onto),
@@ -88,5 +105,7 @@ export const relates = (from: string, onto: string, relation: string, minute: nu
   });
 
 /** The rows, read as the pages read them. */
-export const rowsOf = (...rows: readonly (PageRow | readonly PageRow[])[]): SlikRows =>
+const rowsOf = (...rows: readonly (PageRow | readonly PageRow[])[]): SlikRows =>
   slikRowsOf(rows.flat());
+
+export { ALBO1, asRequest, at, labelled, message, relates, request, rowsOf, RV1, seen, VK7 };

@@ -13,3 +13,15 @@ export const plainError = ({ code, message }: CommandError) => ({
 /** A result with its error, if it failed, said plainly. */
 export const plainResult = <T>(result: CommandResult<T>) =>
   result.success ? result : { success: false, error: plainError(result.error) };
+
+/** What a command gave; the test fails, saying the refusal, where it was refused. */
+export const dataOf = <T>(result: CommandResult<T>): T => {
+  if (result.success) return result.data;
+  throw new Error(`refused: ${result.error.code}, ${plainError(result.error).message}`);
+};
+
+/** A command's refusal; the test fails where it wasn't refused. */
+export const errorOf = <T>(result: CommandResult<T>): CommandError => {
+  if (!result.success) return result.error;
+  throw new Error("it wasn't refused");
+};

@@ -49,7 +49,7 @@ export const idle = ({ fresh, owed: owes, receipts: news, changed: changes }: Po
 /** The last message `agent` saw, as `<writer>/<N>`; null when it never saw one (answer 1). */
 const lastSeenOf = (rows: SlikRows, agent: Agent): ShownWords | null => {
   const last = rows.seen.filter((one) => one.by === agent).at(-1);
-  const slik = rows.sliks.find((one) => one.id === last?.slik);
+  const slik = last === undefined ? undefined : rows.byId(last.slik);
   return slik === undefined ? null : shownWords(`${slik.writer}/${String(slik.number)}`);
 };
 

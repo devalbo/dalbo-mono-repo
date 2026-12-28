@@ -18,9 +18,9 @@ import { wsAt } from "dalbo-facts/shared-test";
  */
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
-const AUTHORS = ["devalbo", "cl-albo1", "cl-vk7"] as const;
-const KINDS = ["sqlite", "evolu", "parity"] as const;
-const STATES = ["planned", "backlog", "building", "dropped"] as const;
+const AUTHORS = ["devalbo", "cl-albo1", "cl-vk7"];
+const KINDS: readonly Parameters<typeof makeVersionOne>[1][] = ["sqlite", "evolu", "parity"];
+const STATES = ["planned", "backlog", "building", "dropped"];
 
 /** Never reached: Evolu writes to its own files, with no relay. */
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
@@ -84,6 +84,7 @@ describe("P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration
   it(
     "every read gives the rows written, and each old store is aside, whole",
     async ({ annotate }) => {
+      // Act, Assert
       await generatedAsync(6, async (random) => {
         const kind = pick(random, KINDS);
         const rows = someRows(random);

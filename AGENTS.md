@@ -258,8 +258,9 @@ wanted next is in [the backlog](docs/requirements.md).
   **`pnpm dalbo` is `main`'s in the main checkout, for everyone, and in every worktree for whoever the built dalbo is
   switched on for** (`pnpm dalbo:use` says who; slice-045d); for anyone else, in a worktree it's that worktree's source, on the
   shared store. **To try what you're writing, `pnpm dalbo:dev`:** your folder's source, on a store of its own.
-- **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to start it, run in the main checkout, which makes the folder it's to be built in:
+- **A slice's branch is cut when its build starts, by cl-ops1, never at the design's hand-over** (devalbo, 2026-12-28).
+  **Slice work only on the slice's branch.** If it doesn't exist, say so and tell cl-ops1,
+  who starts it once devalbo has seen the command and said go, run in the main checkout, which makes the folder it's to be built in:
 
   ```sh
   cd <the main checkout>
@@ -277,7 +278,7 @@ wanted next is in [the backlog](docs/requirements.md).
   marks a poll makes, which you run with `main`'s dalbo, signed as you. Give the exact command.
   **Or cl-albo1 runs it, asked in words by a message, once devalbo has seen its plan and said go: the guide's
   `processes/messages.md`, "Something to be run"** (devalbo, 2026-12-23: "after i take a look at your plan for running
-  them"). **A landing's, the candidate, its check, the land, the state
+  them"). **A build's start, and a landing's, the candidate, its check, the land, the state
   and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
   2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
   run them once i say go"); anything else, cl-albo1. Each signs what it runs as itself, `--asked-by devalbo --because

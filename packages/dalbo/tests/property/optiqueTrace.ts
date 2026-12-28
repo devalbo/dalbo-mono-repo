@@ -1,6 +1,8 @@
 import { createParserContext, type ExecutionContext } from "@optique/core";
 import type { Declared } from "../../src/recording/recorded.ts";
 import type { CliWord } from "../../src/cli/words.ts";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 
 /**
  * Optique's trace of a parse: which words each option and argument took (slice-012b, Design 1).
@@ -12,14 +14,22 @@ import type { CliWord } from "../../src/cli/words.ts";
 type Trace = NonNullable<ExecutionContext["trace"]>;
 
 /** One entry of the trace: its kind, the words it consumed, the option's names or the metavar. */
-export type TraceEntry = NonNullable<ReturnType<Trace["get"]>>;
+type TraceEntry = NonNullable<ReturnType<Trace["get"]>>;
 
-const keyOf = (path: readonly PropertyKey[]): string => path.map(String).join("/");
+type Traced =
+  | { readonly is: "refused" }
+  | { readonly is: "traced"; readonly entries: readonly TraceEntry[] };
+
+/** Where an entry is in the trace: its path, as one text. */
+const traceKeySchema = defaultBranded("TraceKey", z.string()).schema();
+type Entries = ReadonlyMap<Inferred<typeof traceKeySchema>, TraceEntry>;
+
+const keyOf = (path: readonly PropertyKey[]) => traceKeySchema.parse(path.map(String).join("/"));
 
 /** Each trace made here, and its entries: a trace's own type hides them. */
-const KEPT = new WeakMap<Trace, ReadonlyMap<string, TraceEntry>>();
+const KEPT = new WeakMap<Trace, Entries>();
 
-const traceOf = (entries: ReadonlyMap<string, TraceEntry>): Trace => {
+const traceOf = (entries: Entries): Trace => {
   const trace: Trace = {
     get: (path) => entries.get(keyOf(path)),
     set: (path, entry) => traceOf(new Map([...entries, [keyOf(path), entry]])),
@@ -30,13 +40,10 @@ const traceOf = (entries: ReadonlyMap<string, TraceEntry>): Trace => {
 };
 
 /**
- * The entries of a parse of `words` by `command`'s options, stepped as Optique's own `parseSync`
- * steps it; null when a step refuses them or takes nothing, as `parseSync` would refuse them.
+ * A parse of `words` by `command`'s options, stepped as Optique's own `parseSync` steps it: refused when a step
+ * refuses them or takes nothing, as `parseSync` would refuse them.
  */
-export const tracedParse = (
-  command: Pick<Declared, "options">,
-  words: readonly CliWord[],
-): readonly TraceEntry[] | null => {
+const tracedParse = (command: Pick<Declared, "options">, words: readonly CliWord[]): Traced => {
   const parser = command.options;
   let context = createParserContext(
     { buffer: words, state: parser.initialState, optionsTerminated: false },
@@ -44,9 +51,14 @@ export const tracedParse = (
   );
   while (context.buffer.length > 0) {
     const result = parser.parse(context);
-    if (!result.success || result.next.buffer.length === context.buffer.length) return null;
+    if (!result.success || result.next.buffer.length === context.buffer.length) {
+      return { is: "refused" };
+    }
     context = result.next;
   }
   const trace = context.exec?.trace;
-  return trace === undefined ? [] : [...(KEPT.get(trace)?.values() ?? [])];
+  const entries = trace === undefined ? undefined : KEPT.get(trace);
+  return { is: "traced", entries: [...(entries?.values() ?? [])] };
 };
+
+export { type TraceEntry, tracedParse };

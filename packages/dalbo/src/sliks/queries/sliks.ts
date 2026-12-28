@@ -5,18 +5,18 @@ import {
   type Timestamp,
   timestampSchema,
   factIdSchema,
+  type FactId,
   type Agent,
   agentSchema,
   RESPONSES,
 } from "dalbo-facts";
+import { pageOfMessage, type SlikRows } from "#src/pages/sliks.ts";
 import {
-  pageOfMessage,
-  type Slik,
   messagePageSchema,
   slikLineSchema,
-  type SlikRows,
   toAgentSchema,
-} from "../../pages/sliks.ts";
+} from "#src/pages/templates/slikShapes.ts";
+import type { Slik } from "./lookups.ts";
 import { type Told, tells } from "./since.ts";
 
 /**
@@ -31,13 +31,12 @@ type Response = Inferred<typeof toAgentSchema>["response"];
 /** A direct message labelled `request` as it was written (Design 1): one agent it's to, at entry. */
 export const isRequest = (rows: SlikRows, slik: Slik): boolean =>
   (rows.to.get(slik.id) ?? []).length === 1 &&
-  rows.labels.some(
-    (label) =>
-      label.aboutKind === "slikWritten" &&
-      label.aboutId === slik.id &&
-      label.label === "request" &&
-      label.labelledAtEntry,
-  );
+  rows
+    .labelsOf(slik.id)
+    .some(
+      (label) =>
+        label.aboutKind === "slikWritten" && label.label === "request" && label.labelledAtEntry,
+    );
 
 /** What `agent` has done with the message: its line on the page. */
 const lineOf = (page: Page, agent: Agent) => page.agents.find((one) => one.agent.agent === agent);
@@ -71,13 +70,12 @@ export const newSliks = (rows: SlikRows, agent: Agent): NewSliks =>
   rows.sliks
     .filter(
       (slik) =>
-        (rows.to.get(slik.id) ?? []).includes(agent) &&
-        !rows.seen.some((one) => one.slik === slik.id && one.by === agent),
+        (rows.to.get(slik.id) ?? []).includes(agent) && rows.seenOf(slik.id, agent) === undefined,
     )
     .map((slik) => {
       const page = pageOfMessage(rows, slik);
       const respond = stillOwed(rows, slik, agent) && lineOf(page, agent)?.response === null;
-      return { id: factIdSchema.parse(slik.id), page, respond };
+      return { id: slik.id, page, respond };
     });
 
 export const owedSchema = z.array(
@@ -94,11 +92,7 @@ export type Owed = Inferred<typeof owedSchema>;
 /** Each direct request `agent` has seen and still owes (Design 3), oldest first, with its response. */
 export const owed = (rows: SlikRows, agent: Agent): Owed =>
   rows.sliks
-    .filter(
-      (slik) =>
-        stillOwed(rows, slik, agent) &&
-        rows.seen.some((one) => one.slik === slik.id && one.by === agent),
-    )
+    .filter((slik) => stillOwed(rows, slik, agent) && rows.seenOf(slik.id, agent) !== undefined)
     .map((slik) => {
       const page = pageOfMessage(rows, slik);
       const response: Response = lineOf(page, agent)?.response ?? null;
@@ -129,17 +123,22 @@ export const receiptsSchema = z.array(
 export type Receipts = Inferred<typeof receiptsSchema>;
 
 /** When `agent` did something with message `id`: its seen, its response, its answers; any other label of its, never. */
-const touchedAt = (rows: SlikRows, id: Slik["id"], agent: Agent): readonly Timestamp[] => [
-  ...rows.seen.filter((one) => one.slik === id && one.by === agent).map(({ at }) => at),
-  ...rows.labels
-    .filter(
-      (label) => label.aboutId === id && label.author === agent && RESPONSES.includes(label.label),
-    )
-    .map(({ atTime }) => atTime),
-  ...rows.relations
-    .filter((one) => one.to === id && one.relation === "re")
-    .flatMap((one) => rows.sliks.filter((slik) => slik.id === one.from && slik.writer === agent))
+const touchedAt = (rows: SlikRows, id: FactId, agent: Agent): readonly Timestamp[] => [
+  ...rows
+    .seenAllOf(id)
+    .filter(({ by }) => by === agent)
     .map(({ at }) => at),
+  ...rows
+    .labelsOf(id)
+    .filter((label) => label.author === agent && RESPONSES.includes(label.label))
+    .map(({ atTime }) => atTime),
+  ...rows
+    .relatedBy(id)
+    .filter((one) => one.relation === "re")
+    .flatMap((one) => {
+      const answer = rows.byId(one.from);
+      return answer?.writer === agent ? [answer.at] : [];
+    }),
 ];
 
 /**
@@ -158,7 +157,7 @@ export const receipts = (rows: SlikRows, agent: Agent, told: Told): Receipts =>
           : [],
       );
       const superseded = page.supersededBy.flatMap(({ writer, number }): Receipts => {
-        const by = rows.sliks.find((one) => one.writer === writer && one.number === number);
+        const by = rows.byNumber(writer, number);
         return by !== undefined && tells(told, by.at)
           ? [{ kind: "superseded", number: slik.number, by: number }]
           : [];

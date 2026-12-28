@@ -105,11 +105,17 @@ const looksOf = async (words: Words): Promise<readonly At[]> => {
   return looks;
 };
 
+interface Moment {
+  readonly nth: Nth;
+  readonly when: "before" | "after";
+}
+const WHENS: readonly Moment["when"][] = ["before", "after"];
+
 /** `words` run, cl-rv1's box holding `stray` too, a second message sent just before or after its `nth` look. */
-const sentAt = async (
+const sentBeside = async (
   words: Words,
-  { nth, when }: { readonly nth: Nth; readonly when: "before" | "after" },
-  stray: ShownWords | null = null,
+  { nth, when }: Moment,
+  stray: ShownWords | null,
 ): Promise<Ran> => {
   const world = await sentWorld();
   const strayed = (): void => {
@@ -122,10 +128,10 @@ const sentAt = async (
     strayed();
   };
   strayed();
-  let looks = 0;
-  const fake = looking(world, async (_at, look) => {
-    const mine = looks === nth;
-    looks += 1;
+  const looks: At[] = [];
+  const fake = looking(world, async (at, look) => {
+    const mine = looks.length === nth;
+    looks.push(at);
     if (mine && when === "before") await landing();
     await look();
     if (mine && when === "after") await landing();
@@ -135,12 +141,14 @@ const sentAt = async (
   return { code, printed: printed.filter((line) => line.startsWith("dalbo: ")) };
 };
 
+const sentAt = (words: Words, moment: Moment) => sentBeside(words, moment, null);
+
 /** Just before and just after each look `words` makes, both kinds of look among them. */
 const everyMoment = async (words: Words) => {
   const looks = await looksOf(words);
-  expect(new Set(looks), "it looks at both").toEqual(new Set(["files", "rows"]));
+  expect(new Set(looks), "it looks at both").toEqual(new Set<At>(["files", "rows"]));
   return looks.flatMap((at, nth) =>
-    (["before", "after"] as const).map((when) => ({
+    WHENS.map((when) => ({
       nth: nthSchema.parse(nth),
       when,
       name: `${when} ${at} (${String(nth)})`,
@@ -153,14 +161,16 @@ describe(
   { tags: ["joins:message-reads+sliks-tx"] },
   () => {
     it.each(READS)("B1: %s, at every moment: taken", async (_name, words) => {
+      // Act, Assert
       for (const moment of await everyMoment(words)) {
         expect(await sentAt(words, moment), moment.name).toMatchObject({ code: 0 });
       }
     });
 
     it.each(READS)("B2: %s, a file truly with no row: still refused", async (_name, words) => {
+      // Act, Assert
       for (const moment of await everyMoment(words)) {
-        const { code, printed } = await sentAt(words, moment, shownWords("msg-9.md"));
+        const { code, printed } = await sentBeside(words, moment, shownWords("msg-9.md"));
         expect(code, moment.name).toBe(2);
         expect(printed.join("\n"), moment.name).toContain(
           "BOX_NOT_IMPORTED: cl-rv1's box holds msg-9.md",

@@ -13,7 +13,10 @@ import { rowsOf, txWorld } from "../../../helpers/across/txWorld.ts";
  */
 
 /** The same fake, its rows and files, its clock at `ms`. */
-const at = (fake: Fake, ms: number): Fake => ({ ...fake, ctx: { ...fake.ctx, now: () => ms } });
+const at = (fake: Fake, ms: ReturnType<Fake["ctx"]["now"]>): Fake => ({
+  ...fake,
+  ctx: { ...fake.ctx, now: () => ms },
+});
 
 /** devalbo adds slice-001, gives it to cl-vk7 at 1 s, and sets it building with a note at 2 s. */
 const given = async () => {
@@ -34,6 +37,7 @@ const CHANGES = [
 
 describe("slices --changed", () => {
   it("each fact of the agent's slices, oldest first, in answer 2's words", async () => {
+    // Act, Assert
     expect(await cli(await given(), "slices", "--changed", "cl-vk7")).toEqual({
       code: 0,
       printed: [CHANGES],
@@ -41,7 +45,10 @@ describe("slices --changed", () => {
   });
 
   it("with --self, said first; run again, no change: the look counted", async () => {
+    // Arrange
     const fake = await given();
+
+    // Act, Assert
     expect((await cli(fake, "slices", "--changed", "--self")).printed).toEqual([
       "--self is cl-vk7, from DALBO_CLANKER",
       `\n${CHANGES}`,
@@ -52,27 +59,44 @@ describe("slices --changed", () => {
   });
 
   it("a plain slices run is no look for it", async () => {
+    // Arrange
     const fake = await given();
+
+    // Act
     await cli(fake, "slices");
+
+    // Act, Assert
     expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toEqual([CHANGES]);
   });
 
   it("another agent's slices aren't the agent's", async () => {
+    // Act
     const ran = await cli(await given(), "slices", "--changed", "cl-rv1");
+
+    // Assert
     expect(ran.printed).toEqual(["no change to your slices"]);
   });
 });
 
 describe("slices --changed, every kind of row", () => {
   it("a workflow set and a merge, by their kinds' names", async () => {
+    // Arrange
     const fake = await given();
     const repoId = rowsOf(fake, "sliceAdded")[0]?.["repoId"];
-    for (const kind of ["sliceWorkflowSet", "branchMergedIntoSlice"] as const) {
+    const kinds: readonly Parameters<typeof rawRowOf>[0][] = [
+      "sliceWorkflowSet",
+      "branchMergedIntoSlice",
+    ];
+    for (const kind of kinds) {
       const raw = rawRowOf(kind, { sliceId: "slice-001", atTime: "1970-01-01T00:00:02.500Z" });
       const fact = factOfSchema(FACTS).parse({ ...raw, type: kind, repoId });
       fake.rows.sqlite.set(idOf(fact, "devalbo"), { fact, author: agentSchema.parse("devalbo") });
     }
+
+    // Act
     const printed = (await cli(fake, "slices", "--changed", "cl-vk7")).printed.join("\n");
+
+    // Assert
     expect(printed).toContain("  slice-001: sliceWorkflowSet by devalbo at Jan 1 00:00:02 UTC");
     expect(printed).toContain(
       "  slice-001: branchMergedIntoSlice by devalbo at Jan 1 00:00:02 UTC",
@@ -80,11 +104,14 @@ describe("slices --changed, every kind of row", () => {
   });
 
   it("a row no one signed says so (CHG-05); a start, by its branch", () => {
+    // Arrange
     const line = { slice: "slice-001", by: null, at: "1970-01-01T00:00:00.000Z" };
     const lines = changedSchema.parse([
       { ...line, change: { kind: "state", state: "planned" } },
       { ...line, by: "devalbo", change: { kind: "started", branch: "slice-001-one" } },
     ]);
+
+    // Act, Assert
     expect(changedShown(lines)).toBe(
       "  slice-001: state set to planned by no one signed at Jan 1 00:00:00 UTC\n  slice-001: started on slice-001-one by devalbo at Jan 1 00:00:00 UTC",
     );
@@ -98,21 +125,31 @@ describe("slices --changed refused (answer 26)", () => {
     ["--changed with --state", ["slices", "--changed", "cl-vk7", "--state", "planned"]],
     ["--changed with --owner", ["slices", "--changed", "cl-vk7", "--owner", "cl-vk7"]],
   ])("%s: a usage error, exit 2", async (_name, words) => {
+    // Act, Assert
     expect((await cli(await given(), ...words)).code).toBe(2);
   });
 
   it("slices alone still lists, and --state alone still filters", async () => {
+    // Arrange
     const fake = await given();
+
+    // Act, Assert
     expect((await cli(fake, "slices")).code).toBe(0);
     expect((await cli(fake, "slices", "--state", "building")).code).toBe(0);
   });
 
   it("--changed with a filter says why, then the usage", async () => {
+    // Act
     const ran = await cli(await given(), "slices", "--changed", "cl-vk7", "--state", "planned");
+
+    // Assert
     expect(ran.printed[0]).toBe("dalbo: `--changed` lists changes, never with a filter");
   });
+});
 
+describe("slices --changed refused for its agent (answer 26)", () => {
   it("--changed with neither: AGENT_REQUIRED, said as slices --changed", async () => {
+    // Act, Assert
     expect(await cli(await given(), "slices", "--changed")).toEqual({
       code: 2,
       printed: [
@@ -122,8 +159,13 @@ describe("slices --changed refused (answer 26)", () => {
   });
 
   it("--self not the author: AGENT_NOT_YOU (answer 27)", async () => {
+    // Arrange
     const fake = await given();
+
+    // Act
     const ran = await cli(fake, "slices", "--changed", "--self", "--author", "cl-rv1");
+
+    // Assert
     expect(ran.printed[1]).toBe(
       "dalbo: AGENT_NOT_YOU: cl-vk7 isn't who's running this: you're cl-rv1\n  did you mean: dalbo slices --changed cl-rv1",
     );

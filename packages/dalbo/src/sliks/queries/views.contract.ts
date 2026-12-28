@@ -1,7 +1,8 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { timestampSchema, Agent } from "dalbo-facts";
-import type { MessagePage, SlikRows, slikNamedSchema } from "../../pages/sliks.ts";
+import type { SlikRows } from "../../pages/sliks.ts";
+import type { MessagePage, slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
 import type { SliceRows } from "./changed.ts";
 
 /**

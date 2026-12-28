@@ -13,7 +13,8 @@ import { storeFolderOf } from "../../commands/storeAccess.ts";
 import { jsonRootIn } from "../../facts/layout/configRead.ts";
 import type { BoxFiles, BoxFilesRefusal } from "../../facts/storeHolding.contract.ts";
 import { BOXES_FOLDER } from "../../pages/paths.ts";
-import { slikNamedSchema } from "../../pages/sliks.ts";
+import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
+import { numbered } from "#src/sliks/queries/lookups.ts";
 
 /**
  * Whether every box is imported (slice-012e, Design 0; answers 9 and 15): no `msg-<N>.md` under
@@ -67,19 +68,9 @@ export const boxFiles: BoxFiles = async (ctx, root) => {
   return files.flat();
 };
 
-/** Each writer's numbers: `held` gone through once, however many files there are, since a send asks this with the store in its hand. */
-const numbersBy = (
-  held: Parameters<BoxFilesRefusal>[1],
-): ReadonlyMap<Agent, ReadonlySet<SlikNumber>> =>
-  new Map(
-    [...Map.groupBy(held, ({ writer }) => writer)].map(([writer, theirs]) => [
-      writer,
-      new Set(theirs.map(({ number }) => number)),
-    ]),
-  );
-
+/** `held` is gone through once, however many files there are, since a send asks this with the store in its hand. */
 export const boxFilesRefusal: BoxFilesRefusal = (files, held) => {
-  const by = numbersBy(held);
+  const by = numbered(held);
   const missing = files.find(({ writer, number }) => by.get(writer)?.has(number) !== true);
   return missing === undefined
     ? null

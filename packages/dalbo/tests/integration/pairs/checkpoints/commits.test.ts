@@ -1,0 +1,130 @@
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
+import { gitWordsSchema } from "#src/commits/checkpoint.contract.ts";
+import {
+  anyFile,
+  committed,
+  lastFiles,
+  name,
+  names,
+  paths,
+  refusalOf,
+  stagedTree,
+  subject,
+  text,
+  WORLDS,
+  written,
+} from "#tests/integration/pairs/checkpoints/worlds.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
+
+/**
+ * G-SAME (slice-033b's contract, "The seams"; cl-rv1's verification): git's adapter, over the stand-in, and the fake the
+ * unit tests rest on, each held to one set of cases. What git itself does with the same words is read by hand (H2).
+ */
+
+describe.each(WORLDS)(
+  "G-SAME, %s: a commit",
+  { tags: ["joins:checkpoints+its-fake"] },
+  (_name, make) => {
+    it("commit: another file staged since, before the commit's own look: changed, all still staged", async () => {
+      // Arrange
+      const world = await make();
+      const { checkpoints, git, top } = world;
+      await written(git, "mine.md", "theirs.md");
+      const tree = await stagedTree(world, paths("mine.md"));
+      await git.beforeCommit(() => git.stage(name("theirs.md")));
+
+      // Act, Assert
+      expect(await checkpoints.commit(top, subject(), tree)).toEqual({ is: "changed" });
+      expect(await git.staged()).toEqual(names("mine.md", "theirs.md"));
+      expect(await git.commits()).toEqual([]);
+    });
+
+    it("commit: a file changed in the folder since it was staged: committed as it was staged", async () => {
+      // Arrange
+      const world = await make();
+      const { checkpoints, git, top } = world;
+      await written(git, "mine.md");
+      const tree = await stagedTree(world, paths("mine.md"));
+      await git.beforeCommit(() => git.file(name("mine.md"), text("written since\n")));
+
+      // Act, Assert
+      expect(await checkpoints.commit(top, subject(), tree)).toMatchObject({ is: "committed" });
+      expect((await git.commits()).at(-1)?.files.get(name("mine.md"))).toContain(
+        "as first written",
+      );
+      expect(await checkpoints.changed(top, paths("mine.md"))).toEqual(paths("mine.md"));
+    });
+  },
+);
+
+describe.each(WORLDS)(
+  "G-SAME, %s: refused, and busy",
+  { tags: ["joins:checkpoints+its-fake"] },
+  (_name, make) => {
+    it("commit: a hook's refusal, its words given, all still staged; then unstage, the files as they are", async () => {
+      // Arrange
+      const world = await make();
+      const { checkpoints, git, top } = world;
+      await committed(world, "kept.md");
+      await written(git, "mine.md");
+      const words = gitWordsSchema.parse("no kind\nsee the hook");
+      await git.refusing(words);
+
+      // Act
+      const tree = await stagedTree(world, paths("mine.md"));
+      const refused = await checkpoints.commit(top, subject(), tree);
+
+      // Assert
+      expect(refusalOf(refused)).toBe(words);
+      expect(await git.staged()).toEqual(names("mine.md"));
+
+      // Act, Assert
+      expect(await checkpoints.unstage(top)).toBe("unstaged");
+      expect(await git.staged()).toEqual([]);
+      expect(await lastFiles(git)).toEqual(names("kept.md"));
+      expect(await checkpoints.changed(top, paths("mine.md", "kept.md"))).toEqual(paths("mine.md"));
+    });
+  },
+);
+
+describe.each(WORLDS)(
+  "G-SAME, %s: busy",
+  { tags: ["joins:checkpoints+its-fake"] },
+  (_name, make) => {
+    it("busy: at the staging, at the commit and at the unstaging, and nothing's lost by it", async () => {
+      // Arrange
+      const world = await make();
+      const { checkpoints, git, top } = world;
+      await written(git, "mine.md");
+      await git.busy(true);
+
+      // Act, Assert
+      expect(await checkpoints.stage(top, paths("mine.md"), anyFile)).toEqual({
+        is: "busy",
+        stillStaged: false,
+      });
+      expect(await git.staged()).toEqual([]);
+      // Looking takes no lock of git's.
+      expect(await checkpoints.changed(top, paths("mine.md"))).toEqual(paths("mine.md"));
+
+      // Arrange
+      await git.busy(false);
+      const tree = await stagedTree(world, paths("mine.md"));
+      await git.busy(true);
+
+      // Act, Assert
+      expect(await checkpoints.commit(top, subject(), tree)).toEqual({ is: "busy" });
+      expect(await checkpoints.unstage(top)).toBe("busy");
+      expect(await git.staged()).toEqual(names("mine.md"));
+
+      // Arrange
+      await git.busy(false);
+
+      // Act, Assert
+      expect(await checkpoints.commit(top, subject(), tree)).toMatchObject({ is: "committed" });
+    });
+  },
+);
