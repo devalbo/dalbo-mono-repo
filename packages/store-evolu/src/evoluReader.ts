@@ -1,5 +1,5 @@
 import { appIn } from "./node/app.ts";
-import { type EvoluDatabase, lookOver } from "./evoluLook.ts";
+import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
 import type { EvoluSchema } from "./evoluStore.ts";
 import type {
   DalboFacts,
@@ -12,7 +12,8 @@ import type {
   Look,
   StoredHead,
 } from "dalbo-facts";
-import type { EvoluStoreOptions, OtherAuthors } from "./given.ts";
+import type { Whose } from "#src/faults/thrownFrom.ts";
+import type { OtherAuthors } from "./given.ts";
 
 export { evoluAuthorsIn } from "./node/files.ts";
 
@@ -26,9 +27,9 @@ export { evoluAuthorsIn } from "./node/files.ts";
 const neverWritten = (author: Agent): Error =>
   new Error(`${author}'s Evolu database is open to read: it's never written`);
 
-export const openEvoluReader = async <S extends FactSchemas<S>>(
+const readerFor = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
-  options: Pick<EvoluStoreOptions, "folder" | "author">,
+  options: Whose,
 ): Promise<EvoluDatabase<S>> => {
   const app = await appIn(schema.tables, options.folder, options.author);
   return {
@@ -41,6 +42,11 @@ export const openEvoluReader = async <S extends FactSchemas<S>>(
     [Symbol.asyncDispose]: () => app[Symbol.asyncDispose](),
   };
 };
+
+export const openEvoluReader = <S extends FactSchemas<S>>(
+  schema: EvoluSchema<S>,
+  options: Whose,
+): Promise<EvoluDatabase<S>> => openedAs(() => readerFor(schema, options), options);
 
 /** Two authors compared by their characters' codes, as no locale changes; none last. */
 const byAuthor = (a: Pick<StoredHead, "author">, b: Pick<StoredHead, "author">) =>

@@ -74,6 +74,23 @@ describe("the evolu store's folder", () => {
   });
 });
 
+describe("the evolu store's every row of an id", () => {
+  it("is the one row an author's own database has of it", async () => {
+    // Arrange
+    await using store = await opened(freshFolder(), AGENT_A, NO_RELAY);
+    await store.write([sliceAddedFact()]);
+    const ids = await store.idsOf("sliceAdded");
+
+    // Act
+    const every = await store.everyRowOf("sliceAdded", ids);
+
+    // Assert
+    const listed = await store.list("sliceAdded");
+    expect(every).toStrictEqual(listed);
+    expect(every).toHaveLength(1);
+  });
+});
+
 describe("the evolu store's exclusive, alone", () => {
   it("runs the body and gives what it gives: the wait for others is the folder's lock, put round it", async () => {
     // Arrange

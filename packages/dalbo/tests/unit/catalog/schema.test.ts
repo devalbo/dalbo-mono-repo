@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type CatalogRead, catalogOf } from "../../../src/catalog/read.ts";
 import type { CatalogInput } from "../../../src/catalog/schema.ts";
+import { LONGEST, valid } from "./smallCatalog.ts";
 
 /**
  * slice-016a, Done when 1: the catalog parsed through its zod schema, one that isn't valid refused
@@ -21,52 +22,6 @@ type Given = Omit<CatalogInput, "commands" | "options"> & {
   readonly options: CatalogInput["options"] | 5;
   readonly extra?: true;
 };
-
-/** A small catalog, valid: two options, one group, a command in it and one alone. */
-const valid = (): CatalogInput => ({
-  everyCommand: ["author"],
-  options: [
-    { id: "author", word: "--author", kind: "an agent", line: "who runs it", mark: "safe" },
-    {
-      id: "relay",
-      word: "--relay",
-      kind: "a relay address",
-      line: "the relay",
-      mark: "withheld",
-      secret: "a relay address",
-    },
-  ],
-  groups: [{ id: "slice", word: "slice", line: "one slice" }],
-  commands: [
-    {
-      id: "slice start",
-      group: "slice",
-      word: "start",
-      line: "a slice's branch and plan",
-      arguments: [
-        {
-          id: "slice",
-          word: "SLICE",
-          kind: "a slice's id",
-          line: "the slice",
-          needed: true,
-          mark: "safe",
-        },
-      ],
-      options: [{ option: "relay", needed: false }],
-      refuses: ["SLICE_NOT_FOUND"],
-      concept: "Slices",
-      contract: "slice-start.feature",
-    },
-    {
-      id: "slices",
-      word: "slices",
-      line: "every slice",
-      concept: "Slices",
-      contract: "slices.feature",
-    },
-  ],
-});
 
 /** The lines a catalog changed by `change` is refused with; none when it's read. */
 const refused = (change: (catalog: CatalogInput) => Given) => {
@@ -113,7 +68,7 @@ const ARGUMENT = {
 };
 const RELAY = { option: "relay", needed: false };
 const OPTION: Omit<OptionInput, "id" | "word"> = { kind: "an agent", line: "x", mark: "safe" };
-const BUILT = { line: "x", concept: "Slices", contract: "x.feature" };
+const BUILT = { line: "x", longest: LONGEST, concept: "Slices", contract: "x.feature" };
 
 describe("the command catalog's schema (slice-016a, Design 1)", () => {
   it("reads a valid catalog, its lists given where left out", () => {

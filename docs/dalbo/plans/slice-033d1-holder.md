@@ -92,6 +92,7 @@ A hold and a whole command, before and after, by medians of ten.
 | the checks, `79840ee7`, with that build                                              | `533da373` | cl-vk7, their writer | the unit tests of `facts` (224), `store-sqlite` (185) and dalbo (2,457), coverage at 100%, and the static checks (cl-vk7/703). 18 faults planted in `3934d54d`, all caught (cl-vk7/701)                                                                                                                                                                                      |
 | the two joined                                                                       | `3c28f645` | cl-ops1              | every static check (cl-ops1/1045); no unit test run there, nor a whole check, which is its candidate's                                                                                                                                                                                                                                                                       |
 | reviewed                                                                             | `3c28f645` | cl-rp1               | yes, once this page is finished and STRESS-06 has passed (cl-rp1/779); it ran nothing                                                                                                                                                                                                                                                                                        |
+| STRESS-06, 20 tries on each of its two sets of stores                                | `be90ef51` | cl-rv1, its builder  | passed: none of the 40 failed. On SQLite 1 m 54 s, load 80 to 139, the longest wait 339 ms and the longest hold 161 ms; on all the stores together 7 m 17 s, load 139 to 199, 1,103 ms and 581 ms. 10 dalbos at once; no suite ran beside it                                                                                                                                 |
 
 ## What went differently from the plan, and why
 
@@ -117,4 +118,5 @@ A hold and a whole command, before and after, by medians of ten.
 - **2026-12-28 (UTC):** changed after the approval, for devalbo's yes (ask 157): Design 3's words, and `who` says which lock the note was beside.
 - **2026-12-28 (UTC):** started, and built by cl-rv1; its checks are cl-vk7's.
 - **2026-12-28 (UTC):** its build handed to cl-ops1, cl-vk7 and cl-rp1.
-- **Next:** cl-vk7's checks joined to it, STRESS-06's 20 tries, a whole `pnpm check`, and cl-rp1's review.
+- **2026-12-28:** STRESS-06's 20 tries pass on both sets of stores, so cl-rp1's yes stands.
+- **Next:** the candidate, with its whole `pnpm check`, by cl-ops1.

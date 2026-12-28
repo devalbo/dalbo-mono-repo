@@ -20,8 +20,7 @@ import {
   type DalboFacts,
   type RepoId,
 } from "dalbo-facts";
-import type { Conditions } from "./conditions.ts";
-import type { KeptOutput } from "./output.ts";
+import type { Conditions, KeptOutput } from "./conditions.ts";
 import type { Reading } from "./reader.ts";
 import { scrubLine, scrubText, WITHHELD } from "./scrub.ts";
 import {
@@ -60,7 +59,7 @@ export interface Ending {
 }
 
 const clockMsSchema = counted("a time by the clock, in its milliseconds", z.number());
-type ClockMs = Inferred<typeof clockMsSchema>;
+export type ClockMs = Inferred<typeof clockMsSchema>;
 
 /** When a run started and when its row is made. */
 export interface Times {

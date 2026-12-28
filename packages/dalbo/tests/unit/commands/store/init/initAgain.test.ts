@@ -166,7 +166,13 @@ const REFUSED: readonly (readonly [Parameters<typeof shownWords>[0], StoreSeen, 
   ],
   [
     "a SQLite file it can't read",
-    { ...NOTHING, sqlite: { unreadable: sqliteWordsSchema.parse("file is not a database") } },
+    {
+      ...NOTHING,
+      sqlite: {
+        unreadable: sqliteWordsSchema.parse("file is not a database"),
+        problem: { is: "sqlite", number: 26 },
+      },
+    },
     /STORE_UNREADABLE: .*dalbo-db.sqlite isn't a SQLite database: file is not a database/u,
   ],
   [

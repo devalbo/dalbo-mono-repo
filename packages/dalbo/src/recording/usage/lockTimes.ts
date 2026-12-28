@@ -46,8 +46,8 @@ export const gatheredLockTimes: GatheredLockTimes = () => {
   let come: Record<HeldLock, Come> = { folder: none(), sqlite: none(), pages: none() };
   return {
     times: {
-      waited: (lock, ms) => {
-        come[lock].waited = durationMsSchema.parse((come[lock].waited ?? 0) + ms);
+      waited: ({ lock, waitedMs }) => {
+        come[lock].waited = durationMsSchema.parse((come[lock].waited ?? 0) + waitedMs);
       },
       held: (lock, ms) => {
         come[lock].longestHold = durationMsSchema.parse(Math.max(come[lock].longestHold ?? 0, ms));
@@ -66,9 +66,9 @@ export const gatheredLockTimes: GatheredLockTimes = () => {
 
 /** Two told as one: the run's, and `DALBO_TIMINGS`'. */
 export const bothLockTimes: BothLockTimes = (one, other) => ({
-  waited: (lock: HeldLock, ms: DurationMs) => {
-    one.waited(lock, ms);
-    other.waited(lock, ms);
+  waited: (wait) => {
+    one.waited(wait);
+    other.waited(wait);
   },
   held: (lock: HeldLock, ms: DurationMs) => {
     one.held(lock, ms);

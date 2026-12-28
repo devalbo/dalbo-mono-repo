@@ -14,7 +14,15 @@ export {
   waitOf,
 } from "./locks/memoryLock.ts";
 export { takenLocks } from "./locks/takenLocks.ts";
-export { lockedBySomebody, NODE_TIMING, timedBy, toldBy, UNNAMED, UNTOLD } from "./locks/timed.ts";
+export {
+  lockedBySomebody,
+  NODE_TIMING,
+  timedBy,
+  toldBy,
+  UNNAMED,
+  UNTOLD,
+  waitUnseen,
+} from "./locks/timed.ts";
 export { memoryStore, type MemoryStore, type Row } from "./memoryStore.ts";
 export { READING_CASES } from "./readingCases.ts";
 export { idOf, v1IdOf } from "./rows/idOf.ts";

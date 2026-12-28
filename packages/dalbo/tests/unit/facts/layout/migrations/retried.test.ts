@@ -74,6 +74,7 @@ describe("what's said once the wait is out (F2)", () => {
     // Assert
     expect(shut).toStrictEqual({
       unreadable: "unable to open database file, still after 20 ms",
+      problem: { is: "sqlite", number: 14 },
     });
     expect(clock.slept).toStrictEqual(Array.from({ length: 10 }, () => 2));
 
@@ -83,6 +84,7 @@ describe("what's said once the wait is out (F2)", () => {
     // Assert
     expect(moving).toStrictEqual({
       unreadable: "the files kept changing while they were read, still after 20 ms",
+      problem: { is: "other", name: "KeptChanging" },
     });
   });
 
@@ -109,21 +111,29 @@ describe("what isn't tried again (F2)", () => {
     const malformed = await retried(HELD, once, waitOf(1000), timedBy(steppedClock()));
 
     // Assert
-    expect(malformed).toStrictEqual({ unreadable: "database disk image is malformed" });
+    expect(malformed).toStrictEqual({
+      unreadable: "database disk image is malformed",
+      problem: { is: "sqlite", number: 11 },
+    });
     expect(once).toHaveBeenCalledTimes(1);
 
     // Arrange
     const wordless = Object.assign(new Error("none"), { message: "" });
 
     // Act, Assert
-    for (const { error, unreadable } of [
-      { error: sqliteError(266, "disk I/O error"), unreadable: "disk I/O error" },
-      { error: new Error("no code"), unreadable: "no code" },
-      { error: new NotAnError(), unreadable: "not an error" },
-      { error: wordless, unreadable: "no words given" },
+    const unnumbered = { is: "other", name: "Error" };
+    for (const { error, unreadable, problem } of [
+      {
+        error: sqliteError(266, "disk I/O error"),
+        unreadable: "disk I/O error",
+        problem: { is: "sqlite", number: 266 },
+      },
+      { error: new Error("no code"), unreadable: "no code", problem: unnumbered },
+      { error: new NotAnError(), unreadable: "not an error", problem: unnumbered },
+      { error: wordless, unreadable: "no words given", problem: unnumbered },
     ]) {
       const ended = await retried(HELD, throwing(error), waitOf(1000), timedBy(steppedClock()));
-      expect(ended).toStrictEqual({ unreadable });
+      expect(ended).toStrictEqual({ unreadable, problem });
     }
   });
 });

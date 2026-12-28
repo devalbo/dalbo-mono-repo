@@ -11,7 +11,10 @@ import {
   checkFacts,
   checkKept,
   writtenOf,
+  rowAt,
+  RowRefusedError,
   StoreWriteError,
+  whyOf,
   type HeldWrite,
 } from "dalbo-facts";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
@@ -62,15 +65,17 @@ export interface Inserted<S extends FactSchemas<S>> {
 export const inserterOver =
   <S extends FactSchemas<S>>(db: Db, schema: SqliteSchema<S>) =>
   (rows: readonly Inserted<S>[]): FactId[] => {
-    try {
-      return rows
-        .filter(({ id, author, fact: { type, ...rest } }) =>
-          insert(db, schema.tables[type], id, author, rest),
-        )
-        .map(({ id }) => id);
-    } catch (thrown) {
-      throw new StoreWriteError("sqlite", sqliteReason(thrown));
-    }
+    const taken = ({ id, author, fact }: Inserted<S>) => {
+      const { type, ...rest } = fact;
+      try {
+        return insert(db, schema.tables[type], id, author, rest);
+      } catch (error) {
+        const cause = sqliteReason(error);
+        const refused = new RowRefusedError(whyOf(cause), rowAt(fact, author), { cause });
+        throw new StoreWriteError("sqlite", refused);
+      }
+    };
+    return rows.filter((row) => taken(row)).map(({ id }) => id);
   };
 
 /**

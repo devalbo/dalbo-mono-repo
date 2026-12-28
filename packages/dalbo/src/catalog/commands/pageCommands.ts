@@ -1,3 +1,5 @@
+import { CHECKPOINT, EVERY_PAGE, USUAL } from "./longest.ts";
+
 /**
  * `pages render` (slice-012c, part 8; R1) and `label` (part 9; R10), built: data the catalog's schema
  * checks at load. `label` is here, beside the pages its write renders, as the catalog's folder is full.
@@ -24,6 +26,7 @@ export const PAGE_COMMANDS = [
     ],
     reads: ["the repo's JSON store"],
     writes: ["the JSON store's pages"],
+    longest: EVERY_PAGE,
     concept: "Fact, and document",
     contract: "pages-render.feature",
   },
@@ -68,6 +71,7 @@ export const PAGE_COMMANDS = [
       "CHECKPOINT_CHANGED",
       "COMMIT_REFUSED",
     ],
+    longest: CHECKPOINT,
     concept: "Fact, and document",
     contract: "records-checkpoint.feature",
   },
@@ -113,6 +117,7 @@ export const PAGE_COMMANDS = [
     ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
+    longest: USUAL,
     concept: "Fact, and document",
     contract: "label.feature",
   },
