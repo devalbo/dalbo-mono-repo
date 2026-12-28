@@ -57,15 +57,20 @@ const specifierOf = (name: PublishedName, subpath: Subpath): SourceText =>
 export const isPackageTestFile = (file: Path, packageFolder: Path): boolean =>
   relative(packageFolder, file).startsWith(`tests${sep}`);
 
-/** The module under `packageFolder/src/` that `source`, a relative import in `file`, reaches, when it does. */
+/** A package: its folder, and the files a walk reads. */
+interface PackageOf {
+  readonly files: SourceFiles;
+  readonly home: Path;
+}
+
+/** The module under the package's `src/` that `source`, a relative import in `file`, reaches, when it does. */
 export const resolvedSrcImport = (
-  files: SourceFiles,
+  { files, home }: PackageOf,
   file: Path,
   source: SourceText,
-  packageFolder: Path,
 ): Path | undefined => {
   const target = source.startsWith(".") ? moduleFileBeside(files, file, source) : undefined;
-  return target?.startsWith(join(packageFolder, "src", sep)) === true ? target : undefined;
+  return target?.startsWith(join(home, "src", sep)) === true ? target : undefined;
 };
 
 const isCode = (path: TargetPath): boolean => path.endsWith(".ts") || path.endsWith(".tsx");

@@ -104,10 +104,17 @@ const noBareNumericName = defineRule({
 /** Whether `name` is a component's, by React's convention: it starts with a capital. */
 const isComponentName = (name: Name | undefined): boolean => /^[A-Z]/u.test(name ?? "");
 
-/**
- * The name of the function `node` is the first parameter of, if it's one; a variable's for an
- * arrow.
- */
+/** A function's name: its own, or its variable's for an arrow. */
+const nameOfFunction = (fn: ESTree.Function | ESTree.ArrowFunctionExpression): Name | undefined => {
+  if (fn.type !== "ArrowFunctionExpression") {
+    return fn.id?.name;
+  }
+  return fn.parent.type === "VariableDeclarator" && fn.parent.id.type === "Identifier"
+    ? fn.parent.id.name
+    : undefined;
+};
+
+/** The name of the function `node` is the first parameter of, if it's one. */
 const functionNameOfParam = (node: ESTree.Node): Name | undefined => {
   const fn = node.parent;
   if (
@@ -116,12 +123,7 @@ const functionNameOfParam = (node: ESTree.Node): Name | undefined => {
   ) {
     return undefined;
   }
-  if (fn.type === "FunctionDeclaration") {
-    return fn.id?.name;
-  }
-  return fn.parent.type === "VariableDeclarator" && fn.parent.id.type === "Identifier"
-    ? fn.parent.id.name
-    : undefined;
+  return nameOfFunction(fn);
 };
 
 /**

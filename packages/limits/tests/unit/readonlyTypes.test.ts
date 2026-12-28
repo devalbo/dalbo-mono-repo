@@ -94,6 +94,12 @@ describe("a type that can be changed", () => {
   });
 });
 
+/** What a section is refused as: each rule but those it's still let off. */
+const refusedIn = (section: (typeof PARAMETERS_TO_CLEAR)[number]) => [
+  ...(PARAMETERS_TO_CLEAR.includes(section) ? [] : ["parameter"]),
+  ...(COLLECTIONS_TO_CLEAR.includes(section) ? [] : ["collection"]),
+];
+
 describe("the sections still to be cleared", () => {
   const sections = [...new Set([...PARAMETERS_TO_CLEAR, ...COLLECTIONS_TO_CLEAR])];
 
@@ -108,13 +114,7 @@ describe("the sections still to be cleared", () => {
 
     // Assert
     expect(sections.map((section, index) => ({ section, as: refused[index] }))).toEqual(
-      sections.map((section) => ({
-        section,
-        as: [
-          ...(PARAMETERS_TO_CLEAR.includes(section) ? [] : ["parameter"]),
-          ...(COLLECTIONS_TO_CLEAR.includes(section) ? [] : ["collection"]),
-        ],
-      })),
+      sections.map((section) => ({ section, as: refusedIn(section) })),
     );
   });
 

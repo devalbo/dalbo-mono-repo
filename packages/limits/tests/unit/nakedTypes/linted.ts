@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { heldFileSchema, lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
 import { nakedIn } from "../../../src/nakedTypes/found.ts";
+import type { FakeFiles } from "#tests/helpers/fakePorts.ts";
 
 /** Files given to the real lint, by the check's own config, for NAKED-01 and 04 (slice-038). */
 
@@ -12,7 +13,7 @@ const CONFIG = join(PACKAGE, "src", "nakedTypes", "oxlint.json");
 const OXLINT = join(PACKAGE, "..", "..", "node_modules", ".bin", "oxlint");
 
 /** What the lint prints of `files`, each written under a folder of its own. */
-export const linted = (files: Readonly<Record<string, string>>) => {
+export const linted = (files: FakeFiles): ReturnType<typeof nakedIn> => {
   const root = tempFolder("dalbo-naked-");
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, file)), { recursive: true });

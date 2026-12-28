@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { checkExitSchema, shownWords } from "dalbo-brands";
+import { checkExitSchema, defaultBranded, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
 import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
@@ -47,7 +47,13 @@ const run = (checker: Checker) =>
     );
   });
 
-const manifestSchema = z.looseObject({ name: z.string() });
+const manifestSchema = z.looseObject({
+  name: defaultBranded("CountedPackageName", z.string()).schema(),
+});
+const nameIn = (path: ReturnType<typeof join>) => {
+  const text = readFileSync(path, "utf8");
+  return shownWords(manifestSchema.parse(JSON.parse(text)).name);
+};
 const fileOf = (commit: FilePath, checker: Checker["checker"]) =>
   join(FOLDER, commit, `${checker}.json`);
 
@@ -71,9 +77,7 @@ const { exit, lines } = await keepRun(process.argv.slice(2), CHECKERS, {
   packages: () =>
     globSync("packages/*/package.json", { cwd: ROOT }).map((path) => ({
       folder: filePathSchema.parse(dirname(path)),
-      name: shownWords(
-        manifestSchema.parse(JSON.parse(readFileSync(join(ROOT, path), "utf8"))).name,
-      ),
+      name: nameIn(join(ROOT, path)),
     })),
 });
 process.stdout.write(`${lines.join("\n")}\n`);

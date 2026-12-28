@@ -7,7 +7,7 @@ import { partOfLinted } from "./smells.ts";
 /**
  * code-smells' rules on what's said beside the code (roadmap slice-221): a `@ts-ignore` or
  * `@ts-expect-error`, a lint-disable comment, and a field or list written in place. Outside tests
- * the lint refuses a mutable field or list unless a `@mutable <why>` tag says why, so there the
+ * the lint refuses a mutable field or list unless a tag, "mutable" and why, says so, and there the
  * tags are counted; tests are left out of that lint, so there it's each field and list the lint
  * would refuse (the user, 2026-11-17: "readonly should be a codesmell thing even for testing
  * files, though").
@@ -41,10 +41,10 @@ const tsSuppressionRule = commentRule(
 
 const lintDisableRule = commentRule((text) => DISABLE.test(text), "a lint-disable comment");
 
-/** A `@mutable` tag in a comment. */
+/** A tag that lets a field or a list be written in place, in a comment. */
 const MUTABLE_TAG = /@mutable\b/gu;
 
-/** Each `@mutable` tag outside tests; each field and list without `readonly` in them. */
+/** Each such tag outside tests; each field and list without `readonly` in them. */
 const mutableRule = defineRule({
   create: (context) => {
     if (partOfLinted(context) === "tests") {

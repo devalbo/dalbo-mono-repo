@@ -47,6 +47,11 @@ export const rowsRisen = <By, Site extends By & Placed, Row extends By & Held>(
   return today.filter((row) => row.most > (listed.get(list.keyOf(row))?.most ?? 0));
 };
 
+const byPlace = (one: Placed, other: Placed) => {
+  if (one.file === other.file) return one.line - other.line;
+  return one.file < other.file ? -1 : 1;
+};
+
 const placesOf = <By, Site extends By & Placed, Row extends By & Held>(
   { keyOf }: ListKept<By, Site, Row>,
   row: Row,
@@ -54,7 +59,7 @@ const placesOf = <By, Site extends By & Placed, Row extends By & Held>(
 ): readonly ShownWords[] =>
   sites
     .filter((site) => keyOf(site) === keyOf(row))
-    .toSorted((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1))
+    .toSorted(byPlace)
     .map(({ file, line }) => shownWords(`    ${file}:${String(line)}`));
 
 /** The rows that rose, the list's own, and everything counted. */
@@ -126,12 +131,18 @@ export interface Moved<Row extends Held> {
   readonly by: Held["most"];
 }
 
-/** Each row that rose from `was` to `is`, and each that fell, one that's gone as it was. */
+/** Each row that rose, and each that fell, one that's gone as it was. */
+export interface ListMoved<Row extends Held> {
+  readonly rose: readonly Moved<Row>[];
+  readonly fell: readonly Moved<Row>[];
+}
+
+/** What moved from `was` to `is`. */
 export const rowsMoved = <By, Site extends By & Placed, Row extends By & Held>(
   list: ListKept<By, Site, Row>,
   was: readonly Row[],
   is: readonly Row[],
-) => {
+): ListMoved<Row> => {
   const [before, after] = [byKeyOf(list, was), byKeyOf(list, is)];
   const mostIn = (rows: typeof before, row: Row) => rows.get(list.keyOf(row))?.most ?? 0;
   const moves = (rows: readonly Row[], others: typeof before): readonly Moved<Row>[] =>

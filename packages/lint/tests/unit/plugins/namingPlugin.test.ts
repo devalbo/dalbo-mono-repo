@@ -29,6 +29,11 @@ const ALLOWED: readonly Allowed[] = [
     code: "export function Card(): React.JSX.Element { return <div />; }",
   },
   {
+    name: "a component known by the JSX in it alone: not rendered here, and no return type said",
+    filename: "Card.tsx",
+    code: "export function Card() { return <div />; }",
+  },
+  {
     name: "an arrow component holding a fragment, in a .tsx file",
     filename: "Card.tsx",
     code: "export const Card = (): React.JSX.Element => <></>;",

@@ -8,6 +8,7 @@ import type {
   ArrayExpressionElement,
   Comment,
   Expression,
+  Program,
   Span,
   TSType,
 } from "oxc-parser";
@@ -33,7 +34,7 @@ const membersSchema = z.union([
     .min(2)
     .transform((numbers) => numbers.toSorted((a, b) => a - b)),
 ]);
-type SetMembers = z.output<typeof membersSchema>;
+type SetMembers = Inferred<typeof membersSchema>;
 
 /** Where a list is. */
 export interface ListPlace {
@@ -85,16 +86,22 @@ const calledIn = (callee: Expression) =>
     ? callee.property.name
     : null;
 
+/** What a call is given first: a list's elements, or it alone. */
+const givenTo = (first: Argument | undefined): readonly ArrayExpressionElement[] => {
+  if (first === undefined) return [null];
+  return first.type === "ArrayExpression" ? first.elements : [first];
+};
+
 /** The values a call lists, `z.enum([...])`, `z.literal(...)` or a `z.union([...])` of those; null for each that isn't a literal. */
-const valuesOf = (call: Argument | ArrayExpressionElement | undefined): readonly Value[] => {
+const valuesOf = (call: ArrayExpressionElement): readonly Value[] => {
   if (call?.type !== "CallExpression") return [null];
   const [first] = call.arguments;
   const called = calledIn(call.callee);
-  const listed = first?.type === "ArrayExpression" ? first.elements : null;
-  if (called === "union") return listed?.flatMap((each) => valuesOf(each)) ?? [null];
-  if (called === "enum" || called === "literal")
-    return (listed ?? [first ?? null]).map((each) => valueOfElement(each));
-  return [null];
+  if (called === "union")
+    return first?.type === "ArrayExpression" ? first.elements.flatMap(valuesOf) : [null];
+  return called === "enum" || called === "literal"
+    ? givenTo(first).map((each) => valueOfElement(each))
+    : [null];
 };
 
 /** The line `offset` is on in `text`. */
@@ -116,11 +123,14 @@ const saysDistinct = (
   );
 };
 
-/** Every closed set `file` spells out, or null where it doesn't parse. */
-export const closedSetListsIn = ({ path, text }: SourceFile): readonly ClosedSetList[] | null => {
-  const { program, comments, errors } = parseSync(path, text);
-  if (errors.length > 0) return null;
-  const found: { readonly start: Span["start"]; readonly members: SetMembers }[] = [];
+/** A closed set, and where in its file it starts. */
+interface FoundSet {
+  readonly start: Span["start"];
+  readonly members: SetMembers;
+}
+
+const setsIn = (program: Program): readonly FoundSet[] => {
+  const found: FoundSet[] = [];
   const keep = (start: Span["start"], values: readonly Value[]): void => {
     const read = membersSchema.safeParse(values);
     if (read.success) found.push({ start, members: read.data });
@@ -137,7 +147,14 @@ export const closedSetListsIn = ({ path, text }: SourceFile): readonly ClosedSet
       if (init?.type === "ArrayExpression") keep(node.start, init.elements.map(valueOfElement));
     },
   }).visit(program);
-  return found.map(({ start, members }) => {
+  return found;
+};
+
+/** Every closed set `file` spells out, or null where it doesn't parse. */
+export const closedSetListsIn = ({ path, text }: SourceFile): readonly ClosedSetList[] | null => {
+  const { program, comments, errors } = parseSync(path, text);
+  if (errors.length > 0) return null;
+  return setsIn(program).map(({ start, members }) => {
     const statement = Math.max(
       0,
       ...program.body.filter((each) => each.start <= start).map((each) => each.start),

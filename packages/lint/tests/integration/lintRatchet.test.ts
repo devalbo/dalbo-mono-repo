@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CHECKERS } from "#src/checkers/checkers.ts";
 import { type LintList, lintListSchema } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
 import {
@@ -20,7 +20,7 @@ import {
  */
 
 /** Each starts programs. */
-vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS, hookTimeout: PROGRAM_LIMIT_MS });
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const LIST = "lint-counts.approved.json";
 const FOUR = "packages/one/src/four.ts";
@@ -36,15 +36,17 @@ const listed = new Set(["closed-sets/no-unexplained-as-const", ...rows.map(({ ru
 export default { jsPlugins: DAILY_LINT_PLUGINS, overrides: heldAtNone(DAILY_RULES.filter(({ rule, mark }) => mark === "design" && !listed.has(rule)).map(({ rule }) => rule)) };
 `;
 
-const [LINT_COUNTS] = CHECKERS.filter(({ checker }) => String(checker) === "lint-counts");
+const LINT_COUNTS = CHECKERS.find(({ checker }) => String(checker) === "lint-counts");
 const run = async (repo: SmallRepo, ...words: readonly ReturnType<typeof join>[]) => {
   if (LINT_COUNTS === undefined) throw new Error("lint-counts isn't in the list");
   const { exit, stdout } = await ranOver(repo, LINT_COUNTS, ...words);
   return { exit, lines: stdout.trimEnd().split("\n") };
 };
 
-const listIn = ({ root }: SmallRepo): LintList =>
-  lintListSchema.parse(JSON.parse(readFileSync(join(root, LIST), "utf8")));
+const listIn = ({ root }: SmallRepo): LintList => {
+  const text = readFileSync(join(root, LIST), "utf8");
+  return lintListSchema.parse(JSON.parse(text));
+};
 const put = ({ root }: SmallRepo, path: ReturnType<typeof join>, text: ReturnType<typeof join>) => {
   write(join(root, path), shownWords(text));
 };
@@ -57,27 +59,31 @@ const NONE = {
   measured: { designRules: {}, countedBySmell: {}, leftOut: [] },
   rows: [],
 };
-/** The list of a small repo as it's made, once: each test has a repo of its own with it. */
-const made = new Map<"list", ReturnType<typeof join>>();
-beforeAll(async () => {
+/** A small repo's list, written by the program itself. */
+const listMade = async () => {
   const small = smallRepo();
   put(small, "oxlint.config.ts", CHECKS);
   // The config reads the list, so there's one with no rows until it's made.
   put(small, LIST, JSON.stringify(NONE));
   await run(small, "--today", "--raise", "--approved-by", "nobody: a test");
-  made.set("list", readFileSync(join(small.root, LIST), "utf8"));
-});
-const listed = (): SmallRepo => {
+  return readFileSync(join(small.root, LIST), "utf8");
+};
+/** It's made once, for whichever asks first: each test has a repo of its own with it. */
+const made = new Map<"list", ReturnType<typeof listMade>>();
+const listed = async (): Promise<SmallRepo> => {
+  const making = made.get("list") ?? listMade();
+  made.set("list", making);
+  const list = await making;
   const small = smallRepo();
   put(small, "oxlint.config.ts", CHECKS);
-  put(small, LIST, made.get("list") ?? "");
+  put(small, LIST, list);
   return small;
 };
 
 describe("lint-counts over a small repo", () => {
   it.concurrent("passes at its list, each rule with a row, an error, or named with the smell that counts it", async () => {
     // Arrange
-    const repo = listed();
+    const repo = await listed();
 
     // Act
     const { exit, lines } = await run(repo);
@@ -92,7 +98,7 @@ describe("lint-counts over a small repo", () => {
 
   it.concurrent("fails with one more than its row, naming the place, and the count there was", async () => {
     // Arrange
-    const repo = listed();
+    const repo = await listed();
     put(repo, "packages/one/src/more.ts", readFileSync(join(repo.root, FOUR), "utf8"));
 
     // Act
@@ -108,7 +114,7 @@ describe("lint-counts over a small repo", () => {
 describe("lint-counts, brought down", () => {
   it.concurrent("says to take a row out with one fewer, and --today does, saying the rule is to be held at none", async () => {
     // Arrange
-    const repo = listed();
+    const repo = await listed();
     put(repo, FOUR, "export const four = 4;\n");
 
     // Act
@@ -140,7 +146,7 @@ describe("lint-counts, where a count would come down with no code better", () =>
     ],
   ])("refuses it, and won't write it unasked, where %s", async (_what, change, why) => {
     // Arrange
-    const repo = listed();
+    const repo = await listed();
     const before = listIn(repo);
     put(repo, DAILIES, settings(change));
 
@@ -159,7 +165,7 @@ describe("lint-counts, where a count would come down with no code better", () =>
 describe("lint-counts, where oxlint would look at less", () => {
   it.concurrent("counts all the same with an ignore file oxlint would read by itself", async () => {
     // Arrange
-    const repo = listed();
+    const repo = await listed();
     put(repo, ".eslintignore", "packages/one/src\n");
 
     // Act
@@ -171,7 +177,7 @@ describe("lint-counts, where oxlint would look at less", () => {
 
   it.concurrent("couldn't look, and says so, where a rule of the list isn't run", async () => {
     // Arrange
-    const repo = listed();
+    const repo = await listed();
     put(repo, DAILIES, settings(`rules: { ...config.rules, "import/no-cycle": "off" }`));
 
     // Act

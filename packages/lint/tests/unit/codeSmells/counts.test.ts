@@ -3,10 +3,11 @@ import { repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { sitesIn } from "#src/codeSmells/counts.ts";
 import { found, printed } from "#tests/helpers/lintOutput.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** code-smells' sites from what oxlint prints (src/codeSmells/counts.ts). */
 
-const pathsOf = (...paths: readonly unknown[]) => paths.map((path) => repoPathSchema.parse(path));
+const pathsOf = (...paths: readonly Words[]) => paths.map((path) => repoPathSchema.parse(path));
 const FILES = pathsOf("packages/p/src/a.ts", "packages/p/tests/a.test.ts", "root.ts");
 const PATHS = [...pathsOf("package.json", "packages/p/package.json"), ...FILES];
 

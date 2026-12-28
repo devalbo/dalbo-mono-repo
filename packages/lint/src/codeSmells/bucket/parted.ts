@@ -13,6 +13,7 @@ export const lintParted: LintParted = (plain, letBy, bucketed) => {
   const [found, evenSo] = [keysOf(plain), keysOf(letBy)];
   const more = letBy.find((one) => !found.has(keyOf(one)));
   if (more !== undefined)
+    // can't happen: what's to let some by never has a rule find more, and options that do are our own fault
     throw new Error(
       `${more.site.rule} finds more with what's to let some by, at ${more.site.file}:${String(more.site.line)}`,
     );

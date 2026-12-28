@@ -111,13 +111,13 @@ export interface SmallRepo {
   readonly from?: ReturnType<typeof join>;
 }
 
-export const write = (path: ReturnType<typeof join>, text: ShownWords) => {
+export const write = (path: ReturnType<typeof join>, text: ShownWords): void => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 };
 
 /** The stand-in git, put in a folder to be first on the PATH. */
-export const gitIn = (folder: ReturnType<typeof join>) => {
+export const gitIn = (folder: ReturnType<typeof join>): void => {
   write(join(folder, "git"), shownWords(GIT));
   chmodSync(join(folder, "git"), 0o755);
   write(join(folder, "package.json"), shownWords('{ "type": "commonjs" }'));
@@ -150,7 +150,7 @@ export const ranOver = (
   { root, git, from = root }: SmallRepo,
   checker: Checker,
   ...more: readonly ReturnType<typeof join>[]
-) => {
+): Promise<Ran> => {
   const { program, args } = checker;
   const where = {
     word: [root],
@@ -158,7 +158,7 @@ export const ranOver = (
     "word-after-its-folder": [join(dirname(root), "records"), root],
   }[checker.root];
   const PATH = [git, join(REPO, "node_modules", ".bin"), process.env["PATH"] ?? ""].join(delimiter);
-  return new Promise<Ran>((done) => {
+  return new Promise((done) => {
     execFile(
       process.execPath,
       [join(REPO, program), ...args, ...where, ...more],
