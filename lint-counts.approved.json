@@ -2330,7 +2330,7 @@
       "rule": "typescript/prefer-string-starts-ends-with",
       "package": "packages/lint",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "typescript/prefer-string-starts-ends-with",
