@@ -36,7 +36,7 @@ describe("the computer's settings", () => {
     // Arrange
     const places = homeSetTo(
       textSchema.parse(
-        '{"pool": {"coresPercent": 50, "maxCoresAllowed": 8, "light": 2}, "log": 1}',
+        '{"pool": {"coresPercent": 50, "maxCoresAllowed": 8, "maxWorkersPerSuite": 5, "light": 2}, "log": 1}',
       ),
     );
 
@@ -44,7 +44,9 @@ describe("the computer's settings", () => {
     const { settings, said } = read(places);
 
     // Assert
-    expect(settings).toEqual({ pool: { coresPercent: 50, maxCoresAllowed: 8 } });
+    expect(settings).toEqual({
+      pool: { coresPercent: 50, maxCoresAllowed: 8, maxWorkersPerSuite: 5 },
+    });
     expect(said).toEqual([
       `${places.settings}: passed over in settings.pool: Unrecognized key: "light"`,
       `${places.settings}: passed over in settings: Unrecognized key: "log"`,

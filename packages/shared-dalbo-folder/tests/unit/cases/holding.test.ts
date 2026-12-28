@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { another } from "#tests/helpers/asking.ts";
 import {
   type Asked,
   asks,
@@ -8,13 +9,16 @@ import {
   progress,
   suiteOf,
 } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import {
+  type MachineInMemory,
+  machineInMemory,
+  processOn,
+} from "#tests/helpers/machineInMemory.ts";
 
 /** cl-rp1's cases 19, 21 and 46 of slice-031h2, and the halves of 39 and 47 the others leave: who has the workers, and what's said. */
 
 /** What's said in the first half minute by one that asks for so many, while another has all 13. */
-const saidBy = (asked: Asked) => {
-  const machine = machineInMemory();
+const saidBy = (asked: Asked, machine: MachineInMemory) => {
   opened(machine, 1).suiteStarting(asks({ package: "site" }));
   const said: ReturnType<typeof machine.lines>[number][] = [];
   machine.life.at(30, () => {
@@ -27,17 +31,36 @@ const saidBy = (asked: Asked) => {
 
 describe("19: a typed number that holds the rest back", () => {
   it("says so as it starts to wait", () => {
+    // Arrange
+    const machine = machineInMemory();
+
     // Act
-    const said = saidBy({ typed: 1, most: 13, least: 13 });
+    const said = saidBy({ typed: 1, most: 13, least: 13 }, machine);
 
     // Assert
     expect(said).toHaveLength(1);
     expect(said[0]).toContain("13");
   });
 
-  it("says nothing where it's no more than the heaviest leaves free", () => {
+  it("says so beside one that's running, whatever that needed as it started", () => {
+    // Arrange
+    const machine = machineInMemory();
+    another(machine, 1, { least: 9 });
+
     // Act
-    const said = saidBy({ typed: 1, most: 1, least: 1 });
+    const said = saidBy({ typed: 1, most: 6, least: 6 }, machine);
+
+    // Assert
+    expect(said).toHaveLength(1);
+  });
+
+  it("says nothing where another that's waiting needs as many", () => {
+    // Arrange
+    const machine = machineInMemory();
+    another(machine, 0, { startedAt: null, had: null, least: 4, asked: 3 });
+
+    // Act
+    const said = saidBy({ typed: 1, most: 4, least: 4 }, machine);
 
     // Assert
     expect(said).toEqual([]);

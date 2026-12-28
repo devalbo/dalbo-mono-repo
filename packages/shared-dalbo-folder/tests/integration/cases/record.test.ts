@@ -1,19 +1,19 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { needsOnNode } from "#src/node/onNode.ts";
-import { folderPathSchema, placesIn } from "#src/node/places.ts";
+import { placesIn } from "#src/node/places.ts";
 import { SHARED_TABLES } from "#src/sharedRecord.contract.ts";
 import { acting } from "#tests/helpers/cases/acting.ts";
 import { byHand, rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
+import { aHome } from "#tests/helpers/underHome.ts";
 
 /** cl-rp1's cases 21, 28 to 32, 35 and 36 of slice-031h2 on the real record, changed by hand with SQLite alone. */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-const aHome = () => folderPathSchema.parse(tempFolder("shared-cases-"));
 const looked = (home: ReturnType<typeof aHome>) => needsOnNode({ home, checked: CHECKED });
 /** A home where one suite has its 13 workers, and stays. */
 const withOne = async () => {
@@ -180,7 +180,10 @@ describe("21 and 36: the settings and the view, as files", () => {
     const home = aHome();
     const { settings } = placesIn(home);
     mkdirSync(dirname(settings), { recursive: true });
-    writeFileSync(settings, JSON.stringify({ pool: { coresPercent: 50, fromLater: 1 } }));
+    writeFileSync(
+      settings,
+      JSON.stringify({ pool: { coresPercent: 50, maxWorkersPerSuite: 7, fromLater: 1 } }),
+    );
     const its = acting(home, [{ does: "asks" }]);
 
     // Act

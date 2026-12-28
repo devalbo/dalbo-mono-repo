@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { SETTINGS_UNSET } from "#src/decide/workersInAll.ts";
 import type { MachineSettings, Workers } from "#src/machine.contract.ts";
 import type { Living, SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import {
@@ -10,9 +9,9 @@ import {
   type RecordChange,
   suiteIdSchema,
 } from "#src/sharedRecord.contract.ts";
-import { type LifeInMemory, lifeInMemory } from "./lifeInMemory.ts";
-import { type SecondsInMemory, secondsInMemory } from "./secondsInMemory.ts";
-import { type RecordInMemory, recordInMemory } from "./recordInMemory.ts";
+import { type LifeInMemory, lifeInMemory } from "./inMemory/life.ts";
+import { type SecondsInMemory, secondsInMemory } from "./inMemory/seconds.ts";
+import { type RecordInMemory, recordInMemory } from "./inMemory/record.ts";
 import { runOf } from "./rows.ts";
 
 /** A computer in memory, for the package's cases (slice-031h2): its record, who's there, and what's been said and ended. */
@@ -35,9 +34,12 @@ export interface MachineInMemory {
   readonly settings: MachineSettings;
 }
 
+/** One suite may have every worker, so one alone can hold them all; what it may have unset is slice-031h4's own cases'. */
+const ALL_FOR_ONE: MachineSettings = { pool: { coresPercent: 95, maxWorkersPerSuite: 1000 } };
+
 export const machineInMemory = (
   cores: Workers = 14,
-  settings: MachineSettings = SETTINGS_UNSET,
+  settings: MachineSettings = ALL_FOR_ONE,
 ): MachineInMemory => {
   const life = lifeInMemory();
   const lines: ShownWords[] = [];
