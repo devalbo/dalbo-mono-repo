@@ -25,6 +25,9 @@ export interface Slik {
   readonly text: Inferred<typeof FACTS.slikWritten>["slikText"];
 }
 
+/** What names a message to people, as `cl-vk7/12` does: who wrote it, and its number of theirs. */
+export type SlikKey = Pick<Slik, "writer" | "number">;
+
 /** Who has seen a message, and when. */
 export interface SlikSeen {
   readonly slik: FactId;
@@ -64,7 +67,7 @@ export interface SlikLookups {
 }
 
 /** Each writer's messages by number, the first where two share one: gone through once, however many are asked for. */
-export const numbered = <M extends Pick<Slik, "writer" | "number">>(
+export const numbered = <M extends SlikKey>(
   messages: readonly M[],
 ): ReadonlyMap<Agent, ReadonlyMap<SlikNumber, M>> =>
   new Map(
