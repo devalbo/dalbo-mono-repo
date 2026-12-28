@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import { toolOutputSchema } from "../../../../src/adapters/ports.ts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import type { RealRun } from "../../../helpers/realDalbo.ts";
-import { standInGit } from "../standInGit.ts";
+import type { FilePath, FileText } from "dalbo-facts";
+import { type ToolArg, toolOutputSchema } from "#src/adapters/ports.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import type { RealRun } from "#tests/helpers/realDalbo.ts";
+import { type GitName, standInGit } from "./standInGit.ts";
 
 /**
  * A secrets scan scenario's repo (slice-024): what its files hold, git's list of them, the allow
@@ -18,8 +19,8 @@ export const APPROVED = "devalbo, 2026-12-20: a test's words";
 
 export interface Repo {
   /** Each file's text, by its name, as the scenario wrote it. */
-  readonly texts: Map<string, string>;
-  readonly git: { tracked: string[]; added: string[]; ignored: string[]; lists: boolean };
+  readonly texts: Map<FilePath, FileText>;
+  readonly git: { tracked: GitName[]; added: GitName[]; ignored: GitName[]; lists: boolean };
   rows: unknown[];
 }
 
@@ -43,7 +44,7 @@ export const writeList = async (world: Scenario): Promise<void> => {
 };
 
 /** `node bin/scrubCheck.ts <args>` in the scenario's folder: how it exited, and what it said. */
-export const runCheck = async (world: Scenario, args: readonly string[]): Promise<RealRun> => {
+export const runCheck = async (world: Scenario, args: readonly ToolArg[]): Promise<RealRun> => {
   const gitIn = await standInGit(repoOf(world).git);
   const child = spawn(process.execPath, [CHECK, ...args], {
     cwd: world.folder,
@@ -61,7 +62,7 @@ export const runCheck = async (world: Scenario, args: readonly string[]): Promis
   child.stderr.on("data", (chunk: Buffer) => {
     stderr += chunk.toString();
   });
-  const code = await new Promise<number | null>((resolve) => {
+  const code = await new Promise<RealRun["code"]>((resolve) => {
     child.on("close", resolve);
   });
   return { code, stdout: toolOutputSchema.parse(stdout), stderr: toolOutputSchema.parse(stderr) };

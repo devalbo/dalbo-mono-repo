@@ -3,15 +3,8 @@ import { describe, expect, it } from "vitest";
 import { leaked, SECRETS } from "#tests/helpers/across/secrets.ts";
 import { secretWith } from "#tests/helpers/across/secretWith.ts";
 import { toolArgSchema } from "#src/adapters/ports.ts";
-import {
-  type Checked,
-  fileIn,
-  IN_EXPORT,
-  IN_PENDING,
-  scrubCheck,
-  written,
-  zipWith,
-} from "./checkFixtures.ts";
+import { fileIn, IN_EXPORT, IN_PENDING, written, zipWith } from "./checkFixtures.ts";
+import { type Checked, scrubCheck } from "./scrubCheck.ts";
 import { joined, wssAt } from "dalbo-facts/shared-test";
 
 /**

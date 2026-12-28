@@ -12,7 +12,7 @@ describe("the JSON store's pages, the real binary (slice-003a3, Design 7)", () =
     "writes a slice's page and slices.md at each write; a page folder made read-only is said, the facts kept, and caught up after",
     async () => {
       const workspace = await freshWorkspace();
-      const run = (...args: readonly string[]) => dalbo(workspace, args, AS);
+      const run = (...args: Parameters<typeof dalbo>[1]) => dalbo(workspace, args, AS);
       expect(await run("init", "--store", "jsonl-fs", "--root", "records")).toMatchObject({
         code: 0,
       });
