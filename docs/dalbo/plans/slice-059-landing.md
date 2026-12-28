@@ -24,9 +24,9 @@ Any command can ask where a slice has got to, and gets one answer it can act on.
 
 - [ ] **Asked of any slice, it gives one of nine answers:** a purpose subslice, not started, its branch unknown, its branch not there, being built, merged and still open, landed on `main`, landed on another slice's branch, or dropped.
 - [ ] **Each row of the table below has its test,** with no real git.
-- [ ] **Asked of every slice in this repo's own store, once and by hand,** it says what a script written apart from it says at the same moment, or each difference is explained. It isn't a test: tests touch neither the shared store nor real git.
+- [x] **Asked of every slice in this repo's own store, once and by hand,** it says what a script written apart from it says at the same moment, or each difference is explained. It isn't a test: tests touch neither the shared store nor real git. _Shown by:_ the verification record, 2026-12-28.
 - [ ] **Its rule can be drawn, and so can the way one slice went through it, to its answer.** The drawing is made from the rule, and a page has it, held to the rule by a test.
-- [ ] **No command does otherwise than before:** none asks it yet. slice-059a is the first.
+- [x] **No command does otherwise than before:** none asks it yet. slice-059a is the first. _Shown by:_ nothing outside `src/facts/landing/` calls it: `branchesAt` on the port, and no more.
 
 ## Design and contracts
 
@@ -159,10 +159,16 @@ Asked for: every slice of this repo, once. Too slow is over half a second, since
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step              | Commit     | Verified by | Came back                                                                                                                                                                                                                                      |
+| ----------------- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 to 4, the build | `cdc1fd14` | cl-rv1      | every static check passes. The unit tests of `tests/unit/docs` and `tests/unit/adapters/git`, 270, pass. Its own tests are cl-vk7's, not run by cl-rv1                                                                                         |
+| 3, by hand        | `cdc1fd14` | cl-rv1      | asked of every slice in the committed logs, no store opened, 2026-12-28 at 00:54 UTC: the same as [landing-tried.py](landing-tried.py), run minutes after, group by group, for all 180 that aren't a purpose's, and `purpose` for the other 45 |
 
 ## What went differently from the plan, and why
+
+- **The rule is a module of its own,** `landingTable.ts`, beside the four the contract names: both what works out an answer and what draws it read it.
+- **Asked by hand of the store's logs in git, and not of the shared store:** only `main`'s dalbo is used on that. The logs have the same rows, as last written.
+- **Timed:** every slice, 74 to 107 ms in six runs, under the plan's 500 ms. A seventh took 616 ms, with other clankers' checks running.
 
 ## Closeout
 
