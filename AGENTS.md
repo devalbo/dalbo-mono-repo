@@ -281,8 +281,9 @@ wanted next is in [the backlog](docs/requirements.md).
   them"). **A build's start, and a landing's, the candidate, its check, the land, the state
   and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
   2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
-  run them once i say go"); anything else, cl-albo1. Each signs what it runs as itself, `--asked-by devalbo --because
-  "devalbo: <their words>"`; an
+  run them once i say go"); anything else, cl-albo1. Whoever runs it signs it as itself, always; `--asked-by devalbo
+  --because "devalbo: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
+  "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"); an
   approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes"). Read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
   command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
