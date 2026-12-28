@@ -21,9 +21,9 @@ What `dalbo` does to SQLite's file is spread over 15 files of its own, outside t
 
 ## Done when
 
-- [ ] **No file of `src/` or `bin/` outside `adapters` uses SQLite's package,** 15 today, and none opens its file.
-- [ ] **What's asked of a store is in a package of its own,** which has no store in it and names none.
-- [ ] **Nothing dalbo does is changed:** what it prints, writes and refuses is as it was.
+- [x] **No file of `src/` or `bin/` outside `adapters` uses SQLite's package,** 15 today, and none opens its file.
+- [x] **What's asked of a store is in a package of its own,** which has no store in it and names none, but for the fault's `is: "sqlite"` and its number, as devalbo approved (ask 209).
+- [x] **Nothing dalbo does is changed:** what it prints, writes and refuses is as it was.
 
 **What isn't part of it:** the mend, slice-062's; the JSON store and Evolu's; what `facts` has of a store already.
 
@@ -88,8 +88,14 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step               | Commit                                                                      | Verified by         | Came back                                                                                                                                                                                                                                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 to 3             | `6502a517d7976947170f88061584a45f7911cf27`, with `main` at `fb92d93c` in it | cl-rv1, its builder | `pnpm check` passed, 19 m 40 s, load 11 before and 121 after, cl-vk7's own beside it for some of it: 2,819 unit tests of dalbo's, 212 of `store-sqlite`, 18 of `store-interface`, 882 scenarios, 314 integration and 97 property tests, and every other package's                                                              |
+| the tests, by name | the same                                                                    | cl-rv1              | `pnpm tests:kept`, against `fb92d93c`: 26 added, 27 moved, none gone, none weaker                                                                                                                                                                                                                                              |
+| nothing changed    | `4cccf717`                                                                  | cl-rv1              | on throwaway stores of SQLite, Evolu, the pair, JSON and the trio, by `main`'s dalbo and this one: `init`, again, `slice add`, `slices`, `facts migrate`, `copy`, `export`, `import` and a spoilt SQLite file; and version 1's SQLite, Evolu and pair, brought up. The same words and files, but for Evolu's random file names |
+| timings            | `6502a517`                                                                  | cl-rv1              | `slices` on an empty SQLite store, whole, 20 times each by turns, load 70 to 77: quickest 796 ms before and 586 after, middle 1,130 and 1,014. Too busy a computer to call it faster; it's no slower                                                                                                                           |
+| the new fence      | `6502a517`                                                                  | cl-rv1              | planted in `packages/dalbo/src/`: a plain import, a type's, `export from`, `import()`, its `shared-test` and its path were each refused. Not refused as an import: `createRequire`, which no fence of ours sees                                                                                                                |
+| review             |                                                                             | cl-vk7, to come     |                                                                                                                                                                                                                                                                                                                                |
 
 ## What went differently from the plan, and why
 
@@ -101,6 +107,7 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 - **The two programs that hold and write a store in tests** are in `store-sqlite/shared-test/busy/`, run by that package's tests alone. `writeLoop.ts`, which only the backup's test runs, stays in `dalbo`.
 - **Tests made another way,** their titles and what they expect as they were: `bringUp.test.ts` and `migrateHeld.test.ts` call `makeSqliteStore` where `bringUpSqlite` was; the list's read is in four files by what it's of (`read`, `retried`, `copyRead`, `known`, with `notWritable`).
 - **One line taken out of a test:** in `problemIn.test.ts`, that the words haven't the secret, beside a `toStrictEqual` that already allows nothing else.
+- **The clock is read only where SQLite was busy** (`4cccf717`): as first moved, `lockedWhenBusy` read it at every error. A case that was there failed for it.
 - **`listFound`'s list of none** has a case in `look.test.ts`, since `dalbo`'s own tests no longer went through it.
 - **Seven files on the list of plain types keep theirs,** their import lines alone changed (AGENTS.md, 2026-12-28).
 - **A fence was added:** `dalbo-store-sqlite` in `dalbo`'s `src/` or `bin/`, but in `adapters`, fails the lint, where the plan had a search alone. Nothing is left over (devalbo, 2026-12-28), and it's a few lines, held by `fences.test.ts`. `oxlint.config.ts` had no room for it, so the blocks for what's still to be cleared are made beside their lists, `SECTIONS_TO_CLEAR` in `packages/limits`, the same 42 of them as `main`'s.
