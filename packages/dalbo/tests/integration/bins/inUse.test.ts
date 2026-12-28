@@ -3,7 +3,14 @@ import { shownWords } from "dalbo-brands";
 import { durationMsSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { buildHere } from "#tests/helpers/git/builtDalbo.ts";
-import { binOf, copied, inIt, listIn, threeAfter } from "#tests/helpers/git/builtHere.ts";
+import {
+  binOf,
+  type Broken,
+  copied,
+  inIt,
+  listIn,
+  twoAfter,
+} from "#tests/helpers/git/builtHere.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
 import { AS } from "#tests/helpers/jsonStoreHeld.ts";
 import { dalboAt, freshWorkspace } from "#tests/helpers/realDalbo.ts";
@@ -91,22 +98,26 @@ describe("a build that isn't used", { timeout: SPAWNS_MS, tags: ["slice:045d"] }
 });
 
 describe("pnpm dalbo:build --back", { timeout: SPAWNS_MS, tags: ["slice:045d"] }, () => {
-  it("passes over those that don't run, to the one before, and removes nothing", async () => {
-    // Arrange
-    const { dist, name } = await copied();
-    const { broken, cutShort, last } = await threeAfter(dist, name);
+  it.each<Broken>(["its libraries gone", "its build.json cut short"])(
+    "passes over one with %s, to the one before, and removes nothing",
+    async (how) => {
+      // Arrange
+      const first = await copied();
+      const { dist, name } = first;
+      const { broken, last } = await twoAfter(first, how);
 
-    // Act
-    const { stdout } = await buildHere(dist, ["--back"], null);
+      // Act
+      const { stdout } = await buildHere(dist, ["--back"], null);
 
-    // Assert
-    const { builds, left } = await listIn(dist);
-    const there = await inIt(dist);
-    expect(stdout).toContain(`in use: ${join(dist, name)}`);
-    expect(builds).toStrictEqual([name]);
-    expect(left).toMatchObject([{ name: broken }, { name: cutShort }, { name: last }]);
-    expect(there).toStrictEqual([name, broken, cutShort, last, "in-use.json", "mine.txt"]);
-  });
+      // Assert
+      const { builds, left } = await listIn(dist);
+      const there = await inIt(dist);
+      expect(stdout).toContain(`in use: ${join(dist, name)}`);
+      expect(builds).toStrictEqual([name]);
+      expect(left).toMatchObject([{ name: broken }, { name: last }]);
+      expect(there).toStrictEqual([name, broken, last, "in-use.json", "mine.txt"]);
+    },
+  );
 
   it("changes nothing where there's none before", async () => {
     // Arrange

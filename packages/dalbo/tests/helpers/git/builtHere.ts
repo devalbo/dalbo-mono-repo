@@ -63,24 +63,28 @@ export const copied = async (): Promise<Copied> => {
   return { dist, name, said: made.said };
 };
 
-interface ThreeAfter {
+/** What was done to a build, so it can't run. */
+export type Broken = "its libraries gone" | "its build.json cut short";
+const broke = (build: FilePath, how: Broken): Promise<void> =>
+  how === "its libraries gone"
+    ? rm(join(build, "node_modules"), { recursive: true })
+    : writeFile(join(build, "build.json"), '{ "builtAt": ');
+
+interface TwoAfter {
   readonly broken: BuildName;
-  readonly cutShort: BuildName;
   readonly last: BuildName;
 }
-/** Three builds put in use after `name`: one with its libraries gone and one with its `build.json` cut short, so neither runs, then a whole one. */
-export const threeAfter = async (dist: FilePath, name: BuildName): Promise<ThreeAfter> => {
+/** Two builds put in use after the one that's there: one broken, then a whole one. */
+export const twoAfter = async ({ dist, name }: Copied, how: Broken): Promise<TwoAfter> => {
   const broken = buildNameSchema.parse(`${"b".repeat(12)}-20261228T100000000Z`);
-  const cutShort = buildNameSchema.parse(`${"c".repeat(12)}-20261228T103000000Z`);
-  const last = buildNameSchema.parse(`${"d".repeat(12)}-20261228T110000000Z`);
-  await cp(join(dist, name), join(dist, broken), { recursive: true, verbatimSymlinks: true });
-  await cp(join(dist, name), join(dist, cutShort), { recursive: true, verbatimSymlinks: true });
+  const last = buildNameSchema.parse(`${"c".repeat(12)}-20261228T110000000Z`);
+  const brokenAt = filePathSchema.parse(join(dist, broken));
+  await cp(join(dist, name), brokenAt, { recursive: true, verbatimSymlinks: true });
   await cp(join(dist, name), join(dist, last), { recursive: true, verbatimSymlinks: true });
-  await rm(join(dist, broken, "node_modules"), { recursive: true });
-  await writeFile(join(dist, cutShort, "build.json"), '{ "builtAt": ');
+  await broke(brokenAt, how);
   await writeFile(
     join(dist, "in-use.json"),
-    JSON.stringify({ builds: [name, broken, cutShort, last], left: [] }),
+    JSON.stringify({ builds: [name, broken, last], left: [] }),
   );
-  return { broken, cutShort, last };
+  return { broken, last };
 };
