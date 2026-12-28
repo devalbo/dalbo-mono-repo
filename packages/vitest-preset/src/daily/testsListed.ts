@@ -77,11 +77,12 @@ export const listingLines = (listed: readonly Listed[], from: ListedFrom): reado
     ];
   }).map((line) => shownWords(line));
 
+interface LoadedSaid {
+  readonly passed: boolean;
+  readonly lines: readonly ShownWords[];
+}
 /** What a check says of kinds it only loads: how many tests each has, or what's wrong, one that has none among it. */
-export const loadedSaid = (
-  kinds: readonly KindName[],
-  listed: readonly Listed[],
-): { readonly passed: boolean; readonly lines: readonly ShownWords[] } => {
+export const loadedSaid = (kinds: readonly KindName[], listed: readonly Listed[]): LoadedSaid => {
   const many = kinds.map((kind) => ({
     kind,
     tests: testsIn(

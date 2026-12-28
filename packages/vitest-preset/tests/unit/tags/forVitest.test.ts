@@ -1,27 +1,36 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
 import { tagsForVitest, testRunOf } from "../../../src/tags/forVitest.ts";
 import { packageRootSchema, settingsOf, TAG_GROUPS, tagsOfFeatures } from "../../../src/index.ts";
 import { tempFolder } from "../../../src/inTests/tempFolders.ts";
+import type {
+  TestRun,
+  testFileSchema,
+  testFileTextSchema,
+  writtenTagSchema,
+} from "../../../src/tags/tags.contract.ts";
 import { FEATURE, filesOf, parseTo } from "../../helpers/tagged.ts";
 
 /** What Vitest is told of the tags, by which run it is (slice-031f, TAG-05). */
 
-const tagging = (...tags: readonly unknown[]) =>
+type Tag = z.input<typeof writtenTagSchema>;
+const tagging = (...tags: readonly Tag[]) =>
   `it("a", { tags: ${JSON.stringify(tags)} }, () => {});`;
 const STOPPED = ["blocked-by:slice-002e", "test-phase:by-hand"];
 const DAILY = ["test-phase:daily+", "test-type:stress"];
 const RUN = ["slice:012d", "test-phase:check+", "test-type:unit"];
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
 /** The open groups' alone, and what's wrong: the closed ones' are always there. */
 const CLOSED = /^(?:test-type|test-phase|flaky|store-setup):/u;
 const others = (tags: ReturnType<typeof tagsForVitest>) =>
   tags.filter(({ name }) => !CLOSED.test(name));
+type ClosedGroup = "test-type" | "test-phase" | "flaky" | "store-setup";
+const CLOSED_GROUPS: readonly ClosedGroup[] = ["test-type", "test-phase", "flaky", "store-setup"];
+/** A tag as the list has it: its name, and that it's skipped where it is. */
+const listedAs = (name: Tag, skipped: readonly Tag[]) =>
+  skipped.includes(name) ? { name, skip: true } : { name };
 
 describe("a run's list of tags", () => {
   it("has every value of the four closed groups, with no file at all", () => {
@@ -29,8 +38,8 @@ describe("a run's list of tags", () => {
     const listed = tagsForVitest([], "check");
 
     // Assert
-    const every = (["test-type", "test-phase", "flaky", "store-setup"] as const).flatMap((group) =>
-      TAG_GROUPS[group].options.map((value: unknown) => `${group}:${String(value)}`),
+    const every = CLOSED_GROUPS.flatMap((group) =>
+      [...TAG_GROUPS[group].options].map((value) => `${group}:${value}`),
     );
     expect(listed.map(({ name }) => name)).toEqual(every.toSorted());
     expect(listed.filter(({ skip }) => skip === true).map(({ name }) => name)).toEqual([
@@ -40,17 +49,18 @@ describe("a run's list of tags", () => {
     ]);
   });
 
-  it.each(["check", "whole", "daily"] as const)("says what's skipped, in a %s", (run) => {
+  it.each<[run: TestRun, skipped: readonly Tag[]]>([
+    ["check", [...STOPPED, ...DAILY]],
+    ["whole", [...STOPPED, ...DAILY]],
+    ["daily", STOPPED],
+  ])("says what's skipped, in a %s", (run, skipped) => {
     // Arrange
     const files = filesOf({ "a.ts": tagging(...STOPPED, ...DAILY, ...RUN) });
-    const skipped = run === "daily" ? STOPPED : [...STOPPED, ...DAILY];
     const named = new Set([...STOPPED, ...DAILY, ...RUN]);
 
     // Act, Assert
     expect(tagsForVitest(files.values(), run).filter(({ name }) => named.has(name))).toEqual(
-      [...STOPPED, ...DAILY, ...RUN]
-        .toSorted()
-        .map((name) => (skipped.includes(name) ? { name, skip: true } : { name })),
+      [...STOPPED, ...DAILY, ...RUN].toSorted().map((name) => listedAs(name, skipped)),
     );
   });
 
@@ -68,6 +78,10 @@ describe("a run's list of tags", () => {
 });
 
 describe("which run it is", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("is a check where nothing says", () => {
     // Arrange
     const { DALBO_TEST_RUN: _set, ...rest } = process.env;
@@ -97,14 +111,17 @@ describe("which run it is", () => {
 });
 
 /** Packages side by side, `a`'s root given. */
-const packagesWith = (files: object) => {
+type Texts = Readonly<Record<z.input<typeof testFileSchema>, z.input<typeof testFileTextSchema>>>;
+const packagesWith = (files: Texts) => {
   const packages = tempFolder("tags-");
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(packages, path)), { recursive: true });
-    writeFileSync(join(packages, path), String(text));
+    writeFileSync(join(packages, path), text);
   }
   return packageRootSchema.parse(join(packages, "a"));
 };
+const listedFor = (root: ReturnType<typeof packagesWith>) =>
+  others(settingsOf(root, {}).test?.tags ?? []);
 
 describe("a config's list", () => {
   it("has its package's own tags, and those of every package's shared-test", () => {
@@ -119,7 +136,7 @@ describe("a config's list", () => {
     });
 
     // Act, Assert
-    expect(others(settingsOf(root, {}).test?.tags ?? [])).toEqual(
+    expect(listedFor(root)).toEqual(
       ["slice:001", "slice:002", "slice:003", "slice:004"].map((name) => ({ name })),
     );
   });

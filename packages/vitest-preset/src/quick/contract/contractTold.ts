@@ -30,12 +30,13 @@ const entryWhy = (entry: EntryLoaded) => {
   return refused.length === 0 ? [] : [`can't write out ${refused.join(", ")}`];
 };
 
-export const contractTold = (
-  types: TypesWritten,
-  entry: EntryLoaded,
-  source: ShownWords,
-  used: readonly UsedSum[],
-): ContractText => {
+interface PackageLooked {
+  readonly types: TypesWritten;
+  readonly entry: EntryLoaded;
+  readonly source: ShownWords;
+  readonly used: readonly UsedSum[];
+}
+export const contractTold = ({ types, entry, source, used }: PackageLooked): ContractText => {
   const why = [
     ...(types.is === "refused" ? [`its types can't be written out: ${firstOf(types.said)}`] : []),
     ...entryWhy(entry),

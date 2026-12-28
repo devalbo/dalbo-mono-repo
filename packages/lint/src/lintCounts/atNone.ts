@@ -6,19 +6,19 @@ import { rulesNamed } from "./rulesNamed.ts";
  */
 export const AT_NONE = rulesNamed({
   eslint: `
-    default-param-last func-name-matching func-style id-denylist id-match logical-assignment-operators
+    default-param-last func-name-matching func-style id-denylist id-match logical-assignment-operators max-depth
     no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-multi-str no-new-func no-return-assign
     no-script-url no-unreachable-loop no-useless-call no-useless-computed-key object-shorthand operator-assignment prefer-arrow-callback
     prefer-const prefer-exponentiation-operator prefer-numeric-literals prefer-object-has-own
     prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread prefer-template yoda`,
   typescript: `
-    ban-tslint-comment class-literal-property-style consistent-type-exports no-empty-interface
+    array-type ban-tslint-comment class-literal-property-style consistent-type-exports no-empty-interface
     no-inferrable-types no-unnecessary-qualifier parameter-properties prefer-find prefer-for-of
     prefer-function-type prefer-readonly prefer-reduce-type-parameter prefer-regexp-exec prefer-return-this-type
     unified-signatures`,
   unicorn: `
     consistent-date-clone consistent-template-literal-escape error-message explicit-timer-delay no-abusive-eslint-disable
-    no-array-method-this-argument no-console-spaces no-useless-collection-argument no-zero-fractions
+    no-array-method-this-argument no-console-spaces no-useless-collection-argument no-zero-fractions numeric-separators-style
     prefer-bigint-literals prefer-class-fields prefer-classlist-toggle prefer-default-parameters
     prefer-dom-node-text-content prefer-global-this prefer-includes prefer-keyboard-event-key
     prefer-logical-operator-over-ternary prefer-modern-dom-apis prefer-negative-index prefer-object-from-entries
@@ -40,11 +40,11 @@ export const AT_NONE = rulesNamed({
     default extensions namespace no-absolute-path no-anonymous-default-export no-cycle no-empty-named-blocks no-mutable-exports no-named-as-default
     no-named-as-default-member no-named-default no-namespace no-self-import`,
   vitest: `
-    consistent-each-for consistent-test-filename max-nested-describe no-alias-methods no-commented-out-tests
+    consistent-each-for consistent-test-filename consistent-vitest-vi max-nested-describe no-alias-methods no-commented-out-tests
     no-disabled-tests no-duplicate-hooks no-focused-tests no-identical-title no-import-node-test
     no-interpolation-in-snapshots no-large-snapshots no-mocks-import no-restricted-matchers
     no-restricted-vi-methods no-test-prefixes no-test-return-statement no-unneeded-async-expect-function
-    prefer-called-exactly-once-with prefer-called-times prefer-each prefer-equality-matcher
+    prefer-called-exactly-once-with prefer-called-times prefer-called-with prefer-each prefer-equality-matcher
     prefer-expect-type-of prefer-import-in-mock prefer-importing-vitest-globals prefer-mock-promise-shorthand
     prefer-mock-return-shorthand prefer-snapshot-hint prefer-spy-on prefer-to-be prefer-to-be-object
     prefer-to-have-been-called-times prefer-todo require-awaited-expect-poll

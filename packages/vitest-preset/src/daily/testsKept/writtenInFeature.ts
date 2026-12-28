@@ -1,21 +1,13 @@
 import { z } from "zod";
+import { tagNameSchema } from "#src/tags/inFeature.ts";
 import { typeByFolder } from "#src/tags/places.ts";
-import {
-  type GherkinNode,
-  type GherkinScenario,
-  type ParseGherkin,
-  writtenTagSchema,
-} from "#src/tags/tags.contract.ts";
+import type { GherkinNode, GherkinScenario, ParseGherkin } from "#src/tags/tags.contract.ts";
 import { levelOf, type WrittenTag } from "./level.ts";
 import { type KeptTest, testNameSchema, type TestsWritten } from "./testsKept.contract.ts";
 
 /** The scenarios written in a feature, a row of an Outline's Examples each (slice-047f, Design 3). */
 
-const tagSchema = z
-  .string()
-  .transform((name) => name.replace(/^@/u, ""))
-  .pipe(writtenTagSchema);
-const tagsOf = (node: GherkinNode) => node.tags.map(({ name }) => tagSchema.parse(name));
+const tagsOf = (node: GherkinNode) => node.tags.map(({ name }) => tagNameSchema.parse(name));
 const namedSchema = z.object({ name: testNameSchema });
 const nameOf = (node: GherkinNode) => namedSchema.parse(node).name;
 const tableSchema = z.object({ tableBody: z.array(z.object({})) });

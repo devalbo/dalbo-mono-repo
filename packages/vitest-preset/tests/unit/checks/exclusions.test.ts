@@ -1,9 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
+import type { z } from "zod";
 import { APPROVALS_FILE, EXCLUSIONS_USAGE, exclusionsRun } from "#src/checks/exclusions.ts";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
+import type { packageManifestSchema } from "#src/preset.ts";
+import type { fileTextSchema } from "#src/quick/quick.contract.ts";
 
 /** coverage-exclusions-approved, over every package and the whole list at once (src/checks/exclusions.ts). */
 
@@ -16,15 +18,20 @@ const ROW = {
 const BRANDS = "packages/brands/package.json";
 const ONE_LEFT_OUT = { of: "left-out", in: "packages/dalbo/src/spawn.ts", many: 1 };
 
-/** What's written over a repo's files: a text as it is, or what's in its JSON. */
-const overSchema = z.partialRecord(z.enum([BRANDS, APPROVALS_FILE]), z.unknown());
+type Row = Readonly<typeof ROW>;
+type LeftOut = NonNullable<z.input<typeof packageManifestSchema>["coverageExclusions"]>;
+/** What's written over a repo's files: a text as it is, or a list with a row that isn't whole. */
+type Over = Readonly<
+  Partial<
+    Record<
+      typeof BRANDS | typeof APPROVALS_FILE,
+      z.input<typeof fileTextSchema> | { readonly approved: readonly Partial<Row>[] }
+    >
+  >
+>;
 
 /** A repo of two packages, `dalbo` leaving `leftOut` out, with those files, its list `rows`, and `more` written over it. */
-const repoWith = (
-  leftOut: readonly unknown[],
-  rows: readonly unknown[],
-  more: z.input<typeof overSchema> = {},
-) => {
+const repoWith = (leftOut: Readonly<LeftOut>, rows: readonly Row[], more: Over = {}) => {
   const root = tempFolder("exclusions-");
   const files = {
     [BRANDS]: { name: "dalbo-brands", coverageMinimum: 100 },

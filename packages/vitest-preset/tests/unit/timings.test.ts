@@ -14,9 +14,9 @@ import { tempFolder } from "../../src/inTests/tempFolders.ts";
 /** The measuring helper (src/timings.ts; slice-022a, Designs 1 and 4). */
 
 /** A clock that moves by the steps it's given, one a call. */
-const clockOf = (...readings: ReadonlyArray<Timing["ms"]>) => {
-  let at = 0;
-  return () => readings[at++] ?? 0;
+const clockOf = (...readings: readonly Timing["ms"][]) => {
+  const left = readings.values();
+  return () => left.next().value ?? 0;
 };
 
 describe("the stopwatch", () => {
@@ -74,7 +74,9 @@ describe("the stopwatch, by its clock and its steps' names", () => {
 
   it("refuses a step with no name", async () => {
     // Act, Assert
-    await expect(stopwatch().step("", () => Promise.resolve())).rejects.toThrow();
+    await expect(stopwatch().step("", () => Promise.resolve())).rejects.toThrow(
+      "expected string to have >=1 characters",
+    );
   });
 });
 

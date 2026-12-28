@@ -8,7 +8,7 @@ import {
   listingLines,
   loadedSaid,
 } from "#src/daily/testsListed.ts";
-import { listTests } from "./listTests.ts";
+import { listTests } from "./kept/listTests.ts";
 
 /**
  * `pnpm tests:list` (slice-031e): every test of every kind, none of them run.

@@ -45,7 +45,7 @@ export const askedOf = (
 
 /** A collected test, and its file, as far as this looks. */
 type Collected = DeepReadonly<
-  Pick<TestCase, "fullName" | "tags"> & { options: Pick<TestCase["options"], "mode"> }
+  Pick<TestCase, "fullName" | "tags"> & { readonly options: Pick<TestCase["options"], "mode"> }
 >;
 export interface FileCollected {
   readonly relativeModuleId: TestModule["relativeModuleId"];
@@ -70,12 +70,18 @@ const skippedByIn = ({ project }: FileCollected): ReadonlySet<TestTag> =>
       .map(({ name }) => testTagSchema.parse(name)),
   );
 
+interface WithFilters {
+  readonly config: Filters;
+}
 /** What Vitest calls of a reporter, as far as this one hears it. */
 interface OfRun {
-  readonly onInit: (vitest: { readonly config: Filters }) => void;
+  readonly onInit: (vitest: WithFilters) => void;
   readonly onTestRunStart: (files: readonly FileAsked[]) => void;
   readonly onTestRunEnd: (files: Iterable<FileCollected>) => void;
 }
+
+/** What Vitest told last: a watched run is told of again before its next. */
+const toldFirst = (filters: Filters, asked: RunAsked) => ({ filters, asked });
 
 /** An `only` gives the rest of its file the mode `skip` too, and nothing tells them apart; it fails by its own name. */
 const HEADING =
@@ -83,18 +89,18 @@ const HEADING =
 
 /** Says each such test at a run's end, and has the run fail: `refuse` is told the lines. */
 export const refusingWrittenOff = (refuse: RefuseRun): OfRun => {
-  let filters: Filters = {};
-  let asked: RunAsked = "every-test";
+  const told = toldFirst({}, "every-test");
   return {
     onInit: ({ config }) => {
-      filters = config;
+      told.filters = config;
     },
     onTestRunStart: (files) => {
-      asked = askedOf(filters, files);
+      told.asked = askedOf(told.filters, files);
     },
     onTestRunEnd: (files) => {
-      const lines = [...files].flatMap((file) =>
-        writtenOffRefused(asked, writtenOffIn(file), skippedByIn(file)),
+      const all = [...files];
+      const lines = all.flatMap((file) =>
+        writtenOffRefused(told.asked, writtenOffIn(file), skippedByIn(file)),
       );
       if (lines.length > 0) refuse(shownWords([HEADING, ...lines, ""].join("\n")));
     },

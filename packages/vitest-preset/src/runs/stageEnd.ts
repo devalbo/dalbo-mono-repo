@@ -1,3 +1,4 @@
+import { defaultBranded, freeText } from "dalbo-brands";
 import { z } from "zod";
 import type { FileText } from "#src/quick/quick.contract.ts";
 import { checkTaskSchema, type StageEnd } from "./stages.contract.ts";
@@ -12,12 +13,16 @@ import { checkTaskSchema, type StageEnd } from "./stages.contract.ts";
 const reportSchema = z.object({
   /** `aborted` is moon's word for having stopped at the first failure. */
   status: z.enum(["completed", "aborted"]),
-  actions: z.array(z.object({ label: z.string(), status: z.string() })),
+  actions: z.array(
+    z.object({
+      label: freeText("an action, as moon names it: `RunTask(dalbo:lint)`"),
+      status: freeText("how it ended, in moon's word"),
+    }),
+  ),
 });
-const PASSED = new Set(["passed", "cached", "cached-from-remote", "skipped"]);
-const taskSchema = z
-  .string()
-  .regex(/^RunTask\(.+\)$/u)
+const passedSchema = z.enum(["passed", "cached", "cached-from-remote", "skipped"]);
+const taskSchema = defaultBranded("RunTaskLabel", z.string().regex(/^RunTask\(.+\)$/u))
+  .schema()
   .transform((label) => label.slice("RunTask(".length, -1))
   .pipe(checkTaskSchema);
 const failedSchema = z.tuple([checkTaskSchema], checkTaskSchema);
@@ -45,7 +50,7 @@ export const stageEndOf = (ran: StageRan): StageEnd => {
   if (report === null) return { is: "failed-unread" };
   const tasks = failedSchema.safeParse(
     report.actions
-      .filter(({ status }) => !PASSED.has(status))
+      .filter(({ status }) => !passedSchema.safeParse(status).success)
       .flatMap(({ label }) => taskSchema.safeParse(label).data ?? []),
   );
   if (tasks.success)

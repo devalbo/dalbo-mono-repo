@@ -1,5 +1,6 @@
 import type { Inferred } from "dalbo-brands";
 import { counted } from "dalbo-brands";
+import type { RunnerTestCase } from "vitest";
 import { z } from "zod";
 
 /**
@@ -12,8 +13,7 @@ const limitSchema = counted("a test's time limit, in milliseconds", z.number().n
 export const PROGRAM_LIMIT_MS: Inferred<typeof limitSchema> = 60_000;
 
 /** A running test, as far as this looks: 0 is no limit at all. */
-export interface Running {
-  readonly fullTestName: unknown;
+export interface Running extends Pick<RunnerTestCase, "fullTestName"> {
   readonly timeout: Inferred<typeof limitSchema>;
 }
 
@@ -24,12 +24,12 @@ export const LONGEST_LIMIT_MS: Inferred<typeof limitSchema> = 120_000;
 export const refuseOver = ({ fullTestName, timeout }: Running): void => {
   if (timeout > LONGEST_LIMIT_MS)
     throw new Error(
-      `"${String(fullTestName)}" has a limit of ${timeout} ms, and the most is ${LONGEST_LIMIT_MS}: cut it into smaller tests, or make it quicker (slice-031h2)`,
+      `"${fullTestName}" has a limit of ${timeout} ms, and the most is ${LONGEST_LIMIT_MS}: cut it into smaller tests, or make it quicker (slice-031h2)`,
     );
 };
 
 /** Each way `node:child_process` starts a program. */
-export const STARTS = [
+const startsSchema = z.enum([
   "exec",
   "execFile",
   "execFileSync",
@@ -37,7 +37,8 @@ export const STARTS = [
   "fork",
   "spawn",
   "spawnSync",
-] as const;
+]);
+export const STARTS: readonly Inferred<typeof startsSchema>[] = startsSchema.options;
 
 /** `start`, refused inside a test whose limit is too low. Outside a test, as in a hook or a file's top, it's as it was. */
 export const heldToLimit = <Start extends (...args: readonly never[]) => unknown>(
@@ -49,7 +50,7 @@ export const heldToLimit = <Start extends (...args: readonly never[]) => unknown
       const test = running();
       if (test !== undefined && test.timeout > 0 && test.timeout < PROGRAM_LIMIT_MS)
         throw new Error(
-          `"${String(test.fullTestName)}" starts a program, so it needs a limit of ${PROGRAM_LIMIT_MS} ms or more, and has ${test.timeout} (slice-031h)`,
+          `"${test.fullTestName}" starts a program, so it needs a limit of ${PROGRAM_LIMIT_MS} ms or more, and has ${test.timeout} (slice-031h)`,
         );
       return Reflect.apply(target, self, args);
     },

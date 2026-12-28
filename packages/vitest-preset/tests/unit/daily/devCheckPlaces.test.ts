@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { freeText } from "dalbo-brands";
 import { z } from "zod";
 import type { DevCheckFiles } from "#src/daily/devCheckFiles.ts";
-import { changed, OURS, saidOf } from "./asked.ts";
+import { changed, OURS, ourText, saidOf } from "./asked.ts";
 
 /** DEVCHECK-05 (slice-038a): a package that loses a check, by its tag or its task, or gains one, is found by both names. */
 
@@ -10,16 +11,26 @@ const FACTS = "packages/facts/moon.yml";
 const without = (gone: typeof DALBO | typeof FACTS | "dev-checks.json"): DevCheckFiles =>
   Object.fromEntries(Object.entries(OURS).filter(([file]) => file !== gone));
 
-const keptSchema = z.record(z.string(), z.array(z.string()));
-const keptIn = (files: DevCheckFiles) =>
-  keptSchema.parse(JSON.parse(files["dev-checks.json"] ?? ""));
+const keptSchema = z.record(
+  freeText("a check's name, right or not"),
+  z.array(freeText("where it runs, by a package's name")),
+);
+type Kept = Readonly<z.input<typeof keptSchema>>;
+const KEPT: Kept = keptSchema.parse(JSON.parse(ourText("dev-checks.json")));
 /** Our files, with dev-checks.json written anew. */
-const kept = (
-  anew: (was: ReturnType<typeof keptIn>) => ReturnType<typeof keptIn>,
-): DevCheckFiles => ({
+const kept = (anew: Kept): DevCheckFiles => ({
   ...OURS,
-  "dev-checks.json": JSON.stringify(anew(keptIn(OURS))),
+  "dev-checks.json": JSON.stringify(anew),
 });
+
+/** What a file says, or that it's refused: either is a check not lost unseen. */
+const saidOrRefused = (files: DevCheckFiles) => {
+  try {
+    return saidOf(files);
+  } catch {
+    return ["refused"];
+  }
+};
 
 /** What every package tagged `library` or `tool` is given. */
 const GIVEN = ["coverage", "lint", "quick-unit", "typecheck"];
@@ -54,7 +65,7 @@ describe("where each check runs", () => {
 
   it("has lost one a package excludes", () => {
     // Arrange
-    const text = `${OURS[FACTS] ?? ""}workspace:\n  inheritedTasks:\n    exclude: ["lint"]\n`;
+    const text = `${ourText(FACTS)}workspace:\n  inheritedTasks:\n    exclude: ["lint"]\n`;
 
     // Act, Assert
     expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere lint facts gone"]);
@@ -62,7 +73,7 @@ describe("where each check runs", () => {
 
   it("has lost those a package no longer includes", () => {
     // Arrange
-    const text = `${OURS[FACTS] ?? ""}workspace:\n  inheritedTasks:\n    include: ["lint"]\n`;
+    const text = `${ourText(FACTS)}workspace:\n  inheritedTasks:\n    include: ["lint"]\n`;
 
     // Act, Assert
     expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(
@@ -81,7 +92,7 @@ describe("where each check runs, by its file", () => {
     ]);
 
     // Arrange
-    const text = `${OURS[FACTS] ?? ""}tasks:\n  test-tags:\n    command: "vitest"\n`;
+    const text = `${ourText(FACTS)}tasks:\n  test-tags:\n    command: "vitest"\n`;
 
     // Act, Assert
     expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere test-tags facts new"]);
@@ -108,7 +119,7 @@ describe("where each check runs, by its file", () => {
 describe("where each check runs, held to dev-checks.json", () => {
   it("is held to dev-checks.json, whichever of the two was changed", () => {
     // Arrange
-    const files = kept((was) => ({ ...was, "test-tags": ["dalbo", "facts"] }));
+    const files = kept({ ...KEPT, "test-tags": ["dalbo", "facts"] });
 
     // Act, Assert
     expect(saidOf(files)).toEqual(["runs-elsewhere test-tags facts gone"]);
@@ -125,8 +136,10 @@ describe("where each check runs, held to dev-checks.json", () => {
 
   it("is refused where dev-checks.json is gone, or names what isn't a check", () => {
     // Act, Assert
-    expect(() => saidOf(without("dev-checks.json"))).toThrow();
-    expect(() => saidOf(kept((was) => ({ ...was, planted: ["dalbo"] })))).toThrow();
+    expect(() => saidOf(without("dev-checks.json"))).toThrow("dev-checks.json isn't there");
+    expect(() => saidOf(kept({ ...KEPT, planted: ["dalbo"] }))).toThrow(
+      /^dev-checks\.json: .*planted/su,
+    );
   });
 });
 
@@ -134,7 +147,7 @@ describe("a check that runs in no package", () => {
   // The file written again after a tag is lost agrees with moon's files, and would hide it (cl-rp1/422#1).
   it("is said, though dev-checks.json has been written again without it", () => {
     // Arrange
-    const { property: _gone, ...rest } = keptIn(OURS);
+    const { property: _gone, ...rest } = KEPT;
     const files = changed(DALBO, 'tags: ["tool", "property"]', 'tags: ["tool"]');
 
     // Act, Assert
@@ -170,16 +183,10 @@ describe("a moon file written another way", () => {
     const files = changed(DALBO, 'tags: ["tool", "property"]', tags);
 
     // Act
-    const said = (() => {
-      try {
-        return saidOf(files);
-      } catch {
-        return "refused";
-      }
-    })();
+    const said = saidOrRefused(files);
 
     // Assert
-    expect(["refused", right]).toContainEqual(said);
+    expect([["refused"], right]).toContainEqual(said);
   });
 });
 
@@ -200,27 +207,12 @@ describe("a package that loses a check in a form of moon's that's seldom written
     ["noop in a list", 'tasks:\n  lint:\n    command: ["noop"]\n'],
   ])("has it said, or the file refused: %s", (_name, more) => {
     // Act
-    const said = (() => {
-      try {
-        return saidOf({ ...OURS, [BRANDS]: `${OURS[BRANDS] ?? ""}${more}` });
-      } catch {
-        return ["refused"];
-      }
-    })();
+    const said = saidOrRefused({ ...OURS, [BRANDS]: `${ourText(BRANDS)}${more}` });
 
     // Assert
     expect(["refused", "runs-elsewhere lint brands gone"]).toContain(said[0]);
   });
 });
-
-/** What a file says, or that it's refused: either is a check not lost unseen. */
-const saidOrRefused = (files: DevCheckFiles) => {
-  try {
-    return saidOf(files);
-  } catch {
-    return ["refused"];
-  }
-};
 
 // moon has `exclusions`, which the root hasn't, in no package after any of these, does nothing for it, and passes (cl-rp1/443#1, cl-rv1/442#1).
 describe("a task every package is given, turned to nothing where it's shared", () => {
@@ -247,7 +239,7 @@ describe("a task every package is given, turned to nothing where it's shared", (
       '  lint:\n    command: "oxlint"\n',
       '  lint:\n    command: "noop"\n',
     );
-    const own = `${OURS[FACTS] ?? ""}tasks:\n  lint:\n    command: "oxlint"\n`;
+    const own = `${ourText(FACTS)}tasks:\n  lint:\n    command: "oxlint"\n`;
 
     // Act
     const said = saidOf({ ...files, [FACTS]: own });
@@ -259,7 +251,7 @@ describe("a task every package is given, turned to nothing where it's shared", (
 
   it("is gone from one package alone, its own made noop with words after it", () => {
     // Arrange
-    const own = `${OURS[FACTS] ?? ""}tasks:\n  lint:\n    command: "noop now"\n`;
+    const own = `${ourText(FACTS)}tasks:\n  lint:\n    command: "noop now"\n`;
 
     // Act, Assert
     expect(saidOf({ ...OURS, [FACTS]: own })).toEqual(["runs-elsewhere lint facts gone"]);

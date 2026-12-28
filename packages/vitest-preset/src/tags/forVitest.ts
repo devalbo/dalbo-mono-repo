@@ -1,8 +1,10 @@
-import { z } from "zod";
-import type { Tagged } from "./tags.contract.ts";
+import { freeText } from "dalbo-brands";
+import type { z } from "zod";
 import {
   TAG_GROUPS,
+  type Tagged,
   type TagsForVitest,
+  tagGroupSchema,
   type TestRun,
   testRunSchema,
   writtenTagSchema,
@@ -16,11 +18,11 @@ type WrittenTag = Tagged["tags"][number]["tag"];
 const VITEST_CANT_NAME = /[\s!()*|&]|^(?:and|or|not)$/iu;
 
 /** Every tag of the groups whose values are few and known: listed whether written or not, or a filter naming one stops. */
-const CLOSED: readonly WrittenTag[] = (
-  ["test-type", "test-phase", "flaky", "store-setup"] as const
-).flatMap((group) =>
-  TAG_GROUPS[group].options.map((value) => writtenTagSchema.parse(`${group}:${value}`)),
-);
+const CLOSED: readonly WrittenTag[] = tagGroupSchema
+  .extract(["test-type", "test-phase", "flaky", "store-setup"])
+  .options.flatMap((group) =>
+    TAG_GROUPS[group].options.map((value) => writtenTagSchema.parse(`${group}:${value}`)),
+  );
 
 const stopped = (tag: WrittenTag, run: TestRun): boolean =>
   tag.startsWith("blocked-by:") ||
@@ -37,12 +39,13 @@ export const tagsForVitest: TagsForVitest = (files, run) => {
     .map((name) => (stopped(name, run) ? { name, skip: true } : { name }));
 };
 
-const rawSchema = z.string();
+const rawSchema = freeText("what DALBO_TEST_RUN is set to, by whoever runs the tests");
 /** Which run this is, by `DALBO_TEST_RUN`: a check where it isn't set; any other word stops the run. */
 export const testRunOf = (
-  raw: z.input<typeof rawSchema> = process.env["DALBO_TEST_RUN"] ?? "",
+  raw: z.input<typeof rawSchema> = process.env.DALBO_TEST_RUN ?? "",
 ): TestRun => {
   const run = testRunSchema.safeParse(raw === "" ? "check" : raw);
   if (run.success) return run.data;
+  // A word nobody knows would run other tests than were asked for.
   throw new Error(`DALBO_TEST_RUN is one of ${testRunSchema.options.join(", ")}, not ${raw}`);
 };

@@ -83,7 +83,7 @@ tasks:
         "/packages/vitest-preset/bin/testsList.ts",
         # And `pnpm tests:kept`, which lists as it does (slice-047f).
         "/packages/vitest-preset/bin/testsKept.ts",
-        "/packages/vitest-preset/bin/listTests.ts",
+        "/packages/vitest-preset/bin/kept/*.ts",
         "/packages/vitest-preset/bin/ran.ts",
         # What ends a program a test started, once its suite is gone (slice-031h2).
         "/packages/vitest-preset/bin/endsLeft.ts",
