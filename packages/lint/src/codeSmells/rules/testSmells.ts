@@ -1,6 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/testSmells.ts at 7ce6e0de0. */
 import { defineRule } from "@oxlint/plugins";
 import type { Context, ESTree } from "@oxlint/plugins";
+import type { Name } from "#src/plugins/syntax.ts";
 import { partOfLinted } from "./smells.ts";
 
 /**
@@ -45,10 +46,10 @@ const aaaCrowdedRule = defineRule({
 });
 
 /** The names a test is declared by. */
-const TEST_NAMES: ReadonlySet<unknown> = new Set<unknown>(["it", "test"]);
+const TEST_NAMES: ReadonlySet<Name> = new Set<Name>(["it", "test"]);
 
 /** What may follow a test's name and still declare a test: `it.only`, `test.skip.each(…)`. */
-const MODIFIERS: ReadonlySet<unknown> = new Set<unknown>([
+const MODIFIERS: ReadonlySet<Name> = new Set<Name>([
   "only",
   "skip",
   "each",

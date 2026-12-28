@@ -1,4 +1,3 @@
-import type { DeepReadonly } from "dalbo-brands";
 import { fileTextSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
@@ -10,7 +9,7 @@ import { printed, warned } from "#tests/helpers/lintOutput.ts";
 const PARAMS = "eslint(max-params)";
 const RULES = DAILY_RULES.length;
 const oxlintPackage = fileTextSchema.parse('{ "name": "oxlint", "version": "1.98.0" }');
-const counted = (...said: readonly DeepReadonly<ReturnType<typeof warned>>[]) =>
+const counted = (...said: readonly ReturnType<typeof warned>[]) =>
   lintCountsOf({ oxlintPackage, report: printed(said, 3, RULES) });
 
 describe("the day's lint counts", () => {
@@ -75,10 +74,8 @@ describe("the day's lint counts, by folder and in order", () => {
       "react/exhaustive-deps",
       "vitest/max-expects",
     ]);
-    expect(Object.keys(Object.values(design)[1] ?? {})).toStrictEqual([
-      "facts/src/B",
-      "facts/src/b",
-    ]);
+    const [, params] = Object.values(design).map((folders) => Object.keys(folders));
+    expect(params).toStrictEqual(["facts/src/B", "facts/src/b"]);
   });
 });
 

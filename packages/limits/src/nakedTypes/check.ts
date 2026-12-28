@@ -9,7 +9,7 @@ import type { NakedReport, NakedRow, NakedType } from "./naked.contract.ts";
  */
 
 type Counted = "file" | "naked type" | "refusal";
-const manyOf = ({ length }: readonly unknown[], one: Counted) =>
+const manyOf = ({ length }: Pick<readonly Counted[], "length">, one: Counted) =>
   `${String(length)} ${one}${length === 1 ? "" : "s"}`;
 const placeOf = ({ line, column }: NakedType) => `${String(line)}:${String(column)}`;
 

@@ -1,5 +1,5 @@
-import { nonEmptyFreeText } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { nonEmptyFreeText, shownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
 import type { commitSchema } from "dalbo-facts";
 import { overridesSchema, readJson, repoPathSchema } from "dalbo-limits";
 import type { FileText, RepoPath } from "dalbo-limits";
@@ -57,19 +57,24 @@ export const changesCounts = ({ changed }: Landed): boolean =>
 const PACKAGES = /^packages\/[^/]+\/package\.json$/u;
 
 const oxlintSchema = z
-  .object({ devDependencies: z.object({ oxlint: z.unknown() }) })
+  .object({ devDependencies: z.object({ oxlint: z.json().optional() }) })
   .transform(({ devDependencies }) => devDependencies.oxlint);
 /** A package's own two limits that the caps go by, each null where it has none. */
 const capsSchema = z
   .object({ limits: overridesSchema.default({}) })
   .transform(({ limits }) => [limits.fileLines?.most ?? null, limits.functionLines?.most ?? null]);
 
+/** What's compared of a manifest. */
+interface PartOf {
+  readonly manifest: RepoPath;
+  readonly schema: z.ZodType;
+}
+
 /** Whether what `schema` reads of a manifest isn't as it was; one that isn't there, or can't be read, is as one with nothing in it. */
 const changedIn = (
   { commit, before }: Followed,
   textAt: TextAt,
-  manifest: RepoPath,
-  schema: z.ZodType,
+  { manifest, schema }: PartOf,
 ): boolean => {
   const [was, is] = [before, commit].map((at) => {
     const read = readJson((path) => textAt(at, path), manifest, schema);
@@ -82,35 +87,42 @@ const changedIn = (
 const changedManifests = (landed: Followed, textAt: TextAt): boolean =>
   landed.changed.some(
     (path) =>
-      (path === MANIFEST && changedIn(landed, textAt, path, oxlintSchema)) ||
-      (PACKAGES.test(path) && changedIn(landed, textAt, path, capsSchema)),
+      (path === MANIFEST && changedIn(landed, textAt, { manifest: path, schema: oxlintSchema })) ||
+      (PACKAGES.test(path) && changedIn(landed, textAt, { manifest: path, schema: capsSchema })),
   );
 
 /** The packages whose code it changed, the rules and their tests apart. */
-const packagesChanged = ({ changed }: Landed): ReadonlySet<unknown> =>
+const packagesChanged = ({ changed }: Landed): ReadonlySet<ShownWords> =>
   new Set(
     changed
       .filter((path) => CODE.test(path) && !DECIDES.test(path) && !WITH_RULES.test(path))
-      .map((path) => /^packages\/[^/]+/u.exec(path)?.[0] ?? "."),
+      .map((path) => shownWords(/^packages\/[^/]+/u.exec(path)?.[0] ?? ".")),
   );
+
+/** The list before a land, and each row that rose or fell in it. */
+interface Changed {
+  readonly was: CodeSmellsList;
+  readonly moved: readonly SmellRow[];
+}
 
 const kindOf = (
   landed: Followed,
   textAt: TextAt,
-  was: CodeSmellsList,
-  moved: readonly SmellRow[],
+  { was, moved }: Changed,
 ): Exclude<Landing["kind"], "unreadable"> => {
   if (!landed.changed.some((path) => DECIDES.test(path)) && !changedManifests(landed, textAt))
     return "code";
   const held = new Set(was.rows.map(({ smell }) => smell));
   const packages = packagesChanged(landed);
-  return moved.some(({ smell, package: folder }) => held.has(smell) && packages.has(folder))
+  return moved.some(
+    ({ smell, package: folder }) => held.has(smell) && packages.has(shownWords(folder)),
+  )
     ? "mixed"
     : "classification";
 };
 
 const whySchema = nonEmptyFreeText("why its list couldn't be read");
-const unreadable = (commit: Commit, why: unknown): Read => ({
+const unreadable = (commit: Commit, why: ShownWords): Read => ({
   landing: { commit, kind: "unreadable", why: whySchema.parse(why) },
   raised: [],
 });
@@ -125,17 +137,14 @@ export const landingRead = (landed: Landed, textAt: TextAt): Read | null => {
   const was = readJson((path) => textAt(before, path), LIST_FILE, codeSmellsListSchema);
   const is = readJson((path) => textAt(commit, path), LIST_FILE, codeSmellsListSchema);
   if (is.kind === "unusable") return unreadable(commit, is.why);
-  if (was.kind === "unusable") return unreadable(commit, `the one before it: ${was.why}`);
+  if (was.kind === "unusable")
+    return unreadable(commit, shownWords(`the one before it: ${was.why}`));
   const { rose, fell } = movedRows(was.value.rows, is.value.rows);
+  const moved = [...rose, ...fell].map(({ row }) => row);
   return {
     landing: landingSmellsSchema.parse({
       commit,
-      kind: kindOf(
-        { ...landed, before },
-        textAt,
-        was.value,
-        [...rose, ...fell].map(({ row }) => row),
-      ),
+      kind: kindOf({ ...landed, before }, textAt, { was: was.value, moved }),
       added: sum(rose),
       removed: sum(fell),
     }),

@@ -12,6 +12,7 @@ import type {
 } from "./codeSmells.contract.ts";
 import {
   type ListKept,
+  type ListMoved,
   pastLines,
   rowsMoved,
   rowsOf,
@@ -107,5 +108,5 @@ export const listRaised = (
 };
 
 /** Each row that rose from `was` to `is`, and each that fell, one that's gone as it was. */
-export const movedRows = (was: readonly SmellRow[], is: readonly SmellRow[]) =>
+export const movedRows = (was: readonly SmellRow[], is: readonly SmellRow[]): ListMoved<SmellRow> =>
   rowsMoved(SMELLS, was, is);

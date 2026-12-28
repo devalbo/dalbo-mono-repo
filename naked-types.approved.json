@@ -157,8 +157,6 @@
     "packages/facts/src/stores/lockWait.ts": 1,
     "packages/facts/src/stores/store.ts": 2,
     "packages/facts/src/stores/storeWriteError.ts": 1,
-    "packages/limits/tests/unit/nakedTypes/asked.ts": 9,
-    "packages/limits/tests/unit/nakedTypes/linted.ts": 2,
     "packages/store-evolu/src/evoluWriter.ts": 2,
     "packages/store-evolu/src/node/evoluNode.ts": 2,
     "packages/store-evolu/src/node/evoluRelay.ts": 1,

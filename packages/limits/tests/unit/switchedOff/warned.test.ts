@@ -18,7 +18,7 @@ describe("a rule in the repo's lint", () => {
     expect(status, said).toBe(0);
   });
 
-  it.each(["error", "warn"] as const)("fails its file at %s", (level) => {
+  it.each<"error" | "warn">(["error", "warn"])("fails its file at %s", (level) => {
     // Act
     const { status, said } = linted({ "a.ts": FAULT }, level);
 

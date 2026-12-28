@@ -1,6 +1,6 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/namingPlugin.ts at 7ce6e0de0. */
 import { definePlugin, defineRule } from "@oxlint/plugins";
-import type { ESTree } from "@oxlint/plugins";
+import type { Context, ESTree } from "@oxlint/plugins";
 import type { Name } from "./syntax.ts";
 
 /**
@@ -66,43 +66,54 @@ const capitalisedFunctionOf = (
   return node.id === null ? undefined : namedIfCapitalised(node.id, node);
 };
 
-/** The name a JSX element is opened by, when it's a plain identifier. */
-const renderedName = (node: ESTree.JSXOpeningElement): Name | undefined =>
-  node.name.type === "JSXIdentifier" ? node.name.name : undefined;
+/** The name a JSX element is opened by, when it's a plain identifier; none for another. */
+const renderedName = ({ name }: ESTree.JSXOpeningElement): readonly Name[] =>
+  name.type === "JSXIdentifier" ? [name.name] : [];
+
+/** What a file has of JSX: each piece of it, and each name it's rendered by. */
+interface JsxSeen {
+  readonly jsx: ReadonlySet<ESTree.Node>;
+  readonly rendered: ReadonlySet<Name>;
+}
+
+const isComponentIn = (
+  { filename, sourceCode }: Context,
+  { jsx, rendered }: JsxSeen,
+  { name, body, returns }: NamedFunction,
+): boolean =>
+  filename.endsWith(".tsx") &&
+  (rendered.has(name) ||
+    [...jsx].some((each) => isWithin(body, each)) ||
+    (returns !== null && JSX_RETURN.test(sourceCode.getText(returns))));
 
 const noCapitalisedFunction = defineRule({
   create: (context) => {
     const found = new Set<NamedFunction>();
     const jsx = new Set<ESTree.Node>();
     const rendered = new Set<Name>();
-    const keepJsx = (node: ESTree.Node): void => {
-      jsx.add(node);
-    };
+    const keepJsx = (node: ESTree.Node): void => void jsx.add(node);
     const keep = (node: ESTree.Function | ESTree.VariableDeclarator): void => {
       const named = capitalisedFunctionOf(node);
       if (named !== undefined) {
         found.add(named);
       }
     };
-    const returnsJsx = (returns: ESTree.Node | null): boolean =>
-      returns !== null && JSX_RETURN.test(context.sourceCode.getText(returns));
-    const isComponent = ({ name, body, returns }: NamedFunction): boolean =>
-      context.filename.endsWith(".tsx") &&
-      (rendered.has(name) || [...jsx].some((each) => isWithin(body, each)) || returnsJsx(returns));
+
     return {
       FunctionDeclaration: keep,
       VariableDeclarator: keep,
       JSXElement: keepJsx,
       JSXFragment: keepJsx,
       JSXOpeningElement: (node) => {
-        const name = renderedName(node);
-        if (name !== undefined) {
+        for (const name of renderedName(node)) {
           rendered.add(name);
         }
       },
       "Program:exit": () => {
-        for (const named of [...found].filter((each) => !isComponent(each))) {
-          context.report({ node: named.at, message: MESSAGE });
+        for (const named of found) {
+          if (!isComponentIn(context, { jsx, rendered }, named)) {
+            context.report({ node: named.at, message: MESSAGE });
+          }
         }
       },
     };
