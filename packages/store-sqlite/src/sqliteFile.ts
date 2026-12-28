@@ -62,7 +62,9 @@ const followed = (path: FilePath): FilePath => {
 /**
  * Throws `StoreUnwritableError`, SQLite not started, unless the file, its `-wal` and its `-shm` can be
  * written, or aren't there: SQLite takes the last two away as the last command closes. With either
- * gone it has to make one, so the folder is asked too.
+ * gone it has to make one, so the folder is asked too. Asked before, since SQLite writes beside a file
+ * even to read it: opened read only, it left a `-shm` read only too, and every command after crashed,
+ * the file made writable again or not.
  */
 export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode): void => {
   if (file === ":memory:") return;

@@ -3,7 +3,7 @@ import type { Migration } from "dalbo-store-interface";
 import type { ReadMigrationsTimed } from "#src/given.ts";
 import type { SqliteFile } from "#src/sqliteStore.ts";
 import { listIn, listOfCopy, urlOf } from "./listIn.ts";
-import { isFilled, stamp } from "./stamped.ts";
+import { isFilled, stamp, unmoved } from "./stamped.ts";
 import { retried } from "./tried.ts";
 
 /** A store's migrations, from its own list, read while changing nothing in its folder (slice-003a2c, Design 1; implementation, choice 1). */
@@ -20,9 +20,9 @@ const tryList = (file: SqliteFile): readonly Migration[] | null => {
   if (walled && stamp(filePathSchema.parse(`${file}-shm`)) !== null) {
     return listIn(urlOf(path, "?mode=ro&readonly_shm=1"));
   }
-  const before = `${String(stamp(path))}|${String(stamp(wal))}`;
-  const list = walled ? listOfCopy(file) : listIn(urlOf(path, "?immutable=1"));
-  return before === `${String(stamp(path))}|${String(stamp(wal))}` ? list : null;
+  return unmoved([path, wal], () =>
+    walled ? listOfCopy(file) : listIn(urlOf(path, "?immutable=1")),
+  );
 };
 
 /** A store's own list of migrations, changing nothing in its folder (choice 1). */

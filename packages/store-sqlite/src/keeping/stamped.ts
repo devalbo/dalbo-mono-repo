@@ -17,6 +17,13 @@ export const stamp = (path: FilePath): FileStamp | null => {
   }
 };
 
+/** What `read` gives, or null where any of the files was moved, changed, made or taken away as it read. */
+export const unmoved = <Read>(files: readonly FilePath[], read: () => Read): Read | null => {
+  const before = files.map(stamp);
+  const gave = read();
+  return files.every((file, at) => stamp(file) === before[at]) ? gave : null;
+};
+
 /** Whether the file has something in it: one that's absent has nothing. */
 export const isFilled = (path: FilePath): boolean => {
   try {
