@@ -2,7 +2,6 @@ import { globSync, readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, join } from "node:path";
 import {
-  COLLECTIONS_TO_CLEAR,
   type FolderPath,
   folderPathSchema,
   limitOverrides,
@@ -11,14 +10,14 @@ import {
   PACKAGE_RULES,
   packageFolderSchema,
   type PackageLimits,
-  PARAMETERS_TO_CLEAR,
   READONLY_COLLECTIONS,
   READONLY_PARAMETERS,
+  SECTIONS_TO_CLEAR,
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
 import { AT_NONE_OVERRIDES, AT_NONE_PLUGINS } from "./packages/lint/src/lintCounts/dailyLint.ts";
 import { kindWithFolderSchema } from "./packages/vitest-preset/src/tags/kinds.contract.ts";
-import { defineConfig, type DummyRuleMap, type OxlintOverride } from "oxlint";
+import { defineConfig, type DummyRuleMap } from "oxlint";
 
 /**
  * The repo's lint (slice-017, Design 2): what .oxlintrc.json held until then, word for word, with
@@ -75,7 +74,7 @@ const FENCES = {
   store: {
     group: ["dalbo-store-sqlite"],
     message:
-      "dalbo-store-interface is what dalbo asks: only its src/adapters names SQLite's (062a)",
+      "dalbo asks a store by dalbo-store-interface: only its src/adapters says which store it is (slice-062a)",
   },
   evolu: {
     group: ["@evolu/*", "@evolu/*/**"],
@@ -287,14 +286,6 @@ export default defineConfig({
     ...testsIn("packages/dalbo/tests", "dalbosTests"),
     ...testsIn("packages/store-tests/tests"),
     ...limitOverrides(workspacePackages(folderPathSchema.parse(import.meta.dirname))),
-    // One block a section, so taking one out is one fewer switched off (slice-040a, Design 2).
-    ...PARAMETERS_TO_CLEAR.map((section): OxlintOverride => ({
-      files: [`${section}/**`],
-      rules: { "typescript/prefer-readonly-parameter-types": "off" },
-    })),
-    ...COLLECTIONS_TO_CLEAR.map((section): OxlintOverride => ({
-      files: [`${section}/**`],
-      rules: { "typescript/no-restricted-types": "off" },
-    })),
+    ...SECTIONS_TO_CLEAR,
   ],
 });
