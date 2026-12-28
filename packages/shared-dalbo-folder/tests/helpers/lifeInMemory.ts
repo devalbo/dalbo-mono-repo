@@ -24,7 +24,7 @@ export const lifeInMemory = (): LifeInMemory => {
   const living = new Map<LivingId, Living>();
   const moving = new Set<LivingId>();
   const happening = new Map<Wait, () => void>();
-  const clock = new Map([["ms", 0]]);
+  const clock = new Map<"ms", Wait>();
   const ms = () => clock.get("ms") ?? 0;
   const now = () => momentSchema.parse(new Date(BEGAN + ms()).toISOString());
   const keeps = (id: LivingId) => {

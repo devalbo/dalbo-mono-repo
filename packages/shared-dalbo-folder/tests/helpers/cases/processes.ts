@@ -6,6 +6,7 @@ import {
   type SharedDalboFolder,
   type SharedFolderNeeds,
   type SuiteProgress,
+  type SuiteStarting,
   suiteStartingSchema,
 } from "#src/sharedDalboFolder.contract.ts";
 import { type Suite, suiteSchema, takenWorkerSchema } from "#src/sharedRecord.contract.ts";
@@ -18,7 +19,7 @@ export type Count = z.input<typeof workersSchema>;
 export const askedSchema = suiteStartingSchema.partial();
 export type Asked = z.input<typeof askedSchema>;
 
-export const asks = (more: Asked = {}) =>
+export const asks = (more: Asked = {}): SuiteStarting =>
   suiteStartingSchema.parse({
     package: "dalbo",
     tests: "unit",

@@ -1,27 +1,17 @@
-import { once } from "node:events";
-import { createServer } from "node:net";
-import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { folderPathSchema } from "#src/node/places.ts";
-import { acting, rowsOf } from "#tests/helpers/cases/acting.ts";
+import type { Wait } from "#src/sharedDalboFolder.contract.ts";
+import { acting } from "#tests/helpers/cases/acting.ts";
+import { freePort } from "#tests/helpers/cases/freePort.ts";
+import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { madeUpRepo, RAN } from "#tests/helpers/cases/madeUpRepo.ts";
 import { CORES, IN_ALL, suiteIn, textAt } from "#tests/helpers/cases/realSuites.ts";
+import { aHome } from "#tests/helpers/underHome.ts";
 
 /** cl-rp1's case 58 of slice-031h2, marked P: a real Vitest stopped at a breakpoint nobody comes to. */
 
 /** 120 looks at this are 36 s, over three times what's between two keepalives. */
-const LOOKS_EVERY_MS = 300;
-const addressSchema = z.object({ port: z.int().positive() });
-/** One nothing listens on now. */
-const freePort = async () => {
-  const server = createServer().listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const { port } = addressSchema.parse(server.address());
-  server.close();
-  await once(server, "close");
-  return port;
-};
+const LOOKS_EVERY_MS: Wait = 300;
 
 describe("58: started with --inspect-brk, and paused, with another waiting", () => {
   it(
@@ -29,7 +19,7 @@ describe("58: started with --inspect-brk, and paused, with another waiting", () 
     { timeout: PROGRAM_LIMIT_MS },
     async () => {
       // Arrange
-      const [home, { made }] = [folderPathSchema.parse(tempFolder("shared-cases-")), madeUpRepo()];
+      const [home, { made }] = [aHome(), madeUpRepo()];
       const inspect = `--inspect-brk=127.0.0.1:${await freePort()}`;
       const paused = suiteIn(home, made, ["run", "one", inspect, "--no-file-parallelism"]);
       await vi.waitFor(

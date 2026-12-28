@@ -2,8 +2,9 @@ import { homedir } from "node:os";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
 import type { SharedDalboFolder } from "#src/sharedDalboFolder.contract.ts";
 import { checkRunSchema } from "#src/sharedRecord.contract.ts";
-import { type Checked, needsOnNode, type OnNode } from "./onNode.ts";
+import { needsOnNode, type OnNode } from "./onNode.ts";
 import { folderPathSchema } from "./places.ts";
+import type { Checked } from "./thisProcess.ts";
 
 /**
  * The one interface, opened once in a process (slice-031h2): Vitest loads this module afresh for each project's config, and each

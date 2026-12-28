@@ -1,9 +1,5 @@
-import type { Workers } from "#src/machine.contract.ts";
-import {
-  type Living,
-  type SuiteStarting,
-  suiteStartingSchema,
-} from "#src/sharedDalboFolder.contract.ts";
+import { type SuiteStarting, suiteStartingSchema, type Workers } from "dalbo-shared-dalbo-folder";
+import type { Living } from "#src/sharedDalboFolder.contract.ts";
 import type { RunAndSuites, Suite, SuiteId } from "#src/sharedRecord.contract.ts";
 import type { MachineInMemory } from "./machineInMemory.ts";
 import { having, runOf, upTo } from "./rows.ts";

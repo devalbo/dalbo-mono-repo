@@ -205,16 +205,15 @@ describe("a change that can't be made", () => {
     // Arrange
     const places = aHome();
     const { record } = opened(places);
+
+    // Act
     const failing = () =>
       record.atOnce(() => {
         throw new Error("no");
       });
 
-    // Act
-    const why = expect(failing);
-
     // Assert
-    why.toThrow("no");
+    expect(failing).toThrow("no");
     expect(change(places, { ended: [] })).toEqual({ is: "done", answer: 0 });
   });
 });

@@ -1,6 +1,7 @@
 import type { ShownWords } from "dalbo-brands";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { z } from "zod";
+import type { Wait } from "#src/sharedDalboFolder.contract.ts";
 import type { FolderPath } from "./places.ts";
 
 /** The one file of this package that opens SQLite (slice-031h2, Design 7): the record, and each file that's held as a sign of life. */
@@ -17,17 +18,24 @@ export interface Connection {
 }
 
 const BUSY = z.object({ errcode: z.literal(5) });
-/** Whether another has the lock; anything else that's wrong isn't this. */
-export const isBusy = (error: Parameters<typeof BUSY.safeParse>[0]) =>
-  BUSY.safeParse(error).success;
+/** Whether another has the lock that `work` needs; anything else that's wrong is thrown as it was. */
+export const isBusy = (work: () => void): boolean => {
+  try {
+    work();
+    return false;
+  } catch (error) {
+    if (BUSY.safeParse(error).success) return true;
+    throw error;
+  }
+};
 
 /** Never waited for by SQLite: the package's own loop waits, and keeps itself alive as it does (Design 2). */
-const NEVER = 0;
+const NEVER: Wait = 0;
 /** A read may meet the moment a change is put in place. */
-const A_MOMENT_MS = 5000;
+const A_MOMENT_MS: Wait = 5000;
 
 interface Opening {
-  readonly timeout: typeof NEVER | typeof A_MOMENT_MS;
+  readonly timeout: Wait;
   readonly readOnly?: true;
 }
 

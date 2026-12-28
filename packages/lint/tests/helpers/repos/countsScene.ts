@@ -113,7 +113,7 @@ export const sceneIn = (top: At): Scene => {
         .split(" ");
       const [node, program = ""] = scripts[scriptSchema.parse(script)].split(" ");
       expect(node).toBe("node");
-      const PATH = [git, process.env["PATH"] ?? ""].join(delimiter);
+      const PATH = [git, process.env.PATH ?? ""].join(delimiter);
       const env = { ...process.env, PATH, STAND_IN_GIT: last.get("git") ?? "all is well" };
       const { status, stdout, stderr } = spawnSync(
         process.execPath,

@@ -91,7 +91,7 @@ describe("46: ended, then freed", () => {
           held.push(
             ...machine.record
               .running()
-              .flatMap((run) => run.suites[0]?.workers ?? [])
+              .flatMap(({ suites }) => suites.flatMap(({ workers }) => workers))
               .map(({ worker }) => worker),
           );
           life.end(living);
