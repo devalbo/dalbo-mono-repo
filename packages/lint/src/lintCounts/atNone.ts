@@ -48,7 +48,7 @@ export const AT_NONE = rulesNamed({
     prefer-expect-type-of prefer-import-in-mock prefer-importing-vitest-globals prefer-mock-promise-shorthand
     prefer-mock-return-shorthand prefer-snapshot-hint prefer-spy-on prefer-to-be prefer-to-be-object
     prefer-to-have-been-called-times prefer-todo require-awaited-expect-poll
-    require-local-test-context-for-concurrent-snapshots valid-describe-callback valid-expect valid-expect-in-promise
+    require-local-test-context-for-concurrent-snapshots require-to-throw-message valid-describe-callback valid-expect valid-expect-in-promise
     warn-todo`,
   react: `
     capitalized-calls checked-requires-onchange-or-readonly display-name error-boundaries exhaustive-deps
