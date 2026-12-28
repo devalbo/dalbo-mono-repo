@@ -83,6 +83,11 @@ const afterFirst = (...steps: readonly Does[]): Acts =>
   exits(0, [...(firstLine === undefined ? [] : [firstLine]), ...steps, ...rest]);
 
 const NAMED_NOT_RUN = beginning({ runs: [...OFFERED.checks, "typecheck"] });
+const IN_NO_STAGE = NAMED_NOT_RUN.flatMap((line) =>
+  line.is === "stage-ended" && line.stage === "static"
+    ? [told({ is: "check-ended", result: resultOf({ check: "typecheck" }) }), line]
+    : [line],
+);
 const OF_NOTHING = told({ is: "ended", passed: true });
 const FAILED_YET_PASSED = withResult(resultOf({ check: "naked-types", how: "failed" }));
 const UNKNOWN_YET_PASSED = withResult(resultOf({ check: "naked-types", how: "not-known" }));
@@ -126,6 +131,7 @@ const STORIES = {
     without((line) => line.is === "begins"),
   ),
   "says that it failed, and exits 0": telling(0, [...ALL_PASSED.slice(0, -1), ENDED_BADLY]),
+  "passes typecheck, which no stage said it runs": telling(0, IN_NO_STAGE),
   "never says that it ended": telling(
     0,
     without((line) => line.is === "ended"),

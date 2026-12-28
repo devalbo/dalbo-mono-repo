@@ -80,6 +80,7 @@ Feature: dalbo check
         | CHECKS-03l | tells a line that dalbo doesn't know, and says it passed | 0    |
         | CHECKS-03m | never says what it runs, and says it passed              | 0    |
         | CHECKS-03n | says that it failed, and exits 0                         | 0    |
+        | CHECKS-03o | passes typecheck, which no stage said it runs            | 0    |
 
     @test-id:CHECKS-04
     Scenario: It tells nothing and fails: a failure, in no stage
