@@ -152,25 +152,30 @@ const madeUp = (random: Random): readonly TestsOfFile[] =>
   );
 const many = (files: readonly TestsOfFile[]) => files.flatMap(({ tests }) => tests).length;
 
+/** Whether what's said of two lists is the whole of what's between them. */
+const wholeOf = (was: readonly TestsOfFile[], now: readonly TestsOfFile[]) => {
+  const { gone, moved, added, fewer, weaker } = compare(was, now);
+  const less = many(was) - many(now);
+  return (
+    many(gone) - added === less &&
+    moved + many(gone) <= many(was) &&
+    weaker.length === 0 &&
+    (fewer[0]?.by ?? 0) === Math.max(0, less)
+  );
+};
+
 describe("made-up lists of one place and type", () => {
   it("lose no test without a word: what's gone and added is the whole difference, and fewer is it too", () => {
     // Arrange
-    const wrong: (readonly TestsOfFile[])[] = [];
+    const pairs: ReturnType<typeof madeUp>[][] = [];
 
     // Act
     generated(500, (random) => {
-      const [was, now] = [madeUp(random), madeUp(random)];
-      const { gone, moved, added, fewer, weaker } = compare(was, now);
-      const less = many(was) - many(now);
-      const right =
-        many(gone) - added === less &&
-        moved + many(gone) <= many(was) &&
-        weaker.length === 0 &&
-        (fewer[0]?.by ?? 0) === Math.max(0, less);
-      if (!right) wrong.push(was, now);
+      pairs.push([madeUp(random), madeUp(random)]);
     });
 
     // Assert
-    expect(wrong).toEqual([]);
+    expect(pairs).toHaveLength(500);
+    expect(pairs.filter(([was = [], now = []]) => !wholeOf(was, now))).toEqual([]);
   });
 });

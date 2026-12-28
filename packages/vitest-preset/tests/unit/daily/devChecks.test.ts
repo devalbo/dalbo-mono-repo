@@ -21,7 +21,7 @@ describe("DEVCHECK-01: a check named in our code", () => {
 
     // Assert
     // @ts-expect-error a word that isn't in the list
-    expect(() => devCheck("coverrage")).toThrow();
+    expect(() => devCheck("coverrage")).toThrow("invalid_value");
     expect(plain).toBe("coverage");
   });
 });

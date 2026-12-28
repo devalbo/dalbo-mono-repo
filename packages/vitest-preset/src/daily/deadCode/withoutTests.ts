@@ -32,8 +32,9 @@ const withoutTestsSchema = workspaceSchema.transform(
 );
 const settingsSchema = z.looseObject({ workspaces: z.record(patternSchema, withoutTestsSchema) });
 
-/** JSON's text. */
-type Text = Parameters<typeof JSON.parse>[0];
+/** `knip.jsonc`'s text, or what's made of it. */
+const settingsTextSchema = defaultBranded("KnipSettingsText", z.string()).schema();
+type SettingsText = Inferred<typeof settingsTextSchema>;
 
 /**
  * The settings `text` has, `knip.jsonc`'s, with no test in them. What a package has for its tests is the first run's to find.
@@ -41,8 +42,9 @@ type Text = Parameters<typeof JSON.parse>[0];
  * Its comments are on lines of their own, and a comma may end a last item. A comment written any other way isn't read: `JSON.parse` refuses it, so
  * it's said and never misread.
  */
-export const withoutTests = (text: Text): Text => {
+export const withoutTests = (given: z.input<typeof settingsTextSchema>): SettingsText => {
+  const text = settingsTextSchema.parse(given);
   const json = text.replaceAll(/^\s*\/\/.*$/gmu, "").replaceAll(/,(?=\s*\n\s*[\]}])/gu, "");
   const settings = settingsSchema.parse(JSON.parse(json));
-  return JSON.stringify({ ...settings, exclude: ["devDependencies"] });
+  return settingsTextSchema.parse(JSON.stringify({ ...settings, exclude: ["devDependencies"] }));
 };

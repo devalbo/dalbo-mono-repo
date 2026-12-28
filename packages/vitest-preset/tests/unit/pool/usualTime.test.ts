@@ -62,21 +62,33 @@ const ASKED = [
 describe("what a suite asks of a pool that lets it have 13", () => {
   it.each(ASKED)("is $what", ({ usual, files, asks }) => {
     // Act, Assert
-    expect(askedBy(usual, files, 13, RULES)).toEqual(asks);
+    expect(askedBy({ usual, files, most: 13 }, RULES)).toEqual(asks);
   });
 
   it("is never more than it's let have, its least neither", () => {
     // Act, Assert
-    expect(askedBy(7_800_000, 140, 3, RULES)).toMatchObject({ want: 3, least: 3 });
-    expect(askedBy(undefined, 34, 1, RULES)).toMatchObject({ want: 1, least: 1 });
+    expect(askedBy({ usual: 7_800_000, files: 140, most: 3 }, RULES)).toMatchObject({
+      want: 3,
+      least: 3,
+    });
+    expect(askedBy({ usual: undefined, files: 34, most: 1 }, RULES)).toMatchObject({
+      want: 1,
+      least: 1,
+    });
   });
 });
 
-describe("how many files a config runs", () => {
+/** A folder with two tests and a feature in it. */
+const folderOfTests = () => {
   const root = tempFolder("files-");
   mkdirSync(join(root, "tests"));
   for (const name of ["a.test.ts", "b.test.ts", "one.feature"])
     writeFileSync(join(root, "tests", name), "");
+  return root;
+};
+
+describe("how many files a config runs", () => {
+  const root = folderOfTests();
   const features = { test: { include: ["tests/*.feature"] } };
 
   it.each([

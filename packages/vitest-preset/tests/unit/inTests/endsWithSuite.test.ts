@@ -26,6 +26,13 @@ const isThere = (pid: Parameters<typeof process.kill>[0]) => {
   }
 };
 
+const endIfThere = (pid: Parameters<typeof isThere>[0]) => {
+  if (isThere(pid)) process.kill(pid, "SIGKILL");
+};
+/** A program that ends by itself, with `code`. */
+const endsWith = (code: 0 | 3) =>
+  spawn(process.execPath, ["-e", `process.exit(${code})`], { stdio: "ignore" });
+
 describe("what's left of a suite's programs", () => {
   it("is ended once nobody tells of more, and one that ended before isn't", async () => {
     // Arrange
@@ -60,7 +67,7 @@ describe("a real suite that's killed", () => {
     });
     const pid = Number(String(await once(suite.stdout, "data")));
     onTestFinished(() => {
-      if (isThere(pid)) process.kill(pid, "SIGKILL");
+      endIfThere(pid);
     });
     expect(isThere(pid)).toBe(true);
 
@@ -80,10 +87,7 @@ describe("a real suite that's killed", () => {
 describe("a program given to it", () => {
   it("is the same one, and more than one can be", { timeout: PROGRAM_LIMIT_MS }, async () => {
     // Arrange
-    const [first, second] = [0, 3].map((code) =>
-      spawn(process.execPath, ["-e", `process.exit(${code})`], { stdio: "ignore" }),
-    );
-    if (first === undefined || second === undefined) throw new Error("two programs");
+    const [first, second] = [endsWith(0), endsWith(3)];
 
     // Act
     const given = [endsWithSuite(first), endsWithSuite(second)];

@@ -63,7 +63,7 @@ describe("the repo's lint, read back", () => {
       callbacks: config.rules["max-nested-callbacks"],
     }).toStrictEqual({
       classes: ["error", { max: 1, ignoreExpressions: false }],
-      depth: ["error", { max: 4 }],
+      depth: ["error", { max: 3 }],
       callbacks: ["error", { max: 10 }],
     });
   });

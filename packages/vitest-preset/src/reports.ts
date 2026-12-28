@@ -19,7 +19,8 @@ export const testReportSchema = z.enum([
 export type TestReport = Inferred<typeof testReportSchema>;
 
 /** A kind's JSON report, from the package's folder. */
-export const testReportOf = (report: TestReport) => `.check/numbers/${report}-tests.json` as const;
+export const testReportOf = (report: TestReport): `.check/numbers/${TestReport}-tests.json` =>
+  `.check/numbers/${report}-tests.json`;
 
 /** The coverage of a package's unit run, from the package's folder. */
 export const COVERAGE_FOLDER = ".check/coverage";

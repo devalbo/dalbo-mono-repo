@@ -52,8 +52,7 @@ describe("the list of every test", () => {
     );
 
     // Assert
-    const [unit, , , , , , ...rest] = lines;
-    expect(unit).toBe("## unit: 3");
+    expect(lines[0]).toBe("## unit: 3");
     expect(lines.slice(1, 6)).toEqual([
       "a.test.ts: 2",
       "  a one",
@@ -61,7 +60,7 @@ describe("the list of every test", () => {
       "b.test.ts: 1",
       "  b one",
     ]);
-    expect(rest).toContain("## stress: 1");
+    expect(lines.slice(6)).toContain("## stress: 1");
     expect(lines).toContain("## property: 0");
   });
 

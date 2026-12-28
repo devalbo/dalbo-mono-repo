@@ -21,11 +21,11 @@ export interface CollectedFile {
 }
 
 /** The tests in `files` marked as expected to fail, a line each, naming the file. */
-export const markedToFail = (files: Iterable<CollectedFile>) =>
+export const markedToFail = (files: Iterable<CollectedFile>): readonly ShownWords[] =>
   [...files].flatMap((file) =>
     [...file.children.allTests()]
       .filter(({ options }) => options.fails === true)
-      .map(({ fullName }) => `  ${file.relativeModuleId} > ${fullName}`),
+      .map(({ fullName }) => shownWords(`  ${file.relativeModuleId} > ${fullName}`)),
   );
 
 /** What Vitest calls of a reporter at a run's end, as far as this one hears it. */

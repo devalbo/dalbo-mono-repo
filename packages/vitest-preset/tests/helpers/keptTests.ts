@@ -28,7 +28,7 @@ export const inFile = (
   ...tests: readonly KeptTest[]
 ): TestsOfFile => ({ file: testFileSchema.parse(file), tests: [...tests] });
 
-export const compare = (was: readonly TestsOfFile[], now: readonly TestsOfFile[]) =>
+export const compare = (was: readonly TestsOfFile[], now: readonly TestsOfFile[]): TestsCompared =>
   compareTests(was, now, placeOf);
 
 export const NOTHING: TestsCompared = { gone: [], moved: 0, added: 0, weaker: [], fewer: [] };

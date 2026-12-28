@@ -35,7 +35,12 @@ const used = (sum: "one" | "two" | null): UsedSum => ({
 describe("a contract that can be told", () => {
   it("is its values and its types, and nothing of its source or of what it uses", () => {
     // Act
-    const told = contractTold(TYPES, loaded(), SOURCE, [used("one"), used(null)]);
+    const told = contractTold({
+      types: TYPES,
+      entry: loaded(),
+      source: SOURCE,
+      used: [used("one"), used(null)],
+    });
 
     // Assert
     expect(told).toEqual({ is: "written", text: "a = 1\nexport declare const a = 1;" });
@@ -43,7 +48,7 @@ describe("a contract that can be told", () => {
   });
 });
 
-const hashed = (...given: Parameters<typeof contractTold>) => hashedOf(contractTold(...given));
+const hashed = (given: Parameters<typeof contractTold>[0]) => hashedOf(contractTold(given));
 
 describe("a contract that can't", () => {
   it.each([
@@ -63,7 +68,7 @@ describe("a contract that can't", () => {
     ],
   ])("says why, by one line: %s", (_what, types, entry, why) => {
     // Act
-    const told = contractTold(types, entry, SOURCE, [used("one")]);
+    const told = contractTold({ types, entry, source: SOURCE, used: [used("one")] });
 
     // Assert
     expect(told).toEqual({ is: "cannot-tell", source: SOURCE, usedSums: ["one"], why });
@@ -72,7 +77,12 @@ describe("a contract that can't", () => {
 
   it("names a package it uses that has no sum, and goes by the rest", () => {
     // Act
-    const told = contractTold(TYPES, THREW, SOURCE, [used(null), used("two")]);
+    const told = contractTold({
+      types: TYPES,
+      entry: THREW,
+      source: SOURCE,
+      used: [used(null), used("two")],
+    });
 
     // Assert
     expect(told).toMatchObject({ usedSums: ["two"] });
@@ -83,16 +93,18 @@ describe("a contract that can't", () => {
 describe("the hash of a contract that can't be told", () => {
   it("is another when its source changes, or a package it uses does, and not for why", () => {
     // Arrange
-    const first = hashed(TYPES, THREW, SOURCE, [used("one")]);
+    const first = hashed({ types: TYPES, entry: THREW, source: SOURCE, used: [used("one")] });
 
     // Act
     const changed = [
-      hashed(TYPES, THREW, shownWords("other"), [used("one")]),
-      hashed(TYPES, THREW, SOURCE, [used("two")]),
+      hashed({ types: TYPES, entry: THREW, source: shownWords("other"), used: [used("one")] }),
+      hashed({ types: TYPES, entry: THREW, source: SOURCE, used: [used("two")] }),
     ];
 
     // Assert
     expect(changed).not.toContain(first);
-    expect(hashed(NO_TYPES, loaded(), SOURCE, [used("one")])).toBe(first);
+    expect(hashed({ types: NO_TYPES, entry: loaded(), source: SOURCE, used: [used("one")] })).toBe(
+      first,
+    );
   });
 });

@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { CHECK_LIST } from "#src/daily/checkList.contract.ts";
 import type { CheckRow } from "#src/daily/checkWords.contract.ts";
-import { CHECK_ROWS, checkRowsSchema } from "#src/daily/checksOf.ts";
-import { OURS, rowsWith, saidOf } from "./asked.ts";
+import { CHECK_ROWS, type CheckRows, checkRowsSchema } from "#src/daily/checksOf.ts";
+import { OURS, rowsWith, saidOf, type Written } from "./asked.ts";
 
 /** The rows of the one list, held to each other and to moon's files (slice-047a, Design 5 and 7). */
 
@@ -91,6 +91,12 @@ describe("DEVCHECK-04: what `check` and `check:all` run", () => {
   );
 });
 
+/** `rows`, but the ordinary scenarios' row as `few` has it. */
+const withScenariosOf = (rows: CheckRows, few: CheckRows) =>
+  rows.map((row) => few.find((one) => one.name === row.name && row.name === "scenarios") ?? row);
+/** The tasks of one of moon's files, each with its text. */
+const tasksIn = (text: Written) => (text.split(/^tasks:$/mu)[1] ?? "").split(/^ {2}(?=[\w-]+:$)/mu);
+
 describe("DEVCHECK-04: the scenarios' two", () => {
   it("are wrong changed about", () => {
     // Arrange
@@ -98,12 +104,7 @@ describe("DEVCHECK-04: the scenarios' two", () => {
     const few = rowsWith("scenarios", { runs: ["check:all"] });
 
     // Act
-    const said = saidOf(
-      OURS,
-      whole.map(
-        (row) => few.find((one) => one.name === row.name && row.name === "scenarios") ?? row,
-      ),
-    );
+    const said = saidOf(OURS, withScenariosOf(whole, few));
 
     // Assert
     expect(said).toEqual([
@@ -142,7 +143,7 @@ describe("what a check is held to", () => {
     // Arrange
     const tasks = Object.entries(OURS)
       .filter(([file]) => file.endsWith(".yml"))
-      .flatMap(([, text]) => (text.split(/^tasks:$/mu)[1] ?? "").split(/^ {2}(?=[\w-]+:$)/mu));
+      .flatMap(([, text]) => tasksIn(text));
 
     // Act
     const named = new Set(

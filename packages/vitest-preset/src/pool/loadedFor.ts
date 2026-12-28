@@ -1,4 +1,5 @@
-import { workersSchema } from "dalbo-shared-dalbo-folder";
+import { counted, type Inferred } from "dalbo-brands";
+import { type Workers, workersSchema } from "dalbo-shared-dalbo-folder";
 import { z } from "zod";
 import type { ConfigLoadedFor } from "./workerPool.contract.ts";
 
@@ -9,9 +10,10 @@ export const RUN_HAS = "DALBO_RUN_HAS_WORKERS";
 /** Set by `pnpm tests:list`, whose runs skip every test. */
 export const ONLY_LISTS = "DALBO_ONLY_LISTS_TESTS";
 
-const HAS = z.templateLiteral([z.number().int(), " ", z.number().int()]);
+const wholeSchema = counted("a process's id, or how many workers it has", z.number().int());
+const HAS = z.templateLiteral([wholeSchema, " ", wholeSchema]);
 /** What `RUN_HAS` says: a process, and its workers. */
-export type Had = z.output<typeof HAS>;
+export type Had = Inferred<typeof HAS>;
 
 export interface StartedAs {
   readonly env: Readonly<NodeJS.ProcessEnv>;
@@ -23,8 +25,12 @@ export interface StartedAs {
 
 const HAD = HAS.transform((had) => had.split(" ").map(Number));
 
+interface RunRound {
+  readonly pid: StartedAs["pid"];
+  readonly workers: Workers;
+}
 /** What the run round this one has, or this process already: none in a run nothing of ours started. */
-export const hadBy = ({ env }: Pick<StartedAs, "env">) => {
+export const hadBy = ({ env }: Pick<StartedAs, "env">): RunRound | undefined => {
   const [pid, workers] = HAD.safeParse(env[RUN_HAS]).data ?? [];
   return pid === undefined
     ? undefined
@@ -33,23 +39,25 @@ export const hadBy = ({ env }: Pick<StartedAs, "env">) => {
 
 /** Vitest's own file, as Node is given it; knip, say, loads a config with another. */
 const VITEST = /[/\\]vitest(?:\.mjs)?$/u;
-const RUNS_ONCE = ["run", "--run", "--no-watch", "--watch=false"];
-const WATCHES = ["watch", "dev", "--watch", "-w"];
+type Arg = StartedAs["argv"][number];
+const RUNS_ONCE: ReadonlySet<Arg> = new Set<Arg>(["run", "--run", "--no-watch", "--watch=false"]);
+const WATCHES: ReadonlySet<Arg> = new Set<Arg>(["watch", "dev", "--watch", "-w"]);
 /** A run begun to be stepped through: `--inspect`, `--inspect-brk`, either with its port. */
 const STEPPED = /^--inspect(?:-brk|Brk)?(?:=.*)?$/u;
 
 /** Whether somebody is to step through its tests, so it may stand still at any of them. */
-export const isSteppedThrough = ({ argv }: Pick<StartedAs, "argv">) =>
+export const isSteppedThrough = ({ argv }: Pick<StartedAs, "argv">): boolean =>
   argv.slice(2).some((arg) => STEPPED.test(arg));
 
+const isListing = ({ argv, env }: StartedAs) =>
+  !VITEST.test(argv[1] ?? "") || argv[2] === "list" || env[ONLY_LISTS] !== undefined;
+
 export const loadedFor = (started: StartedAs): ConfigLoadedFor => {
-  const [, program = "", ...args] = started.argv;
   const had = hadBy(started);
   if (had !== undefined && had.pid !== started.pid) return "inside";
-  if (!VITEST.test(program) || args[0] === "list" || started.env[ONLY_LISTS] !== undefined)
-    return "listing";
+  if (isListing(started)) return "listing";
   if (isSteppedThrough(started)) return "watching";
-  if (args.some((arg) => RUNS_ONCE.includes(arg))) return "tests";
-  const told = args.some((arg) => WATCHES.includes(arg));
-  return told || started.watches ? "watching" : "tests";
+  const args = started.argv.slice(2);
+  if (args.some((arg) => RUNS_ONCE.has(arg))) return "tests";
+  return started.watches || args.some((arg) => WATCHES.has(arg)) ? "watching" : "tests";
 };
