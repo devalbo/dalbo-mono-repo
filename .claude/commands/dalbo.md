@@ -13,12 +13,13 @@ clanker handles it?").
    `pnpm dalbo $ARGUMENTS` in the main checkout, which is on `main` and stays there, and report its
    output as is. **The message commands are among them** since slice-012f's
    switch-over (2026-12-22): `poll`, `sliks rx`, `owed`, `receipts`, `inbox --unread`, `sliks`, `status`. A dalbo from anywhere else that isn't released finds an older shared store refused
-   and can't migrate it (slice-003a2c, Design 4). A slice is started with `main`'s dalbo, run from
-   the folder its branch is to be made in:
+   and can't migrate it (slice-003a2c, Design 4). **In a worktree, `pnpm dalbo` is
+   that worktree's own source, unless the built dalbo is switched on for you** (`pnpm dalbo:use` says; slice-045d). A slice is
+   started in the main checkout, which makes the folder it's to be built in:
 
    ```sh
-   cd <the worktree>
-   node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
+   cd <the main checkout>
+   pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
    ```
 
 2. **A write, never run, but your own messaging writes** (slice-012d, Design 8; devalbo: "(a) Yes, messaging
@@ -34,8 +35,9 @@ clanker handles it?").
    2026-12-23: "after i take a look at your plan for running them"). **A build's start, and a landing's, the candidate, its check, the land, the state
    and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
    2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
-   run them once i say go"); anything else, cl-albo1. Each signs what it runs as itself, `--asked-by devalbo --because
-   "devalbo: <their words>"`; an
+   run them once i say go"); anything else, cl-albo1. Whoever runs it signs it as itself, always; `--asked-by devalbo
+   --because "devalbo: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
+   "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"); an
    approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes").
 3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.
    - Find it in the user guide's catalog, `docs/guide/commands.md` on `records` (the tree, the
