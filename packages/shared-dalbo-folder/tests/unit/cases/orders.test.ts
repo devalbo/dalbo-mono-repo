@@ -24,20 +24,22 @@ const ranOf = (order: (typeof ORDERS)[number]) => {
 };
 
 /** The rows as they'd be read by a decision that doesn't look at one thing of them. */
-const queueUnread: WorkersFor = (suite, running, _queue, limits) =>
-  workersFor(suite, running, [], limits);
-const openUnread: WorkersFor = (suite, running, queue, limits) =>
+const queueUnread: WorkersFor = (suite, { running }, limits) =>
+  workersFor(suite, { running, queue: [] }, limits);
+const openUnread: WorkersFor = (suite, { running, queue }, limits) =>
   workersFor(
     suite,
-    running.map(({ run, suites }) => ({
-      run,
-      suites: suites.map((each) => ({ ...each, suite: { ...each.suite, watching: 0 } })),
-    })),
-    queue,
+    {
+      running: running.map(({ run, suites }) => ({
+        run,
+        suites: suites.map((each) => ({ ...each, suite: { ...each.suite, watching: 0 } })),
+      })),
+      queue,
+    },
     limits,
   );
-const ownLimitUnread: WorkersFor = (suite, running, queue, limits) =>
-  workersFor({ ...suite, workspaceMost: null }, running, queue, limits);
+const ownLimitUnread: WorkersFor = (suite, before, limits) =>
+  workersFor({ ...suite, workspaceMost: null }, before, limits);
 
 describe("9 and 10: made-up orders", () => {
   it("are in parts that leave none out", () => {

@@ -18,7 +18,7 @@ import { type Connection, isBusy, openedToChange, openedToLook } from "./sqlite.
  */
 
 /** Between two tries at a lock that somebody's look has for a moment, or for a process that's ending to have gone. */
-const A_MOMENT_MS = 5;
+const A_MOMENT_MS: Wait = 5;
 const TRIES = 2000;
 const GONE = z.object({ code: z.literal("ENOENT") });
 const NO_PROCESS = z.object({ code: z.literal("ESRCH") });
@@ -26,7 +26,7 @@ const NO_PROCESS = z.object({ code: z.literal("ESRCH") });
 const NAME = /^(?<id>[0-9a-f-]{36})\.(?<pid>[1-9]\d*)$/u;
 const namedSchema = z.object({
   id: checkRunIdSchema,
-  pid: z.coerce.number().pipe(checkRunSchema.shape.pid),
+  pid: z.preprocess(Number, checkRunSchema.shape.pid),
 });
 
 interface LifeFile extends Omit<Living, "keptAt"> {
@@ -50,28 +50,24 @@ const touched = (file: FolderPath) => {
   }
 };
 
-const locked = (connection: Connection) => {
-  try {
+const locked = (connection: Connection) =>
+  !isBusy(() => {
     connection.exec(shownWords("begin exclusive"));
-    return true;
-  } catch (error) {
-    if (isBusy(error)) return false;
-    throw error;
-  }
-};
+  });
 
 /** Whether a process has it. One that's cleared as it's looked at is nobody's, and so is a file that isn't one of these. */
 const isHeld = (file: FolderPath) => {
   try {
-    const looking = openedToLook(file);
-    try {
-      looking.all(shownWords("select count(*) from sqlite_master"));
-    } finally {
-      looking.close();
-    }
+    return isBusy(() => {
+      const looking = openedToLook(file);
+      try {
+        looking.all(shownWords("select count(*) from sqlite_master"));
+      } finally {
+        looking.close();
+      }
+    });
+  } catch {
     return false;
-  } catch (error) {
-    return isBusy(error);
   }
 };
 
@@ -97,6 +93,19 @@ const comesTrue = (pause: (wait: Wait) => void, isSo: () => boolean) => {
 /** Kept by the module, for as long as the process is: a connection nobody keeps is collected, and its lock goes with it. */
 const HELD = new Set<Connection>();
 
+const livingIn = (running: FolderPath): readonly Living[] =>
+  filesIn(running).flatMap(({ id, pid, file }) => {
+    const its = statSync(file, { throwIfNoEntry: false });
+    if (its === undefined || !isHeld(file)) return [];
+    return [{ id, pid, keptAt: momentSchema.parse(its.mtime.toISOString()) }];
+  });
+
+const deadCleared = (running: FolderPath) => {
+  for (const each of filesIn(running)) {
+    if (!isProcess(each.pid) && !isHeld(each.file)) rmSync(each.file, { force: true });
+  }
+};
+
 export const lifeInFiles = (
   { running }: Places,
   pid: Living["pid"],
@@ -114,18 +123,9 @@ export const lifeInFiles = (
     keep: (id) => {
       touched(fileOf(id));
     },
-    living: () =>
-      filesIn(running).flatMap((each) => {
-        const its = statSync(each.file, { throwIfNoEntry: false });
-        if (its === undefined || !isHeld(each.file)) return [];
-        return [
-          { id: each.id, pid: each.pid, keptAt: momentSchema.parse(its.mtime.toISOString()) },
-        ];
-      }),
+    living: () => livingIn(running),
     clearDead: () => {
-      for (const each of filesIn(running)) {
-        if (!isProcess(each.pid) && !isHeld(each.file)) rmSync(each.file, { force: true });
-      }
+      deadCleared(running);
     },
     end: ({ id, pid: its }) => {
       if (isProcess(its)) process.kill(its, "SIGKILL");

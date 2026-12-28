@@ -1,7 +1,7 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Workers } from "#src/machine.contract.ts";
-import type { WorkerLimits, WorkersFor } from "#src/sharedDalboFolder.contract.ts";
+import type { BeforeIt, WorkerLimits, WorkersFor } from "#src/sharedDalboFolder.contract.ts";
 import type { RunAndSuites, TakenWorker } from "#src/sharedRecord.contract.ts";
 
 /** Who starts, and with how many (slice-031h2, Design 6): format 1's rule for good, so an older dalbo and a newer one never decide apart. */
@@ -47,6 +47,9 @@ const takenIn = (running: readonly RunAndSuites[]): Taken => {
   };
 };
 
+const partIn = ({ byWorkspace }: Taken, workspace: Workspace): Part =>
+  byWorkspace.get(workspace) ?? NONE;
+
 /** The most it could ever have: what's left by the computer's limit and by its workspace's own, with each run left open taken out. */
 const roomOf = ({ workspaceMost }: Asking, { open }: Part, roomInAll: Many) =>
   Math.max(0, Math.min(roomInAll, (workspaceMost ?? Infinity) - open));
@@ -68,30 +71,40 @@ export const mostItCouldHave = (
   running: readonly RunAndSuites[],
   { inAll, workspace }: WorkerLimits,
 ): Many => {
-  const { open, byWorkspace } = takenIn(running);
-  return roomOf(suite, byWorkspace.get(workspace) ?? NONE, inAll - open);
+  const taken = takenIn(running);
+  return roomOf(suite, partIn(taken, workspace), inAll - taken.open);
 };
 
-export const workersFor: WorkersFor = (suite, running, queue, limits) => {
-  const taken = takenIn(running);
-  const partIn = (workspace: Workspace) => taken.byWorkspace.get(workspace) ?? NONE;
-  const roomInAll = limits.inAll - taken.open;
-  const own = needOf(suite, partIn(limits.workspace), roomInAll);
-  if (own === null) return "never";
-
-  // What those ahead are to have, by workspace: another's that its own limit holds back holds nobody else back.
-  const kept = new Map<Workspace, Many>();
+/** What each of those ahead needs, first to last. One whose run can't be found is abandoned, and the next change ends it. */
+const needsAhead = ({ running, queue }: BeforeIt, taken: Taken, inAll: Workers) => {
   const workspaces = new Map(running.map(({ run }) => [run.id, run.workspace]));
-  for (const ahead of queue) {
-    // One whose run can't be found is abandoned, and the next change ends it.
+  return queue.flatMap((ahead) => {
     const workspace = workspaces.get(ahead.run);
-    if (workspace === undefined) continue;
-    const its = needOf(ahead, partIn(workspace), roomInAll);
-    const before = kept.get(workspace) ?? 0;
-    if (its === null) continue;
-    if (workspace !== limits.workspace && before + its.need > its.freeOfItsOwn) continue;
-    kept.set(workspace, before + its.need);
+    if (workspace === undefined) return [];
+    const its = needOf(ahead, partIn(taken, workspace), inAll - taken.open);
+    return its === null ? [] : [{ workspace, ...its }];
+  });
+};
+
+/** What those ahead are to have, by workspace: another's that its own limit holds back holds nobody else back. */
+const keptAhead = (
+  before: BeforeIt,
+  taken: Taken,
+  { inAll, workspace: own }: WorkerLimits,
+): ReadonlyMap<Workspace, Many> => {
+  const kept = new Map<Workspace, Many>();
+  for (const { workspace, need, freeOfItsOwn } of needsAhead(before, taken, inAll)) {
+    const withIts = (kept.get(workspace) ?? 0) + need;
+    if (workspace === own || withIts <= freeOfItsOwn) kept.set(workspace, withIts);
   }
+  return kept;
+};
+
+export const workersFor: WorkersFor = (suite, before, limits) => {
+  const taken = takenIn(before.running);
+  const own = needOf(suite, partIn(taken, limits.workspace), limits.inAll - taken.open);
+  if (own === null) return "never";
+  const kept = keptAhead(before, taken, limits);
   const keptInAll = [...kept.values()].reduce((sum, many) => sum + many, 0);
   const free = Math.min(
     limits.inAll - taken.numbers.size - keptInAll,

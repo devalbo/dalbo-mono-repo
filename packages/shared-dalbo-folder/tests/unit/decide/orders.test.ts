@@ -71,8 +71,7 @@ const looked = (order: Order, decide: WorkersFor): Order =>
     );
     const got = decide(
       each.suite,
-      runningIn(now.placed),
-      queue.map(({ suite }) => suite),
+      { running: runningIn(now.placed), queue: queue.map(({ suite }) => suite) },
       { inAll: LIMIT, workspace: runOf(RUNS[each.project]).workspace },
     );
     if (got === "wait") return now;
