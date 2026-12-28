@@ -27,12 +27,16 @@ const FULL: readonly Full[] = [
 ];
 
 const BIN = "node packages/vitest-preset/bin";
-/** What each command is in package.json: started through `checkRun.ts`, so its run has a row. `check.ts` is told which of its two it is. */
+const DALBO = "node packages/dalbo/bin/here.ts dalbo";
+/**
+ * What each command is in package.json: `dalbo check` for its step, whose program starts it through `checkRun.ts`, so its run has a row there too
+ * (slice-003a4). `quick` starts itself till slice-047e.
+ */
 const COMMANDS: Names["scripts"] = {
-  check: scriptTextSchema.parse(`${BIN}/checkRun.ts check -- ${BIN}/check.ts check`),
-  "check:all": scriptTextSchema.parse(`${BIN}/checkRun.ts check:all -- ${BIN}/check.ts check:all`),
+  check: scriptTextSchema.parse(`${DALBO} check --before review`),
+  "check:all": scriptTextSchema.parse(`${DALBO} check --before main`),
   quick: scriptTextSchema.parse(`${BIN}/checkRun.ts quick -- ${BIN}/quick.ts`),
-  daily: scriptTextSchema.parse(`${BIN}/checkRun.ts daily -- ${BIN}/daily.ts`),
+  daily: scriptTextSchema.parse(`${DALBO} check --before next-day`),
 };
 
 const namesRunBy = (rows: Names["rows"], command: CheckCommandWord): readonly Name[] =>

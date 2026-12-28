@@ -4,7 +4,7 @@ import { devCheckTypeSchema } from "#src/daily/checkList.contract.ts";
 import { checksOf } from "#src/daily/checksOf.ts";
 import { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
 import { checkTaskSchema, type StageEnd, type StagesOf } from "#src/runs/stages.contract.ts";
-import { stagesOf, stagesSaid } from "#src/runs/stages.ts";
+import { hasPassed, stagesOf, stagesSaid } from "#src/runs/stages.ts";
 
 /** Which checks each stage of a check has, and what's said of how each ended (slice-047b). */
 
@@ -20,7 +20,7 @@ describe("a check's stages", () => {
     "has what runs dalbo in the tests of %s, and all else it runs in static",
     (command, tests) => {
       // Act
-      const stages = stagesOf(command);
+      const stages = stagesOf(command, []);
 
       // Assert
       const all = checksOf(checkCommandSchema.parse(command));
@@ -80,5 +80,23 @@ describe("what a check says last", () => {
       "check: static: didn't pass, and moon's report names no check that failed: it was stopped, ended early, or had no check to run",
       "check: tests: not run, since static didn't pass",
     ]);
+  });
+});
+
+describe("a run narrowed to one stage", () => {
+  it("says a stage with nothing of what was asked for wasn't run, and that's no failure", () => {
+    // Arrange
+    const ended: Parameters<typeof hasPassed>[0] = {
+      static: PASSED,
+      tests: { is: "not-asked" },
+    };
+
+    // Act
+    const said = stagesSaid("check", ended);
+
+    // Assert
+    expect(said[1]).toBe("check: tests: not run: it has no check of what was asked for");
+    expect(hasPassed(ended)).toBe(true);
+    expect(hasPassed({ ...ended, static: NOT_RUN })).toBe(false);
   });
 });

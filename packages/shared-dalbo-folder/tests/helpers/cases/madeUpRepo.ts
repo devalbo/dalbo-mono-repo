@@ -1,4 +1,13 @@
-import { cpSync, globSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  globSync,
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { type FolderPath, folderPathSchema } from "#src/node/places.ts";
@@ -108,6 +117,15 @@ const READ_BY_QUICK = [
 export interface RepoWithScripts extends MadeUpRepo {
   readonly standIns: FolderPath;
 }
+/** `root`'s modules this repo's, but its programs `standIns`: this repo's program for its checks takes its worktree's own before any other (slice-003a4). */
+const standInsAsItsPrograms = (root: FolderPath, standIns: FolderPath): void => {
+  const modules = join(root, "node_modules");
+  unlinkSync(modules);
+  mkdirSync(modules);
+  for (const name of readdirSync(join(REPO, "node_modules")).filter((each) => each !== ".bin"))
+    symlinkSync(join(REPO, "node_modules", name), join(modules, name));
+  symlinkSync(standIns, join(modules, ".bin"));
+};
 /** The same with this repo's own scripts and the commands they start, and a folder with a git and a moon that stand in. */
 export const withItsScripts = (): RepoWithScripts => {
   const repo = madeUpRepo();
@@ -123,5 +141,6 @@ export const withItsScripts = (): RepoWithScripts => {
   mkdirSync(standIns);
   writeFileSync(join(standIns, "git"), STAND_IN_GIT, { mode: 0o755 });
   writeFileSync(join(standIns, "moon"), STAND_IN_MOON, { mode: 0o755 });
+  standInsAsItsPrograms(repo.root, standIns);
   return { ...repo, standIns };
 };
