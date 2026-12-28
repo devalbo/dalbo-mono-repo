@@ -97,8 +97,13 @@ export const emptiableOf = (kind: keyof Kinds): readonly FieldName[] =>
 /** A field's name, and what a row holds in it. */
 type NamedValue = readonly [field: FieldName, value: FieldValue];
 
-/** What the full row holds in a field that may be empty. */
-const fillOf = (field: FieldName): FieldValue => FILL[field] ?? null;
+/** What the full row holds in a field that may be empty: one with no value here would be tried with none in every store's tests. */
+const fillOf = (field: FieldName): FieldValue => {
+  const value = FILL[field] ?? null;
+  // can't happen: `fullRows.test.ts` has every kind's full row
+  if (value === null) throw new Error(`no value to fill ${field} with`);
+  return value;
+};
 
 /** `kind`'s row with every field set but those its rules forbid beside the rest. */
 export const fullRawOf = (kind: keyof Kinds): RawFields => {

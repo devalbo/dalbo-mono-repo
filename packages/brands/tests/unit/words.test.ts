@@ -121,3 +121,15 @@ describe("a sentence's words", () => {
     expect(line.say(data)).toBe(said);
   });
 });
+
+describe("a word with its unit", () => {
+  it("is refused without it, not read as what's left once its last letters are cut", () => {
+    // Arrange
+    const line = sentence("poll took {wait…}", { wait: ms });
+
+    // Assert
+    expect(line.read("poll took 6100 ms")).toStrictEqual({ wait: 6100 });
+    expect(() => line.read("poll took 6100")).toThrow(z.ZodError);
+    expect(() => ms.parse("61 kb")).toThrow(z.ZodError);
+  });
+});
