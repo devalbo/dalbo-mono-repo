@@ -83,9 +83,9 @@ describe("the tests under a table, and in a file with none", () => {
     // Arrange
     const lines = [
       `${word}.each\`a | b`,
-      "  ${1} | ${2}",
-      "  ${3} | ${4}",
-      '  ${5} | ${6}`("takes $a", () => { it("inside", f); });',
+      `  \${1} | \${2}`,
+      `  \${3} | \${4}`,
+      `  \${5} | \${6}\`("takes $a", () => { it("inside", f); });`,
     ];
 
     // Act

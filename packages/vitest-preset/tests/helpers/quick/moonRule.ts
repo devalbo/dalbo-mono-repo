@@ -117,7 +117,7 @@ export const quickWorkspace = (tasks: TasksText, dalbos: TasksText): Workspace =
   const ran = async (): Promise<readonly Ran[]> => {
     writeFileSync(log, "");
     const { promise, resolve, reject } = Promise.withResolvers<null>();
-    const path = `${join(folder, "bin-of-git")}${delimiter}${process.env["PATH"]}`;
+    const path = `${join(folder, "bin-of-git")}${delimiter}${process.env.PATH}`;
     execFile(
       join(ROOT, "node_modules", ".bin", "moon"),
       ["run", ":quick-unit"],

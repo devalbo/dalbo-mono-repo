@@ -55,7 +55,7 @@ export const runOver = (
       (line) =>
         /^ {2}(?<test>\S+ > .+): skipped with no tag that says why\. Give it one \(blocked-by:<slice>, …\), or take the skip off$/u.exec(
           line,
-        )?.groups?.["test"] ?? [],
+        )?.groups?.test ?? [],
     );
   return { status, said, refused };
 };

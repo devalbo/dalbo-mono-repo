@@ -1070,12 +1070,6 @@
       "most": 2
     },
     {
-      "rule": "eslint/no-template-curly-in-string",
-      "package": "packages/vitest-preset",
-      "part": "tests",
-      "most": 3
-    },
-    {
       "rule": "eslint/prefer-destructuring",
       "package": "packages/dalbo",
       "part": "src",
@@ -1784,18 +1778,6 @@
       "most": 2
     },
     {
-      "rule": "typescript/dot-notation",
-      "package": "packages/vitest-preset",
-      "part": "src",
-      "most": 13
-    },
-    {
-      "rule": "typescript/dot-notation",
-      "package": "packages/vitest-preset",
-      "part": "tests",
-      "most": 6
-    },
-    {
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/brands",
       "part": "src",
@@ -1878,12 +1860,6 @@
       "package": "packages/lint",
       "part": "src",
       "most": 2
-    },
-    {
-      "rule": "typescript/prefer-string-starts-ends-with",
-      "package": "packages/vitest-preset",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -2472,12 +2448,6 @@
       "package": "packages/store-tests",
       "part": "tests",
       "most": 8
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/vitest-preset",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "vitest/require-mock-type-parameters",

@@ -78,11 +78,17 @@ describe("what a suite asks of a pool that lets it have 13", () => {
   });
 });
 
-describe("how many files a config runs", () => {
+/** A folder with two tests and a feature in it. */
+const folderOfTests = () => {
   const root = tempFolder("files-");
   mkdirSync(join(root, "tests"));
   for (const name of ["a.test.ts", "b.test.ts", "one.feature"])
     writeFileSync(join(root, "tests", name), "");
+  return root;
+};
+
+describe("how many files a config runs", () => {
+  const root = folderOfTests();
   const features = { test: { include: ["tests/*.feature"] } };
 
   it.each([

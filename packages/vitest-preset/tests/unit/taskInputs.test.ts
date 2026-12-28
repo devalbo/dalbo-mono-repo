@@ -138,7 +138,7 @@ const readBy = (body: ShownWords) => {
 const passedByOld = (text: ShownWords): readonly ShownWords[] =>
   tasksIn(text).flatMap(([name, body]) => {
     const globs = [...body.matchAll(/"\/(?<glob>[^"]+)"/gu)].flatMap(
-      ({ groups }) => groups?.["glob"] ?? [],
+      ({ groups }) => groups?.glob ?? [],
     );
     return readBy(body)
       .filter((path) => !globs.some((glob) => matchesGlob(path, glob)))

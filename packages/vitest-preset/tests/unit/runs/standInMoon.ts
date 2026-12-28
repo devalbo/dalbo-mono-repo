@@ -131,7 +131,7 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>): Started 
   const child = endsWithSuite(
     spawn(process.execPath, [...first, BIN, ...typed], {
       cwd: folder,
-      env: { ...env, PATH: [folder, process.env["PATH"]].join(delimiter) },
+      env: { ...env, PATH: [folder, process.env.PATH].join(delimiter) },
       stdio: ["ignore", "pipe", "ignore"],
     }),
   );
