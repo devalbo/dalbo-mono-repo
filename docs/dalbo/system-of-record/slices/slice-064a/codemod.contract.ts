@@ -1,9 +1,9 @@
 import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
-import { repoPathSchema } from "dalbo-limits";
+import { type FolderPath, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 
 /**
- * slice-064a: `pnpm codemod <name>`, one change made all across the code by a program that reads it as TypeScript. By cl-albo1, 2026-12-28.
+ * slice-064a: `pnpm codemod <name>`, one change made all across the code by a program that reads it as TypeScript. By cl-albo1, 2026-12-28, the second version: the function a run is, and what a refusal is (cl-rv1/867).
  * In `packages/codemods/src/`. What a codemod does to the source is its own; what's here is what it's asked, and what it says back.
  */
 
@@ -33,7 +33,10 @@ export const placeCountSchema = defaultBranded("PlaceCount", z.int().min(1)).sch
 export const savingSchema = z.enum(["only-says", "writes"]);
 export type Saving = Inferred<typeof savingSchema>;
 
-/** How long something may be. */
+/**
+ * How long something may be, and from how many lines it's told of. **Typed as the two with a comma, `--longest-function 50,49`, and both options are always given for `await-alone`** (cl-rv1/874#1): one left out, or with one number, is `asked-wrongly`,
+ * and so is either given to another codemod. So no limit of a repo's is in the program, and the report's first line has them as they were typed.
+ */
 const lengthAskedSchema = z.strictObject({ most: codeLineSchema, tellFrom: codeLineSchema });
 
 const under = z.array(repoPathSchema).min(1);
@@ -64,7 +67,7 @@ export const codemodsFileSchema = z.strictObject({
   /** What to call what a function gives, where its own name won't do: `cli` gives `ran`. One row a function. */
   names: z.array(z.strictObject({ called: codeNameSchema, gives: codeNameSchema })),
   /**
-   * Functions that only work a value out, so what follows may move before them. `expect-resolves` and `await-alone` ask it. Known by where each is
+   * Functions that only work a value out **and never throw,** so what follows may move before them. A schema's `parse` isn't one: what's awaited would run though it had refused (cl-rv1/870#1). `expect-resolves` and `await-alone` ask it. Known by where each is
    * defined, and never by its name alone, as many files have a `said` of their own. A call that can't be traced to a row isn't pure.
    */
   pure: z.array(
@@ -79,7 +82,10 @@ export type CodemodsFile = Inferred<typeof codemodsFileSchema>;
 
 /** Why one place was left as it was, for a person. Each is a case where the change might not mean the same, or can't be made well. */
 export const leftWhySchema = z.discriminatedUnion("why", [
-  /** Moved, it would run before something it runs after now, or run when it mightn't have. */
+  /**
+   * Moved, it would run before something it runs after now, or run when it mightn't have. The same for `expect-resolves` and `await-alone`: after a call that isn't `pure`, a field that's read or a
+   * `let`; after another `await` of the statement that itself stays; and past a `?.`, a `&&`, `||` or `??`, a choice, an `else if`'s question or a loop's (cl-rv1/870#4).
+   */
   z.strictObject({ why: z.literal("order"), before: nonEmptyFreeText("what it would run before") }),
   /** `await-alone`: the name it would have is taken, or there's none. Never `awaited…`, and never a number. */
   z.strictObject({ why: z.literal("no-name"), called: codeNameSchema.nullable() }),
@@ -128,8 +134,36 @@ export const codemodReportSchema = z.strictObject({
 });
 export type CodemodReport = Inferred<typeof codemodReportSchema>;
 
-/**
- * 0 once it ran, whatever it left. 2 where it refused, as every checker has it for "couldn't":  an argument it can't read, a folder with no source, or, with `--write`, a file it
- * would change that has changes not committed or that git doesn't know, so what it did can always be seen and undone by itself. Never 1.
- */
+/** Why it was refused: nothing was saved. Never thrown, since each is something the person at the keyboard can put right. */
+export const codemodRefusedSchema = z.discriminatedUnion("refused", [
+  /** An argument, or `codemods.json`, that isn't as its schema has it. */
+  z.strictObject({
+    refused: z.literal("asked-wrongly"),
+    because: nonEmptyFreeText("what couldn't be read"),
+  }),
+  z.strictObject({ refused: z.literal("no-source"), under: repoPathSchema }),
+  /** With `--write`: files it would change that have changes not committed, or that git doesn't know. All of them. */
+  z.strictObject({ refused: z.literal("not-committed"), files: z.array(repoPathSchema).min(1) }),
+  /** Syntax `ts-morph` can't read. */
+  z.strictObject({ refused: z.literal("unreadable"), files: z.array(repoPathSchema).min(1) }),
+]);
+export type CodemodRefused = Inferred<typeof codemodRefusedSchema>;
+
+/** What a run is given of the world. The workspace's files and `codemods.json` it reads for itself, under `root`. */
+export interface CodemodAround {
+  readonly root: FolderPath;
+  /** Those of `files` with changes not committed, and those git doesn't know. Asked only for `writes`, once, of every file it would change, before the first is saved. */
+  readonly notCommitted: (files: readonly RepoPath[]) => Promise<readonly RepoPath[]>;
+  /** The repo's formatter, over what was saved. Asked only for `writes`, once, after the last, and not where nothing changed. */
+  readonly format: (files: readonly RepoPath[]) => Promise<void>;
+}
+
+/** One run, in `src/run/runCodemod.ts`: what the program calls, and the tests. */
+export type RunCodemod = (
+  asked: CodemodAsked,
+  saving: Saving,
+  around: CodemodAround,
+) => Promise<CodemodReport | CodemodRefused>;
+
+/** 0 for a report, whatever it left. 2 for a refusal, as every checker has it for "couldn't". Never 1. */
 export const codemodExitSchema = z.literal([0, 2]);

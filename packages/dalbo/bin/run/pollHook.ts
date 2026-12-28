@@ -26,16 +26,16 @@ const poll = (words: ReturnType<typeof hookPoll>): Promise<PollRan> => {
   return Promise.resolve({ code: ran.status, stdout: shownWords(ran.stdout) });
 };
 
-const inputOf = (): unknown => {
+/** Claude Code's input; null for what isn't it. */
+const inputOf = () => {
   try {
-    return JSON.parse(readFileSync(0, "utf8"));
+    return hookInputSchema.safeParse(JSON.parse(readFileSync(0, "utf8"))).data ?? null;
   } catch {
     return null;
   }
 };
 
-const input = hookInputSchema.safeParse(inputOf());
-const decision = input.success
-  ? await hookDecision(input.data, nodeContext(process.env).env, poll)
-  : null;
+const input = inputOf();
+const decision =
+  input === null ? null : await hookDecision(input, nodeContext(process.env).env, poll);
 if (decision !== null) process.stdout.write(JSON.stringify(decision));

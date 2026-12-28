@@ -1,0 +1,5 @@
+tags: ["library"]
+layer: "library"
+# Its program is typed and linted with its source (slice-064a).
+fileGroups:
+  sources: ["src/**/*", "bin/**/*"]

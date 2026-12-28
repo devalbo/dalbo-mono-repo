@@ -13,7 +13,7 @@ const from = <Where extends "lib" | "package">(where: Where) => ({ from: where }
 /**
  * `prefer-readonly-parameter-types`' options. What may be given though it can be changed is a library's, never one of ours
  * (Design 5), and by where it's from, so none of ours by the same name is let by: zod's brand, whose field isn't readonly, and
- * its own classes; and what JavaScript and Node have that nobody here changes. **What the rule can't see, for reviews:** a field
+ * its own classes; `ts-morph`'s, since to change what it's given is what a codemod does (slice-064a); and what JavaScript and Node have that nobody here changes. **What the rule can't see, for reviews:** a field
  * of a mapped type, as `Record`'s or a zod object's own output, passes though it can be changed; a list in one doesn't.
  * `Inferred` and `DeepReadonly`, from `dalbo-brands`, are readonly all the way down.
  */
@@ -28,6 +28,21 @@ export const READONLY_PARAMETERS = {
       ...from("package"),
       package: "vitest",
       name: ["TestUserConfig", "InlineConfig", "UserConfig", "UserWorkspaceConfig"],
+    },
+    {
+      ...from("package"),
+      package: "ts-morph",
+      name: [
+        "AwaitExpression",
+        "CallExpression",
+        "Identifier",
+        "Node",
+        "ParameterDeclaration",
+        "Project",
+        "SourceFile",
+        "Symbol",
+        "Type",
+      ],
     },
     {
       ...from("lib"),

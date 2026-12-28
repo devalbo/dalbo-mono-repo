@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR\"/packages/dalbo/bin/pollHook.ts",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/packages/dalbo/bin/here.ts pollHook",
             "timeout": 10
           }
         ]

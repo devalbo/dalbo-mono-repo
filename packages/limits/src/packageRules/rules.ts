@@ -30,6 +30,7 @@ const rule = (
 export const PACKAGE_RULES: readonly PackageRule[] = [
   rule("dalbo-brands", "brands", [], false),
   rule("dalbo-limits", "limits", ["dalbo-brands"], false),
+  rule("dalbo-codemods", "codemods", ["dalbo-brands", "dalbo-limits"], true),
   rule("dalbo-shared-dalbo-folder", "shared-dalbo-folder", ["dalbo-brands"], true),
   rule("dalbo-vitest-preset", "vitest-preset", ["dalbo-brands", "dalbo-shared-dalbo-folder"], true),
   rule("dalbo-facts", "facts", ["dalbo-brands"], false),

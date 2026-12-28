@@ -1,6 +1,22 @@
+import { existsSync } from "node:fs";
 import { enableCompileCache } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { CompileCacheOn } from "#src/adapters/node/compileCache.contract.ts";
+
+type Folder = ImportMeta["dirname"];
+
+/** `folder`, and each one up from it. */
+const upFrom = (folder: Folder): readonly Folder[] => {
+  const up = dirname(folder);
+  return up === folder ? [folder] : [folder, ...upFrom(up)];
+};
+
+/**
+ * dalbo's own package: the first folder up from its bins with a `package.json`, for the source and for a build in its `dist/` alike, so what's hashed of a
+ * build is what's run (slices 045b and 045d). A build with none above it has its own folder, two up.
+ */
+const packageOver = (bins: Folder): Folder =>
+  upFrom(bins).find((folder) => existsSync(join(folder, "package.json"))) ?? join(bins, "..", "..");
 
 /**
  * Turns Node's compile cache on in `node_modules/.cache/dalbo`, in dalbo's own package (slice-031c), so a start doesn't
@@ -11,7 +27,5 @@ import type { CompileCacheOn } from "#src/adapters/node/compileCache.contract.ts
  * It loads `node:` alone, the type being gone by then: what this file loads isn't cached.
  */
 export const compileCacheOn: CompileCacheOn = () => {
-  // Asked here by itself, since this file loads nothing but `node:`. A build's is beside `dist/`, never in it: what's hashed is what's run (slice-045b, Design 4).
-  const beside = typeof DALBO_BUILT === "undefined" ? ["..", ".."] : ["..", "..", ".."];
-  enableCompileCache(join(import.meta.dirname, ...beside, "node_modules", ".cache", "dalbo"));
+  enableCompileCache(join(packageOver(import.meta.dirname), "node_modules", ".cache", "dalbo"));
 };
