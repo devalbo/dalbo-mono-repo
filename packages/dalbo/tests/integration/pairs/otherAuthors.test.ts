@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type EvoluDatabase, everyEvoluStore, type OtherAuthors } from "dalbo-store-evolu";
 import {
   type DalboFacts,
@@ -23,10 +23,10 @@ const FIRST = sliceIdSchema.parse("slice-001");
 const SECOND = sliceIdSchema.parse("slice-002");
 
 /** An author's store in memory, holding one slice of theirs; `closed` told as it's closed. */
-const storeOf = async (
+const storeTelling = async (
   author: Agent,
   sliceId: SliceId,
-  closed: () => void = () => {},
+  closed: () => void,
 ): Promise<EvoluDatabase<DalboFacts>> => {
   const store = memoryStore(FACTS, new Map(), author);
   await store.write([sliceAddedFact({ sliceId })]);
@@ -39,8 +39,10 @@ const storeOf = async (
   };
 };
 
+const storeOf = (author: Agent, sliceId: SliceId) => storeTelling(author, sliceId, () => {});
+
 /** The others, as told: `there` changed by the test, each open counted and each close. */
-const othersIn = (opening: () => Promise<void> = () => Promise.resolve()) => {
+const othersOpening = (opening: () => Promise<void>) => {
   const nobody: readonly Agent[] = [];
   const seen = { there: nobody, opened: 0, closed: 0 };
   const others: OtherAuthors = {
@@ -48,13 +50,15 @@ const othersIn = (opening: () => Promise<void> = () => Promise.resolve()) => {
     opened: async (author) => {
       seen.opened += 1;
       await opening();
-      return storeOf(author, SECOND, () => {
+      return storeTelling(author, SECOND, () => {
         seen.closed += 1;
       });
     },
   };
   return { seen, others };
 };
+
+const othersIn = () => othersOpening(() => Promise.resolve());
 
 const slicesOf = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> =>
   (await store.list("sliceAdded")).map(({ sliceId }) => sliceId).toSorted();
@@ -76,7 +80,7 @@ describe(
 
     it("O2: two lists at once that both find it open it once, and close it once (case 15)", async () => {
       const { promise: waiting, resolve: open } = Promise.withResolvers<null>();
-      const { seen, others } = othersIn(async () => {
+      const { seen, others } = othersOpening(async () => {
         await waiting;
       });
       seen.there = [OTHER];
@@ -91,14 +95,12 @@ describe(
 
     it("O3: one that fails to open is said, and tried again by the next list (case 15)", async () => {
       const failure = new Error("not yet");
-      let failing = true;
-      const { seen, others } = othersIn(() =>
-        failing ? Promise.reject(failure) : Promise.resolve(),
-      );
+      const opening = vi.fn<() => Promise<void>>(() => Promise.resolve());
+      opening.mockRejectedValueOnce(failure);
+      const { seen, others } = othersOpening(opening);
       seen.there = [OTHER];
       const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
       await expect(slicesOf(store)).rejects.toBe(failure);
-      failing = false;
       expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
       await store[Symbol.asyncDispose]();
       expect(seen).toMatchObject({ opened: 2, closed: 1 });

@@ -8,7 +8,7 @@ import {
   sliceAddedFact,
   stateSetFact,
 } from "dalbo-facts/shared-test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parityOver } from "#src/adapters/parity.ts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { devParityStore } from "#src/facts/devParityStore.ts";
@@ -43,8 +43,10 @@ import { endsWithin, turnsGone } from "#tests/helpers/across/turns.ts";
  * stores in memory, a row landing between two stores' lists every time, never by chance.
  */
 
-const KINDS = ["sliceAdded", "sliceStateSet", "sliceOwnerSet"] as const;
-type Kind = (typeof KINDS)[number];
+type Kind = "sliceAdded" | "sliceStateSet" | "sliceOwnerSet";
+const KINDS: readonly Kind[] = ["sliceAdded", "sliceStateSet", "sliceOwnerSet"];
+type Over = "pair" | "trio";
+const OVERS: readonly Over[] = ["pair", "trio"];
 const FACT: Readonly<Record<Kind, FactOf<DalboFacts>>> = {
   sliceAdded: sliceAddedFact(),
   sliceStateSet: stateSetFact(),
@@ -58,22 +60,27 @@ const factOf = (type: FactType<DalboFacts>): FactOf<DalboFacts> => {
 /** Turns enough for any list here to end; one that needs more is waiting on itself. */
 const TURNS = 2000;
 
+interface Passing {
+  readonly not?: readonly Kind[];
+  readonly landed?: () => Promise<void>;
+}
 /** The stores, each kind's row landing between its first two stores' lists, but for `not`. */
-const passing = (
-  over: "pair" | "trio",
-  { not = [], landed }: { not?: readonly Kind[]; landed?: () => Promise<void> } = {},
-) => {
+const passingWith = (over: Over, { not, landed }: Passing) => {
   const pause: PartsOptions["pause"] = landingBetween(async (type) => {
-    if (!not.some((each) => each === type)) await stores.land(factOf(type));
+    if (not?.some((each) => each === type) !== true) await stores.land(factOf(type));
   }, landed);
   const stores = partsInMemory(over, { pause });
   return stores;
 };
 
+const passing = (over: Over) => passingWith(over, {});
+const saysParity = <T>(ended: PromiseSettledResult<T>) =>
+  ended.status === "rejected" && ended.reason instanceof StoreParityError;
+
 const total = (listed: PartsInMemory["listed"]) =>
   Object.values(listed).reduce((sum, each) => sum + each, 0);
 
-describe.each(["pair", "trio"] as const)(
+describe.each(OVERS)(
   "parity's two looks, over the %s",
   { tags: ["joins:its-stores+parity"] },
   (over) => {
@@ -88,9 +95,10 @@ describe.each(["pair", "trio"] as const)(
     it("P7: a row truly missing is said, after two looks (case 7)", async () => {
       const { parity, strand, listed, taken } = partsInMemory(over);
       const id = await strand(FACT.sliceAdded);
-      const said = await parity.list("sliceAdded").catch((error: unknown) => error);
-      expect(said).toBeInstanceOf(StoreParityError);
-      expect(said).toMatchObject({ gaps: [{ id }, ...(over === "trio" ? [{ id }] : [])] });
+      const listing = parity.list("sliceAdded");
+      await expect(listing).rejects.toBeInstanceOf(StoreParityError);
+      const gaps = Array.from({ length: stores - 1 }, () => ({ id }));
+      await expect(listing).rejects.toMatchObject({ gaps });
       expect({ listed: total(listed), taken: taken() }).toEqual({ listed: 2 * stores, taken: 1 });
     });
 
@@ -111,7 +119,7 @@ describe.each(["pair", "trio"] as const)(
   },
 );
 
-describe.each(["pair", "trio"] as const)(
+describe.each(OVERS)(
   "lists at once, over the %s",
   { tags: ["joins:its-stores+parity"] },
   (over) => {
@@ -122,11 +130,11 @@ describe.each(["pair", "trio"] as const)(
     });
 
     it("P14: two at once, one truly missing a row: that one says so, the other is given", async () => {
-      const { parity, strand } = passing(over, { not: ["sliceStateSet"] });
+      const { parity, strand } = passingWith(over, { not: ["sliceStateSet"] });
       await strand(FACT.sliceStateSet);
       const both = Promise.allSettled([parity.list("sliceStateSet"), parity.list("sliceAdded")]);
       const [missing, given] = await endsWithin(TURNS, both);
-      expect(missing.status === "rejected" && missing.reason).toBeInstanceOf(StoreParityError);
+      expect(saysParity(missing)).toBe(true);
       expect(given).toMatchObject({ status: "fulfilled", value: [{ sliceId: "slice-001" }] });
     });
 
@@ -134,62 +142,84 @@ describe.each(["pair", "trio"] as const)(
       // The row has landed, and the first look's other stores wait here till the body runs.
       const { promise: running, resolve: bodyRuns } = Promise.withResolvers<null>();
       const { promise: met, resolve: hasLanded } = Promise.withResolvers<null>();
-      const { parity } = passing(over, {
+      const { parity } = passingWith(over, {
         not: ["sliceStateSet"],
         landed: async () => {
           hasLanded(null);
           await running;
         },
       });
-      let ended = false;
-      const list = parity.list("sliceAdded").finally(() => {
-        ended = true;
-      });
+      const ended = vi.fn<() => void>();
+      const list = parity.list("sliceAdded").finally(ended);
       await endsWithin(TURNS, met);
       const body = parity.exclusive(async () => {
         bodyRuns(null);
         const inside = await parity.list("sliceStateSet");
         await turnsGone(50);
-        return { inside: inside.length, endedInside: ended };
+        return { inside: inside.length, endedInside: ended.mock.calls };
       });
-      expect(await endsWithin(TURNS, body)).toEqual({ inside: 0, endedInside: false });
+      expect(await endsWithin(TURNS, body)).toEqual({ inside: 0, endedInside: [] });
       expect(await endsWithin(TURNS, list)).toHaveLength(1);
     });
   },
 );
 
-describe.each(["pair", "trio"] as const)(
+/** A look begun by something else in a body, with another body to come or none: what it gave, and the takings. */
+const lookOutlived = async (over: Over, next: "none" | "another") => {
+  const { promise: nextRuns, resolve: runs } = Promise.withResolvers<null>();
+  const { parity, taken } = passingWith(over, {
+    // The row has landed; with another body to come, the look's other stores wait till it runs.
+    landed: async () => {
+      if (next === "another") await nextRuns;
+    },
+  });
+  const { begun } = await parity.exclusive(async () => {
+    const list = endsWithin(TURNS, parity.list("sliceAdded"));
+    await turnsGone(20);
+    return { begun: list };
+  });
+  if (next === "another") {
+    await parity.exclusive(async () => {
+      runs(null);
+      await turnsGone(50);
+    });
+  }
+  const rows = await begun;
+  return { rows: rows.length, taken: taken() };
+};
+
+describe.each(OVERS)(
   "a look its body doesn't outlast, over the %s",
   { tags: ["joins:its-stores+parity"] },
   (over) => {
-    it.each(["none", "another"] as const)(
+    // Each body's taking, and the second look's.
+    it.each<[next: "none" | "another", taken: 2 | 3]>([
+      ["none", 2],
+      ["another", 3],
+    ])(
       "P17: begun by something else in a body, %s running as it ends: it looks again (case 20)",
-      async (next) => {
-        const { promise: nextRuns, resolve: runs } = Promise.withResolvers<null>();
-        const { parity, taken } = passing(over, {
-          // The row has landed; with another body to come, the look's other stores wait till it runs.
-          landed: async () => {
-            if (next === "another") await nextRuns;
-          },
-        });
-        const begun: Promise<readonly unknown[]>[] = [];
-        await parity.exclusive(async () => {
-          begun.push(endsWithin(TURNS, parity.list("sliceAdded")));
-          await turnsGone(20);
-        });
-        if (next === "another") {
-          await parity.exclusive(async () => {
-            runs(null);
-            await turnsGone(50);
-          });
-        }
-        expect((await Promise.all(begun)).map((rows) => rows.length)).toEqual([1]);
-        // Each body's, and the second look's.
-        expect(taken()).toBe(next === "another" ? 3 : 2);
+      async (next, taken) => {
+        const looked = await lookOutlived(over, next);
+        expect(looked).toEqual({ rows: 1, taken });
       },
     );
   },
 );
+
+type Evolu = PartsInMemory["parts"]["evolu"];
+/** Evolu's store behind at its first list, and not after: a gap that passes with the lock held. */
+const behindAtFirst = (evolu: Evolu) => {
+  const looked: FactType<DalboFacts>[] = [];
+  const behind: Evolu = evolu && {
+    ...evolu,
+    list: async (type) => {
+      looked.push(type);
+      const rows = await evolu.list(type);
+      return looked.length === 1 ? [] : rows;
+    },
+  };
+  return { looked, behind };
+};
 
 describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
   it("P12: under a hold it was given, a second look takes no lock again (case 12)", async () => {
@@ -197,16 +227,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
     await (await storage.open(AUTHOR)).write([FACT.sliceAdded]);
     const { parts, land } = partsInMemory("pair");
     await land(FACT.sliceAdded);
-    let looks = 0;
-    const evolu: typeof parts.evolu = parts.evolu && {
-      ...parts.evolu,
-      // Behind at its first list, and not after: a gap that passes with the lock held.
-      list: async (type) => {
-        looks += 1;
-        const rows = (await parts.evolu?.list(type)) ?? [];
-        return looks === 1 ? [] : rows;
-      },
-    };
+    const { looked, behind: evolu } = behindAtFirst(parts.evolu);
     const before = storage.lock.tries();
     const given = await holdLock(
       storage.lock.port,
@@ -219,25 +240,36 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
       TEN_SECONDS,
     );
     expect(given).toHaveLength(1);
-    expect({ looks, tries: storage.lock.tries() - before }).toEqual({ looks: 2, tries: 1 });
+    expect({ looks: looked.length, tries: storage.lock.tries() - before }).toEqual({
+      looks: 2,
+      tries: 1,
+    });
   });
 });
+
+/** A store as it's opened, its opening and its closing each told to `note`. */
+const notedIn =
+  (note: (words: ShownWords) => void) =>
+  <T extends AsyncDisposable>(name: ShownWords, store: T | null): Promise<T> => {
+    if (store === null) throw new Error(`no ${name} here`);
+    note(shownWords(`${name} opened`));
+    return Promise.resolve({
+      ...store,
+      [Symbol.asyncDispose]: () => {
+        note(shownWords(`${name} closed`));
+        return Promise.resolve();
+      },
+    });
+  };
+type Choice = Parameters<ReturnType<typeof parityOver>["open"]>[1];
 
 describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
   it("P10: the third store refusing, the first two are closed, last opened first (case 10)", async () => {
     const order: ShownWords[] = [];
     const { parts } = partsInMemory("trio");
-    const noted = <T extends object>(name: ShownWords, store: T | null): Promise<T> => {
-      if (store === null) throw new Error(`no ${name} here`);
-      order.push(shownWords(`${name} opened`));
-      return Promise.resolve({
-        ...store,
-        [Symbol.asyncDispose]: () => {
-          order.push(shownWords(`${name} closed`));
-          return Promise.resolve();
-        },
-      });
-    };
+    const noted = notedIn((words) => {
+      order.push(words);
+    });
     const refused = new Error("evolu won't open");
     const facts: Facts = {
       ...fakeContext().ctx.facts,
@@ -247,13 +279,13 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
     };
     const judged = judgedStoreOf(LOCK_FOLDER, { is: "current" }, configOf("trio"));
     const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
-    const choice = {
+    const choice: Choice = {
       kind: "parity",
       author: AUTHOR,
       relay,
       held: null,
       stillCurrent: JUST_BUILT,
-    } as const;
+    };
     await expect(parityOver(facts).open(judged, choice)).rejects.toBe(refused);
     expect(order).toEqual(["json opened", "sqlite opened", "sqlite closed", "json closed"]);
   });

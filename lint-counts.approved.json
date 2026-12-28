@@ -767,7 +767,7 @@
       "rule": "closed-sets/no-untyped-literal-collection",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 13
+      "most": 12
     },
     {
       "rule": "closed-sets/no-untyped-literal-collection",
@@ -1259,7 +1259,7 @@
       "rule": "eslint/new-cap",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 5
+      "most": 3
     },
     {
       "rule": "eslint/new-cap",
@@ -1469,7 +1469,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1488
+      "most": 1483
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1637,7 +1637,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 24
+      "most": 22
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1961,7 +1961,7 @@
       "rule": "naming/no-capitalised-function",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 6
+      "most": 3
     },
     {
       "rule": "naming/no-capitalised-function",
@@ -2003,7 +2003,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 187
+      "most": 178
     },
     {
       "rule": "parameters/no-defaults",
@@ -2177,7 +2177,7 @@
       "rule": "react/rules-of-hooks",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 3
+      "most": 2
     },
     {
       "rule": "typescript/array-type",
@@ -2543,7 +2543,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 383
+      "most": 381
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -2933,7 +2933,7 @@
       "rule": "vitest/max-expects",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 67
+      "most": 66
     },
     {
       "rule": "vitest/max-expects",
@@ -2975,7 +2975,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 164
+      "most": 149
     },
     {
       "rule": "vitest/no-conditional-in-test",
@@ -3293,7 +3293,7 @@
       "rule": "vitest/require-top-level-describe",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 9
+      "most": 7
     },
     {
       "rule": "vitest/require-top-level-describe",
