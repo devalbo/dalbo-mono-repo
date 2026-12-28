@@ -19,7 +19,10 @@ const [began] = runLoggedSchema.options;
 const { runFor: runForSchema } = began.shape;
 const computerSchema = began.pick({ loadAtStart: true, coreCount: true });
 
-/** The variables of the shell it was typed in. */
+/**
+ * The variables of the shell it was typed in. Every command makes this, so what a run is for is none where it's blank, and never refused:
+ * a word nobody but a check reads would stop them all.
+ */
 export interface ShellSaid {
   readonly typedIn: EnvValue | null;
   readonly runFor: EnvValue | null;
@@ -41,5 +44,5 @@ export const checksOutside = (
     computerSchema.parse({ loadAtStart: loadavg()[0], coreCount: availableParallelism() }),
   bootedAt: () => timestampSchema.parse(new Date(Date.now() - uptime() * 1000).toISOString()),
   typedIn: filePathSchema.nullable().parse(typedIn),
-  runFor: runForSchema.parse(runFor),
+  runFor: runForSchema.safeParse(runFor).data ?? null,
 });

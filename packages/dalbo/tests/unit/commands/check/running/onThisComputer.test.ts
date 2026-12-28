@@ -89,4 +89,15 @@ describe("this computer and this shell, for a run of checks", () => {
     expect([outside.typedIn, outside.runFor]).toStrictEqual([null, null]);
     await expect(waits()).resolves.toBeUndefined();
   });
+
+  it("take what it's for as unsaid where that's blank, as every command makes them", () => {
+    // Act
+    const { runFor } = checksOutside(process, {
+      typedIn: null,
+      runFor: envValueSchema.parse(" "),
+    });
+
+    // Assert
+    expect(runFor).toBeNull();
+  });
 });

@@ -627,11 +627,13 @@ From the repo's root: `pnpm dalbo <command>`.
 - **`dalbo check`** (slice-003a4) runs the repo's own checks before a step, `--before review` as `pnpm check` has it, and keeps the run.
   dalbo doesn't know the checks: the root's `package.json` names a program that does, `"dalbo": { "checksBy": ["node", "<its file>"] }`, and dalbo
   starts the one in the worktree it's typed in. **Its exit code is the answer.** The two talk by a file of JSON lines, `--told-in`, by
-  `src/commands/check/dalboCheck.contract.ts`; a program that exits 0 with those lines wanting, or saying otherwise, is `not a pass`, and dalbo exits 1.
+  `src/commands/check/dalboCheck.contract.ts`; a program that exits 0 with those lines wanting, or saying otherwise, is `not a pass`. dalbo still exits as
+  the program did, 0 among them, so `dalbo runs` is what says whether a run was a pass.
   - **It opens no store,** so none can hold it up, and none has to be there. What's kept is two logs in dalbo's own folder for the repo, never cut:
     `check-runs.log.jsonl`, as a run begins, at each stage and as it ends; and `check-results.log.jsonl`, each check in each package, with how
-    long it took and waited. Where they can't be written it says `not recorded`, and why, and the checks run. A run's report, with all that was printed, is a folder of
-    its own beside them for thirty days.
+    long it took and waited. Where they can't be written it says `not recorded`, and why, and the checks run. A run's report is a folder of
+    its own beside them for thirty days: how it began and ended, what the program told, and what else the program puts there. This repo's puts
+    moon's own report of each run of moon, `moon-<what for>.json`. What was printed isn't kept.
   - **A run is its commit's pass** only where it's whole, by the step that's asked for, every file was committed as it began, and nothing had moved by its end.
   - **One with nothing to run,** as `--before next-edit` where nothing has changed, says which commit it's the same as, and the pass that has.
   - `"dalbo"` in `package.json` takes `checksBy` and no other key: an older dalbo refuses one it doesn't know, so a key is added a land before it's used.

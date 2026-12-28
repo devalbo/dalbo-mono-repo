@@ -1,7 +1,10 @@
-import { appendFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { CHECK_RUN_VARIABLE, checkRunSchema, sharedDalboFolder } from "dalbo-shared-dalbo-folder";
+import type { FileText } from "#src/quick/quick.contract.ts";
 import type { ToldFile } from "#src/runs/handed.ts";
 import type { RunSeen } from "#src/runs/results.ts";
+import type { CheckStage } from "#src/runs/stages.contract.ts";
 import type { Tells } from "#src/runs/told.ts";
 import { waitedIn } from "#src/runs/waited.ts";
 
@@ -18,6 +21,25 @@ export const tellingIn =
       process.stderr.write(`checks: what's told can't be written: ${String(error)}\n`);
     }
   };
+
+/** What moon was run for: a stage, the daily's stress by itself, or a quick run, whose packages named afresh go first. */
+type MoonRunFor = CheckStage | "stress" | "quick" | "quick-afresh";
+/**
+ * moon's own report of a run, put beside the file that's told in, as `moon-<what for>.json`, for when something's to be looked into (slice-003a4,
+ * Design 11): moon writes over its last. Nothing where nobody listens, or moon wrote none.
+ */
+export const reportKeptFor = (
+  file: ToldFile | null,
+  runFor: MoonRunFor,
+  report: FileText | null,
+): void => {
+  if (file === null || report === null) return;
+  try {
+    writeFileSync(join(dirname(file), `moon-${runFor}.json`), report);
+  } catch (error) {
+    process.stderr.write(`checks: moon's report can't be kept: ${String(error)}\n`);
+  }
+};
 
 const nobodyKnows: RunSeen["waited"] = () => null;
 /** By the record as it is now; not known where the run has no row there, or it can't be read. */

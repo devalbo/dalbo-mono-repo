@@ -39,8 +39,10 @@ export const checkNamedSchema = defaultBranded("CheckNamed", z.string().regex(WO
 export const placeNamedSchema = defaultBranded("PlaceNamed", z.string().regex(WORD)).schema();
 export const stageNamedSchema = defaultBranded("CheckStageNamed", z.string().regex(WORD)).schema();
 
-/** What the program can be asked for: its answer to `--offers`, one JSON object. A word typed that isn't in it is refused, with those that are. */
-export const checksOfferedSchema = z.strictObject({
+/**
+ * What the program can be asked for: its answer to `--offers`, one JSON object. A word typed that isn't in it is refused, with those that are. A key
+ * dalbo doesn't know is passed over, so the program can offer more before every dalbo knows of it (devalbo, 2026-12-28: "yes"). */
+export const checksOfferedSchema = z.object({
   before: z.array(beforeSchema).min(1),
   /** The one taken where none is typed. */
   unlessTyped: beforeSchema,

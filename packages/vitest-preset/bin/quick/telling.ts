@@ -4,7 +4,7 @@ import type { CheckStage } from "#src/runs/stages.contract.ts";
 import { stagesAmong } from "#src/runs/stages.ts";
 import type { StepRun } from "#src/runs/steps.ts";
 import { stageTeller, type Told, type Tells } from "#src/runs/told.ts";
-import { tellingIn, waitedNow } from "#bin/check/telling.ts";
+import { reportKeptFor, tellingIn, waitedNow } from "#bin/check/telling.ts";
 import type { ranOf } from "./ranOf.ts";
 
 /**
@@ -66,6 +66,9 @@ export const quickTelling = (toldIn: Handed["toldIn"], run: StepRun): QuickTelli
       tells({ is: "ended", passed });
     },
     ran: (ran) => {
+      const [last = null, afresh = null] = ran.reports.toReversed();
+      reportKeptFor(toldIn, "quick", last);
+      reportKeptFor(toldIn, "quick-afresh", afresh);
       if (first !== undefined) tellEnd(first, ran);
       for (const stage of later) {
         stage.began();

@@ -42,6 +42,23 @@ describe(
       expect(howToldEnded(exited, told)).toStrictEqual({ is: "failed", stage, failed: [fails] });
     });
 
+    it.each([
+      { before: "review", kept: ["moon-static.json", "moon-tests.json"] },
+      { before: "next-day", kept: ["moon-stress.json", "moon-tests.json"] },
+    ])("leaves moon's own reports beside what it tells, before $before", async (given) => {
+      // Act
+      const { reports } = await programRan("nothing", "--before", given.before);
+
+      // Assert
+      expect(reports).toStrictEqual(given.kept);
+    });
+  },
+);
+
+describe(
+  "this repo's program for its checks, with nothing that fails",
+  { tags: ["joins:checks-program+dalbo-check"] },
+  () => {
     it("tells that nothing has changed, since which commit, and leaves dalbo to say it", async () => {
       // Act
       const { exited, told, stdout } = await programRan("nothing", "--before", "next-edit");

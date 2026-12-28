@@ -147,6 +147,9 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 - **What `dalbo runs` reads is in `runsListed.contract.ts`,** the last part of the contract, split off at 298 lines; nothing in it changed.
 - **The daily's own failures had no test,** from slice-031e on: that a kind that fails fails the day, that the others are run all the same and afresh, and that a report that was lost isn't taken from the run before. They have now, by the real program.
 - **`recorded.ts` went into `running/`, and `runsIn.ts` into `listing/`,** for room.
+- **A run's report has moon's own reports and not what was printed** (devalbo, 2026-12-28, "option b", by cl-rp1's ask 53). The program puts them beside the file it tells in, `moon-<what for>.json`, one for each time it ran moon, so dalbo still knows nothing of moon. The printed words are a backlog item.
+- **An older dalbo passes over what it doesn't know in the program's offers** (devalbo, 2026-12-28, "yes", by cl-albo1's ask 233), where the contract refused it. What it knows is held as strictly as before.
+- **A `DALBO_CHECK_FOR` that's blank is taken as unset** (cl-rp1/880). It stopped every command, since each reads it as it starts.
 
 ## Closeout
 

@@ -70,18 +70,31 @@ describe("what the program offers", () => {
     });
   });
 
-  it.each([{ answer: "hello" }, { answer: `{"before":[]}` }])(
-    "is refused where it can't be read: $answer",
-    ({ answer }) => {
-      // Act
-      const offers = offersIn(toolOutputSchema.parse(answer));
-      const refused = plainError(errorOf(offers));
+  it("is taken with a key dalbo doesn't know passed over", () => {
+    // Arrange
+    const answer = JSON.stringify({ ...OFFERS, comparing: ["main"] });
 
-      // Assert
-      expect(refused.code).toBe("CHECKS_NOT_STARTED");
-      expect(refused.message).toMatch(/answer to --offers[\s\S]*pnpm check:direct/u);
-    },
-  );
+    // Act
+    const offers = offersIn(toolOutputSchema.parse(answer));
+
+    // Assert
+    expect(offers).toStrictEqual({ success: true, data: OFFERS });
+  });
+
+  it.each([
+    { answer: "hello" },
+    { answer: `{"before":[]}` },
+    { answer: JSON.stringify({ ...OFFERS, places: undefined }) },
+    { answer: JSON.stringify({ ...OFFERS, unlessTyped: "Next Edit" }) },
+  ])("is refused where it can't be read: $answer", ({ answer }) => {
+    // Act
+    const offers = offersIn(toolOutputSchema.parse(answer));
+    const refused = plainError(errorOf(offers));
+
+    // Assert
+    expect(refused.code).toBe("CHECKS_NOT_STARTED");
+    expect(refused.message).toMatch(/answer to --offers[\s\S]*pnpm check:direct/u);
+  });
 });
 
 describe("what's asked of it", () => {

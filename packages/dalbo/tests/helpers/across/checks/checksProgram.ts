@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -50,6 +50,8 @@ interface ProgramRan {
   readonly exited: Exited;
   readonly stdout: Awaited<ReturnType<typeof nodeProcesses.run>>["stdout"];
   readonly told: readonly CheckTold[];
+  /** moon's own reports, put beside the file it told in. */
+  readonly reports: readonly Typed[number][];
   /** The words moon was given, each time it was started. */
   readonly moonGiven: readonly Readonly<ReturnType<typeof wordsSchema.parse>>[];
 }
@@ -94,6 +96,9 @@ export const programRanBy = async (
     exited: exitedSchema.parse(code),
     stdout,
     told: linesOf(toldIn).map((line) => checkToldSchema.parse(JSON.parse(line))),
+    reports: readdirSync(folder)
+      .filter((name) => /^moon-.*\.json$/u.test(name))
+      .toSorted(),
     moonGiven: linesOf(join(folder, MOON_GIVEN)).map((line) => wordsSchema.parse(JSON.parse(line))),
   };
 };

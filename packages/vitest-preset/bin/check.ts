@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { moonWordSchema } from "#src/daily/checkList.contract.ts";
 import { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
-import { tellingIn } from "#bin/check/telling.ts";
 import { handedIn } from "#src/runs/handed.ts";
 import { moonStartOf } from "#src/runs/moonStart.ts";
 import { hasPassed, stagesSaid } from "#src/runs/stages.ts";
@@ -24,7 +23,7 @@ if (start.is === "refused") {
   process.stderr.write(`${start.why}\n`);
   process.exitCode = NOT_STARTED;
 } else {
-  const ended = await inStages(start, tellingIn(toldIn));
+  const ended = await inStages(start, toldIn);
   for (const line of stagesSaid(command, ended)) process.stdout.write(`${line}\n`);
   process.exitCode = hasPassed(ended) ? 0 : 1;
 }

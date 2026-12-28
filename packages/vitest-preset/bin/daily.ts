@@ -1,5 +1,5 @@
 import { kindsOf, moon, ran } from "#bin/check/dailyRan.ts";
-import { tellingIn, waitedNow } from "#bin/check/telling.ts";
+import { reportKeptFor, tellingIn, waitedNow } from "#bin/check/telling.ts";
 import { DAILY_CHECKS } from "#src/daily/checksOf.ts";
 import { handedIn } from "#src/runs/handed.ts";
 import { resultsIn } from "#src/runs/results.ts";
@@ -24,7 +24,9 @@ const teller = stageTeller(
 );
 teller.began();
 const others = await ran(ALL.filter((check) => !isStress(check)));
+for (const { report } of others) reportKeptFor(toldIn, "tests", report);
 const stress = await ran(ALL.filter((check) => isStress(check)));
+for (const { report } of stress) reportKeptFor(toldIn, "stress", report);
 const all = [...others, ...stress];
 for (const { checks, how } of all) process.stdout.write(`daily: ${kindsOf(checks)}: ${how}\n`);
 const right = all.every(({ how }) => how === "passed");
