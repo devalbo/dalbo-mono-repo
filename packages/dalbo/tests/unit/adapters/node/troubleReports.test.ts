@@ -1,4 +1,12 @@
-import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  copyFileSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { durationMsSchema, type FilePath, filePathSchema, timestampSchema } from "dalbo-facts";
 import { scratchFolder } from "dalbo-facts/shared-test";
@@ -45,8 +53,11 @@ const copiedAs = (file: FilePath, processes: readonly Report["process"][]): void
     copyFileSync(file, join(dirname(file), basename(file).replace("4712", String(process))));
   }
 };
-const others = (count: Parameters<typeof Array>[0]) =>
-  Array.from({ length: count }, (_, n) => reportWith({ process: 5000 + n }).process);
+/** With these, a day has all it keeps but one, the first being there. */
+const ALL_BUT_TWO: readonly Report["process"][] = Array.from(
+  { length: REPORTS_A_DAY - 2 },
+  (_, n) => reportWith({ process: 5000 + n }).process,
+);
 
 const readBack = (file: FilePath): Report =>
   reportSchema.parse(JSON.parse(readFileSync(file, "utf8")));
@@ -95,28 +106,23 @@ describe("a report written again (slice-033d)", () => {
     expect(readdirSync(folder)).toHaveLength(1);
   });
 
-  it("is never seen half written, though it's read as it's written over", async () => {
+  it("is whole to one who was halfway through reading it", async () => {
     // Arrange
     const { reports } = reportsFolder();
-    const steps = Array.from({ length: 2000 }, (_, n) => ({
-      step: `step ${String(n)}`,
-      inside: null,
-      times: 1,
-      ms: n,
-      through: null,
-    }));
-    const long = reportWith({ at: noon(0), outside: steps });
-    const file = await kept(reports, long);
+    const before = reportWith({ at: noon(0), ended: false });
+    const file = await kept(reports, before);
+    const reading = openSync(file, "r");
+    const half = Buffer.alloc(100);
+    readSync(reading, half);
 
     // Act
-    const writing = Promise.all(Array.from({ length: 5 }, () => reports.again(file, long)));
-    const seen = await Promise.all(Array.from({ length: 20 }, () => reports.all(null)));
-    await writing;
+    await reports.again(file, reportWith({ at: noon(0), ended: true, outside: [] }));
+    const rest = readFileSync(reading, "utf8");
+    closeSync(reading);
 
     // Assert
-    expect(seen.flatMap((each) => [...each.values()]).filter((each) => each === null)).toHaveLength(
-      0,
-    );
+    const seen = reportSchema.parse(JSON.parse(`${half.toString("utf8")}${rest}`));
+    expect(seen).toMatchObject({ ended: false, outside: before.outside });
   });
 });
 
@@ -125,7 +131,7 @@ describe("how many reports are kept (slice-033d)", () => {
     // Arrange
     const { folder, reports } = reportsFolder();
     const first = await kept(reports, reportWith({ at: noon(-1) }));
-    copiedAs(first, others(REPORTS_A_DAY - 2));
+    copiedAs(first, ALL_BUT_TWO);
 
     // Act
     const last = await reports.keep(reportWith({ at: noon(-1), process: 9001 }));
