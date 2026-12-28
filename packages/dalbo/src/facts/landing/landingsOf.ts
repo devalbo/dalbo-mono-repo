@@ -67,7 +67,10 @@ const seenIn = async (
 export const landingsOf: LandingsOf = async (asks, facts, slices) => {
   const every = new Set(slices.flatMap((slice) => wayUp(facts, slice, [])));
   const kept = keptOnce(facts);
-  const seen = await seenIn(asks, [...every].map(kept));
+  const seen = await seenIn(
+    asks,
+    [...every].map((slice) => kept(slice)),
+  );
   /** The slice it's on is worked out first; one that's among those `below` has been met on the way up. */
   const found = (slice: SliceId, below: readonly SliceId[]): SliceLanding => {
     const met = [...below, slice];
