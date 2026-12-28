@@ -60,8 +60,12 @@ const inItsRepo = (fake: Fake): Fake => {
   return { ...fake, ctx };
 };
 
+/** The two stores a run's rows go to. */
+const BOTH: readonly ("sqlite" | "evolu")[] = ["sqlite", "evolu"];
+
 describe("a repo with its own list of measures (slice-033a, case 22)", () => {
   it.each(NAMES)("%s passes, on its list or not", (name) => {
+    // Act, Assert
     expect(isKnown(name, ITS_OWN.measures, "measures")).toBe(true);
     expect(isKnown(name, [], "measures")).toBe(true);
   });
@@ -72,14 +76,18 @@ describe("a repo with its own list of measures (slice-033a, case 22)", () => {
     "a-folder-lock-waited",
     "folder-lock-waited-2",
   ])("%s, near one of dalbo's, doesn't", (name) => {
+    // Act, Assert
     expect(isKnown(name, ITS_OWN.measures, "measures")).toBe(false);
   });
 
   it("takes a run that waited, and its author's next write", async () => {
+    // Arrange
     const fake = inItsRepo(workspace());
+
+    // Act, Assert
     expect(await cli(fake, "slice", "add", "--name", "one")).toMatchObject({ code: 0 });
     expect(await cli(fake, "slice", "add", "--name", "two")).toMatchObject({ code: 0 });
-    for (const store of ["sqlite", "evolu"] as const) {
+    for (const store of BOTH) {
       const facts = [...fake.rows[store].values()].map(({ fact }) => fact);
       expect(facts.filter(({ type }) => type === "sliceAdded")).toHaveLength(2);
       expect(facts.filter(({ type }) => type === "commandRan")).toHaveLength(2);

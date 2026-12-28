@@ -39,6 +39,10 @@ const WITH_IT_ON: readonly Flags[] = ["none", "on"];
 /** These rows' pages owed, by whoever wrote them alone. */
 const touchedBy = (rows: typeof SLIK_ROWS) => ({ touching: rows, rows });
 
+/** The pages named stale in these files. */
+const staleNow = (files: ReturnType<typeof memoryFileOps>["files"]) =>
+  staleIn(files.get(FILES.pagesStale) ?? null);
+
 /** Memory files holding the config's text of that name, or no file. */
 const holding = (flags: Flags) => {
   const memory = memoryFileOps();
@@ -67,7 +71,7 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
     // Assert
     expect(pages.filter((page) => slik(page))).toEqual([]);
     expect(pages).toContain("slices.md");
-    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([MSG_6]);
+    expect(staleNow(files)).toEqual([MSG_6]);
   });
 
   it("never read the flags when no slik page is touched, so a slice's write is taken over a bad file", async () => {
@@ -86,7 +90,9 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
     const { ops } = holding("wrong");
 
     // Act, Assert
-    await expect(pagesOwed(pagePortsOver(ops), FILES, touchedBy(SLIK_ROWS))).rejects.toThrow();
+    await expect(pagesOwed(pagePortsOver(ops), FILES, touchedBy(SLIK_ROWS))).rejects.toThrow(
+      ConfigInvalid,
+    );
   });
 });
 
