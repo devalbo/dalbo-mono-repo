@@ -76,12 +76,12 @@ From the plan's commit at 13:58 UTC to the source's first at 14:30, 32 minutes; 
 
 ## Verification record
 
-| Step                           | Commit                             | Verified by         | Came back                                                                                                           |
-| ------------------------------ | ---------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1, the source and its commands | `71b01adf`, `d06934c8`, `3d176a9d` | cl-rp1, its builder | each command said what it had; the 850 tests as they were at `d06934c8`, before step 2, passed on the last of these |
-| 2, the tests, and the lists    | `96d0a3c5`, `37e34b97`             | cl-rp1              | 850 unit tests passed, and 38 of `dalbo`'s integration tests that run these commands; every static check passed     |
-| both, whole                    | `64976248`                         | cl-rp1              | `pnpm check` failed, on this package's coverage                                                                     |
-| that put right                 | `3abc24c3` and the next            | cl-rp1              | 851 passed, with coverage at 100%                                                                                   |
+| Step                           | Commit                             | Verified by         | Came back                                                                                                                              |
+| ------------------------------ | ---------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, the source and its commands | `71b01adf`, `d06934c8`, `3d176a9d` | cl-rp1, its builder | each command said what it had; the 850 tests as they were at `d06934c8`, before step 2, passed on the last of these                    |
+| 2, the tests, and the lists    | `96d0a3c5`, `37e34b97`             | cl-rp1              | 850 unit tests passed, and 38 of `dalbo`'s integration tests that run these commands; every static check passed                        |
+| both, whole                    | `64976248`                         | cl-rp1              | `pnpm check` failed, on this package's coverage                                                                                        |
+| that put right                 | `3abc24c3`, `213f6d8b`             | cl-rp1              | `pnpm check` passed, whole, exit 0, at `213f6d8b`; what had passed in the first came from the cache. 851 passed, with coverage at 100% |
 
 ## What went differently from the plan, and why
 
