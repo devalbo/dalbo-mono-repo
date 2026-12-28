@@ -1,6 +1,6 @@
 import { type FileText, fileTextSchema } from "dalbo-facts";
 import { codeSpan, said, valueSaid } from "dalbo-store-json";
-import type { SliceNode, SlicePage, SlicePart, SlicesPage } from "../slices.ts";
+import type { SliceNode, SlicePage, SlicePart, SlicesPage } from "#src/pages/slices.ts";
 
 /**
  * The slices' two pages' templates (slice-012c, R7: a typed TypeScript function from a structure

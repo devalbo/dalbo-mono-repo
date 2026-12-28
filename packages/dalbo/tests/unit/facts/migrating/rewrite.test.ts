@@ -12,7 +12,7 @@ import {
   agentSchema,
 } from "dalbo-facts";
 import { migrationNameSchema } from "dalbo-store-interface";
-import { NAMING, rewriteOld, RowOfNoKind } from "../../../../src/facts/migrating/rewrite.ts";
+import { NAMING, rewriteOld, RowOfNoKind } from "#src/facts/migrating/rewrite.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 
 const VK7 = agentSchema.parse("cl-vk7");

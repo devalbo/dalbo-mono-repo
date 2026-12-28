@@ -4,11 +4,8 @@ import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tempFolder } from "dalbo-vitest-preset";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
-import {
-  changedFileSchema,
-  checkpointSubjectSchema,
-} from "../../../../src/commits/checkpoint.contract.ts";
-import type { CommitMade, GitByHand } from "../gitByHand.ts";
+import { changedFileSchema, checkpointSubjectSchema } from "#src/commits/checkpoint.contract.ts";
+import type { CommitMade, GitByHand } from "#tests/helpers/git/gitByHand.ts";
 import {
   differing,
   goOnAt,

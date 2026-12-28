@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { keptRun } from "#tests/unit/sliks/keptRun.ts";
-import { CHANGED_LOOKS as changedLooks } from "../../../../src/cli/sliceCli.ts";
-import { anyOf, lookedForBy } from "../../../../src/sliks/reads/looks.ts";
-import {
-  RECEIPTS_LOOKS as receiptsLooks,
-  receiptsWords,
-} from "../../../../src/sliks/reads/receiptsCli.ts";
+import { CHANGED_LOOKS as changedLooks } from "#src/cli/sliceCli.ts";
+import { anyOf, lookedForBy } from "#src/sliks/reads/looks.ts";
+import { RECEIPTS_LOOKS as receiptsLooks, receiptsWords } from "#src/sliks/reads/receiptsCli.ts";
 
 /**
  * Which agent a kept run looked for (slice-012d, Design 6), read back through the command's own

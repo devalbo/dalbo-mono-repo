@@ -2,7 +2,7 @@ import { styleText } from "node:util";
 import { createMessageFormatter } from "@optique/core/message";
 import type { TerminalFormatter, TerminalTheme } from "@optique/core/terminal";
 import { shownWords, type ShownWords } from "dalbo-brands";
-import { type TerminalWidth, terminalWidthSchema } from "../pages/views/view.contract.ts";
+import { type TerminalWidth, terminalWidthSchema } from "#src/pages/views/view.contract.ts";
 import type { EnvValue, Paint, Say, Style } from "./ports.ts";
 
 /**

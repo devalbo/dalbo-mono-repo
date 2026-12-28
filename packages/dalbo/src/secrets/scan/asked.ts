@@ -1,5 +1,5 @@
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import type { CliWord } from "../../cli/words.ts";
+import type { CliWord } from "#src/cli/words.ts";
 import { type Place, placeSchema } from "./row.ts";
 
 /** What `bin/scrubCheck.ts` is asked, read from its words (slice-012a, Design 4; slice-024, Designs 1 to 5). */

@@ -1,10 +1,6 @@
+import type { testFileSchema } from "dalbo-vitest-preset";
 import type { z } from "zod";
-import type {
-  lineNumberSchema,
-  Tagged,
-  testFileSchema,
-  writtenTagSchema,
-} from "#src/tags/tags.contract.ts";
+import type { lineNumberSchema, Tagged, writtenTagSchema } from "#src/tags/tags.contract.ts";
 
 /** A node of a made-up feature, as its tags are read, for a case to say which scenarios run (slice-031g). */
 

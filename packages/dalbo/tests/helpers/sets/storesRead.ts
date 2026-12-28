@@ -20,8 +20,8 @@ import {
   sqliteFileSchema,
   knownMigrations,
 } from "dalbo-store-sqlite";
-import { lookAt } from "../../../src/facts/layout/look.ts";
-import { judge } from "../../../src/facts/layout/version.ts";
+import { lookAt } from "#src/facts/layout/look.ts";
+import { judge } from "#src/facts/layout/version.ts";
 
 /**
  * A scenario's stores read behind dalbo's back, and never written: SQLite is only listed, and each Evolu

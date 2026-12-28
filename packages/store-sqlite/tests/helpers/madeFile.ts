@@ -1,7 +1,7 @@
 import { DALBO_SQLITE, makeSqliteStore, type SqliteFile } from "#src/sqliteStore.ts";
 import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import { type StoreFolder, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
-import { sqliteIn } from "../../shared-test/sqliteIn.ts";
+import { sqliteIn } from "#shared-test/sqliteIn.ts";
 
 /** A SQLite store's file, in a folder of its own that goes when the test ends. */
 

@@ -1,6 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { CheckReport, PortsAt } from "dalbo-limits";
 import type { Expression, ImportDeclaration, Program } from "oxc-parser";
+import { reachedFrom } from "#src/imports/reachedBy.ts";
+import type { SourceFile } from "./closedSetLists.ts";
 import { type Argv, type Fault, type SyntaxCheck, syntaxCheckRun } from "./syntaxCheck.ts";
 
 /**
@@ -14,7 +16,8 @@ type SourceText = ImportDeclaration["source"]["value"];
 const CONFIG = /^(?:packages\/[^/]+\/)?vitest(?:\.[^/]+)?\.config\.[cm]?[jt]s$/u;
 /** The preset by its name, and by the root's way to it. */
 const PRESET = /^(?:dalbo-vitest-preset|#packages\/vitest-preset\/src\/index\.ts)$/u;
-const OWN_CONFIG = /^packages\/vitest-preset\//u;
+/** The preset's own way to it, by a dot or by its name for it. */
+const ENTRY = "packages/vitest-preset/src/index.ts";
 /** Those that ask for workers: `settingsOf` and the rest don't, and are for within one of these. */
 const MAKES = new Set([
   shownWords("everyPackageConfig"),
@@ -52,7 +55,7 @@ const MERGES = shownWords("mergeConfig");
 const isMade = (
   program: Program,
   exported: Expression,
-  inPreset: ReturnType<typeof CONFIG.test>,
+  path: SourceFile["path"],
 ): ReturnType<typeof CONFIG.test> => {
   if (exported.type !== "CallExpression" || exported.callee.type !== "Identifier") return false;
   const [first] = exported.arguments;
@@ -60,7 +63,7 @@ const isMade = (
   const makes = importedAs(
     program,
     name,
-    (source) => PRESET.test(source) || (inPreset && source === "./src/index.ts"),
+    (source) => PRESET.test(source) || reachedFrom(path, source) === ENTRY,
   );
   if (makes !== undefined) return MAKES.has(makes);
   const merges = importedAs(program, name, (source) => source === "vitest/config");
@@ -68,7 +71,7 @@ const isMade = (
     merges === MERGES &&
     first !== undefined &&
     first.type !== "SpreadElement" &&
-    isMade(program, first, inPreset)
+    isMade(program, first, path)
   );
 };
 
@@ -89,8 +92,7 @@ const CHECK: SyntaxCheck = {
     const exported = program.body.find((each) => each.type === "ExportDefaultDeclaration");
     if (exported === undefined) return [NONE];
     const { declaration } = exported;
-    const made =
-      declaration.type === "CallExpression" && isMade(program, declaration, OWN_CONFIG.test(path));
+    const made = declaration.type === "CallExpression" && isMade(program, declaration, path);
     return made ? [] : [BY_HAND];
   },
   toDo: shownWords(

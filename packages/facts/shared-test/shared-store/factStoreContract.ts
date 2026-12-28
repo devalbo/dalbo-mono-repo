@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { DalboFacts, FactId } from "../../src/schema.ts";
-import { agentSchema } from "../../src/sliceSchema.ts";
-import type { Batches, FactStore } from "../../src/stores/store.ts";
+import type { DalboFacts, FactId } from "#src/schema.ts";
+import { agentSchema } from "#src/sliceSchema.ts";
+import type { Batches, FactStore } from "#src/stores/store.ts";
 import { AGENT_A, AGENT_B, refusalOf } from "./cases.ts";
 import { withAnother } from "./holding.ts";
 import { writingAlone } from "./writes.ts";
 import { keepingRows, keepingRefused } from "./keeping.ts";
-import { idOf } from "../rows/idOf.ts";
-import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "../rows/sliceFacts.ts";
-import { TEN_SECONDS } from "../../src/stores/lockWait.ts";
+import { idOf } from "#shared-test/rows/idOf.ts";
+import {
+  sliceAddedFact,
+  sliceStartedOnBranchFact,
+  stateSetFact,
+} from "#shared-test/rows/sliceFacts.ts";
+import { TEN_SECONDS } from "#src/stores/lockWait.ts";
 import {
   type FreshStorage,
   HOLDS,

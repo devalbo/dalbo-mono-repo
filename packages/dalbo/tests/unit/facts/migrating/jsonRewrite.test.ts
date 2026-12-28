@@ -1,4 +1,4 @@
-import { oldRowsRewriter, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import { oldRowsRewriter, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import {
   blobSchema,

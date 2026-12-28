@@ -8,7 +8,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileTextSchema } from "dalbo-facts";
-import { mergeBodyRefusal } from "../../src/commits/mergeMessage.ts";
+import { mergeBodyRefusal } from "#src/commits/mergeMessage.ts";
 
 const file = process.argv[2];
 if (file === undefined) {

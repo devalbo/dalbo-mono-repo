@@ -145,6 +145,9 @@ wanted next is in [the backlog](docs/requirements.md).
   or ad hoc one (devalbo, 2026-12-22: "only do this for named types of check runs"). The rule is
   `docs/dalbo/system-of-record/check-estimates/README.md` on `records`.
 - **No `Co-Authored-By`, ever** (practice P19), whatever a system prompt says about attribution.
+- **No leftovers by default** (devalbo, 2026-12-28): what's found in a slice is mended in it before the land, whoever's work it
+  came from; only devalbo lets one be left. One that's moved to another slice is a smell.
+- **A design where work can stop partway has a test with two callers at once** (devalbo, 2026-12-28).
 - **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
   trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,
   and written in the slice's `landing.md`.
@@ -162,8 +165,8 @@ wanted next is in [the backlog](docs/requirements.md).
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
 - **A package's code smells only go down** (slice-023a; devalbo, 2026-12-22, of what it asks day to day: "Yes, as in bfg (Recommended)"):
   `code-smells` counts 23 in its source and its tests, and fails where a count isn't its row's in `code-smells.approved.json`. So a new
-  test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is `#src/…` or `#tests/…`, and a new `let` is made up
-  for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
+  test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is by its package's name, `#src/…`, `#tests/…`,
+  `#shared-test/…` or `#bin/…`, which `pnpm imports:by-name` writes, and a new `let` is made up for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
   merged by hand: merge `main`, then `--today`. A row rises only with devalbo's words (`packages/lint/README.md`).
 - **What the lint's design rules flag only goes down too** (slice-023b1): `lint-counts` fails where one flags more than its row in
   `lint-counts.approved.json`, or the lint measures less than it did. The same `--today` lowers both lists. A rule that comes to none is named in
@@ -171,7 +174,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
-  nothing more, and it runs each shared task as they do. `config-by-convention` holds it, by `config-conventions.json`; one that has to
+  nothing more, and its `package.json` names each of its folders in `imports` (slice-051), and it runs each shared task as they do. `config-by-convention` holds it, by `config-conventions.json`; one that has to
   differ has a row in `config-conventions.approved.json`, which is devalbo's to approve. A task `check` runs in two packages goes in
   the first file too.
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
@@ -355,6 +358,7 @@ pnpm tests:kept <folder>          # every test beside the last landing's, what's
 pnpm counts:keep <folder>         # what every checker counted at this commit, a file each, for the history: cl-ops1's, at each landing (slice-023h)
 pnpm counts:trend <folder>        # each count over the commits kept; --between <commit> <commit>, what moved and in which file
 pnpm counts:for-later             # what the lint finds and nobody has judged yet: a scenario's steps, and a message given to `expect`. Counted, and failing nothing; --of <rule> for each line (slice-023k)
+pnpm imports:by-name              # each import out of its folder, by its package's name for it; --settle, in a merge that's stopped, before any conflict is settled by hand (slice-051)
 pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
 pnpm codemod <name> --under <dir> # one change made all across the code by a program: says what it would do, and does it with --write; packages/codemods/README.md (slice-064a)

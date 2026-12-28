@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Words } from "#tests/unit/sliks/words.ts";
-import type { Fake } from "../../../helpers/fakeContext.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { countOf, rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { countOf, rowsOf, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `poll` (slice-012d, Design 7; the contract's answers 1 and 17): the four parts under their

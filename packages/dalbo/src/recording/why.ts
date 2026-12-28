@@ -1,5 +1,5 @@
 import { type InferValue, object, withDefault } from "@optique/core";
-import { flagOf, optionOf } from "../catalog/parsers.ts";
+import { flagOf, optionOf } from "#src/catalog/parsers.ts";
 import { agentNameSchema, becauseFreeTextSchema, slikIdSchema } from "dalbo-facts";
 
 /**

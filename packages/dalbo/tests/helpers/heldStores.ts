@@ -10,7 +10,7 @@ import { type FilePath, filePathSchema, relayAddressSchema, TEN_SECONDS } from "
 import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
 import { sqliteIn, VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { makeVersionOne } from "./older/versionOne.ts";
+import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 
 /**
  * Stores on real files for slice-003a2c's checks (cl-rv1's verification): version 1's, by two

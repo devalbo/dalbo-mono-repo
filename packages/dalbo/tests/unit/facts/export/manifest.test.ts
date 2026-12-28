@@ -7,8 +7,8 @@ import {
   MANIFEST,
   manifestFileOf,
   sha256Of,
-} from "../../../../src/facts/export/manifest.ts";
-import { type ZipFile, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
+} from "#src/facts/export/manifest.ts";
+import { type ZipFile, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import type { z } from "zod";
 
 /** A file's text, as it's encoded. */

@@ -8,8 +8,8 @@ import {
   openEvoluReader,
   DALBO_EVOLU,
 } from "dalbo-store-evolu";
-import { devParityStore } from "../../../../src/facts/devParityStore.ts";
-import { evoluAlone, freshStores, sqliteAs } from "../../../helpers/sets/parityStores.ts";
+import { devParityStore } from "#src/facts/devParityStore.ts";
+import { evoluAlone, freshStores, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
 import { whyOf, FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
 import { idOf, heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { othersOf } from "dalbo-store-evolu/shared-test";

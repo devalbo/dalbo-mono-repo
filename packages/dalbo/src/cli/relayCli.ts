@@ -1,10 +1,10 @@
 import { merge, object } from "@optique/core";
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { RELAY_PORT, serveRelay } from "../commands/storeAccess.ts";
-import { nameOf, valuedOf } from "../catalog/parsers.ts";
-import { recorded } from "../recording/recorded.ts";
-import { WHY } from "../recording/why.ts";
+import { RELAY_PORT, serveRelay } from "#src/commands/storeAccess.ts";
+import { nameOf, valuedOf } from "#src/catalog/parsers.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
 import { PASSED, settle } from "./args.ts";
 
 /** `dalbo relay`, a command of its own, beside the slice commands (slice-012b, step 0). */

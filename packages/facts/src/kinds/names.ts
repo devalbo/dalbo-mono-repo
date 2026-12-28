@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { repoIdSchema } from "../stores/storeWhere.ts";
+import { repoIdSchema } from "#src/stores/storeWhere.ts";
 import { agentNameSchema, repoNameSchema, timestampSchema } from "./brands.ts";
 import { agentKindSchema } from "./lists.ts";
 

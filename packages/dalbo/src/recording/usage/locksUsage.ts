@@ -1,7 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { ofRepo } from "../../commands/factRows.ts";
-import { succeeded } from "../../commands/result.ts";
-import { withStore } from "../../commands/storeAccess.ts";
+import { ofRepo } from "#src/commands/factRows.ts";
+import { succeeded } from "#src/commands/result.ts";
+import { withStore } from "#src/commands/storeAccess.ts";
 import {
   factId,
   commandNameSchema,
@@ -14,7 +14,7 @@ import {
   type HeldLock,
   heldLockSchema,
 } from "dalbo-facts";
-import { pendingFileOf, runsWaiting } from "../pending.ts";
+import { pendingFileOf, runsWaiting } from "#src/recording/pending.ts";
 import { measuredRows } from "./lockTimes.ts";
 import {
   LOCK_MEASURES,

@@ -1,6 +1,6 @@
 import type { Message, MessageTerm } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Say, Style } from "../adapters/ports.ts";
+import type { Say, Style } from "#src/adapters/ports.ts";
 
 /**
  * A message laid out for a terminal (slice-002a1's plan, Design 17): what's wrong after `lead`,

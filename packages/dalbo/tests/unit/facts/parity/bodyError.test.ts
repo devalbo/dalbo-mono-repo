@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyError, closeErrorOf, closesSaid } from "../../../../src/facts/parity/bodyError.ts";
+import { bodyError, closeErrorOf, closesSaid } from "#src/facts/parity/bodyError.ts";
 
 /** A body's error told from its closes' (slice-033, Design 6; case 11). */
 

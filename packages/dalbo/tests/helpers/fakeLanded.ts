@@ -1,4 +1,4 @@
-import type { Code, Landed } from "../../src/adapters/ports.ts";
+import type { Code, Landed } from "#src/adapters/ports.ts";
 import type { FilePath } from "dalbo-facts";
 
 const LANDED: Landed = { is: "landed" };

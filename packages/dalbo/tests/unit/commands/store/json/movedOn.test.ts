@@ -1,13 +1,13 @@
 import { describe, expect, it, type Mock, vi } from "vitest";
 import { journalOf, jsonFilesAt } from "dalbo-store-json";
-import { readConfig } from "../../../../../src/facts/layout/configRead.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
 import { JSONL_FS } from "dalbo-facts";
-import { cli } from "../../../../helpers/cli.ts";
-import { type Fake, fakeContext, workspaceFiles } from "../../../../helpers/fakeContext.ts";
-import { FAKE_REPO, SET_UP } from "../../../../helpers/fakeLayout.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { configOf } from "../../../../helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 
 /**
  * slice-033b, case 8: a journal left, and the store judged again before it's replayed, by the judging the command

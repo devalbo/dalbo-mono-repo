@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import "../../../src/cli/commands.ts";
-import { type CommandLine, commandLineSchema } from "../../../src/cli/words.ts";
-import { scrubLine } from "../../../src/recording/scrub.ts";
+import "#src/cli/commands.ts";
+import { type CommandLine, commandLineSchema } from "#src/cli/words.ts";
+import { scrubLine } from "#src/recording/scrub.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 const line = (text: z.input<typeof commandLineSchema>): CommandLine =>

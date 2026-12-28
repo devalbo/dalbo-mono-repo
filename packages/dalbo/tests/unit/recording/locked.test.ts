@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
 import { StoreUnwritableError, unwritablePathSchema } from "dalbo-store-interface";
-import { cli } from "../../helpers/cli.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 import { lockedBySomebody, waitOf } from "dalbo-facts/shared-test";
 
 /** A lock held past its wait, said once for every command, wherever it's met (slice-033, Where a held lock is said). */

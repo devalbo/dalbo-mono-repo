@@ -2,17 +2,17 @@ import type { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-interface";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
-import type { Context } from "../../adapters/ports.ts";
-import type { BackupPath } from "../../facts/layout/backup.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { BackupPath } from "#src/facts/layout/backup.ts";
 import type { MigrationName } from "dalbo-store-interface";
-import type { StoreConfig } from "../../facts/layout/config.ts";
-import type { GivenHash, RebuiltStore, ReviewHash, Steps } from "../../facts/migrating/steps.ts";
-import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
+import type { GivenHash, RebuiltStore, ReviewHash, Steps } from "#src/facts/migrating/steps.ts";
+import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { closedAfter } from "./refusals.ts";
 import { type FactId, type FilePath, whyOf, type StoreFolder } from "dalbo-facts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import type { Differing } from "./rebuildZips.ts";
-import { suggested } from "../../catalog/said.ts";
+import { suggested } from "#src/catalog/said.ts";
 
 /**
  * What `facts migrate`'s two runs refuse (slice-003a2a, implementation 5, chosen 5's table): each

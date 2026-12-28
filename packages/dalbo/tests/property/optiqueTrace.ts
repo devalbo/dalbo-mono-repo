@@ -1,6 +1,6 @@
 import { createParserContext, type ExecutionContext } from "@optique/core";
-import type { Declared } from "../../src/recording/recorded.ts";
-import type { CliWord } from "../../src/cli/words.ts";
+import type { Declared } from "#src/recording/recorded.ts";
+import type { CliWord } from "#src/cli/words.ts";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 

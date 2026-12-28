@@ -1,5 +1,5 @@
 import type { Migration } from "dalbo-store-interface";
-import { storeWithList, VERSION_1, VERSION_4 } from "../../shared-test/index.ts";
+import { storeWithList, VERSION_1, VERSION_4 } from "#shared-test/index.ts";
 import { emptyPlace, type Place } from "./madeFile.ts";
 
 /** Stores with a list of migrations in them, and the lists. */

@@ -22,10 +22,10 @@ import {
 } from "dalbo-facts";
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
-import type { Context } from "../../adapters/ports.ts";
-import type { CommandResult } from "../../commands/result.ts";
-import type { ReadArgs } from "../../commands/storeAccess.ts";
-import type { FactsGiven } from "../../facts/storeHolding.contract.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { CommandResult } from "#src/commands/result.ts";
+import type { ReadArgs } from "#src/commands/storeAccess.ts";
+import type { FactsGiven } from "#src/facts/storeHolding.contract.ts";
 import type { Counted, RanStored, UsageAsked } from "./usage.ts";
 
 /**

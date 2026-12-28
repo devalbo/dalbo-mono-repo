@@ -92,16 +92,19 @@ export const heldTo = (
 
 /** What a finding is counted as: the option, or the task. */
 const countedAs = (finding: ConventionFinding) => {
-  if (finding.kind === "tests") return "tests";
+  if (finding.kind === "tests" || finding.kind === "names") return finding.kind;
   return finding.kind === "tsconfig" ? `tsconfig/${finding.part}` : `task/${finding.differs.task}`;
 };
-/** Each finding, let by or not; tests that nothing runs may have no row, so none's asked for. */
+/** Tests that nothing runs, and a folder's name, may have no row: they're put right. */
+const mayBeApproved = ({ kind }: ConventionFinding) => kind === "tsconfig" || kind === "task";
+
+/** Each finding, let by or not; where none may have a row, none's asked for. */
 export const countsIn = (findings: readonly ConventionFinding[]): CheckReport["counts"] =>
   countsInOrder(
     [true, false].flatMap((needsApproval) =>
       countsOf(
         findings
-          .filter(({ kind }) => (kind !== "tests") === needsApproval)
+          .filter((finding) => mayBeApproved(finding) === needsApproval)
           .map((finding) => ({ of: countedAs(finding), in: finding.folder })),
         needsApproval,
       ),
@@ -151,14 +154,14 @@ export const conventionsReport = (
   };
 };
 
-/** The row each finding would have, none for tests that nothing runs. */
+/** The row each finding would have, none for one that may have none. */
 const rowsFor = (
   findings: readonly ConventionFinding[],
   words: ApprovedBy,
 ): readonly ConventionRow[] =>
   findings.flatMap((finding) => {
     const given = { folder: finding.folder, why: "there as the list was made", approvedBy: words };
-    if (finding.kind === "tests") return [];
+    if (finding.kind === "tests" || finding.kind === "names") return [];
     return [
       conventionRowSchema.parse(
         finding.kind === "tsconfig"

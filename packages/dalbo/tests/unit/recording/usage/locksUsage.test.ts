@@ -8,13 +8,13 @@ import {
   agentSchema,
   type LockTimes,
 } from "dalbo-facts";
-import { gatheredLockTimes, measuredRows } from "../../../../src/recording/usage/lockTimes.ts";
-import type { MeasuredStored } from "../../../../src/recording/usage/lockTimings.contract.ts";
-import { locksUsageOf, renderLocks } from "../../../../src/recording/usage/locksUsage.ts";
-import type { RanStored, UsageAsked } from "../../../../src/recording/usage/usage.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { DEVALBO, DONE, factOf, stored } from "../../../helpers/locks/ran.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { gatheredLockTimes, measuredRows } from "#src/recording/usage/lockTimes.ts";
+import type { MeasuredStored } from "#src/recording/usage/lockTimings.contract.ts";
+import { locksUsageOf, renderLocks } from "#src/recording/usage/locksUsage.ts";
+import type { RanStored, UsageAsked } from "#src/recording/usage/usage.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { DEVALBO, DONE, factOf, stored } from "#tests/helpers/locks/ran.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** `dalbo usage --locks` (slice-033a): a line a command and a lock, from what its runs keep. */
 

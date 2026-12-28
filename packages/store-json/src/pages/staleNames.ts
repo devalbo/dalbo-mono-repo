@@ -2,8 +2,8 @@ import { z } from "zod";
 import { fileTextSchema, canonicalJson } from "dalbo-facts";
 import type { StaleSettled } from "./sharing.ts";
 import { type PagePath, pagePathSchema } from "./pagesOfRows.ts";
-import type { FileOps } from "../fileOps.ts";
-import type { JsonFiles } from "../jsonFiles.ts";
+import type { FileOps } from "#src/fileOps.ts";
+import type { JsonFiles } from "#src/jsonFiles.ts";
 
 /**
  * The pages named stale, in `store/pages-stale.jsonl` (slice-003a3, Design 7): each named before its facts are

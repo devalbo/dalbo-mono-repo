@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { NO_REPO_ID } from "../../../../src/commands/storeAccess.ts";
+import { NO_REPO_ID } from "#src/commands/storeAccess.ts";
 import {
   TEN_SECONDS,
   factId,
@@ -30,9 +30,9 @@ import {
 import { MAINTAINER, type Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema } from "#tests/helpers/featureWords.ts";
 import { manySchema, reading, wordsOf } from "#tests/integration/steps/reading.ts";
-import { killedWithOpen, sqliteHeld } from "../../../helpers/locks/otherProcess.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
-import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import { killedWithOpen, sqliteHeld } from "#tests/helpers/locks/otherProcess.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { heldBy, letGo } from "./holders.ts";
 

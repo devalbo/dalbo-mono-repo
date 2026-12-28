@@ -9,7 +9,7 @@ import {
   SQLITE_TABLES,
   sqliteTableOf,
   tableNameOf,
-} from "../../src/tables/sqliteTables.ts";
+} from "#src/tables/sqliteTables.ts";
 
 const TYPES = FACT_TYPES;
 

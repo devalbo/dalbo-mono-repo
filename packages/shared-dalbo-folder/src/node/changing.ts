@@ -74,13 +74,14 @@ export const lostFreed = (connection: Connection, now: Moment): void => {
   );
 };
 
+/** When a change was made, and the computer's limit then. */
+export interface MadeAt {
+  readonly now: Moment;
+  readonly limit: Workers;
+}
+
 /** A row in `changes` for each thing that happened, with the workers in use once all of it had. */
-const kept = (
-  connection: Connection,
-  happened: readonly Happened[],
-  now: Moment,
-  limit: Workers,
-) => {
+const kept = (connection: Connection, happened: readonly Happened[], { now, limit }: MadeAt) => {
   const row = shownWords(
     `insert into changes (number, at, what, run, suite, used, "limit")
      select (select max(number) + 1 from changes), ?, ?, coalesce(s.run, r.id), s.id, (select count(*) from workers), ?
@@ -89,16 +90,11 @@ const kept = (
   for (const [what, run, suite] of happened) connection.run(row, [now, what, limit, suite ?? run]);
 };
 
-export const applied = (
-  connection: Connection,
-  changes: RecordChanges,
-  now: Moment,
-  limit: Workers,
-): void => {
+export const applied = (connection: Connection, changes: RecordChanges, at: MadeAt): void => {
   const { run, suite, workers = [], ended } = changes;
   if (run !== undefined) written(connection, "check_runs", run);
   if (suite !== undefined) written(connection, "suites", suite);
-  for (const each of ended) endedIn(connection, each, now);
+  for (const each of ended) endedIn(connection, each, at.now);
   for (const { worker, suite: its, doing, doingSince } of workers) {
     connection.run(
       shownWords("insert into workers (worker, suite, doing, doingSince) values (?, ?, ?, ?)"),
@@ -113,7 +109,6 @@ export const applied = (
       ...(suite === undefined ? [] : [startedOrAsked(suite)]),
       ...ended.map(({ id }): Happened => ["ended", id, null]),
     ],
-    now,
-    limit,
+    at,
   );
 };

@@ -1,10 +1,10 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type LockWait, lockWaitMsSchema } from "../../src/stores/lockWait.ts";
-import type { LockPort } from "../../src/stores/lockHeld.ts";
+import { type LockWait, lockWaitMsSchema } from "#src/stores/lockWait.ts";
+import type { LockPort } from "#src/stores/lockHeld.ts";
 import type { FolderLock } from "#src/basics/lockTiming.ts";
-import type { AlarmClock } from "../../src/basics/clock.ts";
-import type { StoreFolder } from "../../src/stores/storeWhere.ts";
+import type { AlarmClock } from "#src/basics/clock.ts";
+import type { StoreFolder } from "#src/stores/storeWhere.ts";
 
 /**
  * The lock and the clock in memory (slice-003a3, Design 11): a lock that's held or not, by folder,

@@ -1,18 +1,18 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import type { FakeLayoutOptions } from "./fakeLayout.ts";
 import { filePathSchema, type MeasureValue, measureValueSchema } from "dalbo-facts";
-import type { Facts } from "../../src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/ports.ts";
 import {
   backupPathSchema,
   type BackupOf,
   type Backups,
   backupTimeSchema,
-} from "../../src/facts/layout/backup.ts";
+} from "#src/facts/layout/backup.ts";
 import type { Migration } from "dalbo-store-interface";
-import type { Made } from "../../src/facts/layout/rebuild.ts";
-import type { StoreSeen } from "../../src/facts/layout/version.ts";
-import type { OldRows } from "../../src/facts/migrating/classify.ts";
-import type { RebuiltStore } from "../../src/facts/migrating/steps.ts";
+import type { Made } from "#src/facts/layout/rebuild.ts";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
+import type { OldRows } from "#src/facts/migrating/classify.ts";
+import type { RebuiltStore } from "#src/facts/migrating/steps.ts";
 
 /**
  * A folder's rebuild in memory (slice-003a2a, implementation 5), for the unit tests of `facts

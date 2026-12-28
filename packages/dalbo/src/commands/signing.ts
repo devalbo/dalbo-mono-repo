@@ -11,7 +11,7 @@ import {
   type RepoId,
 } from "dalbo-facts";
 import type { WriterStores } from "./storeAccess.ts";
-import type { Joined } from "../adapters/recordingPorts.ts";
+import type { Joined } from "#src/adapters/recordingPorts.ts";
 
 /**
  * A fact as written: the fact, its id, the stores it went to, and whether they took it new (the

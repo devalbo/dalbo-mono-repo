@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planSourceSchema } from "dalbo-facts";
-import { V1_FACTS } from "../../../../src/facts/v1/schemas.ts";
+import { V1_FACTS } from "#src/facts/v1/schemas.ts";
 
 describe("the slice facts", () => {
   const slice = {

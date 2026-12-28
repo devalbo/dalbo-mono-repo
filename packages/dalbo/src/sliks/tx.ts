@@ -22,7 +22,7 @@ import type { HasBefore } from "#src/commands/signed/signedCommand.ts";
 import type { Made, SignedWith, Signing } from "#src/commands/signing.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";
 import { linesOf, slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
-import { boxFiles, boxFilesRefusal } from "./reads/boxes.ts";
+import { boxFiles, boxFilesRefusal } from "#src/sliks/reads/boxes.ts";
 import {
   type About,
   aboutOf,

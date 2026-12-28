@@ -18,13 +18,13 @@ import { jsonRootSchema } from "dalbo-store-json";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { Migration } from "dalbo-store-interface";
-import { writeConfig } from "../../../../src/facts/layout/make.ts";
-import { logsOf, rootOf } from "../../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
-import { evoluAlone, sqliteAs } from "../../../helpers/sets/parityStores.ts";
-import { differencesSaid, rowsCompared } from "../../../helpers/sets/rowsCompared.ts";
+import { writeConfig } from "#src/facts/layout/make.ts";
+import { logsOf, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { evoluAlone, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
+import { differencesSaid, rowsCompared } from "#tests/helpers/sets/rowsCompared.ts";
 import { type RowsCompared, rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
-import { configOf, type Held } from "../../../helpers/storeConfigs.ts";
+import { configOf, type Held } from "#tests/helpers/storeConfigs.ts";
 
 /** Every row compared across the three stores (slice-031d, ROWS-1 and ROWS-2), on real ones, each written alone. */
 

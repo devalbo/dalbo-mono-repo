@@ -15,10 +15,10 @@ import {
 } from "dalbo-facts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
-import { readOldEvolu, readOldSqlite } from "../../../../src/facts/migrating/readOld.ts";
-import { snapshotOf } from "../../../helpers/rebuilt.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.ts";
-import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/older/versionOne.ts";
+import { readOldEvolu, readOldSqlite } from "#src/facts/migrating/readOld.ts";
+import { snapshotOf } from "#tests/helpers/rebuilt.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
+import { makeVersionOne, VERSION_1_FACTS } from "#tests/helpers/older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */

@@ -1,10 +1,10 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Context } from "../../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
 import { jsonFilesAt } from "dalbo-store-json";
-import { jsonRootOf, type StoreConfig } from "../../../facts/layout/config.ts";
-import type { JsonMade } from "../../../facts/layout/make.ts";
-import { madeStoreOf, type StoreSeen } from "../../../facts/layout/version.ts";
+import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
+import type { JsonMade } from "#src/facts/layout/make.ts";
+import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
 import {
   type FoundStore,
   type SetUp,
@@ -12,15 +12,21 @@ import {
   foundIn,
   type InitStore,
   setUpFor,
-} from "../../../facts/layout/setUp.ts";
-import { type CommandError, type CommandResult, failed, faulted, succeeded } from "../../result.ts";
-import { configIn } from "../judged.ts";
-import { partwayIn } from "../rebuildRefusals.ts";
-import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
-import { newestFirst, ofRepo } from "../../factRows.ts";
-import type { Signed } from "../../signing.ts";
+} from "#src/facts/layout/setUp.ts";
+import {
+  type CommandError,
+  type CommandResult,
+  failed,
+  faulted,
+  succeeded,
+} from "#src/commands/result.ts";
+import { configIn } from "#src/commands/store/judged.ts";
+import { partwayIn } from "#src/commands/store/rebuildRefusals.ts";
+import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
+import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
+import type { Signed } from "#src/commands/signing.ts";
 import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
-import { optionNamed } from "../../../catalog/said.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "./asked.ts";
 
 /**

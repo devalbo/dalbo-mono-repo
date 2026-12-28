@@ -13,8 +13,8 @@ import {
 } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import { PASSED } from "#src/cli/args.ts";
-import { COMMANDS } from "../../../src/cli/commands.ts";
-import { SLICE_GROUP } from "../../../src/cli/sliceCli.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
+import { SLICE_GROUP } from "#src/cli/sliceCli.ts";
 import { commandNameSchema } from "dalbo-facts";
 import {
   checkMarked,
@@ -28,9 +28,9 @@ import {
   termWordSchema,
   withheld,
   wordsOf,
-} from "../../../src/recording/marks.ts";
-import { recorded } from "../../../src/recording/recorded.ts";
-import { WHY } from "../../../src/recording/why.ts";
+} from "#src/recording/marks.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
 
 const passes = () => Promise.resolve(PASSED);
 

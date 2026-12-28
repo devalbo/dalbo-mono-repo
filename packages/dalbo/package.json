@@ -9,7 +9,9 @@
   "type": "module",
   "imports": {
     "#src/*.ts": "./src/*.ts",
-    "#tests/*.ts": "./tests/*.ts"
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts",
+    "#bin/*.ts": "./bin/*.ts"
   },
   "exports": {
     "./shared-test": "./shared-test/index.ts"

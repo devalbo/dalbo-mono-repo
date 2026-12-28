@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import { PROGRAM_LIMIT_MS } from "../../../src/inTests/programLimit.ts";
-import { testTagSchema } from "../../../src/tags/tags.contract.ts";
-import { writtenOffSchema } from "../../../src/expected/writtenOff.contract.ts";
-import { writtenOffRefused } from "../../../src/expected/writtenOff.ts";
+import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
+import { testTagSchema } from "#src/tags/tags.contract.ts";
+import { writtenOffSchema } from "#src/expected/writtenOff.contract.ts";
+import { writtenOffRefused } from "#src/expected/writtenOff.ts";
 import { runOver } from "./planted.ts";
 
 // Its tests start programs (slice-031h).

@@ -4,7 +4,7 @@ import { formatMessage, type Message } from "@optique/core/message";
 import { agentSchema, JSONL_FS, STORE_FILES, storeFolderSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { factsGiven } from "../../../shared-test/opening.ts";
+import { factsGiven } from "#shared-test/opening.ts";
 import { factsOver } from "#src/adapters/facts.ts";
 import type { JsonChoice } from "#src/adapters/folderPorts.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";

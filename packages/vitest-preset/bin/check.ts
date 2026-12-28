@@ -3,7 +3,7 @@ import { moonWordSchema } from "#src/daily/checkList.contract.ts";
 import { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
 import { moonStartOf } from "#src/runs/moonStart.ts";
 import { stagesSaid } from "#src/runs/stages.ts";
-import { inStages } from "./check/inStages.ts";
+import { inStages } from "#bin/check/inStages.ts";
 
 /**
  * `pnpm check` and `pnpm check:all`, as `check.ts check` and `check.ts check:all`, from the repo's root (slice-047a, Design 2): moon runs

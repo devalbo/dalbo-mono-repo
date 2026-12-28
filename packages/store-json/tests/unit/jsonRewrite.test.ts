@@ -2,13 +2,13 @@ import { shownWords } from "dalbo-brands";
 import { agentSchema, fileTextSchema, type OldRow } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { JSON_ROOT, type MemoryFileOps, memoryFileOps } from "../../shared-test/index.ts";
-import type { JsonPath } from "../../src/fileOps.ts";
-import type { OldRowsRewriter } from "../../src/given.ts";
-import { jsonFilesAt } from "../../src/jsonFiles.ts";
-import { StoreUnreadable } from "../../src/jsonRead.ts";
-import { rewriteJson } from "../../src/jsonRewrite.ts";
-import { lineOf, logOf, placedSchema } from "../../src/logs.ts";
+import { JSON_ROOT, type MemoryFileOps, memoryFileOps } from "#shared-test/index.ts";
+import type { JsonPath } from "#src/fileOps.ts";
+import type { OldRowsRewriter } from "#src/given.ts";
+import { jsonFilesAt } from "#src/jsonFiles.ts";
+import { StoreUnreadable } from "#src/jsonRead.ts";
+import { rewriteJson } from "#src/jsonRewrite.ts";
+import { lineOf, logOf, placedSchema } from "#src/logs.ts";
 
 /**
  * Old rows rewritten through the store's journal, by a rewriter made up here that changes one row (slice-031b): what

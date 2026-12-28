@@ -8,11 +8,11 @@ import {
   saidSchema,
   wordsOf,
 } from "#tests/integration/steps/reading.ts";
-import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
+import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
 import { type DataTable, Given, Then } from "quickpickle";
 import { expect } from "vitest";
-import { columnsOf } from "../../../../src/commands/store/export.ts";
-import { type CsvRow, csvOf } from "../../../../src/facts/export/csv.ts";
+import { columnsOf } from "#src/commands/store/export.ts";
+import { type CsvRow, csvOf } from "#src/facts/export/csv.ts";
 import {
   type Counted,
   MANIFEST,
@@ -32,10 +32,10 @@ import {
   type Timestamp,
   timestampSchema,
 } from "dalbo-facts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema, type FeatureCommand } from "#tests/helpers/featureWords.ts";
-import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
+import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
 
 /**
  * slice-012c's verification: messages put in a scenario's store as a user would, by `facts import` of

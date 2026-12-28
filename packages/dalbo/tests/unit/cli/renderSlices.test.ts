@@ -13,9 +13,9 @@ import {
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { formatMessage } from "@optique/core/message";
-import type { Paint, Say } from "../../../src/adapters/ports.ts";
-import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
-import type { SliceView } from "../../../src/commands/sliceView.ts";
+import type { Paint, Say } from "#src/adapters/ports.ts";
+import { renderSigned, renderSlices } from "#src/cli/renderSlices.ts";
+import type { SliceView } from "#src/commands/sliceView.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const fact = sliceAddedFact();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { receipts } from "../../../../src/sliks/queries/sliks.ts";
+import { receipts } from "#src/sliks/queries/sliks.ts";
 import { at, labelled, message, relates, rowsOf, seen, VK7, request } from "./sliksRows.ts";
 import { toldFrom } from "./told.ts";
 

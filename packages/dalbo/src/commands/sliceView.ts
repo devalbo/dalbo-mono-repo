@@ -5,7 +5,7 @@ import { z } from "zod";
  * shows and the JSON store's pages render. `dalbo slices` itself is `slicesListed.ts`.
  */
 import type { Inferred } from "dalbo-brands";
-import type { AddedFile } from "../adapters/ports.ts";
+import type { AddedFile } from "#src/adapters/ports.ts";
 import {
   type NoteFreeText,
   type Timestamp,

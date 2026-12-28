@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { nodeFits, type nodeVersionSchema } from "../../../src/commands/nodeVersion.ts";
+import { nodeFits, type nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import type { fileTextSchema } from "dalbo-facts";
-import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { cli } from "../../helpers/cli.ts";
-import { IN_REPO } from "../../helpers/sliceCommands.ts";
-import { plainResult } from "../../helpers/plainError.ts";
+import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { IN_REPO } from "#tests/helpers/sliceCommands.ts";
+import { plainResult } from "#tests/helpers/plainError.ts";
 
 /** dalbo on a Node older than the repo's `.nvmrc` asks for (slice-002a1's plan, Design 6). */
 

@@ -5,7 +5,7 @@ import { author, relay, writeOf } from "#src/cli/sliceCli.ts";
 import { showClankers } from "#src/pages/views/clankers/clankersCli.ts";
 import { recorded } from "#src/recording/recorded.ts";
 import { WHY } from "#src/recording/why.ts";
-import { namedSchema } from "../queries/views.ts";
+import { namedSchema } from "#src/sliks/queries/views.ts";
 
 /**
  * `dalbo status [--agent <agent>]` (slice-012e, Design 3): `view clankers`, under the name it's asked for by, so there's

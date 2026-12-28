@@ -1,20 +1,20 @@
 import { merge, object } from "@optique/core";
-import { WHY } from "../recording/why.ts";
+import { WHY } from "#src/recording/why.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import { filePathSchema, JSONL_FS } from "dalbo-facts";
-import { initStoreSchema, type FoundStore } from "../facts/layout/setUp.ts";
-import type { StoreConfig, StoreEntry } from "../facts/layout/config.ts";
-import { type InitSaid, init, type Named } from "../commands/store/init/init.ts";
+import { initStoreSchema, type FoundStore } from "#src/facts/layout/setUp.ts";
+import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
+import { type InitSaid, init, type Named } from "#src/commands/store/init/init.ts";
 import { lineBreak, message, text } from "@optique/core/message";
 import { told } from "./told.ts";
 import { jsonFilesAt } from "dalbo-store-json";
 import { renderSigned } from "./renderSlices.ts";
 import { type Exit, PASSED, settle } from "./args.ts";
 import { author } from "./sliceCli.ts";
-import { recorded } from "../recording/recorded.ts";
-import { nameOf, valuedOf } from "../catalog/parsers.ts";
-import { commandWords } from "../catalog/said.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { nameOf, valuedOf } from "#src/catalog/parsers.ts";
+import { commandWords } from "#src/catalog/said.ts";
 
 const store = valuedOf("store", initStoreSchema, "STORE", JSONL_FS);
 /** `--root`, the system of record's folder: `init`'s, and `facts import`'s (slice-012c, item 166). */

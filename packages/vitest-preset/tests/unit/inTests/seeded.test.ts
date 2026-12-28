@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { firstSeed, generated, generatedAsync, seededRandom } from "../../../src/inTests/seeded.ts";
+import { firstSeed, generated, generatedAsync, seededRandom } from "#src/inTests/seeded.ts";
 
 /** Twenty draws below 7 for `seed`. */
 const draws = (seed: ReturnType<typeof firstSeed>) => {

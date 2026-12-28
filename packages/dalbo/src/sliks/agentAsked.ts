@@ -1,9 +1,9 @@
 import { map, optional, or } from "@optique/core";
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Context } from "../adapters/ports.ts";
-import { wordOf } from "../catalog/ids.ts";
-import { argumentOf, flagOf } from "../catalog/parsers.ts";
-import { type CommandResult, failed, succeeded } from "../commands/result.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import { wordOf } from "#src/catalog/ids.ts";
+import { argumentOf, flagOf } from "#src/catalog/parsers.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { type Agent, agentSchema } from "dalbo-facts";
 
 /**

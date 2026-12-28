@@ -1,9 +1,12 @@
+import {
+  generated,
+  seededRandom,
+  tagFaults,
+  taggedInTypeScript,
+  tagsReport,
+} from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { writtenInTypeScript } from "#src/daily/testsKept/written.ts";
-import { generated, seededRandom } from "#src/inTests/seeded.ts";
-import { tagFaults } from "#src/tags/faults.ts";
-import { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
-import { tagsReport } from "#src/tags/report.ts";
 import { carrying, commandsOf, fileAt, filesOf, textOf } from "#tests/helpers/tagged.ts";
 
 /** What a planted fault got past the preset's tests by, in slice-057c's review: none is that slice's doing. In `vitest-preset/tests/unit/tags/`. */

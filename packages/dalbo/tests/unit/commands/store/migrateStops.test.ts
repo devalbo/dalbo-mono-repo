@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Stop } from "../../../helpers/fakeRebuild.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { migrating, oldRows, rebuildFake, reviewed } from "../../../helpers/rebuildRuns.ts";
+import type { Stop } from "#tests/helpers/fakeRebuild.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
 
 /**
  * G11 (slice-003a2a, implementation 7): a second run stopped between the moves, or before the config's

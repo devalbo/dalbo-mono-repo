@@ -1,4 +1,4 @@
-import { relayAddressSchema } from "../../src/stores/relayAddress.ts";
+import { relayAddressSchema } from "#src/stores/relayAddress.ts";
 
 /**
  * Test values the scrubber would take, built from their parts as a test runs (slice-022c, Design 2;

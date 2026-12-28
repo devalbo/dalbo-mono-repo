@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KINDS, type Kinds } from "../../src/kinds/all.ts";
+import { KINDS, type Kinds } from "#src/kinds/all.ts";
 
 /** Each kind's fields as their JSON Schemas say them, for the tests of what a store can hold of them. */
 

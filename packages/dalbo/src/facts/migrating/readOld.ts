@@ -29,8 +29,8 @@ import {
   evoluTableOf,
 } from "dalbo-store-evolu";
 import type { KeepingIn, KindsAsWritten, StoreKeeping } from "dalbo-store-interface";
-import { V1_FACTS, type V1Facts } from "../v1/schemas.ts";
-import { V1_EVOLU } from "../v1/stores.ts";
+import { V1_FACTS, type V1Facts } from "#src/facts/v1/schemas.ts";
+import { V1_EVOLU } from "#src/facts/v1/stores.ts";
 import type { OldRows } from "./classify.ts";
 import { OLD_ANSWERS, OLD_FACTS, OLD_WRITTEN, rowWhy } from "./rewrite.ts";
 

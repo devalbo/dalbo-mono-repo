@@ -19,8 +19,8 @@ import {
   evoluFolderSchema,
   openEvoluStore,
 } from "dalbo-store-evolu";
-import { bringUpEvolu, bringUpIn } from "../../../../src/facts/layout/bringUp.ts";
-import { EvoluBringUpFailed } from "../../../../src/facts/layout/bringUpFailed.ts";
+import { bringUpEvolu, bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 import {
   relayAddressSchema,
   agentSchema,
@@ -38,12 +38,12 @@ import {
   inventedSqlite,
   migrationsUpTo,
   sqliteUpTo,
-} from "../../../helpers/invented.ts";
+} from "#tests/helpers/invented.ts";
 import { migrationNameSchema } from "dalbo-store-interface";
-import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
-import { evoluAuthorMade } from "../../../helpers/storeFiles.ts";
+import { v1SliceFact } from "#tests/helpers/older/v1Facts.ts";
+import { evoluAuthorMade } from "#tests/helpers/storeFiles.ts";
 import { sqliteIn, VERSION_1, VERSION_4, readMigrations } from "dalbo-store-sqlite/shared-test";
-import { nodeProcesses } from "../../../../src/adapters/node.ts";
+import { nodeProcesses } from "#src/adapters/node.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });

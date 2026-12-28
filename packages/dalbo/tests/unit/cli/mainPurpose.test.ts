@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { commitSchema } from "dalbo-facts";
-import { seedBoth, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { seedBoth, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
-import { cli } from "../../helpers/cli.ts";
-import { DEVALBO, workspace } from "../../helpers/sliceCommands.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { DEVALBO, workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** `slice add --purpose` and `slice start` on what it adds, on the command line (slice-003a2a, Design 6). */
 

@@ -20,10 +20,10 @@ import {
   type LockMeasure,
   lockMeasureSchema,
 } from "#src/recording/usage/lockTimings.contract.ts";
-import { type Fake, fakeContext, workspaceFiles } from "../../fakeContext.ts";
-import { IN_REPO } from "../../sliceCommands.ts";
-import { configOf, SET_UP } from "../../storeConfigs.ts";
-import { byTurns, type Turn, type Turns } from "../byTurns.ts";
+import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { IN_REPO } from "#tests/helpers/sliceCommands.ts";
+import { configOf, SET_UP } from "#tests/helpers/storeConfigs.ts";
+import { byTurns, type Turn, type Turns } from "#tests/helpers/locks/byTurns.ts";
 import {
   type Asked,
   type NameEnd,

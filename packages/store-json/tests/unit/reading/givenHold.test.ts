@@ -8,7 +8,7 @@ import {
 } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { sliceAddedFact, stateSetFact, steppedClock, timedBy } from "dalbo-facts/shared-test";
-import { type JsonStorage, LOCK_FOLDER } from "../../../shared-test/index.ts";
+import { type JsonStorage, LOCK_FOLDER } from "#shared-test/index.ts";
 import { jsonStorage } from "#tests/helpers/madeUp.ts";
 
 /** The JSON store under a hold it's given, and refused one that isn't its own. */

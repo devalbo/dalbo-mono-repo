@@ -17,7 +17,7 @@ import {
   planPathSchema,
   sliceStateSchema,
 } from "dalbo-facts";
-import { type SliceView, viewSlices } from "../commands/sliceView.ts";
+import { type SliceView, viewSlices } from "#src/commands/sliceView.ts";
 import { ownerOf, slicePageOf, sliceOf } from "./paths.ts";
 import { type PageRow, pagePathSchema } from "dalbo-store-json";
 

@@ -1,9 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { featureTags, withTags } from "../../../src/tags/plugin.ts";
-import { tempFolder } from "../../../src/inTests/tempFolders.ts";
-import { FEATURE, fileAt, parseTo, textOf } from "../../helpers/tagged.ts";
+import { featureTags, withTags } from "#src/tags/plugin.ts";
+import { tempFolder } from "#src/inTests/tempFolders.ts";
+import { FEATURE, fileAt, parseTo, textOf } from "#tests/helpers/tagged.ts";
 
 /** quickpickle's code given its tags and its lines, on code like its own; the real thing is dalbo's (slice-031f, TAG-06). */
 

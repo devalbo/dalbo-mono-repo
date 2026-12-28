@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changed, changedSchema } from "../../../../src/sliks/queries/changed.ts";
+import { changed, changedSchema } from "#src/sliks/queries/changed.ts";
 import {
   newSliks,
   newSliksSchema,
@@ -7,7 +7,7 @@ import {
   owedSchema,
   receipts,
   receiptsSchema,
-} from "../../../../src/sliks/queries/sliks.ts";
+} from "#src/sliks/queries/sliks.ts";
 import { sliceRowsOf, ownerSaid, state } from "./sliceRows.ts";
 import { labelled, message, relates, rowsOf, RV1, seen, VK7, request } from "./sliksRows.ts";
 import { toldFrom } from "./told.ts";

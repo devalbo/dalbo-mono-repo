@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Context } from "../../../../src/adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   measureNameSchema,
   DEFAULT_LISTS,
@@ -13,10 +13,10 @@ import {
   LOCK_MEASURES,
   type LockMeasure,
   lockMeasureSchema,
-} from "../../../../src/recording/usage/lockTimings.contract.ts";
-import { cli } from "../../../helpers/cli.ts";
-import type { Fake } from "../../../helpers/fakeContext.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+} from "#src/recording/usage/lockTimings.contract.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /**
  * dalbo's own six measures pass whatever the repo's list says (slice-033a's contract, case 22): refused, one would refuse

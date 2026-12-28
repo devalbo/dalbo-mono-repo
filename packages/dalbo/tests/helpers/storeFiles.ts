@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Agent, TEN_SECONDS, STORE_FILES, type StoreFolder } from "dalbo-facts";
-import { type JudgedStore, judgedStoreOf } from "../../src/facts/layout/version.ts";
+import { type JudgedStore, judgedStoreOf } from "#src/facts/layout/version.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import type { EvoluFolder } from "dalbo-store-evolu";
 import { startedIn, NODE_TIMING } from "dalbo-facts/shared-test";

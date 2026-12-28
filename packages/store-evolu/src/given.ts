@@ -8,7 +8,7 @@ import type {
 } from "dalbo-facts";
 import type { z } from "zod";
 import type { EvoluDatabase } from "./evoluLook.ts";
-import type { EvoluFolder } from "./node/files.ts";
+import type { EvoluFolder } from "#src/node/files.ts";
 
 /** The Evolu store's part of slice-033's contract: what it's given. */
 

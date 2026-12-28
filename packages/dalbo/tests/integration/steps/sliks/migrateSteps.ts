@@ -5,15 +5,15 @@ import { expect } from "vitest";
 import type { Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { z } from "zod";
-import { MANIFEST, manifestFileOf, manifestSchema } from "../../../../src/facts/export/manifest.ts";
-import { filesOf, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
-import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { setStore } from "../../../helpers/sets/setStore.ts";
-import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import { MANIFEST, manifestFileOf, manifestSchema } from "#src/facts/export/manifest.ts";
+import { filesOf, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
+import { NAMING } from "#src/facts/migrating/rewrite.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { setStore } from "#tests/helpers/sets/setStore.ts";
+import { filesUnder, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { importOf } from "./sliksSteps.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
-import { rowCountSchema } from "../../../helpers/sets/sets.contract.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
 
 import { migrationSchema } from "dalbo-store-interface";
 

@@ -14,8 +14,8 @@ import {
   textSchema,
   wordsOf,
 } from "./reading.ts";
-import { changed } from "../../helpers/heldStores.ts";
-import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { changed } from "#tests/helpers/heldStores.ts";
+import { loggedIn, logsOf, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 
 /**
  * The steps slice-003a3's scenarios add (cl-rv1's verification, W1 to W3): the JSON store at its

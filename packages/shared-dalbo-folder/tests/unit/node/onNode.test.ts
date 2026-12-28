@@ -1,29 +1,17 @@
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { dirname, join } from "node:path";
-import { endsWithSuite, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { needsOnNode } from "#src/node/onNode.ts";
 import { onThisProcess } from "#src/node/onThisProcess.ts";
-import { folderPathSchema, placesIn } from "#src/node/places.ts";
+import type { FolderPath } from "#src/node/places.ts";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
-import { checkRunSchema } from "#src/sharedRecord.contract.ts";
+import { askingUnder } from "#tests/helpers/anotherProcess.ts";
 import { asking } from "#tests/helpers/asking.ts";
+import { CHECKED as checked } from "#tests/helpers/cases/actingSchema.ts";
+import { aHome, settingsWithOneUnknown } from "#tests/helpers/underHome.ts";
 
 /** The interface on Node, under a home made for the test, with real processes that come and go (slice-031h2, Design 6). */
 
-const HELPER = join(import.meta.dirname, "..", "..", "helpers", "asksForWorkers.ts");
-const checked = {
-  folder: checkRunSchema.shape.folder.parse("/repo"),
-  branch: null,
-  commit: null,
-  uncommitted: null,
-};
-const aHome = () => folderPathSchema.parse(tempFolder("on-node-"));
-const opened = (home: ReturnType<typeof aHome>) =>
-  openSharedDalboFolder(needsOnNode({ home, checked }));
+const opened = (home: FolderPath) => openSharedDalboFolder(needsOnNode({ home, checked }));
 const said = () => {
   const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
   onTestFinished(() => {
@@ -31,18 +19,6 @@ const said = () => {
   });
   return write;
 };
-/** Another process, once it has its workers. */
-const another = async (home: ReturnType<typeof aHome>, then: "stays" | "ends") => {
-  const child = endsWithSuite(
-    spawn(process.execPath, [HELPER, home, then], {
-      stdio: ["ignore", "pipe", "inherit"],
-    }),
-  );
-  onTestFinished(() => void child.kill("SIGKILL"));
-  await once(child.stdout, "data");
-  return child;
-};
-
 describe("the interface on this process", () => {
   it("is the one, opened again, and has no more than the computer's limit", () => {
     // Arrange
@@ -71,9 +47,7 @@ describe("the interface on this process", () => {
       vi.unstubAllEnvs();
     });
     const home = aHome();
-    const { settings } = placesIn(home);
-    mkdirSync(dirname(settings), { recursive: true });
-    writeFileSync(settings, '{"pool": {"coresPercent": 100, "light": 2}}');
+    settingsWithOneUnknown(home);
     const shared = opened(home);
 
     // Act
@@ -105,12 +79,12 @@ describe("another process's suite", () => {
     // Arrange
     const home = aHome();
     const shared = opened(home);
-    const child = await another(home, "stays");
+    const { child, closed } = await askingUnder(home, "stays");
     const before = shared.runningChecks();
 
     // Act
     child.kill("SIGKILL");
-    await once(child, "close");
+    await closed;
     const many = shared.suiteStarting(asking({ least: 1 }));
 
     // Assert
@@ -121,10 +95,10 @@ describe("another process's suite", () => {
   it("has finished where it ends by itself, and the view shows it", async () => {
     // Arrange
     const home = aHome();
-    const child = await another(home, "ends");
+    const { closed } = await askingUnder(home, "ends");
 
     // Act
-    if (child.exitCode === null) await once(child, "close");
+    await closed;
     const shared = opened(home);
 
     // Assert

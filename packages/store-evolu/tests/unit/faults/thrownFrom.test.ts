@@ -1,9 +1,8 @@
+import { EvoluUnreadableError, evoluFolderSchema } from "dalbo-store-evolu";
 import { describe, expect, it } from "vitest";
 import { EvoluRefusedError } from "#src/faults/evoluRefusedError.ts";
-import { EvoluUnreadableError } from "#src/faults/evoluUnreadableError.ts";
 import { evoluWhy } from "#src/faults/faultRead.ts";
 import { thrownFrom } from "#src/faults/thrownFrom.ts";
-import { evoluFolderSchema } from "#src/node/files.ts";
 import { AGENT_A } from "#tests/helpers/evoluFolder.ts";
 import { READ_ONLY } from "./seen.ts";
 

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { factsOver } from "../../../../src/adapters/facts.ts";
+import { factsOver } from "#src/adapters/facts.ts";
 import {
   agentSchema,
   factId,
@@ -10,11 +10,11 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import { factsGiven, UNHELD } from "../../../../shared-test/opening.ts";
+import { factsGiven, UNHELD } from "#shared-test/opening.ts";
 import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
 import { jsonRootSchema } from "dalbo-store-json";
 import { migrationSchema } from "dalbo-store-interface";
-import { type Importing, moved } from "../../../../src/facts/layout/make.ts";
+import { type Importing, moved } from "#src/facts/layout/make.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());

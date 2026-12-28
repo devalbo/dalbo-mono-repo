@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { realClock } from "../../../src/basics/clock.ts";
-import { pidSchema } from "../../../src/basics/processes.ts";
+import { realClock } from "#src/basics/clock.ts";
+import { pidSchema } from "#src/basics/processes.ts";
 
 /** The clock dalbo runs by (slice-031b): what browsers have too. A wait's length isn't held here, only its order. */
 

@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Context } from "../../../../src/adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
-import { pendingRowOf } from "../../../../src/recording/usage/pendingLines.ts";
-import { rowsWaiting, runsWaiting } from "../../../../src/recording/pending.ts";
-import { cli } from "../../../helpers/cli.ts";
-import type { Fake, FakeOptions } from "../../../helpers/fakeContext.ts";
-import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { pendingRowOf } from "#src/recording/usage/pendingLines.ts";
+import { rowsWaiting, runsWaiting } from "#src/recording/pending.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
+import { leaveWaiting, pendingText } from "#tests/helpers/locks/pending/pendingText.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** The pending files, each line one of its own (slice-033a, item 202 b). */
 

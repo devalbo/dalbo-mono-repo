@@ -1,18 +1,18 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
-import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { fakeContext, type FakeOptions, workspaceFiles } from "../../../helpers/fakeContext.ts";
-import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
 import {
   migrating,
   oldRows,
   rebuildFake,
   reviewed,
   versionOneSeen,
-} from "../../../helpers/rebuildRuns.ts";
-import { configOf } from "../../../helpers/storeConfigs.ts";
+} from "#tests/helpers/rebuildRuns.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 
 /**

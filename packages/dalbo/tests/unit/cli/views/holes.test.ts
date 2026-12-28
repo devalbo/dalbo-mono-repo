@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { holesStanding, NOT_BUILT_YET } from "../../../../src/pages/views/roadmapHoles.ts";
-import { broughtSaid } from "../../../../src/pages/views/roadmapPrinted.ts";
-import { roadmapHoleColumnSchema } from "../../../../src/pages/views/view.contract.ts";
+import { holesStanding, NOT_BUILT_YET } from "#src/pages/views/roadmapHoles.ts";
+import { broughtSaid } from "#src/pages/views/roadmapPrinted.ts";
+import { roadmapHoleColumnSchema } from "#src/pages/views/view.contract.ts";
 import { factsOf, type Given } from "./asked.ts";
 
 /** ROAD-04 (slice-039, Design 4): where what brings a column stands, by its row and never its name. */

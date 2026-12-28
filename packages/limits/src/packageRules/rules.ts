@@ -1,7 +1,7 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { repoPathSchema } from "../report.ts";
-import { packageNameSchema } from "../limitsApproved/check.ts";
+import { repoPathSchema } from "#src/report.ts";
+import { packageNameSchema } from "#src/limitsApproved/check.ts";
 
 /**
  * Every package, and what each may depend on (slice-031b): `folder` where it is, `uses` every package of this repo in

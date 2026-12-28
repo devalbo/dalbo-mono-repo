@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newSliks } from "../../../../src/sliks/queries/sliks.ts";
+import { newSliks } from "#src/sliks/queries/sliks.ts";
 import { labelled, message, relates, rowsOf, RV1, seen, request } from "./sliksRows.ts";
 
 /**

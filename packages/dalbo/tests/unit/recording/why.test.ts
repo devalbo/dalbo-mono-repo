@@ -12,10 +12,10 @@ import {
   slikIdSchema,
   repoIdSchema,
 } from "dalbo-facts";
-import { gitBlobOf, keepOutput } from "../../../src/recording/conditions.ts";
-import { cli } from "../../helpers/cli.ts";
-import { type Fake, fakeContext } from "../../helpers/fakeContext.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+import { gitBlobOf, keepOutput } from "#src/recording/conditions.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { type Fake, fakeContext } from "#tests/helpers/fakeContext.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /**
  * Every command's four (slice-013a, Designs 2, 4 and 13; implementation, chosen 14 and 18, Answered

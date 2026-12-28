@@ -1,8 +1,5 @@
-import { recordsCheckpoint } from "../../../../src/commits/checkpoint.ts";
-import {
-  changedFileSchema,
-  checkpointSubjectSchema,
-} from "../../../../src/commits/checkpoint.contract.ts";
+import { recordsCheckpoint } from "#src/commits/checkpoint.ts";
+import { changedFileSchema, checkpointSubjectSchema } from "#src/commits/checkpoint.contract.ts";
 import { fileTextSchema, JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import {
   type JsonPath,
@@ -12,13 +9,13 @@ import {
   jsonRootSchema,
 } from "dalbo-store-json";
 import { migrationSchema } from "dalbo-store-interface";
-import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
-import { renderPages } from "../../../../src/pages/render.ts";
-import { type Fake, fakeContext, workspaceFiles } from "../../fakeContext.ts";
-import { memoryCheckpoints } from "../../git/memoryCheckpoints.ts";
-import { DEVALBO, IN_REPO, WRITE } from "../../sliceCommands.ts";
-import { configOf, FAKE_REPO, NOTHING } from "../../storeConfigs.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
+import { renderPages } from "#src/pages/render.ts";
+import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
+import { DEVALBO, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
+import { configOf, FAKE_REPO, NOTHING } from "#tests/helpers/storeConfigs.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 
 /**

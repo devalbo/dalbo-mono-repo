@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { z } from "zod";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
-import { KIND_SCHEMAS_FOLDER } from "../../src/workspace/shippedFiles.ts";
+import { KIND_SCHEMAS_FOLDER } from "#src/workspace/shippedFiles.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
 
 /**

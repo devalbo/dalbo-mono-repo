@@ -1,5 +1,6 @@
-import { dirname, join, normalize } from "node:path";
+import { join, normalize } from "node:path";
 import type { Context } from "@oxlint/plugins";
+import { reachedFrom } from "#src/imports/reachedBy.ts";
 import type { Name, SourceText } from "#src/plugins/syntax.ts";
 
 /** What the walk of a package's exports reads, through a port: only bin/ reads the disk. */
@@ -49,13 +50,14 @@ export const walkOver = (files: SourceFiles): Walk => ({
   types: remembering(),
 });
 
-/** The module `from` names beside `file`, where there is one: as written, with its extension left off, or a folder's index. */
+/** The module `from` names for `file`, by a dot or by its package's name, where there is one: as written, with its extension left off, or a folder's index. */
 export const moduleFileBeside = (
   { has }: SourceFiles,
   file: Path,
   from: SourceText,
 ): Path | undefined => {
-  const base = join(dirname(file), from);
+  const base = reachedFrom(file, from);
+  if (base === null) return undefined;
   return [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")]
     .map((candidate) => normalize(candidate))
     .find((candidate) => has(candidate));

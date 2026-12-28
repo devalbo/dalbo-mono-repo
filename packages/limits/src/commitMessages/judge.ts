@@ -1,6 +1,6 @@
 import { countsOf, shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
-import { failing, passing } from "../report.ts";
+import { failing, passing } from "#src/report.ts";
 import type { BranchCommit, MessagesJudged } from "./commitMessages.contract.ts";
 
 /** commit-messages' judging (slice-023g): a message is its subject, and nothing after it but blank lines. */

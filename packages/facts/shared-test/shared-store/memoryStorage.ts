@@ -1,5 +1,5 @@
-import { type DalboFacts, FACTS, type FactId } from "../../src/schema.ts";
-import { memoryStore, type Row } from "../memoryStore.ts";
+import { type DalboFacts, FACTS, type FactId } from "#src/schema.ts";
+import { memoryStore, type Row } from "#shared-test/memoryStore.ts";
 import type { SharedStorage } from "./sharedStore.contract.ts";
 
 /** Fresh storage for the memory store, which no other dalbo can open. */

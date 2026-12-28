@@ -5,11 +5,11 @@ import {
   byteOrder,
   CommitUnknown,
   folderFilesAt,
-} from "../../../../src/adapters/node/committedFiles.ts";
-import { filesOver } from "../../../helpers/fakeFiles.ts";
-import { codeOver } from "../../../helpers/fakeCode.ts";
-import { path } from "../../../helpers/fakeContext.ts";
-import { out, scripted } from "../../../helpers/git/scriptedGit.ts";
+} from "#src/adapters/node/committedFiles.ts";
+import { filesOver } from "#tests/helpers/fakeFiles.ts";
+import { codeOver } from "#tests/helpers/fakeCode.ts";
+import { path } from "#tests/helpers/fakeContext.ts";
+import { out, scripted } from "#tests/helpers/git/scriptedGit.ts";
 import { commitSchema, type fileTextSchema } from "dalbo-facts";
 
 /**

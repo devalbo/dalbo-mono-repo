@@ -1,5 +1,5 @@
 import { DrizzleQueryError } from "drizzle-orm";
-import { sqliteReason } from "../../src/reason.ts";
+import { sqliteReason } from "#src/reason.ts";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { TEN_SECONDS, factIdSchema, agentSchema } from "dalbo-facts";
@@ -10,9 +10,9 @@ import {
   openSqliteStore,
   type SqliteFile,
   VersionOneRowsHeld,
-} from "../../src/sqliteStore.ts";
+} from "#src/sqliteStore.ts";
 import { NODE_TIMING, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { refusingIn } from "../../shared-test/sqliteFaults.ts";
+import { refusingIn } from "#shared-test/sqliteFaults.ts";
 
 /** What the SQLite store does that dalbo asks of it when it brings a store up or locks its folder (slice-031b). */
 

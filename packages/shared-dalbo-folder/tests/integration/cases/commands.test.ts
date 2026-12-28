@@ -1,18 +1,18 @@
 import { chmodSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { defaultBranded } from "dalbo-brands";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { folderPathSchema } from "#src/node/places.ts";
-import { rowsOf } from "#tests/helpers/cases/acting.ts";
+import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { madeUpRepo, RAN, REPO, withItsScripts } from "#tests/helpers/cases/madeUpRepo.ts";
 import { started, suiteIn, textAt } from "#tests/helpers/cases/realSuites.ts";
+import { aHome } from "#tests/helpers/underHome.ts";
 
 /** cl-rp1's cases 20 and 65 of slice-031h2, marked P: the repo's own commands, and a home they can't write in. */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-const aHome = () => folderPathSchema.parse(tempFolder("shared-cases-"));
 const aHomeNobodyCanWriteIn = () => {
   const home = aHome();
   mkdirSync(join(home, ".dalbo"));
@@ -53,18 +53,18 @@ describe("20: a ~/.dalbo that can't be written", () => {
   });
 });
 
+const scriptSchema = defaultBranded("RepoScript", z.string()).schema();
 const scriptsSchema = z.object({
   scripts: z.object({
-    check: z.string(),
-    "check:all": z.string(),
-    quick: z.string(),
-    daily: z.string(),
-    stress: z.string(),
+    check: scriptSchema,
+    "check:all": scriptSchema,
+    quick: scriptSchema,
+    daily: scriptSchema,
+    stress: scriptSchema,
   }),
 });
-const { scripts } = scriptsSchema.parse(
-  JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")),
-);
+const MANIFEST = readFileSync(join(REPO, "package.json"), "utf8");
+const { scripts } = scriptsSchema.parse(JSON.parse(MANIFEST));
 const RUNS = `select command, who, purpose, branch, "commit", uncommitted, endedAt is not null as over from check_runs`;
 const SUITES =
   "select suites.package, check_runs.command from suites join check_runs on suites.run = check_runs.id";

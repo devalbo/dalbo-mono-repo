@@ -6,7 +6,8 @@
   "type": "module",
   "imports": {
     "#src/*.ts": "./src/*.ts",
-    "#tests/*.ts": "./tests/*.ts"
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
   },
   "exports": {
     ".": "./src/index.ts",

@@ -16,7 +16,7 @@ import {
   parentOf,
   purposeSubsliceOf,
 } from "dalbo-facts";
-import type { SliceFacts } from "../../commands/sliceView.ts";
+import type { SliceFacts } from "#src/commands/sliceView.ts";
 import { type Told, tells } from "./since.ts";
 
 /**

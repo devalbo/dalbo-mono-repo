@@ -5,17 +5,17 @@ import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import type { z } from "zod";
 import { mustBe } from "#tests/helpers/older/mustBe.ts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { loggedIn, logsOf } from "../../../helpers/jsonStoreHeld.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { loggedIn, logsOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
+import { NAMING } from "#src/facts/migrating/rewrite.ts";
 import { agentSchema, FACT_TYPES, factIdSchema, factOfSchema, FACTS, JSONL_FS } from "dalbo-facts";
-import { rowCountSchema } from "../../../helpers/sets/sets.contract.ts";
-import { columnsOf } from "../../../../src/commands/store/export.ts";
-import { csvRowsOf, csvTextSchema } from "../../../../src/facts/export/csv.ts";
-import { filesOf } from "../../../../src/facts/export/zip.ts";
+import { rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
+import { columnsOf } from "#src/commands/store/export.ts";
+import { csvRowsOf, csvTextSchema } from "#src/facts/export/csv.ts";
+import { filesOf } from "#src/facts/export/zip.ts";
 import { DALBO_SQLITE, knownMigrations } from "dalbo-store-sqlite";
-import { exportedOf, olderTexts, textsOf, zipWith } from "../../../helpers/exportZips.ts";
+import { exportedOf, olderTexts, textsOf, zipWith } from "#tests/helpers/exportZips.ts";
 
 /**
  * The steps slice-012c's part 3c adds (cl-vk7's, named at the hand-off): a JSON store holding the

@@ -1,9 +1,9 @@
 import type { z } from "zod";
 import type { Migration } from "dalbo-store-interface";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { type StoreConfig, storeConfigSchema } from "../../src/facts/layout/config.ts";
-import { readConfig } from "../../src/facts/layout/configRead.ts";
-import type { StoreSeen } from "../../src/facts/layout/version.ts";
+import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { JSONL_FS } from "dalbo-facts";
 
 const newest = VERSION_1.at(-1);

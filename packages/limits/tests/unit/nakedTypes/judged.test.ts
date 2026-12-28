@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { held, listOf, naked } from "./asked.ts";
-import { nakedReport } from "../../../src/nakedTypes/check.ts";
+import { nakedReport } from "#src/nakedTypes/check.ts";
 
 /** NAKED-02 and NAKED-03 (slice-038): the findings against the list, which only goes down. */
 

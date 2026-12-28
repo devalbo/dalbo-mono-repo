@@ -8,9 +8,9 @@ import {
 } from "@optique/core";
 import { lineBreak, type Message, text } from "@optique/core/message";
 import type { z } from "zod";
-import { argument, option, value } from "../cli/args.ts";
+import { argument, option, value } from "#src/cli/args.ts";
 import { type CommandName, commandNameSchema } from "dalbo-facts";
-import { safe, withheld } from "../recording/marks.ts";
+import { safe, withheld } from "#src/recording/marks.ts";
 import { CATALOG, CatalogInvalid } from "./catalog.ts";
 import {
   argumentIn,

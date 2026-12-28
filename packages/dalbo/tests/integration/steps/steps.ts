@@ -28,12 +28,12 @@ import { existsSync } from "node:fs";
 import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema } from "#tests/helpers/featureWords.ts";
 import { reading, saidSchema, textSchema, wordsOf } from "./reading.ts";
-import { storeWords } from "../../helpers/sets/setStore.ts";
-import { expanded } from "../../helpers/featureTexts.ts";
-import { expectShown } from "../../helpers/sets/shown.ts";
-import { storeOf } from "../../helpers/realDalbo.ts";
-import { logsOf } from "../../helpers/jsonStoreHeld.ts";
-import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
+import { storeWords } from "#tests/helpers/sets/setStore.ts";
+import { expanded } from "#tests/helpers/featureTexts.ts";
+import { expectShown } from "#tests/helpers/sets/shown.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { logsOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as

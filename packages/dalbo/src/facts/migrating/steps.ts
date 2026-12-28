@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { sha256Of } from "../export/manifest.ts";
+import { sha256Of } from "#src/facts/export/manifest.ts";
 import {
   type FileText,
   fileTextSchema,

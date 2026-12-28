@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { editedTests } from "../../../src/quick/edited.ts";
-import {
-  type ChangedFile,
-  changedFileSchema,
-  type lineSchema,
-} from "../../../src/quick/quick.contract.ts";
-import { spansIn } from "../../../src/quick/spans.ts";
-import { taggedInSchema, testFileTextSchema } from "../../../src/tags/tags.contract.ts";
+import { editedTests } from "#src/quick/edited.ts";
+import { type ChangedFile, changedFileSchema, type lineSchema } from "#src/quick/quick.contract.ts";
+import { spansIn } from "#src/quick/spans.ts";
+import { taggedInSchema, testFileTextSchema } from "#src/tags/tags.contract.ts";
 import {
   FEATURE_FILE as FEATURE,
   nodeOf,

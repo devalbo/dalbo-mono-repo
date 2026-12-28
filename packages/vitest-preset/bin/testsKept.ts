@@ -11,8 +11,8 @@ import {
   type TestsRecord,
   testsRecordSchema,
 } from "#src/daily/testsKept/testsKept.contract.ts";
-import { landingsSince, refuseUncommitted } from "./kept/git.ts";
-import { listedNow } from "./kept/listed.ts";
+import { landingsSince, refuseUncommitted } from "#bin/kept/git.ts";
+import { listedNow } from "#bin/kept/listed.ts";
 
 /**
  * `pnpm tests:kept <folder>` (slice-047f): every test there is beside those the folder's `tests.json` has, then that file

@@ -154,7 +154,7 @@ const PACKAGE_ROWS = [
   // By a package's own `imports` too, and its own code by them let by (slice-023a).
   ...rows(
     [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN, BRANDS_BIN],
-    whole("#tests/helpers/x.ts"),
+    whole("#tests/helpers/x.ts", "#shared-test/index.ts"),
     FENCE["never for its own src/"],
   ),
   ...rows([FACTS, BIN], whole("#src/x.ts", "#src/tests/x.ts"), null),

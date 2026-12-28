@@ -8,9 +8,9 @@ import { evoluFolderSchema } from "dalbo-store-evolu";
 import { readOnly } from "dalbo-facts/shared-test";
 import { MAINTAINER, type Scenario } from "#tests/helpers/featureWorld.ts";
 import { reading, saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
-import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../../helpers/realDalbo.ts";
-import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
+import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /**

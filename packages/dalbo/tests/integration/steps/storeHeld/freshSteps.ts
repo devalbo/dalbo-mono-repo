@@ -1,7 +1,7 @@
-import { JUST_BUILT } from "../../../../src/commands/store/judged.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { After, Given, Then } from "quickpickle";
 import { expect } from "vitest";
-import { factsOver } from "../../../../src/adapters/facts.ts";
+import { factsOver } from "#src/adapters/facts.ts";
 import { UNNAMED, UNTOLD } from "dalbo-facts/shared-test";
 import {
   realClock,
@@ -14,13 +14,13 @@ import {
   type SliceId,
   storeFolderSchema,
 } from "dalbo-facts";
-import { nodeProcesses } from "../../../../src/adapters/node.ts";
-import { parityOver } from "../../../../src/adapters/parity.ts";
-import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { setStoreId } from "../../../helpers/sets/setStore.ts";
-import { NO_RELAY, storeOf } from "../../../helpers/realDalbo.ts";
-import { SAID_NOTHING } from "../../../../shared-test/opening.ts";
+import { nodeProcesses } from "#src/adapters/node.ts";
+import { parityOver } from "#src/adapters/parity.ts";
+import { judgedStoreOf } from "#src/facts/layout/version.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { setStoreId } from "#tests/helpers/sets/setStore.ts";
+import { NO_RELAY, storeOf } from "#tests/helpers/realDalbo.ts";
+import { SAID_NOTHING } from "#shared-test/opening.ts";
 
 /**
  * A store held open in the test's own process while the binary writes to it (slice-033's contract,

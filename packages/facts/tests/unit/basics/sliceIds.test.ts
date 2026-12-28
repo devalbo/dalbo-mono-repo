@@ -9,8 +9,8 @@ import {
   purposeChild,
   purposeOf,
   purposeSubsliceOf,
-} from "../../../src/basics/sliceIds.ts";
-import { type SliceId, sliceIdSchema } from "../../../src/sliceSchema.ts";
+} from "#src/basics/sliceIds.ts";
+import { type SliceId, sliceIdSchema } from "#src/sliceSchema.ts";
 
 type Written = z.input<typeof sliceIdSchema>;
 

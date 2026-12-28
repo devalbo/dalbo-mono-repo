@@ -1,11 +1,11 @@
 import { message, text } from "@optique/core/message";
 import { shownWords, type ShownWords } from "dalbo-brands";
-import type { Context } from "../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import { type FilePath, runIdSchema, type DalboFacts, type StoredOf } from "dalbo-facts";
-import type { CliWord } from "../../cli/words.ts";
-import { commandLineSchema, splitWords } from "../../recording/typed.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
-import { type ReadArgs, withStore } from "../storeAccess.ts";
+import type { CliWord } from "#src/cli/words.ts";
+import { commandLineSchema, splitWords } from "#src/recording/typed.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { type ReadArgs, withStore } from "#src/commands/storeAccess.ts";
 import { type BlockName, blockNameSchema } from "./block.ts";
 
 /**

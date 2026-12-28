@@ -1,8 +1,8 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { lineBreak, message, value } from "@optique/core/message";
-import { optionNamed } from "../catalog/said.ts";
-import { type CommandResult, failed, succeeded } from "../commands/result.ts";
+import { optionNamed } from "#src/catalog/said.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import {
   type Label,
   labelSchema,

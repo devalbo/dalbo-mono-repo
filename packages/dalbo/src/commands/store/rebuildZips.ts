@@ -1,8 +1,8 @@
 import type { Migration } from "dalbo-store-interface";
-import { MANIFEST, manifestFileOf } from "../../facts/export/manifest.ts";
-import { type ZipFile, filesOf, zipOf } from "../../facts/export/zip.ts";
-import type { AnyKept, OldRows } from "../../facts/migrating/classify.ts";
-import { oldFilesOf } from "../../facts/migrating/oldFiles.ts";
+import { MANIFEST, manifestFileOf } from "#src/facts/export/manifest.ts";
+import { type ZipFile, filesOf, zipOf } from "#src/facts/export/zip.ts";
+import type { AnyKept, OldRows } from "#src/facts/migrating/classify.ts";
+import { oldFilesOf } from "#src/facts/migrating/oldFiles.ts";
 import { FACTS, parseStored } from "dalbo-facts";
 import { kindFiles, type Listing } from "./export.ts";
 

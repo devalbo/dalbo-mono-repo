@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { agentSchema } from "dalbo-facts";
-import { markOf, markSchema } from "../../../src/pages/marks.ts";
+import { markOf, markSchema } from "#src/pages/marks.ts";
 
 /** This repo's agents: its five clankers, and devalbo. */
 const AGENTS = ["cl-albo1", "cl-ops1", "cl-rp1", "cl-rv1", "cl-vk7", "devalbo"].map((raw) =>

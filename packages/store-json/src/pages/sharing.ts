@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
 import { type Clock, type DurationMs, durationMsSchema, type MeasureValue } from "dalbo-facts";
-import type { FileOps } from "../fileOps.ts";
-import type { JsonFiles } from "../jsonFiles.ts";
+import type { FileOps } from "#src/fileOps.ts";
+import type { JsonFiles } from "#src/jsonFiles.ts";
 import type { PagePath } from "./pagesOfRows.ts";
 import type { PagesFound, PagesHold, RenderPorts } from "./pagesWritten.ts";
 

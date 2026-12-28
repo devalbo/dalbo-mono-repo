@@ -17,7 +17,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { counted } from "dalbo-brands";
 import { z } from "zod";
-import { type BackupOf, backUp, backupsOf } from "../../../../src/facts/layout/backup.ts";
+import { type BackupOf, backUp, backupsOf } from "#src/facts/layout/backup.ts";
 import {
   repoIdSchema,
   STORE_FILES,
@@ -29,8 +29,8 @@ import {
   type MeasureValue,
   measureValueSchema,
 } from "dalbo-facts";
-import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
-import { configOf } from "../../../helpers/storeConfigs.ts";
+import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });

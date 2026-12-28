@@ -18,7 +18,7 @@ import {
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
 import type { RebuiltStore } from "#src/facts/migrating/steps.ts";
-import { migrationsUpTo } from "../invented.ts";
+import { migrationsUpTo } from "#tests/helpers/invented.ts";
 import { REWRITER } from "./oldMessages.ts";
 
 /** An older dalbo's store in `folder`, made with its rows and brought up (slice-012c, R8). */

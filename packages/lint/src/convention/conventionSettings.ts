@@ -32,8 +32,12 @@ export const conventionsAt = (readText: Ports["readText"]): JsonRead<Conventions
     : { kind: "read", value: unset };
 };
 
-const hasSaid = (part: ConventionPart, { sharedTasks, tests, testFilesEnd }: Conventions) => {
+const hasSaid = (
+  part: ConventionPart,
+  { namedFolders, sharedTasks, tests, testFilesEnd }: Conventions,
+) => {
   if (part === "tsconfigs") return true;
+  if (part === "names") return namedFolders.length > 0;
   return part === "tasks" ? sharedTasks.length > 0 : tests.length > 0 || testFilesEnd !== null;
 };
 

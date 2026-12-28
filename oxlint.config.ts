@@ -93,7 +93,7 @@ const FENCES = {
       "a package is imported by its name, through its entry, never by its folder (slice-031b)",
   },
   ownTests: {
-    regex: String.raw`^(?:#tests|(?:\.\./)+(?:shared-test|tests))/`,
+    regex: String.raw`^(?:#(?:shared-test|tests)|(?:\.\./)+(?:shared-test|tests))/`,
     message:
       "a package's tests, and what they share, are never for its own src/ or bin/ (slice-031f)",
   },

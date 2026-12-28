@@ -7,13 +7,13 @@ import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { expect } from "vitest";
 import { z } from "zod";
-import { Scenario } from "../../helpers/featureWorld.ts";
-import { setStore } from "../../helpers/sets/setStore.ts";
-import { wrongAtItsEnd } from "../../helpers/sets/lookedAt.ts";
-import { setsFor, storeSetupOf } from "../../helpers/sets/setsFor.ts";
+import { Scenario } from "#tests/helpers/featureWorld.ts";
+import { setStore } from "#tests/helpers/sets/setStore.ts";
+import { wrongAtItsEnd } from "#tests/helpers/sets/lookedAt.ts";
+import { setsFor, storeSetupOf } from "#tests/helpers/sets/setsFor.ts";
 import { testRunOf } from "dalbo-vitest-preset";
-import { logsOf } from "../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../helpers/realDalbo.ts";
+import { logsOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { storeOf } from "#tests/helpers/realDalbo.ts";
 
 /**
  * The features' steps about the store (slice-003a1, Design 1, implementation, chosen 8): the set's

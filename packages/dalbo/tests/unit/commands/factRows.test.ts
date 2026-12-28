@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { newestFirst, ofRepo } from "../../../src/commands/factRows.ts";
+import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
 import { factIdSchema, timestampSchema, repoIdSchema } from "dalbo-facts";
 
 const row = (at: z.input<typeof timestampSchema>, id: "a" | "b" | "z") => ({

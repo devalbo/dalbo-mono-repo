@@ -8,7 +8,7 @@ import {
   FACT_ROW_ID,
   fromEvolu,
   toEvolu,
-} from "../../src/evoluTables.ts";
+} from "#src/evoluTables.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 type Column = EvoluTable[keyof EvoluTable];
