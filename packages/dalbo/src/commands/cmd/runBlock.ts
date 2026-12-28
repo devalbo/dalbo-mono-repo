@@ -18,7 +18,7 @@ import { commandRow } from "#src/recording/row.ts";
 import { scrubLine, WITHHELD } from "#src/recording/scrub.ts";
 import { quoted } from "#src/recording/typed.ts";
 import { type CommandResult, succeeded } from "../result.ts";
-import { signAndWriteWith } from "../signing.ts";
+import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { placeOf, type WriteArgs } from "../storeAccess.ts";
 import type { Block, BlockLine, Step } from "./block.ts";
 import { endedRow, lineAtSchema, stageRow, startedRow, type Stopped } from "./blockRows.ts";
@@ -176,9 +176,7 @@ export const runBlock = async (
   const run: InRun = { runId, repoId, conditions, running };
   const { rows, stopped, thrown } = await linesRun(ctx, cwd, block.lines, run);
   const ended = endedRow(runId, startedAt, stopped, thrown, ctx.now());
-  const written = await signAndWriteWith(ctx, cwd, args, () =>
-    Promise.resolve(succeeded({ facts: [started, ...rows, ended] as const, extra: null })),
-  );
+  const written = await writeSigned(ctx, { from: cwd, args }, [started, ...rows, ended]);
   if (thrown !== null) throw thrown.error;
   return written.success ? succeeded(stopped) : written;
 };

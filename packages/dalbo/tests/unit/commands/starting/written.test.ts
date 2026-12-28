@@ -40,12 +40,12 @@ const refusing = (at: World, ...taken: readonly "a write"[]): World => {
   const left = [...taken];
   const open: Context["facts"]["open"] = async (...asked) => {
     const store = await at.ctx.facts.open(...asked);
-    const exclusive: typeof store.exclusive = (body) => {
+    const write: typeof store.write = (facts) => {
       if (left.length === 0) return Promise.reject(new StoreWriteError("sqlite", "disk full"));
       left.pop();
-      return store.exclusive(body);
+      return store.write(facts);
     };
-    return { ...store, exclusive };
+    return { ...store, write };
   };
   return { ...at, ctx: { ...at.ctx, facts: { ...at.ctx.facts, open } } };
 };

@@ -3,13 +3,21 @@ import type { PagePath } from "./pagesOfRows.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { sameTexts } from "../jsonRead.ts";
 import { type RenderDone, rowsOf, textsHeld } from "./pagesShared.ts";
-import { pageAt, pagesToWrite, rewritePages } from "./pagesWritten.ts";
+import { pageAt, pagesOwed } from "./pagesWritten.ts";
+import { leftThere } from "./leftToPage.ts";
+import { pagesOf } from "./pagesAfter.ts";
 
 /** What a checkpoint stages by: every page the rows make now, the slik ones only with `messagePages` on. */
 export interface PagesStaged {
   readonly pages: readonly PagePath[];
   /** Those of `pages` with a file there kept by hand, which dalbo never writes, so never stages of itself. */
   readonly keptAmong: (pages: readonly PagePath[]) => Promise<readonly PagePath[]>;
+}
+
+/** The last render, if there's been one, and what's staged under the locks. */
+interface StagedFrom<R> {
+  readonly last: RenderDone["made"];
+  readonly body: (staged: PagesStaged) => Promise<R>;
 }
 
 const keptIn =
@@ -23,24 +31,25 @@ const keptIn =
   };
 
 /**
- * Under the lock, all that comes before a staging (slice-033b): the store still this dalbo's, a journal replayed, and
- * the pages named stale written as the next write would, so a write killed between its facts and its pages is staged
- * whole; then `body`, the lock still held. The pages are the last render's while the logs are as it read them.
+ * Under both locks, all that comes before a staging (slice-033b): the store still this dalbo's, a journal replayed, and
+ * what writes have left written, so one between its facts and its pages is staged whole (slice-033c, Design 13a); then
+ * `body`, the locks still held. The pages are the last render's while the logs are as it read them.
  */
 export const stagingOver = <R>(
   ports: SharedRenderPorts,
   files: JsonFiles,
-  last: RenderDone["made"],
-  body: (staged: PagesStaged) => Promise<R>,
+  { last, body }: StagedFrom<R>,
 ): Promise<R> =>
-  ports.locking(async () => {
+  ports.locking(async (holding) => {
     const texts = await textsHeld(ports, files);
     const keptAmong = keptIn(ports, files);
-    const stale = await pagesToWrite(ports, files, [], []);
+    const left = await leftThere(ports.ops, files);
+    const stale = await pagesOwed(ports, files, { touching: [], rows: [] });
     const same = last !== null && sameTexts(texts, last.texts);
-    if (same && stale.length === 0) return body({ pages: last.pages, keptAmong });
+    if (same && stale.length === 0 && left.size === 0)
+      return body({ pages: last.pages, keptAmong });
     const rows = rowsOf(ports, files, texts);
-    await rewritePages(ports, files, stale, rows, ports.said);
+    await pagesOf(ports, files, { holding, read: { rows, left } });
     if (same) return body({ pages: last.pages, keptAmong });
     const { messagePages } = await ports.featureFlags();
     const pages = ports.pages

@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { FileText } from "dalbo-facts";
+import type { FactId, FileText } from "dalbo-facts";
 
 /**
  * The pages, given to the JSON store by dalbo (slice-031b): the store decides when a page is written and keeps the stale
@@ -13,6 +13,11 @@ export type PagePath = Inferred<typeof pagePathSchema>;
 
 /** A row as a log holds it: its kind, id and author among its fields. */
 export type PageRow = Readonly<Record<PropertyKey, unknown>>;
+
+/** One the store holds, by its id. */
+export interface HeldRow extends PageRow {
+  readonly id: FactId;
+}
 
 /** A page as its rows make it. */
 export interface PageMade {
@@ -30,6 +35,10 @@ export interface PagesRead {
 
 /** All pure. */
 export interface PagesOfRows {
+  /** Whether a row is of a kind that's on any page: a run's is on none, so a write of those alone leaves no page to write. */
+  readonly mayTouch: (row: PageRow) => boolean;
+  /** Whether a row is of a kind that's on a page `messagePages` turns off: said by the row alone, so it costs nothing to ask. */
+  readonly mayTouchFlagged: (row: PageRow) => boolean;
   /** The pages `rows` touch, `held` every row the store has, to name by. */
   readonly touched: (rows: readonly PageRow[], held: readonly PageRow[]) => readonly PagePath[];
   /** The rows read once, for as many pages as are asked for: a write calls it once, however many it touches. */

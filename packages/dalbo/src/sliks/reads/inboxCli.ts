@@ -1,5 +1,5 @@
 import { merge, object } from "@optique/core";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { flagOf, nameOf } from "../../catalog/parsers.ts";
 import { PASSED, refuse } from "../../cli/args.ts";
 import { author, relay, writeOf } from "../../cli/sliceCli.ts";
@@ -10,8 +10,9 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Unread } from "../queries/views.contract.ts";
 import { unread } from "../queries/views.ts";
-import { importedRowsIn } from "../rx.ts";
-import { sliceRowsIn } from "./changedCli.ts";
+import { importedOf, SLIK_KINDS } from "./imported.ts";
+import { boxFiles } from "./boxes.ts";
+import { SLICE_KINDS, sliceRowsOf } from "./changedCli.ts";
 
 /**
  * `dalbo inbox --unread` (slice-012e, Design 1): every agent with a message unseen, a line each, by
@@ -20,26 +21,33 @@ import { sliceRowsIn } from "./changedCli.ts";
  */
 
 /** What `inbox --unread` shows: a line an agent, or `nothing unseen`. */
-export const unreadShown = (lines: Unread): string =>
-  lines.length === 0
-    ? "nothing unseen"
-    : lines
-        .map(
-          ({ agent, count, oldest }) =>
-            `  ${agent}: ${String(count)} unseen, the oldest ${oldest.writer}/${String(oldest.number)} @ ${timeSaid(oldest.at)} UTC`,
-        )
-        .join("\n");
+export const unreadShown = (lines: Unread): ShownWords =>
+  shownWords(
+    lines.length === 0
+      ? "nothing unseen"
+      : lines
+          .map(
+            ({ agent, count, oldest }) =>
+              `  ${agent}: ${String(count)} unseen, the oldest ${oldest.writer}/${String(oldest.number)} @ ${timeSaid(oldest.at)} UTC`,
+          )
+          .join("\n"),
+  );
 
 export const inboxWords = merge(object({ unread: flagOf("unread"), author, relay }), WHY);
 
 /** `dalbo inbox --unread`: each agent's unseen, counted. */
 export const INBOX = recorded(nameOf("inbox"), inboxWords, async (ctx, asked, cwd) => {
   const read = await withStore(ctx, cwd, writeOf(asked), async (store, { root, repoId }) => {
-    const imported = await importedRowsIn(ctx, root, store);
+    const { rows, first } = await store.readOnly({
+      begins: "now",
+      first: () => boxFiles(ctx, root),
+      kinds: [...SLIK_KINDS, ...SLICE_KINDS],
+    });
+    const imported = importedOf(rows, first);
     if (!imported.success) return imported;
-    return succeeded(unread(imported.data, await sliceRowsIn(store, repoId)));
+    return succeeded(unread(imported.data, sliceRowsOf(rows, repoId)));
   });
   if (!read.success) return refuse(ctx, read.error);
-  ctx.print(shownWords(unreadShown(read.data)));
+  ctx.print(unreadShown(read.data));
   return PASSED;
 });

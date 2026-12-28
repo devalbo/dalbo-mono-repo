@@ -5,9 +5,11 @@ import {
   type FactStore,
   type HeldStore,
   JSONL_FS,
+  type Readings,
 } from "dalbo-facts";
 import { gapsIn } from "./parity/gaps.ts";
 import { type Looked, looksOver } from "./parity/looks.ts";
+import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import { type ParityParts, writesOf } from "./parity/writes.ts";
 
 /** One store's facts of a type, with its name. */
@@ -33,7 +35,9 @@ const listedIn = async <S extends FactSchemas<S>, T extends FactType<S>>(
  * another command's write may have landed between two stores' lists, and throws `StoreParityError`
  * naming each gap still there (`parity/looks.ts`; slice-033). It closes them in the reverse of opening.
  */
-export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>): FactStore<S> => {
+export const devParityStore = <S extends FactSchemas<S>>(
+  parts: ParityParts<S>,
+): FactStore<S> & Readings<S> => {
   const { sqlite, evolu, json } = parts;
   const { write, keep, exclusive } = writesOf(parts);
   const look = async <T extends FactType<S>>(type: T): Promise<Looked<S, T>> => {
@@ -45,11 +49,13 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
     const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
     return { rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])), gaps };
   };
+  const looks = looksOver<S>(look, exclusive);
   return {
     batches: "completable",
     write,
     keep,
-    ...looksOver<S>(look, exclusive),
+    ...looks,
+    ...shortReadsOver(parts, looks.exclusive),
     [Symbol.asyncDispose]: async () => {
       // Each closed, though another's close fails.
       await using closing = new AsyncDisposableStack();

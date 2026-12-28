@@ -1,24 +1,34 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   type Seed,
   seedSchema,
   stressIdSchema,
   triesSchema,
-} from "../../../stress/judging/daily.contract.ts";
-import { countsOf, eachTry, saidOf, type Tried } from "../../../stress/judging/eachTry.ts";
+} from "#tests/stress/judging/daily.contract.ts";
+import {
+  countsOf,
+  eachTry,
+  saidOf,
+  stressProjectSchema,
+  type Tried,
+} from "#tests/stress/judging/eachTry.ts";
 import {
   ranSchema,
   recordsKeptSchema,
   tryFaultSchema,
-} from "../../../stress/judging/judged.contract.ts";
-import { judgeRecords, judgeWasKilled } from "../../../stress/judging/judged.ts";
+} from "#tests/stress/judging/judged.contract.ts";
+import { judgeRecords, judgeWasKilled } from "#tests/stress/judging/judged.ts";
+import type { Count } from "#tests/stress/judging/setting.ts";
+import type { OneStore } from "#tests/stress/running/held.ts";
 
 /** A stress case's tries, a seed each, and what a failed one prints (slice-031e). */
 
 const RIGHT: Tried = { ran: [], faults: [] };
-const ran = (over: Readonly<Record<string, unknown>> = {}) =>
+type RanOver = Partial<Readonly<z.input<typeof ranSchema>>>;
+const ran = (over: RanOver = {}) =>
   ranSchema.parse({ typed: "a", exit: 0, pastItsBound: false, stdout: "", stderr: "", ...over });
-const failed = (over: Readonly<Record<string, unknown>> = {}): Tried => ({
+const failed = (over: RanOver = {}): Tried => ({
   ran: [
     ran({
       typed: "pnpm dalbo sliks tx one",
@@ -30,14 +40,14 @@ const failed = (over: Readonly<Record<string, unknown>> = {}): Tried => ({
   ],
   faults: [tryFaultSchema.parse({ is: "lost", store: "evolu", what: "cl-b: one" })],
 });
-const trying = (tries: number, first: number, run: (seed: Seed) => Tried, atOnce = 1) =>
+const trying = (tries: Count, first: Count, run: (seed: Seed) => Tried, atOnce = 1) =>
   eachTry({ tries: triesSchema.parse(tries), first: seedSchema.parse(first), atOnce }, (seed) =>
     Promise.resolve(run(seed)),
   );
 
 describe("a case's tries", () => {
   it.each([1, 3])("have a seed each, one more than the last, %i at a time", async (atOnce) => {
-    const seeds: number[] = [];
+    const seeds: Seed[] = [];
     const note = (seed: Seed) => {
       seeds.push(seed);
       return RIGHT;
@@ -59,14 +69,18 @@ describe("a case's tries", () => {
 });
 
 const STRESS_01 = stressIdSchema.parse("STRESS-01");
+const ON_ALL = stressProjectSchema.parse("stress-on-all-together");
+const ON_EVOLU = stressProjectSchema.parse("stress-on-evolu-store");
+const allButTheSecond = (seed: Seed) => (seed === 2 ? RIGHT : failed());
 describe("what a case prints", () => {
   it("is nothing where no try failed", async () => {
-    expect(saidOf(STRESS_01, "evolu", await trying(3, 1, () => RIGHT))).toBe("");
+    const outcome = await trying(3, 1, () => RIGHT);
+    expect(saidOf(STRESS_01, "evolu", ON_EVOLU, outcome)).toBe("");
   });
 
   it("is how many failed, the first one's faults and commands, and the line that begins with it", async () => {
     const outcome = await trying(20, 1, (seed) => (seed === 17 ? failed() : RIGHT));
-    expect(saidOf(STRESS_01, "evolu", outcome)).toBe(
+    expect(saidOf(STRESS_01, "evolu", ON_EVOLU, outcome)).toBe(
       `STRESS-01 on evolu: 1 of 20 tries failed, the first at seed 17
   lost in evolu: cl-b: one
   pnpm dalbo sliks tx one: exit 2
@@ -77,18 +91,33 @@ describe("what a case prints", () => {
     );
   });
 
+  it("is each other failed try's faults too, by its seed, so none hides behind the first", async () => {
+    // Arrange
+    const outcome = await trying(5, 1, allButTheSecond);
+
+    // Act
+    const said = saidOf(STRESS_01, "evolu", ON_EVOLU, outcome);
+
+    // Assert
+    expect(said.match(/^ {2}seed .*$/gmu)).toStrictEqual([
+      "  seed 3: lost in evolu: cl-b: one",
+      "  seed 4: lost in evolu: cl-b: one",
+      "  seed 5: lost in evolu: cl-b: one",
+    ]);
+  });
+
   it("says of a command that it was ended by a signal, or killed at its bound", async () => {
     const signalled = await trying(1, 1, () => failed({ exit: null }));
-    expect(saidOf(STRESS_01, "all-together", signalled)).toMatch(
+    expect(saidOf(STRESS_01, "all-together", ON_ALL, signalled)).toMatch(
       /tx two: ended by a signal\n.*--project stress-on-all-together$/u,
     );
     const hung = await trying(1, 1, () => failed({ exit: null, pastItsBound: true }));
-    expect(saidOf(STRESS_01, "sqlite", hung)).toContain("tx two: killed at its bound");
+    expect(saidOf(STRESS_01, "sqlite", ON_EVOLU, hung)).toContain("tx two: killed at its bound");
   });
 });
 
 /** The faults in what each store kept of five commands. */
-const faultsIn = (kept: Readonly<Record<string, number>>) =>
+const faultsIn = (kept: Partial<Readonly<Record<OneStore, Count>>>) =>
   judgeRecords(
     recordsKeptSchema.parse({
       run: 5,

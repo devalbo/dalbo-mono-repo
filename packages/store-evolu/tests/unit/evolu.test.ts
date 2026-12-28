@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { keepDatabaseFiles, noPageToReload, nodeEvoluDeps } from "../../src/node/evoluNode.ts";
 import { everyEvoluStore, together } from "../../src/evoluReader.ts";
-import { FACTS, type DalboFacts, type FactId, agentSchema, type FactStore } from "dalbo-facts";
+import type { EvoluDatabase } from "#src/evoluLook.ts";
+import { FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
 import { memoryStore, type Row, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { othersOf } from "../../shared-test/othersOf.ts";
 
@@ -19,11 +20,9 @@ describe("the Node platform for Evolu", () => {
   });
 });
 
-const agent = (raw: string) => agentSchema.parse(raw);
-
 /** An author's own database, in memory: what only they have written, before any sync. */
-const databaseOf = (author: string | null): FactStore<DalboFacts> =>
-  memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), author === null ? null : agent(author));
+const databaseOf = (author: "devalbo" | "cl-x" | "cl-y"): EvoluDatabase<DalboFacts> =>
+  memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), agentSchema.parse(author));
 
 describe("an Evolu store read with every author's database (cl-rv1's finding 1)", () => {
   it("lists every author's rows, each once, though none has synced", async () => {
@@ -66,8 +65,9 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
 
 describe("an Evolu store read with every author's database, as the runner's own", () => {
   it("writes, holds and declares its batches as the runner's own store, and closes the others first", async () => {
-    const closed: string[] = [];
-    const closing = (name: string, store: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
+    type Named = "own" | "first" | "second";
+    const closed: Named[] = [];
+    const closing = (name: Named, store: EvoluDatabase<DalboFacts>): EvoluDatabase<DalboFacts> => ({
       ...store,
       [Symbol.asyncDispose]: () => {
         closed.push(name);

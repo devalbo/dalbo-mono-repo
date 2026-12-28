@@ -170,6 +170,17 @@ Feature: dalbo facts import
       Then it exits 0
       And the JSON store's logs hold 1 slikWritten
 
+    @slice:033c @test-id:IMPORT-R9e @store-setup:all-together
+    Scenario: facts copy ends with the pages of what it filled there
+      Given the store holds these messages:
+        | message    | to     | text          |
+        | cl-vk7/181 | cl-rv1 | the fix is in |
+      And the JSON store's logs have been lost
+      And the page sliks/messages/by-cl-vk7/msg-181.md is gone
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it exits 0
+      And sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
+
     @slice:012c @test-id:IMPORT-R9c
     Scenario: a root given for a store with no JSON part: refused, as init refuses it
       Given the store has been exported to base.zip

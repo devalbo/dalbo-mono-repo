@@ -38,6 +38,19 @@ describe("a field's kind (slice-003a2a)", () => {
       nullable: false,
     });
   });
+
+  it("is worked out once a schema, since every row Evolu gives asks", () => {
+    // Arrange
+    const first = fieldKindsOf(KINDS.runEnded);
+
+    // Act
+    const again = fieldKindsOf(KINDS.runEnded);
+    const other = fieldKindsOf(KINDS.runStarted);
+
+    // Assert
+    expect(again).toBe(first);
+    expect(other).not.toBe(first);
+  });
 });
 
 describe("a CSV cell read as its field's kind (slice-003a2a)", () => {

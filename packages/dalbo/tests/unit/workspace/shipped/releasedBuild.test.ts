@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { repoIdSchema, storeFolderSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { unreleasedOn } from "#src/commands/store/released.ts";
+import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import {
   type BuiltFrom,
   buildSchema,

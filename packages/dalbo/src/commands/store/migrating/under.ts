@@ -1,0 +1,74 @@
+import type { Agent, FactId, JSONL_FS, StoreFolder } from "dalbo-facts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { BackupPath, Backups } from "#src/facts/layout/backup.ts";
+import type { MigrationName, StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
+import type { Place } from "#src/commands/storeAccess.ts";
+import type { JudgedWhere } from "#src/commands/store/judged.ts";
+import type { Rebuilt } from "#src/commands/store/rebuilding.ts";
+import type { Reviewed } from "#src/commands/store/migrating/reviewing.ts";
+
+/** What a run of `facts migrate` is given, what it did, and what each way of it shares (slice-003a2c, Design 2). */
+
+/** What `facts migrate` did, for the CLI to say (Design 2). */
+export interface MigrateSaid {
+  readonly folder: StoreFolder;
+  readonly store: "sqlite" | "evolu" | typeof JSONL_FS;
+  readonly done:
+    | { readonly is: "current" }
+    | Reviewed
+    | Rebuilt
+    /**
+     * The JSON store's: every row read, its old rows rewritten, each old id's new one (R8), its
+     * config's claim moved, nothing backed up.
+     */
+    | {
+        readonly is: "read";
+        readonly added: readonly MigrationName[];
+        readonly ids: ReadonlyMap<FactId, FactId>;
+      }
+    | {
+        readonly is: "brought-up";
+        readonly backup: BackupPath;
+        readonly added: readonly MigrationName[];
+        readonly authors: readonly Agent[];
+        /** Each old row's new id, its older dalbo's rows rewritten (slice-012c, R8). */
+        readonly ids: ReadonlyMap<FactId, FactId>;
+        readonly backups: Backups;
+        /** A whole backup a stopped run left: the store as it was before, the one to keep. */
+        readonly before: BackupPath | null;
+        /** The repo's name, as its backups are named. */
+        readonly repo: Place["repo"];
+      };
+}
+
+/** What every run is given: who, where, the folder as seen, its config, and the store named. */
+export interface Under {
+  readonly ctx: Context;
+  readonly place: Place;
+  readonly where: JudgedWhere;
+  readonly seen: StoreSeen;
+  readonly set: StoreConfig;
+  readonly entry: StoreConfig["stores"][number];
+}
+
+/**
+ * The config with `entry` at this dalbo's newest migration, and the repo's name as it is now, since a
+ * repo may be renamed (V38): written last (Design 2, its 6). One made for no repo stays so.
+ */
+export const broughtUp = (
+  config: StoreConfig,
+  entry: StoreEntry,
+  { ctx, place }: Pick<Under, "ctx" | "place">,
+): StoreConfig => {
+  const newest = ctx.facts.known.at(-1);
+  return {
+    ...config,
+    repo: config.repo === null ? null : { ...config.repo, name: place.repo },
+    stores: config.stores.map((each) =>
+      each.id === entry.id && each.type !== "parity" && newest !== undefined
+        ? { ...each, version: newest }
+        : each,
+    ),
+  };
+};

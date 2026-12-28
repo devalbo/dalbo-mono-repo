@@ -1,194 +1,245 @@
-import { describe, expect, it } from "vitest";
-import { failed, succeeded } from "../../../src/commands/result.ts";
-import {
-  signAndMaybeWrite,
-  signAndWrite,
-  signAndWriteWith,
-} from "../../../src/commands/signing.ts";
-import { plainError } from "../../helpers/plainError.ts";
 import { shownWords } from "dalbo-brands";
-import { type DalboFacts, type FactOf, agentSchema } from "dalbo-facts";
+import { agentSchema } from "dalbo-facts";
 import { idOf, REPO_ID, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { describe, expect, it } from "vitest";
+import { failed, succeeded } from "#src/commands/result.ts";
+import {
+  type CheckedWrite,
+  checkAndWrite,
+  settleAndWrite,
+} from "#src/commands/signed/checkedWrites.ts";
+import { type Signer, writeSigned } from "#src/commands/signed/signedCommand.ts";
+import type { Signing } from "#src/commands/signing.ts";
+import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { plainError } from "#tests/helpers/plainError.ts";
+
+/** Facts signed and written together, whichever way a command writes them (slice-003a1, Design 3; slice-033c, Design 5). */
 
 const ME = agentSchema.parse("clanker-d-albo-1");
-const IN_REPO = path("/repo/packages/p");
-const WRITE = { author: ME, relay: null } as const;
+const RUN = { from: path("/repo/packages/p"), args: { author: ME, relay: null } } as const;
 
-describe("signAndWrite", () => {
-  it("makes the fact from who, when and which repo, and writes it to both stores", async () => {
+/** Nothing read and nothing refused: `make` alone. */
+type Making = CheckedWrite<never, null, null, Signer["root"]>;
+const making = (make: Making["make"]): Making => ({
+  kinds: [],
+  first: () => Promise.resolve(null),
+  check: () => Promise.resolve(succeeded(null)),
+  make,
+});
+
+describe("a command's fact", () => {
+  it("is made from who, when and which repo, and written to both stores; the same again isn't new", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles(), clock: [Date.UTC(2026, 11, 5, 23, 10)] });
     const fact = sliceAddedFact({ atTime: "2026-12-05T23:10:00.000Z" });
-    const result = await signAndWrite(fake.ctx, IN_REPO, WRITE, (signing) => {
-      expect({
-        me: signing.me,
-        at: signing.at,
-        repo: signing.repo,
-        repoId: signing.repoId,
-      }).toEqual({
-        me: ME,
-        at: "2026-12-05T23:10:00.000Z",
-        repo: "dalbo-mono-repo",
-        repoId: REPO_ID,
-      });
-      return Promise.resolve(succeeded(fact));
+    const seen: Signing[] = [];
+    const added = making((_, signing) => {
+      seen.push(signing);
+      return Promise.resolve({ facts: [fact], extra: signing.root });
     });
-    expect(result).toEqual(
-      succeeded({ fact, id: idOf(fact, ME), into: ["sqlite", "evolu"], written: true }),
+
+    // Act
+    const result = await checkAndWrite(fake.ctx, RUN, added);
+    const again = await writeSigned(fake.ctx, RUN, [fact]);
+
+    // Assert
+    const signed = { fact, id: idOf(fact, ME), into: ["sqlite", "evolu"] };
+    expect(seen).toMatchObject([
+      { me: ME, at: "2026-12-05T23:10:00.000Z", repo: "dalbo-mono-repo", repoId: REPO_ID },
+    ]);
+    expect(result).toStrictEqual(
+      succeeded({ signed: [{ ...signed, written: true }], extra: "/repo" }),
     );
-    const again = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
-      Promise.resolve(succeeded(fact)),
-    );
-    expect(again).toEqual(
-      succeeded({ fact, id: idOf(fact, ME), into: ["sqlite", "evolu"], written: false }),
+    expect(again).toStrictEqual(
+      succeeded({ signed: [{ ...signed, written: false }], extra: null }),
     );
   });
 
-  it("writes nothing when the fact can't be made, and says why", async () => {
+  it("isn't written when it can't be made, and why is said", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles() });
-    const refusal = failed<FactOf<DalboFacts>>("SLICE_NOT_FOUND", shownWords("no slice-009"));
-    expect(await signAndWrite(fake.ctx, IN_REPO, WRITE, () => Promise.resolve(refusal))).toEqual(
-      refusal,
-    );
-    expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
-  });
+    const refusal = failed<null>("SLICE_NOT_FOUND", shownWords("no slice-009"));
 
-  it("says which store failed", async () => {
-    const fake = fakeContext({ files: workspaceFiles(), failing: "evolu" });
-    const result = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
-      Promise.resolve(succeeded(sliceAddedFact())),
-    );
-    expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
+    // Act
+    const result = await checkAndWrite(fake.ctx, RUN, {
+      ...making(() => Promise.resolve({ facts: [sliceAddedFact()], extra: path("/repo") })),
+      check: () => Promise.resolve(refusal),
+    });
+
+    // Assert
+    expect(result).toStrictEqual(refusal);
+    expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
   });
 });
 
-describe("signAndWriteWith", () => {
-  it("writes facts together, in order, handing back each as signed and what making them gave", async () => {
+/** A slice and its update, to be written together. */
+const TWO = [sliceAddedFact(), stateSetFact()] as const;
+
+describe("facts written together, one write a command (slice-003a1, V7)", () => {
+  it("are given back in order, each new or already there by the ids the write added", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles() });
-    const facts = [sliceAddedFact(), stateSetFact()] as const;
-    const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, (signing) =>
-      Promise.resolve(succeeded({ facts, extra: signing.root })),
-    );
-    expect(result).toEqual(
+    await writeSigned(fake.ctx, RUN, [TWO[0]]);
+
+    // Act
+    const result = await writeSigned(fake.ctx, RUN, TWO);
+
+    // Assert
+    expect(result).toMatchObject(
       succeeded({
-        signed: facts.map((fact) => ({
-          fact,
-          id: idOf(fact, ME),
-          into: ["sqlite", "evolu"],
-          written: true,
-        })),
-        extra: "/repo",
+        signed: [
+          { fact: TWO[0], written: false },
+          { fact: TWO[1], written: true },
+        ],
       }),
     );
   });
+
+  it("are one write, all of them", async () => {
+    // Arrange
+    const fake = fakeContext({ files: workspaceFiles() });
+    const writes: (typeof TWO)["length"][] = [];
+    const open: typeof fake.ctx.facts.open = async (folder, choice) => {
+      const store = await fake.ctx.facts.open(folder, choice);
+      const write: typeof store.write = (facts) => {
+        expect(facts).toHaveLength(TWO.length);
+        writes.push(TWO.length);
+        return store.write(facts);
+      };
+      return { ...store, write };
+    };
+
+    // Act
+    await writeSigned({ ...fake.ctx, facts: { ...fake.ctx.facts, open } }, RUN, TWO);
+
+    // Assert
+    expect(writes).toStrictEqual([2]);
+  });
 });
 
-/** The fake's context, its store counting the facts of each `write` it's asked for. */
-const counting = () => {
-  const fake = fakeContext({ files: workspaceFiles() });
-  const writes: number[] = [];
-  const ctx: typeof fake.ctx = {
-    ...fake.ctx,
-    facts: {
-      ...fake.ctx.facts,
-      open: async (folder, choice) => {
-        const store = await fake.ctx.facts.open(folder, choice);
-        return {
-          ...store,
-          write: (facts) => {
-            writes.push(facts.length);
-            return store.write(facts);
-          },
-        };
-      },
-    },
-  };
-  return { ctx, writes };
-};
-
-describe("signAndWriteWith, one write a command (slice-003a1, V7)", () => {
-  it("asks the store for one write with all the facts", async () => {
-    const { ctx, writes } = counting();
-    const facts = [sliceAddedFact(), stateSetFact()] as const;
-    await signAndWriteWith(ctx, IN_REPO, WRITE, () =>
-      Promise.resolve(succeeded({ facts, extra: null })),
-    );
-    expect(writes).toEqual([2]);
-  });
-
+describe("facts written together, a store refusing one", () => {
   it.each([
     ["sqlite", "sqlite"],
     ["evolu", "evolu"],
     ["parity", "sqlite"],
   ] as const)(
-    "keeps none of them when the %s store refuses the second (V7)",
+    "are none of them kept when the %s store refuses the second",
     async (store, failing) => {
+      // Arrange
       const fake = fakeContext({ files: workspaceFiles(), store, failing, failAtFact: 2 });
-      const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, () =>
-        Promise.resolve(
-          succeeded({ facts: [sliceAddedFact(), stateSetFact()] as const, extra: null }),
-        ),
-      );
+
+      // Act
+      const result = await writeSigned(fake.ctx, RUN, TWO);
+
+      // Assert
       expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
       expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
     },
   );
-
-  it("says each fact new or already there, by the ids the write added", async () => {
-    const fake = fakeContext({ files: workspaceFiles() });
-    const there = sliceAddedFact();
-    await signAndWrite(fake.ctx, IN_REPO, WRITE, () => Promise.resolve(succeeded(there)));
-    const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, () =>
-      Promise.resolve(succeeded({ facts: [there, stateSetFact()] as const, extra: null })),
-    );
-    expect(result.success && result.data.signed.map((each) => each.written)).toEqual([false, true]);
-  });
 });
 
-/** A slice and its update, made to write together. */
-const twoFacts = () =>
-  Promise.resolve(succeeded({ facts: [sliceAddedFact(), stateSetFact()] as const, extra: null }));
+/** The same two, by a command that might have had nothing to write. */
+const settledTwo = {
+  kinds: [],
+  settle: () => succeeded({ factsAt: () => TWO, extra: null }),
+};
 
-describe("signAndWriteWith, SQLite's COMMIT failing at the end of exclusive (slice-003a1, V10, B5, V21)", () => {
+describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)", () => {
   it("after Evolu stored: Evolu holds them, SQLite none, and copying completes it", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles(), failingCommit: true });
-    const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, twoFacts);
-    expect(result.success ? null : plainError(result.error)).toEqual({
+
+    // Act
+    const result = await writeSigned(fake.ctx, RUN, TWO);
+
+    // Assert
+    expect(result.success ? null : plainError(result.error)).toStrictEqual({
       code: "STORE_WRITE_FAILED",
       message:
         "sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
     });
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 2]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([0, 2]);
   });
 
   it("after Evolu refused: nothing held, run it again", async () => {
-    const fake = fakeContext({
-      files: workspaceFiles(),
-      failingCommit: true,
-      failing: "evolu",
-    });
-    const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, twoFacts);
-    expect(result.success ? null : plainError(result.error)).toEqual({
+    // Arrange
+    const fake = fakeContext({ files: workspaceFiles(), failingCommit: true, failing: "evolu" });
+
+    // Act
+    const result = await writeSigned(fake.ctx, RUN, TWO);
+
+    // Assert
+    expect(result.success ? null : plainError(result.error)).toStrictEqual({
       code: "STORE_WRITE_FAILED",
-      message: "sqlite didn't take them (disk full)\nthey weren't written: run it again",
+      message: "evolu didn't take them (disk full)\nthey weren't written: run it again",
     });
     expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
   });
+});
 
-  it("in SQLite alone: nothing written, run it again (V21)", async () => {
+describe("a write failing with no other store to hold it (V21)", () => {
+  it("in SQLite alone: nothing written, run it again", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles(), failingCommit: true, store: "sqlite" });
-    const result = await signAndMaybeWrite(fake.ctx, IN_REPO, WRITE, twoFacts);
-    expect(result.success ? null : plainError(result.error)).toEqual({
+
+    // Act
+    const result = await settleAndWrite(fake.ctx, RUN, settledTwo);
+
+    // Assert
+    expect(result.success ? null : plainError(result.error)).toStrictEqual({
       code: "STORE_WRITE_FAILED",
       message: "sqlite didn't take them (disk full)\nthey weren't written: run it again",
     });
     expect(fake.rows.sqlite.size).toBe(0);
   });
 
-  it("lets any other failure of exclusive through", async () => {
+  it("isn't said of any other failure, which is let through", async () => {
+    // Arrange
     const fake = fakeContext({ files: workspaceFiles() });
-    await expect(
-      signAndWriteWith(fake.ctx, IN_REPO, WRITE, () => Promise.reject(new Error("broken"))),
-    ).rejects.toThrow("broken");
+
+    // Act
+    const broken = checkAndWrite(
+      fake.ctx,
+      RUN,
+      making(() => Promise.reject(new Error("broken"))),
+    );
+
+    // Assert
+    await expect(broken).rejects.toThrow("broken");
+  });
+});
+
+describe("a command that may have nothing to write", () => {
+  it("writes none where another's write left it nothing, by the rows there are under the lock", async () => {
+    // Arrange
+    const fake = fakeContext({ files: workspaceFiles() });
+    const looks = [{ factsAt: () => TWO, extra: null }];
+
+    // Act
+    const result = await settleAndWrite(fake.ctx, RUN, {
+      kinds: [],
+      settle: () => succeeded(looks.pop() ?? { factsAt: null, extra: null }),
+    });
+
+    // Assert
+    expect(result).toStrictEqual(succeeded({ signed: null, extra: null }));
+    expect(fake.rows.sqlite.size).toBe(0);
+  });
+
+  it("is refused by those rows too", async () => {
+    // Arrange
+    const fake = fakeContext({ files: workspaceFiles() });
+    const looks = [succeeded({ factsAt: () => TWO, extra: null })];
+    const refusal = failed<never>("SLICE_NOT_FOUND", shownWords("no slice-009"));
+
+    // Act
+    const result = await settleAndWrite(fake.ctx, RUN, {
+      kinds: [],
+      settle: () => looks.pop() ?? refusal,
+    });
+
+    // Assert
+    expect(result).toStrictEqual(refusal);
+    expect(fake.rows.sqlite.size).toBe(0);
   });
 });

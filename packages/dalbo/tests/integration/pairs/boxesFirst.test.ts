@@ -10,13 +10,13 @@ import { ROOT, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
  * slice-033's case 19 (its contract's C20): a message sent while a read looks at the boxes' files and
  * at the messages' rows, whichever it looks at first, is never a box not imported. The message is sent
  * whole, by another's `sliks tx`, just before or just after each look the read makes, in turn, so no
- * run rests on chance. Not asked of `poll`, `sliks rx` and `sliks tx`: they look inside `exclusive`,
- * where nobody else's message can land.
+ * run rests on chance. Asked of `poll`, `sliks rx` and `sliks tx` too, since they read with no lock
+ * (slice-033c); what they read again under it, nobody else's message can land in.
  */
 
 const BOXES = `${ROOT}/sliks/messages`;
 
-/** Each read that takes no lock, as cl-vk7 runs it. */
+/** Each command that reads with no lock, as cl-vk7 runs it. */
 type Words = readonly CliWord[];
 type Read = readonly [name: ShownWords, words: Words];
 const readOf = (name: ShownWords, typed: ShownWords): Read => [
@@ -29,6 +29,9 @@ const READS: readonly Read[] = [
   readOf(shownWords("status"), shownWords("status --agent cl-vk7")),
   readOf(shownWords("sliks owed"), shownWords("sliks owed cl-vk7")),
   readOf(shownWords("sliks receipts"), shownWords("sliks receipts cl-vk7")),
+  readOf(shownWords("poll"), shownWords("poll cl-vk7")),
+  readOf(shownWords("sliks rx"), shownWords("sliks rx cl-vk7")),
+  readOf(shownWords("sliks tx"), shownWords("sliks tx hello --to nobody")),
 ];
 
 /** Counted from none: a look a read makes, and a message sent. */
@@ -47,7 +50,7 @@ const send = async (fake: Fake, n: Nth): Promise<void> => {
   fake.files.set(`${BOXES}/by-cl-rv1/msg-${String(n)}.md`, `message ${String(n)}`);
 };
 
-/** The fake, each list of a boxes' folder and each list of the messages' rows run by `around`. */
+/** The fake, each list of a boxes' folder and each reading of the messages' rows run by `around`. */
 const looking = (fake: Fake, around: Around): Fake => {
   const { files, facts } = fake.ctx;
   const through = async <R>(at: At, list: () => Promise<R>): Promise<R> => {
@@ -76,8 +79,7 @@ const looking = (fake: Fake, around: Around): Fake => {
           const store = await facts.open(judged, choice);
           return {
             ...store,
-            list: (type) =>
-              type === "slikWritten" ? through("rows", () => store.list(type)) : store.list(type),
+            readTogether: (kinds) => through("rows", () => store.readTogether(kinds)),
           };
         },
       },
