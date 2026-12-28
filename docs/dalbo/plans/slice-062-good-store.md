@@ -141,8 +141,10 @@ One open of the file fewer a command, and a small query more at each read and wr
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                        | Commit                    | Verified by                                                                                                                                                                                       | Came back                       |
+| --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| 1. the mend                 | `81e0b960d`, and this one | cl-rv1, building: six faults; each row of Design 4's table by a real file on SQLite alone, the pair and the trio, a stopped write's journal in the JSON store; an older dalbo with the three open | one got past, and is held now   |
+| 2. `facts migrate` finished | `8c777f5d2`               | cl-rv1: ten faults; MIGRATE-15 to 19                                                                                                                                                              | four got past, and are held now |
 
 ## What went differently from the plan, and why
 
