@@ -31,10 +31,10 @@ dalbo says a store is broken only when it is, since it never reads one without S
 
 ## Done when
 
-- [ ] **A good store is never called broken because it was being written,** and its list is never short.
-- [ ] **One that's really broken is told,** by the first command that opens it.
-- [ ] **A dalbo older or newer than the store is refused before it writes to any of its stores,** at the first write and at each one after.
-- [ ] **Nothing opens SQLite's file by `immutable=1`, `readonly_shm` or a copy to learn its version,** and the code that did is gone.
+- [x] **A good store is never called broken because it was being written,** and its list is never short.
+- [x] **One that's really broken is told,** by the first command that opens it.
+- [x] **A dalbo older or newer than the store is refused before it writes to any of its stores,** at the first write and at each one after.
+- [x] **Nothing opens SQLite's file by `immutable=1`, `readonly_shm` or a copy to learn its version,** and the code that did is gone.
 
 ## Design and contracts
 
@@ -141,10 +141,11 @@ One open of the file fewer a command, and a small query more at each read and wr
 
 ## Verification record
 
-| Step                        | Commit                    | Verified by                                                                                                                                                                                       | Came back                       |
-| --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| 1. the mend                 | `81e0b960d`, and this one | cl-rv1, building: six faults; each row of Design 4's table by a real file on SQLite alone, the pair and the trio, a stopped write's journal in the JSON store; an older dalbo with the three open | one got past, and is held now   |
-| 2. `facts migrate` finished | `8c777f5d2`               | cl-rv1: ten faults; MIGRATE-15 to 19                                                                                                                                                              | four got past, and are held now |
+| Step                        | Commit                    | Verified by                                                                                                                                                                                       | Came back                                              |
+| --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1. the mend                 | `81e0b960d`, and this one | cl-rv1, building: six faults; each row of Design 4's table by a real file on SQLite alone, the pair and the trio, a stopped write's journal in the JSON store; an older dalbo with the three open | one got past, and is held now                          |
+| 2. `facts migrate` finished | `8c777f5d2`               | cl-rv1: ten faults; MIGRATE-15 to 19                                                                                                                                                              | four got past, and are held now                        |
+| the whole                   | this commit               | cl-rv1: all sixteen faults caught; units of `dalbo`, `store-sqlite`, `store-interface` and `store-evolu`, coverage at 100%                                                                        | passed; the whole `pnpm check` is said at the hand-off |
 
 ## What went differently from the plan, and why
 
