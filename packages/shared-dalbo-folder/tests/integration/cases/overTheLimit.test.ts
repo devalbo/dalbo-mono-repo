@@ -1,19 +1,18 @@
 import { utimesSync } from "node:fs";
 import { join } from "node:path";
-import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import type { FolderPath } from "#src/node/places.ts";
-import { folderPathSchema } from "#src/node/places.ts";
 import { acting } from "#tests/helpers/cases/acting.ts";
 import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { madeUpRepo, RAN, SETTLED } from "#tests/helpers/cases/madeUpRepo.ts";
 import { CORES, IN_ALL, suiteIn, textAt } from "#tests/helpers/cases/realSuites.ts";
+import { aHome } from "#tests/helpers/underHome.ts";
 
 /** cl-rp1's cases 22, 23 and 24 of slice-031h2, marked P: each way a real Vitest could go over the limit. */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-const aHome = () => folderPathSchema.parse(tempFolder("shared-cases-"));
 /** One that has all but `free` of the workers, till it's killed. */
 const hasAllBut = async (home: FolderPath, free: 0 | 1) => {
   const many = IN_ALL - free;

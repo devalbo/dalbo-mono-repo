@@ -37,13 +37,16 @@ const endedIn = (
   connection.run(shownWords("delete from workers where suite = ?"), [id]);
 };
 
-const told = (connection: Connection, { doing = [], progress }: RecordChanges) => {
+const told = (connection: Connection, { doing = [], needs, progress }: RecordChanges) => {
   for (const { worker, doing: on, doingSince } of doing) {
     connection.run(shownWords("update workers set doing = ?, doingSince = ? where worker = ?"), [
       on,
       doingSince,
       worker,
     ]);
+  }
+  if (needs !== undefined) {
+    connection.run(shownWords("update suites set least = ? where id = ?"), [needs.least, needs.id]);
   }
   if (progress === undefined) return;
   connection.run(shownWords('update suites set done = ?, "of" = ?, progressAt = ? where id = ?'), [

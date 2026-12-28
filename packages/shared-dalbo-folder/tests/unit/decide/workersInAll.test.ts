@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { workersInAllOf } from "#src/decide/workersInAll.ts";
+import { mostPerSuiteOf, workersInAllOf } from "#src/decide/workersInAll.ts";
 import { type machineSettingsSchema, workersSchema } from "#src/machine.contract.ts";
 
 /** The most workers the computer lets every suite have together, by its settings (slice-031h's cases, kept from the pool before). */
@@ -30,5 +30,39 @@ describe("the most workers there are", () => {
 
     // Assert
     expect(inAll).toBe(many);
+  });
+});
+
+type Many = Row["many"];
+describe("the most workers one suite may have", () => {
+  it.each<{ readonly inAll: Many; readonly most: Many }>([
+    { inAll: 1, most: 1 },
+    { inAll: 5, most: 3 },
+    { inAll: 13, most: 9 },
+    { inAll: 30, most: 21 },
+  ])("is $most of $inAll where nobody has set it", ({ inAll, most }) => {
+    // Arrange
+    const settings = { pool: { coresPercent: 95 } };
+
+    // Act
+    const its = mostPerSuiteOf(settings, workersSchema.parse(inAll));
+
+    // Assert
+    expect(its).toBe(most);
+  });
+
+  it.each<{ readonly set: Many; readonly most: Many }>([
+    { set: 1, most: 1 },
+    { set: 13, most: 13 },
+    { set: 20, most: 13 },
+  ])("is $most of 13 where $set is set", ({ set, most }) => {
+    // Arrange
+    const settings = { pool: { coresPercent: 95, maxWorkersPerSuite: workersSchema.parse(set) } };
+
+    // Act
+    const its = mostPerSuiteOf(settings, workersSchema.parse(13));
+
+    // Assert
+    expect(its).toBe(most);
   });
 });

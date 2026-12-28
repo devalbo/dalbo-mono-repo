@@ -6,7 +6,7 @@ import { suiteStarted } from "#src/open/suiteStarting.ts";
 import { another, asking, ME } from "#tests/helpers/asking.ts";
 import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
 import { progress } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
 import { aHome } from "#tests/helpers/underHome.ts";
 
 /** What slice-057d's review found that no test held of what a suite tells, by faults put in on purpose. */

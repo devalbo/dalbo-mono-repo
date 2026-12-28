@@ -10,7 +10,7 @@ import {
   suiteStartingSchema,
 } from "#src/sharedDalboFolder.contract.ts";
 import { type Suite, suiteSchema, takenWorkerSchema } from "#src/sharedRecord.contract.ts";
-import { type MachineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import { type MachineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
 
 /** Processes on a computer in memory, each with the one interface, for cl-rp1's cases of slice-031h2 marked M. */
 

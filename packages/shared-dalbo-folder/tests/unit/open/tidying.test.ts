@@ -4,7 +4,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
-} from "#tests/helpers/machineInMemory.ts";
+} from "#tests/helpers/inMemory/machine.ts";
 import { having, runOf, upTo } from "#tests/helpers/rows.ts";
 
 /** The bookkeeping by itself (slice-031h2, Design 7), after cl-rp1's cases 45, 48 and 50. */
