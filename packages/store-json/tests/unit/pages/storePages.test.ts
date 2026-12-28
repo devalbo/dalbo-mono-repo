@@ -7,6 +7,7 @@ import {
   SLICE_001,
   pagesMade,
   jsonStorage,
+  jsonStorageWith,
 } from "../../helpers/madeUp.ts";
 import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
@@ -16,8 +17,7 @@ import { agentSchema } from "dalbo-facts";
 import { type PagePath, pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
 import { logOf, placedSchema } from "../../../src/logs.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT, type JsonStorage, LOCK_FOLDER } from "../../../shared-test/jsonStores.ts";
-import { logged } from "../../../shared-test/rendering.ts";
+import { JSON_ROOT, type JsonStorage, LOCK_FOLDER, logged } from "../../../shared-test/index.ts";
 
 /** slice-033b: the JSON store's own pages, rendered and staged from, and its journal, never replayed on a store moved on. */
 
@@ -34,24 +34,23 @@ const LATE_FACT = sliceAddedFact({ sliceId: "slice-050" });
 const LATE = { ...LATE_FACT, id: idOf(LATE_FACT, AUTHOR), author: AUTHOR };
 const LATE_PAGE = pagePathSchema.parse("slices/slice-050/slice.md");
 
-/** A storage whose logs hold `ROWS`. */
-const holding = (messagePages = true): JsonStorage => {
-  const storage = jsonStorage(messagePages);
+/** `storage`, its logs holding `ROWS`. */
+const withRows = (storage: JsonStorage) => {
   logged(storage.files, ROWS);
   return storage;
 };
+const holding = () => withRows(jsonStorage());
+/** The same, its messages' pages off. */
+const holdingNoMessagePages = () => withRows(jsonStorageWith(false));
+
+/** The pages the stale list names. */
+const staleNames = ({ files }: JsonStorage) => staleIn(files.get(FILES.pagesStale) ?? null);
 const nameStale = (storage: JsonStorage, page: PagePath): void => {
   storage.files.set(FILES.pagesStale, `{"page":"${page}"}\n`);
 };
 
-/** Passes `times`, then refuses. */
-const movingAfter = (times: 0 | 1 | 2) => {
-  let asked = 0;
-  return () => {
-    asked += 1;
-    return asked <= times ? Promise.resolve() : Promise.reject(new Error("moved on"));
-  };
-};
+/** A store asked whether it's still current, and it isn't. */
+const MOVED_ON = { stillCurrent: () => Promise.reject(new Error("moved on")) };
 /** A newer dalbo's journal, which this one would take for torn and drop. */
 const NEWER_JOURNAL = '{"rows":1}\n{"newer":true}';
 
@@ -59,23 +58,23 @@ describe("a journal left, the store moved on (case 8)", () => {
   it("is still there, the same, when the store is refused as it opens", async () => {
     const storage = holding();
     storage.files.set(FILES.journal, NEWER_JOURNAL);
-    await expect(storage.open(AUTHOR, { stillCurrent: movingAfter(0) })).rejects.toThrow(
-      "moved on",
-    );
+    await expect(storage.open(AUTHOR, MOVED_ON)).rejects.toThrow("moved on");
     expect(storage.files.get(FILES.journal)).toBe(NEWER_JOURNAL);
   });
 
   it("is still there, the same, when the store is refused as it lists", async () => {
     const storage = holding();
-    const store = await storage.open(AUTHOR, { stillCurrent: movingAfter(0) });
+    const store = await storage.open(AUTHOR, MOVED_ON);
     storage.files.set(FILES.journal, NEWER_JOURNAL);
     await expect(store.list("sliceAdded")).rejects.toThrow("moved on");
     expect(storage.files.get(FILES.journal)).toBe(NEWER_JOURNAL);
   });
+});
 
+describe("a journal left or none, as a store that moved on stages or lists (case 8)", () => {
   it("is still there, the same, when the staging is refused, its body never run and no page written", async () => {
     const storage = holding();
-    const store = await storage.open(AUTHOR, { stillCurrent: movingAfter(0) });
+    const store = await storage.open(AUTHOR, MOVED_ON);
     storage.files.set(FILES.journal, NEWER_JOURNAL);
     nameStale(storage, FIRST);
     const run: "run"[] = [];
@@ -89,7 +88,7 @@ describe("a journal left, the store moved on (case 8)", () => {
   });
 
   it("isn't asked about when no journal is there: an open and a list judge nothing again", async () => {
-    const store = await holding().open(AUTHOR, { stillCurrent: movingAfter(0) });
+    const store = await holding().open(AUTHOR, MOVED_ON);
     expect((await store.list("sliceAdded")).length).toBeGreaterThan(0);
   });
 });
@@ -118,8 +117,8 @@ describe("a staging", () => {
     logged(storage.files, more);
     storage.files.delete(at(FIRST));
     nameStale(storage, FIRST);
-    const [there, pages] = await store.staging((staged) =>
-      Promise.resolve([storage.files.get(at(FIRST)), staged.pages] as const),
+    const { there, pages } = await store.staging((staged) =>
+      Promise.resolve({ there: storage.files.get(at(FIRST)), pages: staged.pages }),
     );
     expect(there).toBe(MADE_UP.of([...ROWS, ...more]).textOf(FIRST));
     expect(pages.includes(LATE_PAGE)).toBe(more.length > 0);
@@ -127,16 +126,23 @@ describe("a staging", () => {
   });
 });
 
+/** When it's named, and the render before that where there's one: told to write, not to look. */
+type Named = readonly [
+  when: "before any render" | "changed since the last",
+  renders: readonly false[],
+];
+const NAMED: readonly Named[] = [
+  ["before any render", []],
+  ["changed since the last", [false]],
+];
+
 describe("a page another row names", () => {
-  it.each([
-    ["before any render", false],
-    ["changed since the last", true],
-  ])(
+  it.each(NAMED)(
     "is staged, rendered, and then looked at as current, %s (cl-rv1/380#2)",
-    async (_when, renderedFirst) => {
+    async (_when, renders) => {
       const storage = holding();
       const store = await storage.open(AUTHOR);
-      if (renderedFirst) await store.everyPage(false);
+      for (const onlyLooking of renders) await store.everyPage(onlyLooking);
       logged(storage.files, [ANSWER]);
       expect(await store.staging(({ pages }) => Promise.resolve(pages))).toContain(ANSWERS_1);
       await store.everyPage(false);
@@ -153,11 +159,11 @@ describe("what a staging leaves, and what it says", () => {
     storage.files.set(at(FIRST), "kept by hand\n");
     const store = await storage.open(AUTHOR);
     await store.everyPage(false);
-    expect(storage.said.length).toBe(1);
+    expect(storage.said).toHaveLength(1);
     await store.staging(() => Promise.resolve());
-    expect(storage.said.length).toBe(1);
+    expect(storage.said).toHaveLength(1);
     expect(storage.files.get(at(FIRST))).toBe("kept by hand\n");
-    expect(staleIn(storage.files.get(FILES.pagesStale) ?? null)).toEqual([FIRST]);
+    expect(staleNames(storage)).toStrictEqual([FIRST]);
   });
 
   it("says a torn line each time it's read: only a page's words are said once", async () => {
@@ -167,11 +173,11 @@ describe("what a staging leaves, and what it says", () => {
     storage.files.set(log, '{"torn');
     await store.everyPage(true);
     await store.everyPage(true);
-    expect(storage.said.length).toBe(2);
+    expect(storage.said).toHaveLength(2);
   });
 
   it("gives no page its flag turns off", async () => {
-    const storage = holding(false);
+    const storage = holdingNoMessagePages();
     const store = await storage.open(AUTHOR);
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));
     expect(pages.filter((page) => page.startsWith("sliks/"))).toEqual([]);
@@ -181,7 +187,7 @@ describe("what a staging leaves, and what it says", () => {
 
 describe("the pages with `messagePages` off", () => {
   it("are those of no message, rendered, staged and written", async () => {
-    const storage = holding(false);
+    const storage = holdingNoMessagePages();
     const store = await storage.open(AUTHOR);
     const shown = PATHS.filter((page) => !MADE_UP.flagged(page));
     expect(shown).not.toEqual(PATHS);
@@ -191,7 +197,7 @@ describe("the pages with `messagePages` off", () => {
   });
 
   it("leave a message's page named stale to the render that has them on", async () => {
-    const storage = holding(false);
+    const storage = holdingNoMessagePages();
     nameStale(storage, MESSAGE_1);
     const store = await storage.open(AUTHOR);
     await store.write([LATE_FACT]);

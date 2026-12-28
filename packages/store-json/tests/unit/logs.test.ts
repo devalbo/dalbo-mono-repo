@@ -1,25 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema, KINDS, type Kinds } from "dalbo-facts";
+import {
+  fileTextSchema,
+  KINDS,
+  type Kinds,
+  type sliceIdSchema,
+  type timestampSchema,
+} from "dalbo-facts";
 import { lineOf, logOf, placedSchema, readLog } from "../../src/logs.ts";
 import { emptyRawOf, fullRawOf, rowOf } from "dalbo-facts/shared-test";
+import type { z } from "zod";
 
 const ID = "MtHWG-7GbtnFuy2RgEN2Fw";
 const KIND_NAMES = Object.keys(KINDS).filter((name): name is keyof Kinds =>
   Object.hasOwn(KINDS, name),
 );
-const text = (words: string) => fileTextSchema.parse(words);
+const text = (words: z.input<typeof fileTextSchema>) => fileTextSchema.parse(words);
 
-/** `kind`'s row as a line holds it: its type, id and author with its fields. */
-const lined = (kind: keyof Kinds, fields: Record<string, unknown> = {}) => ({
+/** `kind`'s row as a line holds it: its type, id and author with its fields, `fields` over them. */
+const linedWith = (kind: keyof Kinds, fields: Parameters<typeof rowOf>[1]) => ({
   type: kind,
   id: ID,
   author: "cl-vk7",
   ...rowOf(kind, fields),
 });
 
+const lined = (kind: keyof Kinds) => linedWith(kind, {});
+
 /** Where each kind's row of kindRows.ts goes (Design 2, amended): its slice, or its day. */
-const EXPECTED_LOG = (kind: keyof Kinds): string => {
-  if ("sliceId" in rowOf(kind)) return "slices/slice-003a2a/slice.log.jsonl";
+const expectedLog = (kind: keyof Kinds) => {
+  if (Object.keys(rowOf(kind)).includes("sliceId")) return "slices/slice-003a2a/slice.log.jsonl";
   if (kind === "agentAdded") return "agents/agents.log.jsonl";
   if (kind.startsWith("run")) return "runs/2026-12-14.log.jsonl";
   if (kind.startsWith("candidate")) return "candidates/2026-12-14.log.jsonl";
@@ -27,14 +36,16 @@ const EXPECTED_LOG = (kind: keyof Kinds): string => {
 };
 
 /** The log of a slice's row, of `sliceId`. */
-const sliceLog = (sliceId: string) => logOf(placedSchema.parse(lined("sliceAdded", { sliceId })));
+const sliceLog = (sliceId: z.input<typeof sliceIdSchema>) =>
+  logOf(placedSchema.parse(linedWith("sliceAdded", { sliceId })));
 
 /** The log of a row with no slice, at `atTime`. */
-const dayLog = (atTime: string) => logOf(placedSchema.parse(lined("repoNamed", { atTime })));
+const dayLog = (atTime: z.input<typeof timestampSchema>) =>
+  logOf(placedSchema.parse(linedWith("repoNamed", { atTime })));
 
 describe("logOf, the log a row goes in (Design 2)", () => {
   it.each(KIND_NAMES)("puts a %s by its slice, or its day", (kind) => {
-    expect(logOf(placedSchema.parse(lined(kind)))).toBe(EXPECTED_LOG(kind));
+    expect(logOf(placedSchema.parse(lined(kind)))).toBe(expectedLog(kind));
   });
 
   it("puts every kind somewhere, and nothing in decisions.log.jsonl (Design 2, amended)", () => {
@@ -91,7 +102,7 @@ describe("readLog, a log's text (Design 3)", () => {
     const read = readLog(text('{"a":1}\n{"b":"é'));
     expect(read.rows).toEqual([{ line: 1, row: { a: 1 } }]);
     expect(read.torn).toEqual({ keep: 8, dropped: 8 });
-    expect(read.length).toBe(8);
+    expect(read).toHaveLength(8);
     expect(readLog(text('{"b":"é')).torn).toEqual({ keep: 0, dropped: 8 });
   });
 

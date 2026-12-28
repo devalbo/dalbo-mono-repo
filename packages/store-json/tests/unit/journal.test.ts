@@ -3,9 +3,12 @@ import { fileTextSchema } from "dalbo-facts";
 import { journalOf, replayOf, rewriteJournalOf } from "../../src/journal.ts";
 import { type LogPath, type LogRead, lineOf, logPathSchema, readLog } from "../../src/logs.ts";
 import { rowOf } from "dalbo-facts/shared-test";
+import type { z } from "zod";
 
-const text = (words: string) => fileTextSchema.parse(words);
-const log = (path: string): LogPath => logPathSchema.parse(path);
+type Words = z.input<typeof fileTextSchema>;
+
+const text = (words: Words) => fileTextSchema.parse(words);
+const log = (path: z.input<typeof logPathSchema>): LogPath => logPathSchema.parse(path);
 const SLICE_LOG = log("slices/slice-003a2a/slice.log.jsonl");
 const DAY_LOG = log("days/2026-12-14.log.jsonl");
 
@@ -28,8 +31,16 @@ const named = {
   ...rowOf("repoNamed"),
 };
 
-const logs = (entries: readonly (readonly [LogPath, string])[]): ReadonlyMap<LogPath, LogRead> =>
+const logs = (entries: readonly (readonly [LogPath, Words])[]): ReadonlyMap<LogPath, LogRead> =>
   new Map(entries.map(([path, words]) => [path, readLog(text(words))]));
+
+/** `journal` stopped at each of its bytes but its last. */
+const stopsOf = (journal: Words) =>
+  Array.from({ length: journal.length }, (_, bytes) => text(journal.slice(0, bytes)));
+
+/** Lines, then the count said of them: rows, or logs. */
+const counted = (lines: Words, of: "rows" | "logs", count: 1 | 2) =>
+  text(`${lines}{"${of}":${String(count)}}\n`);
 
 describe("journalOf, a write's journal (Design 3)", () => {
   it("is each row's line, then their count", () => {
@@ -64,7 +75,9 @@ describe("replayOf, a whole journal (Design 3)", () => {
       wholes: [],
     });
   });
+});
 
+describe("replayOf, a whole journal over a log that isn't as it left it (Design 3)", () => {
   it("cuts a log's torn last line before appending, its row appended whole", () => {
     const torn = logs([[SLICE_LOG, `${lineOf(added)}${lineOf(owner).slice(0, 30)}`]]);
     const replay = replayOf(journalOf([added, owner]), torn);
@@ -80,19 +93,22 @@ describe("replayOf, a whole journal (Design 3)", () => {
 
 describe("replayOf, a journal torn (Design 3)", () => {
   const whole = journalOf([added, owner, named]);
-  const tornAt = (bytes: number) => replayOf(text(whole.slice(0, bytes)), logs([]));
 
   it("keeps nothing of a journal stopped at any byte, even at a line's end", () => {
-    for (let bytes = 0; bytes < whole.length; bytes += 1) {
-      expect(tornAt(bytes)).toEqual({ whole: false, cuts: [], appends: [], wholes: [] });
+    for (const torn of stopsOf(whole)) {
+      expect(replayOf(torn, logs([]))).toStrictEqual({
+        whole: false,
+        cuts: [],
+        appends: [],
+        wholes: [],
+      });
     }
   });
 
   it("keeps nothing of a journal whose count isn't its rows', or whose row isn't one", () => {
-    const counted = (rows: string, count: number) => text(`${rows}{"rows":${String(count)}}\n`);
-    expect(replayOf(counted(lineOf(added), 2), logs([])).whole).toBe(false);
-    expect(replayOf(counted('{"type":"sliceAdded"}\n', 1), logs([])).whole).toBe(false);
-    expect(replayOf(counted('{"no":"place"}\n', 1), logs([])).whole).toBe(false);
+    expect(replayOf(counted(lineOf(added), "rows", 2), logs([])).whole).toBe(false);
+    expect(replayOf(counted('{"type":"sliceAdded"}\n', "rows", 1), logs([])).whole).toBe(false);
+    expect(replayOf(counted('{"no":"place"}\n', "rows", 1), logs([])).whole).toBe(false);
     expect(replayOf(text(`not json\n{"rows":0}\n`), logs([])).whole).toBe(false);
   });
 });
@@ -118,13 +134,14 @@ describe("a rewrite's journal: each log's whole text (slice-012c, R8; round 7, 2
   });
 
   it("keeps nothing of one stopped at any byte, whose count isn't its logs', or whose line isn't one", () => {
-    for (let bytes = 0; bytes < journal.length; bytes += 1) {
-      expect(replayOf(text(journal.slice(0, bytes)), logs([])).whole).toBe(false);
+    for (const torn of stopsOf(journal)) {
+      expect(replayOf(torn, logs([])).whole).toBe(false);
     }
-    const counted = (lines: string, count: number) => text(`${lines}{"logs":${String(count)}}\n`);
     const one = lineOf({ log: DAY_LOG, text: "" });
-    expect(replayOf(counted(one, 2), logs([])).whole).toBe(false);
-    expect(replayOf(counted('{"log":"days/x.log.jsonl"}\n', 1), logs([])).whole).toBe(false);
+    expect(replayOf(counted(one, "logs", 2), logs([])).whole).toBe(false);
+    expect(replayOf(counted('{"log":"days/x.log.jsonl"}\n', "logs", 1), logs([])).whole).toBe(
+      false,
+    );
     expect(replayOf(text(`not json\n{"logs":0}\n`), logs([])).whole).toBe(false);
   });
 });

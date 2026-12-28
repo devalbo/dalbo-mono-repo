@@ -733,49 +733,25 @@
     {
       "package": "packages/store-json",
       "part": "tests",
-      "smell": "as-const",
-      "most": 1
-    },
-    {
-      "package": "packages/store-json",
-      "part": "tests",
       "smell": "deep-import",
-      "most": 64
+      "most": 53
     },
     {
       "package": "packages/store-json",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 61
-    },
-    {
-      "package": "packages/store-json",
-      "part": "tests",
-      "smell": "hand-narrowing",
-      "most": 1
+      "most": 43
     },
     {
       "package": "packages/store-json",
       "part": "tests",
       "smell": "let",
-      "most": 18
-    },
-    {
-      "package": "packages/store-json",
-      "part": "tests",
-      "smell": "loose-shape",
-      "most": 1
+      "most": 4
     },
     {
       "package": "packages/store-json",
       "part": "tests",
       "smell": "mutable",
-      "most": 1
-    },
-    {
-      "package": "packages/store-json",
-      "part": "tests",
-      "smell": "near-function-cap",
       "most": 1
     },
     {
@@ -788,7 +764,7 @@
       "package": "packages/store-json",
       "part": "tests",
       "smell": "parent-import",
-      "most": 82
+      "most": 71
     },
     {
       "package": "packages/store-sqlite",

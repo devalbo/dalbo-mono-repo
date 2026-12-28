@@ -1,8 +1,7 @@
 import { agentSchema, type OldRow } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { JSON_ROOT } from "../../shared-test/jsonStores.ts";
-import { memoryFileOps } from "../../shared-test/memoryFileOps.ts";
+import { JSON_ROOT, type MemoryFileOps, memoryFileOps } from "../../shared-test/index.ts";
 import type { JsonPath } from "../../src/fileOps.ts";
 import type { OldRowsRewriter } from "../../src/given.ts";
 import { jsonFilesAt } from "../../src/jsonFiles.ts";
@@ -18,7 +17,10 @@ import { lineOf, logOf, placedSchema } from "../../src/logs.ts";
 const FILES = jsonFilesAt(JSON_ROOT);
 const VK7 = agentSchema.parse("cl-vk7");
 
-const slice = (sliceId: string, sliceName: string) => {
+const slice = (
+  sliceId: "slice-001" | "slice-002" | "slice-003",
+  sliceName: "old" | "kept" | "other" | "new" | "wrong",
+) => {
   const fact = sliceAddedFact({ sliceId, sliceName });
   return { fact, id: idOf(fact, VK7), author: VK7 };
 };
@@ -28,12 +30,12 @@ const OTHER = slice("slice-002", "other");
 /** What the old row becomes: one in its own log, one in another's, and one in a log there wasn't. */
 const NEW = [slice("slice-001", "new"), slice("slice-002", "new"), slice("slice-003", "new")];
 
-const lineFor = ({ fact, id, author }: typeof OLD): string => lineOf({ ...fact, id, author });
+const lineFor = ({ fact, id, author }: typeof OLD) => lineOf({ ...fact, id, author });
 const logFor = ({ fact }: typeof OLD): JsonPath => FILES.at(logOf(placedSchema.parse(fact)));
 
 /** The files of a store holding `rows`. */
 const holding = (...rows: readonly (typeof OLD)[]) => {
-  const files = new Map<JsonPath, string>();
+  const files: MemoryFileOps["files"] = new Map();
   for (const row of rows) {
     files.set(logFor(row), `${files.get(logFor(row)) ?? ""}${lineFor(row)}`);
   }
@@ -73,7 +75,7 @@ describe("a store's old rows rewritten", () => {
   it("is finished by the next, wherever it was stopped", async () => {
     const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
     await rewriteJson(whole.ops, FILES, BY);
-    for (let count = 0; count < whole.done.length; count += 1) {
+    for (const count of whole.done.keys()) {
       const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
       stopped.stopAfter(count);
       await expect(rewriteJson(stopped.ops, FILES, BY)).rejects.toThrow("stopped after");

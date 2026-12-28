@@ -569,7 +569,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 47
+      "most": 37
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
@@ -639,12 +639,6 @@
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 3
-    },
-    {
-      "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/store-sqlite",
       "part": "tests",
       "most": 1
@@ -660,12 +654,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 6
-    },
-    {
-      "rule": "closed-sets/no-bare-numeric-name",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -819,12 +807,6 @@
     },
     {
       "rule": "closed-sets/no-untyped-literal-collection",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "closed-sets/no-untyped-literal-collection",
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 1
@@ -900,12 +882,6 @@
       "package": "packages/store-evolu",
       "part": "src",
       "most": 4
-    },
-    {
-      "rule": "comments/time-as-plain-number",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "comments/time-as-plain-number",
@@ -1292,12 +1268,6 @@
       "most": 15
     },
     {
-      "rule": "eslint/new-cap",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "eslint/no-continue",
       "package": "packages/dalbo",
       "part": "src",
@@ -1422,12 +1392,6 @@
       "package": "packages/store-json",
       "part": "src",
       "most": 1
-    },
-    {
-      "rule": "eslint/prefer-destructuring",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 4
     },
     {
       "rule": "eslint/prefer-named-capture-group",
@@ -1571,7 +1535,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 69
+      "most": 67
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1779,12 +1743,6 @@
     },
     {
       "rule": "immutable/no-assign-onto-existing",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "immutable/no-assign-onto-existing",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 1
@@ -1889,7 +1847,7 @@
       "rule": "import/max-dependencies",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 5
+      "most": 1
     },
     {
       "rule": "import/max-dependencies",
@@ -2015,7 +1973,7 @@
       "rule": "naming/no-capitalised-function",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "naming/no-capitalised-function",
@@ -2123,7 +2081,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 14
+      "most": 9
     },
     {
       "rule": "parameters/no-defaults",
@@ -2441,7 +2399,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 5
+      "most": 4
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -3021,12 +2979,6 @@
     },
     {
       "rule": "vitest/max-expects",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 3
-    },
-    {
-      "rule": "vitest/max-expects",
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 1
@@ -3078,12 +3030,6 @@
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 21
-    },
-    {
-      "rule": "vitest/no-conditional-in-test",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 23
     },
     {
       "rule": "vitest/no-conditional-in-test",
@@ -3161,7 +3107,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 34
+      "most": 33
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -3227,7 +3173,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 95
+      "most": 83
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -3270,12 +3216,6 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "most": 1
-    },
-    {
-      "rule": "vitest/prefer-to-have-length",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 9
     },
     {
       "rule": "vitest/require-hook",
@@ -3381,12 +3321,6 @@
     },
     {
       "rule": "vitest/require-to-throw-message",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "vitest/require-to-throw-message",
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 6
@@ -3420,12 +3354,6 @@
       "package": "packages/store-evolu",
       "part": "tests",
       "most": 4
-    },
-    {
-      "rule": "vitest/require-top-level-describe",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "vitest/require-top-level-describe",

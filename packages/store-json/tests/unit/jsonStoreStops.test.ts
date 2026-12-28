@@ -26,6 +26,9 @@ type Count = Inferred<typeof countSchema>;
 type Operations = ReturnType<JsonStorage["last"]>["done"];
 type Files = ReadonlyMap<JsonPath, FileOfMemory>;
 type FileOfMemory = NonNullable<ReturnType<JsonStorage["files"]["get"]>>;
+/** Each of `many` places, from `first`. */
+const placesFrom = (first: 0 | 1, many: Count) =>
+  Array.from({ length: many }, (_, at) => first + at);
 const LEFT = `${JSON_ROOT}/store/pages-to-write/`;
 /** What's been left to be put on pages. */
 const leftIn = (storage: JsonStorage): readonly JsonPath[] =>
@@ -69,6 +72,12 @@ const stoppedAt = async (count: Count): Promise<JsonStorage> => {
   return storage;
 };
 
+/** The write stopped at the first of its operations, from the `from`th, that leaves its journal. */
+const journalLeftFrom = async (from: Count): Promise<JsonStorage> => {
+  const storage = await stoppedAt(from);
+  return storage.files.has(JOURNAL) ? storage : journalLeftFrom(from + 1);
+};
+
 /** How many of a write's operations are its facts': those up to its journal's last, then its pages'. */
 const factsOperations = (operations: Operations): Count =>
   operations.lastIndexOf(`sync ${JOURNAL}`) + 1;
@@ -96,7 +105,7 @@ describe("a write stopped after each operation (Design 11)", () => {
   it("holds all of its facts or none after the next open, the journal gone, the fact before kept", async () => {
     const count = (await operationsOfTheWrite()).length;
     expect(count).toBeGreaterThan(10);
-    for (let at = 0; at < count; at += 1) {
+    for (const at of placesFrom(0, count)) {
       const storage = await stoppedAt(at);
       const reopened = await storage.open(AUTHOR);
       expect([0, WRITE.length]).toContain(await heldOf(reopened));
@@ -107,7 +116,7 @@ describe("a write stopped after each operation (Design 11)", () => {
 
   it("leaves its pages for the next write, which writes them as the facts held render them (Design 7)", async () => {
     const count = (await operationsOfTheWrite()).length;
-    for (let at = 0; at < count; at += 1) {
+    for (const at of placesFrom(0, count)) {
       const storage = await stoppedAt(at);
       const reopened = await storage.open(AUTHOR);
       await reopened.write([NEXT]);
@@ -116,12 +125,14 @@ describe("a write stopped after each operation (Design 11)", () => {
       expect(storage.files.has(STALE)).toBe(false);
     }
   });
+});
 
+describe("a replay stopped after each operation (Design 11)", () => {
   it("holds all or none when the replay, too, is stopped after each of its operations (G1)", async () => {
     const count = (await operationsOfTheWrite()).length;
-    for (let at = 0; at < count; at += 1) {
+    for (const at of placesFrom(0, count)) {
       const storage = await stoppedAt(at);
-      for (let replayAt = 0; replayAt < 12; replayAt += 1) {
+      for (const replayAt of placesFrom(0, 12)) {
         const files = new Map(storage.files);
         const again = jsonStorage();
         for (const [path, text] of files) again.files.set(path, text);
@@ -135,7 +146,7 @@ describe("a write stopped after each operation (Design 11)", () => {
 describe("a write failing at a step, nothing stopped (chosen 1)", () => {
   it("is undone before the lock goes, at every step of its facts: the logs as before it, no journal", async () => {
     const count = factsOperations(await operationsOfTheWrite());
-    for (let at = 1; at <= count; at += 1) {
+    for (const at of placesFrom(1, count)) {
       const storage = await started();
       const store = await storage.open(AUTHOR);
       const before = new Map(storage.files);
@@ -162,8 +173,7 @@ describe("a write failing at a step, nothing stopped (chosen 1)", () => {
 
 describe("every page rendered over a write stopped with its journal left (slice-012c, part 8)", () => {
   it("replays the journal first, so the pages show the stopped write's facts", async () => {
-    let storage = await stoppedAt(1);
-    for (let count = 2; !storage.files.has(JOURNAL); count += 1) storage = await stoppedAt(count);
+    const storage = await journalLeftFrom(1);
     const { ops } = memoryFileOps(storage.files);
     const { pages } = await everyPageOver(ops, false);
     expect(storage.files.has(JOURNAL)).toBe(false);
@@ -194,7 +204,7 @@ describe("a write undone once it's done, as the pair undoes one another store re
     await store.locking(async (hold) => {
       const written = await store.writeHeld(WRITE, hold);
       storage.last().stopAfter(3);
-      await expect(written.undo()).rejects.toThrow();
+      await expect(written.undo()).rejects.toThrow("stopped after");
     });
     expect(await heldOf(await storage.open(AUTHOR))).toBe(WRITE.length);
   });
