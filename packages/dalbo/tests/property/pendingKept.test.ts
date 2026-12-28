@@ -2,14 +2,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { generatedAsync, type Random, seededRandom } from "dalbo-vitest-preset";
-import { rowIdSchema } from "dalbo-facts";
+import { agentSchema, becauseFreeTextSchema, fileTextSchema, rowIdSchema } from "dalbo-facts";
+import { type PendingWorld, pendingWorld } from "#tests/helpers/locks/pending/pendingWorld.ts";
 import {
   type Asked,
   type OneStore,
-  type PendingWorld,
-  pendingWorld,
+  runPlaceSchema,
+  stopAfterSchema,
   type Went,
-} from "../helpers/locks/pending/pendingWorld.ts";
+} from "#tests/helpers/locks/pending/pendingRuns.ts";
 
 /**
  * P-PENDING (slice-033a's contract, case 14; cl-rv1's verification): nothing waiting is lost. By seed, two to four runs
@@ -26,11 +27,11 @@ import {
  */
 
 const CASES = 300;
-const AUTHORS = ["agent-a", "agent-b"];
+const FIRST = agentSchema.parse("agent-a");
+const AUTHORS = [FIRST, agentSchema.parse("agent-b")];
 /** Two lines `main`'s dalbo kept at f125945f: a write still to reach Evolu, and a read in no store yet. */
-const OLDER = readFileSync(
-  join(import.meta.dirname, "../helpers/locks/pending/olderPending.jsonl"),
-  "utf8",
+const OLDER = fileTextSchema.parse(
+  readFileSync(join(import.meta.dirname, "../helpers/locks/pending/olderPending.jsonl"), "utf8"),
 );
 const OLDER_RUNS = [
   { name: "older-write", command: "slice add" },
@@ -46,7 +47,7 @@ const COMMANDS = { write: "slice add", read: "slices", view: "usage" } as const;
  */
 const NAMED = /^\.(?:writing|waiting|draining)-\d+-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u;
 
-const authorOf = (random: Random) => AUTHORS[random.below(AUTHORS.length)] ?? "agent-a";
+const authorOf = (random: Random) => AUTHORS[random.below(AUTHORS.length)] ?? FIRST;
 
 /** Two to four runs, one of them stopped, and a view. */
 const runsOf = (random: Random): readonly Asked[] => {
@@ -57,13 +58,19 @@ const runsOf = (random: Random): readonly Asked[] => {
   const earlier = random.below(again);
   return [
     ...Array.from({ length: count }, (_, at): Asked => ({
-      name: `run-${String(at)}`,
+      name: becauseFreeTextSchema.parse(`run-${String(at)}`),
       author: authorOf(random),
       kind: random.below(3) === 0 ? "read" : "write",
-      stopAfter: at === stopped ? 1 + random.below(12) : null,
-      sameProcessAs: at === again ? earlier : null,
+      stopAfter: at === stopped ? stopAfterSchema.parse(1 + random.below(12)) : null,
+      sameProcessAs: at === again ? runPlaceSchema.parse(earlier) : null,
     })),
-    { name: "view", author: "agent-a", kind: "view", stopAfter: null, sameProcessAs: null },
+    {
+      name: becauseFreeTextSchema.parse("view"),
+      author: FIRST,
+      kind: "view",
+      stopAfter: null,
+      sameProcessAs: null,
+    },
   ];
 };
 
@@ -100,7 +107,7 @@ const expectCounted = (
   begun: readonly Went[],
   old: boolean,
 ) => {
-  if (view.said.includes(NOT_COUNTED)) return;
+  if (view.said.some((words) => words === NOT_COUNTED)) return;
   for (const kind of ["write", "read"] as const) {
     const command = COMMANDS[kind];
     const older = old ? OLDER_RUNS.filter((each) => each.command === command).length : 0;
@@ -144,7 +151,7 @@ const expectKept = (world: PendingWorld, once: ReturnType<typeof seenIn>["seen"]
 /** Each author's next write, twice over: the second takes what the first put back. */
 const closing = (): readonly Asked[] =>
   [...AUTHORS, ...AUTHORS].map((author, at) => ({
-    name: `closing-${String(at)}`,
+    name: becauseFreeTextSchema.parse(`closing-${String(at)}`),
     author,
     kind: "write",
     stopAfter: null,

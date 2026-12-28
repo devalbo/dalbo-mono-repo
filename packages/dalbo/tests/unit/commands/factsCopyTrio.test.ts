@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { describe, expect, it, vi } from "vitest";
 import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
 import { readConfig } from "../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../src/facts/layout/version.ts";
@@ -12,7 +13,6 @@ import {
   type Agent,
   agentSchema,
 } from "dalbo-facts";
-import { type ShownWords, shownWords } from "dalbo-brands";
 import { jsonPathSchema } from "dalbo-store-json";
 import { cli } from "../../helpers/cli.ts";
 import {
@@ -146,18 +146,19 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     });
   });
 
-  it("is filled with every fact, each with its author, under one hold of the lock, by one write", async () => {
+  it("is filled with every fact, each with its author, under one hold of the lock, by one write, its pages under another", async () => {
     const fake = trio(JUST_ADDED);
     const mine = await putIn(fake, ["sqlite", "evolu"], FIRST, ME);
     const theirs = await putIn(fake, ["sqlite", "evolu"], SECOND, OTHER);
+    const written = vi.spyOn(fake.json.files, "set");
     expect((await cli(fake, ...COPY)).printed).toEqual([
       `dalbo: made ${STORE}, filled from the others`,
       `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
       `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
     ]);
-    expect(fake.json.lock.tries()).toBe(1);
-    const journals = fake.json.last().done.filter((op) => op.endsWith("journal.jsonl"));
-    expect(journals.filter((op) => op.startsWith("writeWhole"))).toHaveLength(1);
+    // Once to write them, and once to read what their pages are made from.
+    expect(fake.json.lock.tries()).toBe(2);
+    expect(written.mock.calls.filter(([path]) => path.endsWith("journal.jsonl"))).toHaveLength(1);
     expect(await inJson(fake, "sliceAdded")).toEqual([
       { id: idOf(FIRST, ME), author: ME },
       { id: idOf(SECOND, OTHER), author: OTHER },

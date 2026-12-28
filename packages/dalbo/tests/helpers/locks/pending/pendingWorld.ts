@@ -1,19 +1,39 @@
 import type { Random } from "dalbo-vitest-preset";
 import { z } from "zod";
-import type { Context } from "../../../../src/adapters/ports.ts";
-import { runCli } from "../../../../src/cli/commands.ts";
-import { cliWordSchema } from "../../../../src/cli/words.ts";
-import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import type { DalboFacts, FactId, FactOf } from "dalbo-facts";
+import type { Context } from "#src/adapters/ports.ts";
+import { runCli } from "#src/cli/commands.ts";
+import { cliWordSchema } from "#src/cli/words.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import {
+  becauseFreeTextSchema,
+  type DalboFacts,
+  exitCodeSchema,
+  type FactId,
+  type FactOf,
+  type FilePath,
+  filePathSchema,
+  type FileText,
+  fileTextSchema,
+} from "dalbo-facts";
 import {
   type ContextLockTimes,
   type LockMeasure,
   lockMeasureSchema,
-} from "../../../../src/recording/usage/lockTimings.contract.ts";
+} from "#src/recording/usage/lockTimings.contract.ts";
 import { type Fake, fakeContext, workspaceFiles } from "../../fakeContext.ts";
 import { IN_REPO } from "../../sliceCommands.ts";
 import { configOf, SET_UP } from "../../storeConfigs.ts";
 import { byTurns, type Turn, type Turns } from "../byTurns.ts";
+import {
+  type Asked,
+  type NameEnd,
+  nameEndSchema,
+  type OneStore,
+  type RunPlace,
+  runPlaceSchema,
+  type Waiting,
+  type Went,
+} from "./pendingRuns.ts";
 
 /**
  * One store and its pending file in memory, and runs of the command line at once on them, by turns (slice-033a, case
@@ -21,39 +41,11 @@ import { byTurns, type Turn, type Turns } from "../byTurns.ts";
  * stopped run's lock is let go, as a process's is.
  */
 
-export type OneStore = "sqlite" | "evolu";
-
-/** A command as it's asked for: known by its `--because`, wherever it's kept. */
-export interface Asked {
-  readonly name: string;
-  readonly author: string;
-  readonly kind: "write" | "read" | "view";
-  readonly stopAfter: number | null;
-  /** The run, by its place in those asked with it, whose process number this one has again, once that's over. */
-  readonly sameProcessAs: number | null;
-}
-
-/** A command as it went. */
-export interface Went extends Asked {
-  readonly measures: readonly LockMeasure[];
-  began: boolean;
-  /** Null while it's going, and for one that was stopped. */
-  code: number | null;
-  readonly printed: string[];
-  readonly said: string[];
-}
-
-/** What's kept of a run in one line of a file: its name, and whether its measures are with it. */
-export interface Waiting {
-  readonly name: string;
-  readonly locks: boolean;
-}
-
 const FOLDER = "/t";
 const PENDING = `${FOLDER}/store.pending.jsonl`;
 
 /** A write's own measures, two numbers no other run has. */
-const measuresOf = (store: OneStore, at: number): readonly LockMeasure[] => {
+const measuresOf = (store: OneStore, at: RunPlace): readonly LockMeasure[] => {
   const lock = store === "sqlite" ? "sqlite" : "folder";
   return [
     { measureName: `${lock}-lock-waited`, measuredValue: 1000 + at, measureUnit: "ms" },
@@ -67,7 +59,7 @@ const COMMAND = {
   view: ["usage"],
 } as const;
 
-const wordsOf = ({ name, kind, author }: Asked): readonly string[] => [
+const wordsOf = ({ name, kind, author }: Asked) => [
   ...COMMAND[kind],
   ...(kind === "write" ? [name] : []),
   "--because",
@@ -78,12 +70,12 @@ const wordsOf = ({ name, kind, author }: Asked): readonly string[] => [
 
 /** A line, as far as this looks at it. */
 const lineSchema = z.looseObject({
-  fact: z.looseObject({ invokedBecause: z.string() }),
+  fact: z.looseObject({ invokedBecause: becauseFreeTextSchema }),
   locks: z.unknown(),
 });
 
 /** Who a line is about; a torn one, nobody. */
-const waitingIn = (line: string): readonly Waiting[] => {
+const waitingIn = (line: FileText): readonly Waiting[] => {
   try {
     const { fact, locks } = lineSchema.parse(JSON.parse(line));
     return [{ name: fact.invokedBecause, locks: locks !== null && locks !== undefined }];
@@ -92,6 +84,10 @@ const waitingIn = (line: string): readonly Waiting[] => {
   }
 };
 
+/** Everyone a whole file's lines are about. */
+const waitingInAll = (text: FileText): readonly Waiting[] =>
+  text.split("\n").flatMap((line) => waitingIn(fileTextSchema.parse(line)));
+
 export interface PendingWorld {
   /** These, at once, each till it ends or is stopped. `begun` is called as each begins. */
   readonly run: (asked: readonly Asked[], begun?: (went: Went) => unknown) => Promise<void>;
@@ -99,9 +95,9 @@ export interface PendingWorld {
   /** Every whole line waiting, in whichever file. */
   readonly waiting: () => readonly Waiting[];
   /** The files beside the store it waits in. */
-  readonly files: () => readonly string[];
+  readonly files: () => readonly FilePath[];
   /** Every name a file beside the pending file has had, after that file's own. */
-  readonly named: () => readonly string[];
+  readonly named: () => readonly NameEnd[];
   /** The store's runs, and its measures, by id; none that a run going now may still undo. */
   readonly ran: () => readonly (readonly [FactId, FactOf<DalboFacts, "commandRan">])[];
   readonly measured: () => readonly FactOf<DalboFacts, "measured">[];
@@ -144,6 +140,7 @@ const storeOver = (fake: Fake, store: OneStore) => {
           ...opened,
           list: (type) => (looks ? turn.when(() => opened.list(type)) : opened.list(type)),
           exclusive: (body) => exclusive(turn, body),
+          writeUnderWayEnds: () => exclusive(turn, () => Promise.resolve()),
         };
       },
     }),
@@ -154,7 +151,7 @@ const storeOver = (fake: Fake, store: OneStore) => {
 const contextOf = (
   fake: Fake,
   mine: Went,
-  { at, turn, turns, facts }: { at: number; turn: Turn; turns: Turns; facts: Context["facts"] },
+  { at, turn, turns, facts }: { at: RunPlace; turn: Turn; turns: Turns; facts: Context["facts"] },
 ): Context & ContextLockTimes => {
   let [tick, measures] = [0, mine.measures];
   return {
@@ -183,7 +180,7 @@ const contextOf = (
   };
 };
 
-const wentOf = (asked: Asked, store: OneStore, at: number): Went => ({
+const wentOf = (asked: Asked, store: OneStore, at: RunPlace): Went => ({
   ...asked,
   measures: asked.kind === "write" ? measuresOf(store, at) : [],
   began: false,
@@ -193,7 +190,7 @@ const wentOf = (asked: Asked, store: OneStore, at: number): Went => ({
 });
 
 /** `store` set up alone, empty, its pending file as `from` when it's given. */
-const fakeWith = (store: OneStore, from: string | null): Fake =>
+const fakeWith = (store: OneStore, from: FileText | null): Fake =>
   fakeContext({
     files: { ...workspaceFiles(), ...(from === null ? {} : { [PENDING]: from }) },
     testStoreDir: `${FOLDER}/store`,
@@ -205,10 +202,10 @@ const fakeWith = (store: OneStore, from: string | null): Fake =>
   });
 
 /** `fake`, each file named from the pending file added to `named` as it's made. */
-const namingIn = (fake: Fake, named: Set<string>): Fake => {
+const namingIn = (fake: Fake, named: Set<NameEnd>): Fake => {
   const { files } = fake.ctx;
-  const note = (path: string): void => {
-    if (path.startsWith(`${PENDING}.`)) named.add(path.slice(PENDING.length));
+  const note = (path: FilePath): void => {
+    if (path.startsWith(`${PENDING}.`)) named.add(nameEndSchema.parse(path.slice(PENDING.length)));
   };
   const noting: typeof files = {
     ...files,
@@ -227,9 +224,9 @@ const namingIn = (fake: Fake, named: Set<string>): Fake => {
 export const pendingWorld = (
   random: Random,
   store: OneStore,
-  from: string | null,
+  from: FileText | null,
 ): PendingWorld => {
-  const named = new Set<string>();
+  const named = new Set<NameEnd>();
   const fake = namingIn(fakeWith(store, from), named);
   const { settled, leftBy, factsFor } = storeOver(fake, store);
   const went: Went[] = [];
@@ -238,7 +235,7 @@ export const pendingWorld = (
     run: async (asked, begun = () => null) => {
       const turns = byTurns(random, 5000 + went.length);
       for (const each of asked) {
-        const at = went.length;
+        const at = runPlaceSchema.parse(went.length);
         const mine = wentOf(each, store, at);
         went.push(mine);
         turns.add(
@@ -249,11 +246,12 @@ export const pendingWorld = (
               leftBy(turn);
             });
             const facts = factsFor(turn, mine.kind === "view");
-            mine.code = await runCli(
+            const code = await runCli(
               contextOf(fake, mine, { at, turn, turns, facts }),
               wordsOf(mine).map((word) => cliWordSchema.parse(word)),
               IN_REPO,
             );
+            mine.code = exitCodeSchema.parse(code);
           },
           each.stopAfter,
           each.sameProcessAs,
@@ -262,9 +260,8 @@ export const pendingWorld = (
       await turns.all();
     },
     went,
-    waiting: () =>
-      pendingFiles().flatMap(([, text]) => text.split("\n").flatMap((line) => waitingIn(line))),
-    files: () => pendingFiles().map(([path]) => path),
+    waiting: () => pendingFiles().flatMap(([, text]) => waitingInAll(fileTextSchema.parse(text))),
+    files: () => pendingFiles().map(([path]) => filePathSchema.parse(path)),
     named: () => [...named],
     ran: () =>
       settled().flatMap(([id, { fact }]) =>

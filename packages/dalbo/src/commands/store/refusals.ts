@@ -14,7 +14,7 @@ import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import type { StoreUnwritable } from "dalbo-store-sqlite";
 import { type CommandError, type CommandResult, failed } from "#src/commands/result.ts";
 import type { JudgedWhere } from "./judged.ts";
-import type { unreleasedOn } from "./released.ts";
+import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { suggested } from "#src/catalog/said.ts";
 
 /**
@@ -74,7 +74,7 @@ export const notSetUp = (
   );
 
 /** A wait in seconds, whatever its length, as slice-033's contract has it: `10 s`, `0.2 s`. */
-const waited = (ms: LockWaitMs): ShownWords => shownWords(`${String(ms / 1000)} s`);
+export const waited = (ms: LockWaitMs): ShownWords => shownWords(`${String(ms / 1000)} s`);
 
 /**
  * Another dalbo held the store folder's lock, or SQLite's, past the wait: said for every command, in

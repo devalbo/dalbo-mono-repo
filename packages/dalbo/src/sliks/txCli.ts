@@ -1,5 +1,5 @@
 import { map, merge, multiple, object, optional, or } from "@optique/core";
-import { defaultBranded, shownWords } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { message, value } from "@optique/core/message";
 import { type Context } from "../adapters/ports.ts";
@@ -20,14 +20,12 @@ import { recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
 import { namedSchema } from "./queries/views.ts";
 import { sendSliks, type Sent } from "./tx.ts";
+import { type TypedText, typedTextSchema } from "./txRefusals.ts";
 
 /**
  * `dalbo sliks tx` on the command line (slice-012d, Design 1): its words, read as the catalog's
  * entry says, and what it prints, a message at a time (contract, "What each command prints").
  */
-
-/** A message's text as typed: any length, so `tx` refuses one too long by its own words. */
-const typedTextSchema = defaultBranded("TypedText", z.string()).schema();
 
 /** `--to`: agents, comma-separated, or nobody alone, read as the agents it's to (nobody in a list refused, item 189). */
 const toSchema = z.union([
@@ -68,7 +66,7 @@ const txWords = object({
 });
 
 /** A message's header line (contract): writer, whom it's to, when, its number, the others asked, its relations. */
-const headerOf = ({ writer, to, at, number, also, relations, firstLine }: Sent): string => {
+const headerOf = ({ writer, to, at, number, also, relations, firstLine }: Sent) => {
   const tags = [
     `msg ${String(number)}`,
     ...(also.length === 0 ? [] : [`also asked of ${also.join(", ")}`]),
@@ -81,7 +79,7 @@ const headerOf = ({ writer, to, at, number, also, relations, firstLine }: Sent):
 };
 
 /** A message's lines: its header, its page's path where there's a JSON store, a `poll` for each it's to. */
-const linesOf = (sent: Sent, paged: boolean): readonly string[] => [
+const linesOf = (sent: Sent, paged: boolean) => [
   headerOf(sent),
   ...(paged ? [`  ${messagePageOf(sent.writer, sent.number)} on records`] : []),
   ...sent.to.map((agent) => `  poll ${agent}`),
@@ -91,16 +89,17 @@ const linesOf = (sent: Sent, paged: boolean): readonly string[] => [
 const textOf = async (
   ctx: Context,
   cwd: FilePath,
-  given: { readonly text: string } | { readonly file: FilePath } | undefined,
-): Promise<CommandResult<string | null>> => {
+  given: { readonly text: TypedText } | { readonly file: FilePath } | undefined,
+): Promise<CommandResult<TypedText | null>> => {
   if (given === undefined) return succeeded(null);
   if ("text" in given) return succeeded(given.text);
   const file = filePathSchema.parse(
     given.file.startsWith("/") ? given.file : `${cwd}/${given.file}`,
   );
-  return (await ctx.files.exists(file))
-    ? succeeded(String(await ctx.files.readText(file)))
-    : failed("TEXT_REQUIRED", message`no text: no file at ${value(file)}`);
+  const there = await ctx.files.exists(file);
+  if (!there) return failed("TEXT_REQUIRED", message`no text: no file at ${value(file)}`);
+  const text = await ctx.files.readText(file);
+  return succeeded(typedTextSchema.parse(text));
 };
 
 /**

@@ -7,10 +7,11 @@ import { DEVALBO, workspace } from "../../helpers/sliceCommands.ts";
 
 /** `slice add --purpose` and `slice start` on what it adds, on the command line (slice-003a2a, Design 6). */
 
-const AS_DEVALBO = ["--author", "devalbo"] as const;
+const AS_DEVALBO = ["--author", "devalbo"];
 
 describe("dalbo's command line: a purpose subslice", () => {
   it("adds one named from its parent, and starts it on its parent's branch with no plan, saying what it writes", async () => {
+    // Arrange
     const fake = workspace({
       files: workspaceFiles(),
       code: {
@@ -22,6 +23,8 @@ describe("dalbo's command line: a purpose subslice", () => {
     });
     await cli(fake, "slice", "add", "--name", "first", ...AS_DEVALBO);
     seedBoth(fake.rows, sliceStartedOnBranchFact({ sliceBranchName: "slice-001-first" }), DEVALBO);
+
+    // Act
     const added = await cli(
       fake,
       "slice",
@@ -32,9 +35,15 @@ describe("dalbo's command line: a purpose subslice", () => {
       "slice-001",
       ...AS_DEVALBO,
     );
+
+    // Assert
     expect(added.code).toBe(0);
     expect(added.printed[0]).toMatch(/^dalbo: slice-001\.verification added /u);
+
+    // Act
     const started = await cli(fake, "slice", "start", "slice-001.verification", ...AS_DEVALBO);
+
+    // Assert
     expect(started.code).toBe(0);
     expect(started.printed.slice(-2)).toEqual([
       "dalbo: slice-001.verification starts on slice-001.verification, from slice-001-first, with no plan: it writes verification.md there",

@@ -47,12 +47,18 @@ export const LOCK_MEASURES = {
     longestHold: "sqlite-lock-longest-hold",
     refused: "sqlite-lock-refused",
   },
+  /** The JSON store's pages', apart from the store's (slice-033c, Design 13a). */
+  pages: {
+    waited: "pages-lock-waited",
+    longestHold: "pages-lock-longest-hold",
+    refused: "pages-lock-refused",
+  },
 } as const satisfies Record<
   HeldLock,
-  Readonly<Record<"waited" | "longestHold" | "refused", string>>
+  Readonly<Record<"waited" | "longestHold" | "refused", z.input<typeof measureNameSchema>>>
 >;
 
-/** One of a run's six numbers, before it's a row: a time in `ms`, or refusals, a `count`. */
+/** One of a run's numbers, three a lock, before it's a row: a time in `ms`, or refusals, a `count`. */
 export const lockMeasureSchema = z.strictObject({
   measureName: measureNameSchema,
   measuredValue: measureValueSchema,

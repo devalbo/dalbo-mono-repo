@@ -9,7 +9,7 @@ export { limitOverrides, packageFolderSchema, sharedLimitRules } from "#src/lint
 export { PACKAGE_RULES } from "#src/packageRules/rules.ts";
 export { packagesIn } from "./folderSizes/sizes.ts";
 export { fileTextSchema, readJson } from "./ports.ts";
-export type { FileText, JsonRead, Ports, PortsAt } from "./ports.ts";
+export type { FileText, JsonRead, Ports, PortsAt, ReadText } from "./ports.ts";
 export { failing, folderPathSchema, passing, repoPathSchema, unable } from "./report.ts";
 export type { CheckReport, FolderPath, RepoPath } from "./report.ts";
 export type { PackageLimits } from "#src/lint/limitRules.ts";

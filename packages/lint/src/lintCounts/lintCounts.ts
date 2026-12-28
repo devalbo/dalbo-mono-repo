@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import { counted, type DeepReadonly, defaultBranded, type Inferred } from "dalbo-brands";
 import type { FileText } from "dalbo-limits";
 import { z } from "zod";
+import { type Offset, offsetSchema } from "#src/codeSmells/bucket/bucket.contract.ts";
 import { type LintOutput, siteLineSchema } from "#src/codeSmells/counts.ts";
 import { DAILY_RULES } from "./dailyRules.ts";
 import {
@@ -19,16 +20,20 @@ type Folder = Inferred<typeof lintFolderSchema>;
 const codeSchema = defaultBranded("LintCode", z.string()).schema();
 const lintedSchema = defaultBranded("LintedPath", z.string()).schema();
 type Linted = Inferred<typeof lintedSchema>;
-const rulesRunSchema = counted("how many rules oxlint ran", z.number());
+export const rulesRunSchema = counted("how many rules oxlint ran", z.number());
+export const filesReadSchema = counted(
+  "how many files oxlint read",
+  z.int().positive("oxlint read no file"),
+);
 /** What `oxlint -f json` prints, as far as it's read here. */
 const reportSchema = z.object({
   number_of_rules: rulesRunSchema,
-  number_of_files: z.int().positive("oxlint read no file"),
+  number_of_files: filesReadSchema,
   diagnostics: z.array(
     z.object({
       code: codeSchema,
       filename: lintedSchema,
-      labels: z.array(z.object({ span: z.object({ line: siteLineSchema }) })),
+      labels: z.array(z.object({ span: z.object({ line: siteLineSchema, offset: offsetSchema }) })),
     }),
   ),
 });
@@ -64,26 +69,42 @@ export interface LintFind {
   readonly mark: (typeof DAILY_RULES)[number]["mark"] | undefined;
   readonly file: Linted;
   readonly line: Inferred<typeof siteLineSchema>;
+  readonly at: Offset;
 }
 
-/** Every one oxlint printed; it throws where a rule didn't run, or a file couldn't be parsed. */
-export const findsIn = (printed: LintOutput): readonly LintFind[] => {
-  const report = reportSchema.parse(JSON.parse(printed));
-  // Without `--type-aware` some don't run, and oxlint says nothing.
-  if (report.number_of_rules !== DAILY_RULES.length)
-    throw new Error(
-      `oxlint ran ${String(report.number_of_rules)} rules, and the list has ${String(DAILY_RULES.length)}`,
-    );
-  return report.diagnostics.map(({ code, filename, labels }) => {
-    const rule = ruleOf(code);
-    return {
-      rule,
-      mark: MARKS.get(rule),
-      file: filename,
-      line: labels[0]?.span.line ?? siteLineSchema.parse(1),
-    };
+/** What a run was asked for: how many rules, and over how many files, or null where they weren't counted. */
+interface Ran {
+  readonly rules: Inferred<typeof rulesRunSchema>;
+  readonly files: Inferred<typeof filesReadSchema> | null;
+}
+
+/** oxlint's report, refused where it ran or read other than it was asked: it says nothing of a rule or a file it leaves out. */
+const reportOf = ({ rules, files }: Ran) =>
+  reportSchema.superRefine(({ number_of_rules: ran, number_of_files: read }, context) => {
+    if (ran !== rules)
+      context.addIssue(`oxlint ran ${String(ran)} rules, and the list has ${String(rules)}`);
+    if (files !== null && read !== files)
+      context.addIssue(`oxlint read ${String(read)} files, and was given ${String(files)}`);
   });
-};
+
+/** Every one oxlint printed; it throws where a rule or a file it was asked for wasn't read, or a file couldn't be parsed. */
+export const findsOf = (printed: LintOutput, ran: Ran): readonly LintFind[] =>
+  reportOf(ran)
+    .parse(JSON.parse(printed))
+    .diagnostics.map(({ code, filename, labels }) => {
+      const rule = ruleOf(code);
+      return {
+        rule,
+        mark: MARKS.get(rule),
+        file: filename,
+        line: labels[0]?.span.line ?? siteLineSchema.parse(1),
+        at: labels[0]?.span.offset ?? offsetSchema.parse(0),
+      };
+    });
+
+/** Those of the dailies' rules. Without `--type-aware` some of them don't run. */
+export const findsIn = (printed: LintOutput): readonly LintFind[] =>
+  findsOf(printed, { rules: rulesRunSchema.parse(DAILY_RULES.length), files: null });
 
 const inByteOrder = <Value>(entries: Iterable<readonly [PropertyKey, Value]>) =>
   Object.fromEntries(

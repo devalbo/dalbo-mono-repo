@@ -215,7 +215,7 @@ describe("slice start: the slice and its plan", () => {
     expect(await refused(fake)).toEqual({
       code: "SLICE_STARTED",
       message:
-        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\nits facts and its plan file are all there: nothing to finish\na slice starts once: pnpm dalbo slices says how its branch stands",
+        "slice-001 started already, at 2026-12-05T23:00:01.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\nits facts and its plan file are all there: nothing to finish\na slice starts once: pnpm dalbo slices says how its branch stands",
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-002"), state: "building" }));

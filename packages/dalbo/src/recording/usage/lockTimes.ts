@@ -43,7 +43,7 @@ const measuresOf = (lock: HeldLock, come: Come): readonly LockMeasure[] => {
  * counted. `take` empties it, since `dalbo cmd` runs several commands in one process.
  */
 export const gatheredLockTimes: GatheredLockTimes = () => {
-  let come: Record<HeldLock, Come> = { folder: none(), sqlite: none() };
+  let come: Record<HeldLock, Come> = { folder: none(), sqlite: none(), pages: none() };
   return {
     times: {
       waited: (lock, ms) => {
@@ -58,7 +58,7 @@ export const gatheredLockTimes: GatheredLockTimes = () => {
     },
     take: () => {
       const taken = come;
-      come = { folder: none(), sqlite: none() };
+      come = { folder: none(), sqlite: none(), pages: none() };
       return heldLockSchema.options.flatMap((lock) => measuresOf(lock, taken[lock]));
     },
   };

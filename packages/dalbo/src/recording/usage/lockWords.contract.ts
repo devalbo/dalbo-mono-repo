@@ -16,6 +16,8 @@ export const lockTimingSchema = z.enum([
   "folder lock held",
   "sqlite lock wait",
   "sqlite lock held",
+  "pages lock wait",
+  "pages lock held",
 ]);
 
 const count = wordOf(measureValueSchema);

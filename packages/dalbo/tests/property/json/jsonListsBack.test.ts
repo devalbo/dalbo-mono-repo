@@ -4,7 +4,7 @@ import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { NODE_TIMING, factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { nodeLock } from "dalbo-store-sqlite";
+import { nodeLock, nodePagesLock } from "dalbo-store-sqlite";
 import {
   type FilePath,
   filePathSchema,
@@ -78,6 +78,7 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
     {
       ops: nodeFileOps,
       lock: nodeLock,
+      pagesLock: nodePagesLock,
       timing: NODE_TIMING,
       lockWait: TEN_SECONDS,
       said: (words) => {

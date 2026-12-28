@@ -3,18 +3,19 @@ import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { appIn } from "../../src/node/app.ts";
-import { evoluTableOf } from "../../src/evoluTables.ts";
-import { rewriterOver } from "../../src/evoluWriter.ts";
+import { appIn } from "#src/node/app.ts";
+import { evoluTableOf } from "#src/evoluTables.ts";
+import { rewriterOver } from "#src/evoluWriter.ts";
 import {
   evoluAuthorsIn,
   evoluFileOf,
   type EvoluFolder,
   evoluFolderSchema,
-} from "../../src/node/files.ts";
-import { madeWhole } from "../../src/node/madeWhole.ts";
-import { openEvoluReader } from "../../src/evoluReader.ts";
-import { DALBO_EVOLU, listerOver, openEvoluStore } from "../../src/evoluStore.ts";
+} from "#src/node/files.ts";
+import { madeWhole } from "#src/node/madeWhole.ts";
+import { openEvoluReader } from "#src/evoluReader.ts";
+import { lookOver } from "#src/evoluLook.ts";
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
 import {
   type DalboFacts,
   factIdSchema,
@@ -71,11 +72,29 @@ describe("a database open to read", () => {
   });
 });
 
+describe("a database asked by id (slice-033c)", () => {
+  it("gives a kind's ids alone, and the rows of those asked for that it has", async () => {
+    // Arrange
+    await using store = await openEvoluStore(DALBO_EVOLU, { ...as, folder });
+    await store.write([sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })]);
+    const rows = await store.list("sliceAdded");
+    const second = rows.filter(({ sliceId }) => sliceId === "slice-002");
+
+    // Act
+    const ids = await store.idsOf("sliceAdded");
+    const asked = await store.rowsOf("sliceAdded", new Set([NEW, ...second.map(({ id }) => id)]));
+
+    // Assert
+    expect(ids).toStrictEqual(new Set(rows.map(({ id }) => id)));
+    expect(asked).toStrictEqual(second);
+  });
+});
+
 describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
   it("marks those named deleted and writes those given, in one batch", async () => {
     await oneSlice();
     await using app = await appIn(DALBO_EVOLU.tables, folder, VK7);
-    const list = listerOver(DALBO_EVOLU, app.evolu, app.group);
+    const { list } = lookOver(DALBO_EVOLU, app.evolu, app.group);
     const type = factTypeNameSchema.parse("sliceAdded");
     const gone = (await list("sliceAdded")).map(({ id }) => ({ type, id }));
     expect(gone).toHaveLength(1);

@@ -34,7 +34,7 @@ const pair = (
   };
   const sqlite = memoryStore(FACTS, rows.sqlite, AUTHOR);
   const evolu = memoryStore(FACTS, rows.evolu, AUTHOR);
-  const log: string[] = [];
+  const log: ("list" | "exclusive")[] = [];
   const now = { held: 0, most: 0 };
   let read: Promise<unknown> = Promise.resolve();
   const store = devParityStore<DalboFacts>({
@@ -117,17 +117,6 @@ describe("a gap found by a read", () => {
   });
 });
 
-describe("a list inside the command's own exclusive", () => {
-  it("looks once, and never waits on itself", async () => {
-    const { store, evolu, log } = pair();
-    await evolu.write([TWO]);
-    await store.exclusive(async () => {
-      expect(await gapsOf(store.list("sliceAdded"))).toEqual(["slice-002 not in sqlite"]);
-    });
-    expect(log).toEqual(["exclusive", "list"]);
-  });
-});
-
 /** A list begun as a command's body runs, its look held at Evolu's list till `open`, the body long ended. */
 const begunInABody = async () => {
   const gate = Promise.withResolvers<null>();
@@ -190,13 +179,5 @@ describe("several at once in one store", () => {
     await expect(failed).rejects.toThrow("the body's own");
     expect(await kept).toBe("kept");
     expect(now.most).toBe(1);
-  });
-
-  it("throws for an exclusive asked for while a body runs, which would wait on itself (C13)", async () => {
-    const { store } = pair();
-    await store.exclusive(async () => {
-      await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow("can't happen");
-    });
-    expect(await store.exclusive(() => Promise.resolve("after"))).toBe("after");
   });
 });

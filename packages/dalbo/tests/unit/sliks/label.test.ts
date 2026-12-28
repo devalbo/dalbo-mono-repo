@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   referenceFreeTextSchema,
+  becauseFreeTextSchema,
   labelSchema,
   slikNumberSchema,
   factOfSchema,
@@ -47,19 +48,23 @@ const withMessage = (to = [RV1]) => {
   return fake;
 };
 
-const asked = (label: string, reason: string | null = null): LabelAsked => ({
+type Said = "accepted" | "declined" | "questioned" | "comment" | "bogus";
+type Reason = "not mine" | "noted" | "fine";
+
+const asked = (label: Said, reason: Reason | null = null): LabelAsked => ({
   reference: { writer: VK7, number: slikNumberSchema.parse(181) },
   label: labelSchema.parse(label),
-  reason,
+  reason: becauseFreeTextSchema.nullable().parse(reason),
 });
 
-const as = (author: string) => ({ ...WRITE, author: agentSchema.parse(author) });
+const as = (author: "cl-rv1" | "cl-albo1") => ({ ...WRITE, author: agentSchema.parse(author) });
 
 const codeOf = (result: Awaited<ReturnType<typeof labelSlik>>) =>
   result.success ? "written" : result.error.code;
 
 /** A reference read from its words. */
-const read = (text: string) => slikReferenceOf(referenceFreeTextSchema.parse(text));
+const read = (...[text]: Parameters<typeof referenceFreeTextSchema.parse>) =>
+  slikReferenceOf(referenceFreeTextSchema.parse(text));
 
 /** A refusal's code and its message's first words. */
 const saidOf = (result: Awaited<ReturnType<typeof labelSlik>>) => {
@@ -106,7 +111,7 @@ describe("label (slice-012c, Design 1 and 7)", () => {
   it("writes an agent's one response, and refuses a second, ALREADY_SAID (R11)", async () => {
     const fake = withMessage();
     const by = as("cl-rv1");
-    const said = async (label: string, reason: string | null = null) =>
+    const said = async (label: Said, reason: Reason | null = null) =>
       codeOf(await labelSlik(fake.ctx, IN_REPO, by, asked(label, reason)));
     expect(await said("questioned")).toBe("written");
     const noted = asked("comment", "noted");
