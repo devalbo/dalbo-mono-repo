@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { commandNameSchema, durationMsSchema } from "#src/kinds/brands.ts";
 import { agentSchema } from "#src/sliceSchema.ts";
-import { heldBy } from "#src/stores/heldBy.ts";
+import { heldBy } from "#src/stores/holding/heldBy.ts";
 import type { SeenHolding, WaitSeen } from "#src/stores/holder.contract.ts";
 import { holderAt, seenFor } from "./holds.ts";
 
