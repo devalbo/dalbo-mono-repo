@@ -4,7 +4,7 @@ Branch `slice-055f-facts-clean`. Decided by devalbo.
 
 Affects: 31 files in `packages/facts/tests/` and `packages/brands/tests/`, their helpers with them; `code-smells.approved.json`, `lint-counts.approved.json`, `naked-types.approved.json`
 
-**State: approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 149); the first version, by cl-albo1, read against `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. slice-055f, `gtQNee4Z`. Designs 4 and 5 changed that day, so it can start now.
+**State: built, for its review,** at `fb8245c6`, 2026-12-28 (UTC). **Approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 149); the first version, by cl-albo1, read against `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. slice-055f, `gtQNee4Z`. Designs 4 and 5 changed that day, so it can start now.
 
 ## Why this slice
 
@@ -22,7 +22,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left in these files,** but one named in the plan with why it stays:
+- [x] **None of these is left in these files,** but one named in the plan with why it stays:
 
   | What                                                                                                      | Here now        |
   | --------------------------------------------------------------------------------------------------------- | --------------- |
@@ -31,8 +31,10 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | plain types                                                                                               | 31, in 10 files |
   | what the lint's design rules flag, but what Design 3 leaves                                               | 41              |
 
-- [ ] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out.
-- [ ] No count of any list has risen, and none is loosened.
+  Left: three `@ts-expect-error` and two finds of one lint rule, named below with why. By the lint, `naked-types` and `naked-left.py`, at `fb8245c6`.
+
+- [x] **No test says anything else than it did:** no expected value, title or number of tests is changed by the cleaning, and `same-tests.mjs`, slice-055a's, finds each test the same across the laying out. The 169 titles are the ones there were, and `same-tests.mjs` finds 118 tests the same from `27029c2b` to `fb8245c6`; it failed on one value changed on purpose. One test checks one thing more, below.
+- [x] No count of any list has risen, and none is loosened. `code-smells`, `lint-counts` and `naked-types` pass, by `--today`.
 
 ## Design and contracts
 
@@ -71,14 +73,26 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Timings
 
-Asked for: how long it took, the cleaning and the laying out apart, for the sizing of what's left.
+- **The cleaning:** about 7 minutes, 01:09 to its commit at 01:16 UTC, 2026-12-28. Its tests then waited until 01:26 for workers, a candidate's check having all 13; the one they failed was put right by 01:28.
+- **The laying out:** about 1 minute, 01:28 to its commit at 01:29 UTC, by the script, what it does to each test having been written while the tests waited.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step              | Commit     | Verified by         | Came back                                                                |
+| ----------------- | ---------- | ------------------- | ------------------------------------------------------------------------ |
+| 1, the cleaning   | `31da8735` | cl-rp1, its builder | the static checks passed; of 272 tests one failed, put right at the next |
+| 1, a field's kind | `27029c2b` | cl-rp1              | both packages' unit tests passed, 199 and 73                             |
+| 2, the laying out | `fb8245c6` | cl-rp1              | `same-tests.mjs`: 118 tests, 0 not the same; then `pnpm check` passed    |
 
 ## What went differently from the plan, and why
+
+- **Five finds are left, each with why:**
+  - three `@ts-expect-error` in `brandTypes.test.ts`: that a type is refused is what those tests test (Design 2);
+  - two of `require-hook`, in `memory/memoryStore.test.ts` and `memory/sharedStore.test.ts`: each calls a contract's tests for its own store, at the top of its file, which is how a contract is run.
+- **A field's kind is checked with a brand as well as without.** A plain `z.string()` is a plain type, so I put free text in its place, whose kind names its brand, and the test failed. A literal is the text without a brand now, asserted as before, and the free text is asserted beside it.
+- **`kinds.test.ts`'s `refusalOf` is `refusalsOf`:** it gives the list of what was refused, empty where nothing was, in place of words or null.
+- **Three refusals in `words.test.ts` that passed on any throw now name it,** `z.ZodError`.
+- **`describe`s were split** for their length, so `tests:kept` will call those tests gone and added (item 334). No title changed.
 
 ## Closeout
 
@@ -91,4 +105,5 @@ Asked for: how long it took, the cleaning and the laying out apart, for the sizi
 - **2026-12-27 (UTC):** asked for by devalbo, drafted, counted.
 - **2026-12-27 (UTC):** added to dalbo.
 - **2026-12-27 (UTC):** approved by devalbo, "yes".
-- **Next:** started in its turn, by cl-rp1 if devalbo says so.
+- **2026-12-28 (UTC):** started, built, and handed off.
+- **Next:** its review, by cl-vk7.
