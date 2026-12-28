@@ -97,6 +97,15 @@ const isProcess = (pid: Living["pid"]) => {
   }
 };
 
+/** Ended at once. One that ended by itself, or that another suite ended first, is ended all the same. */
+const killed = (pid: Living["pid"]) => {
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch (error) {
+    if (!NO_PROCESS.safeParse(error).success) throw error;
+  }
+};
+
 /** Tried till it's so, for 10 seconds; false where it never was. */
 const comesTrue = (pause: (wait: Wait) => void, isSo: () => boolean) => {
   for (const wait of Array.from({ length: TRIES }, () => A_MOMENT_MS)) {
@@ -148,7 +157,7 @@ export const lifeInFiles = (
       deadCleared(running);
     },
     end: ({ id, pid: its }) => {
-      if (isProcess(its)) process.kill(its, "SIGKILL");
+      killed(its);
       const isEnded = () => !filesIn(running).some((each) => each.id === id && isHeld(each.file));
       if (!comesTrue(pause, isEnded))
         throw new Error(`process ${its} was killed, and is still there`);

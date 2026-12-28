@@ -49,8 +49,8 @@ describe("files that move while they're read", () => {
   it("give nothing, whichever it is that moved", () => {
     // Arrange
     const folder = tempFolder("dalbo-moved-");
-    const file = sqliteFileSchema.parse(join(folder, "a"));
-    const wal = filePathSchema.parse(join(folder, "a-wal"));
+    const file = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
+    const wal = filePathSchema.parse(`${file}-wal`);
     writeFileSync(file, "one");
 
     // Act

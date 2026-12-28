@@ -92,7 +92,7 @@ describe("44: one stopped inside a change", () => {
     await stoppedInside(home, stuck);
 
     // Act
-    const had = await acting(home, [{ does: "asks" }], LOOKS).had("asks");
+    const had = await acting(home, [{ does: "asks" }, { does: "stays" }], LOOKS).had("asks");
     await stuck.ended;
 
     // Assert
