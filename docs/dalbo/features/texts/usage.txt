@@ -33,6 +33,8 @@ usage:
   dalbo config [--author AGENT] [SETTING]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
+  dalbo check [--before STEP] [--reviewing WHAT...] [--stop-at-first-failure] [--cached] [--author AGENT]
+  dalbo runs [--commit HASH] [--agent AGENT] [--author AGENT] [RUN]
   dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [(--block BLOCK | --locks | --trouble [--json])] [--author AGENT] [--relay URL]
   dalbo cmd [--author AGENT] [--relay URL] BLOCK LINE...
   dalbo help

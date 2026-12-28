@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { beforeSchema } from "#src/commands/check/dalboCheck.contract.ts";
 import { isCommitsPass, runsIn } from "#src/commands/check/listing/runsIn.ts";
+import { runListedSchema } from "#src/commands/check/runsListed.contract.ts";
 import { runBegan, runEnded } from "#tests/helpers/across/checks/checksTold.ts";
 
 /** The runs a log has, and which is a commit's pass (slice-003a4, Designs 3 and 12). */
@@ -20,8 +21,22 @@ describe("a log's runs", () => {
     expect(first).toMatchObject({ run: OTHER, how: { is: "no-end-recorded" }, endRecorded: false });
     expect(second).toMatchObject({ how: { is: "passed", partial: false }, endRecorded: true });
   });
+});
 
-  it("say when each began, and when it ended where that's known", () => {
+describe("each run listed", () => {
+  it.each([
+    { which: "ended", lines: [runBegan({}), runEnded({})] },
+    { which: "with no end", lines: [runBegan({ before: null, cache: null })] },
+  ])("is as the contract has it: one $which", ({ lines }) => {
+    // Act
+    const runs = runsIn(lines);
+
+    // Assert
+    expect(runs).toHaveLength(1);
+    expect(runs.map((run) => runListedSchema.parse(run))).toStrictEqual(runs);
+  });
+
+  it("says when it began, and when it ended where that's known", () => {
     // Arrange
     const began = "2026-12-28T02:14:00.000Z";
     const endedAt = "2026-12-28T02:25:00.000Z";
