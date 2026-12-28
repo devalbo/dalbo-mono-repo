@@ -19,6 +19,7 @@ import {
 } from "#src/adapters/ports.ts";
 import { gitFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { addedFrom } from "./added.ts";
+import { branchesAt } from "./branchesAt.ts";
 import { printSteps } from "./printSteps.ts";
 import { headOf, outputOf, type Runner, runnerOver } from "./runner.ts";
 import { startLooks } from "./startLooks.ts";
@@ -181,7 +182,7 @@ export const gitCodeByHand = (
       return blobSchema.parse(outputOf(args, result));
     },
     startLooks: startLooks(runner),
-    branchesAt: () => Promise.reject(new Error("branchesAt is slice-059's, not built yet")),
+    branchesAt: branchesAt(runner),
     startSlice: (cwd, asked, doSteps = printSteps(print, paint)) => doSteps(stepsFor(cwd, asked)),
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
     landed: (folder) => landedIn(runner, folder),
