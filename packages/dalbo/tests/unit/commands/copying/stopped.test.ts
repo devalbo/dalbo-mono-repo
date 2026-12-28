@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import { factTypeNameSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
+import { CommitFailed, factTypeNameSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf } from "dalbo-facts/shared-test";
 import { JournalLeftError, jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
@@ -68,6 +68,17 @@ describe("facts copy, a log gone bad since it was read", () => {
       where: { is: "file", file: LOG },
       writing: ONE_IN_SQLITE,
     });
+  });
+});
+
+describe("facts copy, SQLite's COMMIT failing", () => {
+  it("says once whose refusal it is, and what's under it", async () => {
+    // Act
+    const { message, writing } = await stoppedAt("sqlite", new CommitFailed(FULL), PARTWAY);
+
+    // Assert
+    expect(message).toBe("sqlite didn't take them (disk full)");
+    expect(writing?.stores[0]).toStrictEqual({ store: "sqlite", has: "not-kept" });
   });
 });
 

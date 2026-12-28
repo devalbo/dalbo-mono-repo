@@ -60,7 +60,11 @@ export const stoppingAt = async <T>(
     return await run();
   } catch (error) {
     if (isSaidElsewhere(error)) throw error;
-    const refused = new StoreWriteError(store, error);
+    // SQLite's failed COMMIT is a store's refusal already: what's under it is said, and not twice whose it is
+    const refused = new StoreWriteError(
+      store,
+      error instanceof StoreWriteError ? error.cause : error,
+    );
     throw new CopyStoppedError(refused, leftAt(refused, soFar));
   }
 };
