@@ -1,0 +1,125 @@
+import { checkExitSchema, type CheckExit, shownWords, type ShownWords } from "dalbo-brands";
+import type { FileText, ReadText, RepoPath } from "dalbo-limits";
+import type { Argv } from "#src/repo/syntaxCheck.ts";
+import { byName } from "./byName.ts";
+import type { ByName, InConflict, Settle, Written } from "./importsByName.contract.ts";
+import { settledBy } from "./settle.ts";
+
+/** `pnpm imports:by-name [--settle]` (slice-051, Designs 1 and 5): every import out of its folder by its package's name for it. */
+
+export const BY_NAME_USAGE = shownWords("usage: pnpm imports:by-name [--settle]");
+
+/** A file a merge left in conflict: its three versions, or null where a side has none, as one that's gone. */
+export interface Conflict {
+  readonly file: RepoPath;
+  readonly versions: InConflict | null;
+}
+
+export interface ByNamePorts {
+  /** Every file git lists; null where it couldn't. */
+  readonly listPaths: () => readonly RepoPath[] | null;
+  readonly readText: ReadText;
+  readonly writeText: (file: RepoPath, text: FileText) => void;
+  /** The formatter over `files`, and why it couldn't. */
+  readonly format: (files: readonly RepoPath[]) => ShownWords | null;
+  /** `text` as the formatter has a file of that name; as it was where it couldn't. */
+  readonly formatText: (file: RepoPath, text: FileText) => FileText;
+  /** Each `.ts` file in conflict in a merge that's stopped; null where none is. */
+  readonly conflicts: () => readonly Conflict[] | null;
+  readonly mergeFile: Parameters<Settle>[1];
+  /** A file that's settled, told to git. */
+  readonly add: (file: RepoPath) => void;
+}
+
+/** What's printed, and how it ends: 0; 1 with a conflict left; 2 where it couldn't. */
+export interface ByNameRun {
+  readonly exit: CheckExit;
+  readonly lines: readonly ShownWords[];
+}
+const ended = (
+  exit: Parameters<typeof checkExitSchema.parse>[0],
+  ...lines: readonly ShownWords[]
+): ByNameRun => ({ exit: checkExitSchema.parse(exit), lines });
+
+const isRead = (path: RepoPath): boolean => /^packages\/.+\.m?ts$/u.test(path);
+
+type Named = NonNullable<ReturnType<ByName>>;
+interface FileNamed {
+  readonly file: RepoPath;
+  readonly named: Named | null;
+}
+const namedAt =
+  ({ readText }: ByNamePorts) =>
+  (file: RepoPath): readonly FileNamed[] => {
+    const text = readText(file);
+    return text === null ? [] : [{ file, named: byName(file, text) }];
+  };
+
+const saidOf = ({ imports, files, left }: Written): readonly ShownWords[] => [
+  shownWords(`${String(imports)} imports written by name, in ${String(files)} files`),
+  ...left.map((one) => shownWords(`  left: ${String(one.imports)} in ${one.file}, with no name`)),
+];
+
+/** Nothing is written where one can't be read: a file in conflict is such a one. */
+const everyImport = (ports: ByNamePorts): ByNameRun => {
+  const paths = ports.listPaths();
+  if (paths === null) return ended(2, shownWords("✗ git couldn't list the root's files"));
+  const all = paths.filter((path) => isRead(path)).flatMap(namedAt(ports));
+  const unread = all.filter(({ named }) => named === null);
+  if (unread.length > 0)
+    return ended(
+      2,
+      shownWords("✗ nothing's written, as these can't be read as TypeScript:"),
+      ...unread.map(({ file }) => shownWords(`  ${file}`)),
+    );
+  const read = all.flatMap(({ file, named }) => (named === null ? [] : [{ file, ...named }]));
+  const changed = read.filter(({ written }) => written > 0);
+  for (const { file, text } of changed) ports.writeText(file, text);
+  const failed = changed.length === 0 ? null : ports.format(changed.map(({ file }) => file));
+  const said = saidOf({
+    imports: changed.reduce((so, { written }) => so + written, 0),
+    files: changed.length,
+    left: read.flatMap(({ file, left }) =>
+      left.length > 0 ? [{ file, imports: left.length }] : [],
+    ),
+  });
+  return failed === null
+    ? ended(0, ...said)
+    : ended(2, ...said, shownWords(`✗ written, and not formatted: ${failed}`));
+};
+
+/** What came of one: settled, or why it's still somebody's to settle. */
+const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords | null => {
+  if (versions === null) return shownWords(`${file}: a side has no such file`);
+  const formatted: ByName = (path, text) => {
+    const named = byName(path, text);
+    return named && { ...named, text: ports.formatText(path, named.text) };
+  };
+  const merged = settledBy(formatted, versions, ports.mergeFile);
+  if (merged === null)
+    return shownWords(`${file}: DOESNT_PARSE: a version of it can't be read, so it's as it was`);
+  ports.writeText(file, merged.text);
+  if (merged.is === "still-in-conflict") return shownWords(`${file}: a real one, marked in it`);
+  ports.add(file);
+  return null;
+};
+
+const settled = (ports: ByNamePorts): ByNameRun => {
+  const conflicts = ports.conflicts();
+  if (conflicts === null)
+    return ended(2, shownWords("✗ NO_MERGE: no merge is stopped here, so nothing's to settle"));
+  const left = conflicts.map((one) => settling(ports, one)).filter((why) => why !== null);
+  return ended(
+    left.length > 0 ? 1 : 0,
+    shownWords(
+      `${String(conflicts.length - left.length)} settled, and ${String(left.length)} left to settle by hand`,
+    ),
+    ...left.map((why) => shownWords(`  ${why}`)),
+  );
+};
+
+export const byNameRun = (argv: Argv, ports: ByNamePorts): ByNameRun => {
+  const [asked, ...more] = argv;
+  if (asked === undefined) return everyImport(ports);
+  return asked === "--settle" && more.length === 0 ? settled(ports) : ended(2, BY_NAME_USAGE);
+};
