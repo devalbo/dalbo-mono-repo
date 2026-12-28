@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { durationMsSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { looksAgainIn } from "#src/recording/trouble/looksAgainIn.ts";
+import { looksAgainIn } from "#src/recording/trouble/looksAgain.ts";
 import { type Longest, longestSchema } from "#src/recording/trouble/trouble.contract.ts";
 
 /** When a command's own timer next looks (slice-033d, Design 7). */
