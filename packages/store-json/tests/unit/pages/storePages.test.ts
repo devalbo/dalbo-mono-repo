@@ -154,18 +154,6 @@ describe("a page another row names", () => {
 });
 
 describe("what a staging leaves, and what it says", () => {
-  it("leaves a page kept by hand, said once though the render said it too, and named stale", async () => {
-    const storage = holding();
-    storage.files.set(at(FIRST), "kept by hand\n");
-    const store = await storage.open(AUTHOR);
-    await store.everyPage(false);
-    expect(storage.said).toHaveLength(1);
-    await store.staging(() => Promise.resolve());
-    expect(storage.said).toHaveLength(1);
-    expect(storage.files.get(at(FIRST))).toBe("kept by hand\n");
-    expect(staleNames(storage)).toStrictEqual([FIRST]);
-  });
-
   it("says a torn line each time it's read: only a page's words are said once", async () => {
     const storage = holding();
     const store = await storage.open(AUTHOR);
@@ -209,6 +197,18 @@ describe("the pages with `messagePages` off", () => {
 });
 
 describe("a page kept by hand", () => {
+  it("leaves a page kept by hand, said once though the render said it too, and named stale", async () => {
+    const storage = holding();
+    storage.files.set(at(FIRST), "kept by hand\n");
+    const store = await storage.open(AUTHOR);
+    await store.everyPage(false);
+    expect(storage.said).toHaveLength(1);
+    await store.staging(() => Promise.resolve());
+    expect(storage.said).toHaveLength(1);
+    expect(storage.files.get(at(FIRST))).toBe("kept by hand\n");
+    expect(staleNames(storage)).toStrictEqual([FIRST]);
+  });
+
   it("is told of those staged, and no other", async () => {
     const storage = holding();
     storage.files.set(at(SLICE_001), "written by hand");

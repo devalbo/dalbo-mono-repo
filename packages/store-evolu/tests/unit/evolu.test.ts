@@ -62,17 +62,24 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
   });
 });
 
+type Named = "own" | "first" | "second";
+
+/** Stores given a name each, and the names in the order they're closed. */
+const closedInOrder = () => {
+  const closed: Named[] = [];
+  const closing = (name: Named, store: EvoluDatabase<DalboFacts>): EvoluDatabase<DalboFacts> => ({
+    ...store,
+    [Symbol.asyncDispose]: () => {
+      closed.push(name);
+      return store[Symbol.asyncDispose]();
+    },
+  });
+  return { closed, closing };
+};
+
 describe("an Evolu store read with every author's database, as the runner's own", () => {
   it("writes, holds and declares its batches as the runner's own store, and closes the others first", async () => {
-    type Named = "own" | "first" | "second";
-    const closed: Named[] = [];
-    const closing = (name: Named, store: EvoluDatabase<DalboFacts>): EvoluDatabase<DalboFacts> => ({
-      ...store,
-      [Symbol.asyncDispose]: () => {
-        closed.push(name);
-        return store[Symbol.asyncDispose]();
-      },
-    });
+    const { closed, closing } = closedInOrder();
     const own = databaseOf("devalbo");
     const other = databaseOf("cl-x");
     const store = everyEvoluStore(
