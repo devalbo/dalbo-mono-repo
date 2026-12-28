@@ -91,6 +91,10 @@ const IN_NO_STAGE = NAMED_NOT_RUN.flatMap((line) =>
 const OF_NOTHING = told({ is: "ended", passed: true });
 const FAILED_YET_PASSED = withResult(resultOf({ check: "naked-types", how: "failed" }));
 const UNKNOWN_YET_PASSED = withResult(resultOf({ check: "naked-types", how: "not-known" }));
+/** Over the same files as `ALL_PASSED` read, by its mark. */
+const SIZES_CACHED = withResult(resultOf({ fromCache: true, filesRead: "a1".repeat(32) })).map(
+  (line) => (line.is === "begins" ? told({ ...line, cache: "allowed" }) : line),
+);
 const STORIES = {
   "passes them all": telling(0, ALL_PASSED),
   "prints as it goes, and passes them all": exits(0, [
@@ -103,6 +107,7 @@ const STORIES = {
   "is stopped in tests": telling(1, STOPPED),
   "runs sizes alone, and says what it leaves out": telling(0, NARROWED),
   "passes them all, from the cache": telling(0, beginning({ cache: "allowed" })),
+  "passes them all, sizes from the cache": telling(0, SIZES_CACHED),
   "passes them all, from the cache, for a step that asks for a fresh run": telling(
     0,
     beginning({ cache: "not-for-this-step" }),

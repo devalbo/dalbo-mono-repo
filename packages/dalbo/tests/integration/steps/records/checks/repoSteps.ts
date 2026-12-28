@@ -7,7 +7,9 @@ import { reading, wordsOf } from "#tests/integration/steps/reading.ts";
 import { otherWorktree } from "#tests/integration/steps/records/checks/made/checksRun.ts";
 import {
   CHECKS_BY,
+  checksOf,
   madeWith,
+  programPut,
   repoOf,
 } from "#tests/integration/steps/records/checks/made/checksWorld.ts";
 import { committed } from "#tests/integration/steps/records/checks/made/committed.ts";
@@ -19,6 +21,15 @@ Given(/^a repo whose checks program (?<does>.+)$/u, reading(wordsOf([storyNamedS
 Given(
   /^another worktree, whose checks program (?<does>.+)$/u,
   reading(wordsOf([storyNamedSchema]), otherWorktree),
+);
+
+Given(
+  /^its checks program now (?<does>.+)$/u,
+  reading(wordsOf([storyNamedSchema]), (world, acts) => {
+    const made = checksOf(world);
+    programPut(made, acts, { at: made.repo.main, by: "heard" });
+    committed(made.repo);
+  }),
 );
 
 /** The root's `package.json`, each way it can fail to name a program: what's in it beside its name. */
@@ -54,6 +65,14 @@ Given(
     written(repo.main, name, "one");
     committed(repo);
     written(repo.main, name, "another");
+  }),
+);
+Given(
+  /^(?<file>\S+) has been committed there since$/u,
+  reading(wordsOf([filePathSchema]), (world, name) => {
+    const repo = repoOf(world);
+    written(repo.main, name, "one");
+    committed(repo);
   }),
 );
 Given(

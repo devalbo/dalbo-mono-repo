@@ -16,6 +16,12 @@ Given(
   "I have run there:",
   reading(wordsOf([commandTextSchema]), (world, command) => runIn(world, command, ".")),
 );
+Given(
+  /^I have run there, in (?<folder>\S+):$/u,
+  reading(wordsOf([filePathSchema, commandTextSchema]), (world, folder, command) =>
+    runIn(world, command, folder),
+  ),
+);
 When(
   "I run there:",
   reading(wordsOf([commandTextSchema]), (world, command) => runIn(world, command, ".")),

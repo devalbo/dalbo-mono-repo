@@ -3,7 +3,9 @@ import { expect } from "vitest";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema } from "#tests/helpers/featureWords.ts";
 import { manySchema, reading, saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
+import { runBeforeLast } from "#tests/integration/steps/records/checks/made/checksKept.ts";
 import { runIn } from "#tests/integration/steps/records/checks/made/checksRun.ts";
+import { repoOf } from "#tests/integration/steps/records/checks/made/checksWorld.ts";
 
 /** What `dalbo runs` lists (slice-003a4). */
 
@@ -35,6 +37,16 @@ Then("they're listed newest first", (world: Scenario) => {
     began.toSorted((one, other) => String(other).localeCompare(String(one))),
   );
 });
+
+/** Of one run, shown whole: a check's own line names the run its result is from. */
+Then(
+  /^it says (?<check>\S+) is from the cache, run by the run before it$/u,
+  reading(wordsOf([saidSchema]), (world, check) => {
+    const lines = world.ran.stdout.split("\n").filter((line) => line.startsWith(`${check} `));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain(`the cache, run by ${runBeforeLast(repoOf(world))}`);
+  }),
+);
 
 /** A whole pass, as the list has it: `passed`, then how long it took, and nothing between. */
 const WHOLE_PASS = / review .* passed, [\d<]/u;

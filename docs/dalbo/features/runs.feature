@@ -49,15 +49,16 @@ Feature: dalbo runs
         """
       Then it exits 0
       And the run is listed for its commit, and is no pass of review
+      And run 1 of the list has "<says>"
 
       Examples:
-        | id       | does                                                                   | typed                             |
-        | RUNS-03a | passes them all                                                        | --before next-edit                |
-        | RUNS-03b | runs sizes alone, and says what it leaves out                          | --before review --reviewing docs  |
-        | RUNS-03c | passes them all, from the cache, for a step that asks for a fresh run  | --before review --cached          |
-        | RUNS-03d | changes a file before its first line                                   | --before review                   |
-        | RUNS-03e | changes a file as it runs                                              | --before review                   |
-        | RUNS-03f | passes them all, a file changed and the log closed once they've begun  | --before review                   |
+        | id       | does                                                                   | typed                             | says                                                       |
+        | RUNS-03a | passes them all                                                        | --before next-edit                | passed                                                     |
+        | RUNS-03b | runs sizes alone, and says what it leaves out                          | --before review --reviewing docs  | passed in part                                             |
+        | RUNS-03c | passes them all, from the cache, for a step that asks for a fresh run  | --before review --cached          | passed, from the cache, and this step asks for a fresh run |
+        | RUNS-03d | changes a file before its first line                                   | --before review                   | passed, files moved as it ran                              |
+        | RUNS-03e | changes a file as it runs                                              | --before review                   | passed, files moved as it ran                              |
+        | RUNS-03f | passes them all, a file changed and the log closed once they've begun  | --before review                   | passed, files moved as it ran                              |
 
     @test-id:RUNS-15
     Scenario: I committed as it ran: what passed is neither commit's
@@ -67,6 +68,7 @@ Feature: dalbo runs
         pnpm dalbo check --before review --author cl-vk7
         """
       Then the run is listed for its commit, and is no pass of review
+      And run 1 of the list has "passed, files moved as it ran"
 
     @test-id:RUNS-04
     Scenario Outline: A file wasn't committed as it began: said, and no pass: <there>
@@ -78,7 +80,7 @@ Feature: dalbo runs
         """
       Then it exits 0
       And the run is listed for its commit, and is no pass of review
-      And dalbo says "files not committed"
+      And run 1 of the list has "passed, files not committed"
 
       Examples:
         | id       | there                                           |
@@ -171,6 +173,7 @@ Feature: dalbo runs
       Then it exits 0
       And it lists 20 runs
       And they're listed newest first
+      And dalbo says "the newest 20 of 23"
 
     @test-id:RUNS-11
     Scenario: One clanker's runs
@@ -185,6 +188,24 @@ Feature: dalbo runs
         """
       Then it lists 1 run
       And run 1 of the list has "cl-rv1"
+
+    @test-id:RUNS-17
+    Scenario: One commit's runs, and no other's
+      Given a repo whose checks program passes them all
+      And the log of runs has, from before:
+        | who    | before | began                    | ended  | computer         |
+        | cl-rv1 | review | 2026-12-28T01:40:00.000Z | passed | another-computer |
+      And notes.md has been committed there since
+      And I have run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      When I run there:
+        """
+        pnpm dalbo runs --commit {{main}} --author cl-rp1
+        """
+      Then it lists 1 run
+      And run 1 of the list has "cl-vk7"
 
     @test-id:RUNS-12
     Scenario Outline: The log has <what>: passed over, and counted
@@ -236,6 +257,76 @@ Feature: dalbo runs
       And dalbo says "static"
       And dalbo says "naked-types"
       And dalbo says "scenarios"
+      And dalbo says "9 s"
+      And dalbo says "7 s"
+
+    @test-id:RUNS-20
+    Scenario: One that ran part of a step says what it left out, and where it was typed
+      Given a repo whose checks program runs sizes alone, and says what it leaves out
+      And I have run there, in packages/dalbo:
+        """
+        pnpm dalbo check --before review --reviewing docs --author cl-vk7
+        """
+      When I run there:
+        """
+        pnpm dalbo runs {{the run}} --author cl-rp1
+        """
+      Then it exits 0
+      And dalbo says "naked-types, scenarios"
+      And dalbo says "packages/dalbo"
+
+    @test-id:RUNS-21
+    Scenario: A run that this computer hasn't got is refused, and never an empty list
+      Given a repo whose checks program passes them all
+      And I have run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      When I run there:
+        """
+        pnpm dalbo runs AAAAAAAAAAAAAAAAAAAAAA --author cl-rp1
+        """
+      Then it exits 2
+      And dalbo says "RUN_NOT_FOUND"
+
+    @test-id:RUNS-18
+    Scenario: An earlier run is shown as it was, and nothing of the one after it
+      Given a repo whose checks program passes them all
+      And I have run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      And its checks program now fails naked-types, in static
+      And I have run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      When I run there:
+        """
+        pnpm dalbo runs {{the run before it}} --author cl-rp1
+        """
+      Then it exits 0
+      And dalbo says "naked-types"
+      And dalbo doesn't say "failed"
+
+    @test-id:RUNS-19
+    Scenario: A check that came from the cache names the run that really ran it
+      Given a repo whose checks program passes them all
+      And I have run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      And its checks program now passes them all, sizes from the cache
+      And I have run there:
+        """
+        pnpm dalbo check --before review --author cl-vk7
+        """
+      When I run there:
+        """
+        pnpm dalbo runs {{the run}} --author cl-rp1
+        """
+      Then it exits 0
+      And it says sizes is from the cache, run by the run before it
 
     @test-id:RUNS-16
     Scenario: The log of results has a line cut short: the others are shown, and it's counted
