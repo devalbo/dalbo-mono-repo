@@ -25,8 +25,8 @@ A clean-up that's the same everywhere is made by a command that has tests, and w
       _Shown by:_ `tests/unit/run/runCodemod.test.ts`; and three of the four run with `--write` by the real program over every package, `trial.md`. `required-parameter` was only run to list there.
 - [x] **What one can't change safely it leaves, and says,** a line each.
       _Shown by:_ a case for each reason in `tests/unit/sweeps/`, and `said.test.ts`.
-- [ ] **bfg's tests of the two that are its come with them and pass;** the two new ones have their own.
-      **Not as agreed:** they're written again, with the code. What each was is in the hand-off, and the cases that have none here.
+- [x] **bfg's tests of the two that are its come with them and pass;** the two new ones have their own.
+      **Not as agreed, and all right by devalbo** ("yes", 2026-12-28): they're written again, with the code. What each was is in the hand-off, and the one case that had none here has its test in `tests/unit/sweeps/awaitAlone/moving.test.ts`.
 - [x] **`await-alone` never writes `awaited…` or a number;** where it has no good name, it leaves the place and says so.
       _Shown by:_ `awaitAlone/naming.test.ts`, "an await left for want of a name".
 - [x] **They're generic:** none names a package or a function of dalbo's. What's this repo's own is in `codemods.json`, at the root.
