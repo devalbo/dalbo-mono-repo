@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { storeSetupSchema, TAG_GROUPS, testTagSchema } from "../../../src/tags/tags.contract.ts";
+import type { z } from "zod";
+import {
+  storeSetupSchema,
+  type TAG_GROUPS,
+  testTagSchema,
+} from "../../../src/tags/tags.contract.ts";
 
 /** The one list: each group's values, and one of each that isn't (slice-031f, TAG-01). */
 
-type Table = Readonly<Record<keyof typeof TAG_GROUPS, readonly unknown[]>>;
+type Table = Readonly<Record<keyof typeof TAG_GROUPS, readonly z.input<typeof testTagSchema>[]>>;
 const IDS = ["TX-02", "IMPORT-R9a", "LABEL-08c1", "LABEL-BUILD-01", "SCAN-REPO-11", "START-31b"];
 const TYPED = ["U-JOURNAL-TORN", "P-RENDER", "I-STORE", "E-SLICE", "T-MANY", "C-A-1"];
 const TAKEN: Table = {
@@ -30,9 +35,7 @@ const REFUSED: Table = {
 };
 
 const pairs = (table: Table) =>
-  Object.entries(table).flatMap(([group, values]) =>
-    values.map((value) => `${group}:${String(value)}`),
-  );
+  Object.entries(table).flatMap(([group, values]) => values.map((value) => `${group}:${value}`));
 
 describe("a tag", () => {
   it.each(pairs(TAKEN))("is taken: %s", (tag) => {

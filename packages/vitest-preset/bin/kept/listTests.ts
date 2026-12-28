@@ -1,12 +1,13 @@
 import { globSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import type { Inferred } from "dalbo-brands";
 import { configFileSchema, type KindName, kindOfConfig } from "#src/daily/kinds.ts";
 import type { RepoRoot } from "#src/daily/testsKept/testsKept.contract.ts";
 import { type Listed, listedReportSchema } from "#src/daily/testsListed.ts";
 import { ONLY_LISTS } from "#src/pool/loadedFor.ts";
 import { changedPathSchema } from "#src/quick/quick.contract.ts";
-import { argumentsOf, ran } from "./ran.ts";
+import { argumentsOf, ran } from "../ran.ts";
 
 /**
  * Every test of the kinds given, or of every kind, by a run of each package's config that skips every body (slice-031e): for
@@ -18,6 +19,38 @@ const NOTHING_HAS = "a name no test has";
 /** Each Vitest takes every core for a moment, so no more. */
 const AT_ONCE = 2;
 
+type ConfigFile = Inferred<typeof configFileSchema>;
+/** One config's, by a run of it; `reports` is a folder for its report. */
+const listed = async (
+  root: RepoRoot,
+  config: ConfigFile,
+  reports: ReturnType<typeof join>,
+): Promise<Listed> => {
+  // The report's own file, so the last real run's isn't written over.
+  const report = join(reports, `${config.replaceAll("/", "-")}.json`);
+  const flags = ["run", "--config", join(root, config), "-t", NOTHING_HAS];
+  const args = argumentsOf(
+    ...flags,
+    "--coverage.enabled=false",
+    "--reporter=json",
+    `--outputFile.json=${report}`,
+  );
+  const cwd = changedPathSchema.parse(join(root, dirname(config)));
+  const { stderr } = await ran({
+    cwd,
+    command: "vitest",
+    args,
+    env: { DALBO_TEST_RUN: "daily", [ONLY_LISTS]: "1" },
+  });
+  try {
+    const written = readFileSync(report, "utf8");
+    const read = listedReportSchema.parse(JSON.parse(written));
+    return { kind: kindOfConfig(config), report: read };
+  } catch (error) {
+    throw new Error(`${config} listed no tests: ${stderr}`, { cause: error });
+  }
+};
+
 export const listTests = async (
   root: RepoRoot,
   kinds: readonly KindName[] | null,
@@ -27,38 +60,11 @@ export const listTests = async (
     .filter((config) => kinds?.includes(kindOfConfig(config)) ?? true)
     .toSorted();
   const reports = mkdtempSync(join(tmpdir(), "dalbo-tests-list-"));
-  const listed = async (config: (typeof configs)[number]): Promise<Listed> => {
-    // The report's own file, so the last real run's isn't written over.
-    const report = join(reports, `${config.replaceAll("/", "-")}.json`);
-    const args = argumentsOf(
-      "run",
-      "--config",
-      join(root, config),
-      "-t",
-      NOTHING_HAS,
-      "--coverage.enabled=false",
-      "--reporter=json",
-      `--outputFile.json=${report}`,
-    );
-    const at = changedPathSchema.parse(join(root, dirname(config)));
-    const { stderr } = await ran(at, "vitest", args, {
-      DALBO_TEST_RUN: "daily",
-      [ONLY_LISTS]: "1",
-    });
-    try {
-      return {
-        kind: kindOfConfig(config),
-        report: listedReportSchema.parse(JSON.parse(readFileSync(report, "utf8"))),
-      };
-    } catch (error) {
-      throw new Error(`${config} listed no tests: ${stderr}`, { cause: error });
-    }
-  };
   try {
     const left = configs.values();
     const working = async (): Promise<readonly Listed[]> => {
       const done: Listed[] = [];
-      for (const config of left) done.push(await listed(config));
+      for (const config of left) done.push(await listed(root, config, reports));
       return done;
     };
     return (await Promise.all(Array.from({ length: AT_ONCE }, working))).flat();

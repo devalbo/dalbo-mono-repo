@@ -126,10 +126,7 @@
     "packages/store-json/src/pages/staleNames.ts": 2,
     "packages/store-sqlite/shared-test/sqliteFaults.ts": 1,
     "packages/store-sqlite/shared-test/sqliteIn.ts": 1,
-    "packages/store-sqlite/src/tables/columns.ts": 1,
-    "packages/vitest-preset/src/tags/plugin.ts": 12,
-    "packages/vitest-preset/src/timings.ts": 8,
-    "packages/vitest-preset/tests/helpers/tagged.ts": 11
+    "packages/store-sqlite/src/tables/columns.ts": 1
   },
   "forGood": {}
 }

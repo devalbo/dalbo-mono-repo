@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { delimiter, dirname, join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { tempFolder } from "../../../src/index.ts";
+import { tempFolder } from "#src/index.ts";
 
 /**
  * slice-031g's rule as moon runs it (QUICK-01): the repo's own quick tasks, only what each runs changed for a line of
@@ -17,6 +17,7 @@ export const tasksTextSchema = defaultBranded("TasksText", z.string().min(1)).sc
 export type TasksText = Inferred<typeof tasksTextSchema>;
 /** A file of the small workspace, by its path in it. */
 const inWorkspaceSchema = defaultBranded("InWorkspace", z.string().min(1)).schema();
+export type InWorkspace = z.input<typeof inWorkspaceSchema>;
 const ranSchema = z.enum(["brands", "store-sqlite", "dalbo"]);
 export type Ran = Inferred<typeof ranSchema>;
 
@@ -61,7 +62,11 @@ const standingIn = (tasks: TasksText): TasksText => {
   );
 };
 
-const USES = { brands: [], "store-sqlite": ["brands"], dalbo: ["store-sqlite"] } as const;
+const USES: Readonly<Record<Ran, readonly Ran[]>> = {
+  brands: [],
+  "store-sqlite": ["brands"],
+  dalbo: ["store-sqlite"],
+};
 
 /** The shell's environment without moon's own: run by moon, as `pnpm check` runs this, the moon within took the outer one's workspace. */
 const outsideMoon = (): NodeJS.ProcessEnv =>
@@ -76,13 +81,17 @@ const addedBy = (own: TasksText): TasksText => {
   return tasksTextSchema.parse(`${groups}tasks:\n  ${added.replace(/^ {2}#[\s\S]*/mu, "")}`);
 };
 
+interface Workspace {
+  readonly write: (path: InWorkspace, text: z.input<typeof tasksTextSchema>) => void;
+  readonly ran: () => Promise<readonly Ran[]>;
+}
 /** The small workspace under `tasks`, its dalbo with what `dalbos` adds: write a file of it, or run every `quick-unit` and hear which ran. */
-export const quickWorkspace = (tasks: TasksText, dalbos: TasksText) => {
+export const quickWorkspace = (tasks: TasksText, dalbos: TasksText): Workspace => {
   const folder = tempFolder("dalbo-quick-");
-  const write = (path: unknown, text: unknown): void => {
+  const write: Workspace["write"] = (path, text) => {
     const at = join(folder, inWorkspaceSchema.parse(path));
     mkdirSync(dirname(at), { recursive: true });
-    writeFileSync(at, String(text));
+    writeFileSync(at, text);
   };
   write(".gitignore", ".check\ncache\nran.log\nbin-of-git\n");
   write(".git/HEAD", "ref: refs/heads/main\n");
@@ -108,7 +117,7 @@ export const quickWorkspace = (tasks: TasksText, dalbos: TasksText) => {
   const ran = async (): Promise<readonly Ran[]> => {
     writeFileSync(log, "");
     const { promise, resolve, reject } = Promise.withResolvers<null>();
-    const path = `${join(folder, "bin-of-git")}${delimiter}${process.env["PATH"]}`;
+    const path = `${join(folder, "bin-of-git")}${delimiter}${process.env.PATH}`;
     execFile(
       join(ROOT, "node_modules", ".bin", "moon"),
       ["run", ":quick-unit"],

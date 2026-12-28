@@ -7,7 +7,8 @@ const running = () => TestRunner.getCurrentTest<RunnerTestCase | undefined>();
 
 /** In every kind's run, each test that starts a program held to its limit (slice-031h, Design 9). */
 for (const name of STARTS)
-  Object.assign(childProcess, { [name]: heldToLimit(childProcess[name], running) });
+  // Which throws where it can't be set: a limit that nothing holds would say nothing.
+  Object.defineProperty(childProcess, name, { value: heldToLimit(childProcess[name], running) });
 syncBuiltinESMExports();
 
 /** And every test to the most one may have (slice-031h2, Design 12). */

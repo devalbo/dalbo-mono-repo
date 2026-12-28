@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
-import { isThere, started } from "#tests/unit/runs/standInMoon.ts";
+import { started } from "#tests/unit/runs/standInMoon.ts";
+import { isThere } from "#tests/unit/runs/standInSaid.ts";
 
 /** `check.ts` as a process, with a moon that stands in (slice-047a, Design 2 and 11; slice-047b). */
 

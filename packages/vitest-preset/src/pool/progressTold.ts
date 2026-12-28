@@ -25,50 +25,62 @@ export interface Told extends Pick<SharedDalboFolder, "progressed" | "waitsForPe
 type Counted = keyof Omit<SuiteProgress, "files">;
 const doingSchema = takenWorkerSchema.shape.doing.unwrap();
 
-export const progressReporter = ({
-  progressed,
-  waitsForPerson,
-  stepped,
-  watching,
-}: Omit<Told, "workers">): Reporter => {
+/** What's been told so far, and how more of it is. */
+const partsTold = ({ progressed, waitsForPerson, stepped }: Omit<Told, "workers">) => {
   const parts = new Map<Counted, SuiteProgress["done"]>();
   const files = new Map<TestModule["id"], SuiteProgress["files"][number]>();
   const part = (which: Counted) => parts.get(which) ?? 0;
-  const more = (done: SuiteProgress["done"], of: SuiteProgress["of"]) => {
-    parts.set("done", part("done") + done).set("of", part("of") + of);
-    progressed({ done: part("done"), of: part("of"), files: [...files.values()] });
-    if (stepped) waitsForPerson();
-  };
   return {
-    onTestRunStart: (specifications) => {
+    files,
+    begun: () => {
       parts.clear();
       files.clear();
+    },
+    /** So many parts done, and so many more there are. */
+    more: (done: SuiteProgress["done"], of: SuiteProgress["of"]) => {
+      parts.set("done", part("done") + done).set("of", part("of") + of);
+      progressed({ done: part("done"), of: part("of"), files: [...files.values()] });
+      if (stepped) waitsForPerson();
+    },
+  };
+};
+
+/** A run's tests, as each is found and ends. */
+const testsHeard = ({ more }: Pick<ReturnType<typeof partsTold>, "more">): Reporter => ({
+  onTestModuleCollected: ({ children }) => {
+    more(1, [...children.allTests()].length);
+  },
+  onTestCaseResult: () => {
+    more(1, 0);
+  },
+  onTestCaseAnnotate: () => {
+    more(1, 1);
+  },
+  onCoverage: () => {
+    more(1, 1);
+  },
+});
+
+export const progressReporter = (told: Omit<Told, "workers">): Reporter => {
+  const { files, begun, more } = partsTold(told);
+  return {
+    ...testsHeard({ more }),
+    onTestRunStart: (specifications) => {
+      begun();
       more(0, specifications.length);
     },
     onTestModuleQueued: ({ id, relativeModuleId }) => {
       files.set(id, doingSchema.parse(relativeModuleId));
       more(0, 0);
     },
-    onTestModuleCollected: ({ children }) => {
-      more(1, [...children.allTests()].length);
-    },
-    onTestCaseResult: () => {
-      more(1, 0);
-    },
-    onTestCaseAnnotate: () => {
-      more(1, 1);
-    },
     onTestModuleEnd: ({ id }) => {
       files.delete(id);
       more(0, 0);
     },
-    onCoverage: () => {
-      more(1, 1);
-    },
     onTestRunEnd: () => {
       files.clear();
       more(0, 0);
-      if (watching) waitsForPerson();
+      if (told.watching) told.waitsForPerson();
     },
   };
 };

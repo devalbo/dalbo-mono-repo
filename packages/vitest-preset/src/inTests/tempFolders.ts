@@ -28,10 +28,9 @@ export type TempFolder = Inferred<typeof tempFolderSchema>;
 const made: TempFolder[] = [];
 
 /** A new, empty folder under the system's temp folder, its name starting `prefix`; removed at the file's end. */
-export const tempFolder = (prefix: unknown): TempFolder => {
-  const folder = tempFolderSchema.parse(
-    mkdtempSync(join(tmpdir(), tempPrefixSchema.parse(prefix))),
-  );
+export const tempFolder = (prefix: z.input<typeof tempPrefixSchema>): TempFolder => {
+  const named = join(tmpdir(), tempPrefixSchema.parse(prefix));
+  const folder = tempFolderSchema.parse(mkdtempSync(named));
   made.push(folder);
   return folder;
 };

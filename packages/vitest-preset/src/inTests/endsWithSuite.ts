@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { join } from "node:path";
 import type { Writable } from "node:stream";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 
 /**
@@ -10,10 +11,10 @@ import { z } from "zod";
  */
 
 type Pid = NonNullable<ChildProcess["pid"]>;
-const lineSchema = z.string();
+const lineSchema = defaultBranded("ToldLine", z.string()).schema();
 const toldSchema = z.tuple([
   z.enum(["started", "ended"]),
-  z.string().transform(Number).pipe(z.number().int().positive()),
+  defaultBranded("ToldPid", z.coerce.number().int().positive()).schema(),
 ]);
 
 /** What the program does: reads each line it's told till there are no more, then ends each that's still going. */
@@ -23,7 +24,7 @@ export const endLeft = async (
 ): Promise<void> => {
   const going = new Set<Pid>();
   for await (const line of told) {
-    const [what, pid] = toldSchema.parse(line.split(" "));
+    const [what, pid] = toldSchema.parse(lineSchema.parse(line).split(" "));
     if (what === "started") going.add(pid);
     else going.delete(pid);
   }
@@ -52,7 +53,7 @@ const told = (): Writable => {
 };
 
 /** One line, to the program that ends what's left. */
-type Tell = (line: z.input<typeof lineSchema>) => void;
+type Tell = (line: Inferred<typeof lineSchema>) => void;
 const tellIt: Tell = (line) => {
   told().write(`${line}\n`);
 };
@@ -64,9 +65,9 @@ export const endsWithSuite = <Child extends Pick<ChildProcess, "pid" | "once">>(
 ): Child => {
   const { pid } = child;
   if (pid === undefined) return child;
-  tell(`started ${pid}`);
+  tell(lineSchema.parse(`started ${pid}`));
   child.once("exit", () => {
-    tell(`ended ${pid}`);
+    tell(lineSchema.parse(`ended ${pid}`));
   });
   return child;
 };

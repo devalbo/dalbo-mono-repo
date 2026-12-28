@@ -43,10 +43,10 @@ const workspacePackages = (root: FolderPath): readonly PackageLimits[] =>
       return { folder: packageFolderSchema.parse(dirname(path)), overrides: overridesOf(json) };
     });
 
-/** The size rules pedantic holds besides the two limits, at the values it held them by. */
+/** The size rules pedantic holds besides the two limits, at the values it held them by; but `max-depth`, a design rule at none, at its own (slice-057c). */
 const OTHER_SIZES: DummyRuleMap = {
   "max-classes-per-file": ["error", { max: 1, ignoreExpressions: false }],
-  "max-depth": ["error", { max: 4 }],
+  "max-depth": ["error", { max: 3 }],
   "max-nested-callbacks": ["error", { max: 10 }],
 };
 

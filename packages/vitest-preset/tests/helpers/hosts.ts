@@ -1,10 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { vi } from "vitest";
+import type { Inferred } from "dalbo-brands";
+import { type Mock, vi } from "vitest";
 import type { z } from "zod";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
 import { RUN_HAS } from "#src/pool/loadedFor.ts";
-import type { Host } from "#src/pool/withWorkers.ts";
+import type { Host } from "#src/pool/host.ts";
 import type { checkWorkersSchema } from "#src/pool/workerPool.contract.ts";
 import { packageRootSchema } from "#src/preset.ts";
 
@@ -18,8 +19,16 @@ export const RUN = [...PLAIN, "run"];
 
 type Shared = ReturnType<Host["shared"]>;
 
+/** A made-up computer, and what was asked of it. */
+interface HostStood {
+  readonly host: Host;
+  readonly suiteStarting: Mock<Shared["suiteStarting"]>;
+  readonly shared: Mock<Host["shared"]>;
+  readonly say: Mock<Host["say"]>;
+  readonly atExit: Mock<Host["atExit"]>;
+}
 /** A computer that gives each suite all it asks for. */
-export const hostWith = (given: Partial<Host> = {}) => {
+export const hostWith = (given: Partial<Host> = {}): HostStood => {
   const suiteStarting = vi.fn<Shared["suiteStarting"]>(({ most }) => most);
   const [say, atExit] = [vi.fn<Host["say"]>(), vi.fn<Host["atExit"]>()];
   const env: NodeJS.ProcessEnv = { ...given.env };
@@ -46,7 +55,9 @@ export const hostWith = (given: Partial<Host> = {}) => {
   return { host, suiteStarting, shared, say, atExit };
 };
 /** A package `dalbo` in a repo, with that repo's settings, if they're given. */
-export const packageIn = (settings?: Readonly<z.input<typeof checkWorkersSchema>>) => {
+export const packageIn = (
+  settings?: Readonly<z.input<typeof checkWorkersSchema>>,
+): Inferred<typeof packageRootSchema> => {
   const repo = tempFolder("repo-");
   const root = join(repo, "packages", "dalbo");
   mkdirSync(root, { recursive: true });

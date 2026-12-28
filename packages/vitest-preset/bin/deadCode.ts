@@ -4,8 +4,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { shownWords, withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
+import { z } from "zod";
 import { deadCodeCounts } from "#src/checks/checkCounts.ts";
-import { deadCodeOf } from "#src/daily/deadCode/deadCode.ts";
+import { deadCodeOf, type KnipJson } from "#src/daily/deadCode/deadCode.ts";
 import { withoutTests } from "#src/daily/deadCode/withoutTests.ts";
 
 /**
@@ -22,13 +23,14 @@ type KnipWord = Parameters<typeof join>[number];
 /** Its report on this repo is some 60 kB. */
 const MOST_BYTES = 64 * 1024 * 1024;
 
-const readJson = (path: Parameters<typeof readFileSync>[0]): unknown =>
-  JSON.parse(readFileSync(path, "utf8"));
+const jsonSchema = z.json();
+const readJson = (path: Parameters<typeof readFileSync>[0]): KnipJson =>
+  jsonSchema.parse(JSON.parse(readFileSync(path, "utf8")));
 
 /** What an entry file exports counts as used unless this is given: a package's `index.ts` would hide what nobody takes from it. */
-const EVERYTHING = ["--include-entry-exports"] as const;
+const EVERYTHING: readonly KnipWord[] = ["--include-entry-exports"];
 
-const reported = async (by: readonly KnipWord[]): Promise<unknown> => {
+const reported = async (by: readonly KnipWord[]): Promise<KnipJson> => {
   // With this it exits 0 whatever it finds, and still 2 where it can't run.
   const args = ["--reporter", "json", "--no-exit-code", ...by];
   const printed = await new Promise<Parameters<typeof JSON.parse>[0]>((done, reject) => {
@@ -38,7 +40,7 @@ const reported = async (by: readonly KnipWord[]): Promise<unknown> => {
       else reject(new Error(error.message, { cause: error }));
     });
   });
-  return JSON.parse(printed);
+  return jsonSchema.parse(JSON.parse(printed));
 };
 
 /** What only a test uses: this repo's settings with no test in them, in a folder of their own while knip reads them. */

@@ -107,6 +107,15 @@ export const countsOf = (
   );
 };
 
+/** How many of each type and first run there are at one place, none among them. */
+const countsAt = (here: ReturnType<typeof placed>) =>
+  countedTypeSchema.options.flatMap((type) =>
+    runsFromSchema.options.map((runs) => {
+      const those = here.filter(({ test }) => test.type === type && test.runs === runs);
+      return { type, runs, many: those.length };
+    }),
+  );
+
 /** What's kept of a landing for good: its counts by place, type and first run, and what it moved. */
 export const landingOf = (
   was: TestsRecord | null,
@@ -115,18 +124,10 @@ export const landingOf = (
 ): LandingTests => {
   const all = placed(now);
   const places = [...new Set(all.map(({ place }) => place))].toSorted();
-  const counts = places.flatMap((place) =>
-    countedTypeSchema.options.flatMap((type) =>
-      runsFromSchema.options.map((runs) => ({
-        place,
-        type,
-        runs,
-        many: all.filter(
-          (one) => one.place === place && one.test.type === type && one.test.runs === runs,
-        ).length,
-      })),
-    ),
-  );
+  const counts = places.flatMap((place) => {
+    const here = all.filter((one) => one.place === place);
+    return countsAt(here).map((count) => ({ place, ...count }));
+  });
   return landingTestsSchema.parse({
     format: 1,
     commit: now.commit,

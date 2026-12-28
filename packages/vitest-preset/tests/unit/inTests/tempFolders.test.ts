@@ -67,12 +67,16 @@ describe("a test's temp folders that are hard to remove", () => {
     // Arrange
     const [first, second] = [tempFolder("temp-folders-"), tempFolder("temp-folders-")];
     const tried: TempFolder[] = [];
+    const whyNot = new Map([
+      [first, "EBUSY"],
+      [second, "EPERM"],
+    ]);
 
     // Act, Assert
     expect(() => {
       removeTempFolders((folder) => {
         tried.push(folder);
-        throw new Error(folder === first ? "EBUSY" : "EPERM");
+        throw new Error(whyNot.get(folder));
       });
     }).toThrow(`temp folders not removed:\n${first}: Error: EBUSY\n${second}: Error: EPERM`);
     expect(tried).toEqual([first, second]);
