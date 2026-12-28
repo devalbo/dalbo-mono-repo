@@ -79,6 +79,34 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 ## What went differently from the plan, and why
 
+- **What's left, with why:**
+
+  | What                         | How many | Where                                                                     | Why                                                                                                                                                          |
+  | ---------------------------- | -------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | `no-throw`                   | 34       | 19 files of the source and `bin/`                                         | looked at one by one. Each stops a config, a command or a test that can't go on, saying what's wrong, and a result in its place is a new contract (Design 2) |
+  | `no-child-process`           | 8        | `src/inTests/endsWithSuite.ts`, and seven of the tests and their helpers  | the one ends programs a test started; the seven each start the real program they test. What would be used in its place is another package's (Design 2)       |
+  | `unknown`, `object`, by hand | 14       | `src/quick/contract/valuesWritten.ts` 13, `src/quick/quick.contract.ts` 1 | they write out what a package exports, which is a value of any type at all                                                                                   |
+  | `unknown`                    | 2        | `src/inTests/programLimit.ts`                                             | what starting a program gives is the caller's own                                                                                                            |
+  | a narrowing by hand          | 2        | `src/pool/usualTime.ts`                                                   | Vitest's own type of a project is a text, a function or an object                                                                                            |
+  | `ts-suppression`             | 2        | `tests/unit/daily/devChecks.test.ts`                                      | that a wrong name doesn't compile is what's tested (Design 2)                                                                                                |
+  | `require-top-level-describe` | 2        | `src/inTests/programLimitHeld.ts`, `tempCleanup.ts`                       | they're Vitest's setup files, whose hooks are for every test of a file                                                                                       |
+  | `max-lines`                  | 1        | `src/daily/checkList.contract.ts`                                         | it's one list, of every check, read as one                                                                                                                   |
+  | `max-params`                 | 1        | `src/pool/withWorkers.ts`                                                 | its fourth is the computer it's run on, given by its tests alone; the three before are what each package's config writes                                     |
+
+- **Five rules came to none in the whole repo,** so `lint` holds them as errors from here: `max-depth`, `array-type`, `numeric-separators-style`, `consistent-vitest-vi` and `prefer-called-with`. `max-depth` was an error at four deep already, and flagged at three: `oxlint.config.ts` has it at three now, in every package, source and tests, and `packages/limits/tests/unit/lintConfig.test.ts` expects it. So `docs/guide/style-guide.md`'s "`max-depth` 4" is 3.
+- **`packages/dalbo/moon.yml` names the files `testsKept.ts` is split into,** since a change to one has to run `dalbo`'s integration tests again.
+- **What's split or new,** none of it by a change in what it does:
+  - in `bin/`: `check/inStages.ts` and `check/moonGroup.ts`; `kept/git.ts`, `kept/listed.ts` and `kept/listTests.ts`; `quick/looked.ts`, `quick/ranOf.ts`, `quick/counted.ts` and `quick/edited.ts`;
+  - in the source: `pool/host.ts`, `pool/asks.ts` and `tags/featureMap.ts`;
+  - in the tests: `helpers/quick/featureNode.ts`, a node two files made for themselves; `runs/standInSaid.ts`; and `quick/unguardedNotRun.test.ts`, with two tests of `unguarded.test.ts`.
+- **The source changed some tests by more than a type's name:** `packageChanges`, `contractTold` and `askedBy` take what they need as one thing, since each took more than three. What each test expects is as it was.
+- **`same-tests.mjs` finds 67 tests whose own words changed,** and it isn't none, as the plan had it: a find inside a test can't be put right with its words the same. By what was done:
+  - **a choice inside the test is outside it now,** in a function named for what it gives, or in the row it's given;
+  - **six `toThrow()` now say what's refused:** any error at all passed before;
+  - **what was counted by a `let` or a list is counted by a mock;**
+  - **a value a test makes up is typed by the schema that reads it,** where it was `unknown` or `object`;
+  - **one says less by a little:** "what it's turned into", in `valuesWritten.test.ts`, pipes one closed list into another where it was a length into a length. That a length is seen is the row above it.
+
 ## Closeout
 
 ## Retro
