@@ -155,15 +155,12 @@ export {
 } from "./sliceSchema.ts";
 export { CommitFailed } from "./stores/commitFailed.ts";
 export {
-  type HeldBy,
   type Holder,
   type HolderNaming,
   type HolderNotes,
   holderSchema,
   LOOKS_EVERY_MS,
   type NoteFound,
-  type SeenHolding,
-  seenHoldingSchema,
   type WaitSeen,
   waitSeenSchema,
 } from "#src/stores/holder.contract.ts";
@@ -226,7 +223,7 @@ export {
   shortHoldsOver,
 } from "#src/stores/shortHolds.ts";
 export { heldBy } from "#src/stores/holding/heldBy.ts";
-export { namedOnce, noted, type Watching, watching } from "#src/stores/holding/watching.ts";
+export { namedOnce, noted, watching } from "#src/stores/holding/watching.ts";
 export { lockFileOf, notHad, StoreLocked } from "./stores/storeLocked.ts";
 export {
   type DatabaseStore,
