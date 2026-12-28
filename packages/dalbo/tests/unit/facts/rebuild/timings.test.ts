@@ -68,7 +68,7 @@ const sqliteAt = (path: FilePath | ":memory:"): void => {
   db.exec("create table facts (id integer primary key, body text)");
   const insert = db.prepare("insert into facts (body) values (?)");
   db.exec("begin");
-  for (let row = 0; row < 100; row += 1) insert.run(`row ${String(row)}`);
+  for (const row of Array.from({ length: 100 }).keys()) insert.run(`row ${String(row)}`);
   db.exec("commit");
   db.close();
 };
@@ -79,7 +79,7 @@ describe("slice-022a, Design 1: measured in process (kept, never asserted on)", 
     const watch = stopwatch();
 
     // Act
-    for (let run = 0; run < RUNS; run += 1) {
+    for (const run of Array.from({ length: RUNS }).keys()) {
       const mount = create();
       mount.mount();
       await rebuildIn(

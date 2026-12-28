@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
 import { callNumberSchema } from "./stoppingProvider.ts";
 import { onTree, type Tree, treeOf } from "./onTheTree.ts";
@@ -12,13 +12,8 @@ import { onTree, type Tree, treeOf } from "./onTheTree.ts";
  * lost; the run after finishes it, and the one after that finds it current.
  */
 
-const trees: Tree[] = [];
-
-afterEach(() => {
-  for (const tree of trees.splice(0)) tree.mount.unmount();
-});
-
 type Store = "sqlite" | "evolu";
+const STORES: readonly Store[] = ["sqlite", "evolu"];
 
 const FILES = {
   sqlite: ["dalbo-db.sqlite", "dalbo-db.sqlite-wal"],
@@ -28,7 +23,9 @@ const FILES = {
 /** The tree, reviewed, and each store before `store` already rebuilt. */
 const fresh = async (store: Store) => {
   const tree = treeOf();
-  trees.push(tree);
+  onTestFinished(() => {
+    tree.mount.unmount();
+  });
   const fake = onTree(rebuildFake(await oldRows()), tree);
   const hash = await reviewed(fake);
   if (store === "evolu") expect((await migrating(fake, "sqlite", "--reviewed", hash)).code).toBe(0);
@@ -66,12 +63,12 @@ const heldWhole = (places: ReturnType<typeof placesOf>, store: Store): void => {
   });
 };
 
-/** How many writing calls `store`'s second run makes, unstopped. */
+/** Each writing call `store`'s second run makes, unstopped, by its number. */
 const callsOf = async (store: Store) => {
   const { tree, run } = await fresh(store);
   tree.provider.stopAt(null);
   expect((await run()).code).toBe(0);
-  return tree.provider.writes.length;
+  return tree.provider.writes.map((_call, at) => callNumberSchema.parse(at + 1));
 };
 
 const DONE: Record<Store, RegExp> = {
@@ -79,41 +76,38 @@ const DONE: Record<Store, RegExp> = {
   evolu: /\ndalbo: the migration is done: dalbo-store-migrating is removed$/u,
 };
 
-describe.each(["sqlite", "evolu"] as const)(
-  "slice-022a, Design 2: %s's second run on the tree",
-  (store) => {
-    it("rebuilds it unstopped: the new in its place, the old aside, current after", async () => {
-      // Arrange
+describe.each(STORES)("slice-022a, Design 2: %s's second run on the tree", (store) => {
+  it("rebuilds it unstopped: the new in its place, the old aside, current after", async () => {
+    // Arrange
+    const { tree, run } = await fresh(store);
+
+    // Act, Assert
+    expect((await run()).words).toMatch(DONE[store]);
+    expect(placesOf(tree, store)).toMatchObject({ folder: FILES[store].map(() => "new") });
+    expect((await run()).words).toBe(`dalbo: ${store}: already current`);
+  });
+
+  it("stopped at each writing call, holds a store whole, and the next run finishes it", async () => {
+    // Arrange
+    const calls = await callsOf(store);
+
+    // Act, Assert
+    expect(calls.length).toBeGreaterThan(10);
+    for (const stop of calls) {
       const { tree, run } = await fresh(store);
-
-      // Act, Assert
-      expect((await run()).words).toMatch(DONE[store]);
-      expect(placesOf(tree, store)).toMatchObject({ folder: FILES[store].map(() => "new") });
-      expect((await run()).words).toBe(`dalbo: ${store}: already current`);
-    });
-
-    it("stopped at each writing call, holds a store whole, and the next run finishes it", async () => {
-      // Arrange
-      const calls = await callsOf(store);
-
-      // Act, Assert
-      expect(calls).toBeGreaterThan(10);
-      for (let stop = 1; stop <= calls; stop += 1) {
-        const { tree, run } = await fresh(store);
-        tree.provider.stopAt(callNumberSchema.parse(stop));
-        await expect(run(), `stop ${String(stop)}`).rejects.toThrow(
-          `stopped at writing call ${String(stop)}`,
-        );
-        heldWhole(placesOf(tree, store), store);
-        expect((await run()).code, `stop ${String(stop)}, run again`).toBe(0);
-        expect(placesOf(tree, store), `stop ${String(stop)}, done`).toMatchObject({
-          folder: FILES[store].map(() => "new"),
-          aside: FILES[store].map(() => "old"),
-        });
-        expect((await run()).words, `stop ${String(stop)}, current`).toBe(
-          `dalbo: ${store}: already current`,
-        );
-      }
-    });
-  },
-);
+      tree.provider.stopAt(stop);
+      await expect(run(), `stop ${String(stop)}`).rejects.toThrow(
+        `stopped at writing call ${String(stop)}`,
+      );
+      heldWhole(placesOf(tree, store), store);
+      expect((await run()).code, `stop ${String(stop)}, run again`).toBe(0);
+      expect(placesOf(tree, store), `stop ${String(stop)}, done`).toMatchObject({
+        folder: FILES[store].map(() => "new"),
+        aside: FILES[store].map(() => "old"),
+      });
+      expect((await run()).words, `stop ${String(stop)}, current`).toBe(
+        `dalbo: ${store}: already current`,
+      );
+    }
+  });
+});
