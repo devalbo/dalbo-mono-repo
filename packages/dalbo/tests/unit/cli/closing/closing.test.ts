@@ -1,19 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Facts } from "#src/adapters/ports.ts";
 import { slowOrConfig, slowRefused } from "#src/commands/store/refusals.ts";
-import {
-  StoreLocked,
-  TEN_SECONDS,
-  type DalboFacts,
-  type FactStore,
-  storeFolderSchema,
-} from "dalbo-facts";
+import { TEN_SECONDS, type DalboFacts, type FactStore, storeFolderSchema } from "dalbo-facts";
+import { lockedBySomebody } from "dalbo-facts/shared-test";
 import { cli } from "#tests/helpers/cli.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** A store's close, failing or not, after whatever the command did (slice-033, Design 6; cases 10 and 11, C8). */
 
-const LOCKED = new StoreLocked(storeFolderSchema.parse("/stores/a"), TEN_SECONDS.ms(), "sqlite");
+const LOCKED = lockedBySomebody(storeFolderSchema.parse("/stores/a"), TEN_SECONDS.ms(), "sqlite");
 const CLOSED = "dalbo: closing the store failed too: Error: the close's own";
 
 /** A workspace whose store's close always fails, `more` put over what else it does. */

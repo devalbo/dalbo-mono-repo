@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { type LockPort, STORE_FILES } from "dalbo-facts";
 import { lockFileSchema } from "./openableSqlite.ts";
-import { isBusy, openedLock } from "./sqliteFile.ts";
+import { isBusy } from "./reason.ts";
+import { openedLock } from "./sqliteFile.ts";
 
 /**
  * dalbo's one writer's lock on a store folder, on Node (slice-003a2c, Design 1; moved here by

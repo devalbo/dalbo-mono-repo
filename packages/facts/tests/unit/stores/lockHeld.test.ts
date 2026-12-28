@@ -1,4 +1,4 @@
-import { timedBy, toldBy } from "../../../shared-test/locks/timed.ts";
+import { lockedBySomebody, timedBy, toldBy } from "../../../shared-test/locks/timed.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { holdLock, lockedOver, type LockHold } from "../../../src/stores/lockHeld.ts";
 import { StoreLocked } from "../../../src/stores/storeLocked.ts";
@@ -80,7 +80,7 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
     const refused = holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100));
 
     // Assert
-    await expect(refused).rejects.toThrow(new StoreLocked(folder, waitOf(100).ms(), "folder"));
+    await expect(refused).rejects.toThrow(lockedBySomebody(folder, waitOf(100).ms(), "folder"));
 
     // Act, Assert
     await expect(holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100))).rejects.toThrow(

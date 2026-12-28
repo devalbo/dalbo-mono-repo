@@ -2,6 +2,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { LockHold, LockPort } from "../stores/lockHeld.ts";
 import type { DurationMs } from "../kinds/brands.ts";
+import type { HolderNaming, WaitSeen } from "#src/stores/holder.contract.ts";
 import type { LockWait, LockWaitMs } from "../stores/lockWait.ts";
 import type { StoreFolder } from "../stores/storeWhere.ts";
 import type { Clock } from "./clock.ts";
@@ -19,6 +20,8 @@ export interface StoreLockedOf {
   readonly folder: StoreFolder;
   readonly waitMs: LockWaitMs;
   readonly held: HeldLock;
+  /** Who had it, as the wait saw it (slice-033d1). */
+  readonly wait: WaitSeen;
 }
 
 /** Told each wait and each hold as it ends; asked for nothing, so whatever takes a lock can't be slowed by it. */
@@ -31,10 +34,11 @@ export interface LockTimes {
   readonly refused: (lock: HeldLock) => void;
 }
 
-/** What times a lock: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
+/** What times a lock, and says who has it: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
 export interface LockTiming {
   readonly clock: Clock;
   readonly times: LockTimes;
+  readonly naming: HolderNaming;
 }
 
 /** `holdLock`, given a `LockTiming`: slice-033a's. */

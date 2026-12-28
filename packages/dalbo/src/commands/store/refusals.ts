@@ -7,11 +7,10 @@ import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "#src/facts/layout/version.ts";
 import { REBUILDS } from "#src/facts/migrating/steps.ts";
-import type { FilePath, LockWaitMs, Repo, RepoId, StoreFolder, StoreLockedOf } from "dalbo-facts";
+import type { FilePath, Repo, RepoId, StoreFolder } from "dalbo-facts";
 import { filePathSchema, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import type { StoreUnwritable } from "dalbo-store-sqlite";
 import { type CommandError, type CommandResult, failed } from "#src/commands/result.ts";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
@@ -72,27 +71,6 @@ export const notSetUp = (
     "STORE_NOT_SET_UP",
     message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(suggested("init", [], asMe))}`,
   );
-
-/** A wait in seconds, whatever its length, as slice-033's contract has it: `10 s`, `0.2 s`. */
-export const waited = (ms: LockWaitMs): ShownWords => shownWords(`${String(ms / 1000)} s`);
-
-/**
- * Another dalbo held the store folder's lock, or SQLite's, past the wait: said for every command, in
- * one place, by `runRecorded` (slice-033).
- */
-export const lockedError = ({ folder, waitMs }: StoreLockedOf): CommandError => ({
-  code: "STORE_LOCKED",
-  message: message`another dalbo has been using the store at ${value(folder)} for more than ${waited(waitMs)}${lineBreak()}run this again once it's done`,
-});
-
-/**
- * A SQLite file, or what SQLite keeps beside it, that can't be written, found before SQLite opened it:
- * for a read too, since SQLite writes there to read (slice-031a, item 54). Said as `lockedError` is.
- */
-export const unwritableError = ({ path }: StoreUnwritable): CommandError => ({
-  code: "STORE_WRITE_FAILED",
-  message: message`${value(path)} can't be written, and SQLite needs to write there, even to read the store${lineBreak()}make it writable, then run this again`,
-});
 
 /**
  * An Evolu store's relay reached but silent past the wait as it opened to be read: refused, as its

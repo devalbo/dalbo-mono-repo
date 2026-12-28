@@ -9,13 +9,11 @@ export {
 } from "./given.ts";
 export { nodeLock, nodePagesLock } from "./nodeLock.ts";
 export { type MigrationsUrl, migrationsUrlSchema } from "./openableSqlite.ts";
+export { errcodeOf, isBusy, primary } from "./reason.ts";
 export {
-  errcodeOf,
   holdingSqlite,
-  isBusy,
   lockedWhenBusy,
   openedSqlite,
-  primary,
   type SqliteConnection,
   sqliteLocked,
 } from "./sqliteFile.ts";
