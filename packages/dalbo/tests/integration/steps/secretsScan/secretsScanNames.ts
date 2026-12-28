@@ -64,7 +64,7 @@ const LINES: Readonly<Record<SecretName, PlainText>> = {
 };
 
 /** What the scrubber takes out of a line judged alone (Design 3, A2). */
-export const matchesIn = (line: Parameters<typeof secretsIn>[0]): readonly PlainText[] =>
+export const matchesIn = (line: z.input<typeof plainTextSchema>): readonly PlainText[] =>
   secretsIn(line, placeholdersIn(line)).map(({ start, end }) =>
     plainTextSchema.parse(line.slice(start, end)),
   );

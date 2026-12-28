@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { expect } from "vitest";
-import { changedFileSchema } from "#src/commits/checkpoint.contract.ts";
+import type { ChangedFile } from "#src/commits/checkpoint.contract.ts";
 import type { CHECKPOINT_SENTENCES } from "#tests/helpers/across/checkpointSentences.ts";
 import { textAt } from "../../../helpers/git/standIn/state.ts";
 import { type StandInRepo, standInRepo } from "../../../helpers/git/standIn/standInRepo.ts";
@@ -49,9 +49,9 @@ export const lastCommit = async (world: Scenario): Promise<Commits[number]> => {
 };
 
 /** A file's text in the last commit, and in the folder now; null where it isn't. */
-export const inBoth = async (world: Scenario, path: Parameters<typeof textAt>[1]) => {
+export const inBoth = async (world: Scenario, path: ChangedFile) => {
   const { files } = await lastCommit(world);
-  const committed = files.get(changedFileSchema.parse(path)) ?? null;
+  const committed = files.get(path) ?? null;
   return { committed, now: textAt(world.folder, path) };
 };
 

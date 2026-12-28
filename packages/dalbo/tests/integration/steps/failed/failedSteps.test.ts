@@ -1,8 +1,9 @@
 import { defaultConfig, Given, gherkinStep, When } from "quickpickle";
 import { expect, it, type TestContext } from "vitest";
+import type { z } from "zod";
 import { Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema } from "#tests/helpers/featureWords.ts";
-import { reading, wordsOf } from "#tests/integration/steps/reading.ts";
+import { reading, type saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
 import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
 import "../steps.ts";
 import "./failedSteps.ts";
@@ -27,7 +28,7 @@ Given("it fails, having run nothing", () => {
 });
 
 /** A step's words, as quickpickle is given them. */
-type StepWords = Parameters<typeof gherkinStep>[1];
+type StepWords = z.input<typeof saidSchema>;
 type Step = readonly [type: "Context" | "Action" | "Outcome", step: StepWords, doc?: StepWords];
 
 /** Runs the steps as a feature's are run, and gives the message of the first that fails. */

@@ -1379,7 +1379,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1445
+      "most": 1444
     },
     {
       "rule": "flow/await-stands-alone",
@@ -2417,7 +2417,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 364
+      "most": 363
     },
     {
       "rule": "unicorn/no-await-expression-member",
