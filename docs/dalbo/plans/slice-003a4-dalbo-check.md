@@ -119,10 +119,17 @@ Contract: [dalboCheck.contract.ts](dalboCheck.contract.ts).
 
 What it adds to `pnpm quick`, from start to end: over a second is too slow.
 
+**As built, by hand on 2026-12-28, with nothing changed:** `pnpm quick` alone 0.55 seconds, by `dalbo check` about 1.7. So it adds over a second, and it's too slow for that step by this plan's own measure. Nobody waits for it yet: `pnpm quick` is its own script till slice-047e, which has to bring it under before it's switched.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                                          | Commit                                                | Verified by                                        | Came back                                                                                     |
+| ------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| all                                                           | `978a49438204f37d84be6e9a09993247d1658696`            | cl-vk7: `pnpm check:direct --before review`, whole | passed                                                                                        |
+| `check`, by planted faults                                    | `7ec12d1c37a4619f7491c40df1873fc292c984c4` and before | cl-rp1, 866: 26 faults                             | nothing left of the code                                                                      |
+| `runs`, by planted faults                                     | `7ec12d1c37a4619f7491c40df1873fc292c984c4`            | cl-rp1, 878: 27 faults                             | 26 caught, ten of them by scenarios added for them; the last changes nothing that's seen      |
+| what a run stands on, and the daily's runs, by planted faults | `978a49438204f37d84be6e9a09993247d1658696`            | cl-vk7: 13 faults                                  | seven caught, and six of the daily's not: no test had a daily that failed. The code was right |
+| the same six                                                  | `1bb8560f75adb7f53f50f91faf80924225f5af48`            | cl-vk7                                             | all caught, by `dailyFails.test.ts` and `checksStopped.test.ts`                               |
 
 ## What went differently from the plan, and why
 
@@ -138,6 +145,7 @@ What it adds to `pnpm quick`, from start to end: over a second is too slow.
 - **`checks.ts` puts its worktree's own `node_modules/.bin` first,** since dalbo may be started with no pnpm, or by another worktree's.
 - **`dalbo runs` shows each run's id whole, and `--commit` takes a full hash.** It has two refusals of its own, `RUN_NOT_FOUND` and `RUNS_UNREADABLE`.
 - **What `dalbo runs` reads is in `runsListed.contract.ts`,** the last part of the contract, split off at 298 lines; nothing in it changed.
+- **The daily's own failures had no test,** from slice-031e on: that a kind that fails fails the day, that the others are run all the same and afresh, and that a report that was lost isn't taken from the run before. They have now, by the real program.
 - **`recorded.ts` went into `running/`, and `runsIn.ts` into `listing/`,** for room.
 
 ## Closeout
