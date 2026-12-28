@@ -4,7 +4,7 @@ import { linted } from "./linted.ts";
 import { held } from "./asked.ts";
 import { lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
 import { nakedIn } from "../../../src/nakedTypes/found.ts";
-import type { Count, Words } from "../../helpers/written.ts";
+import type { Count, Words } from "#tests/helpers/written.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });

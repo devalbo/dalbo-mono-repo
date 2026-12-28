@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { checkResultSchema, shownWords } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { CHECKERS } from "#src/checkers/checkers.ts";
+import { describe, expect, it, vi } from "vitest";
+import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
 import { HEAD, ranOver, smallRepo, type SmallRepo, write } from "#tests/helpers/repos/smallRepo.ts";
 
 /**
@@ -11,13 +11,20 @@ import { HEAD, ranOver, smallRepo, type SmallRepo, write } from "#tests/helpers/
  */
 
 /** Each starts a program. */
-vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS, hookTimeout: PROGRAM_LIMIT_MS });
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const made = new Map<"repo", SmallRepo>();
-const repo = () => made.get("repo") ?? smallRepo();
-beforeAll(() => {
-  made.set("repo", smallRepo());
-});
+/** One small repo for them all, made by whichever asks first. */
+const repo = () => {
+  const one = made.get("repo") ?? smallRepo();
+  made.set("repo", one);
+  return one;
+};
+const checkerOf = (name: "naked-types" | "test-tags"): Checker => {
+  const one = CHECKERS.find(({ checker }) => String(checker) === name);
+  if (one === undefined) throw new Error(`${name} isn't in the list`);
+  return one;
+};
 
 describe("each checker of ours", () => {
   it.concurrent.each(CHECKERS)("$checker prints what it counted with --json", async (checker) => {
@@ -27,9 +34,11 @@ describe("each checker of ours", () => {
     // Assert
     expect(exit, stderr).toMatch(/^[01]$/u);
     const result = checkResultSchema.parse(JSON.parse(stdout));
-    expect(result.checker).toBe(checker.checker);
-    expect(result.passed).toBe(exit === "0");
-    expect(result.readFrom).toStrictEqual({ kind: "commit" });
+    expect(result).toMatchObject({
+      checker: checker.checker,
+      passed: exit === "0",
+      readFrom: { kind: "commit" },
+    });
     expect(result.counts.length).toBeGreaterThan(0);
     const pairs = result.counts.map((count) => JSON.stringify([count.of, count.in]));
     expect(new Set(pairs).size).toBe(pairs.length);
@@ -51,8 +60,7 @@ describe("each checker of ours", () => {
 describe("one checker of ours", () => {
   it("says the commit of the repo it's given, and not of where it's started", async () => {
     // Arrange
-    const [naked] = CHECKERS.filter(({ checker }) => String(checker) === "naked-types");
-    if (naked === undefined) throw new Error("naked-types isn't in the list");
+    const naked = checkerOf("naked-types");
     const from = tempFolder("dalbo-elsewhere-");
     write(join(from, "another-repo"), shownWords(""));
 
@@ -65,8 +73,7 @@ describe("one checker of ours", () => {
 
   it("test-tags reads a package's own features, as it does dalbo's", async () => {
     // Arrange
-    const [tags] = CHECKERS.filter(({ checker }) => String(checker) === "test-tags");
-    if (tags === undefined) throw new Error("test-tags isn't in the list");
+    const tags = checkerOf("test-tags");
 
     // Act
     const { stdout } = await ranOver(repo(), tags, "--json");

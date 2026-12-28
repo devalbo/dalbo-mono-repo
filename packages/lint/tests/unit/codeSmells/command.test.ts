@@ -5,6 +5,7 @@ import type { Argv } from "#src/codeSmells/asked.ts";
 import { codeSmellsRun, USAGE } from "#src/codeSmells/command.ts";
 import { found, printed } from "#tests/helpers/lintOutput.ts";
 import { listOf } from "#tests/helpers/smells.ts";
+import type { Json, Words } from "#tests/helpers/written.ts";
 
 /** code-smells over a repo, git and oxlint stood in (src/codeSmells/command.ts). */
 
@@ -13,18 +14,22 @@ const LET = { of: "let", in: "packages/p/src/a.ts", many: 1, needsApproval: true
 const ONE_LET = printed([found("let", "packages/p/src/a.ts", 1)], 2);
 
 /** A repo of one package and a file at its root, its list `list` where it has one, and what's asked and written of it. */
-const repoWith = (list: unknown, output = ONE_LET, git: "lists" | "can't" = "lists") => {
-  const files = new Map<unknown, unknown>([
+type List = ReturnType<typeof listOf> | ReturnType<typeof later>;
+type Linted = Parameters<Parameters<typeof codeSmellsRun>[1]["lintAt"]>;
+const repoWith = (
+  list: List | Words | null,
+  output = ONE_LET,
+  git: "lists" | "can't" = "lists",
+) => {
+  const files = new Map<Words, Words>([
     ["packages/p/package.json", "{}"],
     ["packages/p/src/a.ts", "let a = 1;\n"],
     ["root.ts", ""],
     ["archive/old.ts", ""],
-    ...(list === null
-      ? []
-      : [[LIST, typeof list === "string" ? list : JSON.stringify(list)] as const]),
   ]);
-  const linted: unknown[] = [];
-  const written: unknown[] = [];
+  if (list !== null) files.set(LIST, typeof list === "string" ? list : JSON.stringify(list));
+  const linted: { readonly root: Linted[0]; readonly paths: Linted[1] }[] = [];
+  const written: Json[] = [];
   const run = (...argv: Argv) =>
     codeSmellsRun(argv, {
       portsAt: () => ({

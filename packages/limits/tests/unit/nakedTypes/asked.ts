@@ -8,7 +8,7 @@ import {
   nakedTypeSchema,
 } from "../../../src/nakedTypes/naked.contract.ts";
 import { nakedListIn } from "../../../src/nakedTypes/list.ts";
-import type { Count, Words } from "../../helpers/written.ts";
+import type { Count, Words } from "#tests/helpers/written.ts";
 
 /** What NAKED-02 to 04 give the check: files, findings and lists, in few words (slice-038). */
 

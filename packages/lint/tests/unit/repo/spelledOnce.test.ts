@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { SPELLED_ONCE_USAGE, spelledOnceRun } from "#src/repo/spelledOnce.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** closed-sets-spelled-once over every package's source (src/repo/spelledOnce.ts). */
 
@@ -9,7 +10,7 @@ const SIDES = 'export type Side = "first" | "second";\n';
 const MARKED = `// distinct set: seats in a room, not sides of a game\n${SIDES}`;
 
 /** A repo whose packages `ids` and `room` have these sources. */
-const repoWith = (ids: unknown, room: unknown) =>
+const repoWith = (ids: Words | null, room: Words) =>
   repoOf({ "packages/ids/src/sides.ts": ids, "packages/room/src/deep/seats.ts": room });
 
 describe("closed-sets-spelled-once", () => {

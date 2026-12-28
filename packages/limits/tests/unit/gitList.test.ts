@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { folderSizesOf, packagesIn } from "../../src/folderSizes/sizes.ts";
 import { gitListSchema, pathsIn } from "../../src/gitList.ts";
 import { LIMITS } from "../../src/limits.ts";
-import type { Words } from "../helpers/written.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** Git's list of files, split (slice-024, Design 10). */
 

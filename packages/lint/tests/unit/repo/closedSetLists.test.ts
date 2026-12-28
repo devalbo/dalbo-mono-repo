@@ -2,6 +2,7 @@
 import { fileTextSchema, repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { closedSetListsIn, repeatedSetsIn } from "#src/repo/closedSetLists.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /**
  * The closed sets a source spells out (a string
@@ -9,14 +10,14 @@ import { closedSetListsIn, repeatedSetsIn } from "#src/repo/closedSetLists.ts";
  * distinct set.
  */
 
-const listsIn = (text: unknown, path: unknown = "a.ts") =>
+const listsIn = (text: Words, path: Words = "a.ts") =>
   closedSetListsIn({ path: repoPathSchema.parse(path), text: fileTextSchema.parse(text) });
 
 /** The members of each list in `text`. */
-const membersIn = (text: unknown) => listsIn(text)?.map(({ members }) => members);
+const membersIn = (text: Words) => listsIn(text)?.map(({ members }) => members);
 
 /** Every list in files `a.ts`, `b.ts` and on, each with its text. */
-const listsAcross = (...texts: readonly unknown[]) =>
+const listsAcross = (...texts: readonly Words[]) =>
   texts.flatMap((text, at) => listsIn(text, `${"abc".charAt(at)}.ts`) ?? []);
 
 describe("the closed sets a source spells out", () => {

@@ -153,7 +153,7 @@ describe("a landing's kind, by a package's own limits", () => {
   ])("is code where %s", (_where, was, is) => {
     // Act
     const { landings } = dailyOver([
-      was === undefined ? START : { ...START, limits: was },
+      { ...START, limits: was },
       { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
     ]);
 

@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { heldFileSchema, lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
 import { nakedIn } from "../../../src/nakedTypes/found.ts";
-import type { FakeFiles } from "../../helpers/fakePorts.ts";
+import type { FakeFiles } from "#tests/helpers/fakePorts.ts";
 
 /** Files given to the real lint, by the check's own config, for NAKED-01 and 04 (slice-038). */
 

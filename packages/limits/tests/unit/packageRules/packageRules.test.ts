@@ -6,8 +6,8 @@ import { packageRulesRun, USAGE } from "../../../src/packageRules/command.ts";
 import type { Ports } from "../../../src/ports.ts";
 import type { Argv } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
-import { rule } from "../../helpers/packageRule.ts";
-import type { Words } from "../../helpers/written.ts";
+import { rule } from "#tests/helpers/packageRule.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** package-rules (slice-031b, case 2): each package.json held to its row, over a repo stood in. */
 

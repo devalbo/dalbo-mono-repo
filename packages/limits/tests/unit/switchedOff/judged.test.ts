@@ -21,7 +21,7 @@ import {
   heldSourceSchema,
   type NeverAllowed,
 } from "../../../src/switchedOff/switchedOff.contract.ts";
-import type { Count, Words } from "../../helpers/written.ts";
+import type { Count, Words } from "#tests/helpers/written.ts";
 
 /** OFF-02 to OFF-04 (slice-040): what's found, against the list. */
 

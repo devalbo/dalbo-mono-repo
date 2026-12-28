@@ -18,8 +18,13 @@ export const filesIn = (folder: Path, held: Held): SourceFiles => {
   return { has: (file) => texts.has(file), read: (file) => texts.get(file) ?? "" };
 };
 
+/** A name a file exports, and the files it comes by. */
+interface Exported {
+  readonly name: Path;
+  readonly files: readonly Path[];
+}
 /** What `file` of `held`, a test's package, exports: each name, in order, with the files of its chain, from that package. */
-export const namesOf = (held: Held, file: Path) =>
+export const namesOf = (held: Held, file: Path): readonly Exported[] =>
   [...namesExportedFrom(join(AT, file), walkOver(filesIn(AT, held)))]
     .map(([name, files]) => ({
       name,

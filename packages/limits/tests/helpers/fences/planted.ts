@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Words } from "../written.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** A row of the fences' table, in rows.ts, and what makes one (slice-031f, FENCE-1). */
 

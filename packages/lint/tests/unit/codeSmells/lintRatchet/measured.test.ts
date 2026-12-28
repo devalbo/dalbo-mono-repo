@@ -129,22 +129,16 @@ describe("optionsIn", () => {
 });
 
 /** The check's config, its one block for the rule read in source alone changed by `block`. */
-const errorsWith = (block: Printed) =>
-  errorsIn(
-    printed(
-      JSON.stringify({
-        rules: { "import/no-cycle": "deny" },
-        overrides: [
-          {
-            files: ["**/*"],
-            excludeFiles: ["packages/*/fixtures/**", ...TESTS],
-            ...z.looseObject({}).parse(JSON.parse(block)),
-          },
-        ],
-      }),
-    ),
-    printed(DAILY),
-  );
+const errorsWith = (block: Printed) => {
+  const changed = z.looseObject({}).parse(JSON.parse(block));
+  const inSource = {
+    files: ["**/*"],
+    excludeFiles: ["packages/*/fixtures/**", ...TESTS],
+    ...changed,
+  };
+  const check = { rules: { "import/no-cycle": "deny" }, overrides: [inSource] };
+  return errorsIn(printed(JSON.stringify(check)), printed(DAILY));
+};
 
 describe("errorsIn", () => {
   it("has each design rule that's an error at the dailies' settings, wherever they read it", () => {

@@ -4,7 +4,7 @@ import {
   lintConfigSchema,
 } from "../../../src/switchedOff/switchedOff.contract.ts";
 import { categoriesHeld, rulesOffIn } from "../../../src/switchedOff/rulesOff.ts";
-import type { Fields, Json, Words } from "../../helpers/written.ts";
+import type { Fields, Json, Words } from "#tests/helpers/written.ts";
 import { wordsOf } from "./asked.ts";
 
 /** OFF-01 and OFF-02 (slice-040): what a config of ours turns off, and the three categories it holds. */

@@ -3,7 +3,7 @@ import { type LintAt, nakedTypesRun, USAGE } from "../../../src/nakedTypes/comma
 import { lintOutputSchema } from "../../../src/nakedTypes/naked.contract.ts";
 import type { FolderPath, RepoPath } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
-import type { Keeps, Words } from "../../helpers/written.ts";
+import type { Keeps, Words } from "#tests/helpers/written.ts";
 import { listText } from "./asked.ts";
 
 /** naked-types over a repo, git, the files and the lint stood in (src/nakedTypes/command.ts; slice-038b). */

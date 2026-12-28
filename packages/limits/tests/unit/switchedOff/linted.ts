@@ -2,8 +2,8 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
-import type { FakeFiles } from "../../helpers/fakePorts.ts";
-import type { Words } from "../../helpers/written.ts";
+import type { FakeFiles } from "#tests/helpers/fakePorts.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /**
  * The real lint for OFF-05 (slice-040), by the words moon gives it and by the repo's own config, in a small repo of its

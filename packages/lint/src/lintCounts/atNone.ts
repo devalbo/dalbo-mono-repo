@@ -8,7 +8,7 @@ export const AT_NONE = rulesNamed({
   eslint: `
     default-param-last func-name-matching func-style id-denylist id-match logical-assignment-operators
     no-extra-label no-implicit-coercion no-label-var no-labels no-multi-assign no-multi-str no-new-func no-return-assign
-    no-script-url no-unreachable-loop no-useless-call object-shorthand operator-assignment prefer-arrow-callback
+    no-script-url no-unreachable-loop no-useless-call no-useless-computed-key object-shorthand operator-assignment prefer-arrow-callback
     prefer-const prefer-exponentiation-operator prefer-numeric-literals prefer-object-has-own
     prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread prefer-template yoda`,
   typescript: `
@@ -35,7 +35,7 @@ export const AT_NONE = rulesNamed({
   unwritable: `
     throw-fails-loudly`,
   import: `
-    default extensions namespace no-absolute-path no-cycle no-empty-named-blocks no-mutable-exports no-named-as-default
+    default extensions namespace no-absolute-path no-anonymous-default-export no-cycle no-empty-named-blocks no-mutable-exports no-named-as-default
     no-named-as-default-member no-named-default no-namespace no-self-import`,
   vitest: `
     consistent-each-for consistent-test-filename max-nested-describe no-alias-methods no-commented-out-tests

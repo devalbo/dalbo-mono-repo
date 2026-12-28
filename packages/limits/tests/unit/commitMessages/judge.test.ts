@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { branchCommitSchema } from "../../../src/commitMessages/commitMessages.contract.ts";
 import { messagesJudged } from "../../../src/commitMessages/judge.ts";
-import type { Words } from "../../helpers/written.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** commit-messages' judging (slice-023g): a message is one line. */
 

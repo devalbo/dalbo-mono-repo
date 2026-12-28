@@ -6,7 +6,7 @@ import {
   lintConfigSchema,
 } from "../../../src/switchedOff/switchedOff.contract.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
-import type { Fields, Words } from "../../helpers/written.ts";
+import type { Fields, Words } from "#tests/helpers/written.ts";
 import { found, judged, NEXT, RULE_OFF } from "./asked.ts";
 
 /** What faults planted in slice-040 got by, at 2a04324b (cl-vk7, who wrote its checks and didn't build it). */

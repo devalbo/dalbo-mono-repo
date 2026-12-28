@@ -1,3 +1,4 @@
+import { freeText } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -35,18 +36,21 @@ const PLUGINS = [
   unwritablePlugin,
 ];
 
-const rulesSchema = z.record(z.string(), z.json());
+const rulesSchema = z.record(freeText("a rule, as oxlint prints it"), z.json());
 const configSchema = z.object({
   rules: rulesSchema,
   overrides: z.array(z.object({ rules: rulesSchema })),
 });
 
+type Plugin = (typeof PLUGINS)[number];
+/** Each rule of a plugin's, by its whole name. */
+const rulesOf = ({ meta, rules }: Plugin) =>
+  Object.keys(rules).map((rule) => `${meta?.name ?? ""}/${rule}`);
+
 describe("the dailies' lint", () => {
   it("has on every rule of bfg's eleven plugins, so one that's added is on its list or fails here", () => {
     // Arrange
-    const every = PLUGINS.flatMap(({ meta, rules }) =>
-      Object.keys(rules).map((rule) => `${meta?.name ?? ""}/${rule}`),
-    );
+    const every = PLUGINS.flatMap((plugin) => rulesOf(plugin));
     const names = new Set(PLUGINS.map(({ meta }) => meta?.name));
 
     // Act

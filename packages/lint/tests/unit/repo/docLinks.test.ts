@@ -3,18 +3,24 @@ import { describe, expect, it } from "vitest";
 import { DOC_LINKS_USAGE, docLinksRun, linksPrintedSchema } from "#src/repo/docLinks.ts";
 import type { Argv } from "#src/repo/syntaxCheck.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
+import type { Files, Words } from "#tests/helpers/written.ts";
 
 /** Which docs the link check reads, how it asks linkinator, and what it makes of the answer (src/repo/docLinks.ts). */
 
 const DOCS = { "README.md": "", "docs/plan.md": "" };
 /** Each doc as linkinator tells it, with no parent; and a link that's there. */
-const READ = [
-  { url: "README.md", status: "200", state: "OK" },
-  { url: "docs/plan.md", status: "200", state: "OK" },
-];
+const README = { url: "README.md", status: "200", state: "OK" };
+const READ = [README, { url: "docs/plan.md", status: "200", state: "OK" }];
 const THERE = { url: "docs/plan.md", status: "200", state: "OK", parent: "README.md" };
-const odd = (url: unknown) => ({ ...THERE, url });
-const broken = (url: unknown, status?: unknown) => ({
+/** A link as linkinator prints it; a doc itself has no parent. */
+interface Link {
+  readonly url: Words;
+  readonly status: Words | undefined;
+  readonly state: Words;
+  readonly parent?: Words;
+}
+const odd = (url: Words): Link => ({ ...THERE, url });
+const broken = (url: Words, status?: Words): Link => ({
   url,
   status,
   state: "BROKEN",
@@ -22,13 +28,16 @@ const broken = (url: unknown, status?: unknown) => ({
 });
 
 /** The check over `files`, linkinator printing `links`, or words of its own; and what it was asked. */
-const run = (links: unknown, files: unknown = DOCS, argv: Argv = []) => {
-  const asked: unknown[] = [];
+type Asked = Parameters<Parameters<typeof docLinksRun>[1]["linksAt"]>;
+const run = (links: Words | readonly Link[], files: Files = DOCS, argv: Argv = []) => {
+  const asked: { readonly root: Asked[0]; readonly words: Asked[1] }[] = [];
   const report = docLinksRun(argv, {
     portsAt: repoOf(files),
     linksAt: (root, words) => {
       asked.push({ root, words });
-      return linksPrintedSchema.parse(Array.isArray(links) ? JSON.stringify({ links }) : links);
+      return linksPrintedSchema.parse(
+        typeof links === "string" ? links : JSON.stringify({ links }),
+      );
     },
   });
   return { report, asked };
@@ -118,8 +127,7 @@ describe("doc-links, judging", () => {
 describe("doc-links, a doc not got", () => {
   it("names a doc that linkinator itself couldn't get", () => {
     // Arrange
-    const [first] = READ;
-    const links = [first, { url: "docs/plan.md", status: "404", state: "BROKEN" }, THERE];
+    const links = [README, { url: "docs/plan.md", status: "404", state: "BROKEN" }, THERE];
 
     // Act
     const { report } = run(links);
@@ -135,7 +143,7 @@ describe("doc-links, a doc not got", () => {
 describe("doc-links, refusing to judge", () => {
   it.each([
     ["no links were read, as by a skip that covers them", READ, "2 of 2 docs, and 0 links"],
-    ["a doc wasn't read", [READ[0], THERE], "1 of 2 docs, and 1 links"],
+    ["a doc wasn't read", [README, THERE], "1 of 2 docs, and 1 links"],
   ])("fails where %s", (_where, links, said) => {
     // Act
     const { report } = run(links);

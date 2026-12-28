@@ -5,7 +5,7 @@ import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { branchCommitSchema } from "../../../src/commitMessages/commitMessages.contract.ts";
 import { messagesJudged } from "../../../src/commitMessages/judge.ts";
-import type { Words } from "../../helpers/written.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });

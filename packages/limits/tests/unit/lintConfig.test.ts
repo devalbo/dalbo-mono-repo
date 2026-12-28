@@ -5,7 +5,7 @@ import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
 import { limitRules } from "../../src/lint/limitRules.ts";
 import { limitsWith, overridesOf } from "../../src/limits.ts";
-import type { Words } from "../helpers/written.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /**
  * The repo's oxlint.config.ts read back (slice-017, Done when 2): each package's file and function

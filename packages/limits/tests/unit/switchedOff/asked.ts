@@ -1,5 +1,5 @@
 import type { CheckExit, Inferred } from "dalbo-brands";
-import type { Count, Fields, Words } from "../../helpers/written.ts";
+import type { Count, Fields, Words } from "#tests/helpers/written.ts";
 import {
   heldSourceSchema,
   type ListableSwitchOff,

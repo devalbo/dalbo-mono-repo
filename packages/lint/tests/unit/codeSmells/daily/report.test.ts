@@ -8,11 +8,15 @@ import {
 } from "#src/codeSmells/daily/command.ts";
 import { commitAt, dailyOver, reportOver } from "#tests/helpers/history.ts";
 import { listOf } from "#tests/helpers/smells.ts";
+import type { Count } from "#tests/helpers/written.ts";
 
 /** What the dailies' part says (src/codeSmells/daily/; bfg's slice-424's criteria 1, 2, 6 and 7). */
 
 const START = { list: listOf(["any", 2], ["let", 1500]) };
 const RULE = "packages/lint/src/codeSmells/rules/typeSmells.ts";
+
+/** So many of the smell at `index`, in the package at `at`: the first is held by both alike. */
+const mostOf = (index: Count, at: Count) => (index === 0 ? 7 : index + at);
 
 describe("where the smells stand", () => {
   it("gives today's rows and their total", () => {
@@ -31,7 +35,7 @@ describe("where the smells stand", () => {
         package: folder,
         part: "src",
         smell,
-        most: index === 0 ? 7 : index + at,
+        most: mostOf(index, at),
       })),
     );
 

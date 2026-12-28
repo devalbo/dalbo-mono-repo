@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sizesReport } from "../../../src/folderSizes/check.ts";
 import type { Entries } from "../../../src/folderSizes/sizes.ts";
 import { repoPathSchema } from "../../../src/report.ts";
-import type { Words } from "../../helpers/written.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** folder-sizes' ratchet against its list (src/folderSizes/check.ts; slice-017, Design 3). */
 
