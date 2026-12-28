@@ -1,4 +1,10 @@
-import { branchNameSchema, type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
+import {
+  branchNameSchema,
+  type FilePath,
+  filePathSchema,
+  fileTextSchema,
+  purposeSchema,
+} from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { ErrorCode } from "#src/commands/result.ts";
 import type { Word } from "#tests/helpers/git/startGit/repo.ts";
@@ -23,19 +29,20 @@ import { asked, id, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { planTitleSchema } from "#src/commands/planFile.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
-import { purposeSchema } from "dalbo-facts";
 
 const TITLE = planTitleSchema.parse("Plan the start of things");
 const TOP = path("/repo");
 const more = new Map([[path("more.md"), fileTextSchema.parse("more")]]);
 const inFolder = (name: Word): FilePath => filePathSchema.parse(`${FOLDER}/${name}`);
 
-const marked = (at: World, mark: Word = MARK) => checkedOut(at, FOLDER, "--lock", "--reason", mark);
+const markedAs = (at: World, mark: Word) => checkedOut(at, FOLDER, "--lock", "--reason", mark);
+const marked = (at: World) => markedAs(at, MARK);
 /** The plan's file as this start would commit it. */
 const planOf = async () => {
   const whole = await world();
   await byIn(whole);
-  return new Map([[PLAN_PATH, fileTextSchema.parse(whole.files.get(inFolder(PLAN_PATH)))]]);
+  const text = whole.files.get(inFolder(PLAN_PATH));
+  return new Map([[PLAN_PATH, fileTextSchema.parse(text)]]);
 };
 /** Each thing of another's, the refusal it gets, and how it's put there. */
 const MAIN = branchNameSchema.parse("main");
@@ -45,7 +52,7 @@ const ANOTHERS: readonly (readonly [
   (at: World) => Promise<ProcessOutput | void> | void,
 ])[] = [
   ["a clean folder with no mark", "FOLDER_TAKEN", (at) => checkedOut(at, FOLDER)],
-  ["another start's folder", "FOLDER_TAKEN", (at) => marked(at, "dalbo slice start slice-002")],
+  ["another start's folder", "FOLDER_TAKEN", (at) => markedAs(at, "dalbo slice start slice-002")],
   [
     "its folder, a file more in it",
     "FOLDER_TAKEN",
@@ -124,6 +131,14 @@ const ANOTHERS: readonly (readonly [
   ],
 ];
 
+/** The main checkout put on this start's own branch. */
+const mainOnItsBranch = ({ git }: World) => {
+  const main = git.checkouts.get(TOP);
+  if (main === undefined) throw new Error("the world has its main checkout");
+  git.branches.set(BRANCH, main.head);
+  git.checkouts.set(TOP, { ...main, branch: BRANCH });
+};
+
 describe("a start by --in, with something of another's in its way", () => {
   it.each(ANOTHERS)("refuses %s, as %s, and changes nothing", async (_what, code, before) => {
     // Arrange
@@ -142,11 +157,7 @@ describe("a start by --in, with something of another's in its way", () => {
   it("never takes the main checkout, on this start's own branch too", async () => {
     // Arrange
     const [clean, own] = [await world(), await world()];
-    const main = own.git.checkouts.get(TOP);
-    if (main !== undefined) {
-      own.git.branches.set(BRANCH, main.head);
-      own.git.checkouts.set(TOP, { ...main, branch: BRANCH });
-    }
+    mainOnItsBranch(own);
 
     // Act
     const results = [

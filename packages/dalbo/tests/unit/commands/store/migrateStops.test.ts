@@ -12,8 +12,19 @@ import { migrating, oldRows, rebuildFake, reviewed } from "../../../helpers/rebu
 
 const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 
-const partwayWords = (hash: string) =>
+type Hash = Awaited<ReturnType<typeof reviewed>>;
+
+const partwayWords = (hash: Hash) =>
   `dalbo: STORE_PARTWAY: the migration of sqlite in ${FOLDER} stopped partway; nothing is lost\n  finish it: DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed ${hash}`;
+
+/** Runs that don't finish it: for the store with no review, and for the other with its hash. */
+const unfinishing = (
+  hash: Hash,
+): readonly (readonly ["sqlite" | "evolu" | null, readonly Hash[]])[] => [
+  [null, []],
+  ["sqlite", []],
+  ["evolu", ["--reviewed", hash]],
+];
 
 /** A second run of sqlite, stopped at `stop`: the fake, and the hash reviewed. */
 const stoppedAt = async (stop: Stop) => {
@@ -24,37 +35,54 @@ const stoppedAt = async (stop: Stop) => {
 };
 
 describe("G11: a second run stopped partway, then finished", () => {
-  it.each<[Stop, readonly string[]]>([
+  it.each<[Stop, readonly ("aside sqlite" | "in sqlite")[]]>([
     ["aside", []],
     ["in", ["aside sqlite"]],
     ["config", ["aside sqlite", "in sqlite"]],
   ])(
     "stopped at %s: every command refused STORE_PARTWAY, then the next run finishes",
     async (stop, moved) => {
+      // Arrange
       const { fake, hash } = await stoppedAt(stop);
-      expect(fake.layout.rebuild.moved).toEqual(moved);
-      expect(fake.layout.rebuild.made?.steps.moving?.store).toBe("sqlite");
+      const { rebuild } = fake.layout;
+
+      // Assert
+      expect([rebuild.moved, rebuild.made?.steps.moving?.store]).toStrictEqual([moved, "sqlite"]);
+
+      // Act, Assert
       for (const words of [["slices"], ["init"], ["facts", "copy"]]) {
         const done = await cli(fake, ...words);
         expect([done.code, done.printed.join("\n")]).toEqual([2, partwayWords(hash)]);
       }
-      for (const [store, more] of [
-        [null, []],
-        ["sqlite", []],
-        ["evolu", ["--reviewed", hash]],
-      ] as const) {
+      for (const [store, more] of unfinishing(hash)) {
         expect((await migrating(fake, store, ...more)).words).toBe(partwayWords(hash));
       }
+
+      // Act
       const finished = await migrating(fake, "sqlite", "--reviewed", hash);
+
+      // Assert
       expect(finished.words).toMatch(/^dalbo: rebuilt sqlite from the review made at /u);
-      expect(fake.layout.rebuild.moved).toEqual(["aside sqlite", "in sqlite"]);
-      expect(fake.layout.rebuild.made?.steps).toMatchObject({ moving: null });
-      expect((await cli(fake, "slices")).printed.join("\n")).toMatch(/STORE_OLDER/u);
+      expect([rebuild.moved, rebuild.made?.steps.moving]).toStrictEqual([
+        ["aside sqlite", "in sqlite"],
+        null,
+      ]);
+
+      // Act
+      const after = await cli(fake, "slices");
+
+      // Assert
+      expect(after.printed.join("\n")).toMatch(/STORE_OLDER/u);
     },
   );
+});
 
+describe("G11: a finishing run refused", () => {
   it("refuses the finishing run a hash not the review's, as any second run", async () => {
+    // Arrange
     const { fake } = await stoppedAt("in");
+
+    // Act, Assert
     expect((await migrating(fake, "sqlite", "--reviewed", "0123456789ab")).words).toMatch(
       /^dalbo: MIGRATE_NOT_REVIEWED: /u,
     );

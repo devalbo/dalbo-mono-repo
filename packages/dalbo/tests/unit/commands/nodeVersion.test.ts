@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { nodeFits } from "../../../src/commands/nodeVersion.ts";
+import type { z } from "zod";
+import { nodeFits, type nodeVersionSchema } from "../../../src/commands/nodeVersion.ts";
+import type { fileTextSchema } from "dalbo-facts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { IN_REPO } from "../../helpers/sliceCommands.ts";
@@ -7,30 +9,54 @@ import { plainResult } from "../../helpers/plainError.ts";
 
 /** dalbo on a Node older than the repo's `.nvmrc` asks for (slice-002a1's plan, Design 6). */
 
+type Node = z.input<typeof nodeVersionSchema>;
+type Nvmrc = z.input<typeof fileTextSchema> | null;
+
 /** The fake workspace, on `node`, its `.nvmrc` saying `nvmrc` (none when null). */
-const on = (node: string, nvmrc: string | null) =>
+const on = (node: Node, nvmrc: Nvmrc) =>
   fakeContext({
     node,
     files: { ...workspaceFiles(), ...(nvmrc === null ? {} : { "/repo/.nvmrc": nvmrc }) },
   });
 
-const fits = async (node: string, nvmrc: string | null) =>
+const fits = async (node: Node, nvmrc: Nvmrc) =>
   (await nodeFits(on(node, nvmrc).ctx, IN_REPO)).success;
+
+/** A Node, and the `.nvmrc` it's held to. */
+type Pair = readonly [Node, Nvmrc];
+const TOO_OLD: readonly Pair[] = [
+  ["26.14.0", "26.15.1\n"],
+  ["26.15.0", "v26.15.1"],
+  ["26.14.9", "26.15"],
+];
+const NEW_ENOUGH: readonly Pair[] = [
+  ["26.15.1", "26.15.1"],
+  ["26.15.2", "26.15.1"],
+  ["26.16.0", "26.15.1"],
+  ["27.0.0", "26.15.1"],
+  ["26.15.0", "26.15"],
+  ["26.15.1-nightly20261220", "26.15.1"],
+];
 
 describe("node version", () => {
   it("lets a Node as new as .nvmrc asks run, or newer, in each way .nvmrc writes it", async () => {
+    // Act, Assert
     expect(await fits("26.14.0", "26\n")).toBe(true);
     expect(await fits("27.0.0", "v26")).toBe(true);
     expect(await fits("26.14.0", "26.1.0")).toBe(true);
   });
 
   it("lets anything run outside a repo, without .nvmrc, or with one that isn't a number", async () => {
+    // Act, Assert
     expect((await nodeFits(fakeContext({ node: "20.0.0" }).ctx, IN_REPO)).success).toBe(true);
     expect(await fits("20.0.0", null)).toBe(true);
     expect(await fits("20.0.0", "lts/*")).toBe(true);
   });
+});
 
+describe("node version, an older one", () => {
   it("refuses an older Node, naming both, and saying nvm use", async () => {
+    // Act, Assert
     expect(plainResult(await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO))).toEqual({
       success: false,
       error: {
@@ -42,7 +68,10 @@ describe("node version", () => {
   });
 
   it("is checked before a command runs, so nothing is opened; help still prints", async () => {
+    // Arrange
     const old = on("24.12.0", "26\n");
+
+    // Act, Assert
     expect(await cli(old, "slices")).toEqual({
       code: 2,
       printed: [
@@ -56,18 +85,18 @@ describe("node version", () => {
 
 describe('node version, compared whole (slice-029, Design 4; devalbo: "compare whole")', () => {
   it("compares the whole version .nvmrc pins, a part at a time (slice-029, Design 4)", async () => {
-    expect(await fits("26.14.0", "26.15.1\n")).toBe(false);
-    expect(await fits("26.15.0", "v26.15.1")).toBe(false);
-    expect(await fits("26.15.1", "26.15.1")).toBe(true);
-    expect(await fits("26.15.2", "26.15.1")).toBe(true);
-    expect(await fits("26.16.0", "26.15.1")).toBe(true);
-    expect(await fits("27.0.0", "26.15.1")).toBe(true);
-    expect(await fits("26.14.9", "26.15")).toBe(false);
-    expect(await fits("26.15.0", "26.15")).toBe(true);
-    expect(await fits("26.15.1-nightly20261220", "26.15.1")).toBe(true);
+    // Arrange
+    const pairs = [...TOO_OLD, ...NEW_ENOUGH];
+
+    // Act
+    const fit = await Promise.all(pairs.map(([node, nvmrc]) => fits(node, nvmrc)));
+
+    // Assert
+    expect(pairs.filter((_pair, at) => fit[at] === true)).toStrictEqual(NEW_ENOUGH);
   });
 
   it("refuses a Node below the pinned release, naming both, and saying nvm use", async () => {
+    // Act, Assert
     expect(plainResult(await nodeFits(on("26.14.0", "v26.15.1\n").ctx, IN_REPO))).toEqual({
       success: false,
       error: {

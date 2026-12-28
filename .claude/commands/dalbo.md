@@ -31,7 +31,7 @@ clanker handles it?").
    2026-12-11, of cl-rp1's P22: "we should write commands based on clanker identities involved
    (though, for now, the git commits are labeled as mine)"). **Or cl-albo1 runs it, asked in words by a message, once
    devalbo has seen its plan and said go: the guide's `processes/messages.md`, "Something to be run"** (devalbo,
-   2026-12-23: "after i take a look at your plan for running them"). **A landing's, the candidate, its check, the land, the state
+   2026-12-23: "after i take a look at your plan for running them"). **A build's start, and a landing's, the candidate, its check, the land, the state
    and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
    2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
    run them once i say go"); anything else, cl-albo1. Each signs what it runs as itself, `--asked-by devalbo --because
