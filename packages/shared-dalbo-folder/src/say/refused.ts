@@ -59,6 +59,6 @@ export const overTheMostLine = (
       ? `${PERCENT_PER_SUITE_UNSET}% of this computer's ${inAll}, as maxWorkersPerSuite isn't set in ${file}`
       : `maxWorkersPerSuite in ${file}`;
   return shownWords(
-    `${name}:${tests} was told to have ${least} workers, and one suite may have ${most}: ${why}. To let it, make that file ${settingsWith(settings, least)}`,
+    `${name}:${tests} was told to have ${least} workers, and one suite may have ${most}: ${why}. To let it, make that file ${settingsWith(settings, least)}, and keep in it whatever was passed over`,
   );
 };

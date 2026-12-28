@@ -58,6 +58,8 @@ piece it does with Vitest's own `annotate`: `it("…", async ({ annotate }) => {
 - **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the share of the
   cores that all suites may have, 95 with no file; and the most, if it's given. `maxWorkersPerSuite`, the most one suite may have, 70% of
   the workers unless it's set. One that waits asks for that many, for half of what it wants after 3 minutes, and for its least at the end.
+  A number typed that's over it is refused, with the file to write for it. That has the settings this dalbo knows: any it passed over,
+  as a newer dalbo's, was said as it was read, and is yours to keep.
 - **The workspace's,** `check-workers.json` at the root: `longFromSeconds` and `leastForLong`, and `maxWorkersAllowed`, if it's given, the
   most all this repo's worktrees hold at once. It's in no task's inputs, on purpose: workers change how long a suite takes, not
   what it shows.

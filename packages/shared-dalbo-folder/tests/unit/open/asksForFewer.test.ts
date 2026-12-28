@@ -20,12 +20,13 @@ type Where = "in memory" | "in SQLite";
 const withItsRecord = (where: Where) => {
   const machine = aComputer();
   another(machine, 9, { least: 9 });
-  if (where === "in memory") return { machine, own: {} };
+  if (where === "in memory") return { machine, own: processOn(machine, ME) };
   const places = aHome();
   for (const { run, suites } of machine.record.running()) {
     for (const row of suites) change(places, { run, ...row, ended: [] });
   }
-  return { machine, own: { record: opened(places).record } };
+  const { record, lastChange } = opened(places);
+  return { machine, own: { ...processOn(machine, ME), record, lastChange } };
 };
 
 describe("a suite on a computer nobody else uses", () => {
@@ -56,6 +57,20 @@ describe("a suite whose least is more than one may have", () => {
   });
 });
 
+describe("a long suite that could never start", () => {
+  it("is said to need its least, which it could have started with, and not what it asks for now", () => {
+    // Arrange
+    const machine = aComputer();
+    another(machine, 13, { watching: 1 });
+
+    // Act
+    const starting = () => suiteStarted(processOn(machine, ME), LONG);
+
+    // Assert
+    expect(starting).toThrow("dalbo:unit needs 4 workers and could have 0 at the most");
+  });
+});
+
 describe("a long suite with 4 workers free for as long as it waits", () => {
   it.each<readonly [Where]>([["in memory"], ["in SQLite"]])(
     "says in its row 9, then 7, then 4, which it starts with: %s",
@@ -76,17 +91,20 @@ describe("a long suite with 4 workers free for as long as it waits", () => {
     },
   );
 
-  it("is no change of the record's number as it comes to need fewer", () => {
-    // Arrange
-    const { machine } = withItsRecord("in memory");
-    const before = machine.record.change();
+  it.each<readonly [Where]>([["in memory"], ["in SQLite"]])(
+    "is no change of the record's number as it comes to need fewer: %s",
+    (where) => {
+      // Arrange
+      const { machine, own } = withItsRecord(where);
+      const before = own.lastChange().number;
 
-    // Act
-    longOneWaits(machine, {});
+      // Act
+      longOneWaits(machine, own);
 
-    // Assert
-    expect(machine.record.change() - before).toBe(3);
-  });
+      // Assert
+      expect(own.lastChange().number - before).toBe(3);
+    },
+  );
 });
 
 describe("a long suite that comes to need fewer", () => {
@@ -140,12 +158,26 @@ describe("a number typed that's more than one suite may have", () => {
 
     // Assert
     expect(starting).toThrow(
-      `dalbo:unit was told to have 13 workers, and one suite may have ${most}: ${why}. To let it, make that file { "pool": { "coresPercent": ${settings.pool.coresPercent}, "maxWorkersPerSuite": 13 } }`,
+      `dalbo:unit was told to have 13 workers, and one suite may have ${most}: ${why}. To let it, make that file { "pool": { "coresPercent": ${settings.pool.coresPercent}, "maxWorkersPerSuite": 13 } }, and keep in it whatever was passed over`,
     );
     expect(machine.record.running()).toStrictEqual([]);
     expect([...machine.record.suites.values()].map(({ ended }) => ended)).toStrictEqual([
       "refused",
     ]);
+  });
+
+  it("is told to write every setting there was, and that one", () => {
+    // Arrange
+    const machine = machineInMemory(14, { pool: { coresPercent: 94, maxCoresAllowed: 13 } });
+
+    // Act
+    const starting = () =>
+      suiteStarted(processOn(machine, ME), asking({ typed: 1, most: 13, least: 13 }));
+
+    // Assert
+    expect(starting).toThrow(
+      'make that file { "pool": { "coresPercent": 94, "maxCoresAllowed": 13, "maxWorkersPerSuite": 13 } }',
+    );
   });
 
   it("is had once the settings are what it said", () => {
