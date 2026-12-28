@@ -91,7 +91,7 @@ None expected to change.
 
 | Step                                       | Commit     | Verified by         | Came back                                                                                |
 | ------------------------------------------ | ---------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| 1, 2 and 3                                 | `b0895021` | cl-vk7, its builder | knip found nothing left to clear but what slice-033c was to bring                        |
+| 1, 2 and 3                                 | `b0895021` | cl-vk7, its builder | no result was kept for this commit by itself; the last row's is of all three steps       |
 | slices 055c, 057a, 023k and 033c merged in | `ac0d71d2` | cl-vk7, its builder | six conflicts settled; the lists taken from `main` and lowered again                     |
 | what slice-033c brought, cleared           | `bd656c17` | cl-vk7, its builder | knip found nothing; `pnpm check` passed, exit 0, 22 m 45 s, waits for workers among them |
 
