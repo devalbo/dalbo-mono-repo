@@ -44,16 +44,21 @@ const aRepo = (random: Random) =>
     : { id: of(random, HEX, 12), name: of(random, PLAIN, 1 + random.below(20)) };
 
 /** An entry as generated: loose, so a check can break any field of it. */
+const looseEntrySchema = z.looseObject({
+  id: madeSchema,
+  type: madeSchema,
+  config: z.looseObject({ stores: z.array(madeSchema).optional() }),
+});
 const looseConfigSchema = z.strictObject({
   format: z.literal(1),
   repo: z.strictObject({ id: madeSchema, name: madeSchema }).nullable(),
-  stores: z.array(z.looseObject({ type: madeSchema })),
+  stores: z.array(looseEntrySchema),
   relay: z.strictObject({ folder: madeSchema }),
 });
 type Config = z.infer<typeof looseConfigSchema>;
 
 /** `items` in an order of `random`'s. */
-const shuffled = <T>(random: Random, items: readonly T[]): T[] => {
+const shuffled = <T>(random: Random, items: readonly T[]): readonly T[] => {
   const left = [...items];
   const out: T[] = [];
   while (left.length > 0) out.push(...left.splice(random.below(left.length), 1));
@@ -116,7 +121,7 @@ const aConfig = (random: Random): Config => {
 };
 
 /** Each a way to break a config that leaves its repo's id readable: the field it breaks, and how. */
-const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
+const BREAKS: readonly ((config: Config, random: Random) => boolean | undefined)[] = [
   (config) => Reflect.deleteProperty(config, "relay"),
   (config) => Reflect.set(config, "extra", true),
   (config) => Reflect.set(config.stores[0] ?? {}, "id", "Ab"),
@@ -136,7 +141,7 @@ const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
       hash: of(random, HEX, 64),
     }),
   (config) => {
-    const first = config.stores[0];
+    const [first] = config.stores;
     if (first !== undefined) config.stores.push(structuredClone(first));
   },
   (config) => {
@@ -144,7 +149,7 @@ const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
   },
   (config) => {
     config.stores = config.stores.filter((entry) => entry.type !== "parity");
-    const only = config.stores[0];
+    const [only] = config.stores;
     if (config.stores.length === 1 && only !== undefined) config.stores.push(only);
   },
   (config) => Reflect.set(config, "relay", { folder: "elsewhere" }),
@@ -157,51 +162,71 @@ const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
       },
     ),
   (config) => {
-    const parity = config.stores.find((entry) => entry.type === "parity");
-    const named: unknown = parity?.["config"];
-    if (typeof named === "object" && named !== null) {
-      const ids: unknown = Reflect.get(named, "stores");
-      if (Array.isArray(ids)) Reflect.set(named, "stores", ids.slice(1));
-    } else
-      config.stores.push({
-        ...structuredClone(config.stores[0] ?? { type: made("") }),
-        id: "another",
-      });
+    const listing = config.stores.find((entry) => entry.config.stores !== undefined);
+    const [first] = config.stores;
+    if (listing !== undefined) listing.config.stores = listing.config.stores?.slice(1);
+    else if (first !== undefined) {
+      config.stores.push({ ...structuredClone(first), id: made("another") });
+    }
   },
 ];
 
 /** dalbo's words: `<field>: <what's wrong>`, never zod's own text. */
-const DALBO_LINE = /^(the file|[a-z][\w]*(\[\d+\]|\.[a-z]\w*)*): \S/u;
+const DALBO_LINE = /^(?:the file|[a-z][\w]*(?:\[\d+\]|\.[a-z]\w*)*): \S/u;
 const ZODS_WORDS = /Invalid input|Expected|Received|invalid_type|too_small/u;
+
+interface OfARepo<Id> {
+  readonly repo: Readonly<Record<"id", Id>> | null;
+}
+const repoIdOf = <Id>({ repo }: OfARepo<Id>) => repo?.id ?? null;
+/** What a config is refused with; one that's taken fails. */
+const refusalOf = (config: Config) => {
+  const text = JSON.stringify(config, null, 2);
+  const read = readConfig(text);
+  if (read.is !== "invalid") throw new Error(`it's ${read.is}, not invalid: ${text}`);
+  return read;
+};
+/** A config of three stores, and its parity entry, which names them all. */
+const aTrio = (random: Random) => {
+  for (;;) {
+    const config = aConfig(random);
+    const parity = config.stores.find((entry) => entry.type === "parity");
+    const ids = parity?.config.stores ?? [];
+    if (parity !== undefined && ids.length === 3) return { config, parity, ids };
+  }
+};
 
 describe("P1, a config read back as written (property)", () => {
   it("reads every generated config back equal", () => {
+    // Act, Assert
     generated(300, (random) => {
       const config = aConfig(random);
       const read = readConfig(`${JSON.stringify(config, null, 2)}\n`);
-      expect(read).toEqual({ is: "read", config, repoId: config.repo?.id ?? null });
+      expect(read).toEqual({ is: "read", config, repoId: repoIdOf(config) });
     });
   });
 
   it("reads back equal each config written as init writes it, to a file", async () => {
+    // Arrange
     const folder = storeFolderSchema.parse(tempFolder("dalbo-p1-"));
+
+    // Act, Assert
     await generatedAsync(60, async (random) => {
       const config = storeConfigSchema.parse(aConfig(random));
       await writeConfig(folder, config);
       const read = readConfig(await readFile(join(folder, STORE_FILES.config), "utf8"));
-      expect(read).toEqual({ is: "read", config, repoId: config.repo?.id ?? null });
+      expect(read).toEqual({ is: "read", config, repoId: repoIdOf(config) });
     });
   });
 
   it("refuses each with one field broken, in dalbo's words, its repo still said", () => {
+    // Act, Assert
     generated(300, (random) => {
       const config = aConfig(random);
-      const repoId = config.repo?.id ?? null;
+      const repoId = repoIdOf(config);
       const breakIt = BREAKS[random.below(BREAKS.length)];
       breakIt?.(config, random);
-      const read = readConfig(JSON.stringify(config, null, 2));
-      expect(read.is).toBe("invalid");
-      if (read.is !== "invalid") return;
+      const read = refusalOf(config);
       expect(read.repoId).toBe(repoId);
       expect(read.lines.length).toBeGreaterThan(0);
       for (const line of read.lines) {
@@ -214,20 +239,12 @@ describe("P1, a config read back as written (property)", () => {
 
 describe("P1, the trio's parity entry (slice-003a3, property)", () => {
   it("refuses a parity entry that leaves a store out, naming it (slice-003a3, Design 6)", () => {
+    // Act, Assert
     generated(300, (random) => {
-      const config = aConfig(random);
-      const parity = config.stores.find((entry) => entry.type === "parity");
-      const named: unknown = parity?.["config"];
-      if (typeof named !== "object" || named === null) return;
-      const listed: unknown = Reflect.get(named, "stores");
-      const ids: readonly unknown[] = Array.isArray(listed) ? listed : [];
-      if (ids.length < 3) return;
-      const out: unknown = ids[0];
-      Reflect.set(named, "stores", ids.slice(1));
-      const read = readConfig(JSON.stringify(config, null, 2));
-      expect(read.is).toBe("invalid");
-      if (read.is !== "invalid") return;
-      expect(read.lines).toContain(
+      const { config, parity, ids } = aTrio(random);
+      const [out, ...listed] = ids;
+      parity.config.stores = listed;
+      expect(refusalOf(config).lines).toContain(
         `stores: the parity entry names every store there is: not ${String(out)}`,
       );
     });

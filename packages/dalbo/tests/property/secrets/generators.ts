@@ -12,7 +12,7 @@ import { type PlainText, plainTextSchema, type SecretKind } from "#src/secrets/s
  */
 
 /** What a generator made: the text, and the part of it that must never be kept, or null for a near-miss. */
-export interface Made {
+interface Made {
   readonly text: PlainText;
   readonly secret: PlainText | null;
   /** Which shape and side of its threshold made it, for a failure's words. */
@@ -35,12 +35,12 @@ const DIGITS = "0123456789";
 const ALNUM = `${UPPER}${LOWER}${DIGITS}`;
 
 /** `length` characters of `charset`, picked by `random`. */
-export const charsOf = (random: Random, charset: Text, length: Length): PlainText =>
+const charsOf = (random: Random, charset: Text, length: Length): PlainText =>
   plainTextSchema.parse(
     Array.from({ length }, () => charset[random.below(charset.length)] ?? "").join(""),
   );
 
-export const pick = <T>(random: Random, from: readonly T[]): T => {
+const pick = <T>(random: Random, from: readonly T[]): T => {
   const chosen = from[random.below(from.length)];
   if (chosen === undefined) throw new Error("pick from none");
   return chosen;
@@ -145,7 +145,9 @@ const key = (random: Random): Made => {
 };
 
 /** The names a named secret goes by: a word, part of a longer name, or a password glued at its end (A6). */
-const NAMES = [
+type Spaced = "password" | "passwd" | "passphrase";
+type SecretName = Spaced | "secret" | "token" | "api_key" | "api-key" | "apikey";
+const NAMES: readonly SecretName[] = [
   "password",
   "passwd",
   "passphrase",
@@ -155,7 +157,7 @@ const NAMES = [
   "api-key",
   "apikey",
 ];
-const SPACED = new Set(["password", "passwd", "passphrase"]);
+const SPACED = new Set<SecretName>(["password", "passwd", "passphrase"]);
 
 /** A named secret: its name, `=` or `:`, and a value bare or quoted, with a space only where its name allows. */
 const named = (random: Random): Made => {
@@ -173,7 +175,7 @@ const named = (random: Random): Made => {
 };
 
 /** Every kind's generator, by its word in slice-012a's table. */
-export const KINDS: Readonly<Record<SecretKind, (random: Random) => Made>> = {
+const KINDS: Readonly<Record<SecretKind, (random: Random) => Made>> = {
   "a relay address": relay,
   "a login": login,
   "a private key": key,
@@ -182,7 +184,7 @@ export const KINDS: Readonly<Record<SecretKind, (random: Random) => Made>> = {
 };
 
 /** Ordinary words around a secret: none a secret's name, none a shape's start. */
-export const WORDS = [
+const WORDS = [
   "the",
   "build",
   "ran",
@@ -197,10 +199,12 @@ export const WORDS = [
 ];
 
 /** Near-misses: what looks like a secret's neighbourhood and isn't one, each to come through unchanged. */
-export const NEAR_MISSES: readonly ((random: Random) => Text)[] = [
+const NEAR_MISSES: readonly ((random: Random) => Text)[] = [
   (random) => `the ${pick(random, ["password", "token", "secret"])} is ${pick(random, WORDS)}`,
   (random) => `token: ${charsOf(random, ALNUM, 6)}`,
   (random) => `https://${pick(random, ["github.com", "example.com"])}/o/r`,
   () => ["git", "github.com:o/r"].join("@"),
   (random) => `${charsOf(random, LOWER, 5)}@example.com`,
 ];
+
+export { charsOf, KINDS, type Made, NEAR_MISSES, pick, WORDS };

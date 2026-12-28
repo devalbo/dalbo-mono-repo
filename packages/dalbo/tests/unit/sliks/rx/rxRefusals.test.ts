@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Word, Words } from "#tests/unit/sliks/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
@@ -7,7 +8,7 @@ import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
  * `DALBO_CLANKER`, another's name; each exit 2, nothing marked.
  */
 
-const REFUSED: readonly (readonly [string, string | undefined, readonly string[], string])[] = [
+const REFUSED: readonly (readonly [Word, Word | undefined, Words, Word])[] = [
   [
     "neither an agent nor --self",
     "cl-vk7",
@@ -36,15 +37,21 @@ const REFUSED: readonly (readonly [string, string | undefined, readonly string[]
 
 describe("sliks rx refused, nothing marked", () => {
   it.each(REFUSED)("%s", async (_name, clanker, words, said) => {
+    // Arrange
     const fake = await txWorld("sqlite", clanker);
     await tx(fake, "hi", "--to", "cl-vk7,cl-rv1", "--author", "cl-albo1");
     const before = countOf(fake);
+
+    // Act, Assert
     expect(await rx(fake, ...words)).toEqual({ code: 2, printed: [said] });
     expect(countOf(fake)).toBe(before);
   });
 
   it("--self naming another than the author: said first, then refused", async () => {
+    // Arrange
     const fake = await txWorld("sqlite", "cl-rv1");
+
+    // Act, Assert
     expect(await rx(fake, "--self")).toEqual({
       code: 2,
       printed: [
@@ -53,18 +60,30 @@ describe("sliks rx refused, nothing marked", () => {
       ],
     });
   });
+});
 
+describe("sliks rx's agent, and its usage", () => {
   it("the runner is the author, never DALBO_CLANKER (answer 23)", async () => {
+    // Arrange
     const fake = await txWorld();
     await tx(fake, "for you", "--to", "devalbo");
+
+    // Act
     const ran = await rx(fake, "devalbo", "--author", "devalbo");
+
+    // Assert
     expect(ran.code).toBe(0);
     expect(ran.printed[0]).toMatch(/^pong: 1 new\n/u);
   });
 
   it("an agent and --self both: a usage error, exit 2", async () => {
+    // Arrange
     const fake = await txWorld("sqlite", "cl-vk7");
+
+    // Act
     const ran = await cli(fake, "sliks", "rx", "cl-vk7", "--self");
+
+    // Assert
     expect(ran.code).toBe(2);
   });
 });

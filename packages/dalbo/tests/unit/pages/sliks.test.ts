@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { slikNumberSchema, agentSchema } from "dalbo-facts";
+import { slikNumberSchema, agentSchema, timestampSchema } from "dalbo-facts";
 import { PAGES } from "#src/pages/pagesMade.ts";
 import { markOf } from "../../../src/pages/marks.ts";
 import { pagePathSchema } from "dalbo-store-json";
@@ -188,8 +188,8 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
   it("says a time as a header does, to the second, or to the minute", () => {
     // Act, Assert
     expect([
-      timeSaid("2026-01-05T03:04:05.000Z"),
-      timeSaid("2026-01-05T03:04:05.000Z", false),
+      timeSaid(timestampSchema.parse("2026-01-05T03:04:05.000Z")),
+      timeSaid(timestampSchema.parse("2026-01-05T03:04:05.000Z"), false),
     ]).toEqual(["Jan 5 03:04:05", "Jan 5 03:04"]);
   });
 });

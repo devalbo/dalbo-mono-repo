@@ -1,6 +1,6 @@
 import type { Agent } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import type { CommandError, CommandResult } from "#src/commands/result.ts";
+import type { CommandError, Refused } from "#src/commands/result.ts";
 
 /** A store's fault told to whatever watches the command, as it's refused (slice-033d, Design 3): its code, and the row it was over, `me` the author of one still being written. */
 export const faultTold = (
@@ -22,11 +22,7 @@ export const unreadableTold = (
 };
 
 /** `refused` as it was, told. */
-export const toldOf = <R extends CommandResult<never>>(
-  ctx: Pick<Context, "storeFault">,
-  refused: R,
-  me: Agent,
-): R => {
-  if (!refused.success) faultTold(ctx, refused.error, me);
+export const toldOf = (ctx: Pick<Context, "storeFault">, refused: Refused, me: Agent): Refused => {
+  faultTold(ctx, refused.error, me);
   return refused;
 };

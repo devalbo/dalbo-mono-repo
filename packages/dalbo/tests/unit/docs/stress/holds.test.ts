@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { judgeHolds, judgePages, storesLocks, untimed } from "#tests/stress/judging/holds.ts";
-import { ranSchema } from "#tests/stress/judging/judged.contract.ts";
+import { ranSchema, type TryFault } from "#tests/stress/judging/judged.contract.ts";
 import { locksRead } from "#tests/stress/judging/rowsKept.ts";
 
 /** What STRESS-06 counts of a try besides what it kept (slice-033c, Designs 13 and 15). */
@@ -47,11 +47,14 @@ describe("a command that was timed", () => {
   });
 });
 
+type Faults = readonly TryFault["is"][];
+const HOLDS: readonly [each: readonly ("7999.0" | "4000.0")[], faults: Faults][] = [
+  [["7999.0"], []],
+  [["4000.0", "4000.0"], ["held-too-long"]],
+];
+
 describe("a try's holds in all", () => {
-  it.each([
-    [["7999.0"], []],
-    [["4000.0", "4000.0"], ["held-too-long"]],
-  ] as const)("%j ms: %j", (each, faults) => {
+  it.each(HOLDS)("%j ms: %j", (each, faults) => {
     // Arrange
     const runs = each.map((ms) => timed(`  folder lock held  ${ms}`));
 
@@ -92,11 +95,13 @@ describe("the longest hold of the store", () => {
   });
 });
 
+const CHECKED: readonly [checked: Parameters<typeof ran>[0], faults: Faults][] = [
+  [{ exit: 0 }, []],
+  [{ exit: 1, stdout: "stale: slices.md" }, ["pages-differ"]],
+];
+
 describe("the pages after a try", () => {
-  it.each([
-    [{ exit: 0 }, []],
-    [{ exit: 1, stdout: "stale: slices.md" }, ["pages-differ"]],
-  ] as const)("%j: %j", (checked, faults) => {
+  it.each(CHECKED)("%j: %j", (checked, faults) => {
     // Arrange, Act
     const found = judgePages(ran(checked));
 

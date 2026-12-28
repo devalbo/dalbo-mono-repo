@@ -1,27 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { KINDS, agentSchema } from "dalbo-facts";
-import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
+import { keptRun } from "#tests/unit/sliks/keptRun.ts";
+import { CHANGED_LOOKS as changedLooks } from "../../../../src/cli/sliceCli.ts";
 import { anyOf, lookedForBy } from "../../../../src/sliks/reads/looks.ts";
-import { RECEIPTS_LOOKS, receiptsWords } from "../../../../src/sliks/reads/receiptsCli.ts";
-import type { Ran } from "../../../../src/sliks/queries/since.ts";
-import { rawRowOf } from "dalbo-facts/shared-test";
+import {
+  RECEIPTS_LOOKS as receiptsLooks,
+  receiptsWords,
+} from "../../../../src/sliks/reads/receiptsCli.ts";
 
 /**
  * Which agent a kept run looked for (slice-012d, Design 6), read back through the command's own
  * words parser (POLL-10's mount: words that don't read back are no look).
  */
-
-const ran = (name: string, typed: string, by = "cl-vk7"): Ran => ({
-  author: agentSchema.parse(by),
-  ran: KINDS.commandRan.parse(
-    rawRowOf("commandRan", {
-      commandName: name,
-      commandTyped: typed,
-      commandOutcome: "done",
-      startedAt: "2026-12-21T00:00:00.000Z",
-    }),
-  ),
-});
 
 /** A look that never is. */
 const never = () => null;
@@ -36,7 +25,8 @@ describe("a run read back as a look", () => {
       "cl-vk7",
     ],
   ])("%s", (_name, typed, agent) => {
-    expect(RECEIPTS_LOOKS(ran("sliks receipts", typed))).toBe(agent);
+    // Act, Assert
+    expect(receiptsLooks(keptRun("cl-vk7", "sliks receipts", typed))).toBe(agent);
   });
 
   it.each([
@@ -46,7 +36,8 @@ describe("a run read back as a look", () => {
     ["a quote left open", "sliks receipts", 'dalbo sliks receipts "cl-vk7'],
     ["another program's line", "sliks receipts", "git sliks receipts --self"],
   ])("%s: none", (_name, name, typed) => {
-    expect(RECEIPTS_LOOKS(ran(name, typed))).toBeNull();
+    // Act, Assert
+    expect(receiptsLooks(keptRun("cl-vk7", name, typed))).toBeNull();
   });
 
   it.each([
@@ -56,20 +47,32 @@ describe("a run read back as a look", () => {
   ])(
     "%s, a read of slice-012e's: no look for receipts or slices --changed (READ-01)",
     (name, typed) => {
-      expect(RECEIPTS_LOOKS(ran(name, typed))).toBeNull();
-      expect(CHANGED_LOOKS(ran(name, typed))).toBeNull();
+      // Act, Assert
+      expect(receiptsLooks(keptRun("cl-vk7", name, typed))).toBeNull();
+      expect(changedLooks(keptRun("cl-vk7", name, typed))).toBeNull();
     },
   );
+});
 
+describe("a look skipped, or one of several", () => {
   it("is none for a run its command skips, as poll's --check will be", () => {
+    // Arrange
     const skipping = lookedForBy("sliks receipts", receiptsWords, () => true);
-    expect(skipping(ran("sliks receipts", "dalbo sliks receipts --self"))).toBeNull();
+
+    // Act, Assert
+    expect(skipping(keptRun("cl-vk7", "sliks receipts", "dalbo sliks receipts --self"))).toBeNull();
   });
 
   it("anyOf: the first look that says it was one", () => {
-    expect(anyOf(never, RECEIPTS_LOOKS)(ran("sliks receipts", "dalbo sliks receipts cl-rv1"))).toBe(
-      "cl-rv1",
-    );
-    expect(anyOf(never)(ran("sliks receipts", "dalbo sliks receipts cl-rv1"))).toBeNull();
+    // Act, Assert
+    expect(
+      anyOf(
+        never,
+        receiptsLooks,
+      )(keptRun("cl-vk7", "sliks receipts", "dalbo sliks receipts cl-rv1")),
+    ).toBe("cl-rv1");
+    expect(
+      anyOf(never)(keptRun("cl-vk7", "sliks receipts", "dalbo sliks receipts cl-rv1")),
+    ).toBeNull();
   });
 });

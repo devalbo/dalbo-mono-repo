@@ -1,6 +1,9 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { environmentFrom } from "../../../src/adapters/node.ts";
+import type { z } from "zod";
+import { environmentFrom } from "#src/adapters/node.ts";
+import { troubleLimitOf } from "#src/adapters/node/testOnly.ts";
+import { envValueSchema } from "#src/adapters/ports.ts";
 
 /** What dalbo reads of its environment (`environmentFrom`), out of `node.test.ts` as it grew. */
 
@@ -79,5 +82,18 @@ describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
     expect(() =>
       environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: "tomorrow" }),
     ).toThrow("dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: tomorrow");
+  });
+});
+
+const limitOf = (raw: z.input<typeof envValueSchema> | null) =>
+  troubleLimitOf(envValueSchema.nullable().parse(raw));
+
+describe("TEST_DALBO_TROUBLE_MS, the one limit a test gives (slice-033d, Design 8)", () => {
+  it("is none unset, a whole number of ms, and refused as anything else", () => {
+    // Act, Assert
+    expect([limitOf(null), limitOf("5")]).toStrictEqual([null, 5]);
+    expect(() => limitOf("soon")).toThrow(
+      "dalbo: TEST_DALBO_TROUBLE_MS is not a whole number of ms, as 5: soon",
+    );
   });
 });

@@ -37,21 +37,18 @@ const holdersIn = ({ waits }: Report) =>
   waits.flatMap(({ seen }) => seen.map((each) => each.holder));
 
 const rowOf = (told: readonly Told[]): readonly TroubleRow[] => {
-  const [worst] = told.toSorted((one, other) => longOf(other) - longOf(one));
-  if (worst === undefined) return [];
+  const worstFirst = told.toSorted((one, other) => longOf(other) - longOf(one));
   const reports = [...new Map(told.map(({ file, report }) => [file, report])).values()];
   const holders = reports.map((report) => holdersIn(report));
-  return [
-    {
-      trouble: shownWords(worst.trouble.is),
-      command: worst.report.command,
-      reports: reports.length,
-      longestMs: longOf(worst),
-      heldMost: most(holders.map((each) => new Set(each.flatMap(({ clanker }) => clanker ?? [])))),
-      heldMostBy: most(holders.map((each) => new Set(each.map(({ command }) => command)))),
-      worst: shownWords(worst.file),
-    },
-  ];
+  return worstFirst.slice(0, 1).map((worst) => ({
+    trouble: shownWords(worst.trouble.is),
+    command: worst.report.command,
+    reports: reports.length,
+    longestMs: longOf(worst),
+    heldMost: most(holders.map((each) => new Set(each.flatMap(({ clanker }) => clanker ?? [])))),
+    heldMostBy: most(holders.map((each) => new Set(each.map(({ command }) => command)))),
+    worst: shownWords(worst.file),
+  }));
 };
 
 export const addedUp: AddedUp = (files) => {

@@ -38,7 +38,7 @@ const lastAboutOf = (facts: ClankerFacts, agent: Agent): LastAbout | null => {
     .filter(({ writer }) => writer === agent)
     .toSorted((one, other) => other.number - one.number)
     .at(0);
-  const about = facts.highlights.find(({ slikId }) => slikId === last?.id);
+  const about = facts.highlights.find(({ slikId }) => String(slikId) === last?.id);
   const added = facts.slices.sliceAdded.find(({ id }) => rowIdSchema.parse(id) === about?.aboutId);
   if (added === undefined) return null;
   return { slice: added.sliceId, state: stateOf(facts.slices, added.sliceId) };

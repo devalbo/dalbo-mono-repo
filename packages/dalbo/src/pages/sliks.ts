@@ -1,20 +1,33 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { z } from "zod";
+import type { Inferred } from "dalbo-brands";
 import {
-  becauseFreeTextSchema,
-  labelSchema,
-  type SlikNumber,
-  slikNumberSchema,
-  timestampSchema,
-  SLIK_RELATIONS,
-  FACTS,
   type Agent,
   agentSchema,
+  becauseFreeTextSchema,
+  type FactId,
+  factIdSchema,
+  FACTS,
+  labelSchema,
   RESPONSES,
+  type SlikNumber,
   standingOf,
+  type Timestamp,
 } from "dalbo-facts";
-import { agentIconSchema, hexColorSchema, markOf } from "./marks.ts";
 import type { PageRow } from "dalbo-store-json";
+import {
+  type IndexPage,
+  type InboxPage,
+  type Marked,
+  type MessagePage,
+  linesOf,
+  type toAgentSchema,
+} from "#src/pages/templates/slikShapes.ts";
+import {
+  lookupsOf,
+  type Slik,
+  type SlikLookups,
+  type SliksHeld,
+} from "#src/sliks/queries/lookups.ts";
+import { markOf } from "./marks.ts";
 import { ofKind } from "./slices.ts";
 
 /**
@@ -24,107 +37,14 @@ import { ofKind } from "./slices.ts";
  * null where no row puts the page there (cl-rp1's round 6, 18).
  */
 
-/** A line of a message's text: its first, in a header or an index's line. */
-export const slikLineSchema = defaultBranded("SlikLine", z.string()).schema();
-/** A message's text after its first line. */
-export const slikBodySchema = defaultBranded("SlikBody", z.string()).schema();
-
-/** An agent with its mark (Design 2's stub): its icon and colour. */
-export const markedSchema = z.strictObject({
-  agent: agentSchema,
-  icon: agentIconSchema,
-  color: hexColorSchema,
-});
-export type Marked = Inferred<typeof markedSchema>;
 const marked = (agent: Agent): Marked => ({ agent, ...markOf(agent) });
 
-/** A message named by its writer and number. */
-export const slikNamedSchema = z.strictObject({ writer: agentSchema, number: slikNumberSchema });
-
-/** What an agent the message is to has done with it: seen, its response, what answered it. */
-export const toAgentSchema = z.strictObject({
-  agent: markedSchema,
-  seen: timestampSchema.nullable(),
-  response: z
-    .strictObject({ label: labelSchema, because: becauseFreeTextSchema.nullable() })
-    .nullable(),
-  answeredBy: z.array(slikNamedSchema),
-});
-
-/** A message's page: its header's parts, its body, then each agent it's to. */
-export const messagePageSchema = z.strictObject({
-  writer: markedSchema,
-  number: slikNumberSchema,
-  at: timestampSchema,
-  to: z.array(markedSchema),
-  relations: z.array(
-    z.strictObject({ relation: z.enum(SLIK_RELATIONS), ...slikNamedSchema.shape }),
-  ),
-  supersededBy: z.array(slikNamedSchema),
-  firstLine: slikLineSchema,
-  body: slikBodySchema,
-  agents: z.array(toAgentSchema),
-});
-export type MessagePage = Inferred<typeof messagePageSchema>;
-
-/** An agent's inbox: where it's read up to from each writer, then a line a message it's seen. */
-export const inboxPageSchema = z.strictObject({
-  agent: markedSchema,
-  readUpTo: z.array(slikNamedSchema),
-  lines: z.array(
-    z.strictObject({
-      writer: markedSchema,
-      number: slikNumberSchema,
-      firstLine: slikLineSchema,
-      seen: timestampSchema,
-      answeredBy: z.array(slikNamedSchema),
-    }),
-  ),
-});
-export type InboxPage = Inferred<typeof inboxPageSchema>;
-
-/** A writer's messages to one agent, a line each, by number. */
-export const indexPageSchema = z.strictObject({
-  writer: markedSchema,
-  to: markedSchema,
-  lines: z.array(
-    z.strictObject({
-      number: slikNumberSchema,
-      at: timestampSchema,
-      firstLine: slikLineSchema,
-      to: z.array(markedSchema),
-    }),
-  ),
-});
-export type IndexPage = Inferred<typeof indexPageSchema>;
-
-/** A message as the pages know it, from its `slikWritten`. */
-export interface Slik {
-  readonly id: string;
-  readonly writer: Agent;
-  readonly number: SlikNumber;
-  readonly at: Inferred<typeof timestampSchema>;
-  readonly text: string;
+/** What the rows say of the messages, what's asked of one by its id, and its page, made once (slice-061, Design 1 and 3). */
+export interface SlikRows extends SliksHeld, SlikLookups {
+  readonly pageOf: (message: Slik) => MessagePage;
 }
 
-/** What the rows say of the sliks, read once, each kind oldest first. */
-export interface SlikRows {
-  readonly sliks: readonly Slik[];
-  readonly to: ReadonlyMap<string, readonly Agent[]>;
-  readonly seen: readonly {
-    readonly slik: string;
-    readonly by: Agent;
-    readonly at: Inferred<typeof timestampSchema>;
-  }[];
-  readonly relations: readonly {
-    readonly from: string;
-    readonly to: string;
-    readonly relation: (typeof SLIK_RELATIONS)[number];
-  }[];
-  readonly labels: ReturnType<typeof labelsOf>;
-}
-
-const byTime = <R extends { readonly atTime: string }>(rows: readonly R[]): readonly R[] =>
+const byTime = <R extends { readonly atTime: Timestamp }>(rows: readonly R[]): readonly R[] =>
   rows.toSorted((a, b) => a.atTime.localeCompare(b.atTime));
 
 const labelsOf = (rows: readonly PageRow[]) =>
@@ -133,10 +53,10 @@ const labelsOf = (rows: readonly PageRow[]) =>
   );
 
 /** A message's addressees by byte order: its rows share one time, and a store lists them in no order of its own. */
-const byName = (a: Agent, b: Agent): number => (a < b ? -1 : 1);
+const byName = (a: Agent, b: Agent) => (a < b ? -1 : 1);
 
 /** The rows read for the sliks' pages: each kind's, by time. */
-export const slikRowsOf = (rows: readonly PageRow[]): SlikRows => {
+const heldOf = (rows: readonly PageRow[]): SliksHeld => {
   const sliks = byTime(ofKind(rows, "slikWritten", FACTS.slikWritten)).map((row) => ({
     id: row.id,
     writer: agentSchema.parse(row.writtenByAgent),
@@ -144,57 +64,45 @@ export const slikRowsOf = (rows: readonly PageRow[]): SlikRows => {
     at: row.atTime,
     text: row.slikText,
   }));
-  const to = new Map<string, Agent[]>();
+  const to = new Map<FactId, readonly Agent[]>();
   for (const row of byTime(ofKind(rows, "slikAddressedTo", FACTS.slikAddressedTo))) {
-    const agents = to.get(row.slikId) ?? [];
+    const slik = factIdSchema.parse(row.slikId);
+    const agents = to.get(slik) ?? [];
     const agent = agentSchema.parse(row.toAgent);
-    if (!agents.includes(agent)) to.set(row.slikId, [...agents, agent].toSorted(byName));
+    if (!agents.includes(agent)) to.set(slik, [...agents, agent].toSorted(byName));
   }
   const seen = byTime(ofKind(rows, "slikSeen", FACTS.slikSeen)).map((row) => ({
-    slik: row.slikId,
+    slik: factIdSchema.parse(row.slikId),
     by: agentSchema.parse(row.seenByAgent),
     at: row.atTime,
   }));
   const relations = byTime(ofKind(rows, "slikRelatesTo", FACTS.slikRelatesTo)).map((row) => ({
-    from: row.slikId,
-    to: row.toSlikId,
+    from: factIdSchema.parse(row.slikId),
+    to: factIdSchema.parse(row.toSlikId),
     relation: row.relation,
   }));
   return { sliks, to, seen, relations, labels: labelsOf(rows) };
 };
 
-/** A message's text: its first line, and the rest, blank lines at its start left out. */
-export const linesOf = (text: string) => {
-  const [first = "", ...rest] = text.split("\n");
-  return {
-    firstLine: slikLineSchema.parse(first),
-    body: slikBodySchema.parse(rest.join("\n").replace(/^\n+/u, "").trimEnd()),
-  };
-};
-
 const named = ({ writer, number }: Slik) => ({ writer, number });
 
-/** The message `id` names, by its writer and number; the first written, if two share both. */
-const slikOf = (slik: SlikRows, id: string): Slik | undefined =>
-  slik.sliks.find((each) => each.id === id);
-
 /** The messages that answer `id` (`re`), written by `agent`, by number. */
-const answersOf = (slik: SlikRows, id: string, agent: Agent) =>
-  slik.relations
-    .filter((each) => each.to === id && each.relation === "re")
+const answersOf = (slik: SlikLookups, id: FactId, agent: Agent) =>
+  slik
+    .relatedBy(id)
+    .filter((each) => each.relation === "re")
     .flatMap((each) => {
-      const answer = slikOf(slik, each.from);
+      const answer = slik.byId(each.from);
       return answer?.writer === agent ? [named(answer)] : [];
     })
     .toSorted((a, b) => a.number - b.number);
 
 /** What `agent` has done with the message `id`: seen when, its response, what answered it. */
-const toAgentOf = (slik: SlikRows, id: string, agent: Agent): Inferred<typeof toAgentSchema> => {
-  const said = slik.labels.filter((label) => label.aboutId === id);
-  const standing = standingOf(said, agent, labelSchema.parse(RESPONSES[0]));
+const toAgentOf = (slik: SlikLookups, id: FactId, agent: Agent): Inferred<typeof toAgentSchema> => {
+  const standing = standingOf(slik.labelsOf(id), agent, labelSchema.parse(RESPONSES[0]));
   return {
     agent: marked(agent),
-    seen: slik.seen.find((each) => each.slik === id && each.by === agent)?.at ?? null,
+    seen: slik.seenOf(id, agent)?.at ?? null,
     response:
       standing === null
         ? null
@@ -206,30 +114,23 @@ const toAgentOf = (slik: SlikRows, id: string, agent: Agent): Inferred<typeof to
   };
 };
 
-/** The page of `writer`'s message `n`, or null when no row writes it. */
-export const messagePageQuery = (rows: SlikRows, writer: Agent, n: SlikNumber) => {
-  const message = rows.sliks.find((each) => each.writer === writer && each.number === n);
-  return message === undefined ? null : pageOfMessage(rows, message);
-};
-
-/** A message's page, from its own row (slice-012d: the queries' too). */
-export const pageOfMessage = (rows: SlikRows, message: Slik): MessagePage => {
+/** A message's page, from its own row. */
+const pageMade = (rows: SliksHeld & SlikLookups, message: Slik): MessagePage => {
   const to = rows.to.get(message.id) ?? [];
   return {
     writer: marked(message.writer),
     number: message.number,
     at: message.at,
     to: to.map((agent) => marked(agent)),
-    relations: rows.relations
-      .filter((each) => each.from === message.id)
+    relations: rows.relatesTo(message.id).flatMap((each) => {
+      const other = rows.byId(each.to);
+      return other === undefined ? [] : [{ relation: each.relation, ...named(other) }];
+    }),
+    supersededBy: rows
+      .relatedBy(message.id)
+      .filter((each) => each.relation === "supersedes")
       .flatMap((each) => {
-        const other = slikOf(rows, each.to);
-        return other === undefined ? [] : [{ relation: each.relation, ...named(other) }];
-      }),
-    supersededBy: rows.relations
-      .filter((each) => each.to === message.id && each.relation === "supersedes")
-      .flatMap((each) => {
-        const other = slikOf(rows, each.from);
+        const other = rows.byId(each.from);
         return other === undefined ? [] : [named(other)];
       }),
     ...linesOf(message.text),
@@ -237,31 +138,49 @@ export const pageOfMessage = (rows: SlikRows, message: Slik): MessagePage => {
   };
 };
 
+/** The rows with what's asked of one message put by its id, and each page kept once it's made (slice-061). */
+export const lookedUp = (held: SliksHeld): SlikRows => {
+  const rows = { ...held, ...lookupsOf(held) };
+  const pages = new Map<Slik, MessagePage>();
+  const pageOf = (message: Slik): MessagePage => {
+    const page = pages.get(message) ?? pageMade(rows, message);
+    pages.set(message, page);
+    return page;
+  };
+  return { ...rows, pageOf };
+};
+
+export const slikRowsOf = (rows: readonly PageRow[]): SlikRows => lookedUp(heldOf(rows));
+
+/** A message's page, from its own row (slice-012d: the queries' too). */
+export const pageOfMessage = (rows: SlikRows, message: Slik): MessagePage => rows.pageOf(message);
+
+/** The page of `writer`'s message `n`, or null when no row writes it. */
+export const messagePageQuery = (rows: SlikRows, writer: Agent, n: SlikNumber) => {
+  const message = rows.byNumber(writer, n);
+  return message === undefined ? null : pageOfMessage(rows, message);
+};
+
 /** How far `agent` has read each writer's messages to it: the last before any it hasn't seen. */
 const readUpToOf = (rows: SlikRows, agent: Agent) => {
-  const writers = [...new Set(rows.sliks.map(({ writer }) => writer))].toSorted();
-  return writers.flatMap((writer) => {
-    const theirs = rows.sliks
-      .filter((each) => each.writer === writer && (rows.to.get(each.id) ?? []).includes(agent))
-      .toSorted((a, b) => a.number - b.number);
-    const unseen = theirs.findIndex(
-      (each) => !rows.seen.some((seen) => seen.slik === each.id && seen.by === agent),
-    );
-    const last = theirs.at(unseen === -1 ? -1 : unseen - 1);
-    return unseen === 0 || last === undefined ? [] : [named(last)];
-  });
+  const toThem = rows.sliks.filter(({ id }) => (rows.to.get(id) ?? []).includes(agent));
+  const byWriter = [...Map.groupBy(toThem, ({ writer }) => writer)];
+  return byWriter
+    .toSorted(([a], [b]) => byName(a, b))
+    .flatMap(([, written]) => {
+      const theirs = written.toSorted((a, b) => a.number - b.number);
+      const unseen = theirs.findIndex(({ id }) => rows.seenOf(id, agent) === undefined);
+      const last = theirs.at(unseen === -1 ? -1 : unseen - 1);
+      return unseen === 0 || last === undefined ? [] : [named(last)];
+    });
 };
 
 /** `agent`'s inbox: a line a message it's seen, when first, oldest first; null with none. */
 export const inboxPageQuery = (rows: SlikRows, agent: Agent): InboxPage | null => {
   const lines = rows.seen
-    .filter(
-      (each, at) =>
-        each.by === agent &&
-        rows.seen.findIndex((one) => one.by === agent && one.slik === each.slik) === at,
-    )
+    .filter((each) => rows.seenOf(each.slik, agent) === each)
     .flatMap((each) => {
-      const message = slikOf(rows, each.slik);
+      const message = rows.byId(each.slik);
       if (message === undefined) return [];
       return [
         {

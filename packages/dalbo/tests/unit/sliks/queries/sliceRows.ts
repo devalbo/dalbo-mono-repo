@@ -1,6 +1,8 @@
-import { KINDS, type Kinds, parseStored } from "dalbo-facts";
-import type { SliceRows } from "../../../../src/sliks/queries/changed.ts";
+import { KINDS, parseStored } from "dalbo-facts";
+import type { Kinds } from "dalbo-facts";
+import type { SliceRows } from "#src/sliks/queries/changed.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
+import type { z } from "zod";
 import { at } from "./sliksRows.ts";
 
 /**
@@ -8,57 +10,83 @@ import { at } from "./sliksRows.ts";
  * slice, its minute and who wrote it, the rows as a store lists them.
  */
 
-let made = 0;
-const stored = <K extends keyof Kinds>(
-  kind: K,
-  slice: string,
-  minute: number,
-  by: string,
-  fields: Record<string, unknown> = {},
-) => {
-  made += 1;
-  return parseStored(KINDS[kind], {
+type Owned = z.input<Kinds["sliceOwnerSet"]>;
+type Stated = z.input<Kinds["sliceStateSet"]>;
+type Slice = Owned["sliceId"];
+type Minute = Parameters<typeof at>[0];
+/** Who wrote it, and the note it came with. */
+interface Said {
+  readonly by: Owned["sliceOwner"];
+  readonly note: Owned["note"];
+}
+const BY_DEVALBO: Said = { by: "devalbo", note: null };
+
+/** Each row's number, none given twice. */
+const numbers = Array.from({ length: 10_000 }).keys();
+const stored = <Kind extends keyof Kinds>(
+  kind: Kind,
+  slice: Slice,
+  minute: Minute,
+  by: Said["by"],
+  fields: Parameters<typeof rawRowOf>[1],
+) =>
+  parseStored(KINDS[kind], {
     ...rawRowOf(kind, { ...fields, sliceId: slice, atTime: at(minute) }),
-    id: `row${String(made).padStart(18, "0")}B`,
+    id: `row${String(numbers.next().value).padStart(18, "0")}B`,
     author: by,
   });
-};
 
-export const added = (slice: string, minute: number, by = "devalbo") => ({
-  sliceAdded: [stored("sliceAdded", slice, minute, by, { parentSliceId: null })],
+type Rows<Kind extends keyof SliceRows> = Pick<SliceRows, Kind>;
+
+const added = (slice: Slice, minute: Minute): Rows<"sliceAdded"> => ({
+  sliceAdded: [stored("sliceAdded", slice, minute, BY_DEVALBO.by, { parentSliceId: null })],
 });
-export const owner = (
-  slice: string,
-  agent: string,
-  minute: number,
-  by = "devalbo",
-  note: string | null = null,
-) => ({
-  sliceOwnerSet: [stored("sliceOwnerSet", slice, minute, by, { sliceOwner: agent, note })],
+const ownerSaid = (
+  slice: Slice,
+  sliceOwner: Owned["sliceOwner"],
+  minute: Minute,
+  { by, note }: Said,
+): Rows<"sliceOwnerSet"> => ({
+  sliceOwnerSet: [stored("sliceOwnerSet", slice, minute, by, { sliceOwner, note })],
 });
-export const state = (
-  slice: string,
-  word: string,
-  minute: number,
-  by = "devalbo",
-  note: string | null = null,
-) => ({
-  sliceStateSet: [stored("sliceStateSet", slice, minute, by, { sliceState: word, note })],
+/** Set by devalbo, with no note. */
+const owner = (
+  slice: Slice,
+  sliceOwner: Owned["sliceOwner"],
+  minute: Minute,
+): Rows<"sliceOwnerSet"> => ownerSaid(slice, sliceOwner, minute, BY_DEVALBO);
+const stateSaid = (
+  slice: Slice,
+  sliceState: Stated["sliceState"],
+  minute: Minute,
+  { by, note }: Said,
+): Rows<"sliceStateSet"> => ({
+  sliceStateSet: [stored("sliceStateSet", slice, minute, by, { sliceState, note })],
 });
-export const started = (slice: string, branch: string, minute: number, by = "devalbo") => ({
+/** Set by devalbo, with no note. */
+const state = (
+  slice: Slice,
+  sliceState: Stated["sliceState"],
+  minute: Minute,
+): Rows<"sliceStateSet"> => stateSaid(slice, sliceState, minute, BY_DEVALBO);
+const started = (
+  slice: Slice,
+  sliceBranchName: z.input<Kinds["sliceStartedOnBranch"]>["sliceBranchName"],
+  minute: Minute,
+): Rows<"sliceStartedOnBranch"> => ({
   sliceStartedOnBranch: [
-    stored("sliceStartedOnBranch", slice, minute, by, { sliceBranchName: branch }),
+    stored("sliceStartedOnBranch", slice, minute, BY_DEVALBO.by, { sliceBranchName }),
   ],
 });
-export const workflow = (slice: string, minute: number, by = "devalbo") => ({
-  sliceWorkflowSet: [stored("sliceWorkflowSet", slice, minute, by)],
+const workflow = (slice: Slice, minute: Minute): Rows<"sliceWorkflowSet"> => ({
+  sliceWorkflowSet: [stored("sliceWorkflowSet", slice, minute, BY_DEVALBO.by, {})],
 });
-export const merged = (slice: string, minute: number, by = "devalbo") => ({
-  branchMergedIntoSlice: [stored("branchMergedIntoSlice", slice, minute, by)],
+const merged = (slice: Slice, minute: Minute): Rows<"branchMergedIntoSlice"> => ({
+  branchMergedIntoSlice: [stored("branchMergedIntoSlice", slice, minute, BY_DEVALBO.by, {})],
 });
 
 /** The rows of the writes given, every kind together. */
-export const sliceRowsOf = (...writes: readonly Partial<SliceRows>[]): SliceRows => ({
+const sliceRowsOf = (...writes: readonly Partial<SliceRows>[]): SliceRows => ({
   sliceAdded: writes.flatMap((write) => write.sliceAdded ?? []),
   sliceStateSet: writes.flatMap((write) => write.sliceStateSet ?? []),
   sliceOwnerSet: writes.flatMap((write) => write.sliceOwnerSet ?? []),
@@ -66,3 +94,5 @@ export const sliceRowsOf = (...writes: readonly Partial<SliceRows>[]): SliceRows
   sliceWorkflowSet: writes.flatMap((write) => write.sliceWorkflowSet ?? []),
   branchMergedIntoSlice: writes.flatMap((write) => write.branchMergedIntoSlice ?? []),
 });
+
+export { added, merged, owner, ownerSaid, sliceRowsOf, started, state, stateSaid, workflow };

@@ -47,10 +47,12 @@ const valuedOptions = (command: Declared): readonly CliWord[] =>
     ),
   );
 
+interface Line {
+  readonly line: readonly CliWord[];
+  readonly secret: Secret;
+}
 /** Each line: a command's name and arguments, the option and the secret, then a mistyped option. */
-const linesOf = (
-  command: Declared,
-): readonly { readonly line: readonly CliWord[]; readonly secret: Secret }[] => {
+const linesOf = (command: Declared): readonly Line[] => {
   const named = command.name.split(" ");
   const args = leavesOf(command.options.usage).flatMap((leaf) =>
     leaf.type === "argument" ? [ARGUMENTS.get(leaf.metavar) ?? "x"] : [],

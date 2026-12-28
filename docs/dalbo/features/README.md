@@ -11,6 +11,7 @@ are developed").
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Every command              | [common.feature](common.feature): the author, the repo, Node, the stores, the usage                                       | built (slice-001, slice-002a)                       |
 | Every command, at once     | [store-held.feature](store-held.feature): a store another dalbo holds, or writes to                                       | built (slice-033)                                   |
+| Every command, in trouble  | [trouble.feature](trouble.feature): the report it leaves, and `usage --trouble`                                           | built (slice-033d)                                  |
 | Every command, unwritable  | [store-read-only.feature](store-read-only.feature): each store alone, read-only                                           | built (slice-031a, slice-031d)                      |
 | `dalbo slice add`          | [slice-add.feature](slice-add.feature)                                                                                    | built (slice-001, slice-002a)                       |
 | `dalbo slice start`        | [slice-start.feature](slice-start.feature)                                                                                | built (slice-002a)                                  |
