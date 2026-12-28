@@ -2,7 +2,7 @@
 
 Branch `slice-059-landing`. Decided by devalbo.
 
-Affects: `packages/dalbo`: `src/slices/`, new; `src/adapters/git/`, one new read, and its place in `ports.ts`; the fake context's; the README
+Affects: `packages/dalbo`: `src/facts/landing/`, new; `src/adapters/git/`, one new read, and its place in `ports.ts`; the fake context's; the README
 
 **State: approved by devalbo,** with its contract, 2026-12-27 (UTC), "yes" (ask 146); the third version, by cl-albo1, with what cl-rp1 (739), cl-ops1 (886) and cl-vk7 (645, 653) found, read against `main` at `625ac3849fd0e0baa99693931e085d245bc9817d`. What done means is agreed by devalbo. slice-059, `mRwhDRff`.
 
@@ -65,7 +65,7 @@ This is the function alone: a builder, and a reviewer who isn't the builder. Wha
 4. **"The slice it's on" is the one whose branch it started on,** and not always its parent by its id: slice-023e began on slice-023a's branch. Where no slice has that branch, as a candidate's, or it began on `main`, or no start is kept, it's the parent by its id. It's found first, so the rule is given it and nothing decides afterwards. **One met again on its own way up,** as two slices each begun on the other's branch, is still named, and counts as not landed on `main`. A slice at the top said to be landed on its parent is thrown: no command lets it be said.
 5. **"Nothing yet" and "all on it" are told apart by the plan,** as `slices` does today: a branch just made has no commit of its own either, and its plan isn't on the line yet.
 6. **A branch started on that's gone has nothing on it:** `main` alone answers for that slice, and the others asked beside it have their answers. slice-012e's is gone already. **Git is asked by the branch and not by the slice:** which branches there are, once; which are on `main`, and which plans, once; and the same for the branch each unlanded one started on.
-7. **It's a new folder, `src/slices/`,** pure but for one read behind `ctx.code`, so it can go to a package of its own in slice-049, and runs in a browser.
+7. **It's a new folder, `src/facts/landing/`,** pure but for one read behind `ctx.code`, so it can go to a package of its own in slice-049, and runs in a browser.
 8. **A start kept with no plan, of a slice that isn't a purpose's,** can't be made by any command: it's thrown, as our own fault.
 9. **Each answer says how it was come to,** `by`: each question asked, and what it got. A command can print it, and a reader of a wrong answer sees where it went wrong.
 10. **The rule is one table, and two things read it.** Each arrow is a question and one thing it got, which is all `by` keeps, so any way through can be followed in the drawing: what works out an answer, and what draws it. So the drawing is never a second telling. `docs/dalbo/slice-lifecycle.md` has the drawing, under the one of the states, and a test holds it, as that one is held.
@@ -133,7 +133,7 @@ The whole rule, in [landing-tried.py](landing-tried.py), over all 169 slices of 
 
 ### What it changes, and what that reaches
 
-- **Adds:** `src/slices/`, one read in the git adapter, its fake; the drawing in `slice-lifecycle.md`. **Reworks, takes out:** nothing; what's there today goes in slice-059b.
+- **Adds:** `src/facts/landing/`, one read in the git adapter, its fake; the drawing in `slice-lifecycle.md`. **Reworks, takes out:** nothing; what's there today goes in slice-059b.
 - **`dead-code` will list it** till slice-059a uses it, so the two are built one after the other.
 - **Crosses:** no slice being built has these files. slice-045d and slice-033c both change `ports.ts`' neighbours: `main` merged in first.
 - **The guide's pages, and their words:** `concepts.md`, under a slice's states: "**Where a slice has got to** is worked out from its state and from git, in one place (slice-059): being built, merged and still open, landed on another slice's branch or on `main`. A command asks that, and never compares a state by itself."
