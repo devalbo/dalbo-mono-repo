@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { taggedInTypeScript } from "../../../src/tags/inTypeScript.ts";
+import type { Tagged, testFileTextSchema } from "../../../src/tags/tags.contract.ts";
 import { carrying, fileAt, textOf } from "../../helpers/tagged.ts";
 
 /** A TypeScript file's tags, read from its text (slice-031f, TAG-03). */
@@ -41,7 +43,7 @@ describe("a TypeScript file's tags", () => {
     );
   });
 
-  it.each([
+  it.each<[call: z.input<typeof testFileTextSchema>, on: Tagged["on"]]>([
     ["describe.each([1])", "describe"],
     ["suite", "describe"],
     ["it.each<number>([1])", "test"],
@@ -51,7 +53,7 @@ describe("a TypeScript file's tags", () => {
     ["test.concurrent.each([1])", "test"],
     ["it.skipIf(slow)", "test"],
     ["it.runIf(linked).each([1])", "test"],
-  ] as const)("are read on %s, once", (call, on) => {
+  ])("are read on %s, once", (call, on) => {
     // Act, Assert
     expect(read(`${call}("a", { tags: ["slice:012d"] }, () => {});`)).toEqual(
       found([carrying(on, 1, ["slice:012d"])]),

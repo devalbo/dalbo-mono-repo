@@ -1,10 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { firstSeed, generated, generatedAsync, seededRandom } from "../../../src/inTests/seeded.ts";
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
 /** Twenty draws below 7 for `seed`. */
 const draws = (seed: ReturnType<typeof firstSeed>) => {
   const random = seededRandom(seed);
@@ -12,24 +8,27 @@ const draws = (seed: ReturnType<typeof firstSeed>) => {
 };
 
 describe("a seeded generator (slice-022c, Design 3)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("gives the same numbers for a seed, each below its bound", () => {
     // Act, Assert
     expect(draws(42)).toEqual(draws(42));
     expect(draws(42)).not.toEqual(draws(43));
-    expect(draws(42).every((n) => n >= 0 && n < 7)).toBe(true);
+    expect(Math.min(...draws(42))).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...draws(42))).toBeLessThan(7);
   });
 
   it("runs a check a case a seed, from DALBO_SEED or 1, and names the seed that fails", () => {
     // Arrange
-    const seen: unknown[] = [];
+    const check = vi.fn<Parameters<typeof generated>[1]>();
 
     // Act
-    generated(3, (random) => {
-      seen.push(random.below(1000));
-    });
+    generated(3, check);
 
     // Assert
-    expect(seen).toHaveLength(3);
+    expect(check).toHaveBeenCalledTimes(3);
 
     // Arrange
     vi.stubEnv("DALBO_SEED", "10");
@@ -44,18 +43,19 @@ describe("a seeded generator (slice-022c, Design 3)", () => {
 });
 
 describe("a seeded generator, of checks that wait", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("runs a check that waits the same, one case after another", async () => {
     // Arrange
-    let cases = 0;
+    const check = vi.fn<Parameters<typeof generatedAsync>[1]>().mockResolvedValue();
 
     // Act
-    await generatedAsync(4, async () => {
-      cases += 1;
-      await Promise.resolve();
-    });
+    await generatedAsync(4, check);
 
     // Assert
-    expect(cases).toBe(4);
+    expect(check).toHaveBeenCalledTimes(4);
 
     // Arrange
     vi.stubEnv("DALBO_SEED", "7");
@@ -68,9 +68,13 @@ describe("a seeded generator, of checks that wait", () => {
 });
 
 describe("the first seed (cl-vk7's finding 1 on slice-022c)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("is DALBO_SEED, or 1 unset or empty, and refuses one that isn't a whole number", () => {
     // Act, Assert
-    expect([firstSeed(""), firstSeed("12345")]).toEqual([1, 12345]);
+    expect([firstSeed(""), firstSeed("12345")]).toEqual([1, 12_345]);
     for (const bad of ["abc", "1.5", "-3", "1e3", "12345678901"]) {
       expect(() => firstSeed(bad), bad).toThrow(`DALBO_SEED is not a whole number: ${bad}`);
     }

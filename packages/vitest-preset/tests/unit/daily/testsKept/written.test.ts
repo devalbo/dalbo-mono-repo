@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { writtenInTypeScript } from "#src/daily/testsKept/written.ts";
-import { testFileSchema, testFileTextSchema } from "#src/tags/tags.contract.ts";
+import type { testFileSchema, testFileTextSchema } from "#src/tags/tags.contract.ts";
 import { fileAt, textOf } from "#tests/helpers/tagged.ts";
 
 /** The tests written in a TypeScript file, by what it parses to (slice-047f, Design 3): none of it is run. */
@@ -76,7 +76,10 @@ describe("the tests under a table, and in a file with none", () => {
     expect(said).toEqual({ is: "does-not-parse", file });
   });
 
-  it.each(["it", "describe"])("are one for each row of a table in backquotes: %s", (word) => {
+  it.each<[word: "it" | "describe", many: 6 | 3]>([
+    ["it", 6],
+    ["describe", 3],
+  ])("are one for each row of a table in backquotes: %s", (word, many) => {
     // Arrange
     const lines = [
       `${word}.each\`a | b`,
@@ -89,7 +92,7 @@ describe("the tests under a table, and in a file with none", () => {
     const names = namesIn(...lines);
 
     // Assert
-    expect(names.filter((name) => name.startsWith("takes"))).toHaveLength(word === "it" ? 6 : 3);
+    expect(names.filter((name) => name.startsWith("takes"))).toHaveLength(many);
   });
 });
 

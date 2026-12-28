@@ -69,7 +69,7 @@ describe("the list's order", () => {
     const { found } = deadCodeOf({ knipPackage, everything, production: NONE });
 
     // Assert
-    expect(found.map(({ file, kind, name }) => `${file} ${kind} ${name ?? ""}`)).toEqual([
+    expect(found.map(({ file, kind, name }) => `${file} ${kind} ${name}`)).toEqual([
       "B.ts export a",
       "b.ts export Z",
       "b.ts export z",
@@ -88,12 +88,20 @@ describe("the list's order", () => {
 
 describe("what isn't read is refused", () => {
   it.each([
-    ["a kind the contract hasn't", report({ file: "a.ts", binaries: [{ name: "moon" }] })],
-    ["a name that isn't there", report({ file: "a.ts", exports: [{ line: 3 }] })],
-    ["a report with no issues in it", {}],
-  ])("%s", (_what, everything) => {
+    [
+      "a kind the contract hasn't",
+      report({ file: "a.ts", binaries: [{ name: "moon" }] }),
+      "binaries",
+    ],
+    [
+      "a name that isn't there",
+      report({ file: "a.ts", exports: [{ line: 3 }] }),
+      "expected string",
+    ],
+    ["a report with no issues in it", {}, "expected array"],
+  ])("%s", (_what, everything, why) => {
     // Act, Assert
-    expect(() => deadCodeOf({ knipPackage, everything, production: NONE })).toThrow();
+    expect(() => deadCodeOf({ knipPackage, everything, production: NONE })).toThrow(why);
   });
 
   it("but a kind the contract hasn't is let by where none of it was found", () => {

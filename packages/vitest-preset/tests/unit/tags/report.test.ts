@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { tagFaults } from "../../../src/tags/faults.ts";
 import { tagsReport } from "../../../src/tags/report.ts";
-import { retiredTagSchema } from "../../../src/tags/tags.contract.ts";
+import { retiredTagSchema, tagFaultSchema } from "../../../src/tags/tags.contract.ts";
 import { carrying, commandsOf, filesOf } from "../../helpers/tagged.ts";
 
 /** What the check of the tags says, and its exit (slice-031f, TAG-11). */
@@ -107,12 +107,9 @@ describe("the check's report, at its edges", () => {
 
   it("says a tag alone where there's nothing to say of it", () => {
     // Arrange
-    const [[file] = []] = filesOf(SOUND);
-    const { tag, line } = { ...carrying("test", 2, ["slice:012d"]).tags[0] };
-    const faults = (["TAG_NOT_KNOWN", "TAG_RETIRED"] as const).flatMap((code) =>
-      file === undefined || tag === undefined || line === undefined
-        ? []
-        : [{ code, file, line, tag, also: null }],
+    const [file] = Object.keys(SOUND);
+    const faults = ["TAG_NOT_KNOWN", "TAG_RETIRED"].map((code) =>
+      tagFaultSchema.parse({ code, file, line: 2, tag: "slice:012d", also: null }),
     );
 
     // Act, Assert

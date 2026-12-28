@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   checkedPackageSchema,
   devCheckPlacesSchema,
@@ -14,9 +15,9 @@ import { tasksToRun, testsLeftOut } from "../../../src/quick/tasks.ts";
 
 /** What a quick run is given: git's words, moon's report, and which tasks there are (slice-031g). */
 
-const text = (words: unknown) => fileTextSchema.parse(words);
-const zeros = (...words: readonly unknown[]) =>
-  text(words.map((word) => `${String(word)}\0`).join(""));
+type Words = z.input<typeof fileTextSchema>;
+const text = (words: Words) => fileTextSchema.parse(words);
+const zeros = (...words: readonly Words[]) => text(words.map((word) => `${word}\0`).join(""));
 
 describe("what git says changed", () => {
   const DIFF = text(

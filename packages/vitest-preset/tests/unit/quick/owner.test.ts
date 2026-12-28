@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { noTestKnown, ownerIn, quickInputsSchema } from "../../../src/quick/owner.ts";
 import {
   changedPathSchema,
@@ -39,7 +40,7 @@ describe("a changed file's package", () => {
   });
 });
 
-const known = (path: unknown) =>
+const known = (path: z.input<typeof changedPathSchema>) =>
   noTestKnown(changedPathSchema.parse(path), new Set([folderSchema.parse("dalbo")]), [
     fileTextSchema.parse('run("bin/dalbo.ts")'),
   ]);
