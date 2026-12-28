@@ -7,7 +7,7 @@ import {
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
-} from "#src/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { madeFile } from "#tests/helpers/madeFile.ts";
 
 /** slice-033's bug 1: a file held while a store is opened is waited for, and then said as a held lock. */

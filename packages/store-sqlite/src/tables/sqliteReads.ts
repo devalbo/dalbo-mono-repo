@@ -23,6 +23,7 @@ import { z } from "zod";
 import { lockedWhenBusy, type SqliteConnection } from "#src/sqliteFile.ts";
 import type { SqliteFile, SqliteSchema } from "#src/sqliteStore.ts";
 import { tableNameOf } from "#src/tables/sqliteTables.ts";
+import { inOneTransaction } from "#src/transactions.ts";
 
 /**
  * How the SQLite store reads (sqliteStore.ts). Each is one go, never awaited partway: SQLite's busy has to come while it's looked for, and
@@ -34,7 +35,7 @@ export interface SqliteReads<S extends FactSchemas<S>> {
     kind: T,
     ids: ReadonlySet<FactId>,
   ) => readonly StoredOf<S, T>[];
-  /** Every row of these kinds at one moment, keeping no writer out (slice-033c, Design 3): one read transaction, or the write's it's in. */
+  /** Every row of these kinds, at one moment as every read's are, keeping no writer out (slice-033c, Design 3). */
   readonly together: <T extends FactType<S>>(kinds: readonly T[]) => RowsRead<S, T>;
   /** The rows of a kind whose ids aren't in `known`: the ids alone are asked for, then those rows (slice-033c, Design 4). */
   readonly addedSince: <T extends FactType<S>>(kind: T, known: ReadonlySet<FactId>) => Since<S, T>;
@@ -46,17 +47,6 @@ const idRowsSchema = z.array(z.object({ id: factIdSchema }));
 const idsIn = (client: SqliteConnection, type: FactTypeName): ReadonlySet<FactId> => {
   const rows = client.prepare(`SELECT id FROM "${tableNameOf(type)}"`).all();
   return new Set(idRowsSchema.parse(rows).map(({ id }) => id));
-};
-
-/** `read` within one read transaction, or the write's it's in. */
-const inOneTransaction = <R>(client: SqliteConnection, read: () => R): R => {
-  if (client.isTransaction) return read();
-  client.exec("BEGIN");
-  try {
-    return read();
-  } finally {
-    client.exec("ROLLBACK");
-  }
 };
 
 export const readsOf = <S extends FactSchemas<S>>(
@@ -81,8 +71,7 @@ export const readsOf = <S extends FactSchemas<S>>(
   return {
     list,
     rowsOf,
-    together: (kinds) =>
-      inOneTransaction(client, () => rowsReadBy<S, (typeof kinds)[number]>(kinds, list)),
+    together: (kinds) => rowsReadBy<S, (typeof kinds)[number]>(kinds, list),
     addedSince: (kind, known) => {
       const ids = idsIn(client, factTypeNameSchema.parse(kind));
       if ([...known].some((id) => !ids.has(id))) return { is: "whole", rows: list(kind) };
@@ -91,20 +80,32 @@ export const readsOf = <S extends FactSchemas<S>>(
   };
 };
 
-/** What a wait for the file's lock is by. */
+/** What a wait for the file's lock is by, and what holds its list. */
 interface Waiting {
+  readonly hold: () => void;
   readonly file: SqliteFile;
   readonly waitMs: ReturnType<LockWait["ms"]>;
   readonly timing: LockTiming;
 }
 
-/** Its reads, each refused as the lock's when the file stays busy past the wait. */
+/**
+ * Its reads, each refused as the lock's when the file stays busy past the wait. Each is in one transaction with the list it's held to, so the
+ * list and the rows are of one moment (slice-062, Design 2).
+ */
 export const readsUnder = <S extends FactSchemas<S>>(
+  client: SqliteConnection,
   reads: SqliteReads<S>,
-  { file, waitMs, timing }: Waiting,
+  { file, waitMs, timing, hold }: Waiting,
 ): Pick<FactStore<S>, "list"> & Omit<Readings<S>, "writeUnderWayEnds"> & AskedById<S> => {
-  const named = <R>(read: Parameters<typeof lockedWhenBusy<R>>[3]): Promise<R> =>
-    namedOnce(timing, () => lockedWhenBusy(file, waitMs, timing, read));
+  const named = <R>(read: Parameters<typeof lockedWhenBusy<R>>[3]): Promise<R> => {
+    const held = () => {
+      hold();
+      return read();
+    };
+    return namedOnce(timing, () =>
+      lockedWhenBusy<R>(file, waitMs, timing, () => inOneTransaction(client, held)),
+    );
+  };
   return {
     list: (type) => named(() => reads.list(type)),
     readTogether: (kinds) => named(() => reads.together(kinds)),

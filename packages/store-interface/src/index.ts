@@ -26,3 +26,11 @@ export {
 } from "./unwritable.ts";
 export { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "./storeProblem.ts";
 export { KEPT_CHANGING, nameOfError, problemIn, sqliteNumberIn } from "./problemIn.ts";
+export { listHeldTo, StoreListDiffersError } from "./listHeldTo.ts";
+export {
+  type ListDiffers,
+  listDiffersSchema,
+  type ListHeldStore,
+  type ListHeldTo,
+  type StoreListDiffers,
+} from "./storeList.contract.ts";

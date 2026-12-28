@@ -6,9 +6,9 @@ export {
   type HoldingSqliteTimed,
   type MakeSqliteStoreTimed,
   type OpenSqliteStoreTimed,
-  type ReadMigrationsTimed,
 } from "./given.ts";
 export { knownMigrations } from "#src/keeping/known.ts";
+export { makeSqliteStore, VersionOneRowsHeld } from "#src/keeping/made.ts";
 export { sqliteKeeping } from "#src/keeping/sqliteKeeping.ts";
 export { nodeLock, nodePagesLock } from "./nodeLock.ts";
 export { type MigrationsUrl, migrationsUrlSchema } from "./openableSqlite.ts";
@@ -23,7 +23,6 @@ export {
 } from "./sqliteFile.ts";
 export {
   DALBO_SQLITE,
-  makeSqliteStore,
   type MigrationsFolder,
   migrationsFolderSchema,
   openSqliteStore,
@@ -31,7 +30,6 @@ export {
   sqliteFileSchema,
   type SqliteSchema,
   type SqliteStore,
-  VersionOneRowsHeld,
 } from "./sqliteStore.ts";
 export {
   columnNameOf,
