@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type SliceId, sliceIdSchema } from "dalbo-facts";
-import { pagesTouched, pageText } from "../../../../src/pages/kinds.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import { pageSliceOf, SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
 import { type PageRow, pagePathSchema } from "dalbo-store-json";
 import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "../../../../src/pages/slices.ts";
@@ -10,22 +10,28 @@ import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /** A slice's page as `pages.ts` rendered it before slice-012c's part 2: its query, then its template. */
-const slicePage = (slice: SliceId, rows: readonly PageRow[]): string =>
+const slicePage = (slice: SliceId, rows: readonly PageRow[]) =>
   slicePageText(slicePageQuery(sliceRowsOf(rows), slice));
 
 /** `slices.md` the same. */
-const slicesPage = (rows: readonly PageRow[]): string =>
-  slicesPageText(slicesPageQuery(sliceRowsOf(rows)));
+const slicesPage = (rows: readonly PageRow[]) => slicesPageText(slicesPageQuery(sliceRowsOf(rows)));
 
 /**
  * Design 7, chosen 4 and 5: the pages rendered from the rows, each equal to its golden page, which
  * the format step checks, so a page dalbo writes is one the formatter leaves (Done when 7).
  */
 
-const golden = (name: string): string =>
+type GoldenName = "slice-001.md" | "slice-002.md" | "slice-009.md" | "slices-none.md" | "slices.md";
+const golden = (name: GoldenName) =>
   readFileSync(new URL(`golden/${name}`, import.meta.url), "utf8");
-const slice = (id: string) => sliceIdSchema.parse(id);
-const page = (path: string) => pagePathSchema.parse(path);
+const slice = (id: "slice-001" | "slice-002" | "slice-003a3" | "slice-009") =>
+  sliceIdSchema.parse(id);
+type PageAsked =
+  | "roadmap.md"
+  | "slices/slice-001/slice.md"
+  | "slices/slice-001.implementation/slice.md"
+  | "slices/Not A Slice/slice.md";
+const page = (path: PageAsked) => pagePathSchema.parse(path);
 
 describe("the pages, rendered (Design 7)", () => {
   it("writes a slice's page as its golden page: what's known, then its facts newest last, then each purpose subslice's", () => {
@@ -62,7 +68,10 @@ describe("the pages, rendered (Design 7)", () => {
 });
 
 /** A row of a kind no page knows, about `sliceId`. */
-const bareRow = (sliceId: string, type: string) => ({
+const bareRow = (
+  sliceId: "slice-001.verification" | "slice-001.implementation",
+  type: "sliceNoted",
+) => ({
   type,
   sliceId,
   atTime: "2026-12-06T09:00:00.000Z",
@@ -93,8 +102,9 @@ describe("the pages a write touches", () => {
       stateSetFact({ sliceId: "slice-001.verification" }),
       stateSetFact(),
     ];
-    expect(pagesTouched(rows)).toEqual([page("slices/slice-001/slice.md"), SLICES_PAGE]);
-    expect(pagesTouched([{ type: "repoNamed", repoName: "dalbo" }])).toEqual([]);
+    expect(PAGES.touched(rows, rows)).toEqual([page("slices/slice-001/slice.md"), SLICES_PAGE]);
+    const named = [{ type: "repoNamed", repoName: "dalbo" }];
+    expect(PAGES.touched(named, named)).toEqual([]);
   });
 
   it("are read back to their slice, or slices.md's null, and no other path is a page", () => {
@@ -103,7 +113,7 @@ describe("the pages a write touches", () => {
     expect(pageSliceOf(page("slices/slice-001.implementation/slice.md"))).toBeUndefined();
     expect(pageSliceOf(page("slices/Not A Slice/slice.md"))).toBeUndefined();
     expect(pageSliceOf(page("roadmap.md"))).toBeUndefined();
-    expect(pageText(page("roadmap.md"), PAGE_ROWS)).toBeNull();
-    expect(pageText(SLICES_PAGE, PAGE_ROWS)).toBe(golden("slices.md"));
+    expect(PAGES.of(PAGE_ROWS).textOf(page("roadmap.md"))).toBeNull();
+    expect(PAGES.of(PAGE_ROWS).textOf(SLICES_PAGE)).toBe(golden("slices.md"));
   });
 });

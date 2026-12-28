@@ -63,6 +63,7 @@
       // It's all tests, so the run without them would find each of these unused; `!` is that run alone, by the settings it makes.
       "ignoreDependencies": [
         "dalbo!",
+        "dalbo-brands!",
         "dalbo-facts!",
         "dalbo-store-evolu!",
         "dalbo-store-json!",

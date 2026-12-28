@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { slikNumberSchema, agentSchema } from "dalbo-facts";
-import { pageText } from "../../../src/pages/kinds.ts";
+import { PAGES } from "#src/pages/pagesMade.ts";
 import { markOf } from "../../../src/pages/marks.ts";
 import { pagePathSchema } from "dalbo-store-json";
 import {
@@ -26,8 +26,11 @@ const [VK7, RV1, ALBO1, OPS1, RP1] = [
   agentSchema.parse("cl-ops1"),
   agentSchema.parse("cl-rp1"),
 ];
-const n = (raw: number) => slikNumberSchema.parse(raw);
-const marked = (agent: string) => ({ agent, ...markOf(agentSchema.parse(agent)) });
+const n = (raw: 1 | 2 | 9) => slikNumberSchema.parse(raw);
+const marked = (agent: "cl-albo1" | "cl-rv1" | "cl-vk7") => ({
+  agent,
+  ...markOf(agentSchema.parse(agent)),
+});
 const SLIKS = slikRowsOf(SLIK_ROWS);
 
 describe("the sliks' query functions (slice-012c, Design 2)", () => {
@@ -79,7 +82,7 @@ describe("a message superseded (slice-012c, R12)", () => {
       { writer: "cl-vk7", number: 2 },
     ]);
     expect(messagePageQuery(slikRowsOf(rows), VK7, n(2))?.supersededBy).toEqual([]);
-    const page = pageText(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"), rows);
+    const page = PAGES.of(rows).textOf(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"));
     expect(page?.split("\n")[0]).toMatch(/\[msg 1, superseded by cl-vk7 msg 2\]: /u);
   });
 });
@@ -152,7 +155,7 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
     ["sliks/messages/by-cl-ops1/inbox.md", "inbox-none-read.md"],
     ["sliks/messages/by-cl-vk7/to-cl-rv1.md", "to-cl-rv1.md"],
   ])("renders %s as its golden page, %s", (path, golden) => {
-    expect(pageText(pagePathSchema.parse(path), SLIK_ROWS)).toBe(
+    expect(PAGES.of(SLIK_ROWS).textOf(pagePathSchema.parse(path))).toBe(
       readFileSync(join(GOLDEN, golden), "utf8"),
     );
   });
@@ -163,7 +166,7 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
     "sliks/messages/by-cl-rv1/to-cl-albo1.md",
     "sliks/messages/by-cl-vk7/board.md",
   ])("renders nothing at %s, a page no row puts there", (path) => {
-    expect(pageText(pagePathSchema.parse(path), SLIK_ROWS)).toBeNull();
+    expect(PAGES.of(SLIK_ROWS).textOf(pagePathSchema.parse(path))).toBeNull();
   });
 
   it("says a time as a header does, to the second, or to the minute", () => {
