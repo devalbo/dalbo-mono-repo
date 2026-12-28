@@ -19,7 +19,7 @@ import { findRoot } from "#src/commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "#src/commands/result.ts";
 import { lockedError, unwritableError } from "#src/commands/signed/lockedWords.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { isForEveryCommand } from "dalbo-store-sqlite";
+import { isForEveryCommand } from "dalbo-store-interface";
 import { authorOf } from "#src/commands/storeChoice.ts";
 import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
 import type { refuse } from "#src/cli/args.ts";

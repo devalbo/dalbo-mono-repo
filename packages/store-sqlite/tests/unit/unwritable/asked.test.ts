@@ -1,5 +1,5 @@
+import { type SqliteFile, sqliteFileSchema } from "dalbo-store-sqlite";
 import { type Asking, checkWritable } from "#src/sqliteFile.ts";
-import { type SqliteFile, sqliteFileSchema } from "#src/sqliteStore.ts";
 import { describe, expect, it, vi } from "vitest";
 import { filePathSchema } from "dalbo-facts";
 
@@ -38,7 +38,7 @@ describe("whether a store's file can be written", () => {
   it.each([filePathSchema.parse(FILE), WAL, SHM])("names %s when it's what can't be", (path) => {
     // Act, Assert
     expect(askedOf([path, "EACCES"]).thrown).toMatchObject({
-      name: "StoreUnwritable",
+      name: "StoreUnwritableError",
       path,
       code: "EACCES",
     });

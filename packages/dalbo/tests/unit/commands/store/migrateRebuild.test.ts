@@ -1,3 +1,4 @@
+import { VERSION_2 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { manifestFileOf } from "#src/facts/export/manifest.ts";
 import { zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
@@ -5,7 +6,6 @@ import { reviewHashOf } from "#src/facts/migrating/steps.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { type FakeOptions, seedBoth } from "#tests/helpers/fakeContext.ts";
 import { BUILDER, migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
-import { VERSION_2 } from "#tests/helpers/storeConfigs.ts";
 
 /** `facts migrate`'s second run (slice-003a2a, implementation 5): a store rebuilt from the review. */
 

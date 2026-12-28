@@ -3,6 +3,8 @@ import { type LockWait, type LockWaitMs, msSince } from "./lockWait.ts";
 import type { FolderLock, HoldLockTimed, LockTiming } from "#src/basics/lockTiming.ts";
 import type { WaitSeen } from "#src/stores/holder.contract.ts";
 import { noted, type Watching, watching } from "#src/stores/holding/watching.ts";
+import { Inside } from "#src/stores/holding/inside.ts";
+import { durationMsSchema } from "#src/kinds/brands.ts";
 import { notHad } from "./storeLocked.ts";
 
 /**
@@ -39,7 +41,7 @@ class LockHold {
 export type { LockHold };
 
 /** How often a held lock is tried again. */
-const RETRY_MS = 20;
+const RETRY_MS = durationMsSchema.parse(20);
 
 /** Whose lock, and how long it's waited for. */
 interface Wanted {
@@ -120,22 +122,14 @@ export interface Locked {
 
 /** The one rule for a store that takes the folder's lock itself: the JSON store, and Evolu alone (slice-033). */
 export const lockedOver = ({ folder, held, lock, timing, lockWait }: Locking): Locked => {
-  let inside: LockHold | null = null;
+  const inside = new Inside();
   const locking: Locked["locking"] = (body) => {
-    const hold = held ?? inside;
+    const hold = held ?? inside.hold;
     return hold === null ? holdLock(lock, timing, folder, body, lockWait) : body(hold);
   };
   return {
     locking,
-    exclusive: (body) =>
-      locking(async (hold) => {
-        inside = hold;
-        try {
-          return await body();
-        } finally {
-          inside = null;
-        }
-      }),
+    exclusive: (body) => locking((hold) => inside.during(hold, body)),
   };
 };
 

@@ -1,4 +1,5 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { migrationSchema } from "dalbo-store-interface";
 import { z } from "zod";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { repoSchema, type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from "dalbo-facts";
@@ -16,26 +17,6 @@ export const storeIdSchema = defaultBranded(
   z.string().regex(/^[a-z][a-z0-9-]*$/u, "lowercase letters, digits and dashes, a letter first"),
 ).schema();
 export type StoreId = Inferred<typeof storeIdSchema>;
-
-/** A migration's name, as drizzle names its folder: `20261206171733_facts`. */
-export const migrationNameSchema = defaultBranded(
-  "MigrationName",
-  z.string().regex(/^\d{14}_[a-z0-9_]+$/u, "a migration's folder name, as 20261206171733_facts"),
-).schema();
-export type MigrationName = Inferred<typeof migrationNameSchema>;
-
-/** A migration's hash: the SHA-256 of its `migration.sql`, as drizzle records it. */
-export const migrationHashSchema = defaultBranded(
-  "MigrationHash",
-  z.string().regex(/^[0-9a-f]{64}$/u, "64 lowercase hex digits"),
-).schema();
-
-/** A migration is known by its name and its hash, both (Design 1). */
-export const migrationSchema = z.strictObject({
-  name: migrationNameSchema,
-  hash: migrationHashSchema,
-});
-export type Migration = Inferred<typeof migrationSchema>;
 
 export const storeEntrySchema = z.discriminatedUnion("type", [
   z.strictObject({

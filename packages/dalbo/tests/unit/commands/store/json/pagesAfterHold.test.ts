@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import {
   agentSchema,
@@ -12,8 +13,7 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
 import { type Fake, fakeContext, seedBoth, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf, FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/storeConfigs.ts";
 
 /** The commands that write under the store's hold have its pages written once they've let it go (slice-033c, Design 13a). */
 

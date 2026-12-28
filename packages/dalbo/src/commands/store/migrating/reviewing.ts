@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import type { Context } from "#src/adapters/ports.ts";
 import {
   defaultLabelsBlob,
@@ -10,7 +11,8 @@ import {
   type MeasureValue,
   measureValueSchema,
 } from "dalbo-facts";
-import type { Migration, StoreConfig } from "#src/facts/layout/config.ts";
+import type { Migration } from "dalbo-store-interface";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { type Classified, classify, type OldRows } from "#src/facts/migrating/classify.ts";
 import { oldFilesOf } from "#src/facts/migrating/oldFiles.ts";
 import { reviewText } from "#src/facts/migrating/review.ts";
@@ -127,7 +129,8 @@ export const review = async (
   const repo: ZipRepo = { id: repoId, name: place.repo };
   const by = { repo: { id: place.repoId, name: place.repo }, by: place.me, at };
   const classified = await classify(old.data, { ...by, labelsBlob: await defaultLabelsBlob() });
-  if (classified.is === "refused") return rowInvalid(classified.id, classified.why);
+  if (classified.is === "refused")
+    return rowInvalid({ id: classified.id, why: shownWords(classified.why) });
   const versions = versionsOf(ctx);
   const newZip = await newZipOf(classified.rows, repo, versions.current);
   const hash = await reviewHashOf(newZip);

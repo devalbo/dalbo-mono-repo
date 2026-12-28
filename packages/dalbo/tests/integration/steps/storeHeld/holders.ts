@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { After } from "quickpickle";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { type Other, started } from "#tests/helpers/locks/otherProcess.ts";
@@ -19,6 +20,12 @@ export const letGo = async (world: Scenario): Promise<void> => {
 };
 
 After(letGo);
+
+/** The same, two seconds from now: the time they go on holding it, and not a time to be ready in. */
+export const letGoLater = async (world: Scenario): Promise<void> => {
+  await sleep(2000);
+  await letGo(world);
+};
 
 /** A process that does nothing till it's let go: a making folder's maker. */
 export const idling = (): Promise<Other> =>

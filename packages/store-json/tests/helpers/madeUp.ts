@@ -32,16 +32,19 @@ const slicePage = (slice: Part): PagePath => pagePathSchema.parse(`slices/${slic
 const messagePage = (writer: Part, number: Part): PagePath =>
   pagePathSchema.parse(`sliks/by-${writer}/msg-${number}.md`);
 
+/** A row of a page, and its fact's id. */
+type Held = PageRow & { readonly id: ReturnType<typeof idOf> };
+
 /** A fact as the store holds it: who wrote it, and its id. */
 const held = (
   type: Parameters<typeof rawRowOf>[0],
   fact: PageRow,
   author: Parameters<typeof idOf>[1],
-): PageRow => {
+): Held => {
   const typed = { ...fact, type };
   return { ...typed, id: idOf(typed, author), author };
 };
-const message = (number: 1 | 6): PageRow =>
+const message = (number: 1 | 6): Held =>
   held(
     "slikWritten",
     rawRowOf("slikWritten", { writtenByAgent: "cl-vk7", slikNumber: number }),
@@ -51,7 +54,7 @@ const message = (number: 1 | 6): PageRow =>
 const [ONE, SIX] = [message(1), message(6)];
 const ANSWER: PageRow = held(
   "slikRelatesTo",
-  rawRowOf("slikRelatesTo", { slikId: SIX["id"], toSlikId: ONE["id"] }),
+  rawRowOf("slikRelatesTo", { slikId: SIX.id, toSlikId: ONE.id }),
   "cl-vk7",
 );
 const ANSWERS_1 = pagePathSchema.parse("sliks/answers/by-cl-vk7/msg-1.md");

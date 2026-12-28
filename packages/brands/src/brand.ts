@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import { defaultBrandRegistry } from "./brandRegistry.ts";
 import type { BrandRegistry } from "./brandRegistry.ts";
 
@@ -23,8 +23,11 @@ type BrandName = Branded<BrandWritten, "BrandName">;
 const BRAND_NAME =
   /^[A-Z][A-Za-z0-9]*(?::(?:[A-Z][A-Za-z0-9]*|[a-z][a-z0-9]*(?:[-.][a-z0-9]+)*))*$/u;
 
-const isBrandName = (raw: unknown): raw is BrandName =>
-  typeof raw === "string" && BRAND_NAME.test(raw);
+/** A brand's name, read. Branded by zod alone, and in no registry: it's what a registry's names are read by. */
+const brandNameSchema = z.string().regex(BRAND_NAME).brand<"BrandName">();
+
+const isBrandName = (raw: z.input<typeof brandNameSchema>): raw is BrandName =>
+  brandNameSchema.safeParse(raw).success;
 
 /** `raw` as a brand's name, or a throw saying what one is. */
 const brandNameOf = (raw: BrandWritten): BrandName => {
@@ -83,5 +86,5 @@ const familyBranded = <F extends BrandWritten, S extends z.ZodType>(
   return schema.brand<F>();
 };
 
-export type { Branded, Brand, BrandedSchema, BrandName };
-export { branded, brandNameOf, defaultBranded, familyBranded, isBrandName };
+export type { Branded, Brand, BrandedSchema, BrandName, BrandWritten };
+export { branded, brandNameOf, brandNameSchema, defaultBranded, familyBranded, isBrandName };

@@ -5,7 +5,7 @@ import {
   type FactType,
   parseStored,
 } from "#src/schema.ts";
-import type { RepoLists } from "#src/kinds/lists.ts";
+import type { RepoLists } from "#src/repoLists/repoLists.ts";
 import { type Agent } from "#src/sliceSchema.ts";
 import { withIds } from "#src/factId.ts";
 import {
@@ -35,7 +35,7 @@ export interface MemoryStore<S extends FactSchemas<S>>
   extends FactStore<S>, Look<S>, Readings<S>, AskedById<S> {}
 
 /** Each rows map's lock: the end of the last exclusive body queued on it. */
-const locks = new WeakMap<object, Promise<unknown>>();
+const locks = new WeakMap<WeakKey, Promise<null>>();
 
 /** How a memory store is opened, beyond its rows. */
 export interface MemoryOptions {
@@ -50,13 +50,18 @@ export interface MemoryOptions {
   readonly ownRowsOnly?: boolean;
 }
 
+/** The rows in memory, and the kinds they're of. */
+interface InMemory<S extends FactSchemas<S>> {
+  readonly facts: S;
+  readonly rows: Map<FactId, Row<S>>;
+}
+
 /**
  * Rows kept as given, each refused as `refusing` says or by its kind's schema, all or none; each id
  * once, a row whose id is held left alone.
  */
 const keepIn = <S extends FactSchemas<S>>(
-  facts: S,
-  rows: Map<FactId, Row<S>>,
+  { facts, rows }: InMemory<S>,
   kept: readonly KeptOf<S>[],
   refusing: (by: Agent, type: FactType<S>) => boolean,
 ): Written => {
@@ -114,6 +119,35 @@ const inTurn = <S extends FactSchemas<S>, R>(
   return turn;
 };
 
+/** What a memory store's write needs besides its rows. */
+interface Writing {
+  readonly lists: RepoLists | undefined;
+  readonly author: Agent | null;
+  readonly refusing: ReadonlySet<PropertyKey>;
+}
+
+/** Facts written as `author`'s, each refused as `refusing` says or by its kind's schema, all or none. */
+const writeIn = async <S extends FactSchemas<S>>(
+  { facts, rows }: InMemory<S>,
+  written: readonly FactOf<S>[],
+  { author, refusing, lists }: Writing,
+): Promise<Written> => {
+  const refused = written.find((fact) => refusing.has(fact.type));
+  if (refused !== undefined) {
+    throw new Error(`${refused.type} refused by the test`);
+  }
+  checkFacts(facts, written, lists);
+  const named = await withIds(written, author);
+  const fresh = [...named].filter(([id]) => !rows.has(id));
+  for (const [id, fact] of fresh) {
+    rows.set(id, { fact, author });
+  }
+  return writtenOf(
+    written,
+    fresh.map(([id]) => id),
+  );
+};
+
 /** A FactStore in memory, over rows shared by everything opened on the same `rows`. */
 export const memoryStore = <S extends FactSchemas<S>>(
   facts: S,
@@ -121,33 +155,15 @@ export const memoryStore = <S extends FactSchemas<S>>(
   author: Agent | null,
   { refusing = new Set(), ownRowsOnly = false, lists }: MemoryOptions = {},
 ): MemoryStore<S> => {
+  const memory = { facts, rows };
   const look = lookIn(facts, rows);
   return {
     batches: "all-or-none",
     exclusive: (body) => inTurn(rows, body),
-    write: async (written) => {
-      const refused = written.find((fact) => refusing.has(fact.type));
-      if (refused !== undefined) {
-        throw new Error(`${refused.type} refused by the test`);
-      }
-      checkFacts(facts, written, lists);
-      const fresh = [...(await withIds(written, author))].filter(([id]) => !rows.has(id));
-      for (const [id, fact] of fresh) {
-        rows.set(id, { fact, author });
-      }
-      return writtenOf(
-        written,
-        fresh.map(([id]) => id),
-      );
-    },
+    write: (written) => writeIn(memory, written, { author, refusing, lists }),
     keep: (kept) =>
       Promise.resolve().then(() =>
-        keepIn(
-          facts,
-          rows,
-          kept,
-          (by, type) => refusing.has(type) || (ownRowsOnly && by !== author),
-        ),
+        keepIn(memory, kept, (by, type) => refusing.has(type) || (ownRowsOnly && by !== author)),
       ),
     ...look,
     everyRowOf: look.rowsOf,

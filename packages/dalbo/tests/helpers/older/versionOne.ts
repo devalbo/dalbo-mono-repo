@@ -1,3 +1,5 @@
+import { v1SqliteOf } from "#tests/helpers/older/v1SqliteTables.ts";
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -10,9 +12,8 @@ import {
   openSqliteStore,
   sqliteFileSchema,
 } from "dalbo-store-sqlite";
-import { V1_EVOLU, v1SqliteOf } from "#src/facts/v1/stores.ts";
+import { V1_EVOLU } from "#src/facts/v1/stores.ts";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts";
-import { VERSION_1 } from "#tests/helpers/storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "#src/adapters/node.ts";
 

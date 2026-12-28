@@ -10,11 +10,11 @@ import {
   machineNameSchema,
   rowIdSchema,
   runIdSchema,
-  stageNameSchema,
   targetsFreeTextSchema,
   timestampSchema,
   worktreeNameSchema,
 } from "./brands.ts";
+import { stageNameSchema } from "#src/repoLists/listWords.ts";
 import { rowKindSchema, runKindSchema, runOutcomeSchema, stageProgressSchema } from "./lists.ts";
 import { bothOrNeither, setWhen } from "./rules.ts";
 
@@ -66,4 +66,4 @@ export const RUN_KINDS = {
     .refine((row) => bothOrNeither(row.reportLocation, row.reportBlob), {
       error: "a run's report has both its location and its blob, or neither",
     }),
-} as const;
+};

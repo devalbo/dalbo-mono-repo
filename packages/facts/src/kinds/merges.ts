@@ -54,4 +54,4 @@ export const MERGE_KINDS = {
     .refine((row) => bothOrNeither(row.docLocation, row.docBlob), {
       error: "a review's document has both its location and its blob, or neither",
     }),
-} as const;
+};

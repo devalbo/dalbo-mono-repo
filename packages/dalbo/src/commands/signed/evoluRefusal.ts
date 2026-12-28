@@ -1,8 +1,9 @@
+import { problemIn } from "dalbo-store-interface";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { EvoluUnreadableError, RelaySlow } from "dalbo-store-evolu";
 import { suggested } from "#src/catalog/said.ts";
 import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
-import { problemIn, problemSaid } from "#src/recording/trouble/problems.ts";
+import { problemSaid } from "#src/recording/trouble/problems.ts";
 
 /** What Evolu's store alone is refused for, said the same for every command: its relay silent, and a database that can't be read. */
 

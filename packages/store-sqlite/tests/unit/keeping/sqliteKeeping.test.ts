@@ -1,0 +1,124 @@
+import { sqliteKeeping, DALBO_SQLITE } from "dalbo-store-sqlite";
+import { writeFileSync } from "node:fs";
+import {
+  agentSchema,
+  FACTS,
+  factTypeNameSchema,
+  storeFolderSchema,
+  TEN_SECONDS,
+} from "dalbo-facts";
+import { factOf, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
+import { tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it } from "vitest";
+import { LISTS } from "#tests/helpers/listed.ts";
+import { fileIn } from "#tests/helpers/madeFile.ts";
+
+/** SQLite's store in a folder, asked all that's asked of a store that's looked after (slice-062a). */
+
+const BUILDER = agentSchema.parse("cl-rv1");
+const keptIn = sqliteKeeping(DALBO_SQLITE, { lockWait: TEN_SECONDS, timing: NODE_TIMING });
+const emptyFolder = () => storeFolderSchema.parse(tempFolder("dalbo-kept-"));
+
+describe("what a folder's store is found to be", () => {
+  it("is no file, and not there, in an empty folder, and makes none by being asked", async () => {
+    // Arrange
+    const kept = keptIn(emptyFolder());
+
+    // Act
+    const found = await kept.listFound();
+
+    // Assert
+    expect(found).toStrictEqual({ is: "no-file" });
+    expect(kept.isThere()).toBe(false);
+  });
+
+  it("is none for an empty file, and why for one that's no database", async () => {
+    // Arrange
+    const folder = emptyFolder();
+    writeFileSync(fileIn(folder), "");
+
+    // Act
+    const empty = await keptIn(folder).listFound();
+    writeFileSync(fileIn(folder), "x".repeat(200));
+    const odd = await keptIn(folder).listFound();
+
+    // Assert
+    expect(empty).toStrictEqual({ is: "none" });
+    expect(odd).toStrictEqual({
+      is: "unreadable",
+      why: "file is not a database",
+      problem: { is: "sqlite", number: 26 },
+    });
+  });
+
+  it("is this dalbo's list, and there, once it's brought up from nothing", async () => {
+    // Arrange
+    const kept = keptIn(emptyFolder());
+
+    // Act
+    await kept.broughtUp();
+
+    // Assert
+    await expect(kept.listFound()).resolves.toStrictEqual({ is: "list", migrations: LISTS.own });
+    expect(kept.isThere()).toBe(true);
+  });
+});
+
+describe("a folder's store, written, copied and written again", () => {
+  it("gives a copy what it held, as it was written, and keeps the copy apart", async () => {
+    // Arrange
+    const [kept, copy] = [keptIn(emptyFolder()), emptyFolder()];
+    await kept.broughtUp();
+    const fact = sliceAddedFact();
+    await using store = await kept.opened(BUILDER);
+    const { ids } = await store.write([fact]);
+    const [id] = ids;
+
+    // Act
+    await kept.copiedTo(copy);
+    await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
+
+    // Assert
+    const kinds = new Map([[factTypeNameSchema.parse("sliceAdded"), FACTS.sliceAdded]]);
+    const { type, ...fields } = fact;
+    const rows = await keptIn(copy).rowsAsWritten(kinds);
+    expect(rows).toStrictEqual([{ type, id, author: BUILDER, fields }]);
+  });
+
+  it("takes out the rows that are gone and keeps those given, whoever wrote them", async () => {
+    // Arrange
+    const kept = keptIn(emptyFolder());
+    await kept.broughtUp();
+    await using store = await kept.opened(BUILDER);
+    const { ids } = await store.write([sliceAddedFact()]);
+    const gone = [...ids];
+    const label = factOf("rowLabelled");
+    const author = agentSchema.parse("cl-vk7");
+
+    // Act
+    await kept.rewritten(
+      gone,
+      gone.map((id) => ({ id, author, fact: label })),
+    );
+
+    // Assert
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
+    await expect(store.list("rowLabelled")).resolves.toMatchObject(
+      gone.map((id) => ({ id, author })),
+    );
+  });
+});
+
+describe("a folder's store that can't be opened", () => {
+  it("rejects, never throws at once, where the file can't be opened", async () => {
+    // Arrange
+    const folder = emptyFolder();
+    writeFileSync(fileIn(folder), "x".repeat(200));
+
+    // Act
+    const opening = keptIn(folder).opened(null);
+
+    // Assert
+    await expect(opening).rejects.toThrow("file is not a database");
+  });
+});

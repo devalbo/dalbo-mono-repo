@@ -1,5 +1,6 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { Counter, type Times } from "./counter.ts";
 import { type LockWait, lockWaitMsSchema } from "#src/stores/lockWait.ts";
 import type { LockPort } from "#src/stores/lockHeld.ts";
 import type { FolderLock } from "#src/basics/lockTiming.ts";
@@ -13,25 +14,24 @@ import type { StoreFolder } from "#src/stores/storeWhere.ts";
 
 const msSchema = counted("a time or a wait by a clock that's stepped, in ms", z.number());
 type Ms = Inferred<typeof msSchema>;
-const triesSchema = counted("how many times a lock was tried", z.int().nonnegative());
 
 export interface MemoryLock {
   readonly port: LockPort;
   /** The folders whose lock is held now. */
   readonly held: ReadonlySet<StoreFolder>;
   /** How many times a take was tried. */
-  readonly tries: () => Inferred<typeof triesSchema>;
+  readonly tries: () => Times;
 }
 
 /** A lock in memory, the folder's or the pages'. */
 export const memoryLockOf = (of: FolderLock): MemoryLock => {
   const held = new Set<StoreFolder>();
-  let tries = 0;
+  const tries = new Counter();
   return {
     port: {
       of,
       tryTake: (folder) => {
-        tries += 1;
+        tries.next();
         if (held.has(folder)) return Promise.resolve(null);
         held.add(folder);
         return Promise.resolve(() => {
@@ -41,7 +41,7 @@ export const memoryLockOf = (of: FolderLock): MemoryLock => {
       },
     },
     held,
-    tries: () => tries,
+    tries: () => tries.times,
   };
 };
 
@@ -53,24 +53,41 @@ export interface SteppedClock extends AlarmClock {
   readonly slept: readonly Ms[];
 }
 
+/** The time by a clock that's stepped. */
+class Stepped {
+  #now: Ms;
+
+  constructor(start: Ms) {
+    this.#now = start;
+  }
+
+  get now(): Ms {
+    return this.#now;
+  }
+
+  forward(ms: Ms): void {
+    this.#now += ms;
+  }
+}
+
 /** A clock from `start`, moved only by its own `sleep`, which runs each `later` come due; `onSleep` at each, as time passing. */
 export const steppedClock = (start = 0, onSleep?: () => void): SteppedClock => {
-  let now = start;
+  const time = new Stepped(start);
   const slept: Ms[] = [];
   const due = new Map<() => void, Ms>();
   return {
-    now: () => now,
+    now: () => time.now,
     sleep: (ms) => {
-      now += ms;
+      time.forward(ms);
       slept.push(ms);
       onSleep?.();
       for (const [run, at] of due) {
-        if (at <= now && due.delete(run)) run();
+        if (at <= time.now && due.delete(run)) run();
       }
       return Promise.resolve();
     },
     later: (run, ms) => {
-      due.set(run, now + ms);
+      due.set(run, time.now + ms);
       return () => {
         due.delete(run);
       };
