@@ -6,7 +6,7 @@ import {
   ended,
   stageBegan,
   stageEnded,
-} from "#tests/helpers/across/checksTold.ts";
+} from "#tests/helpers/across/checks/checksTold.ts";
 
 /** How a run of checks came out, by its program's exit and what it told (slice-003a4, Design 2). */
 

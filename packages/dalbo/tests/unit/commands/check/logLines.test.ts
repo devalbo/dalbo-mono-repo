@@ -2,7 +2,7 @@ import { type FileText, fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { checkLoggedSchema, runLoggedSchema } from "#src/commands/check/dalboCheck.contract.ts";
 import { checksLogRead, loggedText, runsLogRead } from "#src/commands/check/logLines.ts";
-import { runBegan, runEnded } from "#tests/helpers/across/checksTold.ts";
+import { runBegan, runEnded } from "#tests/helpers/across/checks/checksTold.ts";
 
 /** The two logs' lines, written and read back (slice-003a4, Designs 3 and 13). */
 

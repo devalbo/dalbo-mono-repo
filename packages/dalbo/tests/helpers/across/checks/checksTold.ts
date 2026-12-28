@@ -5,6 +5,7 @@ import {
   type RunLogged,
   runLoggedSchema,
 } from "#src/commands/check/dalboCheck.contract.ts";
+import type { RunStart } from "#src/commands/check/recorded.ts";
 
 /** What a program of checks tells of a run, and a log's lines (slice-003a4), each a good one but for what a test says of it. */
 
@@ -40,26 +41,27 @@ export const ended = (passed: Extract<ToldTyped, { readonly is: "ended" }>["pass
 type LoggedTyped = z.input<typeof runLoggedSchema>;
 const RUN = "8QmTq0aXb1cD2eF3gH4iJw";
 
+/** What's looked at before a program of checks is started. */
+const START = {
+  run: RUN,
+  who: "cl-vk7",
+  at: "2026-12-28T02:14:00.000Z",
+  commit: "45c323c3d533a30ca71d0a7d9c22e294d5298acf",
+  machineName: "a-computer",
+  worktreeName: "a-worktree",
+  before: "review",
+  filesUncommitted: false,
+  runFor: null,
+  startedCommand: ["node", "checks.ts"],
+  typedInFolder: ".",
+  loadAtStart: null,
+  coreCount: null,
+};
+const startSchema = runLoggedSchema.options[0].omit({ is: true, leftOut: true, cache: true });
+export const runStart = (): RunStart => startSchema.parse(START);
+
 export const runBegan = (more: Of<LoggedTyped, "began">): RunLogged =>
-  runLoggedSchema.parse({
-    run: RUN,
-    who: "cl-vk7",
-    at: "2026-12-28T02:14:00.000Z",
-    commit: "45c323c3d533a30ca71d0a7d9c22e294d5298acf",
-    machineName: "a-computer",
-    worktreeName: "a-worktree",
-    before: "review",
-    leftOut: [],
-    cache: "none",
-    filesUncommitted: false,
-    runFor: null,
-    startedCommand: ["node", "checks.ts"],
-    typedInFolder: ".",
-    loadAtStart: null,
-    coreCount: null,
-    ...more,
-    is: "began",
-  });
+  runLoggedSchema.parse({ ...START, leftOut: [], cache: "none", ...more, is: "began" });
 export const runEnded = (more: Of<LoggedTyped, "ended">): RunLogged =>
   runLoggedSchema.parse({
     run: RUN,
