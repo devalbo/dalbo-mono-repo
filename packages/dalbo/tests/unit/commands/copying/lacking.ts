@@ -75,8 +75,8 @@ export const wroteAs = (sqlite: Has, evolu: Has, json: Has): Writing =>
   writingSchema.parse({
     rows: [{ type: "sliceAdded", many: 2 }],
     stores: [
-      { store: "sqlite", has: sqlite },
-      { store: "evolu", has: evolu },
-      { store: JSONL_FS, has: json },
+      { store: "sqlite", lacked: 1, has: sqlite },
+      { store: "evolu", lacked: 1, has: evolu },
+      { store: JSONL_FS, lacked: 1, has: json },
     ],
   });

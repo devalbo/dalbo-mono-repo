@@ -96,6 +96,25 @@ describe("a worker that stops with no database open", () => {
     vi.restoreAllMocks();
   });
 
+  it("is let go where its file can't be opened, and its stores were told so by a platform before", async () => {
+    // Arrange
+    const spoilt = filePathSchema.parse("/store/dalbo-db-evolu/dalbo-db-cl-c");
+    const later = vi.spyOn(globalThis, "queueMicrotask");
+    await expect(notOpened()).rejects.toBe(NOT_A_DATABASE);
+    const told = watchingWorkers(spoilt);
+    workerStopped(spoilt, ended)(NOT_A_DATABASE);
+    await expect(told.stopped).rejects.toMatchObject({ errcode: 26 });
+    told[Symbol.dispose]();
+    later.mockReset();
+
+    // Act
+    workerStopped(spoilt, ended)(NOT_A_DATABASE);
+    await nextTurn();
+
+    // Assert
+    expect(later).not.toHaveBeenCalled();
+  });
+
   it("is thrown outside any call, as Evolu does it, so it's never lost", () => {
     // Arrange
     watchingWorkers(DATABASE)[Symbol.dispose]();

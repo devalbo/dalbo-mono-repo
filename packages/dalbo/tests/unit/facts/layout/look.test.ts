@@ -3,7 +3,7 @@ import { scratchFolder, snapshot } from "dalbo-facts/shared-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { lookAt } from "#src/facts/layout/look.ts";
+import { besideSqlite, lookAt } from "#src/facts/layout/look.ts";
 import {
   type StoreFolder,
   JSON_STORE_FILES,
@@ -134,5 +134,19 @@ describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
 
     // Act, Assert
     expect((await lookAt(folder, keptIn))[JSONL_FS]).toBe("there");
+  });
+});
+
+describe("what SQLite keeps beside its file", () => {
+  it("is each that's there, the -shm by itself too", () => {
+    // Arrange
+    const [both, one] = [storeFolder(), storeFolder()];
+    const [wal, shm] = [`${sqliteIn(both)}-wal`, `${sqliteIn(both)}-shm`];
+    for (const file of [wal, shm, `${sqliteIn(one)}-shm`]) writeFileSync(file, "");
+
+    // Act, Assert
+    expect(besideSqlite(both)).toStrictEqual([wal, shm]);
+    expect(besideSqlite(one)).toStrictEqual([`${sqliteIn(one)}-shm`]);
+    expect(besideSqlite(storeFolder())).toStrictEqual([]);
   });
 });

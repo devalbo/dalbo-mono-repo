@@ -17,6 +17,7 @@ import {
   agentSchema,
   JSONL_FS,
   STORE_FILES,
+  type StoreFolder,
   storeFolderSchema,
   defaultLabelsBlob,
   repoSchema,
@@ -201,15 +202,25 @@ const walIn = (folder: Parameters<typeof sqliteIn>[0]) => {
 };
 
 describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
-  it("is set aside and kept, and isn't written over the new one", async () => {
+  it.each([
+    { what: "facts copy", built: (folder: StoreFolder) => facts.fillSqlite(folder) },
+    {
+      what: "facts import",
+      built: async (folder: StoreFolder) => {
+        const importing = await facts.importing(folder, null);
+        await facts.make(importing.store.folder, "sqlite", AUTHOR);
+        return importing;
+      },
+    },
+  ])("is set aside and kept, and isn't written over the new one of $what", async ({ built }) => {
     // Arrange
     const folder = storeFolder();
     walIn(folder);
     const wal = readFileSync(`${sqliteIn(folder)}-wal`);
-    const filling = await facts.fillSqlite(folder);
+    const placing = await built(folder);
 
     // Act
-    await filling.done();
+    await placing.done();
 
     // Assert
     const { sqlite } = await facts.look(folder);

@@ -32,7 +32,7 @@ describe("a store refused as it closed, what was written there already", () => {
         fault: {
           writing: {
             rows: [{ type: "sliceAdded", many: 1 }],
-            stores: [{ store: "evolu", has: "kept" }],
+            stores: [{ store: "evolu", lacked: 1, has: "kept" }],
           },
         },
       },

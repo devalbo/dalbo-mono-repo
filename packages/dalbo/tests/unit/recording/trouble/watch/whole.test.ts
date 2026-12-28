@@ -16,7 +16,7 @@ const NOT_TAKEN: Parameters<StoreFault>[0] = {
   where: { is: "database", of: null, making: false },
   writing: writingSchema.parse({
     rows: [{ type: "sliceAdded", many: 1 }],
-    stores: [{ store: "sqlite", has: "not-kept" }],
+    stores: [{ store: "sqlite", lacked: 1, has: "not-kept" }],
   }),
 };
 
