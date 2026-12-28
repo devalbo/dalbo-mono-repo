@@ -118,11 +118,12 @@ describe("facts copy, a lost SQLite file that can't be put in its place", () => 
   });
 });
 
+const fillSqlite = () => Promise.reject(new Error("disk full"));
+
 describe("facts copy, a lost SQLite file that can't be begun again", () => {
   it("is refused before anything's compared, nothing written", async () => {
     // Arrange
     const fake = await eachLacking({ seen: { ...TRIO_SEEN, sqlite: "absent" } });
-    const fillSqlite = () => Promise.reject(new Error("disk full"));
 
     // Act
     const ctx = { ...fake.ctx, facts: { ...fake.ctx.facts, fillSqlite } };
