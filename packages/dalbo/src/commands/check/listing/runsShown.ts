@@ -15,14 +15,12 @@ const COLUMNS: readonly Column<RunShownWith>[] = [
 ];
 
 /** Said where there are any (Design 12). */
-export const unreadableSaid = (unreadable: RunsSeen["unreadable"]): readonly ShownWords[] =>
-  unreadable === 0
-    ? []
-    : [
-        shownWords(
-          `lines of the log that can't be read, and are passed over: ${String(unreadable)}`,
-        ),
-      ];
+export const unreadableSaid = (unreadable: RunsSeen["unreadable"]): readonly ShownWords[] => {
+  if (unreadable === 0) return [];
+  return unreadable === 1
+    ? [shownWords("1 line of the log can't be read, and is passed over")]
+    : [shownWords(`${String(unreadable)} lines of the log can't be read, and are passed over`)];
+};
 
 const moreSaid = ({ runs, inAll }: RunsSeen): readonly ShownWords[] =>
   inAll > runs.length ? [shownWords(`the newest ${String(runs.length)} of ${String(inAll)}`)] : [];

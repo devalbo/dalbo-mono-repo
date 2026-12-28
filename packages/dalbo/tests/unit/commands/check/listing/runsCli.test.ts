@@ -76,13 +76,16 @@ describe("what dalbo runs says under its list", () => {
     expect(lines.at(-1)).toBe("the newest 20 of 21");
   });
 
-  it("is how many lines it can't read, passed over", async () => {
+  it.each([
+    { spoilt: '{"is":"beg\n', said: "1 line of the log can't be read, and is passed over" },
+    { spoilt: '{"is":"beg\n{"is\n', said: "2 lines of the log can't be read, and are passed over" },
+  ])("is how many lines it can't read: $said", async ({ spoilt, said }) => {
     // Act
-    const { lines } = await runsTyped([], { runs: BOTH, spoilt: '{"is":"beg\n' });
+    const { lines } = await runsTyped([], { runs: BOTH, spoilt });
 
     // Assert
     expect(lines).toHaveLength(4);
-    expect(lines.at(-1)).toBe("lines of the log that can't be read, and are passed over: 1");
+    expect(lines.at(-1)).toBe(said);
   });
 });
 
