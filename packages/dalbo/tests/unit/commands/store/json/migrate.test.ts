@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type Migration } from "../../../../../src/facts/layout/config.ts";
-import { readConfig } from "../../../../../src/facts/layout/configRead.ts";
-import type { StoreSeen } from "../../../../../src/facts/layout/version.ts";
+import { type Migration } from "#src/facts/layout/config.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { factIdSchema, JSONL_FS } from "dalbo-facts";
-import { cli } from "../../../../helpers/cli.ts";
-import { fakeContext, type FakeOptions, workspaceFiles } from "../../../../helpers/fakeContext.ts";
-import { FAKE_REPO, SET_UP } from "../../../../helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "../../../../helpers/storeConfigs.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
+import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
 
 /**
  * `facts migrate` bringing the JSON store up, its old rows rewritten, or refusing it (slice-012c,

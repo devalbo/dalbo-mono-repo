@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  heldSourceSchema,
-  lintConfigSchema,
-} from "../../../src/switchedOff/switchedOff.contract.ts";
-import { categoriesHeld, rulesOffIn } from "../../../src/switchedOff/rulesOff.ts";
+import { heldSourceSchema, lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
+import { categoriesHeld, rulesOffIn } from "#src/switchedOff/rulesOff.ts";
 import type { Fields, Json, Words } from "#tests/helpers/written.ts";
 import { wordsOf } from "./asked.ts";
 

@@ -1,4 +1,4 @@
-import { type CliWord, cliWordSchema } from "../cli/words.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { plainTextSchema, SecretKind, Stretch } from "./shapes.ts";

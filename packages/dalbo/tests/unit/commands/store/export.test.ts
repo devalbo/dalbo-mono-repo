@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { assignSlice, defineSlice } from "../../../../src/commands/sliceAdd.ts";
+import { assignSlice, defineSlice } from "#src/commands/sliceAdd.ts";
 import { type DalboFacts, FACT_TYPES, type FactType, type fileTextSchema } from "dalbo-facts";
-import { columnsOf, exportFacts } from "../../../../src/commands/store/export.ts";
-import { sha256Of } from "../../../../src/facts/export/manifest.ts";
-import { filesOf } from "../../../../src/facts/export/zip.ts";
+import { columnsOf, exportFacts } from "#src/commands/store/export.ts";
+import { sha256Of } from "#src/facts/export/manifest.ts";
+import { filesOf } from "#src/facts/export/zip.ts";
 import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { cli } from "../../../helpers/cli.ts";
-import { path, seedBoth } from "../../../helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { path, seedBoth } from "#tests/helpers/fakeContext.ts";
 import {
   asked,
   CLANKER,
@@ -16,7 +16,7 @@ import {
   READ,
   WRITE,
   workspace,
-} from "../../../helpers/sliceCommands.ts";
+} from "#tests/helpers/sliceCommands.ts";
 
 const ZIP = "/repo/packages/p/facts.zip";
 const text = (words: z.input<typeof fileTextSchema> | undefined) => new TextEncoder().encode(words);

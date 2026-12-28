@@ -1,13 +1,13 @@
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema } from "../../src/fileOps.ts";
-import { StoreUnreadable, saidOnce, tornWords } from "../../src/jsonRead.ts";
+import { jsonPathSchema } from "#src/fileOps.ts";
+import { StoreUnreadable, saidOnce, tornWords } from "#src/jsonRead.ts";
 import { agentSchema } from "dalbo-facts";
-import { journalOf } from "../../src/journal.ts";
-import { lineOf } from "../../src/logs.ts";
-import { jsonStorage } from "../helpers/madeUp.ts";
-import { JSON_ROOT, type JsonStorage } from "../../shared-test/index.ts";
+import { journalOf } from "#src/journal.ts";
+import { lineOf } from "#src/logs.ts";
+import { jsonStorage } from "#tests/helpers/madeUp.ts";
+import { JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
 
 /** Design 3: a torn last line dropped and said; a bad line before it refusing every read and write. */
 

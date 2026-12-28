@@ -1,4 +1,7 @@
 {
   "name": "shop",
-  "private": true
+  "private": true,
+  "imports": {
+    "#tests/*.ts": "./tests/*.ts"
+  }
 }

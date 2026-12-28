@@ -1,4 +1,4 @@
-import type { CommandError } from "../commands/result.ts";
+import type { CommandError } from "#src/commands/result.ts";
 import type { DalboFacts, FactOf, Agent, HeldStore, RepoId, Timestamp } from "dalbo-facts";
 
 /** Where a run's store is, once judged. */

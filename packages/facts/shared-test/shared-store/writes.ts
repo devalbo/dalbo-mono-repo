@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import { ROW_KINDS, ValueUnknown } from "../../src/kinds/lists.ts";
-import { TEN_SECONDS } from "../../src/stores/lockWait.ts";
-import type { DalboFacts } from "../../src/schema.ts";
-import type { FactStore } from "../../src/stores/store.ts";
-import { sliceAddedFact, stateSetFact } from "../rows/sliceFacts.ts";
+import { ROW_KINDS, ValueUnknown } from "#src/kinds/lists.ts";
+import { TEN_SECONDS } from "#src/stores/lockWait.ts";
+import type { DalboFacts } from "#src/schema.ts";
+import type { FactStore } from "#src/stores/store.ts";
+import { sliceAddedFact, stateSetFact } from "#shared-test/rows/sliceFacts.ts";
 import { AGENT_A, refusalOf, slice } from "./cases.ts";
 import type { Fresh } from "./factStoreContract.ts";
 import { type SharedStore, THROWN_BODY, type ThrownBody } from "./sharedStore.contract.ts";

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { becauseFreeTextSchema, labelSchema, type Label } from "./kinds/brands.ts";
-import { type RowKind, rowKindSchema, rulesOf } from "./kinds/lists.ts";
+import { becauseFreeTextSchema, labelSchema, type Label } from "#src/kinds/brands.ts";
+import { type RowKind, rowKindSchema, rulesOf } from "#src/kinds/lists.ts";
 import type { Agent } from "./sliceSchema.ts";
 
 /**

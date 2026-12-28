@@ -18,9 +18,9 @@ import type { Refuse } from "#src/recording/run.ts";
 import { commandRow } from "#src/recording/row.ts";
 import { scrubLine, WITHHELD } from "#src/recording/scrub.ts";
 import { quoted } from "#src/recording/typed.ts";
-import { type CommandResult, succeeded } from "../result.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
-import { placeOf, type WriteArgs } from "../storeAccess.ts";
+import { placeOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import type { Block, BlockLine, Step } from "./block.ts";
 import { endedRow, lineAtSchema, stageRow, startedRow, type Stopped } from "./blockRows.ts";
 

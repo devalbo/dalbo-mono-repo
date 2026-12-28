@@ -5,9 +5,9 @@ import {
   commandLineSchema,
   quoted,
   splitWords,
-} from "../cli/words.ts";
-import { type Found, type PlainText, plainTextSchema, secretsIn } from "../secrets/shapes.ts";
-import { judgedUnread } from "../secrets/unread.ts";
+} from "#src/cli/words.ts";
+import { type Found, type PlainText, plainTextSchema, secretsIn } from "#src/secrets/shapes.ts";
+import { judgedUnread } from "#src/secrets/unread.ts";
 import {
   inlineAt,
   isPlaceholder,
@@ -15,7 +15,7 @@ import {
   placeholdersIn,
   WITHHELD,
   withheldAs,
-} from "../secrets/withheld.ts";
+} from "#src/secrets/withheld.ts";
 import { type Parser, parseSync } from "@optique/core";
 import type { z } from "zod";
 import { commandIn, kindOf } from "./marks.ts";
@@ -37,7 +37,7 @@ import {
  * only what's known safe is kept (A2). Scrubbing twice gives what once does.
  */
 
-export { WITHHELD } from "../secrets/withheld.ts";
+export { WITHHELD } from "#src/secrets/withheld.ts";
 
 /** A place in a text the shapes are looked for in. */
 type At = Found["start"];

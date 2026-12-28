@@ -7,11 +7,11 @@ import {
   pagePathSchema,
   rewritePages,
 } from "dalbo-store-json";
-import { pagePortsOver } from "../../../helpers/jsonStores.ts";
+import { pagePortsOver } from "#tests/helpers/jsonStores.ts";
 import { HOLDING_PAGES, JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
-import { mayWrite } from "../../../../src/pages/kinds.ts";
-import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
-import { SLIK_ROWS } from "../slikFixture.ts";
+import { mayWrite } from "#src/pages/kinds.ts";
+import { SLIK_GENERATED } from "#src/pages/templates/sliks.ts";
+import { SLIK_ROWS } from "#tests/unit/pages/slikFixture.ts";
 
 /** What dalbo may write over, of its own pages (slice-012c, Design 2). */
 

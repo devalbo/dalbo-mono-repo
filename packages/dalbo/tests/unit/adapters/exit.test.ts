@@ -1,6 +1,6 @@
 import { exitCodeSchema } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
-import { exitOf } from "../../../src/adapters/node/exit.ts";
+import { exitOf } from "#src/adapters/node/exit.ts";
 
 /** A run's exit, a crash's too (slice-033, Design 6; case 13). */
 

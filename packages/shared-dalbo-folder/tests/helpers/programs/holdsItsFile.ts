@@ -4,7 +4,7 @@ import { folderPathSchema, placesIn } from "#src/node/places.ts";
 import { suiteIdSchema } from "#src/sharedRecord.contract.ts";
 
 /** A process that holds the file of the suite it's given, says so, and stays till it's killed: a gentler signal is no matter to it (slice-031h2). Run with `--expose-gc`. */
-const [, , home, id] = process.argv;
+const [home, id] = process.argv.slice(2);
 lifeInFiles(placesIn(folderPathSchema.parse(home)), process.pid, () => {}).hold(
   suiteIdSchema.parse(id),
 );

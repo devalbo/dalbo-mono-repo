@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { tagFaults } from "../../../src/tags/faults.ts";
-import {
-  type RetiredTag,
-  retiredTagSchema,
-  type TaggedInFile,
-} from "../../../src/tags/tags.contract.ts";
-import { carrying, commandsOf, filesOf } from "../../helpers/tagged.ts";
+import { tagFaults } from "#src/tags/faults.ts";
+import { type RetiredTag, retiredTagSchema, type TaggedInFile } from "#src/tags/tags.contract.ts";
+import { carrying, commandsOf, filesOf } from "#tests/helpers/tagged.ts";
 
 /** Each fault planted, beside what's nearly it and right (slice-031f, TAG-04). */
 

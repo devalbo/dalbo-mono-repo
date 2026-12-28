@@ -10,8 +10,8 @@ import {
   slikRowsOf,
 } from "./sliks.ts";
 import { once } from "#src/sliks/queries/once.ts";
-import { slicePageText, slicesPageText } from "./templates/slices.ts";
-import { inboxPageText, indexPageText, messagePageText } from "./templates/sliks.ts";
+import { slicePageText, slicesPageText } from "#src/pages/templates/slices.ts";
+import { inboxPageText, indexPageText, messagePageText } from "#src/pages/templates/sliks.ts";
 import { pagesTouchedBy } from "./touched.ts";
 
 /**

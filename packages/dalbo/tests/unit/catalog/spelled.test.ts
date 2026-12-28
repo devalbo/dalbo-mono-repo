@@ -3,7 +3,7 @@ import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { OWN_FOLDERS } from "#src/workspace/shipped/ownFolders.ts";
-import { CATALOG } from "../../../src/catalog/catalog.ts";
+import { CATALOG } from "#src/catalog/catalog.ts";
 import { spelledIn, spelledUnder } from "./spelled.ts";
 
 /** slice-016a, Done when 3: no word of the catalog's spelled in `src/` but in its data. */

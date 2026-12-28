@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { changedPathSchema } from "../../../src/quick/quick.contract.ts";
-import { reachWith } from "../../../src/quick/reach.ts";
+import { changedPathSchema } from "#src/quick/quick.contract.ts";
+import { reachWith } from "#src/quick/reach.ts";
 
 /** QUICK-03 (slice-031g): what a changed file is to the quick run, each row of the contract's table. */
 

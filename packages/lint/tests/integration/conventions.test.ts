@@ -16,8 +16,9 @@ import { filesOf, fixtureAt, listing } from "#tests/helpers/fixtures.ts";
 const ROOT = fixtureAt("config-conventions");
 const KEPT = fileTextSchema.parse(readFileSync(join(ROOT, "moon-query-projects.json"), "utf8"));
 
-/** The one approved is counted too; tests that nothing runs may have no row, so none's asked for. */
+/** The one approved is counted too; tests that nothing runs, and a name that isn't there, may have no row, so none's asked for. */
 const COUNTED = [
+  { of: "names", in: "tools/plane", many: 1, needsApproval: false },
   { of: "task/types", in: "tools/file", many: 1, needsApproval: true },
   { of: "task/types", in: "tools/plane", many: 1, needsApproval: true },
   { of: "tests", in: "apps/web/shop", many: 1, needsApproval: false },
@@ -51,13 +52,14 @@ describe("config-by-convention over its fixture", () => {
         '✗ tools/file/tsconfig.json: includes ["src"], not every package\'s ["src","tests"]',
         "✗ tools/plane/tsconfig.json: extends none of the shared files",
         "✗ tools/saw/tsconfig.json: turns noImplicitAny off, which strict holds on",
+        '✗ tools/plane/package.json: its "imports" has no "#tests/*.ts": "./tests/*.ts"',
         "✗ tools/plane: has no types task, which every package has",
         "✗ tools/file: its types task runs `check --all . (its failure is let by)`, not the rest's `check --all .`",
         "✗ apps/web/shop/tests/till.spec.ts: no run reads it, since a test's name here ends in .test.ts",
         "✗ tools/plane/tests/slow: nothing runs it, since tools/plane has no slow task",
         "✗ config-conventions.approved.json approves tools/file having no types, and it doesn't differ there any more: take its row out",
         "  not judged: old: kept as it was",
-        "config-by-convention ✗: 7 refused, 1 no longer needed, of 4 packages",
+        "config-by-convention ✗: 8 refused, 1 no longer needed, of 4 packages",
       ],
       counts: COUNTED,
     });

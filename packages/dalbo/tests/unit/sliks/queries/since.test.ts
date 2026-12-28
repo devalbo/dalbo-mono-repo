@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KINDS, agentSchema } from "dalbo-facts";
 import type { Kinds } from "dalbo-facts";
 import type { z } from "zod";
-import { type Ran, sinceOf } from "../../../../src/sliks/queries/since.ts";
+import { type Ran, sinceOf } from "#src/sliks/queries/since.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { ALBO1, at, RV1, VK7 } from "./sliksRows.ts";
 

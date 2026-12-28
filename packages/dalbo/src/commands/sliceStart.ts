@@ -1,5 +1,5 @@
 import { lineBreak, type Message, message, value } from "@optique/core/message";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   fileTextSchema,
@@ -35,7 +35,7 @@ import {
 } from "./sliceStartChecks.ts";
 import { SLICE_KINDS, sliceFactsIn, type SliceFacts, type SliceKind } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
-import { optionNamed } from "../catalog/said.ts";
+import { optionNamed } from "#src/catalog/said.ts";
 
 /**
  * `dalbo slice start` (slice-002's plan, Design §1 and §3): run once, by the maintainer. It checks

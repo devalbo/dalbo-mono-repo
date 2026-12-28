@@ -1,8 +1,8 @@
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { changedFileSchema } from "../../../src/commits/checkpoint.contract.ts";
-import { namesSaid } from "../../../src/commits/checkpointRefusals.ts";
+import { changedFileSchema } from "#src/commits/checkpoint.contract.ts";
+import { namesSaid } from "#src/commits/checkpointRefusals.ts";
 
 /** slice-033b: a refusal's list of files, each on one line, ten at most. */
 

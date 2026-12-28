@@ -5,7 +5,7 @@ import { Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema } from "#tests/helpers/featureWords.ts";
 import { reading, type Said, saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
 import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
-import "../steps.ts";
+import "#tests/integration/steps/steps.ts";
 import "./failedSteps.ts";
 
 /** What a step that fails shows of the command it failed on (slice-031a, item 219), on the real binary. */

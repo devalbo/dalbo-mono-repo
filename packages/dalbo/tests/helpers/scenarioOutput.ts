@@ -1,4 +1,4 @@
-import { scrubText } from "../../src/recording/scrub.ts";
+import { scrubText } from "#src/recording/scrub.ts";
 
 /**
  * Output with each command's own `commandRan`, and its locks' `measured` (slice-033a), left out: its lines, with the lines indented under

@@ -16,14 +16,14 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { cliWordSchema } from "../../src/cli/words.ts";
-import { checkOf, exitOf, type Given } from "../../src/secrets/check.ts";
-import { pendingGiven } from "../../src/secrets/pendingBeside.ts";
-import { type Asked, askedOf, USAGE } from "../../src/secrets/scan/asked.ts";
-import { type FilePorts, readAsCommitted } from "../../src/secrets/scan/committed.ts";
-import { type GitList, gitListSchema } from "../../src/secrets/scan/ports.ts";
-import { repoScan } from "../../src/secrets/scan/repo.ts";
-import { rowsAt } from "../../src/secrets/scan/row.ts";
+import { cliWordSchema } from "#src/cli/words.ts";
+import { checkOf, exitOf, type Given } from "#src/secrets/check.ts";
+import { pendingGiven } from "#src/secrets/pendingBeside.ts";
+import { type Asked, askedOf, USAGE } from "#src/secrets/scan/asked.ts";
+import { type FilePorts, readAsCommitted } from "#src/secrets/scan/committed.ts";
+import { type GitList, gitListSchema } from "#src/secrets/scan/ports.ts";
+import { repoScan } from "#src/secrets/scan/repo.ts";
+import { rowsAt } from "#src/secrets/scan/row.ts";
 
 /** Git's list, whole: a repo's names pass spawnSync's 1 MB unless it's told otherwise. */
 const gitList = (): Promise<GitList | null> => {

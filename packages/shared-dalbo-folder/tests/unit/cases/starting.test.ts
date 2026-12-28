@@ -4,6 +4,7 @@ import {
   asks,
   atEach,
   CHECK,
+  type Count,
   everSuites,
   OPEN,
   opened,
@@ -11,9 +12,20 @@ import {
   progress,
   suiteOf,
 } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import {
+  type MachineInMemory,
+  machineInMemory,
+  processOn,
+} from "#tests/helpers/machineInMemory.ts";
 
 /** cl-rp1's cases 13 to 16 and 18 of slice-031h2, starting, those marked M: on a computer in memory of 14 cores, so 13 workers. */
+
+/** The computer's settings till `second`, and from then on half its cores. */
+const halvedAt = (machine: MachineInMemory, second: Count) => {
+  const halved = machineSettingsSchema.parse({ pool: { coresPercent: 50 } });
+  const { settings } = processOn(machine, pidOf(2));
+  return () => (machine.life.seconds() < second ? settings() : halved);
+};
 
 describe("13 and 14: asked, by itself or in a run", () => {
   it("has the same answer asked twice, one row, and its workers taken once", () => {
@@ -162,11 +174,7 @@ describe("18: one that could never have its least", () => {
     // Arrange
     const machine = machineInMemory();
     opened(machine, 1).suiteStarting(asks({ package: "site" }));
-    const halved = machineSettingsSchema.parse({ pool: { coresPercent: 50 } });
-    const { settings } = processOn(machine, pidOf(2));
-    const mine = opened(machine, 2, {
-      settings: () => (machine.life.seconds() < 5 ? settings() : halved),
-    });
+    const mine = opened(machine, 2, { settings: halvedAt(machine, 5) });
 
     // Act
     const asking = () => mine.suiteStarting(asks({ typed: 1, most: 10, least: 10 }));

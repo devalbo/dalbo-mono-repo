@@ -1,6 +1,6 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { commandWords, NAME_ASKED, suggested } from "../../../src/catalog/said.ts";
+import { commandWords, NAME_ASKED, suggested } from "#src/catalog/said.ts";
 
 /**
  * slice-016a, Design 4: a command dalbo suggests, written from the catalog's words, naming only

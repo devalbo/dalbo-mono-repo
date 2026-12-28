@@ -9,7 +9,7 @@ import {
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
-} from "../../src/sqliteStore.ts";
+} from "#src/sqliteStore.ts";
 
 /** The 36 kinds in SQLite (slice-003a2a, part 4). */
 

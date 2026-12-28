@@ -1,8 +1,8 @@
 import type { Usage, UsageTerm } from "@optique/core/usage";
 import { shownWords, type ShownWords } from "dalbo-brands";
-import type { Catalog, CatalogCommand } from "../../../src/catalog/schema.ts";
-import type { Declared } from "../../../src/recording/recorded.ts";
-import { kindOf, markOf, type TermWord, termWordSchema } from "../../../src/recording/marks.ts";
+import type { Catalog, CatalogCommand } from "#src/catalog/schema.ts";
+import type { Declared } from "#src/recording/recorded.ts";
+import { kindOf, markOf, type TermWord, termWordSchema } from "#src/recording/marks.ts";
 
 /**
  * slice-016a, Done when 2: the catalog held to the code both ways. Every built command is one the

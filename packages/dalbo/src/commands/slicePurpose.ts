@@ -1,6 +1,6 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   type BranchName,
@@ -26,8 +26,8 @@ import {
 } from "#src/commands/starting/sliceStarting.ts";
 import { SLICE_KINDS, sliceFactsIn, type SliceFacts, type SliceKind } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
-import type { OptionId } from "../catalog/ids.ts";
-import { optionNamed, suggested } from "../catalog/said.ts";
+import type { OptionId } from "#src/catalog/ids.ts";
+import { optionNamed, suggested } from "#src/catalog/said.ts";
 import { startedFrom } from "#src/commands/starting/startedFrom.ts";
 
 /**

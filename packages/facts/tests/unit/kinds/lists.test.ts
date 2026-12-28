@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { labelSchema } from "../../../src/kinds/brands.ts";
+import { labelSchema } from "#src/kinds/brands.ts";
 import {
   ANY_LABEL,
   DEFAULT_LABELS,
@@ -12,7 +12,7 @@ import {
   rulesOf,
   settledHowSchema,
   ValueUnknown,
-} from "../../../src/kinds/lists.ts";
+} from "#src/kinds/lists.ts";
 
 /** A label as dalbo defines it. */
 const owed = (word: z.input<typeof labelSchema>) =>

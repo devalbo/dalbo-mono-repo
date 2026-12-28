@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CommitFailed } from "../../../src/stores/commitFailed.ts";
-import { StoreWriteError, whyOf } from "../../../src/stores/storeWriteError.ts";
+import { CommitFailed } from "#src/stores/commitFailed.ts";
+import { StoreWriteError, whyOf } from "#src/stores/storeWriteError.ts";
 
 /** A write a store didn't take: which store, why, and who holds the facts all the same. */
 

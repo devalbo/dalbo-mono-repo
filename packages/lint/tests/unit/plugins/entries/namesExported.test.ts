@@ -39,6 +39,29 @@ describe("namesExportedFrom, re-exports", () => {
   });
 });
 
+describe("namesExportedFrom, by a package's own names", () => {
+  it("follows an export * and a named one, types too", () => {
+    // Act
+    const names = namesOf(
+      {
+        "src/index.ts":
+          'export * from "#src/in/a.ts";\nexport { c as d } from "#src/in/b.ts";\nexport type * from "#src/in/t.ts";\n',
+        "src/in/a.ts": "export const a = 1;\n",
+        "src/in/b.ts": "export const c = 2;\n",
+        "src/in/t.ts": 'export type { T } from "#src/in/b.ts";\nexport const no = 1;\n',
+      },
+      "src/index.ts",
+    );
+
+    // Assert
+    expect(names).toStrictEqual([
+      { name: "T", files: ["src/in/b.ts", "src/in/t.ts", "src/index.ts"] },
+      { name: "a", files: ["src/in/a.ts", "src/index.ts"] },
+      { name: "d", files: ["src/in/b.ts", "src/index.ts"] },
+    ]);
+  });
+});
+
 describe("namesExportedFrom, the files it finds", () => {
   it("returns none for a missing file, and skips a star whose target is missing", () => {
     // Arrange

@@ -86,7 +86,7 @@ const typeNamesOf = (statement: Node, typed: TypedBy, at: At): readonly Name[] =
   }
   return statement.exportKind === "type"
     ? [...at.resolve.all(target)]
-    : [...typeNamesIn(target, { ...at, visiting: new Set() })];
+    : [...typeNamesIn(target, at)];
 };
 
 /** The type names `file` exports, read from its source. */

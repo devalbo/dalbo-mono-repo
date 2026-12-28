@@ -24,30 +24,37 @@ const finished = (needs: SharedFolderNeeds, { suite }: Started) => {
 };
 
 type SuiteHere = Pick<SharedDalboFolder, "suiteStarting" | "progressed" | "waitsForPerson">;
+interface Here extends Started {
+  readonly progress: Progress;
+}
+
+/** Said as the process ends. Its tests have ended: a folder that's gone by now is said, and fails nothing. Its workers are free either way. */
+const saidAsItEnds = (needs: SharedFolderNeeds, here: Here, shown: OnceASecond) => {
+  needs.asItEnds(() => {
+    try {
+      here.progress.atLast();
+      finished(needs, here);
+      shown.wanted();
+      shown.atLast();
+    } catch (error) {
+      needs.say.line(shownWords(`not said that it ended: ${String(error)}`));
+    }
+  });
+};
 
 export const suiteHere = (needs: SharedFolderNeeds, shown: OnceASecond): SuiteHere => {
-  const its = new Map<"suite", Started & { readonly progress: Progress }>();
+  const its = new Map<"suite", Here>();
   const progress = () => {
     const has = its.get("suite");
     if (has === undefined) throw new Error("no suite has started in this process");
     return has.progress;
   };
   const starting = (started: Started) => {
-    const telling = progressOf(needs, started);
-    its.set("suite", { ...started, progress: telling });
+    const here = { ...started, progress: progressOf(needs, started) };
+    its.set("suite", here);
     shown.wanted();
-    needs.eachSecond(telling.second);
-    needs.asItEnds(() => {
-      // Its tests have ended: a folder that's gone by now is said, and fails nothing. Its workers are free either way.
-      try {
-        telling.atLast();
-        finished(needs, started);
-        shown.wanted();
-        shown.atLast();
-      } catch (error) {
-        needs.say.line(shownWords(`not said that it ended: ${String(error)}`));
-      }
-    });
+    needs.eachSecond(here.progress.second);
+    saidAsItEnds(needs, here, shown);
     return started.workers.length;
   };
   return {

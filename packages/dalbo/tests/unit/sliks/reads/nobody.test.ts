@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "#tests/unit/sliks/words.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { countOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { countOf, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `nobody` as a name in the reads (slice-012e, answer 19): it isn't an agent (answer 13), so `sliks --to`, `--from`

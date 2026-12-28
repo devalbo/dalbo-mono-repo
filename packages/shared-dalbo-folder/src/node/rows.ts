@@ -35,13 +35,17 @@ const readFrom = <Read>(
   }
 };
 
-/** What a table has, where `which` holds. */
+/** What's asked of a table: its rows by its own schema, where `which` holds. */
+interface Asked<Row> {
+  readonly table: Table;
+  readonly schema: z.ZodType<Row>;
+  readonly which: ShownWords;
+}
+
 const rowsOf = <Row>(
   connection: Connection,
   file: FolderPath,
-  table: Table,
-  schema: z.ZodType<Row>,
-  which: ShownWords,
+  { table, schema, which }: Asked<Row>,
 ): readonly Row[] => {
   const columns = columnsOf(table).map((column) => quoted(column));
   const rows = connection.all(shownWords(`select ${columns.join(", ")} from ${table} ${which}`));
@@ -64,14 +68,18 @@ export const formatIn = (connection: Connection, file: FolderPath): RecordFormat
 /** What hasn't ended: each run, its suites, and their workers. */
 export const runningIn = (connection: Connection, file: FolderPath): readonly RunAndSuites[] => {
   const { check_runs: runs, suites, workers } = SHARED_TABLES;
-  const going = shownWords("where endedAt is null");
-  const allSuites = rowsOf(connection, file, "suites", suites, going);
-  const allWorkers = rowsOf(connection, file, "workers", workers, shownWords("order by worker"));
+  const which = shownWords("where endedAt is null");
+  const allSuites = rowsOf(connection, file, { table: "suites", schema: suites, which });
+  const allWorkers = rowsOf(connection, file, {
+    table: "workers",
+    schema: workers,
+    which: shownWords("order by worker"),
+  });
   const workersOf = new Map<Suite["id"], readonly TakenWorker[]>();
   for (const each of allWorkers) {
     workersOf.set(each.suite, [...(workersOf.get(each.suite) ?? []), each]);
   }
-  return rowsOf(connection, file, "check_runs", runs, going).map((run) => ({
+  return rowsOf(connection, file, { table: "check_runs", schema: runs, which }).map((run) => ({
     run,
     suites: allSuites
       .filter((suite) => suite.run === run.id)
@@ -85,13 +93,11 @@ export const endedOf = (
   file: FolderPath,
   run: Suite["run"],
 ): readonly Suite[] =>
-  rowsOf(
-    connection,
-    file,
-    "suites",
-    SHARED_TABLES.suites,
-    shownWords("where endedAt is not null order by asked"),
-  ).filter((suite) => suite.run === run);
+  rowsOf(connection, file, {
+    table: "suites",
+    schema: SHARED_TABLES.suites,
+    which: shownWords("where endedAt is not null order by asked"),
+  }).filter((suite) => suite.run === run);
 
 /** A row put in, or where it's there, its columns of this format written over and any other left as it was. */
 export const written = (

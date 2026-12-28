@@ -19,11 +19,11 @@ import {
   wsAt,
 } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
-import { everyEvoluStore } from "../../src/evoluReader.ts";
-import { DALBO_EVOLU, openEvoluStore } from "../../src/evoluStore.ts";
-import { folderLocked } from "../../src/folderLocked.ts";
-import { evoluFolderSchema } from "../../src/node/files.ts";
-import { otherAuthorsIn } from "../../src/otherAuthors.ts";
+import { everyEvoluStore } from "#src/evoluReader.ts";
+import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
+import { folderLocked } from "#src/folderLocked.ts";
+import { evoluFolderSchema } from "#src/node/files.ts";
+import { otherAuthorsIn } from "#src/otherAuthors.ts";
 
 /** An Evolu store's storage for the shared test, opened by its own maker (slice-031b). */
 

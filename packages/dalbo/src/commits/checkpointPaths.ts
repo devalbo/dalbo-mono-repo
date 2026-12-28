@@ -6,8 +6,8 @@ import {
   type PagePath,
   pagePathSchema,
 } from "dalbo-store-json";
-import { isSlikPage } from "../pages/kinds.ts";
-import { pageSliceOf } from "../pages/paths.ts";
+import { isSlikPage } from "#src/pages/kinds.ts";
+import { pageSliceOf } from "#src/pages/paths.ts";
 import {
   type ChangedFile,
   type CheckpointPath,

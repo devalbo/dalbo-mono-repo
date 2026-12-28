@@ -1,11 +1,11 @@
 import { agentSchema, factIdSchema } from "dalbo-facts";
 import { ownerSetFact, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import type { SliceFacts } from "../../../../src/commands/sliceView.ts";
+import type { SliceFacts } from "#src/commands/sliceView.ts";
 import {
   type RoadmapAsked,
   roadmapAskedSchema,
   type RoadmapRow,
-} from "../../../../src/pages/views/view.contract.ts";
+} from "#src/pages/views/view.contract.ts";
 
 /** Slices as their rows make them, each on a line of a table, for the roadmap's cases (slice-039). */
 

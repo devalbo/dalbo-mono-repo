@@ -1,7 +1,7 @@
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import { type FilePath, filePathSchema, type DalboFacts } from "dalbo-facts";
-import { type CommandResult, succeeded } from "../commands/result.ts";
-import { withOpened, type WriteArgs } from "../commands/storeAccess.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { withOpened, type WriteArgs } from "#src/commands/storeAccess.ts";
 import {
   type JsonStore,
   type JsonFiles,
@@ -9,7 +9,7 @@ import {
   jsonRootSchema,
   type PagesStaged,
 } from "dalbo-store-json";
-import { jsonStoreOpened } from "../pages/render.ts";
+import { jsonStoreOpened } from "#src/pages/render.ts";
 import {
   changedFileSchema,
   type CheckpointAsked,

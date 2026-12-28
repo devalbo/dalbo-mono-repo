@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { terminalWidthSchema } from "../../../../src/pages/views/view.contract.ts";
-import { namedIn } from "../../../../src/cli/args.ts";
-import { COMMANDS } from "../../../../src/cli/commands.ts";
-import { cliWordSchema } from "../../../../src/cli/words.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { workspace } from "../../../helpers/sliceCommands.ts";
+import { terminalWidthSchema } from "#src/pages/views/view.contract.ts";
+import { namedIn } from "#src/cli/args.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
+import { cliWordSchema } from "#src/cli/words.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** `dalbo view` (slice-039; ROAD-06 to 08 as units): what's asked, and what doesn't go together. */
 

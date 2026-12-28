@@ -2,7 +2,7 @@ import { counted, type Inferred } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { type BesidePorts, pendingGiven } from "../../../src/secrets/pendingBeside.ts";
+import { type BesidePorts, pendingGiven } from "#src/secrets/pendingBeside.ts";
 
 /** What `scrubCheck.ts --pending` reads: the file named, and all beside it named from it (slice-033a, case 19). */
 

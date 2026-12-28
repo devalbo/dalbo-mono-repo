@@ -1,5 +1,5 @@
-import { KINDS, type Kinds } from "../../src/kinds/all.ts";
-import { fieldKindsOf } from "../../src/fieldKinds.ts";
+import { KINDS, type Kinds } from "#src/kinds/all.ts";
+import { fieldKindsOf } from "#src/fieldKinds.ts";
 import { rawRowOf } from "./kindRows.ts";
 
 /**

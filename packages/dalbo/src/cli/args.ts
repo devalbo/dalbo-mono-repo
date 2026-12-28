@@ -19,11 +19,11 @@ import {
 } from "@optique/core/message";
 import { defaultBranded, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import { commandFreeTextSchema, type ExitCode, type FilePath, mostOf } from "dalbo-facts";
-import type { CommandError, CommandResult } from "../commands/result.ts";
-import type { Declared } from "../recording/recorded.ts";
-import { runRecorded } from "../recording/run.ts";
+import type { CommandError, CommandResult } from "#src/commands/result.ts";
+import type { Declared } from "#src/recording/recorded.ts";
+import { runRecorded } from "#src/recording/run.ts";
 import { renderError } from "./renderSlices.ts";
 import { type CliWord, cliWordSchema, quoted, type Usage } from "./words.ts";
 

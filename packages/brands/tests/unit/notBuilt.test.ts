@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NotBuilt, notBuilt } from "../../src/index.ts";
+import { NotBuilt, notBuilt } from "#src/index.ts";
 
 describe("a stub's body", () => {
   it("throws, naming what isn't built", () => {

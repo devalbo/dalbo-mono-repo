@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { SliksFilter } from "../../../../src/sliks/queries/views.contract.ts";
-import { listed } from "../../../../src/sliks/queries/views.ts";
+import type { SliksFilter } from "#src/sliks/queries/views.contract.ts";
+import { listed } from "#src/sliks/queries/views.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { ALBO1, message, relates, rowsOf, RV1, seen, VK7, request } from "./sliksRows.ts";
 

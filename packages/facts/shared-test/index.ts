@@ -12,8 +12,8 @@ export {
   memoryLockOf,
   steppedClock,
   waitOf,
-} from "./locks/memoryLock.ts";
-export { takenLocks } from "./locks/takenLocks.ts";
+} from "#shared-test/locks/memoryLock.ts";
+export { takenLocks } from "#shared-test/locks/takenLocks.ts";
 export {
   lockedBySomebody,
   NODE_TIMING,
@@ -22,15 +22,15 @@ export {
   UNNAMED,
   UNTOLD,
   waitUnseen,
-} from "./locks/timed.ts";
+} from "#shared-test/locks/timed.ts";
 export { memoryStore, type MemoryStore, type Row } from "./memoryStore.ts";
 export { READING_CASES } from "./readingCases.ts";
-export { idOf, v1IdOf } from "./rows/idOf.ts";
-export { factOf } from "./rows/kindFacts.ts";
-export { fieldsOf, type JsonField, KIND_NAMES } from "./rows/kindFields.ts";
-export { rawRowOf, rowOf } from "./rows/kindRows.ts";
-export { emptyRawOf, fullRawOf } from "./rows/kindRowsFilled.ts";
-export { joined, NO_RELAY, RELAY_WITH_LOGIN, wsAt, wssAt } from "./rows/parts.ts";
+export { idOf, v1IdOf } from "#shared-test/rows/idOf.ts";
+export { factOf } from "#shared-test/rows/kindFacts.ts";
+export { fieldsOf, type JsonField, KIND_NAMES } from "#shared-test/rows/kindFields.ts";
+export { rawRowOf, rowOf } from "#shared-test/rows/kindRows.ts";
+export { emptyRawOf, fullRawOf } from "#shared-test/rows/kindRowsFilled.ts";
+export { joined, NO_RELAY, RELAY_WITH_LOGIN, wsAt, wssAt } from "#shared-test/rows/parts.ts";
 export {
   ownerSetFact,
   REPO_ID,
@@ -38,16 +38,16 @@ export {
   sliceAddedFact,
   sliceStartedOnBranchFact,
   stateSetFact,
-} from "./rows/sliceFacts.ts";
-export { factStoreContract } from "./shared-store/factStoreContract.ts";
-export { memoryStorage } from "./shared-store/memoryStorage.ts";
-export { otherHere } from "./shared-store/otherHere.ts";
-export { forked, otherRunning } from "./shared-store/otherProcess.ts";
-export { servingOther } from "./shared-store/servingOther.ts";
+} from "#shared-test/rows/sliceFacts.ts";
+export { factStoreContract } from "#shared-test/shared-store/factStoreContract.ts";
+export { memoryStorage } from "#shared-test/shared-store/memoryStorage.ts";
+export { otherHere } from "#shared-test/shared-store/otherHere.ts";
+export { forked, otherRunning } from "#shared-test/shared-store/otherProcess.ts";
+export { servingOther } from "#shared-test/shared-store/servingOther.ts";
 export {
   type FreshStorage,
   HOLDS,
   type RealStore,
   type SharedStorage,
   sharedStoreSchema,
-} from "./shared-store/sharedStore.contract.ts";
+} from "#shared-test/shared-store/sharedStore.contract.ts";

@@ -1,11 +1,11 @@
-import type { Mark } from "../catalog/schema.ts";
+import type { Mark } from "#src/catalog/schema.ts";
 import { type Parser, parseSync } from "@optique/core";
 import type { Usage, UsageTerm } from "@optique/core/usage";
 import { defaultBranded, type Inferred, shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { type CommandName, type MeasureValue, measureValueSchema } from "dalbo-facts";
-import { type CliWord, cliWordSchema } from "../cli/words.ts";
-import type { SecretKind } from "../secrets/shapes.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import type { SecretKind } from "#src/secrets/shapes.ts";
 
 /** An option's name (`--relay`) or an argument's metavar (`SLICE`), as a usage gives it. */
 export const termWordSchema = defaultBranded("TermWord", z.string().min(1)).schema();

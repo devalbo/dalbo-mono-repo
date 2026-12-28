@@ -1,10 +1,10 @@
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { type JsonPath, jsonPathSchema } from "../../src/fileOps.ts";
-import { StoreUnreadable } from "../../src/jsonRead.ts";
+import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
+import { StoreUnreadable } from "#src/jsonRead.ts";
 import { FACTS, agentSchema } from "dalbo-facts";
-import { jsonStorage } from "../helpers/madeUp.ts";
-import { JSON_ROOT, type JsonStorage } from "../../shared-test/index.ts";
+import { jsonStorage } from "#tests/helpers/madeUp.ts";
+import { JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** slice-036: a log is read each time a store lists, and checked again only when its text has changed. */

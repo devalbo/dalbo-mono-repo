@@ -104,11 +104,13 @@ export const decided = (
 ): ReturnType<WorkersFor> =>
   decide(
     suiteOf(mine),
-    others.map((each) => runOf(each)),
-    others
-      .filter(({ asked, has = [] }) => asked < mine.asked && has.length === 0)
-      .toSorted((one, other) => one.asked - other.asked)
-      .map((each) => suiteOf(each)),
+    {
+      running: others.map((each) => runOf(each)),
+      queue: others
+        .filter(({ asked, has = [] }) => asked < mine.asked && has.length === 0)
+        .toSorted((one, other) => one.asked - other.asked)
+        .map((each) => suiteOf(each)),
+    },
     {
       inAll: workersSchema.parse(inAll),
       workspace: poolWorkspaceSchema.parse(mine.workspace ?? HOME),

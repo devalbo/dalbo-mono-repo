@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fieldsOf, type JsonField, KIND_NAMES } from "../../../shared-test/rows/kindFields.ts";
-import { KINDS } from "../../../src/kinds/all.ts";
+import { fieldsOf, type JsonField, KIND_NAMES } from "#shared-test/rows/kindFields.ts";
+import { KINDS } from "#src/kinds/all.ts";
 
 /** A pattern that bounds its text's length: no `*` or `+` in it. */
 const boundedPattern = ({ pattern }: JsonField) => pattern !== undefined && !/[*+]/u.test(pattern);

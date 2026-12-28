@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { COMMANDS } from "../../../src/cli/commands.ts";
-import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
-import { leavesOf, type UsageLeaf } from "../../../src/recording/marks.ts";
-import { readWords } from "../../../src/recording/reader.ts";
-import type { Declared } from "../../../src/recording/recorded.ts";
-import { scrubWords } from "../../../src/recording/scrub.ts";
-import { leaked, type Secret } from "../../helpers/across/secrets.ts";
+import { COMMANDS } from "#src/cli/commands.ts";
+import { type CliWord, cliWordSchema } from "#src/cli/words.ts";
+import { leavesOf, type UsageLeaf } from "#src/recording/marks.ts";
+import { readWords } from "#src/recording/reader.ts";
+import type { Declared } from "#src/recording/recorded.ts";
+import { scrubWords } from "#src/recording/scrub.ts";
+import { leaked, type Secret } from "#tests/helpers/across/secrets.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**

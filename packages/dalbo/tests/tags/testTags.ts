@@ -20,7 +20,7 @@ import {
 import { shownWords, withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
 import { parseGherkin } from "quickpickle";
-import { CATALOG } from "../../src/catalog/catalog.ts";
+import { CATALOG } from "#src/catalog/catalog.ts";
 
 /**
  * test-tags, `node packages/dalbo/tests/tags/testTags.ts` (slice-031f): every tag on a test here, in a feature or in

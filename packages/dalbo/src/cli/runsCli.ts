@@ -1,19 +1,19 @@
 import { constant, merge, multiple, object, or, withDefault } from "@optique/core";
 import { shownWords } from "dalbo-brands";
-import { blockNameSchema, blockOf } from "../commands/cmd/block.ts";
-import { readBlock, renderBlock } from "../commands/cmd/blockView.ts";
-import { type RunLine, runBlock } from "../commands/cmd/runBlock.ts";
+import { blockNameSchema, blockOf } from "#src/commands/cmd/block.ts";
+import { readBlock, renderBlock } from "#src/commands/cmd/blockView.ts";
+import { type RunLine, runBlock } from "#src/commands/cmd/runBlock.ts";
 import { commandNameSchema, agentSchema } from "dalbo-facts";
-import { argumentOf, flagOf, nameOf, optionOf } from "../catalog/parsers.ts";
-import { readLocksUsage, renderLocks } from "../recording/usage/locksUsage.ts";
+import { argumentOf, flagOf, nameOf, optionOf } from "#src/catalog/parsers.ts";
+import { readLocksUsage, renderLocks } from "#src/recording/usage/locksUsage.ts";
 import { readTrouble, renderTrouble } from "#src/recording/usage/troubleUsage.ts";
-import { type Declared, recorded } from "../recording/recorded.ts";
-import { commandLineSchema } from "../recording/typed.ts";
-import { readUsage, renderUsage, sinceSchema } from "../recording/usage/usage.ts";
-import { WHY } from "../recording/why.ts";
+import { type Declared, recorded } from "#src/recording/recorded.ts";
+import { commandLineSchema } from "#src/recording/typed.ts";
+import { readUsage, renderUsage, sinceSchema } from "#src/recording/usage/usage.ts";
+import { WHY } from "#src/recording/why.ts";
 import { PASSED, refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
-import { suggested } from "../catalog/said.ts";
+import { suggested } from "#src/catalog/said.ts";
 
 /**
  * The commands about what's been run (slice-013a, Designs 5, 6 and 21): `dalbo usage`, a line a

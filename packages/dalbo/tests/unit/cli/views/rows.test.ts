@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roadmapAnswer, roadmapRowsOf } from "../../../../src/pages/views/roadmapRows.ts";
+import { roadmapAnswer, roadmapRowsOf } from "#src/pages/views/roadmapRows.ts";
 import { askedOf, factsOf, shown } from "./asked.ts";
 
 /** ROAD-02 (slice-039, Design 2): which slices, in what order, each part under its parent. */

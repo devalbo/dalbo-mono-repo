@@ -5,9 +5,9 @@ import { parseArgs } from "node:util";
 import { shownWords } from "dalbo-brands";
 import { branchSchema, secondsSchema } from "#src/quick/quick.contract.ts";
 import { quickRunKeptSchema } from "#src/quick/runs.ts";
-import { askedOf, lookedAt } from "./quick/looked.ts";
-import { ranOf, saidOf } from "./quick/ranOf.ts";
-import { begin, NUMBERS, say } from "./quick/runs.ts";
+import { askedOf, lookedAt } from "#bin/quick/looked.ts";
+import { ranOf, saidOf } from "#bin/quick/ranOf.ts";
+import { begin, NUMBERS, say } from "#bin/quick/runs.ts";
 
 /**
  * `pnpm quick` (slice-031g): what a change is likeliest to break, between steps. Every static check, the unit tests of what

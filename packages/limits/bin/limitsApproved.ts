@@ -1,4 +1,4 @@
-import { limitsApprovedRun } from "../src/limitsApproved/command.ts";
+import { limitsApprovedRun } from "#src/limitsApproved/command.ts";
 import { nodePortsAt } from "./nodePorts.ts";
 import { printReport } from "dalbo-brands/print-report";
 

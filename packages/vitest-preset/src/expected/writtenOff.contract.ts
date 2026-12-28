@@ -5,7 +5,7 @@ import {
   type TestTag,
   testFileSchema,
   testTagSchema,
-} from "../tags/tags.contract.ts";
+} from "#src/tags/tags.contract.ts";
 
 /**
  * slice-040: a test skipped where it's written, refused at a run's end unless a tag says why. By cl-albo1, 2026-12-23. In

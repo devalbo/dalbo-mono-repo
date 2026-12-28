@@ -105,8 +105,11 @@ const READ_BY_QUICK = [
   "packages/vitest-preset/{bin,src}/**/*.ts",
 ];
 
+export interface RepoWithScripts extends MadeUpRepo {
+  readonly standIns: FolderPath;
+}
 /** The same with this repo's own scripts and the commands they start, and a folder with a git and a moon that stand in. */
-export const withItsScripts = (): MadeUpRepo & { readonly standIns: FolderPath } => {
+export const withItsScripts = (): RepoWithScripts => {
   const repo = madeUpRepo();
   for (const path of globSync(READ_BY_QUICK, { cwd: REPO }))
     cpSync(join(REPO, path), join(repo.root, path));

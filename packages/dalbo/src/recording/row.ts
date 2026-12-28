@@ -1,8 +1,8 @@
 import type { Parser } from "@optique/core";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { ErrorCode } from "../commands/result.ts";
-import type { CliWord, Usage } from "../cli/words.ts";
+import type { ErrorCode } from "#src/commands/result.ts";
+import type { CliWord, Usage } from "#src/cli/words.ts";
 import {
   type BecauseFreeText,
   becauseFreeTextSchema,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG } from "../../../src/catalog/catalog.ts";
+import { CATALOG } from "#src/catalog/catalog.ts";
 
 /**
  * The options whose values are withheld, pinned apart from the catalog (slice-016a's landing review,

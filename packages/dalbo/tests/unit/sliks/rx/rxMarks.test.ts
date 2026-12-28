@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { SlikNumber } from "dalbo-facts";
 import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
-import { takeSliks } from "../../../../src/sliks/rx.ts";
+import { takeSliks } from "#src/sliks/rx.ts";
 import { idOf } from "dalbo-facts/shared-test";
-import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
-import { rowsOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import { IN_REPO, READ } from "#tests/helpers/sliceCommands.ts";
+import { rowsOf, rx, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `sliks rx`'s marks (slice-012d, Design 2; RX-03 and RX-06, unit cases): what's shown is marked,

@@ -1,26 +1,26 @@
 import { resolve } from "node:path";
 import { merge, object, or } from "@optique/core";
-import { WHY } from "../recording/why.ts";
+import { WHY } from "#src/recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import { type Context } from "../adapters/ports.ts";
+import { type Context } from "#src/adapters/ports.ts";
 import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
-import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
+import { type CopyDone, copyFacts } from "#src/commands/factsCopy.ts";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
-import { asMeOf } from "../commands/storeChoice.ts";
-import { givenHashSchema } from "../facts/migrating/steps.ts";
-import { type Exported, exportFacts } from "../commands/store/export.ts";
-import { type Imported, importFacts } from "../commands/store/import.ts";
-import { migrate } from "../commands/store/migrate.ts";
+import { asMeOf } from "#src/commands/storeChoice.ts";
+import { givenHashSchema } from "#src/facts/migrating/steps.ts";
+import { type Exported, exportFacts } from "#src/commands/store/export.ts";
+import { type Imported, importFacts } from "#src/commands/store/import.ts";
+import { migrate } from "#src/commands/store/migrate.ts";
 import { printMigrated, sayRewritten } from "./migrateCli.ts";
 import { PASSED, type refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
-import { recorded } from "../recording/recorded.ts";
-import { argumentOf, commandOf, nameOf, valuedOf } from "../catalog/parsers.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { argumentOf, commandOf, nameOf, valuedOf } from "#src/catalog/parsers.ts";
 import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
 import { jsonFilesAt } from "dalbo-store-json";
-import { suggested } from "../catalog/said.ts";
+import { suggested } from "#src/catalog/said.ts";
 
 /** Why a store doesn't take a fact with no author. */
 const NOBODYS: Readonly<Record<HeldStore, Message>> = {

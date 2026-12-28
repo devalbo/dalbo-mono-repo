@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { fileTextSchema } from "dalbo-facts";
-import { findRoot, repoOf } from "../../../src/commands/repoRoot.ts";
-import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { findRoot, repoOf } from "#src/commands/repoRoot.ts";
+import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 
 describe("findRoot", () => {
   it("walks up to the folder holding pnpm-workspace.yaml", async () => {

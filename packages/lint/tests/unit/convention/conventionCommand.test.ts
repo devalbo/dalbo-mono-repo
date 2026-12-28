@@ -99,6 +99,26 @@ describe("config-by-convention, refusing", () => {
   });
 });
 
+describe("config-by-convention, the names of a package's folders", () => {
+  it("refuses a package whose package.json has none for a folder it has", () => {
+    // Arrange
+    const files = { ...ALIKE, "tools/saw/src/cut.ts": shownWords("") };
+
+    // Act
+    const answer = conventionsOver(files).run();
+
+    // Assert
+    expect(answer).toStrictEqual({
+      exit: 1,
+      counts: [{ of: "names", in: "tools/saw", many: 1, needsApproval: false }],
+      lines: [
+        `✗ tools/saw/package.json: its "imports" has no "#src/*.ts": "./src/*.ts"`,
+        "config-by-convention ✗: 1 refused, 0 no longer needed, of 3 packages",
+      ],
+    });
+  });
+});
+
 describe("config-by-convention, a row for something else", () => {
   it("refuses a row that's there twice, though it's needed", () => {
     // Arrange

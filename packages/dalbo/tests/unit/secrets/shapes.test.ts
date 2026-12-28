@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { scrubText } from "../../../src/recording/scrub.ts";
+import { scrubText } from "#src/recording/scrub.ts";
 import { type PlainText, plainTextSchema, secretsIn } from "#src/secrets/shapes.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 

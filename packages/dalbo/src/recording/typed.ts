@@ -6,7 +6,7 @@ import {
   type CommandLine,
   commandLineSchema,
   quoted,
-} from "../cli/words.ts";
+} from "#src/cli/words.ts";
 import type { CommandName } from "dalbo-facts";
 import type { TermWord } from "./marks.ts";
 import {
@@ -20,7 +20,7 @@ import {
 } from "./reader.ts";
 import { byShapeAlone, scrubWords } from "./scrub.ts";
 
-export { commandLineSchema, quoted, splitWords, type CommandLine } from "../cli/words.ts";
+export { commandLineSchema, quoted, splitWords, type CommandLine } from "#src/cli/words.ts";
 
 /**
  * The programs a row's line is of: dalbo's own, or git's in a block (slice-013a, Design 12); or node's, for a script of

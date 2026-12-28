@@ -1,5 +1,5 @@
 import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
-import type { TerminalWidth } from "../pages/views/view.contract.ts";
+import type { TerminalWidth } from "#src/pages/views/view.contract.ts";
 import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
 import type { ContextChecks } from "#src/commands/check/checkPorts.ts";
@@ -27,7 +27,7 @@ import type {
 } from "dalbo-facts";
 import type { Recording } from "./recordingPorts.ts";
 import type { Message, MessageFormatOptions } from "@optique/core/message";
-import type { NodeVersion } from "../commands/nodeVersion.ts";
+import type { NodeVersion } from "#src/commands/nodeVersion.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
 import type { ContextTrouble } from "#src/recording/trouble/watch/troublePorts.ts";

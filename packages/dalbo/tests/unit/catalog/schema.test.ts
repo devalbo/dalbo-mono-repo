@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type CatalogRead, catalogOf } from "../../../src/catalog/read.ts";
-import type { CatalogInput } from "../../../src/catalog/schema.ts";
+import { type CatalogRead, catalogOf } from "#src/catalog/read.ts";
+import type { CatalogInput } from "#src/catalog/schema.ts";
 import { LONGEST, valid } from "./smallCatalog.ts";
 
 /**

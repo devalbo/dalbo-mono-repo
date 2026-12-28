@@ -157,7 +157,7 @@ export const ranOver = (
     cwd: [],
     "word-after-its-folder": [join(dirname(root), "records"), root],
   }[checker.root];
-  const PATH = [git, join(REPO, "node_modules", ".bin"), process.env["PATH"] ?? ""].join(delimiter);
+  const PATH = [git, join(REPO, "node_modules", ".bin"), process.env.PATH ?? ""].join(delimiter);
   return new Promise((done) => {
     execFile(
       process.execPath,

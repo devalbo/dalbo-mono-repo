@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { owed } from "../../../../src/sliks/queries/sliks.ts";
+import { owed } from "#src/sliks/queries/sliks.ts";
 import {
   ALBO1,
   asRequest,

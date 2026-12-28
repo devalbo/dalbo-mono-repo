@@ -1,4 +1,4 @@
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   type DalboFacts,
@@ -18,12 +18,17 @@ import {
   JSONL_FS,
 } from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type JudgedWhere, judgedToCopy, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
+import {
+  type JudgedWhere,
+  judgedToCopy,
+  stillCurrentBy,
+  StoreMovedOn,
+} from "#src/commands/store/judged.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { pagesLeft } from "#src/pages/pagesLeft.ts";
 import { type JsonRoot, StoreUnreadable, type StillCurrent } from "dalbo-store-json";
-import { logUnreadable, refusedBy, slowOrConfig } from "./store/refusals.ts";
+import { logUnreadable, refusedBy, slowOrConfig } from "#src/commands/store/refusals.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
 export const ANY_FACT = factOfSchema(FACTS);
@@ -155,17 +160,12 @@ const lackedBy = ({ store, rows }: Side, all: readonly Held[], me: Agent) => {
 /** Each side given what it lacks of the others', all compared before any is written. */
 const copyOver = async (sides: readonly Side[], me: Agent): Promise<CopiedOver> => {
   const all = once(sides.flatMap(({ rows }) => rows));
-  const copied: Copied[] = [];
-  const left: Left[] = [];
-  for (const { side, lacked } of sides.map((each) => ({
-    side: each,
-    lacked: lackedBy(each, all, me),
-  }))) {
-    if (lacked.takes.length > 0) await side.keep(keptOf(lacked.takes));
-    copied.push(...lacked.takes.map((held) => ({ held, to: side.store })));
-    left.push(...lacked.left.map((each) => ({ ...each, missingFrom: side.store })));
-  }
-  return { copied, left };
+  const lacking = sides.map((side) => ({ to: side.store, side, ...lackedBy(side, all, me) }));
+  for (const { side, takes } of lacking) if (takes.length > 0) await side.keep(keptOf(takes));
+  return {
+    copied: lacking.flatMap(({ to, takes }) => takes.map((held) => ({ held, to }))),
+    left: lacking.flatMap(({ to, left }) => left.map((each) => ({ ...each, missingFrom: to }))),
+  };
 };
 
 /**

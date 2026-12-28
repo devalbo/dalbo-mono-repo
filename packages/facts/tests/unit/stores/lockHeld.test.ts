@@ -1,10 +1,10 @@
-import { lockedBySomebody, timedBy, toldBy } from "../../../shared-test/locks/timed.ts";
+import { lockedBySomebody, timedBy, toldBy } from "#shared-test/locks/timed.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { holdLock, lockedOver, type LockHold } from "../../../src/stores/lockHeld.ts";
-import { StoreLocked } from "../../../src/stores/storeLocked.ts";
-import { storeFolderSchema } from "../../../src/stores/storeWhere.ts";
-import { memoryLock, steppedClock, waitOf } from "../../../shared-test/locks/memoryLock.ts";
-import { TEN_SECONDS } from "../../../src/stores/lockWait.ts";
+import { holdLock, lockedOver, type LockHold } from "#src/stores/lockHeld.ts";
+import { StoreLocked } from "#src/stores/storeLocked.ts";
+import { storeFolderSchema } from "#src/stores/storeWhere.ts";
+import { memoryLock, steppedClock, waitOf } from "#shared-test/locks/memoryLock.ts";
+import { TEN_SECONDS } from "#src/stores/lockWait.ts";
 
 const folder = storeFolderSchema.parse("/stores/a");
 

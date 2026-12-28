@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { shownWords, withoutJson } from "dalbo-brands";
-import { commitMessagesRun } from "../src/commitMessages/command.ts";
-import type { GitAt } from "../src/commitMessages/command.ts";
-import { gitPrintedSchema } from "../src/commitMessages/onBranch.ts";
+import { commitMessagesRun } from "#src/commitMessages/command.ts";
+import type { GitAt } from "#src/commitMessages/command.ts";
+import { gitPrintedSchema } from "#src/commitMessages/onBranch.ts";
 import { printReport } from "dalbo-brands/print-report";
 
 /** commit-messages, `node packages/limits/bin/commitMessages.ts [<root>] [--json]` (src/commitMessages/). */

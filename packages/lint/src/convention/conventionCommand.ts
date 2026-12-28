@@ -17,7 +17,8 @@ import {
   unable,
 } from "dalbo-limits";
 import { z } from "zod";
-import { judgedAt, type RunnerNamed, stopped } from "#src/conventionRun/conventionJudged.ts";
+import { judgedAt } from "#src/conventionRun/conventionJudged.ts";
+import { type RunnerNamed, stopped } from "#src/conventionRun/repoSaid.ts";
 import {
   approvedBySchema,
   type ConventionList,

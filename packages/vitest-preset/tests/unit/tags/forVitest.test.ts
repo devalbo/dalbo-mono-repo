@@ -1,17 +1,21 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import {
+  testRunOf,
+  packageRootSchema,
+  settingsOf,
+  TAG_GROUPS,
+  tagsOfFeatures,
+  tempFolder,
+  type TestRun,
+  type testFileSchema,
+  type testFileTextSchema,
+} from "dalbo-vitest-preset";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import { tagsForVitest, testRunOf } from "../../../src/tags/forVitest.ts";
-import { packageRootSchema, settingsOf, TAG_GROUPS, tagsOfFeatures } from "../../../src/index.ts";
-import { tempFolder } from "../../../src/inTests/tempFolders.ts";
-import type {
-  TestRun,
-  testFileSchema,
-  testFileTextSchema,
-  writtenTagSchema,
-} from "../../../src/tags/tags.contract.ts";
-import { FEATURE, filesOf, parseTo } from "../../helpers/tagged.ts";
+import { tagsForVitest } from "#src/tags/forVitest.ts";
+import type { writtenTagSchema } from "#src/tags/tags.contract.ts";
+import { FEATURE, filesOf, parseTo } from "#tests/helpers/tagged.ts";
 
 /** What Vitest is told of the tags, by which run it is (slice-031f, TAG-05). */
 

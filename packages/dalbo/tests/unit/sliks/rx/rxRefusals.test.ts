@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Word, Words } from "#tests/unit/sliks/words.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { countOf, rx, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `sliks rx`'s refusals (slice-012d; RX-05, and CLANKER-01 as a unit): no agent, `--self` with no

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
 import type { SuiteProgress, SuiteStarting } from "#src/sharedDalboFolder.contract.ts";
 import { takenWorkerSchema } from "#src/sharedRecord.contract.ts";
@@ -183,13 +183,11 @@ describe("a suite that ends where the folder has gone", () => {
     // Arrange
     const machine = machineInMemory();
     const needs = processOn(machine, ME);
-    const gone = new Set<"folder">();
-    const living = () => {
-      if (gone.has("folder")) throw new Error("no such folder");
-      return needs.life.living();
-    };
+    const living = vi.fn<typeof needs.life.living>(needs.life.living);
     openSharedDalboFolder({ ...needs, life: { ...needs.life, living } }).suiteStarting(asking());
-    gone.add("folder");
+    living.mockImplementation(() => {
+      throw new Error("no such folder");
+    });
 
     // Act
     machine.seconds.ends(ME);

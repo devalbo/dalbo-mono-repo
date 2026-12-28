@@ -1,7 +1,7 @@
 import type { ShownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
-import type { Usage } from "../cli/words.ts";
+import type { Usage } from "#src/cli/words.ts";
 import {
   type Blob,
   blobSchema,

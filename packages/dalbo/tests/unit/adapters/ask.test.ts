@@ -1,7 +1,7 @@
 import { PassThrough } from "node:stream";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { askOver } from "../../../src/adapters/ask.ts";
+import { askOver } from "#src/adapters/ask.ts";
 
 /** A store to choose, and the words it's shown by. */
 interface Choice {

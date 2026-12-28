@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Kinds } from "dalbo-facts";
 import type { Words } from "./words.ts";
-import { cli } from "../../helpers/cli.ts";
-import { countOf, rowsOf, tx, txWorld } from "../../helpers/across/txWorld.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { countOf, rowsOf, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
  * `sliks tx --about` (slice-012d, the contract's answer 19; TX-11 as a unit): a slice or a message,

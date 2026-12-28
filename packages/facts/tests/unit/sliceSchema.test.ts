@@ -11,7 +11,7 @@ import {
   SLICE_MOVES,
   SLICE_STATES,
   sliceIdSchema,
-} from "../../src/sliceSchema.ts";
+} from "#src/sliceSchema.ts";
 import { blobSchema, branchNameSchema, commitSchema, sliceNameSchema } from "#src/kinds/brands.ts";
 
 describe("slice id shapes", () => {

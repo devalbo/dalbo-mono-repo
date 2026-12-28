@@ -1,10 +1,10 @@
 import { counted, countsInOrder, defaultBranded, nonEmptyFreeText, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import { LIMIT_NAMES, LIMITS, limitNameSchema } from "../limits.ts";
-import type { LimitName, Most, Overrides } from "../limits.ts";
-import { failing, passing, repoPathSchema } from "../report.ts";
-import type { CheckReport, RepoPath } from "../report.ts";
+import { LIMIT_NAMES, LIMITS, limitNameSchema } from "#src/limits.ts";
+import type { LimitName, Most, Overrides } from "#src/limits.ts";
+import { failing, passing, repoPathSchema } from "#src/report.ts";
+import type { CheckReport, RepoPath } from "#src/report.ts";
 
 /**
  * limits-approved (slice-017, Design 4), from bfg-mono-repo's tooling packages/limitsCheck.ts at

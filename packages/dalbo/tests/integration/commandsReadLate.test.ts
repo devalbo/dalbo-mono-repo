@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ranIn, rowsOf } from "../helpers/commandsRun.ts";
-import { dalbo, setUpWorkspace } from "../helpers/realDalbo.ts";
+import { ranIn, rowsOf } from "#tests/helpers/commandsRun.ts";
+import { dalbo, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
 
 /**
  * slice-013a, R13 (cl-rv1's verification): Design 24 as amended 2026-12-14 (cl-albo1 msg 253), a

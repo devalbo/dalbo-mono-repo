@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { relayAddressSchema } from "../../../src/stores/relayAddress.ts";
+import { relayAddressSchema } from "#src/stores/relayAddress.ts";
 import {
   isNamed,
   repoIdSchema,
   sharedBaseOf,
   STORE_FILES,
   storeWhereSchema,
-} from "../../../src/stores/storeWhere.ts";
-import { filePathSchema } from "../../../src/basics/paths.ts";
-import { RELAY_WITH_LOGIN, wsAt } from "../../../shared-test/rows/parts.ts";
+} from "#src/stores/storeWhere.ts";
+import { filePathSchema } from "#src/basics/paths.ts";
+import { RELAY_WITH_LOGIN, wsAt } from "#shared-test/rows/parts.ts";
 
 /** What's said of an address refused; undefined of one taken. */
 const said = (address: z.input<typeof relayAddressSchema>) =>

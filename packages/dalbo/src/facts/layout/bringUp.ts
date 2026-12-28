@@ -12,8 +12,8 @@ import {
   rewriterOver,
 } from "dalbo-store-evolu";
 import type { Making } from "./make.ts";
-import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "../migrating/readOld.ts";
-import { type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
+import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { type Rewriter, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import {
   type OldRow,
   type RewrittenRow,
@@ -30,8 +30,8 @@ import {
   type StoreFolder,
   type DatabaseStore,
 } from "dalbo-facts";
-import { bodyError } from "../parity/bodyError.ts";
-import { timingOf } from "../../recording/usage/timingOf.ts";
+import { bodyError } from "#src/facts/parity/bodyError.ts";
+import { timingOf } from "#src/recording/usage/timingOf.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
