@@ -66,4 +66,15 @@ describe("a close that fails after a command's refusal (C8)", () => {
     await expect(running).rejects.toBeInstanceOf(SuppressedError);
     expect(slowOrConfig(broken)).toBeNull();
   });
+
+  it("knows nothing thrown that's no error, so it's thrown on whole", () => {
+    // Arrange
+    const plain = { type: "AbortError" };
+
+    // Act
+    const refusal = slowOrConfig(plain);
+
+    // Assert
+    expect(refusal).toBeNull();
+  });
 });

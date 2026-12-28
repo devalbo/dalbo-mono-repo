@@ -148,10 +148,11 @@ A hold and a whole command, before and after, by medians of ten.
 
 ## Verification record
 
-| Step | Commit                                                                                                          | Verified by     | Came back                                                                                                                                                                                        |
-| ---- | --------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1, 2 | `3e4fcc10fbe73d41baeae9e63bd15e14e58ab589`, by cl-rv1; the checks to `d31194fd1cd05454248a495a558fd8b2e7f4a12c` | cl-vk7          | `pnpm check` passed at `d31194fd`, with `main` at `2d92c82a` in it. 55 faults were planted one at a time: 48 were caught, the tests were made stronger for the other seven, and then all 55 were |
-| 3, 4 | `631212dbfc124eee1690e99c5c0a97c6c7faa612`, by cl-rv1                                                           | cl-vk7, to come | `pnpm check` passed at `631212db`, with `main` at `824fe408` in it: 2,835 unit tests of dalbo's, 877 scenarios, 314 integration and 97 property tests.                                           |
+| Step  | Commit                                                                                                          | Verified by     | Came back                                                                                                                                                                                                                                       |
+| ----- | --------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, 2  | `3e4fcc10fbe73d41baeae9e63bd15e14e58ab589`, by cl-rv1; the checks to `d31194fd1cd05454248a495a558fd8b2e7f4a12c` | cl-vk7          | `pnpm check` passed at `d31194fd`, with `main` at `2d92c82a` in it. 55 faults were planted one at a time: 48 were caught, the tests were made stronger for the other seven, and then all 55 were                                                |
+| 3, 4  | `631212dbfc124eee1690e99c5c0a97c6c7faa612`, by cl-rv1                                                           | cl-vk7, to come | `pnpm check` passed at `631212db`, with `main` at `824fe408` in it: 2,835 unit tests of dalbo's, 877 scenarios, 314 integration and 97 property tests.                                                                                          |
+| mends | from `caa344e6` to `365038a217583aed8cc68018ecba1b1ecefeb16e`, by cl-rv1, for cl-vk7/736                        | cl-vk7, to come | Every test passed at `365038a2`, with `main` at `cf563f06` in it: 2,839 unit tests of dalbo's and 111 of Evolu's store, 882 scenarios, 314 integration and 97 property tests. `pnpm check` failed there on one branch no test took, tried since |
 
 ## What went differently from the plan, and why
 
@@ -200,4 +201,5 @@ A hold and a whole command, before and after, by medians of ten.
 - **2026-12-28 (UTC), the trial:** ten reports, two readers. Most were told rightly; what couldn't be is in Designs 3, 4 and 6 now. The version before is `reviews/design/plan-draft.before-the-trial.md.txt`.
 - **2026-12-28 (UTC):** those approved by devalbo: "if a store fails, the store name should be returned and a message with info about the error (e.g. SQLite error number, but other store types might have issue details, also)... otherwise, i'm good with 33d contract". That's in.
 - **2026-12-28 (UTC):** built by cl-rv1, with `main` at `824fe408` in it.
+- **2026-12-28 (UTC):** cl-vk7's scenarios of a fault in each store joined, and what they found in Evolu's mended.
 - **Next:** cl-vk7's checks of what's added, and the second, small trial; then cl-rp1's review of what's on top.
