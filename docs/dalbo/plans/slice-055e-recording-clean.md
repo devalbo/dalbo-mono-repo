@@ -80,7 +80,7 @@ This is one. A builder, and a reviewer who isn't the builder.
 | Step                   | Commit                             | Verified by         | Came back                                            |
 | ---------------------- | ---------------------------------- | ------------------- | ---------------------------------------------------- |
 | 1, the cleaning        | `e898943b`                         | cl-rp1, its builder | the four folders' unit tests passed                  |
-| 1, the splits          | `918dfde0`, `41d73ed3`, `05d7b952` | cl-rp1              | the static checks passed                             |
+| 1, the splits          | `918dfde0`, `41d73ed3`, `05d7b952` | cl-rp1              | the static checks passed, at `e1004c7a`              |
 | 2, the laying out      | `e1004c7a`                         | cl-rp1              | `same-tests.mjs`: 337 tests, 0 not the same          |
 | 2, the timings' folder | `2e88ddda`                         | cl-rp1              | `pnpm check` passed, static 1 m 30 s, then its tests |
 
@@ -88,7 +88,7 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 - **Nine finds are left, each with why:**
   - five files take in more than ten others (`max-dependencies`): `adapters/facts/json`, `adapters/facts/overParity`, `adapters/timings/stores`, `commits/checkpoint/given` and `recording/usage/measuresKept`. Each needs what it takes in, and splitting them again would spread one subject over more files;
-  - four lines of `adapters/node/context.test.ts` set whether `process.stdout` and `process.stderr` are terminals (`no-assign-onto-existing`). Node has no other way to say it.
+  - four lines of `adapters/node/context.test.ts` set whether `process.stdout` and `process.stderr` are terminals (`no-assign-onto-existing`). Setting it another way is a helper to design (Design 2).
 - **Eight files were split,** for their length or for what they take in: `recording/run`, `scrub`; `adapters/facts`, `git`, `node` and `timings`; `commits/checkpoint`; and `pages/store/throughTheStore` (its `pagesRewritten`). `recording/scrubWithin` moved to `scrub/within`.
 - **`describe`s were split too,** so `tests:kept` will call those tests gone and added (item 334). No title changed.
 - **The timings' tests were moved after the laying out,** at `2e88ddda`: their shared clock had made `tests/helpers` one file more than its limit, which the first `pnpm check` found. No test changed.
