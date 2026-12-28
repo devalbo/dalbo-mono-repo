@@ -339,6 +339,11 @@ From the repo's root: `pnpm dalbo <command>`.
   (slice-030, item 175): its open reads the runner's own and each other author's, read only, writing to
   the runner's own, so Evolu alone lists what it holds with no relay running, as SQLite and the JSON
   store do; no other store, and no command, opens an author's database to make it so.
+- **One that's refused a lock says who had it** (slice-033d1). Whoever has a lock leaves a note beside it, `<the lock's file>.holder.json`:
+  its process, clanker and command's name, and since when. SQLite's is left only where the folder's isn't had round it. One that waits looks at
+  the note as it starts, then every 200 ms (`watching`, `dalbo-facts`), so one long hold and many short ones are told apart; SQLite's `BEGIN` is
+  waited for in turns for that. What can't look while it waits, an open or a migration, looks once as it's refused (`namedOnce`). The notes'
+  files are `src/adapters/node/holderNotes.ts`'s, and one that can't be written or read changes nothing.
 - **SQLite writes all or none** (slice-003a1, Design 3): a write is its own transaction, or, under
   `exclusive`, where every command writes, a savepoint, so a write refused partway keeps none of
   its facts even when the command goes on and the lock commits. A COMMIT that fails is undone and

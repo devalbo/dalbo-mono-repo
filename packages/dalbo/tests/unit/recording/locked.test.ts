@@ -10,7 +10,7 @@ import { lockedBySomebody, waitOf } from "dalbo-facts/shared-test";
 const FOLDER = storeFolderSchema.parse("/stores/a");
 const LOCKED = lockedBySomebody(FOLDER, TEN_SECONDS.ms(), "sqlite");
 const SAID =
-  "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/a for more than 10 s\n  run this again once it's done";
+  "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/a for more than 10 s\n  who had it: a dalbo that left no note\n  run this again once it's done";
 
 /** A workspace whose stores throw `error` as `at` says: the look, or the open. */
 const throwing = (at: "look" | "open", error: Error) => {

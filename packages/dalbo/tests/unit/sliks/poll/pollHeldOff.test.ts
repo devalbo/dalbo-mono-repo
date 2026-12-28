@@ -35,6 +35,7 @@ describe("messages shown, and the lock then another dalbo's", () => {
     expect(printed.slice(1)).toStrictEqual([
       [
         "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/one for 10 s",
+        "  who had it: a dalbo that left no note",
         "  the 2 messages above were shown and aren't marked seen: act on them, and don't poll again for them",
         "  the next poll shows them again",
       ].join("\n"),
@@ -70,7 +71,7 @@ describe("the lock another dalbo's before anything's shown", () => {
     // Assert
     expect(code).toBe(2);
     expect(printed).toStrictEqual([
-      "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/one for more than 10 s\n  run this again once it's done",
+      "dalbo: STORE_LOCKED: another dalbo has been using the store at /stores/one for more than 10 s\n  who had it: a dalbo that left no note\n  run this again once it's done",
     ]);
   });
 });

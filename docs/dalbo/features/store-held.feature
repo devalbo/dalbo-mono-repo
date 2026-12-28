@@ -6,6 +6,7 @@ Feature: Any number of dalbos, one store
 
   ```text
   dalbo: STORE_LOCKED: another dalbo has been using the store at <folder> for more than 10 s
+    who had it: cl-rp1's `sliks tx`, for all of it
     run this again once it's done
   ```
 
@@ -81,6 +82,7 @@ Feature: Any number of dalbos, one store
       Then it prints:
         """
         dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
           run this again once it's done
         """
       And it says on stderr:
@@ -96,6 +98,7 @@ Feature: Any number of dalbos, one store
       Then it prints:
         """
         dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
           run this again once it's done
         """
       And it says on stderr:
@@ -116,6 +119,7 @@ Feature: Any number of dalbos, one store
       Then it prints:
         """
         dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
           run this again once it's done
         """
       And it exits 2
@@ -135,6 +139,7 @@ Feature: Any number of dalbos, one store
       Then it prints:
         """
         dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
           run this again once it's done
         """
       And it exits 2
@@ -156,6 +161,7 @@ Feature: Any number of dalbos, one store
       Then it prints:
         """
         dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
           run this again once it's done
         """
       And it exits 2
@@ -187,6 +193,7 @@ Feature: Any number of dalbos, one store
       Then it prints:
         """
         dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
           run this again once it's done
         """
       And it exits 2

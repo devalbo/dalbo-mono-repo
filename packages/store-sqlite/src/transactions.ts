@@ -6,6 +6,7 @@ import {
   type LockWaitMs,
   lockWaitMsSchema,
   msSince,
+  NEVER,
   noted,
   notHad,
   watching,
@@ -63,13 +64,13 @@ interface Waited {
   readonly timing: LockTiming;
 }
 
-/** The whole wait in turns of 200 ms, the last what's left; one of none for a wait of none. */
-const turnsOf = (waitMs: LockWaitMs): readonly LockWaitMs[] => {
-  const count = Math.max(1, Math.ceil(waitMs / LOOKS_EVERY_MS));
-  return Array.from({ length: count }, (_, n) =>
+/** One try that waits for nothing, so that who has it is looked at from the start; then the whole wait in turns of 200 ms, the last what's left. */
+const turnsOf = (waitMs: LockWaitMs): readonly LockWaitMs[] => [
+  NEVER,
+  ...Array.from({ length: Math.ceil(waitMs / LOOKS_EVERY_MS) }, (_, n) =>
     lockWaitMsSchema.parse(Math.min(LOOKS_EVERY_MS, waitMs - n * LOOKS_EVERY_MS)),
-  );
-};
+  ),
+];
 
 /** How long the connection waits for another's lock, from here on. */
 const waitsFor = (client: SqliteConnection, waitMs: LockWaitMs): void => {

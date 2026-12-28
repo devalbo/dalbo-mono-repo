@@ -160,7 +160,7 @@ describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", (
       );
       expect(code).toBe(2);
       expect(printed.join("\n")).toMatch(
-        /^dalbo: STORE_LOCKED: .* for more than 10 s\n {2}run this again once it's done$/u,
+        /^dalbo: STORE_LOCKED: .* for more than 10 s\n {2}who had it: a dalbo that left no note\n {2}run this again once it's done$/u,
       );
     }
     expect(fake.layout.written).toEqual([]);
