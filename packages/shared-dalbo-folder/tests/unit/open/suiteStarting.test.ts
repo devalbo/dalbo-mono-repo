@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { suiteStarted } from "#src/open/suiteStarting.ts";
 import type { Wait } from "#src/sharedDalboFolder.contract.ts";
-import type { Suite } from "#src/sharedRecord.contract.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import type { Suite, SuiteId } from "#src/sharedRecord.contract.ts";
+import {
+  type MachineInMemory,
+  machineInMemory,
+  processOn,
+} from "#tests/helpers/machineInMemory.ts";
 import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
 import { having, runOf, upTo } from "#tests/helpers/rows.ts";
 
@@ -130,25 +134,30 @@ describe("a suite that waits behind one that's working", () => {
 });
 
 describe("a suite that waits behind one that's stopped", () => {
-  it.each(["with the record free", "stopped inside a change"])(
-    "ends it at the 120th look, and then has its workers: %s",
-    (how) => {
-      // Arrange
-      const machine = machineInMemory();
-      const other = another(machine, 13);
-      machine.life.stops(other);
-      if (how !== "with the record free") machine.stopsInChange(other);
+  it.each([
+    ["with the record free", () => {}],
+    [
+      "stopped inside a change",
+      (machine: MachineInMemory, other: SuiteId) => {
+        machine.stopsInChange(other);
+      },
+    ],
+  ])("ends it at the 120th look, and then has its workers: %s", (_how, stopped) => {
+    // Arrange
+    const machine = machineInMemory();
+    const other = another(machine, 13);
+    machine.life.stops(other);
+    stopped(machine, other);
 
-      // Act
-      const { workers } = suiteStarted(processOn(machine, ME), asking());
+    // Act
+    const { workers } = suiteStarted(processOn(machine, ME), asking());
 
-      // Assert
-      expect(machine.ended()).toEqual([other]);
-      expect(machine.life.seconds()).toBe(120);
-      expect(workers).toEqual(upTo(13));
-      expect(machine.record.suites.get(other)?.ended).toBe("abandoned");
-    },
-  );
+    // Assert
+    expect(machine.ended()).toEqual([other]);
+    expect(machine.life.seconds()).toBe(120);
+    expect(workers).toEqual(upTo(13));
+    expect(machine.record.suites.get(other)?.ended).toBe("abandoned");
+  });
 });
 
 describe("a suite that waits behind others that wait", () => {

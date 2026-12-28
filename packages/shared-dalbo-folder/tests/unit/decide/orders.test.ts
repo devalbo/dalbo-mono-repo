@@ -62,23 +62,26 @@ const runningIn = (placed: readonly Placed[]): readonly RunAndSuites[] =>
       })),
   }));
 
+/** `now` once `each` has looked: as it was where that has its workers, or has to wait. */
+const lookedBy = (now: Order, each: Placed, decide: WorkersFor): Order => {
+  if (each.workers.length > 0) return now;
+  const queue = now.placed.filter(
+    ({ suite, workers }) => workers.length === 0 && suite.asked < each.suite.asked,
+  );
+  const got = decide(
+    each.suite,
+    { running: runningIn(now.placed), queue: queue.map(({ suite }) => suite) },
+    { inAll: LIMIT, workspace: runOf(RUNS[each.project]).workspace },
+  );
+  if (got === "wait") return now;
+  const others = now.placed.filter((one) => one !== each);
+  if (got === "never") return { ...now, placed: others, refused: now.refused + 1 };
+  return { ...now, placed: [...others, { ...each, workers: got }] };
+};
+
 /** Each that waits looks once, the one that asked last first, so its turn is the rule's doing and not the order's. */
 const looked = (order: Order, decide: WorkersFor): Order =>
-  order.placed.toReversed().reduce((now, each) => {
-    if (each.workers.length > 0) return now;
-    const queue = now.placed.filter(
-      ({ suite, workers }) => workers.length === 0 && suite.asked < each.suite.asked,
-    );
-    const got = decide(
-      each.suite,
-      { running: runningIn(now.placed), queue: queue.map(({ suite }) => suite) },
-      { inAll: LIMIT, workspace: runOf(RUNS[each.project]).workspace },
-    );
-    if (got === "wait") return now;
-    const others = now.placed.filter((one) => one !== each);
-    if (got === "never") return { ...now, placed: others, refused: now.refused + 1 };
-    return { ...now, placed: [...others, { ...each, workers: got }] };
-  }, order);
+  order.placed.toReversed().reduce((now, each) => lookedBy(now, each, decide), order);
 
 /** `order` with what's over a limit in it added to what was. */
 const judged = (order: Order): Order => {

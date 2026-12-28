@@ -1,25 +1,20 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { DatabaseSync } from "node:sqlite";
-import { type DeepReadonly, defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, type DeepReadonly, defaultBranded, type Inferred } from "dalbo-brands";
 import { onTestFinished } from "vitest";
 import { z } from "zod";
 import { endsWithSuite } from "dalbo-vitest-preset";
-import { type FolderPath, placesIn } from "#src/node/places.ts";
-import type { Act, actingSchema } from "./actingSchema.ts";
+import type { FolderPath } from "#src/node/places.ts";
+import { type Act, type actingSchema, hadSchema } from "./actingSchema.ts";
 
 /** Real processes told what to do, and what each says as it does it (slice-031h2, the cases marked P). */
 
-/** What an act gave: how many workers, each one's where it asked twice, or a run's id. */
-const hadSchema = z.union([z.number(), z.array(z.number()), z.string(), z.null()]);
-export type Had = Inferred<typeof hadSchema>;
 const saidSchema = z.strictObject({
   what: defaultBranded("ActSaid", z.string()).schema(),
   had: hadSchema,
-  at: z.int().positive(),
+  at: counted("a time by the clock, in milliseconds", z.int().positive()),
 });
 type Said = Inferred<typeof saidSchema>;
 type Wrote = Inferred<typeof saidSchema.shape.what>;
@@ -80,40 +75,4 @@ export const acting = (
     }
   };
   return { child, said, wrong, ended, had: (what) => nth(what, 1), begun: (what) => nth(what, 0) };
-};
-
-/** What a line of SQL finds in the record, read by nothing of the package's. */
-export const rowsOf = (home: FolderPath, sql: Parameters<DatabaseSync["prepare"]>[0]) => {
-  const database = new DatabaseSync(placesIn(home).record, { readOnly: true });
-  const rows = database.prepare(sql).all();
-  database.close();
-  return rows.map((row) => ({ ...row }));
-};
-
-/** Whether somebody is in the middle of a change now. */
-export const isHeld = (home: FolderPath) => {
-  const { record } = placesIn(home);
-  if (!existsSync(record)) return false;
-  const database = new DatabaseSync(record, { timeout: 0 });
-  try {
-    database.exec("begin immediate; rollback");
-    return false;
-  } catch {
-    return true;
-  } finally {
-    database.close();
-  }
-};
-/** What a person does to the record by hand, with SQLite's own rules on, or off. */
-export const byHand = (
-  home: FolderPath,
-  sql: Parameters<DatabaseSync["exec"]>[0],
-  enableForeignKeyConstraints = true,
-) => {
-  const database = new DatabaseSync(placesIn(home).record, { enableForeignKeyConstraints });
-  try {
-    database.exec(sql);
-  } finally {
-    database.close();
-  }
 };

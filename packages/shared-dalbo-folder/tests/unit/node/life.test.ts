@@ -1,50 +1,16 @@
-import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
 import { existsSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { endsWithSuite, tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import { lifeInFiles } from "#src/node/life.ts";
-import { folderPathSchema, placesIn } from "#src/node/places.ts";
+import { placesIn } from "#src/node/places.ts";
 import { openedToLook } from "#src/node/sqlite.ts";
-import type { Wait } from "#src/sharedDalboFolder.contract.ts";
-import { suiteIdSchema } from "#src/sharedRecord.contract.ts";
 import { shownWords } from "dalbo-brands";
+import { holdingUnder } from "#tests/helpers/anotherProcess.ts";
+import { aFolder, newId } from "#tests/helpers/lifeFolder.ts";
 
 /** Who's there, by files that are held (slice-031h2, Design 3), after cl-rp1's cases of life. The last starts real processes. */
 
-const HELPER = join(import.meta.dirname, "..", "..", "helpers", "holdsItsFile.ts");
 const LONG_AGO = new Date("2026-12-24T01:00:00.000Z");
-const newId = () => suiteIdSchema.parse(randomUUID());
-const CELL = new Int32Array(new SharedArrayBuffer(4));
-const waits = (wait: Wait) => {
-  Atomics.wait(CELL, 0, 0, wait);
-};
-
-const aFolder = (pause = waits) => {
-  const home = folderPathSchema.parse(tempFolder("life-"));
-  const places = placesIn(home);
-  const id = newId();
-  return {
-    home,
-    id,
-    running: places.running,
-    life: lifeInFiles(places, process.pid, pause),
-    file: join(places.running, `${id}.${process.pid}`),
-  };
-};
-/** Another process, holding the file of `id`. */
-const another = async (home: ReturnType<typeof aFolder>["home"], id: ReturnType<typeof newId>) => {
-  const child = endsWithSuite(
-    spawn(process.execPath, ["--expose-gc", HELPER, home, id], {
-      stdio: ["ignore", "pipe", "inherit"],
-    }),
-  );
-  onTestFinished(() => void child.kill("SIGKILL"));
-  await once(child.stdout, "data");
-  return child;
-};
 
 describe("a file that's held", () => {
   it("is one that's there, with its process and its own time", () => {
@@ -82,7 +48,7 @@ describe("a file somebody else has the lock of", () => {
       looks.clear();
     });
     writeFileSync(file, "");
-    const look = openedToLook(folderPathSchema.parse(file));
+    const look = openedToLook(file);
     look.exec(shownWords("begin"));
     look.all(shownWords("select count(*) from sqlite_master"));
     looks.set("look", look);
@@ -205,11 +171,11 @@ describe("what can't be right in the folder", () => {
     // Arrange
     const { life, id } = aFolder(() => {});
     life.hold(id);
-    const [its] = life.living();
+    const there = life.living();
 
     // Act
     const ending = () => {
-      if (its !== undefined) life.end({ ...its, pid: 999_999 });
+      for (const its of there) life.end({ ...its, pid: 999_999 });
     };
 
     // Assert
@@ -223,15 +189,15 @@ describe("another process", () => {
     async (signal) => {
       // Arrange
       const { life, home, id } = aFolder();
-      const child = await another(home, id);
-      const [before] = life.living();
+      const { child } = await holdingUnder(home, id);
+      const before = life.living();
 
       // Act
       child.kill(signal);
-      if (before !== undefined) life.end(before);
+      for (const its of before) life.end(its);
 
       // Assert
-      expect(before).toMatchObject({ id, pid: child.pid });
+      expect(before).toMatchObject([{ id, pid: child.pid }]);
       expect(life.living()).toEqual([]);
     },
     60_000,

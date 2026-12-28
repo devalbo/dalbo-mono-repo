@@ -8,7 +8,7 @@ import {
   type RecordFormat,
 } from "#src/sharedRecord.contract.ts";
 import { applied, lostFreed } from "./changing.ts";
-import { recordMade } from "./making/made.ts";
+import { recordMade } from "#src/node/making/made.ts";
 import type { Places } from "./places.ts";
 import { endedOf, formatIn, lastIn, runningIn } from "./rows.ts";
 import { type Connection, isBusy, openedToChange, openedToRead } from "./sqlite.ts";

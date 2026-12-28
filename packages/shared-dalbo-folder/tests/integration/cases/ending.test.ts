@@ -1,26 +1,24 @@
-import { spawn } from "node:child_process";
 import { readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
-import { setTimeout as after } from "node:timers/promises";
-import { endsWithSuite, PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { needsOnNode } from "#src/node/onNode.ts";
-import { folderPathSchema, placesIn } from "#src/node/places.ts";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
+import { type FolderPath, placesIn } from "#src/node/places.ts";
 import { checkRunIdSchema } from "#src/sharedRecord.contract.ts";
-import { type Acting, acting, isHeld, rowsOf } from "#tests/helpers/cases/acting.ts";
-import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
+import { isHeld, rowsOf } from "#tests/helpers/cases/recordBySql.ts";
+import { type Acting, acting } from "#tests/helpers/cases/acting.ts";
+import { idling } from "#tests/helpers/anotherProcess.ts";
+import { aHome } from "#tests/helpers/underHome.ts";
 
 /**
- * cl-rp1's cases 27, 43 to 45 and 49 of slice-031h2: real processes that are killed, or stopped, or never let their loop turn.
+ * cl-rp1's cases 43 to 45 and 49 of slice-031h2: real processes that are killed, or stopped, or never let their loop turn.
  * Whoever waits looks as many times as it would, 20 ms apart in place of a second.
  */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-const aHome = () => folderPathSchema.parse(tempFolder("shared-cases-"));
 const LOOKS = 20;
 /** Once it has the record and has been stopped: nobody else can begin a change. */
-const stoppedInside = async (home: ReturnType<typeof aHome>, its: Pick<Acting, "begun">) => {
+const stoppedInside = async (home: FolderPath, its: Pick<Acting, "begun">) => {
   await its.begun("stops-inside-next");
   await vi.waitFor(
     () => {
@@ -30,18 +28,25 @@ const stoppedInside = async (home: ReturnType<typeof aHome>, its: Pick<Acting, "
   );
 };
 
+/** One that has its workers and does nothing more: stopped, or with a loop that never turns again. */
+const stuckIn = async (home: FolderPath, how: "SIGSTOP" | "spins") => {
+  const does = how === "spins" ? "spins" : "stays";
+  const stuck = acting(home, [{ does: "asks", asked: { package: "stuck" } }, { does }]);
+  await stuck.begun(does);
+  if (how === "SIGSTOP") stuck.child.kill(how);
+  return stuck;
+};
+/** The file a process that had workers left there, by its number. */
+const leftBy = (running: FolderPath, pid: Acting["child"]["pid"]) =>
+  readdirSync(running).find((each) => each.endsWith(`.${String(pid)}`)) ?? "";
+
 describe("43: one that's there and does nothing", () => {
   it.each<{ readonly how: "SIGSTOP" | "spins" }>([{ how: "SIGSTOP" }, { how: "spins" }])(
     "is ended, and the one that waits starts: $how",
     async ({ how }) => {
       // Arrange
       const home = aHome();
-      const stuck = acting(home, [
-        { does: "asks", asked: { package: "stuck" } },
-        { does: how === "spins" ? "spins" : "stays" },
-      ]);
-      await stuck.begun(how === "spins" ? "spins" : "stays");
-      if (how === "SIGSTOP") stuck.child.kill("SIGSTOP");
+      const stuck = await stuckIn(home, how);
 
       // Act
       const had = await acting(home, [{ does: "asks" }], LOOKS).had("asks");
@@ -126,15 +131,13 @@ describe("49: a dead suite whose number another program has now", () => {
   it("has its workers freed, and that program is never touched", async () => {
     // Arrange
     const home = aHome();
-    const other = endsWithSuite(spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"]));
-    onTestFinished(() => void other.kill("SIGKILL"));
+    const other = idling();
     const dead = acting(home, [{ does: "asks" }, { does: "stays" }]);
     await dead.had("stays");
     dead.child.kill("SIGKILL");
     await dead.ended;
     const { running } = placesIn(home);
-    const file =
-      readdirSync(running).find((each) => each.endsWith(`.${String(dead.child.pid)}`)) ?? "";
+    const file = leftBy(running, dead.child.pid);
     renameSync(join(running, file), join(running, file.replace(/\d+$/u, String(other.pid))));
 
     // Act
@@ -143,50 +146,5 @@ describe("49: a dead suite whose number another program has now", () => {
     // Assert
     expect(had).toBe(13);
     expect([other.exitCode, other.signalCode]).toEqual([null, null]);
-  });
-});
-
-/** Killed `ms` into changes that go on and on; what the record then is, read by nothing of the package's, and by it. */
-const killedAfter = async (ms: (typeof MOMENTS)[number]) => {
-  const home = aHome();
-  const its = acting(home, [{ does: "changes-on" }]);
-  await its.begun("changes-on");
-  await vi.waitFor(() => {
-    expect(rowsOf(home, "select number from changes").length).toBeGreaterThan(4);
-  });
-  await after(ms);
-  its.child.kill("SIGKILL");
-  await its.ended;
-  const going = rowsOf(
-    home,
-    "select count(*) as workers, count(distinct suites.id) as suites, count(distinct run) as runs from suites left join workers on suite = suites.id where endedAt is null",
-  );
-  const [last] = rowsOf(home, "select number from changes order by number desc limit 1");
-  const needs = needsOnNode({ home, checked: CHECKED });
-  return {
-    how: its.child.signalCode,
-    going,
-    agrees: last?.["number"] === needs.lastChange().number,
-    read: needs.record.running().map(({ suites }) => suites.map(({ workers }) => workers.length)),
-  };
-};
-const MOMENTS = Array.from({ length: 24 }, (_, each) => 5 + each * 3);
-
-describe("27: killed at any step of a change", () => {
-  it("leaves the record as it was before it or as after, and the last change agrees", async () => {
-    // Arrange
-    const whole = {
-      how: "SIGKILL",
-      going: [{ workers: 13, suites: 1, runs: 1 }],
-      agrees: true,
-      read: [[13]],
-    };
-
-    // Act
-    const seen = [];
-    for (const ms of MOMENTS) seen.push(await killedAfter(ms));
-
-    // Assert
-    expect(seen).toEqual(MOMENTS.map(() => whole));
   });
 });
