@@ -10,7 +10,7 @@ import type { KeepsPages, StoreKeeping, WriteUndoingStore } from "dalbo-store-in
 import { type JsonFiles, jsonFilesAt } from "#src/jsonFiles.ts";
 import { looksIn } from "#src/jsonLook.ts";
 import { readingAll } from "#src/reading/logsRead.ts";
-import { journalFinished } from "#src/jsonWrite.ts";
+import { journalFinished } from "#src/writing/jsonWrite.ts";
 import { type JsonPorts, openJsonStore } from "#src/jsonStore.ts";
 import { jsonFileIs } from "./fileIs.ts";
 import { rewrittenIn } from "./rewritten.ts";

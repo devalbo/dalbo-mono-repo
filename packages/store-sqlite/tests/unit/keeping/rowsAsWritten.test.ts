@@ -55,48 +55,66 @@ const withEveryKind = async () => {
 };
 
 describe("SQLite's rows as they were written", () => {
-  it("are every kind's, each field as the store gives it, a yes or no as one", async () => {
-    // Arrange
-    const { file, listed } = await withEveryKind();
+  it(
+    "are every kind's, each field as the store gives it, a yes or no as one",
+    { tags: ["test-id:U-SQLITE-ROWS-01", "guarantee:store/old-rows-as-they-were"] },
+    async () => {
+      // Arrange
+      const { file, listed } = await withEveryKind();
 
-    // Act
-    const rows = sqliteRowsAsWritten(file, EVERY_KIND, WAITING);
+      // Act
+      const rows = sqliteRowsAsWritten(file, EVERY_KIND, WAITING);
 
-    // Assert
-    expect(rows).toHaveLength(listed.size);
-    expect(new Map(rows.map((row) => [row.id, row]))).toStrictEqual(listed);
-  });
+      // Assert
+      expect(rows).toHaveLength(listed.size);
+      expect(new Map(rows.map((row) => [row.id, row]))).toStrictEqual(listed);
+    },
+  );
 
-  it("are none of a kind that isn't asked for", async () => {
-    // Arrange
-    const { file } = await withEveryKind();
-    const asked = factTypeNameSchema.parse("sliceAdded");
+  it(
+    "are none of a kind that isn't asked for",
+    { tags: ["test-id:U-SQLITE-ROWS-02"] },
+    async () => {
+      // Arrange
+      const { file } = await withEveryKind();
+      const asked = factTypeNameSchema.parse("sliceAdded");
 
-    // Act
-    const rows = sqliteRowsAsWritten(file, new Map([[asked, FACTS.sliceAdded]]), WAITING);
+      // Act
+      const rows = sqliteRowsAsWritten(file, new Map([[asked, FACTS.sliceAdded]]), WAITING);
 
-    // Assert
-    expect([...new Set(rows.map(({ type }) => type))]).toStrictEqual([asked]);
-  });
+      // Assert
+      expect([...new Set(rows.map(({ type }) => type))]).toStrictEqual([asked]);
+    },
+  );
+});
 
-  it("are none where a file has no table of dalbo's", () => {
-    // Arrange
-    const file = unmadeFile();
-    openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false }).close();
+describe("SQLite's rows as they were written, where there are none to give", () => {
+  it(
+    "are none where a file has no table of dalbo's",
+    { tags: ["test-id:U-SQLITE-ROWS-03"] },
+    () => {
+      // Arrange
+      const file = unmadeFile();
+      openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false }).close();
 
-    // Act, Assert
-    expect(sqliteRowsAsWritten(file, EVERY_KIND, WAITING)).toStrictEqual([]);
-  });
+      // Act, Assert
+      expect(sqliteRowsAsWritten(file, EVERY_KIND, WAITING)).toStrictEqual([]);
+    },
+  );
 
-  it("are refused while another holds the whole file, once the wait's out", () => {
-    // Arrange
-    const file = madeFile();
-    using other = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
-    other.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE");
+  it(
+    "are refused while another holds the whole file, once the wait's out",
+    { tags: ["test-id:U-SQLITE-ROWS-04", "guarantee:store/waits-then-says"] },
+    () => {
+      // Arrange
+      const file = madeFile();
+      using other = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
+      other.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE");
 
-    // Act, Assert
-    expect(() =>
-      sqliteRowsAsWritten(file, EVERY_KIND, { ...WAITING, lockWait: waitOf(20) }),
-    ).toThrow(StoreLocked);
-  });
+      // Act, Assert
+      expect(() =>
+        sqliteRowsAsWritten(file, EVERY_KIND, { ...WAITING, lockWait: waitOf(20) }),
+      ).toThrow(StoreLocked);
+    },
+  );
 });

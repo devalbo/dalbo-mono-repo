@@ -9,6 +9,8 @@ import { type LintBucketed, lintBucketedSchema } from "./bucket.contract.ts";
 
 /** What a scenario's step file calls outside any test, by Gherkin's own names. */
 const STEPS = ["Given", "When", "Then", "Before", "After"];
+/** What it calls at its top: those, and quickpickle's own line for the object a scenario's steps share. */
+const TOP_CALLS = [...STEPS, "setWorldConstructor"];
 const APPROVED_BY = {
   approver: "devalbo",
   at: "2026-12-27T12:00:00.000Z",
@@ -27,10 +29,16 @@ export const BUCKETED: readonly LintBucketed[] = z.array(lintBucketedSchema).par
   },
   {
     rule: "vitest/require-hook",
-    letBy: { allowedFunctionCalls: STEPS },
+    letBy: { allowedFunctionCalls: TOP_CALLS },
     laterFor: { is: "scenario-style" },
-    why: "a step is given its code outside any test; a function of ours by one of these names is let by too",
-    approvedBy: APPROVED_BY,
+    why: "a step is given its code outside any test, and so is the object that its scenario's steps share; a function of ours by one of these names is let by too",
+    approvedBy: {
+      approver: "devalbo",
+      at: "2026-12-29T16:57:58.036Z",
+      asked:
+        "may cl-rp1 add `setWorldConstructor` to the names `vitest/require-hook` allows, and lower the limits for dalbo and lint to match (ask 60)",
+      words: "yes",
+    },
   },
   {
     rule: "vitest/no-standalone-expect",

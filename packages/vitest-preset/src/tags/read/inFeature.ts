@@ -1,14 +1,17 @@
 import { defaultBranded } from "dalbo-brands";
 import { z } from "zod";
+import type {
+  GherkinNode,
+  GherkinRule,
+  GherkinScenario,
+  TaggedInFeature,
+} from "#src/tags/read/gherkin.contract.ts";
 import {
-  type GherkinNode,
-  type GherkinRule,
-  type GherkinScenario,
   lineNumberSchema,
   type Tagged,
-  type TaggedInFeature,
+  testTitleSchema,
   writtenTagSchema,
-} from "./tags.contract.ts";
+} from "#src/tags/tags.contract.ts";
 
 /** Every scenario in a feature and what it's under, each with its tags as they're written (slice-031f, TAG-02). */
 
@@ -24,6 +27,7 @@ export const tagNameSchema = defaultBranded("TagName", z.string())
 const saidOn = (on: Tagged["on"], node: GherkinNode, under: Lines): Said => ({
   line: lineNumberSchema.parse(node.location.line),
   on,
+  title: node.name === "" ? null : testTitleSchema.parse(node.name),
   tags: node.tags.map(({ name, location }) => ({
     tag: tagNameSchema.parse(name),
     line: lineNumberSchema.parse(location.line),

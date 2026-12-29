@@ -1,5 +1,6 @@
 import { shownWords } from "dalbo-brands";
-import type { ParseGherkin, TestFile, TestFileText } from "#src/tags/tags.contract.ts";
+import type { ParseGherkin } from "#src/tags/read/gherkin.contract.ts";
+import type { TestFile, TestFileText } from "#src/tags/tags.contract.ts";
 import { compareTests } from "./compared.ts";
 import { placeOf } from "./place.ts";
 import { testsKeptSaid } from "./said.ts";

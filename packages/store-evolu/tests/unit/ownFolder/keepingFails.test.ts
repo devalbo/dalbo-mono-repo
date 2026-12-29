@@ -42,25 +42,29 @@ describe("an author's file that's no database, where their store is looked after
       what: "written again",
       asked: (kept: Kept) => kept.rewritten({ runner: AGENT_A, gone: GONE, rows: [] }),
     },
-  ])("is named, with SQLite's number: $what", async ({ asked }) => {
-    // Arrange
-    const { folder } = await spoiltIn("");
-    const kept = keptIn(storeFolderSchema.parse(dirname(folder)));
+  ])(
+    "is named, with SQLite's number: $what",
+    { tags: ["test-id:U-EVOLU-FAILS-01", "guarantee:store/trouble-names-the-store"] },
+    async ({ asked }) => {
+      // Arrange
+      const { folder } = await spoiltIn("");
+      const kept = keptIn(storeFolderSchema.parse(dirname(folder)));
 
-    // Act
-    const asking = asked(kept);
+      // Act
+      const asking = asked(kept);
 
-    // Assert
-    await expect(asking).rejects.toMatchObject({
-      name: "StoreUnreadableError",
-      failed: { is: "database", author: AGENT_A },
-      errcode: 26,
-    });
-  });
+      // Assert
+      await expect(asking).rejects.toMatchObject({
+        name: "StoreUnreadableError",
+        failed: { is: "database", author: AGENT_A },
+        errcode: 26,
+      });
+    },
+  );
 });
 
 describe("a row to delete that a database never held", () => {
-  it("is given no mark there", async () => {
+  it("is given no mark there", { tags: ["test-id:U-EVOLU-FAILS-02"] }, async () => {
     // Arrange
     const folder = await oneSlice();
     const kept = keptIn(storeFolderSchema.parse(dirname(folder)));

@@ -16,26 +16,30 @@ const opened = (file: SqliteFile) =>
   openSqliteStore(DALBO_SQLITE, file, BUILDER, TEN_SECONDS, NODE_TIMING);
 
 describe("SQLite's file copied", () => {
-  it("is whole with the store still open, a quote in its folder's name, and has its permissions", async () => {
-    // Arrange
-    const file = madeFile();
-    chmodSync(file, 0o600);
-    await using store = opened(file);
-    await store.write([sliceAddedFact()]);
-    const folder = join(tempFolder("dalbo-copy-"), "it's a copy");
-    mkdirSync(folder);
+  it(
+    "is whole with the store still open, a quote in its folder's name, and has its permissions",
+    { tags: ["test-id:U-SQLITE-COPIED-01", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const file = madeFile();
+      chmodSync(file, 0o600);
+      await using store = opened(file);
+      await store.write([sliceAddedFact()]);
+      const folder = join(tempFolder("dalbo-copy-"), "it's a copy");
+      mkdirSync(folder);
 
-    // Act
-    await sqliteCopied(file, storeFolderSchema.parse(folder), {
-      lockWait: TEN_SECONDS,
-      timing: NODE_TIMING,
-    });
+      // Act
+      await sqliteCopied(file, storeFolderSchema.parse(folder), {
+        lockWait: TEN_SECONDS,
+        timing: NODE_TIMING,
+      });
 
-    // Assert
-    const copy = fileIn(storeFolderSchema.parse(folder));
-    expect(statSync(copy).mode % 0o1000).toBe(0o600);
-    await using copied = opened(copy);
-    const rows = await store.list("sliceAdded");
-    await expect(copied.list("sliceAdded")).resolves.toStrictEqual(rows);
-  });
+      // Assert
+      const copy = fileIn(storeFolderSchema.parse(folder));
+      expect(statSync(copy).mode % 0o1000).toBe(0o600);
+      await using copied = opened(copy);
+      const rows = await store.list("sliceAdded");
+      await expect(copied.list("sliceAdded")).resolves.toStrictEqual(rows);
+    },
+  );
 });

@@ -18,9 +18,9 @@ describe("a refusal every command meets the same way", () => {
     expect(
       isForEveryCommand(new StoreUnwritableError(unwritablePathSchema.parse("/a"), "EACCES")),
     ).toBe(true);
-    expect(isForEveryCommand(new StoreListDiffersError({ is: "missing", found: "none" }))).toBe(
-      true,
-    );
+    expect(
+      isForEveryCommand(new StoreListDiffersError("sqlite", { is: "missing", found: "none" })),
+    ).toBe(true);
     expect(isForEveryCommand(new Error("anything else"))).toBe(false);
   });
 });

@@ -99,6 +99,8 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
 - **`settingsOf` gives Vitest the list,** from the package's own tests and every package's `shared-test/`, so a run takes a
   filter: `npx vitest run --tagsFilter 'slice:012d'`, `'test-id:TX-02*'`, `'slice:012d && !test-id:TX-02'`. To see what's
   skipped, `npx vitest list --tagsFilter 'blocked-by:*'`; a skipped test that a `shared-test/` declares isn't shown.
+- **`guarantee:store/kept-whole`** says which promise a test tries (slice-062d), by its name in the list `test-tags` is given; a scenario has one, and its
+  title is `<store>: ` and the promise's words. **`also-in:STORE-01`,** on a TypeScript test, names the scenario that says the same. A test may have several.
 - **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
   `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `quick`,
   `whole`, or `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.

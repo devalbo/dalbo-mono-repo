@@ -521,17 +521,24 @@
       {
         "rule": "vitest/require-hook",
         "letBy": {
-          "allowedFunctionCalls": ["Given", "When", "Then", "Before", "After"]
+          "allowedFunctionCalls": [
+            "Given",
+            "When",
+            "Then",
+            "Before",
+            "After",
+            "setWorldConstructor"
+          ]
         },
         "laterFor": {
           "is": "scenario-style"
         },
-        "why": "a step is given its code outside any test; a function of ours by one of these names is let by too",
+        "why": "a step is given its code outside any test, and so is the object that its scenario's steps share; a function of ours by one of these names is let by too",
         "approvedBy": {
           "approver": "devalbo",
-          "at": "2026-12-27T12:00:00.000Z",
-          "asked": "slice-023k, and then these four rules with what lets some of their finds by",
-          "words": "\"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+          "at": "2026-12-29T16:57:58.036Z",
+          "asked": "may cl-rp1 add `setWorldConstructor` to the names `vitest/require-hook` allows, and lower the limits for dalbo and lint to match (ask 60)",
+          "words": "yes"
         }
       },
       {
@@ -645,7 +652,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 44,
+      "most": 40,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-28T12:00:00.000Z",
@@ -669,7 +676,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 22,
+      "most": 18,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-28T12:00:00.000Z",
@@ -1153,12 +1160,6 @@
     },
     {
       "rule": "flow/await-stands-alone",
-      "package": "packages/store-tests",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "flow/await-stands-alone",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 6
@@ -1216,12 +1217,6 @@
       "package": "packages/store-json",
       "part": "src",
       "most": 5
-    },
-    {
-      "rule": "flow/no-await-in-condition",
-      "package": "packages/store-tests",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "immutable/inferred-readonly",
@@ -1671,7 +1666,7 @@
       "rule": "unicorn/catch-error-name",
       "package": "packages/store-sqlite",
       "part": "src",
-      "most": 4
+      "most": 3
     },
     {
       "rule": "unicorn/consistent-existence-index-check",
@@ -2139,19 +2134,13 @@
       "rule": "vitest/require-hook",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 26
+      "most": 24
     },
     {
       "rule": "vitest/require-hook",
       "package": "packages/facts",
       "part": "tests",
       "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "vitest/require-hook",

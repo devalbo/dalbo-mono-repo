@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { type AstNode, type AstOf, type DeclaringCall, wordOf } from "#src/tags/calls.ts";
-import { taggedCalls, tagWords } from "#src/tags/inTypeScript.ts";
+import { type AstNode, type AstOf, type DeclaringCall, wordOf } from "#src/tags/read/calls.ts";
+import { taggedCalls, tagWords } from "#src/tags/read/inTypeScript.ts";
 import { typeByFolder } from "#src/tags/places.ts";
 import type { TestFileText } from "#src/tags/tags.contract.ts";
 import { levelOf } from "./level.ts";
@@ -32,9 +32,9 @@ const rowsOf = ({ callee }: Pick<DeclaringCall, "callee">) => {
     : 1;
 };
 
-/** A title as it's written: a string's own words, or the code that gives it. */
+/** A title as it's written: a string's own words, or the code that gives it; one with none is still listed, by its file. */
 const titleOf = ({ args: [title] }: DeclaringCall, text: TestFileText) => {
-  if (title === undefined) return "";
+  if (title === undefined) return "(no title)";
   return wordOf(title) ?? text.slice(title.start, title.end);
 };
 

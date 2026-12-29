@@ -105,7 +105,18 @@ describe("the names and the parse of what's written", () => {
     const names = namesIn(line);
 
     // Assert
-    expect(names).toEqual(["a > ", "a > c"]);
+    expect(names).toEqual(["a > (no title)", "a > c"]);
+  });
+
+  it("are said to have no title where one alone has none, as any call of something named `it` has", () => {
+    // Arrange
+    const line = "await it.makes();";
+
+    // Act
+    const names = namesIn(line);
+
+    // Assert
+    expect(names).toStrictEqual(["(no title)"]);
   });
 
   it("are named by the code that gives a title, where it isn't written whole", () => {

@@ -39,9 +39,10 @@ tasks:
     inputs: [
         "@group(docs)",
         "@group(written)",
+        # How each command's scenarios are set up, for the test that says which commands need a store (slice-062d).
+        "@group(features)",
         # What the stress cases' tests read (slice-031e): the cases and their table; every task and config, none of
         # `pnpm check`'s to take a case; and each package's own code, for the steps a killed writer has.
-        "/docs/dalbo/features/stress/**/*",
         "/packages/vitest-preset/src/daily/check*.ts",
         "/.moon/tasks/*.yml",
         "/packages/*/moon.yml",
@@ -54,8 +55,9 @@ tasks:
     inputs: [
         "@group(docs)",
         "@group(written)",
+        # How each command's scenarios are set up, for the test that says which commands need a store (slice-062d).
+        "@group(features)",
         # What the stress cases' tests read, as above.
-        "/docs/dalbo/features/stress/**/*",
         "/packages/vitest-preset/src/daily/check*.ts",
         "/.moon/tasks/*.yml",
         "/packages/*/moon.yml",

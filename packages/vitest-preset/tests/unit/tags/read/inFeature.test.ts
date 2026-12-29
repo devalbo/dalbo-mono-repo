@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { taggedInFeature } from "#src/tags/inFeature.ts";
-import { carrying, FEATURE, fileAt, parseTo, textOf } from "#tests/helpers/tagged.ts";
+import { taggedInFeature } from "#src/tags/read/inFeature.ts";
+import { carrying, FEATURE, fileAt, parseTo, textOf, titled } from "#tests/helpers/tagged.ts";
 
 /** A feature's tags, by what each is on (slice-031f, TAG-02); real text is dalbo's TAG-06, with quickpickle's parser. */
 
@@ -19,15 +19,15 @@ const failing = (error: Error) => () => {
 };
 
 describe("a feature's tags", () => {
-  it("are read on it, a rule, a scenario and its examples, each with what it's under", () => {
+  it("are read on it, a rule, a scenario and its examples, each with its title and what it's under", () => {
     // Act, Assert
     expect(read(parseTo(FEATURE))).toEqual({
       is: "read",
       tagged: [
-        said(carrying("feature", 2, ["slice:012d"]), 1),
-        said(carrying("scenario", 7, ["test-id:AB-01"], [2]), 6),
-        said(carrying("rule", 12, ["store-setup:none"], [2]), 11),
-        said(carrying("scenario", 15, ["command:label"], [2, 12]), 14),
+        said(titled(carrying("feature", 2, ["slice:012d"]), "a"), 1),
+        said(titled(carrying("scenario", 7, ["test-id:AB-01"], [2]), "one"), 6),
+        said(titled(carrying("rule", 12, ["store-setup:none"], [2]), "a rule"), 11),
+        said(titled(carrying("scenario", 15, ["command:label"], [2, 12]), "two"), 14),
         said(carrying("examples", 19, ["test-id:AB-02"], [2, 12, 15]), 18),
         said(carrying("examples", 24, [], [2, 12, 15]), 23),
       ],

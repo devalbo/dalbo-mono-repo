@@ -12,11 +12,13 @@
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
     "dalbo-store-evolu": "workspace:*",
+    "dalbo-store-interface": "workspace:*",
     "dalbo-store-json": "workspace:*",
     "dalbo-store-sqlite": "workspace:*"
   },
   "devDependencies": {
-    "dalbo-vitest-preset": "workspace:*"
+    "dalbo-vitest-preset": "workspace:*",
+    "quickpickle": "1.12.0"
   },
   "coverageMinimum": 100
 }
