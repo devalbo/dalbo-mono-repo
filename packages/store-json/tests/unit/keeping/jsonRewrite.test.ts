@@ -106,6 +106,30 @@ describe("a store's old rows rewritten", () => {
   });
 });
 
+/** What was done to the journal and the logs, in order. */
+const changesOf = ({ done }: Pick<MemoryFileOps, "done">) =>
+  done.filter((op) => !/^(?:read|list) /u.test(op) && !LEFT.test(op));
+
+describe("a rewrite's steps, each on the disk before the next", () => {
+  it("are its journal, each log it changes, and its journal taken away", async () => {
+    // Arrange
+    const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
+
+    // Act
+    await migratedBy(memory, becoming);
+
+    // Assert
+    const logs = NEW.flatMap((row) => [`writeWhole ${logFor(row)}`, `sync ${logFor(row)}`]);
+    expect(changesOf(memory)).toStrictEqual([
+      `writeWhole ${FILES.journal}`,
+      `sync ${FILES.journal}`,
+      ...logs,
+      `remove ${FILES.journal}`,
+      `sync ${FILES.journal}`,
+    ]);
+  });
+});
+
 describe("every page, where a rewrite may have changed what's on it", () => {
   it("is left to be written before any row is, wherever the rewrite was stopped", async () => {
     // Arrange

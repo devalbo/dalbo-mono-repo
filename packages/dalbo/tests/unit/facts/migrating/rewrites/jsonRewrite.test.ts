@@ -1,10 +1,11 @@
 import { logsRewritten } from "#src/facts/migrating/logsUp.ts";
-import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
+import { OLD_FACTS, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import {
   blobSchema,
   type FactId,
   FACTS,
+  type FactTypeName,
   factIdSchema,
   type Rewrite,
   fileTextSchema,
@@ -185,6 +186,25 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
       await migrated(next);
       expect(logsIn(next), `stopped after ${String(count)}`).toStrictEqual(logsIn(whole));
     }
+  });
+});
+
+describe("what a rewrite asks a store for", () => {
+  it("is every kind there is, and the older ones too: a store may give no others", async () => {
+    // Arrange
+    const memory = memoryFileOps(new Map(storeOf(OLD)));
+    const store = keepingOver(memory, DALBOS, {});
+    const asked = new Set<FactTypeName>();
+    const rowsAsWritten: typeof store.rowsAsWritten = (kinds) => {
+      for (const kind of kinds.keys()) asked.add(kind);
+      return store.rowsAsWritten(kinds);
+    };
+
+    // Act
+    await logsRewritten({ ...store, rowsAsWritten }, JSON_ROOT, BY);
+
+    // Assert
+    expect([...asked]).toStrictEqual(Object.keys(OLD_FACTS));
   });
 });
 

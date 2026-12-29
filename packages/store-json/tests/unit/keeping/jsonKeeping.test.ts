@@ -1,5 +1,5 @@
-import { agentSchema, fileTextSchema, jsonLogsAt } from "dalbo-facts";
-import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { agentSchema, fileTextSchema, jsonLogsAt, StoreLocked } from "dalbo-facts";
+import { idOf, memoryLock, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { goneRowSchema, pathFromRootSchema } from "dalbo-store-interface";
 import { journalOf, jsonFilesAt, lineOf, logOf, placedSchema } from "dalbo-store-json";
 import { describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import {
   JSON_ROOT,
   type KeepingOptions,
   keepingOver,
+  LOCK_FOLDER,
   logged,
   memoryFileOps,
 } from "#shared-test/index.ts";
@@ -93,6 +94,47 @@ describe("the JSON store's rows as they were written", () => {
     // Assert
     expect(new Set(rows.map(({ id }) => id))).toStrictEqual(new Set([MINE.id, THEIRS.id]));
     expect(memory.files.has(FILES.journal)).toBe(false);
+  });
+});
+
+describe("the JSON store's rows, while another dalbo has its lock", () => {
+  it("are neither read nor rewritten, and nothing of its is touched", async () => {
+    // Arrange
+    const { port: lock } = memoryLock();
+    await lock.tryTake(LOCK_FOLDER);
+    const { memory, store } = holding([MINE], { lock });
+    const gone = [goneRowSchema.parse({ type: "sliceAdded", id: MINE.id })];
+
+    // Act, Assert
+    await expect(store.rowsAsWritten(new Map())).rejects.toBeInstanceOf(StoreLocked);
+    await expect(store.rewritten({ runner: ME, gone, rows: [] })).rejects.toBeInstanceOf(
+      StoreLocked,
+    );
+    expect(memory.done).toStrictEqual([]);
+  });
+});
+
+describe("the JSON store, looked after under a hold of its lock", () => {
+  it("is read, rewritten and written by who has it, the lock not asked for again", async () => {
+    // Arrange
+    const { port: lock } = memoryLock();
+    const { memory, store } = holding([MINE], { lock });
+    const gone = [goneRowSchema.parse({ type: "sliceAdded", id: MINE.id })];
+    await using outer = await store.opened(ME);
+
+    // Act
+    const read = await outer.locking(async (held) => {
+      const under = keepingOver(memory, madeUp(), { lock, held });
+      const rows = await under.rowsAsWritten(new Map());
+      await under.rewritten({ runner: ME, gone, rows: [] });
+      await using mine = await under.opened(ME);
+      await mine.write([ADDED]);
+      return rows;
+    });
+
+    // Assert
+    expect(read.map(({ id }) => id)).toStrictEqual([MINE.id]);
+    expect(memory.files.get(LOG)).toBe(fileTextSchema.parse(lineOf(MINE)));
   });
 });
 

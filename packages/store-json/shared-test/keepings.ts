@@ -8,8 +8,8 @@ import type { MemoryFileOps } from "./memoryFileOps.ts";
 
 /** The JSON store in memory looked after as `StoreKeeping` asks, for its tests and dalbo's (slice-062c). */
 
-/** How a keeping is had: under a lock of its own, or a hold. */
-interface KeepingHow extends Pick<JsonPorts, "stillCurrent" | "said"> {
+/** How a keeping is had: under its folder's lock, or a hold of it. */
+interface KeepingHow extends Pick<JsonPorts, "stillCurrent" | "said" | "lock"> {
   readonly held: LockHold | null;
   /** Where it is. */
   readonly at: JsonPlace;
@@ -17,7 +17,7 @@ interface KeepingHow extends Pick<JsonPorts, "stillCurrent" | "said"> {
 /** What a test may say of it, beyond the usual. */
 export type KeepingOptions = Partial<KeepingHow>;
 
-const USUAL: KeepingHow = {
+const USUAL: Omit<KeepingHow, "lock"> = {
   held: null,
   said: () => {
     // a test that reads what's said gives its own
@@ -46,11 +46,12 @@ export const keepingOver = (
   { pages, flags, leftWords }: PagesGiven,
   options: KeepingOptions,
 ): JsonKeeping<DalboFacts> => {
-  const { held, said, stillCurrent, at } = { ...USUAL, ...options };
+  const own = { ...USUAL, lock: memoryLock().port };
+  const { held, said, stillCurrent, at, lock } = { ...own, ...options };
   const ports: JsonKeepingPorts = {
     ...foldersOf(memory),
     ops: memory.ops,
-    lock: memoryLock().port,
+    lock,
     pagesLock: memoryLockOf("pages").port,
     timing: timedBy(steppedClock()),
     lockWait: TEN_SECONDS,
