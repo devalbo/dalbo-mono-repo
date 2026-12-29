@@ -75,9 +75,11 @@ export const refused = async (
   }
   if (version.is !== "unreadable" && version.is !== "not-dalbos")
     return refusalFor(version, config, where);
+  const file = filePathSchema.parse(`${where.folder}/${STORE_FILES.sqlite}`);
   const beside = await besideIn(ctx, where.folder);
+  const its = { named: SQLITE, file, beside };
   if (storesOf(config).length > 1)
-    return noStoreRefusal(version, where, { named: SQLITE, beside, onlyStore: null });
+    return noStoreRefusal(version, where, { ...its, onlyStore: null });
   const newest = await newestOf(ctx, where, config, [version.store]);
-  return noStoreRefusal(version, where, { named: SQLITE, beside, onlyStore: backupWords(newest) });
+  return noStoreRefusal(version, where, { ...its, onlyStore: backupWords(newest) });
 };

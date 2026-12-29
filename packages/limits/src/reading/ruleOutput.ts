@@ -61,6 +61,8 @@ export interface RuleAsked<Found> {
   readonly checker: ShownWords;
   /** The rule, as the lint names it in what it prints: `brands(no-naked-types)`. */
   readonly rule: ShownWords;
+  /** The others that run beside it, whose findings are read by theirs. */
+  readonly beside: readonly ShownWords[];
   /** What one finding comes to, which may be nothing; null where the rule wouldn't have said that. */
   readonly readAs: (at: FoundAt, said: Finding["message"]) => readonly Found[] | null;
 }
@@ -82,25 +84,31 @@ const outputIn = (text: LintOutput): Output | null => {
 const readOne = <Found>(
   { code, message, filename, labels: [label] }: Finding,
   files: ReadonlySet<RepoPath>,
-  { rule, readAs }: RuleAsked<Found>,
+  { rule, beside, readAs }: RuleAsked<Found>,
 ): readonly Found[] | null => {
+  if (beside.some((other) => String(other) === String(code))) return [];
   const file = repoPathSchema.safeParse(filename).data;
   if (String(code) !== String(rule) || file === undefined || !files.has(file)) return null;
   return readAs({ file, ...label?.span }, message);
 };
 
-/** Whether the lint ran the one rule over every file git lists: a line for each way it didn't. */
+/** Whether the lint ran each rule it has over every file git lists: a line for each way it didn't. Given no file, it wasn't run at all. */
 const notAsAsked = (
-  { number_of_files: read, number_of_rules: rules }: Output,
+  { number_of_files: read, number_of_rules: ran }: Output,
   { size }: Pick<ReadonlySet<RepoPath>, "size">,
-): readonly ShownWords[] =>
-  [
-    ...(rules === 1 ? [] : [`✗ the lint ran ${String(rules)} rules, and not the one`]),
-    ...(size === 0 ? ["✗ there's no file to read"] : []),
+  { length: others }: Pick<readonly ShownWords[], "length">,
+): readonly ShownWords[] => {
+  if (size === 0) return [shownWords("✗ there's no file to read")];
+  const rules = others + 1;
+  return [
+    ...(ran === rules
+      ? []
+      : [`✗ the lint ran ${String(ran)} rules, and it has ${String(rules)} to run`]),
     ...(read === size
       ? []
       : [`✗ the lint read ${String(read)} files, and git lists ${String(size)}`]),
   ].map((line) => shownWords(line));
+};
 
 export const ruleFound = <Found>(
   printed: LintOutput,
@@ -126,7 +134,7 @@ export const ruleFound = <Found>(
       .map(({ finding: { filename, message } }) =>
         shownWords(`✗ ${filename ?? "no file named"}: the lint said something else: ${message}`),
       ),
-    ...notAsAsked(output, files),
+    ...notAsAsked(output, files, asked.beside),
   ];
   return wrong.length === 0 ? { is: "read", found } : notRead(wrong);
 };

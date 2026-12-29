@@ -33,7 +33,7 @@ describe("a finding with no place", () => {
           { message: "worked-out", code: "parts(what-it-uses)", filename: A, labels: [] },
         ],
         number_of_files: 1,
-        number_of_rules: 1,
+        number_of_rules: 2,
       }),
     );
 

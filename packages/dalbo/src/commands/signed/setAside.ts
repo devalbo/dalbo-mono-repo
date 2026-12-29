@@ -57,6 +57,7 @@ export type NoStore = Extract<StoreVersion, { readonly is: "unreadable" | "not-d
 interface Aside {
   /** Which store it was to be. */
   readonly named: StoreNamed;
+  readonly file: FilePath;
   readonly beside: readonly FilePath[];
   readonly onlyStore: Message | null;
 }
@@ -64,10 +65,9 @@ interface Aside {
 /** SQLite's file, no store: moved aside with what's beside it and filled again, or put back from a backup where it's the only store. */
 export const noStoreRefusal = (
   version: NoStore,
-  { folder, asMe, now }: JudgedWhere,
-  { named, beside, onlyStore }: Aside,
+  { asMe, now }: Pick<JudgedWhere, "asMe" | "now">,
+  { named, file, beside, onlyStore }: Aside,
 ): Refused => {
-  const file = filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}`);
   const advice = onlyStore ?? filledAgain([file, ...beside], now(), asMe);
   if (version.is === "not-dalbos") {
     return failed(
