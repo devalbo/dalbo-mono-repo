@@ -2,7 +2,6 @@ import { shownWords } from "dalbo-brands";
 import type { AskGit, Ports } from "dalbo-limits";
 import { type Cant, cant, type ComparedWith, filesAt, textAt } from "./history.ts";
 import type { Approvers, ListCompared } from "./listsHeld.contract.ts";
-import { inTheOneForm } from "./oldForms.ts";
 import {
   APPROVERS,
   approversIn,
@@ -45,7 +44,7 @@ export const beforeAt = (
       const text = textAt(git, commit, pathOf(one.list));
       return text === null
         ? cant("LIST_UNREADABLE", shownWords(`git couldn't show ${one.list} at ${commit}`))
-        : rowsIn(one, text, { where: shownWords(`at ${commit}`), form: inTheOneForm });
+        : rowsIn(one, text, shownWords(`at ${commit}`));
     },
     mayApprove: read?.is === "read" ? read.value : null,
     approversChanged: approvers !== readText(APPROVERS),

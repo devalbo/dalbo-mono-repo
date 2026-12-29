@@ -81,6 +81,11 @@ const CANT_SAY: readonly (readonly [what: Words, scene: Scene, line: Words])[] =
     `✗ LIST_UNREADABLE: ${SHOWN}, at ${LEFT}: `,
   ],
   [
+    "a list that main has as it was before slice-047d",
+    { was: { [SHOWN]: { oversized: [] } } },
+    `✗ LIST_UNREADABLE: ${SHOWN}, at ${LEFT}: `,
+  ],
+  [
     "what's beside the rows gone from a list",
     { now: { "lint-counts.approved.json": { rows: [] } } },
     "✗ LIST_UNREADABLE: lint-counts.approved.json, as it is now: ",

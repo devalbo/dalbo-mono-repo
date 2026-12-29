@@ -96,19 +96,3 @@ describe("a file with plain types for good", () => {
     expect(exit).toBe(0);
   });
 });
-
-describe("a list main has in its old form", () => {
-  const WAS = { [NAKED]: { approval: "devalbo: yes", files: { "a.ts": 2 }, forGood: {} } };
-  const now = (most: 2 | 3): Files => ({
-    [NAKED]: { rows: [{ file: "a.ts", most }], forGood: [] },
-  });
-  it("is held to what it said, the same counts passing and one more refused", async () => {
-    // Act
-    const same = await heldOver({ was: WAS, now: now(2) });
-    const more = await heldOver({ was: WAS, now: now(3) });
-
-    // Assert
-    expect([same.exit, more.exit]).toStrictEqual([0, 1]);
-    expect(more.lines[0]).toContain("a.ts: 2 -> 3: it has no approval of its own");
-  });
-});
