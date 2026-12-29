@@ -25,12 +25,12 @@ const keyOf = ({ feature, scenario, ranIn }: ScenarioTimed) =>
   JSON.stringify([feature, scenario, ranIn]);
 const whereOf = ({ feature, scenario, ranIn }: ScenarioTimed) => ({ feature, scenario, ranIn });
 
-/** A scenario that started dalbo another number of times than it did, more or fewer. */
+/** A scenario that started dalbo more times than it did. */
 const toldOfBoth = (now: ScenarioTimed, was: ScenarioTimed): readonly ToldOfScenario[] => {
   const [starts, were] = [overAll(now, "starts"), overAll(was, "starts")];
-  return starts === were
+  return starts <= were
     ? []
-    : [toldOfScenarioSchema.parse({ is: "other-starts", ...whereOf(now), starts, were })];
+    : [toldOfScenarioSchema.parse({ is: "more-starts", ...whereOf(now), starts, were })];
 };
 
 /** The middle one; 1 where there's none to say. */

@@ -31,8 +31,9 @@ describe("a run's time", () => {
     const lines = toldTogether(landing(timed("A", { settingUp, tested })));
 
     // Assert
-    expect(lines.slice(0, 12)).toStrictEqual([
+    expect(lines.slice(0, 13)).toStrictEqual([
       "scenarios: 1, 4.0 s in all",
+      "the load was 4 to 11, with 9 workers",
       "hold a dalbo on purpose: 0; more than a tenth not told: 0",
       "programs started: 3; once started, they had a core for 1.5 s, and wanted one for 0.3 s",
       "and loading the features and their steps, 4.2 s, in none of them",
@@ -47,23 +48,23 @@ describe("a run's time", () => {
     ]);
   });
 
-  it("is no more than its first four lines where nothing ran", () => {
+  it("is no more than its first five lines where nothing ran", () => {
     // Act
     const lines = toldTogether(landing());
 
     // Assert
-    expect(lines).toHaveLength(4);
+    expect(lines).toHaveLength(5);
   });
 });
 
 describe("the scenarios of one feature, or of one set of stores", () => {
-  it("are said together, with how many there are", () => {
+  it("are said together, by name, with how many there are", () => {
     // Arrange
     const other = { ...took(6000), ...ON_SQLITE, feature: "docs/dalbo/features/tx.feature" };
 
     // Act
     const lines = toldTogether(
-      landing(timed("A", took(1000)), timed("B", took(1000)), timed("T", other)),
+      landing(timed("T", other), timed("A", took(1000)), timed("B", took(1000))),
     );
 
     // Assert
@@ -92,12 +93,12 @@ describe("how far a run's times can be gone by", () => {
     );
 
     // Assert
-    expect(lines[1]).toBe(says);
+    expect(lines[2]).toBe(says);
   });
 });
 
-describe("each command and step of a run", () => {
-  it("are said, a command with how much of it was setting up", () => {
+describe("each command of a run", () => {
+  it("is said with how much of it was setting up", () => {
     // Arrange
     const times = landingWith({
       commands: [
@@ -108,7 +109,6 @@ describe("each command and step of a run", () => {
           inSettingUp: { times: 2000, ms: 1_800_000 },
         },
       ],
-      steps: [{ step: 'a slice named "…"', times: 40, ms: 31_000 }],
     });
 
     // Act
@@ -118,6 +118,5 @@ describe("each command and step of a run", () => {
     expect(under(lines, "by dalbo's command, each run whole:")).toStrictEqual([
       "  1900.0 s  init, 2100 times; 1800.0 s of it setting up",
     ]);
-    expect(under(lines, "by step:")).toStrictEqual(['    31.0 s  a slice named "…", 40 times']);
   });
 });

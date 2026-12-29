@@ -96,6 +96,7 @@ export type { SaidOf, ScenarioWatched } from "#src/scenarioTimes/watched.ts";
 export {
   atCommitSchema,
   commandNamedSchema,
+  loadSchema,
   partMsSchema,
 } from "#src/scenarioTimes/scenarioTimes.contract.ts";
 export { stepWords } from "#src/scenarioTimes/totals.ts";

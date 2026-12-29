@@ -17,7 +17,7 @@ interface Beside {
   readonly was: Ms;
   readonly now: Ms;
 }
-const NO_OTHER = shownWords("no scenario starts dalbo another number of times, is new or is gone");
+const NO_OTHER = shownWords("no scenario starts dalbo more times, is new or is gone");
 
 const seconds = (ms: Ms) => `${(ms / 1000).toFixed(1)} s`;
 /** Those that aren't the same in both, each from what to what, in the order they're given. */
@@ -54,8 +54,6 @@ const byFeature = ({ scenarios }: LandingTimes): Totals =>
   );
 const byCommand = ({ commands }: LandingTimes): Totals =>
   new Map(commands.map(({ command, ms }) => [shownWords(command), ms]));
-const byStep = ({ steps }: LandingTimes): Totals =>
-  new Map(steps.map(({ step, ms }) => [shownWords(step), ms]));
 
 const nameOf = ({
   feature,
@@ -64,7 +62,7 @@ const nameOf = ({
 }: Pick<ScenarioTimed, "feature" | "scenario" | "ranIn">) => `${feature}: ${scenario}, ${ranIn}`;
 const toldLine = (told: ToldOfScenario): ShownWords => {
   switch (told.is) {
-    case "other-starts":
+    case "more-starts":
       return shownWords(
         `${nameOf(told)}: programs started ${String(told.starts)}, where it was ${String(told.were)}`,
       );
@@ -75,6 +73,12 @@ const toldLine = (told: ToldOfScenario): ShownWords => {
   }
 };
 
+/** How busy the computer was, and how many scenarios ran at once: what the times are read beside. */
+export const loadWords = ({ ranWith }: Pick<LandingTimes, "ranWith">): ShownWords =>
+  shownWords(
+    `${ranWith.loadAsItBegan.toFixed(0)} to ${ranWith.loadAsItEnded.toFixed(0)}, with ${String(ranWith.workers)} workers`,
+  );
+
 /** The second run beside the first: what each has, then the clock's. */
 export const toldBeside = (now: LandingTimes, was: LandingTimes): readonly ShownWords[] => {
   const { told, timesAsLong } = compared(now, was);
@@ -82,10 +86,11 @@ export const toldBeside = (now: LandingTimes, was: LandingTimes): readonly Shown
     shownWords(`${now.commit.slice(0, 9)} beside ${was.commit.slice(0, 9)}`),
     ...(told.length === 0 ? [NO_OTHER] : told.map((one) => toldLine(one))),
     // The middle one, which one scenario by itself doesn't move.
-    shownWords(`the middle scenario took ${timesAsLong.toFixed(1)} times as long`),
+    shownWords(
+      `the middle scenario took ${timesAsLong.toFixed(1)} times as long; the load was ${loadWords(now)}, where it was ${loadWords(was)}`,
+    ),
     ...besideLines(shownWords("by part:"), beside(byPart(was), byPart(now))),
     ...besideLines(shownWords("by feature:"), beside(byFeature(was), byFeature(now))),
     ...besideLines(shownWords("by dalbo's command:"), beside(byCommand(was), byCommand(now))),
-    ...besideLines(shownWords("by step:"), beside(byStep(was), byStep(now))),
   ];
 };

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import {
   atCommitSchema,
   commandNamedSchema,
+  loadSchema,
   partMsSchema,
   scenarioTimesReporter,
   scenarioWatched,
@@ -40,7 +41,11 @@ const runOfOne = (...commits: readonly Awaited<ReturnType<TimesRun["commitNow"]>
   const commitNow = vi.fn<TimesRun["commitNow"]>(() => Promise.resolve(AT));
   for (const commit of commits) commitNow.mockResolvedValueOnce(commit);
   const say = vi.fn<TimesRun["say"]>();
-  const reporter = scenarioTimesReporter({ root, file, parse: parseTwo, commitNow, say });
+  const loadNow = vi
+    .fn<TimesRun["loadNow"]>(() => loadSchema.parse(7))
+    .mockReturnValueOnce(loadSchema.parse(3.5));
+  const reporter = scenarioTimesReporter({ root, file, parse: parseTwo, commitNow, loadNow, say });
+  reporter.onInit({ config: { maxWorkers: 9 } });
   return { root, file, say, ...reporter };
 };
 type Reporter = ReturnType<typeof scenarioTimesReporter>;
@@ -113,6 +118,21 @@ describe("a run of the scenarios, its times written as it ends", () => {
 
     // Assert
     expect(timesIn(file)).toMatchObject({ scenarios: [], loading: 0 });
+  });
+});
+
+describe("how busy the computer was, kept with the times", () => {
+  it("has the load as it began and as it ended, and its workers", async () => {
+    // Arrange
+    const { file, onTestRunStart, onTestRunEnd } = runOfOne();
+    await onTestRunStart();
+
+    // Act
+    await onTestRunEnd([]);
+
+    // Assert
+    const { ranWith } = timesIn(file);
+    expect(ranWith).toStrictEqual({ loadAsItBegan: 3.5, loadAsItEnded: 7, workers: 9 });
   });
 });
 

@@ -34,6 +34,7 @@ export const landingWith = (more: Partial<Landing>): LandingTimes =>
   landingTimesSchema.parse({
     commit: COMMIT,
     loading: 4200,
+    ranWith: { loadAsItBegan: 4.2, loadAsItEnded: 11, workers: 9 },
     scenarios: [],
     commands: [],
     steps: [],

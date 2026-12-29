@@ -56,7 +56,7 @@ export const scenarioTimedSchema = z.strictObject({
   feature: featurePathSchema,
   scenario: scenarioKnownBySchema,
   ranIn: ranInSchema,
-  /** A step held a dalbo on purpose while a later one worked, so some of its time is that hold's. */
+  /** A step held a dalbo on purpose while a later one worked: its time is the hold's. */
   heldOnPurpose: z.boolean(),
   settingUp: stretchSchema,
   tested: stretchSchema,
@@ -86,6 +86,10 @@ export const stepTotalSchema = z.strictObject({
   ms: partMsSchema,
 });
 
+/** The computer's load over a minute, as `uptime` has it. */
+export const loadSchema = counted("load", z.number().nonnegative());
+export const workersSchema = counted("workers a run had", z.int().positive());
+
 /**
  * `scenario-times.json`, in `historic/runs/<commit>/`: every scenario of a whole run, kept for each landing, so any two can be compared. In the file each scenario is a list, its names
  * once at the top; this is what it's read into.
@@ -95,6 +99,12 @@ export const landingTimesSchema = z.strictObject({
   scenarios: z.array(scenarioTimedSchema),
   /** Loading each feature's file and its steps, once a set of stores: in no scenario. */
   loading: partMsSchema,
+  /** How busy the computer was, and how many scenarios it ran at once: a time is read beside them. */
+  ranWith: z.strictObject({
+    loadAsItBegan: loadSchema,
+    loadAsItEnded: loadSchema,
+    workers: workersSchema,
+  }),
   /** Each once, by name. */
   commands: z.array(commandTotalSchema),
   steps: z.array(stepTotalSchema),
@@ -106,10 +116,10 @@ const oneSchema = {
   scenario: scenarioKnownBySchema,
   ranIn: ranInSchema,
 };
-/** What's told of a scenario beside an earlier run's: what's counted, and never a time, which a busy computer moves. It judges none (devalbo, 2026-12-29T16:23:16.286Z: "stop being so interested in timings as gates"). */
+/** What differs of a scenario beside an earlier run's. **No time is told of one:** the times are kept, and nobody is told that a scenario is slow. */
 export const toldOfScenarioSchema = z.discriminatedUnion("is", [
   z.strictObject({
-    is: z.literal("other-starts"),
+    is: z.literal("more-starts"),
     ...oneSchema,
     starts: startsSchema,
     were: startsSchema,
@@ -119,7 +129,7 @@ export const toldOfScenarioSchema = z.discriminatedUnion("is", [
 ]);
 export type ToldOfScenario = Inferred<typeof toldOfScenarioSchema>;
 
-/** Two landings beside each other. `timesAsLong` is the middle one of every scenario's time over its earlier. */
+/** Two landings beside each other. `timesAsLong` is the middle one of every scenario's time over its earlier, said with both runs' loads. */
 export const comparedSchema = z.strictObject({
   told: z.array(toldOfScenarioSchema),
   timesAsLong: counted("times as long", z.number().positive()),

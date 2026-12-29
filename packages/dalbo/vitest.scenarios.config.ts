@@ -1,6 +1,8 @@
+import { loadavg } from "node:os";
 import { join } from "node:path";
 import {
   featureTags,
+  loadSchema,
   packageRootSchema,
   type ParseGherkin,
   settingsOf,
@@ -131,6 +133,7 @@ const TIMES =
           file: TIMES_FILE,
           parse,
           commitNow: commitWholeAt(REPO),
+          loadNow: () => loadSchema.parse(loadavg()[0]),
           say: (line) => {
             process.stderr.write(`${line}\n`);
           },

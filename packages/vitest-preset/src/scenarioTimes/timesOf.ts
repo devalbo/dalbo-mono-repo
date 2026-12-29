@@ -76,20 +76,22 @@ export interface ReadBy {
   readonly root: TimesPath;
   readonly parse: ParseScenarios;
 }
+/** The commit a run was at, and how busy the computer was. */
+export type RanAt = Pick<LandingTimes, "commit" | "ranWith">;
 export const timesOf = (
   { root, parse }: ReadBy,
-  commit: LandingTimes["commit"],
+  ran: RanAt,
   features: readonly FeatureRan[],
 ): LandingTimes => {
   const each = features
     .map((feature) => ({ feature, timed: timedIn(root, parse, feature) }))
     .filter(({ timed }) => timed.length > 0);
-  const ran = each.flatMap(({ timed }) => timed);
+  const all = each.flatMap(({ timed }) => timed);
   return landingTimesSchema.parse({
-    commit,
+    ...ran,
     loading: loadingOf(each.map(({ feature }) => feature)),
-    scenarios: ran.map(({ scenario }) => scenario),
-    commands: commandTotals(ran.flatMap(({ commands }) => commands)),
-    steps: stepTotals(ran.flatMap(({ steps }) => steps)),
+    scenarios: all.map(({ scenario }) => scenario),
+    commands: commandTotals(all.flatMap(({ commands }) => commands)),
+    steps: stepTotals(all.flatMap(({ steps }) => steps)),
   });
 };

@@ -8,7 +8,7 @@ const told = (now: ReturnType<typeof timed>, was: ReturnType<typeof timed>) =>
   compared(landing(now), landing(was)).told;
 
 describe("a scenario beside itself", () => {
-  it("is told of where dalbo is started another number of times, in whichever stretch", () => {
+  it("is told of where dalbo is started more times, in whichever stretch", () => {
     // Arrange
     const was = timed("START-01", { settingUp: { ...NONE, starts: 2 } });
     const now = timed("START-01", {
@@ -20,25 +20,13 @@ describe("a scenario beside itself", () => {
     const named = told(now, was);
 
     // Assert
-    expect(named).toMatchObject([{ is: "other-starts", scenario: "START-01", starts: 3, were: 2 }]);
+    expect(named).toMatchObject([{ is: "more-starts", scenario: "START-01", starts: 3, were: 2 }]);
   });
 
-  it("is told of for fewer starts too", () => {
-    // Arrange
-    const was = timed("START-01", { tested: { ...NONE, starts: 3 } });
-    const now = timed("START-01", { tested: { ...NONE, starts: 2 } });
-
-    // Act
-    const named = told(now, was);
-
-    // Assert
-    expect(named).toMatchObject([{ is: "other-starts", starts: 2, were: 3 }]);
-  });
-
-  it("isn't told of for any time, the clock's or a core's", () => {
+  it("isn't told of for any time, the clock's or a core's, nor for fewer starts", () => {
     // Arrange
     const was = timed("START-01", { tested: { ...NONE, ms: 100, starts: 3, hadCore: 100 } });
-    const now = timed("START-01", { tested: { ...NONE, ms: 9000, starts: 3, hadCore: 9000 } });
+    const now = timed("START-01", { tested: { ...NONE, ms: 9000, starts: 2, hadCore: 9000 } });
 
     // Act
     const named = told(now, was);

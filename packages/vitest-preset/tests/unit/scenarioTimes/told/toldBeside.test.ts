@@ -13,7 +13,7 @@ const took = (ms: typeof NONE.ms) => ({ tested: { ...NONE, ms, ownWork: ms } });
 describe("the scenarios that two runs differ by", () => {
   it.each([
     {
-      what: "started another number of times",
+      what: "started more times",
       was: landing(timed("A", { tested: { ...NONE, starts: 3 } })),
       now: landing(timed("A", { tested: { ...NONE, starts: 4 } })),
       says: "A, scenarios-on-evolu-store: programs started 4, where it was 3",
@@ -43,8 +43,8 @@ describe("how much longer the scenarios took", () => {
 
     // Assert
     expect(lines.slice(1, 3)).toStrictEqual([
-      "no scenario starts dalbo another number of times, is new or is gone",
-      `the middle scenario took ${times} times as long`,
+      "no scenario starts dalbo more times, is new or is gone",
+      `the middle scenario took ${times} times as long; the load was 4 to 11, with 9 workers, where it was 4 to 11, with 9 workers`,
     ]);
   });
 });
@@ -74,13 +74,12 @@ describe("two runs' times by the clock", () => {
   });
 });
 
-describe("two runs' commands and steps", () => {
+describe("two runs' commands", () => {
   it("are said the same way, in the order they were kept, and one that either hasn't", () => {
     // Arrange
     const none = { times: 0, ms: 0 };
     const was = landingWith({
       commands: [{ command: "init", times: 1, ms: 9000, inSettingUp: none }],
-      steps: [{ step: "I run it", times: 1, ms: 500 }],
     });
     const now = landingWith({
       commands: [
@@ -98,9 +97,21 @@ describe("two runs' commands and steps", () => {
       "by dalbo's command:",
       "     9.0 s ->     8.0 s  init",
       "     0.0 s ->     4.0 s  slices",
-      "",
-      "by step:",
-      "     0.5 s ->     0.0 s  I run it",
     ]);
+  });
+});
+
+describe("how busy the computer was", () => {
+  it("is said of each run, as it began and as it ended, with its workers", () => {
+    // Arrange
+    const now = landingWith({ ranWith: { loadAsItBegan: 30.6, loadAsItEnded: 8, workers: 13 } });
+
+    // Act
+    const lines = besideEachOther(landing(), now);
+
+    // Assert
+    expect(lines[2]).toBe(
+      "the middle scenario took 1.0 times as long; the load was 31 to 8, with 13 workers, where it was 4 to 11, with 9 workers",
+    );
   });
 });

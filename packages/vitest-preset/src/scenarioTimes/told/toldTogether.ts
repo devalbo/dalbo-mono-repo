@@ -1,6 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { overAll } from "#src/scenarioTimes/compared.ts";
 import { PARTS } from "./parts.ts";
+import { loadWords } from "./toldBeside.ts";
 import type {
   LandingTimes,
   ScenarioTimed,
@@ -38,10 +39,12 @@ const partRows = (scenarios: readonly ScenarioTimed[]): readonly Row[] =>
 
 /** The scenarios of one feature, or of one set of stores, together. */
 const rowsBy = (scenarios: readonly ScenarioTimed[], of: "feature" | "ranIn"): readonly Row[] =>
-  [...Map.groupBy(scenarios, (one) => one[of])].map(([name, each]) => ({
-    name: shownWords(`${name}, ${String(each.length)}`),
-    ms: tookIn(each),
-  }));
+  [...Map.groupBy(scenarios, (one) => one[of])]
+    .toSorted(([one], [other]) => one.localeCompare(other, "en"))
+    .map(([name, each]) => ({
+      name: shownWords(`${name}, ${String(each.length)}`),
+      ms: tookIn(each),
+    }));
 
 const under = (title: ShownWords, lines: readonly ShownWords[]): readonly ShownWords[] =>
   lines.length === 0 ? [] : [shownWords(""), title, ...lines];
@@ -51,20 +54,6 @@ const commandLine = ({ command, times, ms, inSettingUp }: LandingTimes["commands
   shownWords(
     `${seconds(ms)}  ${command}, ${String(times)} times; ${seconds(inSettingUp.ms).trim()} of it setting up`,
   );
-const stepLine = ({ step, times, ms }: LandingTimes["steps"][number]) =>
-  shownWords(`${seconds(ms)}  ${step}, ${String(times)} times`);
-
-/** The commands and the steps, over every scenario. */
-const ranLines = ({ commands, steps }: Omit<LandingTimes, "commit">) => [
-  ...under(
-    shownWords("by dalbo's command, each run whole:"),
-    commands.map((one) => commandLine(one)),
-  ),
-  ...under(
-    shownWords("by step:"),
-    steps.map((one) => stepLine(one)),
-  ),
-];
 
 /** How far the times can be gone by: what a step held, and what no part has. */
 const aboutLine = (scenarios: readonly ScenarioTimed[]): ShownWords => {
@@ -84,10 +73,11 @@ const coreLine = (scenarios: readonly ScenarioTimed[]): ShownWords => {
 };
 
 export const toldTogether = (run: Omit<LandingTimes, "commit">): readonly ShownWords[] => {
-  const { scenarios, loading } = run;
+  const { scenarios, loading, commands } = run;
   const whole = tookIn(scenarios);
   return [
     shownWords(`scenarios: ${String(scenarios.length)}, ${seconds(whole).trim()} in all`),
+    shownWords(`the load was ${loadWords(run)}`),
     aboutLine(scenarios),
     coreLine(scenarios),
     shownWords(
@@ -97,6 +87,9 @@ export const toldTogether = (run: Omit<LandingTimes, "commit">): readonly ShownW
     ...under(shownWords("by part:"), shared(partRows(scenarios), whole)),
     ...under(shownWords("by set of stores:"), shared(rowsBy(scenarios, "ranIn"), whole)),
     ...under(shownWords("by feature:"), shared(rowsBy(scenarios, "feature"), whole)),
-    ...ranLines(run),
+    ...under(
+      shownWords("by dalbo's command, each run whole:"),
+      commands.map((one) => commandLine(one)),
+    ),
   ];
 };

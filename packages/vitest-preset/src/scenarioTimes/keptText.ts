@@ -24,6 +24,7 @@ const rowSchema = z.tuple([
 const keptSchema = z.strictObject({
   commit: landingTimesSchema.shape.commit,
   loading: landingTimesSchema.shape.loading,
+  ranWith: landingTimesSchema.shape.ranWith,
   /** What each of a scenario's lists is of, and each number in it, by the names of the day it was kept. */
   stretches: z.array(scenarioTimedSchema.keyof()),
   numbers: z.array(stretchSchema.keyof()),
@@ -39,13 +40,7 @@ const lines = (
 ) => `"${name}":[\n${rows.join(",\n")}\n]`;
 
 /** A line a scenario, a command and a step, so git shows which one changed. */
-export const keptText = ({
-  commit,
-  loading,
-  scenarios,
-  commands,
-  steps,
-}: LandingTimes): TestFileText => {
+export const keptText = ({ scenarios, commands, steps, ...ran }: LandingTimes): TestFileText => {
   const rows = scenarios.map((one) =>
     JSON.stringify([
       one.feature,
@@ -55,7 +50,7 @@ export const keptText = ({
       STRETCHES.map((stretch) => NUMBERS.map((number) => one[stretch][number])),
     ]),
   );
-  const top = JSON.stringify({ commit, loading, stretches: STRETCHES, numbers: NUMBERS });
+  const top = JSON.stringify({ ...ran, stretches: STRETCHES, numbers: NUMBERS });
   const lists = [
     lines("scenarios", rows),
     lines(
@@ -72,14 +67,9 @@ export const keptText = ({
 
 /** What's kept, read; a throw where it isn't one, or has names there aren't. */
 export const keptTimes = (text: TestFileText): LandingTimes => {
-  const { commit, loading, stretches, numbers, scenarios, commands, steps } = keptSchema.parse(
-    JSON.parse(text),
-  );
+  const { stretches, numbers, scenarios, ...rest } = keptSchema.parse(JSON.parse(text));
   return landingTimesSchema.parse({
-    commit,
-    loading,
-    commands,
-    steps,
+    ...rest,
     scenarios: scenarios.map(([feature, scenario, ranIn, heldOnPurpose, lists]) => ({
       feature,
       scenario,
