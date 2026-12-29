@@ -9,7 +9,6 @@ import { z } from "zod";
 import type { smellBucketedSchema, SmellSite } from "#src/codeSmells/codeSmells.contract.ts";
 import type { LintSite } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
 import { approvalSchema } from "#src/counts/held/listsHeld.contract.ts";
-import { waitsForASliceSchema } from "#src/imports/importsByName.contract.ts";
 import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
 /**
@@ -23,13 +22,11 @@ const why = nonEmptyFreeText("why what it finds is for later");
  * What an entry is for later for (devalbo, 2026-12-27: "do we have a type to limit the possibilities of the bucket?"). A kind of its own is added here, in the code, and nowhere else.
  *
  * - `scenario-style`: till there's a style settled for scenarios and their steps.
- * - `waits-for-a-slice`: till that slice brings it down (slice-051).
  * - `junk-drawer`: of no kind there is, with what's to be looked at, so whoever comes to it knows (devalbo: "a "junk drawer" type of bucket, too, which requires a
  *   dsecription to help with later analysis").
  */
 export const laterForSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("scenario-style") }),
-  waitsForASliceSchema,
   z.strictObject({
     is: z.literal("junk-drawer"),
     toLookAt: nonEmptyFreeText("what's to be looked at, for whoever comes to it later"),

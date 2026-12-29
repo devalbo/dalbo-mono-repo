@@ -72,11 +72,9 @@ const lineByLine = (found: readonly Later[]) =>
     .toSorted((one, other) => one.line - other.line)
     .map(({ file, line }) => shownWords(`    ${file}:${String(line)}`));
 
-/** What's to be looked at, for one in the junk drawer; and the slice one waits for. */
-const toComeIn = ({ laterFor }: Bucketed): readonly ShownWords[] => {
-  if (laterFor.is === "waits-for-a-slice") return [shownWords(`  waits for: ${laterFor.slice}`)];
-  return laterFor.is === "junk-drawer" ? [shownWords(`  to look at: ${laterFor.toLookAt}`)] : [];
-};
+/** What's to be looked at, for one in the junk drawer. */
+const toComeIn = ({ laterFor }: Bucketed): readonly ShownWords[] =>
+  laterFor.is === "junk-drawer" ? [shownWords(`  to look at: ${laterFor.toLookAt}`)] : [];
 
 const eachOf = (
   later: readonly Later[],

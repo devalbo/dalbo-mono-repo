@@ -156,4 +156,5 @@ git 2.50.1's own pages, as installed here.
 - **2026-12-29:** built by cl-rp1: `lists-held`; slices 062b and 062c's join taken in; the eight lists written again, the same 446 rows by today's reader, by the new one, and by the old forms' reader; `pnpm lists:today`, and the docs.
 - **2026-12-29:** cl-rv1's tests taken in, and the seventh version built: a new row of the secrets scan's list has its approval's time. It's on the candidate of slices 046f1, 062b and 062c.
 - **2026-12-29:** sent back by cl-rv1 (1019), four finds, and mended. An old form is read of `main`'s side alone.
-- **Next:** cl-rv1 reads the mends.
+- **2026-12-29:** joined with slice-023l, on the candidate at `d98939dd8` (cl-ops1/1350). The dailies had a reader of an old list from each slice; there's one now, `keptListSchema`, which takes a smell that's gone and an approval that was a sentence, in one row too. `lists-held` was run by real git inside that merge, before it was committed: none raised, held to `main`.
+- **Next:** cl-rv1 reads the mends, and the join.

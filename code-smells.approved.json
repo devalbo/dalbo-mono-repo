@@ -8,22 +8,7 @@
       "words": "i'm ok with 23a list as is... it's just supposed to get smaller anyway"
     }
   ],
-  "forLater": [
-    {
-      "smell": "folder-reach",
-      "laterFor": {
-        "is": "waits-for-a-slice",
-        "slice": "slice-065"
-      },
-      "why": "it sees an import by its package's name too since slice-051, and finds what it had missed",
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-28T12:00:00.000Z",
-        "asked": "slice-051's plan with folder-reach counted and not held",
-        "words": "yes, with only counting for now"
-      }
-    }
-  ],
+  "forLater": [],
   "rows": [
     {
       "package": ".",

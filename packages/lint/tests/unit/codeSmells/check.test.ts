@@ -8,7 +8,7 @@ import {
   smellCounts,
   smellsJudged,
 } from "#src/codeSmells/check.ts";
-import { siteFileSchema, smellCountsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
+import { siteFileSchema, keptListSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { listOf, site } from "#tests/helpers/lists/smells.ts";
 import { APPROVAL, BEFORE } from "#tests/helpers/lists/approval.ts";
 
@@ -185,7 +185,7 @@ describe("a list as an old commit has it", () => {
     ];
 
     // Act
-    const read = smellCountsListSchema.parse({ approvedBy: "devalbo, that day: yes", rows });
+    const read = keptListSchema.parse({ approvedBy: "devalbo, that day: yes", rows });
 
     // Assert
     expect(read.rows).toStrictEqual([row, { ...row, approvedBy: APPROVAL }]);

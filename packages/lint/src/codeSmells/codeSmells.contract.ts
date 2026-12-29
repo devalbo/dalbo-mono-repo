@@ -12,7 +12,7 @@ import { approvedBy } from "#src/counts/listRows.ts";
  * `packages/lint/src/codeSmells/`, the package this slice makes.
  */
 
-/** Every smell counted, each the plugin's rule of the same name: bfg's 24 but `raw-type`, which `naked-types` holds. */
+/** Every smell counted, each the plugin's rule of the same name: bfg's 24 but `raw-type`, which `naked-types` holds, and `folder-reach`, retired in slice-023l. */
 export const smellSchema = z.enum([
   "unknown",
   "any",
@@ -26,7 +26,6 @@ export const smellSchema = z.enum([
   "mutable",
   "untyped-argument",
   "deep-import",
-  "folder-reach",
   "parent-import",
   "subfolder-import",
   "stray-re-export",
@@ -59,7 +58,7 @@ export const smellRowSchema = z.strictObject({
   approvedBy: approvalSchema.optional(),
 });
 export type SmellRow = Inferred<typeof smellRowSchema>;
-/** A smell all of whose finds are for later (slice-023k). None as that lands, and slice-051 puts `folder-reach` there. */
+/** A smell all of whose finds are for later (slice-023k). None is there now. */
 export const smellBucketedSchema = z.strictObject({
   smell: smellSchema,
   laterFor: laterForSchema,
@@ -81,14 +80,25 @@ export const codeSmellsListSchema = z.strictObject({
   rows: z.array(smellRowSchema),
 });
 export type CodeSmellsList = Inferred<typeof codeSmellsListSchema>;
-/** The list as any commit has it, for the counts alone: before slice-047d an approval was a sentence. */
-export const smellCountsListSchema = z.looseObject({
+/** The smells there were, and aren't now: only a list kept before they went names one (slice-023l). */
+const goneSmellSchema = z.enum(["folder-reach"]);
+/** A row of the list as it was at an earlier commit. */
+export const keptRowSchema = smellRowSchema.extend({
+  smell: z.union([smellSchema, goneSmellSchema]),
+});
+export type KeptRow = Inferred<typeof keptRowSchema>;
+/**
+ * The list as any commit has it, for its counts alone. A smell that's gone is read (slice-023l), and so is a row whose approval was a sentence, as
+ * each was before slice-047d: it's nobody's in particular, so the row is given with none. What's beside the rows is passed over, as its forms change too.
+ */
+export const keptListSchema = z.object({
   rows: z
-    .array(smellRowSchema.extend({ approvedBy }))
+    .array(keptRowSchema.extend({ approvedBy }))
     .transform((rows) =>
       rows.map(({ approvedBy: by, ...row }) => (by === null ? row : { ...row, approvedBy: by })),
     ),
 });
+export type KeptList = Inferred<typeof keptListSchema>;
 
 /** One smell, where it is. */
 export const smellSiteSchema = z.strictObject({
@@ -143,7 +153,7 @@ export const codeSmellsDailySchema = z.strictObject({
   since: commitSchema.nullable(),
   /** Oldest first, each counted once. */
   landings: z.array(landingSmellsSchema),
-  raised: z.array(z.strictObject({ row: smellRowSchema, from: total, commit: commitSchema })),
+  raised: z.array(z.strictObject({ row: keptRowSchema, from: total, commit: commitSchema })),
   opportunities: z.strictObject({
     /** The rows at 1 or 2. */
     nearlyGone: z.array(smellRowSchema),
