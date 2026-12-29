@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
@@ -49,6 +49,34 @@ export const filesOf = (top: FilePath, store: HeldStore): Files =>
       .filter((path) => isOf(store, path))
       .map((path) => [path, shownWords(readFileSync(path).toString("base64"))]),
   );
+/** How long each of its files is: what changes as a write reaches the disk. */
+export const lengthsOf = (top: FilePath, store: HeldStore): ShownWords =>
+  shownWords(
+    filesWithin(folderOf(top, store))
+      .filter((path) => isOf(store, path))
+      .map((path) => `${path} ${String(statSync(path, { throwIfNoEntry: false })?.size)}`)
+      .toSorted()
+      .join("\n"),
+  );
+/** Whether a write of Evolu's or the JSON store's is under way, by the journal each keeps beside it till the write is whole. */
+const isJournalThere = (top: FilePath, store: HeldStore): boolean => {
+  const folder = folderOf(top, store);
+  return store === JSONL_FS
+    ? existsSync(join(folder, JSON_STORE_FILES.store, JSON_STORE_FILES.journal))
+    : readdirSync(folder).some((name) => name.endsWith(".db-journal"));
+};
+/** Asked over and over as a store is written: true once its journal has been there and is gone, which is when it has the write. */
+export const hasItsWrite = (top: FilePath, store: HeldStore): (() => boolean) => {
+  const seen = new Set<HeldStore>();
+  return () => {
+    if (!isJournalThere(top, store)) return seen.has(store);
+    seen.add(store);
+    return false;
+  };
+};
+/** The files its facts are in, by their paths, and no page or note beside them. */
+export const factFilesOf = (top: FilePath, store: HeldStore): Files =>
+  new Map([...filesOf(top, store)].filter(([path]) => keepsRows(path)));
 /** Everything in the folder a store would be in, whatever it's of. */
 export const allIn = (top: FilePath, store: HeldStore): readonly FilePath[] =>
   within(folderOf(top, store));

@@ -26,7 +26,10 @@ export interface Another extends AsyncDisposable {
   readonly does: (told: Told) => Promise<void>;
   /** Ended at once by the system, whatever it was doing: only one that's a process can be. */
   readonly killed: () => Promise<void>;
+  /** Told, and killed the moment `isTime`; whether it had said by then that it was over. */
+  readonly killedOnce: (told: Told, isTime: () => boolean) => Promise<Over>;
 }
+export type Over = "said over" | "cut short";
 
 /** What it has said so far, in order, and a wait for more of it. */
 interface Listening {
@@ -104,6 +107,8 @@ const heardAs = (
   };
 };
 
+const NOT_HERE = () => Promise.reject(new Error("one in this process can't be killed by itself"));
+
 /** In this process, over a store opened for it. */
 export const anotherHere = (store: Opened): Another => {
   const heard = listening();
@@ -118,7 +123,8 @@ export const anotherHere = (store: Opened): Another => {
     ...heardAs(heard, (told) => {
       void does(told);
     }),
-    killed: () => Promise.reject(new Error("one in this process can't be killed by itself")),
+    killed: NOT_HERE,
+    killedOnce: NOT_HERE,
     [Symbol.asyncDispose]: () => store[Symbol.asyncDispose](),
   };
 };
@@ -151,13 +157,24 @@ export const anotherRunning = async (
       heard.ends(new Error(`the other dalbo ended by itself: ${Buffer.concat(words).toString()}`));
   });
   await heard.until(() => heard.said().some(({ is }) => is === "ready"));
+  const killed = async () => {
+    child.kill("SIGKILL");
+    await gone;
+  };
   return {
     ...heardAs(heard, (told) => {
       child.send(toldInWords(told));
     }),
-    killed: async () => {
-      child.kill("SIGKILL");
-      await gone;
+    killed,
+    killedOnce: async (told, isTime) => {
+      child.send(toldInWords(told));
+      const until = performance.now() + TEN_SECONDS.ms();
+      // Looked at without a pause: a write is over in a few ms, and a turn given up here would miss it.
+      while (!isTime() && performance.now() < until);
+      await killed();
+      return heard.said().some(({ is }) => is === "ended" || is === "refused")
+        ? "said over"
+        : "cut short";
     },
     [Symbol.asyncDispose]: async () => {
       if (child.connected) child.disconnect();

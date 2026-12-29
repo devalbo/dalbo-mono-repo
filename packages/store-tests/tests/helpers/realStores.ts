@@ -43,8 +43,9 @@ const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const SYNC_WAIT = durationMsSchema.parse(200);
 
 /** dalbo's own stores, waiting `lockWait` for a lock, and hardly at all for a relay that isn't there. */
-export const factsWaiting = (lockWait: LockWait): Facts =>
-  parityOver(factsOver(factsGiven({ lockWait, syncWaitMs: SYNC_WAIT })));
+const factsWith = (but: Parameters<typeof factsGiven>[0]): Facts =>
+  parityOver(factsOver(factsGiven({ ...but, syncWaitMs: SYNC_WAIT })));
+export const factsWaiting = (lockWait: LockWait): Facts => factsWith({ lockWait });
 
 /** The store folder inside a test's own, and the root its JSON store is at. */
 export const storeFolderIn = (top: FilePath): StoreFolder =>
@@ -95,11 +96,14 @@ export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Pr
   await facts.holdingLock(folder, () => facts.writeConfig(folder, config));
 };
 
+/** Where a store's words go: nowhere, but where a test looks at them. */
+type Says = Parameters<typeof factsOver>[0]["said"];
+
 /** `store` in `top` opened as a command opens it: `Facts.look`, judged, then `Facts.open`. */
 export const openIn =
-  (top: FilePath, store: RealStore) =>
+  (top: FilePath, store: RealStore, said: Says = () => undefined) =>
   async (author: Agent, lockWait: LockWait): ReturnType<Facts["open"]> => {
-    const facts = factsWaiting(lockWait);
+    const facts = factsWith({ lockWait, said });
     const judged = await judgedNow(top, store, facts);
     const [first, second] = HOLDS[store];
     if (first === undefined) throw new Error("a store holds one at least");

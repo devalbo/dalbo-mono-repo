@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { setImmediate } from "node:timers/promises";
+import { setImmediate, setTimeout } from "node:timers/promises";
 import { shownWords } from "dalbo-brands";
 import type { DalboFacts, FactOf } from "dalbo-facts";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
@@ -8,6 +8,8 @@ import { sliceCalled, stateOf, type StepWord } from "./words.ts";
 
 /** What a dalbo does when a scenario says so, each write by a command's own call (slice-062d). */
 
+/** Between two writes of one that keeps writing. */
+const RESTS_MS = 20;
 const NO_WHY = shownWords("");
 type Fact = FactOf<DalboFacts>;
 export type SomeFacts = readonly [Fact, ...(readonly Fact[])];
@@ -111,6 +113,20 @@ export const doingOver = (
           // Whoever else is in this process has a turn, and so has a word from another.
           await setImmediate();
         }
+        return;
+      case "write-pairs":
+        for (const each of forever(stopped.signal)) {
+          await written(store, factsOf([`${each} a`, `${each} b`], "nothing"));
+          await say({ is: "wrote", does: what, why: NO_WHY });
+          // Not without a rest: a copy of Evolu's waits for it to be still.
+          await setTimeout(RESTS_MS);
+        }
+        return;
+      case "write-and-fail":
+        await store.exclusive(async () => {
+          await store.write(factsOf(of, "nothing"));
+          throw new Error("it failed once it had written");
+        });
         return;
       case "hold":
         await holds(store, () => say({ is: "holding", does: what, why: NO_WHY }), stopped.signal);

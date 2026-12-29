@@ -6,10 +6,27 @@ import type { StepWord } from "./words.ts";
 
 /**
  * `write` writes the slices named after it in one write, and `write-with-states` each one's state too. `write-on` writes a slice and its
- * state in one write, each time another, and `hold` has the store as a write does and writes nothing, both till it's told to `stop`. `number` counts the slices and writes one by the next number, so many times over.
+ * state in one write, each time another, `write-pairs` two slices each time, and `hold` has the store as a write does and writes nothing, each till it's told to `stop`. `write-and-fail` has written them, and then fails before it ends. `number` counts the slices and writes one by the next number, so many times over.
  */
-export type Does = "write" | "write-with-states" | "write-on" | "hold" | "stop" | "number";
-const DOES: readonly Does[] = ["write", "write-with-states", "write-on", "hold", "stop", "number"];
+export type Does =
+  | "write"
+  | "write-with-states"
+  | "write-on"
+  | "write-pairs"
+  | "write-and-fail"
+  | "hold"
+  | "stop"
+  | "number";
+const DOES: readonly Does[] = [
+  "write",
+  "write-with-states",
+  "write-on",
+  "write-pairs",
+  "write-and-fail",
+  "hold",
+  "stop",
+  "number",
+];
 /** What it's told, and of what. */
 export interface Told {
   readonly does: Does;

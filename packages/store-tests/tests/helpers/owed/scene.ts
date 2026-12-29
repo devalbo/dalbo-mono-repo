@@ -58,6 +58,13 @@ export interface Named {
   readonly fact: StepWord;
   readonly signed: Agent | null;
 }
+type Lasted = ReturnType<typeof performance.now>;
+/** A store, when its writer was killed, and what it lists since. */
+export interface Killed {
+  readonly disk: OnDisk;
+  readonly when: "before it began" | "once it was seen" | "once it was told" | "by time";
+  readonly lists: readonly StepWord[];
+}
 /** Two others on one store. */
 export interface Met {
   readonly storage: Storage;
@@ -89,8 +96,16 @@ export interface Scene {
   /** The store whose files were made wrong, and what lets them be written again. */
   readonly wrong: Slot<HeldStore>;
   readonly putRight: Slot<() => void>;
+  /** Stores whose writers were killed, by when. */
+  readonly killed: Slot<readonly Killed[]>;
+  /** What a step let begin, and another step ends. */
+  readonly letGo: Slot<() => Promise<void>>;
   /** Each file of a store as it was at a step, by its path. */
   readonly files: Slot<Files>;
+  /** How long a whole write took another, in ms. */
+  readonly lasted: Slot<Lasted>;
+  /** As whom I open a store, and how long I wait for it. */
+  readonly asMe: readonly [Agent, LockWait];
   /** How long what I asked for last took. */
   readonly took: Slot<DurationMs>;
   readonly another: Slot<Another>;
@@ -133,7 +148,11 @@ const sceneOf = (): Scene => {
     refused: slot<Error | null>("what I was told"),
     wrong: slot<HeldStore>("a store with its files wrong"),
     putRight: slot<() => void>("a store that's shut to writing"),
+    killed: slot<readonly Killed[]>("stores whose writers were killed"),
+    letGo: slot<() => Promise<void>>("something held open"),
     files: slot<Files>("a store's files"),
+    lasted: slot<Lasted>("how long a write took"),
+    asMe: [ME, TEN_SECONDS],
     took: slot<DurationMs>("how long it took"),
     another: slot<Another>("another dalbo"),
     came: slot<Came>("a write"),
