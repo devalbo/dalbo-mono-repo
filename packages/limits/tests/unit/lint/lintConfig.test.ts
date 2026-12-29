@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import config from "../../../../oxlint.config.ts";
+import config from "../../../../../oxlint.config.ts";
 import { limitRules } from "#src/lint/limitRules.ts";
 import { limitsWith, overridesOf, packageJsonSchema } from "dalbo-limits";
 
@@ -15,7 +15,7 @@ import type { Words } from "#tests/helpers/written.ts";
  * them unseen.
  */
 
-const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
+const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 
 /** The rules that apply to a file of `folder`: the shared ones, then each override for it, in order. */
 const rulesFor = (folder: Words) => {

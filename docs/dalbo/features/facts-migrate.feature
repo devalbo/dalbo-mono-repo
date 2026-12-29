@@ -134,6 +134,7 @@ Feature: dalbo facts migrate
       And it exits 0
       And SQLite's file holds 2 slikWritten
       And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
       When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
@@ -158,6 +159,30 @@ Feature: dalbo facts migrate
       Then what it prints names backed up sqlite to and sqlite: current
       And it exits 0
       And SQLite's file holds 2 slikRelatesTo
+
+    @slice:062 @test-id:MIGRATE-20 @store-setup:with-sqlite
+    Scenario: a run that stopped partway, finished by three at once
+      Given a facts migrate of an older dalbo's SQLite file stopped partway
+      When these are run at once:
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-rv1  |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-vk7  |
+      Then each of them exits 0
+      And SQLite's file holds 2 slikWritten
+      And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
+
+    @slice:062 @test-id:MIGRATE-21 @store-setup:with-sqlite
+    Scenario: an old file put back, brought up by three at once
+      Given SQLite's file is an older dalbo's, put back
+      When these are run at once:
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-rv1  |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-vk7  |
+      Then each of them exits 0
+      And SQLite's file holds 2 slikWritten
+      And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
 
     @slice:062 @test-id:MIGRATE-19 @store-setup:all-together
     Scenario: an old file put back beside two others, to the end

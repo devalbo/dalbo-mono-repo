@@ -1,0 +1,5 @@
+{
+  "jsPlugins": ["./partRulesPlugin.ts"],
+  "categories": { "correctness": "off" },
+  "rules": { "parts/what-it-uses": "error" }
+}

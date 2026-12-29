@@ -77,6 +77,11 @@ Feature: dalbo status
       Given cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
       When devalbo runs "pnpm dalbo status --agent nobody"
       Then it refuses, VALUE_INVALID, naming --agent
+      And it prints:
+        """
+        dalbo: VALUE_INVALID: --agent: nobody can't be read as AGENT
+          nobody isn't an agent: name one
+        """
       And it doesn't say "  nobody: …"
 
   Rule: devalbo's look round, as devalbo and a clanker run it

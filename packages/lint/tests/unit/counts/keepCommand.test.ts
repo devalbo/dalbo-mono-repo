@@ -9,6 +9,10 @@ import { count, FIRST, resultWith, SECOND } from "#tests/helpers/results.ts";
 /** What `counts:keep` keeps, and what it refuses (src/counts/keepCommand.ts). */
 
 const NOTHING = fileTextSchema.parse("");
+/** naked-types, and three this repo is said not to have. */
+const FOUR = CHECKERS.filter(({ checker }) =>
+  ["folder-sizes", "limits-approved", "package-rules", "naked-types"].includes(checker),
+);
 const NAKED = CHECKERS.filter(({ checker }) => checker === "naked-types");
 const RESULT = resultWith({ checker: "naked-types", counts: [count("string", "a.ts", 1)] });
 const printed = (result: typeof RESULT): Ran => ({
@@ -39,10 +43,7 @@ const kept = (over: Partial<KeepPorts>, checkers: readonly Checker[] = NAKED) =>
 describe("counts:keep", () => {
   it("keeps what each checker counted, and names those this repo hasn't", async () => {
     // Arrange
-    const { answer, keep } = kept(
-      { isHere: ({ checker }) => checker === "naked-types" },
-      CHECKERS.slice(0, 4),
-    );
+    const { answer, keep } = kept({ isHere: ({ checker }) => checker === "naked-types" }, FOUR);
 
     // Act
     const said = await answer;

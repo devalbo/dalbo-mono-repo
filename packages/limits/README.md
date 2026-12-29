@@ -38,6 +38,25 @@ whether its `src/` may use `node:*`, is for the lint. It refuses three
 more things (slice-023e): a library at two versions, the root's `package.json` read too; one of our packages by anything but
 `workspace:*`; and a ring in `uses`, where packages need each other in a circle.
 
+**part-rules** (`node packages/limits/bin/partRules.ts`, slice-063) holds each part of `dalbo`, a folder till it's a package, to the
+packages its row of `PART_TABLE` has (`src/partRules/parts.contract.ts`). A store's package is for `adapters` alone; everything else
+reaches a store by `dalbo-store-interface`. A file is in the row with the longest folder that holds it, and one in no row fails.
+`part-rules.approved.json` lists the files that went against the table when the check came in, each with the packages it uses, and only
+gets shorter: `--today` takes out what's gone, and never adds. A file that's split or moved takes its row with it, by hand. **Merging
+`main`:** take its side of the list whole, then `--today`, which says what it took out beside what isn't listed, so a row the branch had
+moved is put back. An import by a name that's worked out is refused but in a file `mayWorkOut` names, and one by a path out of its
+package anywhere. **What it doesn't see:**
+
+- a file that imports from a store's package and exports it again by its own name, which `code-smells` counts as `stray-re-export`;
+- one part's use of another;
+- a file started by its path, as a `Worker`'s, and a path to a store's folder that no import has;
+- a package's tests, what they share, and vitest's config files, each by its name; any other file beside its folders is in no row, and fails;
+- a type named in a JavaScript file's `/** @type {import(…)} */`, which nothing here reads.
+
+A `/// <reference …>` is seen, though it's a comment. **`node:module` is refused but for the compile cache's two names,** since the rest
+of it loads by a name nobody can follow; one more is let by in `LOADS_NOTHING`, in `partRulesPlugin.ts`. A store's package under another name is `package-rules`' to refuse, or
+`config-by-convention`'s where it's a `#` name.
+
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
 `naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file
@@ -87,4 +106,4 @@ never passing, where git can't say: no `main`, or a clone without its whole hist
 the commits again, which changes their hashes, so that's the maintainer's.
 
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
-and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
+and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/reading/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
