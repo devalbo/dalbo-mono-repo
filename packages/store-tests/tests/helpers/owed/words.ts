@@ -74,5 +74,6 @@ export type Slice = FactOf<DalboFacts, "sliceAdded">;
 type State = FactOf<DalboFacts, "sliceStateSet">;
 export const sliceCalled = (name: StepWord): Slice =>
   sliceAddedFact({ sliceId: IDS.get(name) ?? "slice-001", sliceName: name, atTime: AT });
+/** One with a number for its name is slice-002's, where its slice is slice-001's: the JSON store has a log for each, so a write of both can be half there. */
 export const stateOf = (name: StepWord): State =>
-  stateSetFact({ sliceId: IDS.get(name) ?? "slice-001", note: name, atTime: AT });
+  stateSetFact({ sliceId: IDS.get(name) ?? "slice-002", note: name, atTime: AT });

@@ -16,7 +16,7 @@ import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
 import { EVOLU_GIVEN, type Keeping, keptIn } from "#tests/helpers/owed/keepings.ts";
 import { ME } from "#tests/helpers/owed/words.ts";
 import { configIn, storeFolderIn } from "#tests/helpers/realStores.ts";
-import { type Left, newOf, OLD_ROWS, OLD_WRITTEN, SLIK_WRITTEN } from "./rows.ts";
+import { type Left, isOld, newOf, OLD_WRITTEN, SLIK_WRITTEN } from "./rows.ts";
 
 /** What this dalbo does with an older one's store (slice-062d). */
 
@@ -65,14 +65,15 @@ export const broughtUp = async (top: FilePath, store: HeldStore): Promise<void> 
 export const rowsIn = (top: FilePath, store: HeldStore): Promise<readonly RowAsWritten[]> =>
   keptOldIn(top, store, (keeping) => keeping.rowsAsWritten(EITHERS));
 
-/** The old rows of the store in `top` written again, as `facts migrate` asks it: read, the store brought up, and then all of them at once. */
+/** The old rows of the store in `top` written again, as `facts migrate` asks it: read, the store brought up, and then all of them at once. Only what the store gave is written, so a row it lost stays lost. */
 export const rewroteOld = (top: FilePath, store: HeldStore): Promise<void> =>
   keptOldIn(top, store, async (keeping) => {
-    await keeping.rowsAsWritten(EITHERS);
+    const rows = await keeping.rowsAsWritten(EITHERS);
+    const old = rows.filter((row) => isOld(row));
     await keeping.broughtUp();
     await keeping.rewritten({
       runner: ME,
-      gone: OLD_ROWS.map(({ id }) => ({ type: SLIK_WRITTEN, id })),
-      rows: OLD_ROWS.map((row) => newOf(row)),
+      gone: old.map(({ id }) => ({ type: SLIK_WRITTEN, id })),
+      rows: old.map((row) => newOf(row)),
     });
   });

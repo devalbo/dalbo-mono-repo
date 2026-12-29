@@ -137,11 +137,11 @@ Feature: What stores kept together owe
   @slice:062d @test-id:STORE-35 @guarantee:store/others-seen
   Scenario Outline: <store>: What one dalbo has written, another sees the next time it reads
 
-    Given a store made of <store>, that another dalbo and I have open
-    And I have listed its slices, and found none
-    And the other has since written the slice "one"
-    When I list its slices again
-    Then I see the slice "one"
+    Given a store made of <store>, with the slice "one", that another dalbo and I have open
+    And I have listed its slices and their states, and found the slice "one" alone
+    And the other has since written the slice "two", and the state of "one"
+    When I list them again
+    Then I see the slices "one" and "two", and the state of "one"
 
     Examples: each set of stores
       | id        | store            |

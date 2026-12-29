@@ -72,9 +72,18 @@ export const leftCalled = (name: StepWord | undefined): readonly OlderRow[] => {
 };
 
 /** What an old message becomes: the same without the field, its id made afresh of what's left. */
-export const newOf = ({ author, fact }: OlderRow): KeptOf<DalboFacts> => {
-  const { type: _type, ...fields } = fact;
+export const newOf = ({ author, fields }: RowAsWritten): KeptOf<DalboFacts> => {
+  if (author === null) throw new Error("an old message has somebody who wrote it");
   const { replacesSlikId: _gone, ...left } = OLD_WRITTEN.parse(fields);
   const now = factOf("slikWritten", left);
   return { id: idOf(now, author), author, fact: now };
 };
+const { type: _type, ...oldFields } = ONE_OLD.fact;
+/** The id of the first of them, written again. */
+export const NEW_ID = newOf({
+  type: SLIK_WRITTEN,
+  id: ONE_OLD.id,
+  author: ME,
+  fields: oldFields,
+  at: null,
+}).id;

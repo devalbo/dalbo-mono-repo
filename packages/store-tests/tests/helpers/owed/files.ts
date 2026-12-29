@@ -2,6 +2,7 @@ import { chmodSync, existsSync, readdirSync, readFileSync, statSync, writeFileSy
 import { basename, join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
+  type FactId,
   type FilePath,
   filePathSchema,
   type HeldStore,
@@ -74,6 +75,20 @@ export const hasItsWrite = (top: FilePath, store: HeldStore): (() => boolean) =>
     return false;
   };
 };
+/** A file's bytes, where it's still there: SQLite's own beside its database go when it's let go. */
+const bytesOf = (path: FilePath): Buffer | null => {
+  try {
+    return readFileSync(path);
+  } catch (error) {
+    if (existsSync(path)) throw error;
+    return null;
+  }
+};
+/** Whether these words are anywhere in its files, as they lie. */
+export const isWrittenIn = (top: FilePath, store: HeldStore, words: FactId): boolean =>
+  filesWithin(folderOf(top, store))
+    .filter((path) => isOf(store, path))
+    .some((path) => bytesOf(path)?.includes(words) === true);
 /** The files its facts are in, by their paths, and no page or note beside them. */
 export const factFilesOf = (top: FilePath, store: HeldStore): Files =>
   new Map([...filesOf(top, store)].filter(([path]) => keepsRows(path)));

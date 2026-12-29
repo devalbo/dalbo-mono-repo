@@ -97,6 +97,11 @@ const DOING: Readonly<Record<Exclude<Does, "stop">, (at: At) => Promise<void>>> 
   "write-with-states": async ({ store, of }) => {
     await written(store, factsOf(of, "states"));
   },
+  "write-states": async ({ store, of }) => {
+    const [first, ...rest] = of.map((name) => stateOf(name));
+    if (first === undefined) throw new Error("no slice was named");
+    await written(store, [first, ...rest]);
+  },
   "write-on": async (at) => {
     for (const each of forever(at)) {
       await written(at.store, factsOf([each], "states"));

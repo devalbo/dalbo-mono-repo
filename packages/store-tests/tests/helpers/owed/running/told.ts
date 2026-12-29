@@ -11,6 +11,7 @@ import type { StepWord } from "#tests/helpers/owed/words.ts";
 export type Does =
   | "write"
   | "write-with-states"
+  | "write-states"
   | "write-on"
   | "write-pairs"
   | "write-and-fail"
@@ -21,6 +22,7 @@ export type Does =
 const DOES: readonly Does[] = [
   "write",
   "write-with-states",
+  "write-states",
   "write-on",
   "write-pairs",
   "write-and-fail",

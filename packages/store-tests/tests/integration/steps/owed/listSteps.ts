@@ -130,11 +130,17 @@ Then(
     expect(states).toStrictEqual([rowOf(state)]);
   },
 );
-When("I list its slices again", async ({ scene }: Told) => {
+When("I list them again", async ({ scene }: Told) => {
   const mine = await scene.mine();
-  const listed = await listedIn(mine, "sliceAdded");
-  scene.listed.set(listed);
+  const slices = await listedIn(mine, "sliceAdded");
+  const states = await listedIn(mine, "sliceStateSet");
+  scene.readings.set([
+    {
+      slices: slices.map(({ sliceName }) => sliceName).toSorted(),
+      states: states.map(({ note }) => note),
+    },
+  ]);
 });
-Then('I see the slice "one"', ({ scene }: Told) => {
-  expect(scene.listed.get()).toStrictEqual([rowOf(sliceCalled("one"))]);
+Then('I see the slices "one" and "two", and the state of "one"', ({ scene }: Told) => {
+  expect(scene.readings.get()).toStrictEqual([{ slices: ["one", "two"], states: ["one"] }]);
 });

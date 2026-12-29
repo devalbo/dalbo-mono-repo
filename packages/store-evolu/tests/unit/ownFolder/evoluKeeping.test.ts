@@ -10,7 +10,13 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { NO_RELAY, sliceAddedFact, stateSetFact, steppedClock } from "dalbo-facts/shared-test";
+import {
+  factOf,
+  NO_RELAY,
+  sliceAddedFact,
+  stateSetFact,
+  steppedClock,
+} from "dalbo-facts/shared-test";
 import { DALBO_EVOLU, evoluKeeping } from "dalbo-store-evolu";
 import type { KindsAsWritten, Rewriting } from "dalbo-store-interface";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -32,6 +38,7 @@ const KINDS: KindsAsWritten = new Map<FactTypeName, FactSchema>([
   [SLICE_ADDED, FACTS.sliceAdded],
   [factTypeNameSchema.parse("sliceStateSet"), FACTS.sliceStateSet],
 ]);
+const RUN_STARTED = factTypeNameSchema.parse("runStarted");
 const OTHER = factIdSchema.parse(`${"C".repeat(21)}A`);
 
 /** One slice written by each of `authors`, in their own database. */
@@ -107,6 +114,27 @@ describe("Evolu's rows, each author's in their own database", () => {
       expect(authors).toStrictEqual(new Set([AGENT_A, AGENT_B]));
       expect(rows.map((row) => row.fields)).toStrictEqual([fields, fields]);
       expect(new Set(rows.map((row) => row.type))).toStrictEqual(new Set([type]));
+    },
+  );
+});
+
+describe("Evolu's rows as they were written, and as an export has them", () => {
+  it(
+    "have a yes or no as one, and not as the number it's kept as",
+    { tags: ["test-id:U-EVOLU-KEEPING-08", "guarantee:store/old-rows-as-they-were"] },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      const { type: _type, ...fields } = factOf("runStarted");
+      await using store = await keptIn(folder).opened(AGENT_A);
+      await store.write([factOf("runStarted")]);
+
+      // Act
+      const rows = await keptIn(folder).rowsAsWritten(new Map([[RUN_STARTED, FACTS.runStarted]]));
+
+      // Assert
+      expect(rows.map((row) => row.fields)).toStrictEqual([fields]);
+      expect(Object.values(fields)).toContain(false);
     },
   );
 

@@ -2,6 +2,7 @@ import { Given } from "quickpickle";
 import { expect } from "vitest";
 import type { Another } from "#tests/helpers/owed/running/another.ts";
 import { factsOf, written } from "#tests/helpers/owed/running/doing.ts";
+import { namesIn } from "#tests/helpers/readThenWrite/numbered.ts";
 import { begins, listedIn, type Told } from "#tests/helpers/owed/scene.ts";
 import { kindOf, quoted, type StepWord } from "#tests/helpers/owed/words.ts";
 
@@ -59,18 +60,30 @@ Given(
   },
 );
 Given(
-  /^a (?:store made of )?(?<store>[a-z ]+?)(?: store|,) that another dalbo and I have open$/u,
+  /^a (?:store made of )?(?<store>[a-z ]+?)(?: store|,) with the slice "one", that another dalbo and I have open$/u,
   async (told: Told, store: StepWord) => {
     await begins(told, kindOf(store));
+    const mine = await told.scene.mine();
+    await written(mine, factsOf(["one"], "nothing"));
     await theOther(told);
-    await told.scene.mine();
   },
 );
-Given("I have listed its slices, and found none", async ({ scene }: Told) => {
-  const mine = await scene.mine();
-  const listed = await listedIn(mine, "sliceAdded");
-  expect(listed).toStrictEqual([]);
-});
-Given('the other has since written the slice "one"', async ({ scene }: Told) => {
-  await scene.another.get().does({ does: "write", of: ["one"] });
-});
+Given(
+  'I have listed its slices and their states, and found the slice "one" alone',
+  async ({ scene }: Told) => {
+    const mine = await scene.mine();
+    const names = await namesIn(mine);
+    const states = await listedIn(mine, "sliceStateSet");
+    expect(names).toStrictEqual(["one"]);
+    expect(states).toStrictEqual([]);
+  },
+);
+/** A log that I haven't read, and more of one that I have. */
+Given(
+  'the other has since written the slice "two", and the state of "one"',
+  async ({ scene }: Told) => {
+    const another = scene.another.get();
+    await another.does({ does: "write", of: ["two"] });
+    await another.does({ does: "write-states", of: ["one"] });
+  },
+);

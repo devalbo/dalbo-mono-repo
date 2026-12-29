@@ -1,9 +1,9 @@
 import type { RowAsWritten } from "dalbo-store-interface";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { hasItsWrite, isJournalThere, lengthsOf } from "#tests/helpers/owed/files.ts";
+import { hasItsWrite, isJournalThere, isWrittenIn } from "#tests/helpers/owed/files.ts";
 import { olderLeft, rewroteOld, rowsIn } from "#tests/helpers/owed/older/older.ts";
-import { isOld, OLD_ROWS } from "#tests/helpers/owed/older/rows.ts";
+import { isOld, NEW_ID, OLD_ROWS } from "#tests/helpers/owed/older/rows.ts";
 import type { Told } from "#tests/helpers/owed/scene.ts";
 import { type OnDisk, onlyOf } from "#tests/helpers/owed/storage.ts";
 import { heldCalled, realCalled, type StepWord } from "#tests/helpers/owed/words.ts";
@@ -17,8 +17,8 @@ const newRowSeen = (disk: OnDisk): (() => boolean) => {
   const [top, store] = [disk.top, onlyOf(disk)];
   if (store === "evolu") return hasItsWrite(top, store);
   if (store !== "sqlite") return () => isJournalThere(top, store);
-  const before = lengthsOf(top, store);
-  return () => lengthsOf(top, store) !== before;
+  // Its migration changes the files first, so it's the row itself that's looked for.
+  return () => isWrittenIn(top, store, NEW_ID);
 };
 
 Given(
