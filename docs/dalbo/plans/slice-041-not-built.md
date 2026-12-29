@@ -104,6 +104,7 @@ None: a tagged row stops at its first step.
 - **The contract has a type taken out,** `NothingBuiltErrorMade`, which nothing uses: the class says it. **And one changed:** `nothingBuilt` of `ErrorKept` is what `nothingBuiltSchema` takes, and not `unknown`, which `code-smells` counts.
 - **`blocked-by:` and `not-built:` are one schema,** `waitedForSchema`, in `kinds.contract.ts`, since the tags' own contract would have passed its length.
 - **cl-rv1's checks have two changes of form:** a limit written in each test, since `test-tags` can't read one given by a name; and a field that isn't one of ours put on by `Reflect.set`, since no type lets it be written now.
+- **A fault on `main` found by this slice's whole check, and mended here:** a run of checks has a random id, and 1 in 64 starts with `-`, which `dalbo runs <run>` read as an option and refused: `Unexpected option or argument: "-82Q-3QdONnnG-0LApaL8w"`, in RUNS-19. A run is given no such id now. One kept from before is shown by `dalbo runs --author <you> -- <run>`.
 - **"By another system's name" and "for another item" are one row** (cl-albo1/2395).
 
 ## Closeout
