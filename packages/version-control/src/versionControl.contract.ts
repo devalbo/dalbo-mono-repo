@@ -58,7 +58,7 @@ export interface WorkingFolder {
   readonly keeps: (cwd: FilePath, path: FilePath) => Promise<boolean>;
   /** Each file that isn't as committed, a new one too, whatever a person's own settings; one that was moved is both its names. `within`, `but` and the answer are all from the top, each path as it's written and never a pattern. `within` none: everywhere. `ignoredToo`: those it's told to ignore as well, which are never as committed. */
   readonly changed: (cwd: FilePath, asked: ChangedAsked) => Promise<readonly FilePath[]>;
-  /** Whether something here isn't settled yet: a merge stopped half way, or one commit's change being put on another, or taken back. */
+  /** Whether a merge, a pick or a revert has stopped half way here. A rebase that has stopped isn't asked about by itself: only where it leaves one of those. */
   readonly unsettled: (cwd: FilePath) => Promise<boolean>;
 }
 

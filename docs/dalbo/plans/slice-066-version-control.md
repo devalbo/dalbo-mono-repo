@@ -245,6 +245,7 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **git that can't be started is `VersionControlFailedError`,** with what was asked, where, and the first error as its cause (cl-rp1/971#2). So `DALBO_UNRELEASED` has those words before `spawn git ENOENT`.
 - **git is asked to speak English,** `LC_ALL=C`, by what starts it in dalbo (cl-rp1/971#5), since a folder in no checkout is told by its words alone. A hook that a commit of ours starts has that too.
 - **A first commit's parent is asked for as `<commit>^`,** and not read out of a line of `rev-list`: a root is git's own failure, in git's words, and one throw fewer.
+- **`unsettled`'s words in the contract say what it does with a rebase** (cl-rp1/971#4, cl-albo1/2442): one that has stopped isn't asked about by itself, as `main`'s hook doesn't. The code is as it was.
 - **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
 
 ## Closeout
