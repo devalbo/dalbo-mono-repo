@@ -5,12 +5,13 @@ Feature: dalbo view checks
   dalbo view checks [--exit-code] [--author <agent>] [--relay URL] [<slice or folder>...]
   ```
 
-  **slice-046f1's.** Drafted by cl-albo1 with its design.
+  **slice-046f1's.** Drafted by cl-albo1 with its design; CHECKS-NOW-11 added by its builder, cl-rp1.
 
   Who has this computer's workers now, and who's waiting: a line a check, the longest running first. It opens no store, and
   changes nothing. `-` is what nobody said. A check whose process has gone without a word is never shown as running.
 
-  The SLICE column is the slice its branch is of, or else its folder's name, and what's typed is whatever that column shows.
+  The SLICE column is the slice its branch is of, or else its folder's name, and what's typed is whatever that column shows, or a folder's
+  name though the column has its slice.
 
   `--exit-code` is for a script, as `poll` has it: 0 for no check there, 1 for one running or waiting, 2 for unable. A slice or a
   folder that no check has ever been run of here is refused, so a name typed wrong is never taken for a check that has ended.

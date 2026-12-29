@@ -95,6 +95,14 @@ What the package adds to the start of a command that isn't this one: nothing, as
 
 ## What went differently from the plan, and why
 
+- **A folder typed finds its checks though the SLICE column has their slice** (Design 4 has only what the column shows). Tried on this computer: `dalbo-mono-repo-049a --exit-code` gave 0 while that folder's check was running, listed as `slice-049a`. The name wasn't refused, since a suite started there by itself says no branch, so a script would have gone ahead. CHECKS-NOW-11.
+- **The workers in use are the computer's, whatever is typed:** "0 of 13 workers in use" under one check, with all 13 taken by others, reads as if they were free.
+- **A suite started by itself whose own process is there isn't in `gone` for its run's lock:** it has one lock for both, the suite's (Design 2), so a run is there while its command or any of its suites is.
+- **A suite gone of a check that's there has a line of its own,** "1 suite has gone without a word", which the scenarios don't have.
+- **CHECKS-NOW-09 and 10 write the record's path with `…`,** the form these files have for a path that differs each time; 10 has all of what's printed.
+- **"This computer lets 13 workers run" is by the settings' own limit,** so on a computer with fewer than 13 cores those scenarios would say fewer.
+- **`rows.ts` of the package's test helpers is in its new `shared-test/`,** with `checksOnDisk`, for dalbo's tests to make a record by.
+
 ## Closeout
 
 ## Retro
