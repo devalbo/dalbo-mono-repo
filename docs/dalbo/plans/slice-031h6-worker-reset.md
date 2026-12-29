@@ -169,6 +169,7 @@ Under a second where nothing runs. The second look is while starts wait, so that
 - **"Stuck" goes by the time of the suite's own file,** two minutes or more, as there's one look here and not `workers:tidy`'s one a second.
 - **Whether another reset has just done it** is told by a copy that wasn't there and a record that reads well.
 - **A free list torn past its first link** is `ok` by SQLite's own check, and fails once those pages are wanted (page 486, tried 2026-12-29). So the reset says nothing wrong was found, and puts it right.
+- **Taking away the `-wal` after the cut** (Design 2) is in, and no test shows it's needed: with it left there, every test passes, since SQLite takes one away itself beside an empty file.
 - **No worker given to two** is counted in this package's integration tests, 24 starts with 12 resets among them, and not in the stress cases, which are `packages/dalbo`'s. The use after a reset is 300 runs, not a thousand starts.
 - **An older worktree's code** was tried by hand, `main`'s at `a3ebef87e`, in a home of its own: refused before the reset, 9 workers after. No test of it is kept, since a test has one worktree's code.
 

@@ -97,14 +97,17 @@ export const NOT_WRITTEN_OVER = {
     });
   },
   "made with other pages": ({ record }: Places): void => {
-    rmSync(record);
-    const made = openedToChange(record);
+    // Into the same file, so one that has it open has these pages, and not a file that's been deleted.
+    const other = folderPathSchema.parse(`${record}.other`);
+    const made = openedToChange(other);
     made.exec(
       shownWords(
         "pragma page_size = 8192; pragma journal_mode = wal; create table other (words text)",
       ),
     );
     made.close();
+    writeFileSync(record, readFileSync(other));
+    rmSync(other);
   },
   "of a format SQLite hasn't": (places: Places): void => {
     bytesOf(places, (bytes) => {
