@@ -46,7 +46,7 @@ const rowsOf = async (
 };
 
 /** Two rows by their authors' names, by their characters' codes. */
-const byAuthor = ({ author: a }: OldRow, { author: b }: OldRow): ReturnType<typeof Math.sign> => {
+const byAuthor = ({ author: a }: OldRow, { author: b }: OldRow) => {
   const [one, other] = [String(a), String(b)];
   return Number(one > other) - Number(one < other);
 };

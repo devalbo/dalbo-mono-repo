@@ -26,12 +26,12 @@ const keptIn = evoluKeeping(DALBO_EVOLU, {
 });
 const storeFolder = () => storeFolderSchema.parse(tempFolder("dalbo-copied-"));
 const modeOf = (file: FilePath) => statSync(file).mode & 0o777;
-const inFolder = (folder: EvoluFolder, name: Parameters<typeof join>[1]) =>
+const inFolder = (folder: EvoluFolder, name: typeof DATABASE_A | typeof DATABASE_B) =>
   filePathSchema.parse(join(folder, name));
 
 /** A database's name, whoever's. */
-const DATABASE_A = `dalbo-db-agent-a-${"a".repeat(22)}.db`;
-const DATABASE_B = `dalbo-db-agent-b-${"b".repeat(22)}.db`;
+const DATABASE_A = "dalbo-db-agent-a-aaaaaaaaaaaaaaaaaaaaaa.db";
+const DATABASE_B = "dalbo-db-agent-b-bbbbbbbbbbbbbbbbbbbbbb.db";
 
 /** A folder with one author's secret and what stands for their database, its bytes known. */
 const oneDatabase = () => {

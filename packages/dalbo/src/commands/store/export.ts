@@ -1,5 +1,6 @@
 import { JUST_BUILT } from "./judged.ts";
 import { lineBreak, message, value } from "@optique/core/message";
+import { counted, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context } from "#src/adapters/ports.ts";
 import {
@@ -15,7 +16,7 @@ import {
   type KeptOf,
   JSONL_FS,
 } from "dalbo-facts";
-import { csvOf, type CsvRow } from "#src/facts/export/csv.ts";
+import { csvOf, type CsvRow, type CsvText, csvTextSchema } from "#src/facts/export/csv.ts";
 import { type Counted, manifestFileOf } from "#src/facts/export/manifest.ts";
 import { type ZipName, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
@@ -24,10 +25,15 @@ import type { EveryRow } from "dalbo-store-interface";
 import type { Importing } from "#src/facts/layout/make.ts";
 import { type InitStore, type Kept, keptBy } from "#src/facts/layout/setUp.ts";
 
+const exportedCountSchema = counted("a kind's rows exported", z.int().nonnegative());
+
 /** What `facts export` wrote: the zip, and each kind's rows. */
 export interface Exported {
   readonly to: FilePath;
-  readonly rows: readonly { readonly type: FactType<DalboFacts>; readonly count: number }[];
+  readonly rows: readonly {
+    readonly type: FactType<DalboFacts>;
+    readonly count: Inferred<typeof exportedCountSchema>;
+  }[];
 }
 
 /** A stored row, every column text, a number, yes or no, or null: its id, its author and its fields. */
@@ -50,11 +56,11 @@ export const columnsOf = (type: FactType<DalboFacts>): readonly FieldName[] =>
   ["id", "author", ...Object.keys(FACTS[type].shape)].map((raw) => fieldNameSchema.parse(raw));
 
 /** The time a row was written, in milliseconds, to order by: every kind has `atTime`. */
-const timeOf = (row: CsvRow): number =>
+const timeOf = (row: CsvRow) =>
   Date.parse(timestampSchema.parse(row.get(fieldNameSchema.parse("atTime"))));
 
 /** Two ids compared by their characters' codes, as no locale changes. */
-const byCode = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
+const byCode = (a: CsvText, b: CsvText) => Number(a > b) - Number(a < b);
 
 /**
  * Rows in time order, then by id, so every store gives one order (Design 1). Ids by their
@@ -62,9 +68,8 @@ const byCode = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
  */
 const inOrder = (rows: readonly CsvRow[]): readonly CsvRow[] => {
   const id = fieldNameSchema.parse("id");
-  return rows.toSorted(
-    (a, b) => timeOf(a) - timeOf(b) || byCode(String(a.get(id)), String(b.get(id))),
-  );
+  const idOf = (row: CsvRow) => csvTextSchema.parse(String(row.get(id)));
+  return rows.toSorted((a, b) => timeOf(a) - timeOf(b) || byCode(idOf(a), idOf(b)));
 };
 
 /** What an export reads of a store: its rows, a kind at a time. */
@@ -142,7 +147,10 @@ export const exportFacts = (
       ctx.facts.known.at(-1),
     );
     await ctx.files.writeBytes(to, zipOf([...kinds, manifest]));
-    return succeeded({ to, rows: kinds.map(({ type, rows }) => ({ type, count: rows })) });
+    return succeeded({
+      to,
+      rows: kinds.map(({ type, rows }) => ({ type, count: exportedCountSchema.parse(rows) })),
+    });
   });
 
 /** Where `facts import` and a rebuild build, and which stores: those kept, by what was asked. */
@@ -178,13 +186,13 @@ export const differing = async (
   place: Building,
   importing: Importing,
   files: ReadonlyMap<ZipName, Uint8Array>,
-): Promise<string | null> => {
+): Promise<ShownWords | null> => {
   const json = importing.store.jsonRoot === null ? [] : [JSONL_FS];
   for (const store of [...keptBy(place.kind), ...json]) {
     await using opened = await openedToCheck(ctx, place, importing, store);
     const again = await kindFiles(opened);
     const changed = again.find(({ name, bytes }) => !same(bytes, files.get(name)));
-    if (changed !== undefined) return `${store}'s ${changed.name}`;
+    if (changed !== undefined) return shownWords(`${store}'s ${changed.name}`);
   }
   return null;
 };
