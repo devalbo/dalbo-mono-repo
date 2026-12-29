@@ -62,6 +62,7 @@
   "limits": ["root"],
   "package-rules": ["root"],
   "part-rules": ["root"],
+  "starts-git": ["root"],
   "test-tags": ["dalbo"],
   "naked-types": ["root"],
   "code-smells": ["root"],

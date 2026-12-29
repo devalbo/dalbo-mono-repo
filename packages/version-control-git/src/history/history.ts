@@ -1,11 +1,5 @@
-import { shownWords } from "dalbo-brands";
 import { type Commit, commitSchema, type FilePath, repoIdSchema } from "dalbo-facts";
-import {
-  type History,
-  type RepoIdentity,
-  systemNameSchema,
-  VersionControlFailedError,
-} from "dalbo-version-control";
+import { type History, type RepoIdentity, systemNameSchema } from "dalbo-version-control";
 import { answerOf, asCommitted, headOf, outputOf, type Printed, type Runner } from "#src/runner.ts";
 import { commitAt, headCommit } from "./commitAt.ts";
 import { filesAt, filesListed, textsAt } from "./filesAt.ts";
@@ -27,8 +21,8 @@ const whichRepo =
     const roots = await git(cwd, "rev-list", "--max-parents=0", "HEAD");
     const first = roots.slice(roots.lastIndexOf("\n") + 1);
     if (first === "") {
-      // fails loudly: a repo with no first commit has no name
-      throw new VersionControlFailedError(shownWords("git: the repo has no root commit"));
+      // can't happen: every commit's history begins somewhere, and with no commit git has failed
+      throw new Error("git: the repo has no root commit");
     }
     return { system: SYSTEM, own: repoIdSchema.parse(first.slice(0, ID_LETTERS)) };
   };

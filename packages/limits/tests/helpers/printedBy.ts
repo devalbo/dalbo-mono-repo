@@ -11,7 +11,10 @@ const PACKAGE = join(import.meta.dirname, "..", "..");
 const OXLINT = join(PACKAGE, "..", "..", "node_modules", ".bin", "oxlint");
 
 /** What the lint prints of `files`, each written under a folder of its own. */
-export const printedBy = (check: "nakedTypes" | "partRules", files: FakeFiles): LintOutput => {
+export const printedBy = (
+  check: "nakedTypes" | "partRules" | "startsGit",
+  files: FakeFiles,
+): LintOutput => {
   const root = tempFolder("dalbo-linted-");
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, file)), { recursive: true });

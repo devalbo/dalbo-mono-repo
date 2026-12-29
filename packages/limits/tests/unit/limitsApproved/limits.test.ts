@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { LIMITS, limitsWith, overridesOf } from "#src/limits.ts";
+import { LIMITS, limitsWith, overridesOf } from "#src/limitsApproved/limits.ts";
 
-/** The style guide's limits, and a package's overrides of them (src/limits.ts; slice-017, Design 1). */
+/** The style guide's limits, and a package's overrides of them (src/limitsApproved/limits.ts; slice-017, Design 1). */
 
 describe("a package's limits", () => {
   it("are the style guide's where its package.json has no limits of its own", () => {

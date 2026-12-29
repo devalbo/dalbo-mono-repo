@@ -8,8 +8,8 @@ import {
 } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import { LIMIT_NAMES, LIMITS, limitNameSchema } from "#src/limits.ts";
-import type { LimitName, Most, Overrides } from "#src/limits.ts";
+import { LIMIT_NAMES, LIMITS, limitNameSchema } from "#src/limitsApproved/limits.ts";
+import type { LimitName, Most, Overrides } from "#src/limitsApproved/limits.ts";
 import { failing, passing, repoPathSchema } from "#src/report.ts";
 import type { CheckReport, RepoPath } from "#src/report.ts";
 

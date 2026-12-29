@@ -1,7 +1,7 @@
 import { type Commit, type FilePath, filePathSchema } from "dalbo-facts";
 import { CommitUnknownError, type History, inByteOrder } from "dalbo-version-control";
 import { type Printed, printedBy, type Runner } from "#src/runner.ts";
-import { noTextFor, textsIn } from "./batch.ts";
+import { textsIn } from "./batch.ts";
 import { commitAt } from "./commitAt.ts";
 
 /** Files as they stand at a commit, nothing checked out (slice-012f, answer 8). Paths are the repo's, from its top. */
@@ -40,8 +40,8 @@ export const filesAt =
     const texts = await textsIn(runner)(cwd, commit, paths);
     return paths.map((path, at) => {
       const text = texts[at] ?? null;
-      // fails loudly: git had just listed it
-      if (text === null) throw noTextFor(path);
+      // can't happen: git had just listed it at that commit
+      if (text === null) throw new Error(`git cat-file: no blob for ${path}`);
       return { path, text };
     });
   };

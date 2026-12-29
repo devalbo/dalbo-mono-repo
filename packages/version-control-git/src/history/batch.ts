@@ -15,7 +15,7 @@ const LINE_END = 10;
 const SIZED = /^[0-9a-f]+ blob (?<size>\d+)$/u;
 
 /** git gave no text for a path. */
-export const noTextFor = (path: FilePath): VersionControlFailedError =>
+const noTextFor = (path: FilePath): VersionControlFailedError =>
   new VersionControlFailedError(shownWords(`git cat-file: no blob for ${path}`));
 
 const byteAtSchema = counted("bytes into what git said", z.int().nonnegative());

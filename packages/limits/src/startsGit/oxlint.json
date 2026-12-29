@@ -1,0 +1,5 @@
+{
+  "jsPlugins": ["./startsGitPlugin.ts"],
+  "categories": { "correctness": "off" },
+  "rules": { "versions/starts-git": "error" }
+}
