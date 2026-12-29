@@ -3,13 +3,9 @@ import { type Mock, describe, expect, it, vi } from "vitest";
 import { everyPageShared } from "#src/pages/pagesShared.ts";
 import { renderSharingSchema } from "#src/pages/sharing.ts";
 import { renderingOver } from "#tests/helpers/madeUp.ts";
-import { staleIn } from "#src/pages/staleNames.ts";
+import { staleNamesIn } from "#shared-test/index.ts";
 
 /** slice-033b, Design 1: a render that lets the lock go between its turns, and what a write can do meanwhile. */
-
-/** The pages the stale list names. */
-const staleNames = (files: ReturnType<typeof storeOf>["files"]) =>
-  staleIn(files.get(FILES.pagesStale) ?? null);
 
 describe("a write while a render has let the lock go", () => {
   it("gets in before the render ends, and its page is the newer (case 2)", async () => {
@@ -70,7 +66,7 @@ describe("writes at every turn of a render, or a write that stops", () => {
     await everyPageShared(ports, FILES, false);
 
     // Assert
-    expect(staleNames(files)).toStrictEqual(["slices/slice-009/slice.md"]);
+    expect(staleNamesIn({ files })).toStrictEqual(["slices/slice-009/slice.md"]);
   });
 });
 
