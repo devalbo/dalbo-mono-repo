@@ -111,6 +111,9 @@ Feature: dalbo poll
         | case                | command                                             |
         |                     | DALBO_CLANKER="" pnpm dalbo poll --self             |
         | , with --exit-code  | DALBO_CLANKER="" pnpm dalbo poll --self --exit-code |
+        | , of sliks rx       | DALBO_CLANKER="" pnpm dalbo sliks rx --self         |
+        | , of sliks owed     | DALBO_CLANKER="" pnpm dalbo sliks owed --self       |
+        | , of sliks receipts | DALBO_CLANKER="" pnpm dalbo sliks receipts --self   |
 
     @slice:012e @test-id:POLL-11b
     Scenario: --self with DALBO_CLANKER not an agent's name: AGENT_INVALID, the same advice (answer 10)
@@ -369,9 +372,24 @@ Feature: dalbo poll
       And dalbo waits 200 ms for a lock
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "pong: 3 new"
-      And it says "dalbo: STORE_LOCKED: another dalbo has been using the store at …"
+      And it says "dalbo: STORE_LOCKED: another dalbo has been using the store at … for 0.2 s"
+      And it says "  who had it: a dalbo that left no note"
       And it says "  the 3 messages above were shown and aren't marked seen: act on them, and don't poll again for them"
       And it says "  the next poll shows them again"
+      And it exits 2
+      When the other dalbo lets go
+      Then nothing is marked seen
+
+    @slice:049a @test-id:POLL-20b @store-setup:all-together
+    Scenario: one shown, and then the lock can't be had: said of the one
+      Given another dalbo is writing to SQLite
+      And dalbo waits 200 ms for a lock
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+      And it says "dalbo: STORE_LOCKED: another dalbo has been using the store at … for 0.2 s"
+      And it says "  who had it: a dalbo that left no note"
+      And it says "  the 1 message above was shown and isn't marked seen: act on it, and don't poll again for it"
+      And it says "  the next poll shows it again"
       And it exits 2
       When the other dalbo lets go
       Then nothing is marked seen
@@ -383,7 +401,7 @@ Feature: dalbo poll
       And another dalbo is writing to SQLite
       And dalbo waits 200 ms for a lock
       When cl-rv1 runs "pnpm dalbo poll --self"
-      Then it says "dalbo: STORE_LOCKED: another dalbo has been using the store at …"
+      Then it says "dalbo: STORE_LOCKED: another dalbo has been using the store at … for 0.2 s"
       And it exits 2
       When the other dalbo lets go
       And cl-rv1 runs "pnpm dalbo poll --self"
@@ -515,7 +533,11 @@ Feature: dalbo poll
         """
       When cl-rv1 runs "<command>"
       Then it refuses, BOX_NOT_IMPORTED, naming cl-vk7
-      And it says "dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it"
+      And it prints:
+        """
+        dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it
+          its messages are imported first (slice-012f)
+        """
       And nothing is marked seen
 
       Examples:
@@ -536,8 +558,12 @@ Feature: dalbo poll
         cl-vk7 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 7]: written by hand
         """
       When cl-rv1 runs "pnpm dalbo poll --self"
-      Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
-      And its second line is "dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+        dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it
+          its messages are imported first (slice-012f)
+        """
       And it exits 2
       And nothing is marked seen
 
@@ -556,7 +582,11 @@ Feature: dalbo poll
         cl-albo1 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 3]: written by hand
         """
       When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
-      Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-3.md, and the store has no row for it"
+      Then it prints:
+        """
+        dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-3.md, and the store has no row for it
+          its messages are imported first (slice-012f)
+        """
 
     @slice:012e @test-id:IMP-01f @store-setup:with-json
     Scenario: a row of that number by another writer doesn't count: the box's own agent's is needed
@@ -565,7 +595,11 @@ Feature: dalbo poll
         cl-albo1 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 181]: written by hand
         """
       When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
-      Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-181.md, and the store has no row for it"
+      Then it prints:
+        """
+        dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-181.md, and the store has no row for it
+          its messages are imported first (slice-012f)
+        """
       And nothing is marked seen
 
     @slice:012e @test-id:IMP-01d @store-setup:with-json
