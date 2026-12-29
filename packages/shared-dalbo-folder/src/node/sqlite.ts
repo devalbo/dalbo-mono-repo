@@ -1,4 +1,4 @@
-import type { ShownWords } from "dalbo-brands";
+import { counted, type ShownWords } from "dalbo-brands";
 import { backup, DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { z } from "zod";
 import type { Wait } from "#src/sharedDalboFolder.contract.ts";
@@ -55,6 +55,9 @@ const opened = (file: FolderPath, options: Opening): Connection => {
   };
 };
 
+/** SQLite says nothing between pages where there's one alone, so nobody could look before it's done. */
+const PAGES = z.object({ page_count: counted("pages of a database", z.int()).min(2) });
+
 /**
  * The database at `from` written over the file `onto`, a page at a time, whatever was in it (slice-031h6, Design 1). `onPage` is called
  * between pages, with `onto` locked from the first call on; where it throws, `onto` is as it was. It waits for ever for one that has `onto`.
@@ -66,6 +69,7 @@ export const writtenOver = async (
 ): Promise<void> => {
   const source = new DatabaseSync(from);
   try {
+    PAGES.parse(source.prepare("pragma page_count").get());
     await backup(source, onto, { rate: 1, progress: onPage });
   } finally {
     source.close();

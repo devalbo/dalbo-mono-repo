@@ -1,4 +1,4 @@
-import { type ShownWords, shownWords, shownWordsSchema } from "dalbo-brands";
+import { counted, type ShownWords, shownWords, shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
 import type { Places } from "#src/node/places.ts";
 import type { WasWrong } from "#src/reset/reset.contract.ts";
@@ -17,7 +17,9 @@ const NOT_THERE = z.object({
   message: shownWordsSchema.regex(/^no such (?:table|column)/u),
 });
 const NOT_SQLITE = z.object({
-  errcode: z.int().refine((code) => [11, 26].includes(code % 256)),
+  errcode: counted("SQLite's number for what's wrong", z.int()).refine((code) =>
+    [11, 26].includes(code % 256),
+  ),
   message: shownWordsSchema,
 });
 
@@ -30,7 +32,7 @@ const inShort = (said: ShownWords, { record }: At) =>
       .replaceAll("✖ ", ""),
   );
 
-export const brokenBy = (error: Error, at: At): Broken | null => {
+const brokenBy = (error: Error, at: At): Broken | null => {
   const row = ROW.safeParse(error);
   if (row.success) return { is: "not-readable", said: inShort(row.data.message, at) };
   const notThere = NOT_THERE.safeParse(error);
@@ -43,6 +45,13 @@ export const brokenBy = (error: Error, at: At): Broken | null => {
   return notSqlite.success ? { is: "not-sqlite", said: notSqlite.data.message } : null;
 };
 
+/** What was thrown, where it's the record that's broken; anything else is thrown again as it was. */
+export const brokenOrThrown = (thrown: Error, at: At): Broken => {
+  const broken = brokenBy(thrown, at);
+  if (broken === null) throw thrown;
+  return broken;
+};
+
 /**
  * `work` on the record, for a suite: where the record itself is what's broken, it says that no suite starts for anyone, and what puts it
  * right, so nobody looks for the fault in their own branch. Anything else is thrown as it was.
@@ -51,9 +60,7 @@ export const orNamesReset = <Answer>(at: At, work: () => Answer): Answer => {
   try {
     return work();
   } catch (error) {
-    const thrown = z.instanceof(Error).parse(error);
-    const broken = brokenBy(thrown, at);
-    if (broken === null) throw error;
+    const broken = brokenOrThrown(z.instanceof(Error).parse(error), at);
     const why =
       broken.is === "not-sqlite"
         ? `${at.record} isn't whole: ${broken.said}`

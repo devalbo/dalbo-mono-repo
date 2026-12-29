@@ -47,12 +47,12 @@ const toDo = ({ pid, quietForSeconds, stuck, who }: StillRunning) => {
 };
 
 const runningLines = (running: readonly StillRunning[]) => {
-  const what = running.map((each) => each.what ?? "not known whose");
-  const wide = Math.max(...what.map((each) => each.length));
+  const named = running.map((each) => ({ each, what: each.what ?? "not known whose" }));
+  const wide = Math.max(...named.map(({ what }) => what.length));
   const numbers = Math.max(...running.map(({ pid }) => String(pid).length));
-  return running.map(
-    (each, at) =>
-      `  process ${String(each.pid).padEnd(numbers)}  ${(what[at] ?? "").padEnd(wide)}  ${toDo(each)}`,
+  return named.map(
+    ({ each, what }) =>
+      `  process ${String(each.pid).padEnd(numbers)}  ${what.padEnd(wide)}  ${toDo(each)}`,
   );
 };
 

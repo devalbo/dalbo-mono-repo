@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, type Stats, statSync } from "node:fs";
 import { filesIn, isLocked, isProcess, type LifeFile } from "#src/node/life.ts";
 import type { Places } from "#src/node/places.ts";
 import { LOOKS_TILL_ABANDONED } from "#src/sharedDalboFolder.contract.ts";
@@ -19,17 +19,12 @@ const lockOf = ({ file, pid }: LifeFile): Lock => {
   try {
     return isLocked(file) ? "held" : "nobody's";
   } catch {
-    // One that's gone since the folder was read, or whose process has, is nobody's.
-    return existsSync(file) && isProcess(pid) ? "not-told" : "nobody's";
+    return isProcess(pid) ? "not-told" : "nobody's";
   }
 };
 
-const quietFor = ({ file }: LifeFile, now: Moment) => {
-  const its = statSync(file, { throwIfNoEntry: false });
-  return its === undefined
-    ? 0
-    : Math.max(0, Math.floor((Date.parse(now) - its.mtime.getTime()) / 1000));
-};
+const quietFor = (its: Readonly<Pick<Stats, "mtimeMs">>, now: Moment) =>
+  Math.max(0, Math.floor((Date.parse(now) - its.mtimeMs) / 1000));
 
 export const seenRunning = (
   { running }: Pick<Places, "running">,
@@ -39,9 +34,11 @@ export const seenRunning = (
     ? filesIn(running).flatMap((each): readonly SeenRunning[] => {
         const { id, pid } = each;
         const lock = lockOf(each);
-        if (lock === "nobody's") return [];
+        const its = statSync(each.file, { throwIfNoEntry: false });
+        // One that's gone since the folder was read is nobody's.
+        if (lock === "nobody's" || its === undefined) return [];
         if (lock === "not-told") return [{ id, pid, quietForSeconds: null, stuck: null }];
-        const quietForSeconds = quietFor(each, now);
+        const quietForSeconds = quietFor(its, now);
         // `workers:tidy` counts two minutes of looks, one a second. Here there's one look, and the file's own time.
         return [{ id, pid, quietForSeconds, stuck: quietForSeconds >= LOOKS_TILL_ABANDONED }];
       })

@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { join } from "node:path";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { endsWithSuite } from "dalbo-vitest-preset";
 import { onTestFinished } from "vitest";
 import { type FolderPath, folderPathSchema } from "#src/node/places.ts";
@@ -13,15 +14,18 @@ const IDLES = "setInterval(() => {}, 1000)";
 
 const started = (
   args: readonly (FolderPath | LivingId | "--expose-gc" | "stays" | "ends" | "-e" | typeof IDLES)[],
+  home?: FolderPath,
 ) => {
+  const env = home === undefined ? process.env : { ...process.env, HOME: home };
   const child = endsWithSuite(
-    spawn(process.execPath, args, { stdio: ["ignore", "pipe", "inherit"] }),
+    spawn(process.execPath, args, { stdio: ["ignore", "pipe", "inherit"], env }),
   );
   onTestFinished(() => void child.kill("SIGKILL"));
   return child;
 };
-const programAt = (name: "asksForWorkers.ts" | "holdsItsFile.ts") =>
-  folderPathSchema.parse(join(import.meta.dirname, "programs", name));
+const programAt = (
+  name: "asksForWorkers.ts" | "holdsItsFile.ts" | "startsWhenTold.ts" | "holdsForAMoment.ts",
+) => folderPathSchema.parse(join(import.meta.dirname, "programs", name));
 
 export interface Another {
   readonly child: ReturnType<typeof started>;
@@ -43,6 +47,36 @@ export const askingUnder = (home: FolderPath, then: "stays" | "ends"): Promise<A
 /** One that holds the file of `id`. */
 export const holdingUnder = (home: FolderPath, id: LivingId): Promise<Another> =>
   ready(["--expose-gc", programAt("holdsItsFile.ts"), home, id]);
+
+/** One that has the record open and nothing else, till `SIGUSR2` tells it to start its suite. */
+export const openUnder = (home: FolderPath): Promise<Another> =>
+  ready([programAt("startsWhenTold.ts"), home]);
+
+/** What a program that ends by itself said, and how it ended. */
+export interface Ended {
+  readonly said: ShownWords;
+  readonly exit: Another["child"]["exitCode"];
+}
+const untilEnded = async (
+  args: Parameters<typeof started>[0],
+  home?: FolderPath,
+): Promise<Ended> => {
+  const child = started(args, home);
+  const said: ShownWords[] = [];
+  child.stdout.setEncoding("utf8").on("data", (words: ShownWords) => {
+    said.push(words);
+  });
+  await once(child, "close");
+  return { said: shownWords(said.join("")), exit: child.exitCode };
+};
+/** A suite that has its workers for a moment, and says which and from when till when. */
+export const momentUnder = (home: FolderPath): Promise<Ended> =>
+  untilEnded([programAt("holdsForAMoment.ts"), home]);
+
+const COMMAND = folderPathSchema.parse(join(import.meta.dirname, "../../bin/workersReset.ts"));
+/** `pnpm workers:reset`, the real one, with `home` as its home and never this person's (slice-031h6). */
+export const resettingUnder = (home: FolderPath): Another["child"] => started([COMMAND], home);
+export const resetUnderHome = (home: FolderPath): Promise<Ended> => untilEnded([COMMAND], home);
 
 /** One that has nothing to do with any of this, and does nothing. */
 export const idling = (): Another["child"] => started(["-e", IDLES]);

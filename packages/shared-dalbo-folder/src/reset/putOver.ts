@@ -1,3 +1,4 @@
+import { counted } from "dalbo-brands";
 import { z } from "zod";
 import type { FolderPath } from "#src/node/places.ts";
 import { writtenOver } from "#src/node/sqlite.ts";
@@ -5,9 +6,11 @@ import type { Wait } from "#src/sharedDalboFolder.contract.ts";
 
 /** The new record put over the old, by SQLite's `backup()`, with a look under its lock (slice-031h6, Design 2). */
 
-/** SQLite's numbers for a file it can't write over as it is: cut short, not its own, or of another page size. */
+/** SQLite's numbers for a file it can't write over as it is: of another page size, cut short, or not its own. */
 const NOT_WRITTEN_OVER = z.object({
-  errcode: z.int().refine((code) => [8, 11, 26].includes(code % 256)),
+  errcode: counted("SQLite's number for what's wrong", z.int()).refine((code) =>
+    [8, 11, 26].includes(code % 256),
+  ),
 });
 
 export type PutOver<Found> =
@@ -24,43 +27,51 @@ export interface Over<Found> {
   readonly busyAfter: Wait;
 }
 
-export const putOver = async <Found>(
+/** A look, made once, on the first page; where it finds something, or it's been given up on, it throws, which stops the writing. */
+const lookedOnce = <Found>(look: Over<Found>["look"], hasLock: () => void) => {
+  const stop = new AbortController();
+  const looked = new Map<"found", Found | null>();
+  return {
+    stop,
+    looked,
+    onPage: () => {
+      stop.signal.throwIfAborted();
+      if (looked.has("found")) return;
+      hasLock();
+      const found = look();
+      looked.set("found", found);
+      if (found !== null) stop.abort();
+      stop.signal.throwIfAborted();
+    },
+  };
+};
+
+export const putOver = <Found>(
   made: FolderPath,
   record: FolderPath,
   { look, busyAfter }: Over<Found>,
 ): Promise<PutOver<Found>> => {
-  const stop = new AbortController();
-  const ended = Promise.withResolvers<PutOver<Found>>();
-  const looked: (Found | null)[] = [];
-  // It counts till `onPage` is first called, since the lock is had from there. One that's given up stops itself if it's ever let in.
+  const gaveUp = Promise.withResolvers<PutOver<Found>>();
+  // It counts till the first page, since the lock is had from there. One given up on stops itself if it's ever let in.
   const waiting = setTimeout(() => {
     stop.abort();
-    ended.resolve({ is: "busy" });
+    gaveUp.resolve({ is: "busy" });
   }, busyAfter);
-  const onPage = () => {
-    stop.signal.throwIfAborted();
+  const { stop, looked, onPage } = lookedOnce(look, () => {
     clearTimeout(waiting);
-    if (looked.length > 0) return;
-    const found = look();
-    looked.push(found);
-    if (found !== null) stop.abort();
-    stop.signal.throwIfAborted();
+  });
+  const written = async (): Promise<PutOver<Found>> => {
+    try {
+      await writtenOver(made, record, onPage);
+      return { is: "over" };
+    } catch (error) {
+      const found = looked.get("found") ?? null;
+      if (found !== null) return { is: "stopped", found };
+      if (looked.has("found") || !NOT_WRITTEN_OVER.safeParse(error).success) throw error;
+      return { is: "not-as-it-is" };
+    } finally {
+      clearTimeout(waiting);
+    }
   };
-  writtenOver(made, record, onPage).then(
-    () => {
-      ended.resolve({ is: "over" });
-    },
-    (error: Error) => {
-      const [found = null] = looked;
-      if (found !== null) ended.resolve({ is: "stopped", found });
-      else if (looked.length === 0 && NOT_WRITTEN_OVER.safeParse(error).success)
-        ended.resolve({ is: "not-as-it-is" });
-      else ended.reject(error);
-    },
-  );
-  try {
-    return await ended.promise;
-  } finally {
-    clearTimeout(waiting);
-  }
+  return Promise.race([written(), gaveUp.promise]);
 };
