@@ -1,6 +1,10 @@
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { JSONL_FS } from "dalbo-facts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
+
+/** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
+const isNotTheStores = (thrown: Error): boolean => thrown instanceof ConfigInvalid;
 
 /**
  * `facts` with `parity` opened over them (slice-002a2, Design 1), as `DevParityStore` over the
@@ -40,6 +44,6 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    return devParityStore({ sqlite, evolu, json }, holds);
+    return devParityStore({ sqlite, evolu, json }, { order: holds, isNotTheStores });
   },
 });

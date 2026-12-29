@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import { saidAs } from "#shared-test/saidAs.ts";
+import { COMBINING, saidAs } from "#shared-test/saidAs.ts";
 import {
   type DalboFacts,
   type FactId,
@@ -44,37 +44,40 @@ const pair = (
   const log: ("list" | "exclusive")[] = [];
   const now = { held: 0, most: 0 };
   let read: Promise<unknown> = Promise.resolve();
-  const store = devParityStore<DalboFacts>({
-    sqlite: {
-      ...saidAs("sqlite", heldOver(sqlite, rows.sqlite)),
-      list: (type) => {
-        log.push("list");
-        const listed = sqlite.list(type);
-        read = listed;
-        return listed;
+  const store = devParityStore<DalboFacts>(
+    {
+      sqlite: {
+        ...saidAs("sqlite", heldOver(sqlite, rows.sqlite)),
+        list: (type) => {
+          log.push("list");
+          const listed = sqlite.list(type);
+          read = listed;
+          return listed;
+        },
+        exclusive: async (body) => {
+          if (given.locked === true) throw LOCKED;
+          log.push("exclusive");
+          now.held += 1;
+          now.most = Math.max(now.most, now.held);
+          try {
+            return await body();
+          } finally {
+            now.held -= 1;
+          }
+        },
       },
-      exclusive: async (body) => {
-        if (given.locked === true) throw LOCKED;
-        log.push("exclusive");
-        now.held += 1;
-        now.most = Math.max(now.most, now.held);
-        try {
-          return await body();
-        } finally {
-          now.held -= 1;
-        }
+      evolu: {
+        ...saidAs("evolu", evolu),
+        list: async (type) => {
+          await Promise.all([read, given.gate]);
+          if (now.held === 0) await given.between?.();
+          return evolu.list(type);
+        },
       },
+      json: null,
     },
-    evolu: {
-      ...saidAs("evolu", evolu),
-      list: async (type) => {
-        await Promise.all([read, given.gate]);
-        if (now.held === 0) await given.between?.();
-        return evolu.list(type);
-      },
-    },
-    json: null,
-  });
+    COMBINING,
+  );
   return { store, sqlite, evolu, log, now };
 };
 

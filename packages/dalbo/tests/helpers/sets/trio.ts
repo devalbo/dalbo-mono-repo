@@ -1,5 +1,5 @@
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import { saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
+import { COMBINING, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
 import type { JsonStore } from "dalbo-store-json";
 import {
   type DalboFacts,
@@ -16,7 +16,7 @@ import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { type JsonStorage, type MemoryFileOps } from "dalbo-store-json/shared-test";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { memoryStore, type Row } from "dalbo-facts/shared-test";
+import { memoryStore, type MemoryStore, type Row } from "dalbo-facts/shared-test";
 
 /** `DevParityStore` over stores in memory, two or three of them (slice-003a3, Design 5 and chosen 1). */
 
@@ -69,6 +69,31 @@ const followedBy = (then: () => Promise<void>, after: TrioOptions["afterOthers"]
   after?.();
 };
 
+/** Evolu's store in memory, `atEvolu` run as it's asked to write. */
+const evoluAsked = (alone: MemoryStore<DalboFacts>, atEvolu: () => void) => ({
+  ...saidAs("evolu", alone),
+  write: (facts: Parameters<typeof alone.write>[0]) => asked(atEvolu, () => alone.write(facts)),
+  keep: (rows: Parameters<typeof alone.keep>[0]) => asked(atEvolu, () => alone.keep(rows)),
+});
+
+interface AtSqlite {
+  readonly atSqlite: () => void;
+  readonly afterOthers: TrioOptions["afterOthers"] | undefined;
+}
+/** SQLite's store in memory, `atSqlite` run as it's asked to write, and `afterOthers` once the others have. */
+const sqliteAsked = (
+  held: ReturnType<typeof sqliteInMemory>,
+  { atSqlite, afterOthers }: AtSqlite,
+): SqliteStore<DalboFacts> => ({
+  ...held,
+  stillItsList: () => Promise.resolve(),
+  writeHeld: (facts, then) =>
+    asked(atSqlite, () => held.writeHeld(facts, followedBy(then, afterOthers))),
+  keepHeld: (rows, then) =>
+    asked(atSqlite, () => held.keepHeld(rows, followedBy(then, afterOthers))),
+  exclusive: (body) => asked(atSqlite, () => held.exclusive(body)),
+});
+
 type Rows = Map<FactId, Row<DalboFacts>>;
 
 export const trioOf = async ({
@@ -81,40 +106,36 @@ export const trioOf = async ({
   const storage = jsonStorage();
   const sqliteRows: Rows = new Map();
   const evoluRows: Rows = new Map();
-  const held = sqliteInMemory(sqliteRows, AUTHOR, failingCommit);
-  const sqlite: SqliteStore<DalboFacts> = {
-    ...held,
-    stillItsList: () => Promise.resolve(),
-    writeHeld: (facts, then) =>
-      asked(atSqlite, () => held.writeHeld(facts, followedBy(then, afterOthers))),
-    keepHeld: (rows, then) =>
-      asked(atSqlite, () => held.keepHeld(rows, followedBy(then, afterOthers))),
-    exclusive: (body) => asked(atSqlite, () => held.exclusive(body)),
-  };
+  const sqlite = sqliteAsked(sqliteInMemory(sqliteRows, AUTHOR, failingCommit), {
+    atSqlite,
+    afterOthers,
+  });
   const alone = memoryStore(FACTS, evoluRows, AUTHOR, { ownRowsOnly: true });
-  const own = {
-    ...saidAs("evolu", alone),
-    write: (facts: Parameters<typeof alone.write>[0]) => asked(atEvolu, () => alone.write(facts)),
-    keep: (rows: Parameters<typeof alone.keep>[0]) => asked(atEvolu, () => alone.keep(rows)),
-  };
+  const own = evoluAsked(alone, atEvolu);
   const json = await storage.open(AUTHOR);
   const ops = storage.last();
   return {
-    parity: devParityStore({
-      sqlite: over.includes("sqlite") ? sqlite : null,
-      evolu: over.includes("evolu") ? own : null,
-      json: over.includes(JSONL_FS) ? json : null,
-    }),
+    parity: devParityStore(
+      {
+        sqlite: over.includes("sqlite") ? sqlite : null,
+        evolu: over.includes("evolu") ? own : null,
+        json: over.includes(JSONL_FS) ? json : null,
+      },
+      COMBINING,
+    ),
     sqlite: memoryStore(FACTS, sqliteRows, AUTHOR),
     evolu: alone,
     json: await storage.open(AUTHOR),
     storage,
     ops,
     openAs: async (author) =>
-      devParityStore({
-        sqlite: sqliteInMemory(sqliteRows, author),
-        evolu: saidAs("evolu", memoryStore(FACTS, evoluRows, author, { ownRowsOnly: true })),
-        json: await storage.open(author),
-      }),
+      devParityStore(
+        {
+          sqlite: sqliteInMemory(sqliteRows, author),
+          evolu: saidAs("evolu", memoryStore(FACTS, evoluRows, author, { ownRowsOnly: true })),
+          json: await storage.open(author),
+        },
+        COMBINING,
+      ),
   };
 };

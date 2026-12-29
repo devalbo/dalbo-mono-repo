@@ -2,7 +2,7 @@ import { type DalboFacts, FACTS, type FactId, type Written } from "dalbo-facts";
 import { memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import { saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
+import { COMBINING, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
 import { StoreParityError } from "dalbo-store-interface";
 import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
@@ -23,7 +23,7 @@ const pair = (during: (stores: ReturnType<typeof stored>) => Promise<Written | n
     return evolu.list(kind);
   };
   const parts: ParityParts<DalboFacts> = { sqlite, evolu: { ...evolu, list: once }, json: null };
-  return { ...inside, parity: devParityStore(parts) };
+  return { ...inside, parity: devParityStore(parts, COMBINING) };
 };
 const stored = () => {
   const [inSqlite, inEvolu] = [
@@ -109,7 +109,10 @@ describe("the combined store's gap", () => {
       await evolu.write([ONE]);
       return body();
     };
-    const parity = devParityStore({ sqlite: { ...sqlite, exclusive: late }, evolu, json: null });
+    const parity = devParityStore(
+      { sqlite: { ...sqlite, exclusive: late }, evolu, json: null },
+      COMBINING,
+    );
 
     // Act
     const read = await parity.readTogether(["sliceAdded"]);
@@ -123,7 +126,7 @@ describe("the combined store's gap", () => {
     // Arrange
     const { sqlite, evolu, locks } = stored();
     await sqlite.write([ONE]);
-    const parity = devParityStore({ sqlite, evolu, json: null });
+    const parity = devParityStore({ sqlite, evolu, json: null }, COMBINING);
 
     // Act
     const read = parity.readTogether(["sliceAdded"]);
@@ -139,11 +142,14 @@ describe("a write under way, in the combined store", () => {
   const waitedAt = async ({ sqlite, evolu, json }: ParityParts<DalboFacts>) => {
     const at = vi.fn<(lock: Waited) => Promise<void>>(() => Promise.resolve());
     const waits = (lock: Waited) => ({ writeUnderWayEnds: () => at(lock) });
-    const parity = devParityStore({
-      sqlite: sqlite === null ? null : { ...sqlite, ...waits("sqlite") },
-      evolu,
-      json: json === null ? null : { ...json, ...waits("folder") },
-    });
+    const parity = devParityStore(
+      {
+        sqlite: sqlite === null ? null : { ...sqlite, ...waits("sqlite") },
+        evolu,
+        json: json === null ? null : { ...json, ...waits("folder") },
+      },
+      COMBINING,
+    );
     await parity.writeUnderWayEnds();
     return at.mock.calls.flat();
   };
@@ -195,7 +201,7 @@ describe("what's been added, in the combined store", () => {
     // Arrange
     const { sqlite, evolu } = stored();
     await sqlite.write([ONE]);
-    const parity = devParityStore({ sqlite, evolu, json: null });
+    const parity = devParityStore({ sqlite, evolu, json: null }, COMBINING);
 
     // Act
     const added = parity.addedSince("sliceAdded", NONE);

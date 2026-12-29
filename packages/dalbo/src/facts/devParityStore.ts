@@ -11,7 +11,7 @@ import { gapsIn } from "#src/facts/parity/gaps.ts";
 import { type Looked, looksOver } from "#src/facts/parity/looks.ts";
 import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import { saysTogether } from "#src/facts/parity/says.ts";
-import { type ParityParts, writesOf } from "#src/facts/parity/writes.ts";
+import { type IsNotTheStores, type ParityParts, writesOf } from "#src/facts/parity/writes.ts";
 import type { SaysOfItself } from "dalbo-store-interface";
 
 /** One store's facts of a type, with its name. */
@@ -21,8 +21,6 @@ const listedIn = async <S extends FactSchemas<S>, T extends FactType<S>>(
   type: T,
 ) => ({ store, rows: await from.list(type) });
 
-const SQLITE_FIRST: readonly HeldStore[] = ["sqlite", "evolu", JSONL_FS];
-
 /** What they say of themselves together, in `order`. */
 const saysInOrder = <S extends FactSchemas<S>>(
   { sqlite, evolu, json }: ParityParts<S>,
@@ -31,6 +29,13 @@ const saysInOrder = <S extends FactSchemas<S>>(
   const each = { sqlite, evolu, [JSONL_FS]: json };
   return saysTogether(order.map((name) => each[name]).filter((store) => store !== null));
 };
+
+/** What the stores together are told, beside the stores. */
+export interface Combining {
+  /** How they're said: the config's order. */
+  readonly order: readonly HeldStore[];
+  readonly isNotTheStores: IsNotTheStores;
+}
 
 /**
  * The store contract kept by calling each store that keeps it (devalbo, 2026-12-07: "for now, we
@@ -47,15 +52,15 @@ const saysInOrder = <S extends FactSchemas<S>>(
  * the first one's facts when they agree. When they differ it looks once more under `exclusive`, since
  * another command's write may have landed between two stores' lists, and throws `StoreParityError`
  * naming each gap still there (`parity/looks.ts`; slice-033). It closes them in the reverse of opening.
- * They're said in `order`, the config's, or SQLite first.
+ * They're said in `order`.
  */
 export const devParityStore = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  order?: readonly HeldStore[],
+  { order, isNotTheStores }: Combining,
 ): FactStore<S> & Readings<S> & SaysOfItself => {
   const { sqlite, evolu, json } = parts;
-  const { write, keep, exclusive } = writesOf(parts);
-  const says = saysInOrder(parts, order ?? SQLITE_FIRST);
+  const { write, keep, exclusive } = writesOf(parts, isNotTheStores);
+  const says = saysInOrder(parts, order);
   const look = async <T extends FactType<S>>(type: T): Promise<Looked<S, T>> => {
     const lists = await Promise.all([
       ...(sqlite === null ? [] : [listedIn("sqlite", sqlite, type)]),

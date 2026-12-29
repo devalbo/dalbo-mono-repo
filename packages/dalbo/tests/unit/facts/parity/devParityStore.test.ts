@@ -8,7 +8,7 @@ import {
   DALBO_EVOLU,
 } from "dalbo-store-evolu";
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import { saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
+import { COMBINING, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
 import { evoluAlone, freshStores, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
 import { whyOf, FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
 import { idOf, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
@@ -31,12 +31,15 @@ const over = () => {
   const store = inMemory;
   const others = othersOf([store(other)]);
   return {
-    parity: devParityStore({
-      sqlite: sqliteInMemory(sqlite, AGENT_A),
-      // Evolu as its open gives it: the author's own database, and every other's read with it.
-      evolu: everyEvoluStore(store(own), others),
-      json: null,
-    }),
+    parity: devParityStore(
+      {
+        sqlite: sqliteInMemory(sqlite, AGENT_A),
+        // Evolu as its open gives it: the author's own database, and every other's read with it.
+        evolu: everyEvoluStore(store(own), others),
+        json: null,
+      },
+      COMBINING,
+    ),
     sqlite: store(sqlite),
     own: store(own),
     other: store(other),
@@ -90,7 +93,7 @@ describe("DevParityStore over stores in memory: a write refused, and one exclusi
 
     // Act, Assert
     await expect(
-      devParityStore({ sqlite, evolu: refusing, json: null }).write([sliceAddedFact()]),
+      devParityStore({ sqlite, evolu: refusing, json: null }, COMBINING).write([sliceAddedFact()]),
     ).rejects.toThrow("evolu didn't take them (disk full)");
     // Under the hold, Evolu's refusal undoes SQLite's write: nothing is written (V10).
     expect(rows.size).toBe(0);

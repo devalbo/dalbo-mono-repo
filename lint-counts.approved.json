@@ -1036,7 +1036,7 @@
       "rule": "eslint/prefer-destructuring",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 6
+      "most": 5
     },
     {
       "rule": "eslint/prefer-destructuring",
@@ -1078,7 +1078,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 240
+      "most": 238
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1198,7 +1198,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 69
+      "most": 67
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1324,7 +1324,7 @@
       "rule": "named-shapes/no-unnamed-return-shape",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 23
+      "most": 22
     },
     {
       "rule": "named-shapes/no-unnamed-return-shape",
@@ -1648,7 +1648,7 @@
       "rule": "unicorn/catch-error-name",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 13
+      "most": 9
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -1900,7 +1900,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 48
+      "most": 44
     },
     {
       "rule": "unwritable/no-throw",
