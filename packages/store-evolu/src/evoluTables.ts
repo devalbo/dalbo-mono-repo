@@ -8,6 +8,7 @@ import {
   agentSchema,
   type DalboFacts,
   FACTS,
+  type FactId,
   type FactSchema,
   type FactSchemas,
   type FactType,
@@ -20,6 +21,23 @@ import {
  * already. One table brand serves them all, since an id is unique across every fact type.
  */
 export const FACT_ROW_ID = id("Fact");
+export type RowId = ReturnType<typeof FACT_ROW_ID.orThrow>;
+
+/** How many ids one query names: a statement takes 32,766 words at most, SQLite's own limit. */
+const IDS_A_QUERY = 30_000;
+
+/** What `ask` gives of every one of `ids`, however many there are: asked in as many queries as that takes. */
+export const askedInParts = async <R>(
+  ids: readonly FactId[],
+  ask: (part: readonly RowId[]) => Promise<readonly R[]>,
+): Promise<readonly R[]> => {
+  const parts = Array.from({ length: Math.ceil(ids.length / IDS_A_QUERY) }, (_, at) => {
+    const part = ids.slice(at * IDS_A_QUERY, (at + 1) * IDS_A_QUERY);
+    return ask(part.map((one) => FACT_ROW_ID.orThrow(one)));
+  });
+  const lists = await Promise.all(parts);
+  return lists.flat();
+};
 
 /** A fact type's fields, by name. */
 type Fields = FactSchema["shape"];

@@ -1,7 +1,7 @@
 import { createQueryBuilder } from "@evolu/common";
 import { type Agent, factIdSchema, type FactSchemas, type Running } from "dalbo-facts";
 import type { GoneRow, Rewriting } from "dalbo-store-interface";
-import { type AnyTables, FACT_ROW_ID } from "#src/evoluTables.ts";
+import { type AnyTables, askedInParts } from "#src/evoluTables.ts";
 import { rewriterOver } from "#src/evoluWriter.ts";
 import { evoluAuthorsIn, type EvoluFolder } from "#src/node/files.ts";
 import { madeWhole } from "#src/node/madeWhole.ts";
@@ -27,16 +27,18 @@ const heldHere = async (
   const kinds = Map.groupBy(gone, ({ type }) => type);
   const held = await Promise.all(
     [...kinds].map(([type, rows]) => {
-      const ids = rows.map(({ id }) => FACT_ROW_ID.orThrow(id));
-      const query = createQueryBuilder(tables)((db) =>
-        db
-          .selectFrom(type)
-          .select("id")
-          .where("ownerId", "=", group.id)
-          .where("isDeleted", "is not", 1)
-          .where("id", "in", ids),
-      );
-      return evolu.loadQuery(query, { cache: false });
+      const asked = rows.map(({ id }) => id);
+      return askedInParts(asked, (part) => {
+        const query = createQueryBuilder(tables)((db) =>
+          db
+            .selectFrom(type)
+            .select("id")
+            .where("ownerId", "=", group.id)
+            .where("isDeleted", "is not", 1)
+            .where("id", "in", part),
+        );
+        return evolu.loadQuery(query, { cache: false });
+      });
     }),
   );
   const ids = new Set(held.flat().map(({ id }) => factIdSchema.parse(id)));
