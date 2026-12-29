@@ -27,6 +27,10 @@ const LEFT = `${JSON_ROOT}/store/${JSON_STORE_FILES.pagesToWrite}/`;
 
 const leftIn = ({ json }: Fake) => [...json.files.keys()].filter((path) => path.startsWith(LEFT));
 
+/** What each file left says is to be put on pages: every page, or some rows'. */
+const saysLeft = ({ json }: Fake) =>
+  [...json.files].flatMap(([path, text]) => (path.startsWith(LEFT) ? [text] : [])).toSorted();
+
 const hasPage = ({ json }: Fake) => [...json.files.keys()].some((path) => path === PAGE);
 /** `slices.md`, as it is. */
 const everySlice = ({ json }: Fake) =>
@@ -55,8 +59,8 @@ const trio = (): Fake => {
   });
 };
 
-/** The JSON store alone, at an older version, one row of it to be rewritten. */
-const older = (): Fake => {
+/** The JSON store alone, at an older version: a slice in it whose page was never written, then one row of an older dalbo's. */
+const older = async (): Promise<Fake> => {
   const config = configOf(JSONL_FS, FAKE_REPO);
   const stores = config.stores.map((entry) => ({ ...entry, version: VERSION_1.at(3) }));
   const fake = fakeContext({
@@ -68,6 +72,7 @@ const older = (): Fake => {
       [JSONL_FS]: "there",
     },
   });
+  await addedAndStopped(fake);
   const fields = rawRowOf("slikWritten", { replacesSlikId: null });
   const old = { type: "slikWritten", id: factIdSchema.parse("A".repeat(22)), author: ME, fields };
   for (const [path, text] of storeOf([old])) fake.json.files.set(path, text);
@@ -113,8 +118,7 @@ describe("facts copy's pages", () => {
 describe("facts migrate's pages", () => {
   it("are there at its end, what was left before it with them", async () => {
     // Arrange
-    const fake = older();
-    await addedAndStopped(fake);
+    const fake = await older();
 
     // Act
     const { code, printed } = await cli(fake, "facts", "migrate");
@@ -175,14 +179,17 @@ describe("facts migrate's pages, the store changed by another since it let go", 
     },
   ])("are left for the next write: $says", async ({ seen }) => {
     // Arrange
-    const fake = older();
-    await addedAndStopped(fake);
+    const fake = await older();
 
     // Act
     const { code } = await cli(thenSeen(fake, seen), "facts", "migrate");
 
     // Assert
-    expect([code, hasPage(fake), leftIn(fake).length]).toStrictEqual([0, false, 1]);
+    expect([code, hasPage(fake)]).toStrictEqual([0, false]);
+    expect(saysLeft(fake)).toStrictEqual([
+      `{"rows":"every"}\n`,
+      `{"rows":["${idOf(ADDED, ME)}"]}\n`,
+    ]);
   });
 });
 

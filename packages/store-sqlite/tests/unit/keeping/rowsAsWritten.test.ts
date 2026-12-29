@@ -48,7 +48,7 @@ const withEveryKind = async () => {
   const lists = await Promise.all(
     KIND_NAMES.map(async (type) => {
       const rows = await store.list(type);
-      return rows.map(({ id, author, ...fields }) => ({ type, id, author, fields }));
+      return rows.map(({ id, author, ...fields }) => ({ type, id, author, fields, at: null }));
     }),
   );
   return { file, listed: new Map(lists.flat().map((row) => [row.id, row])) };

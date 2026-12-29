@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { agentSchema, fileTextSchema } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
@@ -47,6 +48,16 @@ const becoming: Becoming = (rows) => {
 
 const REWRITTEN = holding(KEPT, OTHER, ...NEW);
 
+const LEFT = /\/store\/pages-to-write\/[^/]+$/u;
+/** The store's files, but what's left to be put on pages. */
+const logsIn = (files: MemoryFileOps["files"]) =>
+  new Map([...files].filter(([path]) => !LEFT.test(path)));
+/** What's left to be put on pages, each once. */
+const leftIn = (files: MemoryFileOps["files"]) => [
+  ...new Set([...files].filter(([path]) => LEFT.test(path)).map(([, text]) => text)),
+];
+const EVERY_PAGE = [fileTextSchema.parse('{"rows":"every"}\n')];
+
 describe("a store's old rows rewritten", () => {
   it("takes the old row out and puts the new ones in, each in its log, the rest as they were", async () => {
     // Arrange
@@ -55,7 +66,7 @@ describe("a store's old rows rewritten", () => {
     // Act, Assert
     const gone = [{ type: "sliceAdded", id: OLD.id }];
     await expect(migratedBy(memory, becoming)).resolves.toStrictEqual(gone);
-    expect(memory.files).toEqual(REWRITTEN);
+    expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
   });
 
   it("writes nothing when no row is old", async () => {
@@ -75,7 +86,7 @@ describe("a store's old rows rewritten", () => {
     await migratedBy(memory, becoming);
 
     // Assert
-    expect(memory.files).toEqual(REWRITTEN);
+    expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
   });
 
   it("is finished by the next, wherever it was stopped", async () => {
@@ -90,8 +101,32 @@ describe("a store's old rows rewritten", () => {
       await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
       const next = memoryFileOps(stopped.files);
       await migratedBy(next, becoming);
-      expect(next.files).toEqual(REWRITTEN);
+      expect(logsIn(next.files)).toStrictEqual(REWRITTEN);
     }
+  });
+});
+
+describe("every page, where a rewrite may have changed what's on it", () => {
+  it("is left to be written before any row is, wherever the rewrite was stopped", async () => {
+    // Arrange
+    const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
+    await migratedBy(whole, becoming);
+    const before = [...holding(OLD, KEPT, OTHER)];
+
+    // Act
+    const stops = [...whole.done.keys()].map(async (count) => {
+      const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
+      stopped.stopAfter(count);
+      await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
+      return stopped.files;
+    });
+    const files = await Promise.all(stops);
+
+    // Assert
+    const changed = files.filter((each) => !isDeepStrictEqual([...logsIn(each)], before));
+    expect(changed.length).toBeGreaterThan(0);
+    expect(changed.map((each) => leftIn(each))).toStrictEqual(changed.map(() => EVERY_PAGE));
+    expect(leftIn(whole.files)).toStrictEqual(EVERY_PAGE);
   });
 });
 

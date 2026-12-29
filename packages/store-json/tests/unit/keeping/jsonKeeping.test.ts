@@ -1,5 +1,5 @@
 import { agentSchema, fileTextSchema, jsonLogsAt } from "dalbo-facts";
-import { idOf, rowOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { goneRowSchema, pathFromRootSchema } from "dalbo-store-interface";
 import { journalOf, jsonFilesAt, lineOf, logOf, placedSchema } from "dalbo-store-json";
 import { describe, expect, it } from "vitest";
@@ -74,11 +74,12 @@ describe("the JSON store's rows as they were written", () => {
 
     // Assert
     const log = FILES.fromRoot(logOf(placedSchema.parse(ADDED)));
+    const { type: added, ...fields } = ADDED;
     expect(rows.map(({ type, at }) => ({ type, at }))).toStrictEqual([
-      { type: "sliceAdded", at: { log, line: 1 } },
+      { type: added, at: { log, line: 1 } },
       { type: "slikAsked", at: { log, line: 2 } },
     ]);
-    expect(rows[0]?.fields).toStrictEqual(rowOf("sliceAdded", ADDED));
+    expect(rows[0]?.fields).toStrictEqual(fields);
   });
 
   it("have those of a write that was stopped partway, which is finished first", async () => {

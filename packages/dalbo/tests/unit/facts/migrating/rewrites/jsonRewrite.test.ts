@@ -9,6 +9,7 @@ import {
   type Rewrite,
   fileTextSchema,
   agentSchema,
+  JSON_STORE_FILES,
 } from "dalbo-facts";
 import { jsonFilesAt, readingAll, lineOf, logOf, placedSchema } from "dalbo-store-json";
 import { migrationNameSchema, LineUnreadableError } from "dalbo-store-interface";
@@ -95,6 +96,10 @@ const wholeRun = async () => {
   return { files: new Map(memory.files), done: [...memory.done] };
 };
 
+/** The logs, and not what a run leaves to be put on pages, which has a name of its own each time. */
+const logsIn = ({ files }: Pick<MemoryFileOps, "files">) =>
+  new Map([...files].filter(([path]) => !path.includes(`/${JSON_STORE_FILES.pagesToWrite}/`)));
+
 describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   it("leaves every row this dalbo's, the old ones gone and the rewrite's written", async () => {
     // Arrange
@@ -178,7 +183,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
       await migrated(stopped).catch(() => null);
       const next = memoryFileOps(new Map(stopped.files));
       await migrated(next);
-      expect(next.files, `stopped after ${String(count)}`).toEqual(whole.files);
+      expect(logsIn(next), `stopped after ${String(count)}`).toStrictEqual(logsIn(whole));
     }
   });
 });

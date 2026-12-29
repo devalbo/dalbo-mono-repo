@@ -29,7 +29,7 @@ describe("a yes or no that's empty", () => {
 
     // Assert
     expect(rows).toStrictEqual([
-      { type, id, author: agentSchema.parse("cl-vk7"), fields: { sure: null } },
+      { type, id, author: agentSchema.parse("cl-vk7"), fields: { sure: null }, at: null },
     ]);
   });
 });

@@ -1988,7 +1988,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1412
+      "most": 1411
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -2024,7 +2024,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 81
+      "most": 78
     },
     {
       "rule": "vitest/prefer-strict-equal",

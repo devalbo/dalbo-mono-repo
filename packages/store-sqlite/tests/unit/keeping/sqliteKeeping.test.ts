@@ -83,7 +83,7 @@ describe("a folder's store, written, copied and written again", () => {
     const kinds = new Map([[SLICE_ADDED, FACTS.sliceAdded]]);
     const { type, ...fields } = fact;
     const rows = await keptIn(copy).rowsAsWritten(kinds);
-    expect(rows).toStrictEqual([{ type, id, author: BUILDER, fields }]);
+    expect(rows).toStrictEqual([{ type, id, author: BUILDER, fields, at: null }]);
   });
 
   it("takes out the rows that are gone and keeps those given, whoever wrote them", async () => {
