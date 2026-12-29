@@ -24,6 +24,10 @@ const metaSchema = z.object({ scenarioTimes: scenarioSaidSchema });
 export const timesPathSchema = defaultBranded("ScenarioTimesPath", z.string().min(1)).schema();
 export type TimesPath = Inferred<typeof timesPathSchema>;
 
+/** What this looks at of a test, and how it ended. */
+interface TestRan extends Pick<TestCase, "meta"> {
+  readonly result: () => Readonly<Pick<ReturnType<TestCase["result"]>, "state">>;
+}
 /** What this looks at of a test file, and of each test in it. */
 export interface FeatureRan extends Pick<TestModule, "moduleId"> {
   readonly diagnostic: () => Pick<
@@ -31,7 +35,7 @@ export interface FeatureRan extends Pick<TestModule, "moduleId"> {
     "collectDuration" | "setupDuration"
   >;
   readonly project: Pick<TestModule["project"], "name">;
-  readonly children: { readonly allTests: () => Iterable<Pick<TestCase, "meta">> };
+  readonly children: { readonly allTests: () => Iterable<TestRan> };
 }
 
 /** One scenario's times, and what it says beside them, for the run's totals. */
@@ -53,6 +57,8 @@ const timedIn = (
     const { data } = metaSchema.safeParse(test.meta());
     const scenario = known[at];
     if (data === undefined || scenario === undefined) return [];
+    // One that skipped itself partway, as on a store it isn't for, was run in part alone (cl-vk7/910).
+    if (test.result().state === "skipped") return [];
     const { stretches, commands, steps } = data.scenarioTimes;
     return [{ scenario: { ...where, scenario, ...stretches }, commands, steps }];
   });

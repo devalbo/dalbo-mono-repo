@@ -1,4 +1,5 @@
 import type { Inferred } from "dalbo-brands";
+import type { TestContext } from "vitest";
 import { z } from "zod";
 import { partMsSchema, scenarioTimedSchema } from "./scenarioTimes.contract.ts";
 import { type Between, type CommandSaid, type Started, stretchOf } from "./stretchOf.ts";
@@ -165,4 +166,19 @@ export const scenarioWatched = (now: () => Moment): ScenarioWatched => {
       };
     },
   };
+};
+
+/** What a test's context gives, as far as this looks. */
+interface OfATest {
+  readonly task: { readonly meta: Readonly<TestContext["task"]["meta"]> };
+}
+/** Hooks loaded twice each watch for themselves, and one alone hears the steps: refused, or the last to tell would be believed. */
+const notToldYetSchema = z.undefined({
+  error: "a scenario's times were told twice: are its hooks loaded twice?",
+});
+
+/** Where a scenario's time went, put with its test as it ends: Vitest brings it to the reporter. */
+export const timesTold = ({ task }: OfATest, scenarioTimes: ScenarioSaid): void => {
+  notToldYetSchema.parse(Reflect.get(task.meta, "scenarioTimes"));
+  Reflect.set(task.meta, "scenarioTimes", scenarioTimes);
 };

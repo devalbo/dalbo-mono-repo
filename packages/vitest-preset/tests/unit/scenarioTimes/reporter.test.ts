@@ -30,8 +30,16 @@ const parseTwo: ParseScenarios = () => ({
   },
 });
 
+type Reporter = ReturnType<typeof scenarioTimesReporter>;
 const { commit: AT } = landing();
 const OTHER = atCommitSchema.parse("a".repeat(40));
+/** The features there are, each asked for whole. */
+const ALL = [{}, {}];
+/** Vitest, asked for all of them. */
+const askedWhole = (): Parameters<Reporter["onInit"]>[0] => ({
+  config: { maxWorkers: 9, project: [] },
+  globTestSpecifications: () => Promise.resolve(ALL),
+});
 /** A run in a repo with one feature in it, at one commit from its beginning to its end but where it's said. */
 const runOfOne = (...commits: readonly Awaited<ReturnType<TimesRun["commitNow"]>>[]) => {
   const root = timesPathSchema.parse(tempFolder("dalbo-times-"));
@@ -45,10 +53,12 @@ const runOfOne = (...commits: readonly Awaited<ReturnType<TimesRun["commitNow"]>
     .fn<TimesRun["loadNow"]>(() => loadSchema.parse(7))
     .mockReturnValueOnce(loadSchema.parse(3.5));
   const reporter = scenarioTimesReporter({ root, file, parse: parseTwo, commitNow, loadNow, say });
-  reporter.onInit({ config: { maxWorkers: 9 } });
-  return { root, file, say, ...reporter };
+  reporter.onInit(askedWhole());
+  const begins = () => reporter.onTestRunStart(ALL);
+  const ends = (features: Parameters<Reporter["onTestRunEnd"]>[0]) =>
+    reporter.onTestRunEnd(features, [], "passed");
+  return { root, file, say, begins, ends, ...reporter };
 };
-type Reporter = ReturnType<typeof scenarioTimesReporter>;
 type Feature = Parameters<Reporter["onTestRunEnd"]>[0] extends Iterable<infer One> ? One : never;
 
 /** One that ran, with one step and one command in it and no time. */
@@ -66,10 +76,13 @@ const SKIPPED = { meta: {} };
 const featureRan = (
   root: ReturnType<typeof timesPathSchema.parse>,
   tests: readonly (typeof TIMED)[],
+  state: "passed" | "skipped",
 ): Feature => ({
   moduleId: join(root, "features", "a.feature"),
   project: { name: "scenarios-on-sqlite-store" },
-  children: { allTests: () => tests.map(({ meta }) => ({ meta: () => meta })) },
+  children: {
+    allTests: () => tests.map(({ meta }) => ({ meta: () => meta, result: () => ({ state }) })),
+  },
   diagnostic: () => ({ collectDuration: 30.4, setupDuration: 400.2 }),
 });
 const timesIn = (file: Parameters<typeof readFileSync>[0]) =>
@@ -78,11 +91,14 @@ const timesIn = (file: Parameters<typeof readFileSync>[0]) =>
 describe("a run of the scenarios, its times written as it ends", () => {
   it("has each scenario that ran, by its feature, its set and its own place among them all", async () => {
     // Arrange
-    const { root, file, onTestRunStart, onTestRunEnd } = runOfOne();
-    await onTestRunStart();
+    const { root, file, begins, ends } = runOfOne();
+    await begins();
 
     // Act
-    await onTestRunEnd([featureRan(root, [SKIPPED, TIMED]), featureRan(root, [SKIPPED, SKIPPED])]);
+    await ends([
+      featureRan(root, [SKIPPED, TIMED], "passed"),
+      featureRan(root, [SKIPPED, SKIPPED], "passed"),
+    ]);
 
     // Assert
     const { scenarios, loading, commit } = timesIn(file);
@@ -96,11 +112,11 @@ describe("a run of the scenarios, its times written as it ends", () => {
 
   it("has each command and each step over them all", async () => {
     // Arrange
-    const { root, file, onTestRunStart, onTestRunEnd } = runOfOne();
-    await onTestRunStart();
+    const { root, file, begins, ends } = runOfOne();
+    await begins();
 
     // Act
-    await onTestRunEnd([featureRan(root, [TIMED, TIMED])]);
+    await ends([featureRan(root, [TIMED, TIMED], "passed")]);
 
     // Assert
     const { commands, steps } = timesIn(file);
@@ -110,25 +126,39 @@ describe("a run of the scenarios, its times written as it ends", () => {
 
   it("leaves out a test that the feature has no scenario for", async () => {
     // Arrange
-    const { root, file, onTestRunStart, onTestRunEnd } = runOfOne();
-    await onTestRunStart();
+    const { root, file, begins, ends } = runOfOne();
+    await begins();
 
     // Act
-    await onTestRunEnd([featureRan(root, [SKIPPED, SKIPPED, TIMED])]);
+    await ends([featureRan(root, [SKIPPED, SKIPPED, TIMED], "passed")]);
 
     // Assert
     expect(timesIn(file)).toMatchObject({ scenarios: [], loading: 0 });
   });
 });
 
+describe("a scenario that skipped itself partway", () => {
+  it("has no times kept, since only a part of it was run", async () => {
+    // Arrange
+    const { root, file, begins, ends } = runOfOne();
+    await begins();
+
+    // Act
+    await ends([featureRan(root, [TIMED, TIMED], "skipped")]);
+
+    // Assert
+    expect(timesIn(file)).toMatchObject({ scenarios: [], commands: [], steps: [] });
+  });
+});
+
 describe("how busy the computer was, kept with the times", () => {
   it("has the load as it began and as it ended, and its workers", async () => {
     // Arrange
-    const { file, onTestRunStart, onTestRunEnd } = runOfOne();
-    await onTestRunStart();
+    const { file, begins, ends } = runOfOne();
+    await begins();
 
     // Act
-    await onTestRunEnd([]);
+    await ends([]);
 
     // Assert
     const { ranWith } = timesIn(file);
@@ -139,12 +169,12 @@ describe("how busy the computer was, kept with the times", () => {
 describe("a run whose times are nobody's to keep", () => {
   it("puts the last run's away as it begins, so two are never mixed", async () => {
     // Arrange
-    const { file, onTestRunStart, onTestRunEnd } = runOfOne();
-    await onTestRunStart();
-    await onTestRunEnd([]);
+    const { file, begins, ends } = runOfOne();
+    await begins();
+    await ends([]);
 
     // Act
-    await onTestRunStart();
+    await begins();
 
     // Assert
     expect(existsSync(file)).toBe(false);
@@ -157,11 +187,11 @@ describe("a run whose times are nobody's to keep", () => {
     ["another commit was there by its end", [AT, OTHER]],
   ])("writes none, and says so, where %s", async (_what, commits) => {
     // Arrange
-    const { file, say, onTestRunStart, onTestRunEnd } = runOfOne(...commits);
-    await onTestRunStart();
+    const { file, say, begins, ends } = runOfOne(...commits);
+    await begins();
 
     // Act
-    await onTestRunEnd([]);
+    await ends([]);
 
     // Assert
     expect(existsSync(file)).toBe(false);
@@ -174,13 +204,13 @@ describe("a run whose times are nobody's to keep", () => {
 describe("a second run, as where Vitest watches", () => {
   it("goes by the commit it began at itself, not the first one's", async () => {
     // Arrange
-    const { file, onTestRunStart, onTestRunEnd } = runOfOne(OTHER, OTHER);
-    await onTestRunStart();
-    await onTestRunEnd([]);
-    await onTestRunStart();
+    const { file, begins, ends } = runOfOne(OTHER, OTHER);
+    await begins();
+    await ends([]);
+    await begins();
 
     // Act
-    await onTestRunEnd([]);
+    await ends([]);
 
     // Assert
     expect(timesIn(file).commit).toBe(AT);

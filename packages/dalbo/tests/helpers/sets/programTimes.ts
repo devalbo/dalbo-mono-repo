@@ -1,6 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { type FilePath, filePathSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, type fileTextSchema } from "dalbo-facts";
 import {
   commandNamedSchema,
   partMsSchema,
@@ -10,6 +10,7 @@ import {
   tempFolder,
   testRunOf,
 } from "dalbo-vitest-preset";
+import type { z } from "zod";
 import type { ToolArg } from "#src/adapters/ports.ts";
 import { CATALOG } from "#src/catalog/catalog.ts";
 import {
@@ -53,14 +54,25 @@ export const scenarioBegins = (): ScenarioWatched | null => {
 export const timesAsked = (): Readonly<NodeJS.ProcessEnv> =>
   Object.fromEntries(now.map(({ file }) => [TIMES_FILE_NAMED_BY, file]));
 
-/** The line a program wrote, by its process: none where it was killed, or isn't dalbo's. */
-const lineOf = (file: FilePath, pid: Program["pid"]): CommandTimes | undefined => {
-  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
-  return text
-    .split("\n")
-    .filter((line) => line !== "")
-    .map((line) => commandTimesSchema.parse(JSON.parse(line)))
-    .findLast((line) => line.pid === pid);
+/** A line of times, read: none where it's half of one, as a full disk leaves it. */
+const timesIn = (line: z.input<typeof fileTextSchema>): readonly CommandTimes[] => {
+  try {
+    return [commandTimesSchema.parse(JSON.parse(line))];
+  } catch {
+    return [];
+  }
+};
+/**
+ * The line a program wrote, by its process: none where it was killed, isn't dalbo's, or wrote none that can be read. **Never thrown:** it's asked as the
+ * program closes, before the step that waits for that hears it, so a throw would hang the step (cl-vk7/910#2).
+ */
+export const lineOf = (file: FilePath, pid: Program["pid"]): CommandTimes | undefined => {
+  try {
+    const lines = readFileSync(file, "utf8").split("\n");
+    return lines.flatMap((line) => timesIn(line)).findLast((line) => line.pid === pid);
+  } catch {
+    return undefined;
+  }
 };
 
 /** What the program said of its time, from its start till it was gone. */
