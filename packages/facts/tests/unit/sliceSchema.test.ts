@@ -10,9 +10,14 @@ import {
   repoSchema,
   SLICE_MOVES,
   SLICE_STATES,
-  sliceIdSchema,
 } from "#src/sliceSchema.ts";
-import { blobSchema, branchNameSchema, commitSchema, sliceNameSchema } from "#src/kinds/brands.ts";
+import {
+  blobSchema,
+  branchNameSchema,
+  commitSchema,
+  sliceIdSchema,
+  sliceNameSchema,
+} from "#src/kinds/brands.ts";
 
 describe("slice id shapes", () => {
   it("accepts levels alternating a letter and a number, a letter first, and nothing else", () => {

@@ -8,7 +8,7 @@ import {
   jsonFilesAt,
   jsonRootSchema,
 } from "dalbo-store-json";
-import { migrationSchema } from "#src/facts/layout/config.ts";
+import { migrationSchema } from "dalbo-store-interface";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { renderPages } from "#src/pages/render.ts";

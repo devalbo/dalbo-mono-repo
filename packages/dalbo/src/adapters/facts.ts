@@ -25,16 +25,15 @@ import {
 } from "dalbo-facts";
 import {
   DALBO_SQLITE,
-  openSqliteStore,
-  sqliteFileSchema,
+  knownMigrations,
   nodeLock,
   nodePagesLock,
+  sqliteKeeping,
 } from "dalbo-store-sqlite";
-import { holdingLock } from "#src/facts/layout/lock.ts";
+import { holdingLockBy } from "#src/facts/layout/lock.ts";
 import { configOf, lookAt } from "#src/facts/layout/look.ts";
 import { importingInto, makeJson, writeConfig } from "#src/facts/layout/make.ts";
 import { backupsOf } from "#src/facts/layout/backup.ts";
-import { knownMigrations } from "#src/facts/layout/migrations.ts";
 import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import {
   jsonFilesAt,
@@ -54,9 +53,12 @@ import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import type { Facts, JsonChoice } from "./ports.ts";
 
+/** What a person, or a computer, stops a program with. */
+export type StopSignal = "SIGINT" | "SIGTERM";
+
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
 export interface Stopper {
-  readonly once: (signal: "SIGINT" | "SIGTERM", listener: () => void) => void;
+  readonly once: (signal: StopSignal, listener: () => void) => void;
 }
 
 /** Resolves on the first of SIGINT or SIGTERM. */
@@ -71,13 +73,7 @@ const openSqliteOver =
   (lockWait: LockWait, timing: LockTiming): Facts["openSqlite"] =>
   (judged, author) =>
     namedOnce(timing, () =>
-      openSqliteStore(
-        DALBO_SQLITE,
-        sqliteFileSchema.parse(join(judged.folder, STORE_FILES.sqlite)),
-        author,
-        lockWait,
-        timing,
-      ),
+      sqliteKeeping(DALBO_SQLITE, { lockWait, timing })(judged.folder).opened(author),
     );
 
 /**
@@ -117,7 +113,7 @@ const holdingOver =
   (lockWait: LockWait, timing: LockTiming): Facts["holdingLock"] =>
   async (folder, body) => {
     await mkdir(folder, { recursive: true });
-    return holdingLock(folder, body, lockWait, timing);
+    return holdingLockBy(nodeLock)(folder, body, lockWait, timing);
   };
 
 /**
@@ -183,12 +179,13 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const given: FactsTimed = { ...asGiven, said: saidOnce(asGiven.said) };
   const { stopper, lockWait } = given;
   const timing = timingOf(given);
+  const sqliteIn = sqliteKeeping(DALBO_SQLITE, { lockWait, timing });
   return {
-    ...takersOver(given, timing),
+    ...takersOver({ running: given.running, sqliteIn }, timing),
     known: knownMigrations(DALBO_SQLITE.migrations),
     configOf,
     configAt: configOver(nodeConfigFiles, given.said),
-    look: (folder) => lookAt(folder, lockWait, timing),
+    look: (folder) => lookAt(folder, sqliteIn),
     holdingLock: holdingOver(lockWait, timing),
     makeJson,
     importing: importingInto,

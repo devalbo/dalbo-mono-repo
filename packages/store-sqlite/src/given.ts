@@ -1,5 +1,6 @@
 import type { SqliteConnection } from "./sqliteFile.ts";
 import type { LockTiming, LockWait, LockWaitMs, FactSchemas, Agent } from "dalbo-facts";
+import type { ListRead } from "#src/keeping/listRead.ts";
 import type { OpenableSqlite } from "./openableSqlite.ts";
 import type { SqliteFile, SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 
@@ -9,6 +10,12 @@ import type { SqliteFile, SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 export interface SqliteOpening {
   readonly waitMs: LockWaitMs;
   readonly readOnly: boolean;
+}
+
+/** What a store's file is waited for with: for how long, and what times it. */
+export interface SqliteWaiting {
+  readonly lockWait: LockWait;
+  readonly timing: LockTiming;
 }
 
 /** `openedSqlite`, in `sqliteFile.ts`, the only file in `src/` that makes a `DatabaseSync`; closed by `using`. */
@@ -37,6 +44,13 @@ export type HoldingSqliteTimed = <R>(
   body: () => R,
   timing: LockTiming,
 ) => R;
+
+/** A store's own list of migrations, read changing nothing in its folder. */
+export type ReadMigrationsTimed = (
+  file: SqliteFile,
+  lockWait: LockWait,
+  timing: LockTiming,
+) => Promise<ListRead>;
 
 /** SQLite's own error, from under drizzle's; any other as it is. All the store throws or rejects with goes through it (slice-031b). */
 export type SqliteReason = (thrown: unknown) => unknown;

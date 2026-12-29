@@ -20,7 +20,7 @@ import {
   type JsonWritten,
   JournalLeftError,
 } from "dalbo-store-json";
-import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
+import { isForEveryCommand, type WriteHoldingStore } from "dalbo-store-interface";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /**
@@ -35,7 +35,7 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
  */
 export interface ParityParts<S extends FactSchemas<S>> {
   /** SQLite, which holds its write open while the others write (`writeHeld`). */
-  readonly sqlite: SqliteStore<S> | null;
+  readonly sqlite: WriteHoldingStore<S> | null;
   readonly evolu: (FactStore<S> & Look<S> & AskedById<S>) | null;
   /** The JSON store, whose lock every write takes first (slice-003a3, chosen 1). */
   readonly json: JsonStore<S> | null;
@@ -61,23 +61,23 @@ const jsonRefusal = (thrown: unknown): unknown =>
 /**
  * What was thrown under SQLite's hold, as the stores say it: a word off the repo's list as it is,
  * the writer's to put right, before any store was asked (slice-003a2a, V3); another store's refusal
- * as it is (SQLite's write undone); SQLite's COMMIT failing after the others stored, held by them,
- * so copying completes it; anything else SQLite's, nothing held (slice-003a1, implementation,
- * chosen 3).
+ * as it is (SQLite's write undone); anything else SQLite's, held by those that had stored: at its
+ * COMMIT, or at a step before it, the others have it, so copying completes it (slice-003a1,
+ * implementation, chosen 3; slice-033d2).
  */
 const heldError = (thrown: unknown, storedIn: readonly HeldStore[]): unknown => {
   if (saidAsItIs(thrown)) return thrown;
-  if (thrown instanceof CommitFailed) {
-    return new StoreWriteError("sqlite", thrown.cause, storedIn);
-  }
-  return thrown instanceof StoreWriteError ? thrown : new StoreWriteError("sqlite", thrown);
+  if (thrown instanceof CommitFailed) return new StoreWriteError("sqlite", thrown.cause, storedIn);
+  return thrown instanceof StoreWriteError
+    ? thrown
+    : new StoreWriteError("sqlite", thrown, storedIn);
 };
 
 /** A write or a keep, as each store takes it. */
 interface Taking<S extends FactSchemas<S>> {
   /** What's given, to count what was held already. */
   readonly given: readonly unknown[];
-  readonly sqlite: (store: SqliteStore<S>, then: () => Promise<void>) => Promise<Written>;
+  readonly sqlite: (store: WriteHoldingStore<S>, then: () => Promise<void>) => Promise<Written>;
   readonly json: (store: JsonStore<S>, hold: LockHold) => Promise<JsonWritten>;
   readonly evolu: (store: FactStore<S>) => Promise<Written>;
 }

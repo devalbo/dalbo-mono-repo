@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { z } from "zod";
 
 /**
  * Calls one function of `node:fs` that changes a file, in the folder it's given, which has a file `a`:
@@ -11,7 +12,7 @@ const a = join(folder, "a");
 const made = join(folder, "new");
 
 /** What each is called with, by its name without `Sync`: one a package's `src/` takes that isn't here fails, so it's added. */
-const GIVEN: Readonly<Record<string, readonly unknown[]>> = {
+const GIVEN = {
   appendFile: [a, "x"],
   chmod: [a, 0o600],
   copyFile: [a, made],
@@ -28,15 +29,15 @@ const GIVEN: Readonly<Record<string, readonly unknown[]>> = {
   utimes: [a, 1, 1],
   writeFile: [a, "x"],
 };
-/** Part of what Node gave, whose type only the name says. */
-const partOf = (whole: unknown, part: string): unknown =>
-  typeof whole === "object" && whole !== null ? Reflect.get(whole, part) : undefined;
+const callSchema = z.instanceof(Function);
+/** What `open` gives, which is closed after; a number, from `openSync`, goes with the process. */
+const closedAfterSchema = z.looseObject({ close: callSchema });
+const closable = z.custom<AsyncDisposable>((gave) => closedAfterSchema.safeParse(gave).success);
 
-const given = GIVEN[name.replace(/Sync$/u, "")];
-const fs: unknown = await import(from);
-const call: unknown = partOf(fs, name);
-if (given === undefined || typeof call !== "function")
+const given = new Map(Object.entries(GIVEN)).get(name.replace(/Sync$/u, ""));
+const module = z.looseObject({}).parse(await import(from));
+const call = callSchema.safeParse(module[name]);
+if (given === undefined || !call.success)
   throw new Error(`fsCalls.ts doesn't say how ${from} ${name} is called`);
-const gave: unknown = await Reflect.apply(call, undefined, given);
-const close: unknown = partOf(gave, "close");
-if (typeof close === "function") await Reflect.apply(close, gave, []);
+const gave = closable.safeParse(await Reflect.apply(call.data, undefined, given));
+if (gave.success) await gave.data[Symbol.asyncDispose]();

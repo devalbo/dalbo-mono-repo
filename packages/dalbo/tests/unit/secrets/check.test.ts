@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { filePathSchema, fileTextSchema, agentSchema, type HeldStore } from "dalbo-facts";
 import { checkOf, exitOf, type Given } from "#src/secrets/check.ts";
 import { exportedOf, textsOf, zipWith } from "#tests/helpers/exportZips.ts";
-import { ANY_FACT } from "#src/commands/factsCopy.ts";
+import { ANY_FACT } from "#src/commands/copying/held.ts";
 import { rawRowOf, joined, wsAt } from "dalbo-facts/shared-test";
 
 /**

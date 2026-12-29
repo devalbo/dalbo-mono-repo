@@ -1,4 +1,11 @@
-import { type Running, relayAddressSchema, type Agent, agentSchema, realClock } from "dalbo-facts";
+import {
+  type Running,
+  relayAddressSchema,
+  type Agent,
+  agentSchema,
+  filePathSchema,
+  realClock,
+} from "dalbo-facts";
 import { chmod, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { freshFolder } from "#tests/helpers/evoluFolder.ts";
@@ -125,7 +132,9 @@ describe("what's made, given its name", () => {
     // Arrange
     const { folder } = given();
     await mkdir(folder);
-    const [mine, theirs] = [join(folder, "mine"), join(folder, "theirs")];
+    const at = (name: "mine" | "theirs" | "none" | "new") =>
+      filePathSchema.parse(join(folder, name));
+    const [mine, theirs] = [at("mine"), at("theirs")];
     await writeFile(mine, "mine");
     await writeFile(theirs, "theirs");
 
@@ -136,7 +145,7 @@ describe("what's made, given its name", () => {
     expect(await readFile(theirs, "utf8")).toBe("theirs");
 
     // Act, Assert
-    await expect(linkedAs(join(folder, "none"), join(folder, "new"))).rejects.toThrow(/ENOENT/u);
+    await expect(linkedAs(at("none"), at("new"))).rejects.toThrow(/ENOENT/u);
   });
 });
 

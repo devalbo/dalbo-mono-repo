@@ -6,12 +6,12 @@ import {
   commitSchema,
   docLocationSchema,
   labelledAtEntrySchema,
-  labelSchema,
   referenceFreeTextSchema,
   rowIdSchema,
   sliceIdSchema,
   timestampSchema,
 } from "./brands.ts";
+import { labelSchema } from "#src/repoLists/listWords.ts";
 import { rowKindSchema, settledHowSchema } from "./lists.ts";
 import { setWhen } from "./rules.ts";
 
@@ -70,4 +70,4 @@ export const SAID_ABOUT_ROWS_KINDS = {
     referenceBlob: blobSchema.nullable(),
     referenceSaysWhat: referenceFreeTextSchema,
   }),
-} as const;
+};

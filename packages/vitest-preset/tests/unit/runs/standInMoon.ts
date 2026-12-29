@@ -21,6 +21,7 @@ const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "check.ts");
 const GIVEN = "given.jsonl";
 const REAL = "real.pid";
 const TOLD = "real.told";
+const ENDED = "real.ended";
 const BEGUN = "begun.txt";
 export const REPORT = join(".moon", "cache", "runReport.json");
 export const KEPT = join(".check", "numbers");
@@ -52,6 +53,7 @@ if (does === "passes" || does === "stopped-after") report("passed");
 if (does === "fails") { report("failed"); process.exit(3); }
 if (does === "shrugs") {
   process.on("SIGTERM", (signal) => { writeFileSync("${TOLD}", signal); report("passed"); process.exit(0); });
+  process.on("exit", () => writeFileSync("${ENDED}", "ended"));
   setTimeout(() => {}, 30_000);
   writeFileSync("${REAL}", String(process.pid));
 }
@@ -64,6 +66,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
     writeFileSync("${TOLD}", signal);
     setTimeout(() => process.exit(0), 300);
   });
+process.on("exit", () => writeFileSync("${ENDED}", "ended"));
 setTimeout(() => {}, 30_000);
 writeFileSync("${REAL}", String(process.pid));
 `;
@@ -119,6 +122,8 @@ interface Started {
   readonly told: () => FileText | null;
   /** The real moon's pid, once it has begun. */
   readonly real: () => Promise<Pid>;
+  /** Whether the real moon came to its end, by what it writes last: macOS still answers for a program by its pid when it has ended, till it's cleared away. */
+  readonly realEnded: () => boolean;
 }
 export const started = (plan: Plan, ...typed: Parameters<typeof join>): Started => {
   const folder = tempFolder("check-bin-");
@@ -153,6 +158,7 @@ export const started = (plan: Plan, ...typed: Parameters<typeof join>): Started 
     kept: (name) => textAt(join(folder, KEPT, name)),
     begun: () => textAt(join(folder, BEGUN)),
     told: () => textAt(join(folder, TOLD)),
+    realEnded: () => existsSync(join(folder, ENDED)),
     real: () =>
       vi.waitFor(
         () => pidSchema.parse(readFileSync(join(folder, REAL), "utf8")),

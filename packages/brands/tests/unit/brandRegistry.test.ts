@@ -121,3 +121,16 @@ describe("the app's registry", () => {
     expect(new Set(schemas).size).toBe(schemas.length);
   });
 });
+
+describe("a brand registry, a schema with no JSON Schema", () => {
+  it("defines a brand whose schema JSON Schema has no words for", () => {
+    // Arrange
+    const registry = new BrandRegistry();
+
+    // Act
+    const day = branded("Day", z.date(), registry).schema();
+
+    // Assert
+    expect(registry.schemaOf(brandNameOf("Day"))).toBe(day);
+  });
+});

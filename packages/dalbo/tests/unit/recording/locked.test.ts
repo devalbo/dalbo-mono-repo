@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
-import { StoreUnwritable, unwritablePathSchema } from "dalbo-store-sqlite";
+import { StoreUnwritableError, unwritablePathSchema } from "dalbo-store-interface";
+import { unwritableError } from "#src/commands/signed/lockedWords.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
 import { lockedBySomebody, waitOf } from "dalbo-facts/shared-test";
@@ -101,9 +102,22 @@ describe("how a throw is said", () => {
 describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
   const FILE = unwritablePathSchema.parse("/stores/a/dalbo-db.sqlite");
 
+  it("is told of as SQLite's own database, no author's", () => {
+    // Act
+    const { fault } = unwritableError(new StoreUnwritableError(FILE, "EROFS"));
+
+    // Assert
+    expect(fault).toStrictEqual({
+      stores: ["sqlite"],
+      problem: { is: "file", code: "EROFS" },
+      where: { is: "database", of: null, making: false },
+      writing: null,
+    });
+  });
+
   it.each(MET)("at the %s, is refused, exit 2, no stack", async (at) => {
     // Act
-    const ran = await cli(throwing(at, new StoreUnwritable(FILE, "EACCES")), "slices");
+    const ran = await cli(throwing(at, new StoreUnwritableError(FILE, "EACCES")), "slices");
 
     // Assert
     expect([ran.code, ran.printed.join("\n")]).toEqual([

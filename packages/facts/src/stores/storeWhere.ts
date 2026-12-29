@@ -34,7 +34,7 @@ export type RepoId = Inferred<typeof repoIdSchema>;
  * `dalbo-db-evolu/` or `dalbo-db-relay/`. Each path's brand takes its own name alone
  * (`SqliteFile`, `EvoluFolder`, `EvoluFile`, `RelayFolder`), so one can't be opened as another.
  */
-export const STORE_FILES = {
+const storeFileSchema = z.enum({
   sqlite: "dalbo-db.sqlite",
   evolu: "dalbo-db-evolu",
   relay: "dalbo-db-relay",
@@ -46,21 +46,22 @@ export const STORE_FILES = {
   importing: "dalbo-store-importing",
   /** The last right `config.json`, kept by dalbo (slice-043). */
   configBackup: "dalbo-config.backup.json",
-} as const;
-export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
+});
+export const STORE_FILES = storeFileSchema.enum;
+export type StoreFile = Inferred<typeof storeFileSchema>;
 
 /**
  * The JSON store's names under its root, not the store folder (slice-003a3, Design 1 and chosen
  * 7): the logs' folder, the journal and the pages not yet rewritten in it. Constant, as the store
  * folder's are; named as the design names them, the root being the system of record's folder.
  */
-export const JSON_STORE_FILES = {
+export const JSON_STORE_FILES = z.enum({
   store: "store",
   journal: "journal.jsonl",
   pagesStale: "pages-stale.jsonl",
   /** What each write left to be put on pages, a file each (slice-033c, Design 13a). */
   pagesToWrite: "pages-to-write",
-} as const;
+}).enum;
 
 /** A path as it's given, before a brand takes it. */
 type GivenPath = z.input<typeof filePathSchema>;
@@ -76,7 +77,7 @@ export const isNamed =
  * it's known by is one string (slice-022b; devalbo, 2026-12-16: "jsonl-fs should be declared in one
  * place as a constant").
  */
-export const JSONL_FS = "jsonl-fs" as const;
+export const JSONL_FS = z.literal("jsonl-fs").value;
 
 /**
  * How a store is made, the type of its entry in the config: the one list of them (devalbo,
@@ -84,8 +85,8 @@ export const JSONL_FS = "jsonl-fs" as const;
  * `parity` is over two or three others at once (`DevParityStore`, slice-003a3, Design 5); a command
  * opens it, or one alone (slice-002a2, Design 1).
  */
-export const STORE_TYPES = ["sqlite", "evolu", JSONL_FS, "parity"] as const;
-export const storeTypeSchema = z.enum(STORE_TYPES);
+export const storeTypeSchema = z.enum(["sqlite", "evolu", JSONL_FS, "parity"]);
+export const STORE_TYPES = storeTypeSchema.options;
 export type StoreType = Inferred<typeof storeTypeSchema>;
 
 /** A store that holds facts: any type but `parity`, which is over them. */

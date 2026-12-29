@@ -9,7 +9,7 @@ import {
 import type { LockWaitMs } from "#src/stores/lockWait.ts";
 import { StoreLocked } from "#src/stores/storeLocked.ts";
 import type { StoreFolder } from "#src/stores/storeWhere.ts";
-import { type LockTold, takenLocks } from "./takenLocks.ts";
+import { type TakenLocks, takenLocks } from "./takenLocks.ts";
 
 /** Told, and nothing made of it. */
 const untold = (): void => {
@@ -58,10 +58,12 @@ export const NODE_TIMING: LockTiming = { clock: realClock, times: UNTOLD, naming
 /** `clock`, and nobody told. */
 export const timedBy = (clock: Clock): LockTiming => ({ clock, times: UNTOLD, naming: UNNAMED });
 
+interface ToldBy extends Pick<TakenLocks, "told"> {
+  readonly timing: LockTiming;
+}
+
 /** `clock`, and what was told, in order. */
-export const toldBy = (
-  clock: Clock,
-): { readonly timing: LockTiming; readonly told: readonly LockTold[] } => {
+export const toldBy = (clock: Clock): ToldBy => {
   const { times, told } = takenLocks();
   return { timing: { clock, times, naming: UNNAMED }, told };
 };

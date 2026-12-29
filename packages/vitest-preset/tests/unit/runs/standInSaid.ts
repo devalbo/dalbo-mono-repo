@@ -13,11 +13,3 @@ export const givenSchema = z.object({
 export const pidSchema = defaultBranded("StandInPid", z.coerce.number().int().positive()).schema();
 export type Pid = Inferred<typeof pidSchema>;
 export type Given = Inferred<typeof givenSchema>;
-
-export const isThere = (pid: Pid): boolean => {
-  try {
-    return process.kill(pid, 0);
-  } catch {
-    return false;
-  }
-};

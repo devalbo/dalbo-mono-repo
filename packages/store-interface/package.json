@@ -1,0 +1,23 @@
+{
+  "name": "dalbo-store-interface",
+  "private": true,
+  "description": "What dalbo asks of a store that's looked after, naming none: is it there, its list of migrations, make it, copy it, its old rows, open it. A store's own package gives it, and dalbo's adapters alone put the two together.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*"
+  },
+  "coverageMinimum": 100
+}

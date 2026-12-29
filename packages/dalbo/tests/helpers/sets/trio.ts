@@ -1,3 +1,4 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import type { JsonStore } from "dalbo-store-json";
 import {
@@ -14,7 +15,7 @@ import type { SqliteStore } from "dalbo-store-sqlite";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { type JsonStorage, type MemoryFileOps } from "dalbo-store-json/shared-test";
-import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { heldOver, memoryStore, type MemoryStore, type Row } from "dalbo-facts/shared-test";
 
 /** `DevParityStore` over stores in memory, two or three of them (slice-003a3, Design 5 and chosen 1). */
@@ -39,6 +40,8 @@ export interface TrioOptions {
   readonly atEvolu?: () => void;
   /** Run as SQLite's write, or its `exclusive`, opens. */
   readonly atSqlite?: () => void;
+  /** Run in SQLite's write once the others have stored, before its COMMIT: throws to fail it there. */
+  readonly afterOthers?: () => void;
 }
 
 export interface Trio {
@@ -60,11 +63,18 @@ const asked = <R>(run: () => void, after: () => Promise<R>): Promise<R> =>
     return after();
   });
 
+/** `then`, and what's to come right after it. */
+const followedBy = (then: () => Promise<void>, after: TrioOptions["afterOthers"]) => async () => {
+  await then();
+  after?.();
+};
+
 export const trioOf = async ({
   over = ["sqlite", "evolu", JSONL_FS],
   failingCommit = () => false,
   atEvolu = () => {},
   atSqlite = () => {},
+  afterOthers,
 }: TrioOptions = {}): Promise<Trio> => {
   const storage = jsonStorage();
   const [sqliteRows, evoluRows] = [
@@ -74,8 +84,10 @@ export const trioOf = async ({
   const held = heldOver(memoryStore(FACTS, sqliteRows, AUTHOR), sqliteRows, failingCommit);
   const sqlite: SqliteStore<DalboFacts> = {
     ...held,
-    writeHeld: (facts, then) => asked(atSqlite, () => held.writeHeld(facts, then)),
-    keepHeld: (rows, then) => asked(atSqlite, () => held.keepHeld(rows, then)),
+    writeHeld: (facts, then) =>
+      asked(atSqlite, () => held.writeHeld(facts, followedBy(then, afterOthers))),
+    keepHeld: (rows, then) =>
+      asked(atSqlite, () => held.keepHeld(rows, followedBy(then, afterOthers))),
     exclusive: (body) => asked(atSqlite, () => held.exclusive(body)),
   };
   const alone = memoryStore(FACTS, evoluRows, AUTHOR, { ownRowsOnly: true });

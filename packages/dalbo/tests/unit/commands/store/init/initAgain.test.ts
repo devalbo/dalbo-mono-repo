@@ -1,12 +1,12 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import type { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { migrationSchema } from "#src/facts/layout/config.ts";
+import { migrationSchema } from "dalbo-store-interface";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import { type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { changed, configOf, rawConfigOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { changed, configOf, rawConfigOf, NOTHING, SET_UP } from "#tests/helpers/storeConfigs.ts";
 import {
   FOLDER,
   REPO,
@@ -171,6 +171,7 @@ const REFUSED: readonly (readonly [Parameters<typeof shownWords>[0], StoreSeen, 
       sqlite: {
         unreadable: sqliteWordsSchema.parse("file is not a database"),
         problem: { is: "sqlite", number: 26 },
+        beside: [],
       },
     },
     /STORE_UNREADABLE: .*dalbo-db.sqlite isn't a SQLite database: file is not a database/u,

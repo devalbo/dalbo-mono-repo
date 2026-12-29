@@ -35,6 +35,8 @@ export const machineSettingsSchema = z.strictObject({
      * such limit (devalbo, 2026-12-24: "even if i have 14 cores, i can give dalbo an upper limit anyway").
      */
     maxCoresAllowed: counted("cores, one or more", z.number().int().positive()).optional(),
+    /** The most any one suite may have, so a long one leaves some for the rest (slice-031h4). Left out, `PERCENT_PER_SUITE_UNSET`. */
+    maxWorkersPerSuite: workersSchema.optional(),
   }),
 });
 export type MachineSettings = Inferred<typeof machineSettingsSchema>;

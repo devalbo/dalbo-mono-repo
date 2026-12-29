@@ -106,3 +106,30 @@ describe("a sentence's slots, and a row", () => {
     expect(() => cells.say({ a: text.parse("x"), b: text.parse("-") })).toThrow("other data");
   });
 });
+
+describe("a sentence's words", () => {
+  it("a sentence whose words are given in another order than its slots", () => {
+    // Arrange
+    const line = sentence("{who} took {wait…}", { wait: ms, who: name });
+    const said = "poll took 12 ms";
+
+    // Act
+    const data = line.read(said);
+
+    // Assert
+    expect(data).toStrictEqual({ who: "poll", wait: 12 });
+    expect(line.say(data)).toBe(said);
+  });
+});
+
+describe("a word with its unit", () => {
+  it("is refused without it, not read as what's left once its last letters are cut", () => {
+    // Arrange
+    const line = sentence("poll took {wait…}", { wait: ms });
+
+    // Assert
+    expect(line.read("poll took 6100 ms")).toStrictEqual({ wait: 6100 });
+    expect(() => line.read("poll took 6100")).toThrow(z.ZodError);
+    expect(() => ms.parse("61 kb")).toThrow(z.ZodError);
+  });
+});

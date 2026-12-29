@@ -1,6 +1,6 @@
+import { nameOfError, sqliteNumberIn } from "dalbo-store-interface";
 import { shownWords, shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
-import { nameOfError, sqliteNumberIn } from "#src/recording/trouble/problems.ts";
 import type { Trouble } from "#src/recording/trouble/trouble.contract.ts";
 
 /**

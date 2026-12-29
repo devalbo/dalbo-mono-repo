@@ -1,19 +1,25 @@
 import type { Joined } from "#src/adapters/recordingPorts.ts";
 import type { Context } from "#src/adapters/ports.ts";
-import { StoreLocked, type StoreLockedOf } from "dalbo-facts";
+import { type FactTypeName, type HeldStore, StoreLocked, type StoreLockedOf } from "dalbo-facts";
 import { StoreUnreadable } from "dalbo-store-json";
-import { isForEveryCommand } from "dalbo-store-sqlite";
-import type { CommandError, Refused } from "#src/commands/result.ts";
+import { isForEveryCommand } from "dalbo-store-interface";
+import type { CommandError, CommandResult, Refused } from "#src/commands/result.ts";
 import { intoOf, NOTHING_JOINED } from "#src/commands/signing.ts";
-import type { Writer, WriterStores } from "#src/commands/storeAccess.ts";
+import type { SignedAs, Writer } from "#src/commands/storeAccess.ts";
 import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
+import { eachTo, withWriting, writingOf } from "./writingOf.ts";
 
 /** How far a signed command has got, the run's rows it carries, and what's said of a throw by how far that was. */
 
 /** How far a command has got, a step at a time: the run's rows it carries, its facts given to the store, and written. */
 type Step<B> =
   | { readonly is: "held"; readonly joined: Joined; readonly found: B }
-  | { readonly is: "given" | "wrote" };
+  | {
+      readonly is: "given";
+      readonly types: readonly FactTypeName[];
+      readonly into: readonly HeldStore[];
+    }
+  | { readonly is: "wrote" };
 /** Its steps till now, each added as it's reached. */
 export interface Reached<B> {
   readonly steps: () => readonly Step<B>[];
@@ -31,6 +37,7 @@ export const reachedFrom = <B>(): Reached<B> => {
 type Held<B> = Extract<Step<B>, { readonly is: "held" }>;
 export const heldIn = <B>(reached: Reached<B>): Held<B> | undefined =>
   reached.steps().find((step) => step.is === "held");
+const givenIn = <B>(reached: Reached<B>) => reached.steps().find((step) => step.is === "given");
 export const got = <B>(reached: Reached<B>, to: Exclude<Step<B>["is"], "held">): boolean =>
   reached.steps().some(({ is }) => is === to);
 
@@ -42,7 +49,7 @@ export const joinedFor = async (ctx: Context, writer: Writer): Promise<Joined> =
 };
 
 /** What a refusal's said by: the command's own words for the lock not had, and what a suggested command takes. */
-interface Refusing<B> extends Pick<Writer, "asMe" | keyof WriterStores> {
+interface Refusing<B> extends SignedAs {
   readonly command: { readonly heldOff?: (locked: StoreLockedOf, found: B) => CommandError };
 }
 
@@ -50,12 +57,34 @@ interface Refusing<B> extends Pick<Writer, "asMe" | keyof WriterStores> {
 export const refusalAfter = <B>(
   thrown: Parameters<typeof refusalOf>[0],
   reached: Reached<B>,
-  { command: { heldOff }, asMe, ...stores }: Refusing<B>,
+  { command: { heldOff }, me, asMe }: Refusing<B>,
 ): Refused | null => {
   const held = heldIn(reached);
   if (thrown instanceof StoreLocked && held !== undefined && heldOff !== undefined)
     return { success: false, error: heldOff(thrown, held.found) };
   // Said for every command as it is elsewhere: a log's line gone bad, a lock held, a file not writable.
   const elsewhere = thrown instanceof StoreUnreadable || isForEveryCommand(thrown);
-  return elsewhere || !got(reached, "given") ? null : refusalOf(thrown, asMe, intoOf(stores));
+  const given = givenIn(reached);
+  if (elsewhere || given === undefined) return null;
+  return refusalOf(thrown, asMe, { me, into: given.into, types: given.types });
+};
+
+/**
+ * `result` as it is, but a store's fault refused elsewhere once its rows were decided, as a log's line gone bad under the lock: that says
+ * what was being written, and whether it was kept, which is so where the store failed only as it closed (slice-033d2, Design 2).
+ */
+export const sayingWhatWasWritten = <B, T>(
+  result: CommandResult<T>,
+  reached: Reached<B>,
+): CommandResult<T> => {
+  const given = givenIn(reached);
+  if (result.success || given === undefined) return result;
+  // said already, where the write itself was refused
+  const { error } = result;
+  if (error.fault === undefined || error.fault.writing !== null) return result;
+  const has = got(reached, "wrote") ? "kept" : "not-kept";
+  return withWriting(
+    error,
+    writingOf(given.types, eachTo(given.types, given.into), () => has),
+  );
 };

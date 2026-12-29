@@ -2,7 +2,7 @@ import { shownWords } from "dalbo-brands";
 import { storeFolderSchema } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import { NO_VERSION } from "#src/recording/conditions.ts";
-import { storeProblemSchema } from "#src/recording/trouble/trouble.contract.ts";
+import { storeProblemSchema } from "dalbo-store-interface";
 import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
 import { watching } from "#src/recording/trouble/watch/watching.ts";
 import { fakeContext, path } from "#tests/helpers/fakeContext.ts";
@@ -207,12 +207,16 @@ describe("a store's fault (slice-033d, Design 3)", () => {
     stores: ["sqlite"],
     problem: storeProblemSchema.parse({ is: "sqlite", number: 1811 }),
     row: { type: shownWords("sliceAdded"), author: DEVALBO, at: SINCE, dalbo: null },
+    where: { is: "database", of: null, making: false },
+    writing: null,
   };
   const DIFFER: Parameters<StoreFault>[0] = {
     code: "STORE_PARITY",
     stores: ["jsonl-fs"],
     problem: storeProblemSchema.parse({ is: "differ", facts: 3 }),
     row: null,
+    where: null,
+    writing: null,
   };
 
   it("is told with the row it was over, or none where that isn't known", async () => {

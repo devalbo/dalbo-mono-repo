@@ -14,6 +14,7 @@ export type PlantedCode = Inferred<typeof plantedCodeSchema>;
 export const fenceSchema = z.enum([
   "run in browsers",
   "opens SQLite one way",
+  "only its src/adapters",
   "Evolu stays behind its fence",
   "version 1's schemas",
   "never by its folder",

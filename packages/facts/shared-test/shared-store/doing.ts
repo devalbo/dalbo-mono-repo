@@ -4,6 +4,7 @@ import type { DalboFacts } from "#src/schema.ts";
 import type { DisposableStore } from "#src/stores/store.ts";
 import { idOf } from "#shared-test/rows/idOf.ts";
 import { sliceAddedFact } from "#shared-test/rows/sliceFacts.ts";
+import { Counter } from "#shared-test/locks/counter.ts";
 import type { ToOther } from "./otherMessages.ts";
 import { errorNameSchema, type OtherEnded } from "./sharedStore.contract.ts";
 
@@ -14,12 +15,10 @@ export const doingOver = (
   opened: DisposableStore<DalboFacts>,
   author: Agent,
 ): Readonly<Record<Exclude<ToOther, "close">, () => Promise<OtherEnded>>> => {
-  let put = 0;
+  const put = new Counter();
   /** A slice of its own, never one it has put before. */
-  const another = () => {
-    put += 1;
-    return sliceAddedFact({ sliceName: `put by ${String(author)}, ${String(put)}` });
-  };
+  const another = () =>
+    sliceAddedFact({ sliceName: `put by ${String(author)}, ${String(put.next())}` });
   return {
     write: async () => {
       await opened.write([another()]);
@@ -38,7 +37,7 @@ export const doingOver = (
 };
 
 /** How what was begun ended when it threw: by its error's name, which is all that crosses to another process. */
-export const refusedBy = (error: unknown): OtherEnded => ({
+export const refusedBy = (error: Error): OtherEnded => ({
   is: "refused",
-  error: errorNameSchema.parse(error instanceof Error ? error.constructor.name : typeof error),
+  error: errorNameSchema.parse(error.constructor.name),
 });

@@ -9,7 +9,7 @@ import {
 import { UNNAMED, waitUnseen } from "dalbo-facts/shared-test";
 import { shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nodeReports } from "#src/adapters/node/troubleReports.ts";
+import { nodeReports } from "#src/adapters/node/kept/troubleReports.ts";
 import { timingOn } from "#src/adapters/timings/timings.ts";
 import { type Watching, watchedBy } from "#src/adapters/timings/watchedBy.ts";
 import { LONG_WAIT_MS, longestSchema } from "#src/recording/trouble/trouble.contract.ts";

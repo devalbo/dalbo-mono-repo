@@ -31,6 +31,8 @@ const closed = (moon: Child): Promise<Child["exitCode"]> =>
 
 interface MoonGroup {
   readonly stopped: () => boolean;
+  /** When the first stop was heard; null where none was. */
+  readonly stoppedAt: () => ReturnType<typeof Date.now> | null;
   /**
    * And by one that has come and isn't heard yet: Node hears a signal as its loop goes round, and nothing between two stages lets it. The
    * first turn may end the round it's in; by the second, a whole one has gone by.
@@ -41,16 +43,17 @@ interface MoonGroup {
 }
 /** One at a time, for the whole of a command: a stop heard between two is as good as one heard in them. */
 export const moonGroup = (env: NodeJS.ProcessEnv): MoonGroup => {
-  const stops: NodeJS.Signals[] = [];
+  const stops: ReturnType<typeof Date.now>[] = [];
   const running = new Set<Child>();
   for (const signal of STOPS)
     process.on(signal, () => {
-      stops.push(signal);
+      stops.push(Date.now());
       for (const moon of running) toAll(moon, signal);
     });
   const stopped = () => stops.length > 0;
   return {
     stopped,
+    stoppedAt: () => stops[0] ?? null,
     stoppedByNow: async () => {
       await turned();
       await turned();

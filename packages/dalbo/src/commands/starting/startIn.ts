@@ -14,7 +14,7 @@ import type { SomeFacts } from "#src/commands/signing.ts";
 import { type SetAsked, type SetDone, updateSlice } from "#src/commands/sliceSet.ts";
 import type { Started } from "#src/commands/sliceStart.ts";
 import { type HeldStart, parentEnded, startedAlready } from "#src/commands/sliceStartChecks.ts";
-import { startable, startRows } from "#src/commands/sliceStarting.ts";
+import { startable, startRows } from "./sliceStarting.ts";
 import { SLICE_KINDS, sliceFactsIn, type SliceFacts, stateOf } from "#src/commands/sliceView.ts";
 import { withStore, type WriteArgs, type Writer } from "#src/commands/storeAccess.ts";
 import { type Found, foundBefore } from "./foundBefore.ts";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANY_FACT } from "#src/commands/factsCopy.ts";
+import { ANY_FACT } from "#src/commands/copying/held.ts";
 import { FACT_TYPES, FACTS, agentSchema } from "dalbo-facts";
 import {
   idOf,

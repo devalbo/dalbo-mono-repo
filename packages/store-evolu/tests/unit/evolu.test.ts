@@ -5,6 +5,7 @@ import type { EvoluDatabase } from "#src/evoluLook.ts";
 import { FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
 import { memoryStore, type Row, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { othersOf } from "#shared-test/othersOf.ts";
+import { AGENT_A, AGENT_B, freshFolder } from "#tests/helpers/evoluFolder.ts";
 
 describe("the Node platform for Evolu", () => {
   it("never deletes a database's files", async () => {
@@ -17,9 +18,22 @@ describe("the Node platform for Evolu", () => {
     expect(noPageToReload).not.toThrow();
   });
 
-  it("is one platform for the whole process", () => {
-    // Act, Assert
-    expect(nodeEvoluDeps()).toBe(nodeEvoluDeps());
+  it("is one platform for all the stores of an author's database, and another for any other's", () => {
+    // Arrange
+    const folder = freshFolder();
+    const its = nodeEvoluDeps(folder, AGENT_A);
+
+    // Act
+    const [again, another, elsewhere] = [
+      nodeEvoluDeps(folder, AGENT_A),
+      nodeEvoluDeps(folder, AGENT_B),
+      nodeEvoluDeps(freshFolder(), AGENT_A),
+    ];
+
+    // Assert
+    expect(again).toBe(its);
+    expect(another).not.toBe(its);
+    expect(elsewhere).not.toBe(its);
   });
 });
 

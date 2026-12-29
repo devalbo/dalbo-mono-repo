@@ -9,8 +9,14 @@ export interface LockTold {
   readonly ms: DurationMs | null;
 }
 
+/** Lock times, and what they were told, in order. */
+export interface TakenLocks {
+  readonly times: LockTimes;
+  readonly told: readonly LockTold[];
+}
+
 /** A `LockTimes` that keeps what it's told, in order (slice-033a). */
-export const takenLocks = (): { readonly times: LockTimes; readonly told: readonly LockTold[] } => {
+export const takenLocks = (): TakenLocks => {
   const told: LockTold[] = [];
   return {
     times: {

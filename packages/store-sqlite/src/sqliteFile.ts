@@ -19,11 +19,11 @@ import {
 import type { HoldingSqliteTimed, OpenedSqlite } from "./given.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
 import {
-  StoreUnwritable,
+  StoreUnwritableError,
   type UnwritableCode,
   unwritableErrorSchema,
   unwritablePathSchema,
-} from "./unwritable.ts";
+} from "dalbo-store-interface";
 import type { SqliteFile } from "./sqliteStore.ts";
 
 /**
@@ -60,9 +60,11 @@ const followed = (path: FilePath): FilePath => {
 };
 
 /**
- * Throws `StoreUnwritable`, SQLite not started, unless the file, its `-wal` and its `-shm` can be
+ * Throws `StoreUnwritableError`, SQLite not started, unless the file, its `-wal` and its `-shm` can be
  * written, or aren't there: SQLite takes the last two away as the last command closes. With either
- * gone it has to make one, so the folder is asked too.
+ * gone it has to make one, so the folder is asked too. Asked before, since SQLite writes beside a file
+ * even to read it: opened read only, it left a `-shm` read only too, and every command after crashed,
+ * the file made writable again or not.
  */
 export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode): void => {
   if (file === ":memory:") return;
@@ -71,7 +73,7 @@ export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode)
   const checked = (each: FilePath): ReturnType<Asking> => {
     const said = asking(each);
     if (said === "yes" || said === "not there") return said;
-    throw new StoreUnwritable(unwritablePathSchema.parse(each), said);
+    throw new StoreUnwritableError(unwritablePathSchema.parse(each), said);
   };
   checked(path);
   const beside = [
@@ -83,7 +85,7 @@ export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode)
 
 /**
  * The file opened, waiting `waitMs` for another's lock from its first statement on; first asked whether
- * it can be written, `StoreUnwritable` if not, for a read too (slice-031a). A URL is given as a new one
+ * it can be written, `StoreUnwritableError` if not, for a read too (slice-031a). A URL is given as a new one
  * of the same words, its query with it: a branded one is read only, which Node's type isn't.
  */
 export const openedSqlite: OpenedSqlite = (file, { waitMs, readOnly }) => {
@@ -131,11 +133,13 @@ export const lockedWhenBusy = <R>(
   try {
     return run();
   } catch (thrown) {
-    if (!isBusy(thrown)) throw sqliteReason(thrown);
-    const waitedMs = msSince(clock, from);
-    times.waited(unseenWait(waitedMs));
-    times.refused("sqlite");
-    throw sqliteLocked(file, waitMs, waitedMs);
+    const refused = () => {
+      const waitedMs = msSince(clock, from);
+      times.waited(unseenWait(waitedMs));
+      times.refused("sqlite");
+      return sqliteLocked(file, waitMs, waitedMs);
+    };
+    throw isBusy(thrown) ? refused() : sqliteReason(thrown);
   }
 };
 

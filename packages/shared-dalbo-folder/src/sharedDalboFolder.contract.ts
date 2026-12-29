@@ -105,6 +105,8 @@ export interface SharedDalboFolder {
   readonly tidyAbandoned: () => readonly TidiedSuite[];
   /** What's running and waiting on this computer now, in every project: who, for what, and what each worker is on. */
   readonly runningChecks: () => readonly RunAndSuites[];
+  /** A run's suites that have ended, first to last: how long each waited for its workers, asked by the run's own command (slice-003a4). */
+  readonly suitesEndedOf: (run: CheckRunId) => readonly Suite[];
   /** The record's last change: its number and time. It reads one row, and waits for nobody. */
   readonly lastChange: () => RecordChange;
   /** Whether the JSON view shows the record's last change. The one thing that reads the view, and it decides nothing. */
@@ -136,6 +138,8 @@ export interface RecordChanges {
   readonly progress?: Pick<Suite, "id" | "done" | "of" | "progressAt">;
   readonly run?: CheckRun;
   readonly suite?: Suite;
+  /** A suite that waits needs fewer than it did: its row's `least`, which those behind keep for it. Not a thing that happened, so no row in `changes` (slice-031h4). */
+  readonly needs?: Pick<Suite, "id" | "least">;
   /** Taken now, for a suite that waited. */
   readonly workers?: readonly TakenWorker[];
   /** What this suite's own workers are on. */

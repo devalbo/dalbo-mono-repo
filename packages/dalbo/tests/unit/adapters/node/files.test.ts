@@ -1,7 +1,7 @@
 import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { nodeFiles } from "#src/adapters/node.ts";
+import { nodeFiles } from "#src/adapters/node/files.ts";
 import { fileTextSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { path } from "#tests/helpers/fakeContext.ts";

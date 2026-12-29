@@ -18,7 +18,12 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { runWritten, type SignedCommand, type Signer } from "#src/commands/signed/signedCommand.ts";
 import { startsStill } from "#src/commands/starting/startsStill.ts";
 import type { Made, SomeSigned } from "./signing.ts";
-import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
+import {
+  ontoCommitOf,
+  startable,
+  startOf,
+  startRows,
+} from "#src/commands/starting/sliceStarting.ts";
 import { finishStart, PLANS, partStarted, planFor, type StartPlace } from "./slicePlan.ts";
 import {
   type Again,

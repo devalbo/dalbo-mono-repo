@@ -1,3 +1,4 @@
+import { wholeReport } from "#src/recording/trouble/inWords.ts";
 import { reportLine } from "#src/recording/trouble/reportLine.ts";
 import type { Kept, Report, Trouble } from "#src/recording/trouble/trouble.contract.ts";
 import type { WentThrough } from "./cameTo.ts";
@@ -25,13 +26,14 @@ interface Ending extends AsItEnds {
 export const toldEarly = async (watched: Watched, went: WentThrough): Promise<Told> => {
   const { ctx, ports } = watched;
   const at = ports.now();
-  const report = await reportOf(watched, {
+  const found = await reportOf(watched, {
     at,
     firstToldAt: at,
     ended: false,
     went,
     troubles: went.troubles,
   });
+  const report = wholeReport(found);
   const kept = await keptOf(watched, report);
   ctx.printError(reportLine(report, kept));
   return { report, kept };
@@ -42,7 +44,8 @@ const toldOver = async (watched: Watched, { report, kept }: Told, now: Report): 
   if (kept.is !== "kept") return;
   const troubles = now.troubles.length === 0 ? report.troubles : now.troubles;
   const reports = await reportsOf(watched);
-  await reports.again(kept.file, { ...now, firstToldAt: report.firstToldAt, troubles });
+  const whole = wholeReport({ ...now, firstToldAt: report.firstToldAt, troubles });
+  await reports.again(kept.file, whole);
 };
 
 /** As it ends: over what its timer told, if it did; or by a last line, where there's something wrong. */
@@ -54,7 +57,7 @@ export const toldLast = async (
   const { ports } = watched;
   const troubles = [...went.troubles, ...more];
   if (troubles.length === 0 && early === undefined) return;
-  const report = await reportOf(watched, {
+  const found = await reportOf(watched, {
     at: ports.now(),
     firstToldAt: null,
     ended,
@@ -62,9 +65,10 @@ export const toldLast = async (
     troubles,
   });
   if (early !== undefined) {
-    await toldOver(watched, early, report);
+    await toldOver(watched, early, found);
     return;
   }
+  const report = wholeReport(found);
   const kept = await keptOf(watched, report);
   ports.sayLast(reportLine(report, kept));
 };

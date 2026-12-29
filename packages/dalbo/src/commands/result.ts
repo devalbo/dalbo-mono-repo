@@ -24,6 +24,7 @@ export const ERROR_CODES = [
   "CHECKPOINT_MERGING",
   "CHECKPOINT_NOTHING",
   "CHECKPOINT_STAGED",
+  "CHECKS_NOT_STARTED",
   "CLANKER_REQUIRED",
   "CMD_LINE_REFUSED",
   "CONFIG_INVALID",
@@ -64,8 +65,12 @@ export const ERROR_CODES = [
   "REASON_NOT_TAKEN",
   "REFERENCE_NOT_YET",
   "RELAY_SLOW",
+  "NO_CHECKS_SET",
+  "NOT_OFFERED",
   "ROOT_NOT_FOUND",
   "ROOT_REQUIRED",
+  "RUNS_UNREADABLE",
+  "RUN_NOT_FOUND",
   "SETTING_NOT_FOUND",
   "SLICE_INVALID",
   "SLICE_MOVE_INVALID",
@@ -121,7 +126,7 @@ interface Said {
 }
 
 /** A store's fault, which always says which stores, and what was wrong: for a report (slice-033d, Design 3). */
-interface StoreFaulted extends Said {
+export interface StoreFaulted extends Said {
   readonly code: FaultCode;
   readonly fault: FaultFound;
 }
@@ -155,9 +160,13 @@ export const failed = <T>(
   },
 });
 
+/** A refusal that's a store's own fault. */
+export interface Faulted extends Refused {
+  readonly error: StoreFaulted;
+}
+
 /** A failure that's a store's own fault. */
-export const faulted = <T>(
-  code: FaultCode,
-  words: Message,
-  fault: FaultFound,
-): CommandResult<T> => ({ success: false, error: { code, message: words, fault } });
+export const faulted = (code: FaultCode, words: Message, fault: FaultFound): Faulted => ({
+  success: false,
+  error: { code, message: words, fault },
+});

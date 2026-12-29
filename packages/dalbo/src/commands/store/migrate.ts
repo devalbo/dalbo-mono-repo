@@ -1,10 +1,11 @@
+import { shownWords } from "dalbo-brands";
 import { slowRefused, unreleasedRefusal } from "./refusals.ts";
 import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { FilePath } from "dalbo-facts";
 import { JSONL_FS } from "dalbo-facts";
 import type { BackupOf, BackupPath, Backups } from "#src/facts/layout/backup.ts";
-import type { MigrationName } from "#src/facts/layout/config.ts";
+import type { MigrationName } from "dalbo-store-interface";
 import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 import { judge, storesIn } from "#src/facts/layout/version.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
@@ -58,7 +59,7 @@ const bringingUp = async (
   } catch (error) {
     const step =
       error instanceof EvoluBringUpFailed ? `evolu, for ${error.author}` : "sqlite's migrations";
-    return migrateFailed(step, error, backup);
+    return migrateFailed(shownWords(step), error, backup);
   }
   try {
     await ctx.facts.writeConfig(folder, broughtUp(set, entry, under));
@@ -184,7 +185,7 @@ export const migrate = async (
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
   const done = await ctx.facts.holdingLock(where.folder, () =>
-    slowRefused(() => underLock(ctx, place.data, where, hash)),
+    slowRefused(where.now, () => underLock(ctx, place.data, where, hash)),
   );
   if (done.success && done.data.done.is === "read" && done.data.done.ids.size > 0)
     await pagesOfRewritten(ctx, where, place.data.me);

@@ -1,4 +1,7 @@
 import { createIdFromString } from "@evolu/common";
+import type { z } from "zod";
+import type { RowGiven } from "#src/basics/rowRefused.ts";
+import type { agentSchema } from "#src/sliceSchema.ts";
 import { canonicalJson } from "#src/factId.ts";
 import { type FactId, factIdSchema } from "#src/schema.ts";
 
@@ -8,9 +11,9 @@ import { type FactId, factIdSchema } from "#src/schema.ts";
  * async. Held equal to it by `tests/unit/facts/factId.test.ts`, so a test that names an id names
  * dalbo's.
  */
-export const idOf = (fact: object, author: string | null): FactId =>
+export const idOf = (fact: object, author: z.input<typeof agentSchema> | null): FactId =>
   factIdSchema.parse(createIdFromString(canonicalJson({ ...fact, author })));
 
 /** A version-1 fact's id, at once, as `versionOneIdOf` gives it: without its author. */
-export const v1IdOf = (fact: object): FactId =>
+export const v1IdOf = (fact: RowGiven): FactId =>
   factIdSchema.parse(createIdFromString(canonicalJson(fact)));

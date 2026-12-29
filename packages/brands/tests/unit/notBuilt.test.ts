@@ -7,4 +7,9 @@ describe("a stub's body", () => {
     expect(() => notBuilt("readLocksUsage")).toThrow(NotBuilt);
     expect(() => notBuilt("readLocksUsage")).toThrow("not built yet: readLocksUsage");
   });
+
+  it("says its own name, as a run's output shows it", () => {
+    // Assert
+    expect(new NotBuilt("readLocksUsage").name).toBe("NotBuilt");
+  });
 });

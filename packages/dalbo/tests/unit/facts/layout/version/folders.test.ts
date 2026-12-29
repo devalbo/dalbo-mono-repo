@@ -1,7 +1,8 @@
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { type ConfigRead, readConfig } from "#src/facts/layout/configRead.ts";
 import { judge, type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
-import { rawConfigOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
+import { rawConfigOf } from "#tests/helpers/storeConfigs.ts";
 import {
   claiming,
   configAs,
@@ -17,6 +18,7 @@ import {
 const UNREADABLE: StoreSeen["sqlite"] = {
   unreadable: sqliteWordsSchema.parse("file is not a database"),
   problem: { is: "sqlite", number: 26 },
+  beside: [],
 };
 
 /** Another repo's config, from this one's. */
@@ -89,6 +91,7 @@ describe("a folder's version, by what's in it (Design 1)", () => {
       store: "sqlite",
       why: "file is not a database",
       problem: { is: "sqlite", number: 26 },
+      beside: [],
     });
     expect(
       judge(seenWith({ config: configAs("sqlite") }), VERSION_1, REPO, idsOf("sqlite")),

@@ -4,6 +4,7 @@ import {
   type Before,
   type DalboFacts,
   factId,
+  factTypeNameSchema,
   type FactType,
   type FilePath,
   type ReadingBegins,
@@ -26,7 +27,15 @@ import {
 import { type WriteArgs, type Writer, withStore } from "#src/commands/storeAccess.ts";
 import type { CommandStore } from "./commandStore.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
-import { got, heldIn, joinedFor, type Reached, reachedFrom, refusalAfter } from "./reached.ts";
+import {
+  got,
+  heldIn,
+  joinedFor,
+  type Reached,
+  reachedFrom,
+  refusalAfter,
+  sayingWhatWasWritten,
+} from "./reached.ts";
 
 /**
  * A command that reads and then writes, signed (slice-033c, Designs 2 and 5): it reads and shows with no lock, and has the store's only to
@@ -157,8 +166,13 @@ const run = async <T extends Kind, F, B, M extends SomeMade>(
     decide: async (rows, at, first, { found, carried }) => {
       const made = await command.decide({ who, rows, at, first, found });
       if (!made.success || made.data.facts === null) return { facts: null, answer: made };
-      reached.add({ is: "given" });
-      return { facts: [...made.data.facts, ...carried], answer: made };
+      const facts: SomeFacts = [...made.data.facts, ...carried];
+      reached.add({
+        is: "given",
+        types: facts.map(({ type }) => factTypeNameSchema.parse(type)),
+        into: intoOf(writer),
+      });
+      return { facts, answer: made };
     },
   });
   if (written !== null) reached.add({ is: "wrote" });
@@ -172,13 +186,13 @@ interface Runs<T extends Kind, F, B, M extends SomeMade, R> {
 }
 
 /** Runs it as `--author`, on the command's store; or its refusal, nothing written. */
-const runAs = <T extends Kind, F, B, M extends SomeMade, R>(
+const runAs = async <T extends Kind, F, B, M extends SomeMade, R>(
   ctx: Context,
   { from, args }: RunIn,
   { command, after }: Runs<T, F, B, M, R>,
-): Promise<CommandResult<R>> =>
-  withStore(ctx, from, args, async (store, writer) => {
-    const reached = reachedFrom<B>();
+): Promise<CommandResult<R>> => {
+  const reached = reachedFrom<B>();
+  const ended = await withStore(ctx, from, args, async (store, writer) => {
     try {
       const ran = await run(ctx, { store, writer }, { command, reached });
       if (!ran.success) return ran;
@@ -192,6 +206,8 @@ const runAs = <T extends Kind, F, B, M extends SomeMade, R>(
       await heldIn(reached)?.joined.settle(got(reached, "wrote"));
     }
   });
+  return sayingWhatWasWritten(ended, reached);
+};
 
 /** A command that may find nothing to write: its facts as signed, or null where it found none. */
 export const runSigned = <T extends Kind, F, B, E>(

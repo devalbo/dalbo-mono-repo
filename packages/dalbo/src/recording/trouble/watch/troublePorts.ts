@@ -57,7 +57,9 @@ export interface TroublePorts {
 }
 
 type Fault = Extract<Trouble, { readonly is: "store-fault" }>;
-export type StoreFault = (fault: Omit<Fault, "is" | "message">) => void;
+export type StoreFault = (
+  fault: Omit<Fault, "is" | "message"> & Required<Pick<Fault, "where" | "writing">>,
+) => void;
 
 /** `Context` gains it: what a command is watched by, left out where nothing is, as in a test. */
 export interface ContextTrouble {
