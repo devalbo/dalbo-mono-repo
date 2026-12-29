@@ -182,6 +182,8 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 
 `packages/store-tests`' `integration`, before and after, three runs each, with 9 workers.
 
+**Two runs each, turn about, 2026-12-29,** on a computer with other suites going (a load of 21 to 37): before, 51 and 55 s; after, 73 and 77. By itself beside the static checks alone it took 59. The third of each was stopped, to leave the workers to slice-031i. So it's some 20 s more, for 142 rows. **That's over the minute the plan gave it:** the longest files are now three of about 55 s, `whole.test.ts`, which was here before, among them, so splitting one more wouldn't help by itself.
+
 ## Verification record
 
 | Step    | Commit                                | Verified by                                                                       | Came back                                                                                                  |
@@ -228,6 +230,8 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 - **`setWorldConstructor` is one of the calls that the lint lets a file make at its top** (ask 60), and seven rows of the lint's list went down, three of them to nothing.
 - **`OPENS_NONE`:** `config`, `view` and `view questions` have scenarios set up with stores, and open none.
 - **A feature's edit runs `dalbo`'s units again,** about 75 s, since the test of 7 reads every feature.
+- **A whole `pnpm check` before the hand-off,** where Validation says none: slice-062e is to be built on this branch (cl-ops1/1423).
+- **cl-vk7 reviews it,** since cl-rv1 wrote its scenarios (cl-ops1/1420).
 - **Moved:** the tags' readers to `src/tags/read/`, the JSON store's write to `src/writing/`. Eighteen files of tests were split or indented anew by their tags, so some full titles changed, for `tests:kept`.
 
 ## Closeout
@@ -248,4 +252,4 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 - **2026-12-29:** cl-rp1 signed it off (942) once one row's words were changed: no fact is over Evolu's size limit, so a set's refusal is another author's row. It's in.
 - **2026-12-29T15:03:33.932Z:** approved by devalbo, "yes", and queued to cl-ops1.
 - **2026-12-29:** built, by cl-rp1, with cl-rv1's scenarios; approved mends, ask 60; faults planted.
-- **Next:** its hand-off, to cl-rv1 for review and cl-ops1 for the candidate.
+- **Next:** its hand-off, to cl-vk7 for review and cl-ops1 for the candidate.
