@@ -100,7 +100,7 @@ describe("a staging", () => {
     await store.everyPage(false);
 
     // Act, Assert
-    expect(await seen()).toEqual([true, PATHS]);
+    await expect(seen()).resolves.toEqual([true, PATHS]);
     expect(storage.lock.held.size).toBe(0);
   });
 
@@ -149,7 +149,9 @@ describe("a page another row names", () => {
       logged(storage.files, [ANSWER]);
 
       // Act, Assert
-      expect(await store.staging(({ pages }) => Promise.resolve(pages))).toContain(ANSWERS_1);
+      await expect(store.staging(({ pages }) => Promise.resolve(pages))).resolves.toContain(
+        ANSWERS_1,
+      );
 
       // Act
       await store.everyPage(false);

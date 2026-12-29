@@ -48,7 +48,7 @@ describe("a second list, no log changed", () => {
     expect(checked).toBe(1);
 
     // Act, Assert
-    expect(await slices()).toEqual(["slice-001"]);
+    await expect(slices()).resolves.toEqual(["slice-001"]);
 
     // Act
     await store.list("sliceStateSet");
@@ -66,7 +66,7 @@ describe("a second list, no log changed", () => {
     for (const row of await store.list("sliceAdded")) Reflect.set(row, "sliceId", "slice-999");
 
     // Assert
-    expect(await slices()).toEqual(["slice-001"]);
+    await expect(slices()).resolves.toEqual(["slice-001"]);
   });
 });
 
@@ -83,7 +83,7 @@ describe("a list after another dalbo has written", () => {
     checks.mockClear();
 
     // Act, Assert
-    expect(await slices()).toEqual(["slice-001", "slice-003", "slice-002"]);
+    await expect(slices()).resolves.toEqual(["slice-001", "slice-003", "slice-002"]);
     expect(checks).toHaveBeenCalledTimes(2);
   });
 
@@ -95,7 +95,7 @@ describe("a list after another dalbo has written", () => {
     storage.files.set(LOG_ONE, text.replace("slice-001", "slice-007"));
 
     // Act, Assert
-    expect(await slices()).toEqual(["slice-007"]);
+    await expect(slices()).resolves.toEqual(["slice-007"]);
   });
 
   it("has a new log's row, and hasn't one whose log is gone", async () => {
@@ -105,13 +105,13 @@ describe("a list after another dalbo has written", () => {
     await (await storage.open(OTHER)).write([TWO]);
 
     // Act, Assert
-    expect(await slices()).toEqual(["slice-001", "slice-002"]);
+    await expect(slices()).resolves.toEqual(["slice-001", "slice-002"]);
 
     // Arrange
     storage.files.delete(LOG_ONE);
 
     // Act, Assert
-    expect(await slices()).toEqual(["slice-002"]);
+    await expect(slices()).resolves.toEqual(["slice-002"]);
   });
 });
 
@@ -132,7 +132,7 @@ describe("several logs, and several lists", () => {
 
     // Act, Assert
     expect(await slices()).toEqual(fresh.map(({ sliceId }) => sliceId));
-    expect(await slices()).toEqual(["slice-001", "slice-009", "slice-002", "slice-003"]);
+    await expect(slices()).resolves.toEqual(["slice-001", "slice-009", "slice-002", "slice-003"]);
   });
 
   it("checks each row once when several kinds are listed at once", async () => {
@@ -159,7 +159,7 @@ describe("a store's own write", () => {
 
     // Act, Assert
     expect((await store.write([TWO])).written).toBe(1);
-    expect(await slices()).toEqual(["slice-001", "slice-002"]);
+    await expect(slices()).resolves.toEqual(["slice-001", "slice-002"]);
     expect((await store.write([TWO])).written).toBe(0);
   });
 });
@@ -180,7 +180,7 @@ describe("a log that isn't right", () => {
     storage.files.set(LOG_ONE, text);
 
     // Act, Assert
-    expect(await slices()).toEqual(["slice-001"]);
+    await expect(slices()).resolves.toEqual(["slice-001"]);
   });
 
   it("has its torn last line told at each list, for the command to say once", async () => {

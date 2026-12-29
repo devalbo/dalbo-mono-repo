@@ -114,7 +114,7 @@ describe("a page that can't be written", () => {
     const pages = await pagesOwed(pagePortsOver(failing), FILES, ALL);
 
     // Act, Assert
-    expect(await rewritten(pagePortsOver(failing, say), pages)).toEqual([SLICE_001]);
+    await expect(rewritten(pagePortsOver(failing, say), pages)).resolves.toEqual([SLICE_001]);
     expect(plain(said)).toEqual([
       "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
     ]);
@@ -204,7 +204,7 @@ describe("the stale list", () => {
     const pages = await pagesOwed(pagePortsOver(ops), FILES, NONE);
 
     // Act, Assert
-    expect(await rewritten(pagePortsOver(ops), pages)).toEqual([]);
+    await expect(rewritten(pagePortsOver(ops), pages)).resolves.toEqual([]);
     expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
     expect(files.has(FILES.pagesStale)).toBe(false);
   });

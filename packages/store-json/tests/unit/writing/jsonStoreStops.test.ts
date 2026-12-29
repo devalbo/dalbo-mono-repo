@@ -114,7 +114,7 @@ describe("a write stopped after each operation (Design 11)", () => {
       const storage = await stoppedAt(at);
       const reopened = await storage.open(AUTHOR);
       expect([0, WRITE.length]).toContain(await heldOf(reopened));
-      expect(await reopened.list("sliceAdded")).toHaveLength(1);
+      await expect(reopened.list("sliceAdded")).resolves.toHaveLength(1);
       expect(storage.files.has(JOURNAL)).toBe(false);
     }
   });
@@ -221,7 +221,7 @@ describe("a write undone once it's done, as the pair undoes one another store re
       expect(await heldOf(store)).toBe(WRITE.length);
       await written.undo();
     });
-    expect(await heldOf(store)).toBe(0);
+    await expect(heldOf(store)).resolves.toBe(0);
     expect(logsIn(storage.files)).toEqual(logsIn(before));
   });
 

@@ -56,7 +56,7 @@ describe("file operations in memory (Design 11)", () => {
       await expect(write(memory.ops)).rejects.toThrow(Stopped);
       expect(memory.done).toHaveLength(count);
       const reopened = memoryFileOps(memory.files);
-      expect(await reopened.ops.read(journal)).toBe(left);
+      await expect(reopened.ops.read(journal)).resolves.toBe(left);
     }
   });
 });
@@ -67,17 +67,17 @@ describe("file operations in memory, one by one (Design 11)", () => {
     const memory = memoryFileOps();
 
     // Act, Assert
-    expect(await memory.ops.read(log)).toBeNull();
+    await expect(memory.ops.read(log)).resolves.toBeNull();
 
     // Act
     await memory.ops.append(log, text("é1\npartial"));
     await memory.ops.cutTo(log, 4);
 
     // Act, Assert
-    expect(await memory.ops.read(log)).toBe("é1\n");
-    expect(await memory.ops.list(jsonPathSchema.parse("/root/store"))).toEqual([log]);
-    expect(await memory.ops.list(jsonPathSchema.parse("/root/store/slices/slice-1/slice"))).toEqual(
-      [],
-    );
+    await expect(memory.ops.read(log)).resolves.toBe("é1\n");
+    await expect(memory.ops.list(jsonPathSchema.parse("/root/store"))).resolves.toEqual([log]);
+    await expect(
+      memory.ops.list(jsonPathSchema.parse("/root/store/slices/slice-1/slice")),
+    ).resolves.toEqual([]);
   });
 });

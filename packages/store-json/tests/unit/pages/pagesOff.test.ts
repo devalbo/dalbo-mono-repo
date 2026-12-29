@@ -26,7 +26,7 @@ describe("the pages with `messagePages` off", () => {
     expect(shown).not.toEqual(PATHS);
 
     // Act, Assert
-    expect(await store.staging(({ pages }) => Promise.resolve(pages))).toEqual(shown);
+    await expect(store.staging(({ pages }) => Promise.resolve(pages))).resolves.toEqual(shown);
 
     // Act
     await store.everyPage(false);
@@ -81,6 +81,6 @@ describe("a page kept by hand", () => {
     const store = await storage.open(AUTHOR);
 
     // Act, Assert
-    expect(await store.staging(({ keptAmong }) => keptAmong(PATHS))).toEqual([SLICE_001]);
+    await expect(store.staging(({ keptAmong }) => keptAmong(PATHS))).resolves.toEqual([SLICE_001]);
   });
 });
