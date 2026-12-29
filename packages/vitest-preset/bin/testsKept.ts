@@ -11,7 +11,7 @@ import {
   type TestsRecord,
   testsRecordSchema,
 } from "#src/daily/testsKept/testsKept.contract.ts";
-import { landingsSince, refuseUncommitted } from "#bin/kept/git.ts";
+import { landingsSince, refuseUncommitted } from "#bin/kept/commits.ts";
 import { listedNow } from "#bin/kept/listed.ts";
 
 /**
@@ -49,7 +49,7 @@ try {
   const was = keptIn(record);
   await refuseUncommitted(ROOT, folder);
   const now = await listedNow(ROOT);
-  const landed = await landingsSince(ROOT, was, now);
+  const landed = await landingsSince(ROOT, was);
   const { lines, landing } = keptAtLanding(was, now, landed);
   mkdirSync(join(folder, "landings"), { recursive: true });
   // The daily runs at a commit whose landing has its record already: that one is kept for good.

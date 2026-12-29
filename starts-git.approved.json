@@ -65,32 +65,12 @@
       "most": 1
     },
     {
-      "file": "packages/vitest-preset/bin/checkRun.ts",
-      "most": 2
-    },
-    {
-      "file": "packages/vitest-preset/bin/kept/git.ts",
-      "most": 1
-    },
-    {
-      "file": "packages/vitest-preset/bin/quick/changedSince.ts",
-      "most": 4
-    },
-    {
-      "file": "packages/vitest-preset/bin/ran.ts",
-      "most": 1
-    },
-    {
       "file": "packages/vitest-preset/src/inTests/programLimit.ts",
       "most": 1
     },
     {
       "file": "packages/vitest-preset/src/inTests/programLimitHeld.ts",
       "most": 1
-    },
-    {
-      "file": "packages/vitest-preset/src/runs/checkRun.ts",
-      "most": 2
     }
   ],
   "forGood": [

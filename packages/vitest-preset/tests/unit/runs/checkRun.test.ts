@@ -7,15 +7,16 @@ import {
   poolWorkspaceSchema,
   suiteStartingSchema,
 } from "dalbo-shared-dalbo-folder";
+import { shownWords } from "dalbo-brands";
+import { branchNameSchema, commitSchema, filePathSchema } from "dalbo-facts";
+import { VersionControlFailedError } from "dalbo-version-control";
 import { describe, expect, it, vi } from "vitest";
-import type { z } from "zod";
 import {
   type Abandoned,
   CHECK_RUN_USAGE,
   checkRun,
   type CheckRunNeeds,
   exitOf,
-  gitSaidSchema,
   type RunExit,
 } from "#src/runs/checkRun.ts";
 
@@ -23,21 +24,19 @@ import {
 
 const ID = checkRunSchema.shape.id.parse("7f1c7c52-7d0f-4a52-9c39-0f0a1b2c3d4e");
 const HEAD = "a".repeat(40);
-type Said = z.input<typeof gitSaidSchema>;
-const GIT = new Map<Said, Said>([
-  ["rev-parse --show-toplevel", "/repo"],
-  ["rev-parse HEAD", HEAD],
-  ["branch --show-current", "slice-one"],
-  ["status --porcelain", ""],
-]);
+const CWD = filePathSchema.parse("/repo/packages");
+const failed = () => Promise.reject(new VersionControlFailedError(shownWords("it broke")));
+/** A repo with all committed, on a branch. */
+const FOLDER: CheckRunNeeds["folder"] = {
+  top: () => Promise.resolve(filePathSchema.parse("/repo")),
+  at: () => Promise.resolve(commitSchema.parse(HEAD)),
+  onBranch: () => Promise.resolve({ is: "named", branch: branchNameSchema.parse("slice-one") }),
+  changed: () => Promise.resolve([]),
+};
 const TYPED = ["check", "--", "moon", "run", ":lint"];
 
 /** What the command was given to do, and did. */
-const needsWith = (
-  given: Partial<CheckRunNeeds> = {},
-  git: typeof GIT = GIT,
-  abandoned: readonly Abandoned[] = [],
-) => {
+const needsWith = (given: Partial<CheckRunNeeds> = {}, abandoned: readonly Abandoned[] = []) => {
   const ended = vi.fn<(exit: RunExit) => readonly Abandoned[]>().mockReturnValue(abandoned);
   const started = vi.fn<(run: CheckRunStarting) => typeof ID>().mockReturnValue(ID);
   const shared = vi
@@ -48,7 +47,8 @@ const needsWith = (
   const needs: CheckRunNeeds = {
     env: { PATH: "/bin" },
     workspace: () => poolWorkspaceSchema.parse("dalbo-mono-repo"),
-    git: (...words) => gitSaidSchema.nullable().parse(git.get(words.join(" ")) ?? null),
+    cwd: CWD,
+    folder: FOLDER,
     shared,
     run,
     say,
@@ -106,7 +106,7 @@ describe("a check's run with a suite somebody else ended", () => {
     // Arrange
     const { package: name, tests } = suiteStartingSchema.shape;
     const suite = { package: name.parse("dalbo"), tests: tests.parse("scenarios"), done: 12 };
-    const { needs, say } = needsWith({}, GIT, [{ suite }]);
+    const { needs, say } = needsWith({}, [{ suite }]);
 
     // Act
     await checkRun(TYPED, needs);
@@ -121,12 +121,21 @@ describe("a check's run with a suite somebody else ended", () => {
 });
 
 describe("what a check's run is of", () => {
-  it.each<readonly [Said, readonly (readonly [Said, Said])[], Partial<Checked>]>([
-    ["something isn't committed", [["status --porcelain", " M a.ts"]], { uncommitted: 1 }],
-    ["no branch is checked out", [["branch --show-current", ""]], { branch: null }],
+  it.each<readonly [ReturnType<typeof String.raw>, Partial<typeof FOLDER>, Partial<Checked>]>([
+    [
+      "something isn't committed",
+      { changed: () => Promise.resolve([filePathSchema.parse("a.ts")]) },
+      { uncommitted: 1 },
+    ],
+    ["it's on no branch", { onBranch: () => Promise.resolve(null) }, { branch: null }],
+    [
+      "its branch has a name that can only be shown",
+      { onBranch: () => Promise.resolve({ is: "in-words", words: shownWords("feat/x#1") }) },
+      { branch: null },
+    ],
   ])("says so in its row where %s", async (_where, said, row) => {
     // Arrange
-    const { needs, shared } = needsWith({}, new Map([...GIT, ...said]));
+    const { needs, shared } = needsWith({ folder: { ...FOLDER, ...said } });
 
     // Act
     await checkRun(TYPED, needs);
@@ -134,13 +143,29 @@ describe("what a check's run is of", () => {
     // Assert
     expect(shared.mock.calls).toMatchObject([[row]]);
   });
+});
 
-  it("says nothing of the commit where git gives none, as in a repo with no commit", async () => {
+describe("what a check's run asks", () => {
+  it("asks of the folder it's run in, and of every file", async () => {
     // Arrange
-    const { needs, shared } = needsWith(
-      {},
-      new Map<Said, Said>([["rev-parse --show-toplevel", "/repo"]]),
-    );
+    const changed = vi.fn<(typeof FOLDER)["changed"]>(() => Promise.resolve([]));
+    const { needs } = needsWith({ folder: { ...FOLDER, changed } });
+
+    // Act
+    await checkRun(TYPED, needs);
+
+    // Assert
+    expect(changed).toHaveBeenCalledExactlyOnceWith(CWD, {
+      within: [],
+      but: [],
+      ignoredToo: false,
+    });
+  });
+
+  it("says nothing of what can't be told, as the commit in a repo with none", async () => {
+    // Arrange
+    const none = { at: failed, onBranch: failed, changed: failed };
+    const { needs, shared } = needsWith({ folder: { ...FOLDER, ...none } });
 
     // Act
     await checkRun(TYPED, needs);
@@ -171,7 +196,18 @@ describe("a check's run that isn't one of its own", () => {
     ["nothing after the dashes", ["check", "--"], {}, CHECK_RUN_USAGE],
     ["no dashes", ["check", "moon", "run"], {}, CHECK_RUN_USAGE],
     ["a purpose of two lines", TYPED, { env: { [CHECK_PURPOSE_VARIABLE]: "a\nb" } }, "purpose"],
-    ["a folder that's no repo", TYPED, { git: () => null }, "git can't say which repo"],
+    [
+      "a folder that's no repo",
+      TYPED,
+      { folder: { ...FOLDER, top: () => Promise.resolve(null) } },
+      "it can't be told which repo",
+    ],
+    [
+      "a folder that can't be asked about",
+      TYPED,
+      { folder: { ...FOLDER, top: failed } },
+      "it can't be told which repo",
+    ],
   ])("isn't started, with %s", async (_what, typed, given, why) => {
     // Arrange
     const { needs, shared, run, say } = needsWith(given);
@@ -184,6 +220,22 @@ describe("a check's run that isn't one of its own", () => {
     expect(shared).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
     expect(say.mock.calls).toEqual([[expect.stringContaining(why)]]);
+  });
+});
+
+describe("a fault of our own as it asks what's checked", () => {
+  it("is let through, and no run is started", async () => {
+    // Arrange
+    const ours = new TypeError("a fault of ours");
+    const at = () => Promise.reject(ours);
+    const { needs, run } = needsWith({ folder: { ...FOLDER, at } });
+
+    // Act
+    const exit = checkRun(TYPED, needs);
+
+    // Assert
+    await expect(exit).rejects.toBe(ours);
+    expect(run).not.toHaveBeenCalled();
   });
 });
 

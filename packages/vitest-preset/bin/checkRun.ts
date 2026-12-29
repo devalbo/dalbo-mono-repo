@@ -1,20 +1,17 @@
-import { spawnSync } from "node:child_process";
 import { sharedDalboFolder } from "dalbo-shared-dalbo-folder";
+import { filePathSchema } from "dalbo-facts";
 import { runPassingStops } from "#bin/passingStops.ts";
+import { versions } from "#bin/versions.ts";
 import { checkWorkersIn } from "#src/pool/settings.ts";
-import { checkRun, gitSaidSchema } from "#src/runs/checkRun.ts";
+import { checkRun } from "#src/runs/checkRun.ts";
 
 /** `node packages/vitest-preset/bin/checkRun.ts <name> -- <command>…` (src/runs/checkRun.ts): from the repo's root, as its scripts run it. */
 
 process.exitCode = await checkRun(process.argv.slice(2), {
   env: process.env,
   workspace: () => checkWorkersIn(process.cwd()).workspace,
-  git: (...words) => {
-    const { status, stdout } = spawnSync("git", ["--no-optional-locks", ...words], {
-      encoding: "utf8",
-    });
-    return status === 0 ? gitSaidSchema.parse(stdout.replace(/\n$/u, "")) : null;
-  },
+  cwd: filePathSchema.parse(process.cwd()),
+  folder: versions.folder,
   shared: sharedDalboFolder,
   run: runPassingStops,
   say: (line) => {

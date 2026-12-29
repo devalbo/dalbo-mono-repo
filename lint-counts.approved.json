@@ -1474,7 +1474,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 32
+      "most": 31
     },
     {
       "rule": "processes/no-child-process",
@@ -1972,7 +1972,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/vitest-preset",
       "part": "src",
-      "most": 34
+      "most": 33
     },
     {
       "rule": "vitest/consistent-test-it",
@@ -2128,7 +2128,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 324
+      "most": 318
     },
     {
       "rule": "vitest/prefer-to-contain",

@@ -123,7 +123,7 @@ describe("what moon is told of a file one task reads or writes by name", () => {
   });
 });
 
-/** What each of our checkers reads by: its program, its package's code, and what prints for all of them (slice-023h). */
+/** What each of our checkers reads by: its program, its package's code, what prints for all of them (slice-023h), and what tells them of version control (slice-066a). */
 const PROGRAM = /packages\/(?<folder>[\w-]+)\/bin\/\w+\.ts/u;
 const readBy = (body: ShownWords) => {
   const [program, folder] = PROGRAM.exec(body.slice(0, body.indexOf("inputs:"))) ?? [];
@@ -134,6 +134,10 @@ const readBy = (body: ShownWords) => {
         `packages/${String(folder)}/src/planted.ts`,
         "packages/brands/src/planted.ts",
         "packages/brands/bin/printReport.ts",
+        "packages/facts/src/planted.ts",
+        "packages/version-control/src/planted.ts",
+        "packages/version-control-git/src/planted.ts",
+        "packages/version-control-git/bin/planted.ts",
       ];
 };
 /** The root's tasks that run a program of ours and would take a pass made by other code than there is. */

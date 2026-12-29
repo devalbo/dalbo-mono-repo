@@ -17,7 +17,7 @@ import {
 import { CONTRACT } from "#src/quick/tasks.ts";
 import { argumentsOf, type GivenArgument, type Program, ran } from "#bin/ran.ts";
 
-/** What `pnpm quick` is given: the packages, the checks, what git says changed, and the scenarios' lines (slice-031g). */
+/** What `pnpm quick` is given: the packages, the checks, what has changed, and the scenarios' lines (slice-031g). */
 
 export const ROOT = changedPathSchema.parse(join(import.meta.dirname, "..", "..", "..", ".."));
 /** A file's text, from the root; nothing where it isn't there. */

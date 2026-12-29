@@ -43,7 +43,13 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
   {
     name: "dalbo-vitest-preset",
     folder: "packages/vitest-preset",
-    uses: ["dalbo-brands", "dalbo-shared-dalbo-folder"],
+    uses: [
+      "dalbo-brands",
+      "dalbo-facts",
+      "dalbo-shared-dalbo-folder",
+      "dalbo-version-control",
+      GIT,
+    ],
     node: true,
   },
   { name: "dalbo-facts", folder: "packages/facts", uses: ["dalbo-brands"], node: false },

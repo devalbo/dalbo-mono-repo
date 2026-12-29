@@ -1,7 +1,7 @@
 import { recordOf } from "#src/daily/testsKept/record.ts";
 import type { RepoRoot, TestsRecord } from "#src/daily/testsKept/testsKept.contract.ts";
 import { listingFaults } from "#src/daily/testsListed.ts";
-import { commitNow } from "./git.ts";
+import { commitNow } from "./commits.ts";
 import { listTests } from "./listTests.ts";
 
 /** Every test there is, at the commit it's run at. */

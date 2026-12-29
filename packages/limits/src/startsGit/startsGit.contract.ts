@@ -21,6 +21,7 @@ export const PUTS_TOGETHER: readonly RepoPath[] = [
   "packages/dalbo/src/adapters/node.ts",
   "packages/limits/bin/versions.ts",
   "packages/lint/bin/versions.ts",
+  "packages/vitest-preset/bin/versions.ts",
 ].map((file) => repoPathSchema.parse(file));
 
 /** The findings against the list; `held` is every file that was looked at. */
