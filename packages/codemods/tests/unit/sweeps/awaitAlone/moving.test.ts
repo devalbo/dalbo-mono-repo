@@ -128,6 +128,8 @@ describe("an await that stands alone", () => {
   it.each([
     ["a const's whole value", "const a = await load();"],
     ["one in brackets, cast", "const a = (await load()) as number;"],
+    ["a using's whole value", "using a = await load();"],
+    ["an await using's whole value", "await using a = await load();"],
     ["a statement", "await load();"],
     ["what's returned", "return await load();"],
     ["an arrow's body", "return async () => await load();"],
