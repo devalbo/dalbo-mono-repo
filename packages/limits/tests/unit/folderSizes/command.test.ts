@@ -7,7 +7,7 @@ import type { Words } from "#tests/helpers/written.ts";
 
 /** folder-sizes over a repo, git and the files stood in (src/folderSizes/command.ts; slice-017). */
 
-const LIST = JSON.stringify({ approval: "devalbo", oversized: [] });
+const LIST = JSON.stringify({ approvedBy: [], rows: [] });
 
 /** A package with two files in its src/, and the list. */
 const REPO = {
@@ -94,8 +94,8 @@ const UNUSABLE_LISTS = [
   { what: "not JSON", list: "{", says: "✗ folder-sizes.approved.json: not JSON" },
   {
     what: "without its approval",
-    list: JSON.stringify({ oversized: [] }),
-    says: "✗ folder-sizes.approved.json: not as it should be: approval",
+    list: JSON.stringify({ rows: [] }),
+    says: "✗ folder-sizes.approved.json: not as it should be: approvedBy",
   },
   {
     what: "not an object",
@@ -105,13 +105,13 @@ const UNUSABLE_LISTS = [
   {
     what: "naming one folder twice (amended)",
     list: JSON.stringify({
-      approval: "devalbo",
-      oversized: [
-        { folder: "p/src", entries: 13 },
-        { folder: "p/src", entries: 30 },
+      approvedBy: [],
+      rows: [
+        { folder: "p/src", most: 13 },
+        { folder: "p/src", most: 30 },
       ],
     }),
-    says: "✗ folder-sizes.approved.json: not as it should be: oversized.1 p/src is listed twice, at 13 and at 30: each folder once",
+    says: "✗ folder-sizes.approved.json: not as it should be: rows.1 p/src is listed twice, at 13 and at 30: each folder once",
   },
 ];
 

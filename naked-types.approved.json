@@ -1,72 +1,278 @@
 {
-  "approval": "devalbo, 2026-12-24, asked \"Do you approve slice-038b's list of 2,995 existing plain types in 605 files?\": \"yes\". Made from main at 82b02916.",
-  "files": {
-    "packages/dalbo/src/adapters/ask.ts": 3,
-    "packages/dalbo/src/adapters/node/checkout.ts": 8,
-    "packages/dalbo/src/adapters/node/committedFiles.ts": 11,
-    "packages/dalbo/src/catalog/ids.ts": 9,
-    "packages/dalbo/src/catalog/read.ts": 1,
-    "packages/dalbo/src/catalog/refine.ts": 11,
-    "packages/dalbo/src/cli/told.ts": 2,
-    "packages/dalbo/src/commands/cmd/block.ts": 1,
-    "packages/dalbo/src/commands/cmd/blockView.ts": 2,
-    "packages/dalbo/src/commands/factRows.ts": 1,
-    "packages/dalbo/src/commands/nodeVersion.ts": 4,
-    "packages/dalbo/src/commands/store/importRows.ts": 9,
-    "packages/dalbo/src/commands/store/rebuildZips.ts": 5,
-    "packages/dalbo/src/commits/checkpointRefusals.ts": 2,
-    "packages/dalbo/src/commits/gitStatus.ts": 9,
-    "packages/dalbo/src/facts/export/csv.ts": 8,
-    "packages/dalbo/src/facts/export/manifest.ts": 5,
-    "packages/dalbo/src/facts/export/zip.ts": 4,
-    "packages/dalbo/src/facts/migrating/classify.ts": 7,
-    "packages/dalbo/src/facts/migrating/notes.ts": 5,
-    "packages/dalbo/src/facts/migrating/oldFiles.ts": 6,
-    "packages/dalbo/src/facts/migrating/review.ts": 16,
-    "packages/dalbo/src/facts/parity/bodyError.ts": 1,
-    "packages/dalbo/src/facts/parity/gaps.ts": 2,
-    "packages/dalbo/src/poll/hook.ts": 11,
-    "packages/dalbo/src/recording/usage/pendingFiles.ts": 1,
-    "packages/dalbo/src/recording/usage/table.ts": 3,
-    "packages/dalbo/src/sliks/agentAsked.ts": 2,
-    "packages/dalbo/src/workspace/shippedFiles.ts": 1,
-    "packages/dalbo/tests/helpers/across/secrets.ts": 6,
-    "packages/dalbo/tests/helpers/across/turns.ts": 3,
-    "packages/dalbo/tests/helpers/across/txWorld.ts": 6,
-    "packages/dalbo/tests/helpers/cli.ts": 2,
-    "packages/dalbo/tests/helpers/commandsRun.ts": 24,
-    "packages/dalbo/tests/helpers/exportZips.ts": 10,
-    "packages/dalbo/tests/helpers/fakeFiles.ts": 13,
-    "packages/dalbo/tests/helpers/featureTexts.ts": 5,
-    "packages/dalbo/tests/helpers/featureWords.ts": 6,
-    "packages/dalbo/tests/helpers/featureWorld.ts": 15,
-    "packages/dalbo/tests/helpers/git/memoryCheckpoints.ts": 7,
-    "packages/dalbo/tests/helpers/git/standIn/gitProcess.ts": 20,
-    "packages/dalbo/tests/helpers/git/standIn/standInRepo.ts": 2,
-    "packages/dalbo/tests/helpers/git/standIn/state.ts": 17,
-    "packages/dalbo/tests/helpers/jsonStoreHeld.ts": 14,
-    "packages/dalbo/tests/helpers/locks/byTurns.ts": 6,
-    "packages/dalbo/tests/helpers/locks/otherProcess.ts": 4,
-    "packages/dalbo/tests/helpers/locks/pending/pendingFiles.ts": 4,
-    "packages/dalbo/tests/helpers/locks/pending/pendingText.ts": 5,
-    "packages/dalbo/tests/helpers/locks/ran.ts": 5,
-    "packages/dalbo/tests/helpers/locks/storeBefore.ts": 2,
-    "packages/dalbo/tests/helpers/older/oldMessages.ts": 5,
-    "packages/dalbo/tests/helpers/older/versionOne.ts": 3,
-    "packages/dalbo/tests/helpers/rebuilt.ts": 26,
-    "packages/dalbo/tests/helpers/scenarioOutput.ts": 12,
-    "packages/dalbo/tests/helpers/sets/lookedAt.ts": 5,
-    "packages/dalbo/tests/helpers/sets/rowsCompared.ts": 9,
-    "packages/dalbo/tests/helpers/sets/setStore.ts": 1,
-    "packages/dalbo/tests/helpers/sets/shown.ts": 2,
-    "packages/dalbo/tests/helpers/sliceCommands.ts": 2,
-    "packages/dalbo/tests/helpers/sliceStarting.ts": 9,
-    "packages/dalbo/tests/helpers/storeCounts.ts": 5,
-    "packages/store-json/shared-test/memoryFileOps.ts": 14,
-    "packages/store-json/src/journal.ts": 3,
-    "packages/store-sqlite/shared-test/sqliteFaults.ts": 1,
-    "packages/store-sqlite/shared-test/sqliteIn.ts": 1,
-    "packages/store-sqlite/src/tables/columns.ts": 1
-  },
-  "forGood": {}
+  "note": "Approvals before 2026-12-29 are at noon UTC because their times weren't kept: the day is right, the hour is a stand-in. slice-047d.",
+  "approvedBy": [
+    {
+      "approver": "devalbo",
+      "at": "2026-12-24T12:00:00.000Z",
+      "asked": "\"Do you approve slice-038b's list of 2,995 existing plain types in 605 files?\", made from main at 82b02916",
+      "words": "yes"
+    }
+  ],
+  "rows": [
+    {
+      "file": "packages/dalbo/src/adapters/ask.ts",
+      "most": 3
+    },
+    {
+      "file": "packages/dalbo/src/adapters/node/checkout.ts",
+      "most": 8
+    },
+    {
+      "file": "packages/dalbo/src/adapters/node/committedFiles.ts",
+      "most": 11
+    },
+    {
+      "file": "packages/dalbo/src/catalog/ids.ts",
+      "most": 9
+    },
+    {
+      "file": "packages/dalbo/src/catalog/read.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/src/catalog/refine.ts",
+      "most": 11
+    },
+    {
+      "file": "packages/dalbo/src/cli/told.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/src/commands/cmd/block.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/src/commands/cmd/blockView.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/src/commands/factRows.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/src/commands/nodeVersion.ts",
+      "most": 4
+    },
+    {
+      "file": "packages/dalbo/src/commands/store/importRows.ts",
+      "most": 9
+    },
+    {
+      "file": "packages/dalbo/src/commands/store/rebuildZips.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/src/commits/checkpointRefusals.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/src/commits/gitStatus.ts",
+      "most": 9
+    },
+    {
+      "file": "packages/dalbo/src/facts/export/csv.ts",
+      "most": 8
+    },
+    {
+      "file": "packages/dalbo/src/facts/export/manifest.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/src/facts/export/zip.ts",
+      "most": 4
+    },
+    {
+      "file": "packages/dalbo/src/facts/migrating/classify.ts",
+      "most": 7
+    },
+    {
+      "file": "packages/dalbo/src/facts/migrating/notes.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/src/facts/migrating/oldFiles.ts",
+      "most": 6
+    },
+    {
+      "file": "packages/dalbo/src/facts/migrating/review.ts",
+      "most": 16
+    },
+    {
+      "file": "packages/dalbo/src/facts/parity/bodyError.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/src/facts/parity/gaps.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/src/poll/hook.ts",
+      "most": 11
+    },
+    {
+      "file": "packages/dalbo/src/recording/usage/pendingFiles.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/src/recording/usage/table.ts",
+      "most": 3
+    },
+    {
+      "file": "packages/dalbo/src/sliks/agentAsked.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/src/workspace/shippedFiles.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/across/secrets.ts",
+      "most": 6
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/across/turns.ts",
+      "most": 3
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/across/txWorld.ts",
+      "most": 6
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/cli.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/commandsRun.ts",
+      "most": 24
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/exportZips.ts",
+      "most": 10
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/fakeFiles.ts",
+      "most": 13
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/featureTexts.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/featureWords.ts",
+      "most": 6
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/featureWorld.ts",
+      "most": 15
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/git/memoryCheckpoints.ts",
+      "most": 7
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/git/standIn/gitProcess.ts",
+      "most": 20
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/git/standIn/standInRepo.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/git/standIn/state.ts",
+      "most": 17
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/jsonStoreHeld.ts",
+      "most": 14
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/locks/byTurns.ts",
+      "most": 6
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/locks/otherProcess.ts",
+      "most": 4
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/locks/pending/pendingFiles.ts",
+      "most": 4
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/locks/pending/pendingText.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/locks/ran.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/locks/storeBefore.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/older/oldMessages.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/older/versionOne.ts",
+      "most": 3
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/rebuilt.ts",
+      "most": 26
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/scenarioOutput.ts",
+      "most": 12
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/sets/lookedAt.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/sets/rowsCompared.ts",
+      "most": 9
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/sets/setStore.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/sets/shown.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/sliceCommands.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/sliceStarting.ts",
+      "most": 9
+    },
+    {
+      "file": "packages/dalbo/tests/helpers/storeCounts.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/store-json/shared-test/memoryFileOps.ts",
+      "most": 14
+    },
+    {
+      "file": "packages/store-json/src/journal.ts",
+      "most": 3
+    },
+    {
+      "file": "packages/store-sqlite/shared-test/sqliteFaults.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/store-sqlite/shared-test/sqliteIn.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/store-sqlite/src/tables/columns.ts",
+      "most": 1
+    }
+  ],
+  "forGood": []
 }

@@ -10,6 +10,7 @@ import {
 } from "#src/switchedOff/switchedOff.contract.ts";
 import { switchedOffIn } from "#src/switchedOff/found.ts";
 import { switchedOffJudged } from "#src/switchedOff/judged.ts";
+import { APPROVAL } from "#tests/helpers/approval.ts";
 
 /** What OFF-01 to 04 give the check, and what it says, in few words (slice-040). By cl-vk7, who doesn't build it. */
 
@@ -45,13 +46,13 @@ type ListText = Inferred<typeof switchedOffListSchema>;
 export const row = (what: Fields, over: Fields = {}): Fields => ({
   ...what,
   file: SRC,
-  count: 1,
+  most: 1,
   why: "the library types it so",
-  approvedBy: "devalbo, for the tests",
+  approvedBy: APPROVAL,
   ...over,
 });
 export const listOf = (...rows: readonly Fields[]): ListText =>
-  switchedOffListSchema.parse({ approved: rows });
+  switchedOffListSchema.parse({ approvedBy: [], rows });
 
 const files = (names: readonly Words[]) =>
   names.map((file) => heldSourceSchema.parse({ file, text: "" }).file);

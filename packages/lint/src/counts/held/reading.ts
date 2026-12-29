@@ -5,6 +5,7 @@ import { type List, LISTS } from "#src/counts/approvedLists.ts";
 import type { Row } from "#src/counts/listRows.ts";
 import { namedTwice } from "./heldTo.ts";
 import { type Cant, cant } from "./history.ts";
+import { inTheOneForm } from "./oldForms.ts";
 import {
   type Approvers,
   approversSchema,
@@ -32,7 +33,7 @@ type Parsed<Value> =
 /** A text read by a schema, or what's wrong with it: that it isn't JSON, first. */
 const readBy = <Value>(schema: z.ZodType<Value>, text: FileText): Parsed<Value> => {
   try {
-    const read = schema.safeParse(JSON.parse(text));
+    const read = schema.safeParse(inTheOneForm(z.json().parse(JSON.parse(text))));
     return read.success
       ? { is: "read", value: read.data }
       : { is: "wrong", why: shownWords(z.prettifyError(read.error)) };

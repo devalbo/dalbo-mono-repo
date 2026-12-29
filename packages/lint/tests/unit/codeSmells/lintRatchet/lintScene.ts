@@ -6,6 +6,8 @@ import {
   type LintSite,
   lintSiteSchema,
 } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
+import type { Approval } from "#src/counts/held/listsHeld.contract.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 import type { configPrintedSchema } from "#src/codeSmells/lintRatchet/measured.ts";
 
 /** Finds, a list and what's measured, of one package, `packages/p`, for the tests of lint-counts. */
@@ -13,8 +15,6 @@ import type { configPrintedSchema } from "#src/codeSmells/lintRatchet/measured.t
 type Row = z.input<typeof lintListSchema>["rows"][number];
 /** What's measured otherwise than `MEASURED` has it, as JSON. */
 type Over = z.input<typeof configPrintedSchema>;
-
-export const WORDS = "devalbo, the day it landed: yes";
 
 /** Three design rules, one counted by a smell. */
 const MEASURED = {
@@ -28,11 +28,11 @@ const MEASURED = {
 };
 
 /** A row as a test writes it: its rule, its count, and who approved it where it rose. */
-type Listed = readonly [rule: Row["rule"], most: Row["most"], approvedBy?: Row["rule"]];
+type Listed = readonly [rule: Row["rule"], most: Row["most"], approvedBy?: Approval];
 
 export const listOf = (rows: readonly Listed[], over: Over = "{}"): LintList =>
   lintListSchema.parse({
-    approvedBy: WORDS,
+    approvedBy: [APPROVAL],
     measured: { ...MEASURED, ...z.looseObject({}).parse(JSON.parse(over)) },
     rows: rows.map(([rule, most, approvedBy]) => ({
       rule,

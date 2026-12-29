@@ -1,11 +1,17 @@
 {
+  "approvedBy": [],
   "rows": [
     {
       "kind": "tsconfig",
       "folder": "tools/saw",
       "part": "target",
       "why": "made to be needed",
-      "approvedBy": "nobody: a fixture"
+      "approvedBy": {
+        "approver": "nobody",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "the fixture's own, never devalbo's",
+        "words": "yes"
+      }
     },
     {
       "kind": "task",
@@ -13,7 +19,12 @@
       "task": "types",
       "runs": null,
       "why": "made to be needed no more",
-      "approvedBy": "nobody: a fixture"
+      "approvedBy": {
+        "approver": "nobody",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "the fixture's own, never devalbo's",
+        "words": "yes"
+      }
     }
   ]
 }

@@ -86,7 +86,7 @@ describe("what no row allows (OFF-02)", () => {
     { kind: "lint-rule-hidden" },
   ])("can't be listed: %o", (what) => {
     // Act, Assert
-    expect(() => listOf(row(what))).toThrow("approved");
+    expect(() => listOf(row(what))).toThrow("rows");
   });
 });
 
@@ -124,12 +124,12 @@ describe("a row (OFF-03)", () => {
 
   it("passes at its count", () => {
     // Act, Assert
-    expect(judged(twice, listOf(row(RULE, { count: 2 }))).exit).toBe(0);
+    expect(judged(twice, listOf(row(RULE, { most: 2 }))).exit).toBe(0);
   });
 
   it("fails over it, each place said, since which is new can't be known", () => {
     // Act
-    const said = judged(twice, listOf(row(RULE, { count: 1 })));
+    const said = judged(twice, listOf(row(RULE, { most: 1 })));
 
     // Assert
     expect(said.exit).toBe(1);
@@ -141,7 +141,7 @@ describe("a row (OFF-03)", () => {
     ["matching nothing", [], 1],
   ])("fails %s, so a count only goes down", (_name, finds, count) => {
     // Act
-    const said = judged(finds, listOf(row(RULE, { count })));
+    const said = judged(finds, listOf(row(RULE, { most: count })));
 
     // Assert
     expect(said.exit).toBe(1);
@@ -151,7 +151,7 @@ describe("a row (OFF-03)", () => {
 
   it("isn't made up for by another: one over and one under by as many are both said", () => {
     // Arrange
-    const list = listOf(row(RULE, { count: 1 }), row(NEXT, { file: OTHER_FILE, count: 2 }));
+    const list = listOf(row(RULE, { most: 1 }), row(NEXT, { file: OTHER_FILE, most: 2 }));
 
     // Act
     const said = judged([...twice, found(NEXT, OTHER_FILE)], list, [SRC, OTHER_FILE]);
@@ -169,7 +169,7 @@ describe("a row as it's written (OFF-03)", () => {
     ["an empty why", { why: "" }],
     ["no approval", { approvedBy: undefined }],
     ["an empty approval", { approvedBy: "" }],
-    ["a count of none", { count: 0 }],
+    ["a count of none", { most: 0 }],
     ["a line's number, which moves", { line: 4 }],
   ])("is refused with %s", (_name, over) => {
     // Act, Assert
@@ -180,7 +180,7 @@ describe("a row as it's written (OFF-03)", () => {
   it("is refused twice, at one count or two, naming its file; another kind or file is no second", () => {
     // Act, Assert
     expect(() => listOf(row(RULE), row(NEXT), row(RULE))).toThrow(SRC);
-    expect(() => listOf(row(RULE, { count: 1 }), row(RULE, { count: 2 }))).toThrow(SRC);
+    expect(() => listOf(row(RULE, { most: 1 }), row(RULE, { most: 2 }))).toThrow(SRC);
     expect(() =>
       listOf(row(RULE), row(RULE_OFF), row(SAME_RULE), row(RULE, { file: OTHER_FILE })),
     ).not.toThrow();
@@ -202,7 +202,7 @@ describe("the last line (OFF-04)", () => {
     ];
 
     // Act
-    const { exit, last } = judged(finds, listOf(row(RULE, { count: 2 }), row(EXPECTED)));
+    const { exit, last } = judged(finds, listOf(row(RULE, { most: 2 }), row(EXPECTED)));
 
     // Assert
     expect(exit).toBe(0);

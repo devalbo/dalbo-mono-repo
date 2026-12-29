@@ -28,7 +28,7 @@ const portsWith = (over: Partial<KeepPorts> = {}) => {
     isHere: () => true,
     run: () => Promise.resolve(printed(RESULT)),
     kept: () => null,
-    readText: () => fileTextSchema.parse('{ "files": { "a.ts": 1 } }'),
+    readText: () => fileTextSchema.parse('{ "rows": [{ "file": "a.ts", "most": 1 }] }'),
     packages: () => [],
     keep,
     ...over,

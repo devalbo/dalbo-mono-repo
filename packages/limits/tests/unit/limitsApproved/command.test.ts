@@ -3,6 +3,7 @@ import { limitsApprovedRun, USAGE } from "#src/limitsApproved/command.ts";
 import type { Most } from "#src/limits.ts";
 import type { FolderPath } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
+import { APPROVAL } from "#tests/helpers/approval.ts";
 
 /** limits-approved over a repo, git and the files stood in (src/limitsApproved/command.ts). */
 
@@ -14,7 +15,7 @@ const REPO = {
   }),
   "p/plain/package.json": JSON.stringify({ name: "plain" }),
   "archive/old/package.json": JSON.stringify({ name: "old", limits: { fileLines: { most: 900 } } }),
-  "limits.approved.json": JSON.stringify({ approved: [] }),
+  "limits.approved.json": JSON.stringify({ approvedBy: [], rows: [] }),
 };
 
 describe("limitsApprovedRun, reading", () => {
@@ -103,13 +104,13 @@ const plainRow = (most: Most) => ({
   package: "plain",
   limit: "fileLines",
   most,
-  approvedBy: "devalbo",
+  approvedBy: APPROVAL,
 });
 
 describe("limitsApprovedRun, a list naming one package's limit twice (amended)", () => {
   it("refuses the list whole, naming the package, the limit and both rows' most", () => {
     // Arrange
-    const list = JSON.stringify({ approved: [plainRow(400), plainRow(350)] });
+    const list = JSON.stringify({ approvedBy: [], rows: [plainRow(400), plainRow(350)] });
 
     // Act
     const report = limitsApprovedRun(
@@ -122,7 +123,7 @@ describe("limitsApprovedRun, a list naming one package's limit twice (amended)",
       exit: 2,
       counts: [],
       lines: [
-        "✗ limits.approved.json: not as it should be: approved.1 plain's fileLines is listed twice, at 400 and at 350: each package's limit once",
+        "✗ limits.approved.json: not as it should be: rows.1 plain's fileLines is listed twice, at 400 and at 350: each package's limit once",
       ],
     });
   });

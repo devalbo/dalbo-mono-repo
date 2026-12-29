@@ -129,6 +129,14 @@ describe("naked-types, refused before it asks the lint", () => {
     ["no list", { [A]: "" }, `✗ ${LIST}: not there`],
     ["a list that isn't JSON", { ...REPO, [LIST]: "{" }, `✗ ${LIST}: not JSON`],
     [
+      "a row whose file isn't one, by where it is",
+      {
+        ...REPO,
+        [LIST]: '{ "approvedBy": [], "rows": [{ "file": 3, "most": 1 }], "forGood": [] }',
+      },
+      expect.stringContaining(`✗ ${LIST}: not as it should be: rows 0 file`),
+    ],
+    [
       "a list with a file twice",
       {
         ...REPO,

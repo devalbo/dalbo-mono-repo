@@ -1,5 +1,31 @@
 {
-  "approvedBy": "devalbo, 2026-12-24, of the plan that makes this list at the counts there are as it lands: \"Approve (Recommended)\"; and 2026-12-27: \"yes, start building it\"; what's measured, changed since: devalbo, 2026-12-27, \"yes\", asked whether they approve slice-023j with consistent-return turned off and our own bare-return rule added in the same landing; and devalbo, 2026-12-27, of slice-023k: \"don't turn the rules off, just put them into a different bucket for later analysis\"; four counts fall by 1,063 with nothing put right, as those are for later",
+  "note": "Approvals before 2026-12-29 are at noon UTC because their times weren't kept: the day is right, the hour is a stand-in. slice-047d.",
+  "approvedBy": [
+    {
+      "approver": "devalbo",
+      "at": "2026-12-24T12:00:00.000Z",
+      "asked": "the plan that makes this list at the counts there are as it lands",
+      "words": "Approve (Recommended)"
+    },
+    {
+      "approver": "devalbo",
+      "at": "2026-12-27T12:00:00.000Z",
+      "asked": "the same plan's build",
+      "words": "yes, start building it"
+    },
+    {
+      "approver": "devalbo",
+      "at": "2026-12-27T12:00:00.000Z",
+      "asked": "whether they approve slice-023j with consistent-return turned off and our own bare-return rule added in the same landing: what's measured, changed since",
+      "words": "yes"
+    }
+  ],
+  "measuredApprovedBy": {
+    "approver": "devalbo",
+    "at": "2026-12-27T12:00:00.000Z",
+    "asked": "slice-023k: four counts fall by 1,063 with nothing put right, as those are for later",
+    "words": "don't turn the rules off, just put them into a different bucket for later analysis"
+  },
   "measured": {
     "designRules": {
       "eslint/complexity": [
@@ -485,7 +511,12 @@
           "is": "scenario-style"
         },
         "why": "a step's name is a capital, by Gherkin's own way; a function of ours by one of these names is let by too",
-        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        "approvedBy": {
+          "approver": "devalbo",
+          "at": "2026-12-27T12:00:00.000Z",
+          "asked": "slice-023k, and then these four rules with what lets some of their finds by",
+          "words": "\"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        }
       },
       {
         "rule": "vitest/require-hook",
@@ -496,7 +527,12 @@
           "is": "scenario-style"
         },
         "why": "a step is given its code outside any test; a function of ours by one of these names is let by too",
-        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        "approvedBy": {
+          "approver": "devalbo",
+          "at": "2026-12-27T12:00:00.000Z",
+          "asked": "slice-023k, and then these four rules with what lets some of their finds by",
+          "words": "\"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        }
       },
       {
         "rule": "vitest/no-standalone-expect",
@@ -507,7 +543,12 @@
           "is": "scenario-style"
         },
         "why": "a step is where a scenario expects; a function of ours by one of these names is let by too",
-        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        "approvedBy": {
+          "approver": "devalbo",
+          "at": "2026-12-27T12:00:00.000Z",
+          "asked": "slice-023k, and then these four rules with what lets some of their finds by",
+          "words": "\"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        }
       },
       {
         "rule": "vitest/valid-expect",
@@ -519,7 +560,12 @@
           "toLookAt": "whether what's given to `expect` after the value, the words it fails with, is our style in every test"
         },
         "why": "what's given to expect after the value is the words it fails with",
-        "approvedBy": "devalbo, 2026-12-27: \"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        "approvedBy": {
+          "approver": "devalbo",
+          "at": "2026-12-27T12:00:00.000Z",
+          "asked": "slice-023k, and then these four rules with what lets some of their finds by",
+          "words": "\"don't turn the rules off, just put them into a different bucket for later analysis\"; and of these four, \"i think the patterns you've listed make sense\""
+        }
       }
     ],
     "leftOut": [
@@ -540,63 +586,108 @@
       "package": "packages/brands",
       "part": "tests",
       "most": 19,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
       "most": 74,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/facts",
       "part": "tests",
       "most": 139,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/limits",
       "part": "tests",
       "most": 31,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 35,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
       "most": 47,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-json",
       "part": "tests",
       "most": 53,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
       "most": 22,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/vitest-preset",
       "part": "tests",
       "most": 104,
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-28T12:00:00.000Z",
+        "asked": "slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name",
+        "words": "yes, with only counting for now"
+      }
     },
     {
       "rule": "boundaries/stay-in-package",

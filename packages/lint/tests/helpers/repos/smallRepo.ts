@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
+import { repoPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { Checker } from "#src/checkers/checkers.ts";
 
@@ -57,7 +58,7 @@ export type Plain = string;
 export let moves = homedir();
 export const Side = defaultBranded("Side", z.enum(["first", "second"]));
 `;
-const APPROVED = { approved: [] };
+const NO_ROWS = { approvedBy: [], rows: [] };
 const FEATURE = "Feature: One\n\n  @nothing:known\n  Scenario: One\n    Given one\n";
 const FILES = {
   "package.json": { name: "small", private: true, type: "module" },
@@ -74,15 +75,14 @@ const FILES = {
   },
   "oxlint.dailies.config.ts": `export { default } from ${JSON.stringify(join(REPO, "oxlint.dailies.config.ts"))};\n`,
   "oxlint.config.ts": `export default { categories: { correctness: "error", suspicious: "error" } };\n`,
-  "folder-sizes.approved.json": { approval: "nobody: a test", oversized: [] },
-  "limits.approved.json": APPROVED,
-  "naked-types.approved.json": { approval: "nobody: a test", files: {}, forGood: {} },
-  "switched-off-checks.approved.json": APPROVED,
-  "code-smells.approved.json": { approvedBy: "nobody: a test", rows: [] },
+  "folder-sizes.approved.json": NO_ROWS,
+  "limits.approved.json": NO_ROWS,
+  "naked-types.approved.json": { ...NO_ROWS, forGood: [] },
+  "switched-off-checks.approved.json": NO_ROWS,
+  "code-smells.approved.json": NO_ROWS,
   "lint-counts.approved.json": {
-    approvedBy: "nobody: a test",
+    ...NO_ROWS,
     measured: { designRules: {}, countedBySmell: {}, leftOut: [] },
-    rows: [],
   },
   "secrets-scan-allowed.approved.json": [],
   "packages/one/package.json": {
@@ -151,10 +151,16 @@ interface Ran {
   readonly stdout: ShownWords;
   readonly stderr: ShownWords;
 }
+/** The program, run as a checker is. */
+const LISTS_TODAY: Pick<Checker, "program" | "args" | "root"> = {
+  program: repoPathSchema.parse("packages/lint/bin/listsToday.ts"),
+  args: [],
+  root: "word",
+};
 /** A checker of this repo's run over a small one, by its real program. */
 export const ranOver = (
   { root, git, from = root }: SmallRepo,
-  checker: Checker,
+  checker: Pick<Checker, "program" | "args" | "root">,
   ...more: readonly ReturnType<typeof join>[]
 ): Promise<Ran> => {
   const { program, args } = checker;
@@ -178,6 +184,20 @@ export const ranOver = (
       },
     );
   });
+};
+
+/** An approval as `lists:today` is given it. */
+const RAISED = ["--approver", "nobody", "--at", "2026-12-24T12:00:00.000Z"];
+const SAID = ["--asked", "whether a test may", "--words", "yes"];
+/** `pnpm lists:today` over one, by its real program: every list there, or one raised too. */
+export const listsToday = (repo: SmallRepo, ...raise: readonly "lint-counts"[]): Promise<Ran> => {
+  // It brings a list only where its check is: here that's a file by its name.
+  write(join(repo.root, "packages/lint/bin/lintRatchet.ts"), shownWords("export {};\n"));
+  return ranOver(
+    repo,
+    LISTS_TODAY,
+    ...raise.flatMap((list) => ["--raise", list, ...RAISED, ...SAID]),
+  );
 };
 
 /** What `format` says of a file in one, as its exit: 0 where nothing would change. */

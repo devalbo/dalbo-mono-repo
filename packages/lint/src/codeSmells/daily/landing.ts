@@ -6,7 +6,7 @@ import type { FileText, RepoPath } from "dalbo-limits";
 import { z } from "zod";
 import { LIST_FILE, movedRows } from "#src/codeSmells/check.ts";
 import type { Moved } from "#src/codeSmells/rowsKept.ts";
-import { codeSmellsListSchema, landingSmellsSchema } from "#src/codeSmells/codeSmells.contract.ts";
+import { smellCountsListSchema, landingSmellsSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import type {
   CodeSmellsDaily,
   CodeSmellsList,
@@ -101,7 +101,7 @@ const packagesChanged = ({ changed }: Landed): ReadonlySet<ShownWords> =>
 
 /** The list before a land, and each row that rose or fell in it. */
 interface Changed {
-  readonly was: CodeSmellsList;
+  readonly was: Pick<CodeSmellsList, "rows">;
   readonly moved: readonly SmellRow[];
 }
 
@@ -134,8 +134,8 @@ const sum = (moves: readonly Pick<Moved<SmellRow>, "by">[]) =>
 export const landingRead = (landed: Landed, textAt: TextAt): Read | null => {
   const { commit, before } = landed;
   if (before === null || textAt(before, LIST_FILE) === null) return null;
-  const was = readJson((path) => textAt(before, path), LIST_FILE, codeSmellsListSchema);
-  const is = readJson((path) => textAt(commit, path), LIST_FILE, codeSmellsListSchema);
+  const was = readJson((path) => textAt(before, path), LIST_FILE, smellCountsListSchema);
+  const is = readJson((path) => textAt(commit, path), LIST_FILE, smellCountsListSchema);
   if (is.kind === "unusable") return unreadable(commit, is.why);
   if (was.kind === "unusable")
     return unreadable(commit, shownWords(`the one before it: ${was.why}`));

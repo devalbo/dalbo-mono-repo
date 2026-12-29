@@ -1,5 +1,12 @@
 {
-  "approvedBy": "the fixture's own, never devalbo's",
+  "approvedBy": [
+    {
+      "approver": "nobody",
+      "at": "2026-12-24T12:00:00.000Z",
+      "asked": "the fixture's own, never devalbo's",
+      "words": "yes"
+    }
+  ],
   "rows": [
     { "package": "packages/p", "part": "src", "smell": "cast", "most": 1 },
     { "package": "packages/p", "part": "src", "smell": "unknown", "most": 1 }
