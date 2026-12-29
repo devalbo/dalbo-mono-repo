@@ -99,10 +99,7 @@ export const GIT = {
     "The new worktree is linked to the current repository, sharing everything except per-worktree files such as HEAD, index, etc.",
     "worktree, add",
   ),
-  onlyTried: git(
-    "does not read from or write to either the working tree or index",
-    "merge-tree",
-  ),
+  onlyTried: git("does not read from or write to either the working tree or index", "merge-tree"),
   noLock: git("Do not perform optional operations that require locks.", "git, --no-optional-locks"),
 };
 

@@ -1,11 +1,14 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { type Commit, commitSchema, type FilePath, filePathSchema } from "dalbo-facts";
-import {
-  programSaidSchema,
-  programWordSchema,
-  type StartsProgram,
-} from "dalbo-version-control";
+import { programSaidSchema, programWordSchema, type StartsProgram } from "dalbo-version-control";
 import type { Place } from "./place.ts";
 import type { StepWord } from "./words.ts";
 
@@ -72,7 +75,8 @@ export const personSets = async (
   settings: Readonly<Record<StepWord, StepWord>>,
 ): Promise<void> => {
   const { git } = repoIn(place, place.root);
-  for (const [name, value] of Object.entries(settings)) await git("config", "--global", name, value);
+  for (const [name, value] of Object.entries(settings))
+    await git("config", "--global", name, value);
 };
 
 /** A file of a repo's folder, its folders made with it. */

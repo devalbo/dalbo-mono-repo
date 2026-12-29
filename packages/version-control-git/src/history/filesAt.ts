@@ -2,13 +2,13 @@ import { type Commit, type FilePath, filePathSchema } from "dalbo-facts";
 import { CommitUnknownError, type History, inByteOrder } from "dalbo-version-control";
 import { type Printed, printedBy, type Runner } from "#src/runner.ts";
 import { textsIn } from "./batch.ts";
-import { commitAt } from "./commitAt.ts";
+import { commitHere } from "./commitAt.ts";
 
 /** Files as they stand at a commit, nothing checked out (slice-012f, answer 8). Paths are the repo's, from its top. */
 
 /** Thrown for a commit that isn't here, before anything is asked of it. */
 const knownIn = async (runner: Runner, cwd: FilePath, commit: Commit): Promise<void> => {
-  const known = await commitAt(runner, cwd, commit);
+  const known = await commitHere(runner, cwd, commit);
   // fails loudly: the contract's own word for a commit that isn't here
   if (known === null) throw new CommitUnknownError(commit);
 };

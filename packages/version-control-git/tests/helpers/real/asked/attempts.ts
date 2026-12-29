@@ -25,8 +25,8 @@ export const cameOf = async <T>(asked: Promise<T>): Promise<Came> => {
 export const cameOfAll = (asked: readonly Promise<unknown>[]): Promise<readonly Came[]> =>
   Promise.all(asked.map((one) => cameOf(one)));
 
-/** What was asked, how it ended, and git's own words, which begin with how bad it is. */
-const IN_FULL = /^git [^:]+ failed \(exit \d+\): (?:fatal|error): \S/u;
+/** What was asked, how it ended, and git's own words, which begin with how bad it is, or with the command's own name. */
+const IN_FULL = /^git .+ failed \(exit \d+\): (?:fatal|error|merge-tree): \S/u;
 /** What's wrong with how each failed; none where each says all three. */
 export const notInFull = (came: readonly Came[]): readonly StepWord[] =>
   came.flatMap((one) => {

@@ -14,15 +14,13 @@ import { changedIn } from "./changed.ts";
 const IN_NO_CHECKOUT =
   /^fatal: (?:not a git repository|this operation must be run in a work tree)/u;
 
-const topSaid = (args: Parameters<typeof outputOf>[0], ended: Ended): FilePath | null =>
-  ended.code !== 0 && IN_NO_CHECKOUT.test(ended.stderr)
-    ? null
-    : filePathSchema.parse(outputOf(args, ended));
+const isInNoCheckout = ({ code, stderr }: Ended): boolean =>
+  code !== 0 && IN_NO_CHECKOUT.test(stderr);
 const topOf =
   ({ run }: Runner): WorkingFolder["top"] =>
   async (cwd) => {
     const { args, result } = await run(cwd, null, ["rev-parse", "--show-toplevel"]);
-    return topSaid(args, result);
+    return isInNoCheckout(result) ? null : filePathSchema.parse(outputOf(args, result));
   };
 
 const branchOf = (name: Printed): OnBranch | null => {
@@ -56,8 +54,8 @@ export const gitWorkingFolder = (runner: Runner): WorkingFolder => ({
     return commitSchema.parse(head);
   },
   onBranch: async (cwd) => {
-    const name = await runner.git(cwd, "branch", "--show-current");
-    return branchOf(name);
+    const { args, result } = await runner.run(cwd, null, ["branch", "--show-current"]);
+    return isInNoCheckout(result) ? null : branchOf(outputOf(args, result));
   },
   files: (cwd) => namesIn(runner, cwd, ["--cached", "--others", "--exclude-standard"]),
   keeps: async (cwd, path) => {

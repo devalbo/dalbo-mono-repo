@@ -13,8 +13,15 @@ import {
   writes,
 } from "#tests/helpers/real/repo.ts";
 import { asksOf, begins, isOf, kept, repoOf, type Told } from "#tests/helpers/real/scene.ts";
-import { cellOf, columnOf, pathOf, quoted, type StepWord, type Table } from "#tests/helpers/real/words.ts";
-import { first } from "#tests/integration/steps/worldSteps.ts";
+import {
+  cellOf,
+  columnOf,
+  pathOf,
+  quoted,
+  type StepWord,
+  type Table,
+} from "#tests/helpers/real/words.ts";
+import { first } from "#tests/helpers/real/asked/keeps.ts";
 
 /** Which files a folder has, which of them aren't as committed, and which of their lines (slice-066). */
 

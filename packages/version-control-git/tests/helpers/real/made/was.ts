@@ -1,4 +1,11 @@
-import { existsSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { join, relative, sep } from "node:path";
 import { ownFile, type Repo } from "#tests/helpers/real/repo.ts";
 import type { StepWord } from "#tests/helpers/real/words.ts";

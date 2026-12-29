@@ -40,12 +40,16 @@ export class VersionsWorld extends QuickPickleWorld {
   readonly scene: Scene = { place: newPlace(), repos: new Map(), commits: new Map() };
 }
 
+const systems = kept<ReturnType<typeof systemCalled>>("a system");
 const asking = kept<Asks>("a system");
 /** What the scenario's system can be asked. */
 export const asksOf = (told: Told): Asks => asking.get(told);
+/** The same, of a repo in another place, whose person has other settings. */
+export const asksIn = (told: Told, place: Place): Asks => systems.get(told)(place.startsWith({}));
 /** The scenario is of this system: the first thing any does, so one that isn't built stops here. */
 export const isOf = (told: Told, system: StepWord): void => {
-  asking.set(told, systemCalled(system)(told.scene.place.startsWith({})));
+  systems.set(told, systemCalled(system));
+  asking.set(told, asksIn(told, told.scene.place));
 };
 
 /** The one a scenario calls "the repo", having no other name for it. */

@@ -18,8 +18,7 @@ export const MAKES: Rows = {
     neededBy: ["records-checkpoint"],
   },
   "trying-changes-nothing": {
-    inFull:
-      "Trying a merge changes no branch and no file, and nothing that's not yet committed",
+    inFull: "Trying a merge changes no branch and no file, and nothing that's not yet committed",
     leftOut: null,
     from: [GIT.onlyTried],
     neededBy: ["view-conflicts"],

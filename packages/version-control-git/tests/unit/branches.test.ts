@@ -23,8 +23,8 @@ const ZERO = "0".repeat(40);
 const MAIN = branchNameSchema.parse("main");
 const SLICE = branchNameSchema.parse("slice-003-some-short-name");
 
-const SLICE_HEAD = `--no-replace-objects rev-parse --verify --quiet refs/heads/${SLICE}^{commit}`;
-const MAIN_HEAD = "--no-replace-objects rev-parse --verify --quiet refs/heads/main^{commit}";
+const SLICE_HEAD = `--no-replace-objects rev-parse --verify --quiet refs/heads/${SLICE}`;
+const MAIN_HEAD = "--no-replace-objects rev-parse --verify --quiet refs/heads/main";
 const OWN = `--no-replace-objects rev-list --reverse --first-parent refs/heads/${SLICE} ^refs/heads/main`;
 const BEFORE = `--no-replace-objects rev-parse --verify ${FIRST}^`;
 const DIFF = `--no-replace-objects diff-tree -r -z --no-abbrev --no-commit-id --ignore-submodules=none --diff-filter=A ${PARENT} ${FIRST}`;

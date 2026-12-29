@@ -10,7 +10,7 @@ const BRANCH = branchNameSchema.parse("slice-001-first");
 const ONTO = commitSchema.parse("a".repeat(40));
 const HEAD = commitSchema.parse("b".repeat(40));
 const TREE = "c".repeat(40);
-const HEAD_ASKED = "rev-parse --verify --quiet refs/heads/slice-001-first^{commit}";
+const HEAD_ASKED = "rev-parse --verify --quiet refs/heads/slice-001-first";
 const MERGE_ASKED = `merge-tree --write-tree -z --name-only --no-messages ${ONTO} ${HEAD}`;
 
 type End = ReturnType<typeof printed>;

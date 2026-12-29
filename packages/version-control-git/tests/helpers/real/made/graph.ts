@@ -1,5 +1,5 @@
 import type { Commit } from "dalbo-facts";
-import { commits, headOf, type Repo, textIn, writes } from "#tests/helpers/real/repo.ts";
+import { commits, headOf, type Repo, writes } from "#tests/helpers/real/repo.ts";
 import { cellOf, type StepWord, type Table } from "#tests/helpers/real/words.ts";
 
 /** A table of commits made, the oldest first (slice-066). */
@@ -16,13 +16,15 @@ export interface Planned {
   readonly file: StepWord;
 }
 
-const FROM = /^(?:nothing(?:: a beginning of its own)?|(?<from>\w+)(?:, with (?<merged>\w+) merged)?)$/u;
+const FROM =
+  /^(?:nothing(?:: a beginning of its own)?|(?<from>\w+)(?:, with (?<merged>\w+) merged)?)$/u;
 /** A row by "what it's made from", each commit with a file of its own, or all with the one. */
 export const plannedBy =
   (fileOf: (name: StepWord) => StepWord) =>
   (row: ReturnType<Table["hashes"]>[number]): Planned => {
     const made = FROM.exec(cellOf(row, "what it's made from"));
-    if (made === null) throw new Error(`no step knows what this is: ${cellOf(row, "what it's made from")}`);
+    if (made === null)
+      throw new Error(`no step knows what this is: ${cellOf(row, "what it's made from")}`);
     const name = cellOf(row, "commit");
     return {
       name,
@@ -76,6 +78,3 @@ export const makesAll = async (
     commitsMade.set(planned.name, commit);
   }
 };
-/** The words of a repo's file as a list, a line each. */
-export const linesIn = (repo: Repo, file: StepWord): readonly StepWord[] =>
-  textIn(repo, file).split("\n");

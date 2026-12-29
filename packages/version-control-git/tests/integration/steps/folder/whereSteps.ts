@@ -21,10 +21,10 @@ import {
   type Repo,
   writes,
 } from "#tests/helpers/real/repo.ts";
+import { holdsTable } from "#tests/helpers/real/asked/keeps.ts";
 import { asksOf, isOf, kept, remembers, repoOf, type Told } from "#tests/helpers/real/scene.ts";
 import {
   cellOf,
-  columnOf,
   meant,
   pathOf,
   quoted,
@@ -90,6 +90,13 @@ const whereIs = async (told: Told, repo: Repo): Promise<Where> => {
   const at = top === null ? null : await folder.at(inside);
   return { branch: branchSaid(branch), top: top === null ? "none" : basename(top), at };
 };
+/** The rows of the scenario's own table, held to what was told. */
+const holdsWhere =
+  (found: ReadonlyMap<StepWord, Where>) =>
+  (table: Table): void => {
+    const said = [...found].map(([folder, { branch, top }]) => ({ folder, branch, top }));
+    expect(said).toStrictEqual(table.hashes());
+  };
 const where = kept<ReadonlyMap<StepWord, Where>>("where each folder is");
 When(
   /^I ask in each one's "inside" which branch it's on and where its top is, and in each repo's which commit it's at$/u,
@@ -97,9 +104,9 @@ When(
     const found = new Map<StepWord, Where>();
     for (const [name, repo] of told.scene.repos) found.set(name, await whereIs(told, repo));
     where.set(told, found);
+    holdsTable.set(told, holdsWhere(found));
   },
 );
-Then("I'm told where each is:", () => {});
 Then("each repo is at its own commit", async (told: Told) => {
   const repos = [...told.scene.repos].filter(([name]) => name !== "plain");
   const heads = await Promise.all(repos.map(([, repo]) => headOf(repo)));
@@ -107,14 +114,6 @@ Then("each repo is at its own commit", async (told: Told) => {
   expect(said).toStrictEqual(heads);
   expect(new Set(said).size).toBe(repos.length);
 });
-/** The rows of the scenario's own table, held to what was told. */
-export const isWhereTold = (told: Told, table: Table): void => {
-  for (const row of table.hashes()) {
-    const { branch, top } = where.get(told).get(cellOf(row, "folder")) ?? {};
-    expect({ branch, top }).toStrictEqual({ branch: cellOf(row, "branch"), top: cellOf(row, "top") });
-  }
-};
-
 const atRest = async (repo: Repo): Promise<void> => {
   writes(repo, "both.txt", "was\n");
   await commits(repo, "the beginning");
@@ -237,4 +236,3 @@ Then(/^"ordinary" and "second" are at two different commits$/u, (told: Told) => 
 Then(/^"plain" has none by its files, and nothing fails$/u, (told: Told) => {
   expect(read.get(told).get("plain")).toBeNull();
 });
-export const FOLDER_COLUMN = columnOf;

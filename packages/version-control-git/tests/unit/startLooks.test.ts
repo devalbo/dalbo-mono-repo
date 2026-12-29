@@ -10,7 +10,7 @@ const MAIN = branchNameSchema.parse("main");
 const BRANCH = branchNameSchema.parse("slice-001-x");
 const [ONE, TWO, THREE] = ["1", "2", "3"].map((digit) => digit.repeat(40));
 const BLOB = "b".repeat(40);
-const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/slice-001-x^{commit}";
+const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/slice-001-x";
 const LINE = "--no-replace-objects rev-list --first-parent refs/heads/main";
 const OWN = "--no-replace-objects rev-list --first-parent refs/heads/slice-001-x";
 const DIFF =

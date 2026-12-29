@@ -1,33 +1,17 @@
-import type { Commit } from "dalbo-facts";
 import { Given, setWorldConstructor, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { type Came, notInFull } from "#tests/helpers/real/asked/attempts.ts";
-import type { Answers, AsksAll } from "#tests/helpers/real/asked/questions.ts";
+import { answered, asksAll, came, holdsTable, was } from "#tests/helpers/real/asked/keeps.ts";
+import type { Answers } from "#tests/helpers/real/asked/questions.ts";
 import { asItIs, type Was } from "#tests/helpers/real/made/was.ts";
-import { isHeldStill, spoilsList, takesHold } from "#tests/helpers/real/made/wrong.ts";
+import { isHeldStill, takesHold } from "#tests/helpers/real/made/wrong.ts";
 import { plainFolder } from "#tests/helpers/real/repo.ts";
-import {
-  kept,
-  remembers,
-  repoOf,
-  THE_REPO,
-  type Told,
-  VersionsWorld,
-} from "#tests/helpers/real/scene.ts";
-import type { StepWord } from "#tests/helpers/real/words.ts";
+import { kept, remembers, repoOf, type Told, VersionsWorld } from "#tests/helpers/real/scene.ts";
+import type { StepWord, Table } from "#tests/helpers/real/words.ts";
 
 /** What every question promises, whichever it is, and the world of them all: its steps are the files in the folders beside this one (slice-066). */
 
 setWorldConstructor(VersionsWorld);
-
-/** The questions a scenario asks, and what they were answered the first time. */
-export const asksAll = kept<AsksAll>("questions to ask");
-export const answered = kept<Answers>("answers");
-/** How the repo was before it was asked. */
-export const was = kept<Was>("how the repo was");
-/** What came of each thing asked. */
-export const came = kept<readonly Came[]>("anything to be refused");
-export const first = kept<Commit>("a first commit");
 
 Given(/^a folder "plain" that's in no repo$/u, (told: Told) => {
   remembers(told, plainFolder(told.scene.place, "plain"), "plain");
@@ -70,11 +54,11 @@ Then(
 
 const MANY = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 /** How many a step says were asked; where it doesn't, as many as came. */
-const manyIn = (said: StepWord | undefined, asked: readonly Came[]) =>
-  said === undefined ? asked.length : MANY.indexOf(said);
+const manyIn = (said: StepWord | null, asked: readonly Came[]) =>
+  said === null ? asked.length : MANY.indexOf(said);
 Then(
   /^each(?: of the (?<many>\w+))? fails, and says what was asked, how it ended, and the system's own words$/u,
-  (told: Told, many: StepWord | undefined) => {
+  (told: Told, many: StepWord | null) => {
     const all = came.get(told);
     expect(all.length).toBeGreaterThan(0);
     expect(all).toHaveLength(manyIn(many, all));
@@ -85,6 +69,6 @@ Then("none gives an answer", (told: Told) => {
   expect(came.get(told).map(({ is }) => is)).not.toContain("answered");
 });
 
-/** The scenario's repo with its own list of what it keeps overwritten. */
-export const spoilt = (told: Told, text: StepWord): Promise<void> =>
-  spoilsList(repoOf(told, THE_REPO), text);
+Then("I'm told:", async (told: Told, table: Table) => {
+  await holdsTable.get(told)(table);
+});

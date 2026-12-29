@@ -48,8 +48,8 @@ describe("which repo it is", () => {
 });
 
 describe("a branch's head", () => {
-  const OWN = "rev-parse --verify --quiet refs/heads/main^{commit}";
-  const SHARED = "rev-parse --verify --quiet refs/remotes/origin/main^{commit}";
+  const OWN = "rev-parse --verify --quiet refs/heads/main";
+  const SHARED = "rev-parse --verify --quiet refs/remotes/origin/main";
 
   it("is asked for by its whole name, and as it was last shared", async () => {
     // Arrange
@@ -81,7 +81,7 @@ describe("a branch's head", () => {
 
 describe("whether a branch has been at a commit", () => {
   const LINE = "--no-replace-objects rev-list --first-parent refs/heads/main";
-  const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/main^{commit}";
+  const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/main";
 
   it.each([
     ["at one on its own line", { [LINE]: printed(`${OLDEST}\n${HEAD}\n`) }, true],
@@ -105,7 +105,7 @@ describe("whether a branch has been at a commit", () => {
 });
 
 describe("where two lines parted", () => {
-  const MERGING = "--no-replace-objects rev-parse --verify --quiet MERGE_HEAD^{commit}";
+  const MERGING = "--no-replace-objects rev-parse --verify --quiet MERGE_HEAD";
   const LEFT = `--no-replace-objects merge-base ${OLDEST} HEAD`;
 
   it("is a branch's and this folder's last commit in common", async () => {
@@ -139,7 +139,7 @@ describe("where two lines parted", () => {
 describe("whether a branch has a file", () => {
   const PATH = filePathSchema.parse("docs/a plan.md");
   const LISTED = `--no-replace-objects ls-tree -z --full-tree refs/heads/main -- ${PATH}`;
-  const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/main^{commit}";
+  const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/main";
   const line = (kind: ReturnType<typeof String.raw>) => `100644 ${kind} ${HEAD}\t${PATH}\0`;
 
   it.each([

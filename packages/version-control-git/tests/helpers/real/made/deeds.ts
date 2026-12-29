@@ -16,9 +16,17 @@ const changes: Deed = (repo, file) => {
   writes(repo, file, textIn(repo, file).replace(/^.*$/mu, "in other words"));
 };
 /** The line by its number, as `edit` has it. */
-const withLine = (at: ReturnType<typeof Number>, line: readonly StepWord[]): Deed =>
+const withLine =
+  (at: ReturnType<typeof Number>, line: readonly StepWord[]): Deed =>
   (repo, file) => {
-    writes(repo, file, textIn(repo, file).split("\n").toSpliced(at - 1, 1, ...line).join("\n"));
+    writes(
+      repo,
+      file,
+      textIn(repo, file)
+        .split("\n")
+        .toSpliced(at - 1, 1, ...line)
+        .join("\n"),
+    );
   };
 
 const DEEDS: ReadonlyMap<StepWord, Deed> = new Map<StepWord, Deed>([

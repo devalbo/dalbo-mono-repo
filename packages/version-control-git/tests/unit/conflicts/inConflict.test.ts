@@ -11,8 +11,8 @@ const [WAS, US, THEM] = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
 const LIST = "ls-files -z --unmerged --full-name -- :(top)";
 const MOVES = "diff-tree -r -z -M --diff-filter=R --name-status --no-relative";
 const MERGING = {
-  "rev-parse --verify --quiet HEAD^{commit}": printed(OURS),
-  "rev-parse --verify --quiet MERGE_HEAD^{commit}": printed(THEIRS),
+  "rev-parse --verify --quiet HEAD": printed(OURS),
+  "rev-parse --verify --quiet MERGE_HEAD": printed(THEIRS),
   [`merge-base ${OURS} ${THEIRS}`]: printed(`${BASE}\n`),
   [`${MOVES} ${BASE} ${OURS}`]: printed(""),
   [`${MOVES} ${BASE} ${THEIRS}`]: printed(""),
@@ -103,7 +103,7 @@ describe("a folder with no merge stopped in it", () => {
     // Arrange
     const git = scripted({
       ...MERGING,
-      "rev-parse --verify --quiet MERGE_HEAD^{commit}": ended(1, ""),
+      "rev-parse --verify --quiet MERGE_HEAD": ended(1, ""),
     });
 
     // Act, Assert
@@ -114,7 +114,7 @@ describe("a folder with no merge stopped in it", () => {
   it("is a throw in no repo, and never null", async () => {
     // Act
     const found = asked({
-      "rev-parse --verify --quiet HEAD^{commit}": ended(128, "fatal: not a git repository"),
+      "rev-parse --verify --quiet HEAD": ended(128, "fatal: not a git repository"),
     });
 
     // Assert

@@ -50,6 +50,22 @@ describe("the top of the folder worked in", () => {
 describe("where the folder worked in is", () => {
   const BRANCH = "branch --show-current";
 
+  it("is on none in a folder that's in no checkout", async () => {
+    // Act
+    const on = folderBy({ [BRANCH]: ended(128, "fatal: not a git repository (or any)") });
+
+    // Assert
+    await expect(on.onBranch(HERE)).resolves.toBeNull();
+  });
+
+  it("is a throw where git can't say its branch", async () => {
+    // Act
+    const on = folderBy({ [BRANCH]: ended(128, "fatal: detected dubious ownership") });
+
+    // Assert
+    await expect(on.onBranch(HERE)).rejects.toThrow("fatal: detected dubious ownership");
+  });
+
   it("is at the commit that's checked out", async () => {
     // Act
     const at = await folderBy({ "rev-parse HEAD": printed(`${HEAD}\n`) }).at(HERE);
@@ -143,8 +159,7 @@ describe("the files that aren't as committed", () => {
   });
 });
 
-const stoppedBy = (ref: ReturnType<typeof String.raw>) =>
-  `rev-parse --verify --quiet ${ref}^{commit}`;
+const stoppedBy = (ref: ReturnType<typeof String.raw>) => `rev-parse --verify --quiet ${ref}`;
 
 describe("whether something in the folder isn't settled", () => {
   const NONE = {
