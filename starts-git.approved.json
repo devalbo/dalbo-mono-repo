@@ -61,18 +61,6 @@
       "most": 1
     },
     {
-      "file": "packages/lint/bin/codeSmellsDaily.ts",
-      "most": 1
-    },
-    {
-      "file": "packages/lint/bin/countsKeep.ts",
-      "most": 1
-    },
-    {
-      "file": "packages/lint/bin/importsByName.ts",
-      "most": 1
-    },
-    {
       "file": "packages/version-control/src/checkpoints.contract.ts",
       "most": 1
     },

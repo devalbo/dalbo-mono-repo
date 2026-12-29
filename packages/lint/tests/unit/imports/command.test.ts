@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { setImmediate } from "node:timers/promises";
 import { shownWords } from "dalbo-brands";
-import { BY_NAME_USAGE, byNameRun } from "#src/imports/command.ts";
+import { VersionControlFailedError } from "dalbo-version-control";
+import { describe, expect, it } from "vitest";
+import { BY_NAME_USAGE, type ByNamePorts, byNameRun } from "#src/imports/command.ts";
 import { inConflict, leftByGit, portsOver } from "./given.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 const A = "packages/a/src/deep/a.ts";
 const B = "packages/a/src/deep/b.ts";
@@ -115,7 +118,7 @@ describe("pnpm imports:by-name --settle", () => {
       theirs: 'import "#src/x.ts";\nb;',
     };
     const files = { [A]: leftByGit(versions) };
-    const ports = portsOver(files, { conflicts: () => [inConflict(A, versions)] });
+    const ports = portsOver(files, { conflicts: () => Promise.resolve([inConflict(A, versions)]) });
 
     // Act
     const { exit, lines } = await byNameRun(["--settle"], ports);
@@ -129,7 +132,10 @@ describe("pnpm imports:by-name --settle", () => {
 
   it("marks a real one in its file, and leaves it to be added by hand", async () => {
     // Arrange
-    const ports = portsOver({ [A]: leftByGit(REAL) }, { conflicts: () => [inConflict(A, REAL)] });
+    const ports = portsOver(
+      { [A]: leftByGit(REAL) },
+      { conflicts: () => Promise.resolve([inConflict(A, REAL)]) },
+    );
 
     // Act
     const { exit, lines } = await byNameRun(["--settle"], ports);
@@ -156,7 +162,7 @@ describe("pnpm imports:by-name --settle, a file it lets be", () => {
     ],
   ])("is as git left it, and named: %s", async (_what, conflict, said) => {
     // Arrange
-    const ports = portsOver({}, { conflicts: () => [conflict] });
+    const ports = portsOver({}, { conflicts: () => Promise.resolve([conflict]) });
 
     // Act
     const { exit, lines } = await byNameRun(["--settle"], ports);
@@ -184,7 +190,10 @@ describe("pnpm imports:by-name --settle, a file it's been run on or somebody has
     ["taken away by hand", null],
   ])("is as somebody has it, and named: %s", async (_what, now) => {
     // Arrange
-    const ports = portsOver({ [A]: now }, { conflicts: () => [inConflict(A, REAL)] });
+    const ports = portsOver(
+      { [A]: now },
+      { conflicts: () => Promise.resolve([inConflict(A, REAL)]) },
+    );
 
     // Act
     const { exit, lines } = await byNameRun(["--settle"], ports);
@@ -206,7 +215,10 @@ describe("pnpm imports:by-name --settle, what it calls one it had settled or mar
       theirs: 'import "../x.ts";\nc;',
     };
     const now = 'import "#src/x.ts";\nc;\n';
-    const ports = portsOver({ [A]: now }, { conflicts: () => [inConflict(A, named)] });
+    const ports = portsOver(
+      { [A]: now },
+      { conflicts: () => Promise.resolve([inConflict(A, named)]) },
+    );
 
     // Act
     const { lines } = await byNameRun(["--settle"], ports);
@@ -218,7 +230,10 @@ describe("pnpm imports:by-name --settle, what it calls one it had settled or mar
 
   it("is one it marked before, a second time", async () => {
     // Arrange
-    const ports = portsOver({ [A]: MARKED }, { conflicts: () => [inConflict(A, REAL)] });
+    const ports = portsOver(
+      { [A]: MARKED },
+      { conflicts: () => Promise.resolve([inConflict(A, REAL)]) },
+    );
 
     // Act
     const { lines } = await byNameRun(["--settle"], ports);
@@ -226,5 +241,44 @@ describe("pnpm imports:by-name --settle, what it calls one it had settled or mar
     // Assert
     expect(lines.at(-1)).toBe(`  ${A}: a real one, marked in it already`);
     expect(ports.writeText).not.toHaveBeenCalled();
+  });
+});
+
+describe("pnpm imports:by-name --settle, where version control can't", () => {
+  it("ends 2 in its words, and lets a fault of our own through", async () => {
+    // Arrange
+    const ours = new TypeError("a fault of ours");
+    const broke = new VersionControlFailedError(shownWords("it broke"));
+
+    // Act
+    const said = await byNameRun(
+      ["--settle"],
+      portsOver({}, { conflicts: () => Promise.reject(broke) }),
+    );
+    const fault = byNameRun(["--settle"], portsOver({}, { conflicts: () => Promise.reject(ours) }));
+
+    // Assert
+    expect(said).toStrictEqual({ exit: 2, lines: ["✗ it broke"] });
+    await expect(fault).rejects.toBe(ours);
+  });
+
+  it("settles each after the one before, since saying so writes", async () => {
+    // Arrange
+    const same = { base: "a;", ours: "a;", theirs: "b;" };
+    const going: Words[] = [];
+    const add: ByNamePorts["add"] = async (file) => {
+      going.push(`begun ${file}`);
+      await setImmediate();
+      going.push(`done ${file}`);
+    };
+    const files = { [A]: leftByGit(same), [B]: leftByGit(same) };
+    const conflicts = () => Promise.resolve([inConflict(A, same), inConflict(B, same)]);
+
+    // Act
+    const { exit } = await byNameRun(["--settle"], portsOver(files, { conflicts, add }));
+
+    // Assert
+    expect(exit).toBe(0);
+    expect(going).toStrictEqual([`begun ${A}`, `done ${A}`, `begun ${B}`, `done ${B}`]);
   });
 });

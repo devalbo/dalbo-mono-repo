@@ -33,7 +33,7 @@ export type ByName = (
   readonly left: readonly ShownWords[];
 } | null;
 
-/** `pnpm imports:by-name`: each of the packages' files that git lists. A second run writes none. */
+/** `pnpm imports:by-name`: each of the packages' files that version control lists. A second run writes none. */
 export const writtenSchema = z.strictObject({
   imports: countSchema,
   files: countSchema,
@@ -50,13 +50,13 @@ export interface InConflict {
   readonly theirs: { readonly path: RepoPath; readonly text: FileText };
 }
 /**
- * `pnpm imports:by-name --settle`, in a merge that's stopped: `ByName` on all three, and those three merged by git's own `merge-file`. **`settled` where nothing's left between
+ * `pnpm imports:by-name --settle`, in a merge that's stopped: `ByName` on all three, and those three merged a line at a time, as version control merges. **`settled` where nothing's left between
  * them,** written and added. Where something is, it's a real one: the file is written with that alone marked, not added, and named. It never picks a side.
  */
 export type Settle = (
   file: InConflict,
-  mergeFile: (ours: FileText, base: FileText, theirs: FileText) => MergedFile,
-) => MergedFile;
+  mergeFile: (ours: FileText, base: FileText, theirs: FileText) => Promise<MergedFile>,
+) => Promise<MergedFile>;
 export type MergedFile =
   | { readonly is: "settled"; readonly text: FileText }
   | { readonly is: "still-in-conflict"; readonly text: FileText };
