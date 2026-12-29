@@ -23,16 +23,21 @@ export const putInPlace = (made: FolderPath, record: FolderPath): void => {
   }
 };
 
+/** A new record at `file`, whole, with nothing running and one change: that it was made. */
+export const newRecordAt = (file: FolderPath, now: Moment): void => {
+  const making = openedToChange(file);
+  making.exec(shownWords("pragma journal_mode = wal"));
+  making.exec(FORMAT_1);
+  making.run(shownWords("insert into changes values (1, ?, 'made', null, null, 0, 1)"), [now]);
+  making.close();
+};
+
 export const recordMade = ({ folder, running, record }: Places, now: Moment): void => {
   mkdirSync(folder, { recursive: true });
   mkdirSync(running, { recursive: true });
   if (existsSync(record)) return;
   const made = folderPathSchema.parse(`${record}.${randomUUID()}.making`);
-  const making = openedToChange(made);
-  making.exec(shownWords("pragma journal_mode = wal"));
-  making.exec(FORMAT_1);
-  making.run(shownWords("insert into changes values (1, ?, 'made', null, null, 0, 1)"), [now]);
-  making.close();
+  newRecordAt(made, now);
   putInPlace(made, record);
   rmSync(made);
 };

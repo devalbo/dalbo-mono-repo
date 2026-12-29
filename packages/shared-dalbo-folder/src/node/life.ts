@@ -32,11 +32,12 @@ const namedSchema = z.object({
   pid: z.preprocess(Number, checkRunSchema.shape.pid),
 });
 
-interface LifeFile extends Omit<Living, "keptAt"> {
+export interface LifeFile extends Omit<Living, "keptAt"> {
   readonly file: FolderPath;
 }
 
-const filesIn = (running: FolderPath): readonly LifeFile[] =>
+/** Each file of who's there, held or not. */
+export const filesIn = (running: FolderPath): readonly LifeFile[] =>
   readdirSync(running).flatMap((name) => {
     const named = namedSchema.safeParse(NAME.exec(name)?.groups);
     const file = folderPathSchema.parse(join(running, name));
@@ -66,7 +67,8 @@ const touched = (file: FolderPath) => {
   }
 };
 
-const locked = (connection: Connection) =>
+/** Whether this connection has its file's lock now, and keeps it till it's closed. */
+export const locked = (connection: Connection) =>
   !isBusy(() => {
     connection.exec(shownWords("begin exclusive"));
   });
@@ -92,7 +94,7 @@ const isHeld = (file: FolderPath) => {
 };
 
 /** Whether `pid` is a process now; one we may not signal is one. */
-const isProcess = (pid: Living["pid"]) => {
+export const isProcess = (pid: Living["pid"]) => {
   try {
     process.kill(pid, 0);
     return true;

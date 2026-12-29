@@ -29,6 +29,7 @@
     "counts:keep": "node packages/lint/bin/countsKeep.ts",
     "counts:trend": "node packages/lint/bin/countsTrend.ts",
     "workers:tidy": "node packages/vitest-preset/bin/workersTidy.ts",
+    "workers:reset": "node packages/shared-dalbo-folder/bin/workersReset.ts",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
     "test": "vitest"
   },
