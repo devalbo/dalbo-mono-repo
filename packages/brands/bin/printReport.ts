@@ -72,5 +72,6 @@ export const printReport = async (
   run: (argv: Readonly<typeof process.argv>) => JudgedReport | Promise<JudgedReport>,
 ): Promise<void> => {
   const { json, rest } = withoutJson(process.argv.slice(2));
-  writeReport(json, await run(rest), { ...checker, root: resolve(rest[0] ?? ".") });
+  const ran = await run(rest);
+  writeReport(json, ran, { ...checker, root: resolve(rest[0] ?? ".") });
 };
