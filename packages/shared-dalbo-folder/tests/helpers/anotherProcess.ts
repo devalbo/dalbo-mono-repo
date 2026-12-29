@@ -12,8 +12,11 @@ import type { LivingId } from "#src/sharedRecord.contract.ts";
 /** A program that does nothing, till it's killed. */
 const IDLES = "setInterval(() => {}, 1000)";
 
+/** What a program does once it has the record. */
+type Then = "stays" | "ends" | "waits-to-start" | "has-a-moment";
+
 const started = (
-  args: readonly (FolderPath | LivingId | "--expose-gc" | "stays" | "ends" | "-e" | typeof IDLES)[],
+  args: readonly (FolderPath | LivingId | "--expose-gc" | Then | "-e" | typeof IDLES)[],
   home?: FolderPath,
 ) => {
   const env = home === undefined ? process.env : { ...process.env, HOME: home };
@@ -23,9 +26,8 @@ const started = (
   onTestFinished(() => void child.kill("SIGKILL"));
   return child;
 };
-const programAt = (
-  name: "asksForWorkers.ts" | "holdsItsFile.ts" | "startsWhenTold.ts" | "holdsForAMoment.ts",
-) => folderPathSchema.parse(join(import.meta.dirname, "programs", name));
+const programAt = (name: "asksForWorkers.ts" | "holdsItsFile.ts") =>
+  folderPathSchema.parse(join(import.meta.dirname, "programs", name));
 
 export interface Another {
   readonly child: ReturnType<typeof started>;
@@ -50,7 +52,7 @@ export const holdingUnder = (home: FolderPath, id: LivingId): Promise<Another> =
 
 /** One that has the record open and nothing else, till `SIGUSR2` tells it to start its suite. */
 export const openUnder = (home: FolderPath): Promise<Another> =>
-  ready([programAt("startsWhenTold.ts"), home]);
+  ready([programAt("asksForWorkers.ts"), home, "waits-to-start"]);
 
 /** What a program that ends by itself said, and how it ended. */
 export interface Ended {
@@ -71,7 +73,7 @@ const untilEnded = async (
 };
 /** A suite that has its workers for a moment, and says which and from when till when. */
 export const momentUnder = (home: FolderPath): Promise<Ended> =>
-  untilEnded([programAt("holdsForAMoment.ts"), home]);
+  untilEnded([programAt("asksForWorkers.ts"), home, "has-a-moment"]);
 
 const COMMAND = folderPathSchema.parse(join(import.meta.dirname, "../../bin/workersReset.ts"));
 /** `pnpm workers:reset`, the real one, with `home` as its home and never this person's (slice-031h6). */

@@ -1,22 +1,19 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import {
-  resetEndedSchema,
-  stillRunningSchema,
-  usualTimesSchema,
-} from "#src/reset/reset.contract.ts";
+import { resetEndedSchema, usualTimesSchema } from "#src/reset/reset.contract.ts";
 import { resetLines } from "#src/reset/said.ts";
 
 /** What `pnpm workers:reset` says of each way it can end (slice-031h6). */
 
 type Given = z.input<typeof resetEndedSchema>;
 const ASIDE = "put-aside/2026-12-28T17-40-12Z";
-const RIGHT = {
-  is: "put-right" as const,
-  was: { is: "nothing-found" as const },
+const RIGHT: Extract<Given, { readonly is: "put-right" }> = {
+  is: "put-right",
+  was: { is: "nothing-found" },
   aside: ASIDE,
   format: 1,
-  usualTimes: "not-known-here" as const,
+  usualTimes: "not-known-here",
 };
 const FIRST = {
   pid: 85_528,
@@ -25,7 +22,7 @@ const FIRST = {
   who: "cl-ops1",
   what: "cl-ops1's check: dalbo, scenarios",
 };
-const running = (...given: readonly z.input<typeof stillRunningSchema>[]) =>
+const running = (...given: Extract<Given, { readonly is: "refused" }>["running"]) =>
   resetLines(resetEndedSchema.parse({ is: "refused", running: [...given] })).slice(1);
 
 describe("put right", () => {
@@ -122,22 +119,28 @@ describe("refused", () => {
 });
 
 describe("nothing done", () => {
-  it.each<readonly [Given, string]>([
+  it.each<readonly [Given, ShownWords]>([
     [
       { is: "needs-newer", format: 3 },
-      "workers:reset: shared.sqlite needs a dalbo that knows format 3, and this one knows 1: merge main here, and run it again. Nothing was changed",
+      shownWords(
+        "workers:reset: shared.sqlite needs a dalbo that knows format 3, and this one knows 1: merge main here, and run it again. Nothing was changed",
+      ),
     ],
     [
       { is: "record-busy", aside: null },
-      "workers:reset: another process has had shared.sqlite for as long as this waits. Nothing was changed: run it again",
+      shownWords(
+        "workers:reset: another process has had shared.sqlite for as long as this waits. Nothing was changed: run it again",
+      ),
     ],
     [
       { is: "record-busy", aside: ASIDE },
-      "workers:reset: shared.sqlite is empty now, and another process holds it still, so no suite starts till this is run again, once that one has ended. What it held is in ~/.dalbo/machine/put-aside/2026-12-28T17-40-12Z",
+      shownWords(
+        "workers:reset: shared.sqlite is empty now, and another process holds it still, so no suite starts till this is run again, once that one has ended. What it held is in ~/.dalbo/machine/put-aside/2026-12-28T17-40-12Z",
+      ),
     ],
     [
       { is: "another-did" },
-      "workers:reset: another reset has just put it right, so this one did nothing",
+      shownWords("workers:reset: another reset has just put it right, so this one did nothing"),
     ],
   ])("says why, and what to do: %o", (given, line) => {
     // Act

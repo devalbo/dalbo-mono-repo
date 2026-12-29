@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { z } from "zod";
 import { type FolderPath, folderPathSchema, type Places } from "#src/node/places.ts";
 import { type Connection, isBusy, openedToLook } from "#src/node/sqlite.ts";
-import { brokenOrThrown } from "#src/say/broken.ts";
+import { whereBroken } from "#src/say/broken.ts";
 import { SHARED_RECORD } from "#src/sharedRecord.contract.ts";
 import { copiedInto } from "./copied.ts";
 
@@ -18,13 +17,15 @@ export const readAt = <Read>(record: FolderPath, reads: Reads<Read>): Read | nul
   const connection = openedToLook(record);
   const read = new Map<"read", Read>();
   try {
-    isBusy(() => {
-      read.set("read", reads(connection, record));
-    });
+    whereBroken(
+      { record },
+      () =>
+        isBusy(() => {
+          read.set("read", reads(connection, record));
+        }),
+      () => false,
+    );
     return read.get("read") ?? null;
-  } catch (error) {
-    brokenOrThrown(z.instanceof(Error).parse(error), { record });
-    return null;
   } finally {
     connection.close();
   }

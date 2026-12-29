@@ -45,29 +45,35 @@ const brokenBy = (error: Error, at: At): Broken | null => {
   return notSqlite.success ? { is: "not-sqlite", said: notSqlite.data.message } : null;
 };
 
-/** What was thrown, where it's the record that's broken; anything else is thrown again as it was. */
-export const brokenOrThrown = (thrown: Error, at: At): Broken => {
-  const broken = brokenBy(thrown, at);
-  if (broken === null) throw thrown;
-  return broken;
+/** What `work` gives; where the record is what's broken, what `instead` gives of that. Anything else is thrown as it was. */
+export const whereBroken = <Answer>(
+  at: At,
+  work: () => Answer,
+  instead: (broken: Broken, thrown: Error) => Answer | Error,
+): Answer => {
+  try {
+    return work();
+  } catch (error) {
+    const thrown = z.instanceof(Error).parse(error);
+    const broken = brokenBy(thrown, at);
+    const given = broken === null ? thrown : instead(broken, thrown);
+    if (given instanceof Error) throw given;
+    return given;
+  }
 };
 
 /**
  * `work` on the record, for a suite: where the record itself is what's broken, it says that no suite starts for anyone, and what puts it
- * right, so nobody looks for the fault in their own branch. Anything else is thrown as it was.
+ * right, so nobody looks for the fault in their own branch.
  */
-export const orNamesReset = <Answer>(at: At, work: () => Answer): Answer => {
-  try {
-    return work();
-  } catch (error) {
-    const broken = brokenOrThrown(z.instanceof(Error).parse(error), at);
+export const orNamesReset = <Answer>(at: At, work: () => Answer): Answer =>
+  whereBroken(at, work, (broken, cause) => {
     const why =
       broken.is === "not-sqlite"
         ? `${at.record} isn't whole: ${broken.said}`
         : broken.said.replace(SHARED_RECORD, at.record);
-    throw new Error(
+    return new Error(
       `${why}; this record is every project's on this computer, so no suite starts for anyone: \`pnpm workers:reset\` puts it right, once nothing is running`,
-      { cause: error },
+      { cause },
     );
-  }
-};
+  });

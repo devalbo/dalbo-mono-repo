@@ -33,29 +33,29 @@ const RUN_ROW = `insert into check_runs values ('11111111-1111-4111-8111-1111111
 
 /** Each harm that SQLite can still write over. */
 export const HARMED = {
-  "a row that can't be read": (places: Places) => {
+  "a row that can't be read": (places: Places): void => {
     sqlIn(places, RUN_ROW);
   },
-  "a table that's gone": (places: Places) => {
+  "a table that's gone": (places: Places): void => {
     sqlIn(places, "drop table workers");
   },
-  "no format": (places: Places) => {
+  "no format": (places: Places): void => {
     sqlIn(places, "delete from record_format");
   },
-  "torn from its second page": (places: Places) => {
+  "torn from its second page": (places: Places): void => {
     bytesOf(places, (bytes) => {
       bytes.fill(0xa7, PAGE);
     });
   },
-  "torn from its seventh page": (places: Places) => {
+  "torn from its seventh page": (places: Places): void => {
     bytesOf(places, (bytes) => {
       bytes.fill(0xa7, 6 * PAGE);
     });
   },
-  "no bytes": ({ record }: Places) => {
+  "no bytes": ({ record }: Places): void => {
     truncateSync(record);
   },
-  "no file": ({ record }: Places) => {
+  "no file": ({ record }: Places): void => {
     rmSync(record);
   },
 };
@@ -65,26 +65,38 @@ export const indexTorn = (places: Places): void => {
     bytes.writeUInt16BE(100, 4 * PAGE + 5);
   });
 };
+/** Its free list torn past its first link: SQLite's own check says `ok` of it, and it fails once those pages are wanted. */
+export const freeListTorn = (places: Places): void => {
+  sqlIn(
+    places,
+    "create table filler (words text); insert into filler select hex(zeroblob(2000)) from (with recursive many(n) as (select 1 union all select n + 1 from many where n < 1500) select n from many); drop table filler; pragma wal_checkpoint(truncate)",
+  );
+  bytesOf(places, (bytes) => {
+    const firstLink = bytes.readUInt32BE(32);
+    const second = bytes.readUInt32BE((firstLink - 1) * PAGE);
+    bytes.fill(0xa7, (second - 1) * PAGE, second * PAGE);
+  });
+};
 /** Each that has to be cut to nothing first. */
 export const NOT_WRITTEN_OVER = {
-  "not SQLite's": ({ record }: Places) => {
+  "not SQLite's": ({ record }: Places): void => {
     writeFileSync(record, "A".repeat(9000));
   },
-  "cut to half its pages": ({ record }: Places) => {
+  "cut to half its pages": ({ record }: Places): void => {
     truncateSync(record, 5 * PAGE);
   },
-  "cut to its first page": ({ record }: Places) => {
+  "cut to its first page": ({ record }: Places): void => {
     truncateSync(record, PAGE);
   },
-  "cut in the middle of a page": ({ record }: Places) => {
+  "cut in the middle of a page": ({ record }: Places): void => {
     truncateSync(record, PAGE / 2);
   },
-  "of another page size": (places: Places) => {
+  "of another page size": (places: Places): void => {
     bytesOf(places, (bytes) => {
       bytes.writeUInt16BE(2 * PAGE, 16);
     });
   },
-  "of a format SQLite hasn't": (places: Places) => {
+  "of a format SQLite hasn't": (places: Places): void => {
     bytesOf(places, (bytes) => {
       bytes.fill(9, 18, 20);
     });

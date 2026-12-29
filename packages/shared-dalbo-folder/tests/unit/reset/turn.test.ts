@@ -1,6 +1,6 @@
 import { setTimeout as after } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import { placesIn } from "#src/node/places.ts";
+import type { Places } from "#src/node/places.ts";
 import { turnAt } from "#src/reset/turn.ts";
 import { HARMED, homeWithRecord } from "#tests/helpers/reset/broken.ts";
 import { leftIn, reset } from "#tests/helpers/reset/resetting.ts";
@@ -9,7 +9,6 @@ import { leftIn, reset } from "#tests/helpers/reset/resetting.ts";
 
 const LONG = 5000;
 const { "a table that's gone": noTable } = HARMED;
-type Places = ReturnType<typeof placesIn>;
 const turnHad = async (places: Places) => {
   const turn = await turnAt(places, 0);
   return turn?.done ?? (() => {});

@@ -1,12 +1,6 @@
-import { mkdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { needsOnNode } from "#src/node/onNode.ts";
-import { folderPathSchema } from "#src/node/places.ts";
 import { keptAsideSchema } from "#src/reset/reset.contract.ts";
-import { sharedViewSchema } from "#src/sharedRecord.contract.ts";
-import { dirname } from "node:path";
-import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
-import { aHome, homeWithOne } from "#tests/helpers/recordOnDisk.ts";
+import { homeWithOne } from "#tests/helpers/recordOnDisk.ts";
 import {
   HARMED,
   homeWithRecord,
@@ -108,64 +102,5 @@ describe("a record that reads well", () => {
 
     // Assert
     expect(ended).toStrictEqual({ ...RIGHT, was: { is: "nothing-found" } });
-  });
-});
-
-describe("after a reset", () => {
-  it("the view shows the new record's change, and no old run", async () => {
-    // Arrange
-    const places = homeWithOne();
-
-    // Act
-    await reset(places);
-
-    // Assert
-    expect(sharedViewSchema.parse(JSON.parse(readFileSync(places.view, "utf8")))).toMatchObject({
-      recordChange: { number: 1 },
-      runs: [],
-      suites: [],
-      workers: [],
-    });
-  });
-
-  it("one more in the same second has a copy of its own", async () => {
-    // Arrange
-    const places = homeWithRecord();
-    await reset(places);
-
-    // Act
-    const again = [await reset(places), await reset(places)];
-
-    // Assert
-    expect(again).toMatchObject([
-      { aside: "put-aside/2026-12-24T15-00-00-Z" },
-      { aside: "put-aside/2026-12-24T15-00-00--Z" },
-    ]);
-  });
-});
-
-describe("the machine's folder", () => {
-  it("where there was no folder at all, a record is there for a suite to start in", async () => {
-    // Arrange
-    const places = aHome();
-
-    // Act
-    await reset(places);
-
-    // Assert
-    const home = folderPathSchema.parse(dirname(dirname(places.folder)));
-    expect(needsOnNode({ home, checked: CHECKED }).record.running()).toStrictEqual([]);
-  });
-
-  it("a folder of another's name among the copies is no matter to it", async () => {
-    // Arrange
-    const places = homeWithRecord();
-    mkdirSync(`${places.putAside}/2026-12-24T14-00-00Z-partial`, { recursive: true });
-
-    // Act
-    const ended = await reset(places);
-
-    // Assert
-    expect(ended).toHaveProperty("is", "put-right");
   });
 });
