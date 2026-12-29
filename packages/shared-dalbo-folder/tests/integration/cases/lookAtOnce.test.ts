@@ -19,13 +19,14 @@ describe("a look, over and over, as suites come and go", () => {
     const looks = setInterval(() => {
       found.set(performance.now(), lookUnder(home));
     }, 0);
-    const stays = await askingUnder(home, "stays");
 
     // Act
     for (const then of EACH) {
       const one = await askingUnder(home, then);
       await one.closed;
     }
+    // The last, since it has every worker for as long as it stays.
+    const stays = await askingUnder(home, "stays");
     const during = lookUnder(home);
     stays.child.kill("SIGKILL");
     await stays.closed;
