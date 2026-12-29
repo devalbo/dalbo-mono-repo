@@ -43,13 +43,30 @@ const LOG =
 export const looked = (list: Words, sought: Words): Words =>
   `${LOG} -S${sought} ${LEFT} -- ${list}`;
 
+/** An approval in its parts, by its time. */
+export const approvedAt = (at: Words, more?: Files): Json => ({
+  approver: "devalbo",
+  at,
+  asked: "may this go up?",
+  words: "yes",
+  ...more,
+});
+
+/** When what was there from the start was approved. */
+export const LONG_BEFORE = "2026-12-01T12:00:00.000Z";
+/** An approval over the whole of a list. */
+export const OVER_ALL: Json = [approvedAt(LONG_BEFORE)];
 const NO_ROWS = { approvedBy: [], rows: [] };
 /** Each list with no row in it, as a repo has it that allows nothing. */
 export const EMPTY: Files = {
   "naked-types.approved.json": { ...NO_ROWS, forGood: [] },
   "starts-git.approved.json": { ...NO_ROWS, forGood: [] },
   "code-smells.approved.json": NO_ROWS,
-  "lint-counts.approved.json": { ...NO_ROWS, measured: { leftOut: [] } },
+  "lint-counts.approved.json": {
+    ...NO_ROWS,
+    measured: { leftOut: [] },
+    measuredApprovedBy: approvedAt(LONG_BEFORE),
+  },
   "folder-sizes.approved.json": NO_ROWS,
   "limits.approved.json": NO_ROWS,
   "switched-off-checks.approved.json": NO_ROWS,
@@ -60,15 +77,6 @@ export const EMPTY: Files = {
 };
 /** Every list the check is told of has its form here. */
 export const NAMED = LISTS.map(({ file }) => String(file));
-
-/** An approval in its parts, by its time. */
-export const approvedAt = (at: Words, more?: Files): Json => ({
-  approver: "devalbo",
-  at,
-  asked: "may this go up?",
-  words: "yes",
-  ...more,
-});
 
 export interface Scene {
   /** What differs from `EMPTY`, where the branch left `main` and as it is now. */

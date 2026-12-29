@@ -132,13 +132,30 @@ export type Approvers = Inferred<typeof approversSchema>;
 export interface ListCompared {
   readonly list: ListFile;
   readonly upTo: Inferred<typeof comparedWithSchema>;
-  /** Null where that commit hasn't the list: nothing of it is raised then, and the run says so. */
+  /** Null where that commit hasn't the list: nothing of it is raised then, and the run says so. Its rows are asked for an approval all the same, by `UnapprovedIn`. */
   readonly before: readonly RowRead[] | null;
   readonly now: readonly RowRead[];
   /** Null where that commit has no such file. */
   readonly mayApprove: Approvers | null;
 }
 export type HeldTo = (compared: ListCompared, everApproved: EverApproved) => Promise<Held>;
+
+/** A row that lets something by, and that nobody who may has approved. */
+export interface Unapproved {
+  readonly list: ListFile;
+  readonly row: RowRead;
+  /** Its own approval's fault; `no-approval` where it has none. */
+  readonly why: Exclude<NotApproved, "approved-before">;
+}
+/**
+ * slice-066, by devalbo's yes of 2026-12-29T20:24:32.585Z: **every row of every list is approved, the list new or not, and the row raised or not.** Either the list has an approval over the whole, or the row has
+ * its own, by somebody `mayApprove` names. One of the two is enough. None where the list has no rows. Any that's given fails the run, by its list and its name. A raised row still needs one of its own.
+ */
+export type UnapprovedIn = (
+  asked: Pick<ListCompared, "list" | "mayApprove" | "now"> & {
+    readonly overAll: readonly Approval[];
+  },
+) => readonly Unapproved[];
 
 /** Why it can't say: it fails then, and never passes. */
 export const cantCompareSchema = z.enum([

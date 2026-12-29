@@ -9,6 +9,7 @@ import {
   LEFT,
   NAMED,
   type Scene,
+  OVER_ALL,
 } from "./heldScene.ts";
 
 /** What lists-held won't compare: a list that's gone, that nobody holds, or that can't be read (slice-047d, Validation 1 and 5). */
@@ -142,7 +143,7 @@ describe("a list that main hadn't", () => {
     // Act
     const { exit, lines } = await heldOver({
       was: { "code-smells.approved.json": null },
-      now: { "code-smells.approved.json": { rows: [SMELL] } },
+      now: { "code-smells.approved.json": { approvedBy: OVER_ALL, rows: [SMELL] } },
     });
 
     // Assert

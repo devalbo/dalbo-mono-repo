@@ -13,18 +13,30 @@ import {
 import { type Before, beforeAt } from "./before.ts";
 import { heldTo } from "./heldTo.ts";
 import { type Base, baseOf, type Cant, cant, everApprovedBy } from "./history.ts";
-import type { Held, ListCompared } from "./listsHeld.contract.ts";
+import type { Approval, Held, ListCompared } from "./listsHeld.contract.ts";
 import {
   APPROVERS,
   approversIn,
   HELD,
   type HeldList,
+  overAllIn,
   pathOf,
   type Read,
   rowsNow,
   unnamedIn,
 } from "./reading.ts";
-import { approvedLine, countsRaised, refusedLine, toDo } from "./said.ts";
+import {
+  approvedLine,
+  besideRaised,
+  countsRaised,
+  countsUnapproved,
+  refusedLine,
+  TO_APPROVE,
+  toDo,
+  unapprovedLine,
+  wrongSaid,
+} from "./said.ts";
+import { unapprovedIn } from "./unapprovedIn.ts";
 
 /**
  * lists-held, `node packages/lint/bin/listsHeld.ts [<root>] [--json]` (slice-047d): no row of an approved list goes up without an approval of its
@@ -59,10 +71,17 @@ interface Here {
   readonly at: At;
   readonly readText: Ports["readText"];
 }
+/** A list compared, with each approval over the whole of it. */
+interface ListRead extends ListCompared {
+  readonly overAll: readonly Approval[];
+}
 /** One list with itself as it was, or why it can't be compared. */
-const comparedOf = (one: HeldList, before: Before, { at, readText }: Here): Read<ListCompared> => {
-  const now = rowsNow(one, readText(pathOf(one.list)));
+const comparedOf = (one: HeldList, before: Before, { at, readText }: Here): Read<ListRead> => {
+  const text = readText(pathOf(one.list));
+  const now = rowsNow(one, text);
   if (now.is === "cant") return now;
+  const overAll = overAllIn(one, text);
+  if (overAll.is === "cant") return overAll;
   const was = before.rowsOf(one);
   if (was.is === "cant") return was;
   return {
@@ -73,6 +92,7 @@ const comparedOf = (one: HeldList, before: Before, { at, readText }: Here): Read
       before: was.value,
       now: now.value,
       mayApprove: before.mayApprove,
+      overAll: overAll.value,
     },
   };
 };
@@ -101,7 +121,7 @@ interface Compared {
   readonly is: "compared";
   readonly at: At;
   readonly before: Before;
-  readonly each: readonly ListCompared[];
+  readonly each: readonly ListRead[];
 }
 
 const reportOf = ({ at, before, each }: Compared, held: readonly Held[]): CheckReport => {
@@ -110,16 +130,26 @@ const reportOf = ({ at, before, each }: Compared, held: readonly Held[]): CheckR
   const rows = each.reduce((sum, { now }) => sum + now.length, 0);
   const against = `${String(rows)} rows of ${String(each.length)} lists, held to ${at.of} at ${at.commit.slice(0, 9)}`;
   const more = [...approved.map((one) => approvedLine(one)), ...besideLines(before, each, not)];
-  if (not.length === 0) {
+  const unapproved = besideRaised(
+    each.flatMap((one) => unapprovedIn(one)),
+    not,
+  );
+  if (not.length + unapproved.length === 0) {
     const raised =
       approved.length === 0 ? "none raised" : `${String(approved.length)} raised, each approved`;
     const verdict = shownWords(`lists-held ✓: ${raised}, of ${against}`);
     return { ...passing(verdict, []), lines: [...more, verdict] };
   }
-  const verdict = `lists-held ✗: ${String(not.length)} raised with no approval of its own, of ${against}`;
   return failing(
-    [...not.map((one) => refusedLine(one)), ...more, ...toDo(not), shownWords(verdict)],
-    countsRaised(not),
+    [
+      ...not.map((one) => refusedLine(one)),
+      ...unapproved.map((one) => unapprovedLine(one)),
+      ...more,
+      ...toDo(not),
+      ...(unapproved.length === 0 ? [] : [TO_APPROVE]),
+      shownWords(`lists-held ✗: ${wrongSaid(not, unapproved)}, of ${against}`),
+    ],
+    [...countsRaised(not), ...countsUnapproved(unapproved)],
   );
 };
 

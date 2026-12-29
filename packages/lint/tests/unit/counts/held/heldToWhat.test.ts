@@ -15,6 +15,7 @@ import {
   printed,
   ref,
   SHALLOW,
+  OVER_ALL,
 } from "./heldScene.ts";
 
 /** Which commit the lists are held to, and when that can't be said (slice-047d, Design 2). */
@@ -22,6 +23,7 @@ import {
 const [MAIN_REF, ORIGIN_REF] = [ref("refs/heads/main"), ref("refs/remotes/origin/main")];
 const smells = (most: 1 | 2, more?: Files): Files => ({
   "code-smells.approved.json": {
+    approvedBy: OVER_ALL,
     rows: [{ package: "packages/one", part: "src", smell: "let", most, ...more }],
   },
 });
