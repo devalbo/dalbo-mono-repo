@@ -1,31 +1,15 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
-import { shownWords } from "dalbo-brands";
 import { durationMsSchema, filePathSchema, waitSeenSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { goingTold, programSync, stepTold, WAITS_TOLD } from "#src/adapters/timings/ownTimes.ts";
-import { momentSchema, type StepDone } from "#src/recording/trouble/trouble.contract.ts";
-import type { StepKind } from "#src/recording/usage/commandTimes.contract.ts";
-import { freshFile, inTest, linesOf, type Ms, ranFor100 } from "./ran.ts";
+import { momentSchema } from "#src/recording/trouble/trouble.contract.ts";
+import { freshFile, inTest, linesOf, ranFor100 } from "./ran.ts";
+import { inAStore, step } from "./stepsDone.ts";
 
 /** Where a process's own time went, said as it ends to the test that started it (slice-031i, Design 1). */
-
-const step = (kind: StepKind, from: Ms, to: Ms): StepDone => ({
-  step: shownWords(kind),
-  kind,
-  inside: null,
-  through: null,
-  ended: true,
-  from: momentSchema.parse(from),
-  to: momentSchema.parse(to),
-});
-
-/** A command that does one thing, in a store for 30 ms. */
-const inAStore = (): void => {
-  stepTold(step("store", 1010, 1040));
-};
 
 describe("a process's own times (slice-031i)", () => {
   afterEach(() => {
@@ -60,8 +44,14 @@ describe("a process's own times (slice-031i)", () => {
       },
     ]);
   });
+});
 
-  it("have what wasn't over as it ended", () => {
+describe("what a process was still doing as it ended (slice-031i)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("is among its times", () => {
     // Arrange
     const file = freshFile();
     const waits = [{ from: momentSchema.parse(1080), to: momentSchema.parse(1100) }];

@@ -132,18 +132,15 @@ export const tellsItsTimes = (vars: Readonly<NodeJS.ProcessEnv>): void => {
   process.once("exit", () => {
     TOLD.delete(telling);
     const { syncMs, ...seen } = telling.seen({ from, to: moment() });
+    const now = Date.now();
+    const itself = { pid: pid.parse(process.pid), beganAt: began, endedAt: endedAt.parse(now) };
+    const { idle } = performance.eventLoopUtilization(loop);
     const had = process.threadCpuUsage(core);
-    added(
-      file,
-      commandTimesOf(
-        { pid: pid.parse(process.pid), beganAt: began, endedAt: endedAt.parse(Date.now()) },
-        seen,
-        {
-          idleMs: momentSchema.parse(performance.eventLoopUtilization(loop).idle),
-          hadCoreMs: momentSchema.parse((had.user + had.system) / 1000),
-          syncMs,
-        },
-      ),
-    );
+    const times = commandTimesOf(itself, seen, {
+      idleMs: momentSchema.parse(idle),
+      hadCoreMs: momentSchema.parse((had.user + had.system) / 1000),
+      syncMs,
+    });
+    added(file, times);
   });
 };
