@@ -83,7 +83,8 @@ An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
 Nine `*.approved.json` at the root each let by what a check would refuse: `{ "note"?, "approvedBy": [approval, …], "rows": [{ …what it's for, "most"?, "approvedBy"? }] }`
 (slice-047d). A row that lets by a thing, and no count, has no `most`. What a list has besides stays beside its rows: `forLater`, `measured`, `forGood`.
 **The secrets scan's alone has another form,** since `dalbo secrets-scan` reads it in any repo: a new row's `approved` begins with who and when, the time given, as
-`devalbo, 2026-12-29T04:36:55.685Z: "yes"`, and is held by those two as any other. With a day alone it's refused.
+`devalbo, 2026-12-29T04:36:55.685Z: "yes"`, and is held by those two as any other. With a day alone it's refused. Its 46 from before slice-066a, of 2026-12-16 and
+2026-12-20, are at noon exactly, since their time wasn't kept: the day is right, the hour is a stand-in.
 
 An approval is `{ "approver", "at", "asked", "words" }`: who, when in UTC, what they were asked or shown, and what they said. **One at noon exactly, from before
 slice-047d, is one whose time wasn't kept:** the day is right, the hour is a stand-in, and the list's `note` says so.

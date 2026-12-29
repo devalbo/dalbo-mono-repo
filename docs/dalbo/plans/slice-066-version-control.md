@@ -26,17 +26,22 @@ Everything that wants to know what's committed asks in dalbo's words, and one pa
 ## Done when
 
 - [x] **One package has the interface,** in dalbo's own words, and names no system. _Shown by:_ `packages/version-control/src/`, where `starts-git` finds only the refusal of a path with `.git` in it (`checkpoints.contract.ts`), listed for good.
+- [x] **Nothing dalbo does changes:** the same git commands are run for each thing asked. _Shown by:_ dalbo's unit tests over the scripted git, but for what Design 9 lists and the differences below; and a repo's twelve letters, the same as `main`'s in the six places Validation names.
+- [x] **Each thing the interface promises has a scenario that holds git to it,** in a real repo (devalbo, 2026-12-29T15:32:55.930Z). _Shown by:_ the 34 scenarios of `packages/version-control/shared-test`'s guarantees, VCS-01 to 34, in `packages/version-control-git/tests/features/`, each seen to fail with a fault planted in git's package; and `test-tags`, which fails for a guarantee with no scenario.
+
+### slice-066a's
+
+Three of slice-066's, which need step 5, so they're this subslice's to tick; slice-066 isn't done till they are (cl-vk7/952, cl-albo1/2492, cl-ops1/1486). devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages".
+
 - [ ] **One package has git, and it's the only code that starts it,** but for a line a person typed in a block.
 - [ ] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together.
 - [ ] **The checks' packages use the same interface.**
-- [x] **Nothing dalbo does changes:** the same git commands are run for each thing asked. _Shown by:_ dalbo's unit tests over the scripted git, but for what Design 9 lists and the differences below; and a repo's twelve letters, the same as `main`'s in the six places Validation names.
-- [x] **Each thing the interface promises has a scenario that holds git to it,** in a real repo (devalbo, 2026-12-29T15:32:55.930Z). _Shown by:_ the 34 scenarios of `packages/version-control/shared-test`'s guarantees, VCS-01 to 34, in `packages/version-control-git/tests/features/`, each seen to fail with a fault planted in git's package; and `test-tags`, which fails for a guarantee with no scenario.
 
 ## Design and contracts
 
 ### The subslices
 
-Two, each signed by itself. **slice-066,** steps 1 to 4: the two packages, dalbo on them, the check, with the checks' files on its list, and the suite. **slice-066a,** step 5: the checks' packages on them, and the list empty but for what's there for good (devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages"). Its page is `slices/slice-066a/idea.md` on `records`. **slice-049b waits for both.**
+Two, each signed by itself. **slice-066,** steps 1 to 4: the two packages, dalbo on them, the check, with the checks' files on its list, and the suite. **slice-066a,** step 5: the checks' packages on them, and the list empty but for what's there for good (devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages"). Its page is `slices/slice-066a/idea.md` on `records`. slice-066 lands first, by itself, and stays open till slice-066a has landed (cl-ops1/1484). **slice-049b waits for both.**
 
 ### The design
 
@@ -278,4 +283,5 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **2026-12-29T16:52:37.603Z:** approved by devalbo. In cl-ops1's build queue.
 - **2026-12-29T16:54:47.858Z:** jujutsu's and fossil's rows go in now, by devalbo's word, tagged `not-built:` (ask 272).
 - **2026-12-29:** steps 1 to 3 signed off by cl-rp1, at `8a270abd`; step 4, the suite, built.
-- **Next:** step 4's review; and its landing; then slice-066a's, which is step 5.
+- **2026-12-29:** step 4 signed off by cl-rp1 (992), and steps 1 to 4 joined to the open candidate as they were signed off.
+- **Next:** slice-066a, which is step 5.
