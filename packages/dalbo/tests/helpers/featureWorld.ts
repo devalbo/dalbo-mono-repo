@@ -22,7 +22,7 @@ import {
 } from "./realDalbo.ts";
 import { jsonCounts, logsOf, rootOf } from "./jsonStoreHeld.ts";
 import { type Counts, storeCounts } from "./storeCounts.ts";
-import { EndsApart } from "#tests/helpers/sets/endsApart.ts";
+import { EndsApart } from "#tests/helpers/sets/world/endsApart.ts";
 import type { RowCount, StoreSet } from "#tests/helpers/sets/sets.contract.ts";
 import { setStore, setStoreId } from "#tests/helpers/sets/setStore.ts";
 import { NO_RELAY, RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
