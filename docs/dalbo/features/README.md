@@ -131,6 +131,8 @@ times over, by `pnpm stress` and each daily.
   plan committed`, and the like), which nothing here defines. A
   command designed and not built is `@blocked-by:` its slice, and one done by hand `@test-phase:by-hand`, skipped too.
   `npx vitest list --config vitest.scenarios.config.ts --tagsFilter 'blocked-by:*'` lists them.
+- **`@not-built:item-404` marks a scenario, or an `Examples`, of what isn't built yet, and is run** (slice-041): let by only while it fails
+  because that isn't built, and failing the check the day it passes. Unlike `@blocked-by:`, which never runs.
 - **`@test-phase:quick+` marks one ordinary scenario of each command, for `pnpm quick`** (slice-031g): the everyday use, reading back
   what it wrote, on one store alone. A new command has one in the same change, or `test-tags` refuses it. Where no ordinary use can run in
   a scenario, as `relay`'s, a refusal is marked, and a comment above it says why.

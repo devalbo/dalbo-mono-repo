@@ -5,8 +5,10 @@ import { guaranteeFaultSchema, guaranteeNameSchema } from "./guarantees.contract
 import {
   joinsFaultSchema,
   joinsValueSchema,
+  SLICE,
   type TestTypeWord,
   testTypeSchema,
+  waitedForSchema,
 } from "./kinds.contract.ts";
 
 /**
@@ -16,7 +18,6 @@ import {
 
 // ---- One tag
 
-const SLICE = String.raw`\d{3}[a-z0-9]*`;
 /** A test's ID, a form each for its type (Design 3a). A feature file's scenarios have one of their own. */
 export const TEST_ID_FORMS: Readonly<Record<TestTypeWord | "feature" | "shared", RegExp>> = {
   feature: /^(?![UPIETC]-)[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[A-Z]?\d+[a-z]?\d*$/u,
@@ -73,15 +74,10 @@ export const TAG_GROUPS = {
   ).schema(),
   "test-type": testTypeSchema,
   "test-phase": testPhaseSchema,
-  "blocked-by": defaultBranded(
-    "BlockedByValue",
-    z
-      .string()
-      .regex(
-        new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
-        shownWords("slice-002e, or item-12"),
-      ),
-  ).schema(),
+  /** Never run: it can't be yet. */
+  "blocked-by": waitedForSchema,
+  /** Run, and let by only while it fails because what this names isn't built (slice-041): `src/expected/letBy.contract.ts`. */
+  "not-built": waitedForSchema,
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
   joins: joinsValueSchema,
@@ -97,6 +93,7 @@ export const tagGroupSchema = z.enum([
   "test-type",
   "test-phase",
   "blocked-by",
+  "not-built",
   "flaky",
   "store-setup",
   "joins",
@@ -185,6 +182,8 @@ export const tagFaultCodeSchema = z.enum([
   "TYPE_IN_UNIT_FOLDER",
   "TYPE_IN_SHARED_TEST",
   "COMMAND_NOT_KNOWN",
+  "NOT_BUILT_OUT_OF_PLACE",
+  "NOT_BUILT_AND_BLOCKED",
   ...joinsFaultSchema.options,
   ...guaranteeFaultSchema.options,
 ]);

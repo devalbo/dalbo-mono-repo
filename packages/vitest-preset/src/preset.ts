@@ -4,6 +4,7 @@ import type { DeepReadonly, Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
+import { saidOnStdout, sayingWhatWaits } from "#src/expected/atTheRunsEnd.ts";
 import { refusedByExit, refusingExpectedFailures } from "#src/expected/expectedFailures.ts";
 import { refusingWrittenOff } from "#src/expected/writtenOff.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
@@ -75,11 +76,12 @@ export const setupFilesWith = (
   ...[own].flat(),
 ];
 
-/** A run's reporters, `default` unless it names its own, and the two that refuse an expected failure and a test written off. */
+/** A run's reporters, `default` unless it names its own, and the three beside them: an expected failure and a test written off are refused, and those let by as not built yet are counted. */
 const reportersWith = ({ reporters: own = "default" }: TestUserConfig) => [
   ...(Array.isArray(own) ? own : [own]),
   refusingExpectedFailures(refusedByExit),
   refusingWrittenOff(refusedByExit),
+  sayingWhatWaits(saidOnStdout, refusedByExit),
 ];
 
 /**

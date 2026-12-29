@@ -49,6 +49,10 @@ const SAYS: Readonly<Record<TagFault["code"], ShownWords>> = {
   TYPE_IN_UNIT_FOLDER: shownWords(": what's in tests/unit/ is a unit test"),
   TYPE_IN_SHARED_TEST: shownWords(": a shared test is of the type of each run that has it"),
   COMMAND_NOT_KNOWN: shownWords(": no such command in the catalog"),
+  NOT_BUILT_OUT_OF_PLACE: shownWords(": it's a scenario's, or an Examples', and nothing else's"),
+  NOT_BUILT_AND_BLOCKED: shownWords(
+    ": one that's blocked is never run, and one that isn't built yet is: it has one of the two",
+  ),
   PAIR_NOT_NAMED: shownWords(
     "a test in pairs/ says which two it joins, as joins:dalbo+store-sqlite",
   ),
