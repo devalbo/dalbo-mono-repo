@@ -1,5 +1,4 @@
 import {
-  type DalboFacts,
   type FactId,
   factIdSchema,
   labelSchema,
@@ -8,8 +7,9 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import type { KeepingIn, Migration } from "dalbo-store-interface";
+import type { Migration } from "dalbo-store-interface";
 import { type Backup, type BackupOf, backupsOf } from "#src/facts/layout/backup.ts";
+import type { ListKeepingIn } from "#src/facts/layout/keeping.ts";
 import { sqliteRowsIn } from "./readOld.ts";
 import { type KindAndFields, type Rewriter, rewriteOld } from "./rewrite.ts";
 
@@ -61,7 +61,7 @@ export const leftOf = (
 const newestAt = async (
   folder: StoreFolder,
   { of, at }: Stopped,
-  sqliteIn: KeepingIn<DalboFacts>,
+  sqliteIn: ListKeepingIn,
 ): Promise<Backup | null> => {
   const { whole } = await backupsOf(folder, of);
   for (const backup of whole.toReversed()) {
@@ -79,7 +79,7 @@ const newestAt = async (
 export const stoppedBackupIn = async (
   folder: StoreFolder,
   stopped: Stopped,
-  sqliteIn: KeepingIn<DalboFacts>,
+  sqliteIn: ListKeepingIn,
 ): Promise<Backup | null> => {
   const backup = await newestAt(folder, stopped, sqliteIn);
   if (backup === null) return null;

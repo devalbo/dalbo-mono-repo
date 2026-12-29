@@ -56,7 +56,9 @@ export const backedUp = async (rows: readonly OldRow[]): Promise<BackedUp> => {
 };
 
 /** Its migrations run, and no more: where the run stopped. */
-export const migrated = (folder: StoreFolder): Promise<void> => keptIn(folder).broughtUp();
+export const migrated = async (folder: StoreFolder): Promise<void> => {
+  await keptIn(folder).broughtUp();
+};
 
 /** The run that stopped at the sixth migration, finished `by`. */
 export const stoppedAtSixth = (by: Finisher): Stopped => {

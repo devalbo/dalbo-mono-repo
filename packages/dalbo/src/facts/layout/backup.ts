@@ -3,7 +3,6 @@ import { cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import {
   type Clock,
-  type DalboFacts,
   type FilePath,
   filePathSchema,
   type Repo,
@@ -17,7 +16,8 @@ import {
 import { MAKING } from "dalbo-store-evolu";
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { KeepingIn, Migration } from "dalbo-store-interface";
+import type { Migration } from "dalbo-store-interface";
+import type { ListKeepingIn } from "./keeping.ts";
 import { readConfig } from "./configRead.ts";
 
 /** A backup's folder, under `backups/` beside the stores' folders (slice-003a2c, choice 8). */
@@ -165,7 +165,7 @@ export const backUp = async (
   folder: StoreFolder,
   of: BackupOf,
   now: Now,
-  sqliteIn: KeepingIn<DalboFacts>,
+  sqliteIn: ListKeepingIn,
 ): Promise<BackupPath> => {
   const at = backupsBeside(folder);
   await mkdir(at, { recursive: true });

@@ -177,7 +177,7 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     writeFileSync(join(left, STORE_FILES.sqlite), "part of a store");
 
     // Act
-    const filling = await facts.fillSqlite(folder);
+    const filling = await facts.fillSqlite(folder, AUTHOR);
 
     // Assert
     expect(filling.store.folder).toBe(left);
@@ -206,7 +206,7 @@ const walIn = (folder: Parameters<typeof sqliteIn>[0]) => {
 
 describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
   it.each([
-    { what: "facts copy", built: (folder: StoreFolder) => facts.fillSqlite(folder) },
+    { what: "facts copy", built: (folder: StoreFolder) => facts.fillSqlite(folder, AUTHOR) },
     {
       what: "facts import",
       built: async (folder: StoreFolder) => {
@@ -239,7 +239,7 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     const held = new DatabaseSync(sqliteIn(folder));
     held.exec("PRAGMA journal_mode = WAL; CREATE TABLE old (x); INSERT INTO old VALUES (1);");
     renameSync(sqliteIn(folder), `${sqliteIn(folder)}-aside`);
-    const filling = await facts.fillSqlite(folder);
+    const filling = await facts.fillSqlite(folder, AUTHOR);
 
     // Act
     await filling.done();

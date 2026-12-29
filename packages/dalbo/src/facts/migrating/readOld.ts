@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   type Agent,
-  type DalboFacts,
   factId,
   type FactId,
   type FactSchema,
@@ -28,7 +27,8 @@ import {
   EVOLU_TABLES,
   evoluTableOf,
 } from "dalbo-store-evolu";
-import type { KeepingIn, KindsAsWritten, StoreKeeping } from "dalbo-store-interface";
+import type { KindsAsWritten } from "dalbo-store-interface";
+import type { ListKeeping, ListKeepingIn } from "#src/facts/layout/keeping.ts";
 import { V1_FACTS, type V1Facts } from "#src/facts/v1/schemas.ts";
 import { V1_EVOLU } from "#src/facts/v1/stores.ts";
 import type { OldRows } from "./classify.ts";
@@ -64,7 +64,7 @@ const checkedAs = <T extends FactType<V1Facts>>(
 /** Version 1's SQLite rows in `folder`, read from a copy made where nothing else can change it. */
 export const readOldSqlite = async (
   folder: StoreFolder,
-  sqliteIn: KeepingIn<DalboFacts>,
+  sqliteIn: ListKeepingIn,
 ): Promise<OldRows> => {
   const made = await mkdtemp(join(tmpdir(), "dalbo-old-"));
   const apart = storeFolderSchema.parse(made);
@@ -133,9 +133,7 @@ const checkedRow = (row: OldRow): OldRow => {
  * (slice-012c, R8: in place, behind the backup), for the rewrite; each checked as a row of its
  * kind, one that isn't thrown.
  */
-export const sqliteRowsIn = async (
-  sqlite: StoreKeeping<DalboFacts>,
-): Promise<readonly OldRow[]> => {
+export const sqliteRowsIn = async (sqlite: ListKeeping): Promise<readonly OldRow[]> => {
   const rows = await sqlite.rowsAsWritten(KINDS);
   return rows.map((row) => checkedRow(row));
 };
