@@ -147,15 +147,15 @@ export interface Unapproved {
   /** Its own approval's fault; `no-approval` where it has none. */
   readonly why: Exclude<NotApproved, "approved-before">;
 }
+/** A list as it is now, and each approval over the whole of it. */
+export interface ListApproved extends Pick<ListCompared, "list" | "mayApprove" | "now"> {
+  readonly overAll: readonly Approval[];
+}
 /**
  * slice-066, by devalbo's yes of 2026-12-29T20:24:32.585Z: **every row of every list is approved, the list new or not, and the row raised or not.** Either the list has an approval over the whole, or the row has
  * its own, by somebody `mayApprove` names. One of the two is enough. None where the list has no rows. Any that's given fails the run, by its list and its name. A raised row still needs one of its own.
  */
-export type UnapprovedIn = (
-  asked: Pick<ListCompared, "list" | "mayApprove" | "now"> & {
-    readonly overAll: readonly Approval[];
-  },
-) => readonly Unapproved[];
+export type UnapprovedIn = (asked: ListApproved) => readonly Unapproved[];
 
 /** Why it can't say: it fails then, and never passes. */
 export const cantCompareSchema = z.enum([
