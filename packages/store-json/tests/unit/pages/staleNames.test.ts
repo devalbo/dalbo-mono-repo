@@ -34,7 +34,7 @@ const settled = async (
 describe("the stale list, settled", () => {
   it("loses the pages written and gains those refused, every other name kept", async () => {
     // Act, Assert
-    expect(await settled(pages(A, C), pages(A), pages(B))).toStrictEqual({
+    await expect(settled(pages(A, C), pages(A), pages(B))).resolves.toStrictEqual({
       names: pages(C, B),
       writes: 2,
     });
@@ -47,7 +47,7 @@ describe("the stale list, settled", () => {
 
   it("isn't written when nothing changes: a page written that had no name, one refused that has", async () => {
     // Act, Assert
-    expect(await settled(pages(B), pages(A), pages(B))).toStrictEqual({
+    await expect(settled(pages(B), pages(A), pages(B))).resolves.toStrictEqual({
       names: pages(B),
       writes: 0,
     });

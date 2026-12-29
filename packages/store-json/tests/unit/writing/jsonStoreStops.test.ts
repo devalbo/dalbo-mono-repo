@@ -115,7 +115,8 @@ describe("a write stopped after each operation (Design 11)", () => {
     for (const at of placesFrom(0, count)) {
       const storage = await stoppedAt(at);
       const reopened = await storage.open(AUTHOR);
-      expect([0, WRITE.length]).toContain(await heldOf(reopened));
+      const held = await heldOf(reopened);
+      expect([0, WRITE.length]).toContain(held);
       await expect(reopened.list("sliceAdded")).resolves.toHaveLength(1);
       expect(storage.files.has(JOURNAL)).toBe(false);
     }
@@ -131,7 +132,9 @@ describe("a write stopped after each operation (Design 11)", () => {
       const storage = await stoppedAt(at);
       const reopened = await storage.open(AUTHOR);
       await reopened.write([NEXT]);
-      expect(pagesIn(storage)).toStrictEqual(await pagesHeld(await heldOf(reopened)));
+      const held = await heldOf(reopened);
+      const pages = await pagesHeld(held);
+      expect(pagesIn(storage)).toStrictEqual(pages);
       expect(leftIn(storage)).toStrictEqual([]);
       expect(storage.files.has(STALE)).toBe(false);
     }
@@ -152,7 +155,9 @@ describe("a replay stopped after each operation (Design 11)", () => {
         const again = jsonStorage();
         for (const [path, text] of files) again.files.set(path, text);
         await again.open(AUTHOR, { stopAfter: replayAt }).catch(() => null);
-        expect([0, WRITE.length]).toContain(await heldOf(await again.open(AUTHOR)));
+        const replayed = await again.open(AUTHOR);
+        const held = await heldOf(replayed);
+        expect([0, WRITE.length]).toContain(held);
       }
     }
   });

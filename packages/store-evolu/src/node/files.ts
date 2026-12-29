@@ -97,7 +97,8 @@ export const thereWith = async (
   folder: EvoluFolder,
   file: EvoluFile | null,
 ): Promise<readonly FilePath[]> => {
-  const names = new Set(await readdir(folder));
+  const found = await readdir(folder);
+  const names = new Set(found);
   if (file === null || !names.has(basename(file))) return [];
   return ["", "-wal", "-shm"]
     .map((end) => filePathSchema.parse(`${file}${end}`))

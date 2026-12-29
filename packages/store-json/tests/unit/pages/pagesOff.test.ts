@@ -23,7 +23,7 @@ describe("the pages with `messagePages` off", () => {
     const shown = PATHS.filter((page) => !MADE_UP.flagged(page));
 
     // Assert
-    expect(shown).not.toEqual(PATHS);
+    expect(shown.length).toBeLessThan(PATHS.length);
 
     // Act, Assert
     await expect(store.staging(({ pages }) => Promise.resolve(pages))).resolves.toStrictEqual(

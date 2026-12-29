@@ -130,15 +130,17 @@ describe("several logs, and several lists", () => {
     await slices();
     const text = textOf(storage, LOG_ONE);
     storage.files.set(LOG_ONE, text + text.replace("slice-001", "slice-009"));
-    await (await storage.open(OTHER)).write([TWO]);
+    const later = await storage.open(OTHER);
+    await later.write([TWO]);
     // The files in memory are listed as they were added, so slice-003's goes last again, as a disk may list it.
     const three = textOf(storage, LOG_THREE);
     storage.files.delete(LOG_THREE);
     storage.files.set(LOG_THREE, three);
-    const fresh = await (await storage.open(ME)).list("sliceAdded");
+    const mine = await storage.open(ME);
+    const fresh = await mine.list("sliceAdded");
 
     // Act, Assert
-    expect(await slices()).toStrictEqual(fresh.map(({ sliceId }) => sliceId));
+    await expect(slices()).resolves.toStrictEqual(fresh.map(({ sliceId }) => sliceId));
     await expect(slices()).resolves.toStrictEqual([
       "slice-001",
       "slice-009",
@@ -173,7 +175,8 @@ describe("a store's own write", () => {
     const written = await store.write([TWO]);
     expect(written.written).toBe(1);
     await expect(slices()).resolves.toStrictEqual(["slice-001", "slice-002"]);
-    expect((await store.write([TWO])).written).toBe(0);
+    const again = await store.write([TWO]);
+    expect(again.written).toBe(0);
   });
 });
 

@@ -32,10 +32,10 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     expect(files.get(at(MESSAGE_6))).toContain("slikWritten ");
 
     // Act
-    const again = (await everyPageOver(ops, false)).pages;
+    const again = await everyPageOver(ops, false);
 
     // Assert
-    expect(again.map(({ found }) => found)).toStrictEqual(first.map(() => "current"));
+    expect(again.pages.map(({ found }) => found)).toStrictEqual(first.map(() => "current"));
   });
 });
 

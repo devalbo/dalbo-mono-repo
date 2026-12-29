@@ -181,13 +181,15 @@ const writtenInTurns = async (render: Rendering): Promise<RenderDone> => {
     const names = await leftNames(ports.ops, files);
     return { texts: read, left: names };
   });
-  let toDo = await toDoFrom(render, texts);
+  const first = await toDoFrom(render, texts);
+  let toDo = first;
   let emptyTurns = NONE;
   while (toDo.left.length > 0 || toDo.right.length > 0) {
     const from = { toDo, emptyTurns };
     const turn = await locking((holding) => turnTaken(render, { ...from, holding }));
     emptyTurns = turn.wrote === 0 ? measureValueSchema.parse(emptyTurns + 1) : NONE;
-    toDo = turn.again ? await toDoFrom(render, turn.toDo.texts) : turn.toDo;
+    const next = await (turn.again ? toDoFrom(render, turn.toDo.texts) : turn.toDo);
+    toDo = next;
     if (!turn.again && toDo.left.length > 0 && sharing !== null) await clock.sleep(sharing.pause);
   }
   await seenTo(ports.ops, files, left);

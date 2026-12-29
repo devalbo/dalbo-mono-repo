@@ -33,8 +33,9 @@ const clearLeft = async (folder: EvoluFolder, author: Agent, running: Running): 
   const names = await readdir(folder);
   for (const name of names) {
     const by = madeBy(filePathSchema.parse(name));
-    if (by?.author === author && !(await running(by.pid))) {
-      await rm(join(folder, name), { recursive: true, force: true, maxRetries: 3 });
+    if (by?.author === author) {
+      const isRunning = await running(by.pid);
+      if (!isRunning) await rm(join(folder, name), { recursive: true, force: true, maxRetries: 3 });
     }
   }
 };
@@ -91,14 +92,18 @@ const madeIn = async (
   await clearLeft(folder, author, running);
   const files = Object.values(secretFilesOf(folder, author));
   const there = await Promise.all(files.map((file) => isThere(folder, file)));
-  if (there.every(Boolean) && (await evoluFileOf(folder, author)) !== null) return;
+  const database = await evoluFileOf(folder, author);
+  if (there.every(Boolean) && database !== null) return;
   const unique = randomBytes(6).toString("hex");
   const making = filePathSchema.parse(
     join(folder, `${MAKING}${author}-${String(process.pid)}-${unique}`),
   );
   await mkdir(making);
   try {
-    for (const file of files) if (!(await isThere(folder, file))) await secretMade(making, file);
+    for (const file of files) {
+      const isMade = await isThere(folder, file);
+      if (!isMade) await secretMade(making, file);
+    }
     await databaseMade(tables, making, folder, author);
   } finally {
     await rm(making, { recursive: true, force: true });

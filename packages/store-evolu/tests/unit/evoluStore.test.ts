@@ -95,7 +95,8 @@ describe("the evolu store's every row of an id", () => {
 describe("the evolu store's exclusive, alone", () => {
   it("runs the body and gives what it gives: the wait for others is the folder's lock, put round it", async () => {
     // Arrange
-    await using store = await opened(freshFolder(), AGENT_A, await relayRunning());
+    const relay = await relayRunning();
+    await using store = await opened(freshFolder(), AGENT_A, relay);
 
     // Act, Assert
     await expect(store.exclusive(() => Promise.resolve("done"))).resolves.toBe("done");

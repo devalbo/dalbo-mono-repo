@@ -54,7 +54,8 @@ const openedFor = async <S extends FactSchemas<S>>(
   const tables: AnyTables = schema.tables;
   await madeWhole(tables, { folder, author }, options.running);
   await using opening = new AsyncDisposableStack();
-  const app = opening.use(await appIn(tables, folder, author));
+  const made = await appIn(tables, folder, author);
+  const app = opening.use(made);
   const { evolu, group } = app;
   const { synced, reached } = groupSynced(app, options, watch.over);
   await reached();

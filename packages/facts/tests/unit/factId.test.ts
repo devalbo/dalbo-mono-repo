@@ -24,17 +24,15 @@ describe("factId", () => {
   it("has the author in it: the same words by two authors, or none, are three ids (Design 3)", async () => {
     // Act
     const id = await factId(sliceAddedFact(), AUTHOR);
-    const ids = new Set([
-      id,
-      await factId(sliceAddedFact(), agentSchema.parse("devalbo")),
-      await factId(sliceAddedFact(), null),
-    ]);
+    const another = await factId(sliceAddedFact(), agentSchema.parse("devalbo"));
+    const nobodys = await factId(sliceAddedFact(), null);
+    const ids = new Set([id, another, nobodys]);
 
     // Assert
     expect(ids.size).toBe(3);
 
     // Act, Assert
-    expect(await factId(sliceAddedFact(), AUTHOR)).not.toBe(await versionOneIdOf(sliceAddedFact()));
+    await expect(versionOneIdOf(sliceAddedFact())).resolves.not.toBe(id);
   });
 
   it("is the same whatever the key order, and differs when anything differs", async () => {
@@ -43,10 +41,8 @@ describe("factId", () => {
 
     // Act, Assert
     const id = await factId({ sliceId, ...rest, type }, AUTHOR);
-    expect(id).toBe(await factId(sliceAddedFact(), AUTHOR));
-    expect(await factId(sliceAddedFact({ sliceName: "another" }), AUTHOR)).not.toBe(
-      await factId(sliceAddedFact(), AUTHOR),
-    );
+    await expect(factId(sliceAddedFact(), AUTHOR)).resolves.toBe(id);
+    await expect(factId(sliceAddedFact({ sliceName: "another" }), AUTHOR)).resolves.not.toBe(id);
   });
 
   it("is Evolu's id, worked out by Web Crypto, on text beyond ASCII too (the tests' idOf)", async () => {
@@ -58,7 +54,7 @@ describe("factId", () => {
     ]) {
       const id = await factId(fact, AUTHOR);
       expect(id).toBe(idOf(fact, AUTHOR));
-      expect(await factId(fact, null)).toBe(idOf(fact, null));
+      await expect(factId(fact, null)).resolves.toBe(idOf(fact, null));
     }
   });
 });

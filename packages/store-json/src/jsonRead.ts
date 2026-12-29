@@ -148,10 +148,10 @@ export const textsUnder = async (
   const found = await Promise.all(folders.map((folder) => ops.list(folder)));
   const paths = found.flat().filter((path) => files.isLog(path));
   const all = await Promise.all(
-    paths.map(async (path): Promise<[LogPath, FileText]> => [
-      files.logOf(path),
-      (await ops.read(path)) ?? files.empty,
-    ]),
+    paths.map(async (path): Promise<[LogPath, FileText]> => {
+      const text = await ops.read(path);
+      return [files.logOf(path), text ?? files.empty];
+    }),
   );
   return new Map(all);
 };
