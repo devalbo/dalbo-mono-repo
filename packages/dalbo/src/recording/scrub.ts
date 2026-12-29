@@ -7,6 +7,7 @@ import {
   splitWords,
 } from "#src/cli/words.ts";
 import { type Found, type PlainText, plainTextSchema, secretsIn } from "#src/secrets/shapes.ts";
+import { byPlace, isPlaced } from "#src/secrets/placed.ts";
 import { judgedUnread } from "#src/secrets/unread.ts";
 import {
   inlineAt,
@@ -18,9 +19,8 @@ import {
 } from "#src/secrets/withheld.ts";
 import { type Parser, parseSync } from "@optique/core";
 import type { z } from "zod";
-import { commandIn, kindOf } from "./marks.ts";
+import { commandIn } from "./marks.ts";
 import {
-  optionIn,
   type Part,
   type ReadWord,
   readWords,
@@ -52,23 +52,6 @@ export const scrubText = (given: z.input<typeof plainTextSchema>): PlainText => 
   );
 };
 
-/** A word's value put by place, or null when its place isn't a secret's. */
-const byPlace = ({ word, part }: ReadWord, before: ReadWord | undefined): CliWord | null => {
-  if (isPlaceholder(word)) return null;
-  const kind = part.is === "value" && part.of !== null ? kindOf(part.of) : null;
-  if (kind !== null) return withheldAs(kind);
-  const option = optionIn(word);
-  const inline = option === null ? null : kindOf(option);
-  if (inline !== null && word.includes("=")) {
-    const value = word.slice(word.indexOf("=") + 1);
-    return isPlaceholder(value) ? null : cliWordSchema.parse(`${option}=${withheldAs(inline)}`);
-  }
-  // The word after a lone withheld option Optique took as an argument, after `--` (cl-albo1 msg 344).
-  const lone = before?.part.is === "positional" ? optionIn(before.word) : null;
-  const after = lone === null ? null : kindOf(lone);
-  return after === null || before?.word.includes("=") === true ? null : withheldAs(after);
-};
-
 /** Each word's part, an unknown option's taken as a positional: for a line judged by shape alone, as read. */
 export const byShapeAlone = (read: ReadWords): ReadWords =>
   read.map(({ word, part }) => ({
@@ -81,11 +64,11 @@ export const byShapeAlone = (read: ReadWords): ReadWords =>
 const judgedRead = (read: ReadWords): readonly CliWord[] => {
   const out = new Map<At, CliWord>();
   for (const [at, each] of read.entries()) {
-    const placed = byPlace(each, read[at - 1]);
+    const placed = byPlace(each, read, at);
     if (placed !== null) out.set(at, placed);
   }
   for (const [at, { word }] of read.entries()) {
-    if (out.has(at) || isPlaceholder(word)) continue;
+    if (out.has(at) || isPlaced(word)) continue;
     if (/^wss?:\/\//iu.test(word)) out.set(at, withheldAs("a relay address"));
     else if (isLineOfCmd(read, at) || /\s/u.test(word.replaceAll(PLACEHOLDER, "")))
       out.set(at, withinWord(read, at, word));
@@ -198,10 +181,11 @@ const programOf = (words: readonly CliWord[]): { readonly skip: At; readonly dal
 };
 
 /**
- * Whether Optique reads a line's options, a withheld option already put in its place left out: what's
+ * Whether Optique reads a line's options, as they are or a withheld option already put in its place left out: what's
  * withheld is optional, so a line read before it was scrubbed is read after (scrubbing twice is once).
  */
 const parsed = (parser: Parser, words: readonly CliWord[]): boolean =>
+  parseSync(parser, words).success ||
   parseSync(
     parser,
     words.filter(
