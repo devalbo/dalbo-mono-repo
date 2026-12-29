@@ -4,12 +4,13 @@ import {
   type FactId,
   type OldRow,
   repoSchema,
+  type Rewrite,
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
 import { type BackupOf, type BackupPath, backUp } from "#src/facts/layout/backup.ts";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
-import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import { type Stopped, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { sixthHolding } from "#tests/helpers/older/oldStore.ts";
@@ -46,7 +47,7 @@ export const olderHolding = (rows: readonly OldRow[]): StoreFolder => {
 
 /** Its store backed up at `now`. */
 export const backUpAt = (folder: StoreFolder, now: typeof LATER): Promise<BackupPath> =>
-  backUp(folder, OF, now, keptIn);
+  backUp(folder, OF, now, MAKING);
 
 /** An older dalbo's store with `rows` in it, backed up at `FIRST`, as a run does before its migrations. */
 export const backedUp = async (rows: readonly OldRow[]): Promise<BackedUp> => {
@@ -71,10 +72,14 @@ export const stoppedAtSixth = (by: Finisher): Stopped => {
 export const finished = async (folder: StoreFolder, by: Finisher): ReturnType<typeof bringUpIn> => {
   const rowsFrom = await stoppedBackupIn(folder, stoppedAtSixth(by), keptIn);
   if (rowsFrom === null) throw new Error("the stopped run's backup is there");
-  return bringUpIn(folder, "sqlite", { by, rowsFrom: rowsFrom.path }, MAKING);
+  return bringUpIn(folder, "sqlite", { by, kept: null, rowsFrom: rowsFrom.path }, MAKING);
 };
 
 export const idsIn = async (folder: StoreFolder): Promise<readonly FactId[]> => {
-  const rows = await sqliteRowsIn(keptIn(folder));
+  const rows = await checkedRowsIn(keptIn(folder));
   return rows.map(({ id }) => id).toSorted();
 };
+
+/** Whether a row that's written is a label, and none of the rewrite's own. */
+export const isOtherLabel = ({ fact }: Rewrite["written"][number]): boolean =>
+  fact.type === "rowLabelled" && fact.label !== "migrated";

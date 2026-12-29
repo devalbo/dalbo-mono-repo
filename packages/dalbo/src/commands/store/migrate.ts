@@ -12,7 +12,7 @@ import { oneAtATime, partway } from "#src/commands/store/refusing/rebuildRefusal
 import { isOneStore, rebuild } from "./rebuilding.ts";
 import { review } from "#src/commands/store/migrating/reviewing.ts";
 import { inPlace } from "#src/commands/store/migrating/inPlace.ts";
-import { jsonBroughtUp } from "#src/commands/store/migrating/jsonMigrated.ts";
+import { jsonBroughtUp } from "#src/commands/store/migrating/json/jsonMigrated.ts";
 import { pagesOfRewritten } from "#src/commands/store/migrating/rewrittenPages.ts";
 import { type Standing, standingOf } from "#src/commands/store/migrating/standing.ts";
 import { broughtUp, type MigrateSaid, type Under } from "#src/commands/store/migrating/under.ts";

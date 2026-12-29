@@ -1,11 +1,10 @@
-import { keptIn } from "#tests/helpers/sqlite/kept.ts";
+import { keptIn, MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { sqliteUpTo } from "#tests/helpers/invented.ts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, wsAt } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { evoluFolderSchema } from "dalbo-store-evolu";
 import {
   relayAddressSchema,
   agentSchema,
@@ -98,7 +97,7 @@ describe("a version-1 Evolu store read for its rebuild", () => {
     const before = await snapshotOf(store);
 
     // Act
-    const old = await readOldEvolu(evoluFolderSchema.parse(join(store, STORE_FILES.evolu)));
+    const old = await readOldEvolu(MAKING.versionOneIn(storeFolderSchema.parse(store)));
 
     // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
@@ -116,7 +115,7 @@ describe("a version-1 Evolu store read for its rebuild", () => {
     ]);
 
     // Act
-    const old = await readOldEvolu(evoluFolderSchema.parse(join(store, STORE_FILES.evolu)));
+    const old = await readOldEvolu(MAKING.versionOneIn(storeFolderSchema.parse(store)));
 
     // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 cl-x"]);

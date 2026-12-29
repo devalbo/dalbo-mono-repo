@@ -3,7 +3,7 @@ import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
-import { leftOf, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
+import { goneOf, leftOf, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import { lastRedrafted, sixthHolding } from "#tests/helpers/older/oldStore.ts";
 import { keptIn, MAKING } from "#tests/helpers/sqlite/kept.ts";
@@ -13,6 +13,7 @@ import {
   BY_VK7,
   finished,
   idsIn,
+  isOtherLabel,
   LATER,
   migrated,
   olderHolding,
@@ -20,6 +21,21 @@ import {
 } from "./stoppedRun.ts";
 
 /** Which backup a stopped `facts migrate` left, and what finishing it writes, by real files (slice-062, Design 6). */
+
+describe("what a rewrite takes away", () => {
+  it("is never a row that's written again under the id it had", async () => {
+    // Arrange
+    const { gone, written } = await rewriteOld(OLD_MESSAGES, REWRITER);
+    const stays = written.slice(0, 1).map(({ id }) => id);
+    const same = { gone: [...gone, ...stays], written };
+
+    // Act
+    const goes = goneOf(same, new Set(same.gone));
+
+    // Assert
+    expect(goes).toStrictEqual(gone);
+  });
+});
 
 describe("a facts migrate that stopped after its migrations, finished", () => {
   it("has every old row, the ones a migration dropped among them", async () => {
@@ -56,7 +72,7 @@ describe("a facts migrate that stopped after its migrations, finished", () => {
   it("writes nothing twice where the rewrite was done, whoever finishes it", async () => {
     // Arrange
     const { folder, backup } = await backedUp(OLD_MESSAGES);
-    await bringUpIn(folder, "sqlite", { by: REWRITER, rowsFrom: null }, MAKING);
+    await bringUpIn(folder, "sqlite", { by: REWRITER, kept: null, rowsFrom: null }, MAKING);
     const before = await idsIn(folder);
 
     // Act
@@ -160,5 +176,22 @@ describe("what a stopped run's rewrite has left to write", () => {
     // Assert
     expect(first).toStrictEqual({ gone: made.gone, written: made.written });
     expect(last).toStrictEqual({ gone: [], written: [] });
+  });
+
+  it("is a label that isn't `migrated`, though the row it's about is written", async () => {
+    // Arrange
+    const made = await rewriteOld(OLD_MESSAGES, REWRITER);
+    const labels = made.written.filter(isOtherLabel);
+    const labelIds = new Set(labels.map(({ id }) => id));
+    const file = made.written
+      .filter(({ id }) => !labelIds.has(id))
+      .map(({ id, author, fact: { type, ...fields } }) => ({ type, id, author, fields }));
+
+    // Act
+    const { written } = leftOf(made, file);
+
+    // Assert
+    expect(labels).toHaveLength(1);
+    expect(written).toStrictEqual(labels);
   });
 });

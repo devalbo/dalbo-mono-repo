@@ -1,6 +1,6 @@
 import { JSONL_FS } from "dalbo-facts";
 import { judge } from "#src/facts/layout/version.ts";
-import { jsonRewritten } from "#src/commands/store/migrating/rewriter.ts";
+import { jsonRewritten } from "./jsonRewritten.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { refused } from "#src/commands/store/refusing/verdictRefused.ts";
 import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { access, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type { Name } from "@evolu/common";
@@ -10,8 +11,9 @@ import {
   filePathSchema,
   isNamed,
   STORE_FILES,
+  type StoreFolder,
 } from "dalbo-facts";
-import { EvoluUnreadableError } from "#src/faults/evoluUnreadableError.ts";
+import { evoluUnreadable } from "#src/faults/evoluUnreadable.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
 export const evoluFolderSchema = defaultBranded(
@@ -19,6 +21,13 @@ export const evoluFolderSchema = defaultBranded(
   z.string().refine(isNamed(STORE_FILES.evolu), `Evolu's folder is named ${STORE_FILES.evolu}`),
 ).schema();
 export type EvoluFolder = Inferred<typeof evoluFolderSchema>;
+
+/** Evolu's folder in a store's, there yet or not. */
+export const evoluFolderIn = (folder: StoreFolder): EvoluFolder =>
+  evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+
+/** Whether anything of Evolu's is there. */
+export const isFolderThere = (folder: EvoluFolder): boolean => existsSync(folder);
 
 /** What each author's Evolu app (and so their database file) is named after, with their name. */
 export const APP_PREFIX = "dalbo-db";
@@ -38,6 +47,13 @@ export const evoluFileSchema = defaultBranded(
     ),
 ).schema();
 export type EvoluFile = Inferred<typeof evoluFileSchema>;
+
+const FILE_NAME = /^dalbo-db-(?<author>.+)-[\w-]{22}\.db$/u;
+const namedSchema = z.object({ author: agentSchema });
+
+/** Whose database a file is, by its name; null for a file that's none. */
+export const authorNamedIn = (name: Parameters<typeof basename>[0]): Agent | null =>
+  namedSchema.safeParse(FILE_NAME.exec(name)?.groups).data?.author ?? null;
 
 /** The file of a database, by Evolu's name for it. */
 export const evoluFileNamed = (folder: EvoluFolder, database: Name): EvoluFile =>
@@ -86,7 +102,7 @@ export const isThere = (folder: EvoluFolder, file: FilePath): Promise<boolean> =
     (error: Error) =>
       NOT_THERE.safeParse(error).success
         ? false
-        : Promise.reject(new EvoluUnreadableError(folder, { is: "folder" }, error)),
+        : Promise.reject(evoluUnreadable(folder, { is: "folder" }, error)),
   );
 
 /** The names in the authors' folder, none where it isn't there; one that can't be listed is said, since whose facts are missing can't be. */
@@ -94,7 +110,7 @@ const secretsIn = (folder: EvoluFolder) =>
   readdir(join(folder, "authors")).catch((error: Error) =>
     NOT_THERE.safeParse(error).success
       ? []
-      : Promise.reject(new EvoluUnreadableError(folder, { is: "folder" }, error)),
+      : Promise.reject(evoluUnreadable(folder, { is: "folder" }, error)),
   );
 
 /**

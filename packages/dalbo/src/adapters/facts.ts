@@ -3,17 +3,7 @@ import { leftWords } from "#src/pages/templates/leftWords.ts";
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  folderLocked,
-  otherAuthorsIn,
-  everyEvoluStore,
-  evoluAuthorsIn,
-  openEvoluReader,
-  DALBO_EVOLU,
-  evoluFolderSchema,
-  openEvoluStore,
-  startRelay,
-} from "dalbo-store-evolu";
+import { DALBO_EVOLU, evoluKeeping, folderLocked, startRelay } from "dalbo-store-evolu";
 import {
   relayFolderSchema,
   JSONL_FS,
@@ -41,6 +31,9 @@ import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import { configOver } from "#src/workspace/workspaceConfig.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
+import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
+import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
+import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
@@ -132,19 +125,11 @@ const holdingOver =
  * was given, and no other store or command opens an author's database to make it so.
  */
 const openEvoluOver =
-  ({ syncWaitMs, running, clock }: FactsTimed): Facts["openEvolu"] =>
-  async (judged, { author, relay }) => {
-    const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+  ({ syncWaitMs, running, clock, lockWait }: FactsTimed): Facts["openEvolu"] =>
+  (judged, { author, relay }) => {
     const waits = syncWaitMs === null ? {} : { syncWaitMs };
-    const own = await openEvoluStore(DALBO_EVOLU, {
-      folder,
-      author,
-      relay,
-      running,
-      clock,
-      ...waits,
-    });
-    return everyEvoluStore(own, otherAuthorsIn(folder, author));
+    const evoluIn = evoluKeeping(DALBO_EVOLU, { relay, running, clock, lockWait, ...waits });
+    return evoluIn(judged.folder).opened(author);
   };
 
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
@@ -163,12 +148,6 @@ const openerOver =
       timing: timingOf(given),
       lockWait: given.lockWait,
     };
-    if (kind === "reader") {
-      const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
-      return openEvoluReader(DALBO_EVOLU, { folder, author }).then((store) =>
-        folderLocked(store, by),
-      );
-    }
     if (kind === "evolu") {
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
     }
@@ -189,9 +168,13 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const { stopper, lockWait } = given;
   const timing = timingOf(given);
   const sqliteIn = sqliteKeeping(DALBO_SQLITE, { lockWait, timing });
+  const known = knownMigrations(DALBO_SQLITE.migrations);
+  const evolus = evoluKeepingsBy(given);
+  const rewriteFiles = rewriteFilesFor(known);
+  const making = { ...evolus, sqliteIn, rewriteFiles, relayCopied: relayCopiedWithin(lockWait) };
   return {
-    ...takersOver({ running: given.running, sqliteIn }, timing),
-    known: knownMigrations(DALBO_SQLITE.migrations),
+    ...takersOver(making, timing),
+    known,
     configOf,
     configAt: configOver(nodeConfigFiles, given.said),
     look: lookAt,
@@ -208,8 +191,8 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     openJson: (judged, as) => openJson(judged, as, given),
     openEvolu: openEvoluOver(given),
     open: openerOver(given),
-    authorsIn: (judged) =>
-      evoluAuthorsIn(evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu))),
+    everyRow: ({ folder }, store) =>
+      (store === "sqlite" ? sqliteIn(folder) : evolus.evoluIn(folder)).everyRow(),
     serveRelay: async (folder, port, started) => {
       const relay = await startRelay(
         relayFolderSchema.parse(join(folder, STORE_FILES.relay)),

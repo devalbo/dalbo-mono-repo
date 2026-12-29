@@ -10,7 +10,8 @@ import {
 import type { Migration } from "dalbo-store-interface";
 import { type Backup, type BackupOf, backupsOf } from "#src/facts/layout/backup.ts";
 import type { ListKeepingIn } from "#src/facts/layout/keeping.ts";
-import { sqliteRowsIn } from "./readOld.ts";
+import { checkedRowsIn } from "./readOld.ts";
+import type { KeptRewrite } from "./rewriteKept.ts";
 import { type KindAndFields, type Rewriter, rewriteOld } from "./rewrite.ts";
 
 /**
@@ -26,6 +27,14 @@ export interface Stopped {
   readonly at: Migration;
   readonly by: Rewriter;
 }
+
+/** Whose run it is, with what a run that stopped kept of its rewrite; null where none did (slice-062b, Design 6). */
+export interface WhoseRun extends Omit<Stopped, "at"> {
+  readonly kept: KeptRewrite | null;
+}
+
+/** What a rewrite has to do in a file. */
+type ToDo = Omit<Rewrite, "ids">;
 
 /** Whether a row is a `migrated` label of one of `ids`. */
 const isLabelOf = (
@@ -43,15 +52,18 @@ const isFrom = (file: readonly OldRow[], backup: readonly OldRow[], made: Rewrit
   return file.every((row) => ids.has(row.id) || madeIds.has(row.id) || isLabelOf(madeIds, row));
 };
 
+/** What goes of the rows `held`: never one that's written again under the id it had, or it would be deleted and not written. */
+export const goneOf = ({ gone, written }: ToDo, held: ReadonlySet<FactId>): ToDo["gone"] => {
+  const stays = new Set(written.map(({ id }) => id));
+  return gone.filter((id) => held.has(id) && !stays.has(id));
+};
+
 /** What a stopped run's rewrite has left to write: a row the file has isn't written again, nor labelled again by whoever finishes it. */
-export const leftOf = (
-  { gone, written }: Rewrite,
-  file: readonly OldRow[],
-): Pick<Rewrite, "gone" | "written"> => {
+export const leftOf = (rewrite: ToDo, file: readonly OldRow[]): ToDo => {
   const held = new Set(file.map(({ id }) => id));
   return {
-    gone: gone.filter((id) => held.has(id)),
-    written: written.filter(
+    gone: goneOf(rewrite, held),
+    written: rewrite.written.filter(
       ({ id, fact: { type, ...fields } }) => !held.has(id) && !isLabelOf(held, { type, fields }),
     ),
   };
@@ -83,8 +95,8 @@ export const stoppedBackupIn = async (
 ): Promise<Backup | null> => {
   const backup = await newestAt(folder, stopped, sqliteIn);
   if (backup === null) return null;
-  const old = await sqliteRowsIn(sqliteIn(storeFolderSchema.parse(backup.path)));
-  const file = await sqliteRowsIn(sqliteIn(folder));
+  const old = await checkedRowsIn(sqliteIn(storeFolderSchema.parse(backup.path)));
+  const file = await checkedRowsIn(sqliteIn(folder));
   const made = await rewriteOld(old, stopped.by);
   return isFrom(file, old, made) ? backup : null;
 };

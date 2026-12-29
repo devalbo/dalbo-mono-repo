@@ -24,12 +24,13 @@ import {
   type JsonRoot,
   jsonRootSchema,
 } from "dalbo-facts";
-import { judgedStoreOf, madeStoreOf } from "#src/facts/layout/version.ts";
+import { madeStoreOf } from "#src/facts/layout/version.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { listOnceIn, sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
+import { evoluAuthorsIn, evoluFolderSchema } from "dalbo-store-evolu";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import type { BackupOf } from "#src/facts/layout/backup.ts";
@@ -75,9 +76,8 @@ describe("a store made whole (choice 3)", () => {
     await facts.make(folder, "evolu", AUTHOR);
 
     // Assert
-    expect(
-      await facts.authorsIn(judgedStoreOf(folder, { is: "current" }, configOf("parity"))),
-    ).toEqual([AUTHOR]);
+    const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+    await expect(evoluAuthorsIn(evolu)).resolves.toEqual([AUTHOR]);
     expect(existsSync(join(folder, STORE_FILES.sqlite))).toBe(false);
   });
 });
@@ -163,9 +163,9 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     };
 
     // Act, Assert
-    await expect(short.bringUp(folder, "sqlite", { by, rowsFrom: null })).rejects.toThrow(
-      StoreLocked,
-    );
+    await expect(
+      short.bringUp(folder, "sqlite", { by, kept: null, rowsFrom: null }),
+    ).rejects.toThrow(StoreLocked);
   });
 });
 

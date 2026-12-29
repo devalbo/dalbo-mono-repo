@@ -1,11 +1,15 @@
 import { evoluAuthorsIn, openEvoluReader } from "./evoluReader.ts";
-import { DALBO_EVOLU } from "./evoluStore.ts";
-import type { Agent } from "dalbo-facts";
+import type { EvoluSchema } from "./evoluStore.ts";
+import type { Agent, FactSchemas } from "dalbo-facts";
 import type { OtherAuthors } from "./given.ts";
 import type { EvoluFolder } from "#src/node/files.ts";
 
 /** Every author's database in `folder` but `runner`'s, as they are when each is asked (slice-033, Design 4). */
-export const otherAuthorsIn = (folder: EvoluFolder, runner: Agent): OtherAuthors => ({
+export const otherAuthorsIn = <S extends FactSchemas<S>>(
+  schema: EvoluSchema<S>,
+  folder: EvoluFolder,
+  runner: Agent,
+): OtherAuthors<S> => ({
   now: async () => (await evoluAuthorsIn(folder)).filter((author) => author !== runner),
-  opened: (author) => openEvoluReader(DALBO_EVOLU, { folder, author }),
+  opened: (author) => openEvoluReader(schema, { folder, author }),
 });

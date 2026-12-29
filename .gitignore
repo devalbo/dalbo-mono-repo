@@ -169,3 +169,5 @@ AGENT_BELIEFS.md
 # Evolu's databases (.db, SQLite files too) and its secrets
 dalbo-db-evolu/
 dalbo-db-relay/
+# What a rewrite of old rows comes of, kept while it's done: rows of the store
+dalbo-store-rewriting-*.json

@@ -46,8 +46,8 @@ export {
   type ListHeldTo,
   type StoreListDiffers,
 } from "./storeList.contract.ts";
-export { LineUnreadableError } from "./lineUnreadable.ts";
-export { StoreUndoFailedError } from "./storeUndoFailed.ts";
+export { LineUnreadableError } from "#src/errors/lineUnreadable.ts";
+export { StoreUndoFailedError } from "#src/errors/storeUndoFailed.ts";
 export {
   type FileIs,
   fileIsSchema,
@@ -74,3 +74,10 @@ export {
   type PagesOfRows,
   type PagesRead,
 } from "./pagesOfRows.contract.ts";
+export {
+  type StoreFailed,
+  StoreUnreadableError,
+  type Unreadable,
+} from "#src/errors/storeUnreadable.ts";
+export { SyncSlowError } from "#src/errors/syncSlow.ts";
+export { StoreNeverStillError } from "#src/errors/neverStill.ts";

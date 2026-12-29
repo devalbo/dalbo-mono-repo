@@ -114,7 +114,7 @@ describe("the other authors in a real folder (C15)", () => {
         running: () => Promise.resolve(true),
       });
     const own = await as(VK7);
-    const others = otherAuthorsIn(folder, VK7);
+    const others = otherAuthorsIn(DALBO_EVOLU, folder, VK7);
 
     // Act, Assert
     expect(await others.now()).toEqual([]);

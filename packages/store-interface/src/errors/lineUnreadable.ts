@@ -1,6 +1,6 @@
 import type { ShownWords } from "dalbo-brands";
 import type { FilePath } from "dalbo-facts";
-import type { LineUnreadable, RowAsWritten } from "./storeKeeping.contract.ts";
+import type { LineUnreadable, RowAsWritten } from "#src/storeKeeping.contract.ts";
 
 /** Where the line is: its log, from the store's root, and which line. */
 type LineAt = NonNullable<RowAsWritten["at"]>;

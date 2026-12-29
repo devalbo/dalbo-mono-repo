@@ -1,14 +1,4 @@
 {
   "approval": "devalbo, 2026-12-29 (UTC), asked \"Do you approve slice-063's list of 43 files and 44 uses, for me to record in that file in your words?\": \"yes\". And that it's to end: \"we'll need to revoke this allow at some point\". Made from slice-063 at cbba8e2f, with main at 16cc9668. Then its rows moved with the files that slices 033d2 and 062 split or moved, by cl-ops1, 2026-12-29 (UTC), asked \"Do you approve 63's list growing to 47 files and 49 uses, to cover the files that were split or moved?\": \"yes\". One of them isn't a use that moved: `faultWhere.ts`'s of Evolu's package is new, slice-033d2's. Asked by cl-vk7, 2026-12-29 (UTC), \"Does your yes to slice-063's list of 47 files and 49 uses also cover `faultWhere.ts`'s new use of Evolu's package, until slice-062b takes it away?\": \"yes\".",
-  "files": {
-    "packages/dalbo/src/commands/signed/evoluRefusal.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/commands/signed/faultWhere.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/commands/store/export.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/facts/layout/backup.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/facts/layout/bringUp.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/facts/layout/make.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/facts/migrating/readOld.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/facts/v1/evoluTables.ts": ["dalbo-store-evolu"],
-    "packages/dalbo/src/facts/v1/stores.ts": ["dalbo-store-evolu"]
-  }
+  "files": {}
 }

@@ -546,7 +546,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 75,
+      "most": 74,
       "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
@@ -574,7 +574,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 50,
+      "most": 47,
       "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
@@ -818,7 +818,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 110
+      "most": 109
     },
     {
       "rule": "eslint/max-params",
@@ -980,13 +980,13 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 249
+      "most": 240
     },
     {
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1425
+      "most": 1421
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1160,7 +1160,7 @@
       "rule": "immutable/readonly-fields",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 58
+      "most": 57
     },
     {
       "rule": "immutable/readonly-fields",
@@ -1184,7 +1184,7 @@
       "rule": "import/max-dependencies",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 55
+      "most": 54
     },
     {
       "rule": "import/max-dependencies",
@@ -1292,7 +1292,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 28
+      "most": 27
     },
     {
       "rule": "parameters/no-defaults",
@@ -1604,19 +1604,13 @@
       "rule": "unicorn/custom-error-definition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 13
+      "most": 11
     },
     {
       "rule": "unicorn/custom-error-definition",
       "package": "packages/facts",
       "part": "src",
       "most": 6
-    },
-    {
-      "rule": "unicorn/custom-error-definition",
-      "package": "packages/store-evolu",
-      "part": "src",
-      "most": 2
     },
     {
       "rule": "unicorn/custom-error-definition",
@@ -1820,7 +1814,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 50
+      "most": 48
     },
     {
       "rule": "unwritable/no-throw",
@@ -1928,7 +1922,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 551
+      "most": 547
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -1988,7 +1982,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1410
+      "most": 1408
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -2018,7 +2012,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 41
+      "most": 40
     },
     {
       "rule": "vitest/prefer-strict-equal",

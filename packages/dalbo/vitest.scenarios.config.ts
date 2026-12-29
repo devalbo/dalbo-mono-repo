@@ -56,6 +56,7 @@ const STEP_FILES = setupFilesWith([
   "tests/integration/steps/storeSteps.ts",
   "tests/integration/steps/storeVersions/storeVersionSteps.ts",
   "tests/integration/steps/storeVersions/ownListSteps.ts",
+  "tests/integration/steps/storeVersions/keptRewriteSteps.ts",
   "tests/integration/steps/jsonStoreSteps.ts",
   "tests/integration/steps/sliks/oldRowsSteps.ts",
   "tests/integration/steps/secretsScan/secretsScanBuildSteps.ts",

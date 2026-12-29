@@ -2,7 +2,7 @@ import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { NODE_TIMING, factOf, scratchFolder } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { type OldRow, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "dalbo-store-sqlite";
@@ -32,7 +32,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     sixthHolding(folder, OLD_MESSAGES);
 
     // Act
-    const read = await sqliteRowsIn(keptIn(folder));
+    const read = await checkedRowsIn(keptIn(folder));
 
     // Assert
     expect(read.map(({ type, id }) => `${type} ${id}`).toSorted()).toEqual(
@@ -51,7 +51,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
 
     // Assert
     expect(up).toEqual({ authors: [], ids: expected.ids });
-    const held = await sqliteRowsIn(keptIn(folder));
+    const held = await checkedRowsIn(keptIn(folder));
     expect(held.map(({ id }) => id).toSorted()).toEqual(
       expected.written.map(({ id }) => id).toSorted(),
     );
@@ -63,7 +63,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     sixthHolding(folder, [oddLabel()]);
 
     // Act, Assert
-    await expect(sqliteRowsIn(keptIn(folder))).rejects.toThrow(
+    await expect(checkedRowsIn(keptIn(folder))).rejects.toThrow(
       new RegExp(`^rowLabelled ${oldIdOf("E")} can't be migrated: not a valid rowLabelled`, "u"),
     );
   });

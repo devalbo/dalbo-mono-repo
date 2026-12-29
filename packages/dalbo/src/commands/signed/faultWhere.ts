@@ -1,7 +1,6 @@
 import { shownWords, shownWordsSchema } from "dalbo-brands";
 import { type Agent, type HeldStore, JSON_STORE_FILES, JSONL_FS } from "dalbo-facts";
-import { EvoluUnreadableError } from "dalbo-store-evolu";
-import { LineUnreadableError } from "dalbo-store-interface";
+import { LineUnreadableError, StoreUnreadableError } from "dalbo-store-interface";
 import { z } from "zod";
 import { inStoreSchema, type Where } from "#src/recording/trouble/storeFault.contract.ts";
 
@@ -17,7 +16,7 @@ export const fileWhere = (file: LineUnreadableError["log"]): Where | null => {
 };
 
 /** What of Evolu's failed. */
-export const evoluWhere = ({ failed }: Pick<EvoluUnreadableError, "failed">): Where => {
+export const evoluWhere = ({ failed }: Pick<StoreUnreadableError, "failed">): Where => {
   switch (failed.is) {
     case "database":
       return { is: "database", of: failed.author, making: false };
@@ -53,6 +52,6 @@ export const writeWhere = (thrown: Error, store: HeldStore, me: Agent): Where | 
   const causes = causesOf(thrown);
   if (store === JSONL_FS)
     return causes.map((each) => jsonWhere(each)).find((at) => at !== null) ?? null;
-  const evolus = causes.find((each) => each instanceof EvoluUnreadableError);
+  const evolus = causes.find((each) => each instanceof StoreUnreadableError);
   return evolus === undefined ? { is: "database", of: me, making: false } : evoluWhere(evolus);
 };

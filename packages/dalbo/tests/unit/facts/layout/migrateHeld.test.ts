@@ -1,12 +1,12 @@
-import { keptIn } from "#tests/helpers/sqlite/kept.ts";
+import { MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { evoluFolderSchema, type EvoluFolder } from "dalbo-store-evolu";
+import { evoluFolderSchema, type EvoluFolder, evoluUnsynced } from "dalbo-store-evolu";
+import { factsGiven } from "#shared-test/opening.ts";
 import { backUp } from "#src/facts/layout/backup.ts";
-import { bringUpEvolu } from "#src/facts/layout/bringUp.ts";
 import {
   agentSchema,
   storeFolderSchema,
@@ -65,7 +65,7 @@ describe("facts migrate, between its steps (Design 2)", () => {
       storeFolderSchema.parse(place.folder),
       { repo: repoSchema.parse("dalbo-mono-repo"), id: null, store: "sqlite" },
       Date.UTC(2026, 11, 13),
-      keptIn,
+      MAKING,
     );
     await written(file, sliceIdSchema.parse("slice-002"));
 
@@ -86,7 +86,8 @@ describe("facts migrate, between its steps (Design 2)", () => {
     const before = bytesIn(evolu);
 
     // Act
-    await bringUpEvolu(INVENTED_EVOLU, evolu);
+    const keeping = evoluUnsynced(INVENTED_EVOLU, factsGiven());
+    await keeping(storeFolderSchema.parse(place.folder)).broughtUp();
 
     // Assert
     expect(bytesIn(evolu)).toBeGreaterThan(before);
