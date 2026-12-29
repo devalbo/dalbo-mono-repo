@@ -74,12 +74,12 @@ describe("sitesIn, where it can't tell", () => {
 
   it("says the lint didn't run, where it read fewer files or had fewer rules", () => {
     // Act
-    const read = sitesIn(printed([], 2, 22), FILES, PATHS);
+    const read = sitesIn(printed([], 2, 21), FILES, PATHS);
 
     // Assert
     expect(read).toStrictEqual({
       is: "not-run",
-      lines: ["✗ oxlint ran 22 rules, and not the 23", "✗ oxlint read 2 files, and git lists 3"],
+      lines: ["✗ oxlint ran 21 rules, and not the 22", "✗ oxlint read 2 files, and git lists 3"],
     });
   });
 

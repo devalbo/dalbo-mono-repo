@@ -8,21 +8,21 @@ eleven lint plugins, whose rules the dailies count and `lint-counts` holds (slic
 
 It also has the one list of every checker of ours, and keeps what they count (slice-023h, below).
 
-**code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 23 smells in each
+**code-smells** (`node packages/lint/bin/codeSmells.ts`, `pnpm check`'s `code-smells` task) counts 22 smells in each
 package's source and in its tests, and holds each count to its row in `code-smells.approved.json`, at the root. A count
 past its row fails, naming each site. One under its row fails too, till the row is lowered, so the list only goes down.
 Its exits: 0 as the list has it, 1 not, 2 when oxlint or git couldn't run.
 
-| Smells                                                                                | What each is                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unknown`, `any`, `loose-shape`, `untyped-argument`                                   | a type left open, or an object type written in place on a parameter                                                                                                                |
-| `satisfies`, `cast`, `as-const`, `non-null`                                           | the compiler overridden, or nudged                                                                                                                                                 |
-| `ts-suppression`, `lint-disable`                                                      | a comment that lets an error by                                                                                                                                                    |
-| `mutable`                                                                             | a `@mutable` tag in source; in tests, a field or list with no `readonly`                                                                                                           |
-| `let`, `hand-narrowing`, `default-export`                                             | a `let`; `typeof x === "object"` or `"key" in x`; a default export no tool asks for                                                                                                |
-| `parent-import`, `deep-import`, `subfolder-import`, `folder-reach`, `stray-re-export` | an import out of its folder, which `#src/…`, `#tests/…`, `#shared-test/…` and `#bin/…` say instead; two files or more of another folder's, by a dot or by name; a hidden re-export |
-| `no-aaa`, `aaa-crowded`                                                               | a test with no Arrange, Act or Assert, or one with no blank line before it                                                                                                         |
-| `near-file-cap`, `near-function-cap`                                                  | a file or function at 98% of its package's limit, or more                                                                                                                          |
+| Smells                                                                | What each is                                                                                                           |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `unknown`, `any`, `loose-shape`, `untyped-argument`                   | a type left open, or an object type written in place on a parameter                                                    |
+| `satisfies`, `cast`, `as-const`, `non-null`                           | the compiler overridden, or nudged                                                                                     |
+| `ts-suppression`, `lint-disable`                                      | a comment that lets an error by                                                                                        |
+| `mutable`                                                             | a `@mutable` tag in source; in tests, a field or list with no `readonly`                                               |
+| `let`, `hand-narrowing`, `default-export`                             | a `let`; `typeof x === "object"` or `"key" in x`; a default export no tool asks for                                    |
+| `parent-import`, `deep-import`, `subfolder-import`, `stray-re-export` | an import out of its folder, which `#src/…`, `#tests/…`, `#shared-test/…` and `#bin/…` say instead; a hidden re-export |
+| `no-aaa`, `aaa-crowded`                                               | a test with no Arrange, Act or Assert, or one with no blank line before it                                             |
+| `near-file-cap`, `near-function-cap`                                  | a file or function at 98% of its package's limit, or more                                                              |
 
 A plain `string` or `number` is `naked-types`', in `packages/limits`.
 
@@ -69,9 +69,9 @@ Neither list is edited or merged by hand. Its exits: 0 as the list has it; 1 not
 couldn't run, or oxlint ran another number of rules than the list has.
 
 **Some finds are for later: counted, and failing nothing** (slice-023k). A rule whose finds in scenario code nobody has judged yet is at
-`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's words. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios; `waits-for-a-slice`, till the slice it names brings it down; or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
+`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's words. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios; or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
 with that option, over the files the rule found something in: what it finds even so is held to its row, and the rest is for later. A smell can be put
-there whole, at `forLater` in `code-smells.approved.json`: `folder-reach` is, till slice-065 (slice-051).
+there whole, at `forLater` in `code-smells.approved.json`: none is now.
 
 ```sh
 pnpm counts:for-later                    # how many, by which rule, why, and in which files
@@ -102,8 +102,8 @@ that isn't as git's merge left it, since somebody has begun on it, is let be and
 
 **It can't start where a file it's run by is itself in conflict,** as one in `packages/lint/src/` or `packages/limits/src/` may be: Node says which. Settle that one by hand, `git add` it, and run it again.
 
-**A rule finds where an import goes by `reachedFrom`, in `src/imports/reachedBy.ts`, and in no other way,** so one written by name is seen as one written by dots is: `folder-reach` and
-`boundaries/entry-exported-in-tests` do. A file's package is the nearest `packages/<name>` over it.
+**A rule finds where an import goes by `reachedFrom`, in `src/imports/reachedBy.ts`, and in no other way,** so one written by name is seen as one written by dots is:
+`boundaries/entry-exported-in-tests` does. A file's package is the nearest `packages/<name>` over it.
 
 ## Over the whole repo
 
