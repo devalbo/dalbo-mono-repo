@@ -23,7 +23,7 @@ It's the last of the three stores. Once it's done, `dalbo` can say what every st
 
 - [x] **No file of `src/` or `bin/` outside `adapters` uses the JSON store's package.** _Shown by:_ a search, which finds `adapters/facts.ts` and `adapters/node/fileOps.ts` alone; and `part-rules`, which refused an import of it planted in `commands/store/judged.ts`.
 - [x] **It's asked through `StoreKeeping`,** as the others are. What doesn't fit is put right in the interface. _Shown by:_ `packages/store-json/src/keeping/jsonKeeping.ts`, with `tests/unit/keeping/` there; and `at`, `CopiesItself` and `KeepsPages` in `packages/store-interface`.
-- [ ] **Its rows in `part-rules.approved.json` are gone, and the list with them:** what the table doesn't allow fails, and no list lets it by.
+- [x] **Its rows in `part-rules.approved.json` are gone, and the list with them:** what the table doesn't allow fails, and no list lets it by. _Shown by:_ the file and what read it are gone; and `packages/limits/tests/unit/partRules/command.test.ts`, where a list that names the use is put back, and it's refused still.
 - [x] **Nothing dalbo does is changed,** but which of two bad lines `facts migrate` names first. _Shown by:_ 18 commands and 14 files on throwaway trios, `main`'s dalbo and this one's, all the same; the features; and `twoBadLines.test.ts` for the one that changes.
 
 ## Design and contracts
@@ -118,7 +118,8 @@ Twelve runs of each by turns, on one throwaway trio, at `8a78b56b4`, the middle 
 | 5         | `05f43df84` | cl-vk7      | the docs, a page from SQLite's rows alone, and the trio's store that can undo                                             |
 | all but 6 | `8e265cb8a` | cl-vk7      | `dalbo`: integration, 336; property, 101; twelve features, 269 passed and 679 for other set-ups. The stores together, 357 |
 | all but 6 | `8a78b56b4` | cl-vk7      | the 47 static checks; `pnpm quick`: 4,441 unit tests, 100% covered. Only a unit test changed since the row above          |
-| 6         |             |             | to come, once slice-062b is in, with the one whole `pnpm check` of the two                                                |
+| 6         | `82a15dd59` | cl-vk7      | the list taken away, on the join with slice-062b and the next candidate's branch                                          |
+| the join  | `119f40ac6` | cl-vk7      | slice-062b's last mends merged in; what's run on the head to land is in its hand-off                                      |
 
 **Faults planted: 33, one at a time, in throwaway copies of `a60c27148`, `79e89aa2e` and `534b1f823`.** 31 fail a test, six of them, #5, #8, #9, #11, #19 and #29, only once one was written. **#22,** migrate given no hold, is refused by the type check. **#33,** `pages render` asking what's configured by another way, changes nothing `dalbo` does with today's stores, so it has no test: the one written for it was wrong, failed on the right code, and is taken out.
 
@@ -133,6 +134,8 @@ Twelve runs of each by turns, on one throwaway trio, at `8a78b56b4`, the middle 
   - `store-json`'s `pageWords.test.ts`, "write none for nothing, …, and anything else as its JSON": moved to `dalbo` with the words (8), without its last part, as no field is anything else;
   - `store-sqlite`'s `sqliteKeeping.test.ts`, "once it's brought up from nothing": "once it's made for somebody to write" now, by `madeFor`, which is what makes a store.
 - **`dalbo-store-json` uses `dalbo-store-interface`,** which the plan doesn't name: a package of ours, for its reviewer to approve.
+- **A line that's in the JSON store's logs twice gives its row once,** `eachOnce.ts`, where it gave it twice, and a page showed it twice: found in cl-rp1's review, and the contracts on `records` say so. Two lines with one id and different fields are both given still, and nothing says so: backlog item 387.
+- **No whole `pnpm check` on the join,** where step 6 had one: the candidate's comes straight after it (cl-ops1/1331).
 
 ## Closeout
 
@@ -150,4 +153,5 @@ Twelve runs of each by turns, on one throwaway trio, at `8a78b56b4`, the middle 
 - **2026-12-28:** approved by devalbo, "yes", walked through the three contracts first.
 - **2026-12-29, the fifth draft, approved by devalbo, "yes" (ask 243):** slice-063's list taken away as the last step (9), by devalbo's word on approving it, as cl-vk7 proposed (824). Nothing else is changed. The one approved is `reviews/design/plan-fourth-approved.md`.
 - **2026-12-29:** built, all but step 6, and handed to cl-rp1 by the short list.
-- **Next:** cl-rp1's review. Then slice-062b and the next candidate's branch merged in, step 6, and one whole `pnpm check`.
+- **2026-12-29:** joined with slice-062b and the next candidate's branch, and step 6 done; cl-rp1's findings mended (cl-vk7/854, 857), and slice-062b's last mends merged in.
+- **Next:** cl-rp1's yes to the joined head, then the candidate.
