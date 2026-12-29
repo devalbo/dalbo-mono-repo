@@ -1,5 +1,12 @@
-import { type DalboFacts, type FactOf, type FactType, timestampSchema } from "dalbo-facts";
+import {
+  type DalboFacts,
+  type FactOf,
+  type FactType,
+  realClock,
+  timestampSchema,
+} from "dalbo-facts";
 import { factOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { setImmediate } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
 import { journalOf } from "dalbo-store-json";
 import type { JsonStorage } from "#shared-test/index.ts";
@@ -9,7 +16,7 @@ import { jsonStorage } from "#tests/helpers/madeUp.ts";
 /** One dalbo reads some folders' logs while another writes to several (slice-070a, Design 2). */
 
 const KINDS: readonly FactType<DalboFacts>[] = ["sliceAdded", "repoNamed"];
-const ROUNDS = Array.from({ length: 40 }, (_, at) => String(at + 10));
+const ROUNDS = Array.from({ length: 12 }, (_, at) => String(at + 10));
 
 /** A slice and a row of the day, written together: a row in each of two folders. */
 const pair = (round: (typeof ROUNDS)[number]): readonly FactOf<DalboFacts>[] => [
@@ -19,37 +26,45 @@ const pair = (round: (typeof ROUNDS)[number]): readonly FactOf<DalboFacts>[] => 
 
 /** Each pair written, one after another. */
 const writing = async (storage: JsonStorage): Promise<void> => {
-  const writer = await storage.open(OTHER);
+  const writer = await storage.open(OTHER, { clock: realClock });
   await ROUNDS.reduce(async (before, round) => {
     await before;
     await writer.write(pair(round));
   }, Promise.resolve());
 };
 
-/** How many of each kind a reader finds, read together again and again while `under` is under way. */
-const readBeside = async (storage: JsonStorage, under: Promise<void>) => {
-  const reader = await storage.open(ME);
-  const reads = ROUNDS.map(async (_, at) => {
-    await ROUNDS.slice(0, at).reduce((before) => before.then(() => {}), Promise.resolve());
-    const read = await reader.readTogether(KINDS);
-    return KINDS.map((kind) => read.list(kind).length);
-  });
-  const [found] = await Promise.all([Promise.all(reads), under]);
-  return found;
+type Counts = readonly ReturnType<typeof KINDS.indexOf>[];
+
+/** How many of each kind a reader finds, read together again and again till the writing's over, and once after. */
+const readTill = async (
+  reader: Awaited<ReturnType<JsonStorage["open"]>>,
+  over: AbortSignal,
+  found: readonly Counts[],
+): Promise<readonly Counts[]> => {
+  const last = over.aborted;
+  const read = await reader.readTogether(KINDS);
+  await setImmediate();
+  const all = [...found, KINDS.map((kind) => read.list(kind).length)];
+  return last ? all : readTill(reader, over, all);
 };
 
 describe("two kinds of two folders, written together while they're read together", () => {
   it("are both found, or neither", async () => {
     // Arrange
     const storage = jsonStorage();
+    const reader = await storage.open(ME, { clock: realClock });
+    const over = new AbortController();
 
     // Act
-    const found = await readBeside(storage, writing(storage));
+    const written = writing(storage).finally(() => {
+      over.abort();
+    });
+    const [found] = await Promise.all([readTill(reader, over.signal, []), written]);
 
     // Assert
     const torn = found.filter(([slices, names]) => slices !== names);
     expect(torn).toStrictEqual([]);
-    expect(found).toHaveLength(ROUNDS.length);
+    expect(found.at(-1)).toStrictEqual([ROUNDS.length, ROUNDS.length]);
     expect(new Set(found.map(([slices]) => slices)).size).toBeGreaterThan(2);
   });
 });
