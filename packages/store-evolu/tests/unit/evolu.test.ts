@@ -10,7 +10,7 @@ import { AGENT_A, AGENT_B, freshFolder } from "#tests/helpers/evoluFolder.ts";
 describe("the Node platform for Evolu", () => {
   it("never deletes a database's files", async () => {
     // Act, Assert
-    expect(await keepDatabaseFiles()()).toEqual({ ok: true, value: undefined });
+    await expect(keepDatabaseFiles()()).resolves.toEqual({ ok: true, value: undefined });
   });
 
   it("has no page to reload", () => {
@@ -143,7 +143,7 @@ describe("an Evolu store read with every author's database, as the runner's own"
 
     // Assert
     expect([wrote, keptOne]).toMatchObject([{ written: 1 }, { written: 1 }]);
-    expect(await own.list("sliceAdded")).toHaveLength(2);
+    await expect(own.list("sliceAdded")).resolves.toHaveLength(2);
 
     // Act
     await store[Symbol.asyncDispose]();

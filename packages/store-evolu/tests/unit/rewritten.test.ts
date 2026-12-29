@@ -29,8 +29,8 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
       const rewrite = rewriterOver<DalboFacts>(app.evolu, DALBO_EVOLU.tables, app.group, VK7);
 
       // Act, Assert
-      expect(await rewrite(gone, new Map([[NEW, stateSetFact()]]))).toEqual([NEW]);
-      expect(await list("sliceAdded")).toEqual([]);
+      await expect(rewrite(gone, new Map([[NEW, stateSetFact()]]))).resolves.toEqual([NEW]);
+      await expect(list("sliceAdded")).resolves.toEqual([]);
 
       // Act
       const written = await list("sliceStateSet");

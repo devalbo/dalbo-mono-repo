@@ -55,7 +55,7 @@ describe("an author who first writes while a store is open", () => {
       const store = everyEvoluStore(databaseOf(VK7), others);
 
       // Act, Assert
-      expect(await store.list("sliceAdded")).toEqual([]);
+      await expect(store.list("sliceAdded")).resolves.toEqual([]);
 
       // Arrange
       await theirs.write([sliceAddedFact()]);
@@ -68,7 +68,7 @@ describe("an author who first writes while a store is open", () => {
       expect(lists.map((rows) => rows.length)).toEqual([1, 1]);
 
       // Act, Assert
-      expect(await store.list("sliceStateSet")).toEqual([]);
+      await expect(store.list("sliceStateSet")).resolves.toEqual([]);
 
       // Act
       await store[Symbol.asyncDispose]();
@@ -98,7 +98,7 @@ describe("an author whose database can't be opened", () => {
       is.fails = false;
 
       // Act, Assert
-      expect(await store.list("sliceAdded")).toHaveLength(1);
+      await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
 
       // Act
       await store[Symbol.asyncDispose]();
@@ -128,7 +128,7 @@ describe("the other authors in a real folder (C15)", () => {
       const others = otherAuthorsIn(DALBO_EVOLU, folder, VK7);
 
       // Act, Assert
-      expect(await others.now()).toEqual([]);
+      await expect(others.now()).resolves.toEqual([]);
 
       // Arrange
       const store = everyEvoluStore(own, others);
@@ -137,7 +137,7 @@ describe("the other authors in a real folder (C15)", () => {
       await theirs[Symbol.asyncDispose]();
 
       // Act, Assert
-      expect(await others.now()).toEqual([RV1]);
+      await expect(others.now()).resolves.toEqual([RV1]);
       expect((await store.list("sliceAdded")).map(({ author }) => author)).toEqual([RV1]);
       await store[Symbol.asyncDispose]();
     },

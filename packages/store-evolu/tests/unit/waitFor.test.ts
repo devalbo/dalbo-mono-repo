@@ -37,9 +37,9 @@ describe("waitFor", () => {
     const { store, listeners } = watched(1);
 
     // Act, Assert
-    expect(await waitFor(store, (n) => n === 1, { waitMs: LONG, clock: steppedClock() })).toBe(
-      "done",
-    );
+    await expect(
+      waitFor(store, (n) => n === 1, { waitMs: LONG, clock: steppedClock() }),
+    ).resolves.toBe("done");
     expect(listeners.size).toBe(0);
   });
 
@@ -65,7 +65,7 @@ describe("waitFor", () => {
     set(2);
 
     // Assert
-    expect(await waiting).toBe("done");
+    await expect(waiting).resolves.toBe("done");
     expect(done).toHaveBeenCalledWith();
   });
 });
@@ -88,6 +88,6 @@ describe("waitFor, never done", () => {
 
     // Assert
     expect(listeners.size).toBe(0);
-    expect(await waiting).toBe("timed out");
+    await expect(waiting).resolves.toBe("timed out");
   });
 });

@@ -97,7 +97,7 @@ describe("the evolu store's exclusive, alone", () => {
     await using store = await opened(freshFolder(), AGENT_A, await relayRunning());
 
     // Act, Assert
-    expect(await store.exclusive(() => Promise.resolve("done"))).toBe("done");
+    await expect(store.exclusive(() => Promise.resolve("done"))).resolves.toBe("done");
   });
 });
 
@@ -116,7 +116,10 @@ describe("the evolu store's syncing", () => {
     });
 
     // Act, Assert
-    expect(await offline.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await expect(offline.write([sliceAddedFact()])).resolves.toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
     await offline[Symbol.asyncDispose]();
 
     // Act
@@ -125,7 +128,7 @@ describe("the evolu store's syncing", () => {
     const other = await opened(folder, AGENT_B, relay);
 
     // Assert
-    expect(await other.list("sliceAdded")).toHaveLength(1);
+    await expect(other.list("sliceAdded")).resolves.toHaveLength(1);
     await other[Symbol.asyncDispose]();
   });
 
