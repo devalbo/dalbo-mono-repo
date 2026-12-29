@@ -1,15 +1,21 @@
-import { v1SqliteOf } from "#tests/helpers/older/v1SqliteTables.ts";
-import { NODE_TIMING, snapshot, wsAt } from "dalbo-facts/shared-test";
+import { snapshot, wsAt } from "dalbo-facts/shared-test";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect } from "vitest";
 import { z } from "zod";
 import { defaultBranded, type Inferred } from "dalbo-brands";
-import { type FilePath, filePathSchema, relayAddressSchema, TEN_SECONDS } from "dalbo-facts";
-import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
+import {
+  type FilePath,
+  filePathSchema,
+  type OldRow,
+  relayAddressSchema,
+  storeFolderSchema,
+} from "dalbo-facts";
+import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
 import { sqliteIn, VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 
 /**
@@ -64,18 +70,10 @@ export const held = (folder: FilePath): ReturnType<typeof snapshot> =>
     Object.entries(snapshot(folder)).filter(([name]) => !name.startsWith("dalbo-store.lock")),
   );
 
-/** Version 1's facts in SQLite, as a refused bring-up leaves them. */
-export const sqliteFacts = async (folder: FilePath) => {
-  const store = openSqliteStore(
-    v1SqliteOf(DALBO_SQLITE.migrations),
-    sqliteIn(folder),
-    null,
-    TEN_SECONDS,
-    NODE_TIMING,
-  );
-  const facts = await store.list("slice");
-  await store[Symbol.asyncDispose]();
-  return facts.toSorted((a, b) => a.id.localeCompare(b.id));
+/** Version 1's slices in SQLite, as a refused bring-up leaves them: read as they are, since no store opens on its list. */
+export const sqliteFacts = async (folder: FilePath): Promise<readonly OldRow[]> => {
+  const rows = await sqliteRowsIn(keptIn(storeFolderSchema.parse(folder)));
+  return rows.filter(({ type }) => type === "slice").toSorted((a, b) => a.id.localeCompare(b.id));
 };
 
 const secretSchema = defaultBranded("HeldSecret", z.string()).schema();

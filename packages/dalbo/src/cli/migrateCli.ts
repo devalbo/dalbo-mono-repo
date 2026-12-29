@@ -5,7 +5,7 @@ import type { Backups } from "#src/facts/layout/backup.ts";
 import type { MigrateSaid } from "#src/commands/store/migrating/under.ts";
 import { PASSED } from "./args.ts";
 import { printWarning } from "./slicePrint.ts";
-import { reviewedCommand } from "#src/commands/store/rebuildRefusals.ts";
+import { reviewedCommand } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import type { Rebuilt } from "#src/commands/store/rebuilding.ts";
 import type { Reviewed } from "#src/commands/store/migrating/reviewing.ts";
 
@@ -86,8 +86,18 @@ const printRead = (ctx: Context, store: MigrateSaid["store"], done: WasRead): ty
   return PASSED;
 };
 
+/** The migrations added; none, where a run that stopped had added them all (slice-062, Design 6). */
+const addedWords = (added: BroughtUp["added"]): ShownWords =>
+  shownWords(added.length === 0 ? "its migrations all there already" : `added ${added.join(", ")}`);
+
 /** What to know of the backups there are: one a stopped run left, one that's none, and a list once there are over three. */
 const warnOfBackups = (ctx: Context, store: MigrateSaid["store"], done: BroughtUp): void => {
+  if (done.rowsFrom !== null) {
+    printWarning(
+      ctx,
+      message`a run stopped partway had left it past its config: the older rows were taken from its backup of ${done.rowsFrom.time}, ${value(done.rowsFrom.path)}, the one to keep`,
+    );
+  }
   if (done.before !== null) {
     printWarning(
       ctx,
@@ -135,7 +145,7 @@ export const printMigrated = (
     ctx,
     shownWords(
       store === "sqlite"
-        ? `sqlite: current, added ${done.added.join(", ")}`
+        ? `sqlite: current, ${addedWords(done.added)}`
         : `evolu: current, for ${done.authors.length === 0 ? "no author yet" : done.authors.join(", ")}`,
     ),
   );

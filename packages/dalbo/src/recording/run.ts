@@ -19,7 +19,7 @@ import { findRoot } from "#src/commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "#src/commands/result.ts";
 import { lockedError, unwritableError } from "#src/commands/signed/lockedWords.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { isForEveryCommand } from "dalbo-store-interface";
+import { StoreUnwritableError } from "dalbo-store-interface";
 import { authorOf } from "#src/commands/storeChoice.ts";
 import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
 import type { refuse } from "#src/cli/args.ts";
@@ -162,8 +162,8 @@ export type Refuse = typeof refuse;
 /** What's refused for every command, in its words; null for what isn't. */
 const saidOf = (error: unknown): CommandError | null => {
   if (error instanceof ConfigInvalid) return error.refusal;
-  if (!isForEveryCommand(error)) return null;
-  return error instanceof StoreLocked ? lockedError(error) : unwritableError(error);
+  if (error instanceof StoreLocked) return lockedError(error);
+  return error instanceof StoreUnwritableError ? unwritableError(error) : null;
 };
 
 /**

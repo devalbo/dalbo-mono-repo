@@ -1,5 +1,6 @@
-import { spawn } from "node:child_process";
+import { type ChildProcessByStdio, spawn } from "node:child_process";
 import { join } from "node:path";
+import type { Readable, Writable } from "node:stream";
 import type { z } from "zod";
 import type { filePathSchema } from "#src/basics/paths.ts";
 
@@ -14,7 +15,21 @@ export interface Helper {
 /** A path, or a word for a script, as a test gives it. */
 type Given = z.input<typeof filePathSchema>;
 
-/** The script beside `folder`, in a process of its own, once it says it's ready. */
+type Started = ChildProcessByStdio<Writable, Readable, null>;
+
+/** Till `child` says anything, which is that it's ready; refused where it ends before that, `script` named. */
+const saidReady = (child: Started, script: Given): Promise<void> =>
+  new Promise<void>((resolve, reject) => {
+    child.stdout.once("data", () => {
+      resolve();
+    });
+    child.once("error", reject);
+    child.once("close", (code) => {
+      reject(new Error(`${script} ended before it was ready, with ${String(code)}`));
+    });
+  });
+
+/** The script beside `folder`, in a process of its own, once it says it's ready; refused at once if it ends before that. */
 export const startedIn = async (
   folder: Given,
   script: Given,
@@ -28,12 +43,7 @@ export const startedIn = async (
       resolve();
     });
   });
-  await new Promise<void>((resolve, reject) => {
-    child.stdout.once("data", () => {
-      resolve();
-    });
-    child.once("error", reject);
-  });
+  await saidReady(child, script);
   return {
     release: async () => {
       child.stdin.end();

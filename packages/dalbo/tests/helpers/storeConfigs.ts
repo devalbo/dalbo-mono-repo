@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { Migration } from "dalbo-store-interface";
+import { type ListFound, listFoundSchema, type Migration } from "dalbo-store-interface";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -85,10 +85,26 @@ export const changed = (
 /** The fake repo: its first commit's start, as the fake `Code` gives it, and its package's name. */
 export const FAKE_REPO = { id: "0123456789ab", name: "dalbo-mono-repo" };
 
+/** A folder as a test has it: what `look` sees, and SQLite's own list where it isn't what the config says (slice-062). */
+export interface FolderSeen extends StoreSeen {
+  readonly list?: ListFound;
+}
+
+/** SQLite's own list, found: none of dalbo's where there's nothing in it. */
+export const listOf = (migrations: readonly Migration[]): ListFound =>
+  migrations.length === 0 ? { is: "none" } : { is: "list", migrations };
+
+/** A file SQLite can't read. */
+export const UNREADABLE = listFoundSchema.parse({
+  is: "unreadable",
+  why: "file is not a database",
+  problem: { is: "sqlite", number: 26 },
+});
+
 /** The pair, set up at version 1 for the fake repo: what most commands' tests run on. */
 export const SET_UP: StoreSeen = {
   config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
-  sqlite: { migrations: VERSION_1 },
+  sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "absent",
 };

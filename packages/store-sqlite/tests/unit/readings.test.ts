@@ -10,7 +10,7 @@ import {
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "#src/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 
 /** SQLite's kinds read in one transaction, and its rows by id (slice-033c, Designs 3 and 4). */
 

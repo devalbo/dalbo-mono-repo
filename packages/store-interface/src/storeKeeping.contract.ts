@@ -15,6 +15,7 @@ import type {
   Written,
 } from "dalbo-facts";
 import { z } from "zod";
+import type { ListHeldStore } from "./storeList.contract.ts";
 import { storeProblemSchema } from "./storeProblem.ts";
 
 /**
@@ -80,7 +81,7 @@ export interface StoreKeeping<S extends FactSchemas<S>> {
   /** `gone` deleted and `rows` kept, in one transaction. */
   readonly rewritten: (gone: readonly FactId[], rows: readonly KeptOf<S>[]) => Promise<void>;
   /** Open for reads and writes. A row's id is made with its author, so one is given; null where only rows that have theirs are kept. */
-  readonly opened: (author: Agent | null) => Promise<WriteHoldingStore<S>>;
+  readonly opened: (author: Agent | null) => Promise<ListHeldStore<S>>;
 }
 
 /** The same store in another folder: one being filled, or a backup. */

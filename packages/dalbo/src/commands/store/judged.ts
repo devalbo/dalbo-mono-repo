@@ -8,21 +8,10 @@ import {
   storeIdSchema,
 } from "#src/facts/layout/config.ts";
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
-import type { BackupPath } from "#src/facts/layout/backup.ts";
-import {
-  configInvalid,
-  NEWER_ADVICE,
-  notSetUp,
-  olderUnreleased,
-  refusalFor,
-  unknownWords,
-  wrongRepo,
-} from "./refusals.ts";
-import { partwayIn } from "./rebuildRefusals.ts";
-import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
+import { configInvalid, NEWER_ADVICE, notSetUp, unknownWords, wrongRepo } from "./refusals.ts";
+import { partwayIn } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import {
   type JudgedStore,
-  type StoreVersion,
   judge,
   judgedStoreOf,
   storesIn,
@@ -30,6 +19,7 @@ import {
 } from "#src/facts/layout/version.ts";
 import type { StoreMovedOnOf } from "#src/commits/checkpoint.contract.ts";
 import type { StillCurrent } from "dalbo-store-json";
+import { refused } from "#src/commands/store/refusing/verdictRefused.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import {
   type HeldStore,
@@ -113,58 +103,6 @@ export const entryFor = (
 /** The stores an entry opens, by their ids: every one parity names. */
 const opensOf = (entry: StoreEntry): readonly StoreId[] =>
   entry.type === "parity" ? entry.config.stores : [entry.id];
-
-/** The newest whole backup of any of `stores`, by its time (choice 8): what a refusal names. */
-const newestOf = async (
-  ctx: Context,
-  where: JudgedWhere,
-  config: StoreConfig,
-  stores: readonly StoreId[],
-): Promise<BackupPath | null> => {
-  // the JSON store has no backups: what it held is in git, whoever keeps its folder (Design 1)
-  const types = config.stores.flatMap((entry) =>
-    (entry.type === "sqlite" || entry.type === "evolu") && stores.includes(entry.id)
-      ? [entry.type]
-      : [],
-  );
-  const found = await Promise.all(
-    types.map(
-      async (store) =>
-        (await ctx.facts.backups(where.folder, { repo: where.repoName, id: where.repo, store }))
-          .whole,
-    ),
-  );
-  return (
-    found
-      .flat()
-      .toSorted((a, b) => a.time.localeCompare(b.time))
-      .at(-1)?.path ?? null
-  );
-};
-
-/**
- * A verdict but current refused: a lost or unreadable store's naming the newest backup; an older
- * shared store's, found by an unreleased dalbo, saying so (Design 4).
- */
-export const refused = async (
-  ctx: Context,
-  version: Exclude<StoreVersion, { readonly is: "current" }>,
-  config: StoreConfig,
-  where: JudgedWhere,
-): Promise<CommandResult<never>> => {
-  if (version.is === "older") {
-    const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
-    return unreleased === null
-      ? refusalFor(version, config, where)
-      : olderUnreleased(where.folder, unreleased);
-  }
-  if (version.is === "missing") {
-    return refusalFor(version, config, where, await newestOf(ctx, where, config, version.stores));
-  }
-  return version.is === "unreadable"
-    ? refusalFor(version, config, where, await newestOf(ctx, where, config, [version.store]))
-    : refusalFor(version, config, where);
-};
 
 /** How `facts copy` finds the folder: one store, nothing to copy between; or several, any lost named. */
 export type CopyJudging =

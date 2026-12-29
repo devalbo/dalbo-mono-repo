@@ -1,5 +1,6 @@
 import type { FilePath } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
+import { listRefused } from "#src/commands/store/refusing/listRefused.ts";
 import type { CommandResult } from "#src/commands/result.ts";
 import { placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { copyRefused } from "./copyRefused.ts";
@@ -28,7 +29,7 @@ export const copyFacts = async (
   const where = await whereOf(ctx, place.data);
   const asked = { place: place.data, where, reached: copyReached() };
   try {
-    return await copiedIn(ctx, asked);
+    return await listRefused(ctx, where, () => copiedIn(ctx, asked));
   } catch (thrown) {
     return copyRefused(ctx, thrown, asked);
   }

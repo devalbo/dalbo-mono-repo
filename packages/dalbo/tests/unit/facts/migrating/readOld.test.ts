@@ -1,5 +1,5 @@
 import { keptIn } from "#tests/helpers/sqlite/kept.ts";
-import { v1SqliteOf } from "#tests/helpers/older/v1SqliteTables.ts";
+import { sqliteUpTo } from "#tests/helpers/invented.ts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, wsAt } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
@@ -13,7 +13,7 @@ import {
   STORE_FILES,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
+import { openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
 import { readOldEvolu, readOldSqlite } from "#src/facts/migrating/readOld.ts";
 import { snapshotOf } from "#tests/helpers/rebuilt.ts";
@@ -60,7 +60,7 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, VERSION_1_FACTS);
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
     const writer = openSqliteStore(
-      v1SqliteOf(DALBO_SQLITE.migrations),
+      sqliteUpTo(5),
       file,
       agentSchema.parse("cl-x"),
       TEN_SECONDS,

@@ -1,6 +1,6 @@
 import type { StillCurrent, JsonRoot, JsonStore } from "dalbo-store-json";
 import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
-import type { Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
+import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
 import type {
   Rewrite,
@@ -16,9 +16,10 @@ import type {
   RelayPort,
   DatabaseStore,
 } from "dalbo-facts";
-import type { BroughtUp } from "#src/facts/layout/bringUp.ts";
-import type { Migration } from "dalbo-store-interface";
+import type { BringingUp, BroughtUp } from "#src/facts/layout/bringUp.ts";
+import type { ListFound, Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
+import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
 import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
@@ -38,6 +39,8 @@ export interface FolderPorts {
   readonly known: readonly Migration[];
   /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
   readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
+  /** SQLite's own list of migrations: `init`'s and `facts migrate`'s, which put it and the config right (slice-062, Design 5). */
+  readonly sqliteList: (folder: StoreFolder) => Promise<ListFound>;
   /** The folder's config alone, with no store looked at: where the workspace's own config is (slice-043). */
   readonly configOf: (folder: StoreFolder) => Promise<ConfigRead>;
   /**
@@ -73,7 +76,16 @@ export interface FolderPorts {
    * One store brought up to this dalbo's version (Design 2, its 4 and 5): SQLite's migrations run;
    * each author's Evolu database opened and one fact type listed. Evolu's authors, SQLite's none.
    */
-  readonly bringUp: (folder: StoreFolder, store: DatabaseStore, by: Rewriter) => Promise<BroughtUp>;
+  readonly bringUp: (
+    folder: StoreFolder,
+    store: DatabaseStore,
+    how: BringingUp,
+  ) => Promise<BroughtUp>;
+  /**
+   * The backup made by the `facts migrate` that left SQLite's file past its config, at `at`: the old rows are in it (slice-062, Design 6). Null
+   * where there's none, or the newest isn't that run's.
+   */
+  readonly stoppedBackup: (folder: StoreFolder, stopped: Stopped) => Promise<Backup | null>;
   /**
    * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
    * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);

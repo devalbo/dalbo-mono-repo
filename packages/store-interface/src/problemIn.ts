@@ -37,6 +37,3 @@ export const problemIn = (thrown: Error): StoreProblem => {
   if (code !== undefined) return { is: "file", code };
   return { is: "other", name: nameOfError(under(thrown)) };
 };
-
-/** A store whose files kept changing while they were read: nothing was thrown. */
-export const KEPT_CHANGING: StoreProblem = { is: "other", name: shownWords("KeptChanging") };

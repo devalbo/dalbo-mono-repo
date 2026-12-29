@@ -176,7 +176,7 @@ const configSchema = z.looseObject({ stores: z.array(z.looseObject({ type: z.str
 type Entry = z.infer<typeof configSchema>["stores"][number];
 
 /** The config's stores changed by `change`, and written back. */
-const storesChanged = async (
+export const storesChanged = async (
   world: Scenario,
   change: (stores: readonly Entry[]) => readonly Entry[],
 ): Promise<void> => {
@@ -187,7 +187,7 @@ const storesChanged = async (
 };
 
 /** The entry of `type` with these fields in place of its own. */
-const entryWith =
+export const entryWith =
   (type: Entry["type"], fields: Partial<Entry>) =>
   (stores: readonly Entry[]): readonly Entry[] => {
     expect(
@@ -199,13 +199,12 @@ const entryWith =
 
 const UNKNOWN = { name: "20991231235959_from_a_newer_dalbo", hash: "f".repeat(64) };
 
-// A migration this dalbo doesn't know, as a newer dalbo would leave it: in SQLite's own list where
-// the set has SQLite, and in the config's Evolu version where it has Evolu alone (Design 1).
+// A migration this dalbo doesn't know, as a newer dalbo would leave it: in the config's version of the set's first store, which is
+// asked before any file is (slice-062, Design 1), and in SQLite's own list where the set has SQLite.
 Given("the store has a migration dalbo doesn't know", async (world: Scenario) => {
-  if (setStore() === "evolu") {
-    await storesChanged(world, entryWith("evolu", { version: UNKNOWN }));
-    return;
-  }
+  const type = setStore() === "evolu" ? "evolu" : "sqlite";
+  await storesChanged(world, entryWith(type, { version: UNKNOWN }));
+  if (type === "evolu") return;
   const db = new DatabaseSync(join(storeOf(world.folder), STORE_FILES.sqlite));
   db.prepare(
     "INSERT INTO __drizzle_migrations (hash, created_at, name, applied_at) VALUES (?, ?, ?, ?)",

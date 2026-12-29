@@ -1,5 +1,6 @@
-import { type FileOps, jsonPathSchema } from "dalbo-store-json";
-import { whyOf } from "dalbo-facts";
+import { type FileOps, jsonPathSchema, type JsonRoot, type JsonStore } from "dalbo-store-json";
+import { type DalboFacts, type StoreFolder, whyOf } from "dalbo-facts";
+import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import {
   jsonStorageOf,
   type JsonStorage,
@@ -49,3 +50,21 @@ export const DALBOS: PagesGiven = {
 };
 export const jsonStorage = () => jsonStorageOf(DALBOS);
 export const pagePortsOver = pagePortsOf(DALBOS);
+
+/** Where a JSON store is, as its folder was judged: its root, and the folder whose lock it takes. */
+interface JsonAt {
+  readonly jsonRoot: JsonRoot | null;
+  readonly folder: StoreFolder;
+}
+
+/** The JSON store in memory, at the root judged, under the judged folder's lock (slice-003a3). */
+export const jsonOpened = (
+  json: JsonStorage,
+  judged: JsonAt,
+  { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
+): Promise<JsonStore<DalboFacts>> => {
+  const root = judged.jsonRoot;
+  return root === null
+    ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))
+    : json.open(author, { held, stillCurrent, at: { root, lockFolder: judged.folder } });
+};

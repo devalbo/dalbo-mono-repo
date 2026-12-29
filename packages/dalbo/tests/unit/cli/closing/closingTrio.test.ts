@@ -56,7 +56,7 @@ describe("the stores of a trio, one of them failing", () => {
     await expect(over.open(TRIO, CHOICE)).rejects.toMatchObject({
       suppressed: { message: "evolu's open" },
     });
-    expect(log).toEqual(["sqlite", "json"]);
+    expect(log).toEqual(["json", "sqlite"]);
   });
 
   it("closes each, in the reverse of opening, though one's close fails", async () => {

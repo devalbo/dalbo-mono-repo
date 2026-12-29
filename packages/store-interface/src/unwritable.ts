@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { StoreLocked } from "dalbo-facts";
+import { StoreListDiffersError } from "./listHeldTo.ts";
 
 /** A store's file dalbo can't write, found before it's opened (slice-031a, item 54): why that's looked for is each store's own. */
 
@@ -28,10 +29,10 @@ export class StoreUnwritableError extends Error {
 }
 
 /**
- * Thrown on by whatever meets it, never said as that step's own failure: `runRecorded` refuses it, in
- * one place for every command.
+ * Thrown on by whatever meets it, never said as that step's own failure: one that's held or can't be written `runRecorded` refuses, in
+ * one place for every command, and one whose list isn't this dalbo's, whoever opened it (slice-062).
  */
 export const isForEveryCommand = <T>(
   thrown: T,
-): thrown is T & (StoreLocked | StoreUnwritableError) =>
-  thrown instanceof StoreLocked || thrown instanceof StoreUnwritableError;
+): thrown is T & (StoreLocked | StoreUnwritableError | StoreListDiffersError) =>
+  [StoreLocked, StoreUnwritableError, StoreListDiffersError].some((each) => thrown instanceof each);

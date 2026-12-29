@@ -29,7 +29,7 @@ const pairSqliteOlder = (): StoreConfig => {
 };
 const OLDER: StoreSeen = {
   config: readConfig(JSON.stringify(pairSqliteOlder())),
-  sqlite: { migrations: VERSION_1.slice(0, 4) },
+  sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "absent",
 };

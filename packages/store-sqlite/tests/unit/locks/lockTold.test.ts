@@ -8,7 +8,7 @@ import {
   migrationsFolderSchema,
   openSqliteStore,
   type SqliteFile,
-} from "#src/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import {
   steppedClock,
   waitOf,

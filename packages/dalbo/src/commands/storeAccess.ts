@@ -41,6 +41,7 @@ import {
   stillCurrentBy,
   StoreMovedOn,
 } from "#src/commands/store/judged.ts";
+import { listRefused } from "#src/commands/store/refusing/listRefused.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import { parityRefusal } from "#src/commands/signed/storeRefusals.ts";
 
@@ -201,6 +202,38 @@ export type Opening<S> = (
   writer: Writer,
 ) => Promise<CommandResult<S>>;
 
+/** A store to be opened, and what's done on it. */
+interface OnStore<S, T> {
+  readonly opening: () => Promise<CommandResult<S>>;
+  readonly body: (store: S, writer: Writer) => Promise<CommandResult<T>>;
+}
+
+/** `body` run on the store `opening` gives, and closed after; what either threw refused, where it's a refusal. */
+const ranOn = async <S extends AsyncDisposable, T>(
+  ctx: Context,
+  writer: Writer,
+  { opening, body }: OnStore<S, T>,
+): Promise<CommandResult<T>> => {
+  let done: CommandResult<T> | null = null;
+  try {
+    const opened = await opening();
+    if (!opened.success) return opened;
+    await using store = opened.data;
+    done = await body(store, writer);
+    return done;
+  } catch (thrown) {
+    // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
+    if (done?.success === false) return closedAfter(done, closesSaid(thrown));
+    return refusedBy(thrown, (error) => {
+      if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
+      if (error instanceof StoreParityError)
+        return toldOf(ctx, parityRefusal(error, writer), writer.me);
+      if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
+      return slowOrConfig(error, ctx.now);
+    });
+  }
+};
+
 /** `withStore`, the store opened by `open`: the JSON store alone, for `pages render` (slice-012c). */
 export const withOpened = async <S extends AsyncDisposable, T>(
   ctx: Context,
@@ -221,34 +254,15 @@ export const withOpened = async <S extends AsyncDisposable, T>(
   const { folder: _folder, relay, ...rest } = place.data;
   const writer = { ...rest, kind, holds };
   ctx.recording?.placed({ repoId: writer.repoId, holds });
-  let done: CommandResult<T> | null = null;
-  try {
-    const opened = await open(
-      judged,
-      {
-        kind,
-        author: writer.me,
-        relay,
-        held: args.held ?? null,
-        stillCurrent: stillCurrentBy(() => judgedFor(ctx, where)),
-      },
-      writer,
-    );
-    if (!opened.success) return opened;
-    await using store = opened.data;
-    done = await body(store, writer);
-    return done;
-  } catch (thrown) {
-    // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
-    if (done?.success === false) return closedAfter(done, closesSaid(thrown));
-    return refusedBy(thrown, (error) => {
-      if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
-      if (error instanceof StoreParityError)
-        return toldOf(ctx, parityRefusal(error, writer), writer.me);
-      if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
-      return slowOrConfig(error, ctx.now);
-    });
-  }
+  const choice = {
+    kind,
+    author: writer.me,
+    relay,
+    held: args.held ?? null,
+    stillCurrent: stillCurrentBy(() => judgedFor(ctx, where)),
+  };
+  const opening = () => open(judged, choice, writer);
+  return listRefused(ctx, where, () => ranOn(ctx, writer, { opening, body }));
 };
 
 /**
