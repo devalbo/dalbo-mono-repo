@@ -1,12 +1,10 @@
 import { availableParallelism, homedir } from "node:os";
-import { shownWords } from "dalbo-brands";
 import type { ChecksNotSeen, ChecksNow, LookAtChecks } from "#src/checksNow.contract.ts";
 import { partedNow } from "#src/decide/checksNow.ts";
 import { type FolderPath, folderPathSchema, type Places, placesIn } from "#src/node/places.ts";
 import { openedToRead } from "#src/node/sqlite.ts";
-import { RECORD_FORMAT } from "#src/sharedRecord.contract.ts";
 import { locksHeld } from "./locksHeld.ts";
-import { everIn, formatOf, openIn, type OpenRecord } from "./rowsRead.ts";
+import { closedToThis, everIn, openIn, type OpenRecord } from "./rowsRead.ts";
 import { tried, triedThere } from "./tried.ts";
 import { workersSet } from "./workersSet.ts";
 
@@ -34,16 +32,6 @@ const seenIn = (record: OpenRecord, places: Places): ChecksNow | ChecksNotSeen =
   };
 };
 
-/** What's seen, where this dalbo may read it at all. */
-const lookedIn = (record: OpenRecord, places: Places): ChecksNow | ChecksNotSeen => {
-  const format = formatOf(record, places);
-  if (format.is !== "read") return format;
-  const { oldestAllowed } = format.read;
-  if (oldestAllowed <= RECORD_FORMAT) return seenIn(record, places);
-  const file = shownWords(places.record);
-  return { is: "needs-newer", file, needs: oldestAllowed, knows: RECORD_FORMAT };
-};
-
 /** The look, at what's under `home`. */
 export const lookUnder = (home: FolderPath): ReturnType<LookAtChecks> => {
   const places = placesIn(home);
@@ -53,7 +41,7 @@ export const lookUnder = (home: FolderPath): ReturnType<LookAtChecks> => {
   const record = tried(places.record, () => openedToRead(places.record));
   if (record.is !== "read") return record;
   try {
-    return lookedIn(record.read, places);
+    return closedToThis(record.read, places) ?? seenIn(record.read, places);
   } finally {
     record.read.close();
   }
