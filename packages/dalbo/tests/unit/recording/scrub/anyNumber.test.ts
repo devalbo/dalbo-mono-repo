@@ -69,6 +69,17 @@ describe("a relay's value, in a command that takes any number of plain words", (
     expect(twice.kept).toStrictEqual(once.kept);
   });
 
+  it("is all that's put: the word after it, and one withheld before with no kind said, are as they were", () => {
+    // Arrange
+    const line = ["view", "checks", `—relay=${V}`, "docs", "—relay=<withheld>"];
+
+    // Act
+    const { kept } = asRead(line);
+
+    // Assert
+    expect(kept).toStrictEqual(["view", "checks", `—relay=${RELAY}`, "docs", "—relay=<withheld>"]);
+  });
+
   it("leaves a plain word after an option that isn't withheld, and one with a colon in it", () => {
     // Arrange
     const line = ["view", "checks", "—owner", "devalbo", "docs:x"];
