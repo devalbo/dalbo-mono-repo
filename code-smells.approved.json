@@ -326,7 +326,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "let",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/store-sqlite",
