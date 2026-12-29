@@ -7,7 +7,7 @@ import type {
   Stretch,
 } from "#src/scenarioTimes/scenarioTimes.contract.ts";
 
-/** What `pnpm scenarios:times` says of one run: where its time went, the longest first (slice-031i, Design 6). */
+/** What `pnpm scenarios:times` says of one run: where its time went. It ranks nothing: what's slow is looked for in what's kept, over time (slice-031i, Design 6). */
 
 type Ms = Stretch["ms"];
 interface Row {
@@ -15,19 +15,16 @@ interface Row {
   readonly ms: Ms;
 }
 
-const LONGEST = 20;
-
 const added = (each: readonly Ms[]): Ms => each.reduce<Ms>((sum, ms) => sum + ms, 0);
 const tookIn = (scenarios: readonly ScenarioTimed[]) =>
   added(scenarios.map((one) => overAll(one, "ms")));
 
 const seconds = (ms: Ms) => `${(ms / 1000).toFixed(1)} s`.padStart(10);
 const share = (ms: Ms, whole: Ms) => `${Math.round((100 * ms) / Math.max(1, whole))}%`.padStart(5);
-/** A line a row, the longest first, with its share of the whole; none for what took no time. */
+/** A line a row, with its share of the whole; none for what took no time. */
 const shared = (rows: readonly Row[], whole: Ms): readonly ShownWords[] =>
   rows
     .filter(({ ms }) => ms > 0)
-    .toSorted((a, b) => b.ms - a.ms)
     .map(({ name, ms }) => shownWords(`${seconds(ms)}${share(ms, whole)}  ${name}`));
 
 const stretchRows = (scenarios: readonly ScenarioTimed[]): readonly Row[] => [
@@ -45,35 +42,6 @@ const rowsBy = (scenarios: readonly ScenarioTimed[], of: "feature" | "ranIn"): r
     name: shownWords(`${name}, ${String(each.length)}`),
     ms: tookIn(each),
   }));
-
-const named = ({ feature, scenario }: ScenarioTimed) => `${feature}: ${scenario}`;
-/** Where more than a tenth of its time is in no part, its line says so. */
-const longestLine = (one: ScenarioTimed): ShownWords => {
-  const [ms, notTold] = [overAll(one, "ms"), overAll(one, "notTold")];
-  const beside = notTold > ms / 10 ? `; ${seconds(notTold).trim()} of it not told` : "";
-  return shownWords(
-    `${seconds(ms)}  ${named(one)}, ${one.ranIn}, programs started: ${String(overAll(one, "starts"))}${beside}`,
-  );
-};
-const byLength = (scenarios: readonly ScenarioTimed[]) =>
-  scenarios.toSorted((a, b) => overAll(b, "ms") - overAll(a, "ms"));
-
-/** How much longer a scenario takes on the set it's longest on than on its shortest: none for one on a single set. */
-const apartRows = (scenarios: readonly ScenarioTimed[]): readonly Row[] =>
-  [...Map.groupBy(scenarios, (one) => named(one)).values()].flatMap((each) => {
-    const inOrder = byLength(each);
-    const [longest, shortest] = [inOrder[0], inOrder.at(-1)];
-    return longest === undefined || shortest === undefined || longest === shortest
-      ? []
-      : [
-          {
-            name: shownWords(
-              `${named(longest)}: longer on ${longest.ranIn} than on ${shortest.ranIn}`,
-            ),
-            ms: overAll(longest, "ms") - overAll(shortest, "ms"),
-          },
-        ];
-  });
 
 const under = (title: ShownWords, lines: readonly ShownWords[]): readonly ShownWords[] =>
   lines.length === 0 ? [] : [shownWords(""), title, ...lines];
@@ -93,19 +61,26 @@ const ranLines = ({ commands, steps }: Omit<LandingTimes, "commit">) => [
     commands.map((one) => commandLine(one)),
   ),
   ...under(
-    shownWords("by step, the longest:"),
-    steps.slice(0, LONGEST).map((one) => stepLine(one)),
+    shownWords("by step:"),
+    steps.map((one) => stepLine(one)),
   ),
 ];
+
+/** How far the times can be gone by: what a step held, and what no part has. */
+const aboutLine = (scenarios: readonly ScenarioTimed[]): ShownWords => {
+  const held = scenarios.filter(({ heldOnPurpose }) => heldOnPurpose).length;
+  const notTold = scenarios.filter((one) => overAll(one, "notTold") > overAll(one, "ms") / 10);
+  return shownWords(
+    `hold a dalbo on purpose: ${String(held)}; more than a tenth not told: ${String(notTold.length)}`,
+  );
+};
 
 export const toldTogether = (run: Omit<LandingTimes, "commit">): readonly ShownWords[] => {
   const { scenarios, loading } = run;
   const whole = tookIn(scenarios);
-  const free = scenarios.filter(({ heldOnPurpose }) => !heldOnPurpose);
-  const held = scenarios.length - free.length;
-  const apart = apartRows(free).toSorted((a, b) => b.ms - a.ms);
   return [
     shownWords(`scenarios: ${String(scenarios.length)}, ${seconds(whole).trim()} in all`),
+    aboutLine(scenarios),
     shownWords(
       `and loading the features and their steps, ${seconds(loading).trim()}, in none of them`,
     ),
@@ -114,15 +89,5 @@ export const toldTogether = (run: Omit<LandingTimes, "commit">): readonly ShownW
     ...under(shownWords("by set of stores:"), shared(rowsBy(scenarios, "ranIn"), whole)),
     ...under(shownWords("by feature:"), shared(rowsBy(scenarios, "feature"), whole)),
     ...ranLines(run),
-    ...under(
-      shownWords(`the longest, but ${String(held)} that hold a dalbo on purpose:`),
-      byLength(free)
-        .slice(0, LONGEST)
-        .map((one) => longestLine(one)),
-    ),
-    ...under(
-      shownWords("furthest apart by set of stores:"),
-      apart.slice(0, LONGEST).map(({ name, ms }) => shownWords(`${seconds(ms)}  ${name}`)),
-    ),
   ];
 };

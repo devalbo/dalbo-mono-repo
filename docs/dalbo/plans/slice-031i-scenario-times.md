@@ -124,6 +124,14 @@ What the times themselves add to the whole scenarios: over one part in fifty is 
 
 ## What went differently from the plan, and why
 
+- **It keeps times and shows them; it judges and ranks none** (devalbo, 2026-12-29). 16:23:16.286Z: "stop being so interested in timings as gates". 16:24:32.353Z: "we should be able to find scenario improvements based on historical behavior, not specifically go "looking for slow ones"... this is a bad approach for general coding where the value of "optimum" in all situations is not clear". 16:25:46.913Z: "to me, the value of 31i is being able to record the info, get it merged so we start getting "real world" timings as we're doing other work". So these are out:
+  - Design 7's number, and a scenario named for having a core for longer, or for starting dalbo more. Beside an earlier run it says which scenarios start dalbo another number of times, more or fewer, and which are new or gone; then each time in the one and in the other.
+  - Design 6's longest first, the twenty longest scenarios and how far apart the sets of stores are. What's shown is by name. How many scenarios have more than a tenth of their time not told is one line, where it was on each of the longest.
+  - Step 4: its three runs, and `what-could-change.md` (16:22:25.083Z: "i'd rather not reserve machine for pristine timings... getting rough measurements as they happen is fine for now").
+- **So "Done when" 3's second half and 4 aren't met,** and are for cl-albo1's next version of this plan. What's kept has all it had, each scenario's time with a core too, so nothing that's looked for later is lost.
+- **Not measured: what the times add to a whole run.** It was to come from two runs of one commit.
+- **Tests that went:** a scenario named past so much more of a core, with its line; the twenty longest, and the furthest apart; the twenty that moved most; "a busier computer, or slower code". Each was of something taken out. A time that isn't told is tested still, with nine times as long and ninety times the core.
+
 ## Closeout
 
 ## Retro
@@ -146,4 +154,4 @@ What the times themselves add to the whole scenarios: over one part in fifty is 
 - **2026-12-29 (UTC), back with cl-rv1** (cl-ops1/1290). Steps 1 and 2 are built, `main` merged in at `a3ebef87`.
 - **2026-12-29, the fourth version:** the times by command and by step kept at each landing (cl-rv1/1016); approved by devalbo, 2026-12-29T13:31:29.663Z, "yes". The third is `reviews/design/plan-third.md`. Design 8 here keeps what it says of slice-031h4's most, which the fourth's draft was written without.
 - **2026-12-29, step 3 built,** at `df67d921f`: each command's and step's time, and `pnpm scenarios:times`, tried on a real run of 24 scenarios of `slices` and `slice start --in`, kept, kept again, and compared with itself. The trial found that a step given a value with quotes in it was taken for another step. `moreCore.ts`'s number is a stand-in till step 4's three runs.
-- **Next:** step 4, the three runs, with cl-ops1's word; then Design 7's number, and `what-could-change.md`.
+- **2026-12-29, what judges and ranks taken out,** by devalbo's words above (cl-ops1/1399), and handed off for its recording.

@@ -11,7 +11,7 @@ import {
 /** Each command and each step over a whole run (slice-031i, Design 6). */
 
 describe("each command over a run", () => {
-  it("has how often, how long, and how much of it setting up, the longest first", () => {
+  it("has how often, how long, and how much of it setting up, by name", () => {
     // Arrange
     const runs = z.array(commandRunSchema).parse([
       { command: "slices", ms: 30, isInSettingUp: false },
@@ -31,7 +31,7 @@ describe("each command over a run", () => {
 });
 
 describe("each step over a run", () => {
-  it("has how often and how long, the longest first", () => {
+  it("has how often and how long, by name", () => {
     // Arrange
     const taken = z.array(stepTakenSchema).parse([
       { step: "I run it", ms: 5 },
@@ -44,8 +44,8 @@ describe("each step over a run", () => {
 
     // Assert
     expect(totals).toStrictEqual([
-      { step: "a store", times: 1, ms: 20 },
       { step: "I run it", times: 2, ms: 11 },
+      { step: "a store", times: 1, ms: 20 },
     ]);
   });
 });
