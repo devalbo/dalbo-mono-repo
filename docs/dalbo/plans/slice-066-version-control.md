@@ -36,7 +36,7 @@ Everything that wants to know what's committed asks in dalbo's words, and one pa
 
 ### The subslices
 
-None: it's one slice, built in two parts (devalbo, 2026-12-29T22:28:30.088Z: "can the parent slice be considered done without step 5? if not, no... that is more a fork"). **The first,** steps 1 to 4: the two packages, dalbo on them, the check, with the checks' files on its list, and the suite. **The second,** step 5: the checks' packages on them, and the list empty but for what's there for good. Each part is reviewed as it's ready, by a reviewer who isn't the builder, and the slice lands with both.
+Two, each signed by itself. **slice-066,** steps 1 to 4: the two packages, dalbo on them, the check, with the checks' files on its list, and the suite. **slice-066a,** step 5: the checks' packages on them, and the list empty but for what's there for good (devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages"). Its page is `slices/slice-066a/idea.md` on `records`. **slice-049b waits for both.**
 
 ### The design
 
@@ -254,7 +254,8 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **`./node` has `startsPrograms`,** as the contract says it should, in the package's `bin/`, where the lint lets a program be started. The suite starts git by it, and step 5's checks will.
 - **A guarantee's scenario may have `<system>: ` before its words,** beside `<store>: `: `test-tags` had the stores' alone.
 - **Two real repos are TypeScript tests,** asked for by cl-rp1 (979): a branch that begins at a root, and a checkpoint of a submodule that moved. Each is of git's own, and no promise of any system's.
-- **It isn't two subslices, as the plan had it:** three boxes of Done when need step 5, so it isn't done without it, and doesn't land without it (devalbo, 2026-12-29T22:28:30.088Z).
+- **Every row of every approved list is approved now, raised or not** (devalbo, 2026-12-29T20:24:32.585Z: "yes"), which the plan hadn't. The secrets scan's 46 old rows, with a day alone, have noon of it (devalbo, 2026-12-29T22:38:48.088Z: "yes"). So slice-047d's test that let such a row be is turned round.
+- **Design 10 moves no words to `brands`:** it named four, and version control takes nine from `facts`, so four would have mended nothing (cl-albo1/2476).
 - **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
 
 ## Closeout
@@ -277,4 +278,4 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **2026-12-29T16:52:37.603Z:** approved by devalbo. In cl-ops1's build queue.
 - **2026-12-29T16:54:47.858Z:** jujutsu's and fossil's rows go in now, by devalbo's word, tagged `not-built:` (ask 272).
 - **2026-12-29:** steps 1 to 3 signed off by cl-rp1, at `8a270abd`; step 4, the suite, built.
-- **Next:** step 4's review; and step 5, then the landing of both.
+- **Next:** step 4's review; and its landing; then slice-066a's, which is step 5.
