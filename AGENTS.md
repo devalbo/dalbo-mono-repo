@@ -154,6 +154,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **No leftovers by default** (devalbo, 2026-12-28): what's found in a slice is mended in it before the land, whoever's work it
   came from; only devalbo lets one be left. One that's moved to another slice is a smell.
 - **A design where work can stop partway has a test with two callers at once** (devalbo, 2026-12-28).
+- **Times are kept and shown, never a gate, and nobody goes looking for slow ones** (devalbo, 2026-12-29: "stop being so interested in timings as gates"); **a plan sets no timing limit unless the work is about time** (the same day: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work").
 - **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
   trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,
   and written in the slice's `landing.md`.
@@ -380,6 +381,7 @@ pnpm lint-dailies                 # how many times the code goes against each of
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
 pnpm codemod <name> --under <dir> # one change made all across the code by a program: says what it would do, and does it with --write; packages/codemods/README.md (slice-064a)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
+pnpm workers:reset                # the shared worker record made new when it's broken; refuses while any suite runs, and keeps the old one (slice-031h6)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
 pnpm dalbo help                   # every command
 pnpm dalbo:build                  # dalbo built, tried and put in use, in packages/dalbo/dist/; a folder named, built there alone; --back, the one before (slices 045b, 045d)
