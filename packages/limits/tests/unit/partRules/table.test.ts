@@ -91,7 +91,7 @@ describe("this repo's table", () => {
     // Act
     const kept = PART_TABLE.kept.flatMap((each) => each.packages);
     const having = PART_TABLE.parts
-      .filter(({ uses }) => packages.some((one) => uses.includes(one)))
+      .filter(({ uses }) => uses.some((one) => packages.includes(one)))
       .map(({ folder }) => folder)
       .filter((folder) => folder.startsWith("packages/dalbo/src"));
 
