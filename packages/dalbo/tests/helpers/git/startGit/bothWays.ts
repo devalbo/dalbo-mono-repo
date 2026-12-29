@@ -9,8 +9,8 @@ import {
   type SliceId,
 } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
-import { gitCodeByHand } from "#src/adapters/git/git.ts";
-import { startInSchema } from "#src/adapters/git/startSteps.contract.ts";
+import { gitAsked, gitBranchesBy } from "#src/adapters/git/git.ts";
+import { printSteps } from "#src/commands/starting/printSteps.ts";
 import { type Context, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { usageSchema } from "#src/cli/words.ts";
 import type { CommandResult } from "#src/commands/result.ts";
@@ -27,6 +27,7 @@ import { startGit } from "./startGit.ts";
 import { asked, id, IN_REPO, set, workspace, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { plainError } from "#tests/helpers/plainError.ts";
 import { PLAN, start, TEMPLATE } from "#tests/helpers/sliceStarting.ts";
+import { startInSchema } from "dalbo-version-control";
 
 /** A slice started both ways, by hand and by `--in`, each in a repo of its own that's the same (slice-044, Validation). */
 
@@ -66,13 +67,9 @@ export const world = async (more: Parameters<typeof workspace>[0] = {}) => {
     ...options,
   });
   const git = startGit(fake.files, path("/repo"), FIRST);
-  const { running, landed } = fake.ctx.code;
-  const code = {
-    ...gitCodeByHand(git.processes, fake.ctx.print, fake.ctx.paint),
-    running,
-    landed,
-  };
-  const ctx: Context = { ...fake.ctx, processes: git.processes, code };
+  const { processes } = git;
+  const branches = gitBranchesBy(processes, printSteps(fake.ctx.print, fake.ctx.paint));
+  const ctx: Context = { ...fake.ctx, processes, ...gitAsked(processes), branches };
   await defineSlice(ctx, IN_REPO, WRITE, asked());
   return { ...fake, ctx, git };
 };

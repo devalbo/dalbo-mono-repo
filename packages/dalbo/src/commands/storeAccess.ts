@@ -71,9 +71,11 @@ export type ReadArgs = WriteArgs;
 /** The port `dalbo relay` serves on unless told otherwise: DALBO_RELAY's. */
 export const RELAY_PORT = 4398;
 
-/** The repo's id: the start of its first commit, which names its store's folder. */
-const repoIdOf = async (ctx: Context, root: FilePath): Promise<RepoId> =>
-  repoIdSchema.parse((await ctx.code.repoIdentity(root)).slice(0, 12));
+/** The repo's id, which names its store's folder. */
+const repoIdOf = async ({ history }: Context, root: FilePath): Promise<RepoId> => {
+  const { own } = await history.whichRepo(root);
+  return own;
+};
 
 /**
  * Where this repo's stores live: per machine, outside the repo, shared by every worktree, under

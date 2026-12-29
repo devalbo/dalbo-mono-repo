@@ -82,6 +82,7 @@ describe("a scenario that tries a guarantee", () => {
   it.each<Words>([
     "It's whole",
     "<store>: It's  whole",
+    "<sytem>: It's whole",
     "<store>: It's whole.",
     "json: It's whole",
   ])("isn't in full: %s", (title) => {
@@ -104,6 +105,19 @@ describe("a scenario that tries a guarantee", () => {
 
     // Assert
     expect(faults).toStrictEqual([`${FEATURE}:3 GUARANTEE_NOT_IN_FULL ${WHOLE}`]);
+  });
+});
+
+describe("a scenario that tries a guarantee of version control's", () => {
+  it("is right with its words after a version control system's", () => {
+    // Arrange
+    const file = [titled(carrying("scenario", 3, [WHOLE]), "<system>: It's whole")];
+
+    // Act
+    const faults = faultsIn({ [FEATURE]: file });
+
+    // Assert
+    expect(faults).toStrictEqual([]);
   });
 });
 

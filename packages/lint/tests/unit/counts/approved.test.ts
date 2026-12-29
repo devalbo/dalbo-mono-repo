@@ -18,6 +18,12 @@ const LISTS = [
     says: "packages/one/src/a.ts: 4 counted, and naked-types.approved.json has 3",
   },
   {
+    checker: "starts-git",
+    list: { rows: [{ file: "packages/one/src/a.ts", most: 3 }] },
+    counts: [count("name", "packages/one/src/a.ts", 2), count("key", "packages/one/src/a.ts", 1)],
+    says: "packages/one/src/a.ts: 4 counted, and starts-git.approved.json has 3",
+  },
+  {
     checker: "code-smells",
     list: {
       rows: [

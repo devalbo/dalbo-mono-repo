@@ -169,7 +169,7 @@ const planThere = async (
   if (!(await ctx.files.exists(at))) {
     return null;
   }
-  return (await ctx.code.hashOf(root, await ctx.files.readText(at))) === given.planBlob;
+  return (await ctx.depths.hashOf(root, await ctx.files.readText(at))) === given.planBlob;
 };
 
 /** A branch there already that isn't the start's own. */
@@ -193,7 +193,7 @@ export const firstStart = async (
   branch: BranchName,
   planPath: PlanPath,
 ): Promise<CommandResult<null>> => {
-  if ((await ctx.code.whereWorkStarts(root, branch)) !== null) return branchTaken(branch);
+  if ((await ctx.history.headOf(root, branch)) !== null) return branchTaken(branch);
   return (await ctx.files.exists(filePathSchema.parse(join(root, planPath))))
     ? failed(
         "PLAN_EXISTS",
@@ -249,6 +249,6 @@ export const againOf = async (
   return succeeded({
     ...same.data,
     planKept: plan === true,
-    made: (await ctx.code.whereWorkStarts(root, given.branch)) !== null,
+    made: (await ctx.history.headOf(root, given.branch)) !== null,
   });
 };

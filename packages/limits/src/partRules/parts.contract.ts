@@ -76,16 +76,17 @@ export interface LookedAt {
 export type PartRulesReport = (looked: LookedAt, table: PartTable) => CheckReport;
 
 const STORES = ["dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"];
-/** What's asked of a store is `dalbo-store-interface`'s since slice-062a, so every part may use it (cl-vk7/813). */
-const COMMON = ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"];
+/** What's asked of a store is `dalbo-store-interface`'s since slice-062a, so every part may use it (cl-vk7/813); and what's asked of version control, `dalbo-version-control`'s (slice-066). */
+const COMMON = ["dalbo-brands", "dalbo-facts", "dalbo-store-interface", "dalbo-version-control"];
+const GIT = "dalbo-version-control-git";
 
-/** The table as it starts: the stores are put together in `adapters`, and nowhere else. */
+/** The table as it starts: the stores are put together in `adapters`, and nowhere else; and git is, there and in `bin`. */
 export const PART_TABLE: PartTable = partTableSchema.parse({
   parts: [
-    { folder: "packages/dalbo/bin", uses: COMMON },
+    { folder: "packages/dalbo/bin", uses: [...COMMON, GIT] },
     {
       folder: "packages/dalbo/src/adapters",
-      uses: [...COMMON, ...STORES, "dalbo-shared-dalbo-folder"],
+      uses: [...COMMON, ...STORES, GIT, "dalbo-shared-dalbo-folder"],
     },
     { folder: "packages/dalbo/src/catalog", uses: COMMON },
     { folder: "packages/dalbo/src/cli", uses: COMMON },
@@ -110,6 +111,11 @@ export const PART_TABLE: PartTable = partTableSchema.parse({
       packages: STORES,
       instead:
         "a store is reached by dalbo-store-interface, through the ports packages/dalbo/src/adapters gives: what the interface hasn't, add to it",
+    },
+    {
+      packages: [GIT],
+      instead:
+        "version control is asked through dalbo-version-control, by what the context gives: what it hasn't, add to it",
     },
   ],
 });

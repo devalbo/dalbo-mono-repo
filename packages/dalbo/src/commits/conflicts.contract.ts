@@ -1,13 +1,12 @@
 import { type Inferred, type ShownWords } from "dalbo-brands";
 import {
-  type BranchName,
   branchNameSchema,
-  type Commit,
   commitSchema,
   type FilePath,
   filePathSchema,
   sliceIdSchema,
 } from "dalbo-facts";
+import type { TriedMerges } from "dalbo-version-control";
 import { z } from "zod";
 
 /**
@@ -48,15 +47,9 @@ export const sliceToTrySchema = z.strictObject({
 });
 export type SliceToTry = Inferred<typeof sliceToTrySchema>;
 
-/** git, asked by what's wanted. It changes no branch, no index and no file in a folder. */
-export interface TriedMerges {
-  /** The branch's head here; null when there's no such branch. */
-  readonly headOf: (cwd: FilePath, branch: BranchName) => Promise<Commit | null>;
-  /**
-   * The files that conflict when the two are merged, none when they merge. Both are commits, never names: git ends 1 for
-   * a name it doesn't know, as it does for a conflict. Any end but 0, or 1 with a tree printed, is a throw in git's words.
-   */
-  readonly between: (cwd: FilePath, onto: Commit, head: Commit) => Promise<readonly FilePath[]>;
+/** What dalbo's context has of it. */
+export interface ContextMerges {
+  readonly merges: TriedMerges;
 }
 
 /** Each slice tried on `main`, its commit read once, at the start, so every row is of the same one. No `main` here is a throw. */

@@ -8,8 +8,6 @@ import {
 } from "dalbo-facts";
 import { firstStartOf } from "#src/commands/sliceView.ts";
 import type {
-  BranchAsked,
-  BranchAt,
   KeptOfSlice,
   Landing,
   LandingOf,
@@ -19,6 +17,7 @@ import type {
   Whole,
 } from "./landing.contract.ts";
 import { after, type AnswerKey, type Asked, FIRST, type LeadsTo, TABLE } from "./landingTable.ts";
+import type { BranchAsked, BranchAt } from "dalbo-version-control";
 
 /** Where a slice has got to, by what's kept of it and what git has (slice-059, Design 3): pure, and the only place that decides. */
 

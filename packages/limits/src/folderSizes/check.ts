@@ -1,8 +1,8 @@
 import { ABOVE_ROWS, approvalGivenSchema, counted, countsInOrder, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import { LIMITS } from "#src/limits.ts";
-import type { Most } from "#src/limits.ts";
+import { LIMITS } from "#src/limitsApproved/limits.ts";
+import type { Most } from "#src/limitsApproved/limits.ts";
 import { failing, passing, repoPathSchema } from "#src/report.ts";
 import type { CheckReport, RepoPath } from "#src/report.ts";
 import type { Entries, FolderSize } from "./sizes.ts";

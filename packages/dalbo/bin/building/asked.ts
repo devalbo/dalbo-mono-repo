@@ -1,32 +1,43 @@
 import { shownWords } from "dalbo-brands";
-import { gitCodeByHand } from "#src/adapters/git/git.ts";
-import { nodeProcesses } from "#src/adapters/node.ts";
-import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
+import { filePathSchema } from "dalbo-facts";
+import { nodeFiles } from "#src/adapters/node/files.ts";
+import { nodeProcesses } from "#src/adapters/node/processes.ts";
+import { gitAsked } from "#src/adapters/git/git.ts";
+import { landedBy } from "#src/workspace/shipped/landed.ts";
 import { builtFromOf } from "#src/workspace/shipped/made.ts";
-import { type Begun, LOCKFILE, now, PACKAGE, refuse } from "./places.ts";
+import { type Begun, LOCKFILE, now, PACKAGE, refuse, ROOT } from "./places.ts";
 
-/** What git's asked as a build begins: its commit, and whether what's built is what landed (slice-045b, Design 9). */
+/** What's asked of version control as a build begins: its commit, and whether what's built is what landed (slice-045b, Design 9). */
+
+const asks = gitAsked(nodeProcesses);
 
 /** The lockfile's own changes: it says which libraries a build is for, and none of dalbo's folders holds it. */
 const lockfileCommitted = async (): Promise<boolean> => {
-  const args = ["status", "--porcelain", "--", `:(top)${LOCKFILE}`];
-  const typed = args.map((arg) => toolArgSchema.parse(arg));
-  const ran = await nodeProcesses.run(toolSchema.parse("git"), typed, PACKAGE);
-  if (ran.code !== 0) refuse(shownWords(`git ${args.join(" ")} failed: ${ran.stderr}`));
-  return ran.stdout === "";
+  const within = [filePathSchema.parse(LOCKFILE)];
+  const changed = await asks.workingFolder.changed(PACKAGE, {
+    within,
+    but: [],
+    ignoredToo: false,
+  });
+  return changed.length === 0;
 };
-
-/** Nothing asked of git here has words to print. */
-const silent = (): void => {};
 
 /** Asked once, as it begins. */
 export const begun = async (): Promise<Begun> => {
-  const code = gitCodeByHand(nodeProcesses, silent, (_style, words) => words);
-  const landed = await code.landed(PACKAGE);
+  const landed = await landedBy(asks, nodeFiles)(PACKAGE);
   const committed = await lockfileCommitted();
   const from =
     builtFromOf(landed, committed) ??
     refuse(shownWords("dalbo: a build says which commit it's from: build it in a git checkout"));
-  const commit = await code.head(PACKAGE);
+  const commit = await asks.workingFolder.at(PACKAGE);
   return { commit, from, builtAt: now() };
+};
+
+/** Whether this is the repo's main checkout, and not a worktree of it. */
+export const isMainCheckout = async (): Promise<boolean> => {
+  const [trees, root] = await Promise.all([
+    asks.startLooks.worktrees(ROOT),
+    nodeFiles.realPath(ROOT),
+  ]);
+  return trees.some(({ folder, main }) => main && folder === root);
 };

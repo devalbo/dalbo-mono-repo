@@ -2,12 +2,8 @@ import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import type { z } from "zod";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import {
-  type Context,
-  envValueSchema,
-  type Say,
-  type SliceStartAsked,
-} from "#src/adapters/ports.ts";
+import { type Context, envValueSchema, type Say } from "#src/adapters/ports.ts";
+import type { SliceStartAsked } from "dalbo-version-control";
 import type {
   Agent,
   DalboFacts,
@@ -26,7 +22,7 @@ import { heldIn } from "#tests/helpers/fakeFolder/fakeList.ts";
 import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { type BytesHeld, type FilesHeld, heldFrom } from "#tests/helpers/sets/workspaceFiles.ts";
-import { codeOver, type FakeCode } from "./fakeCode.ts";
+import { versionsOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "#tests/helpers/git/scriptedGit.ts";
 import { configIn, jsonOpened, jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "dalbo-store-json/shared-test";
@@ -210,7 +206,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const ctx: Context = {
     ...withoutProcesses(options.running),
     files: filesOver(files, options.readOnly, options.links, bytes),
-    code: codeOver(options.code ?? {}, startsAsked),
+    ...versionsOver(options.code ?? {}, startsAsked),
     facts: parityOver({
       ...factsOver(options, { rows, json }, opened, heldIn(folder.facts)),
       ...withJson(folder, options, json),

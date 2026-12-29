@@ -5,12 +5,8 @@ import {
   type SliceId,
   sliceIdSchema,
 } from "dalbo-facts";
-import type {
-  BranchAsked,
-  BranchAt,
-  KeptOfSlice,
-  LandingStep,
-} from "#src/facts/landing/landing.contract.ts";
+import type { KeptOfSlice, LandingStep } from "#src/facts/landing/landing.contract.ts";
+import type { BranchAsked, BranchAt } from "dalbo-version-control";
 
 /** What the landing rule's tests ask of (slice-059): slice-023b, begun on slice-023's branch. */
 
