@@ -57,35 +57,39 @@ const readTill = async (store: Opened, ended: Promise<ShownWords>): Promise<Watc
 };
 
 describe.each(REAL_STORES)("%s: what it reads is of one moment", (kind) => {
-  it("has a write's rows of two kinds both or neither, however many are written as it reads", async () => {
-    // Arrange
-    await using stage = await staged(kind);
-    const other = await stage.other(TEN_SECONDS);
-    const watched: Watched[] = [];
+  it(
+    "has a write's rows of two kinds both or neither, however many are written as it reads",
+    { tags: ["test-id:I-WHOLE-01", "guarantee:store/one-moment", "also-in:STORE-12"] },
+    async () => {
+      // Arrange
+      await using stage = await staged(kind);
+      const other = await stage.other(TEN_SECONDS);
+      const watched: Watched[] = [];
 
-    // Act
-    for (const round of ROUNDS) {
-      const { ended } = await other.begin("start");
-      const seen = await readTill(stage.store, ended);
-      watched[round - 1] = seen;
-    }
-    const last = await readingOf(stage.store);
+      // Act
+      for (const round of ROUNDS) {
+        const { ended } = await other.begin("start");
+        const seen = await readTill(stage.store, ended);
+        watched[round - 1] = seen;
+      }
+      const last = await readingOf(stage.store);
 
-    // Assert
-    expect(watched.map(({ how }) => how)).toStrictEqual(ROUNDS.map(() => DONE));
-    const readings = watched.flatMap((each) => each.readings);
-    const torn = readings.filter(
-      ({ slices, states }) => slices.toSorted().join(", ") !== states.toSorted().join(", "),
-    );
-    expect(torn).toStrictEqual([]);
-    expect(last.slices).toHaveLength(ROUNDS.length * STARTED_AT_ONCE);
-    const partway = readings.filter(({ slices }) => slices.length % STARTED_AT_ONCE > 0);
-    expect(partway.length, "readings that met the other's writes").toBeGreaterThan(0);
-  });
+      // Assert
+      expect(watched.map(({ how }) => how)).toStrictEqual(ROUNDS.map(() => DONE));
+      const readings = watched.flatMap((each) => each.readings);
+      const torn = readings.filter(
+        ({ slices, states }) => slices.toSorted().join(", ") !== states.toSorted().join(", "),
+      );
+      expect(torn).toStrictEqual([]);
+      expect(last.slices).toHaveLength(ROUNDS.length * STARTED_AT_ONCE);
+      const partway = readings.filter(({ slices }) => slices.length % STARTED_AT_ONCE > 0);
+      expect(partway.length, "readings that met the other's writes").toBeGreaterThan(0);
+    },
+  );
 });
 
 describe.each(REAL_STORES)("%s: with nothing to write", (kind) => {
-  it("writes nothing, and its answer is given", async () => {
+  it("writes nothing, and its answer is given", { tags: ["test-id:I-WHOLE-02"] }, async () => {
     // Arrange
     await using stage = await staged(kind);
 
@@ -104,38 +108,46 @@ describe.each(REAL_STORES)("%s: with nothing to write", (kind) => {
 });
 
 describe.each(REAL_STORES)("%s: nothing is kept", (kind) => {
-  it("where its deciding throws, and the next command has the store", async () => {
-    // Arrange
-    await using stage = await staged(kind);
-    const other = await stage.other(SHORT);
-    const thrown = addNumbered(stage.store, {
-      ...ALONE,
-      underTheLock: () => Promise.reject(new Error("by the test")),
-    });
+  it(
+    "where its deciding throws, and the next command has the store",
+    { tags: ["test-id:I-WHOLE-03", "guarantee:store/refused-changes-nothing"] },
+    async () => {
+      // Arrange
+      await using stage = await staged(kind);
+      const other = await stage.other(SHORT);
+      const thrown = addNumbered(stage.store, {
+        ...ALONE,
+        underTheLock: () => Promise.reject(new Error("by the test")),
+      });
 
-    // Act
-    await expect(thrown).rejects.toThrow("by the test");
-    const next = await other.does("add");
-    const slices = await stage.store.list("sliceAdded");
+      // Act
+      await expect(thrown).rejects.toThrow("by the test");
+      const next = await other.does("add");
+      const slices = await stage.store.list("sliceAdded");
 
-    // Assert
-    expect(next).toBe(DONE);
-    expect(slices).toHaveLength(1);
-  });
+      // Assert
+      expect(next).toBe(DONE);
+      expect(slices).toHaveLength(1);
+    },
+  );
 
-  it("where the store refuses it partway, and the next command has the store", async () => {
-    // Arrange
-    await using stage = await staged(kind);
-    const lift = await stage.refusing("sliceStateSet");
+  it(
+    "where the store refuses it partway, and the next command has the store",
+    { tags: ["test-id:I-WHOLE-04", "guarantee:store/refused-changes-nothing"] },
+    async () => {
+      // Arrange
+      await using stage = await staged(kind);
+      const lift = await stage.refusing("sliceStateSet");
 
-    // Act
-    await expect(addStarted(stage.store)).rejects.toThrow(Error);
-    await lift();
-    await addStarted(stage.store);
-    const slices = await stage.store.list("sliceAdded");
-    const states = await stage.store.list("sliceStateSet");
+      // Act
+      await expect(addStarted(stage.store)).rejects.toThrow(Error);
+      await lift();
+      await addStarted(stage.store);
+      const slices = await stage.store.list("sliceAdded");
+      const states = await stage.store.list("sliceStateSet");
 
-    // Assert
-    expect([slices.length, states.length]).toStrictEqual([1, 1]);
-  });
+      // Assert
+      expect([slices.length, states.length]).toStrictEqual([1, 1]);
+    },
+  );
 });

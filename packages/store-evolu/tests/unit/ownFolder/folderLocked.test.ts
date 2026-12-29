@@ -42,64 +42,76 @@ const lockedUnder = (held: LockHold | null, lock: MemoryLock) => {
 const locked = () => lockedUnder(null, memoryLock());
 
 describe("Evolu alone, its folder's lock", () => {
-  it("is taken once for a write, a keep, and an exclusive with its writes; a list takes none", async () => {
-    // Arrange
-    const { store, lock } = locked();
+  it(
+    "is taken once for a write, a keep, and an exclusive with its writes; a list takes none",
+    { tags: ["test-id:U-EVOLU-LOCKED-01"] },
+    async () => {
+      // Arrange
+      const { store, lock } = locked();
 
-    // Act
-    await store.write([sliceAddedFact()]);
-    const afterWrite = lock.tries();
-    await store.keep([]);
-    const afterKeep = lock.tries();
-    const heldInside = await store.exclusive(async () => {
-      const held = lock.held.size;
-      await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
+      // Act
+      await store.write([sliceAddedFact()]);
+      const afterWrite = lock.tries();
       await store.keep([]);
-      return held;
-    });
-    const afterExclusive = lock.tries();
+      const afterKeep = lock.tries();
+      const heldInside = await store.exclusive(async () => {
+        const held = lock.held.size;
+        await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
+        await store.keep([]);
+        return held;
+      });
+      const afterExclusive = lock.tries();
 
-    // Assert
-    expect(await store.list("sliceAdded")).toHaveLength(2);
-    expect([afterWrite, afterKeep, afterExclusive, lock.tries()]).toStrictEqual([1, 2, 3, 3]);
-    expect(heldInside).toBe(1);
-    expect(lock.held.size).toBe(0);
-  });
+      // Assert
+      expect(await store.list("sliceAdded")).toHaveLength(2);
+      expect([afterWrite, afterKeep, afterExclusive, lock.tries()]).toStrictEqual([1, 2, 3, 3]);
+      expect(heldInside).toBe(1);
+      expect(lock.held.size).toBe(0);
+    },
+  );
 });
 
 describe("Evolu alone, its folder's lock held", () => {
-  it("held by another past the wait, refuses each, which writes nothing, and still lists", async () => {
-    // Arrange
-    const { store, lock } = locked();
-    const release = await lock.port.tryTake(FOLDER);
+  it(
+    "held by another past the wait, refuses each, which writes nothing, and still lists",
+    { tags: ["test-id:U-EVOLU-LOCKED-02", "guarantee:store/waits-then-says", "also-in:STORE-15"] },
+    async () => {
+      // Arrange
+      const { store, lock } = locked();
+      const release = await lock.port.tryTake(FOLDER);
 
-    // Act, Assert
-    await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
-    await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
-    expect(await store.list("sliceAdded")).toEqual([]);
+      // Act, Assert
+      await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
+      await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
+      expect(await store.list("sliceAdded")).toEqual([]);
 
-    // Arrange
-    await release?.();
+      // Arrange
+      await release?.();
 
-    // Act, Assert
-    expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
-  });
+      // Act, Assert
+      expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+    },
+  );
 
-  it("is never taken under the hold it was opened with", async () => {
-    // Arrange
-    const lock = memoryLock();
+  it(
+    "is never taken under the hold it was opened with",
+    { tags: ["test-id:U-EVOLU-LOCKED-03"] },
+    async () => {
+      // Arrange
+      const lock = memoryLock();
 
-    // Act, Assert
-    await holdLock(
-      lock.port,
-      timedBy(steppedClock()),
-      FOLDER,
-      async (hold) => {
-        const { store } = lockedUnder(hold, lock);
-        await store.exclusive(() => store.write([sliceAddedFact()]));
-        expect(lock.tries()).toBe(1);
-      },
-      TEN_SECONDS,
-    );
-  });
+      // Act, Assert
+      await holdLock(
+        lock.port,
+        timedBy(steppedClock()),
+        FOLDER,
+        async (hold) => {
+          const { store } = lockedUnder(hold, lock);
+          await store.exclusive(() => store.write([sliceAddedFact()]));
+          expect(lock.tries()).toBe(1);
+        },
+        TEN_SECONDS,
+      );
+    },
+  );
 });

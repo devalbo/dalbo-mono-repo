@@ -31,33 +31,41 @@ const takenOut = (folder: EvoluFolder, ids: readonly FactId[]) => {
 };
 
 describe("rows taken out of Evolu's store", () => {
-  it("may be more than one statement names: the one that's held is found among them", async () => {
-    // Arrange
-    const folder = await oneSlice();
-    const [held] = await slicesIn(folder);
+  it(
+    "may be more than one statement names: the one that's held is found among them",
+    { tags: ["test-id:U-EVOLU-MANY-01"] },
+    async () => {
+      // Arrange
+      const folder = await oneSlice();
+      const [held] = await slicesIn(folder);
 
-    // Act
-    await takenOut(folder, [...MANY, factIdSchema.parse(held?.id)]);
+      // Act
+      await takenOut(folder, [...MANY, factIdSchema.parse(held?.id)]);
 
-    // Assert
-    const left = await slicesIn(folder);
-    expect(left).toMatchObject([{ id: held?.id, isDeleted: 1 }]);
-  });
+      // Assert
+      const left = await slicesIn(folder);
+      expect(left).toMatchObject([{ id: held?.id, isDeleted: 1 }]);
+    },
+  );
 
-  it("aren't marked again once they're gone: nothing more is written, so nothing more syncs", async () => {
-    // Arrange
-    const folder = await oneSlice();
-    const [held] = await slicesIn(folder);
-    const ids = [factIdSchema.parse(held?.id)];
-    await takenOut(folder, ids);
-    const before = await slicesIn(folder);
+  it(
+    "aren't marked again once they're gone: nothing more is written, so nothing more syncs",
+    { tags: ["test-id:U-EVOLU-MANY-02", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const folder = await oneSlice();
+      const [held] = await slicesIn(folder);
+      const ids = [factIdSchema.parse(held?.id)];
+      await takenOut(folder, ids);
+      const before = await slicesIn(folder);
 
-    // Act
-    await takenOut(folder, ids);
+      // Act
+      await takenOut(folder, ids);
 
-    // Assert
-    const after = await slicesIn(folder);
-    expect(before).toMatchObject([{ isDeleted: 1 }]);
-    expect(after).toStrictEqual(before);
-  });
+      // Assert
+      const after = await slicesIn(folder);
+      expect(before).toMatchObject([{ isDeleted: 1 }]);
+      expect(after).toStrictEqual(before);
+    },
+  );
 });

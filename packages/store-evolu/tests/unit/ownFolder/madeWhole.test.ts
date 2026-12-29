@@ -50,158 +50,194 @@ const given = () => {
 };
 
 describe("an author's database, made whole", () => {
-  it("is there with its tables and its secrets, this user's alone, and nothing of its making", async () => {
-    // Arrange
-    const { folder, made, making } = given();
+  it(
+    "is there with its tables and its secrets, this user's alone, and nothing of its making",
+    { tags: ["test-id:U-EVOLU-MADE-01"] },
+    async () => {
+      // Arrange
+      const { folder, made, making } = given();
 
-    // Act
-    await made(VK7);
+      // Act
+      await made(VK7);
 
-    // Assert
-    expect(await evoluFileOf(folder, VK7)).not.toBeNull();
-    expect(await making()).toEqual([]);
-    for (const secret of [join("authors", "cl-vk7.secret"), "group.secret"]) {
-      const [words, { mode }] = [
-        await readFile(join(folder, secret), "utf8"),
-        await stat(join(folder, secret)),
-      ];
-      expect(words).toHaveLength(43);
-      expect(mode % 0o1000).toBe(0o600);
-    }
+      // Assert
+      expect(await evoluFileOf(folder, VK7)).not.toBeNull();
+      expect(await making()).toEqual([]);
+      for (const secret of [join("authors", "cl-vk7.secret"), "group.secret"]) {
+        const [words, { mode }] = [
+          await readFile(join(folder, secret), "utf8"),
+          await stat(join(folder, secret)),
+        ];
+        expect(words).toHaveLength(43);
+        expect(mode % 0o1000).toBe(0o600);
+      }
 
-    // Act
-    const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
+      // Act
+      const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
 
-    // Assert
-    expect(await reader.list("sliceAdded")).toEqual([]);
-    await reader[Symbol.asyncDispose]();
-  });
+      // Assert
+      expect(await reader.list("sliceAdded")).toEqual([]);
+      await reader[Symbol.asyncDispose]();
+    },
+  );
+});
 
-  it("is written in the same process, another author's open beside it as it's made", async () => {
-    // Arrange
-    const { folder, opened } = given();
-    const first = await opened(CL);
-    await first.write([sliceAddedFact()]);
-    const second = await opened(VK7);
+describe("an author's database, made whole beside another author's", () => {
+  it(
+    "is written in the same process, another author's open beside it as it's made",
+    { tags: ["test-id:U-EVOLU-MADE-02"] },
+    async () => {
+      // Arrange
+      const { folder, opened } = given();
+      const first = await opened(CL);
+      await first.write([sliceAddedFact()]);
+      const second = await opened(VK7);
 
-    // Act, Assert
-    expect(await second.write([sliceAddedFact()])).toMatchObject({ written: 1 });
-    await second[Symbol.asyncDispose]();
-    await first[Symbol.asyncDispose]();
+      // Act, Assert
+      expect(await second.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      await second[Symbol.asyncDispose]();
+      await first[Symbol.asyncDispose]();
 
-    // Act
-    const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
+      // Act
+      const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
 
-    // Assert
-    expect(await reader.list("sliceAdded")).toHaveLength(1);
-    await reader[Symbol.asyncDispose]();
-  });
+      // Assert
+      expect(await reader.list("sliceAdded")).toHaveLength(1);
+      await reader[Symbol.asyncDispose]();
+    },
+  );
 });
 
 describe("an author's database, made again or not at all", () => {
-  it("is left as it is when it's there, its secrets too", async () => {
-    // Arrange
-    const { folder, made } = given();
-    await made(CL);
-    const before = await readdir(folder, { recursive: true });
-    const secret = await readFile(join(folder, "group.secret"), "utf8");
+  it(
+    "is left as it is when it's there, its secrets too",
+    { tags: ["test-id:U-EVOLU-MADE-03"] },
+    async () => {
+      // Arrange
+      const { folder, made } = given();
+      await made(CL);
+      const before = await readdir(folder, { recursive: true });
+      const secret = await readFile(join(folder, "group.secret"), "utf8");
 
-    // Act
-    await made(CL);
+      // Act
+      await made(CL);
 
-    // Assert
-    expect(await readdir(folder, { recursive: true })).toEqual(before);
-    expect(await readFile(join(folder, "group.secret"), "utf8")).toBe(secret);
-  });
+      // Assert
+      expect(await readdir(folder, { recursive: true })).toEqual(before);
+      expect(await readFile(join(folder, "group.secret"), "utf8")).toBe(secret);
+    },
+  );
 
-  it("is thrown, its making folder gone, when it can't be made", async () => {
-    // Arrange
-    const { folder, made, making } = given();
-    await mkdir(join(folder, "authors"), { recursive: true });
-    await chmod(join(folder, "authors"), 0o500);
+  it(
+    "is thrown, its making folder gone, when it can't be made",
+    { tags: ["test-id:U-EVOLU-MADE-04"] },
+    async () => {
+      // Arrange
+      const { folder, made, making } = given();
+      await mkdir(join(folder, "authors"), { recursive: true });
+      await chmod(join(folder, "authors"), 0o500);
 
-    // Act, Assert
-    await expect(made(CL)).rejects.toThrow(/EACCES/u);
-    await chmod(join(folder, "authors"), 0o700);
-    expect(await making()).toEqual([]);
-  });
+      // Act, Assert
+      await expect(made(CL)).rejects.toThrow(/EACCES/u);
+      await chmod(join(folder, "authors"), 0o700);
+      expect(await making()).toEqual([]);
+    },
+  );
 });
 
 describe("what's made, given its name", () => {
-  it("never takes the name of one another command made first", async () => {
-    // Arrange
-    const { folder } = given();
-    await mkdir(folder);
-    const at = (name: "mine" | "theirs" | "none" | "new") =>
-      filePathSchema.parse(join(folder, name));
-    const [mine, theirs] = [at("mine"), at("theirs")];
-    await writeFile(mine, "mine");
-    await writeFile(theirs, "theirs");
+  it(
+    "never takes the name of one another command made first",
+    { tags: ["test-id:U-EVOLU-MADE-05", "guarantee:store/made-once"] },
+    async () => {
+      // Arrange
+      const { folder } = given();
+      await mkdir(folder);
+      const at = (name: "mine" | "theirs" | "none" | "new") =>
+        filePathSchema.parse(join(folder, name));
+      const [mine, theirs] = [at("mine"), at("theirs")];
+      await writeFile(mine, "mine");
+      await writeFile(theirs, "theirs");
 
-    // Act
-    await linkedAs(mine, theirs);
+      // Act
+      await linkedAs(mine, theirs);
 
-    // Assert
-    expect(await readFile(theirs, "utf8")).toBe("theirs");
+      // Assert
+      expect(await readFile(theirs, "utf8")).toBe("theirs");
 
-    // Act, Assert
-    await expect(linkedAs(at("none"), at("new"))).rejects.toThrow(/ENOENT/u);
-  });
+      // Act, Assert
+      await expect(linkedAs(at("none"), at("new"))).rejects.toThrow(/ENOENT/u);
+    },
+  );
 });
 
 describe("a making folder left", () => {
-  it("is cleared when its maker is gone and it's this author's, database or none", async () => {
-    // Arrange
-    const { made, making, leave } = given();
-    await leave("making-cl-vk7-999999-a1");
+  it(
+    "is cleared when its maker is gone and it's this author's, database or none",
+    { tags: ["test-id:U-EVOLU-MADE-06", "guarantee:store/made-after-a-stop"] },
+    async () => {
+      // Arrange
+      const { made, making, leave } = given();
+      await leave("making-cl-vk7-999999-a1");
 
-    // Act
-    await made(VK7);
+      // Act
+      await made(VK7);
 
-    // Assert
-    expect(await making()).toEqual([]);
+      // Assert
+      expect(await making()).toEqual([]);
 
-    // Arrange
-    await leave("making-cl-vk7-999999-b2");
+      // Arrange
+      await leave("making-cl-vk7-999999-b2");
 
-    // Act
-    await made(VK7);
+      // Act
+      await made(VK7);
 
-    // Assert
-    expect(await making()).toEqual([]);
-  });
+      // Assert
+      expect(await making()).toEqual([]);
+    },
+  );
+});
 
-  it("is left when its maker runs, it's another author's, or its name isn't one", async () => {
-    // Arrange
-    const { made, making, leave } = given();
-    const left: readonly Left[] = [
-      "making-cl-1-a1",
-      "making-cl-vk7-999999-a1",
-      "making-cl-x",
-      "making-cl-0-a1",
-    ];
-    for (const name of left) await leave(name);
+describe("a making folder that isn't left over", () => {
+  it(
+    "is left when its maker runs, it's another author's, or its name isn't one",
+    { tags: ["test-id:U-EVOLU-MADE-07", "guarantee:store/made-after-a-stop"] },
+    async () => {
+      // Arrange
+      const { made, making, leave } = given();
+      const left: readonly Left[] = [
+        "making-cl-1-a1",
+        "making-cl-vk7-999999-a1",
+        "making-cl-x",
+        "making-cl-0-a1",
+      ];
+      for (const name of left) await leave(name);
 
-    // Act
-    await made(CL);
-    const found = await making();
+      // Act
+      await made(CL);
+      const found = await making();
 
-    // Assert
-    expect(found.toSorted()).toEqual(left.toSorted());
-  });
+      // Assert
+      expect(found.toSorted()).toEqual(left.toSorted());
+    },
+  );
 });
 
 describe("a secret an older dalbo left empty (C17)", () => {
-  it("is an error naming the file, which is never written over", async () => {
-    // Arrange
-    const { folder, made, making } = given();
-    const file = join(folder, "authors", "cl.secret");
-    await mkdir(join(folder, "authors"), { recursive: true });
-    await writeFile(file, "");
+  it(
+    "is an error naming the file, which is never written over",
+    { tags: ["test-id:U-EVOLU-MADE-08", "guarantee:store/trouble-names-the-store"] },
+    async () => {
+      // Arrange
+      const { folder, made, making } = given();
+      const file = join(folder, "authors", "cl.secret");
+      await mkdir(join(folder, "authors"), { recursive: true });
+      await writeFile(file, "");
 
-    // Act, Assert
-    await expect(made(CL)).rejects.toThrow(`${file} holds no whole secret`);
-    expect(await readFile(file, "utf8")).toBe("");
-    expect(await making()).toEqual([]);
-  });
+      // Act, Assert
+      await expect(made(CL)).rejects.toThrow(`${file} holds no whole secret`);
+      expect(await readFile(file, "utf8")).toBe("");
+      expect(await making()).toEqual([]);
+    },
+  );
 });

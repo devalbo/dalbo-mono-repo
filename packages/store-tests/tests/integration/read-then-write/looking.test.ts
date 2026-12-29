@@ -23,56 +23,65 @@ const NEED_NO_LOCK: readonly NeedsNoLock[] = [
 ];
 
 describe.each(REAL_STORES)("%s: while another dalbo holds the store to write", (kind) => {
-  it.each(NEED_NO_LOCK)("$what is done at once", async ({ does, came }) => {
-    // Arrange
-    await using stage = await staged(kind);
-    const other = await stage.other(SHORT);
-    const said: ShownWords[] = [];
+  it.each(NEED_NO_LOCK)(
+    "$what is done at once",
+    { tags: ["test-id:I-LOOKING-01"] },
+    async ({ does, came }) => {
+      // Arrange
+      await using stage = await staged(kind);
+      const other = await stage.other(SHORT);
+      const said: ShownWords[] = [];
 
-    // Act
-    await addNumbered(stage.store, {
-      ...ALONE,
-      underTheLock: async () => {
-        const how = await other.does(does);
-        said.push(how);
-      },
-    });
+      // Act
+      await addNumbered(stage.store, {
+        ...ALONE,
+        underTheLock: async () => {
+          const how = await other.does(does);
+          said.push(how);
+        },
+      });
 
-    // Assert
-    expect(said).toStrictEqual([came]);
-  });
+      // Assert
+      expect(said).toStrictEqual([came]);
+    },
+  );
 });
 
 describe.each(REAL_STORES)("%s: while another dalbo has a write under way", (kind) => {
-  it("one that tells what's new waits for the write, has it, and past its wait is refused", async () => {
-    // Arrange
-    await using stage = await staged(kind);
-    const impatient = await stage.other(SHORT);
-    const patient = await stage.other(TEN_SECONDS);
-    const waiting: Promise<ShownWords>[] = [];
-    const said: ShownWords[] = [];
+  it(
+    "one that tells what's new waits for the write, has it, and past its wait is refused",
+    { tags: ["test-id:I-LOOKING-02", "guarantee:store/waits-then-says"] },
+    async () => {
+      // Arrange
+      await using stage = await staged(kind);
+      const impatient = await stage.other(SHORT);
+      const patient = await stage.other(TEN_SECONDS);
+      const waiting: Promise<ShownWords>[] = [];
+      const said: ShownWords[] = [];
 
-    // Act
-    await addNumbered(stage.store, {
-      ...ALONE,
-      underTheLock: async () => {
-        const how = await impatient.does("look");
-        said.push(how);
-        const { ended } = await patient.begin("look");
-        waiting.push(ended);
-      },
-    });
-    const after = await Promise.all(waiting);
+      // Act
+      await addNumbered(stage.store, {
+        ...ALONE,
+        underTheLock: async () => {
+          const how = await impatient.does("look");
+          said.push(how);
+          const { ended } = await patient.begin("look");
+          waiting.push(ended);
+        },
+      });
+      const after = await Promise.all(waiting);
 
-    // Assert
-    expect(said).toStrictEqual([LOCKED]);
-    expect(after).toStrictEqual([counted(ONE)]);
-  });
+      // Assert
+      expect(said).toStrictEqual([LOCKED]);
+      expect(after).toStrictEqual([counted(ONE)]);
+    },
+  );
 });
 
 describe.each(REAL_STORES)("%s: what has to be read first", (kind) => {
   it.each(BEGINNINGS)(
     "is read before the rows, begun %s, so a file's row is there",
+    { tags: ["test-id:I-LOOKING-03"] },
     async (begins) => {
       // Arrange
       await using stage = await staged(kind);

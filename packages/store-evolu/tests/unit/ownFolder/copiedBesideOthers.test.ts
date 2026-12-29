@@ -46,46 +46,62 @@ const factsIn = async (to: StoreFolder) => {
 };
 
 describe("a store of Evolu's copied beside another dalbo's process", () => {
-  it("opens each time, whole writes alone in it, copied again and again as the other writes", async () => {
-    // Arrange
-    const [folder, ...copies] = Array.from({ length: 6 }, storeFolder);
-    const from = storeFolderSchema.parse(folder);
-    const writer = await writingIn(from, "40");
-    const { begun, ended } = await writesIn(from);
+  it(
+    "opens each time, whole writes alone in it, copied again and again as the other writes",
+    {
+      tags: [
+        "test-id:U-EVOLU-COPIED-BESIDE-01",
+        "guarantee:store/copied-whole",
+        "also-in:STORE-06",
+      ],
+    },
+    async () => {
+      // Arrange
+      const [folder, ...copies] = Array.from({ length: 6 }, storeFolder);
+      const from = storeFolderSchema.parse(folder);
+      const writer = await writingIn(from, "40");
+      const { begun, ended } = await writesIn(from);
 
-    // Act
-    for (const to of copies) {
+      // Act
+      for (const to of copies) {
+        await begun();
+        await keptIn(from).copiedTo(to);
+        await ended();
+      }
+      await writer.release();
+
+      // Assert: one fact first, then 40 at a time
+      const counts: MeasureValue[] = [];
+      for (const to of copies) {
+        const facts = await factsIn(to);
+        counts.push(facts);
+      }
+      expect(counts.map((facts) => facts % 40)).toStrictEqual(copies.map(() => 1));
+      expect(new Set(counts).size).toBeGreaterThan(1);
+    },
+  );
+});
+
+describe("a store of Evolu's copied beside another dalbo that was killed", () => {
+  it(
+    "takes a killed one's -journal at the first try, what it had committed alone in the copy",
+    { tags: ["test-id:U-EVOLU-COPIED-BESIDE-02", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const [folder, to] = [storeFolder(), storeFolder()];
+      const writer = await writingIn(folder, "2000");
+      const { isWriting, begun } = await writesIn(folder);
       await begun();
-      await keptIn(from).copiedTo(to);
-      await ended();
-    }
-    await writer.release();
+      await writer.kill();
+      const isLeft = isWriting();
 
-    // Assert: one fact first, then 40 at a time
-    const counts: MeasureValue[] = [];
-    for (const to of copies) {
+      // Act
+      await keptWaiting(waitOf(0))(folder).copiedTo(to);
+
+      // Assert
+      expect(isLeft).toBe(true);
       const facts = await factsIn(to);
-      counts.push(facts);
-    }
-    expect(counts.map((facts) => facts % 40)).toStrictEqual(copies.map(() => 1));
-    expect(new Set(counts).size).toBeGreaterThan(1);
-  });
-
-  it("takes a killed one's -journal at the first try, what it had committed alone in the copy", async () => {
-    // Arrange
-    const [folder, to] = [storeFolder(), storeFolder()];
-    const writer = await writingIn(folder, "2000");
-    const { isWriting, begun } = await writesIn(folder);
-    await begun();
-    await writer.kill();
-    const isLeft = isWriting();
-
-    // Act
-    await keptWaiting(waitOf(0))(folder).copiedTo(to);
-
-    // Assert
-    expect(isLeft).toBe(true);
-    const facts = await factsIn(to);
-    expect(facts % 2000).toBe(1);
-  });
+      expect(facts % 2000).toBe(1);
+    },
+  );
 });

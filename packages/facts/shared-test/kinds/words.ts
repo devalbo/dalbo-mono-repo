@@ -15,40 +15,56 @@ const UNLISTED = [
   factOf("measured", { measureName: "build-time" }),
 ];
 
+const wordsTaken = (fresh: FreshKinds): void => {
+  test(
+    "takes a word on the repo's list, and a stage of a line on any list; refuses one on none (V3)",
+    { tags: ["test-id:C-WORDS-01"] },
+    async () => {
+      // Arrange
+      const open = await fresh();
+      await using store = await open(AGENT, LISTS);
+      const listed = ["build", "line-7"].map((stageName) =>
+        factOf("runStageReached", { stageName }),
+      );
+
+      // Act
+      const taken = await store.write(listed);
+      const refusals = await refusalsOf(
+        store,
+        UNLISTED.map((bad) => [factOf("agentAdded"), bad]),
+      );
+      const beside = await store.list("agentAdded");
+
+      // Assert
+      expect(taken).toMatchObject({ written: 2 });
+      expect(refusals).toHaveLength(UNLISTED.length);
+      for (const refusal of refusals) expect(refusal).toBeInstanceOf(ValueUnknown);
+      expect(beside).toStrictEqual([]);
+    },
+  );
+};
+
+const wordsGone = (fresh: FreshKinds): void => {
+  test(
+    "reads a row whose word has since gone from its list, as it was written (V3)",
+    { tags: ["test-id:C-WORDS-02", "guarantee:store/as-it-was-written"] },
+    async () => {
+      // Arrange
+      const open = await fresh();
+      await wrote(open, [factOf("runStageReached", { stageName: "build" })]);
+
+      // Act
+      await using store = await open(AGENT, DEFAULT_LISTS);
+      const listed = await store.list("runStageReached");
+
+      // Assert
+      expect(listed.map((row) => row.stageName)).toStrictEqual(["build"]);
+    },
+  );
+};
 export const listing = (fresh: FreshKinds): void => {
-  test("takes a word on the repo's list, and a stage of a line on any list; refuses one on none (V3)", async () => {
-    // Arrange
-    const open = await fresh();
-    await using store = await open(AGENT, LISTS);
-    const listed = ["build", "line-7"].map((stageName) => factOf("runStageReached", { stageName }));
-
-    // Act
-    const taken = await store.write(listed);
-    const refusals = await refusalsOf(
-      store,
-      UNLISTED.map((bad) => [factOf("agentAdded"), bad]),
-    );
-    const beside = await store.list("agentAdded");
-
-    // Assert
-    expect(taken).toMatchObject({ written: 2 });
-    expect(refusals).toHaveLength(UNLISTED.length);
-    for (const refusal of refusals) expect(refusal).toBeInstanceOf(ValueUnknown);
-    expect(beside).toStrictEqual([]);
-  });
-
-  test("reads a row whose word has since gone from its list, as it was written (V3)", async () => {
-    // Arrange
-    const open = await fresh();
-    await wrote(open, [factOf("runStageReached", { stageName: "build" })]);
-
-    // Act
-    await using store = await open(AGENT, DEFAULT_LISTS);
-    const listed = await store.list("runStageReached");
-
-    // Assert
-    expect(listed.map((row) => row.stageName)).toStrictEqual(["build"]);
-  });
+  wordsTaken(fresh);
+  wordsGone(fresh);
 };
 
 /** A label on a message: one without the because its rules need, and labels its rules take. */
@@ -79,41 +95,55 @@ const REFUSED = [
   },
 ];
 
-export const holdingLabels = (fresh: FreshKinds): void => {
-  test("takes a label its rules take; refuses, as it is, one on a row or with a because they don't", async () => {
-    // Arrange
-    const open = await fresh();
-    await using store = await open(AGENT, LISTS);
+const labelsTaken = (fresh: FreshKinds): void => {
+  test(
+    "takes a label its rules take; refuses, as it is, one on a row or with a because they don't",
+    { tags: ["test-id:C-WORDS-03", "guarantee:store/refused-changes-nothing"] },
+    async () => {
+      // Arrange
+      const open = await fresh();
+      await using store = await open(AGENT, LISTS);
 
-    // Act
-    const taken = await store.write(TAKEN);
-    const refusals = await refusalsOf(
-      store,
-      REFUSED.map(({ bad }) => [factOf("agentAdded"), bad]),
-    );
-    const beside = await store.list("agentAdded");
+      // Act
+      const taken = await store.write(TAKEN);
+      const refusals = await refusalsOf(
+        store,
+        REFUSED.map(({ bad }) => [factOf("agentAdded"), bad]),
+      );
+      const beside = await store.list("agentAdded");
 
-    // Assert
-    expect(taken).toMatchObject({ written: 2 });
-    for (const refusal of refusals) expect(refusal).toBeInstanceOf(LabelRefused);
-    expect(refusals).toMatchObject(REFUSED.map(({ code }) => ({ code })));
-    expect(beside).toStrictEqual([]);
-  });
+      // Assert
+      expect(taken).toMatchObject({ written: 2 });
+      for (const refusal of refusals) expect(refusal).toBeInstanceOf(LabelRefused);
+      expect(refusals).toMatchObject(REFUSED.map(({ code }) => ({ code })));
+      expect(beside).toStrictEqual([]);
+    },
+  );
+};
 
+const labelsRefused = (fresh: FreshKinds): void => {
   // slice-012c, M5 (cl-albo1 msg 530): a row kept with its id, as an import or a copy keeps it, is
   // held to `on` and `because` as a write is (msg 466, B).
-  test("refuses, as it is, a row kept without the because its rules need, keeping none", async () => {
-    // Arrange
-    const open = await fresh();
-    await using store = await open(AGENT, LISTS);
+  test(
+    "refuses, as it is, a row kept without the because its rules need, keeping none",
+    { tags: ["test-id:C-WORDS-04", "guarantee:store/refused-changes-nothing"] },
+    async () => {
+      // Arrange
+      const open = await fresh();
+      await using store = await open(AGENT, LISTS);
 
-    // Act
-    const keep = store.keep([{ id: idOf(UNREASONED, AGENT), author: AGENT, fact: UNREASONED }]);
+      // Act
+      const keep = store.keep([{ id: idOf(UNREASONED, AGENT), author: AGENT, fact: UNREASONED }]);
 
-    // Assert
-    await expect(keep).rejects.toBeInstanceOf(LabelRefused);
-    await expect(keep).rejects.toMatchObject({ code: "REASON_NEEDED" });
-    const listed = await store.list("rowLabelled");
-    expect(listed).toStrictEqual([]);
-  });
+      // Assert
+      await expect(keep).rejects.toBeInstanceOf(LabelRefused);
+      await expect(keep).rejects.toMatchObject({ code: "REASON_NEEDED" });
+      const listed = await store.list("rowLabelled");
+      expect(listed).toStrictEqual([]);
+    },
+  );
+};
+export const holdingLabels = (fresh: FreshKinds): void => {
+  labelsTaken(fresh);
+  labelsRefused(fresh);
 };
