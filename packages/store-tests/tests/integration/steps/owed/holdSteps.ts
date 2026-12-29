@@ -2,7 +2,7 @@ import { lockWaitMsSchema, StoreLocked } from "dalbo-facts";
 import { waitOf } from "dalbo-facts/shared-test";
 import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
-import type { Another } from "#tests/helpers/owed/another.ts";
+import type { Another } from "#tests/helpers/owed/running/another.ts";
 import type { Told } from "#tests/helpers/owed/scene.ts";
 import { heldCalled, type StepWord } from "#tests/helpers/owed/words.ts";
 

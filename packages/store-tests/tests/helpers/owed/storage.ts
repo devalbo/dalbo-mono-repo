@@ -1,3 +1,4 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { type DalboFacts, FACTS, type FactId, filePathSchema, TEN_SECONDS } from "dalbo-facts";
 import type { Agent, FilePath, HeldStore, LockWait } from "dalbo-facts";
 import { HOLDS, memoryStore } from "dalbo-facts/shared-test";
@@ -7,7 +8,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import { everyRowIn, madeIn, openIn } from "#tests/helpers/realStores.ts";
-import { type Another, anotherHere, anotherRunning } from "./another.ts";
+import { type Another, anotherHere, anotherRunning } from "#tests/helpers/owed/running/another.ts";
 import { ANOTHER, ME } from "./words.ts";
 
 /** The stores a scenario is on: one in memory, and every kind on disk (slice-062d). */
@@ -28,6 +29,8 @@ export interface Storage {
 export interface OnDisk extends Storage {
   readonly kind: RealStore;
   readonly top: FilePath;
+  /** Everything it has said to whoever had it open here, in order. */
+  readonly said: () => readonly ShownWords[];
   /** What it's kept in: one store, or those it's made of. */
   readonly holds: readonly HeldStore[];
   /** One of its stores by itself, opened as me. */
@@ -36,6 +39,8 @@ export interface OnDisk extends Storage {
   readonly makes: () => Promise<void>;
   /** Another dalbo that hasn't made or opened it, and does both once it's told to do something. */
   readonly maker: () => Promise<Another>;
+  /** Another that writes the old rows of the store again, once it's told to. */
+  readonly rewriter: () => Promise<Another>;
   /** Another dalbo on one of its stores alone. */
   readonly anotherOn: (store: HeldStore) => Promise<Another>;
 }
@@ -62,26 +67,32 @@ const inMemory = (closing: AsyncDisposableStack): Storage => {
 /** A store of that kind in a folder of its own, not made yet. */
 export const onDisk = (kind: RealStore, closing: AsyncDisposableStack): OnDisk => {
   const top = filePathSchema.parse(tempFolder("dalbo-owed-"));
+  const said: ShownWords[] = [];
+  const says: Parameters<typeof openIn>[2] = (words) => {
+    said.push(shownWords(JSON.stringify(words)));
+  };
   const openedAs = async (store: RealStore, author: Agent, lockWait: LockWait) => {
-    const opened = await openIn(top, store)(author, lockWait);
+    const opened = await openIn(top, store, says)(author, lockWait);
     // Closed once, by a step or when the scenario ends.
     const own = closing.use(new AsyncDisposableStack());
     own.use(opened);
     return { ...commanded(opened), [Symbol.asyncDispose]: () => own.disposeAsync() };
   };
-  const running = async (has: "opened" | "making", store: RealStore) => {
+  const running = async (has: "opened" | "making" | "rewriting", store: RealStore) => {
     const another = await anotherRunning(has, top, store, ANOTHER);
     return closing.use(another);
   };
   return {
     kind,
     top,
+    said: () => said,
     holds: HOLDS[kind],
     alone: (store) => openedAs(store, ME, TEN_SECONDS),
     makes: () => madeIn(top, kind, ME),
     opened: (author, lockWait) => openedAs(kind, author, lockWait),
     another: () => running("opened", kind),
     maker: () => running("making", kind),
+    rewriter: () => running("rewriting", kind),
     anotherOn: (store) => running("opened", store),
     everyRow: async () => {
       const [only, ...more] = HOLDS[kind];

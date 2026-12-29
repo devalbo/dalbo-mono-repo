@@ -1,7 +1,7 @@
 import { Given } from "quickpickle";
 import { expect } from "vitest";
-import type { Another } from "#tests/helpers/owed/another.ts";
-import { factsOf, written } from "#tests/helpers/owed/doing.ts";
+import type { Another } from "#tests/helpers/owed/running/another.ts";
+import { factsOf, written } from "#tests/helpers/owed/running/doing.ts";
 import { begins, listedIn, type Told } from "#tests/helpers/owed/scene.ts";
 import { kindOf, quoted, type StepWord } from "#tests/helpers/owed/words.ts";
 

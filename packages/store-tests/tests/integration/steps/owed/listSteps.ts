@@ -3,7 +3,7 @@ import type { DalboFacts, FactOf } from "dalbo-facts";
 import { idOf } from "dalbo-facts/shared-test";
 import { Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { factsOf, written } from "#tests/helpers/owed/doing.ts";
+import { factsOf, written } from "#tests/helpers/owed/running/doing.ts";
 import { namesIn, type Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import { listedIn, type Table, type Told } from "#tests/helpers/owed/scene.ts";
 import {

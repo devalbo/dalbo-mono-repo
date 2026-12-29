@@ -3,7 +3,7 @@ import type { Agent, DalboFacts, FactId, KeptOf } from "dalbo-facts";
 import { brokenBy, idOf, sliceAddedFact, v1IdOf } from "dalbo-facts/shared-test";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { factsOf, type SomeFacts, written } from "#tests/helpers/owed/doing.ts";
+import { factsOf, type SomeFacts, written } from "#tests/helpers/owed/running/doing.ts";
 import { listedIn, type Table, type Told } from "#tests/helpers/owed/scene.ts";
 import { ANOTHER, ME, quoted, sliceCalled, type StepWord } from "#tests/helpers/owed/words.ts";
 
@@ -11,12 +11,14 @@ import { ANOTHER, ME, quoted, sliceCalled, type StepWord } from "#tests/helpers/
 
 /** What came of a write kept for the steps that ask: what it wrote, or why it was refused. */
 const tried = async ({ scene }: Told, facts: SomeFacts): Promise<void> => {
+  const before = scene.disk.has()?.said().length;
   const began = performance.now();
   const came = await scene
     .mine()
     .then((mine) => written(mine, facts))
     .catch((error: Error) => error);
   scene.took.set(durationMsSchema.parse(Math.ceil(performance.now() - began)));
+  scene.said.set(scene.disk.has()?.said().slice(before) ?? []);
   scene.came.set(came);
 };
 

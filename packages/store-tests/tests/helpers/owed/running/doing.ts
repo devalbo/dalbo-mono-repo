@@ -4,12 +4,12 @@ import { shownWords } from "dalbo-brands";
 import type { DalboFacts, FactOf } from "dalbo-facts";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import type { Said, Told } from "./told.ts";
-import { sliceCalled, stateOf, type StepWord } from "./words.ts";
+import { sliceCalled, stateOf, type StepWord } from "#tests/helpers/owed/words.ts";
 
 /** What a dalbo does when a scenario says so, each write by a command's own call (slice-062d). */
 
 /** Between two writes of one that keeps writing. */
-const RESTS_MS = 20;
+const RESTS_MS = 5;
 const NO_WHY = shownWords("");
 type Fact = FactOf<DalboFacts>;
 export type SomeFacts = readonly [Fact, ...(readonly Fact[])];
@@ -127,6 +127,9 @@ export const doingOver = (
           await store.write(factsOf(of, "nothing"));
           throw new Error("it failed once it had written");
         });
+        return;
+      case "rewrite":
+        // What opened the store did it: only a dalbo started for that is told so.
         return;
       case "hold":
         await holds(store, () => say({ is: "holding", does: what, why: NO_WHY }), stopped.signal);

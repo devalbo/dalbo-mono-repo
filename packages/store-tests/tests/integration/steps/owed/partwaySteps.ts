@@ -2,7 +2,7 @@ import { type HeldStore } from "dalbo-facts";
 import { StoreParityError } from "dalbo/shared-test";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { factsOf, written } from "#tests/helpers/owed/doing.ts";
+import { factsOf, written } from "#tests/helpers/owed/running/doing.ts";
 import { hasItsWrite } from "#tests/helpers/owed/files.ts";
 import { listedIn, type Told } from "#tests/helpers/owed/scene.ts";
 import type { OnDisk } from "#tests/helpers/owed/storage.ts";

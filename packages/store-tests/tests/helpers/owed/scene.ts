@@ -14,7 +14,9 @@ import {
 import type { RealStore, SharedStore } from "dalbo-facts/shared-test";
 import { QuickPickleWorld } from "quickpickle";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
-import type { Another, Begun } from "./another.ts";
+import type { Another, Begun } from "#tests/helpers/owed/running/another.ts";
+import type { Many } from "#tests/helpers/owed/running/told.ts";
+import type { ListFound, RowAsWritten } from "dalbo-store-interface";
 import type { Files } from "./files.ts";
 import { type OnDisk, onDisk, type Storage, storageOf } from "./storage.ts";
 import { ME, type StepWord } from "./words.ts";
@@ -65,6 +67,11 @@ export interface Killed {
   readonly when: "before it began" | "once it was seen" | "once it was told" | "by time";
   readonly lists: readonly StepWord[];
 }
+/** The rows of two readings, or of two stores, as they were written. */
+export interface AsWritten {
+  readonly first: readonly RowAsWritten[];
+  readonly second: readonly RowAsWritten[];
+}
 /** Two others on one store. */
 export interface Met {
   readonly storage: Storage;
@@ -98,6 +105,13 @@ export interface Scene {
   readonly putRight: Slot<() => void>;
   /** Stores whose writers were killed, by when. */
   readonly killed: Slot<readonly Killed[]>;
+  /** So many writes another had done as something began, the names a store lists, and what I was told. */
+  readonly before: Slot<Many>;
+  readonly names: Slot<readonly StepWord[]>;
+  readonly said: Slot<readonly StepWord[]>;
+  readonly asWritten: Slot<AsWritten>;
+  /** Which migrations each of two stores has had. */
+  readonly lists: Slot<Readonly<{ first: ListFound; second: ListFound }>>;
   /** What a step let begin, and another step ends. */
   readonly letGo: Slot<() => Promise<void>>;
   /** Each file of a store as it was at a step, by its path. */
@@ -149,6 +163,11 @@ const sceneOf = (): Scene => {
     wrong: slot<HeldStore>("a store with its files wrong"),
     putRight: slot<() => void>("a store that's shut to writing"),
     killed: slot<readonly Killed[]>("stores whose writers were killed"),
+    before: slot<Many>("how much was written before"),
+    names: slot<readonly StepWord[]>("names listed"),
+    said: slot<readonly StepWord[]>("what a write said"),
+    asWritten: slot<AsWritten>("rows as they were written"),
+    lists: slot<Readonly<{ first: ListFound; second: ListFound }>>("two lists of migrations"),
     letGo: slot<() => Promise<void>>("something held open"),
     files: slot<Files>("a store's files"),
     lasted: slot<Lasted>("how long a write took"),

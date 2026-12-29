@@ -3,8 +3,8 @@ import type { DalboFacts, FactOf } from "dalbo-facts";
 import { emptyRawOf, factOf, fullRawOf, KIND_NAMES, stateSetFact } from "dalbo-facts/shared-test";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import type { SomeFacts } from "#tests/helpers/owed/doing.ts";
-import { written } from "#tests/helpers/owed/doing.ts";
+import type { SomeFacts } from "#tests/helpers/owed/running/doing.ts";
+import { written } from "#tests/helpers/owed/running/doing.ts";
 import { listedIn, type Told } from "#tests/helpers/owed/scene.ts";
 import { AT, ME, type StepWord } from "#tests/helpers/owed/words.ts";
 

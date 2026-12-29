@@ -129,9 +129,10 @@ export const anotherHere = (store: Opened): Another => {
   };
 };
 
-/** One that has opened the store as it says it's ready, and one that makes it and opens it once it's told to do something. */
+/** One that has opened the store as it says it's ready, and two that open it once they're told to do something: one makes it first, and one writes its old rows again. */
 const MAINS = {
   opened: filePathSchema.parse(join(import.meta.dirname, "anotherMain.ts")),
+  rewriting: filePathSchema.parse(join(import.meta.dirname, "rewriterMain.ts")),
   making: filePathSchema.parse(join(import.meta.dirname, "makerMain.ts")),
 };
 
@@ -151,7 +152,8 @@ export const anotherRunning = async (
   child.on("message", (raw) => {
     heard.hears(saidFrom(shownWordsSchema.parse(raw)));
   });
-  const gone = once(child, "exit");
+  // Both: what it had said may still be on its way as it exits.
+  const gone = Promise.all([once(child, "exit"), once(child, "disconnect")]);
   child.once("exit", () => {
     if (heard.said().length === 0 || child.exitCode !== 0)
       heard.ends(new Error(`the other dalbo ended by itself: ${Buffer.concat(words).toString()}`));

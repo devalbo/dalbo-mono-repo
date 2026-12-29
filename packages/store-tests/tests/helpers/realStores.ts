@@ -81,6 +81,14 @@ const judgedNow = async (top: FilePath, store: RealStore, facts: Facts): Promise
   return judgedStoreOf(folder, version, config);
 };
 
+/** The config of what's in `top`, whoever made it: one dalbo's to write at a time. */
+export const configIn = async (top: FilePath, store: RealStore): Promise<void> => {
+  const facts = factsWaiting(TEN_SECONDS);
+  const folder = storeFolderIn(top);
+  const config = configFor(top, HOLDS[store], facts);
+  await facts.holdingLock(folder, () => facts.writeConfig(folder, config));
+};
+
 /** The stores made in `top`, empty, with their config, as `init` makes them. */
 export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Promise<void> => {
   const facts = factsWaiting(TEN_SECONDS);
@@ -92,8 +100,7 @@ export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Pr
       ? facts.makeJson(judgedStoreOf(folder, { is: "current" }, config))
       : facts.make(folder, each, author));
   }
-  // The stores were each made with no lock held, as each says it can be; their config is one dalbo's at a time.
-  await facts.holdingLock(folder, () => facts.writeConfig(folder, config));
+  await configIn(top, store);
 };
 
 /** Where a store's words go: nowhere, but where a test looks at them. */

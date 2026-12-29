@@ -1,12 +1,12 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Counts, countOf } from "#tests/helpers/readThenWrite/told.ts";
-import type { StepWord } from "./words.ts";
+import type { StepWord } from "#tests/helpers/owed/words.ts";
 
 /** What a scenario tells another dalbo to do, and what that says back, in words, between two processes or in one (slice-062d). */
 
 /**
  * `write` writes the slices named after it in one write, and `write-with-states` each one's state too. `write-on` writes a slice and its
- * state in one write, each time another, `write-pairs` two slices each time, and `hold` has the store as a write does and writes nothing, each till it's told to `stop`. `write-and-fail` has written them, and then fails before it ends. `number` counts the slices and writes one by the next number, so many times over.
+ * state in one write, each time another, `write-pairs` two slices each time, and `hold` has the store as a write does and writes nothing, each till it's told to `stop`. `write-and-fail` has written them, and then fails before it ends. `rewrite` writes the old rows of an older dalbo's store again. `number` counts the slices and writes one by the next number, so many times over.
  */
 export type Does =
   | "write"
@@ -15,6 +15,7 @@ export type Does =
   | "write-pairs"
   | "write-and-fail"
   | "hold"
+  | "rewrite"
   | "stop"
   | "number";
 const DOES: readonly Does[] = [
@@ -24,6 +25,7 @@ const DOES: readonly Does[] = [
   "write-pairs",
   "write-and-fail",
   "hold",
+  "rewrite",
   "stop",
   "number",
 ];
@@ -70,4 +72,5 @@ export const saidFrom = (words: StepWord): Said => {
 
 /** So many of a thing. */
 export type Many = Counts;
+export const oneMore = (many: Many): Many => countOf(Array.from({ length: many + 1 }, () => null));
 export const manyOf = (things: readonly Said[]): Many => countOf(things.map(() => null));

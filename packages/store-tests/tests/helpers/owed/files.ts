@@ -59,7 +59,7 @@ export const lengthsOf = (top: FilePath, store: HeldStore): ShownWords =>
       .join("\n"),
   );
 /** Whether a write of Evolu's or the JSON store's is under way, by the journal each keeps beside it till the write is whole. */
-const isJournalThere = (top: FilePath, store: HeldStore): boolean => {
+export const isJournalThere = (top: FilePath, store: HeldStore): boolean => {
   const folder = folderOf(top, store);
   return store === JSONL_FS
     ? existsSync(join(folder, JSON_STORE_FILES.store, JSON_STORE_FILES.journal))
