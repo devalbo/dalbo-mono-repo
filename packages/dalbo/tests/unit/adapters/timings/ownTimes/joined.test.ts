@@ -13,7 +13,7 @@ import { begun, freshFile, inTest, linesOf } from "./ran.ts";
 const now = () => performance.now();
 const FOLDER = storeFolderSchema.parse("/store");
 
-describe("a command's steps and waits, told to its own times (slice-031i)", () => {
+describe("a command's steps, told to its own times (slice-031i)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -34,6 +34,12 @@ describe("a command's steps and waits, told to its own times (slice-031i)", () =
     // Assert
     expect(linesOf(file)).toMatchObject([{ inStoresMs: 30, ownWorkMs: 70 }]);
   });
+});
+
+describe("a command's waits, told to its own times (slice-031i)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it("are each wait for a lock, and the one that isn't over", async () => {
     // Arrange
@@ -51,5 +57,20 @@ describe("a command's steps and waits, told to its own times (slice-031i)", () =
 
     // Assert
     expect(linesOf(file)).toMatchObject([{ waitingForLocksMs: 50, ownWorkMs: 50 }]);
+  });
+
+  it("are no wait where every one is over as it ends", () => {
+    // Arrange
+    const file = freshFile();
+    const { at, ends } = begun(inTest(file));
+    const { times } = watchedBy(timingOn(now), UNNAMED, { inTest: true, limitMs: null });
+
+    // Act
+    at(1020);
+    times.waited(waitUnseen("folder", ms(20)));
+    ends();
+
+    // Assert
+    expect(linesOf(file)).toMatchObject([{ waitingForLocksMs: 20, ownWorkMs: 80 }]);
   });
 });
