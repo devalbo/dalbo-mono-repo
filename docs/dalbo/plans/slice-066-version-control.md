@@ -36,7 +36,7 @@ Everything that wants to know what's committed asks in dalbo's words, and one pa
 
 ### The subslices
 
-Two, each signed by itself. **slice-066,** the two packages, dalbo on them, and the check, with the checks' files on its list. **A second, to be added:** the checks' packages on them, and the list empty. Each has a builder, and a reviewer who isn't the builder.
+None: it's one slice, built in two parts (devalbo, 2026-12-29T22:28:30.088Z: "can the parent slice be considered done without step 5? if not, no... that is more a fork"). **The first,** steps 1 to 4: the two packages, dalbo on them, the check, with the checks' files on its list, and the suite. **The second,** step 5: the checks' packages on them, and the list empty but for what's there for good. Each part is reviewed as it's ready, by a reviewer who isn't the builder, and the slice lands with both.
 
 ### The design
 
@@ -254,6 +254,7 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **`./node` has `startsPrograms`,** as the contract says it should, in the package's `bin/`, where the lint lets a program be started. The suite starts git by it, and step 5's checks will.
 - **A guarantee's scenario may have `<system>: ` before its words,** beside `<store>: `: `test-tags` had the stores' alone.
 - **Two real repos are TypeScript tests,** asked for by cl-rp1 (979): a branch that begins at a root, and a checkpoint of a submodule that moved. Each is of git's own, and no promise of any system's.
+- **It isn't two subslices, as the plan had it:** three boxes of Done when need step 5, so it isn't done without it, and doesn't land without it (devalbo, 2026-12-29T22:28:30.088Z).
 - **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
 
 ## Closeout
@@ -276,4 +277,4 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **2026-12-29T16:52:37.603Z:** approved by devalbo. In cl-ops1's build queue.
 - **2026-12-29T16:54:47.858Z:** jujutsu's and fossil's rows go in now, by devalbo's word, tagged `not-built:` (ask 272).
 - **2026-12-29:** steps 1 to 3 signed off by cl-rp1, at `8a270abd`; step 4, the suite, built.
-- **Next:** step 4's review; then step 5, as its second part, which cl-albo1 is asked to have added (cl-vk7/942).
+- **Next:** step 4's review; and step 5, then the landing of both.
