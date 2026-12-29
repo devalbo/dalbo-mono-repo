@@ -3,7 +3,7 @@ import { type DalboFacts, type FactStore, StoreWriteError } from "dalbo-facts";
 import { idOf, readOnly, sliceAddedFact } from "dalbo-facts/shared-test";
 import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
 import { factsOver } from "#src/adapters/facts.ts";
-import { parityOver } from "#src/adapters/parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import {
   copiedOver,
   freshStores,

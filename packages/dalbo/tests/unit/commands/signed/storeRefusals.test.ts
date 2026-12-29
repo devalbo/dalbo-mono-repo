@@ -1,4 +1,3 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import {
   type Agent,
@@ -9,8 +8,9 @@ import {
   StoreWriteError,
 } from "dalbo-facts";
 import { jsonPathSchema } from "dalbo-store-json";
+import { saidTogether } from "#shared-test/saidAs.ts";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
-import { refusalOf, storesSaid } from "#src/commands/signed/storeRefusals.ts";
+import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
 import { succeeded } from "#src/commands/result.ts";
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { withStore } from "#src/commands/storeAccess.ts";
@@ -176,9 +176,10 @@ describe("a write the trio refuses", () => {
 
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   const asMe = asMeOf(ME);
+  const together = saidTogether(["sqlite", "evolu", JSONL_FS]);
   const TRIO: Parameters<typeof refusalOf>[2] = {
     me: ME,
-    into: ["sqlite", "evolu", JSONL_FS],
+    writeFailed: together.writeFailed,
     types: [factTypeNameSchema.parse("sliceAdded")],
   };
   it("says the JSON store may hold them, and to make the stores the same first", () => {
@@ -216,20 +217,13 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
     const refused = refusalOf(new Error("gone"), asMe, TRIO);
 
     // Assert
-    expect(refused).toMatchObject({ error: { fault: { stores: TRIO.into, where: null } } });
+    expect(refused).toMatchObject({
+      error: { fault: { stores: ["sqlite", "evolu", JSONL_FS], where: null } },
+    });
   });
 });
 
-describe("stores and rows as a refusal names them", () => {
-  it.each<readonly [Parameters<typeof storesSaid>[0], ShownWords]>([
-    [["sqlite"], shownWords("sqlite")],
-    [["sqlite", "evolu"], shownWords("sqlite and evolu")],
-    [["sqlite", "evolu", JSONL_FS], shownWords("sqlite, evolu and jsonl-fs")],
-  ])("says %j as %s", (stores, words) => {
-    // Act, Assert
-    expect(storesSaid(stores)).toBe(words);
-  });
-
+describe("rows as a refusal names them", () => {
   it("names a row by its kind, its slice where it has one, and its id's start; never undefined (slice-003a2a, V22)", () => {
     // Arrange
     const id = factIdSchema.parse("abcdefghijklmnopqrstuv");

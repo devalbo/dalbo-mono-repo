@@ -2,7 +2,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { timedBy, steppedClock, wsAt, lockedBySomebody } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { parityOver } from "#src/adapters/parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import {

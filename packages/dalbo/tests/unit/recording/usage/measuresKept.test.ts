@@ -165,7 +165,9 @@ describe("where a read's measures go, and where one store has them", () => {
     await add(fake, "one");
 
     // Assert
-    expect(linesIn(fake)).toMatchObject([{ missing: ["evolu"], locks: { missing: null } }]);
+    expect(linesIn(fake)).toMatchObject([
+      { missing: [{ shown: "evolu" }], locks: { missing: null } },
+    ]);
 
     // Act
     await add(fake, "two");
@@ -173,8 +175,8 @@ describe("where a read's measures go, and where one store has them", () => {
     // Assert
     expect(measuredIn(fake, "sqlite")).toEqual(["slice add 5"]);
     expect(linesIn(fake).map(({ missing, locks }) => [missing, locks?.missing])).toContainEqual([
-      ["evolu"],
-      ["evolu"],
+      [{ shown: "evolu" }],
+      [{ shown: "evolu" }],
     ]);
   });
 });

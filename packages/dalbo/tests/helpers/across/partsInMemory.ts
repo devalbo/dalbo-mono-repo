@@ -1,7 +1,7 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import type { UndoableWrite } from "dalbo-store-interface";
+import { saidAs } from "#shared-test/saidAs.ts";
 import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
@@ -60,14 +60,14 @@ export interface PartsInMemory {
   readonly strand: (fact: Fact) => Promise<FactId>;
 }
 
-const heldWrite = async (written: Promise<Written>): Promise<UndoableWrite> => ({
+const heldWrite = async (written: Promise<Written>): ReturnType<PagesStore["writeHeld"]> => ({
   ...(await written),
   undo: () => Promise.resolve(),
 });
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
 const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => ({
-  ...store,
+  ...saidAs(JSONL_FS, store),
   exclusive: lock,
   writeHeld: (facts) => heldWrite(store.write(facts)),
   keepHeld: (rows) => heldWrite(store.keep(rows)),
@@ -105,11 +105,11 @@ const partsOf = (
   asked: Gate["run"],
 ): Parts => ({
   sqlite: {
-    ...heldOver(storeOf("sqlite"), sqliteRows),
+    ...saidAs("sqlite", heldOver(storeOf("sqlite"), sqliteRows)),
     stillItsList: () => Promise.resolve(),
     exclusive: over === "trio" ? (body) => body() : asked,
   },
-  evolu: storeOf("evolu"),
+  evolu: saidAs("evolu", storeOf("evolu")),
   json: over === "trio" ? jsonOver(storeOf(JSONL_FS), asked) : null,
 });
 

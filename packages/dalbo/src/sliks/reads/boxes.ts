@@ -10,7 +10,7 @@ import {
 } from "dalbo-facts";
 import { failed } from "#src/commands/result.ts";
 import { storeFolderOf } from "#src/commands/storeAccess.ts";
-import { jsonRootIn } from "#src/facts/layout/configRead.ts";
+import { recordsFolderOf } from "#src/facts/layout/recordsFolder.ts";
 import type { BoxFiles, BoxFilesRefusal } from "#src/facts/storeHolding.contract.ts";
 import { BOXES_FOLDER } from "#src/pages/paths.ts";
 import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
@@ -57,9 +57,9 @@ const numbersIn = async (ctx: Context, box: Box): Promise<readonly SlikNumber[]>
 export const boxFiles: BoxFiles = async (ctx, root) => {
   const folder = await storeFolderOf(ctx, root);
   const config = await ctx.facts.configOf(folder);
-  const jsonRoot = jsonRootIn(config);
-  if (jsonRoot === null) return [];
-  const boxes = await boxesIn(ctx, filePathSchema.parse(`${jsonRoot}/${BOXES_FOLDER}`));
+  const records = recordsFolderOf(config.is === "read" ? config.config : null);
+  if (records === null) return [];
+  const boxes = await boxesIn(ctx, filePathSchema.parse(`${records}/${BOXES_FOLDER}`));
   const files = await Promise.all(
     boxes.map(async (box) =>
       (await numbersIn(ctx, box)).map((number) =>

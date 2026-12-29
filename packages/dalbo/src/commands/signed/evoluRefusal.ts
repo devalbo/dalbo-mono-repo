@@ -1,12 +1,16 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Clock } from "dalbo-facts";
-import { evoluWhere } from "./faultWhere.ts";
 import { setAside } from "./setAside.ts";
-import { problemIn, StoreUnreadableError, RelaySyncSlowError } from "dalbo-store-interface";
+import {
+  evoluWhere,
+  problemIn,
+  problemSaid,
+  RelaySyncSlowError,
+  StoreUnreadableError,
+} from "dalbo-store-interface";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { suggested } from "#src/catalog/said.ts";
 import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
-import { problemSaid } from "#src/recording/trouble/problems.ts";
 
 /** What Evolu's store alone is refused for, said the same for every command: its relay silent, and a database that can't be read. */
 

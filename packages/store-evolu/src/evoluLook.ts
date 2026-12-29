@@ -11,6 +11,7 @@ import {
   parseStored,
   type RowsOf,
 } from "dalbo-facts";
+import type { SaysOfItself } from "dalbo-store-interface";
 import type { EvoluSchema } from "#src/evoluStore.ts";
 import { thrownFrom, type Whose } from "#src/faults/thrownFrom.ts";
 import { databaseOf } from "#src/node/files.ts";
@@ -25,7 +26,7 @@ import {
 
 /** One author's Evolu database, a store by itself, asked for its ids and for rows by them too (slice-033c, Design 4). */
 export interface EvoluDatabase<S extends FactSchemas<S>>
-  extends FactStore<S>, Look<S>, AskedById<S> {}
+  extends FactStore<S>, Look<S>, AskedById<S>, SaysOfItself {}
 
 /**
  * A kind's rows of the group's own facts, all of them or those of these ids: not deleted, which dalbo never does anyway. Read from
@@ -110,6 +111,8 @@ export const openedAs = async <S extends FactSchemas<S>>(
   const opened = opening.move();
   return {
     batches: database.batches,
+    writesTo: database.writesTo,
+    writeFailed: database.writeFailed,
     write: (facts) => told(database.write(facts)),
     keep: (rows) => told(database.keep(rows)),
     list: (kind) => told(database.list(kind)),

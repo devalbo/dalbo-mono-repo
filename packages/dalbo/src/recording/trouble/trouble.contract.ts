@@ -15,7 +15,8 @@ import {
 } from "dalbo-facts";
 import { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "dalbo-store-interface";
 import { z } from "zod";
-import { whereSchema, writingSchema } from "./storeFault.contract.ts";
+import { whereSchema } from "dalbo-store-interface";
+import { writingSchema } from "./storeFault.contract.ts";
 
 /**
  * slice-033d: what dalbo says when it's in trouble (devalbo, 2026-12-27: "how hard would it be to assign blame to the lock holding dalbo?"; "if the tool is having

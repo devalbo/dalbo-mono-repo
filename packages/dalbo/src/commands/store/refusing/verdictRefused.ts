@@ -7,6 +7,7 @@ import {
   backupWords,
   olderUnreleased,
   refusalFor,
+  SQLITE,
   storesOf,
 } from "#src/commands/store/refusals.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
@@ -76,7 +77,7 @@ export const refused = async (
     return refusalFor(version, config, where);
   const beside = await besideIn(ctx, where.folder);
   if (storesOf(config).length > 1)
-    return noStoreRefusal(version, where, { beside, onlyStore: null });
+    return noStoreRefusal(version, where, { named: SQLITE, beside, onlyStore: null });
   const newest = await newestOf(ctx, where, config, [version.store]);
-  return noStoreRefusal(version, where, { beside, onlyStore: backupWords(newest) });
+  return noStoreRefusal(version, where, { named: SQLITE, beside, onlyStore: backupWords(newest) });
 };

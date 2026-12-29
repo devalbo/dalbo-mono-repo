@@ -7,6 +7,7 @@ import type {
   RelayAddress,
   DalboFacts,
   FactStore,
+  HeldStore,
   Readings,
   StoreFolder,
   StoreType,
@@ -16,7 +17,14 @@ import type {
 } from "dalbo-facts";
 import type { BringingUp } from "#src/facts/layout/bringUp.ts";
 import type { BroughtUp } from "#src/facts/migrating/storeUp.ts";
-import type { EveryRow, ListFound, Migration, StillCurrent } from "dalbo-store-interface";
+import type {
+  EveryRow,
+  FailedWhere,
+  ListFound,
+  Migration,
+  SaysOfItself,
+  StillCurrent,
+} from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
@@ -121,7 +129,12 @@ export type JsonChoice = Pick<StoreChoice, "author" | "held" | "stillCurrent">;
 export type EvoluChoice = Pick<StoreChoice, "author" | "relay">;
 
 /** A store as it's opened: what a command's two calls are made of, with it (slice-033c). */
-export type OpenedStore = FactStore<DalboFacts> & Readings<DalboFacts>;
+export type OpenedStore = FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself;
+
+/** The store that keeps pages, and the folder it keeps them in. */
+export interface PagesStoreAt extends PagesStore {
+  readonly root: JsonRoot;
+}
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
 export interface Facts extends FolderPorts {
@@ -139,6 +152,10 @@ export interface Facts extends FolderPorts {
    * writes use when it's given one (slice-003a3, chosen 2).
    */
   readonly openJson: (store: JudgedStore, as: JsonChoice) => Promise<PagesStore>;
+  /** Where a store refused a write, by its own package: asked of one that may not be open (slice-062e). */
+  readonly failedWhere: (store: HeldStore) => FailedWhere;
+  /** Opens the store that keeps pages, alone, so another store's damage stops no page (slice-062e); null where none of the workspace's does. */
+  readonly openPages: (store: JudgedStore, as: JsonChoice) => Promise<PagesStoreAt | null>;
   /**
    * Opens Evolu as parity takes it: every author's database read together, with no lock of its own,
    * since parity's order holds; `open`, of kind `evolu`, is this under the folder's lock (slice-033, C18).

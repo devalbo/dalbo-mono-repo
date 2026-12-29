@@ -102,10 +102,6 @@
       "most": 1
     },
     {
-      "file": "packages/dalbo/src/facts/parity/gaps.ts",
-      "most": 2
-    },
-    {
       "file": "packages/dalbo/src/poll/hook.ts",
       "most": 11
     },

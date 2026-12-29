@@ -26,6 +26,6 @@ export const pagesLeft = (
   as: JsonChoice,
 ): Promise<PagesCameTo | null> =>
   orLeft(ctx, async () => {
-    await using store = await ctx.facts.openJson(judged, as);
-    return await store.pagesLeft();
+    await using store = await ctx.facts.openPages(judged, as);
+    return (await store?.pagesLeft()) ?? null;
   });

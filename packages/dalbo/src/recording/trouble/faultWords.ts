@@ -1,6 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { storesSaid } from "#src/commands/signed/storeRefusals.ts";
-import type { Where, Writing } from "./storeFault.contract.ts";
+import { storesSaid } from "#src/facts/storesSaid.ts";
+import type { Where } from "dalbo-store-interface";
+import type { Writing } from "./storeFault.contract.ts";
 import type { Trouble } from "./trouble.contract.ts";
 
 /** A store's fault in dalbo's own words: what was wrong, where it was, and what came of the write (slice-033d2, Designs 1 to 3). */

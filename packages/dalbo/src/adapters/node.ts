@@ -8,7 +8,7 @@ import { checkoutCommit } from "#src/adapters/node/checkout.ts";
 import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
-import { parityOver } from "./parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";

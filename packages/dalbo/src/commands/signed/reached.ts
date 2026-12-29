@@ -1,12 +1,12 @@
 import type { Joined } from "#src/adapters/recordingPorts.ts";
 import type { Context } from "#src/adapters/ports.ts";
-import { type FactTypeName, type HeldStore, StoreLocked, type StoreLockedOf } from "dalbo-facts";
-import { isForEveryCommand, LineUnreadableError } from "dalbo-store-interface";
+import { type FactTypeName, StoreLocked, type StoreLockedOf } from "dalbo-facts";
+import { isForEveryCommand, LineUnreadableError, type OwnWrites } from "dalbo-store-interface";
 import type { CommandError, CommandResult, Refused } from "#src/commands/result.ts";
-import { intoOf, NOTHING_JOINED } from "#src/commands/signing.ts";
+import { NOTHING_JOINED } from "#src/commands/signing.ts";
 import type { SignedAs, Writer } from "#src/commands/storeAccess.ts";
 import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
-import { eachTo, withWriting, writingOf } from "./writingOf.ts";
+import { withWriting, writtenTo } from "./writingOf.ts";
 
 /** How far a signed command has got, the run's rows it carries, and what's said of a throw by how far that was. */
 
@@ -16,7 +16,7 @@ type Step<B> =
   | {
       readonly is: "given";
       readonly types: readonly FactTypeName[];
-      readonly into: readonly HeldStore[];
+      readonly into: OwnWrites["stores"];
     }
   | { readonly is: "wrote" };
 /** Its steps till now, each added as it's reached. */
@@ -42,13 +42,13 @@ export const got = <B>(reached: Reached<B>, to: Exclude<Step<B>["is"], "held">):
 
 /** The run's own rows and its author's pending ones, set aside once there's something to write (slice-013a, Design 24). */
 export const joinedFor = async (ctx: Context, writer: Writer): Promise<Joined> => {
-  const { me, repoId, holds } = writer;
-  const joined = await ctx.recording?.joining({ me, repoId, into: intoOf(writer), holds });
+  const { me, repoId } = writer;
+  const joined = await ctx.recording?.joining({ me, repoId, lacks: writer.writesTo.lacks });
   return joined ?? NOTHING_JOINED;
 };
 
 /** What a refusal's said by: the command's own words for the lock not had, and what a suggested command takes. */
-interface Refusing<B> extends SignedAs {
+interface Refusing<B> extends SignedAs, Pick<Writer, "writeFailed"> {
   readonly command: { readonly heldOff?: (locked: StoreLockedOf, found: B) => CommandError };
 }
 
@@ -56,7 +56,7 @@ interface Refusing<B> extends SignedAs {
 export const refusalAfter = <B>(
   thrown: Parameters<typeof refusalOf>[0],
   reached: Reached<B>,
-  { command: { heldOff }, me, asMe }: Refusing<B>,
+  { command: { heldOff }, me, asMe, writeFailed }: Refusing<B>,
 ): Refused | null => {
   const held = heldIn(reached);
   if (thrown instanceof StoreLocked && held !== undefined && heldOff !== undefined)
@@ -65,7 +65,7 @@ export const refusalAfter = <B>(
   const elsewhere = thrown instanceof LineUnreadableError || isForEveryCommand(thrown);
   const given = givenIn(reached);
   if (elsewhere || given === undefined) return null;
-  return refusalOf(thrown, asMe, { me, into: given.into, types: given.types });
+  return refusalOf(thrown, asMe, { me, types: given.types, writeFailed });
 };
 
 /**
@@ -84,6 +84,9 @@ export const sayingWhatWasWritten = <B, T>(
   const has = got(reached, "wrote") ? "kept" : "not-kept";
   return withWriting(
     error,
-    writingOf(given.types, eachTo(given.types, given.into), () => has),
+    writtenTo(
+      given.types,
+      given.into.map((store) => ({ store, has })),
+    ),
   );
 };

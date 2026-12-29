@@ -52,12 +52,17 @@ describe("withStore (slice-002a2, Design 1)", () => {
 
     // Act
     const seen = await withStore(fake.ctx, IN_REPO, WRITE, (_store, writer) =>
-      Promise.resolve(succeeded([writer.kind, writer.repo, writer.root, writer.asMe])),
+      Promise.resolve(succeeded([writer.writesTo, writer.repo, writer.root, writer.asMe])),
     );
 
     // Assert
     expect(seen).toEqual(
-      succeeded(["parity", "dalbo-mono-repo", "/repo", " --author clanker-d-albo-1"]),
+      succeeded([
+        { stores: [{ shown: "sqlite" }, { shown: "evolu" }], pages: false, lacks: [] },
+        "dalbo-mono-repo",
+        "/repo",
+        " --author clanker-d-albo-1",
+      ]),
     );
 
     // Act
