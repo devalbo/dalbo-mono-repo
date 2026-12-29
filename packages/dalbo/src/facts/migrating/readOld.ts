@@ -104,11 +104,11 @@ const asItsWriterHad = async (row: RowAsWritten): Promise<RowAsWritten> => {
 
 /**
  * Every row a store holds, read from its tables as they are, before it's brought up (slice-012c, R8: in place, behind the backup), for the rewrite; each
- * checked as a row of its kind, one that isn't thrown.
+ * checked as a row of its kind, one that isn't thrown. Without its place, which a database has none of, as what's kept of a rewrite is the row alone.
  */
 export const checkedRowsIn = async (store: ReadsRows): Promise<readonly OldRow[]> => {
   const rows = await store.rowsAsWritten(KINDS);
-  return rows.map((row) => checkedRow(row));
+  return rows.map(({ at: _nowhere, ...row }) => checkedRow(row));
 };
 
 /** A store whose tables never lose a column, as Evolu's, its rows read as their writers had them. */
