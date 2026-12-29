@@ -150,10 +150,6 @@
       "most": 15
     },
     {
-      "file": "packages/dalbo/tests/helpers/git/standIn/gitProcess.ts",
-      "most": 20
-    },
-    {
       "file": "packages/dalbo/tests/helpers/git/standIn/state.ts",
       "most": 17
     },
