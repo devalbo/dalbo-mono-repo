@@ -1,5 +1,5 @@
 import { type FilePath, worktreeNameSchema } from "dalbo-facts";
-import { EVERYWHERE, type WorkingFolder } from "dalbo-version-control";
+import { type AsksTree, readAtOf } from "dalbo-version-control";
 import type { ToolArg } from "#src/adapters/ports.ts";
 import {
   startedCommandSchema,
@@ -28,15 +28,12 @@ export const startedCommandOf = (
     words.map((word) => (word.startsWith(`${root}/`) ? word.slice(root.length + 1) : word)),
   );
 
-/** What's asked of the folder for it. */
-export type AsksTree = Pick<WorkingFolder, "at" | "changed">;
-
 export type TreeSeen = Pick<RunStart, "commit" | "filesUncommitted">;
 
 /** The commit that's checked out, and whether a file isn't in it: one that's new, and isn't ignored, isn't. */
 export const treeSeen = async (folder: AsksTree, root: FilePath): Promise<TreeSeen> => {
-  const [commit, changed] = await Promise.all([folder.at(root), folder.changed(root, EVERYWHERE)]);
-  return { commit, filesUncommitted: changed.length > 0 };
+  const { commit, isChanged } = await readAtOf(folder)(root);
+  return { commit, filesUncommitted: isChanged };
 };
 
 /** Whether the commit or a file moved. Where a file wasn't committed as it began, another change to it isn't seen: such a run is no commit's pass as it is. */

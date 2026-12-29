@@ -1,27 +1,17 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
 import {
-  type AsksGit,
   type JudgedReport,
+  type ReadAt,
   printedAsJson,
   printedInWords,
   type ResultFrom,
   withoutJson,
 } from "#src/checks/checkPrinted.ts";
-import { freeText, shownWords } from "#src/declaredLeaves.ts";
+import { freeText } from "#src/declaredLeaves.ts";
 
 /** A checker's report, printed, and its exit: in words, or with `--json` as its result (slice-023h). Every package's checkers use it, so it's here, in the one package they all have. */
-
-const gitSaid = (root: Checked["root"], question: Parameters<AsksGit>[0]): ReturnType<AsksGit> => {
-  const { status, stdout } = spawnSync("git", question.split(" "), {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: Number.POSITIVE_INFINITY,
-  });
-  return status === 0 ? shownWords(stdout) : null;
-};
 
 const versionSchema = z.object({
   version: freeText("a tool's version, as its package.json has it"),
@@ -43,24 +33,26 @@ export const toolIn = (
   return `${tool} ${versionSchema.parse(JSON.parse(manifest)).version}`;
 };
 
-type Checker = Pick<ResultFrom, "checker" | "measuredBy">;
+interface Checker extends Pick<ResultFrom, "checker" | "measuredBy"> {
+  /** What the files at a root were read at, by the checker's own package (slice-066a). */
+  readonly readAt: (root: Checked["root"]) => Promise<ReadAt>;
+}
 /** One, and the folder it checked. */
 interface Checked extends Checker {
   readonly root: ReturnType<typeof resolve>;
 }
 
 /** A report as it was asked for, and its exit. */
-export const writeReport = (
+export const writeReport = async (
   json: ReturnType<typeof withoutJson>["json"],
   report: JudgedReport,
-  { checker, measuredBy, root }: Checked,
-): void => {
+  { checker, measuredBy, readAt, root }: Checked,
+): Promise<void> => {
   // Whole seconds, as the shape has it.
   const countedAt = new Date().toISOString().replace(/\.\d+Z$/u, "Z");
-  const git: AsksGit = (question) => gitSaid(root, question);
-  const { exit, stdout, stderr } = json
-    ? printedAsJson(report, { checker, measuredBy, countedAt, git })
-    : printedInWords(report);
+  const from = { checker, measuredBy, countedAt, readAt: () => readAt(root) };
+  const printing = json ? printedAsJson(report, from) : Promise.resolve(printedInWords(report));
+  const { exit, stdout, stderr } = await printing;
   process.stdout.write(stdout);
   process.stderr.write(stderr);
   process.exitCode = exit;
@@ -72,5 +64,6 @@ export const printReport = async (
   run: (argv: Readonly<typeof process.argv>) => JudgedReport | Promise<JudgedReport>,
 ): Promise<void> => {
   const { json, rest } = withoutJson(process.argv.slice(2));
-  writeReport(json, await run(rest), { ...checker, root: resolve(rest[0] ?? ".") });
+  const report = await run(rest);
+  await writeReport(json, report, { ...checker, root: resolve(rest[0] ?? ".") });
 };

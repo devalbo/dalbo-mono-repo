@@ -1,6 +1,6 @@
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { commitSchema, filePathSchema } from "dalbo-facts";
-import { VersionControlFailedError } from "dalbo-version-control";
+import { readAtOf, VersionControlFailedError } from "dalbo-version-control";
 import { landingsIn } from "#src/daily/testsKept/atLanding.ts";
 import {
   type ListedCommit,
@@ -13,6 +13,9 @@ import { versions } from "#bin/versions.ts";
 /** What `pnpm tests:kept` asks of version control, which is only read (slice-047f). */
 
 const { folder: working, history } = versions;
+
+/** What its `--json` says it read. */
+export const readAt = readAtOf(working);
 
 /**
  * What isn't committed would be kept under the commit's name, and a landing's record is never written over: so that's refused, a

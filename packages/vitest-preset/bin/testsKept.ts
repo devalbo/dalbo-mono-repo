@@ -11,7 +11,7 @@ import {
   type TestsRecord,
   testsRecordSchema,
 } from "#src/daily/testsKept/testsKept.contract.ts";
-import { landingsSince, refuseUncommitted } from "#bin/kept/commits.ts";
+import { landingsSince, readAt, refuseUncommitted } from "#bin/kept/commits.ts";
 import { listedNow } from "#bin/kept/listed.ts";
 
 /**
@@ -56,12 +56,13 @@ try {
   const landings = join(folder, "landings", `${now.commit}.json`);
   if (!existsSync(landings)) written(landings, landing);
   written(record, now);
-  writeReport(
+  await writeReport(
     json,
     { exit: 0, lines, counts: testsKeptCounts(landing) },
     {
       checker: "tests-kept",
       measuredBy: [toolIn(new URL("../../../", import.meta.url), "vitest")],
+      readAt,
       root: ROOT,
     },
   );

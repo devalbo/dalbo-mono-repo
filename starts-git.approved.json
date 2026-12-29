@@ -9,14 +9,6 @@
   ],
   "rows": [
     {
-      "file": "packages/brands/bin/printReport.ts",
-      "most": 2
-    },
-    {
-      "file": "packages/brands/src/checks/checkPrinted.ts",
-      "most": 1
-    },
-    {
       "file": "packages/codemods/bin/codemod.ts",
       "most": 1
     },

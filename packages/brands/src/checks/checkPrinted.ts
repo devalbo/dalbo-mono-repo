@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { CheckExit } from "./checkExit.ts";
-import { type CheckCount, checkResultSchema, countedCommitSchema } from "./checkResult.contract.ts";
+import { type CheckCount, type CheckResult, checkResultSchema } from "./checkResult.contract.ts";
 import { type ShownWords, shownWords } from "#src/declaredLeaves.ts";
 
 /** What a checker's program prints, in words or, with `--json`, as one `CheckResult` (slice-023h): worked out here, and written by its `bin/`. */
@@ -12,14 +12,19 @@ export interface JudgedReport {
   readonly counts: readonly CheckCount[];
 }
 
-/** git asked in the folder that was checked: what it printed, or null where it couldn't. */
-export type AsksGit = (question: "rev-parse HEAD" | "status --porcelain") => ShownWords | null;
-
 type ResultAsWritten = Readonly<z.input<typeof checkResultSchema>>;
+/** What the files were read at: the commit, and whether any file there isn't as committed. */
+export interface ReadAt {
+  readonly commit: ResultAsWritten["commit"];
+  readonly isChanged: boolean;
+}
+/** Asked of version control by the checker's own package, which can lean on it as this one can't (slice-066a). It's asked only for a result, and rejects where that can't be told. */
+export type SaysReadAt = () => Promise<ReadAt>;
+
 /** What a result says beside what was found. */
 export interface ResultFrom extends Readonly<Pick<ResultAsWritten, "checker" | "countedAt">> {
   readonly measuredBy: readonly ResultAsWritten["measuredBy"][number][];
-  readonly git: AsksGit;
+  readonly readAt: SaysReadAt;
 }
 
 export interface Printed {
@@ -49,25 +54,32 @@ export const printedInWords = ({ exit, lines }: JudgedReport): Printed => ({
   stderr: NOTHING,
 });
 
-/** The object alone on stdout and the words on stderr; nothing on stdout where it couldn't look, or git can't say at which commit. */
-export const printedAsJson = (report: JudgedReport, from: ResultFrom): Printed => {
-  const stderr = linesSaid(report.lines);
-  if (report.exit === 2) return { exit: 2, stdout: NOTHING, stderr };
-  const commit = countedCommitSchema.safeParse(from.git("rev-parse HEAD")?.trim());
-  const changed = from.git("status --porcelain");
-  if (!commit.success || changed === null) {
-    const why = `✗ git couldn't say which commit ${from.checker} read, so there's no result`;
-    return { exit: 2, stdout: NOTHING, stderr: linesSaid([...report.lines, shownWords(why)]) };
-  }
-  const result = checkResultSchema.parse({
+const resultOf = (
+  report: JudgedReport,
+  from: ResultFrom,
+  { commit, isChanged }: ReadAt,
+): CheckResult =>
+  checkResultSchema.parse({
     format: 1,
     checker: from.checker,
     countedAt: from.countedAt,
-    commit: commit.data,
-    readFrom: { kind: changed.trim() === "" ? "commit" : "uncommitted" },
+    commit,
+    readFrom: { kind: isChanged ? "uncommitted" : "commit" },
     measuredBy: from.measuredBy,
     passed: report.exit === 0,
     counts: report.counts,
   });
-  return { exit: report.exit, stdout: linesSaid([shownWords(JSON.stringify(result))]), stderr };
+
+/** The object alone on stdout and the words on stderr; nothing on stdout where it couldn't look, or it can't be told at which commit. */
+export const printedAsJson = async (report: JudgedReport, from: ResultFrom): Promise<Printed> => {
+  const stderr = linesSaid(report.lines);
+  if (report.exit === 2) return { exit: 2, stdout: NOTHING, stderr };
+  try {
+    const { commit, isChanged } = await from.readAt();
+    const result = resultOf(report, from, { commit, isChanged });
+    return { exit: report.exit, stdout: linesSaid([shownWords(JSON.stringify(result))]), stderr };
+  } catch (error) {
+    const why = `✗ it can't be told which commit ${from.checker} read, so there's no result: ${String(error)}`;
+    return { exit: 2, stdout: NOTHING, stderr: linesSaid([...report.lines, shownWords(why)]) };
+  }
 };

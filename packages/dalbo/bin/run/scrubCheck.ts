@@ -15,6 +15,7 @@ import { writeReport } from "dalbo-brands/print-report";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
+import { readAtOf } from "dalbo-version-control";
 import { gitAsked } from "#src/adapters/git/git.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { tellsItsTimes } from "#src/adapters/timings/ownTimes.ts";
@@ -29,9 +30,10 @@ import { rowsAt } from "#src/secrets/scan/row.ts";
 
 tellsItsTimes(process.env);
 
+const { workingFolder } = gitAsked(timingOn(() => performance.now()).processes(nodeProcesses));
+
 /** The repo's files, from its root, where this is run. */
 const listed = async (): Promise<readonly FilePath[] | null> => {
-  const { workingFolder } = gitAsked(timingOn(() => performance.now()).processes(nodeProcesses));
   try {
     const files = await workingFolder.files(filePathSchema.parse(process.cwd()));
     return files;
@@ -146,7 +148,12 @@ if (asked.is === "files") {
 } else if (asked.is === "repo") {
   const report = await repoScan({ listed, read }, asked.list);
   if (json)
-    writeReport(json, report, { checker: "secrets-scan", measuredBy: [], root: process.cwd() });
+    await writeReport(json, report, {
+      checker: "secrets-scan",
+      measuredBy: [],
+      readAt: readAtOf(workingFolder),
+      root: process.cwd(),
+    });
   else answer(report.lines, report.exit);
 } else {
   // The rows alone on stdout, to paste or pipe; every other word on stderr (A2, 4).

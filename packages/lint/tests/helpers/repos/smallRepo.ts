@@ -51,7 +51,7 @@ else if (args[0] === "ls-files") process.stdout.write(files().map((path) => path
 else if (args[0] === "merge-base") process.stdout.write("${"b".repeat(40)}\\n");
 else if (args.at(-1).startsWith("MERGE_HEAD")) process.exit(1);
 else if (args[0] === "cat-file") process.stdout.write(readFileSync(0, "utf8").split("\\0").filter(Boolean).map((asked) => textThen(asked)).join(""));
-else if (args[0] === "status") process.stdout.write(how === "changed" ? " M packages/one/src/one.ts\\n" : "");
+else if (args.includes("status")) process.stdout.write(how === "changed" ? " M packages/one/src/one.ts\\0" : "");
 else if (args.includes("log")) process.stdout.write("${HEAD}\\na subject\\n\\nand a body\\0");
 else if (said[args.join(" ")] !== undefined) process.stdout.write(said[args.join(" ")]);
 else { process.stderr.write("the stand-in git wasn't told of: " + args.join(" ")); process.exit(128); }

@@ -1070,12 +1070,6 @@
     },
     {
       "rule": "flow/await-stands-alone",
-      "package": "packages/brands",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
       "most": 204
@@ -2146,7 +2140,7 @@
       "rule": "vitest/require-hook",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 24
+      "most": 23
     },
     {
       "rule": "vitest/require-hook",

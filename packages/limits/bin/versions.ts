@@ -1,4 +1,4 @@
-import type { ReadsVersions } from "dalbo-version-control";
+import { type ReadsVersions, readAtOf } from "dalbo-version-control";
 import {
   gitChangedSince,
   gitHistory,
@@ -15,3 +15,5 @@ export const versions: ReadsVersions = {
   history: gitHistory(runner),
   changedSince: gitChangedSince(runner),
 };
+/** What a checker's `--json` says it read, asked for by `printReport`. */
+export const readAt = readAtOf(versions.folder);

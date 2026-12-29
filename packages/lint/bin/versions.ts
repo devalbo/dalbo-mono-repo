@@ -1,4 +1,4 @@
-import type { Conflicts, Depths, ReadsVersions } from "dalbo-version-control";
+import { type Conflicts, type Depths, type ReadsVersions, readAtOf } from "dalbo-version-control";
 import {
   everHeld,
   gitChangedSince,
@@ -20,3 +20,5 @@ export const versions: ReadsVersions = {
 export const depths: Pick<Depths, "everHeld"> = { everHeld: everHeld(runner) };
 /** A merge that's stopped, for `pnpm imports:by-name`: the one of these that writes. */
 export const conflicts: Conflicts = gitConflicts(runner);
+/** What a checker's `--json` says it read, asked for by `printReport`. */
+export const readAt = readAtOf(versions.folder);

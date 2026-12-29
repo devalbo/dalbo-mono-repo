@@ -1,7 +1,7 @@
 import { withoutJson } from "dalbo-brands";
 import { printReport } from "dalbo-brands/print-report";
 import { commitMessagesRun } from "#src/commitMessages/command.ts";
-import { versions } from "./versions.ts";
+import { readAt, versions } from "./versions.ts";
 
 /** commit-messages, `node packages/limits/bin/commitMessages.ts [<root>] [--json]` (src/commitMessages/). */
 
@@ -13,5 +13,5 @@ if (run.kind === "unable") {
   process.stderr.write(`${run.why}\n`);
   process.exitCode = 2;
 } else {
-  await printReport({ checker: "commit-messages", measuredBy: [] }, () => run.report);
+  await printReport({ checker: "commit-messages", measuredBy: [], readAt }, () => run.report);
 }

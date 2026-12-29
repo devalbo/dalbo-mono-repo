@@ -25,14 +25,17 @@ const KEPT = join(REPO, "packages/vitest-preset/bin/testsKept.ts");
 const GIT = `#!/usr/bin/env node
 const { appendFileSync, existsSync, readFileSync } = require("node:fs");
 const at = (name) => __dirname + "/" + name;
-const args = process.argv.slice(2);
+const args = process.argv.slice(2).filter((word) => word !== "--no-replace-objects");
 appendFileSync(at("asked.txt"), args.join(" ") + "\\n");
-const answer = args[0] === "rev-parse" ? "head.txt" : args[0] === "status" ? "status.txt" : args.includes("log") ? "log.txt" : "none.txt";
+const answer = args[0] === "rev-parse" ? "head.txt" : args.includes("status") ? "status.txt" : args.includes("log") ? "log.txt" : "none.txt";
 if (!existsSync(at(answer))) { process.stderr.write("fatal: not a git repository\\n"); process.exit(128); }
 process.stdout.write(readFileSync(at(answer), "utf8"));
 `;
 
 type Text = z.input<typeof fileTextSchema>;
+/** One landing as git's log prints it when it's asked for each by its files: the commit, what it said, and a file it changed. */
+export const landingLogged = (commit: Text, said: Text, file: Text): Text =>
+  `\0/${commit} \0 ${said}\n\0\n${file}\0`;
 export interface KeptRepo {
   readonly root: FilePath;
   /** Where the records are kept, outside the repo. */
