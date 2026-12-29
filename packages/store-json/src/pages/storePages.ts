@@ -11,7 +11,8 @@ import { SHARED_LOCK, type SharedRenderPorts } from "#src/pages/sharing.ts";
 /** What a store does with its pages: every one rendered, staged from, or what's been left (slices 033b and 033c). */
 
 /** What it does them through. */
-export interface StorePagesPorts extends RenderPorts, Pick<SharedRenderPorts, "stillCurrent"> {
+export interface StorePagesPorts
+  extends RenderPorts, Pick<SharedRenderPorts, "stillCurrent">, Pick<PagesAfterPorts, "leftWords"> {
   readonly timing: LockTiming;
 }
 

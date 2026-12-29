@@ -1,21 +1,13 @@
-import { shownWords } from "dalbo-brands";
-import { agentSchema, fileTextSchema, type OldRow } from "dalbo-facts";
+import { agentSchema, fileTextSchema } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { JSON_ROOT, type MemoryFileOps, memoryFileOps } from "#shared-test/index.ts";
-import { LineUnreadableError } from "dalbo-store-interface";
-import {
-  jsonFilesAt,
-  type JsonPath,
-  lineOf,
-  logOf,
-  type OldRowsRewriter,
-  placedSchema,
-  rewriteJson,
-} from "dalbo-store-json";
+import { goneRowSchema, LineUnreadableError } from "dalbo-store-interface";
+import { type Becoming, migratedBy } from "#tests/helpers/migrated.ts";
+import { jsonFilesAt, type JsonPath, lineOf, logOf, placedSchema } from "dalbo-store-json";
 
 /**
- * Old rows rewritten through the store's journal, by a rewriter made up here that changes one row (slice-031b): what
+ * Old rows rewritten through the store's journal, by what's made up here, which changes one row (slice-031b): what
  * dalbo's own makes of an older dalbo's rows is tested in `dalbo`, with this store.
  */
 
@@ -24,7 +16,7 @@ const VK7 = agentSchema.parse("cl-vk7");
 
 const slice = (
   sliceId: "slice-001" | "slice-002" | "slice-003",
-  sliceName: "old" | "kept" | "other" | "new" | "wrong",
+  sliceName: "old" | "kept" | "other" | "new",
 ) => {
   const fact = sliceAddedFact({ sliceId, sliceName });
   return { fact, id: idOf(fact, VK7), author: VK7 };
@@ -48,13 +40,9 @@ const holding = (...rows: readonly (typeof OLD)[]) => {
   return files;
 };
 
-const isOld = (row: OldRow): boolean => row.fields["sliceName"] === "old";
-const BY: OldRowsRewriter = {
-  whyNot: (row) => (row.fields["sliceName"] === "wrong" ? shownWords("its name is wrong") : null),
-  rewrite: (rows) => {
-    const gone = rows.filter((row) => isOld(row)).map(({ id }) => id);
-    return Promise.resolve({ gone, written: gone.length === 0 ? [] : NEW, ids: new Map() });
-  },
+const becoming: Becoming = (rows) => {
+  const gone = rows.filter(({ fields }) => fields["sliceName"] === "old");
+  return { gone: gone.map(({ type, id }) => goneRowSchema.parse({ type, id })), rows: NEW };
 };
 
 const REWRITTEN = holding(KEPT, OTHER, ...NEW);
@@ -65,7 +53,8 @@ describe("a store's old rows rewritten", () => {
     const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
 
     // Act, Assert
-    expect((await rewriteJson(memory.ops, FILES, BY)).gone).toEqual([OLD.id]);
+    const gone = [{ type: "sliceAdded", id: OLD.id }];
+    await expect(migratedBy(memory, becoming)).resolves.toStrictEqual(gone);
     expect(memory.files).toEqual(REWRITTEN);
   });
 
@@ -74,7 +63,7 @@ describe("a store's old rows rewritten", () => {
     const memory = memoryFileOps(holding(KEPT));
 
     // Act, Assert
-    expect((await rewriteJson(memory.ops, FILES, BY)).gone).toEqual([]);
+    await expect(migratedBy(memory, becoming)).resolves.toStrictEqual([]);
     expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toEqual([]);
   });
 
@@ -83,7 +72,7 @@ describe("a store's old rows rewritten", () => {
     const memory = memoryFileOps(holding(OLD, KEPT, OTHER, ...NEW));
 
     // Act
-    await rewriteJson(memory.ops, FILES, BY);
+    await migratedBy(memory, becoming);
 
     // Assert
     expect(memory.files).toEqual(REWRITTEN);
@@ -92,15 +81,15 @@ describe("a store's old rows rewritten", () => {
   it("is finished by the next, wherever it was stopped", async () => {
     // Arrange
     const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
-    await rewriteJson(whole.ops, FILES, BY);
+    await migratedBy(whole, becoming);
 
     // Act, Assert
     for (const count of whole.done.keys()) {
       const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
       stopped.stopAfter(count);
-      await expect(rewriteJson(stopped.ops, FILES, BY)).rejects.toThrow("stopped after");
+      await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
       const next = memoryFileOps(stopped.files);
-      await rewriteJson(next.ops, FILES, BY);
+      await migratedBy(next, becoming);
       expect(next.files).toEqual(REWRITTEN);
     }
   });
@@ -110,7 +99,6 @@ describe("a store with a line that can't be rewritten", () => {
   it.each([
     ["a line that isn't JSON", "{torn\n", "JSON"],
     ["a row with no id", `${JSON.stringify({ type: "sliceAdded" })}\n`, "not a stored fact"],
-    ["a row the rewriter can't read", lineFor(slice("slice-001", "wrong")), "its name is wrong"],
   ])("is refused for %s, its line named and nothing written", async (_what, line, why) => {
     // Arrange
     const files = holding(OLD);
@@ -118,7 +106,7 @@ describe("a store with a line that can't be rewritten", () => {
     const memory = memoryFileOps(new Map(files));
 
     // Act
-    const refused = rewriteJson(memory.ops, FILES, BY);
+    const refused = migratedBy(memory, becoming);
 
     // Assert
     await expect(refused).rejects.toBeInstanceOf(LineUnreadableError);

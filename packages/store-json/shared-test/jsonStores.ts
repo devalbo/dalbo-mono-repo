@@ -1,5 +1,5 @@
-import type { PageFlags, PagesOfRows, StillCurrent } from "dalbo-store-interface";
-import type { Message } from "@optique/core/message";
+import type { KeepsPages, PageFlags, PagesOfRows, StillCurrent } from "dalbo-store-interface";
+import { message, type Message } from "@optique/core/message";
 import {
   type AlarmClock,
   FACTS,
@@ -13,6 +13,8 @@ import {
   TEN_SECONDS,
 } from "dalbo-facts";
 import type { FileOps } from "#src/fileOps.ts";
+import { jsonFileIs } from "#src/keeping/fileIs.ts";
+import type { LeftWords } from "#src/pages/pagesAfter.ts";
 import type { PagesHold, RenderPorts } from "#src/pages/pagesWritten.ts";
 import { type JsonPlace, type JsonStore, openJsonStore } from "#src/jsonStore.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
@@ -46,6 +48,9 @@ export interface OpenOptions {
 
 type Refused = Parameters<NonNullable<Parameters<typeof memoryFileOps>[1]>["has"]>[0];
 
+/** A store opened on it, what each of its files is said too, as its keeping opens it. */
+export interface OpenedJson extends JsonStore<DalboFacts>, Pick<KeepsPages, "fileIs"> {}
+
 /** Storage shared by every store opened on it, as one machine's disk and lock are. */
 export interface JsonStorage {
   readonly files: MemoryFileOps["files"];
@@ -59,14 +64,19 @@ export interface JsonStorage {
   /** The last file operations a store was opened on: stop them, or read what they did. */
   readonly last: () => MemoryFileOps;
   /** A store opened as `author`: its operations stopping as `stopAfter` says, and writing under `held`. */
-  readonly open: (author: Agent, options?: OpenOptions) => Promise<JsonStore<DalboFacts>>;
+  readonly open: (author: Agent, options?: OpenOptions) => Promise<OpenedJson>;
 }
 
 /** What the store is given of its pages: which there are, and the flags over its file operations. */
 export interface PagesGiven {
   readonly pages: PagesOfRows;
+  /** What's said where a write's pages couldn't be written. */
+  readonly leftWords: LeftWords;
   readonly flags: (ops: FileOps, at: JsonPlace, say: (words: Message) => void) => PageFlags;
 }
+
+/** Made-up words for pages left, for a store whose own aren't what's tested. */
+export const madeUpLeft: LeftWords = (why) => message`made up: its pages are left (${why})`;
 
 /** The pages' lock as whoever writes pages is given it, for a test that writes them itself. */
 export const HOLDING_PAGES: PagesHold = { of: STORE_FILES.pagesLock };
@@ -91,7 +101,7 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
     refusing,
     said,
     last: () => last,
-    open: (
+    open: async (
       author,
       {
         lists,
@@ -113,9 +123,11 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
         said: say,
         featureFlags: given.flags(last.ops, at, say),
         pages: given.pages,
+        leftWords: given.leftWords,
         stillCurrent,
       };
-      return openJsonStore(FACTS, at, ports, author, held, lists);
+      const store = await openJsonStore(FACTS, at, ports, author, held, lists);
+      return { ...store, fileIs: jsonFileIs };
     },
   };
 };

@@ -7,6 +7,7 @@ import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { factsOver } from "#src/adapters/facts.ts";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
+import { logsRewritten } from "#src/facts/migrating/logsUp.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
@@ -78,23 +79,33 @@ describe("factsOver, the JSON store, where the config names none (slice-003a3, c
 describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, A)", () => {
   it("rewrites its logs' old rows for facts migrate, refusing a line not a row (slice-012c, A, R8)", async () => {
     // Arrange
-    const root = jsonRootSchema.parse(join(freshFolder(), "records"));
-    const facts = realFacts();
+    const folder = freshFolder();
+    const root = jsonRootSchema.parse(join(folder, "records"));
     const by = {
       runner: agentSchema.parse("cl-vk7"),
       migration: migrationNameSchema.parse("20261220162356_facts"),
       labelsBlob: await defaultLabelsBlob(),
     };
 
-    // Act, Assert
-    expect((await facts.rewriteJson(root, by)).gone).toEqual([]);
+    const rewritten = () => {
+      const facts = realFacts();
+      return facts.holdingLock(folder, (hold) =>
+        logsRewritten(facts.jsonIn(folder, root, hold), root, by),
+      );
+    };
+
+    // Act
+    const none = await rewritten();
+
+    // Assert
+    expect(none).toMatchObject({ gone: [] });
 
     // Arrange
     await mkdir(join(root, "store", "agents"), { recursive: true });
     await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"slikAnswers"}\n');
 
     // Act, Assert
-    await expect(facts.rewriteJson(root, by)).rejects.toMatchObject({
+    await expect(rewritten()).rejects.toMatchObject({
       log: "store/agents/agents.log.jsonl",
       line: 1,
     });

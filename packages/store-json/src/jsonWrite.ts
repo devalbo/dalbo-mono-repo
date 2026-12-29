@@ -4,7 +4,7 @@ import { StoreUndoFailedError } from "dalbo-store-interface";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
 import { journalOf, replayOf } from "./journal.ts";
-import type { StoreRead } from "./jsonRead.ts";
+import { readLogs, type StoreRead } from "./jsonRead.ts";
 import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.ts";
 
 /**
@@ -132,4 +132,12 @@ export const replayJournal = async (
   }
   await ops.remove(files.journal);
   await ops.sync(files.journal);
+};
+
+/** A write that was stopped partway, finished: its journal, where one's left, replayed. Its logs are read unchecked, since a rewrite's may hold rows of an older kind (slice-012c, R8). */
+export const journalFinished = async (ops: FileOps, files: JsonFiles): Promise<void> => {
+  const journal = await ops.read(files.journal);
+  if (journal === null) return;
+  const logs = await readLogs(ops, files);
+  await replayJournal(ops, files, journal, logs);
 };

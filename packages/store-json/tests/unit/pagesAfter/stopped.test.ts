@@ -96,9 +96,7 @@ describe("a lock that stops all of a write's pages, once its facts are kept", ()
 
       // Assert
       expect(first).toStrictEqual({ written: 1, said: 1, left: 1 });
-      expect(JSON.stringify(storage.said)).toMatch(
-        /kept; its pages weren't written.*Don't run it again/u,
-      );
+      expect(JSON.stringify(storage.said)).toMatch(/its pages are left/u);
       await expect(undoneIn(storage)).resolves.toStrictEqual(NOTHING_UNDONE);
     },
   );

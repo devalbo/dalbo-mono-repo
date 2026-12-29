@@ -16,12 +16,11 @@ import {
   measureValueSchema,
   type StoreType,
   type JsonRoot,
-  filePathSchema,
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import type { Ask, Facts } from "#src/adapters/ports.ts";
-import { type Migration, LineUnreadableError } from "dalbo-store-interface";
+import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { Backup } from "#src/facts/layout/backup.ts";
@@ -64,7 +63,7 @@ export interface FakeLayoutOptions {
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
   /** The JSON store's logs not read, or a row in them no dalbo had (slice-012c, A). */
   readonly rewriteJsonFails?: "read" | "row";
-  /** A store's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
+  /** SQLite's or Evolu's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
   readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly BackedUpAt[];
@@ -86,6 +85,8 @@ export interface FakeLayoutOptions {
 
 /** The ports of `Facts` the fake folder answers. */
 export type LayoutPorts = keyof FolderPorts;
+/** The fake folder's own: the JSON store's keeping is over its files, which the context has (`jsonPortsIn`). */
+export type FolderAlone = Pick<Facts, Exclude<LayoutPorts, "jsonIn">>;
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout extends Seeing {
@@ -166,33 +167,11 @@ const fakeWriteConfig =
     return Promise.resolve();
   };
 
-/** The JSON store's rewrite (slice-012c, R8): refused as asked, or the ids given, said as done. */
-const fakeRewrite =
-  (options: FakeLayoutOptions, layout: FakeLayout): Facts["rewriteJson"] =>
-  (root, by) => {
-    if (options.rewriteJsonFails === "read") return Promise.reject(new Error("permission denied"));
-    if (options.rewriteJsonFails === "row") {
-      const why = "slikAsked isn't a kind";
-      return Promise.reject(
-        new LineUnreadableError(
-          filePathSchema.parse(root),
-          { log: shownWords("store/days/d.log.jsonl"), line: 3 },
-          shownWords(why),
-        ),
-      );
-    }
-    layout.migrated.push(
-      shownWords(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`),
-    );
-    const ids = options.rewritten ?? new Map<FactId, FactId>();
-    return Promise.resolve({ gone: [...ids.keys()], written: [], ids });
-  };
-
 /** `facts migrate`'s ports: a backup made, the store brought up, the backups listed. */
 const fakeMigrate = (
   options: FakeLayoutOptions,
   layout: FakeLayout,
-): Pick<Facts, "backUp" | "backups" | "stoppedBackup" | "bringUp" | "rewriteJson"> => {
+): Pick<Facts, "backUp" | "backups" | "stoppedBackup" | "bringUp"> => {
   const times = [...(options.backupsThere ?? [])];
   return {
     backUp: (_folder, of) => {
@@ -218,7 +197,6 @@ const fakeMigrate = (
       const ids = options.rewritten ?? new Map<FactId, FactId>();
       return Promise.resolve({ authors: store === "evolu" ? authors : [], ids });
     },
-    rewriteJson: fakeRewrite(options, layout),
   };
 };
 
@@ -258,7 +236,7 @@ export const fakeLayout = (
   // the JSON store's lock, when it's given: one lock a folder, so a write that forgets its hold is refused
   lock: LockPort = memoryLock().port,
 ): {
-  readonly facts: Pick<Facts, LayoutPorts>;
+  readonly facts: FolderAlone;
   readonly ask: Ask;
   readonly layout: FakeLayout;
 } => {

@@ -3,7 +3,7 @@ import type { Context } from "#src/adapters/ports.ts";
 import type { JsonChoice } from "#src/adapters/folderPorts.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { whyOf } from "dalbo-facts";
-import { leftWords } from "dalbo-store-json";
+import { leftWords } from "#src/pages/templates/leftWords.ts";
 
 /** What a command does of its pages once its facts are kept: nothing refuses it then, so what stops it is said, and the pages are the next write's. */
 export const orLeft = async <R>(ctx: Context, pages: () => Promise<R>): Promise<R | null> => {

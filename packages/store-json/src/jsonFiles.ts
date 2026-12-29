@@ -15,6 +15,9 @@ import { type LogPath, logPathSchema } from "./logs.ts";
  * stale pages' names; the pages beside `store/`.
  */
 
+/** What a log's name ends in. */
+export const LOG_ENDING = ".log.jsonl";
+
 export interface JsonFiles {
   readonly root: JsonRoot;
   /** `<root>/store`, the logs' folder. */
@@ -43,7 +46,7 @@ export const jsonFilesAt = (root: JsonRoot): JsonFiles => {
     pagesStale: jsonPathSchema.parse(`${store}/${JSON_STORE_FILES.pagesStale}`),
     at: (log) => jsonPathSchema.parse(`${store}/${log}`),
     logOf: (path) => logPathSchema.parse(path.slice(store.length + 1)),
-    isLog: (path) => path.endsWith(".log.jsonl"),
+    isLog: (path) => path.endsWith(LOG_ENDING),
     fromRoot: (log) => shownWords(`${JSON_STORE_FILES.store}/${log}`),
     empty: fileTextSchema.parse(""),
   };

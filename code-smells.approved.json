@@ -47,7 +47,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "let",
-      "most": 39
+      "most": 38
     },
     {
       "package": "packages/dalbo",
@@ -267,7 +267,7 @@
       "package": "packages/store-json",
       "part": "src",
       "smell": "unknown",
-      "most": 11
+      "most": 10
     },
     {
       "package": "packages/store-json",

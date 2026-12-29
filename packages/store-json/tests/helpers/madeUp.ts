@@ -11,6 +11,7 @@ import {
 import {
   type JsonStorage,
   jsonStorageOf,
+  madeUpLeft,
   type PagesGiven,
   pagePortsOf,
 } from "#shared-test/jsonStores.ts";
@@ -120,6 +121,7 @@ const pagesMade = (rows: readonly PageRow[]): readonly PageMade[] => MADE_UP.of(
 /** The made-up pages, and `messagePages` as said. */
 const madeUpWith = (messagePages: boolean): PagesGiven => ({
   pages: MADE_UP,
+  leftWords: madeUpLeft,
   flags: () => () => Promise.resolve({ messagePages }),
 });
 /** Them all, as dalbo has them unless told. */

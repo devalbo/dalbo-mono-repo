@@ -1,4 +1,4 @@
-import type { Agent, FactId, JSONL_FS, StoreFolder } from "dalbo-facts";
+import type { Agent, FactId, JSONL_FS, LockHold, StoreFolder } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { Backup, BackupPath, Backups } from "#src/facts/layout/backup.ts";
 import type { Migration, MigrationName } from "dalbo-store-interface";
@@ -53,6 +53,8 @@ export interface Under {
   readonly seen: StoreSeen;
   readonly set: StoreConfig;
   readonly entry: StoreConfig["stores"][number];
+  /** The folder's lock, had for all of it. */
+  readonly hold: LockHold;
 }
 
 /** The config with `entry` alone at `version`: SQLite's, put to an old file's own before anything else (slice-062, Design 5). */

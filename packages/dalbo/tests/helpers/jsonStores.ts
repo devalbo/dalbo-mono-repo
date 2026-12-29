@@ -1,14 +1,16 @@
-import { type FileOps, jsonPathSchema, type JsonStore } from "dalbo-store-json";
-import { type DalboFacts, type StoreFolder, whyOf, type JsonRoot } from "dalbo-facts";
+import { type FileOps, jsonPathSchema } from "dalbo-store-json";
+import { type StoreFolder, whyOf, type JsonRoot } from "dalbo-facts";
 import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import {
   jsonStorageOf,
   type JsonStorage,
   memoryFileOps,
+  type OpenedJson,
   type PagesGiven,
   pagePortsOf,
 } from "dalbo-store-json/shared-test";
 import { PAGES } from "#src/pages/pagesMade.ts";
+import { leftWords } from "#src/pages/templates/leftWords.ts";
 import { configFileFoundSchema } from "#src/workspace/config.contract.ts";
 import type { ConfigAt, ConfigFiles } from "#src/workspace/configPorts.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
@@ -43,6 +45,7 @@ export const configIn = ({ files, said }: JsonStorage): ConfigAt =>
 
 export const DALBOS: PagesGiven = {
   pages: PAGES,
+  leftWords,
   flags:
     (ops, { root, lockFolder }, say) =>
     () =>
@@ -62,7 +65,7 @@ export const jsonOpened = (
   json: JsonStorage,
   judged: JsonAt,
   { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
-): Promise<JsonStore<DalboFacts>> => {
+): Promise<OpenedJson> => {
   const root = judged.jsonRoot;
   return root === null
     ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))

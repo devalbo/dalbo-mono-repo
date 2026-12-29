@@ -44,15 +44,15 @@ export interface ReadForPages {
   readonly left: LeftThere;
 }
 
+/** What's said where a write's pages couldn't be written, by why: dalbo's, who says it too. */
+export type LeftWords = (why: ReturnType<typeof whyOf>) => Message;
+
 export interface PagesAfterPorts extends RenderPorts {
+  readonly leftWords: LeftWords;
   readonly holdingPages: HoldingPages;
   /** The store's lock taken, the store still this dalbo's, a stopped write's journal replayed, then the reading. */
   readonly readForPages: (pages: PagesHold) => Promise<ReadForPages>;
 }
-
-/** The facts are kept, and nothing refuses the command: whoever read a refusal would send the message again. */
-export const leftWords = (why: ReturnType<typeof whyOf>): Message =>
-  message`dalbo: kept; its pages weren't written, and the next write that has a page does them. Don't run it again (${why})`;
 
 /** Said before every page is rendered, since whoever writes next pays for it. */
 export const EVERY_WORDS = message`dalbo: the store's rows were brought up to date, so every page is rendered again: this write takes longer than most`;
@@ -90,7 +90,7 @@ export const writesPages = async (
       return "written";
     });
   } catch (error) {
-    ports.said(leftWords(whyOf(error)));
+    ports.said(ports.leftWords(whyOf(error)));
     return "left-for-the-next";
   }
 };

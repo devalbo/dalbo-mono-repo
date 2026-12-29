@@ -21,6 +21,7 @@ import {
   jsonRootSchema,
 } from "dalbo-facts";
 import { openJsonStore } from "dalbo-store-json";
+import { leftWords } from "#src/pages/templates/leftWords.ts";
 import { loggedIn, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";
 
@@ -88,6 +89,7 @@ const openedIn = (folder: FilePath, say: (words: Message) => void, author: Agent
       said: say,
       featureFlags: () => Promise.resolve({ messagePages: true }),
       pages: PAGES,
+      leftWords,
       stillCurrent: JUST_BUILT,
     },
     author,

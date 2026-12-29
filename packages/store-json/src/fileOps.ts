@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { FileText } from "dalbo-facts";
+import type { LogRead } from "./logs.ts";
 
 /**
  * The JSON store's durability contract (slice-003a3, Design 11): the file operations it makes, in
@@ -14,6 +15,9 @@ import type { FileText } from "dalbo-facts";
 export const jsonPathSchema = defaultBranded("JsonPath", z.string().min(1)).schema();
 export type JsonPath = Inferred<typeof jsonPathSchema>;
 
+/** What a file's name ends in till it's whole, and renamed over the one it's for: left behind by a `writeWhole` that was killed. */
+export const HALF_WRITTEN = ".writing";
+
 /** The file operations; each resolves once done, and none waits on another. */
 export interface FileOps {
   /** A file's text; null when there's no file. */
@@ -26,7 +30,7 @@ export interface FileOps {
    */
   readonly writeWhole: (path: JsonPath, text: FileText) => Promise<void>;
   /** `path` cut back to its first `length` bytes. */
-  readonly cutTo: (path: JsonPath, length: number) => Promise<void>;
+  readonly cutTo: (path: JsonPath, length: LogRead["length"]) => Promise<void>;
   /** The file at `path` removed; nothing when it isn't there. */
   readonly remove: (path: JsonPath) => Promise<void>;
   /** Every file under `folder`, however deep; none when it isn't there. */

@@ -5,8 +5,8 @@ import { JSONL_FS } from "dalbo-facts";
 import { storesIn } from "#src/facts/layout/version.ts";
 import { type GivenHash, REBUILDS } from "#src/facts/migrating/steps.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
-import { type Place, placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
-import { configIn, entryFor, type JudgedWhere, notSetUp } from "./judged.ts";
+import { placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
+import { configIn, entryFor, notSetUp } from "./judged.ts";
 import { listRefused } from "#src/commands/store/refusing/listRefused.ts";
 import { oneAtATime, partway } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import { isOneStore, rebuild } from "./rebuilding.ts";
@@ -66,9 +66,7 @@ const secondRun = async (under: Under, hash: GivenHash): Promise<CommandResult<M
  * the first run, the second, or the in-place way (Design 2, 1; slice-003a2a, implementation 5).
  */
 const underLock = async (
-  ctx: Context,
-  place: Place,
-  where: JudgedWhere,
+  { ctx, place, where, hold }: Pick<Under, "ctx" | "place" | "where" | "hold">,
   hash: GivenHash | null,
 ): Promise<CommandResult<MigrateSaid>> => {
   const seen = await ctx.facts.look(where.folder);
@@ -83,7 +81,7 @@ const underLock = async (
   if (steps !== null && moving !== null && (hash === null || moving.store !== entry.data.type)) {
     return partway(where.folder, moving, steps, where.asMe);
   }
-  const under = { ctx, place, where, seen, set, entry: entry.data };
+  const under = { ctx, place, where, hold, seen, set, entry: entry.data };
   return hash === null ? firstRun(under) : secondRun(under, hash);
 };
 
@@ -101,9 +99,9 @@ export const migrate = async (
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
-  const done = await ctx.facts.holdingLock(where.folder, () =>
+  const done = await ctx.facts.holdingLock(where.folder, (hold) =>
     listRefused(ctx, where, () =>
-      slowRefused(where.now, () => underLock(ctx, place.data, where, hash)),
+      slowRefused(where.now, () => underLock({ ctx, place: place.data, where, hold }, hash)),
     ),
   );
   if (done.success && done.data.done.is === "read" && done.data.done.ids.size > 0)

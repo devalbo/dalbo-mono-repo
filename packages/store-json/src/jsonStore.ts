@@ -25,11 +25,11 @@ import {
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
 import { looksIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
-import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
-import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
+import { type ReadAll, readingAll } from "./jsonRead.ts";
+import { appendRows, journalFinished, type Undo } from "./jsonWrite.ts";
 import { leave, type LeftFile } from "#src/pages/leftToPage.ts";
 import { bothLocks, thenPages } from "#src/pages/letGo.ts";
-import { type ReadForPages, writesPages } from "#src/pages/pagesAfter.ts";
+import { type LeftWords, type ReadForPages, writesPages } from "#src/pages/pagesAfter.ts";
 import { pagesAfterPorts, type StorePages, storePagesOf } from "#src/pages/storePages.ts";
 import type { PageFlags, PagesOfRows, StillCurrent } from "dalbo-store-interface";
 
@@ -58,6 +58,8 @@ export interface JsonPorts {
   readonly featureFlags: PageFlags;
   /** The pages its rows make, dalbo's to say (slice-031b). */
   readonly pages: PagesOfRows;
+  /** What's said where they couldn't be written, dalbo's too (slice-062c). */
+  readonly leftWords: LeftWords;
   /** Whoever writes pages has it, one at a time, taken before the store's (slice-033c, Design 13a). */
   readonly pagesLock: LockPort;
   /** Asked under the lock before a journal is replayed as it opens, lists, renders or stages (slice-033b). */
@@ -109,17 +111,6 @@ interface Opened<S extends FactSchemas<S>> {
   /** What its writes have left to be put on pages, till it lets the store go (slice-033c, Design 13a). */
   readonly left: Set<LeftFile>;
 }
-
-/**
- * A journal left, replayed (under the lock): its logs read unchecked, since a rewrite's may hold rows
- * of an older kind (slice-012c, R8); saying nothing, the read after it says each torn line.
- */
-const replayedIn = async (opened: Pick<Opened<never>, "ports" | "files">): Promise<void> => {
-  const { ops } = opened.ports;
-  const journal = await ops.read(opened.files.journal);
-  if (journal === null) return;
-  await replayJournal(ops, opened.files, journal, await readLogs(ops, opened.files));
-};
 
 /** What's to be kept, and under which hold. */
 interface ToKeep<S extends FactSchemas<S>> {
@@ -195,7 +186,7 @@ const openedOf = <S extends FactSchemas<S>>(
   const files = jsonFilesAt(place.root);
   const readAll = readingAll(ports.ops, files, schemas, ports.said);
   const underHold = underHoldOf(readAll, {
-    replayed: () => replayedIn({ ports, files }),
+    replayed: () => journalFinished(ports.ops, files),
     stillCurrent: ports.stillCurrent,
   });
   return { ...given, files, readAll, underHold, left: new Set() };
@@ -205,7 +196,7 @@ const openedOf = <S extends FactSchemas<S>>(
 const rowsNow = async <S extends FactSchemas<S>>(
   opened: Opened<S>,
 ): Promise<ReadForPages["rows"]> => {
-  await replayedIn(opened);
+  await journalFinished(opened.ports.ops, opened.files);
   const { rows } = await opened.readAll();
   return rows.map(({ type, stored }) => ({ type, ...stored }));
 };
@@ -245,7 +236,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   const { current, halfWritten } = lockedParts(opened, locks);
   const { replayed, ...asked } = looksIn(opened, {
     halfWritten,
-    replay: () => current(() => replayedIn(opened)),
+    replay: () => current(() => journalFinished(ports.ops, files)),
   });
   const after = pagesAfterPorts(ports, files, {
     current,

@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { type Counts, countOf } from "#tests/helpers/readThenWrite/told.ts";
 import type { Agent, DalboFacts, ShortHolds } from "dalbo-facts";
 import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
-import { type JsonStorage, jsonStorageOf } from "dalbo-store-json/shared-test";
+import { type JsonStorage, jsonStorageOf, madeUpLeft } from "dalbo-store-json/shared-test";
 import type { JsonStore } from "dalbo-store-json";
 
 /** The JSON store over files in memory, where a test can stop a dalbo after any file operation, or meet it at one (slice-033c). */
@@ -18,6 +18,7 @@ export const pageless = (): JsonStorage =>
       mayWrite: () => false,
       flagged: () => false,
     },
+    leftWords: madeUpLeft,
     flags: () => () => Promise.resolve({ messagePages: false }),
   });
 
