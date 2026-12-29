@@ -152,6 +152,6 @@ describe("24: a watching run", () => {
     expect(settledIn(made).filter((each) => each !== "1")).toStrictEqual([]);
     expect(whileOpen).toEqual([{ had: 1, typed: 0, watching: 1, there: 1 }]);
     expect(hadBeside).toBe(IN_ALL - 1);
-    expect(await after.had("asks")).toBe(IN_ALL);
+    await expect(after.had("asks")).resolves.toBe(IN_ALL);
   });
 });
