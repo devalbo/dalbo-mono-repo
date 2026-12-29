@@ -146,11 +146,11 @@ describe("the sqlite store's exclusive section", () => {
         StoreLocked,
       );
     });
-    expect(await other.write([sliceAddedFact({ sliceId: "slice-002" })])).toMatchObject({
+    await expect(other.write([sliceAddedFact({ sliceId: "slice-002" })])).resolves.toMatchObject({
       written: 1,
       skipped: 0,
     });
-    expect(await holder.list("sliceAdded")).toHaveLength(2);
+    await expect(holder.list("sliceAdded")).resolves.toHaveLength(2);
     await holder[Symbol.asyncDispose]();
     await other[Symbol.asyncDispose]();
   });
@@ -168,7 +168,7 @@ describe("the sqlite store's exclusive section, its body throwing", () => {
         throw new Error("changed its mind");
       }),
     ).rejects.toThrow("changed its mind");
-    expect(await store.list("sliceAdded")).toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toEqual([]);
     await store[Symbol.asyncDispose]();
   });
 });

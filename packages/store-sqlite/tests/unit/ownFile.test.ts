@@ -87,7 +87,7 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
     await store.rewrite(gone, [KEPT]);
 
     // Assert
-    expect(await store.list("sliceAdded")).toHaveLength(1);
+    await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
     expect((await store.list("sliceStateSet")).map(({ id }) => id)).toEqual([NEW]);
     await store[Symbol.asyncDispose]();
   });
@@ -100,7 +100,7 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
 
     // Act, Assert
     await expect(store.rewrite(gone, [KEPT])).rejects.toThrow("refused by the test");
-    expect(await store.list("sliceAdded")).toHaveLength(2);
+    await expect(store.list("sliceAdded")).resolves.toHaveLength(2);
     await store[Symbol.asyncDispose]();
   });
 });
