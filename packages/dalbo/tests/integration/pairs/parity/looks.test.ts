@@ -186,6 +186,6 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
 
     // Act, Assert
     await expect(parityOver(facts).open(judged, choice)).rejects.toBe(refused);
-    expect(order).toEqual(["json opened", "sqlite opened", "sqlite closed", "json closed"]);
+    expect(order).toEqual(["sqlite opened", "json opened", "json closed", "sqlite closed"]);
   });
 });

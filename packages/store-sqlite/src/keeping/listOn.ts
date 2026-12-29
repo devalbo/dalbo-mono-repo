@@ -65,22 +65,38 @@ type OpenedThere =
   | { readonly client: SqliteConnection }
   | { readonly client: null; readonly found: NoFile | Unread };
 
-/** `file` open as it is, by `mode=rw`, so that none is made where there's none. Whether it's there is asked after, so it can't go in between. */
-export const openedThere = (file: SqliteFile, waitMs: LockWaitMs): OpenedThere => {
+/** To read alone, or to write as well; neither makes a file where there's none. */
+export type OpenedTo = "ro" | "rw";
+
+/** Which file, and how long to wait for another's lock on it. */
+export interface OpenedAt {
+  readonly file: SqliteFile;
+  readonly waitMs: LockWaitMs;
+}
+
+/** The file open as it is. Whether it's there is asked after, so it can't go in between. */
+export const openedThere = ({ file, waitMs }: OpenedAt, mode: OpenedTo): OpenedThere => {
   const url = pathToFileURL(file);
-  url.search = "?mode=rw";
+  url.search = `?mode=${mode}`;
   const named = migrationsUrlSchema.parse(url);
   return orUnread<OpenedThere>(
-    () => ({ client: openedSqlite(named, { waitMs, readOnly: false }) }),
+    () => ({ client: openedSqlite(named, { waitMs, readOnly: mode === "ro" }) }),
     (found) => ({ client: null, found: existsSync(file) ? found : { is: "no-file" } }),
   );
 };
+
+/**
+ * Whether there's a `-wal` beside the file, for a look to leave alone. A connection that can write, if it's the last to close, puts what's in it
+ * into the file and deletes it: beside a file that's spoilt, or an old one put back, that ends the last writes, or the file. One that only reads
+ * doesn't; but it leaves a `-wal` and a `-shm` of its own where there were none, so it's for this alone.
+ */
+export const walBeside = (file: SqliteFile): boolean => existsSync(`${file}-wal`);
 
 /** The list in `file`, on a connection of its own. */
 export const listIn = (file: SqliteFile, { lockWait, timing }: SqliteWaiting): ListFound => {
   const waitMs = lockWait.ms();
   return lockedWhenBusy(file, waitMs, timing, () => {
-    const opened = openedThere(file, waitMs);
+    const opened = openedThere({ file, waitMs }, walBeside(file) ? "ro" : "rw");
     if (opened.client === null) return opened.found;
     using db = opened.client;
     return listOn(db);

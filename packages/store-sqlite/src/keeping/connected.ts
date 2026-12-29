@@ -46,7 +46,7 @@ export const connectedHeld = <S extends FactSchemas<S>>(
   const own = ownListOf(schema);
   const inMemory = file === MEMORY;
   const client = connectedTo(waited, () =>
-    inMemory ? openedSqlite(file, { waitMs, readOnly: false }) : openedHeld(file, waitMs, own),
+    inMemory ? openedSqlite(file, { waitMs, readOnly: false }) : openedHeld({ file, waitMs }, own),
   );
   if (inMemory) migrated(client, schema, waited);
   const holding = holdingTo(own);

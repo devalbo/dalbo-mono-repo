@@ -1532,7 +1532,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 58
+      "most": 57
     },
     {
       "rule": "typescript/explicit-module-boundary-types",

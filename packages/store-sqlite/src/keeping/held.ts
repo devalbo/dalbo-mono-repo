@@ -1,4 +1,4 @@
-import type { FactSchemas, LockWaitMs } from "dalbo-facts";
+import type { FactSchemas } from "dalbo-facts";
 import {
   type ListDiffers,
   listHeldTo,
@@ -7,8 +7,8 @@ import {
 } from "dalbo-store-interface";
 import { knownMigrations } from "./known.ts";
 import type { SqliteConnection } from "#src/sqliteFile.ts";
-import type { SqliteFile, SqliteSchema } from "#src/sqliteStore.ts";
-import { listOn, openedThere } from "./listOn.ts";
+import type { SqliteSchema } from "#src/sqliteStore.ts";
+import { listOn, type OpenedAt, type OpenedTo, openedThere, walBeside } from "./listOn.ts";
 
 /** A file's list held to its schema's: `StoreListDiffersError`, before a row is read or written, where they aren't the same (slice-062, Design 2). */
 
@@ -32,23 +32,29 @@ export const holdingTo =
     if (differs !== null) refused(differs);
   };
 
-/** `file` open, its list held before anything else is asked of it, so one that's refused is left as it was. */
-export const openedHeld = (
-  file: SqliteFile,
-  waitMs: LockWaitMs,
-  own: readonly Migration[],
-): SqliteConnection => {
-  const opened = openedThere(file, waitMs);
+/** `file` open in `mode`, its list held before anything else is asked of it; closed again if it's refused. */
+const heldIn = (at: OpenedAt, hold: HoldList, mode: OpenedTo): SqliteConnection => {
+  const opened = openedThere(at, mode);
   if (opened.client === null) {
     const { found } = opened;
     return refused(found.is === "no-file" ? { is: "missing", found: "no-file" } : found);
   }
   try {
-    holdingTo(own)(opened.client);
+    hold(opened.client);
   } catch (error) {
     opened.client.close();
     // fails loudly: what the list was refused with, the file closed again
     throw error;
   }
   return opened.client;
+};
+
+/**
+ * `file` open, its list held. Where there's a `-wal` beside it, first on a connection that can't write, so one that's refused is left as it was
+ * (`walBeside` says why); and again on the one that's given, since another dalbo may have come between.
+ */
+export const openedHeld = (at: OpenedAt, own: readonly Migration[]): SqliteConnection => {
+  const hold = holdingTo(own);
+  if (walBeside(at.file)) heldIn(at, hold, "ro").close();
+  return heldIn(at, hold, "rw");
 };
