@@ -88,6 +88,8 @@ SQLite is 3.54.1, in Node 26.15.1.
 
 What the package adds to the start of a command that isn't this one: nothing, as it's loaded when the view asks. The look timed with 1, 5 and 20 suites open, and said at the hand-off.
 
+Measured on 2026-12-29 (UTC), on a busy computer (load 34 of 14 cores), 50 looks each: 0.5 ms with 1 suite open, 0.8 ms with 5, 2.4 ms with 20, the longest 11 ms. The whole command, built, 0.7 s, nearly all of it dalbo's own start. In the built dalbo the package is a file of its own, loaded when the view asks.
+
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
