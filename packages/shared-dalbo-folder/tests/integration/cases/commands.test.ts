@@ -7,14 +7,14 @@ import { z } from "zod";
 import { rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { madeUpRepo, RAN, REPO, withItsScripts } from "#tests/helpers/cases/madeUpRepo.ts";
 import { started, suiteIn, textAt } from "#tests/helpers/cases/realSuites.ts";
-import { aHome } from "#tests/helpers/underHome.ts";
+import { aHome, aHomeUnset } from "#tests/helpers/underHome.ts";
 
 /** cl-rp1's cases 20 and 65 of slice-031h2, marked P: the repo's own commands, and a home they can't write in. */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const aHomeNobodyCanWriteIn = () => {
-  const home = aHome();
+  const home = aHomeUnset();
   mkdirSync(join(home, ".dalbo"));
   chmodSync(join(home, ".dalbo"), 0o500);
   return home;
@@ -56,15 +56,21 @@ describe("20: a ~/.dalbo that can't be written", () => {
 const scriptSchema = defaultBranded("RepoScript", z.string()).schema();
 const scriptsSchema = z.object({
   scripts: z.object({
-    check: scriptSchema,
-    "check:all": scriptSchema,
+    "check:direct": scriptSchema,
     quick: scriptSchema,
-    daily: scriptSchema,
     stress: scriptSchema,
   }),
 });
 const MANIFEST = readFileSync(join(REPO, "package.json"), "utf8");
 const { scripts } = scriptsSchema.parse(JSON.parse(MANIFEST));
+/** Three of the five are `dalbo check`'s for a step, which starts what `check:direct` starts (slice-003a4, Design 7). */
+const COMMANDS = {
+  check: `${scripts["check:direct"]} --before review`,
+  "check:all": `${scripts["check:direct"]} --before main`,
+  quick: scripts.quick,
+  daily: `${scripts["check:direct"]} --before next-day`,
+  stress: scripts.stress,
+};
 const RUNS = `select command, who, purpose, branch, "commit", uncommitted, endedAt is not null as over from check_runs`;
 const SUITES =
   "select suites.package, check_runs.command from suites join check_runs on suites.run = check_runs.id";
@@ -76,7 +82,7 @@ const SAID = {
 };
 
 describe("65: the five commands, as package.json has them, with a git and a moon that stand in", () => {
-  it.each<[keyof typeof scripts, 1 | 2]>([
+  it.each<[keyof typeof COMMANDS, 1 | 2]>([
     ["check", 1],
     ["check:all", 1],
     ["quick", 1],
@@ -89,7 +95,7 @@ describe("65: the five commands, as package.json has them, with a git and a moon
     const env = { PATH: standIns, DALBO_CLANKER: "cl-ops1", DALBO_CHECK_FOR: purpose };
 
     // Act
-    await started(home, root, ["/bin/sh", "-c", scripts[name]], env).ended;
+    await started(home, root, ["/bin/sh", "-c", COMMANDS[name]], env).ended;
 
     // Assert
     expect(rowsOf(home, RUNS)).toEqual([{ command: name, who: "cl-ops1", purpose, ...SAID }]);
@@ -103,7 +109,7 @@ describe("65: the five commands, as package.json has them, with a git and a moon
     const [home, { root, standIns }] = [aHome(), withItsScripts()];
 
     // Act
-    await started(home, root, ["/bin/sh", "-c", scripts.check], { PATH: standIns }).ended;
+    await started(home, root, ["/bin/sh", "-c", COMMANDS.check], { PATH: standIns }).ended;
 
     // Assert
     expect(rowsOf(home, RUNS)).toEqual([{ command: "check", who: null, purpose: null, ...SAID }]);

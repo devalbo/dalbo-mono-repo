@@ -48,14 +48,17 @@ export type StageEnd =
       readonly theRest: "ran" | "stopped";
     }
   | { readonly is: "failed-unread" }
-  | { readonly is: "not-run"; readonly since: CheckStage };
+  | { readonly is: "not-run"; readonly since: CheckStage }
+  /** It has no check of what the run was narrowed to (slice-003a4). */
+  | { readonly is: "not-asked" };
 
 /** The commands that run in stages. */
 export type StagedCommand = "check" | "check:all";
 
-/** Which checks each stage has, for a command: the list's, in its order. Every one of the command's is in one. */
+/** Which checks each stage has, for a command: the list's, in its order. Every one of the command's is in one, but those of nothing in `reviewing`, where that names anything (slice-003a4). */
 export type StagesOf = (
   command: StagedCommand,
+  reviewing: readonly Inferred<typeof underReviewSchema>[],
 ) => Readonly<Record<CheckStage, readonly DevCheckType[]>>;
 
 /** The last lines, one a stage, after all moon has said. */
@@ -72,9 +75,12 @@ export type StagesSaid = (
 export type MoonStartOf = (
   command: StagedCommand,
   typed: readonly Inferred<typeof moonWordSchema>[],
+  reviewing: readonly Inferred<typeof underReviewSchema>[],
 ) =>
   | {
       readonly is: "start";
+      /** Each stage's checks: one with none isn't started. */
+      readonly runs: ReturnType<StagesOf>;
       readonly words: Readonly<Record<CheckStage, readonly Inferred<typeof moonWordSchema>[]>>;
       /** `STOP_AT_FIRST_FAILURE` was typed. */
       readonly stopsAtFirst: boolean;

@@ -1,7 +1,8 @@
 import { once } from "node:events";
 import { connect, createServer, type Socket } from "node:net";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { DalbosAtOnce } from "#tests/stress/judging/setting.ts";
+import type { Count, DalbosAtOnce } from "#tests/stress/judging/setting.ts";
 
 /**
  * The gate every stress case goes through (slice-031e): each holds as many places as it runs dalbos at once, and there
@@ -11,14 +12,24 @@ import type { DalbosAtOnce } from "#tests/stress/judging/setting.ts";
  */
 
 const HERE = "127.0.0.1";
-const portSchema = z.object({ port: z.number() });
+export const gatePortSchema = defaultBranded("GatePort", z.int().positive()).schema();
+type GatePort = Inferred<typeof gatePortSchema>;
+const addressSchema = z.object({ port: gatePortSchema });
+
+export interface Gate {
+  readonly port: GatePort;
+  readonly close: () => Promise<void>;
+}
+/** A case at the gate, by its connection, and how many places it asks for. */
+interface Waiting {
+  readonly by: Socket;
+  readonly needs: Count;
+}
 
 /** First come, first in: a case that needs every place would wait for good if smaller ones were let past. */
-export const gateOf = async (
-  places: DalbosAtOnce,
-): Promise<{ readonly port: number; readonly close: () => Promise<void> }> => {
-  const waiting: { readonly by: Socket; readonly needs: number }[] = [];
-  const held = new Map<Socket, number>();
+export const gateOf = async (places: DalbosAtOnce): Promise<Gate> => {
+  const waiting: Waiting[] = [];
+  const held = new Map<Socket, Count>();
   const letIn = (): void => {
     const [next] = waiting;
     if (next === undefined) return;
@@ -48,7 +59,7 @@ export const gateOf = async (
   server.listen(0, HERE);
   await once(server, "listening");
   return {
-    port: portSchema.parse(server.address()).port,
+    port: addressSchema.parse(server.address()).port,
     close: async () => {
       server.close();
       await once(server, "close");
@@ -58,8 +69,8 @@ export const gateOf = async (
 
 /** Waits for `needs` places, and holds them while `use` goes on. */
 export const holding = async <T>(
-  port: number,
-  needs: number,
+  port: GatePort,
+  needs: Count,
   use: () => Promise<T>,
 ): Promise<T> => {
   const place = connect(port, HERE);

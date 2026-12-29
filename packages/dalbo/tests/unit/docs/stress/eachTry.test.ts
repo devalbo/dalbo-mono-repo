@@ -53,6 +53,12 @@ const failingAt =
   (seed) =>
     seeds.includes(seed) ? failed() : RIGHT;
 
+/** Each try's end, in order, from seed 1. */
+const fromOne =
+  (ends: readonly Promise<Tried>[]) =>
+  (seed: Seed): Promise<Tried> =>
+    ends[seed - 1] ?? Promise.resolve(RIGHT);
+
 describe("a case's tries", () => {
   it.each([1, 3])("have a seed each, one more than the last, %i at a time", async (atOnce) => {
     // Arrange
@@ -80,6 +86,23 @@ describe("a case's tries", () => {
     // Assert
     expect(run).toHaveBeenCalledTimes(5);
     expect(countsOf(outcome)).toEqual({ failed: 2, firstFailedSeed: 2 });
+  });
+
+  it("have the lowest seed first where a later one failed before it", async () => {
+    // Arrange
+    const first = Promise.withResolvers<Tried>();
+    const second = Promise.resolve(failed()).finally(() => {
+      setImmediate(() => {
+        first.resolve(failed());
+      });
+    });
+    const both = { tries: triesSchema.parse(2), first: seedSchema.parse(1), atOnce: 2 };
+
+    // Act
+    const outcome = await eachTry(both, fromOne([first.promise, second]));
+
+    // Assert
+    expect(outcome.failures.map(({ seed }) => seed)).toStrictEqual([1, 2]);
   });
 });
 

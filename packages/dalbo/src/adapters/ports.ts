@@ -2,6 +2,7 @@ import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
 import type { TerminalWidth } from "#src/pages/views/view.contract.ts";
 import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
+import type { ContextChecks } from "#src/commands/check/checkPorts.ts";
 import type { ContextMerges } from "#src/commits/triedMerges.ts";
 import type {
   ContextAsCommand,
@@ -240,7 +241,13 @@ export interface Ask {
 }
 
 export interface Context
-  extends ContextLockTimes, ContextAsCommand, ContextCheckpoints, ContextMerges, ContextTrouble {
+  extends
+    ContextLockTimes,
+    ContextAsCommand,
+    ContextChecks,
+    ContextCheckpoints,
+    ContextMerges,
+    ContextTrouble {
   readonly processes: Processes;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */

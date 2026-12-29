@@ -1,5 +1,5 @@
 import type { Living, Wait } from "#src/sharedDalboFolder.contract.ts";
-import type { LifeInMemory } from "./lifeInMemory.ts";
+import type { LifeInMemory } from "./life.ts";
 
 /** The ticks of each process on a computer in memory, moved by the test or by whoever waits (slice-031h2). */
 export interface SecondsInMemory {
