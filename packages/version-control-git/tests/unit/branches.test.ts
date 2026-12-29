@@ -23,11 +23,11 @@ const ZERO = "0".repeat(40);
 const MAIN = branchNameSchema.parse("main");
 const SLICE = branchNameSchema.parse("slice-003-some-short-name");
 
-const SLICE_HEAD = `rev-parse --verify --quiet refs/heads/${SLICE}^{commit}`;
-const MAIN_HEAD = "rev-parse --verify --quiet refs/heads/main^{commit}";
-const OWN = `rev-list --reverse --first-parent refs/heads/${SLICE} ^refs/heads/main`;
-const PARENTS = `rev-list --parents -n 1 ${FIRST}`;
-const DIFF = `diff-tree -r -z --no-abbrev --no-commit-id --diff-filter=A ${PARENT} ${FIRST}`;
+const SLICE_HEAD = `--no-replace-objects rev-parse --verify --quiet refs/heads/${SLICE}^{commit}`;
+const MAIN_HEAD = "--no-replace-objects rev-parse --verify --quiet refs/heads/main^{commit}";
+const OWN = `--no-replace-objects rev-list --reverse --first-parent refs/heads/${SLICE} ^refs/heads/main`;
+const PARENTS = `--no-replace-objects rev-list --parents -n 1 ${FIRST}`;
+const DIFF = `--no-replace-objects diff-tree -r -z --no-abbrev --no-commit-id --diff-filter=A ${PARENT} ${FIRST}`;
 const NONE = ended(1, "");
 const BOTH = { [SLICE_HEAD]: printed(`${HEAD}\n`), [MAIN_HEAD]: printed(`${OLDEST}\n`) };
 /** Its own first commit, and that commit's parent. */

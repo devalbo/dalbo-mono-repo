@@ -1,11 +1,10 @@
 import { join } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import { CommitUnknownError, inByteOrderBy } from "dalbo-version-control";
+import { CommitUnknownError, type History, inByteOrderBy } from "dalbo-version-control";
 import type { Files } from "#src/adapters/filesPort.ts";
-import type { Code, CommittedFile } from "#src/adapters/ports.ts";
 
 /**
- * `Code.filesAt` under `TEST_DALBO_STORE_DIR` (slice-012f, answer 8): the files under
+ * `History.filesAt` under `TEST_DALBO_STORE_DIR` (slice-012f, answer 8): the files under
  * `<TEST_DALBO_STORE_DIR>.code/<commit>/`, so no scenario runs git. Paths are the repo's.
  */
 
@@ -17,7 +16,7 @@ const walked = async (
   files: Files,
   root: FilePath,
   path: FilePath,
-): Promise<readonly CommittedFile[]> => {
+): ReturnType<History["filesAt"]> => {
   const isFolder = await files.isFolder(path);
   if (!isFolder) {
     const text = await files.readText(path);
@@ -30,7 +29,7 @@ const walked = async (
 
 /** `filesAt` from `<codeFolder>/<commit>/<path>` (answer 8): no folder for the commit, `COMMIT_UNKNOWN`. */
 export const folderFilesAt =
-  (files: Files, codeFolder: FilePath): Code["filesAt"] =>
+  (files: Files, codeFolder: FilePath): History["filesAt"] =>
   async (_cwd, commit, folder) => {
     const root = under(codeFolder, commit);
     const isKnown = await files.isFolder(root);

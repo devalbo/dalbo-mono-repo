@@ -14,7 +14,7 @@ import { optionNamed } from "#src/catalog/said.ts";
 import { shellQuoted } from "#src/cli/words.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { branchTaken, planTaken } from "#src/commands/sliceStartChecks.ts";
-import type { BranchHas, Worktree } from "dalbo-version-control";
+import { type BranchHas, EVERYWHERE, type Worktree } from "dalbo-version-control";
 
 /**
  * What's there already of a start by `--in`, looked at before anything is made (slice-044, Design 6): each thing isn't
@@ -86,10 +86,11 @@ const folderGone = <T>({ folder, mark }: Looking, tree: Worktree): CommandResult
 /** Whether a folder on no branch yet is as this start's first step left it: its mark, a commit on the line, and no more than the plan. */
 const asLeft = async (ctx: Context, looking: Looking, { mark, head }: Worktree) => {
   if (mark !== looking.mark || head === null) return false;
-  const { startLooks } = ctx.code;
-  if (!(await startLooks.onLine(looking.root, looking.onto, head))) return false;
+  const isOnLine = await ctx.history.beenAt(looking.root, looking.onto, head);
+  if (!isOnLine) return false;
   const plan = looking.plan === null ? null : filePathSchema.parse(looking.plan.path);
-  return (await startLooks.changed(looking.folder)).every((file) => file === plan);
+  const changed = await ctx.workingFolder.changed(looking.folder, EVERYWHERE);
+  return changed.every((file) => file === plan);
 };
 
 /** The start's own folder, or null where there's none yet. */
@@ -130,7 +131,7 @@ const planDone = async (
   if (committed) return succeeded(["write-plan", "add-plan", "commit-plan"]);
   if (plan === null) return succeeded([]);
   if (tree === null) {
-    const there = await ctx.code.filesAt(root, from, filePathSchema.parse(plan.path));
+    const there = await ctx.history.filesAt(root, from, filePathSchema.parse(plan.path));
     return there.length === 0
       ? succeeded([])
       : failed(
@@ -140,7 +141,7 @@ const planDone = async (
   }
   const file = filePathSchema.parse(join(folder, plan.path));
   if (!(await ctx.files.exists(file))) return succeeded([]);
-  const blob = await ctx.code.hashOf(root, await ctx.files.readText(file));
+  const blob = await ctx.depths.hashOf(root, await ctx.files.readText(file));
   return blob === plan.blob ? succeeded(["write-plan"]) : planTaken(plan.path, slice);
 };
 
@@ -157,7 +158,7 @@ export const foundBefore = async (
   looking: Looking,
 ): Promise<CommandResult<Found>> => {
   const { root, folder, branch, onto, ontoCommit } = looking;
-  const { startLooks } = ctx.code;
+  const { startLooks } = ctx;
   const own = branchOwn(looking, await startLooks.branchHas(root, branch, onto));
   if (!own.success) return own;
   const trees = await startLooks.worktrees(root);

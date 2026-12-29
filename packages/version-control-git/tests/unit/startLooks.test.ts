@@ -1,4 +1,4 @@
-import { branchNameSchema, commitSchema, filePathSchema } from "dalbo-facts";
+import { branchNameSchema, filePathSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { startLooks } from "dalbo-version-control-git";
 import { ended, printed, scripted } from "#tests/helpers/scriptedGit.ts";
@@ -10,10 +10,10 @@ const MAIN = branchNameSchema.parse("main");
 const BRANCH = branchNameSchema.parse("slice-001-x");
 const [ONE, TWO, THREE] = ["1", "2", "3"].map((digit) => digit.repeat(40));
 const BLOB = "b".repeat(40);
-const THERE = "show-ref --verify --quiet refs/heads/slice-001-x";
-const LINE = "rev-list --first-parent refs/heads/main";
-const OWN = "rev-list --first-parent refs/heads/slice-001-x";
-const DIFF = "diff-tree -r -z --no-abbrev --no-commit-id";
+const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/slice-001-x^{commit}";
+const LINE = "--no-replace-objects rev-list --first-parent refs/heads/main";
+const OWN = "--no-replace-objects rev-list --first-parent refs/heads/slice-001-x";
+const DIFF = "--no-replace-objects diff-tree -r -z --no-abbrev --no-commit-id";
 const OTHERS = `${DIFF} --name-only --diff-filter=a ${String(ONE)} ${String(TWO)}`;
 const ADDED = `${DIFF} --diff-filter=A ${String(ONE)} ${String(TWO)}`;
 
@@ -44,7 +44,7 @@ describe("what a start's branch has of its own", () => {
 
   it("is nothing, at a commit on the line", async () => {
     // Act
-    const has = await branchBy({ [THERE]: printed(""), [LINE]: line, [OWN]: line });
+    const has = await branchBy({ [THERE]: printed(`${String(TWO)}\n`), [LINE]: line, [OWN]: line });
 
     // Assert
     expect(has).toStrictEqual({ is: "nothing", from: ONE });
@@ -53,7 +53,7 @@ describe("what a start's branch has of its own", () => {
   it("is one commit that only adds files, each with its hash", async () => {
     // Act
     const has = await branchBy({
-      [THERE]: printed(""),
+      [THERE]: printed(`${String(TWO)}\n`),
       [LINE]: line,
       [OWN]: printed(`${String(TWO)}\n${String(ONE)}\n`),
       [OTHERS]: printed(""),
@@ -75,7 +75,7 @@ describe("what a start's branch has of its own", () => {
   ])("is more, with %s", async (_what, own) => {
     // Act
     const has = await branchBy({
-      [THERE]: printed(""),
+      [THERE]: printed(`${String(TWO)}\n`),
       [LINE]: line,
       [OWN]: printed(own),
       [OTHERS]: printed("changed.md\0"),
@@ -115,34 +115,5 @@ describe("git's folders", () => {
 
     // Assert
     expect(trees).toStrictEqual([{ ...none, folder: "/repo.git", main: true }]);
-  });
-});
-
-describe("a folder being started", () => {
-  it.each([
-    [ONE, true],
-    [TWO, false],
-  ])("has %s on the line: %s", async (commit, isOn) => {
-    // Arrange
-    const { runner } = scripted({ [LINE]: printed(`${String(THREE)}\n${String(ONE)}\n`) });
-
-    // Act
-    const found = await startLooks(runner).onLine(TOP, MAIN, commitSchema.parse(commit));
-
-    // Assert
-    expect(found).toBe(isOn);
-  });
-
-  it("has each file that's changed or new, by its name alone", async () => {
-    // Arrange
-    const { runner } = scripted({
-      "status --porcelain -z --untracked-files=all": printed("?? a new one.md\0 M b.md\0"),
-    });
-
-    // Act
-    const files = await startLooks(runner).changed(TOP);
-
-    // Assert
-    expect(files).toStrictEqual(["a new one.md", "b.md"]);
   });
 });

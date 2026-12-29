@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
@@ -19,39 +18,31 @@ import {
 } from "dalbo-vitest-preset";
 import { shownWords, withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
+import { filePathSchema } from "dalbo-facts";
 import { parseGherkin } from "quickpickle";
+import { gitAsked } from "#src/adapters/git/git.ts";
+import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { CATALOG } from "#src/catalog/catalog.ts";
 
 /**
  * test-tags, `node packages/dalbo/tests/tags/testTags.ts` (slice-031f): every tag on a test here, in a feature or in
  * TypeScript, held to the one list. It's dalbo's, having the catalog and quickpickle, and not in `bin/`, which is shipped
- * and never has the preset. What it judges by is the preset's, `src/tags/`; this asks git which files, reads, and prints; with `--json`,
+ * and never has the preset. What it judges by is the preset's, `src/tags/`; this asks which files there are, reads, and prints; with `--json`,
  * the same as every checker's result (slice-023h).
  */
 
 const { json, rest } = withoutJson(process.argv.slice(2));
 /** This repo, or the one given: its own test reads a small one. */
 const ROOT = resolve(rest[0] ?? join(import.meta.dirname, "..", "..", "..", ".."));
-/** What git matches: `**` any folders, `*` within one. A feature's `texts/` are no feature. */
-const WHERE = [
-  ":(glob)packages/*/tests/**/*.ts",
-  ":(glob)packages/*/shared-test/**/*.ts",
-  ":(glob)docs/dalbo/features/**/*.feature",
-  ":(glob)packages/*/tests/features/**/*.feature",
-];
+/** Where tests are, by a path from the top. A feature's `texts/` are no feature. */
+const WHERE =
+  /^(?:packages\/[^/]+\/(?:tests|shared-test)\/.*\.ts|(?:docs\/dalbo|packages\/[^/]+\/tests)\/features\/.*\.feature)$/su;
 
-/** The files git has or would add, but those gone from the disk. */
-const listed = (): readonly TestFile[] => {
-  const args = ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...WHERE];
-  const { status, stdout, stderr } = spawnSync("git", args, {
-    cwd: ROOT,
-    encoding: "utf8",
-    maxBuffer: Number.POSITIVE_INFINITY,
-  });
-  if (status !== 0) throw new Error(`git can't list the tests' files: ${stderr}`);
-  return stdout
-    .split("\0")
-    .filter((path) => path !== "" && existsSync(join(ROOT, path)))
+/** The files the repo has or would add, but those gone from the disk. */
+const listed = async (): Promise<readonly TestFile[]> => {
+  const files = await gitAsked(nodeProcesses).workingFolder.files(filePathSchema.parse(ROOT));
+  return files
+    .filter((path) => WHERE.test(path) && existsSync(join(ROOT, path)))
     .map((path) => testFileSchema.parse(path));
 };
 
@@ -74,7 +65,8 @@ const COMMANDS = new Set([
   ...["commit-msg", "secrets-scan"].map((command) => TAG_GROUPS.command.parse(command)),
 ]);
 
-const files = new Map(listed().map((file) => [file, read(file)]));
+const testFiles = await listed();
+const files = new Map(testFiles.map((file) => [file, read(file)]));
 const faults = tagFaults(files, COMMANDS, RETIRED);
 const { lines, exit, read: given } = tagsReport(files, faults);
 // Each command has one scenario `pnpm quick` runs (slice-031g): said here, as one with none has no file or line for a fault.

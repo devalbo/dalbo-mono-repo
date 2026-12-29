@@ -39,7 +39,7 @@ const startedWith = (planText: Parameters<typeof runSteps>[0]["planText"]) => {
       // Nothing's kept here: what came of each step is told by what's given back.
     },
   });
-  return scripted({}).code.startSlice(AT, ASKED, doSteps);
+  return scripted({}).branches.startSlice(AT, ASKED, doSteps);
 };
 
 describe("a start's steps, run", () => {

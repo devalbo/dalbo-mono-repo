@@ -27,9 +27,5 @@ export type BranchHas =
 export interface StartLooks {
   /** Every folder the repo is checked out in, the main checkout first. */
   readonly worktrees: (cwd: FilePath) => Promise<readonly Worktree[]>;
-  /** Whether `commit` is on `onto`'s line, by first parents: what it has been at. */
-  readonly onLine: (cwd: FilePath, onto: BranchName, commit: Commit) => Promise<boolean>;
-  /** Each file in `folder` that isn't as committed, a new one too, from its top. */
-  readonly changed: (folder: FilePath) => Promise<readonly FilePath[]>;
   readonly branchHas: (cwd: FilePath, branch: BranchName, onto: BranchName) => Promise<BranchHas>;
 }

@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import { type BranchName, type Commit, commitSchema, type FilePath } from "dalbo-facts";
+import { type Commit, commitSchema, type FilePath } from "dalbo-facts";
 import {
   type Branches,
   type BranchStart,
@@ -9,7 +9,8 @@ import {
 import { z } from "zod";
 import { addedFrom } from "./added.ts";
 import { branchesAt } from "./branchesAt.ts";
-import { headOf, outputOf, type Runner } from "#src/runner.ts";
+import { headCommit } from "#src/history/commitAt.ts";
+import { asCommitted, headOf, type Runner } from "#src/runner.ts";
 import { stepsFor } from "./stepsFor.ts";
 
 /**
@@ -19,19 +20,6 @@ import { stepsFor } from "./stepsFor.ts";
 
 /** What the pattern's named group matched. */
 const parentMatchSchema = z.strictObject({ parent: commitSchema });
-
-/** A branch's head, or null when it isn't there (`--quiet`: exit 1, nothing printed). */
-export const headCommit = async (
-  { run }: Runner,
-  cwd: FilePath,
-  branch: BranchName,
-): Promise<Commit | null> => {
-  const asked = ["rev-parse", "--verify", "--quiet", `${headOf(branch)}^{commit}`];
-  const { args, result } = await run(cwd, null, asked);
-  return result.code === 1 && result.stdout.trim() === ""
-    ? null
-    : commitSchema.parse(outputOf(args, result));
-};
 
 /** A commit's first parent; a throw for a commit with none (a root, where no branch starts). */
 const parentOf = async ({ git }: Runner, cwd: FilePath, commit: Commit): Promise<Commit> => {
@@ -68,7 +56,7 @@ const sliceStartIn =
 
 /** `byHand` takes a start's steps where it's handed nothing that runs them. */
 export const gitBranches = (runner: Runner, byHand: DoSteps): Branches => ({
-  sliceStart: sliceStartIn(runner),
-  branchesAt: branchesAt(runner),
+  sliceStart: sliceStartIn(asCommitted(runner)),
+  branchesAt: branchesAt(asCommitted(runner)),
   startSlice: (cwd, asked, doSteps) => (doSteps ?? byHand)(stepsFor(cwd, asked)),
 });

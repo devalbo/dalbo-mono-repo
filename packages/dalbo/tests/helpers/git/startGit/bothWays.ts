@@ -9,7 +9,8 @@ import {
   type SliceId,
 } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
-import { gitCodeByHand } from "#src/adapters/git/git.ts";
+import { gitAsked, gitBranchesBy } from "#src/adapters/git/git.ts";
+import { printSteps } from "#src/commands/starting/printSteps.ts";
 import { type Context, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { usageSchema } from "#src/cli/words.ts";
 import type { CommandResult } from "#src/commands/result.ts";
@@ -66,13 +67,9 @@ export const world = async (more: Parameters<typeof workspace>[0] = {}) => {
     ...options,
   });
   const git = startGit(fake.files, path("/repo"), FIRST);
-  const { running, landed } = fake.ctx.code;
-  const code = {
-    ...gitCodeByHand(git.processes, fake.ctx.print, fake.ctx.paint),
-    running,
-    landed,
-  };
-  const ctx: Context = { ...fake.ctx, processes: git.processes, code };
+  const { processes } = git;
+  const branches = gitBranchesBy(processes, printSteps(fake.ctx.print, fake.ctx.paint));
+  const ctx: Context = { ...fake.ctx, processes, ...gitAsked(processes), branches };
   await defineSlice(ctx, IN_REPO, WRITE, asked());
   return { ...fake, ctx, git };
 };

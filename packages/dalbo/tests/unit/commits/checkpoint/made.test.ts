@@ -82,7 +82,7 @@ describe("a checkpoint whose root is written through a link", () => {
     const ctx = {
       ...at.fake.ctx,
       files: { ...at.fake.ctx.files, realPath: (path: FilePath) => Promise.resolve(real(path)) },
-      code: { ...at.fake.ctx.code, repoRoot: () => Promise.resolve(real(TOP)) },
+      workingFolder: { ...at.fake.ctx.workingFolder, top: () => Promise.resolve(real(TOP)) },
     };
 
     // Act

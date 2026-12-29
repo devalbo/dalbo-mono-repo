@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { filesOver } from "#tests/helpers/fakeFiles.ts";
-import { codeOver } from "#tests/helpers/fakeCode.ts";
+import { versionsOver } from "#tests/helpers/fakeCode.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import { commitSchema } from "dalbo-facts";
 import { CommitUnknownError } from "dalbo-version-control";
 
 /**
- * `Code.filesAt` (slice-012f, answer 8): every file under a folder at a commit, by path in byte
+ * `History.filesAt` (slice-012f, answer 8): every file under a folder at a commit, by path in byte
  * order, the paths the repo's; a commit not there `COMMIT_UNKNOWN`. In the scenarios' `.code` folder, and the fake; in git,
  * it's `dalbo-version-control-git`'s (slice-066). One set of cases for all three is cl-rv1's seam checks.
  */
@@ -50,14 +50,14 @@ describe("filesAt from the scenarios' folder", () => {
 });
 
 describe("filesAt in the fake", () => {
-  const code = codeOver(
+  const { history } = versionsOver(
     { committed: { [AT]: { [`${BOXES}/b.md`]: "b", [`${BOXES}/a.md`]: "a", "x.md": "x" } } },
     [],
   );
 
   it("serves the commit's files under the folder, in byte order; another commit COMMIT_UNKNOWN", async () => {
     // Act, Assert
-    expect(await code.filesAt(HERE, AT, BOXES)).toEqual([
+    expect(await history.filesAt(HERE, AT, BOXES)).toEqual([
       { path: `${BOXES}/a.md`, text: "a" },
       { path: `${BOXES}/b.md`, text: "b" },
     ]);
@@ -66,6 +66,6 @@ describe("filesAt in the fake", () => {
     const other = commitSchema.parse("1111111111111111111111111111111111111111");
 
     // Act, Assert
-    await expect(code.filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
+    await expect(history.filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 });

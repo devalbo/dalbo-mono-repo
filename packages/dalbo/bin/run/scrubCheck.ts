@@ -12,27 +12,28 @@
 // was given, or was given nothing. Run from the repo's root.
 import { type CheckExit, type ShownWords, shownWords, withoutJson } from "dalbo-brands";
 import { writeReport } from "dalbo-brands/print-report";
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
+import { gitAsked } from "#src/adapters/git/git.ts";
+import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { cliWordSchema } from "#src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "#src/secrets/check.ts";
 import { pendingGiven } from "#src/secrets/pendingBeside.ts";
 import { type Asked, askedOf, USAGE } from "#src/secrets/scan/asked.ts";
 import { type FilePorts, readAsCommitted } from "#src/secrets/scan/committed.ts";
-import { type GitList, gitListSchema } from "#src/secrets/scan/ports.ts";
 import { repoScan } from "#src/secrets/scan/repo.ts";
 import { rowsAt } from "#src/secrets/scan/row.ts";
 
-/** Git's list, whole: a repo's names pass spawnSync's 1 MB unless it's told otherwise. */
-const gitList = (): Promise<GitList | null> => {
-  const listed = spawnSync(
-    "git",
-    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."],
-    { encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
-  );
-  return Promise.resolve(listed.status === 0 ? gitListSchema.parse(listed.stdout) : null);
+/** The repo's files, from its root, where this is run. */
+const listed = async (): Promise<readonly FilePath[] | null> => {
+  const { workingFolder } = gitAsked(nodeProcesses);
+  try {
+    const files = await workingFolder.files(filePathSchema.parse(process.cwd()));
+    return files;
+  } catch {
+    return null;
+  }
 };
 
 /** Gone is not found, and nothing else. */
@@ -139,7 +140,7 @@ if (asked.is === "files") {
 } else if (asked.is === "wrong") {
   answer([shownWords(USAGE)], 2);
 } else if (asked.is === "repo") {
-  const report = await repoScan({ gitList, read }, asked.list);
+  const report = await repoScan({ listed, read }, asked.list);
   if (json)
     writeReport(json, report, { checker: "secrets-scan", measuredBy: [], root: process.cwd() });
   else answer(report.lines, report.exit);

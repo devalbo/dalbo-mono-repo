@@ -13,14 +13,9 @@ import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type {
   RunId,
-  Blob,
-  BranchName,
-  Commit,
   ExitCode,
-  PlanPath,
   SliceState,
   FilePath,
-  FileText,
   Pid,
   Running,
   StoreFolder,
@@ -34,13 +29,14 @@ import type { Files } from "./filesPort.ts";
 import type { ContextTrouble } from "#src/recording/trouble/watch/troublePorts.ts";
 import type {
   AddedFile,
-  BranchesAt,
+  Branches,
   BranchStart,
-  DoSteps,
+  Depths,
   GivenVariables,
+  History,
   SliceStartAsked,
   StartLooks,
-  StepsDone,
+  WorkingFolder,
 } from "dalbo-version-control";
 
 /**
@@ -106,64 +102,24 @@ export type Landed =
   | { readonly is: "not-landed"; readonly why: "commit" }
   | { readonly is: "not-landed"; readonly why: "changes"; readonly folder: OwnFolder };
 
-/**
- * Where the code is kept, as dalbo asks of it (slice-002's plan, Design §2; devalbo, 2026-12-06:
- * "there should be an interface at a higher level that maps to these commands, but the interface
- * should be WAY more intent based, and git just happens to be the store where it resolves... dalbo
- * should really only use the interface"). Each method says what's wanted; an adapter resolves it
- * (git.ts, in git). Nothing outside an adapter knows it's git. `cwd` is where the command runs.
- */
-export interface Code {
-  /** The repo's first commit: the same in every clone and worktree, so it names the repo. */
-  readonly repoIdentity: (cwd: FilePath) => Promise<Commit>;
-  /** The repo's folder, its top level. */
-  readonly repoRoot: (cwd: FilePath) => Promise<FilePath>;
-  /** The commit checked out where `cwd` is: a block's run's `atCommit` (slice-013a). */
-  readonly head: (cwd: FilePath) => Promise<Commit>;
-  /** The commit new work on `onto` starts on: that branch's head; null when it isn't there. */
-  readonly whereWorkStarts: (cwd: FilePath, onto: BranchName) => Promise<Commit | null>;
-  /** What `branch` began with, against `onto`, the branch it started on. */
-  readonly sliceStart: (
-    cwd: FilePath,
-    branch: BranchName,
-    onto: BranchName,
-  ) => Promise<BranchStart>;
-  /** Whether `branch` holds a file at `path`: a merged part's plan, on the branch it's merged into. */
-  readonly holds: (cwd: FilePath, branch: BranchName, path: PlanPath) => Promise<boolean>;
-  /** The hash `text` would have, committed; nothing is written. */
-  readonly hashOf: (cwd: FilePath, text: FileText) => Promise<Blob>;
-  /**
-   * A slice's branch, with one commit adding its plan. For now the maintainer makes it: the
-   * implementer prints the commands for them (devalbo, 2026-12-06: "actually, the Code interface
-   * should print the commands, then they'll be there for you to harvest and give to me"), and says it did, unless
-   * it's handed what runs them, as `slice start --in` does (slice-044).
-   */
-  readonly startSlice: (
-    cwd: FilePath,
-    asked: SliceStartAsked,
-    doSteps?: DoSteps,
-  ) => Promise<StepsDone>;
-  readonly startLooks: StartLooks;
-  /** What each started slice's branch has, and where that is (slice-059). */
-  readonly branchesAt: BranchesAt;
-  /** Whether the working tree has changes not committed. */
-  readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
+/** Which dalbo this is, and whether it's released: its own to say, made of what version control and its files answer. */
+export interface Itself {
   /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
   readonly landed: (folder: FilePath) => Promise<Landed>;
   /** Which dalbo the code at `folder` is, a build or the source, read from files, no process run (slice-013a, 16; slice-045b). */
   readonly running: (folder: FilePath) => Promise<RunningDalbo>;
-  /** Every file under `folder` at `commit`, by path in byte order, nothing checked out (slice-012f, answer 8). */
-  readonly filesAt: (
-    cwd: FilePath,
-    commit: Commit,
-    folder: FilePath,
-  ) => Promise<readonly CommittedFile[]>;
 }
 
-/** A file as it stands at a commit, its path the repo's (slice-012f, round 5, 18). */
-export interface CommittedFile {
-  readonly path: FilePath;
-  readonly text: FileText;
+/**
+ * Version control as dalbo asks it, each of its interfaces by its own name, so that whoever asks takes only what it needs (slice-066).
+ * Nothing here says which system it is, and nothing may be decided by it: `RepoIdentity`'s name is only to be shown or kept.
+ */
+export interface ContextVersions {
+  readonly workingFolder: WorkingFolder;
+  readonly history: History;
+  readonly depths: Pick<Depths, "hashOf">;
+  readonly branches: Branches;
+  readonly startLooks: StartLooks;
 }
 
 export type { Facts, JsonChoice } from "./folderPorts.ts";
@@ -255,11 +211,11 @@ export interface Context
     ContextChecksNow,
     ContextCheckpoints,
     ContextMerges,
+    ContextVersions,
     ContextTrouble {
   readonly processes: Processes;
   readonly files: Files;
-  /** Where the code is kept: git, through its adapter. */
-  readonly code: Code;
+  readonly itself: Itself;
   readonly facts: Facts;
   /** The wall clock, as `Date.now` gives it: for the times dalbo writes. */
   readonly now: typeof Date.now;

@@ -158,10 +158,12 @@ export interface OnOneSide {
   readonly path: FilePath;
   readonly text: FileText;
 }
+/** The three a merge is made from: as it was before the sides parted, this folder's, and what's being merged. */
+type Version = "base" | "ours" | "theirs";
 /** A file the two sides both changed: as it was before they parted, and as each has it. `versions` null: one of the three hasn't it, so there's nothing to merge by line. */
 export interface InConflict {
   readonly file: FilePath;
-  readonly versions: Readonly<Record<"base" | "ours" | "theirs", OnOneSide>> | null;
+  readonly versions: Readonly<Record<Version, OnOneSide>> | null;
 }
 /** Texts merged a line at a time. `text` has the marks of each conflict that's left. */
 export type MergedByLine =
@@ -174,7 +176,7 @@ export interface Conflicts {
   /** The marks are laid out as a merge stopped in `cwd` has them, by that repo's settings. What names the sides there is the system's, so whoever compares the two leaves the names out. */
   readonly mergedByLine: (
     cwd: FilePath,
-    texts: Readonly<Record<"base" | "ours" | "theirs", FileText>>,
+    texts: Readonly<Record<Version, FileText>>,
   ) => Promise<MergedByLine>;
   /** The file, as it is in the folder now, said to be settled. **The one thing here that writes.** */
   readonly settled: (cwd: FilePath, file: FilePath) => Promise<void>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filePathSchema } from "dalbo-facts";
-import type { BranchAsked, BranchAt } from "dalbo-version-control";
-import { branchesAt } from "#src/branches/branchesAt.ts";
+import type { BranchAsked, BranchAt, DoSteps } from "dalbo-version-control";
+import { gitBranches } from "dalbo-version-control-git";
 import { askedOf, gitThatHas, type LineHas, type RepoHas } from "#tests/helpers/branchesModel.ts";
 
 /** What git has of each started slice's branch (slice-059, Designs 5 and 6): three commands, asked by the line and never by the slice. */
@@ -11,6 +11,10 @@ const NOTHING_ON: LineHas = { merged: [], plansOf: [] };
 
 /** `line` with all of slice-b on it, its plan too. */
 const ALL_ON: LineHas = { merged: ["slice-b"], plansOf: ["slice-b"] };
+
+const nobody: DoSteps = () => Promise.reject(new Error("no start's asked for"));
+type Asking = Parameters<typeof gitBranches>[0];
+const branchesAt = (runner: Asking) => gitBranches(runner, nobody).branchesAt;
 
 /** What's answered of `asked` by a git that has `has`. */
 const answersOf = (has: RepoHas, ...asked: readonly BranchAsked[]) =>
@@ -71,9 +75,9 @@ describe("a branch begun on main", () => {
     // Assert
     expect(found).toStrictEqual([at]);
     expect(seen.map(({ command }) => command).toSorted()).toStrictEqual([
-      "for-each-ref --format=%(refname:lstrip=2) refs/heads",
-      "for-each-ref --merged=refs/heads/main --format=%(refname:lstrip=2) refs/heads",
-      "ls-tree -r --full-tree --name-only refs/heads/main -- docs/dalbo/plans/slice-b.md",
+      "--no-replace-objects for-each-ref --format=%(refname:lstrip=2) refs/heads",
+      "--no-replace-objects for-each-ref --merged=refs/heads/main --format=%(refname:lstrip=2) refs/heads",
+      "--no-replace-objects ls-tree -r --full-tree --name-only refs/heads/main -- docs/dalbo/plans/slice-b.md",
     ]);
   });
 });

@@ -9,11 +9,12 @@ import {
 } from "#src/adapters/ports.ts";
 import { checksStoodIn } from "#tests/helpers/across/checks/checksStoodIn.ts";
 import { type ShownWords } from "dalbo-brands";
-import { gitAsked, gitCodeByHand } from "#src/adapters/git/git.ts";
+import { printSteps } from "#src/commands/starting/printSteps.ts";
+import { gitAsked, gitBranchesBy } from "#src/adapters/git/git.ts";
 import { exitCodeSchema, pidSchema } from "dalbo-facts";
 
 /**
- * `Code` in git, on processes that answer each git command from a script: no real git runs
+ * Version control in git, on processes that answer each git command from a script: no real git runs
  * (AGENTS.md). Each test says what git prints for the commands it's asked, and what it was asked.
  */
 
@@ -26,7 +27,7 @@ export const out = (stdout: unknown, code: unknown = 0, stderr: unknown = ""): P
 /** What git answers a command, by its arguments joined with spaces; unknown ones fail the test. */
 type Script = Readonly<Record<PropertyKey, ProcessOutput>>;
 
-/** `Code` in git over scripted processes, recording each command, its stdin, and what it printed. */
+/** Version control in git over scripted processes, recording each command, its stdin, and what it printed. */
 export const scripted = (script: Script, paint: Paint = (_style, words) => words) => {
   const seen: { readonly args: readonly ToolArg[]; readonly input: ToolInput | null }[] = [];
   const printed: ShownWords[] = [];
@@ -40,14 +41,11 @@ export const scripted = (script: Script, paint: Paint = (_style, words) => words
         : Promise.resolve(answer);
     },
   };
-  const code = gitCodeByHand(
-    processes,
-    (words) => {
-      printed.push(words);
-    },
-    paint,
-  );
-  return { code, seen, printed };
+  const print = (words: ShownWords): void => {
+    printed.push(words);
+  };
+  const branches = gitBranchesBy(processes, printSteps(print, paint));
+  return { ...gitAsked(processes), branches, seen, printed };
 };
 
 /** The fake's own process, always running. */
@@ -68,6 +66,7 @@ export const withoutProcesses = (
   running: Parameters<typeof noProcesses>[0],
 ): Pick<Context, "processes" | "asCommand" | "checkpoints" | "merges" | "checks" | "checksNow"> => {
   const processes = noProcesses(running);
+  const { checkpoints, merges } = gitAsked(processes);
   return {
     processes,
     checks: checksStoodIn({}),
@@ -76,6 +75,7 @@ export const withoutProcesses = (
       branchNow: () => Promise.resolve(null),
     },
     asCommand: (_, run) => run(),
-    ...gitAsked(processes),
+    checkpoints,
+    merges,
   };
 };

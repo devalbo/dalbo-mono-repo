@@ -61,7 +61,7 @@ export const startedRow = async (
   runKind: "command-block",
   aboutKind: null,
   aboutId: null,
-  atCommit: ctx.env.testStoreDir === null ? await ctx.code.head(cwd) : NO_COMMIT,
+  atCommit: ctx.env.testStoreDir === null ? await ctx.workingFolder.at(cwd) : NO_COMMIT,
   stagesLocation: null,
   stagesBlob: null,
   targetsTyped: targets,

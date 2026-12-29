@@ -140,7 +140,7 @@ const stepsRun = async (
   const mark = markOf(slice);
   const kept = stepsKept(ctx, slice, usage);
   const { plan, branch } = prepared;
-  const done = await ctx.code.startSlice(
+  const done = await ctx.branches.startSlice(
     writer.root,
     { slice, branch, onto: found.from, plan, made: found.made, into: { folder, mark, install } },
     runSteps({

@@ -30,6 +30,11 @@ const lines = (all: readonly ShownWords[]): Answer => ({
   code: 0,
   out: fileTextSchema.parse(all.map((line) => `${line}\n`).join("")),
 });
+/** The same, NUL after each. */
+const nul = (all: readonly ShownWords[]): Answer => ({
+  code: 0,
+  out: fileTextSchema.parse(all.map((line) => `${line}\0`).join("")),
+});
 export const said = (code: Answer["code"], err: ShownWords): Answer => ({
   code,
   err: fileTextSchema.parse(`${err}\n`),
@@ -123,18 +128,17 @@ const diffTree = (asked: Asked): Answer => {
   return { code: 0, out: fileTextSchema.parse(added.join("")) };
 };
 
-/** `ls-tree`: the names at a commit, each at or under one asked for. */
+/** `ls-tree`: the files at a commit, or their names, each at or under one asked for. */
 const lsTree = (asked: Asked): Answer => {
-  const { names } = flagsAndNames(asked.words);
+  const { flags, names } = flagsAndNames(asked.words);
   const [at, ...under] = names;
   const commit = commitNamed(asked, at);
   if (commit === null) return said(128, shownWords(`fatal: Not a valid object name ${String(at)}`));
-  const files = Object.keys(asked.state.commits[commit]?.files ?? {});
-  return lines(
-    files
-      .filter((name) => under.some((one) => name === one || name.startsWith(`${one}/`)))
-      .map((name) => shownWords(name)),
+  const found = Object.entries(asked.state.commits[commit]?.files ?? {}).filter(([name]) =>
+    under.some((one) => name === one || name.startsWith(`${one}/`)),
   );
+  if (flags.has("--name-only")) return lines(found.map(([name]) => shownWords(name)));
+  return nul(found.map(([name, text]) => shownWords(`100644 blob ${blobOf(text)}\t${name}`)));
 };
 
 const status = ({ state, folder, words }: Asked): Answer => {
@@ -180,11 +184,9 @@ const show = (asked: Asked): Answer => {
 };
 
 const lsFiles = ({ folder, words }: Asked): Answer => {
-  const name = words.at(-1);
-  const tracked = Object.keys(folder.index).some((each) => each === name);
-  return tracked
-    ? lines([shownWords(String(name))])
-    : said(1, shownWords(`error: pathspec '${String(name)}' did not match`));
+  const name = String(words.at(-1)).replace(":(top,literal)", "");
+  const kept = Object.keys(folder.index).filter((each) => each === name);
+  return nul(kept.map((each) => shownWords(each)));
 };
 
 /** Each question it knows, by git's own word for it. */
@@ -197,10 +199,6 @@ export const READS = new Map([
   ["ls-files", lsFiles],
   ["status", status],
   ["show", show],
-  [
-    "show-ref",
-    (asked: Asked): Answer => ({ code: commitNamed(asked, asked.words.at(-1)) === null ? 1 : 0 }),
-  ],
   [
     "hash-object",
     ({ input }: Asked) => lines([shownWords(blobOf(fileTextSchema.parse(input ?? "")))]),

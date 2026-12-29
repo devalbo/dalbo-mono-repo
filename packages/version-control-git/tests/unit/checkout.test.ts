@@ -21,7 +21,7 @@ type Under = Parameters<typeof join>[number];
 const laidOut = async () => {
   const scratch = tempFolder("dalbo-checkout-");
   /** Writes `text` to `under`, making its folders. */
-  const put = async (under: Under, text: Parameters<typeof writeFile>[1]): Promise<void> => {
+  const put = async (under: Under, text: ReturnType<typeof String.raw>): Promise<void> => {
     const file = join(scratch, under);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);

@@ -71,7 +71,12 @@ const answerOf = (has: RepoHas, command: CommandWritten): Ended | null => {
 const fails = ({ failing }: RepoHas, command: CommandWritten) =>
   failing !== undefined && command.startsWith(failing);
 
+/** What's committed is only ever read as it was committed. */
+const AS_COMMITTED = "--no-replace-objects ";
+
 export const gitThatHas = (has: RepoHas): GitAsked =>
-  gitThat(({ command }) =>
-    fails(has, command) ? ended(128, "fatal: bad config line 1") : answerOf(has, command),
-  );
+  gitThat(({ command: asked }) => {
+    if (!asked.startsWith(AS_COMMITTED)) return null;
+    const command = asked.slice(AS_COMMITTED.length);
+    return fails(has, command) ? ended(128, "fatal: bad config line 1") : answerOf(has, command);
+  });

@@ -8,7 +8,8 @@ import {
   filePathSchema,
 } from "dalbo-facts";
 import type { BranchHas, StartLooks, Worktree } from "dalbo-version-control";
-import { headOf, outputOf, type Runner } from "#src/runner.ts";
+import { headCommit } from "#src/history/commitAt.ts";
+import { asCommitted, headOf, type Runner } from "#src/runner.ts";
 import { addedFrom } from "./added.ts";
 
 /** What `slice start --in` asks of git before it makes anything (slice-044, Design 6). Reads alone. */
@@ -42,24 +43,6 @@ const worktreesIn =
       .map((record, at) => worktreeOf(shownWords(record), at === 0));
   };
 
-const changedIn =
-  ({ git }: Runner): StartLooks["changed"] =>
-  async (folder) => {
-    const listed = await git(folder, "status", "--porcelain", "-z", "--untracked-files=all");
-    return listed
-      .split("\0")
-      .filter((line) => line !== "")
-      .map((line) => filePathSchema.parse(line.replace(/^.{1,2} /u, "")));
-  };
-
-/** Whether a branch is there: git ends 1 where it isn't, and any other failure is thrown, never taken for no. */
-const isThere = async ({ run }: Runner, cwd: FilePath, branch: BranchName) => {
-  const asked = ["show-ref", "--verify", "--quiet", headOf(branch)];
-  const { args, result } = await run(cwd, null, asked);
-  if (result.code !== 1) outputOf(args, result);
-  return result.code === 0;
-};
-
 /** A branch's own line, by first parents, its head first. */
 const lineOf = async (
   { git }: Runner,
@@ -86,8 +69,8 @@ const oneCommit = async (
 const branchHas =
   (runner: Runner): StartLooks["branchHas"] =>
   async (cwd, branch, onto) => {
-    const there = await isThere(runner, cwd, branch);
-    if (!there) return { is: "not-there" };
+    const there = await headCommit(runner, cwd, branch);
+    if (there === null) return { is: "not-there" };
     const [line, own] = await Promise.all([lineOf(runner, cwd, onto), lineOf(runner, cwd, branch)]);
     const onLine = new Set(line);
     const [head, before] = own;
@@ -98,10 +81,5 @@ const branchHas =
 
 export const startLooks = (runner: Runner): StartLooks => ({
   worktrees: worktreesIn(runner),
-  onLine: async (cwd, onto, commit) => {
-    const line = await lineOf(runner, cwd, onto);
-    return line.includes(commit);
-  },
-  changed: changedIn(runner),
-  branchHas: branchHas(runner),
+  branchHas: branchHas(asCommitted(runner)),
 });

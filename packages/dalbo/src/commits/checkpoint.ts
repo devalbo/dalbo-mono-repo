@@ -114,10 +114,11 @@ const checkpointed = async (
 };
 
 /** The top of the repo that holds the store, the same wherever the command is run from. */
-const topOf = ({ code }: Context, root: JsonRoot): Promise<FilePath> =>
-  code.repoRoot(filePathSchema.parse(root)).catch((cause: unknown) => {
-    throw new Error(`the JSON store's root, ${root}, isn't in a git repo`, { cause });
-  });
+const topOf = async ({ workingFolder }: Context, root: JsonRoot): Promise<FilePath> => {
+  const top = await workingFolder.top(filePathSchema.parse(root));
+  if (top === null) throw new Error(`the JSON store's root, ${root}, isn't in a git repo`);
+  return top;
+};
 
 export const recordsCheckpoint: RecordsCheckpoint = (ctx, from, args: WriteArgs, asked) =>
   withOpened<PagesStoreAt, CheckpointMade>(

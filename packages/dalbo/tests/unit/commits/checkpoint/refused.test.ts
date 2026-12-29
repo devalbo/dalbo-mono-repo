@@ -5,6 +5,7 @@ import { jsonFilesAt } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import type { ErrorCode } from "#src/commands/result.ts";
 import { cli } from "#tests/helpers/cli.ts";
+import type { Fake } from "#tests/helpers/fakeContext.ts";
 import { type At, LINE, name, PAGE, records, recordsOver, refused } from "./given.ts";
 import { type changedFileSchema, systemWordsSchema } from "dalbo-version-control";
 
@@ -111,16 +112,29 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
   });
 });
 
-describe("a root in no git repo", () => {
-  it("is thrown, naming the root, with git's words under it", async () => {
-    // Arrange
+describe("a root whose top isn't given", () => {
+  type Top = Fake["ctx"]["workingFolder"]["top"];
+  const checkpointWith = async (top: Top) => {
     const { fake } = await records();
-    const { code } = fake.ctx;
-    const none = { ...code, repoRoot: () => Promise.reject(new Error("not a git repository")) };
+    const workingFolder = { ...fake.ctx.workingFolder, top };
+    return cli({ ...fake, ctx: { ...fake.ctx, workingFolder } }, ...LINE);
+  };
 
-    // Act, Assert
-    await expect(cli({ ...fake, ctx: { ...fake.ctx, code: none } }, ...LINE)).rejects.toThrow(
+  it("is thrown where it's in no repo, naming the root", async () => {
+    // Act
+    const asked = checkpointWith(() => Promise.resolve(null));
+
+    // Assert
+    await expect(asked).rejects.toThrow(
       `the JSON store's root, ${FILES.root}, isn't in a git repo`,
     );
+  });
+
+  it("is thrown in its own words where it couldn't be asked, never as being in none", async () => {
+    // Act
+    const asked = checkpointWith(() => Promise.reject(new Error("dubious ownership")));
+
+    // Assert
+    await expect(asked).rejects.toThrow(/^dubious ownership$/u);
   });
 });

@@ -14,6 +14,7 @@ export {
   type SliceStartAsked,
 } from "./branches.contract.ts";
 export { inByteOrder, inByteOrderBy } from "./byteOrder.ts";
+export { EVERYWHERE } from "./everywhere.ts";
 export {
   type ChangedFile,
   changedFileSchema,
@@ -36,7 +37,8 @@ export {
   type Unstaging,
   unstagingSchema,
 } from "./checkpoints.contract.ts";
-export { CommitUnknownError, VersionControlFailedError } from "./errors.ts";
+export { VersionControlFailedError } from "./failedError.ts";
+export { CommitUnknownError } from "./unknownError.ts";
 export type { BranchHas, StartLooks, Worktree } from "./startLooks.contract.ts";
 export {
   type DoSteps,

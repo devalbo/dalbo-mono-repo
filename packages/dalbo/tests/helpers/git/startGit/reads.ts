@@ -87,12 +87,14 @@ const revParse: Read = ({ repo, checkout, words }) => {
 const lsTree: Read = ({ repo, words }) => {
   const asked = filePathSchema.parse(words.at(-1));
   return nul(
-    [...filesAt(repo, commitOf(repo, words.at(-3))).keys()].filter((name) => name === asked),
+    [...filesAt(repo, commitOf(repo, words.at(-3)))]
+      .filter(([name]) => name === asked)
+      .map(([name, text]) => `100644 blob ${gitBlobOf(text)}\t${name}`),
   );
 };
 
 const catFile: Read = ({ repo, input }) => {
-  const [commit, name] = fileTextSchema.parse(input).trim().split(":");
+  const [commit, name] = fileTextSchema.parse(input).replace("\0", "").split(":");
   const text = filesAt(repo, commitSchema.parse(commit)).get(filePathSchema.parse(name));
   return text === undefined
     ? null

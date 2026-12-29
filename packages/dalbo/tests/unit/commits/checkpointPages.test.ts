@@ -51,8 +51,8 @@ const records = async () => {
     ]);
     return new Map(named);
   });
-  const code = { ...fake.ctx.code, repoRoot: () => Promise.resolve(TOP) };
-  const at: Fake = { ...fake, ctx: { ...fake.ctx, checkpoints, code } };
+  const workingFolder = { ...fake.ctx.workingFolder, top: () => Promise.resolve(TOP) };
+  const at: Fake = { ...fake, ctx: { ...fake.ctx, checkpoints, workingFolder } };
   await cli(at, "init", "--store", JSONL_FS, "--root", JSON_ROOT);
   return { fake: at, git };
 };

@@ -46,7 +46,10 @@ const recordsOver = async (store: "jsonl-fs" | "sqlite", more: OwnWay): Promise<
   const ctx = {
     ...fake.ctx,
     checkpoints: { ...checkpoints, ...more(checkpoints) },
-    code: { ...fake.ctx.code, repoRoot: () => Promise.resolve(filePathSchema.parse(TOP)) },
+    workingFolder: {
+      ...fake.ctx.workingFolder,
+      top: () => Promise.resolve(filePathSchema.parse(TOP)),
+    },
   };
   const at: Fake = { ...fake, ctx };
   await cli(at, "init", "--store", store, ...(store === "sqlite" ? [] : ["--root", JSON_ROOT]));
