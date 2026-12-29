@@ -12,7 +12,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
-} from "#tests/helpers/machineInMemory.ts";
+} from "#tests/helpers/inMemory/machine.ts";
 
 /** cl-rp1's cases 33, 55, 57 and 59 to 61 of slice-031h2, those marked M: how far a suite has got, and what's kept of it. */
 

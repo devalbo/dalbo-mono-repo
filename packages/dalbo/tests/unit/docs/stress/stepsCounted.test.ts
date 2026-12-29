@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { type FileText, fileTextSchema } from "dalbo-facts";
+import { filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { fsUsedIn, sourcesOfPackages } from "#tests/stress/killing/fsUsed.ts";
 
 // Its tests start programs (slice-031h).
@@ -45,9 +45,30 @@ const calledTo = (used: Used, at: 0 | 1) => {
   return { steps, signal, stderr, untouched: same && !existsSync(join(folder, "new")) };
 };
 
+/** A file opened to read, its flags left out or `undefined`, with the module loaded: the steps counted. */
+const openedWith = (more: "" | ", undefined") => {
+  const log = join(tempFolder("dalbo-steps-"), "steps");
+  const opens = `const { openSync } = await import("node:fs"); openSync(process.execPath${more});`;
+  const args = ["--import", MODULE, "--input-type=module", "--eval", opens];
+  const env = { ...process.env, TEST_STEPS: log };
+  const { status, stderr } = spawnSync(process.execPath, args, { env, encoding: "utf8" });
+  return { status, stderr, isCounted: existsSync(log) };
+};
+
+/** The steps counted of a file written so, with the module loaded. */
+const writtenBy = (given: FileText) => {
+  const folder = tempFolder("dalbo-steps-");
+  const log = join(folder, "steps");
+  const writes = `const { openSync, writeFileSync } = await import("node:fs"); writeFileSync(${given}, "written");`;
+  const args = ["--import", MODULE, "--input-type=module", "--eval", writes, join(folder, "new")];
+  const env = { ...process.env, TEST_STEPS: log };
+  const { stderr } = spawnSync(process.execPath, args, { env, encoding: "utf8" });
+  return { stderr, steps: readFileSync(log, "utf8").split("\n").filter(Boolean) };
+};
+
 const called = (used: Used) => calledTo(used, 0);
 /** What's used in the text of one file, `a.ts`. */
-const usedInOne = (text: FileText) => fsUsedIn(new Map<"a.ts", FileText>([["a.ts", text]]));
+const usedInOne = (text: FileText) => fsUsedIn(new Map([[filePathSchema.parse("a.ts"), text]]));
 
 const CHANGING = [...USED.names].filter((used) => changes(used)).toSorted();
 
@@ -113,5 +134,38 @@ describe("a function that changes a file", () => {
   it.each(CHANGING)("is killed before, having changed nothing: %s", (used) => {
     // Act, Assert
     expect(calledTo(used, 1)).toMatchObject({ signal: "SIGKILL", untouched: true });
+  });
+});
+
+describe("a file opened to read", () => {
+  it.each<Parameters<typeof openedWith>[0]>(["", ", undefined"])(
+    "is no step, its flags given as '%s'",
+    (more) => {
+      // Act, Assert
+      expect(openedWith(more)).toStrictEqual({ status: 0, stderr: "", isCounted: false });
+    },
+  );
+});
+
+describe("a file that's written", () => {
+  it.each([
+    {
+      what: "a URL",
+      given: "new URL('file://' + process.argv[1])",
+      steps: /^1 writeFileSync new$/u,
+    },
+    { what: "bytes", given: "Buffer.from(process.argv[1])", steps: /^1 writeFileSync new$/u },
+    {
+      what: "an open file's number",
+      given: "openSync(process.argv[1], 'a')",
+      steps: /^1 open new, 2 writeFileSync \d+$/u,
+    },
+  ])("is named in its step, given as $what", ({ given, steps }) => {
+    // Act
+    const written = writtenBy(fileTextSchema.parse(given));
+
+    // Assert
+    expect(written.stderr).toBe("");
+    expect(written.steps.join(", ")).toMatch(steps);
   });
 });

@@ -26,7 +26,7 @@ export interface KeepPorts {
   /** The commit checked out, or null where git can't say. */
   readonly head: () => ShownWords | null;
   /** Whether the checker's program is in this repo. */
-  readonly isHere: (checker: Checker) => ReturnType<typeof Boolean>;
+  readonly isHere: (checker: Checker) => boolean;
   readonly run: (checker: Checker) => Promise<Ran>;
   /** What's kept already of the checker at the commit. */
   readonly kept: (commit: CheckResult["commit"], checker: Checker["checker"]) => FileText | null;

@@ -9,7 +9,7 @@ import {
   startedAlready,
   type StartGiven,
 } from "#src/commands/sliceStartChecks.ts";
-import { startable } from "#src/commands/sliceStarting.ts";
+import { startable } from "./sliceStarting.ts";
 import type { SliceFacts } from "#src/commands/sliceView.ts";
 
 /**

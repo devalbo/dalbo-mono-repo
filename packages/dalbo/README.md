@@ -56,6 +56,8 @@ dalbo view: questions answered from the facts
   dalbo view [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
+dalbo check [--before STEP] [--reviewing WHAT...] [--stop-at-first-failure] [--cached] [--author AGENT]
+dalbo runs [--commit HASH] [--agent AGENT] [--author AGENT] [RUN]
 dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [(--block BLOCK | --locks | --trouble [--json])] [--author AGENT] [--relay URL]
 dalbo cmd [--author AGENT] [--relay URL] BLOCK LINE...
 dalbo help
@@ -625,6 +627,21 @@ From the repo's root: `pnpm dalbo <command>`.
   steps with the time in none of them, and the time in none outside a hold; what was still going, which says so; the load, and how long a small write took. None of the command's words are in it. It's
   kept for 14 days, 200 a day at most. A command past its time is told of as it runs, and goes on. Under
   `TEST_DALBO_STORE_DIR` there's none, unless `TEST_DALBO_TROUBLE_MS` gives every limit in ms.
+- **`dalbo check`** (slice-003a4) runs the repo's own checks before a step, `--before review` as `pnpm check` has it, and keeps the run.
+  dalbo doesn't know the checks: the root's `package.json` names a program that does, `"dalbo": { "checksBy": ["node", "<its file>"] }`, and dalbo
+  starts the one in the worktree it's typed in. **Its exit code is the answer.** The two talk by a file of JSON lines, `--told-in`, by
+  `src/commands/check/dalboCheck.contract.ts`; a program that exits 0 with those lines wanting, or saying otherwise, is `not a pass`. dalbo still exits as
+  the program did, 0 among them, so `dalbo runs` is what says whether a run was a pass.
+  - **It opens no store,** so none can hold it up, and none has to be there. What's kept is two logs in dalbo's own folder for the repo, never cut:
+    `check-runs.log.jsonl`, as a run begins, at each stage and as it ends; and `check-results.log.jsonl`, each check in each package, with how
+    long it took and waited. Where they can't be written it says `not recorded`, and why, and the checks run. A run's report is a folder of
+    its own beside them for thirty days: how it began and ended, what the program told, and what else the program puts there. This repo's puts
+    moon's own report of each run of moon, `moon-<what for>.json`. What was printed isn't kept.
+  - **A run is its commit's pass** only where it's whole, by the step that's asked for, every file was committed as it began, and nothing had moved by its end.
+  - **One with nothing to run,** as `--before next-edit` where nothing has changed, says which commit it's the same as, and the pass that has.
+  - `"dalbo"` in `package.json` takes `checksBy` and no other key: an older dalbo refuses one it doesn't know, so a key is added a land before it's used.
+- **`dalbo runs`** (slice-003a4) lists the runs this computer has kept, the newest twenty: whose, before which step, the commit, and how each ended;
+  by `--commit` and `--agent`. With a run's id, that one, with its stages, each check, and the command to run it again.
 - **`dalbo cmd <id> -- <line>…`** (slice-013a, Designs 6, 11, 12, 19, 20): a block given to the
   maintainer, run a line at a time, stopping at the first that fails. Each line is `dalbo …` or
   `pnpm dalbo …`, run in the same process; git with `switch`, `add`, `commit`, `merge`, `branch`,

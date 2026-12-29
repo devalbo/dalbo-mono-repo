@@ -14,7 +14,7 @@ import {
 } from "dalbo-facts";
 import { scratchFolder } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { nodeHolderNotes } from "#src/adapters/node/holderNotes.ts";
+import { nodeHolderNotes } from "#src/adapters/node/kept/holderNotes.ts";
 
 /** The notes beside a store folder's locks, as files (slice-033d1, Design 1, 4 and 6). */
 

@@ -5,7 +5,7 @@ import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { purposeOnto, purposeBranch, type PurposeStartAsked } from "#src/commands/slicePurpose.ts";
 import { ontoFor, plannedStart, type StartAsked } from "#src/commands/sliceStart.ts";
 import { sameStart, type StartGiven } from "#src/commands/sliceStartChecks.ts";
-import { ontoCommitOf, type StartRecorded } from "#src/commands/sliceStarting.ts";
+import { ontoCommitOf, type StartRecorded } from "./sliceStarting.ts";
 import type { Preparing } from "./startIn.ts";
 
 /** What a start by `--in` works out before anything is made (slice-044): by the same code as a start by hand, told from the new folder. */

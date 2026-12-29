@@ -1,6 +1,6 @@
 import { availableParallelism, loadavg } from "node:os";
 import type { DurationMs, HolderNaming, LockTimes } from "dalbo-facts";
-import { nodeReports } from "#src/adapters/node/troubleReports.ts";
+import { nodeReports } from "#src/adapters/node/kept/troubleReports.ts";
 import { timeOf } from "#src/recording/row.ts";
 import { type LocksTold, locksTold } from "#src/recording/trouble/held.ts";
 import {

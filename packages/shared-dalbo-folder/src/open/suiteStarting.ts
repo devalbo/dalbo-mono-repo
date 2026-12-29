@@ -1,8 +1,7 @@
 import { workersFor } from "#src/decide/workersFor.ts";
-import { workersInAllOf } from "#src/decide/workersInAll.ts";
 import type { Workers } from "#src/machine.contract.ts";
 import { holdsBackLine } from "#src/say/holdsBack.ts";
-import { refusedLine } from "#src/say/refused.ts";
+import { overTheMostLine, refusedLine } from "#src/say/refused.ts";
 import type {
   RecordChanges,
   RecordNow,
@@ -18,8 +17,9 @@ import {
   type SuiteId,
   suiteSchema,
 } from "#src/sharedRecord.contract.ts";
+import { askingAt } from "./askingAt.ts";
 import { tried } from "./changed.ts";
-import { LOOK_MS, type Watch, watching } from "./watching.ts";
+import { type Watch, watching } from "./watching.ts";
 
 /** A suite that starts: it's in the queue at once, and has its workers when it's told how many (slice-031h2, Design 2). */
 
@@ -84,7 +84,7 @@ interface Asker {
 interface Placed {
   readonly suite: Suite;
   /** What of it isn't in the record yet. */
-  readonly made: Pick<RecordChanges, "run" | "suite">;
+  readonly made: Pick<RecordChanges, "run" | "suite" | "needs">;
 }
 interface TriedOnce {
   readonly changes: Partial<RecordChanges>;
@@ -104,6 +104,14 @@ const placed = (
   const run = joined?.run ?? runByItself(needs, asks);
   const suite = asked(needs, asks, { id, run: run.id, asked: change + 1 });
   return { suite, made: joined === undefined ? { run, suite } : { suite } };
+};
+
+/** Its row with what it needs now, which those behind it keep for it (slice-031h4, Design 3); written where that's changed. */
+const needing = ({ suite, made }: Placed, least: Workers): Placed => {
+  if (suite.least === least) return { suite, made };
+  const its = { ...suite, least };
+  const how = made.suite === undefined ? { needs: { id: its.id, least } } : { suite: its };
+  return { suite: its, made: { ...made, ...how } };
 };
 
 /** One that could never start is ended as it's put in the record, and its run with it where that's its own. */
@@ -131,20 +139,18 @@ const triedAt = (needs: SharedFolderNeeds, asker: Asker, now: RecordNow): TriedO
   const { asks, watch } = asker;
   const { running } = now;
   const its = placed(needs, asker, now);
-  const { suite, made } = its;
-  const limits = {
-    inAll: workersInAllOf(needs.settings(), needs.cores()),
-    workspace: asks.workspace,
-  };
-  const patient = watch.looks() * LOOK_MS < asks.patienceMs;
-  const least = patient ? suite.most : suite.least;
-  const got = workersFor({ ...suite, least }, { running, queue: aheadOf(suite, running) }, limits);
-  if (got === "wait") {
-    return { changes: made, answer: { is: got, line: holdsBackLine(suite, running) } };
+  const { most, need, inAll, typedOver } = askingAt(needs, asks, watch);
+  const limits = { inAll, workspace: asks.workspace };
+  const before = { running, queue: aheadOf(its.suite, running) };
+  const got = workersFor({ ...its.suite, most, least: need }, before, limits);
+  if (got === "never") {
+    return refusedAt(its, refusedLine({ ...its.suite, least: asks.least }, running, limits));
   }
-  return got === "never"
-    ? refusedAt(its, refusedLine(suite, running, limits))
-    : startedWith(needs, its, got);
+  if (typedOver !== null) return refusedAt(its, overTheMostLine(asks, inAll, typedOver));
+  const { suite, made } = needing(its, need);
+  return got === "wait"
+    ? { changes: made, answer: { is: got, line: holdsBackLine(suite, running) } }
+    : startedWith(needs, { suite, made }, got);
 };
 
 /** Who holds it back, said the once: at its first try, or not at all. */
@@ -156,15 +162,23 @@ const heldBackSaid = ({ say }: SharedFolderNeeds) => {
   };
 };
 
+/** Once a minute, how many it needs by now, and who has them. */
+const sayEachMinute = (needs: SharedFolderNeeds, { asks, watch }: Asker): void => {
+  if (watch.looks() % LOOKS_A_MINUTE !== 0) return;
+  const { need } = askingAt(needs, asks, watch);
+  needs.say.line(needs.say.waiting(need, needs.record.running()));
+};
+
 /** Waited for in turn, however long: each look says who it waits for once a minute. */
 export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Started => {
   const id = needs.newId.suite();
   needs.life.hold(id);
   needs.life.clearDead();
   const watch = watching(needs, id);
+  const asker = { asks, id, watch };
   const sayHeldBack = heldBackSaid(needs);
   for (;;) {
-    const once = tried(needs, watch, (now) => triedAt(needs, { asks, id, watch }, now));
+    const once = tried(needs, watch, (now) => triedAt(needs, asker, now));
     if (once.is === "done") {
       const { answer } = once;
       if (answer.is === "refused") throw new Error(answer.line);
@@ -172,8 +186,6 @@ export const suiteStarted = (needs: SharedFolderNeeds, asks: SuiteStarting): Sta
       sayHeldBack(answer.line);
     }
     watch.look();
-    if (watch.looks() % LOOKS_A_MINUTE === 0) {
-      needs.say.line(needs.say.waiting(asks.least, needs.record.running()));
-    }
+    sayEachMinute(needs, asker);
   }
 };

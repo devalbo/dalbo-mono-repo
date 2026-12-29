@@ -72,11 +72,13 @@ export const recordInMemory = (): RecordInMemory => {
             })),
         })),
     apply: (changes, now) => {
-      const { run, suite, progress, ended } = changes;
+      const { run, suite, needs, progress, ended } = changes;
       if (run !== undefined) runs.set(run.id, run);
       if (suite !== undefined) suites.set(suite.id, suite);
-      const its = progress === undefined ? undefined : suites.get(progress.id);
-      if (its !== undefined) suites.set(its.id, { ...its, ...progress });
+      for (const told of [needs, progress]) {
+        const its = told === undefined ? undefined : suites.get(told.id);
+        if (its !== undefined) suites.set(its.id, { ...its, ...told });
+      }
       for (const each of ended) ending(each, now);
       for (const row of workersAfter(workers, changes)) workers.set(row.worker, row);
       happened.push(...happenedIn(changes).map(() => now));

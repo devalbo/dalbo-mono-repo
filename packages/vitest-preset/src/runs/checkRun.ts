@@ -18,8 +18,8 @@ import { CACHED } from "#src/daily/checkList.contract.ts";
  * says which of its suites were ended as abandoned, so that isn't read as a failed test.
  */
 
-const wordSchema = defaultBranded("RunWord", z.string()).schema();
-export type RunWord = Inferred<typeof wordSchema>;
+export const runWordSchema = defaultBranded("RunWord", z.string()).schema();
+export type RunWord = Inferred<typeof runWordSchema>;
 const exitSchema = checkRunSchema.shape.exitCode.unwrap();
 export type RunExit = Inferred<typeof exitSchema>;
 /** What git printed, its last line end out. */
@@ -55,8 +55,8 @@ export interface CheckRunNeeds {
   readonly say: (line: ShownWords) => void;
 }
 
-const words = (...given: readonly z.input<typeof wordSchema>[]) =>
-  given.map((word) => wordSchema.parse(word));
+const words = (...given: readonly z.input<typeof runWordSchema>[]) =>
+  given.map((word) => runWordSchema.parse(word));
 
 const checkedIn = ({ git }: Pick<CheckRunNeeds, "git">): Checked | null => {
   const root = git(...words("rev-parse", "--show-toplevel"));
@@ -75,15 +75,15 @@ const abandonedLine = ({ suite }: Abandoned) =>
     `check-run: ${suite.package}:${suite.tests} was ended as abandoned, after ${suite.done} of its parts: not a failed test. Run it again`,
   );
 
-const ALL = wordSchema.parse("check:all");
-const FROM_CACHE = wordSchema.parse(CACHED);
-const ALL_FROM_CACHE = wordSchema.parse("check:all:cached");
+const ALL = runWordSchema.parse("check:all");
+const FROM_CACHE = runWordSchema.parse(CACHED);
+const ALL_FROM_CACHE = runWordSchema.parse("check:all:cached");
 /** What the row calls a run: a `check:all` that takes what passed from the cache isn't a whole check, and would pass for one (slice-047a). */
 const keptAs = (name: RunWord, typed: readonly RunWord[]) =>
   name === ALL && typed.includes(FROM_CACHE) ? ALL_FROM_CACHE : name;
 
-const commandSchema = z.tuple([wordSchema], wordSchema);
-const givenSchema = z.tuple([wordSchema, z.literal("--"), wordSchema], wordSchema);
+const commandSchema = z.tuple([runWordSchema], runWordSchema);
+const givenSchema = z.tuple([runWordSchema, z.literal("--"), runWordSchema], runWordSchema);
 
 /** What a run has to have before it starts, or why it can't. */
 type Ready =

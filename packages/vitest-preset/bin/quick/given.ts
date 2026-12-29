@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { freeText, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { devCheckNamesIn, stepPlacesIn } from "#src/daily/devCheckFiles.ts";
-import { changedIn } from "#src/quick/changed.ts";
 import { ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
 import {
   type branchSchema,
@@ -30,7 +29,8 @@ export const textOf = (path: z.input<typeof changedPathSchema>): FileText => {
     return fileTextSchema.parse("");
   }
 };
-const right = async (
+/** What a program that exits 0 says; any other exit is a throw. */
+export const right = async (
   command: Program["command"],
   ...given: readonly GivenArgument[]
 ): Promise<FileText> => {
@@ -73,18 +73,6 @@ export const usersOf = (name: PackageName): readonly PackageName[] =>
     .filter(({ uses, folder }) => uses.has(name) && withUnitTests.has(folder))
     .map((one) => one.name);
 
-type Branch = Inferred<typeof branchSchema>;
-const DIFF = ["diff", "--no-renames", "--no-color", "--no-ext-diff"];
-/** What has changed since a branch parted from `base`, committed or not, new files too. git is only read. */
-export const changedSince = async (base: Branch): Promise<ReturnType<typeof changedIn>> => {
-  const from = (await right("git", "merge-base", base, "HEAD")).trim();
-  const [status, untracked, diff] = await Promise.all([
-    right("git", ...DIFF, "--name-status", "-z", from),
-    right("git", "ls-files", "--others", "--exclude-standard", "-z"),
-    right("git", "-c", "core.quotepath=off", ...DIFF, "--unified=0", from),
-  ]);
-  return changedIn(status, untracked, diff);
-};
 /** Which package's unit tests a file is for, by moon's own account of their inputs. */
 export const ownerOf = async (): Promise<ReturnType<typeof ownerIn>> => {
   const said = await right("moon", "query", "tasks", "--id", "quick-unit");
@@ -104,7 +92,7 @@ interface KeptSaid {
   readonly exit: Inferred<typeof keptExitSchema>;
 }
 /** The tests a branch has taken out or made weaker, which `dalbo` reads too (slice-047f). One that can't be asked is a throw. */
-export const testsKept = async (base: Branch): Promise<KeptSaid> => {
+export const testsKept = async (base: Inferred<typeof branchSchema>): Promise<KeptSaid> => {
   const args = argumentsOf("packages/dalbo/tests/tags/testsKept.ts", base);
   const { status, stdout, stderr } = await ran({ cwd: ROOT, command: "node", args });
   const exit = keptExitSchema.safeParse(status);

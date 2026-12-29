@@ -7,7 +7,7 @@ import {
   pidOf,
   progress,
 } from "#tests/helpers/cases/processes.ts";
-import { type MachineInMemory, machineInMemory } from "#tests/helpers/machineInMemory.ts";
+import { type MachineInMemory, machineInMemory } from "#tests/helpers/inMemory/machine.ts";
 
 /** cl-rp1's cases 36 to 39 of slice-031h2: the view beside the record, on a computer in memory. */
 

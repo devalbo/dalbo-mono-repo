@@ -129,14 +129,17 @@ describe("DEVCHECK-02: what isn't looked at", () => {
 
 const RUN = "node packages/vitest-preset/bin/checkRun.ts";
 const CHECK = "node packages/vitest-preset/bin/check.ts";
+const DALBO = "node packages/dalbo/bin/here.ts dalbo check";
 
 describe("DEVCHECK-03: a command that isn't the one that reads the list", () => {
   it.each([
     ["check", "moon run by its names", `${RUN} check -- moon run :typecheck :lint`],
     ["check", "started with no row kept of it", `${CHECK} check`],
-    ["check", "check:all's", `${RUN} check -- ${CHECK} check:all`],
-    ["check:all", "check's", `${RUN} check:all -- ${CHECK} check`],
-    ["check:all", "from the cache each time", `${RUN} check:all -- ${CHECK} check:all --cached`],
+    ["check", "started with no line kept of it by dalbo", `${RUN} check -- ${CHECK} check`],
+    ["check", "check:all's", `${DALBO} --before main`],
+    ["check", "of no step, so quick's", DALBO],
+    ["check:all", "check's", `${DALBO} --before review`],
+    ["check:all", "from the cache each time", `${DALBO} --before main --cached`],
     ["quick", "moon run by its names", `${RUN} quick -- moon run :quick-unit`],
     ["daily", "another program", `${RUN} daily -- node packages/dalbo/tests/stress/list.ts`],
   ])("%s is found, %s", (command, _how, text) => {

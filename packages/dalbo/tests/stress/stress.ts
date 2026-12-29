@@ -13,8 +13,9 @@ import { gateOf } from "#tests/stress/running/gate.ts";
  */
 
 const SETTING = join(import.meta.dirname, "stress.json");
+const { DALBO_STRESS_AT_ONCE } = process.env;
 const setting = existsSync(SETTING) ? fileTextSchema.parse(readFileSync(SETTING, "utf8")) : null;
-const atOnce = settingIn(setting, process.env["DALBO_STRESS_AT_ONCE"]);
+const atOnce = settingIn(setting, DALBO_STRESS_AT_ONCE);
 // STRESS-06's, which go after the others and through a gate of their own (slice-033c). With no file it has no setting, and is refused.
 const fullAtOnce = setting === null ? null : fullStoreIn(setting).dalbosAtOnce;
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
