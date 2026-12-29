@@ -25,7 +25,7 @@ const STAND_IN = String.raw`
 import { existsSync, readFileSync } from "node:fs";
 const fails = process.argv[2] === "fails";
 const [verb, ...rest] = process.argv.slice(3);
-const asked = /^(MERGE_HEAD|CHERRY_PICK_HEAD|REVERT_HEAD)\^\{commit\}$/.exec(rest[2] ?? "");
+const asked = /^(MERGE_HEAD|CHERRY_PICK_HEAD|REVERT_HEAD)$/.exec(rest[2] ?? "");
 if (fails || verb !== "rev-parse" || rest.slice(0, 2).join(" ") !== "--verify --quiet" || asked === null || rest.length > 3) {
   process.stderr.write("fatal: not a git repository\n");
   process.exit(128);

@@ -30,7 +30,7 @@ Everything that wants to know what's committed asks in dalbo's words, and one pa
 - [ ] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together.
 - [ ] **The checks' packages use the same interface.**
 - [x] **Nothing dalbo does changes:** the same git commands are run for each thing asked. _Shown by:_ dalbo's unit tests over the scripted git, but for what Design 9 lists and the differences below; and a repo's twelve letters, the same as `main`'s in the six places Validation names.
-- [ ] **Each thing the interface promises has a scenario that holds git to it,** in a real repo (devalbo, 2026-12-29T15:32:55.930Z).
+- [x] **Each thing the interface promises has a scenario that holds git to it,** in a real repo (devalbo, 2026-12-29T15:32:55.930Z). _Shown by:_ the 34 scenarios of `packages/version-control/shared-test`'s guarantees, VCS-01 to 34, in `packages/version-control-git/tests/features/`, each seen to fail with a fault planted in git's package; and `test-tags`, which fails for a guarantee with no scenario.
 
 ## Design and contracts
 
@@ -222,16 +222,18 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 
 ## Verification record
 
-| Step | Commit                             | Verified by          | Came back                                                                                                     |
-| ---- | ---------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 1    | `d6a79737`                         | cl-vk7, by its tests |                                                                                                               |
-| 2    | `db8c58ec`                         | cl-vk7, by its tests |                                                                                                               |
-| 3    | `741d68e8`, `5b7155ac`, `fcfc5c72` | cl-vk7, by its tests |                                                                                                               |
-| 1-3  | `26294f2d`                         | cl-rp1's review, 971 | three to mend: `steps` by a person's settings, a git that isn't there, and four ways past `starts-git` unsaid |
+| Step | Commit                                                       | Verified by                                             | Came back                                                                                                     |
+| ---- | ------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1    | `d6a79737`                                                   | cl-vk7, by its tests                                    |                                                                                                               |
+| 2    | `db8c58ec`                                                   | cl-vk7, by its tests                                    |                                                                                                               |
+| 3    | `741d68e8`, `5b7155ac`, `fcfc5c72`                           | cl-vk7, by its tests                                    |                                                                                                               |
+| 1-3  | `26294f2d`                                                   | cl-rp1's review, 971                                    | three to mend: `steps` by a person's settings, a git that isn't there, and four ways past `starts-git` unsaid |
+| 4    | `020772e4`, `d4c10adf`, `2a9341e2`, `6d08292d`, and this one | cl-vk7, by 38 tests on real repos and 37 planted faults | two scenarios that let their faults by, both mended: VCS-09 and VCS-20                                        |
 
 - **Decided by the system, tried by hand:** `=== "git"`, a lookup by it and a `switch` are each refused by the compiler (TS2367, TS2538, TS2678), and showing it compiles. The other ways are `starts-git`'s own tests, `packages/limits/tests/unit/startsGit/ways.ts`.
 - **`whichRepo`, beside `main`'s dalbo at `6aed73c1`:** the same twelve letters in this repo, a worktree of it, `records`, a whole clone, one cut short at 5 commits, and one joined to an older root by `git replace --graft`.
-- **Not done in this part:** the suite over real git (step 4), so what `leftAt`, a stopped merge and a replaced object do in a real repo rests on the scripted git and on what I tried by hand. Each `--json` before and after, and the timings, go with step 5, where the checkers move. No run was made for its times alone.
+- **The suite's planted faults, 37, one at a time in a throwaway copy of `6d08292d`:** one for each scenario, and three for the TypeScript tests. 35 were caught. VCS-09's repo had no file still as its first commit had it, the one case where git writes its list for a look; and VCS-20's took the merge's words out by an ordinary commit, which git finds without looking in the merge. With both mended, the right code passes and both faults are caught.
+- **Not done in this part:** each `--json` before and after, and the timings, go with step 5, where the checkers move. No run was made for its times alone.
 
 ## What went differently from the plan, and why
 
@@ -273,4 +275,5 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **2026-12-29:** signed off by all three. Its 34 scenarios are written, by cl-rv1, in `features/` (1038).
 - **2026-12-29T16:52:37.603Z:** approved by devalbo. In cl-ops1's build queue.
 - **2026-12-29T16:54:47.858Z:** jujutsu's and fossil's rows go in now, by devalbo's word, tagged `not-built:` (ask 272).
-- **Next:** its build; and its second part added.
+- **2026-12-29:** steps 1 to 3 signed off by cl-rp1, at `8a270abd`; step 4, the suite, built.
+- **Next:** step 4's review; then step 5, as its second part, which cl-albo1 is asked to have added (cl-vk7/942).

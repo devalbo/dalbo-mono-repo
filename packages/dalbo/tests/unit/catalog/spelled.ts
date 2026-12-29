@@ -23,6 +23,7 @@ const ANOTHERS: ReadonlySet<ShownWords> = new Set([
   shownWords("branches/stepsFor.ts spells --reason"),
   shownWords("branches/branchesAt.ts spells --format"),
   shownWords("history/steps.ts spells --format"),
+  shownWords("depths.ts spells --format"),
   shownWords("folder/workingFolder.ts spells --cached"),
   shownWords("workspace/shipped/builtHere.contract.ts spells --version"),
   shownWords("workspace/shipped/builtHere.contract.ts spells --store"),

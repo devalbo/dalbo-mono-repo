@@ -35,10 +35,11 @@ export const makesInside = ({ folder }: Repo): void => {
   mkdirSync(join(folder, INSIDE));
 };
 
-/** The scenario's repo with something committed, and its first commit remembered. */
+/** The scenario's repo with something committed, and its first commit remembered. "as-was.txt" stays as it is there: git writes its own list for a look only where such a file has a new time. */
 export const begun = async (told: Told, system: StepWord): Promise<Repo> => {
   const repo = await begins(told, system);
-  for (const file of ["changed.txt", "forward.txt"]) writes(repo, file, `${file} as it was\n`);
+  for (const file of ["as-was.txt", "changed.txt", "forward.txt"])
+    writes(repo, file, `${file} as it was\n`);
   await first.from(told, commits(repo, "the beginning"));
   return repo;
 };

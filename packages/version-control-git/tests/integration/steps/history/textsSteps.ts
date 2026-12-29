@@ -146,7 +146,7 @@ const lists = async (repo: Repo, ...words: readonly StepWord[]): Promise<void> =
   writes(repo, LIST, ["a list", ...words, ""].join("\n"));
   await commits(repo, "the list");
 };
-/** A side merged that has put words in and taken them out, and others written as it was. */
+/** A side merged that has put words in and taken them out, and others written as it was: they're in the list still, since a commit that took them out would be found in the merge's place. */
 const mergesSide = async (repo: Repo, onSide: StepWord, byMerge: StepWord): Promise<void> => {
   await repo.git("switch", "--quiet", "--create", "side");
   await lists(repo, onSide);
@@ -156,7 +156,6 @@ const mergesSide = async (repo: Repo, onSide: StepWord, byMerge: StepWord): Prom
   await commits(repo, "beside it");
   await repo.git("merge", "--quiet", "--no-ff", "--no-commit", "side");
   await lists(repo, byMerge);
-  await lists(repo);
 };
 Given(
   /^a (?<system>\w+) repo where "list\.txt" has had these words, and "other\.txt" the words "elsewhere":$/u,
