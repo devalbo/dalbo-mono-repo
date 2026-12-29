@@ -18,7 +18,7 @@ import {
   setUpWorkspaceIn,
   storeOf,
 } from "#tests/helpers/realDalbo.ts";
-import { freePort, relayStopped } from "#tests/helpers/across/relayStopped.ts";
+import { freePort, relayStopped } from "#tests/helpers/across/relay/relayStopped.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 

@@ -2,16 +2,8 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
+import { type FilePath, filePathSchema, type RelayAddress } from "dalbo-facts";
 import { afterAll, beforeAll } from "vitest";
-import {
-  STORE_FILES,
-  type FilePath,
-  filePathSchema,
-  type RelayAddress,
-  relayAddressSchema,
-  relayFolderSchema,
-  type RunningRelay,
-} from "dalbo-facts";
 import {
   toolArgSchema,
   type ToolInput,
@@ -19,9 +11,9 @@ import {
   type ToolOutput,
   toolOutputSchema,
 } from "#src/adapters/ports.ts";
-import { startRelay } from "dalbo-store-evolu";
-import { wsAt } from "dalbo-facts/shared-test";
+import { ownRelay } from "#tests/helpers/across/relay/served.ts";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
+import { programTimed, timedAs, timesAsked } from "#tests/helpers/sets/programTimes.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with
@@ -153,6 +145,7 @@ export const envIn = (workspace: FilePath, more: EnvLaid): Readonly<NodeJS.Proce
   // Nor its clanker: a clanker's session sets it, and `--self` would read it (slice-012d).
   DALBO_CLANKER: "",
   DALBO_STORE: "",
+  ...timesAsked(),
   ...more,
 });
 
@@ -166,10 +159,10 @@ const runUntimed = async (
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const noted = noteCommand(basename(bin, ".ts"), raw, more);
-  const child = spawn(process.execPath, [bin, ...args], {
-    cwd: workspace,
-    env: envIn(workspace, more),
-  });
+  const child = programTimed(
+    timedAs(bin, args),
+    spawn(process.execPath, [bin, ...args], { cwd: workspace, env: envIn(workspace, more) }),
+  );
   if (input !== null) child.stdin.end(input);
   child.stdout.on("data", (chunk: Buffer) => {
     noted.stdout += chunk.toString();
@@ -203,23 +196,13 @@ export const setUpWorkspaceIn = async (
   return workspace;
 };
 
-/** Nothing listens on port 9 (discard): the address before the relay has started. */
-export const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
-
 /**
  * Serves a relay for the test file that calls this, so Evolu syncs with it rather than waiting for
  * one, and never meets a relay of the machine's own; gives the option that names it.
  */
 export const relayForTests = (): (() => readonly ["--relay", RelayAddress]) => {
-  const relay: { running?: RunningRelay } = {};
-  beforeAll(async () => {
-    relay.running = await startRelay(
-      relayFolderSchema.parse(join(tempFolder("dalbo-bin-relay-"), STORE_FILES.relay)),
-      0,
-    );
-  });
-  afterAll(async () => {
-    await relay.running?.stop();
-  });
-  return () => ["--relay", relay.running?.address ?? NO_RELAY];
+  const relay = ownRelay();
+  beforeAll(relay.serves);
+  afterAll(relay.stops);
+  return () => ["--relay", relay.address()];
 };

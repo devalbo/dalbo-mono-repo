@@ -636,6 +636,9 @@ From the repo's root: `pnpm dalbo <command>`.
   steps with the time in none of them, and the time in none outside a hold; what was still going, which says so; the load, and how long a small write took. None of the command's words are in it. It's
   kept for 14 days, 200 a day at most. A command past its time is told of as it runs, and goes on. Under
   `TEST_DALBO_STORE_DIR` there's none, unless `TEST_DALBO_TROUBLE_MS` gives every limit in ms.
+- **Where a test's dalbo spent its time** (slice-031i): each program of `bin/` adds one line, as it ends, to the file that
+  `TEST_DALBO_TIMES_FILE` names, read under `TEST_DALBO_STORE_DIR` alone: its waits for locks, programs, stores and its own work, and
+  how long it wanted a core. A file that can't be written changes nothing. `pnpm scenarios:times` adds them up.
 - **`dalbo check`** (slice-003a4) runs the repo's own checks before a step, `--before review` as `pnpm check` has it, and keeps the run.
   dalbo doesn't know the checks: the root's `package.json` names a program that does, `"dalbo": { "checksBy": ["node", "<its file>"] }`, and dalbo
   starts the one in the worktree it's typed in. **Its exit code is the answer.** The two talk by a file of JSON lines, `--told-in`, by

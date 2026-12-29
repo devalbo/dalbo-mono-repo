@@ -88,6 +88,17 @@ export const runningIn = (connection: Connection, file: FolderPath): readonly Ru
   }));
 };
 
+/** Every row of every table but `changes`, and its last: read to see that each can be (slice-031h6). */
+export const allReadIn = (connection: Connection, file: FolderPath): void => {
+  const { check_runs: runs, suites, workers } = SHARED_TABLES;
+  const which = shownWords("");
+  formatIn(connection, file);
+  lastIn(connection, file);
+  rowsOf(connection, file, { table: "check_runs", schema: runs, which });
+  rowsOf(connection, file, { table: "suites", schema: suites, which });
+  rowsOf(connection, file, { table: "workers", schema: workers, which });
+};
+
 /** Each branch and folder that any run has ever had, once each, those long ended too. */
 export const everRunIn = (connection: Connection, file: FolderPath): ChecksNow["everRun"] => {
   const placeSchema = SHARED_TABLES.check_runs.pick({ branch: true, folder: true });

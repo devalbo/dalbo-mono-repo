@@ -7,6 +7,8 @@ The tests of dalbo's stores together. It has no code of its own, and coverage ho
   together, the other dalbo beside it a process of its own.
 - **The kinds in the pair** (`tests/integration/kindsStores.test.ts`): every kind of row written to SQLite and Evolu
   together, and read back.
+- **What the tests here tell by** (`tests/unit/`): a number two dalbos both took is seen twice. It's the one unit run here, and a
+  run of tests that finds none fails, here as in every package.
 
 A test whose subject is one store is in that store's package; one whose subject is dalbo's own code, however many stores
 it needs, is in `dalbo`'s. They reach dalbo by `dalbo/shared-test`, which the lint refuses to every other package.

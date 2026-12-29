@@ -9,15 +9,19 @@ import { readFileSync } from "node:fs";
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { gitAsked } from "#src/adapters/git/git.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
+import { tellsItsTimes } from "#src/adapters/timings/ownTimes.ts";
+import { timingOn } from "#src/adapters/timings/timings.ts";
 import { mergeBodyRefusal } from "#src/commits/mergeMessage.ts";
 
+tellsItsTimes(process.env);
 const file = process.argv[2];
 if (file === undefined) {
   process.stderr.write("usage: node packages/dalbo/bin/commitMsg.ts <message file>\n");
   process.exit(2);
 }
+const processes = timingOn(() => performance.now()).processes(nodeProcesses);
 /** Null where it can't be said. A cherry-pick's and a revert's conflicts are kept as a merge's are (cl-rp1's review, finding 1). */
-const unsettled = await gitAsked(nodeProcesses)
+const unsettled = await gitAsked(processes)
   .workingFolder.unsettled(filePathSchema.parse(process.cwd()))
   .catch(() => null);
 if (unsettled === null) {

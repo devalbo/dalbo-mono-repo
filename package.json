@@ -25,11 +25,13 @@
     "dead-code": "node packages/vitest-preset/bin/deadCode.ts",
     "tests:list": "node packages/vitest-preset/bin/testsList.ts",
     "tests:kept": "node packages/vitest-preset/bin/testsKept.ts",
+    "scenarios:times": "node packages/vitest-preset/bin/scenariosTimes.ts",
     "counts:for-later": "node packages/lint/bin/countsForLater.ts",
     "counts:keep": "node packages/lint/bin/countsKeep.ts",
     "counts:trend": "node packages/lint/bin/countsTrend.ts",
     "lists:today": "node packages/lint/bin/listsToday.ts",
     "workers:tidy": "node packages/vitest-preset/bin/workersTidy.ts",
+    "workers:reset": "node packages/shared-dalbo-folder/bin/workersReset.ts",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
     "test": "vitest"
   },

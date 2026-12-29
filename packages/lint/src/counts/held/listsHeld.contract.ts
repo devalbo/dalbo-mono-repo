@@ -45,7 +45,6 @@ export const listRowSchema = z.looseObject({
   /** On the row itself, and never the list's. */
   approvedBy: approvalSchema.optional(),
 });
-export type ListRow = Inferred<typeof listRowSchema>;
 
 /** The one form. A list may have more beside its rows, as `forLater` and `measured`; whoever approved the last change to that is beside it. */
 export const approvedListSchema = z.looseObject({

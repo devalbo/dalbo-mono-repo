@@ -11,7 +11,7 @@ import {
 } from "#src/index.ts";
 import { tempFolder } from "#src/inTests/tempFolders.ts";
 
-/** The measuring helper (src/timings.ts; slice-022a, Designs 1 and 4). */
+/** The measuring helper (src/inTests/timings.ts; slice-022a, Designs 1 and 4). */
 
 /** A clock that moves by the steps it's given, one a call. */
 const clockOf = (...readings: readonly Timing["ms"][]) => {

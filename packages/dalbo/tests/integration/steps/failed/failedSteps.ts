@@ -7,6 +7,7 @@ import {
   freshCommands,
   shownOf,
 } from "#tests/helpers/scenarioOutput.ts";
+import { stepBegins } from "./timesSteps.ts";
 
 /**
  * A failed step shows what dalbo printed (slice-031a, item 219): the commands the step itself ran;
@@ -27,6 +28,7 @@ const toShow = (world: Scenario): readonly CommandRun[] => {
 };
 
 BeforeStep((world: Scenario) => {
+  stepBegins(world);
   // At a scenario's first step, what's been run is the scenario before's.
   const before = commandsRun();
   if (!lastRan.has(world)) lastRan.set(world, []);

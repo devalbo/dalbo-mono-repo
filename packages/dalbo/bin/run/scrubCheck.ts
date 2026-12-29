@@ -17,6 +17,8 @@ import { lstat, readdir, readFile, readlink } from "node:fs/promises";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { gitAsked } from "#src/adapters/git/git.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
+import { tellsItsTimes } from "#src/adapters/timings/ownTimes.ts";
+import { timingOn } from "#src/adapters/timings/timings.ts";
 import { cliWordSchema } from "#src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "#src/secrets/check.ts";
 import { pendingGiven } from "#src/secrets/pendingBeside.ts";
@@ -25,9 +27,11 @@ import { type FilePorts, readAsCommitted } from "#src/secrets/scan/committed.ts"
 import { repoScan } from "#src/secrets/scan/repo.ts";
 import { rowsAt } from "#src/secrets/scan/row.ts";
 
+tellsItsTimes(process.env);
+
 /** The repo's files, from its root, where this is run. */
 const listed = async (): Promise<readonly FilePath[] | null> => {
-  const { workingFolder } = gitAsked(nodeProcesses);
+  const { workingFolder } = gitAsked(timingOn(() => performance.now()).processes(nodeProcesses));
   try {
     const files = await workingFolder.files(filePathSchema.parse(process.cwd()));
     return files;
