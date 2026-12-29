@@ -145,4 +145,15 @@ describe("each command and step of a run", () => {
       '    31.0 s  a slice named "…", 40 times',
     ]);
   });
+
+  it("are the twenty longest steps at most", () => {
+    // Arrange
+    const steps = Array.from({ length: 21 }, (_one, at) => ({ step: `s${at}`, times: 1, ms: 100 }));
+
+    // Act
+    const lines = toldTogether(landingWith({ steps }));
+
+    // Assert
+    expect(under(lines, "by step, the longest:")).toHaveLength(20);
+  });
 });

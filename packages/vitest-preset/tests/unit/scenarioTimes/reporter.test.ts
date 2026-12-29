@@ -30,6 +30,7 @@ const parseTwo: ParseScenarios = () => ({
 });
 
 const { commit: AT } = landing();
+const OTHER = atCommitSchema.parse("a".repeat(40));
 /** A run in a repo with one feature in it, at one commit from its beginning to its end but where it's said. */
 const runOfOne = (...commits: readonly Awaited<ReturnType<TimesRun["commitNow"]>>[]) => {
   const root = timesPathSchema.parse(tempFolder("dalbo-times-"));
@@ -129,7 +130,6 @@ describe("a run whose times are nobody's to keep", () => {
     expect(existsSync(file)).toBe(false);
   });
 
-  const OTHER = atCommitSchema.parse("a".repeat(40));
   it.each([
     ["files weren't committed as it began", [null, AT]],
     ["files weren't committed as it ended", [AT, null]],
@@ -148,6 +148,22 @@ describe("a run whose times are nobody's to keep", () => {
     expect(say).toHaveBeenCalledExactlyOnceWith(
       "no scenario's times are kept: the files weren't one commit's from the run's beginning to its end",
     );
+  });
+});
+
+describe("a second run, as where Vitest watches", () => {
+  it("goes by the commit it began at itself, not the first one's", async () => {
+    // Arrange
+    const { file, onTestRunStart, onTestRunEnd } = runOfOne(OTHER, OTHER);
+    await onTestRunStart();
+    await onTestRunEnd([]);
+    await onTestRunStart();
+
+    // Act
+    await onTestRunEnd([]);
+
+    // Assert
+    expect(timesIn(file).commit).toBe(AT);
   });
 });
 

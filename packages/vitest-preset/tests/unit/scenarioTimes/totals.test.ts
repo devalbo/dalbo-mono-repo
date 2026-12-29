@@ -54,6 +54,8 @@ describe("a step's words", () => {
   it.each([
     ['a slice named "one" is owned by "cl-rv1"', 'a slice named "…" is owned by "…"'],
     ['it says ""', 'it says "…"'],
+    ['it starts with "--title "A part""', 'it starts with "…"'],
+    ['"one"\'s owner, and "two"', '"…"\'s owner, and "…"'],
     ["it exits 12, after 3 tries", "it exits N, after N tries"],
     ['a file "v2.json" of 40 lines', 'a file "…" of N lines'],
     ["I run it", "I run it"],

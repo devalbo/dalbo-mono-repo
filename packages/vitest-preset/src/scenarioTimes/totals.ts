@@ -47,6 +47,9 @@ export const stepTotals = (taken: readonly StepTaken[]): LandingTimes["steps"] =
     .map(([step, each]) => stepTotalSchema.parse({ step, ...together(each) }))
     .toSorted(longestFirst);
 
-/** A step's words with the values it was given left out, so that one step given others is the same one. */
+/**
+ * A step's words with the values it was given left out, so that one step given others is the same one. A value may have quotes of its own,
+ * `"--title "A part""`: it ends at a quote with no other and no word straight after it.
+ */
 export const stepWords = (written: z.input<typeof stepWordsSchema>): StepTaken["step"] =>
-  stepWordsSchema.parse(written.replaceAll(/"[^"]*"/gu, '"…"').replaceAll(/\d+/gu, "N"));
+  stepWordsSchema.parse(written.replaceAll(/".*?"(?!["\w])/gu, '"…"').replaceAll(/\d+/gu, "N"));

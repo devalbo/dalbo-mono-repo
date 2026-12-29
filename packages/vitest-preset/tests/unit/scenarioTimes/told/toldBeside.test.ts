@@ -34,8 +34,10 @@ describe("the scenarios that two runs name", () => {
     // Assert
     expect(lines[1]).toBe(`${START}: ${says}`);
   });
+});
 
-  it("are said to be none where none is, though the clock says it took longer", () => {
+describe("how much longer every scenario took", () => {
+  it("is said beside no scenario's name where none starts more or has a core for longer", () => {
     // Act
     const lines = besideEachOther(landing(timed("A", took(1000))), landing(timed("A", took(1300))));
 
@@ -46,12 +48,18 @@ describe("the scenarios that two runs name", () => {
     ]);
   });
 
-  it("are said to have taken no longer where the middle one didn't", () => {
+  it.each([
+    ["less", 900, "0.9"],
+    ["as long, to a tenth", 1040, "1.0"],
+  ])("is said to be none where the middle one took %s", (_what, ms, times) => {
+    // Arrange
+    const now = landing(timed("A", took(ms)));
+
     // Act
-    const lines = besideEachOther(landing(timed("A", took(1000))), landing(timed("A", took(900))));
+    const lines = besideEachOther(landing(timed("A", took(1000))), now);
 
     // Assert
-    expect(lines[2]).toBe("the middle scenario took 0.9 times as long");
+    expect(lines[2]).toBe(`the middle scenario took ${times} times as long`);
   });
 });
 
@@ -109,16 +117,25 @@ describe("two runs' commands and steps", () => {
       "     0.5 s ->     0.0 s  I run it",
     ]);
   });
+});
 
-  it("are twenty of each at most, with how many more moved", () => {
+describe("what moved least of two runs", () => {
+  it.each([
+    [20, "     0.0 s ->     0.1 s  s19"],
+    [23, "and 3 that moved less"],
+  ])("are twenty of each at most, with how many more moved: %i", (count, last) => {
     // Arrange
-    const steps = Array.from({ length: 23 }, (_one, at) => ({ step: `s${at}`, times: 1, ms: 100 }));
+    const steps = Array.from({ length: count }, (_one, at) => ({
+      step: `s${at}`,
+      times: 1,
+      ms: 100,
+    }));
 
     // Act
     const lines = besideEachOther(landing(), landingWith({ steps }));
 
     // Assert
-    expect(lines).toHaveLength(3 + 2 + 20 + 1);
-    expect(lines.at(-1)).toBe("and 3 that moved less");
+    expect(lines.filter((line) => line.includes("->"))).toHaveLength(20);
+    expect(lines.at(-1)).toBe(last);
   });
 });

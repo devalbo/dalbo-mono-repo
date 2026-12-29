@@ -144,11 +144,12 @@ describe("a program that never ended", () => {
     goesBy(5);
 
     // Act
-    const { tested, lookedAt } = watched.ends().stretches;
+    const { stretches, commands } = watched.ends();
 
     // Assert
-    expect(tested).toMatchObject({ ms: 25, notSaid: 25 });
-    expect(lookedAt).toMatchObject({ ms: 5, notSaid: 5, starts: 0 });
+    expect(stretches.tested).toMatchObject({ ms: 25, notSaid: 25 });
+    expect(commands).toStrictEqual([{ command: "init", ms: 30, isInSettingUp: false }]);
+    expect(stretches.lookedAt).toMatchObject({ ms: 5, notSaid: 5, starts: 0 });
   });
 });
 
