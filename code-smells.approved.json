@@ -74,7 +74,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 44
+      "most": 43
     },
     {
       "package": "packages/dalbo",
@@ -99,18 +99,6 @@
       "part": "tests",
       "smell": "mutable",
       "most": 76
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "tests",
-      "smell": "near-file-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "tests",
-      "smell": "near-function-cap",
-      "most": 7
     },
     {
       "package": "packages/dalbo",

@@ -718,7 +718,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 8
+      "most": 5
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -808,7 +808,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 15
+      "most": 14
     },
     {
       "rule": "complexity/complexity",
@@ -1531,12 +1531,6 @@
       "most": 2
     },
     {
-      "rule": "typescript/consistent-generic-constructors",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "typescript/consistent-indexed-object-style",
       "package": "packages/dalbo",
       "part": "src",
@@ -1990,7 +1984,7 @@
       "rule": "vitest/no-standalone-expect",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "vitest/prefer-comparison-matcher",
