@@ -27,9 +27,9 @@ describe("holdLock, held and let go (chosen 2)", () => {
     const lock = memoryLock();
 
     // Act, Assert
-    expect(await holdLock(lock.port, timedBy(steppedClock()), folder, ran, TEN_SECONDS)).toBe(
-      "ran under /stores/a",
-    );
+    await expect(
+      holdLock(lock.port, timedBy(steppedClock()), folder, ran, TEN_SECONDS),
+    ).resolves.toBe("ran under /stores/a");
     expect(lock.held.size).toBe(0);
   });
 
@@ -97,7 +97,7 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
     const clock = lettingGo(release);
 
     // Act, Assert
-    expect(await holdLock(lock.port, timedBy(clock), folder, ran, waitOf(1000))).toBe(
+    await expect(holdLock(lock.port, timedBy(clock), folder, ran, waitOf(1000))).resolves.toBe(
       "ran under /stores/a",
     );
     expect(clock.slept).toEqual([20, 20, 20]);
@@ -188,7 +188,7 @@ describe("a store that takes its folder's lock itself (slice-033)", () => {
     const { lock, locking, exclusive } = over(null);
 
     // Act, Assert
-    expect(await locking(ran)).toBe("ran under /stores/a");
+    await expect(locking(ran)).resolves.toBe("ran under /stores/a");
 
     // Act
     await locking(ran);
@@ -197,7 +197,7 @@ describe("a store that takes its folder's lock itself (slice-033)", () => {
     expect(lock.tries()).toBe(2);
 
     // Act, Assert
-    expect(await exclusive(() => locking(ran))).toBe("ran under /stores/a");
+    await expect(exclusive(() => locking(ran))).resolves.toBe("ran under /stores/a");
     expect(lock.tries()).toBe(3);
   });
 });
