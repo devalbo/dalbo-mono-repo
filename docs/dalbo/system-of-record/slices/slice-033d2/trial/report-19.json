@@ -1,0 +1,145 @@
+{
+  "at": "2026-12-28T22:45:38.709Z",
+  "firstToldAt": "2026-12-28T22:45:38.709Z",
+  "ended": false,
+  "process": 30992,
+  "clanker": null,
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "too-slow",
+      "ownMs": 15001
+    }
+  ],
+  "tookMs": 15001,
+  "waits": [
+    {
+      "lock": "folder",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "folder",
+      "since": "2026-12-28T22:45:23.798Z",
+      "ended": false,
+      "ms": 14910,
+      "waitedInsideMs": 0,
+      "steps": [],
+      "inNoStepMs": 14910
+    }
+  ],
+  "outside": [
+    {
+      "step": "jsonl-fs open",
+      "inside": null,
+      "times": 1,
+      "ms": 5,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "evolu open",
+      "inside": null,
+      "times": 1,
+      "ms": 48,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite readTogether",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "jsonl-fs list sliceStateSet",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list sliceOwnerSet",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 1
+    },
+    {
+      "step": "jsonl-fs list sliceStartedOnBranch",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceStateSet",
+      "inside": null,
+      "times": 1,
+      "ms": 9,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceOwnerSet",
+      "inside": null,
+      "times": 1,
+      "ms": 11,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceStartedOnBranch",
+      "inside": null,
+      "times": 1,
+      "ms": 15,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 19,
+      "ended": true,
+      "through": 1
+    }
+  ],
+  "outsideInNoStepMs": 13,
+  "computer": {
+    "load": 11.755859375,
+    "cores": 14,
+    "diskWriteMs": 9
+  },
+  "allowed": {
+    "is": "ms",
+    "ownMs": 15000,
+    "holdMs": 2000,
+    "why": "the slowest kept is 14.7 s, usage's; a hold is a fifth of what anyone waits for a lock"
+  },
+  "inWords": "slice add took 15.0 s, and is allowed 15.0 s of its own. it held the folder lock for 14.9 s, and is allowed 2.0 s of any. it hadn't ended when this was written"
+}

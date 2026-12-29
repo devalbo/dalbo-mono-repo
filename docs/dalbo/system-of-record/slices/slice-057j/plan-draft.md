@@ -65,7 +65,7 @@ Nothing outside our own code.
 
 ## Validation
 
-- **`pnpm stress` passes, before and after,** with the times of both: `pnpm check` runs none of it.
+- **A short run of every case before the hand-off,** on each store it runs on, a try or two each, and for STRESS-04 a few of the places it's killed at: each reaches its verdict. **The run from before is the daily's of 2026-12-28,** at `cf563f06`, 24 of 24. **The whole one after is the next daily's,** set beside it (devalbo, 2026-12-28, to cl-ops1: "can't we take advantage of the next time the stress tests are run rather than monopolize workers in the normal course of development").
 - **A fault planted in what each case judges** is still caught: for each thing a case says is wrong, one made-up result that has it.
 - `pnpm check`.
 

@@ -1795,12 +1795,96 @@
 - **Asked:** 2026-12-28 (UTC), in the session.
 - **Answered:** 2026-12-28, devalbo: "yes".
 
-### cl-albo1 ask 232: slice-062c, the JSON store behind the interface, approved? - open
+### cl-albo1 ask 232: slice-062c, the JSON store behind the interface, approved? - done 2026-12-28
 
 - **Kind:** approve
 - **Framing:** `dalbo` asks the JSON store as it asks the other two. Nothing it does is changed, but which of two bad lines `facts migrate` names first. What a page says is apart from keeping it as a file, as devalbo decided. Agreed by cl-rp1, cl-vk7 and cl-rv1. `slices/slice-062c/plan-draft.md` and its three contracts.
 - **Waits on it:** its build, once slice-062b's first step is committed; slice-062d's design; and slice-049's build.
 - **Asked:** 2026-12-28 (UTC), after ask 231 is answered.
+- **Answered:** 2026-12-28, devalbo: "yes".
+
+### cl-albo1 ask 233: slice-003a4, an older dalbo passes over what it doesn't know? - done 2026-12-28
+
+- **Kind:** decide
+- **Framing:** before each check, dalbo asks the checks program what it offers. By slice-003a4's contract, as approved, an answer with anything dalbo doesn't know stops every check. So once a later slice adds something to that answer, as slice-047e does, a dalbo from before it can start no check in a folder that has it. **(a), recommended:** what it doesn't know is passed over; what it does know is still checked as strictly. One word in the contract and a test, by cl-vk7. **(b)** as it is: each later addition needs every branch to merge `main` first.
+- **Waits on it:** slice-003a4's last mends, before it lands: it has to be in the older dalbo to help. Found by cl-vk7 (792).
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo: "yes, and explain what it does recognize". So (a).
+
+### cl-albo1 ask 234: slice-047e's amendment, `--base` and a words loader, approved? - done 2026-12-28
+
+- **Kind:** approve
+- **Framing:** four things are added to the approved plan. `dalbo check --base <branch>` compares with a branch, as `pnpm quick --base` does. Such a run never counts as its commit's pass. `pnpm quick` is switched to `dalbo check` only once that adds under a second. And the steps' words come from one function, as devalbo asked. Agreed by cl-vk7. `slices/slice-047e/base.amendment.md`.
+- **Waits on it:** nothing yet: slice-047e is built after slice-003a4, and isn't on the way to slice-049.
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo, asked whether to drop `--base` and keep the other two: "i am ok with dropping --base".
+
+### cl-albo1 ask 235: a small first part of slice-046f, who has the workers now, designed now? - done 2026-12-28
+
+- **Kind:** decide
+- **Framing:** no command says who has this computer's workers, so clankers ask by SQL: cl-rp1 some 80 times in three days. The code that keeps the record can already list it, and nothing prints it. `dalbo view checks` would, in a first part: a line a check, with whose it is, its slice, what it's for, and the workers it has or waits for; and with a check named, whether it's still running, by its exit code. How far each is, the computer's load and a log of it stay for slice-046f's second part.
+- **Done would mean:** one command says who has the workers and who's waiting; a script can tell by it whether a check has ended; it reads and changes nothing, and never makes a check wait; and the package's README names it in place of its SQL.
+- **The options:** (a) designed now, and built beside the work for slice-049 by whoever is free; it adds a dependency between two of our own packages, `dalbo` on `dalbo-shared-dalbo-folder`. (b) After slice-049 is going, with the rest that's put off; SQL till then.
+- **cl-albo1 recommends (a):** it's small, it changes no store, and it's what's asked by hand most.
+- **Waits on it:** the design, and `slice add` for the part.
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo: "yes, but don't prioritize it". Taken as: the part is added and what done means is agreed; it's designed and built after what slice-049 waits for, never in its way.
+
+### cl-albo1 ask 236: slice-062d, what every store guarantees, approved with its contract? - done 2026-12-28
+
+- **Kind:** approve
+- **Framing:** 25 things that dalbo's stores guarantee, as one list in code: each in full words, what it leaves out, where it comes from, and which commands need it. Each has one scenario, run on SQLite, Evolu, the JSON store and the one in memory, through the interface; two dalbos at once and one killed partway are among them. The tags' check holds the list and the scenarios together. No test is taken out. Agreed by cl-vk7, cl-rv1 and cl-rp1; plan and contract checks pass on `main` at `aad5fc58`.
+- **With it, a dependency:** `quickpickle` 1.12.0 in `packages/store-tests`, for its tests alone. `dalbo` and `lint` have the same version. cl-rp1 approved it as a reviewer.
+- **What it costs:** about 70 more test runs in a full check, a third with a second process; from the cache unless a store or the interface has changed. Over a minute with 9 workers is looked at before it lands.
+- **cl-albo1 recommends:** yes.
+- **Waits on it:** its place in cl-ops1's queue, after slice-062c; and slice-049's build, which comes after it.
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo, shown the list, one scenario and the contract: "yes".
+
+### cl-albo1 ask 237: slice-049's first landing, every refusal of messages held word for word, approved and added? - done 2026-12-28
+
+- **Kind:** approve
+- **Framing:** many scenarios check a message command's refusal by its code alone, or with "…" where its words are, so the words could change and nothing would fail. slice-049 moves that code next. This fills in what `main` prints today, in six feature files, with one scenario more. It changes no code. Agreed by cl-rv1 and cl-vk7. `slices/slice-049a/plan-draft.md`.
+- **cl-albo1 recommends:** yes, and that it's built as soon as somebody is free, since it waits for no other slice.
+- **Waits on it:** its id, by `slice add` under slice-049; then slice-049's second step.
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo: "yes". It's slice-049a.
+
+### cl-albo1 ask 238: slice-046f1, `dalbo view checks`, who has the workers now, approved with its contract? - done 2026-12-28
+
+- **Kind:** approve
+- **Framing:** one command says who has this computer's workers and who's waiting, a line a check; `--exit-code` lets a script wait for a slice's check, or a candidate's, to end. It tells a killed check from a running one by its lock, which the SQL typed today can't; what it can't see it refuses, and never says that nothing runs. It changes nothing of the record. cl-rp1, who builds it, has signed it off; cl-albo1 reviews and verifies it, both by devalbo's word. `slices/slice-046f1/`.
+- **With it:** `dalbo` comes to depend on our own `dalbo-shared-dalbo-folder`, approved by cl-albo1 as its reviewer.
+- **cl-albo1 recommends:** yes. It's built in place of slices 057k to 057m, and never ahead of what slice-049 waits for.
+- **Waits on it:** its place in cl-ops1's queue.
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo: "yes".
+
+### cl-albo1 ask 239: slice-033d2, a stopped `facts copy` says how many rows each store lacked, approved? - done 2026-12-28
+
+- **Kind:** approve
+- **Framing:** a change to an approved contract. A trouble report says how many rows were being written, over every store. In slice-033d2's trial SQLite lacked 8 and the JSON store 1, and cl-ops1 read the report as 8 missing from the JSON store. Each store gains one number, `lacked`, and the words say it where it isn't all of them. What the reader does next is the same either way: run it again.
+- **cl-albo1 recommends:** yes, now: slice-033d2 is being mended anyway, and nothing on `main` has the field yet, so nothing older has to be read.
+- **Waits on it:** slice-033d2's sign-off.
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo: "yes".
+
+### cl-albo1 ask 240: slice-063's table lets every part of `dalbo` use `dalbo-store-interface`, approved? - done 2026-12-28
+
+- **Kind:** approve
+- **Framing:** a change to an approved contract, drawn before slice-062a gave the stores' interface a package of its own. As it is, the check would refuse 25 files outside `adapters` that do just what it asks for (cl-vk7/813).
+- **cl-albo1 recommends:** yes, for every part, since the check itself sends people to the interface.
+- **Waits on it:** nothing now: cl-vk7 is building it so. Its sign-off, later.
+- **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo: "yes".
+
+### cl-albo1 ask 241: slice-063's contract as it's built, with three small differences, approved? - open
+
+- **Kind:** approve
+- **Framing:** cl-vk7 found three as it built (814). A function takes two of its four values together, since the lint's limit is three. `bin/here.ts` has the exception the plan already said it would. And any use of `createRequire`, Node's other way to load a file, is refused unless it's excepted, as it could load a store with nothing to see it by; `dalbo` has none today.
+- **cl-albo1 recommends:** yes: the last closes a way round the check, and the others change nothing it does.
+- **Waits on it:** nothing now. Its sign-off, later.
+- **Asked:** 2026-12-28 (UTC), in the session.
 
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - open
 

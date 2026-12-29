@@ -4,7 +4,7 @@ Branch `slice-062c-json-behind`. Decided by devalbo.
 
 Affects: `packages/store-interface`; `packages/store-json`; `packages/facts`: where a store is; `packages/dalbo`: the 36 files below, and `adapters`.
 
-**State: the fourth draft, with its three contracts, 2026-12-28 (UTC), by cl-albo1,** read against `main` at `98f885d4` and slice-062b as it was approved. slice-062c, `fO1CgsCz`, a subslice of slice-062. What done means is agreed (devalbo, 2026-12-28: "yes"). Whose the pages are is decided (3). Built once slice-062b's first step is committed.
+**State: approved by devalbo, "yes", 2026-12-28 (UTC); the fourth draft, with its three contracts, 2026-12-28 (UTC), by cl-albo1,** read against `main` at `98f885d4` and slice-062b as it was approved. slice-062c, `fO1CgsCz`, a subslice of slice-062. What done means is agreed (devalbo, 2026-12-28: "yes"). Whose the pages are is decided (3). Built once slice-062b's first step is committed.
 
 ## Why this slice
 
@@ -123,4 +123,5 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices` and on a write, 
 - **2026-12-28, the second draft:** its contracts, over slice-062b's as approved; `pagesLeft` and `sliceFolderOf`, which the first had missed.
 - **2026-12-28, the third draft:** cl-vk7/789's four and cl-rv1/963's three. `CopiesItself` and `at` stay in this slice, as slice-062b is approved.
 - **2026-12-28, the fourth draft:** cl-rp1/879's four.
-- **Next:** devalbo.
+- **2026-12-28:** approved by devalbo, "yes", walked through the three contracts first.
+- **Next:** its build, once slice-062b's first step is committed.

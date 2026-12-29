@@ -119,6 +119,10 @@ The same for every command (slice-033):
 
 - **Opened one way.** Every SQLite file is opened by `openedSqlite`, its wait for another's lock set before its first
   statement. The wait is 10 seconds, given to whatever waits, never a default.
+- **A store's version is its config's before it's opened,** and SQLite's own list is asked as it's opened, before the other
+  stores are, and at each read and write (slice-062, on its way): a dalbo that doesn't know it is refused before it writes to
+  any store. A SQLite file that's past its config was left by a `facts migrate` that stopped, and the next one takes its old
+  rows from the backup that run made.
 - **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.
   A write refused so is in no store; a command that wrote and then lists can meet it after its write. On SQLite alone or the pair, only SQLite's own lock is taken; with a JSON store, or Evolu alone, the
   folder's.

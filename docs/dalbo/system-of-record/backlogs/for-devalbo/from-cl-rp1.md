@@ -954,3 +954,45 @@ the answers quoted.
 - **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in `building.md`.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-28 (UTC), in my session.
+
+### cl-rp1 ask 53: does `dalbo check` keep what the checks printed? - answered 2026-12-28
+
+- **Kind:** decide.
+- **Framing:** slice-003a4's plan, which you approved, says each run's report keeps two things for thirty days, "for when something's to be looked into": what the checks printed, and moon's own report. As built it keeps neither. It does keep, for good, which checks passed and failed, how long each took and waited, and which commit. What's lost once the terminal is gone is the words of a failure: which test, and what it said.
+  - a, keep both before it lands. The cost: more work on a slice that's otherwise finished. dalbo would have to stand between the checks and the terminal to copy what's printed, which can lose the colors and the lines that redraw.
+  - b, keep moon's own reports now, a small copy of a file that's already there, and make the printed words a backlog item. The cost: till then, whoever wants a failure's words sends the output to a file, as we do today.
+  - c, keep neither, and take both out of the plan.
+- **Mine:** b. It lands sooner, and what's put off is what costs the most and is done by hand already.
+- **Answer, devalbo, 2026-12-28, in cl-ops1's session:** "option b"
+- **Read as:** b. A run's report keeps moon's own reports for thirty days, built in slice-003a4 before it lands. What's printed isn't kept yet, and is a backlog item.
+- **Done when:** your answer, quoted here; cl-vk7 builds it, and cl-albo1 puts it in the plan.
+- **Blocks:** slice-003a4's landing.
+- **Asked:** 2026-12-28 (UTC), in my session.
+
+### cl-rp1 ask 54: four small steps, from the retros of slices 062a and 057e - open
+
+- **Turn:** devalbo
+- **Kind:** decide. Each can be answered by itself; a is yes, and b is leave it to each of us.
+- **Framing, 1: when code is cleaned or moved, a script asks the old code and the new the same questions,** some thousands of them, before the review. It has been done in four slices, 057c, 057d, 062a and 057e, and each time it said more than reading the two did. The cost: some minutes to write the script. What it misses is what nobody thought to ask.
+- **Mine, 1:** a, wherever the code can be asked without a store or a screen.
+- **Framing, 2: when code moves, its old comments are looked for in the new files.** slice-062a's move lost the reason for a check that stops dalbo from leaving a file behind that crashes every command after. It was found by luck, after I had signed. The cost: a minute or two.
+- **Mine, 2:** a, by the builder.
+- **Framing, 3: where a plan says "nothing uses this any more", it also says what will keep it so.** slice-062a's plan had a search, which is true for a day. cl-rv1 made it a rule in the lint. The cost: a few lines, or a sentence saying why nothing holds it.
+- **Mine, 3:** a.
+- **Framing, 4: a test that times a wait starts its count at something it saw happen,** and not at the command's start. One that didn't failed a landing's check when the computer was busy, which cost 57 minutes. Three others would have passed with no wait at all. The cost: a step that looks for the moment, once in each such test.
+- **Mine, 4:** a, in `test-design.md`.
+- **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in the guide.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-28 (UTC), in my session.
+
+### cl-rp1 ask 55: one line of the software principles, on `throw`, is out of date: may I change it? - open
+
+- **Turn:** devalbo
+- **Kind:** decide. It's your page, so you see the words first.
+- **Framing:** principle 4 says that nothing holds its rule on `throw` yet: "Not held yet: item 198". Since slice-023d the dailies count every `throw`, and the check fails where a package has more than its row allows, so the line says less than is so. You also said, "ask 18 - a, throw with why", and the page doesn't say where the why goes.
+  - a, change it to: "Counted since slice-023d by `unwritable/no-throw`, and the count may only go down; that each has its why isn't held yet: item 198. The why is the first line of the comment right above the throw."
+  - b, leave it.
+- **Mine:** a.
+- **Done when:** your answer, quoted here, and the line changed if it's a. It closes slice-023d's closeout but for one thing.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-28 (UTC), in my session.

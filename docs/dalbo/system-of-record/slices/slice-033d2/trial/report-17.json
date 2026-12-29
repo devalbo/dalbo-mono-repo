@@ -1,0 +1,1078 @@
+{
+  "at": "2026-12-28T22:34:58.677Z",
+  "firstToldAt": null,
+  "ended": true,
+  "process": 10705,
+  "clanker": null,
+  "command": "facts copy",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "store-fault",
+      "code": "STORE_WRITE_FAILED",
+      "stores": [
+        "jsonl-fs"
+      ],
+      "problem": {
+        "is": "file",
+        "code": "EACCES"
+      },
+      "where": {
+        "is": "file",
+        "file": "store/slices/slice-002"
+      },
+      "writing": {
+        "rows": [
+          {
+            "type": "sliceAdded",
+            "many": 1
+          },
+          {
+            "type": "commandRan",
+            "many": 1
+          },
+          {
+            "type": "measured",
+            "many": 6
+          }
+        ],
+        "stores": [
+          {
+            "store": "sqlite",
+            "has": "kept"
+          },
+          {
+            "store": "jsonl-fs",
+            "has": "not-kept"
+          }
+        ]
+      },
+      "row": null,
+      "message": "file error EACCES: it isn't allowed"
+    }
+  ],
+  "tookMs": 176,
+  "waits": [
+    {
+      "lock": "sqlite",
+      "waitedMs": 0,
+      "seen": []
+    },
+    {
+      "lock": "folder",
+      "waitedMs": 0,
+      "seen": []
+    },
+    {
+      "lock": "pages",
+      "waitedMs": 0,
+      "seen": []
+    },
+    {
+      "lock": "folder",
+      "waitedMs": 0,
+      "seen": []
+    }
+  ],
+  "holds": [
+    {
+      "lock": "sqlite",
+      "since": "2026-12-28T22:34:58.641Z",
+      "ended": true,
+      "ms": 1,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "sqlite keep",
+          "inside": null,
+          "times": 1,
+          "ms": 2,
+          "ended": true,
+          "through": 8
+        }
+      ],
+      "inNoStepMs": 0
+    },
+    {
+      "lock": "folder",
+      "since": "2026-12-28T22:34:58.644Z",
+      "ended": true,
+      "ms": 24,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "jsonl-fs keep",
+          "inside": null,
+          "times": 1,
+          "ms": 28,
+          "ended": true,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 0
+    },
+    {
+      "lock": "folder",
+      "since": "2026-12-28T22:34:58.670Z",
+      "ended": true,
+      "ms": 1,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "jsonl-fs keep",
+          "inside": null,
+          "times": 1,
+          "ms": 28,
+          "ended": true,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 0
+    },
+    {
+      "lock": "pages",
+      "since": "2026-12-28T22:34:58.670Z",
+      "ended": true,
+      "ms": 2,
+      "waitedInsideMs": 0,
+      "steps": [
+        {
+          "step": "jsonl-fs keep",
+          "inside": null,
+          "times": 1,
+          "ms": 28,
+          "ended": true,
+          "through": null
+        }
+      ],
+      "inNoStepMs": 0
+    }
+  ],
+  "outside": [
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 2,
+      "ms": 2,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 1
+    },
+    {
+      "step": "sqlite list sliceStateSet",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list sliceOwnerSet",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list sliceStartedOnBranch",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list sliceWorkflowSet",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list branchMergedIntoSlice",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list planPartWritten",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list planApproved",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list workDone",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list workAccepted",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list mergeRequested",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list mergeReviewAsked",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list mergeReviewed",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list rowLabelled",
+      "inside": null,
+      "times": 1,
+      "ms": 2,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list rowBlocked",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list rowUnblocked",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list rowSettled",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list referenceAttached",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list candidateProposed",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list candidateIncluded",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list candidateReadyToLand",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list candidateAbandoned",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list candidateLandingTried",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list runStarted",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list runStageReached",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list runEnded",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list slikWritten",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list slikRelatesTo",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list slikAddressedTo",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list slikSeen",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list slikHighlighted",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list commandRan",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": 2
+    },
+    {
+      "step": "sqlite list workSpent",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite list measured",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": 4
+    },
+    {
+      "step": "sqlite list repoNamed",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": 1
+    },
+    {
+      "step": "sqlite list agentAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 2,
+      "ms": 1,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "jsonl-fs open",
+      "inside": null,
+      "times": 2,
+      "ms": 2,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "jsonl-fs list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 1
+    },
+    {
+      "step": "jsonl-fs list sliceStateSet",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list sliceOwnerSet",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list sliceStartedOnBranch",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list sliceWorkflowSet",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list branchMergedIntoSlice",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list planPartWritten",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list planApproved",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list workAccepted",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list workDone",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list mergeRequested",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list rowLabelled",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list mergeReviewed",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list mergeReviewAsked",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list rowBlocked",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list rowUnblocked",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list rowSettled",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list referenceAttached",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list candidateProposed",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list candidateIncluded",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list candidateReadyToLand",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list candidateAbandoned",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list candidateLandingTried",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list runStarted",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list runStageReached",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list runEnded",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list slikWritten",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list slikRelatesTo",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list slikAddressedTo",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list commandRan",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 3
+    },
+    {
+      "step": "jsonl-fs list slikHighlighted",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list workSpent",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list slikSeen",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs list measured",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 10
+    },
+    {
+      "step": "jsonl-fs list repoNamed",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 1
+    },
+    {
+      "step": "jsonl-fs list agentAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 4,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "jsonl-fs close",
+      "inside": null,
+      "times": 2,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "evolu open",
+      "inside": null,
+      "times": 1,
+      "ms": 28,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "evolu list sliceStateSet",
+      "inside": null,
+      "times": 1,
+      "ms": 6,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 9,
+      "ended": true,
+      "through": 2
+    },
+    {
+      "step": "evolu list sliceStartedOnBranch",
+      "inside": null,
+      "times": 1,
+      "ms": 11,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceOwnerSet",
+      "inside": null,
+      "times": 1,
+      "ms": 13,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list sliceWorkflowSet",
+      "inside": null,
+      "times": 1,
+      "ms": 16,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list branchMergedIntoSlice",
+      "inside": null,
+      "times": 1,
+      "ms": 18,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list workDone",
+      "inside": null,
+      "times": 1,
+      "ms": 21,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list planPartWritten",
+      "inside": null,
+      "times": 1,
+      "ms": 23,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list workAccepted",
+      "inside": null,
+      "times": 1,
+      "ms": 26,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list mergeReviewAsked",
+      "inside": null,
+      "times": 1,
+      "ms": 28,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list mergeRequested",
+      "inside": null,
+      "times": 1,
+      "ms": 31,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list planApproved",
+      "inside": null,
+      "times": 1,
+      "ms": 32,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list mergeReviewed",
+      "inside": null,
+      "times": 1,
+      "ms": 35,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list rowBlocked",
+      "inside": null,
+      "times": 1,
+      "ms": 37,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list rowLabelled",
+      "inside": null,
+      "times": 1,
+      "ms": 39,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list rowSettled",
+      "inside": null,
+      "times": 1,
+      "ms": 42,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list rowUnblocked",
+      "inside": null,
+      "times": 1,
+      "ms": 44,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list candidateProposed",
+      "inside": null,
+      "times": 1,
+      "ms": 47,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list candidateIncluded",
+      "inside": null,
+      "times": 1,
+      "ms": 49,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list referenceAttached",
+      "inside": null,
+      "times": 1,
+      "ms": 52,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list candidateReadyToLand",
+      "inside": null,
+      "times": 1,
+      "ms": 54,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list runStarted",
+      "inside": null,
+      "times": 1,
+      "ms": 56,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list candidateAbandoned",
+      "inside": null,
+      "times": 1,
+      "ms": 59,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list candidateLandingTried",
+      "inside": null,
+      "times": 1,
+      "ms": 61,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list runStageReached",
+      "inside": null,
+      "times": 1,
+      "ms": 64,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list runEnded",
+      "inside": null,
+      "times": 1,
+      "ms": 65,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list slikWritten",
+      "inside": null,
+      "times": 1,
+      "ms": 67,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list slikAddressedTo",
+      "inside": null,
+      "times": 1,
+      "ms": 70,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list slikRelatesTo",
+      "inside": null,
+      "times": 1,
+      "ms": 72,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list slikSeen",
+      "inside": null,
+      "times": 1,
+      "ms": 75,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list slikHighlighted",
+      "inside": null,
+      "times": 1,
+      "ms": 77,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list workSpent",
+      "inside": null,
+      "times": 1,
+      "ms": 80,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list measured",
+      "inside": null,
+      "times": 1,
+      "ms": 83,
+      "ended": true,
+      "through": 10
+    },
+    {
+      "step": "evolu list commandRan",
+      "inside": null,
+      "times": 1,
+      "ms": 85,
+      "ended": true,
+      "through": 3
+    },
+    {
+      "step": "evolu list agentAdded",
+      "inside": null,
+      "times": 1,
+      "ms": 88,
+      "ended": true,
+      "through": 0
+    },
+    {
+      "step": "evolu list repoNamed",
+      "inside": null,
+      "times": 1,
+      "ms": 90,
+      "ended": true,
+      "through": 1
+    },
+    {
+      "step": "evolu close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    }
+  ],
+  "outsideInNoStepMs": 9,
+  "computer": {
+    "load": 7.0439453125,
+    "cores": 14,
+    "diskWriteMs": 5
+  },
+  "allowed": {
+    "is": "ms",
+    "ownMs": 15000,
+    "holdMs": 10000,
+    "why": "the slowest kept of any is 14.7 s; it holds the store while it goes through all of it, by design"
+  },
+  "inWords": "jsonl-fs: file error EACCES: it isn't allowed, in store/slices/slice-002; kept in sqlite, and not in jsonl-fs. facts copy took 0.2 s, and is allowed 15.0 s of its own. it held the sqlite lock for 0.0 s, the folder lock for 0.0 s, the pages lock for 0.0 s, and is allowed 10.0 s of any"
+}

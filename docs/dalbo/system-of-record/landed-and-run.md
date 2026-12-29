@@ -975,3 +975,22 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** blocks 4 to 8 shown once the check had passed, cl-rp1 having read them (873) and cl-rv1 having said yes to the mend (959). devalbo: "yes... and the clanker using the built dalbo version will start using this new one, right?"
 - **The commands:** `slices/slice-062a/landing.md`, blocks 1 to 9.
 - **Outcome: done,** at the second candidate. The first, `75e484a6`, failed on TROUBLE-04 and is withdrawn. `aad5fc58`, on `candidate/main/2026-12-28-14-attempt-2`, passed in one run, 56 m 35 s. Landed 21:01:57; pushed by 21:02:22.
+
+## 76. 2026-12-28 (UTC), a backup: `records` committed whole, every clanker's documents with it, and pushed with four builds' branches, by devalbo
+
+- **Asked:** the commands shown by cl-ops1, to be run by cl-ops1 once devalbo said go. devalbo ran them themselves, and pasted what they said.
+- **The commands:** `dalbo records checkpoint` with `docs`, everything there; then a push each of `records` and the branches of slices 003a4, 033d2, 031i and 057j. None forced.
+- **Outcome: done,** 21:08:32. `records` at `9bfc1290a653f07ca15c0ff331264d7a1f873a4f`, 1,208 files, 816 of them the other clankers' documents, the oldest since 2026-12-24. Before it cl-ops1 looked them over for keys and tokens by a script, and found none; they weren't all read, nor held to the format check.
+- **What isn't as it should be:** dalbo's row of that run has the reason `devalbo: <your words>`, since the block was given with that left in it, and signs it as cl-ops1, who didn't run it. It's cl-ops1's mistake: a block with a gap in it isn't to be given where it can be run. Rows aren't changed, so it's said here.
+
+## 77. 2026-12-28 (UTC), slice-031h's branch brought up to `main`, and slice-031h4 started for cl-vk7
+
+- **Asked:** the start shown, and devalbo said "yes, start 31h4"; it was refused, `ONTO_INVALID`, as its parent slice has a branch, and nothing was made. Then both commands shown; devalbo: "then, yes update 31h branch and start 31h4".
+- **The commands,** the second's output cut to its last lines: `git fetch . main:slice-031h-worker-pool`, `049a975f` to `aad5fc58`, forward only and on this computer alone; then `pnpm dalbo slice start slice-031h4 --short fewer-as-it-waits --in …/dalbo-mono-repo-031h4 --plan-from …/slices/slice-031h4/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes update 31h branch and start 31h4"`.
+- **Outcome: done,** 21:11:37 to 21:11:46. State row `-ouOUHco`; its plan at `f6328dd1`.
+
+## 78. 2026-12-28 (UTC), slices 062, 063 and 049a started, for cl-rv1, cl-vk7 and cl-rp1
+
+- **Asked:** each command shown, and then devalbo's words. slice-062: "yes, start 62 once rv1 hands off 33d2", which cl-rv1 did at 22:22 (969). slice-063: asked whether it should be cl-rp1's and not cl-vk7's, "vk7". slice-049a: "yes, start 49a for rp1".
+- **The commands,** one a slice, each output cut to its last lines: `pnpm dalbo slice start <slice> --short <short> --onto main --in …/dalbo-mono-repo-<n> --plan-from …/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: <those words>"`, with `good-store`, `part-rules` and `refusals-in-full`. slice-063's reason has, after "vk7", what was asked.
+- **Outcome: done,** by 22:29, 22:33 and 22:53. State rows `3ImyAq0k`, `lKzA4q0x` and `Ua9dj9Oz`; all three from `main` at `aad5fc58`, with their plans at blobs `d6834557`, `75598f78` and `a67c4c81`.

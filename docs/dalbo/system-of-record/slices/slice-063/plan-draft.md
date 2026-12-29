@@ -41,10 +41,10 @@ Contract: `parts.contract.ts`, beside this.
 3. **What counts as a use** (cl-rv1 planted nine, 823):
    - **Every import by name:** a type's, `import()`'s, `import("…").T`'s, and a package's deeper entry. A type is let by nowhere: a command that names `SqliteFile` knows which store it has.
    - **Of a store's package, any string that names it,** or a path into it by `node_modules`: so `createRequire`, `import.meta.resolve` and `declare module` too. By its whole name, since `dalbo-store-migrating` is a folder. `dalbo` has no such string today.
-   - **An import that can't be told is refused:** a path that leaves the package, anywhere; and a name that's worked out, but in a file that `mayWorkOut` names, with why. It starts empty. slice-045d's `bin/here.ts` is one, since it loads whichever build is in use: whichever of the two slices lands second puts its row in (cl-rv1/828#1, cl-ops1/1040). A row whose file has no such import fails.
+   - **An import that can't be told is refused:** a path that leaves the package, anywhere; and a name that's worked out, but in a file that `mayWorkOut` names, with why. slice-045d's `bin/here.ts` is the one there is, since it loads whichever build is in use (cl-rv1/828#1, cl-ops1/1040). **Having `createRequire` at all counts as one that's worked out,** wherever it's taken from: what it's then given is no import, and may name no package (cl-vk7/814). `dalbo` has none today. A row whose file has no such import fails.
    - **`export … from` a store's package is refused outside `adapters`,** listed file or not: whoever took from it would go unseen. There's none today.
    - **What's said:** the file and line, the row, where the table is; and for a store's, what to use instead.
-4. **The list is by file and package,** 46 files and 58 pairs today; the other 4 of the 50 are in `adapters`. A listed file that takes a second store's package fails, and so does a row that's no longer so, till it's taken out.
+4. **The list is by file and package,** 43 files and 44 pairs at `main`'s `aad5fc588` (cl-vk7/813; 46 and 58 before slice-062a). The check makes its own as it's built, and devalbo approves that one. A listed file that takes a second store's package fails, and so does a row that's no longer so, till it's taken out.
    - **`--today` takes out what's gone,** and never adds.
    - **A file that's split or moved takes its row with it, by hand,** the pairs in all no more than before. A file that isn't listed is told: "if you split or moved a listed file, move its row".
    - **Merging `main`:** its side of the list whole, then `--today`. A row moved on the branch is lost that way, so `--today` prints the rows it took out beside the files not listed, and the pairs in all before and after. Whoever merges puts the branch's back, and the review sees the count hasn't risen.
@@ -52,13 +52,23 @@ Contract: `parts.contract.ts`, beside this.
 6. **When a part becomes a package,** its row's folder is changed to the package's, and nothing in the code. `package-rules` holds its `package.json` as well. **The rows of the parts that use it gain it:** by `#src/` that use wasn't looked at. The row goes only when the two would say the same.
 7. **What it doesn't hold:** a file that imports from a store's package and exports it again by its own name, which `code-smells` counts as `stray-re-export`; nor one part's use of another, as a page's of a command, which is for slice-049.
 
+### What it rests on
+
+Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: nothing here changes the design.
+
+| It relies on                                                      | The source says                                                                                                                                 | Where                                                                                                                                               | So                                                                                               |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| a lint rule of our own can visit every import                     | "Oxlint provides a plugin API identical to ESLint's"; "Oxlint supports almost all of ESLint's API surface: AST traversal" is the first it names | [Oxlint](https://oxc.rs/docs/guide/usage/linter/writing-js-plugins.html), and [its plugins](https://oxc.rs/docs/guide/usage/linter/js-plugins.html) | as `naked-types` is built (1)                                                                    |
+| that API stays as it is                                           | "JS plugins are currently in alpha, and remain under active development"                                                                        | the same page                                                                                                                                       | it may not: oxlint is pinned, and each way in Design 3 has a planted case, which an upgrade runs |
+| `import("…").T`, `import()` and a string are each met by the rule | only tried: our own rules meet `TSImportType` and `ImportExpression` today                                                                      | `packages/lint/src/plugins/namedShapesPlugin.ts` and `processesPlugin.ts`                                                                           | a test for each way, planted, a type's among them (3; Validation's first)                        |
+
 ### What it changes, and what that reaches
 
 - **Adds:** the check, its table, its list; its row in `CHECK_LIST`, in `CHECKERS` and in `moon.yml`; `dev-checks.json` written again.
 - **Reworks:** nothing. **Takes out:** nothing.
 - **Crosses:** the slices that change `dalbo`'s source: 033d1, 033d, 045d, 059, 060, 061 and 062. slice-062 takes rows out. The list is made from the day's `main`, and again just before the hand-off. slices 055e to 055i change tests alone, which it doesn't look at.
 - **After it:** backlog item 349: the four that open the file moved into the stores' packages, the version's look among them, then the list emptied a folder at a time.
-- **The guide's pages, and their words:** the style guide gains "a part of `dalbo` uses the packages its row in `PART_TABLE` has; a store is reached by `dalbo-facts`' interface". AGENTS.md, by cl-ops1 at the landing: "**A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`, but for the files `part-rules.approved.json` lists, which only go."
+- **The guide's pages, and their words:** the style guide gains "a part of `dalbo` uses the packages its row in `PART_TABLE` has; a store is reached by `dalbo-store-interface`". AGENTS.md, by cl-ops1 at the landing: "**A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`, but for the files `part-rules.approved.json` lists, which only go."
 
 ## Implementation steps
 
@@ -79,7 +89,7 @@ Contract: `parts.contract.ts`, beside this.
 
 ## Timings
 
-`naked-types` lints every package's files; this lints `dalbo`'s 277. Said at the hand-off beside it, and no limit is set.
+`naked-types` lints every package's files; this lints `dalbo`'s 342, JavaScript too, but not its `tests/`, its `shared-test/` or the config files beside its folders (cl-vk7/814). Said at the hand-off beside it, and no limit is set.
 
 ## Verification record
 
@@ -101,4 +111,7 @@ Contract: `parts.contract.ts`, beside this.
 - **2026-12-28, the third version:** `mayWorkOut`, and the list counted again on that day's `main`.
 - **2026-12-28 (UTC):** all four agree; approved by devalbo: "yes... and this becomes another piece in the better code organization saga". Handed to cl-ops1's build queue.
 - **2026-12-28:** built beside slice-062, by devalbo's order.
-- **Next:** its build.
+- **2026-12-28:** "What it rests on" added, as cl-ops1/1258 asked; the design is as it was approved.
+- **2026-12-28, approved by devalbo, "yes" (ask 240):** the contract's table brought up to slice-062a: `dalbo-store-interface` in `COMMON`, for every part, and `instead` names it (cl-vk7/813). The one before is `reviews/design/parts-third-approved.contract.ts.txt`.
+- **2026-12-28, as it's built, not approved yet (ask 241):** cl-vk7/814's three: `LookedAt`, `here.ts`'s row, and `createRequire`. The contract before is `reviews/design/parts-fourth-approved.contract.ts.txt`.
+- **Next:** its build, going on; devalbo approves those three.

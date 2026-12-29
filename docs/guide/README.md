@@ -105,6 +105,9 @@ is wrong is to find, or write, the expectation it breaks.
 3. **[Commands](commands.md):** every command as a tree, what every command shares, then each:
    [`slice`](commands.md#dalbo-slice-add-assign-set), [`slices`](commands.md#dalbo-slices-list-the-slices),
    [`help`](commands.md#dalbo-help-the-usage), and those on the way.
+
+   **[Recipes](recipes.md):** you have a question, and which command answers it; and what dalbo can't answer yet.
+
 4. **[Stores](stores.md):** facts and documents, the stores and what each requires, the relay,
    and the system of record.
    **[Migrating the boxes](migrating-the-boxes.md)** (slice-012f): the one-time script that read the hand-written

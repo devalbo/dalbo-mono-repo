@@ -3,8 +3,8 @@ const WHERE = { is: "database", of: "cl-rp1", making: false };
 const WRITING = {
   rows: [{ type: "sliceState", many: 1 }],
   stores: [
-    { store: "jsonl-fs", has: "not-kept" },
-    { store: "sqlite", has: "not-kept" },
+    { store: "jsonl-fs", lacked: 1, has: "not-kept" },
+    { store: "sqlite", lacked: 1, has: "not-kept" },
   ],
 };
 
@@ -39,6 +39,8 @@ export const EXAMPLES = {
     refuses: [
       { ...WRITING, rows: [] },
       { ...WRITING, stores: [WRITING.stores[0], WRITING.stores[0]] },
+      { ...WRITING, stores: [{ ...WRITING.stores[0], lacked: 99 }] },
+      { ...WRITING, stores: [{ ...WRITING.stores[0], lacked: undefined }] },
     ],
   },
 };

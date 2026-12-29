@@ -1,0 +1,102 @@
+# slice-049a: every refusal of messages is held by a scenario, word for word
+
+Branch `slice-049a-refusals-in-full`. Decided by devalbo.
+
+Affects: `docs/dalbo/features/`: `sliks`, `sliks-tx`, `sliks-rx`, `label`, `poll`, `status`
+
+**State: approved by devalbo, "yes", 2026-12-28 (UTC); the third draft, agreed by both its readers, by cl-albo1,** read against `main` at `aad5fc58`. The first of slice-049's three steps for messages ([its design](../slice-049/design-draft.md), 6). slice-049a, `NONd9wsy`, a subslice of slice-049. Its branch is cut from `main` when its build starts. No contract: it changes no code.
+
+## Why this slice
+
+slice-049 takes messages out of `dalbo`, and has to print what's printed today. The scenarios are what would show it, and many hold a refusal by its code alone, or have "…" where its words are, which stands for anything. The words are in `dalbo`'s unit tests, and those are rewritten with the code.
+
+## Interview
+
+- devalbo, 2026-12-27, of slice-049's definition of done: "yes", with its fourth: "Every command behaves as it does today, its help and errors included".
+- cl-rv1, 2026-12-28, of the draft: "Then the scenarios do hold them, for good, and whoever reviews sees that no word was chosen to fit."
+
+## Goal
+
+A word changed in any refusal of messages fails a scenario.
+
+## Done when
+
+- [ ] **Each sentence messages can refuse with is in a scenario in full,** every line of it, as `main` prints it.
+- [ ] **No "…" stands for words of a refusal** of theirs. One that stands for a time, a row's id or a folder stays.
+- [ ] **Nothing else is changed:** no code, no test in TypeScript, and no scenario tries less than it did.
+
+## Design and contracts
+
+### The subslices
+
+This is one. A builder, and a reviewer who isn't the builder.
+
+### The design
+
+1. **The words are `main`'s, printed and copied,** and never written from the code or from this plan: the command of each scenario is run, and what it prints goes in. A sentence that reads badly is copied all the same, and named at the hand-off for a slice of its own.
+2. **The form is `label-build.feature`'s:** `it prints:` with every line, or a table's `says` and `todo` for those of two lines. `it says "…"` looks for one line among all that's printed, so a second line that went wrong gets past it. The code, the exit and "nothing written" stay as they're asked. **What this can't hold, the second step's own comparison of two dalbos does** (cl-vk7/799): which parts of a sentence are a value, which is what's coloured and kept whole as a line is folded; and what's said on stderr, as `it prints:` reads stdout alone.
+3. **What's filled in,** by its scenario:
+
+   | Feature           | Scenarios                                                         | Today                                                        |
+   | ----------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+   | `sliks-tx`        | TX-04, its eight rows                                             | three by the code alone, five by a code and a name or a part |
+   | `sliks-tx`        | TX-07b, TX-07d, TX-11c's three                                    | a code and a name                                            |
+   | `label`           | LABEL-06c and 06d; 07; 04's three                                 | "…" at the end                                               |
+   | `label`           | LABEL-06e, 06f, 06g; 07b, 07c, 07d; 08b                           | a code and a name                                            |
+   | `sliks-rx`        | RX-05d, its second line                                           | "…" at the end                                               |
+   | `poll`            | IMP-01, IMP-01b, IMP-01c, IMP-01f                                 | the first of its two lines                                   |
+   | `poll`            | POLL-20's `who had it: …` line, by an `it says` of its own        | nothing: taken out, no scenario fails                        |
+   | `sliks`           | SLIKS-04d's three, `--unseen` or `--owed` with no `--to`          | a code and a name                                            |
+   | `sliks`, `status` | SLIKS-05c's two and STATUS-02e, "nobody isn't an agent: name one" | a code and a name                                            |
+   | `sliks-tx`        | TX-04h's three, `nobody` beside another                           | a code and a name                                            |
+
+4. **The five in no feature:** "another wanted is a wish", "other references wait on item 27", "its messages are imported first" and "a message supersedes its writer's own alone" are second lines or ends of the above, and come in with them. **One needs a scenario of its own:** a poll that shows a single message and can't have the lock, "the 1 message above was shown and isn't marked seen", which says it in the singular. It asks for `who had it: …` as well. Each of its lines is an `it says`, since `it prints:` would take in the messages shown above them.
+5. **Left as they are:** the parser's own sentences for a wrong use, in `sliks` SLIKS-05b, `sliks-tx` TX-04d and `inbox` INBOX-02, being Optique's; the folder in `STORE_LOCKED` and in "no file at …missing.md"; and TX-10's order of two refusals, which is about which comes first.
+
+### What it rests on
+
+Nothing outside our own code.
+
+### What it changes, and what that reaches
+
+- **Adds:** one scenario, and words. **Reworks:** the steps named in 3. **Takes out:** nothing.
+- **Crosses:** nothing under way. The branches of slices 003a4, 031i and 060 change none of these files, looked at on 2026-12-28, nor does slice-033d2's.
+- **The guide's pages, and their words:** `docs/guide/gherkin.md`: "**A refusal is held whole:** every line it prints, by `it prints:`. A `…` stands for a time, an id or a folder, and never for words."
+
+## Implementation steps
+
+1. `sliks-tx`.
+2. `label` and `sliks-rx`.
+3. `poll`, with the new one.
+
+## Validation
+
+- **A word changed in the code, a sentence at a time,** for each of messages' refusals: a scenario fails, by its id. The hand-off lists each sentence with the scenario that caught it, and one that none caught says so.
+- **A second line taken out,** for one of each command: the same.
+- **Every scenario there was is there,** by `pnpm tests:list` before and after, and one more.
+- `pnpm check`.
+
+## Timings
+
+None: one scenario more.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-28 (UTC):** from cl-rv1's find on slice-049's first draft (#4); drafted once slice-033d2 was seen not to touch it.
+- **2026-12-28, the second draft:** cl-vk7/799's two, `sliks`' missing `--to` and `nobody`.
+- **2026-12-28, the third draft:** cl-rv1/970's three, two of them cl-vk7's as well; with them in, its yes. cl-vk7 has nothing more (799).
+- **2026-12-28, 22:47 UTC:** approved by devalbo and added, and handed to cl-ops1's build queue.
+- **Next:** its build, as soon as somebody is free.

@@ -1,0 +1,87 @@
+{
+  "at": "2026-12-28T22:34:37.930Z",
+  "firstToldAt": null,
+  "ended": true,
+  "process": 10481,
+  "clanker": null,
+  "command": "slice add",
+  "dalbo": "0000000000000000000000000000000000000000",
+  "troubles": [
+    {
+      "is": "store-fault",
+      "code": "STORE_UNREADABLE",
+      "stores": [
+        "evolu"
+      ],
+      "problem": {
+        "is": "other",
+        "name": "SecretCutShortError"
+      },
+      "where": {
+        "is": "secret",
+        "of": null
+      },
+      "writing": null,
+      "row": null,
+      "message": "an error named SecretCutShortError"
+    }
+  ],
+  "tookMs": 13,
+  "waits": [],
+  "holds": [],
+  "outside": [
+    {
+      "step": "jsonl-fs open",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite open",
+      "inside": null,
+      "times": 1,
+      "ms": 1,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "evolu open",
+      "inside": null,
+      "times": 1,
+      "ms": 3,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "sqlite close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    },
+    {
+      "step": "jsonl-fs close",
+      "inside": null,
+      "times": 1,
+      "ms": 0,
+      "ended": true,
+      "through": null
+    }
+  ],
+  "outsideInNoStepMs": 8,
+  "computer": {
+    "load": 8.2060546875,
+    "cores": 14,
+    "diskWriteMs": 5
+  },
+  "allowed": {
+    "is": "ms",
+    "ownMs": 15000,
+    "holdMs": 2000,
+    "why": "the slowest kept is 14.7 s, usage's; a hold is a fifth of what anyone waits for a lock"
+  },
+  "inWords": "evolu: an error named SecretCutShortError, in the group's secret; nothing was written. slice add took 0.0 s, and is allowed 15.0 s of its own"
+}

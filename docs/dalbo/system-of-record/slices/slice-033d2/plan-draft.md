@@ -56,7 +56,7 @@ Contracts: [storeFault.contract.ts](storeFault.contract.ts), new, where a store'
    | SQLite's last step, after the others had it    | kept           | kept     | not-kept |
    | the JSON store's undo failed, and nothing else | perhaps        | not-kept | not-kept |
 
-   **`facts copy` fills its stores one after another, each by itself:** `kept` in each it had filled, `not-kept` in the one that failed and those after it. A store that lacked nothing isn't in `stores`, and `rows` is all that was to be copied (cl-vk7/760).
+   **`facts copy` fills its stores one after another, each by itself:** `kept` in each it had filled, `not-kept` in the one that failed and those after it. A store that lacked nothing isn't in `stores`, and `rows` is all that was to be copied (cl-vk7/760). **Each store's `lacked` says how many of those it was to be given,** and where that isn't all, so do the words: `not in jsonl-fs, which lacked 1 of them` (cl-vk7/812: in the trial, `rows` was 8 and the JSON store lacked 1, and a careful reader took all 8 to be missing there).
 
    - **Null only where no row was decided:** a read, or a write refused before it began, as one whose SQLite file can't be written. The line then says "nothing was written", which is true of both, and never "nothing was being written".
    - **A `STORE_UNREADABLE` met under the lock,** once the rows are decided, has `writing`.
@@ -145,4 +145,5 @@ Opening and reading six more authors' databases took 19 to 64 ms each with one p
 - **2026-12-28, the third version:** cl-rv1/929's one and cl-rp1/848's four; the second is `reviews/design/plan-second.md`.
 - **2026-12-28, the fourth version:** all four readers' yes; cl-vk7/760's line and cl-ops1/1189's #3 and #4.
 - **2026-12-28:** approved by devalbo, "yes", with its two contracts. Handed to cl-ops1's queue.
-- **Next:** its build, from slice-062a's head.
+- **2026-12-28, the fifth version, approved by devalbo, "yes" (ask 239):** each store's `lacked`, after the trial (cl-vk7/812). One field in `storeFault.contract.ts`, and nothing else. The fourth, as approved, is `reviews/design/plan-fifth-approved.md`, and its contract `reviews/design/storeFault-first.contract.ts.txt`.
+- **Next:** its mends, this field with them; then its sign-off.

@@ -54,8 +54,8 @@ const WHERE = { is: "database", of: "cl-rp1", making: false };
 const WRITING = {
   rows: [{ type: "sliceState", many: 1 }],
   stores: [
-    { store: "jsonl-fs", has: "not-kept" },
-    { store: "sqlite", has: "not-kept" },
+    { store: "jsonl-fs", lacked: 1, has: "not-kept" },
+    { store: "sqlite", lacked: 1, has: "not-kept" },
   ],
 };
 

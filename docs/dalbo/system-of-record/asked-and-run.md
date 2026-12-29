@@ -2574,3 +2574,35 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
 
 - **Outcome: done,** 20:14:09 to 20:14:18 UTC: `slice-057j added qlvhURn7`, `slice-057k added uZ8a-dse`, `slice-057l added J9Fyj05s`, `slice-057m added FzxBnp1v`, to all three stores.
 - **Would be:** as it is.
+
+## 137. 2026-12-28 (UTC), devalbo: add slice-046f's first part
+
+- **Shown to devalbo, and their go:** "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-checks-first-part"
+  pnpm dalbo slice add --name "who has the workers now, and whether a check is still running: dalbo view checks, its first part" --parent slice-046f --author cl-albo1 --asked-by devalbo --because "devalbo: yes, but don't prioritize it"
+  echo "dalbo: end add-checks-first-part"
+  date -u
+  ```
+
+- **Outcome: done,** 21:58:32 to 21:58:35 UTC: `slice-046f1 added KMxAINnV`, to all three stores.
+- **Would be:** as it is.
+
+## 138. 2026-12-28 (UTC), devalbo: add slice-049's first landing
+
+- **Shown to devalbo, and their go:** "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-refusals-in-full"
+  pnpm dalbo slice add --name "every refusal of messages is held by a scenario, word for word" --parent slice-049 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-refusals-in-full"
+  date -u
+  ```
+
+- **Outcome: done,** 22:47:31 to 22:47:33 UTC: `slice-049a added NONd9wsy`, to all three stores.
+- **Would be:** as it is.

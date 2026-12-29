@@ -4,7 +4,7 @@ Branch `slice-047e-any-area`. Decided by devalbo.
 
 Affects: `packages/vitest-preset`: the program that starts the checks; `packages/limits`: an area for each package; `packages/dalbo`: `dalbo check`'s words
 
-**State: approved by devalbo,** 2026-12-28 (UTC), "yes"; the fourth version, agreed by all four readers, by cl-albo1, read against `main` at `3a37a16d`, with its contract. A part of slice-047, over slice-003a4's command. Backlog items 232 and 241. What done means is agreed (devalbo, 2026-12-28: "yes"), and the four areas. **`store-tests` is in `stores` here and was agreed in `tooling`:** cl-rv1's find, approved with the plan.
+**State: approved by devalbo,** 2026-12-28 (UTC), "yes", and amended with their word the same day (10 and 11, and `--base` dropped); the fifth version, by cl-albo1, read against `main` at `3a37a16d`, with its contract. A part of slice-047, over slice-003a4's command. Backlog items 232 and 241. What done means is agreed (devalbo, 2026-12-28: "yes"), and the four areas. **`store-tests` is in `stores` here and was agreed in `tooling`:** cl-rv1's find, approved with the plan.
 
 ## Why this slice
 
@@ -13,6 +13,9 @@ To run one check on one package today is `pnpm moon run limits:coverage`, moon's
 ## Interview
 
 - devalbo, 2026-12-23: "in bfg monorepo, we had the concept of being able to run different levels of checks in different areas of code so clankers could run checks ad hoc as they saw fit"; "do we have workspace config to list different packages/areas of code?"
+- devalbo, 2026-12-28, whether `pnpm quick` is switched only once `dalbo check` adds less than a second to it: "yes" (cl-ops1/1252).
+- The same day: "so we need a "words loader" function... start with known/canned values now, but workspace config values can be added later without changing much or anything, even".
+- The same day, of `pnpm quick --base <branch>`: "does --base get used?", and told that one use of it was found that wasn't `main`: "i am ok with dropping --base".
 - devalbo, 2026-12-22, of estimates: "only do this for named types of check runs, btw, not quick or ad hoc".
 
 ## Goal
@@ -31,6 +34,7 @@ $ pnpm dalbo check --before review --in packages/limits
 - [ ] **It says what it left out,** and is never shown as a step's pass.
 - [ ] **A check that can't be narrowed says so and runs whole,** and never quietly does less.
 - [ ] **Each package has an area,** and one with none fails.
+- [ ] **What `dalbo check` adds to `pnpm quick`,** from start to end with nothing changed, is under a second, and `quick` isn't switched till it is.
 
 **What isn't part of it:** an owner for each area; what one area may use of another, slices 063's and 049's; other projects, item 287.
 
@@ -60,31 +64,45 @@ Contract: [anyArea.contract.ts](anyArea.contract.ts).
 6. **It never lowers what a check holds:** coverage of a folder's tests alone would fail for the rest of the package, so narrowed to a folder the tests are run and coverage isn't judged, and that's among what's left out.
 7. **What's left out is said for each check,** since one may be whole and another narrowed. Of the packages left out, those that use what was asked for are named first.
 8. **A check with nothing to do there is said, and never passed:** `scenarios has nothing in stores`. Where that's all of them it's refused, `NOTHING_THERE`.
-9. **`pnpm quick <package>` stays,** and is `dalbo check --before next-edit --in <package>`.
+9. **`pnpm quick` is then one call of `dalbo check`:** alone, `--before next-edit`; with a package's name, `--in <package>` with it. **`--base` goes:** it compares with `main`, always. On a slice cut from another's branch it then looks at that one's changes too, till they land. If that's slow or in the way, dalbo works out the base from the slice's start, and nobody types it.
+10. **The switch waits for its time.** By hand on 2026-12-28, with nothing changed: 0.55 seconds alone, and about 1.7 by `dalbo check`. The program is started twice, once for `--offers`; nobody has looked at the rest.
+11. **The program's words come from one function, a words loader,** given to whatever needs them and imported by nothing else:
+    - **a row for each step:** its word; its command, one of the four there are; whether it may use the cache, and whether `--cached` can be typed for it; and whether it can stop at the first failure. Which checks it runs is worked out from the command, as each check's own row says already. Today those are lists in `runs/steps.ts`, each keyed by an enum;
+    - **today it hands back the four steps we have,** written in the code. One that reads the workspace's config takes its place later, and nothing that uses the words changes;
+    - **the four commands stay an enum,** since each is a program we have: a file can name a step of its own, or have `review` run what `main` does, and can't make up a program (cl-vk7/795). What's under review stays one too, as each check has one;
+    - **what it hands back is checked as it's loaded,** canned or not, by one schema: a word twice, a command there isn't, no step at all, a default that's no step. The compiler can't see a word that comes from a file;
+    - **words written outside it:** the refusals take theirs from the rows, and `quick.ts` is handed its own. The root's scripts have three in `package.json`: a test holds that each is a step that's loaded.
+
+### What it rests on
+
+Nothing outside our own code.
 
 ### What it changes, and what that reaches
 
-- **Adds:** `--in`, checks by name, an area for each package, a field on each row of the list. **Reworks:** `quick`'s reading of a package. **Takes out:** nothing.
+- **Adds:** `--in`, checks by name, an area for each package, a field on each row of the list. **Reworks:** `quick`'s reading of a package; the steps' lists, as rows that are loaded. **Takes out:** `pnpm quick --base`.
 - **After:** slice-003a4.
-- **The guide's pages, and their words:** `commands.md`; `building.md`: "Between steps, run what you doubt: `dalbo check <check> --in <where>`. It's no hand-off's pass." `AGENTS.md`, for the `npx vitest` lines.
+- **The guide's pages, and their words:** `commands.md`; `building.md`: "Between steps, run what you doubt: `dalbo check <check> --in <where>`. It's no hand-off's pass." `AGENTS.md`, for the `npx vitest` lines, and `--base <branch>` out of `pnpm quick`'s; the preset's README, the same.
 
 ## Implementation steps
 
-1. The areas, and the field on each row.
-2. `--in` and names, in the program and in dalbo.
-3. The docs.
+1. Find where the second goes that `dalbo check` adds. The words loader.
+2. The areas, and the field on each row.
+3. `--in` and names, in the program and in dalbo.
+4. `quick` switched, once it's under a second. The docs.
 
 ## Validation
 
 - **Which tasks are started,** by name, moon not run: each kind of where, two at once, a package with a folder of another, a package with a folder of its own, a check that's whole, a folder, a folder with no tests, a package by its path, the features' folder, a check with nothing there, alone and beside one that has.
 - **For each check, what's left out plus what's run is every package,** and the checks run plus those left out the whole list, for made-up choices: a property test.
 - **Refused:** a name that's nothing, a path that isn't there, checks named with `--before`.
+- **The loader:** a made-up set of steps in place of ours, offered and run with no other change; each fault of a loaded set refused, by name.
+- **`quick`'s two ways** print what they did, but for dalbo's own lines, and each is in `dalbo runs`; `--base` is refused as any word it hasn't.
 - **Seen once by hand:** `lint --in stores` with a fault planted in a store, and in another package.
 - `pnpm check`.
 
 ## Timings
 
-None: it runs less of what there is.
+`pnpm quick` alone and by `dalbo check`, on the same computer, by turns, ten times each with nothing changed, the numbers kept with the load.
 
 ## Verification record
 
@@ -107,4 +125,5 @@ None: it runs less of what there is.
 - **2026-12-28, the third version:** a folder narrows its own package alone. The second is `reviews/design/plan-second-2951f342.md`.
 - **2026-12-28, the fourth version:** agreed by all four; `store-tests` moved to `stores`, and the day's two new packages given an area. The third is `reviews/design/plan-third-16592099.md`.
 - **2026-12-28:** approved by devalbo, and handed to cl-ops1's build queue.
+- **2026-12-28, the fifth version:** amended before its build: `quick`'s time, by devalbo's condition; the words loader, by devalbo; `--base` dropped. The amendment's four versions are in `reviews/`.
 - **Next:** its build, after slice-003a4.

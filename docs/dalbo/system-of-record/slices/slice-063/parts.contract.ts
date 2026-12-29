@@ -57,7 +57,7 @@ export const packageUseSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("used"), ...placeInSource, uses: packageNameSchema }),
   /** `export … from` it. No list lets this by: the file that takes from this one would go unseen. */
   z.strictObject({ is: z.literal("passed-on"), ...placeInSource, uses: packageNameSchema }),
-  /** An import by a name that's worked out, or by a path that leaves its own package: refused, but the first in a file of `mayWorkOut`. */
+  /** An import by a name that's worked out, `createRequire` had at all among them (cl-vk7/814), or by a path that leaves its own package: refused, but the first in a file of `mayWorkOut`. */
   z.strictObject({
     is: z.literal("untold"),
     ...placeInSource,
@@ -73,16 +73,18 @@ export const partListSchema = z.strictObject({
 });
 export type PartList = Inferred<typeof partListSchema>;
 
-/** What the lint found, judged; `held` is every file it was asked of. */
-export type PartRulesReport = (
-  found: readonly PackageUse[],
-  held: readonly Inferred<typeof repoPathSchema>[],
-  table: PartTable,
-  list: PartList,
-) => CheckReport;
+/** What the lint found, and every file it was asked of. */
+export interface LookedAt {
+  readonly found: readonly PackageUse[];
+  readonly held: readonly Inferred<typeof repoPathSchema>[];
+}
+
+/** What was looked at, judged. */
+export type PartRulesReport = (looked: LookedAt, table: PartTable, list: PartList) => CheckReport;
 
 const STORES = ["dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"];
-const COMMON = ["dalbo-brands", "dalbo-facts"];
+/** What's asked of a store is `dalbo-store-interface`'s since slice-062a, so every part may use it (cl-vk7/813). */
+const COMMON = ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"];
 
 /** The table as it starts: the stores are put together in `adapters`, and nowhere else. */
 export const PART_TABLE: PartTable = partTableSchema.parse({
@@ -101,12 +103,17 @@ export const PART_TABLE: PartTable = partTableSchema.parse({
     { folder: "packages/dalbo/src/sliks", uses: COMMON },
     { folder: "packages/dalbo/src/workspace", uses: COMMON },
   ],
-  mayWorkOut: [],
+  mayWorkOut: [
+    {
+      file: "packages/dalbo/bin/here.ts",
+      why: "it loads whichever dalbo is in use, the one built or this folder's source (slice-045d)",
+    },
+  ],
   kept: [
     {
       packages: STORES,
       instead:
-        "a store is reached by dalbo-facts' interface, through the ports packages/dalbo/src/adapters gives: what the interface hasn't, add to it",
+        "a store is reached by dalbo-store-interface, through the ports packages/dalbo/src/adapters gives: what the interface hasn't, add to it",
     },
   ],
 });

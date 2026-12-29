@@ -39,3 +39,13 @@ By reading, at `22dde39bc551dec7bdac706fea011105a63f0621`, against `main` at `98
 ## Of cl-rp1/863's
 
 **#1 is right, and `rx` is a second case of it:** it reads, shows what's new, and only then takes the lock and reads again (`begins: "now"`, `before`, `decide`). So what's handed over has to have that shape as well as `tx`'s: what's shown before the lock, and what's said if the lock isn't had after. With two polls of one agent at once as the test, beside the two senders.
+
+## The first landing, blob `1048957816361f10ef5fe3c2313c7ff7b0c38bef`, 2026-12-28
+
+Every place in `packages/dalbo/src/sliks` that refuses was held beside every `.feature` that has its words, at `main` `aad5fc58`; the value refusals were printed on a throwaway folder. The table is right in what it names. Missing from it:
+
+1. **`sliks --unseen` and `sliks --owed` without `--to`:** `--unseen needs --to: the agent whose messages it means`. SLIKS-04d asks a code and a name, and the sentence is in no feature. It's dalbo's own, in `reads/listCli.ts`, and not Optique's. `sliks.feature` isn't in Affects.
+2. **`nobody isn't an agent: name one`,** and the line above it: TX-04h, SLIKS-05c and STATUS-02e ask a code and a name. The words are messages' own, in `queries/views.ts`, so they go out with them. `status.feature` isn't in Affects either.
+3. **POLL-20 doesn't ask for `who had it: …`,** one of the four lines `marks.ts` prints. It uses `it says`, so the line taken out would fail nothing. `it prints:` won't do there as it stands, since the poll's parts are printed above it. The new scenario of one message is the same.
+
+Not a gap: `LABEL_NOT_HERE` can't be reached, since the one label with an `on` is put on messages, and `label` labels nothing else. LABEL-10 asks a code and a name of the sentence that LABEL-06f will hold.

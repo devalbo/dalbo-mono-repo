@@ -216,6 +216,10 @@ news". Where order matters, sort by a key of the rows' own; where it doesn't, co
 **A full check, `pnpm daily` and `pnpm stress` each need their worktree left alone till they end, and no other whole check or stress run beside the last two, as it could fail a case** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
 worktree while `pnpm check:all` or `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
 
+**A hand-off names its run, from `dalbo runs --commit`** (slice-003a4, once it's on `main`).
+
+**A slice that changes the stress tests makes a short run of them before its hand-off,** every case, a try or two each; the next daily makes the whole one, and is set beside the last (devalbo, 2026-12-28: "can't we take advantage of the next time the stress tests are run rather than monopolize workers in the normal course of development"). One that mends a fault only a stress case shows still runs that case.
+
 **Before any check, look whether a candidate's is running:** [merging](merging.md) says where, and how long to wait (devalbo, 2026-12-24).
 
 **A new command goes in the usage text too,** `docs/dalbo/features/texts/usage.txt`: `common.feature` run by itself says so before a whole check does (slice-039's retro, cl-rv1's).

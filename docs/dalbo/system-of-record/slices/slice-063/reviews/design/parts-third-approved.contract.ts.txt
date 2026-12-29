@@ -1,0 +1,112 @@
+import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
+import { z } from "zod";
+import { packageNameSchema } from "../limitsApproved/check.ts";
+import type { CheckReport } from "../report.ts";
+import { repoPathSchema } from "../report.ts";
+
+/**
+ * slice-063: which packages each part of `dalbo` may use, in one table, and the files that go against it today. By cl-albo1, 2026-12-28.
+ * In `packages/limits/src/partRules/`, beside PACKAGE_RULES, which says the same of a whole package.
+ */
+
+/** A package a part may not use, and what to do in its place: said wherever it's used. */
+const notHereSchema = z.strictObject({
+  packages: z.array(packageNameSchema).min(1),
+  instead: nonEmptyFreeText("what to use in place of a package a part may not"),
+});
+
+/** One file, by its whole path, and why nothing else would do. One with no such import fails, as a row of the list's does. */
+export const workedOutSchema = z.strictObject({
+  file: repoPathSchema,
+  why: nonEmptyFreeText("why its path can only be worked out"),
+});
+
+/** A part of a package: a folder of its source, till it's a package of its own. */
+export const partRuleSchema = z.strictObject({
+  folder: repoPathSchema,
+  /** Every package of this repo it may use. */
+  uses: z.array(packageNameSchema),
+});
+export type PartRule = Inferred<typeof partRuleSchema>;
+
+/**
+ * The table, and what's said of the packages kept from some. A file is in the row with the longest folder that holds it, so a row may be a
+ * whole package's; the packages looked at are those with a row.
+ */
+export const partTableSchema = z.strictObject({
+  parts: z
+    .array(partRuleSchema)
+    .min(1)
+    .refine(
+      (parts) => new Set(parts.map(({ folder }) => folder)).size === parts.length,
+      "a folder has one row",
+    ),
+  kept: z.array(notHereSchema),
+  /** The files that may import by a path they work out, as one that loads whichever build is in use. It's no use of a package, so it's not on the list of what's to go. */
+  mayWorkOut: z.array(workedOutSchema),
+});
+export type PartTable = Inferred<typeof partTableSchema>;
+
+const placeSchema = defaultBranded("ImportPlace", z.int().positive()).schema();
+
+const placeInSource = { file: repoPathSchema, line: placeSchema };
+
+/** One use the lint found: of a package by its name, or of something that can't be told. */
+export const packageUseSchema = z.discriminatedUnion("is", [
+  /** An import, a type's and `import()`'s too; or, for a package that's `kept`, any string that names it or a path into it. */
+  z.strictObject({ is: z.literal("used"), ...placeInSource, uses: packageNameSchema }),
+  /** `export … from` it. No list lets this by: the file that takes from this one would go unseen. */
+  z.strictObject({ is: z.literal("passed-on"), ...placeInSource, uses: packageNameSchema }),
+  /** An import by a name that's worked out, or by a path that leaves its own package: refused, but the first in a file of `mayWorkOut`. */
+  z.strictObject({
+    is: z.literal("untold"),
+    ...placeInSource,
+    by: z.enum(["worked-out", "leaves-its-package"]),
+  }),
+]);
+export type PackageUse = Inferred<typeof packageUseSchema>;
+
+/** `part-rules.approved.json`: each file that goes against the table, and the packages it does so with. By name, so one can't take another's place. */
+export const partListSchema = z.strictObject({
+  approval: nonEmptyFreeText("devalbo's words for the list, and what it was made from"),
+  files: z.record(repoPathSchema, z.array(packageNameSchema).min(1)),
+});
+export type PartList = Inferred<typeof partListSchema>;
+
+/** What the lint found, judged; `held` is every file it was asked of. */
+export type PartRulesReport = (
+  found: readonly PackageUse[],
+  held: readonly Inferred<typeof repoPathSchema>[],
+  table: PartTable,
+  list: PartList,
+) => CheckReport;
+
+const STORES = ["dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"];
+const COMMON = ["dalbo-brands", "dalbo-facts"];
+
+/** The table as it starts: the stores are put together in `adapters`, and nowhere else. */
+export const PART_TABLE: PartTable = partTableSchema.parse({
+  parts: [
+    { folder: "packages/dalbo/bin", uses: COMMON },
+    { folder: "packages/dalbo/src/adapters", uses: [...COMMON, ...STORES] },
+    { folder: "packages/dalbo/src/catalog", uses: COMMON },
+    { folder: "packages/dalbo/src/cli", uses: COMMON },
+    { folder: "packages/dalbo/src/commands", uses: COMMON },
+    { folder: "packages/dalbo/src/commits", uses: COMMON },
+    { folder: "packages/dalbo/src/facts", uses: COMMON },
+    { folder: "packages/dalbo/src/pages", uses: COMMON },
+    { folder: "packages/dalbo/src/poll", uses: COMMON },
+    { folder: "packages/dalbo/src/recording", uses: COMMON },
+    { folder: "packages/dalbo/src/secrets", uses: COMMON },
+    { folder: "packages/dalbo/src/sliks", uses: COMMON },
+    { folder: "packages/dalbo/src/workspace", uses: COMMON },
+  ],
+  mayWorkOut: [],
+  kept: [
+    {
+      packages: STORES,
+      instead:
+        "a store is reached by dalbo-facts' interface, through the ports packages/dalbo/src/adapters gives: what the interface hasn't, add to it",
+    },
+  ],
+});

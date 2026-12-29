@@ -249,3 +249,15 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Waits on it:** slice-065's design. Nothing being built.
 - **Asked:** 2026-12-28, in the session.
 - **Answered,** 2026-12-28, in the session: "yes, and i think this is related to us separating contracts from implementations in this repo (see other slices)", asked "Do you want to drop 65 and retire that rule, as bfg decided?". Option 1. Sent to cl-albo1, with the slices it's related to.
+
+### cl-ops1 ask 13: may cl-ops1 go on reading the worker record by SQL, till `dalbo view checks` is built? - done 2026-12-28
+
+- **Kind:** decide.
+- **Why:** `docs/guide/recipes.md` says, from devalbo's words of 2026-12-28: "Never open a store or a database of dalbo's to look something up", and to ask devalbo first where it can't wait. cl-ops1 reads `~/.dalbo/machine/shared.sqlite` at most polls: which checks are running, how far each is, and who has the workers. No command says that yet; `dalbo view checks`, slice-046f, will.
+- **What it's used for:** how long a landing's check has left; that a builder's check has passed, before their message comes; and who is held up by whom.
+- **The options:**
+  1. **Yes, for cl-ops1 alone, that one record and read only, till slice-046f** (recommended). It's written in `by-hand.md`, once a day and not each time. Cost: the rule has an exception, and I could read a row wrongly.
+  2. **No.** I say what each builder says by message, and what a suite prints as it waits. Cost: my times for a landing are worse, and a hold-up like today's is seen later.
+- **Waits on it:** nothing. Till it's answered cl-ops1 doesn't read it.
+- **Asked:** 2026-12-28, in the session.
+- **Answered,** 2026-12-28, in the session: "if the command you'd expect isn't implemented, then sql is ok, but it's a last resort". Wider than was asked: for any clanker, as it's said. Sent to cl-albo1 for `recipes.md`.

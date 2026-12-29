@@ -1,0 +1,27 @@
+import type { Workers } from "./machine.contract.ts";
+import type { RunAndSuites } from "./sharedRecord.contract.ts";
+
+/**
+ * slice-046f1: what's running on this computer, asked by a command that runs no suite. By cl-albo1, 2026-12-28. In
+ * `packages/shared-dalbo-folder/src/`.
+ */
+
+/** Two kinds of what the record has open, told apart by the lock that each run and suite holds while its process is there. */
+export interface ChecksNow {
+  /** Running or waiting: a run with what's there of its suites. One with no worker yet is waiting. */
+  readonly there: readonly RunAndSuites[];
+  /**
+   * Still open in the record, and nobody holds its lock: its process was killed, or ended without a word. The next change by anyone frees
+   * its workers. **Never said to be running.** A run can be in both lists, by some of its suites.
+   */
+  readonly gone: readonly RunAndSuites[];
+  /** The most that all of them may have at once. */
+  readonly workersInAll: Workers;
+}
+
+/**
+ * A look, and nothing else. `sharedDalboFolder()` isn't used for it: that makes the folder and the record as it opens. **This makes, frees and
+ * tidies nothing,** opens the record to read alone, and is said nowhere in it. Null where this computer has no record. A record closed to this
+ * dalbo by a newer one is a throw, in the words a suite has for it.
+ */
+export type LookAtChecks = () => ChecksNow | null;

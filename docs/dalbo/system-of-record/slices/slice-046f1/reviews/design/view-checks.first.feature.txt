@@ -1,0 +1,105 @@
+@command:view-checks
+Feature: dalbo view checks
+
+  ```text
+  dalbo view checks [--exit-code] [--author <agent>] [--relay URL] [<slice>...]
+  ```
+
+  **slice-046f1's.** Drafted by cl-albo1 with its design.
+
+  Who has this computer's workers now, and who's waiting: a line a check, the longest running first. It opens no store, and
+  changes nothing. `-` is what nobody said. A check whose process has gone without a word is never shown as running.
+
+  `--exit-code` is for a script, as `poll` has it: 0 for no check there, 1 for one running or waiting, 2 for unable. **0 is also
+  what a check that hasn't begun gives.**
+
+  Each scenario has a home folder of its own, and each command here is run at a time the scenario gives.
+
+  Rule: A line a check, with what it has and what it waits for
+
+    @slice:046f1 @test-id:CHECKS-01 @test-phase:quick+
+    Scenario: Seeing who has the workers, before I start a long run
+
+      Given this computer lets 13 workers run at once
+      And at 09:48 cl-vk7 started "check" on slice-003a4, for "slice-003a4's hand-off"
+      And its suite dalbo:scenarios has 9 workers
+      And at 09:56 cl-rv1 started "check:all" on slice-033d2
+      And its suite dalbo:unit has been waiting since 09:56
+      When at 10:00 I run "pnpm dalbo view checks"
+      Then it prints:
+        """
+        CHECK      WHOSE   SLICE        SINCE   WORKERS  WAITING         FOR
+        check      cl-vk7  slice-003a4  12 min  9        -               slice-003a4's hand-off
+        check:all  cl-rv1  slice-033d2  4 min   0        1 suite, 4 min  -
+        9 of 13 workers in use
+        """
+      And it exits 0
+
+    @slice:046f1 @test-id:CHECKS-02
+    Scenario: A suite started by itself is named, with the slice its folder is on
+
+      Given this computer lets 13 workers run at once
+      And at 09:54 cl-rp1 started the suite dalbo:stress by itself, in slice-057j's folder, and it has 6 workers
+      When at 10:00 I run "pnpm dalbo view checks"
+      Then it prints:
+        """
+        CHECK                WHOSE   SLICE       SINCE  WORKERS  WAITING  FOR
+        vitest dalbo:stress  cl-rp1  slice-057j  6 min  6        -        -
+        6 of 13 workers in use
+        """
+
+    @slice:046f1 @test-id:CHECKS-03
+    Scenario: Nothing is running
+
+      Given this computer lets 13 workers run at once
+      When I run "pnpm dalbo view checks"
+      Then it prints:
+        """
+        no check is running
+        """
+      And it exits 0
+
+  Rule: One that's gone is never shown as running
+
+    @slice:046f1 @test-id:CHECKS-04
+    Scenario: A check that was killed
+
+      Given this computer lets 13 workers run at once
+      And cl-vk7 started "check" on slice-003a4
+      And its suite dalbo:scenarios has 9 workers
+      And that check and its suite are killed
+      When I run "pnpm dalbo view checks"
+      Then it prints:
+        """
+        no check is running
+        1 check has gone without a word, and 9 workers are still down as its: the next suite to ask frees them, or pnpm workers:tidy
+        """
+
+  Rule: A script can wait for a slice's check to end
+
+    @slice:046f1 @test-id:CHECKS-05
+    Scenario Outline: --exit-code <code>: <case>
+
+      Given cl-vk7 started "check" on slice-003a4
+      And its suite dalbo:scenarios <has>
+      When I run "pnpm dalbo view checks --exit-code <asked>"
+      Then it exits <code>
+
+      Examples:
+        | case                    | has             | asked       | code |
+        | the slice's is running  | has 9 workers   | slice-003a4 | 1    |
+        | the slice's is waiting  | is waiting      | slice-003a4 | 1    |
+        | only another slice's is | has 9 workers   | slice-033d2 | 0    |
+
+  Rule: It changes nothing
+
+    @slice:046f1 @test-id:CHECKS-06
+    Scenario: A computer that has never run a suite is left as it was
+
+      Given a home folder with nothing in it
+      When I run "pnpm dalbo view checks"
+      Then it prints:
+        """
+        no check is running
+        """
+      And the home folder still has nothing in it
