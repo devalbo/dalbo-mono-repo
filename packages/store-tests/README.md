@@ -5,6 +5,17 @@ The tests of dalbo's stores together. It has no code of its own, and coverage ho
 - **The shared test, as a command opens a store** (`tests/integration/shared-store/`): the one set of cases every store
   is held to (`dalbo-facts/shared-test`), run on each of the seven that dalbo can be set up with, one store or several
   together, the other dalbo beside it a process of its own.
+- **What every store owes** (`tests/features/`, slice-062d): a scenario for each guarantee in `dalbo-store-interface/shared-test`'s list, a row
+  for each store that offers it. `every-store` is memory too, `stores-on-disk` those with files, `what-some-offer` the rest of what one or two
+  do, and `stores-together` the three pairs and all three. A scenario's title is its store and the guarantee's words, so a failure says both.
+  - **A guarantee a command needs and that isn't there** is added to the list first, then its scenario.
+  - **A store added, or one that offers more,** is said in `tests/helpers/offers/offers.ts`; `tests/integration/offers.test.ts` then names each
+    outline that has no row for it.
+  - **The steps** are in `tests/integration/steps/owed/`, and ask a store through its interface: no command does just that, so nobody can run
+    them by hand. Another dalbo is a process of its own (`tests/helpers/owed/running/`), told what to do and killed from outside; an older
+    dalbo is one too (`tests/helpers/owed/older/`).
+  - **Killed partway,** a check tries each place that matters; `pnpm check:all` adds 10 tries by time, and the daily 30.
+- **What a command reads, then writes** (`tests/integration/read-then-write/`): what comes between the two, and after each way to stop.
 - **The kinds in the pair** (`tests/integration/kindsStores.test.ts`): every kind of row written to SQLite and Evolu
   together, and read back.
 
