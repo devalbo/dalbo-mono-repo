@@ -33,9 +33,9 @@ export const commandTimesSchema = z.strictObject({
   inStoresMs: durationMsSchema,
   ownWorkMs: durationMsSchema,
   /**
-   * Between the same two moments, a second cut (cl-rv1/909): how long the event loop had nothing to do, waiting for a lock, a program or the relay; and how long the main thread had a core. What's
+   * Between the same two moments, a second cut (cl-rv1/909): how long the event loop had nothing to do, waiting for the folder's lock, a program or the relay; and how long the main thread had a core. What's
    * left is `wantedCoreMs`, mostly the computer's being busy, with any disk waited for the sync way in it. The three come to the whole, to within a ms, and it's 0 where the two clocks would make it less. The least it
-   * wanted: a slow waking counts as nothing to do. A program waited for the sync way is taken off it.
+   * wanted: a slow waking counts as nothing to do. A program waited for the sync way is taken off it, and so is a wait for SQLite's lock, which stops the thread: neither is in `nothingToDoMs` (cl-rp1/951).
    */
   nothingToDoMs: durationMsSchema,
   hadCoreMs: durationMsSchema,

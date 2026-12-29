@@ -97,6 +97,40 @@ describe("a process's programs and its core (slice-031i)", () => {
   });
 });
 
+describe("a process's waits for a lock and its core (slice-031i)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // SQLite's stops the thread, so the loop says nothing of it (cl-rp1/951).
+  it.each([
+    { lock: "sqlite", wantedCoreMs: 20 },
+    { lock: "folder", wantedCoreMs: 60 },
+  ])("$lock's wait leaves $wantedCoreMs ms of wanting one", ({ lock, wantedCoreMs }) => {
+    // Arrange
+    const file = freshFile();
+    vi.spyOn(performance, "eventLoopUtilization").mockReturnValue({
+      idle: 10,
+      active: 0,
+      utilization: 0,
+    });
+    vi.spyOn(process, "threadCpuUsage").mockReturnValue({ user: 25_000, system: 5000 });
+
+    // Act
+    ranFor100(inTest(file), (at) => {
+      at(1040);
+      WAITS_TOLD.waited(
+        waitSeenSchema.parse({ lock, waitedMs: durationMsSchema.parse(40), seen: [] }),
+      );
+    });
+
+    // Assert
+    expect(linesOf(file)).toMatchObject([
+      { waitingForLocksMs: 40, inProgramsMs: 0, ownWorkMs: 60, wantedCoreMs },
+    ]);
+  });
+});
+
 describe("a file with another process's times (slice-031i)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -152,6 +186,29 @@ describe("a process that tells no times (slice-031i)", () => {
   it("ends as it would where its file can't be written", () => {
     // Arrange
     const file = filePathSchema.parse(join(tempFolder("dalbo-own-times-"), "none", "times.jsonl"));
+
+    // Act
+    const left = ranFor100(inTest(file), inAStore);
+
+    // Assert
+    expect(left).toBe(1);
+    expect(existsSync(file)).toBe(false);
+  });
+});
+
+describe("a process whose times can't be worked out (slice-031i)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("ends as it would, and writes nothing", () => {
+    // Arrange
+    const file = freshFile();
+    vi.spyOn(performance, "eventLoopUtilization").mockReturnValue({
+      idle: Number.NaN,
+      active: 0,
+      utilization: 0,
+    });
 
     // Act
     const left = ranFor100(inTest(file), inAStore);

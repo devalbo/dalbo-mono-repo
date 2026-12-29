@@ -20,7 +20,7 @@ export type CommandRan = Pick<CommandTimes, "pid" | "beganAt" | "endedAt">;
 export interface CoreSeen {
   readonly idleMs: Stretch["to"];
   readonly hadCoreMs: Stretch["to"];
-  /** Programs waited for the sync way, which are neither. */
+  /** Programs waited for the sync way, and waits for SQLite's lock, which are neither. */
   readonly syncMs: Stretch["to"];
 }
 
@@ -54,7 +54,7 @@ const partsOf = (
 const lasted = ({ beganAt, endedAt }: Pick<CommandRan, "beganAt" | "endedAt">) =>
   durationMsSchema.parse(Math.max(0, endedAt - beganAt));
 
-/** What's left once it had nothing to do, had a core, and waited for a program the sync way: none where the two clocks would make it less. */
+/** What's left once it had nothing to do, had a core, and waited with its thread stopped: none where the two clocks would make it less. */
 const coreOf = (
   { idleMs, hadCoreMs, syncMs }: CoreSeen,
   wholeMs: CommandTimes["ownWorkMs"],
