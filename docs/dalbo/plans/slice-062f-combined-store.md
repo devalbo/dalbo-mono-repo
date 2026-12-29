@@ -22,8 +22,8 @@ The stores together are a store's package, beside the three, and every command g
 
 ## Done when
 
-- [ ] **The stores together are a store's package of their own,** beside `store-sqlite`, `store-evolu` and `store-json`.
-- [ ] **Whoever opens any set of stores waits for whoever has any other,** two of them or three.
+- [x] **The stores together are a store's package of their own,** beside `store-sqlite`, `store-evolu` and `store-json`.
+- [x] **Whoever opens any set of stores waits for whoever has any other,** two of them or three.
 - [ ] **Nothing else changes:** every scenario passes as it's written.
 
 **The rest of what's agreed is in two parts after it,** each a slice with a plan of its own, to be added: [a write that was stopped is finished](second/plan-draft.md), "Done when" 3; and [made, brought up and copied as one store](third/for-the-draft.md), 2, 4, 5 and 6. They're slices 062g and 062h now. slice-049's second step waits for this one alone (devalbo, 2026-12-29T17:46:37.432Z, ask 282).
@@ -77,10 +77,33 @@ Nothing outside our own code.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                         | Commit                             | Verified by                                                                                                                    | Came back   |
+| ---------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| 1, the cuts                  | `17cf72be`, `566f98e3`, `747f266a` | cl-rv1: the units of each package, whole coverage                                                                              | nothing yet |
+| 2, the move                  | `5a4470a5`, `2fccd48f`             | cl-rv1: 511 tests of `store-tests`, 104 and 349 of `dalbo`'s `property` and `integration`; every test's title before and after | nothing yet |
+| 2, given by what each can do | `72c30234`                         | cl-rv1: the same, and every static check                                                                                       | nothing yet |
+| 3, the lock                  | `cbc36afd`                         | cl-rv1: `waits-then-says`' ninth row, which failed before it and passes after                                                  | nothing yet |
 
 ## What went differently from the plan, and why
+
+- **A fourth cut:** `storesSaid`, `writesToOf` and `BodyError` are in `store-interface` too, since commands use them (cl-albo1, 2483).
+- **The stores are given as `{ heldOpen, takenBack, last }` in a commit of its own, after the move,** which has nothing else in it but what registers the package. `last` is given with `copiedBy`, who may copy a fact into it, by whoever puts the stores together (cl-albo1, 2483).
+- **A set with no store that holds its write open said a failure at the first lock was SQLite's,** though it had no SQLite. It says the store whose lock it was now. Found as the names went, and held by `blamed.test.ts`.
+- **`Facts` has one port more, `lockedIn`,** the folder's lock for SQLite with Evolu. A set with the JSON store goes on taking it by that store, since what it does once the lock is let go is its own.
+- **A write under way is waited for at the folder's lock in SQLite with Evolu,** and not at SQLite's: the first lock a write takes is the one to wait at. One test in `shortReads.test.ts` says so now.
+- **The seven places that may still name a store say `slice-062h`** (cl-albo1, 2483), and the row for `src/facts` says what is left there.
+- **The lint lets any package's tests use `store-interface`'s `shared-test`:** it's no store. And the test of the lint's fences fails at once where the lint can't read its own config, in the lint's words; it waited for good.
+- **`heldOpen.test.ts` stays in `dalbo`,** in `tests/integration/pairs/parity/`, and not in `store-tests`: it needs `facts copy`.
+
+### Where each test went
+
+Unit tests of `facts/parity/` and `devParityStore`, by `pnpm tests:list` before and after:
+
+- **To `packages/store-combined/tests/unit/`, on stores in memory:** `gaps`, `looks`, `says`, `shortReads`, and `trio.test.ts` with `lastSteps.test.ts`, which are `writes.test.ts` and `twoOfThem.test.ts` now. A case that went over several things in one test is a test for each.
+- **To `packages/store-tests/`, since they need real files:** the stores compared on disk, `together/onDisk.test.ts`; the JSON store's undo stopped at each of its file operations, `together/undoStops.test.ts`; and `toldApart.test.ts`.
+- **To `packages/store-evolu/tests/unit/ownFolder/authorsIn.test.ts`:** an author's database found by its name.
+- **To `packages/store-interface/tests/unit/`:** the gaps' error, and what a body threw.
+- **Taken out, held already by `store-evolu`'s `authorsIn.test.ts` and `evoluStore.test.ts`:** another author's database read without writing it, an author with a secret and no database, and none in a folder no author has opened.
 
 ## Closeout
 
@@ -96,4 +119,6 @@ Nothing outside our own code.
 - **2026-12-29:** the third draft: cl-rp1's third cut, and where the tests go (950). The second is `reviews/design/plan-draft.second.md`.
 - **2026-12-29:** signed off by cl-rp1 (952).
 - **2026-12-29T17:02:51.249Z:** approved by devalbo. In cl-ops1's build queue.
-- **Next:** its build, after slice-062e.
+- **2026-12-29T22:37Z:** begun by cl-rv1, on slice-062e's branch; three questions answered by cl-albo1 (2483).
+- **2026-12-29T23:44Z:** the three steps are built.
+- **Next:** the hand-off's checks, then cl-rp1's code review.
