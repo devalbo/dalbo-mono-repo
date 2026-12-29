@@ -205,3 +205,15 @@ Feature: dalbo sliks owed
 
         nothing owed
         """
+
+  Rule: Whose it is, is always said: by name, or --self
+
+    @slice:049a @test-id:OWED-07
+    Scenario: neither a name nor --self: AGENT_REQUIRED
+      When cl-rv1 runs "pnpm dalbo sliks owed"
+      Then it prints:
+        """
+        dalbo: AGENT_REQUIRED: sliks owed needs an agent: name one, or --self
+          did you mean: dalbo sliks owed --self
+        """
+      And it exits 2

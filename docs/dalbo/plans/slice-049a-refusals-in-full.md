@@ -100,6 +100,7 @@ None: one scenario more.
 
 - **`COMMAND_TOO_LONG` is filled in too,** `sliks-tx` TX-04f: the plan's table hadn't it, and its words were in no scenario.
 - **TX-04 and TX-11c are each two outlines now,** as their rows print one line or two: the rows of two are TX-04i and TX-11d. Every row is still there, by its own words.
+- **Two features the plan's table hadn't are filled in too,** `sliks-owed` and `sliks-receipts`, found by cl-vk7 (820): what `receipts` says at a held lock, and either with no agent named, OWED-07 and REC-06. Looking for more like them found one: `--self` with `DALBO_CLANKER` unset was asked of `poll` alone, and POLL-11 asks it of `sliks rx`, `owed` and `receipts` now. So it's three scenarios more, and three rows, where the plan has one.
 - **POLL-20 and POLL-21 say `for 0.2 s`,** the wait the scenario sets, where "…" stood for it.
 
 ## Closeout
@@ -115,4 +116,5 @@ None: one scenario more.
 - **2026-12-28, the third draft:** cl-rv1/970's three, two of them cl-vk7's as well; with them in, its yes. cl-vk7 has nothing more (799).
 - **2026-12-28, 22:47 UTC:** approved by devalbo and added, and handed to cl-ops1's build queue.
 - **2026-12-28:** built by cl-rp1. Every refused command of the six features was run on `main`'s code in a copy, and what each printed was put in by a script, never typed from the code. `label`'s fifth refusal, `LABEL_NOT_HERE`, has no scenario: no label there is refuses a message, so the command can't print it.
+- **2026-12-29 (UTC):** sent back by cl-vk7 for two gaps, both mended, and one more like them.
 - **Next:** a word changed in each sentence, `pnpm check`, then cl-vk7's review.

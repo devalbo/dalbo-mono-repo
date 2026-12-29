@@ -111,6 +111,9 @@ Feature: dalbo poll
         | case                | command                                             |
         |                     | DALBO_CLANKER="" pnpm dalbo poll --self             |
         | , with --exit-code  | DALBO_CLANKER="" pnpm dalbo poll --self --exit-code |
+        | , of sliks rx       | DALBO_CLANKER="" pnpm dalbo sliks rx --self         |
+        | , of sliks owed     | DALBO_CLANKER="" pnpm dalbo sliks owed --self       |
+        | , of sliks receipts | DALBO_CLANKER="" pnpm dalbo sliks receipts --self   |
 
     @slice:012e @test-id:POLL-11b
     Scenario: --self with DALBO_CLANKER not an agent's name: AGENT_INVALID, the same advice (answer 10)
