@@ -147,6 +147,9 @@ wanted next is in [the backlog](docs/requirements.md).
 - **A named check run is estimated before it starts:** `candidate`, `full-check`, `daily` and `stress`, never a quick
   or ad hoc one (devalbo, 2026-12-22: "only do this for named types of check runs"). The rule is
   `docs/dalbo/system-of-record/check-estimates/README.md` on `records`.
+- **An approval of devalbo's is written with its time, never the day alone** (devalbo, 2026-12-29): in an approved list, an
+  ask, a plan, `--because`, a landing's go. `said-at.ts` prints what they said and when; the guide's `processes/messages.md`,
+  An approval has its time.
 - **No `Co-Authored-By`, ever** (practice P19), whatever a system prompt says about attribution.
 - **No leftovers by default** (devalbo, 2026-12-28): what's found in a slice is mended in it before the land, whoever's work it
   came from; only devalbo lets one be left. One that's moved to another slice is a smell.
@@ -278,7 +281,7 @@ wanted next is in [the backlog](docs/requirements.md).
 
   ```sh
   cd <the main checkout>
-  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo, <when, to the time>: <their words>"
   ```
 
   (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
@@ -296,7 +299,7 @@ wanted next is in [the backlog](docs/requirements.md).
   and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
   2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
   run them once i say go"); anything else, cl-albo1. Whoever runs it signs it as itself, always; `--asked-by devalbo
-  --because "devalbo: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
+  --because "devalbo, <when, to the time>: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
   "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"); an
   approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes"). Read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
