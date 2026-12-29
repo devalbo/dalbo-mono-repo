@@ -50,7 +50,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "let",
-      "most": 38
+      "most": 37
     },
     {
       "package": "packages/dalbo",
@@ -74,13 +74,13 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "stray-re-export",
-      "most": 7
+      "most": 6
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 60
+      "most": 59
     },
     {
       "package": "packages/dalbo",

@@ -101,7 +101,7 @@ describe("a report made where something's missing (slice-033d)", () => {
   it("is kept with no version, where which dalbo it is can't be told", async () => {
     // Arrange
     const at = bench({});
-    const ctx = { ...at.ctx, code: { ...at.ctx.code, running: noGit } };
+    const ctx = { ...at.ctx, itself: { ...at.ctx.itself, running: noGit } };
 
     // Act
     await watching(ctx, RUN, () => {

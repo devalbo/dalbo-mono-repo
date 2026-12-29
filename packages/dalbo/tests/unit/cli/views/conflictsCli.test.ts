@@ -10,11 +10,11 @@ import {
 import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import type { SliceFacts } from "#src/commands/sliceView.ts";
-import type { TriedMerges } from "#src/commits/conflicts.contract.ts";
 import { slicesToTry } from "#src/pages/views/conflictsCli.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
 import { factsOf } from "./asked.ts";
+import type { TriedMerges } from "dalbo-version-control";
 
 /** `dalbo view conflicts` (slice-048): which slices it tries, what it refuses, and what it prints. */
 

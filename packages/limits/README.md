@@ -60,6 +60,22 @@ the names that ask where the JSON store's root is, each where it's only imported
 (`src/partRules/storeNamed.contract.ts`) has each file or folder that may, with why and till when, and a row that lets nothing by fails.
 **What it doesn't see:** code that asks how many stores there are, as `stores.length === 1`, and a name put together from parts. Reviews hold those.
 
+**starts-git** (`node packages/limits/bin/startsGit.ts`, slice-066) lets only `packages/version-control-git` start git or know it by name:
+everything else asks what's committed through `dalbo-version-control`. In each package's `src/`, `bin/` and `shared-test/`, its configs, the
+root's, and dalbo's `tests/tags/` and `tests/stress/`, it refuses git's name as a text, or a path that ends in it; `git` as a key; a name of
+git's own files; a shell, or what could be one; and git's package, by its name or its files, however it's reached. The files in
+`PUTS_TOGETHER` (`src/startsGit/startsGit.contract.ts`) take git's package, and never give it on. `starts-git.approved.json` lists the files
+that have some, at a count that only goes down, and those that have to for good, with why. **What it doesn't see:**
+
+- a name put together from pieces, or a line cut into words, as `"git log -1".split(" ")`;
+- a shell by a name it hasn't got, or by none, as `spawn(process.env.SHELL, ["-c", line])`: it has `sh`, `bash`, `zsh`, `dash`, `ksh`, `fish` and `pwsh`;
+- a line given whole to another program that cuts it up, as `spawn("env", ["-S", "git log -1"])`;
+- `process.getBuiltinModule("node:child_process").execSync(line)`;
+- git's package given on under a new name by one of the files in `PUTS_TOGETHER`, as `export const history = gitHistory`, or `export default gitHistory`;
+- a test that starts real git, which only `packages/version-control-git`'s suite may: the others under `tests/` have git's name for a
+  stand-in, so that's held by review;
+- what isn't TypeScript, and TypeScript under `docs/`.
+
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
 `naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file

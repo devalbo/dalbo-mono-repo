@@ -1,7 +1,7 @@
 import { defaultBranded, sentence, wordOf } from "dalbo-brands";
 import { z } from "zod";
 import { measureValueSchema } from "dalbo-facts";
-import { checkpointSubjectSchema } from "./checkpoint.contract.ts";
+import { checkpointSubjectSchema } from "dalbo-version-control";
 
 /** slice-033b's words, each with the data it means: what it prints. */
 

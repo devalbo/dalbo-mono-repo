@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { limitsApprovedRun, USAGE } from "#src/limitsApproved/command.ts";
-import type { Most } from "#src/limits.ts";
+import type { Most } from "#src/limitsApproved/limits.ts";
 import type { FolderPath } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { APPROVAL } from "#tests/helpers/approval.ts";

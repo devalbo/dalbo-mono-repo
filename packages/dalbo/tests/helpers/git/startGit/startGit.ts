@@ -28,12 +28,15 @@ export interface StartGit extends Repo {
   readonly grow: (branch: BranchName, files: Tree) => Commit;
 }
 
+const HOW_IT_READS = new Set<Word>(["--no-replace-objects", "--no-optional-locks"]);
 const answered = (
   repo: Repo,
   cwd: FilePath,
-  [verb, ...words]: readonly ToolArg[],
+  asked: readonly ToolArg[],
   input: ToolInput | null,
 ): ProcessOutput => {
+  // How it reads, which changes nothing here: with no lock, and nothing put in another's place.
+  const [verb, ...words] = asked.filter((word) => !HOW_IT_READS.has(word));
   const checkout = [...repo.checkouts.values()].find(
     ({ folder }) => cwd === folder || cwd.startsWith(`${folder}/`),
   );

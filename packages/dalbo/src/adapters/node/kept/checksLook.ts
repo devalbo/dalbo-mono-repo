@@ -1,16 +1,13 @@
 import { shownWords } from "dalbo-brands";
 import { filePathSchema, timestampSchema } from "dalbo-facts";
 import type { ChecksNow } from "dalbo-shared-dalbo-folder";
-import { type Context, type Processes, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
-import { z } from "zod";
+import type { WorkingFolder } from "dalbo-version-control";
+import type { Context } from "#src/adapters/ports.ts";
 import type {
   CheckOpen,
   CheckPlace,
   ContextChecksNow,
 } from "#src/pages/views/checks/checks.contract.ts";
-
-const GIT = toolSchema.parse("git");
-const BRANCH_NOW = z.array(toolArgSchema).parse(["branch", "--show-current"]);
 
 /** This computer's checks, by the package that keeps the record of them (slice-046f1): the one place in dalbo that names it. */
 
@@ -57,18 +54,18 @@ const look: ContextChecksNow["checksNow"]["look"] = async () => {
   }
 };
 
-/** Under `TEST_DALBO_STORE_DIR` git is never asked. */
+/** Under `TEST_DALBO_STORE_DIR` version control is never asked. */
 export const checksLook = (
-  processes: Pick<Processes, "run">,
+  { onBranch }: Pick<WorkingFolder, "onBranch">,
   { testStoreDir }: Pick<Context["env"], "testStoreDir">,
 ): ContextChecksNow["checksNow"] => ({
   look,
   branchNow: async (folder) => {
     if (testStoreDir !== null) return null;
     try {
-      const { code, stdout } = await processes.run(GIT, BRANCH_NOW, folder);
-      const branch = stdout.trim();
-      return code !== 0 || branch === "" ? null : shownWords(branch);
+      const on = await onBranch(folder);
+      if (on === null) return null;
+      return on.is === "named" ? shownWords(on.branch) : on.words;
     } catch {
       return null;
     }

@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
@@ -19,13 +20,19 @@ interface OnPath {
   readonly PATH: ShownWords;
 }
 
-/** All the build asks: whether its files are tracked and committed, the commit, and `main`'s line. Asked anything else, it fails. */
-const standIn = (lockfile: Lockfile) => `#!/bin/sh
+/** Where this checkout is, as git gives it: with no link in it. */
+const TOP = realpathSync(join(PACKAGE, "..", ".."));
+
+/** All the build asks: whether its files are kept and committed, the commit, `main`'s line, and which folder is the main checkout. Asked anything else, it fails. */
+const standIn = (lockfile: Lockfile) => String.raw`#!/bin/sh
+for last; do :; done
 case "$*" in
-  "ls-files --error-unmatch "*) echo there ;;
-  "rev-parse HEAD" | "rev-list --first-parent main") echo ${COMMIT} ;;
-  "status --porcelain -- :(top)pnpm-lock.yaml") ${lockfile === "changed" ? 'echo " M pnpm-lock.yaml"' : ":"} ;;
-  "status --porcelain -- "*) ;;
+  "rev-parse --show-toplevel") echo "${TOP}" ;;
+  "ls-files -z --cached --full-name -- "*) printf '%s\0' "${"$"}{last#":(top,literal)"}" ;;
+  "rev-parse HEAD" | "--no-replace-objects rev-list --first-parent refs/heads/main") echo ${COMMIT} ;;
+  "worktree list --porcelain -z") printf 'worktree %s\0HEAD %s\0detached\0\0' "${TOP}" ${COMMIT} ;;
+  "--no-optional-locks status "*" -- :(top,literal)pnpm-lock.yaml") ${lockfile === "changed" ? String.raw`printf ' M pnpm-lock.yaml\0'` : ":"} ;;
+  "--no-optional-locks status "*) ;;
   *) exit 1 ;;
 esac
 `;

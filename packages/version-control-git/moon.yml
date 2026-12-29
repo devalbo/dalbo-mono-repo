@@ -1,0 +1,20 @@
+tags: ["library"]
+layer: "library"
+tasks:
+  # git itself, held to what version control owes, on repos made in a throwaway folder (slice-066, Design 12).
+  integration:
+    command: "vitest"
+    args: ["run", "--config", "vitest.integration.config.ts"]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "tests/integration/**/*",
+        "tests/features/**/*",
+        "tests/helpers/**/*",
+        "package.json",
+        "vitest.integration.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]

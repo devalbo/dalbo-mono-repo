@@ -2,11 +2,6 @@ import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { recordsCheckpoint } from "#src/commits/checkpoint.ts";
 import {
-  type ChangedFile,
-  changedFileSchema,
-  checkpointSubjectSchema,
-} from "#src/commits/checkpoint.contract.ts";
-import {
   fileTextSchema,
   JSONL_FS,
   storeFolderSchema,
@@ -24,6 +19,11 @@ import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
 import { DEVALBO, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { configOf, FAKE_REPO, NOTHING } from "#tests/helpers/storeConfigs.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
+import {
+  type ChangedFile,
+  changedFileSchema,
+  checkpointSubjectSchema,
+} from "dalbo-version-control";
 
 /**
  * Checkpoints whose store is made newer partway (slice-033b, P-RENDER's last law): one for each time the lock is let go,

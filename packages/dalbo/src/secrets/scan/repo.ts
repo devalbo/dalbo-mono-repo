@@ -9,7 +9,7 @@ import {
 import { z } from "zod";
 import type { FilePath } from "dalbo-facts";
 import { allowedAt, type Judged, judged, type ListRead } from "./allowed.ts";
-import { pathsIn } from "./files.ts";
+import { readOf } from "./files.ts";
 import { type Match, matchesIn, shown } from "./matches.ts";
 import { type FileRead, type ReadFile, said, type ScanPorts, unread } from "./ports.ts";
 
@@ -105,9 +105,9 @@ const notLooked = (why: ShownWords): JudgedReport => ({ ...unread(why), counts: 
  * or not, and never by what it matched (slice-023h).
  */
 export const repoScan = async (ports: ScanPorts, list: FilePath | null): Promise<JudgedReport> => {
-  const listed = await ports.gitList();
+  const listed = await ports.listed();
   if (listed === null) return notLooked(shownWords("git couldn't list the repo's files"));
-  const files = await filesRead(ports, pathsIn(listed));
+  const files = await filesRead(ports, readOf(listed));
   if (typeof files === "string") return notLooked(shownWords(`${files} can't be read`));
   if (files.read === 0) return notLooked(shownWords("no file to read, so nothing was looked at"));
   const allowed = await listAt(ports.read, list);

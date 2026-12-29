@@ -1,24 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { pathsIn } from "#src/secrets/scan/files.ts";
-import { gitListOf } from "./fakeScan.ts";
+import { readOf } from "#src/secrets/scan/files.ts";
+import { pathOf } from "./fakeScan.ts";
 
-/** Which files the secrets scan reads, from git's list (slice-024, Design 2). */
+/** Which files the secrets scan reads, of those the repo has (slice-024, Design 2). */
 
-describe("pathsIn, git's list split (Design 2)", () => {
-  it("splits on NUL, a name outside ASCII or with a newline as it is", () => {
-    // Arrange
-    const names = ["a.ts", "café.txt", "two\nlines.md"];
-
-    // Act, Assert
-    expect(pathsIn(gitListOf(names))).toEqual(names);
-  });
-
-  it("gives a path once, a file in conflict being listed for each side", () => {
-    // Act, Assert
-    expect(pathsIn(gitListOf(["a.ts", "a.ts", "b.ts"]))).toEqual(["a.ts", "b.ts"]);
-  });
-
-  it("leaves out the two archives, and nothing named like them", () => {
+describe("the files the secrets scan reads", () => {
+  it("are all but the two archives', and any named like them", () => {
     // Arrange
     const kept = [
       "archive.md",
@@ -29,12 +16,10 @@ describe("pathsIn, git's list split (Design 2)", () => {
     ];
     const left = ["archive/dalbo/a.ts", "docs/dalbo/system-of-record/roadmap.md"];
 
-    // Act, Assert
-    expect(pathsIn(gitListOf([...left, ...kept]))).toEqual(kept);
-  });
+    // Act
+    const read = readOf([...left, ...kept].map((path) => pathOf(path)));
 
-  it("gives none for an empty list", () => {
-    // Act, Assert
-    expect(pathsIn(gitListOf([]))).toEqual([]);
+    // Assert
+    expect(read).toStrictEqual(kept);
   });
 });

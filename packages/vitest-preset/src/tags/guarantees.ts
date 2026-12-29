@@ -1,5 +1,6 @@
 import { cut } from "./faults.ts";
 import {
+  type Guarantee,
   type GuaranteeName,
   guaranteeNameSchema,
   type Guarantees,
@@ -49,8 +50,10 @@ const scenariosIn = (tagged: readonly Tagged[]): readonly ScenarioTagged[] =>
       ),
     }));
 
-/** What comes before a guarantee's words in its scenario's title, so that a failure says in which store. */
-const STORE_FIRST = "<store>: ";
+/** What comes before a guarantee's words in its scenario's title, so that a failure says in which store, or in which version control system. */
+const SAID_FIRST = ["<store>: ", "<system>: "];
+const isInFull = (title: Tagged["title"], inFull: Guarantee["inFull"]): boolean =>
+  SAID_FIRST.some((first) => String(title) === `${first}${inFull}`);
 
 const scenarioFault = (
   { scenario: { file, line, title }, carriers }: ScenarioTagged,
@@ -63,7 +66,7 @@ const scenarioFault = (
     return [{ code: "GUARANTEE_NOT_ALONE", file, line, tag: second.written.tag, also }];
   }
   const inFull = known.get(first.name)?.inFull;
-  return inFull === undefined || String(title) === `${STORE_FIRST}${inFull}`
+  return inFull === undefined || isInFull(title, inFull)
     ? []
     : [{ code: "GUARANTEE_NOT_IN_FULL", file, line, tag: first.written.tag, also: null }];
 };

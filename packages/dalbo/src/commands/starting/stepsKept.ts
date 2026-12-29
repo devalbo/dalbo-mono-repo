@@ -1,6 +1,5 @@
 import { factId, runIdSchema, type SliceId, targetsFreeTextSchema } from "dalbo-facts";
-import type { StepsRunning } from "#src/adapters/git/runSteps.ts";
-import type { StartStep, StepsDone } from "#src/adapters/git/startSteps.contract.ts";
+import type { StepsRunning } from "#src/commands/starting/runSteps.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import { commandWords } from "#src/catalog/said.ts";
 import { cliWordSchema, type Usage } from "#src/cli/words.ts";
@@ -16,6 +15,7 @@ import type { SomeFacts } from "#src/commands/signing.ts";
 import type { Writer } from "#src/commands/storeAccess.ts";
 import { conditionsOf } from "#src/recording/conditions.ts";
 import { type CommandLine, commandLineSchema, quoted } from "#src/recording/typed.ts";
+import type { StartStep, StepsDone } from "dalbo-version-control";
 
 /** A start's steps as they're kept (slice-044, Design 10): a `command-block` run, a line a step that was run, as `dalbo cmd` keeps its own. */
 

@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tempFolder } from "dalbo-vitest-preset";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { changedFileSchema, checkpointSubjectSchema } from "#src/commits/checkpoint.contract.ts";
 import type { CommitMade, GitByHand } from "#tests/helpers/git/gitByHand.ts";
 import {
   differing,
@@ -18,6 +17,7 @@ import {
   type Tree,
   writeState,
 } from "./state.ts";
+import { changedFileSchema, checkpointSubjectSchema } from "dalbo-version-control";
 
 /** A repo whose git is the stand-in's (slice-033b): what drives it by hand, and the folder to put first on the `PATH`. */
 export interface StandInRepo {
@@ -30,7 +30,7 @@ const PROCESS = join(import.meta.dirname, "gitProcess.ts");
 const LOOK_MS = 5;
 
 /** `run` once the stand-in waits, then the stand-in let go on; what `run` threw, kept for the next read. */
-const between = async (folder: string, run: () => Promise<void>): Promise<unknown> => {
+const between = async (folder: FilePath, run: () => Promise<void>): Promise<unknown> => {
   while (!existsSync(pausedAt(folder))) {
     // Not held open by a commit that never comes: the test ends, and this with it.
     await sleep(LOOK_MS, null, { ref: false });
@@ -84,7 +84,7 @@ const fileIn =
     await writeFile(path, text);
   };
 
-const drivenAt = (folder: string, top: FilePath): GitByHand => {
+const drivenAt = (folder: FilePath, top: FilePath): GitByHand => {
   let threw: unknown = null;
   const set = (change: (state: State) => Partial<State>): Promise<void> => {
     const state = readState(folder);

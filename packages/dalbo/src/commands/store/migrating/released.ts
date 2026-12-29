@@ -30,12 +30,12 @@ export const unreleasedOn = async (
     ctx.files.realPath(shared),
   ]);
   if (real !== sharedReal) return null;
-  const running = await ctx.code.running(ctx.env.dalboFolder);
+  const running = await ctx.itself.running(ctx.env.dalboFolder);
   if (running.kind === "built") return NOT_FROM_WHAT_LANDED[running.build.from];
   if (running.kind === "built-unknown")
     return shownWords(`it can't say which build it is: ${running.why}`);
   try {
-    const landed = await ctx.code.landed(ctx.env.dalboFolder);
+    const landed = await ctx.itself.landed(ctx.env.dalboFolder);
     if (landed.is === "landed") return null;
     if (landed.is === "not-a-checkout")
       return shownWords("it's in no checkout, so nothing says what it is");

@@ -1,5 +1,5 @@
 import type { FilePath } from "dalbo-facts";
-import { byteOrder } from "#src/adapters/node/committedFiles.ts";
+import { inByteOrderBy } from "dalbo-version-control";
 import type { Landed } from "#src/adapters/ports.ts";
 import { blobOf } from "#src/recording/conditions.ts";
 import { type BuiltContent, builtContentSchema, type BuiltFrom } from "./build.contract.ts";
@@ -22,9 +22,10 @@ export const contentOf = async (
   lockfile: Bytes,
 ): Promise<BuiltContent> => {
   const hashed = await Promise.all(
-    files
-      .toSorted((a, b) => byteOrder(a.path, b.path))
-      .map(async ({ path, bytes }) => [path, await blobOf("SHA-256", bytes)]),
+    inByteOrderBy(files, ({ path }) => path).map(async ({ path, bytes }) => [
+      path,
+      await blobOf("SHA-256", bytes),
+    ]),
   );
   const all = JSON.stringify({ files: hashed, lockfile: await blobOf("SHA-256", lockfile) });
   return builtContentSchema.parse(await blobOf("SHA-256", new TextEncoder().encode(all)));

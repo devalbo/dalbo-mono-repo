@@ -1,18 +1,14 @@
 import type { z } from "zod";
-import { filePathSchema } from "dalbo-facts";
+import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import type { ErrorCode } from "#src/commands/result.ts";
-import {
-  type ChangedFile,
-  changedFileSchema,
-  type Checkpoints,
-} from "#src/commits/checkpoint.contract.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import type { CommitMade, GitByHand } from "#tests/helpers/git/gitByHand.ts";
 import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
+import { type ChangedFile, changedFileSchema, type Checkpoints } from "dalbo-version-control";
 
 /** What the tests of `records checkpoint` start from (slice-033b, Design 2): a store in memory and git in memory. */
 
@@ -40,12 +36,20 @@ const recordsOver = async (store: "jsonl-fs" | "sqlite", more: OwnWay): Promise<
   const fake = fakeContext({ files: workspaceFiles(), author: "devalbo", seen: NOTHING });
   const { checkpoints, git } = memoryCheckpoints(
     () =>
-      new Map([...fake.json.files].map(([path, text]) => [name(path.slice(TOP.length + 1)), text])),
+      new Map(
+        [...fake.json.files].map(([path, text]) => [
+          name(path.slice(TOP.length + 1)),
+          fileTextSchema.parse(text),
+        ]),
+      ),
   );
   const ctx = {
     ...fake.ctx,
     checkpoints: { ...checkpoints, ...more(checkpoints) },
-    code: { ...fake.ctx.code, repoRoot: () => Promise.resolve(filePathSchema.parse(TOP)) },
+    workingFolder: {
+      ...fake.ctx.workingFolder,
+      top: () => Promise.resolve(filePathSchema.parse(TOP)),
+    },
   };
   const at: Fake = { ...fake, ctx };
   await cli(at, "init", "--store", store, ...(store === "sqlite" ? [] : ["--root", JSON_ROOT]));

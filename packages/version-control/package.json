@@ -1,0 +1,25 @@
+{
+  "name": "dalbo-version-control",
+  "private": true,
+  "description": "What dalbo asks of version control, in its own words, naming no system: the folder worked in, what's committed, a slice's branch made and found, a checkpoint, a merge tried. A system's own package answers it.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*"
+  },
+  "coverageMinimum": 100
+}

@@ -20,8 +20,8 @@ describe("nodeContext, which dalbo is running (slice-045b)", () => {
 
     // Act
     const said = [
-      await real.code.running(real.env.dalboFolder),
-      await test.code.running(test.env.dalboFolder),
+      await real.itself.running(real.env.dalboFolder),
+      await test.itself.running(test.env.dalboFolder),
     ];
 
     // Assert

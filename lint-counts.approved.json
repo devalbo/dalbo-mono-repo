@@ -718,7 +718,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 16
+      "most": 15
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -766,7 +766,7 @@
       "rule": "closed-sets/no-untyped-literal-collection",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 3
+      "most": 1
     },
     {
       "rule": "closed-sets/no-untyped-literal-collection",
@@ -778,7 +778,7 @@
       "rule": "comments/nullable-said-in-docblock",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 33
+      "most": 32
     },
     {
       "rule": "comments/nullable-said-in-docblock",
@@ -880,7 +880,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 49
+      "most": 46
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -916,7 +916,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 109
+      "most": 108
     },
     {
       "rule": "eslint/max-params",
@@ -1078,13 +1078,13 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 240
+      "most": 204
     },
     {
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1420
+      "most": 1379
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1198,7 +1198,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 69
+      "most": 54
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1246,7 +1246,7 @@
       "rule": "immutable/readonly-fields",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 57
+      "most": 53
     },
     {
       "rule": "immutable/readonly-fields",
@@ -1324,7 +1324,7 @@
       "rule": "named-shapes/no-unnamed-return-shape",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 23
+      "most": 22
     },
     {
       "rule": "named-shapes/no-unnamed-return-shape",
@@ -1378,7 +1378,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 27
+      "most": 26
     },
     {
       "rule": "parameters/no-defaults",
@@ -1486,7 +1486,7 @@
       "rule": "processes/no-child-process",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 18
+      "most": 17
     },
     {
       "rule": "processes/no-child-process",
@@ -1600,7 +1600,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 56
+      "most": 54
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -1648,7 +1648,7 @@
       "rule": "unicorn/catch-error-name",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 13
+      "most": 12
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -1672,7 +1672,7 @@
       "rule": "unicorn/consistent-existence-index-check",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 4
+      "most": 3
     },
     {
       "rule": "unicorn/consistent-existence-index-check",
@@ -1690,7 +1690,7 @@
       "rule": "unicorn/custom-error-definition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 11
+      "most": 9
     },
     {
       "rule": "unicorn/custom-error-definition",
@@ -1720,7 +1720,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 40
+      "most": 29
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -1834,7 +1834,7 @@
       "rule": "unicorn/prefer-export-from",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 5
+      "most": 3
     },
     {
       "rule": "unicorn/prefer-set-has",
@@ -1900,7 +1900,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 48
+      "most": 38
     },
     {
       "rule": "unwritable/no-throw",
@@ -1958,6 +1958,18 @@
     },
     {
       "rule": "unwritable/no-throw",
+      "package": "packages/version-control-git",
+      "part": "src",
+      "most": 6,
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?",
+        "words": "yes"
+      }
+    },
+    {
+      "rule": "unwritable/no-throw",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 34
@@ -2008,7 +2020,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 547
+      "most": 506
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -2068,7 +2080,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1408
+      "most": 1351
     },
     {
       "rule": "vitest/prefer-strict-equal",

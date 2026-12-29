@@ -1,16 +1,13 @@
-import { type FilePath, filePathSchema } from "dalbo-facts";
-import type { GitList } from "./ports.ts";
+import type { FilePath } from "dalbo-facts";
 
-/** Which files the secrets scan reads, of those git lists (slice-024, Design 2). */
+/** Which files the secrets scan reads, of those the repo has (slice-024, Design 2). */
 
 /** Left out: the snapshot, never changed, and the records' archive, scanned by slice-025. */
 const ARCHIVES = ["archive/", "docs/dalbo/system-of-record/"];
 
-/** The paths in git's list, each once, but the archives'. */
-export const pathsIn = (list: GitList): readonly FilePath[] =>
-  [...new Set(list.split("\0"))]
-    .filter((path) => path !== "" && !ARCHIVES.some((folder) => path.startsWith(folder)))
-    .map((path) => filePathSchema.parse(path));
+/** Those of `files` that are read: all but the archives'. */
+export const readOf = (files: readonly FilePath[]): readonly FilePath[] =>
+  files.filter((path) => !ARCHIVES.some((folder) => path.startsWith(folder)));
 
 /** Where test values are: each built from its parts (the style guide), so none is ever allowed. */
 const TEST_VALUES = /(?:^|\/)tests\/|^docs\/dalbo\/features\//u;
