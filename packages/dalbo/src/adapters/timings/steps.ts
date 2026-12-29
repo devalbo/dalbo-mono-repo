@@ -1,6 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { momentSchema, type StepDone } from "#src/recording/trouble/trouble.contract.ts";
 import type { StepKind } from "#src/recording/usage/commandTimes.contract.ts";
+import { stepTold } from "./ownTimes.ts";
 import {
   added,
   type Clock,
@@ -63,7 +64,9 @@ const keptBy = (clock: Clock): Kept => {
       going.add(its);
       return (how) => {
         going.delete(its);
-        done.push({ ...its, ended: true, ...how });
+        const step = { ...its, ended: true, ...how };
+        done.push(step);
+        stepTold(step);
       };
     },
     take: () => done.splice(0),

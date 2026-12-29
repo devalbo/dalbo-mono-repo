@@ -9,8 +9,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { nodeContext } from "#src/adapters/node.ts";
+import { programSync, tellsItsTimes } from "#src/adapters/timings/ownTimes.ts";
 import { BUILT } from "#src/workspace/shipped/running.ts";
 import { hookDecision, hookInputSchema, type hookPoll, type PollRan } from "#src/poll/hook.ts";
+
+tellsItsTimes(process.env);
 
 /** Under the settings entry's 10 s, so a slow poll lets the prompt through itself. */
 const POLL_TIMEOUT_MS = 8000;
@@ -19,10 +22,12 @@ const POLL_TIMEOUT_MS = 8000;
 const dalbo = join(import.meta.dirname, BUILT ? "dalbo.mjs" : "../dalbo.ts");
 
 const poll = (words: ReturnType<typeof hookPoll>): Promise<PollRan> => {
-  const ran = spawnSync(process.execPath, [dalbo, ...words], {
-    encoding: "utf8",
-    timeout: POLL_TIMEOUT_MS,
-  });
+  const ran = programSync(() =>
+    spawnSync(process.execPath, [dalbo, ...words], {
+      encoding: "utf8",
+      timeout: POLL_TIMEOUT_MS,
+    }),
+  );
   return Promise.resolve({ code: ran.status, stdout: shownWords(ran.stdout) });
 };
 
