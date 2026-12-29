@@ -3,7 +3,7 @@ import { SyntaxKind } from "ts-morph";
 import type { Left } from "#src/codemod.contract.ts";
 import { type Code, isFunction } from "./code.ts";
 import type { IsPure } from "./pure.ts";
-import { readsWhatChanges } from "./reading.ts";
+import { isAssigning, readsWhatChanges } from "./reading.ts";
 import { isVitests } from "./vitestsExpect.ts";
 
 /** What in a piece of code does something as it runs, or reads what may have changed: what mustn't be moved before, or worked out sooner (slice-064a, Design 6). */
@@ -20,21 +20,7 @@ const DOES: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
   SyntaxKind.PostfixUnaryExpression,
 ]);
 
-const STEPS: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
-  SyntaxKind.PlusPlusToken,
-  SyntaxKind.MinusMinusToken,
-]);
-
 type Found = Pick<Code, "asKind" | "getKind">;
-
-const isAssigning = (node: Found): boolean => {
-  const sum = node.asKind(SyntaxKind.BinaryExpression)?.getOperatorToken().getKind();
-  const step = node.asKind(SyntaxKind.PrefixUnaryExpression)?.getOperatorToken();
-  return (
-    (sum !== undefined && sum >= SyntaxKind.FirstAssignment && sum <= SyntaxKind.LastAssignment) ||
-    (step !== undefined && STEPS.has(step))
-  );
-};
 
 /** Whether running it does something: any call but a pure one, a `new`, an `await`, an assignment. */
 const doesSomething = (node: Found, isPure: IsPure): boolean => {
