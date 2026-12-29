@@ -43,9 +43,9 @@ import { commandRow, timeOf, type Ending, type Ran } from "./row.ts";
 const repoIdAt = async (ctx: Context, cwd: FilePath): Promise<RepoId | null> => {
   if (ctx.env.testStoreDir !== null) return repoIdSchema.parse("000000000000");
   const root = await findRoot(ctx, cwd);
-  return root === null
-    ? null
-    : repoIdSchema.parse((await ctx.code.repoIdentity(root)).slice(0, 12));
+  if (root === null) return null;
+  const { own } = await ctx.history.whichRepo(root);
+  return own;
 };
 
 /** The author `--author` gave, when the command takes it. */

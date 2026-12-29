@@ -1,5 +1,5 @@
 import type { BranchName, FileText } from "dalbo-facts";
-import type { ChangedFile, CheckpointSubject, GitWords } from "#src/commits/checkpoint.contract.ts";
+import type { ChangedFile, CheckpointSubject, SystemWords } from "dalbo-version-control";
 
 /** A commit as a test reads it: its subject, and every file it holds with its text. */
 export interface CommitMade {
@@ -22,7 +22,7 @@ export interface GitByHand {
   /** Whether another git holds the index. */
   readonly busy: (yes: boolean) => Promise<void>;
   /** A hook that refuses each commit with these words; null, none does. */
-  readonly refusing: (words: GitWords | null) => Promise<void>;
+  readonly refusing: (words: SystemWords | null) => Promise<void>;
   /** Run once, between the staging and the next commit's look at the tree. */
   readonly beforeCommit: (run: () => Promise<void>) => Promise<void>;
   /** In byte order. */

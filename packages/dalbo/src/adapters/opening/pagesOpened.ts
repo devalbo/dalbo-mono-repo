@@ -5,6 +5,7 @@ import type { Facts } from "#src/adapters/ports.ts";
 export const pagesOpenedBy = (openJson: Facts["openJson"]): Facts["openPages"] => {
   const openPages: Facts["openPages"] = async (judged, as) => {
     const { holds, jsonRoot: root } = judged;
+    // Both asked: a store kept for something else, one day, would have a root and be none of these (`storesHeldBy`).
     if (!holds.includes(JSONL_FS) || root === null) return null;
     const store = await openJson(judged, as);
     return { ...store, root };

@@ -75,6 +75,24 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
   );
 });
 
+describe("parityOver, a config with Evolu before SQLite", () => {
+  it("is said in the config's order, not the lock's", async () => {
+    // Arrange
+    const pair = configOf("parity");
+    const turned = { ...pair, stores: pair.stores.toReversed() };
+    const judged = judgedStoreOf(freshFolder(), { is: "current" }, turned);
+
+    // Act
+    const { writesTo } = await fakeContext().ctx.facts.open(judged, {
+      ...JSON_CHOICE,
+      kind: "parity",
+    });
+
+    // Assert
+    expect(writesTo.stores).toStrictEqual([{ shown: "evolu" }, { shown: "sqlite" }]);
+  });
+});
+
 describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => {
   it("opens the three on this machine, a fact in each, under the folder's lock", async () => {
     // Arrange

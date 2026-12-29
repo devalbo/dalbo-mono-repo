@@ -2,8 +2,7 @@ import { lineBreak, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { basename, dirname, join, resolve } from "node:path";
 import { type FilePath, filePathSchema, fileTextSchema, type SliceId } from "dalbo-facts";
-import { runSteps } from "#src/adapters/git/runSteps.ts";
-import type { StartInto, StepsDone } from "#src/adapters/git/startSteps.contract.ts";
+import { runSteps } from "#src/commands/starting/runSteps.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import { commandWords } from "#src/catalog/said.ts";
 import type { Usage } from "#src/cli/words.ts";
@@ -21,6 +20,7 @@ import { type Found, foundBefore } from "./foundBefore.ts";
 import type { InPrepared } from "./prepared.ts";
 import { notStartedSince } from "./startsStill.ts";
 import { stepsKept } from "./stepsKept.ts";
+import type { StartInto, StepsDone } from "dalbo-version-control";
 
 /**
  * `dalbo slice start <slice> --in <folder>` (slice-044): today's steps, run by dalbo in place of a person. Everything is
@@ -140,7 +140,7 @@ const stepsRun = async (
   const mark = markOf(slice);
   const kept = stepsKept(ctx, slice, usage);
   const { plan, branch } = prepared;
-  const done = await ctx.code.startSlice(
+  const done = await ctx.branches.startSlice(
     writer.root,
     { slice, branch, onto: found.from, plan, made: found.made, into: { folder, mark, install } },
     runSteps({

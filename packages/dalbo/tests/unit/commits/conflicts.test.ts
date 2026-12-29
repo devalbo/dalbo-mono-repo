@@ -1,8 +1,9 @@
 import { type BranchName, branchNameSchema, commitSchema, filePathSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { sliceToTrySchema, type TriedMerges } from "#src/commits/conflicts.contract.ts";
+import { sliceToTrySchema } from "#src/commits/conflicts.contract.ts";
 import { conflictsOf } from "#src/commits/conflicts.ts";
+import type { TriedMerges } from "dalbo-version-control";
 
 /** slice-048: each slice tried on `main`, as it was when it was asked. */
 

@@ -13,12 +13,12 @@ export interface StartsOn {
  * began, which `--onto` may have moved on from since (slice-044, Design 7).
  */
 export const startedFrom = async (
-  { code }: Context,
+  { branches, history }: Context,
   root: FilePath,
   start: StartsOn,
 ): Promise<Commit> => {
-  const head = await code.whereWorkStarts(root, start.branch);
+  const head = await history.headOf(root, start.branch);
   if (head === null) return start.ontoCommit;
-  const began = await code.sliceStart(root, start.branch, start.onto);
+  const began = await branches.sliceStart(root, start.branch, start.onto);
   return began.kind === "began" ? began.parent : head;
 };

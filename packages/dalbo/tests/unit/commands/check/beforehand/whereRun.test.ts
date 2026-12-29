@@ -1,6 +1,7 @@
-import { commitSchema, type FilePath } from "dalbo-facts";
+import { commitSchema } from "dalbo-facts";
+import { EVERYWHERE, type WorkingFolder } from "dalbo-version-control";
 import { describe, expect, it, vi } from "vitest";
-import { type Code, toolArgSchema } from "#src/adapters/ports.ts";
+import { toolArgSchema } from "#src/adapters/ports.ts";
 import {
   hasMoved,
   startedCommandOf,
@@ -48,20 +49,20 @@ describe("a run's place", () => {
 });
 
 describe("a run's worktree", () => {
-  it("is asked of git at its root, as it is now", async () => {
+  it("is asked for at its root, as it is now", async () => {
     // Arrange
-    const code = {
-      head: vi.fn<Code["head"]>(() => Promise.resolve(COMMIT)),
-      hasUncommitted: vi.fn<(at: FilePath) => Promise<boolean>>(() => Promise.resolve(true)),
+    const folder = {
+      at: vi.fn<WorkingFolder["at"]>(() => Promise.resolve(COMMIT)),
+      changed: vi.fn<WorkingFolder["changed"]>(() => Promise.resolve([path("a.ts")])),
     };
 
     // Act
-    const seen = await treeSeen(code, ROOT);
+    const seen = await treeSeen(folder, ROOT);
 
     // Assert
     expect(seen).toStrictEqual({ commit: COMMIT, filesUncommitted: true });
-    expect(code.head).toHaveBeenCalledExactlyOnceWith(ROOT);
-    expect(code.hasUncommitted).toHaveBeenCalledExactlyOnceWith(ROOT);
+    expect(folder.at).toHaveBeenCalledExactlyOnceWith(ROOT);
+    expect(folder.changed).toHaveBeenCalledExactlyOnceWith(ROOT, EVERYWHERE);
   });
 
   it.each([

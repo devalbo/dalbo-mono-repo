@@ -14,14 +14,6 @@
       "most": 3
     },
     {
-      "file": "packages/dalbo/src/adapters/node/checkout.ts",
-      "most": 8
-    },
-    {
-      "file": "packages/dalbo/src/adapters/node/committedFiles.ts",
-      "most": 11
-    },
-    {
       "file": "packages/dalbo/src/catalog/ids.ts",
       "most": 9
     },
@@ -60,14 +52,6 @@
     {
       "file": "packages/dalbo/src/commands/store/rebuildZips.ts",
       "most": 5
-    },
-    {
-      "file": "packages/dalbo/src/commits/checkpointRefusals.ts",
-      "most": 2
-    },
-    {
-      "file": "packages/dalbo/src/commits/gitStatus.ts",
-      "most": 9
     },
     {
       "file": "packages/dalbo/src/facts/export/csv.ts",
@@ -156,18 +140,6 @@
     {
       "file": "packages/dalbo/tests/helpers/featureWorld.ts",
       "most": 15
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/git/memoryCheckpoints.ts",
-      "most": 7
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/git/standIn/gitProcess.ts",
-      "most": 20
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/git/standIn/standInRepo.ts",
-      "most": 2
     },
     {
       "file": "packages/dalbo/tests/helpers/git/standIn/state.ts",

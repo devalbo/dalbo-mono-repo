@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { BranchStart } from "#src/adapters/ports.ts";
+import type { BranchStart } from "dalbo-version-control";
 import { type FilePath, type Commit, commitSchema } from "dalbo-facts";
 import type { PlanTitle } from "#src/commands/planFile.ts";
 import { type StartAsked, startSlice } from "#src/commands/sliceStart.ts";

@@ -40,7 +40,7 @@ const startOf = async (
   { root, cwd, before, words }: RunAsked,
 ): Promise<RunStart> => {
   const { newRun, computer, typedIn, runFor } = ctx.checks;
-  const tree = await treeSeen(ctx.code, root);
+  const tree = await treeSeen(ctx.workingFolder, root);
   return {
     run: newRun(),
     who,

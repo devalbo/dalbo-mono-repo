@@ -7,6 +7,7 @@ import {
   type FactType,
   type DalboFacts,
   fileTextSchema,
+  JSONL_FS,
 } from "dalbo-facts";
 import { timingOn } from "#src/adapters/timings/timings.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
@@ -16,6 +17,7 @@ import { cli } from "#tests/helpers/cli.ts";
 import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
 import { leaveWaiting, pendingText } from "#tests/helpers/locks/pending/pendingText.ts";
 import { joined, waitUnseen } from "dalbo-facts/shared-test";
+import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** What a run's locks came to, kept (slice-033a): waiting with its run, then in the stores about it. */
@@ -178,6 +180,26 @@ describe("where a read's measures go, and where one store has them", () => {
       [{ shown: "evolu" }],
       [{ shown: "evolu" }],
     ]);
+  });
+});
+
+describe("a run that's in every store, its measures in none", () => {
+  it("has its measures wait for the stores the next write left out, and is itself in them all", async () => {
+    // Arrange
+    const first = waiting([5], { seen: TRIO_SEEN });
+    await add(first, "one");
+    const next = workspace({ store: "sqlite", seen: TRIO_SEEN });
+    next.files.set(PENDING, pendingText(first, PENDING));
+
+    // Act
+    await add(next, "two");
+
+    // Assert
+    const [waits] = linesIn(next);
+    expect(waits).toMatchObject({
+      missing: [],
+      locks: { missing: [{ shown: "evolu" }, { shown: JSONL_FS }] },
+    });
   });
 });
 

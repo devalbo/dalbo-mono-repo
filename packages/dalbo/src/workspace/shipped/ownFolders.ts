@@ -18,4 +18,6 @@ export const OWN_FOLDERS: readonly OwnFolder[] = [
   "packages/store-interface",
   "packages/store-json",
   "packages/store-sqlite",
+  "packages/version-control",
+  "packages/version-control-git",
 ].map((folder) => ownFolderSchema.parse(folder));

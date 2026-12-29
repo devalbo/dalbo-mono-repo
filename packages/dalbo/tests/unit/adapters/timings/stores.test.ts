@@ -207,6 +207,23 @@ describe("dalbo's own timings of a command's two readings (slice-033c)", () => {
   });
 });
 
+describe("dalbo's own timings of the store that keeps pages, opened for them alone (slice-062e)", () => {
+  it("times its open", async () => {
+    // Arrange
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const judged = judgedStoreOf(FOLDER, { is: "current" }, configOf("trio"));
+    const author = agentSchema.parse("agent-a");
+
+    // Act
+    const pages = await facts.openPages(judged, { author, held: null, stillCurrent: JUST_BUILT });
+
+    // Assert
+    expect(pages).not.toBeNull();
+    expect(timing.timings.report()).toMatch(/\n {2}jsonl-fs open {2}2\.0$/u);
+  });
+});
+
 describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a3)", () => {
   it("times its open, its writes under the hold, not the lock's, and its every page", async () => {
     // Arrange

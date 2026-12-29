@@ -47,6 +47,7 @@ const NO_ROWS = { approvedBy: [], rows: [] };
 /** Each list with no row in it, as a repo has it that allows nothing. */
 export const EMPTY: Files = {
   "naked-types.approved.json": { ...NO_ROWS, forGood: [] },
+  "starts-git.approved.json": { ...NO_ROWS, forGood: [] },
   "code-smells.approved.json": NO_ROWS,
   "lint-counts.approved.json": { ...NO_ROWS, measured: { leftOut: [] } },
   "folder-sizes.approved.json": NO_ROWS,
