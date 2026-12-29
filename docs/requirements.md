@@ -119,7 +119,7 @@ on devalbo's approval of ts-morph.
    `rename-export`, `rename-local`, `rename-member`, `move-file` and the sweeps, changing source by
    reading it as TypeScript (ts-morph), so a rename or a move reaches every use; design 019. A
    rename or move by hand becomes the tool's. Needs ts-morph 28.0.0, devalbo's to approve.
-3. **Runs and writes signed from the shell** (being built in slice-002a2, with the stores kept in
+3. **Closed by slice-002a2, 2026-12-29:** `DALBO_AUTHOR`. **Runs and writes signed from the shell** (being built in slice-002a2, with the stores kept in
    parity for every command: slice-002's plan, amended 2026-12-07): `DALBO_AUTHOR`, set deliberately per session; nothing
    read from the folder. devalbo: "per shell - it should be set deliberately at some point, not as
    a property of where stuff happens"; "if no author is set, let's refuse for now and see if
@@ -160,27 +160,27 @@ on devalbo's approval of ts-morph.
    the backlog comes first, its own small fact (what's wanted, why; promoted to a slice
    or dropped), built so suggestions and questions can join it later as other kinds of the same
    record, once the command log is in.
-7. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
+7. **Closed by slice-003a4, 2026-12-29:** `dalbo check`, and `dalbo runs`. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
    on the archive's code; this brings the verdict into `packages/dalbo`.
 8. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
    and author) and the repo id, on its first line and in `--json`. devalbo: "yes", on "how do
    different clankers know to use it?". With it, **what's waiting and what's stuck**: the record and
    git read side by side, and where they disagree said, so reconciling is a visible job (from
    bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
-9. **The dalbo-work skill** (slice-008, built: landed on `main` at `3a8c90b`, 2026-12-11): how clankers work with dalbo day to day. devalbo: "all of these should
+9. **Closed by slice-008, 2026-12-29:** the skill. **The dalbo-work skill** (slice-008, built: landed on `main` at `3a8c90b`, 2026-12-11): how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
    commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
    commands run freely; slice work only on the slice's branch; plans by interview, amended just in
    time, differences assessed and never written over; strings are brands; ask before a dependency.
-10. **Each command's help generated from its parser**, so the help can't drift from it, and
+10. **Closed by slice-016a, 2026-12-29:** `dalbo <command> --help`, from the catalog and the parser. **Each command's help generated from its parser**, so the help can't drift from it, and
     `dalbo <command> --help` works.
 11. **Command replay**, after 4: the logged state-changing commands run again into a fresh store,
     then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
-12. **Node's SQLite warning, said once or not at all.** Every dalbo command prints `ExperimentalWarning:
+12. **Closed by slice-029, 2026-12-29:** it isn't printed. **Node's SQLite warning, said once or not at all.** Every dalbo command prints `ExperimentalWarning:
     SQLite is an experimental feature` from `node:sqlite` (seen in slice-001's validation). It isn't
     dalbo's output, and it buries what is.
-13. **Relay messages recorded by dalbo.** Clankers talk only through devalbo: today the sending
+13. **Closed by slice-012d, 2026-12-29:** `dalbo sliks tx`. **Relay messages recorded by dalbo.** Clankers talk only through devalbo: today the sending
     clanker runs `date` for a `<from> → <to> @ <Mon D HH:MM:SS>:` header, writes the message, and
     devalbo pastes it, with nothing kept but the two sessions' scrollback. Instead something like
     `dalbo message --from cl-albo1 --to cl-vk7 --text "…"` records the message as a fact, stamped
@@ -312,7 +312,7 @@ on devalbo's approval of ts-morph.
 24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
     and reviews, written by dalbo into the story's sections; people write the notes along the way
     and the retro.
-25. **`dalbo slik`: a relay message written and recorded** (P22). `dalbo slik <to> "<text>"`
+25. **Closed by slice-012d, 2026-12-29:** `dalbo sliks tx`, as item 13. **`dalbo slik`: a relay message written and recorded** (P22). `dalbo slik <to> "<text>"`
     writes the header (the time in UTC, the branch, its head's hash), prints it for devalbo to
     carry, and records it as a fact, so every slik between clankers is in the record. devalbo
     still carries every one.
@@ -913,7 +913,7 @@ on devalbo's approval of ts-morph.
     that matches two things; full ids for anything acted on. The guide's practices, P31; principles,
     "When someone deceives", gap 4.
 
-54. **A SQLite store that can't be written says so, and recovers.** cl-vk7's second finding on
+54. **Closed by slice-031a, 2026-12-29:** as the item says. **A SQLite store that can't be written says so, and recovers.** cl-vk7's second finding on
     slice-002a2 (found on a scratch store, building ALL-09b): SQLite made read-only, then writable
     again, crashes every later command with Node's stack at `BEGIN IMMEDIATE` (exit 1), not a
     refusal, since SQLite left its `-shm` file read-only. A refusal that says what's wrong and what
@@ -980,7 +980,7 @@ on devalbo's approval of ts-morph.
     ("Concept store, and sokratic"); its commands and facts not yet designed. Sits beside
     observations (item 33) and nits (item 53).
 
-59. **`dalbo inbox` and `dalbo ping`: messages found, not pasted.** devalbo, 2026-12-12: "do we have
+59. **Closed by slices 012d and 012e, 2026-12-29:** `poll`, and `inbox --unread`. **`dalbo inbox` and `dalbo ping`: messages found, not pasted.** devalbo, 2026-12-12: "do we have
     a dalbo type of command to "ping a clanker or agent" to check their messages since we think
     they have a new one? if not, need to get that in there somewhere quick... might help to cut down
     on some of this back and forth". By hand now: the maintainer types `ping` to the receiver,
@@ -1019,7 +1019,7 @@ on devalbo's approval of ts-morph.
     any backlog item; the not-here row of the catalog's statuses ("A command that isn't built")
     makes one. By hand now: `concept-store.md`'s Wishes on `records`. Its concept beside the
     concept store's (item 58).
-61. **`dalbo usage`: dalbo's own use, kept and read.** devalbo, 2026-12-12: "maybe dalbo should keep
+61. **Closed by slice-013a, 2026-12-29:** `dalbo usage`. **`dalbo usage`: dalbo's own use, kept and read.** devalbo, 2026-12-12: "maybe dalbo should keep
     analytics about its own usage (per repo/agent even) so that utility of commands can be
     understand/analyzed later". Read from item 4's log of every invocation (reads too) and item
     35's commands handled by hand: `dalbo usage [--command <cmd>] [--agent <agent>] [--repo
@@ -1224,7 +1224,7 @@ on devalbo's approval of ts-morph.
     theirs (003a3, 003b). Until the slice, this repo's contract is `.oxfmtrc.json`, `.oxfmtignore`
     and `package.json`'s oxfmt, and `records.md`'s checkpoint block.
 
-71. **A given command's run and output recorded: `dalbo cmd`.** devalbo, 2026-12-12: "maybe we
+71. **Closed by slice-013a, 2026-12-29:** `dalbo cmd`. **A given command's run and output recorded: `dalbo cmd`.** devalbo, 2026-12-12: "maybe we
     should wrap commands and log command outputs similarly so that records of commands and their
     outputs get recorded in system of record... need to make sure we don't do anything with secret
     values, but we aren't as far as i remember"; named first `dalbo block run`, then renamed ("not
@@ -1289,7 +1289,7 @@ on devalbo's approval of ts-morph.
     (devalbo, 2026-12-10: "with a branch being associated with a slice, i don't think it makes
     sense for a commit to include slice ID"); devalbo ran `plan: …` in its place for slice-003a2
     (2026-12-13). It prints `plan: <the plan's title>`, and its scenario says so.
-77. **A read-only SQLite store folder is refused in words, not a crash.** cl-rv1's first finding in
+77. **Closed by slice-031a, 2026-12-29:** the folder too. **A read-only SQLite store folder is refused in words, not a crash.** cl-rv1's first finding in
     slice-003a1's sign-off (2026-12-13, by hand, V19); devalbo, 2026-12-13: "add the crash to the
     backlog". With the store's folder read-only (not the file alone), every command, a read
     included, ends in Node's stack and exit 1: opening runs `PRAGMA journal_mode = WAL`
@@ -1405,19 +1405,19 @@ on devalbo's approval of ts-morph.
     folder is bfg-mono-repo's code-style rule 49, kept here by hand with no check, and `src/commands/` holds 19. The
     numbers put in `.oxlintrc.json` as options, and a folder count checked by `pnpm check`, bfg's ratchet
     (`tooling/scripts/src/ratchets/folderSizes/`) the model, today's folders over it named and held from growing.
-88. **`init.test.ts`'s V9 flakes.** Seen by cl-rv1, 2026-12-14 (its msg 97): V9, two `init`s at once (slice-003a2c),
+88. **Closed by slice-022a, 2026-12-29:** as the item says. **`init.test.ts`'s V9 flakes.** Seen by cl-rv1, 2026-12-14 (its msg 97): V9, two `init`s at once (slice-003a2c),
     failed one `pnpm check` (`dalbo: nothing changed` not among the last lines), then once in six alone, then not in ten
     more; its output not caught. Found, its cause named, and fixed, as V15's was (`4d0ca11`). Failed again in cl-vk7's whole check at slice-013a's `348a26f`
     (its msg 102: `expected [ …(2) ] to include 'dalbo: nothing changed'`), passing next; the assertion cuts what the two
     `init`s printed, so first make it print both on failure, then find the cause. **Done:** the cause was found in
     slice-022a (its A16): the repo's name was written after `init` let its lock go, so two could each write one; now both
     are written under one hold. slice-031a has every failure of it print both runs.
-89. **A check for what nothing reaches: dead code, and tests no run takes in.** From slice-014's retro (cl-rv1's note,
+89. **Closed by slices 023c and 047c, 2026-12-29:** `pnpm dead-code`, and `tests-load`. **A check for what nothing reaches: dead code, and tests no run takes in.** From slice-014's retro (cl-rv1's note,
     its msg 99: a test file outside the three folders ran in no run at all, found only because it tried one), and
     devalbo, 2026-12-14, of the proposal to check a move leaves nothing unseen: "i think this might be a dead code
     check?". A check in `pnpm check` that names each source file nothing imports and each test file no run collects,
     and fails on one not approved. Its tool (knip, say) asked of devalbo with its exact version first (AGENTS.md).
-90. **`v8 ignore` comments refused.** A rider of slice-014 (cl-rp1's landing review), put on the backlog by its retro
+90. **Closed by slice-040, 2026-12-29:** `switched-off-checks` takes coverage's comments. **`v8 ignore` comments refused.** A rider of slice-014 (cl-rp1's landing review), put on the backlog by its retro
     (merging.md 5.3, devalbo 2026-12-14: "retro is what gets them onto backlog"): a `/* v8 ignore */` comment leaves
     code out of coverage without `coverage-exclusions.approved.json`; the exclusions check refuses one.
 91. **`vitest` named in each package that runs it.** A rider of slice-014 (cl-rp1's): the preset reaches `vitest` only
@@ -1438,7 +1438,7 @@ on devalbo's approval of ts-morph.
     printing the commands, then confirming each was done by reading back what it changed (a `confirm` step, refused
     till it has); **run**, running them. The level a store's config names, a low-trust place pinning by hand; callers
     never change with it. The user guide's principles, "Trust grows by implementations behind one interface".
-94. **slice-013a's riders.** Put on the backlog by its retro (cl-vk7, its owner, msg 105, 2026-12-14; `slices/slice-013a/retro.md` on `records`): a run killed mid-drain strands every author's pending rows in `.draining-`, not its own alone (cl-rv1); `usage` counts a block's git lines under "(not a command)", with the usage errors (cl-rv1); a `cd` to a file passes `cmd`'s check (cl-rp1's finding 5). Each a fix, small, in `src/recording/` and `src/commands/cmd/`; cl-vk7's to build as a slice of fixes whenever given. The fourth rider, what a block may do (Design 12's list), is item 93's.
+94. **Closed by slice-012b, 2026-12-29:** it took them. **slice-013a's riders.** Put on the backlog by its retro (cl-vk7, its owner, msg 105, 2026-12-14; `slices/slice-013a/retro.md` on `records`): a run killed mid-drain strands every author's pending rows in `.draining-`, not its own alone (cl-rv1); `usage` counts a block's git lines under "(not a command)", with the usage errors (cl-rv1); a `cd` to a file passes `cmd`'s check (cl-rp1's finding 5). Each a fix, small, in `src/recording/` and `src/commands/cmd/`; cl-vk7's to build as a slice of fixes whenever given. The fourth rider, what a block may do (Design 12's list), is item 93's.
 95. **Spike: substores, what a store is for.** devalbo, 2026-12-14: "maybe we should have the concept of store types as well... we
     have a default "system of record" store, but there could be a "messages" substore which is kept differently than a
     "documents" store... let's not box ourselves out of that as we do this design, and put the concept in a slice for a future
@@ -1454,7 +1454,7 @@ on devalbo's approval of ts-morph.
     shorthand"; then "multiple repos is a "context management" UX type of problem especially when it comes to "referencability"... i think context management/whatever URL concept there is is going to be have to be based on comm/reference/substitution patterns"; "keep slice id/multiple repos or contexts in the backlog". A JSON store holding two repos'
     rows shares a page between their `slice-001`s (cl-vk7 msg 114). The guide's concepts, "Repo". _Needs first:_ a second repo
     using dalbo (bfg-mono-repo); item 27, references.
-98. **A JSON store made by `facts import`.** `facts import` takes a store's type (`DALBO_STORE`: `sqlite`, `evolu`, `parity`) and no
+98. **Closed by slice-003a3, 2026-12-29:** `facts import --root`. **A JSON store made by `facts import`.** `facts import` takes a store's type (`DALBO_STORE`: `sqlite`, `evolu`, `parity`) and no
     root, so a zip can't become a JSON store; one is made by `init`, then filled with `facts copy` (slice-003a3, Design 6). Found by
     cl-rv1 at slice-003a3's reconciliation (its msg 107): IMPORT-01 to 03 are skipped in `features-json`, and `importRoundTrip`
     isn't over `json`. _Needs first:_ slice-003a3.
