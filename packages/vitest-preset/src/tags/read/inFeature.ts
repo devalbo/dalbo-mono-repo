@@ -8,7 +8,7 @@ import {
   type Tagged,
   type TaggedInFeature,
   writtenTagSchema,
-} from "./tags.contract.ts";
+} from "#src/tags/tags.contract.ts";
 
 /** Every scenario in a feature and what it's under, each with its tags as they're written (slice-031f, TAG-02). */
 

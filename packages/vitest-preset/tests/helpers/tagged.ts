@@ -1,6 +1,6 @@
 import type { Inferred } from "dalbo-brands";
 import type { z } from "zod";
-import { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
+import { taggedInTypeScript } from "#src/tags/read/inTypeScript.ts";
 import {
   type GherkinFeature,
   lineNumberSchema,

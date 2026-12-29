@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { tagNameSchema } from "#src/tags/inFeature.ts";
+import { tagNameSchema } from "#src/tags/read/inFeature.ts";
 import { typeByFolder } from "#src/tags/places.ts";
 import type { GherkinNode, GherkinScenario, ParseGherkin } from "#src/tags/tags.contract.ts";
 import { levelOf, type WrittenTag } from "./level.ts";

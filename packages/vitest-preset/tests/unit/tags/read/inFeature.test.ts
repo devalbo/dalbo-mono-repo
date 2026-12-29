@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { taggedInFeature } from "#src/tags/inFeature.ts";
+import { taggedInFeature } from "#src/tags/read/inFeature.ts";
 import { carrying, FEATURE, fileAt, parseTo, textOf } from "#tests/helpers/tagged.ts";
 
 /** A feature's tags, by what each is on (slice-031f, TAG-02); real text is dalbo's TAG-06, with quickpickle's parser. */

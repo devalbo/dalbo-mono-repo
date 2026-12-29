@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { type AstNode, type AstOf, type DeclaringCall, wordOf } from "#src/tags/calls.ts";
-import { taggedCalls, tagWords } from "#src/tags/inTypeScript.ts";
+import { type AstNode, type AstOf, type DeclaringCall, wordOf } from "#src/tags/read/calls.ts";
+import { taggedCalls, tagWords } from "#src/tags/read/inTypeScript.ts";
 import { typeByFolder } from "#src/tags/places.ts";
 import type { TestFileText } from "#src/tags/tags.contract.ts";
 import { levelOf } from "./level.ts";

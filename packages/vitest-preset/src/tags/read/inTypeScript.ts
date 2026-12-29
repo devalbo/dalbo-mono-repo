@@ -5,7 +5,7 @@ import {
   type TaggedInTypeScript,
   type TestFileText,
   writtenTagSchema,
-} from "./tags.contract.ts";
+} from "#src/tags/tags.contract.ts";
 
 /** Every test and `describe` in a TypeScript file, each with the tags its options write out (slice-031f, TAG-03). */
 
