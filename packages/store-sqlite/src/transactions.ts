@@ -175,13 +175,25 @@ export const transactionsOn = (
   },
 });
 
-/** The schema's migrations run on the file, one held off refused as any lock's is, and any failure said in SQLite's words. */
+/**
+ * The schema's migrations run on the file, one held off refused as any lock's is, and any failure said in SQLite's words. **One that fails is
+ * run once more:** Drizzle reads which are done before it has the lock, so of two at once the second may find the tables there already
+ * (slice-062d). It undid all it had done, and now reads that nothing's left to do; one that's wrong in itself fails again.
+ */
 export const migrated = <S extends FactSchemas<S>>(
   client: SqliteConnection,
   { migrations }: SqliteSchema<S>,
   { file, waitMs, timing }: Waited,
 ): void => {
-  lockedWhenBusy(file, waitMs, timing, () => {
+  const run = () => {
     migrate(drizzle({ client }), { migrationsFolder: migrations });
+  };
+  lockedWhenBusy(file, waitMs, timing, () => {
+    try {
+      run();
+    } catch (failed) {
+      if (isBusy(failed)) throw failed;
+      run();
+    }
   });
 };
