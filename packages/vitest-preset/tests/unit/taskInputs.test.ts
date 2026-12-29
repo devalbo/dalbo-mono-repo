@@ -155,7 +155,7 @@ const withoutImports = (text: ShownWords): readonly ShownWords[] =>
     return names("oxlint.config.ts") && !names("package.json") ? [name] : [];
   });
 /** Those that only read its text, as any file's, and never load what it imports. */
-const READ_IT_AS_TEXT = ["code-smells", "naked-types", "one-way-to-home"];
+const READ_IT_AS_TEXT = ["code-smells", "naked-types", "one-way-to-home", "starts-git"];
 
 describe("the inputs of a task that loads the lint's config, or compiles it", () => {
   // One left out would pass from the cache with `#packages/…` broken (slice-056).

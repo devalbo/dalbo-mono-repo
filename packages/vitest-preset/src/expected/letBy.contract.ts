@@ -55,6 +55,7 @@ export type LetBy = (tag: BroughtBy, end: TaggedEnd) => Inferred<typeof letByAns
 
 /** What the `After` puts on the test's own `meta` before it skips it. By this it's counted, since the note is lost where a row fails at its last step. */
 export const letByMarkSchema = z.strictObject({ letBy: broughtBySchema });
+export type LetByMark = Inferred<typeof letByMarkSchema>;
 
 /** The run's end: how many were let by, for each thing they wait for, in the order of its name. A row counts once in each project it ran in. */
 export const waitingForSchema = z.strictObject({

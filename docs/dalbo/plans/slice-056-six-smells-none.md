@@ -113,7 +113,7 @@ None: nothing here is meant to be faster or slower.
 - **The lint task, `limits`' two that read the config, and the root's `lint`, `lint-counts`, `typecheck` and `switched-off-checks` name the root's `/package.json` now:** `#packages/…` is said there, so a change to it has to run them again. The root's four were cl-rv1's find (1069). `taskInputs.test.ts` holds every task that takes in the lint's config to it, but for the three that only read its text.
 - **Two of the lint's design rules came to none with it,** `boundaries/stay-in-package` and `typescript/consistent-generic-constructors`, so both are named in `atNone.ts`, and are errors from now on.
 - **`limits`' tests map what's expected from `error` to `deny` themselves,** as `limitRules` says `error`, which is what the config is given.
-- **`LetByMark` is taken out,** a type of slice-041's contract that nothing uses, and that its hand-off didn't name (devalbo, 2026-12-29T21:46:16.687Z: "why not include it as a bit in current work").
+- **`LetByMark` was taken out, and is back.** Nothing used that type of slice-041's contract, so it went (devalbo, 2026-12-29T21:46:16.687Z: "why not include it as a bit in current work"). Then the candidate was merged in with slice-066, whose suite uses it.
 
 ## Closeout
 
