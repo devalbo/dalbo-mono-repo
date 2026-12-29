@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BranchStart } from "#src/adapters/ports.ts";
 import { type FilePath, type Commit, commitSchema } from "dalbo-facts";
-import type { PlanTitle } from "#src/commands/planning/planFile.ts";
+import type { PlanTitle } from "#src/commands/planning/planLines.ts";
 import { type StartAsked, startSlice } from "#src/commands/sliceStart.ts";
 import { path, workspaceFiles } from "./fakeContext.ts";
 import { id, IN_REPO, WRITE, workspace } from "./sliceCommands.ts";

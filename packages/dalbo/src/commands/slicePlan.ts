@@ -15,13 +15,9 @@ import {
   type Blob,
 } from "dalbo-facts";
 import { type Again, sourceOf } from "./sliceStartChecks.ts";
-import {
-  type PlanText,
-  planTextSchema,
-  readPlan,
-  type ShortName,
-  shortFromTitle,
-} from "#src/commands/planning/planFile.ts";
+import { readPlan } from "#src/commands/planning/planFile.ts";
+import { type ShortName, shortFromTitle } from "#src/commands/planning/planLines.ts";
+import { type PlanText, planTextSchema } from "#src/commands/planning/planText.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
 import { optionNamed } from "#src/catalog/said.ts";

@@ -55,12 +55,6 @@
     {
       "package": "packages/dalbo",
       "part": "src",
-      "smell": "near-file-cap",
-      "most": 1
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "src",
       "smell": "stray-re-export",
       "most": 7
     },

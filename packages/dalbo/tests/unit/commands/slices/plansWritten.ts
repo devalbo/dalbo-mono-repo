@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "vitest";
 import type { z } from "zod";
-import { type PlanText, planTextSchema, readPlan } from "#src/commands/planning/planFile.ts";
+import { readPlan } from "#src/commands/planning/planFile.ts";
+import { type PlanText, planTextSchema } from "#src/commands/planning/planText.ts";
 import { plainError } from "#tests/helpers/plainError.ts";
 
 /**
