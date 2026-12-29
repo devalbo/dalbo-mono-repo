@@ -53,8 +53,14 @@ export { COVERAGE_FOLDER, testReportSchema, testReportOf } from "./reports.ts";
 export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
 export { checksOf } from "#src/daily/checksOf.ts";
 
-export { keepTimings, stepNameSchema, stopwatch, timingsFileOf, timingsSchema } from "./timings.ts";
-export type { Timing } from "./timings.ts";
+export {
+  keepTimings,
+  stepNameSchema,
+  stopwatch,
+  timingsFileOf,
+  timingsSchema,
+} from "#src/inTests/timings.ts";
+export type { Timing } from "#src/inTests/timings.ts";
 export { tempFolder } from "#src/inTests/tempFolders.ts";
 
 export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
