@@ -64,10 +64,6 @@ const difference: Read = ({ repo, words }) => {
 
 const revList: Read = ({ repo, words }) => {
   if (words[0] === "--max-parents=0") return out([...repo.commits.keys()][0]);
-  if (words[0] === "--parents") {
-    const line = commitOf(repo, words.at(-1));
-    return line === null ? fatal("bad revision") : out(lineOf(repo, line).slice(0, 2).join(" "));
-  }
   const named = words.filter((word) => !word.startsWith("--"));
   const [head = null, without = null] = named.map((word) =>
     commitOf(repo, toolArgSchema.parse(word.replace(/^\^/u, ""))),
@@ -78,8 +74,17 @@ const revList: Read = ({ repo, words }) => {
   return out((words.includes(REVERSED) ? line.toReversed() : line).join("\n"));
 };
 
+/** The commit before the one named with a `^` last. */
+const beforeIt = (repo: Repo, name: ToolArg): ProcessOutput => {
+  const after = commitOf(repo, toolArgSchema.parse(name.slice(0, -1)));
+  const before = after === null ? undefined : lineOf(repo, after)[1];
+  return before === undefined ? fatal("Needed a single revision") : out(before);
+};
+
 const revParse: Read = ({ repo, checkout, words }) => {
-  if (words.at(-1) === "HEAD") return out(checkout.head);
+  const name = words.at(-1);
+  if (name === "HEAD") return out(checkout.head);
+  if (name?.endsWith("^") === true) return beforeIt(repo, name);
   const commit = commitOf(repo, words.at(-1));
   return commit === null ? out("", 1) : out(commit);
 };

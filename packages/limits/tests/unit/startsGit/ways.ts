@@ -51,6 +51,10 @@ export const BY_ANY_PROGRAM: readonly Way[] = [
   ['spawn(tool, [], { "shell": where });', ["any-program"]],
   ['spawn("sh", ["-c", line]);', ["any-program"]],
   ['spawn("/bin/zsh", ["-c", line]);', ["any-program"]],
+  ['spawn("dash", ["-c", line]);', ["any-program"]],
+  ['spawn("ksh", ["-c", line]);', ["any-program"]],
+  ['spawn("fish", ["-c", line]);', ["any-program"]],
+  ['spawn("pwsh", ["-c", line]);', ["any-program"]],
 ];
 
 export const BY_ITS_PACKAGE: readonly Way[] = [

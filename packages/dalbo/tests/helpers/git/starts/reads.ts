@@ -40,11 +40,15 @@ export const said = (code: Answer["code"], err: ShownWords): Answer => ({
   err: fileTextSchema.parse(`${err}\n`),
 });
 
-/** What a name comes to: `HEAD`, a branch by its name or in full, or a commit there is. */
+/** What a name comes to: `HEAD`, a branch by its name or in full, a commit there is, or the one before any of them, by a `^` last. */
 export const commitNamed = (
   { state, folder }: Pick<Asked, "state" | "folder">,
   name: ShownWords | ToolArg | undefined,
-) => {
+): Commit | null => {
+  if (name?.endsWith("^") === true) {
+    const after = commitNamed({ state, folder }, shownWords(name.slice(0, -1)));
+    return after === null ? null : (lineOf(state, after)[1] ?? null);
+  }
   const bare = (name ?? "").replace(/\^\{commit\}$/u, "").replace(/^refs\/heads\//u, "");
   if (bare === "HEAD") return folder.head;
   const branch = branchNameSchema.safeParse(bare);
@@ -82,7 +86,6 @@ const revList = (asked: Asked): Answer => {
   const start = commitNamed(asked, from[0]);
   if (start === null) return said(128, shownWords(`fatal: bad revision '${String(from[0])}'`));
   const line = lineOf(asked.state, start);
-  if (flags.has("--parents")) return lines([shownWords(line.slice(0, 2).join(" "))]);
   if (flags.has("--max-parents=0")) return lines(line.slice(-1).map((id) => shownWords(id)));
   const left = names
     .filter((name) => name.startsWith("^"))

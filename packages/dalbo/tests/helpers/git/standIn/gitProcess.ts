@@ -160,7 +160,7 @@ const revParse = (state: State, words: string): Answer | null => {
 };
 
 const STATUS =
-  "--no-optional-locks status --porcelain=v2 --branch -z --no-renames --untracked-files=all";
+  "--no-optional-locks status --porcelain=v2 --branch -z --no-renames --untracked-files=all --ignore-submodules=none";
 const ADD = "--literal-pathspecs add --pathspec-from-file=- --pathspec-file-nul";
 
 /** What git is asked, answered; null for words the contract's table hasn't. */

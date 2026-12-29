@@ -60,11 +60,25 @@ export interface Runner {
   readonly git: (cwd: FilePath, ...raw: readonly WordWritten[]) => Promise<Printed>;
 }
 
+/** That it never ran: it isn't there, or the folder is gone, which Node says in the same words, so both are named. */
+const notStarted = (
+  args: readonly Word[],
+  cwd: FilePath,
+  cause: Error,
+): VersionControlFailedError =>
+  new VersionControlFailedError(
+    shownWords(`git ${args.join(" ")} couldn't be started in ${cwd}: ${cause.message}`),
+    cause,
+  );
+
 /** Git started by `starts`. */
 export const runnerOver = (starts: StartsProgram): Runner => {
   const run: Runner["run"] = async (cwd, input, raw) => {
     const args = raw.map((arg) => programWordSchema.parse(arg));
-    const result = await starts([GIT, ...args], cwd, input);
+    const result = await starts([GIT, ...args], cwd, input).catch((error: Error) => {
+      // fails loudly: git isn't there, or the folder is gone
+      throw notStarted(args, cwd, error);
+    });
     return { args, result };
   };
   return {

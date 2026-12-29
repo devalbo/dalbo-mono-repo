@@ -1,12 +1,5 @@
-import { shownWords } from "dalbo-brands";
 import { type Commit, commitSchema, type FilePath } from "dalbo-facts";
-import {
-  type Branches,
-  type BranchStart,
-  type DoSteps,
-  VersionControlFailedError,
-} from "dalbo-version-control";
-import { z } from "zod";
+import type { Branches, BranchStart, DoSteps } from "dalbo-version-control";
 import { addedFrom } from "./added.ts";
 import { branchesAt } from "./branchesAt.ts";
 import { headCommit } from "#src/history/commitAt.ts";
@@ -18,23 +11,20 @@ import { stepsFor } from "./stepsFor.ts";
  * (slice-044, Design 2).
  */
 
-/** What the pattern's named group matched. */
-const parentMatchSchema = z.strictObject({ parent: commitSchema });
-
-/** A commit's first parent; a throw for a commit with none (a root, where no branch starts). */
+/** A commit's first parent; for one with none, a root, where no branch starts, git fails. */
 const parentOf = async ({ git }: Runner, cwd: FilePath, commit: Commit): Promise<Commit> => {
-  const line = await git(cwd, "rev-list", "--parents", "-n", "1", commit);
-  const parent = /^\S+ (?<parent>\S+)/u.exec(line);
-  if (parent === null) {
-    // fails loudly: a history no start of ours leaves
-    throw new VersionControlFailedError(
-      shownWords(`git: ${commit} has no parent, so no branch starts there`),
-    );
-  }
-  return parentMatchSchema.parse(parent.groups).parent;
+  const parent = await git(cwd, "rev-parse", "--verify", `${commit}^`);
+  return commitSchema.parse(parent);
 };
 
-const ADDED = ["-r", "-z", "--no-abbrev", "--no-commit-id", "--diff-filter=A"];
+const ADDED = [
+  "-r",
+  "-z",
+  "--no-abbrev",
+  "--no-commit-id",
+  "--ignore-submodules=none",
+  "--diff-filter=A",
+];
 /** What `branch` began with, against `onto`: its first commit of its own, by first parents. */
 const sliceStartIn =
   (runner: Runner): Branches["sliceStart"] =>

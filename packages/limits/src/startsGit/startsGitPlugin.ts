@@ -64,7 +64,7 @@ interface Context {
 /** Whole, or the end of a path with no space in it: a sentence with the word isn't one. */
 const NAME = /^(?:\S*[/\\])?git(?:\.exe)?$/iu;
 const FILES = /(?:^|[/\\])(?:\.git|commondir|packed-refs)(?:$|[/\\])/u;
-const SHELL = /^(?:\S*[/\\])?(?:sh|bash|zsh)$/u;
+const SHELL = /^(?:\S*[/\\])?(?:sh|bash|zsh|dash|ksh|fish|pwsh)$/u;
 const PACKAGE = /(?:^|[/\\])(?:dalbo-)?version-control-git(?:$|[/\\])/u;
 const KEY = /^git$/u;
 const LINE_KEY = /^shell$/u;

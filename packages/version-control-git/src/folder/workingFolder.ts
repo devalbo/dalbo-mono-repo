@@ -9,7 +9,7 @@ import { changedIn } from "./changed.ts";
 
 /**
  * git's words for a folder that's in no checkout: in no repo, or in a repo's own files. It ends 128 for every failure, so its words are all
- * there is to tell by. Where they're in another language it's a throw, which says them.
+ * there is to tell by. Whoever starts git asks it for English; any other words are a throw, which says them.
  */
 const IN_NO_CHECKOUT =
   /^fatal: (?:not a git repository|this operation must be run in a work tree)/u;

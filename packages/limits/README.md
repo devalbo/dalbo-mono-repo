@@ -62,6 +62,10 @@ git's own files; a shell, or what could be one; and git's package, by its name o
 that have some, at a count that only goes down, and those that have to for good, with why. **What it doesn't see:**
 
 - a name put together from pieces, or a line cut into words, as `"git log -1".split(" ")`;
+- a shell by a name it hasn't got, or by none, as `spawn(process.env.SHELL, ["-c", line])`: it has `sh`, `bash`, `zsh`, `dash`, `ksh`, `fish` and `pwsh`;
+- a line given whole to another program that cuts it up, as `spawn("env", ["-S", "git log -1"])`;
+- `process.getBuiltinModule("node:child_process").execSync(line)`;
+- git's package given on under a new name by one of the files in `PUTS_TOGETHER`, as `export const history = gitHistory`, or `export default gitHistory`;
 - a test that starts real git: the others under `tests/` have git's name for a stand-in, so that's held by review;
 - what isn't TypeScript, and TypeScript under `docs/`.
 

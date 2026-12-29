@@ -29,7 +29,7 @@ export const saidBetween =
       .map((each) => commitSaid(each));
   };
 
-/** Each merge as what it brought to the line it's on, and the first commit as all its files. */
+/** Each merge as what it brought to the line it's on, and the first commit as all its files; every file from the top, a submodule that moved too, whatever a person's git, or the repo's `.gitmodules`, is set to. */
 const STEPS = [
   "-c",
   "log.showRoot=true",
@@ -37,6 +37,8 @@ const STEPS = [
   "--first-parent",
   "--diff-merges=first-parent",
   "--no-renames",
+  "--no-relative",
+  "--ignore-submodules=none",
   "--name-only",
 ];
 /** Before each commit's own words: git never gives a file's name with a `/` first, and what's said has a space before it, so nothing else begins so. */

@@ -17,7 +17,7 @@ const TOP = filePathSchema.parse("/records");
 const TREE = "a".repeat(40);
 const COMMIT = "b".repeat(40);
 const STATUS =
-  "--no-optional-locks status --porcelain=v2 --branch -z --no-renames --untracked-files=all";
+  "--no-optional-locks status --porcelain=v2 --branch -z --no-renames --untracked-files=all --ignore-submodules=none";
 const ADD = "--literal-pathspecs add --pathspec-from-file=- --pathspec-file-nul";
 const MERGE = "rev-parse --quiet --verify MERGE_HEAD";
 const COMMITS = "commit --quiet --message=records: a line";

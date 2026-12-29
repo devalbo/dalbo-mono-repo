@@ -26,15 +26,15 @@ const SLICE = branchNameSchema.parse("slice-003-some-short-name");
 const SLICE_HEAD = `--no-replace-objects rev-parse --verify --quiet refs/heads/${SLICE}^{commit}`;
 const MAIN_HEAD = "--no-replace-objects rev-parse --verify --quiet refs/heads/main^{commit}";
 const OWN = `--no-replace-objects rev-list --reverse --first-parent refs/heads/${SLICE} ^refs/heads/main`;
-const PARENTS = `--no-replace-objects rev-list --parents -n 1 ${FIRST}`;
-const DIFF = `--no-replace-objects diff-tree -r -z --no-abbrev --no-commit-id --diff-filter=A ${PARENT} ${FIRST}`;
+const BEFORE = `--no-replace-objects rev-parse --verify ${FIRST}^`;
+const DIFF = `--no-replace-objects diff-tree -r -z --no-abbrev --no-commit-id --ignore-submodules=none --diff-filter=A ${PARENT} ${FIRST}`;
 const NONE = ended(1, "");
 const BOTH = { [SLICE_HEAD]: printed(`${HEAD}\n`), [MAIN_HEAD]: printed(`${OLDEST}\n`) };
 /** Its own first commit, and that commit's parent. */
 const BEGUN = {
   ...BOTH,
   [OWN]: printed(`${FIRST}\n${HEAD}\n`),
-  [PARENTS]: printed(`${FIRST} ${PARENT}\n`),
+  [BEFORE]: printed(`${PARENT}\n`),
 };
 
 const nobody: DoSteps = () => Promise.reject(new Error("no start's asked for"));
@@ -78,7 +78,11 @@ describe("what a slice's branch began with", () => {
 
 describe("a branch whose beginning can't be read", () => {
   it.each([
-    ["a first commit with no parent", { ...BEGUN, [PARENTS]: printed(FIRST) }, "has no parent"],
+    [
+      "a first commit with no parent",
+      { ...BEGUN, [BEFORE]: ended(128, "fatal: Needed a single revision") },
+      `rev-parse --verify ${FIRST}^ failed (exit 128): fatal: Needed a single revision`,
+    ],
     [
       "output it can't account for",
       { ...BEGUN, [DIFF]: printed(`:000000 100644 ${ZERO} ${BLOB} M\0b.md\0`) },

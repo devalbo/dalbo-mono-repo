@@ -50,6 +50,7 @@ const STATUS = [
   "-z",
   "--no-renames",
   "--untracked-files=all",
+  "--ignore-submodules=none",
 ];
 
 const statusAt = async (git: Git): Promise<GitStatus> => {

@@ -48,7 +48,7 @@ describe("what one commit has and another hasn't", () => {
 
 describe("a folder's own line", () => {
   const LOG =
-    "--no-replace-objects -c log.showRoot=true log -z --no-show-signature --encoding=UTF-8 --first-parent --diff-merges=first-parent --no-renames --name-only --format=%x00/%H %P%x00 %B%x00";
+    "--no-replace-objects -c log.showRoot=true log -z --no-show-signature --encoding=UTF-8 --first-parent --diff-merges=first-parent --no-renames --no-relative --ignore-submodules=none --name-only --format=%x00/%H %P%x00 %B%x00";
 
   it("is its steps, newest first, each with its parents, all it says and what it changed", async () => {
     // Arrange

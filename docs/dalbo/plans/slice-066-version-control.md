@@ -222,11 +222,12 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 
 ## Verification record
 
-| Step | Commit                             | Verified by          | Came back |
-| ---- | ---------------------------------- | -------------------- | --------- |
-| 1    | `d6a79737`                         | cl-vk7, by its tests |           |
-| 2    | `db8c58ec`                         | cl-vk7, by its tests |           |
-| 3    | `741d68e8`, `5b7155ac`, `fcfc5c72` | cl-vk7, by its tests |           |
+| Step | Commit                             | Verified by          | Came back                                                                                                     |
+| ---- | ---------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1    | `d6a79737`                         | cl-vk7, by its tests |                                                                                                               |
+| 2    | `db8c58ec`                         | cl-vk7, by its tests |                                                                                                               |
+| 3    | `741d68e8`, `5b7155ac`, `fcfc5c72` | cl-vk7, by its tests |                                                                                                               |
+| 1-3  | `26294f2d`                         | cl-rp1's review, 971 | three to mend: `steps` by a person's settings, a git that isn't there, and four ways past `starts-git` unsaid |
 
 - **Decided by the system, tried by hand:** `=== "git"`, a lookup by it and a `switch` are each refused by the compiler (TS2367, TS2538, TS2678), and showing it compiles. The other ways are `starts-git`'s own tests, `packages/limits/tests/unit/startsGit/ways.ts`.
 - **`whichRepo`, beside `main`'s dalbo at `6aed73c1`:** the same twelve letters in this repo, a worktree of it, `records`, a whole clone, one cut short at 5 commits, and one joined to an older root by `git replace --graft`.
@@ -240,6 +241,10 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **In the contract:** `ChangedAsked` and `EverHeldAsked` have names; a line's brand is `ChangedLineNumber`, since `LineNumber` is another's; `StartLooks` has no `onLine` or `changed`.
 - **Some words differ where git fails:** what `filesAt` says, and a checkpoint whose root's top can't be asked, which now has git's own words.
 - **A build tells the main checkout from a worktree by asking for the worktrees,** and not by reading git's files.
+- **A person's `diff.relative` and `diff.ignoreSubmodules` change no answer now** (cl-rp1/971#1), and nor does a repo's `.gitmodules` that says to ignore a submodule: that one hid a submodule that moved from what a branch has, and from what a slice's branch began with, on `main` too. Found by trying the first two everywhere commits are compared.
+- **git that can't be started is `VersionControlFailedError`,** with what was asked, where, and the first error as its cause (cl-rp1/971#2). So `DALBO_UNRELEASED` has those words before `spawn git ENOENT`.
+- **git is asked to speak English,** `LC_ALL=C`, by what starts it in dalbo (cl-rp1/971#5), since a folder in no checkout is told by its words alone. A hook that a commit of ours starts has that too.
+- **A first commit's parent is asked for as `<commit>^`,** and not read out of a line of `rev-list`: a root is git's own failure, in git's words, and one throw fewer.
 - **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
 
 ## Closeout

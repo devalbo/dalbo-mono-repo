@@ -13,7 +13,8 @@ const BLOB = "b".repeat(40);
 const THERE = "--no-replace-objects rev-parse --verify --quiet refs/heads/slice-001-x^{commit}";
 const LINE = "--no-replace-objects rev-list --first-parent refs/heads/main";
 const OWN = "--no-replace-objects rev-list --first-parent refs/heads/slice-001-x";
-const DIFF = "--no-replace-objects diff-tree -r -z --no-abbrev --no-commit-id";
+const DIFF =
+  "--no-replace-objects diff-tree -r -z --no-abbrev --no-commit-id --ignore-submodules=none";
 const OTHERS = `${DIFF} --name-only --diff-filter=a ${String(ONE)} ${String(TWO)}`;
 const ADDED = `${DIFF} --diff-filter=A ${String(ONE)} ${String(TWO)}`;
 

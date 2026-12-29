@@ -53,7 +53,8 @@ const lineOf = async (
   return line.split("\n").map((commit) => commitSchema.parse(commit));
 };
 
-const DIFF = ["diff-tree", "-r", "-z", "--no-abbrev", "--no-commit-id"];
+/** A submodule that moved is more than files added, whatever the repo's `.gitmodules` says to ignore. */
+const DIFF = ["diff-tree", "-r", "-z", "--no-abbrev", "--no-commit-id", "--ignore-submodules=none"];
 /** A branch's one commit: the files it added, or `more` where it did anything else. */
 const oneCommit = async (
   { git }: Runner,
