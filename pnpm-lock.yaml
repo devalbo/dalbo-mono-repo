@@ -262,9 +262,18 @@ importers:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
       dalbo-limits:
         specifier: workspace:*
         version: link:../limits
+      dalbo-version-control:
+        specifier: workspace:*
+        version: link:../version-control
+      dalbo-version-control-git:
+        specifier: workspace:*
+        version: link:../version-control-git
       ts-morph:
         specifier: 29.1.1
         version: 29.1.1

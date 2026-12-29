@@ -1378,7 +1378,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 134
+      "most": 133
     },
     {
       "rule": "parameters/no-defaults",
@@ -1480,7 +1480,7 @@
       "rule": "processes/no-child-process",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 17
+      "most": 16
     },
     {
       "rule": "processes/no-child-process",

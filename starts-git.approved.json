@@ -9,10 +9,6 @@
   ],
   "rows": [
     {
-      "file": "packages/codemods/bin/codemod.ts",
-      "most": 1
-    },
-    {
       "file": "packages/dalbo/src/commands/cmd/block.ts",
       "most": 3
     },
@@ -38,10 +34,6 @@
     },
     {
       "file": "packages/dalbo/src/workspace/shipped/ownFolders.ts",
-      "most": 1
-    },
-    {
-      "file": "packages/dalbo/tests/tags/testsKept.ts",
       "most": 1
     },
     {

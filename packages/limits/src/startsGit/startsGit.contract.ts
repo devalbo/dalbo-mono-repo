@@ -19,6 +19,7 @@ export type GitUse = Inferred<typeof gitUseSchema>;
 export const PUTS_TOGETHER: readonly RepoPath[] = [
   "packages/dalbo/src/adapters/git/git.ts",
   "packages/dalbo/src/adapters/node.ts",
+  "packages/codemods/bin/versions.ts",
   "packages/limits/bin/versions.ts",
   "packages/lint/bin/versions.ts",
   "packages/vitest-preset/bin/versions.ts",
