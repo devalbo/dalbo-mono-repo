@@ -92,6 +92,17 @@ describe("what's beside a relay's value", () => {
     expect(kept).toStrictEqual(["view", "checks", `—relay=${RELAY}`, "docs", "—relay=<withheld>"]);
   });
 
+  it("is left where what looks like the relay's option is another option's own value", () => {
+    // Arrange
+    const line = ["records", "checkpoint", "--subject", "—relay", "docs/a.md"];
+
+    // Act
+    const once = asRead(line);
+
+    // Assert
+    expect(once).toStrictEqual({ read: true, kept: line });
+  });
+
   it("is left where the option isn't one that's withheld, a word with a colon in it too", () => {
     // Arrange
     const line = ["view", "checks", "—owner", "devalbo", "—rely", "x", "src/a.ts:12"];
