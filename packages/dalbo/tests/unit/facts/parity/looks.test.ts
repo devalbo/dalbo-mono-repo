@@ -9,7 +9,7 @@ import {
   type FactStore,
   storeFolderSchema,
 } from "dalbo-facts";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { StoreParityError } from "dalbo-store-interface";
 import {
   lockedBySomebody,
   waitOf,

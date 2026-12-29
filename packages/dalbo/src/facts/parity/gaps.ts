@@ -1,48 +1,10 @@
-import type { Inferred } from "dalbo-brands";
-import type { FactId, FactTypeName, Agent, FactSchema, HeldStore } from "dalbo-facts";
-import type { copiedBySchema, OwnWrites } from "dalbo-store-interface";
+import type { FactId, FactTypeName, HeldStore } from "dalbo-facts";
+import type { ParityGap } from "dalbo-store-interface";
 
 /** How the stores differ, pure (slice-003a3, Design 11): their lists to the gaps, each named. */
 
-/** A fact as one of the stores holds it: which, and under whose name. */
-export interface HeldAs {
-  readonly store: HeldStore;
-  readonly author: Agent | null;
-}
-
 /** A row's fields, as a store gave them. */
-type Stored = Inferred<FactSchema>;
-
-/**
- * A fact one store holds and another doesn't: its type, id and author, its fields as stored, and
- * where it isn't. One missing from two stores is two gaps.
- */
-export interface ParityGap {
-  readonly type: FactTypeName;
-  readonly id: FactId;
-  readonly author: Agent | null;
-  readonly fact: Stored;
-  /** Where it's missing; `neither` when two stores hold it under different authors. */
-  readonly missingFrom: HeldStore | "neither";
-  /** Who can copy it over: an author's own database takes no other's rows (slice-062e). */
-  readonly copiedBy: Inferred<typeof copiedBySchema>;
-  /** When `neither`: the two stores, each with whose it says the fact is. */
-  readonly heldAs?: readonly [HeldAs, HeldAs];
-}
-
-/** The stores don't hold the same facts: thrown by a list, every gap named (slice-002a2, Design 1). */
-export class StoreParityError extends Error {
-  readonly gaps: readonly ParityGap[];
-  /** Every store that was compared, in the order they're said. */
-  readonly compared: OwnWrites["stores"];
-
-  constructor(gaps: readonly ParityGap[], compared: OwnWrites["stores"]) {
-    super(`the stores differ: ${String(gaps.length)} facts held by one and not another`);
-    this.name = "StoreParityError";
-    this.gaps = gaps;
-    this.compared = compared;
-  }
-}
+type Stored = ParityGap["fact"];
 
 /** One store's facts of a type: Evolu's, every author's database together. */
 export interface ListedIn<Row> {

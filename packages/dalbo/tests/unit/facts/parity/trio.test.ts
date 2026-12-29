@@ -1,4 +1,4 @@
-import { LineUnreadableError } from "dalbo-store-interface";
+import { LineUnreadableError, StoreParityError } from "dalbo-store-interface";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
@@ -13,7 +13,6 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
 import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT, LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { type Trio, trioOf } from "#tests/helpers/sets/trio.ts";

@@ -15,7 +15,7 @@ import {
   storeFolderSchema,
 } from "dalbo-facts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { StoreParityError } from "dalbo-store-interface";
 import { fakeContext } from "#tests/helpers/fakeContext.ts";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { LOCK_FOLDER } from "dalbo-store-json/shared-test";

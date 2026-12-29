@@ -1,5 +1,5 @@
 import type { FactSchemas, FactType, StoredOf, FactStore } from "dalbo-facts";
-import { type ParityGap, StoreParityError } from "./gaps.ts";
+import { type ParityGap, StoreParityError } from "dalbo-store-interface";
 
 /**
  * Parity's two looks (slice-033, Design 5; bug 2). A read takes no lock, so it can list one store

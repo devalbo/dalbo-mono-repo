@@ -3,7 +3,7 @@ import { memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { devParityStore } from "#src/facts/devParityStore.ts";
 import { saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { StoreParityError } from "dalbo-store-interface";
 import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
 import { AUTHOR, partsInMemory } from "#tests/helpers/across/partsInMemory.ts";

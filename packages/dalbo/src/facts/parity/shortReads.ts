@@ -16,7 +16,8 @@ import {
   type Since,
   type StoredOf,
 } from "dalbo-facts";
-import { gapsIn, type ParityGap, type StoreParityError } from "./gaps.ts";
+import type { ParityGap, StoreParityError } from "dalbo-store-interface";
+import { gapsIn } from "#src/facts/parity/gaps.ts";
 import { refuseGaps } from "./looks.ts";
 import type { ParityParts } from "./writes.ts";
 

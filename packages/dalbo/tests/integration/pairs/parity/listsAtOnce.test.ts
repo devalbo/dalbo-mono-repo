@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { StoreParityError } from "dalbo-store-interface";
 import { endsWithin, turnsGone } from "#tests/helpers/across/turns.ts";
 import {
   FACT,

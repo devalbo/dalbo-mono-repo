@@ -21,7 +21,6 @@ import {
   type RelayPort,
 } from "dalbo-facts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
 import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandStore.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
@@ -32,6 +31,7 @@ import {
   type WritesTo,
   writesToOf,
   thrownApart,
+  StoreParityError,
 } from "dalbo-store-interface";
 import {
   closedAfter,
