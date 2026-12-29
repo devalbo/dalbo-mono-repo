@@ -59,7 +59,7 @@ describe("SQLite's lock, told of a write", () => {
     });
 
     // Assert
-    expect(told).toEqual(["waited", "held"]);
+    expect(told).toStrictEqual(["waited", "held"]);
   });
 
   it("its hold too when the body fails", async () => {
@@ -70,7 +70,7 @@ describe("SQLite's lock, told of a write", () => {
     });
 
     // Assert
-    expect(told).toEqual(["waited", "held"]);
+    expect(told).toStrictEqual(["waited", "held"]);
   });
 
   it("its wait and the refusal, and no hold, while another writes", async () => {
@@ -83,7 +83,7 @@ describe("SQLite's lock, told of a write", () => {
     });
 
     // Assert
-    expect(told).toEqual(["waited", "refused"]);
+    expect(told).toStrictEqual(["waited", "refused"]);
   });
 });
 
@@ -101,13 +101,13 @@ describe("SQLite's lock, told of what takes no write lock", () => {
         throw new Error("not busy");
       }),
     ).toThrow("not busy");
-    expect(told).toEqual([]);
+    expect(told).toStrictEqual([]);
     expect(() =>
       lockedWhenBusy(file, wait, timing, () => {
         throw busy();
       }),
     ).toThrow(StoreLocked);
-    expect(told).toEqual([WAITED, REFUSED]);
+    expect(told).toStrictEqual([WAITED, REFUSED]);
   });
 });
 
@@ -129,7 +129,7 @@ describe("SQLite's lock, told of the backup's hold", () => {
     holdingSqlite(file, waitOf(0).ms(), () => null, { ...timing, times });
 
     // Assert
-    expect(told).toEqual([HAD, HELD]);
+    expect(told).toStrictEqual([HAD, HELD]);
   });
 });
 
@@ -143,7 +143,7 @@ describe("SQLite's lock, told of a migration", () => {
     makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, timing);
 
     // Assert
-    expect(told).toEqual([HAD, { ...HELD, ms: 10 }]);
+    expect(told).toStrictEqual([HAD, { ...HELD, ms: 10 }]);
   });
 
   it("the hold of one that fails as well", () => {
@@ -156,7 +156,7 @@ describe("SQLite's lock, told of a migration", () => {
     expect(() => {
       makeSqliteStore({ ...DALBO_SQLITE, migrations }, file, TEN_SECONDS, timing);
     }).toThrow("none");
-    expect(told).toEqual([HAD, { ...HELD, ms: 10 }]);
+    expect(told).toStrictEqual([HAD, { ...HELD, ms: 10 }]);
   });
 
   it("no hold when another gets in between the two, and holds it past the wait", () => {
@@ -176,6 +176,6 @@ describe("SQLite's lock, told of a migration", () => {
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, waitOf(20), { ...timing, times });
     }).toThrow(StoreLocked);
-    expect(told.map(({ what }) => what)).toEqual(["waited", "waited", "refused"]);
+    expect(told.map(({ what }) => what)).toStrictEqual(["waited", "waited", "refused"]);
   });
 });

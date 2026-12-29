@@ -34,7 +34,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
 
     // Assert
     expect(refused).toMatchObject({ message: "sqlite didn't take them (refused by the test)" });
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
     // Act, Assert
     await expect(store.write([sliceAddedFact({ sliceId: "slice-002" })])).resolves.toMatchObject({
@@ -54,7 +54,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     await expect(store.write([sliceAddedFact(), stateSetFact()])).rejects.toMatchObject({
       message: "sqlite didn't take them (refused by the test)",
     });
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
   });
 });
@@ -74,7 +74,7 @@ describe("the sqlite store's writes, their transaction ended by the refusal (sli
     await expect(
       store.exclusive(() => store.write([sliceAddedFact(), stateSetFact()]).catch(() => null)),
     ).rejects.toThrow(CommitFailed);
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
   });
 });
@@ -90,7 +90,7 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
 
     // Act, Assert
     await expect(store.writeHeld([sliceAddedFact()], failing)).rejects.toThrow("evolu refused");
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
     await expect(store.writeHeld([sliceAddedFact()], passing)).resolves.toMatchObject({
       written: 1,
       skipped: 0,
@@ -109,7 +109,7 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
       await store.writeHeld([sliceAddedFact({ sliceId: "slice-002" })], passing);
     });
     const rows = await store.list("sliceAdded");
-    expect(rows.map((row) => row.sliceId)).toEqual(["slice-002"]);
+    expect(rows.map((row) => row.sliceId)).toStrictEqual(["slice-002"]);
     await store[Symbol.asyncDispose]();
   });
 });
@@ -153,7 +153,7 @@ describe("the sqlite store's COMMIT failing (slice-003a1, CommitFailed)", () => 
       heldBy: [],
       message: "sqlite didn't take them (FOREIGN KEY constraint failed)",
     });
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
   });
 
@@ -170,8 +170,8 @@ describe("the sqlite store's COMMIT failing (slice-003a1, CommitFailed)", () => 
         await store.write([sliceAddedFact()]);
       }),
     ).rejects.toThrow(CommitFailed);
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
-    await expect(store.list("sliceStateSet")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
+    await expect(store.list("sliceStateSet")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
   });
 });

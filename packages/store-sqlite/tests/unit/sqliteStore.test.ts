@@ -69,7 +69,7 @@ describe("the sqlite store's migrations", () => {
         .map((row) => String(row["name"]))
         .toSorted();
     for (const type of OF_A_SLICE) {
-      expect(columnsOf(tableNameOf(factTypeNameSchema.parse(type)))).toEqual(
+      expect(columnsOf(tableNameOf(factTypeNameSchema.parse(type)))).toStrictEqual(
         [
           "id",
           "author",
@@ -169,7 +169,7 @@ describe("the sqlite store's exclusive section, its body throwing", () => {
         throw new Error("changed its mind");
       }),
     ).rejects.toThrow("changed its mind");
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
   });
 });

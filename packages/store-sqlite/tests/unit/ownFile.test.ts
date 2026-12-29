@@ -46,7 +46,7 @@ describe("a file whose version-1 tables hold a row (slice-003a2a, Design 5)", ()
     // Act, Assert
     expect(making(file)).toThrow(VersionOneRowsHeld);
     expect(making(file)).toThrow("holds 2 rows of version 1");
-    expect(tablesIn(file)).toEqual(["slice"]);
+    expect(tablesIn(file)).toStrictEqual(["slice"]);
   });
 
   it("isn't asked of a schema that keeps them, which goes on to its migrations", () => {
@@ -89,7 +89,7 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
     // Assert
     await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
     const rows = await store.list("sliceStateSet");
-    expect(rows.map(({ id }) => id)).toEqual([NEW]);
+    expect(rows.map(({ id }) => id)).toStrictEqual([NEW]);
     await store[Symbol.asyncDispose]();
   });
 

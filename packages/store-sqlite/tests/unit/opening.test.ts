@@ -81,7 +81,7 @@ describe("a SQLite store open, then its file held", () => {
 
     // Assert
     expect(thrown).toBeInstanceOf(StoreLocked);
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
     // Arrange
     holder.close();

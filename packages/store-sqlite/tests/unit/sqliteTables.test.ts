@@ -16,7 +16,7 @@ const TYPES = FACT_TYPES;
 describe("the SQLite tables, made from the fact schemas", () => {
   it.each(TYPES)("%s has the fact's fields, an id and an author, and nothing else", (type) => {
     // Act, Assert
-    expect(Object.keys(getTableColumns(SQLITE_TABLES[type])).toSorted()).toEqual(
+    expect(Object.keys(getTableColumns(SQLITE_TABLES[type])).toSorted()).toStrictEqual(
       ["id", "author", ...Object.keys(FACTS[type].shape)].toSorted(),
     );
   });
@@ -36,7 +36,7 @@ describe("the SQLite tables' names, and each kind of column", () => {
       ["sliceAdded", "sliceStartedOnBranch"].map((type) =>
         tableNameOf(factTypeNameSchema.parse(type)),
       ),
-    ).toEqual(["slice_added", "slice_started_on_branch"]);
+    ).toStrictEqual(["slice_added", "slice_started_on_branch"]);
     expect(columnNameOf(fieldNameSchema.parse("docBlob"))).toBe("doc_blob");
 
     // Act
@@ -65,9 +65,9 @@ describe("the SQLite tables' names, and each kind of column", () => {
     const columns = new Map(Object.entries(getTableColumns(tally)));
     const count = columns.get("count");
     const seen = columns.get("seen");
-    expect([count?.getSQLType(), count?.notNull]).toEqual(["integer", true]);
-    expect([seen?.getSQLType(), seen?.notNull]).toEqual(["integer", false]);
-    expect(getTableConfig(tally).checks.map((check) => check.name)).toEqual([
+    expect([count?.getSQLType(), count?.notNull]).toStrictEqual(["integer", true]);
+    expect([seen?.getSQLType(), seen?.notNull]).toStrictEqual(["integer", false]);
+    expect(getTableConfig(tally).checks.map((check) => check.name)).toStrictEqual([
       "tally_id",
       "tally_author",
       "tally_count",
