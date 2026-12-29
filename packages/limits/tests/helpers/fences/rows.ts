@@ -188,6 +188,8 @@ const TEST_ROWS = [
     null,
   ),
   ...rows(["store-tests/tests/planted.ts"], whole("dalbo/shared-test"), null),
+  // The interface is no store: its stores in memory are for whoever puts stores together (slice-062f).
+  ...rows(["facts/tests/planted.ts"], whole("dalbo-store-interface/shared-test"), null),
   ...rows(
     inEach(["facts", "dalbo"], "tests/planted.ts"),
     whole("../../brands/src/index.ts"),
