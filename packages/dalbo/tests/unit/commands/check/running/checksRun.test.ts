@@ -39,7 +39,7 @@ interface Given {
   readonly tells: readonly Parameters<Texts["set"]>[1][];
   readonly files: Texts;
   readonly writeText: ReturnType<typeof filesOver>["writeText"];
-  readonly head: RunPorts["code"]["head"];
+  readonly at: RunPorts["workingFolder"]["at"];
 }
 
 const START = runStart();
@@ -51,12 +51,12 @@ const given = (): Given => {
     tells: [TOLD],
     files,
     writeText: filesOver(files).writeText,
-    head: () => Promise.resolve(START.commit),
+    at: () => Promise.resolve(START.commit),
   };
 };
 
 /** A program that exits 0, run over what's `given`. */
-const running = async ({ tells, files, writeText, head }: Given) => {
+const running = async ({ tells, files, writeText, at }: Given) => {
   const starts = vi.fn<RunPorts["starts"]>((_tool, args) => {
     const [toldIn] = args.slice(-1);
     for (const told of tells) files.set(String(toldIn), told);
@@ -71,7 +71,7 @@ const running = async ({ tells, files, writeText, head }: Given) => {
   const came = await runRecordedIn(
     {
       starts,
-      code: { head, hasUncommitted: () => Promise.resolve(false) },
+      workingFolder: { at, changed: () => Promise.resolve([]) },
       now: () => timestampSchema.parse("2026-12-28T02:20:00.000Z"),
       process: pidSchema.parse(4123),
       waits: () => Promise.withResolvers<void>().promise,
@@ -156,12 +156,12 @@ describe("whether anything moved as the checks ran", () => {
   it.each([
     {
       what: "another commit's checked out",
-      head: () => Promise.resolve(commitSchema.parse("0".repeat(40))),
+      at: () => Promise.resolve(commitSchema.parse("0".repeat(40))),
     },
-    { what: "git can't say", head: () => Promise.reject(new Error("not a git repository")) },
-  ])("is so where $what", async ({ head }) => {
+    { what: "git can't say", at: () => Promise.reject(new Error("not a git repository")) },
+  ])("is so where $what", async ({ at }) => {
     // Act
-    const { came, lines } = await running({ ...given(), head });
+    const { came, lines } = await running({ ...given(), at });
 
     // Assert
     expect(came.exited).toBe(0);

@@ -1,5 +1,12 @@
 import type { Context } from "#src/adapters/ports.ts";
-import type { FilePath, Agent, Blob, PlanPath, SliceState } from "dalbo-facts";
+import {
+  type Agent,
+  type Blob,
+  type FilePath,
+  filePathSchema,
+  type PlanPath,
+  type SliceState,
+} from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
 import {
   type BranchSeen,
@@ -17,19 +24,19 @@ export interface SliceFilter {
   readonly owner: Agent | null;
 }
 
-/** What a started slice's branch holds, from what `Code` finds on it. */
+/** What a started slice's branch holds, from what version control finds on it. */
 const branchSeenOf = async (
   ctx: Context,
   root: FilePath,
   start: SliceStart,
   plan: { readonly path: PlanPath; readonly blob: Blob },
 ): Promise<BranchSeen> => {
-  const found = await ctx.code.sliceStart(root, start.branch, start.onto);
+  const found = await ctx.branches.sliceStart(root, start.branch, start.onto);
   if (found.kind === "missing") {
     return { kind: "not-made" };
   }
   if (found.kind === "empty") {
-    return (await ctx.code.holds(root, start.onto, plan.path))
+    return (await ctx.history.has(root, start.onto, filePathSchema.parse(plan.path)))
       ? { kind: "merged" }
       : { kind: "no-commit" };
   }

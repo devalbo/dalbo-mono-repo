@@ -30,6 +30,9 @@ export const lintOfSome =
   (root, files) =>
     files.length === 0 ? NO_FILES : lintAt(root, files);
 
+/** A line, or a column, of a file. */
+export const placeInFileSchema = defaultBranded("PlaceInFile", z.int().positive()).schema();
+
 const saidSchema = defaultBranded("FindingSaid", z.string()).schema();
 const codeSchema = defaultBranded("FindingCode", z.string()).schema();
 const spanSchema = z.object({

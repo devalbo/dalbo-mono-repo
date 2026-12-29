@@ -1,7 +1,7 @@
 import { counted, defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { Most } from "#src/limits.ts";
+import type { Most } from "#src/limitsApproved/limits.ts";
 import { repoPathSchema } from "#src/report.ts";
 import type { RepoPath } from "#src/report.ts";
 

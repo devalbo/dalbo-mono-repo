@@ -8,7 +8,7 @@ import {
   type SliceState,
 } from "dalbo-facts";
 import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "dalbo-facts/shared-test";
-import type { BranchStart } from "#src/adapters/ports.ts";
+import type { BranchStart } from "dalbo-version-control";
 import { listSlices } from "#src/commands/slicesListed.ts";
 import { seedBoth } from "#tests/helpers/fakeContext.ts";
 import { ALL, DEVALBO, IN_REPO, READ, workspace } from "#tests/helpers/sliceCommands.ts";

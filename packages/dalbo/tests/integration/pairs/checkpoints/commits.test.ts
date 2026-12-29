@@ -1,6 +1,5 @@
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { gitWordsSchema } from "#src/commits/checkpoint.contract.ts";
 import {
   anyFile,
   committed,
@@ -15,6 +14,7 @@ import {
   WORLDS,
   written,
 } from "#tests/integration/pairs/checkpoints/worlds.ts";
+import { systemWordsSchema } from "dalbo-version-control";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -70,7 +70,7 @@ describe.each(WORLDS)(
       const { checkpoints, git, top } = world;
       await committed(world, "kept.md");
       await written(git, "mine.md");
-      const words = gitWordsSchema.parse("no kind\nsee the hook");
+      const words = systemWordsSchema.parse("no kind\nsee the hook");
       await git.refusing(words);
 
       // Act

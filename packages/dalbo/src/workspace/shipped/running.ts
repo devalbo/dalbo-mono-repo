@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { type Commit, type FilePath, filePathSchema, whyOf } from "dalbo-facts";
-import type { Code, Files } from "#src/adapters/ports.ts";
+import type { Files, Itself } from "#src/adapters/ports.ts";
 import { buildSchema } from "./build.contract.ts";
 
 declare global {
@@ -24,7 +24,7 @@ export const runningOver =
     built: typeof BUILT,
     readText: Files["readText"],
     sourceCommit: (folder: FilePath) => Promise<Commit | null>,
-  ): Code["running"] =>
+  ): Itself["running"] =>
   async (folder) => {
     if (!built) return { kind: "source", commit: await sourceCommit(folder) };
     const file = filePathSchema.parse(join(folder, BUILD_FILE));

@@ -66,7 +66,7 @@ export const ontoCommitOf = async (
   root: FilePath,
   onto: BranchName,
 ): Promise<CommandResult<Commit>> => {
-  const commit = await ctx.code.whereWorkStarts(root, onto);
+  const commit = await ctx.history.headOf(root, onto);
   return commit === null
     ? failed(
         "BRANCH_NOT_FOUND",

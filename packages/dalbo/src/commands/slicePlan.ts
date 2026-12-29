@@ -62,7 +62,7 @@ const templateIn = async (ctx: Context, { root, folder, at }: StartPlace): Promi
       await ctx.files.readText(filePathSchema.parse(join(folder, TEMPLATE))),
     );
   }
-  const [file] = await ctx.code.filesAt(root, at, filePathSchema.parse(TEMPLATE));
+  const [file] = await ctx.history.filesAt(root, at, filePathSchema.parse(TEMPLATE));
   return planTextSchema.parse(file?.text);
 };
 
@@ -197,7 +197,7 @@ export const finishStart = async (
   if (!plan.success) {
     return plan;
   }
-  await ctx.code.startSlice(root, {
+  await ctx.branches.startSlice(root, {
     slice,
     branch: prepared.branch,
     onto: prepared.ontoCommit,

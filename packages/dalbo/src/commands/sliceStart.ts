@@ -154,7 +154,7 @@ export const plannedStart = async (
     branch,
     onto,
     plan: planPathSchema.parse(`${PLANS}/${branch}.md`),
-    planBlob: await ctx.code.hashOf(place.root, fileTextSchema.parse(text)),
+    planBlob: await ctx.depths.hashOf(place.root, fileTextSchema.parse(text)),
     from: plan.data.source,
     text,
   });

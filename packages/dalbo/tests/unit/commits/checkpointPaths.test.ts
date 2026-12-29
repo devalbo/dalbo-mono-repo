@@ -1,7 +1,6 @@
 import { pagePathSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { filePathSchema } from "dalbo-facts";
-import { changedFileSchema, checkpointPathSchema } from "#src/commits/checkpoint.contract.ts";
 import {
   alwaysStaged,
   isTakenAnyway,
@@ -11,6 +10,7 @@ import {
   type StoreFiles,
 } from "#src/commits/checkpointPaths.ts";
 import { jsonFileIs } from "dalbo-store-json/shared-test";
+import { changedFileSchema, checkpointPathSchema } from "dalbo-version-control";
 
 /** slice-033b: which of the records' files a checkpoint takes, by name. */
 

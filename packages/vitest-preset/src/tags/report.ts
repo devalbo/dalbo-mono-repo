@@ -60,7 +60,7 @@ const SAYS: Readonly<Record<TagFault["code"], ShownWords>> = {
     ": in no list of guarantees, as storeGuarantees.ts is the stores'",
   ),
   GUARANTEE_NOT_IN_FULL: shownWords(
-    ": its scenario's title is <store>: and its words in full, as its list has them",
+    ": its scenario's title is <store>: or <system>: and its words in full, as its list has them",
   ),
   GUARANTEE_NOT_ALONE: shownWords(
     ": a scenario tries one, its Rule's and its Feature's counted, since its title is that one's words",

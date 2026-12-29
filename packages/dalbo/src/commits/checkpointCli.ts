@@ -6,9 +6,9 @@ import { author, writeOf } from "#src/cli/sliceCli.ts";
 import { recorded } from "#src/recording/recorded.ts";
 import { measureValueSchema } from "dalbo-facts";
 import { WHY } from "#src/recording/why.ts";
-import { checkpointPathSchema, checkpointSubjectSchema } from "./checkpoint.contract.ts";
 import { recordsCheckpoint } from "./checkpoint.ts";
 import { COMMITTED_LINE, RENDERED_LINE, shortCommitSchema } from "./checkpointWords.contract.ts";
+import { checkpointPathSchema, checkpointSubjectSchema } from "dalbo-version-control";
 
 /** `dalbo records checkpoint` (slice-033b): the pages it wrote, when it wrote any, then its commit. */
 export const RECORDS_CHECKPOINT = recorded(

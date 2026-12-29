@@ -36,7 +36,7 @@ export interface ToRecord {
 
 export interface RunPorts {
   readonly starts: StartsChecks;
-  readonly code: AsksTree;
+  readonly workingFolder: AsksTree;
   readonly now: () => Timestamp;
   /** This dalbo's own. */
   readonly process: Pid;
@@ -62,12 +62,12 @@ export const runUnrecorded = async (
 
 /** Whether anything moved. Where git can't say, it's taken to have: nobody saw that it hadn't. */
 const movedSince = async (
-  { code }: RunPorts,
+  { workingFolder }: RunPorts,
   root: FilePath,
   began: TreeSeen,
 ): Promise<RunEnd["treeMoved"]> => {
   try {
-    const ended = await treeSeen(code, root);
+    const ended = await treeSeen(workingFolder, root);
     return hasMoved(began, ended);
   } catch {
     return true;

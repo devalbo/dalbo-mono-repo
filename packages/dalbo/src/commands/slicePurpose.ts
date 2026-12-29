@@ -153,7 +153,7 @@ const preparePurpose = async (
   if (!ontoCommit.success) {
     return ontoCommit;
   }
-  const made = (await ctx.code.whereWorkStarts(root, branch)) !== null;
+  const made = (await ctx.history.headOf(root, branch)) !== null;
   return succeeded({
     branch,
     onto: onto.data,
@@ -215,7 +215,7 @@ export const startPurpose = async (
     return written;
   }
   const { branch, onto, ontoCommit, made, root, warning } = written.data.extra;
-  await ctx.code.startSlice(root, {
+  await ctx.branches.startSlice(root, {
     slice: asked.slice,
     branch,
     onto: ontoCommit,

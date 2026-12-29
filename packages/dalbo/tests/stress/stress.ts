@@ -1,14 +1,16 @@
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileTextSchema } from "dalbo-facts";
+import { filePathSchema, fileTextSchema } from "dalbo-facts";
+import { gitAsked } from "#src/adapters/git/git.ts";
+import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { fullStoreIn, settingIn } from "#tests/stress/judging/setting.ts";
 import { gateOf } from "#tests/stress/running/gate.ts";
 
 /**
  * `pnpm stress` (slice-031e): the stress cases, whatever's typed after it given to Vitest. It says the run is a daily's,
- * or every case would be left out; which commit it's at, for the rows, asked of git here, as no test asks it; and how many
+ * or every case would be left out; which commit it's at, for the rows, asked for here, as no test asks it; and how many
  * dalbos at once, with the gate that holds the cases to it. As many files go at a time as could have a dalbo each.
  */
 
@@ -18,7 +20,7 @@ const setting = existsSync(SETTING) ? fileTextSchema.parse(readFileSync(SETTING,
 const atOnce = settingIn(setting, DALBO_STRESS_AT_ONCE);
 // STRESS-06's, which go after the others and through a gate of their own (slice-033c). With no file it has no setting, and is refused.
 const fullAtOnce = setting === null ? null : fullStoreIn(setting).dalbosAtOnce;
-const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const commit = await gitAsked(nodeProcesses).workingFolder.at(filePathSchema.parse(process.cwd()));
 const gate = await gateOf(atOnce);
 const fullGate = await gateOf(fullAtOnce ?? atOnce);
 const vitest = spawn(
