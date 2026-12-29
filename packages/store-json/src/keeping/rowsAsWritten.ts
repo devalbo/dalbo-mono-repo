@@ -6,7 +6,7 @@ import { eachOnce } from "#src/reading/eachOnce.ts";
 import type { FileOps } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { badLine, readLogs } from "#src/jsonRead.ts";
-import { journalFinished } from "#src/jsonWrite.ts";
+import { journalFinished } from "#src/writing/jsonWrite.ts";
 import type { LogPath, LogRead } from "#src/logs.ts";
 
 /**

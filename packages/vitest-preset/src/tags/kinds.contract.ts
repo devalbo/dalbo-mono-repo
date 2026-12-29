@@ -68,3 +68,12 @@ export const joinsFaultSchema = defaultBranded(
     "PAIR_OUT_OF_PLACE",
   ]),
 ).schema();
+
+/** A slice's number, as a tag has it. */
+export const SLICE = String.raw`\d{3}[a-z0-9]*`;
+/** What a test waits for: a slice or a backlog item. */
+const WAITED_FOR = new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u");
+export const waitedForSchema = defaultBranded(
+  "WaitedForValue",
+  z.string().regex(WAITED_FOR, shownWords("slice-002e, or item-12")),
+).schema();

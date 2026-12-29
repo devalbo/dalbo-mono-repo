@@ -26,7 +26,7 @@ Feature: dalbo view
 
   Rule: The open slices, in an order to read in
 
-    @slice:039 @test-id:ROAD-01a
+    @slice:039 @test-id:ROAD-01a @store-setup:each
     Scenario: each with its state, its owner, its open parts and its name
       Given these slices have been added:
         | slice      | name   | parent    |

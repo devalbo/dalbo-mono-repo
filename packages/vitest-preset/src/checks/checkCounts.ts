@@ -1,5 +1,6 @@
 import { type CheckCount, countsInOrder, countsOf } from "dalbo-brands";
 import type { NotOnceQuick } from "#src/quick/quick.contract.ts";
+import type { GuaranteesNotTried } from "#src/tags/guarantees.contract.ts";
 import {
   type TagFault,
   type TagsReport,
@@ -43,11 +44,16 @@ const PLACES: Readonly<Record<TestPlace, CheckCount["in"] | typeof FEATURES | "p
   tests: "packages",
   "shared-test": "packages",
 };
-/** Each fault by its code, in its file; a place that gave nothing; and each command with other than one scenario for `pnpm quick`. */
+/** What has no file or line of its own: a command with other than one scenario for `pnpm quick`, and a guarantee that no scenario tries. */
+interface SaidByName {
+  readonly notOnce: ReturnType<NotOnceQuick>;
+  readonly notTried: ReturnType<GuaranteesNotTried>;
+}
+/** Each fault by its code, in its file; a place that gave nothing; and each command and guarantee said by its name. */
 export const testTagsCounts = (
   faults: readonly Pick<TagFault, "code" | "file">[],
   read: ReturnType<TagsReport>["read"],
-  notOnce: ReturnType<NotOnceQuick>,
+  { notOnce, notTried }: SaidByName,
 ): readonly CheckCount[] =>
   countsOf(
     [
@@ -56,6 +62,7 @@ export const testTagsCounts = (
         .filter((place) => Number(read[place]) === 0)
         .map((place) => ({ of: `nothing-read/${place}`, in: PLACES[place] })),
       ...notOnce.map(({ at }) => ({ of: "not-one-quick-scenario", in: at[0]?.file ?? FEATURES })),
+      ...notTried.map(() => ({ of: "guarantee-not-tried", in: PLACES.tests })),
     ],
     false,
   );

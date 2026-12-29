@@ -7,26 +7,21 @@ export {
   type EveryRow,
   type GoneRow,
   goneRowSchema,
-  type KeepingIn,
   type KeepsItsList,
   type KindsAsWritten,
   lineAtSchema,
-  type LineUnreadable,
   type ListFound,
   listFoundSchema,
   type Migration,
-  migrationHashSchema,
   type MigrationName,
   migrationNameSchema,
   migrationSchema,
   type Rewriting,
   type RowAsWritten,
   type StoreKeeping,
-  type StoreNeverStill,
   type StoreSaid,
   storeSaidSchema,
   syncsAtSchema,
-  type RelaySyncSlow,
   type WriteHoldingStore,
 } from "./storeKeeping.contract.ts";
 export {
@@ -39,17 +34,10 @@ export {
 export { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "./storeProblem.ts";
 export { nameOfError, problemIn, sqliteNumberIn } from "./problemIn.ts";
 export { listHeldTo, StoreListDiffersError } from "./listHeldTo.ts";
-export {
-  type ListDiffers,
-  listDiffersSchema,
-  type ListHeldStore,
-  type ListHeldTo,
-  type StoreListDiffers,
-} from "./storeList.contract.ts";
+export { type ListDiffers, listDiffersSchema, type ListHeldStore } from "./storeList.contract.ts";
 export { LineUnreadableError } from "#src/errors/lineUnreadable.ts";
 export { StoreUndoFailedError } from "#src/errors/storeUndoFailed.ts";
 export {
-  type FileIs,
   fileIsSchema,
   type KeepsPages,
   pageFoundSchema,
@@ -60,7 +48,6 @@ export {
   type PagesStaged,
   pathFromRootSchema,
   type StillCurrent,
-  type StoreUndoFailed,
   type UndoableWrite,
   type WriteUndoingStore,
 } from "./someStores.contract.ts";

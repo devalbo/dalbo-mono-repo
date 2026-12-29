@@ -81,8 +81,8 @@ describe("a file that's somebody else's, or none, opened", () => {
     writeFileSync(text, "x".repeat(200));
 
     // Act, Assert
-    expect(() => opened(folder)).toThrow(/^the store can't be read: /u);
-    expect(() => opened(text)).toThrow("the store can't be read: file is not a database");
+    expect(() => opened(folder)).toThrow(/^sqlite can't be read: /u);
+    expect(() => opened(text)).toThrow("sqlite can't be read: file is not a database");
   });
 });
 

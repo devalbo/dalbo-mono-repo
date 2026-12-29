@@ -58,22 +58,26 @@ const written = async (folder: StoreFolder) => {
 };
 
 describe("a store of Evolu's copied", () => {
-  it("opens with every author's rows, from the copy alone", async () => {
-    // Arrange
-    const [folder, to] = [storeFolder(), storeFolder()];
-    await written(folder);
+  it(
+    "opens with every author's rows, from the copy alone",
+    { tags: ["test-id:U-EVOLU-COPIED-01", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const [folder, to] = [storeFolder(), storeFolder()];
+      await written(folder);
 
-    // Act
-    await keptIn(folder).copiedTo(to);
+      // Act
+      await keptIn(folder).copiedTo(to);
 
-    // Assert
-    await using every = await keptIn(to).everyRow();
-    const rows = await every.list("sliceAdded");
-    const authors = new Set(rows.map(({ author }) => author));
-    expect(authors).toStrictEqual(new Set([AGENT_A, AGENT_B]));
-  });
+      // Assert
+      await using every = await keptIn(to).everyRow();
+      const rows = await every.list("sliceAdded");
+      const authors = new Set(rows.map(({ author }) => author));
+      expect(authors).toStrictEqual(new Set([AGENT_A, AGENT_B]));
+    },
+  );
 
-  it("is nothing where there's no store", async () => {
+  it("is nothing where there's no store", { tags: ["test-id:U-EVOLU-COPIED-02"] }, async () => {
     // Arrange
     const [folder, to] = [storeFolder(), storeFolder()];
 
@@ -86,113 +90,139 @@ describe("a store of Evolu's copied", () => {
 });
 
 describe("a store of Evolu's copied, its files", () => {
-  it("is as readable as it was, each file and the folder", async () => {
-    // Arrange
-    const { folder, into } = oneDatabase();
-    chmodSync(folder, 0o700);
-    chmodSync(join(folder, DATABASE_A), 0o600);
-    const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
+  it(
+    "is as readable as it was, each file and the folder",
+    { tags: ["test-id:U-EVOLU-COPIED-03", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const { folder, into } = oneDatabase();
+      chmodSync(folder, 0o700);
+      chmodSync(join(folder, DATABASE_A), 0o600);
+      const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
 
-    // Act
-    await evoluCopied(folder, into, by);
+      // Act
+      await evoluCopied(folder, into, by);
 
-    // Assert
-    expect(modeOf(filePathSchema.parse(into))).toBe(0o700);
-    expect(modeOf(inFolder(into, DATABASE_A))).toBe(0o600);
-  });
+      // Assert
+      expect(modeOf(filePathSchema.parse(into))).toBe(0o700);
+      expect(modeOf(inFolder(into, DATABASE_A))).toBe(0o600);
+    },
+  );
 
-  it("has what SQLite keeps beside a database with it, and not what's being made", async () => {
-    // Arrange
-    const { folder, into } = oneDatabase();
-    const beside = ["-journal", "-wal", "-shm"].map((end) => `${DATABASE_A}${end}`);
-    for (const name of beside) writeFileSync(join(folder, name), name);
-    mkdirSync(join(folder, "making-agent-b-42-a1"));
-    const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
+  it(
+    "has what SQLite keeps beside a database with it, and not what's being made",
+    { tags: ["test-id:U-EVOLU-COPIED-04", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const { folder, into } = oneDatabase();
+      const beside = ["-journal", "-wal", "-shm"].map((end) => `${DATABASE_A}${end}`);
+      for (const name of beside) writeFileSync(join(folder, name), name);
+      mkdirSync(join(folder, "making-agent-b-42-a1"));
+      const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
 
-    // Act
-    await evoluCopied(folder, into, by);
+      // Act
+      await evoluCopied(folder, into, by);
 
-    // Assert
-    const names = readdirSync(into).toSorted();
-    expect(names).toStrictEqual(["authors", DATABASE_A, ...beside].toSorted());
-  });
+      // Assert
+      const names = readdirSync(into).toSorted();
+      expect(names).toStrictEqual(["authors", DATABASE_A, ...beside].toSorted());
+    },
+  );
 });
 
 describe("a store of Evolu's with a database that can't be read", () => {
-  it("is refused as the computer says it, and never copied without it", async () => {
-    // Arrange
-    const { folder, into } = oneDatabase();
-    chmodSync(join(folder, DATABASE_A), 0o000);
-    const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
+  it(
+    "is refused as the computer says it, and never copied without it",
+    { tags: ["test-id:U-EVOLU-COPIED-05"] },
+    async () => {
+      // Arrange
+      const { folder, into } = oneDatabase();
+      chmodSync(join(folder, DATABASE_A), 0o000);
+      const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
 
-    // Act
-    const copying = evoluCopied(folder, into, by);
+      // Act
+      const copying = evoluCopied(folder, into, by);
 
-    // Assert
-    await expect(copying).rejects.toMatchObject({ code: "EACCES" });
-  });
+      // Assert
+      await expect(copying).rejects.toMatchObject({ code: "EACCES" });
+    },
+  );
 });
 
 describe("a store of Evolu's copied as others write", () => {
-  it("is refused where a database never holds still, naming whose, their database not copied", async () => {
-    // Arrange
-    const { folder, into } = oneDatabase();
-    beingWritten(inFolder(folder, DATABASE_A));
-    const by = { clock: steppedClock(), running, lockWait: waitOf(50) };
+  it(
+    "is refused where a database never holds still, naming whose, their database not copied",
+    { tags: ["test-id:U-EVOLU-COPIED-06", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const { folder, into } = oneDatabase();
+      beingWritten(inFolder(folder, DATABASE_A));
+      const by = { clock: steppedClock(), running, lockWait: waitOf(50) };
 
-    // Act
-    const copying = evoluCopied(folder, into, by);
+      // Act
+      const copying = evoluCopied(folder, into, by);
 
-    // Assert
-    await expect(copying).rejects.toMatchObject({
-      name: "StoreNeverStillError",
-      store: "evolu",
-      of: AGENT_A,
-      waitMs: 50,
-    });
-    expect(readdirSync(into)).toStrictEqual([]);
-  });
+      // Assert
+      await expect(copying).rejects.toMatchObject({
+        name: "StoreNeverStillError",
+        store: "evolu",
+        of: AGENT_A,
+        waitMs: 50,
+      });
+      expect(readdirSync(into)).toStrictEqual([]);
+    },
+  );
+});
 
-  it("has every database of one moment, and the secret of each, where another's is made meanwhile", async () => {
-    // Arrange
-    const { folder, into } = oneDatabase();
-    const letBe = beingWritten(inFolder(folder, DATABASE_A));
-    const clock = steppedClock(0, () => {
-      letBe();
-      writeFileSync(join(folder, "authors", "agent-b.secret"), "s");
-      writeFileSync(join(folder, DATABASE_B), "another's");
-    });
+describe("a store of Evolu's copied as another author's is made", () => {
+  it(
+    "has every database of one moment, and the secret of each, where another's is made meanwhile",
+    { tags: ["test-id:U-EVOLU-COPIED-07", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const { folder, into } = oneDatabase();
+      const letBe = beingWritten(inFolder(folder, DATABASE_A));
+      const clock = steppedClock(0, () => {
+        letBe();
+        writeFileSync(join(folder, "authors", "agent-b.secret"), "s");
+        writeFileSync(join(folder, DATABASE_B), "another's");
+      });
 
-    // Act
-    await evoluCopied(folder, into, { clock, running, lockWait: TEN_SECONDS });
+      // Act
+      await evoluCopied(folder, into, { clock, running, lockWait: TEN_SECONDS });
 
-    // Assert
-    const authors = await evoluAuthorsIn(into);
-    expect(authors).toStrictEqual([AGENT_A]);
-    expect(readdirSync(join(into, "authors")).toSorted()).toStrictEqual([
-      "agent-a.secret",
-      "agent-b.secret",
-    ]);
-    expect(statSync(join(into, DATABASE_A)).size).toBe(statSync(join(folder, DATABASE_A)).size);
-  });
+      // Assert
+      const authors = await evoluAuthorsIn(into);
+      expect(authors).toStrictEqual([AGENT_A]);
+      expect(readdirSync(join(into, "authors")).toSorted()).toStrictEqual([
+        "agent-a.secret",
+        "agent-b.secret",
+      ]);
+      expect(statSync(join(into, DATABASE_A)).size).toBe(statSync(join(folder, DATABASE_A)).size);
+    },
+  );
 });
 
 describe("a store of Evolu's with more than one database", () => {
-  it("waits once for all of them: what one author's took is gone from the next one's", async () => {
-    // Arrange: the first held still after 30 of the 50 ms, the second never
-    const { folder, into } = oneDatabase();
-    writeFileSync(join(folder, DATABASE_B), "another's");
-    const letBe = beingWritten(inFolder(folder, DATABASE_A));
-    const clock = steppedOnce(30, () => {
-      letBe();
-      beingWritten(inFolder(folder, DATABASE_B));
-    });
+  it(
+    "waits once for all of them: what one author's took is gone from the next one's",
+    { tags: ["test-id:U-EVOLU-COPIED-08"] },
+    async () => {
+      // Arrange: the first held still after 30 of the 50 ms, the second never
+      const { folder, into } = oneDatabase();
+      writeFileSync(join(folder, DATABASE_B), "another's");
+      const letBe = beingWritten(inFolder(folder, DATABASE_A));
+      const clock = steppedOnce(30, () => {
+        letBe();
+        beingWritten(inFolder(folder, DATABASE_B));
+      });
 
-    // Act
-    const copying = evoluCopied(folder, into, { clock, running, lockWait: waitOf(50) });
+      // Act
+      const copying = evoluCopied(folder, into, { clock, running, lockWait: waitOf(50) });
 
-    // Assert
-    await expect(copying).rejects.toMatchObject({ of: AGENT_B });
-    expect(clock.now()).toBe(50);
-  });
+      // Assert
+      await expect(copying).rejects.toMatchObject({ of: AGENT_B });
+      expect(clock.now()).toBe(50);
+    },
+  );
 });

@@ -28,6 +28,13 @@ export interface ShellSaid {
   readonly runFor: EnvValue | null;
 }
 
+/** An id for a run: never one that starts with `-`, since `dalbo runs <run>` would read it as an option (1 in 64 did, slice-041). */
+const newRun: ChecksOutside["newRun"] = () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(ID_BYTES));
+  const id = runIdSchema.parse(Buffer.from(bytes).toString("base64url"));
+  return id.startsWith("-") ? newRun() : id;
+};
+
 export const checksOutside = (
   stoppable: Stoppable,
   { typedIn, runFor }: ShellSaid,
@@ -36,10 +43,7 @@ export const checksOutside = (
   adds: nodeAddsToLog,
   clears: nodeClearsReports,
   waits: () => setTimeout(LOOK_MS),
-  newRun: () => {
-    const bytes = crypto.getRandomValues(new Uint8Array(ID_BYTES));
-    return runIdSchema.parse(Buffer.from(bytes).toString("base64url"));
-  },
+  newRun,
   computer: () =>
     computerSchema.parse({ loadAtStart: loadavg()[0], coreCount: availableParallelism() }),
   bootedAt: () => timestampSchema.parse(new Date(Date.now() - uptime() * 1000).toISOString()),

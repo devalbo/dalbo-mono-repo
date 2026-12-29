@@ -5,7 +5,7 @@ import {
   type TaggedInTypeScript,
   type TestFileText,
   writtenTagSchema,
-} from "./tags.contract.ts";
+} from "#src/tags/tags.contract.ts";
 
 /** Every test and `describe` in a TypeScript file, each with the tags its options write out (slice-031f, TAG-03). */
 
@@ -90,6 +90,7 @@ export const taggedInTypeScript: TaggedInTypeScript = (file, text) => {
       file,
       line: lineOf(start),
       on,
+      title: null,
       tags: tagWords(tags).map((word) => ({ tag: word.tag, line: lineOf(word.start) })),
       under: under.map((outer) => lineOf(outer.start)),
     })),

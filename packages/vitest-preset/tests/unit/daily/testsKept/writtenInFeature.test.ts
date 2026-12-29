@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { writtenInFeature } from "#src/daily/testsKept/writtenInFeature.ts";
-import type { GherkinFeature, GherkinScenario } from "#src/tags/tags.contract.ts";
+import type { GherkinFeature, GherkinScenario } from "#src/tags/read/gherkin.contract.ts";
 import { FEATURE, fileAt, parseTo, textOf } from "#tests/helpers/tagged.ts";
 
 /**

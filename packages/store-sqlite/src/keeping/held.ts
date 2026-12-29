@@ -22,7 +22,7 @@ export const ownListOf = <S extends FactSchemas<S>>({
 
 const refused = (differs: ListDiffers): never => {
   // fails loudly: the store isn't this dalbo's to use, and the command is refused with why
-  throw new StoreListDiffersError(differs);
+  throw new StoreListDiffersError("sqlite", differs);
 };
 
 export const holdingTo =

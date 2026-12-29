@@ -1,7 +1,7 @@
 import { type DeepReadonly, defaultBranded, type Inferred } from "dalbo-brands";
 import { type ESTree, parseSync, Visitor } from "vite";
 import { z } from "zod";
-import type { TestFileText } from "./tags.contract.ts";
+import type { TestFileText } from "#src/tags/tags.contract.ts";
 
 /** The calls that declare a test or a `describe` in a file's text, found in what it parses to, none of it run. */
 

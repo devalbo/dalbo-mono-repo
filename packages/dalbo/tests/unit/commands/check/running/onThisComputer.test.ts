@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, symlinkSync, utimesSync, writeFileSync } from "
 import { join } from "node:path";
 import { filePathSchema, runIdSchema, timestampSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { nodeClearsReports } from "#src/adapters/node/kept/checkReports.ts";
 import { checksOutside } from "#src/adapters/node/kept/checksOutside.ts";
 import { envValueSchema } from "#src/adapters/ports.ts";
@@ -52,6 +52,33 @@ describe("the reports of runs", () => {
 
     // Act, Assert
     await expect(nodeClearsReports(none, BEFORE)).resolves.toBeUndefined();
+  });
+});
+
+/** Bytes whose first is this: from 0xf8 to 0xfb, an id made of them starts with `-`. */
+const startingWith =
+  (first: Uint8Array[number]): Crypto["getRandomValues"] =>
+  (bytes) => {
+    new Uint8Array(bytes.buffer).fill(first, 0, 1);
+    return bytes;
+  };
+
+describe("a run's id", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("never starts with a dash, which a command line reads as an option", () => {
+    // Arrange
+    const drawn = vi.spyOn(crypto, "getRandomValues");
+    drawn.mockImplementationOnce(startingWith(0xf8)).mockImplementationOnce(startingWith(0xfb));
+
+    // Act
+    const run = outside.newRun();
+
+    // Assert
+    expect(run.startsWith("-")).toBe(false);
+    expect(drawn).toHaveBeenCalledTimes(3);
   });
 });
 

@@ -21,7 +21,7 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
  */
 
 /** What the rules with finds for later let by there (slice-023k). */
-const STEPS = ["Given", "When", "Then", "Before", "After"];
+const TOP_CALLS = ["Given", "When", "Then", "Before", "After", "setWorldConstructor"];
 
 /** bfg has it on, and the dailies don't, each with why. */
 const LEFT_OUT = new Map([
@@ -192,7 +192,7 @@ describe("rules at none, as the check has them", () => {
     expect(blocks.map(({ files, rules }) => [files.length, rules])).toStrictEqual([
       [1, { "import/no-cycle": ["error"] }],
       [1, { "eslint/max-params": ["error", { max: 3 }] }],
-      [4, { "vitest/require-hook": ["error", { allowedFunctionCalls: STEPS }] }],
+      [4, { "vitest/require-hook": ["error", { allowedFunctionCalls: TOP_CALLS }] }],
     ]);
     for (const { plugins: on, excludeFiles } of blocks) {
       expect(on).toStrictEqual([...BFG_PLUGINS]);
