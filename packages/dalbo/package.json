@@ -25,6 +25,7 @@
     "@optique/core": "1.4.0",
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
+    "dalbo-shared-dalbo-folder": "workspace:*",
     "dalbo-store-evolu": "workspace:*",
     "dalbo-store-interface": "workspace:*",
     "dalbo-store-json": "workspace:*",

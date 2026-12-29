@@ -1,3 +1,4 @@
+import type { ContextChecksNow } from "#src/pages/views/checks/checks.contract.ts";
 import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
 import type { TerminalWidth } from "#src/pages/views/view.contract.ts";
 import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
@@ -245,6 +246,7 @@ export interface Context
     ContextLockTimes,
     ContextAsCommand,
     ContextChecks,
+    ContextChecksNow,
     ContextCheckpoints,
     ContextMerges,
     ContextTrouble {

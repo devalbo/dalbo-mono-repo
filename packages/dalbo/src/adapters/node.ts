@@ -3,6 +3,7 @@ import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
 import { lockWaitOf, syncWaitOf, testNowOf, troubleLimitOf } from "#src/adapters/node/testOnly.ts";
 import { checksOutside } from "#src/adapters/node/kept/checksOutside.ts";
+import { checksLook } from "#src/adapters/node/kept/checksLook.ts";
 import { checkoutCommit } from "#src/adapters/node/checkout.ts";
 import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
@@ -166,6 +167,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     lockTimes: { take },
     asCommand,
     ...ranBy(processes, vars),
+    checksNow: checksLook(processes, env),
     files: nodeFiles,
     code: codeBy({ processes, env, paint }),
     facts: parityOver(timing.facts(facts)),
