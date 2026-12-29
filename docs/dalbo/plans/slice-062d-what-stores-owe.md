@@ -152,7 +152,7 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 
 - **Adds:** the list, with `packages/store-interface`'s `./shared-test`; the feature and its steps; two tags and four faults of `test-tags`, and what it says of a guarantee that nothing tries; the test of 7. **A dependency, for devalbo to approve: `quickpickle` 1.12.0 in `packages/store-tests`,** a dev one, as `dalbo` and `lint` have it, approved by cl-rp1 as a reviewer; and `dalbo-store-interface` there, our own. **Reworks:** the TypeScript cases' tags; `taggedSchema`, `GherkinNode` and what reads a feature, for its title. **Takes out:** the exports of step 6.
 - **Crosses:** slice-057k and slice-057l, which clean test helpers: whichever is second merges. slice-047d, in the tags' files.
-- **What it costs a check** is said at the hand-off: about 140 rows, some 50 with a second process, in four files. Over a minute with 9 workers is too slow, and is looked at before its landing.
+- **What it costs a check** is said at the hand-off: about 140 rows, some 50 with a second process, in four files. _Amended: no time is expected of it (devalbo, 2026-12-29T17:38:22.569Z: "we SHOULD NOT be setting timing expectations for how long test suites run from the outset!!!!"). What it takes is seen, and kept._
 - **Gives slice-062f:** the ninth row of `waits-then-says`, and `together-or-told`, which it makes stronger.
 - **The guide's pages, and their words:** `docs/guide/test-design.md`: "A scenario is for a command's behaviour, not for finding a store that differs" goes, and in its place: "What every store owes is in the four features of `packages/store-tests`, a scenario for each guarantee, run on each store through the interface. A command that leans on something it hasn't adds it there first. A fault in a command that turns out to be a store's gives it a new one." Its tags' table: `guarantee` and `also-in`. `docs/guide/concepts.md`: "**Guarantee:** a behaviour that something promises to whoever uses it, so that they needn't check it themselves." `docs/guide/gherkin.md`: a guarantee's scenario has the store and its words as its title; **and it's the one kind whose steps nobody can run by hand,** as they ask a store through its interface and no command does just that. Its rows have their `id` column and its scenarios their `@test-id:`, as any. `packages/store-interface`'s README: "What a store has to do is in the features of `packages/store-tests`, `every-store.feature` first."
 
@@ -182,7 +182,7 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 
 `packages/store-tests`' `integration`, before and after, three runs each, with 9 workers.
 
-**Two runs each, turn about, 2026-12-29,** on a computer with other suites going (a load of 21 to 37): before, 51 and 55 s; after, 73 and 77. By itself beside the static checks alone it took 59. The third of each was stopped, to leave the workers to slice-031i. So it's some 20 s more, for 142 rows. **That's over the minute the plan gave it:** the longest files are now three of about 55 s, `whole.test.ts`, which was here before, among them, so splitting one more wouldn't help by itself.
+**Two runs each, turn about, 2026-12-29,** on a computer with other suites going (a load of 21 to 37): before, 51 and 55 s; after, 73 and 77. By itself beside the static checks alone it took 59. The third of each was stopped, to leave the workers to slice-031i. So it's some 20 s more, for 142 rows: what was seen, and held to nothing.
 
 ## Verification record
 
@@ -223,7 +223,7 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 
 - **A store that didn't keep a guarantee, mended here** (Design 2, last line): SQLite's file made by two at once failed for one of them, 72 of 200 times. WAL is asked for again once the other lets go, and the migrations are run once more. After it, none of 600.
 - **Two that didn't say which store,** mended here, asked of cl-albo1: `StoreListDiffersError` has its `store`, and a write that the computer refuses the JSON store is `JsonRefusedError`.
-- **Five feature files, not four:** `stores-together` took 73 s in one worker, so what sets owe on the disk is in `stores-together-on-disk`. The whole suite went from 74 s to 59.
+- **Five feature files, not four:** what sets owe on the disk is in `stores-together-on-disk`, as single stores' two files are cut. I split it to meet the time limit that the plan had, which is gone; the split stays, since a file is one worker's and the two are easier to find things in.
 - **STORE-03 and STORE-35 say more than cl-rv1 wrote:** the slice "one" is there first, and the other dalbo then writes a log that this one has read and one that it hasn't. As they were, a store that gave a log as it first read it passed.
 - **In STORE-12 and 33 a write's slices and states are of two slices,** so the JSON store has two logs to be caught between. No word of theirs changed.
 - **STORE-19 and 20 write what the store gave,** and not what the test knows it had; and SQLite's kill in 20 is once the new row itself is on the disk.
