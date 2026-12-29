@@ -195,6 +195,7 @@ export interface ReadsVersions {
  */
 export const programWordSchema = defaultBranded("ProgramWord", z.string()).schema();
 export const programSaidSchema = defaultBranded("ProgramSaid", z.string()).schema();
+/** **Whoever gives it has the program speak English,** as `LC_ALL=C` does: that a folder is in no checkout, git says by its words alone. */
 export type StartsProgram = (
   words: readonly Inferred<typeof programWordSchema>[],
   cwd: FilePath,

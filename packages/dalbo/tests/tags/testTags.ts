@@ -18,11 +18,11 @@ import {
   testFileTextSchema,
   testTagsCounts,
 } from "dalbo-vitest-preset";
-import { STORE_GUARANTEES } from "dalbo-store-interface/shared-test";
 import { shownWords, withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
 import { parseGherkin } from "quickpickle";
 import { CATALOG } from "#src/catalog/catalog.ts";
+import { GUARANTEES } from "./guarantees.ts";
 import { listed } from "./listed.ts";
 
 /**
@@ -56,8 +56,6 @@ const COMMANDS = new Set([
 
 const testFiles = await listed(ROOT);
 const files = new Map(testFiles.map((file) => [file, read(file)]));
-/** Each owner's guarantees: the stores' alone, so far (slice-062d). */
-const GUARANTEES = [STORE_GUARANTEES];
 const faults = [...tagFaults(files, COMMANDS, RETIRED), ...guaranteeFaults(files, GUARANTEES)];
 const { lines, exit, read: given } = tagsReport(files, faults);
 // Each command has one scenario `pnpm quick` runs (slice-031g): said here, as one with none has no file or line for a fault.

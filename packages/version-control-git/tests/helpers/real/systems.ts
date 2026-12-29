@@ -1,6 +1,6 @@
+import { shownWords } from "dalbo-brands";
 import type { StartsProgram } from "dalbo-version-control";
 import { broughtBySchema, NothingBuiltError } from "dalbo-vitest-preset";
-import { shownWords } from "dalbo-brands";
 import { type Asks, gitAsks } from "./asks.ts";
 import { meant, type StepWord } from "./words.ts";
 

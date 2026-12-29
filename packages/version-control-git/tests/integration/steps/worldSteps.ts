@@ -14,7 +14,7 @@ import type { StepWord, Table } from "#tests/helpers/real/words.ts";
 setWorldConstructor(VersionsWorld);
 
 Given(/^a folder "plain" that's in no repo$/u, (told: Told) => {
-  remembers(told, plainFolder(told.scene.place, "plain"), "plain");
+  remembers(told, "plain", plainFolder(told.scene.place, "plain"));
 });
 
 const again = kept<Answers>("the same answers again");

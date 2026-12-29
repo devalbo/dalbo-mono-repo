@@ -52,7 +52,14 @@
     "version-control-git",
     "vitest-preset"
   ],
-  "integration": ["codemods", "dalbo", "lint", "shared-dalbo-folder", "store-tests"],
+  "integration": [
+    "codemods",
+    "dalbo",
+    "lint",
+    "shared-dalbo-folder",
+    "store-tests",
+    "version-control-git"
+  ],
   "property": ["dalbo"],
   "scenarios": ["dalbo"],
   "scenarios-whole": ["dalbo"],

@@ -16,11 +16,13 @@ const IN_NO_CHECKOUT =
 
 const isInNoCheckout = ({ code, stderr }: Ended): boolean =>
   code !== 0 && IN_NO_CHECKOUT.test(stderr);
+const topSaid = (args: Parameters<typeof outputOf>[0], ended: Ended): FilePath | null =>
+  isInNoCheckout(ended) ? null : filePathSchema.parse(outputOf(args, ended));
 const topOf =
   ({ run }: Runner): WorkingFolder["top"] =>
   async (cwd) => {
     const { args, result } = await run(cwd, null, ["rev-parse", "--show-toplevel"]);
-    return isInNoCheckout(result) ? null : filePathSchema.parse(outputOf(args, result));
+    return topSaid(args, result);
   };
 
 const branchOf = (name: Printed): OnBranch | null => {

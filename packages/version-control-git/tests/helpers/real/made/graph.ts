@@ -1,5 +1,6 @@
 import type { Commit } from "dalbo-facts";
 import { commits, headOf, type Repo, writes } from "#tests/helpers/real/repo.ts";
+import type { Named } from "#tests/helpers/real/scene.ts";
 import { cellOf, type StepWord, type Table } from "#tests/helpers/real/words.ts";
 
 /** A table of commits made, the oldest first (slice-066). */
@@ -16,39 +17,35 @@ export interface Planned {
   readonly file: StepWord;
 }
 
-const FROM =
-  /^(?:nothing(?:: a beginning of its own)?|(?<from>\w+)(?:, with (?<merged>\w+) merged)?)$/u;
+const MADE_FROM = /^(?:nothing(?:: a beginning of its own)?|\w+(?:, with \w+ merged)?)$/u;
+/** What a commit is made from, and what's merged in it: none, for a beginning. */
+const fromSaid = (said: StepWord): readonly StepWord[] => {
+  if (!MADE_FROM.test(said)) throw new Error(`no step knows what this is: ${said}`);
+  return said.startsWith("nothing") ? [] : said.replace(/ merged$/u, "").split(", with ");
+};
 /** A row by "what it's made from", each commit with a file of its own, or all with the one. */
 export const plannedBy =
   (fileOf: (name: StepWord) => StepWord) =>
   (row: ReturnType<Table["hashes"]>[number]): Planned => {
-    const made = FROM.exec(cellOf(row, "what it's made from"));
-    if (made === null)
-      throw new Error(`no step knows what this is: ${cellOf(row, "what it's made from")}`);
+    const [from, merged] = fromSaid(cellOf(row, "what it's made from"));
     const name = cellOf(row, "commit");
     return {
       name,
       on: cellOf(row, "on"),
-      from: made.groups?.["from"] ?? null,
-      merged: made.groups?.["merged"] ?? null,
+      from: from ?? null,
+      merged: merged ?? null,
       says: row["what it says"] ?? `the commit ${name}`,
       file: fileOf(name),
     };
   };
 
-type Made = ReadonlyMap<StepWord, Commit>;
-const made = (commitsMade: Made, name: StepWord): Commit => {
-  const commit = commitsMade.get(name);
-  if (commit === undefined) throw new Error(`${name} isn't made yet`);
-  return commit;
-};
-
+type Made = Pick<Named<Commit>, "get">;
 /** The folder put on the branch, made where it isn't there yet. */
 const goesTo = async ({ git, tries }: Repo, { on, from }: Planned, so: Made): Promise<void> => {
   const { stdout } = await tries(["branch", "--list", on]);
   const now = await git("branch", "--show-current");
   if (stdout !== "") await git("switch", "--quiet", on);
-  else if (from !== null) await git("switch", "--quiet", "--create", on, made(so, from));
+  else if (from !== null) await git("switch", "--quiet", "--create", on, so.get(from));
   else if (now !== on) await git("switch", "--quiet", "--orphan", on);
 };
 
@@ -57,10 +54,10 @@ const makesOne = async (repo: Repo, planned: Planned, so: Made): Promise<Commit>
   const { from, merged, says, name, file } = planned;
   if (from !== null) {
     const at = await headOf(repo);
-    if (at !== made(so, from)) throw new Error(`${name} would be made from ${at}, not ${from}`);
+    if (at !== so.get(from)) throw new Error(`${name} would be made from ${at}, not ${from}`);
   }
   if (merged !== null) {
-    await repo.git("merge", "--quiet", "--no-ff", "-m", says, made(so, merged));
+    await repo.git("merge", "--quiet", "--no-ff", "-m", says, so.get(merged));
     return headOf(repo);
   }
   writes(repo, file, `as ${name} has it\n`);
@@ -71,10 +68,10 @@ const makesOne = async (repo: Repo, planned: Planned, so: Made): Promise<Commit>
 export const makesAll = async (
   repo: Repo,
   rows: readonly Planned[],
-  commitsMade: Map<StepWord, Commit>,
+  commitsMade: Named<Commit>,
 ): Promise<void> => {
   for (const planned of rows) {
     const commit = await makesOne(repo, planned, commitsMade);
-    commitsMade.set(planned.name, commit);
+    commitsMade.put(planned.name, commit);
   }
 };

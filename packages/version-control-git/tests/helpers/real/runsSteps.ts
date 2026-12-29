@@ -1,4 +1,4 @@
-import { type FileText, commitSchema, type Commit } from "dalbo-facts";
+import { type Commit, commitSchema, type FileText } from "dalbo-facts";
 import {
   type DoSteps,
   programWordSchema,

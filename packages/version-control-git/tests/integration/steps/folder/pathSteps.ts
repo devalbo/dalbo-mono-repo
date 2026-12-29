@@ -1,5 +1,5 @@
-import { Given, Then, When } from "quickpickle";
 import { EVERYWHERE } from "dalbo-version-control";
+import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import type { Asks } from "#tests/helpers/real/asks.ts";
 import { commits, headOf, writes } from "#tests/helpers/real/repo.ts";
@@ -24,7 +24,8 @@ const names = kept<Said>("the files' names");
 Given(
   /^a (?<system>\w+) repo that has committed these files, and each has since been changed in the folder:$/u,
   async (told: Told, system: StepWord, table: Table) => {
-    const [repo, files] = [await begins(told, system), columnOf(table, "file")];
+    const files = columnOf(table, "file");
+    const repo = await begins(told, system);
     names.set(told, files);
     for (const file of files) writes(repo, file, textOf(file));
     await commits(repo, "the beginning");
@@ -36,7 +37,11 @@ type Asked = (asks: Asks, told: Told) => Promise<Said>;
 const changed =
   (within: Said, but: Said): Asked =>
   async ({ folder }, told) => {
-    const asked = { ...EVERYWHERE, within: within.map(pathOf), but: but.map(pathOf) };
+    const asked = {
+      ...EVERYWHERE,
+      within: within.map((path) => pathOf(path)),
+      but: but.map((path) => pathOf(path)),
+    };
     const found = await folder.changed(repoOf(told).folder, asked);
     return found.toSorted();
   };
@@ -72,7 +77,7 @@ const QUESTIONS: ReadonlyMap<StepWord, Asked> = new Map<StepWord, Asked>([
 const answers = kept<readonly Said[]>("answers in order");
 When("I ask:", async (told: Told, table: Table) => {
   const asked = columnOf(table, "question").map((question) => meant(QUESTIONS, question));
-  answers.set(told, await Promise.all(asked.map((asks) => asks(asksOf(told), told))));
+  await answers.from(told, Promise.all(asked.map((asks) => asks(asksOf(told), told))));
 });
 
 const ANSWERS: ReadonlyMap<StepWord, (all: Said) => Said> = new Map<StepWord, (all: Said) => Said>([

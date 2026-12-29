@@ -1,14 +1,10 @@
-import {
-  checkpointPathSchema,
-  checkpointSubjectSchema,
-  type Checkpoints,
-  type Committing,
-} from "dalbo-version-control";
+import type { Committing } from "dalbo-version-control";
 import { Given, Then, When } from "quickpickle";
+import { checkpointed, pathsOf } from "#tests/helpers/real/made/checkpointed.ts";
 import { expect } from "vitest";
 import { filesOf, type Was } from "#tests/helpers/real/made/was.ts";
 import { commits, headOf, writes } from "#tests/helpers/real/repo.ts";
-import { asksOf, begins, commitOf, kept, repoOf, type Told } from "#tests/helpers/real/scene.ts";
+import { asksOf, beginsOn, commitOf, kept, repoOf, type Told } from "#tests/helpers/real/scene.ts";
 import { quoted, type StepWord } from "#tests/helpers/real/words.ts";
 
 /** Some of what's changed committed, and nothing else (slice-066). */
@@ -16,31 +12,12 @@ import { quoted, type StepWord } from "#tests/helpers/real/words.ts";
 Given(
   /^a (?<system>\w+) repo on "(?<branch>[^"]+)" that has committed (?<names>".+")$/u,
   async (told: Told, system: StepWord, branch: StepWord, names: StepWord) => {
-    const repo = await begins(told, system, branch);
+    const repo = await beginsOn(told, system, branch);
     for (const file of quoted(names)) writes(repo, file, `${file} as it was\n`);
     await commits(repo, "the beginning");
   },
 );
 
-const pathsOf = (...paths: readonly StepWord[]) =>
-  paths.map((path) => checkpointPathSchema.parse(path));
-const maySay =
-  (ending: StepWord): Parameters<Checkpoints["stage"]>[2] =>
-  (file) =>
-    !file.endsWith(ending);
-/** Put forward, what `between` does done, and committed. */
-const makes = async (
-  told: Told,
-  paths: ReturnType<typeof pathsOf>,
-  leavesOut: StepWord,
-  between: () => Promise<unknown>,
-): Promise<Committing> => {
-  const [{ checkpoints }, { folder }] = [asksOf(told), repoOf(told)];
-  const staged = await checkpoints.stage(folder, paths, maySay(leavesOut));
-  if (staged.is !== "staged") throw new Error(`nothing was put forward: ${staged.is}`);
-  await between();
-  return checkpoints.commit(folder, checkpointSubjectSchema.parse("records: some"), staged.tree);
-};
 const firstMade = kept<Committing>("a first checkpoint");
 const secondMade = kept<Committing>("a second checkpoint");
 const files = kept<Was["files"]>("the files as they were");
@@ -51,16 +28,25 @@ When(
     files.set(told, filesOf(repo));
     const paths = pathsOf(file, folder);
     await expect(checkpoints.changed(repo.folder, paths)).resolves.toStrictEqual(paths);
-    const made = await makes(told, paths, ending, () => Promise.resolve());
+    const made = await checkpointed(checkpoints, repo.folder, {
+      paths,
+      leavesOut: ending,
+      between: null,
+    });
     firstMade.set(told, made);
-    told.scene.commits.set("the first", await headOf(repo));
+    const head = await headOf(repo);
+    told.scene.commits.put("the first", head);
   },
 );
 When(
   /^I put "(?<mine>[^"]+)" forward for a second, and somebody else puts "(?<theirs>[^"]+)" forward before I commit it$/u,
   async (told: Told, mine: StepWord, theirs: StepWord) => {
-    const addsTheirs = () => repoOf(told).git("add", "--", theirs);
-    secondMade.set(told, await makes(told, pathsOf(mine), ".partial", addsTheirs));
+    const addsTheirs = async (): Promise<void> => {
+      await repoOf(told).git("add", "--", theirs);
+    };
+    const [{ checkpoints }, { folder }] = [asksOf(told), repoOf(told)];
+    const asked = { paths: pathsOf(mine), leavesOut: null, between: addsTheirs };
+    await secondMade.from(told, checkpointed(checkpoints, folder, asked));
   },
 );
 Then(

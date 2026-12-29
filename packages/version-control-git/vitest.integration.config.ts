@@ -16,7 +16,7 @@ const parse: ParseGherkin = (text) => parseGherkin(text, false);
 export default mergeConfig(packageIntegrationConfig(import.meta.dirname), {
   plugins: [quickpickle({ stepTimeout: PROGRAM_LIMIT_MS }), featureTags(parse)],
   test: {
-    include: ["tests/features/**/*.feature"],
+    include: ["tests/features/**/*.feature", "tests/integration/**/*.test.ts"],
     setupFiles: globSync("tests/integration/steps/**/*.ts", {
       cwd: import.meta.dirname,
     }).toSorted(),

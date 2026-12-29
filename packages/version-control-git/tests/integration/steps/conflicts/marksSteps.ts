@@ -3,16 +3,16 @@ import { expect } from "vitest";
 import { BOTH, mergeStopped } from "#tests/helpers/real/made/stopped.ts";
 import { newPlace } from "#tests/helpers/real/place.ts";
 import { newRepo, personSets, type Repo, textIn } from "#tests/helpers/real/repo.ts";
-import { asksIn, isOf, kept, remembers, repoOf, type Told } from "#tests/helpers/real/scene.ts";
+import { asksIn, isOf, kept, remembers, repoCalled, type Told } from "#tests/helpers/real/scene.ts";
 import { cellOf, meant, quoted, type StepWord, type Table } from "#tests/helpers/real/words.ts";
 
 /** A merge by line, marked as a merge that has stopped there is (slice-066). */
 
 const STYLE = "merge.conflictStyle";
 /** Each in a place of its own, since what a person's settings say is another thing for each. */
-const LAID_OUT: ReadonlyMap<StepWord, (repo: Repo) => Promise<unknown>> = new Map<
+const LAID_OUT: ReadonlyMap<StepWord, (repo: Repo) => Promise<void>> = new Map<
   StepWord,
-  (repo: Repo) => Promise<unknown>
+  (repo: Repo) => Promise<void>
 >([
   ["nobody has said", () => Promise.resolve()],
   [
@@ -36,7 +36,7 @@ Given(
       const repo = await newRepo(newPlace(), "repo");
       await meant(LAID_OUT, cellOf(row, "how its marks are to be laid out"))(repo);
       await mergeStopped(repo);
-      remembers(told, repo, name);
+      remembers(told, name, repo);
     }
   },
 );
@@ -44,17 +44,20 @@ const merged = kept<ReadonlyMap<StepWord, StepWord>>("each merged by line");
 When(
   /^I ask each what's in conflict, and merge the three texts of "both\.txt" by line there$/u,
   async (told: Told) => {
-    const texts = [...told.scene.repos].map(async ([name, repo]) => {
-      const { conflicts } = asksIn(told, repo.place);
-      const found = await conflicts.inConflict(repo.folder);
-      const versions = found?.find(({ file }) => file === BOTH)?.versions;
-      if (versions === undefined || versions === null) throw new Error(`${name} has no conflict`);
-      const { base, ours, theirs } = versions;
-      const sides = { base: base.text, ours: ours.text, theirs: theirs.text };
-      const { text } = await conflicts.mergedByLine(repo.folder, sides);
-      return [name, String(text)] as const;
-    });
-    merged.set(told, new Map(await Promise.all(texts)));
+    const texts = told.scene.repos
+      .all()
+      .map(async ([name, repo]): Promise<readonly [StepWord, StepWord]> => {
+        const { conflicts } = asksIn(told, repo.place);
+        const found = await conflicts.inConflict(repo.folder);
+        const versions = found?.find(({ file }) => file === BOTH)?.versions;
+        if (versions === undefined || versions === null) throw new Error(`${name} has no conflict`);
+        const { base, ours, theirs } = versions;
+        const sides = { base: base.text, ours: ours.text, theirs: theirs.text };
+        const { text } = await conflicts.mergedByLine(repo.folder, sides);
+        return [name, text];
+      });
+    const all = await Promise.all(texts);
+    merged.set(told, new Map(all));
   },
 );
 const withoutNames = (text: StepWord): StepWord =>
@@ -64,7 +67,7 @@ Then(
   (told: Told) => {
     expect(merged.get(told).size).toBe(3);
     for (const [name, text] of merged.get(told))
-      expect(withoutNames(text)).toBe(withoutNames(textIn(repoOf(told, name), BOTH)));
+      expect(withoutNames(text)).toBe(withoutNames(textIn(repoCalled(told, name), BOTH)));
   },
 );
 Then(

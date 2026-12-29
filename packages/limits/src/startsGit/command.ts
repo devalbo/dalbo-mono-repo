@@ -9,7 +9,8 @@ import { gitUsesIn } from "./found.ts";
 
 /**
  * starts-git, `node packages/limits/bin/startsGit.ts [<root>]` (slice-066, Design 8): each package's own TypeScript and its configs, the root's,
- * and dalbo's two folders of programs that are kept with its tests; but for git's own package. Asked of the lint, and judged against the
+ * and dalbo's two folders of programs that are kept with its tests; but for git's own package, whose suite is the one place under `tests/` that may
+ * start real git. Asked of the lint, and judged against the
  * root's list.
  */
 

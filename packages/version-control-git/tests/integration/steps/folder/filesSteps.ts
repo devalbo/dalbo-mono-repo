@@ -1,7 +1,7 @@
+import { EVERYWHERE, type FileChanged } from "dalbo-version-control";
 import { Given, Then, When } from "quickpickle";
-import type { FileChanged } from "dalbo-version-control";
-import { EVERYWHERE } from "dalbo-version-control";
 import { expect } from "vitest";
+import { first } from "#tests/helpers/real/asked/keeps.ts";
 import { does, tenLines } from "#tests/helpers/real/made/deeds.ts";
 import { BOTH, mergeStopped } from "#tests/helpers/real/made/stopped.ts";
 import {
@@ -21,7 +21,6 @@ import {
   type StepWord,
   type Table,
 } from "#tests/helpers/real/words.ts";
-import { first } from "#tests/helpers/real/asked/keeps.ts";
 
 /** Which files a folder has, which of them aren't as committed, and which of their lines (slice-066). */
 

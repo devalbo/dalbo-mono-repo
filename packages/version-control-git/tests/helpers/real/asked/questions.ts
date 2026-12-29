@@ -1,5 +1,4 @@
-import type { Commit } from "dalbo-facts";
-import { type FileText, fileTextSchema } from "dalbo-facts";
+import { type Commit, type FileText, fileTextSchema } from "dalbo-facts";
 import { EVERYWHERE } from "dalbo-version-control";
 import type { Asks } from "#tests/helpers/real/asks.ts";
 import type { Repo } from "#tests/helpers/real/repo.ts";
@@ -12,10 +11,16 @@ export type Answers = ReadonlyMap<StepWord, StepWord>;
 /** Asks them all. */
 export type AsksAll = () => Promise<Answers>;
 
+const said = async <T>(asked: Promise<T>): Promise<StepWord> => {
+  const answer = await asked;
+  return inWords(answer);
+};
 /** All at once, as nothing here waits for another. */
-const answersTo = async (asked: Readonly<Record<StepWord, Promise<unknown>>>): Promise<Answers> => {
+const answersTo = async (
+  asked: Readonly<Record<StepWord, Promise<StepWord>>>,
+): Promise<Answers> => {
   const answers = await Promise.all(Object.values(asked));
-  return new Map(Object.keys(asked).map((question, at) => [question, inWords(answers[at])]));
+  return new Map(Object.keys(asked).map((question, at) => [question, answers[at] ?? ""]));
 };
 
 /** Of the folder worked in. */
@@ -23,15 +28,15 @@ export const ofFolder =
   ({ folder, depths, changedSince }: Asks, { folder: cwd }: Repo, first: Commit): AsksAll =>
   () =>
     answersTo({
-      top: folder.top(cwd),
-      at: folder.at(cwd),
-      atByFiles: depths.atByFiles(cwd),
-      onBranch: folder.onBranch(cwd),
-      files: folder.files(cwd),
-      keeps: folder.keeps(cwd, pathOf("both.txt")),
-      changed: folder.changed(cwd, EVERYWHERE),
-      changedSince: changedSince(cwd, first),
-      unsettled: folder.unsettled(cwd),
+      top: said(folder.top(cwd)),
+      at: said(folder.at(cwd)),
+      atByFiles: said(depths.atByFiles(cwd)),
+      onBranch: said(folder.onBranch(cwd)),
+      files: said(folder.files(cwd)),
+      keeps: said(folder.keeps(cwd, pathOf("both.txt"))),
+      changed: said(folder.changed(cwd, EVERYWHERE)),
+      changedSince: said(changedSince(cwd, first)),
+      unsettled: said(folder.unsettled(cwd)),
     });
 
 /** Words that no file of a scenario's has had. */
@@ -43,23 +48,29 @@ export const ofHistory =
   () => {
     const [main, side, file] = [branchOf("main"), branchOf("side"), pathOf("docs/A.txt")];
     return answersTo({
-      whichRepo: history.whichRepo(cwd),
-      isWhole: history.isWhole(cwd),
-      headOf: history.headOf(cwd, main),
-      sharedHeadOf: history.sharedHeadOf(cwd, main),
-      beenAt: history.beenAt(cwd, main, first),
-      partedFrom: history.partedFrom(cwd, side),
-      leftAt: history.leftAt(cwd, first),
-      said: history.said(cwd, first, last),
-      steps: history.steps(cwd, null),
-      has: history.has(cwd, main, file),
-      textsAt: history.textsAt(cwd, last, [file]),
-      filesAt: history.filesAt(cwd, last, pathOf("docs")),
-      everHeld: depths.everHeld(cwd, { upTo: last, path: file, words: NEVER_HAD }),
-      hashOf: depths.hashOf(cwd, NEVER_HAD),
+      whichRepo: said(history.whichRepo(cwd)),
+      isWhole: said(history.isWhole(cwd)),
+      headOf: said(history.headOf(cwd, main)),
+      sharedHeadOf: said(history.sharedHeadOf(cwd, main)),
+      beenAt: said(history.beenAt(cwd, main, first)),
+      partedFrom: said(history.partedFrom(cwd, side)),
+      leftAt: said(history.leftAt(cwd, first)),
+      said: said(history.said(cwd, first, last)),
+      steps: said(history.steps(cwd, null)),
+      has: said(history.has(cwd, main, file)),
+      textsAt: said(history.textsAt(cwd, last, [file])),
+      filesAt: said(history.filesAt(cwd, last, pathOf("docs"))),
+      everHeld: said(depths.everHeld(cwd, { upTo: last, path: file, words: NEVER_HAD })),
+      hashOf: said(depths.hashOf(cwd, NEVER_HAD)),
     });
   };
 
+/** Texts of which one has a zero byte in it. */
+export const NOT_LINES = {
+  base: fileTextSchema.parse("was\n"),
+  ours: fileTextSchema.parse("us\0\n"),
+  theirs: fileTextSchema.parse("them\n"),
+};
 /** Of a stopped merge: what's in conflict, and the three texts of one file merged by line. */
 export const ofConflicts =
   ({ conflicts }: Asks, { folder: cwd }: Repo): AsksAll =>
@@ -71,7 +82,7 @@ export const ofConflicts =
     const { base, ours, theirs } = versions;
     const texts = { base: base.text, ours: ours.text, theirs: theirs.text };
     return answersTo({
-      inConflict: Promise.resolve(found),
-      mergedByLine: conflicts.mergedByLine(cwd, texts),
+      inConflict: Promise.resolve(inWords(found)),
+      mergedByLine: said(conflicts.mergedByLine(cwd, texts)),
     });
   };

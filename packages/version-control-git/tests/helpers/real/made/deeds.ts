@@ -15,18 +15,12 @@ const makes: Deed = (repo, file) => {
 const changes: Deed = (repo, file) => {
   writes(repo, file, textIn(repo, file).replace(/^.*$/mu, "in other words"));
 };
-/** The line by its number, as `edit` has it. */
-const withLine =
-  (at: ReturnType<typeof Number>, line: readonly StepWord[]): Deed =>
+type Lines = readonly StepWord[];
+const edits =
+  (edited: (lines: Lines) => Lines): Deed =>
   (repo, file) => {
-    writes(
-      repo,
-      file,
-      textIn(repo, file)
-        .split("\n")
-        .toSpliced(at - 1, 1, ...line)
-        .join("\n"),
-    );
+    const lines = textIn(repo, file).split("\n");
+    writes(repo, file, edited(lines).join("\n"));
   };
 
 const DEEDS: ReadonlyMap<StepWord, Deed> = new Map<StepWord, Deed>([
@@ -36,8 +30,8 @@ const DEEDS: ReadonlyMap<StepWord, Deed> = new Map<StepWord, Deed>([
   ["made it", makes],
   ["made it, in a folder that's new", makes],
   ["made it beside that one", makes],
-  ["wrote line 3 again in other words", withLine(3, ["in other words"])],
-  ["took out line 7", withLine(7, [])],
+  ["wrote line 3 again in other words", edits((lines) => lines.toSpliced(2, 1, "in other words"))],
+  ["took out line 7", edits((lines) => lines.toSpliced(6, 1))],
   [
     "changed a byte that's no text",
     (repo, file) => {
@@ -47,7 +41,12 @@ const DEEDS: ReadonlyMap<StepWord, Deed> = new Map<StepWord, Deed>([
 ]);
 
 const MOVED = /^moved it to "[^"]+"(?:, its lines as they were)?$/u;
+const moves =
+  (to: StepWord): Deed =>
+  async ({ git }, file) => {
+    await git("mv", "--", file, to);
+  };
 export const does = async (repo: Repo, file: StepWord, deed: StepWord): Promise<void> => {
-  if (MOVED.test(deed)) await repo.git("mv", "--", file, quotedIn(deed));
-  else await meant(DEEDS, deed)(repo, file);
+  const how = MOVED.test(deed) ? moves(quotedIn(deed)) : meant(DEEDS, deed);
+  await how(repo, file);
 };

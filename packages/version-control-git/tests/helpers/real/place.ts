@@ -1,8 +1,8 @@
-import { spawn } from "node:child_process";
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import { programExitSchema, programSaidSchema, type StartsProgram } from "dalbo-version-control";
+import type { StartsProgram } from "dalbo-version-control";
+import { startsPrograms, type Variables } from "dalbo-version-control-git/node";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { StepWord } from "./words.ts";
 
@@ -29,11 +29,9 @@ type Moment = ReturnType<typeof Date.now>;
  * Every `GIT_…` that the test was started with is dropped: git gives a hook `GIT_DIR`, which wins over the folder, so a commit made here would go
  * into the repo that's being committed to (tried by cl-rv1). git looks for a repo no higher than `root`.
  */
-const variablesAt = (root: FilePath): Given => {
+const variablesAt = (root: FilePath): Variables => {
   const home = join(root, "home");
-  const kept = Object.entries(process.env).flatMap(([name, value]) =>
-    value === undefined || name.startsWith("GIT_") ? [] : [[name, value] as const],
-  );
+  const kept = Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_"));
   return {
     ...Object.fromEntries(kept),
     HOME: home,
@@ -49,27 +47,6 @@ const variablesAt = (root: FilePath): Given => {
     LC_ALL: "C",
   };
 };
-
-const startsIn =
-  (env: Given): StartsProgram =>
-  ([program = "", ...words], cwd, input) =>
-    new Promise((resolve, reject) => {
-      const child = spawn(program, words, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
-      const [out, err]: readonly Buffer[][] = [[], []];
-      child.stdout.on("data", (chunk: Buffer) => out?.push(chunk));
-      child.stderr.on("data", (chunk: Buffer) => err?.push(chunk));
-      child.on("error", reject);
-      // One that ends without reading what it's given has said why by its exit.
-      child.stdin.on("error", () => {});
-      child.stdin.end(input ?? "");
-      child.on("close", (code) => {
-        resolve({
-          code: programExitSchema.parse(code),
-          stdout: programSaidSchema.parse(Buffer.concat(out ?? []).toString("utf8")),
-          stderr: programSaidSchema.parse(Buffer.concat(err ?? []).toString("utf8")),
-        });
-      });
-    });
 
 /** Who commits here, and that git tidies nothing by itself while a test looks. */
 const PERSON = `[user]
@@ -92,7 +69,7 @@ export const newPlace = (): Place => {
   const clock = { minutes: 0 };
   return {
     root,
-    startsWith: (given) => startsIn({ ...env, ...given }),
+    startsWith: (given) => startsPrograms({ ...env, ...given }),
     passes: (minutes) => {
       clock.minutes += minutes;
     },

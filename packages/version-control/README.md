@@ -12,8 +12,11 @@ names that one.
   (`src/startLooks.contract.ts`).
 - **A checkpoint of the records** (`src/checkpoints.contract.ts`), and **whether two commits merge**
   (`src/triedMerges.contract.ts`).
-- **What it throws** (`src/errors.ts`): `VersionControlFailedError`, in the system's own words, never an empty answer; and
+- **What it throws** (`src/failedError.ts`, `src/unknownError.ts`): `VersionControlFailedError`, in the system's own words, never an empty answer; and
   `CommitUnknownError`, for a commit that isn't here.
 - **Paths in byte order** (`src/byteOrder.ts`), the order every answer that's a list of files is in.
+
+**What any system behind it owes** is `VERSION_GUARANTEES` (`shared-test/versionGuarantees.ts`), 27 promises, each with where it
+comes from in git's manual. A scenario tries each on a real repo, in git's package, and `test-tags` holds that one does.
 
 It imports `dalbo-facts` and `dalbo-brands` (`package-rules`, in `pnpm check`), and has no `node:*`.

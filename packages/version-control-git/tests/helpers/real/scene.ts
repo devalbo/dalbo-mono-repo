@@ -2,7 +2,7 @@ import type { Commit } from "dalbo-facts";
 import { QuickPickleWorld } from "quickpickle";
 import type { Asks } from "./asks.ts";
 import { newPlace, type Place } from "./place.ts";
-import { newRepo, type Repo } from "./repo.ts";
+import { commits, newRepoOn, type Repo } from "./repo.ts";
 import { systemCalled } from "./systems.ts";
 import type { StepWord } from "./words.ts";
 
@@ -11,13 +11,20 @@ import type { StepWord } from "./words.ts";
 /** One thing of a scenario's, put there by a step and read by a later one. */
 export interface Kept<T> {
   readonly set: (told: Told, it: T) => void;
+  /** What comes of something asked, once it has come. */
+  readonly from: (told: Told, asked: Promise<T>) => Promise<void>;
   readonly get: (told: Told) => T;
 }
 export const kept = <T>(what: StepWord): Kept<T> => {
   const by = new WeakMap<Scene, { readonly it: T }>();
+  const set: Kept<T>["set"] = ({ scene }, it) => {
+    by.set(scene, { it });
+  };
   return {
-    set: ({ scene }, it) => {
-      by.set(scene, { it });
+    set,
+    from: async (told, asked) => {
+      const it = await asked;
+      set(told, it);
     },
     get: ({ scene }) => {
       const has = by.get(scene);
@@ -27,17 +34,37 @@ export const kept = <T>(what: StepWord): Kept<T> => {
   };
 };
 
+/** Things by the names a scenario gives them, in the order they came. */
+export interface Named<T> {
+  readonly put: (name: StepWord, it: T) => void;
+  readonly get: (name: StepWord) => T;
+  readonly all: () => readonly (readonly [StepWord, T])[];
+}
+const named = <T>(): Named<T> => {
+  const by = new Map<StepWord, T>();
+  return {
+    put: (name, it) => {
+      by.set(name, it);
+    },
+    get: (name) => {
+      const it = by.get(name);
+      if (it === undefined) throw new Error(`no step has made ${name} yet`);
+      return it;
+    },
+    all: () => [...by],
+  };
+};
 export interface Scene {
   readonly place: Place;
-  readonly repos: Map<StepWord, Repo>;
-  readonly commits: Map<StepWord, Commit>;
+  readonly repos: Named<Repo>;
+  readonly commits: Named<Commit>;
 }
 /** As much of the world as a step is given. */
 export interface Told {
   readonly scene: Scene;
 }
 export class VersionsWorld extends QuickPickleWorld {
-  readonly scene: Scene = { place: newPlace(), repos: new Map(), commits: new Map() };
+  readonly scene: Scene = { place: newPlace(), repos: named(), commits: named() };
 }
 
 const systems = kept<ReturnType<typeof systemCalled>>("a system");
@@ -54,32 +81,29 @@ export const isOf = (told: Told, system: StepWord): void => {
 
 /** The one a scenario calls "the repo", having no other name for it. */
 export const THE_REPO = "repo";
-/** Remembers a repo, by its name or as the one there is. */
-export const remembers = ({ scene }: Told, repo: Repo, name: StepWord = THE_REPO): Repo => {
-  scene.repos.set(name, repo);
+/** Remembers a repo by its name. */
+export const remembers = ({ scene }: Told, name: StepWord, repo: Repo): Repo => {
+  scene.repos.put(name, repo);
   return repo;
 };
-export const repoOf = ({ scene }: Told, name: StepWord = THE_REPO): Repo => {
-  const repo = scene.repos.get(name);
-  if (repo === undefined) throw new Error(`no step has made ${name} yet`);
-  return repo;
-};
-/** The scenario's system, and a new repo of it. */
-export const begins = async (
-  told: Told,
-  system: StepWord,
-  branch: StepWord = "main",
-): Promise<Repo> => {
+export const repoCalled = ({ scene }: Told, name: StepWord): Repo => scene.repos.get(name);
+/** The one there is. */
+export const repoOf = (told: Told): Repo => repoCalled(told, THE_REPO);
+/** The scenario's system, and a new repo of it on a branch. */
+export const beginsOn = async (told: Told, system: StepWord, branch: StepWord): Promise<Repo> => {
   isOf(told, system);
-  const repo = await newRepo(told.scene.place, THE_REPO, branch);
-  return remembers(told, repo);
+  const repo = await newRepoOn(told.scene.place, THE_REPO, branch);
+  return remembers(told, THE_REPO, repo);
 };
+export const begins = (told: Told, system: StepWord): Promise<Repo> =>
+  beginsOn(told, system, "main");
 
-export const commitOf = ({ scene }: Told, name: StepWord): Commit => {
-  const commit = scene.commits.get(name);
-  if (commit === undefined) throw new Error(`no step has made the commit ${name} yet`);
-  return commit;
+export const commitOf = ({ scene }: Told, name: StepWord): Commit => scene.commits.get(name);
+/** All in the folder committed, the commit remembered by its name, which it says too. */
+export const commitsAs = async (told: Told, repo: Repo, name: StepWord): Promise<void> => {
+  const commit = await commits(repo, name);
+  told.scene.commits.put(name, commit);
 };
 /** What a scenario calls a commit. */
 export const nameOf = ({ scene }: Told, commit: Commit): StepWord =>
-  [...scene.commits].find(([, each]) => each === commit)?.[0] ?? commit;
+  scene.commits.all().find(([, each]) => each === commit)?.[0] ?? commit;

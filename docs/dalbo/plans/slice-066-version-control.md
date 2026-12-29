@@ -246,6 +246,12 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **git is asked to speak English,** `LC_ALL=C`, by what starts it in dalbo (cl-rp1/971#5), since a folder in no checkout is told by its words alone. A hook that a commit of ours starts has that too.
 - **A first commit's parent is asked for as `<commit>^`,** and not read out of a line of `rev-list`: a root is git's own failure, in git's words, and one throw fewer.
 - **`unsettled`'s words in the contract say what it does with a rebase** (cl-rp1/971#4, cl-albo1/2442): one that has stopped isn't asked about by itself, as `main`'s hook doesn't. The code is as it was.
+- **Step 4 built three questions before it could try them:** `ChangedSince`, `everHeld` and `Conflicts`, which step 5's checks ask, since each question of the interfaces is to be in one scenario at least.
+- **The suite found two faults, and both are mended.** A branch whose commit is gone from the repo was said not to be there, on `main` too: git's `--quiet` says the same of both. So git is asked what a branch names, and whatever is then asked of the commit fails in git's words (VCS-24). And a folder in no repo threw when asked its branch, where VCS-04 has none.
+- **VCS-31's steps are run by a few lines of the suite's own,** typed as the contract's `DoSteps` (cl-albo1/2465). So it doesn't show that dalbo's own `runSteps` does the same on a real repo: devalbo's rule is that this suite is the only one that runs real git.
+- **`./node` has `startsPrograms`,** as the contract says it should, in the package's `bin/`, where the lint lets a program be started. The suite starts git by it, and step 5's checks will.
+- **A guarantee's scenario may have `<system>: ` before its words,** beside `<store>: `: `test-tags` had the stores' alone.
+- **Two real repos are TypeScript tests,** asked for by cl-rp1 (979): a branch that begins at a root, and a checkpoint of a submodule that moved. Each is of git's own, and no promise of any system's.
 - **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
 
 ## Closeout

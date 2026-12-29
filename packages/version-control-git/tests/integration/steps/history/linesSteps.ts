@@ -1,3 +1,4 @@
+import type { Commit } from "dalbo-facts";
 import type { Said, Step } from "dalbo-version-control";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
@@ -13,6 +14,7 @@ import {
   kept,
   nameOf,
   remembers,
+  repoCalled,
   repoOf,
   type Told,
 } from "#tests/helpers/real/scene.ts";
@@ -35,7 +37,7 @@ const didBy = (rows: ReturnType<Table["hashes"]>): readonly Planned[] =>
   rows.map((row, at) => {
     const [did, name, on] = [cellOf(row, "what it did"), cellOf(row, "commit"), cellOf(row, "on")];
     const before = rows.slice(0, at).findLast((each) => cellOf(each, "on") === on);
-    const from = /^from (?<from>\w+), /u.exec(did)?.groups?.["from"];
+    const [from] = did.startsWith("from ") ? did.slice("from ".length).split(", ") : [];
     const isMerge = did.startsWith("merged");
     return {
       name,
@@ -49,7 +51,8 @@ const didBy = (rows: ReturnType<Table["hashes"]>): readonly Planned[] =>
 Given(
   /^a (?<system>\w+) repo on "main" with these commits:$/u,
   async (told: Told, system: StepWord, table: Table) => {
-    const [repo, planned] = [await begins(told, system), didBy(table.hashes())];
+    const planned = didBy(table.hashes());
+    const repo = await begins(told, system);
     await makesAll(repo, planned, told.scene.commits);
     saying.set(told, new Map(planned.map(({ name, says }) => [name, `${says}\n`])));
   },
@@ -114,19 +117,21 @@ Given("what B says is:", async (told: Told, words: Under) => {
   await makesPlanned(told, rows);
 });
 
+const leftSaid = (told: Told, at: Commit | null): StepWord =>
+  at === null ? "none" : nameOf(told, at);
 Given(/^a folder "at-rest" on "slice"$/u, async (told: Told) => {
   const repo = repoOf(told);
   await repo.git("switch", "--quiet", "main");
   const folder = await anotherFolder(repo, "at-rest", "slice");
   await folder.git("switch", "--quiet", "slice");
-  remembers(told, folder, "at-rest");
+  remembers(told, "at-rest", folder);
 });
 Given(
   /^a folder "merging" on a second branch at C, where merging "main" has stopped by a conflict$/u,
   async (told: Told) => {
     const folder = await anotherFolder(repoOf(told), "merging", commitOf(told, "C"));
     await stopsAt(folder, "merge", "main");
-    remembers(told, folder, "merging");
+    remembers(told, "merging", folder);
   },
 );
 When(
@@ -136,13 +141,12 @@ When(
     const names = ["at-rest", "merging"];
     const rows = await Promise.all(
       names.map(async (folder) => {
-        const cwd = repoOf(told, folder).folder;
+        const cwd = repoCalled(told, folder).folder;
         const byName = await history.partedFrom(cwd, branchOf("main"));
-        const [fromB, fromX] = [
-          await history.leftAt(cwd, commitOf(told, "B")),
-          await history.leftAt(cwd, commitOf(told, "X")),
-        ];
-        const [b, x] = [fromB, fromX].map((at) => (at === null ? "none" : nameOf(told, at)));
+        const [fromB, fromX] = await Promise.all(
+          ["B", "X"].map((name) => history.leftAt(cwd, commitOf(told, name))),
+        );
+        const [b, x] = [fromB, fromX].map((at) => leftSaid(told, at ?? null));
         return {
           folder,
           'from "main" by its name': nameOf(told, byName),
@@ -160,7 +164,7 @@ When(
 const been = kept<readonly StepWord[]>("where the branch has been");
 When(/^I ask whether "main" has been at each of the five$/u, async (told: Told) => {
   const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-  const all = [...told.scene.commits];
+  const all = told.scene.commits.all();
   const are = await Promise.all(
     all.map(([, commit]) => history.beenAt(folder, branchOf("main"), commit)),
   );
@@ -175,7 +179,7 @@ Then("it has been at A, B and M", (told: Told) => {
 Then(
   "it hasn't been at S, which the merge brought, nor at N, which it hasn't at all",
   (told: Told) => {
-    expect([...told.scene.commits.keys()]).toStrictEqual(["A", "S", "B", "M", "N"]);
+    expect(told.scene.commits.all().map(([name]) => name)).toStrictEqual(["A", "S", "B", "M", "N"]);
     expect(been.get(told)).not.toContain("S");
     expect(been.get(told)).not.toContain("N");
   },
@@ -195,7 +199,7 @@ Given(
 const said = kept<readonly Said[]>("what was said");
 When("I ask what M has that A hasn't", async (told: Told) => {
   const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-  said.set(told, await history.said(folder, commitOf(told, "A"), commitOf(told, "M")));
+  await said.from(told, history.said(folder, commitOf(told, "A"), commitOf(told, "M")));
 });
 Then("I'm given M, B and S, in that order, and not A", (told: Told) => {
   expect(said.get(told).map(({ commit }) => nameOf(told, commit))).toStrictEqual(["M", "B", "S"]);

@@ -1,9 +1,9 @@
+import { commitSchema } from "dalbo-facts";
 import type { RepoIdentity } from "dalbo-version-control";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { came } from "#tests/helpers/real/asked/keeps.ts";
-import { cameOfAll, unknownIn } from "#tests/helpers/real/asked/attempts.ts";
-import { holdsTable } from "#tests/helpers/real/asked/keeps.ts";
+import { cameOf, unknownIn } from "#tests/helpers/real/asked/attempts.ts";
+import { came, holdsTable } from "#tests/helpers/real/asked/keeps.ts";
 import {
   anotherFolder,
   cloneOf,
@@ -13,15 +13,17 @@ import {
   writes,
 } from "#tests/helpers/real/repo.ts";
 import {
-  type Told,
   asksOf,
   begins,
   commitOf,
+  commitsAs,
   isOf,
   kept,
   nameOf,
   remembers,
+  repoCalled,
   repoOf,
+  type Told,
 } from "#tests/helpers/real/scene.ts";
 import {
   branchOf,
@@ -33,7 +35,6 @@ import {
   type Table,
   yesOrNo,
 } from "#tests/helpers/real/words.ts";
-import { commitSchema } from "dalbo-facts";
 
 /** Which repo it is, whether it's whole, and what a clone knows of its branches (slice-066). */
 
@@ -49,36 +50,41 @@ const twoCommits = async (repo: Repo): Promise<Repo> => {
 Given(/^a (?<system>\w+) repo "first" with two commits$/u, async (told: Told, system: StepWord) => {
   isOf(told, system);
   const repo = await newRepo(told.scene.place, "first");
-  remembers(told, await twoCommits(repo), "first");
+  const first = await twoCommits(repo);
+  remembers(told, "first", first);
 });
 Given(/^"clone", a whole clone of it, which has had a commit since$/u, async (told: Told) => {
-  const clone = await cloneOf(repoOf(told, "first"), "clone", "all");
+  const clone = await cloneOf(repoCalled(told, "first"), "clone", "all");
   await commits(clone, "since then");
-  remembers(told, clone, "clone");
+  remembers(told, "clone", clone);
 });
 Given(
   /^"second-folder", another folder of "first"'s, on a branch of its own$/u,
   async (told: Told) => {
-    const second = await anotherFolder(repoOf(told, "first"), "second-folder", "main");
+    const second = await anotherFolder(repoCalled(told, "first"), "second-folder", "main");
     await commits(second, "its own");
-    remembers(told, second, "second-folder");
+    remembers(told, "second-folder", second);
   },
 );
-const A_DAY = 1_440;
+const A_DAY = 24 * 60;
 Given(
   /^"lookalike", a repo made by itself, with the same files and words in its two commits, a day later$/u,
   async (told: Told) => {
     told.scene.place.passes(A_DAY);
     const repo = await newRepo(told.scene.place, "lookalike");
-    remembers(told, await twoCommits(repo), "lookalike");
+    const lookalike = await twoCommits(repo);
+    remembers(told, "lookalike", lookalike);
   },
 );
 const identities = kept<ReadonlyMap<StepWord, RepoIdentity>>("which repo each is");
 When("I ask each of the four which repo it is", async (told: Told) => {
   const { history } = asksOf(told);
-  const repos = [...told.scene.repos];
+  const repos = told.scene.repos.all();
   const which = await Promise.all(
-    repos.map(async ([name, { folder }]) => [name, await history.whichRepo(folder)] as const),
+    repos.map(async ([name, { folder }]): Promise<readonly [StepWord, RepoIdentity]> => {
+      const its = await history.whichRepo(folder);
+      return [name, its];
+    }),
   );
   identities.set(told, new Map(which));
 });
@@ -103,17 +109,22 @@ Given(/^a (?<system>\w+) repo with three commits$/u, async (told: Told, system: 
 Given(
   "a whole clone of it, and a clone that was given its last commit alone",
   async (told: Told) => {
-    remembers(told, await cloneOf(repoOf(told), "whole", "all"), "whole");
-    remembers(told, await cloneOf(repoOf(told), "short", "the last commit"), "short");
+    const whole = await cloneOf(repoOf(told), "whole", "all");
+    remembers(told, "whole", whole);
+    const short = await cloneOf(repoOf(told), "short", "the last commit");
+    remembers(told, "short", short);
   },
 );
 const whole = kept<ReadonlyMap<StepWord, ReturnType<typeof yesOrNo>>>("which are whole");
 When("I ask each of the three whether it's whole", async (told: Told) => {
   const { history } = asksOf(told);
   const said = await Promise.all(
-    [...told.scene.repos].map(
-      async ([name, { folder }]) => [name, yesOrNo(await history.isWhole(folder))] as const,
-    ),
+    told.scene.repos
+      .all()
+      .map(async ([name, { folder }]): Promise<readonly [StepWord, StepWord]> => {
+        const is = await history.isWhole(folder);
+        return [name, yesOrNo(is)];
+      }),
   );
   whole.set(told, new Map(said));
 });
@@ -131,36 +142,41 @@ Given(
     const repo = await begins(told, system);
     for (const name of columnOf(table, "commit")) {
       writes(repo, "a.txt", `as ${name} has it\n`);
-      told.scene.commits.set(name, await commits(repo, name));
+      await commitsAs(told, repo, name);
     }
   },
 );
 Given(
   /^a clone of it, made then, after which "main" there had the commit "three"$/u,
   async (told: Told) => {
-    remembers(told, await cloneOf(repoOf(told), "clone", "all"), "clone");
+    const clone = await cloneOf(repoOf(told), "clone", "all");
+    remembers(told, "clone", clone);
     writes(repoOf(told), "b.txt", "later\n");
-    told.scene.commits.set("three", await commits(repoOf(told), "three"));
+    await commitsAs(told, repoOf(told), "three");
   },
 );
 Given(
   /^in the clone, a tag "later" at "one", where there's no branch "later"$/u,
   async (told: Told) => {
-    await repoOf(told, "clone").git("tag", "later", commitOf(told, "one"));
+    await repoCalled(told, "clone").git("tag", "later", commitOf(told, "one"));
   },
 );
 Given(/^in the clone, a tag "main" at "one" too$/u, async (told: Told) => {
-  await repoOf(told, "clone").git("tag", "main", commitOf(told, "one"));
+  await repoCalled(told, "clone").git("tag", "main", commitOf(told, "one"));
 });
 /** What a branch is said to be, by each question of the table. */
 const saidOf = async (told: Told, name: StepWord): Promise<readonly StepWord[]> => {
-  const [{ history }, { folder }, branch] = [asksOf(told), repoOf(told, "clone"), branchOf(name)];
-  const heads = [await history.headOf(folder, branch), await history.sharedHeadOf(folder, branch)];
-  const is = [
-    await history.has(folder, branch, pathOf("a.txt")),
-    await history.has(folder, branch, pathOf("b.txt")),
-    await history.beenAt(folder, branch, commitOf(told, "one")),
-  ];
+  const [{ history }, { folder }] = [asksOf(told), repoCalled(told, "clone")];
+  const branch = branchOf(name);
+  const heads = await Promise.all([
+    history.headOf(folder, branch),
+    history.sharedHeadOf(folder, branch),
+  ]);
+  const is = await Promise.all([
+    history.has(folder, branch, pathOf("a.txt")),
+    history.has(folder, branch, pathOf("b.txt")),
+    history.beenAt(folder, branch, commitOf(told, "one")),
+  ]);
   return [
     ...heads.map((head) => (head === null ? "not there" : nameOf(told, head))),
     ...is.map((each) => yesOrNo(each)),
@@ -174,7 +190,7 @@ const ASKED = [
   `whether it has been at "one"`,
 ];
 When(/^I ask the clone about the branches "main" and "later"$/u, async (told: Told) => {
-  const [main, later] = [await saidOf(told, "main"), await saidOf(told, "later")];
+  const [main, later] = await Promise.all([saidOf(told, "main"), saidOf(told, "later")]);
   holdsTable.set(told, (table) => {
     expect(columnOf(table, "question")).toStrictEqual(ASKED);
     expect(table.hashes().map((row) => cellOf(row, "main"))).toStrictEqual(main);
@@ -188,18 +204,19 @@ Given(
     const repo = await begins(told, system);
     writes(repo, "a.txt", "first\n");
     writes(repo, "docs/b.txt", "first\n");
-    told.scene.commits.set("first", await commits(repo, "first"));
+    await commitsAs(told, repo, "first");
     writes(repo, "a.txt", "second\n");
     await commits(repo, "second");
-    remembers(told, await cloneOf(repo, "clone", "the last commit"), "clone");
+    const clone = await cloneOf(repo, "clone", "the last commit");
+    remembers(told, "clone", clone);
   },
 );
 const asksBoth = async (told: Told, name: StepWord, at: StepWord): Promise<void> => {
-  const [{ history }, { folder }] = [asksOf(told), repoOf(told, name)];
+  const [{ history }, { folder }] = [asksOf(told), repoCalled(told, name)];
   const commit = commitSchema.parse(at);
-  const all = await cameOfAll([
-    history.textsAt(folder, commit, [pathOf("a.txt")]),
-    history.filesAt(folder, commit, pathOf("docs")),
+  const all = await Promise.all([
+    cameOf(history.textsAt(folder, commit, [pathOf("a.txt")])),
+    cameOf(history.filesAt(folder, commit, pathOf("docs"))),
   ]);
   came.set(told, [...earlier.get(told), ...all]);
   earlier.set(told, came.get(told));

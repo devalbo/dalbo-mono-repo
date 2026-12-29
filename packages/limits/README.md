@@ -66,7 +66,8 @@ that have some, at a count that only goes down, and those that have to for good,
 - a line given whole to another program that cuts it up, as `spawn("env", ["-S", "git log -1"])`;
 - `process.getBuiltinModule("node:child_process").execSync(line)`;
 - git's package given on under a new name by one of the files in `PUTS_TOGETHER`, as `export const history = gitHistory`, or `export default gitHistory`;
-- a test that starts real git: the others under `tests/` have git's name for a stand-in, so that's held by review;
+- a test that starts real git, which only `packages/version-control-git`'s suite may: the others under `tests/` have git's name for a
+  stand-in, so that's held by review;
 - what isn't TypeScript, and TypeScript under `docs/`.
 
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in

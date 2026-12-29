@@ -59,15 +59,14 @@ export const plainFolder = (place: Place, name: StepWord): Repo => {
   return repoIn(place, folder);
 };
 /** A new repo, with no commit yet. */
-export const newRepo = async (
-  place: Place,
-  name: StepWord,
-  branch: StepWord = "main",
-): Promise<Repo> => {
+export const newRepoOn = async (place: Place, name: StepWord, branch: StepWord): Promise<Repo> => {
   const repo = plainFolder(place, name);
   await repo.git("init", "--quiet", `--initial-branch=${branch}`);
   return repo;
 };
+
+export const newRepo = (place: Place, name: StepWord): Promise<Repo> =>
+  newRepoOn(place, name, "main");
 
 /** A setting of the person's, for every repo of the place. */
 export const personSets = async (

@@ -8,6 +8,7 @@ import {
   asksOf,
   begins,
   commitOf,
+  commitsAs,
   isOf,
   kept,
   repoOf,
@@ -48,10 +49,13 @@ Given(
     const repo = await begins(told, system);
     const files = table
       .hashes()
-      .map((row) => [cellOf(row, "file"), textBy(cellOf(row, "its text"))] as const);
+      .map((row): readonly [StepWord, StepWord] => [
+        cellOf(row, "file"),
+        textBy(cellOf(row, "its text")),
+      ]);
     for (const [file, text] of files) writes(repo, file, text);
     texts.set(told, new Map(files));
-    first.set(told, await commits(repo, "the beginning"));
+    await first.from(told, commits(repo, "the beginning"));
   },
 );
 Given(
@@ -84,9 +88,9 @@ When(
   /^I ask for every file in "docs" at the first commit, and for the hash that "docs\/b\.md"'s text would have if it were kept$/u,
   async (told: Told) => {
     const [{ history, depths }, { folder }] = [asksOf(told), repoOf(told)];
-    files.set(told, await history.filesAt(folder, first.get(told), pathOf("docs")));
+    await files.from(told, history.filesAt(folder, first.get(told), pathOf("docs")));
     const text = fileTextSchema.parse(texts.get(told).get("docs/b.md"));
-    hash.set(told, await depths.hashOf(folder, text));
+    await hash.from(told, depths.hashOf(folder, text));
   },
 );
 Then(
@@ -107,7 +111,7 @@ Given(
     writes(repo, "a.txt", "a's text 🐿️\n");
     writes(repo, "z.txt", "z's text");
     writes(repo, "empty.txt", "");
-    first.set(told, await commits(repo, "the beginning"));
+    await first.from(told, commits(repo, "the beginning"));
   },
 );
 Given(/^whose second commit adds "later\.txt"$/u, async (told: Told) => {
@@ -118,9 +122,9 @@ const inOrder = kept<readonly (FileText | null)[]>("texts in the order asked");
 When(
   /^I ask for the texts at the first commit of (?<names>.+) again, in one question$/u,
   async (told: Told, names: StepWord) => {
-    const paths = quoted(names).map(pathOf);
+    const paths = quoted(names).map((path) => pathOf(path));
     const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-    inOrder.set(told, await history.textsAt(folder, first.get(told), paths));
+    await inOrder.from(told, history.textsAt(folder, first.get(told), paths));
   },
 );
 Then(
@@ -168,7 +172,7 @@ Given(
       wordsThat(table, "in neither side: written as the merge was settled, and taken out since"),
     );
     writes(repo, "main.txt", "the last but one\n");
-    told.scene.commits.set("the last but one", await commits(repo, "the last but one"));
+    await commitsAs(told, repo, "the last but one");
     await lists(repo, wordsThat(table, "put in by the last commit"));
   },
 );
@@ -179,7 +183,8 @@ When(
     const upTo = commitOf(told, "the last but one");
     const held = async (words: StepWord): Promise<StepWord> => {
       const asked = { upTo, path: pathOf(LIST), words: fileTextSchema.parse(words) };
-      return yesOrNo(await depths.everHeld(folder, asked));
+      const is = await depths.everHeld(folder, asked);
+      return yesOrNo(is);
     };
     holdsTable.set(told, async (table) => {
       const said = await Promise.all(columnOf(table, "words").map((words) => held(words)));

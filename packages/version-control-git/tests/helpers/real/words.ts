@@ -16,7 +16,7 @@ export interface Under {
 
 /** Everything in quotes: `"a.txt" and "b.txt"`. */
 export const quoted = (words: StepWord): readonly StepWord[] =>
-  [...words.matchAll(/"(?<one>[^"]+)"/gu)].map(({ groups }) => groups?.["one"] ?? "");
+  [...words.matchAll(/"[^"]+"/gu)].map(([one]) => one.slice(1, -1));
 /** The first of them. */
 export const quotedIn = (words: StepWord): StepWord => {
   const [first] = quoted(words);

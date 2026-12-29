@@ -6,11 +6,12 @@
   "type": "module",
   "imports": {
     "#src/*.ts": "./src/*.ts",
-    "#tests/*.ts": "./tests/*.ts"
+    "#tests/*.ts": "./tests/*.ts",
+    "#bin/*.ts": "./bin/*.ts"
   },
   "exports": {
     ".": "./src/index.ts",
-    "./node": "./src/node.ts"
+    "./node": "./bin/node.ts"
   },
   "dependencies": {
     "dalbo-brands": "workspace:*",

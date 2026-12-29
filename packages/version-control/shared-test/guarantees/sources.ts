@@ -10,7 +10,7 @@ export type Rows = Readonly<Record<Row["inFull"], Row>>;
 
 const git = (says: Row["inFull"], where: Row["inFull"]): From => ({
   is: "tool",
-  tool: "git",
+  tool: "git's manual",
   version: "2.50.1",
   says,
   where: `git help ${where}`,
