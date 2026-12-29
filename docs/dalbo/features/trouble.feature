@@ -109,6 +109,41 @@ Feature: What goes wrong leaves a report
       And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "jsonl-fs: line 1 of store/slices/slice-001/slice.log.jsonl is no fact; nothing was written"
       And no report has "half a row" in it
 
+    @slice:070a @test-id:TROUBLE-20 @store-setup:with-json
+    Scenario: a day's log with a line that's no row, and a command that doesn't need it
+      Given the last day's log in the JSON store has "half a row" before its last line
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+
+    @slice:070a @test-id:TROUBLE-21 @store-setup:with-json
+    Scenario: a day's log with a line that's no row, and a command that needs it
+      Given the last day's log in the JSON store has "half a row" before its last line
+      When I run "pnpm dalbo sliks owed devalbo --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_UNREADABLE: store/days/….log.jsonl, line …: not JSON: …
+          put the line back from git, in …: git log -p -- store/days/….log.jsonl
+          or move …/store aside and fill it from the others: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
+    @slice:070a @test-id:TROUBLE-22 @store-setup:with-json
+    Scenario: a day's log with a line that's no row, and a write of another's
+      Given the last day's log in the JSON store has "half a row" before its last line
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_UNREADABLE: store/days/….log.jsonl, line …: not JSON: …
+          put the line back from git, in …: git log -p -- store/days/….log.jsonl
+          or move …/store aside and fill it from the others: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+      And the stores hold 1 sliceAdded facts
+
     @slice:033d @test-id:TROUBLE-14 @store-setup:sqlite-and-evolu
     Scenario: SQLite's file, not a database
       Given SQLite's file isn't a database

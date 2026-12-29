@@ -8,6 +8,7 @@ import {
 } from "dalbo-facts";
 import { type JsonPath, jsonPathSchema } from "./fileOps.ts";
 import { type LogPath, logPathSchema } from "./logs.ts";
+import type { LogFolder } from "#src/reading/logsNeeded.contract.ts";
 
 /**
  * Where the JSON store's files are, from its root (slice-003a3, Designs 1, 2 and 7): the system of
@@ -22,6 +23,8 @@ export interface JsonFiles {
   readonly root: JsonRoot;
   /** `<root>/store`, the logs' folder. */
   readonly store: JsonPath;
+  /** A folder of logs under it. */
+  readonly folder: (folder: LogFolder) => JsonPath;
   readonly journal: JsonPath;
   readonly pagesStale: JsonPath;
   /** A log's file. */
@@ -42,6 +45,7 @@ export const jsonFilesAt = (root: JsonRoot): JsonFiles => {
   return {
     root,
     store,
+    folder: (folder) => jsonPathSchema.parse(`${store}/${folder}`),
     journal: jsonPathSchema.parse(`${store}/${JSON_STORE_FILES.journal}`),
     pagesStale: jsonPathSchema.parse(`${store}/${JSON_STORE_FILES.pagesStale}`),
     at: (log) => jsonPathSchema.parse(`${store}/${log}`),

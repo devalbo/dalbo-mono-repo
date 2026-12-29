@@ -4,13 +4,12 @@ import {
   type FileText,
   fileTextSchema,
   canonicalJson,
-  CANDIDATE_KINDS,
-  RUN_KINDS,
   sliceFolderOf,
   sliceIdSchema,
   timestampSchema,
   factTypeNameSchema,
 } from "dalbo-facts";
+import { folderOf } from "#src/reading/logFolders.ts";
 
 /**
  * The JSON store's logs, pure (slice-003a3, Designs 2, 3 and 11): which log a row goes in, a row's
@@ -28,10 +27,6 @@ export const placedSchema = z.looseObject({
   sliceId: sliceIdSchema.optional(),
 });
 export type Placed = Inferred<typeof placedSchema>;
-type Kind = Placed["type"];
-
-const isRun = (type: Kind): boolean => Object.hasOwn(RUN_KINDS, type);
-const isCandidate = (type: Kind): boolean => Object.hasOwn(CANDIDATE_KINDS, type);
 
 /**
  * The log a row goes in (Design 2, amended 2026-12-14): a slice's rows in its folder, a purpose
@@ -39,14 +34,12 @@ const isCandidate = (type: Kind): boolean => Object.hasOwn(CANDIDATE_KINDS, type
  * other kind in its day's log. The day is the row's own time's, UTC, never the clock's (Design 11).
  */
 export const logOf = (row: Placed): LogPath => {
-  const day = row.atTime.slice(0, 10);
-  if (row.sliceId !== undefined) {
-    return logPathSchema.parse(`slices/${sliceFolderOf(row.sliceId)}/slice.log.jsonl`);
-  }
-  if (row.type === "agentAdded") return logPathSchema.parse("agents/agents.log.jsonl");
-  if (isRun(row.type)) return logPathSchema.parse(`runs/${day}.log.jsonl`);
-  if (isCandidate(row.type)) return logPathSchema.parse(`candidates/${day}.log.jsonl`);
-  return logPathSchema.parse(`days/${day}.log.jsonl`);
+  const { type, sliceId } = row;
+  const folder = folderOf({ type, ofASlice: sliceId !== undefined });
+  if (sliceId !== undefined)
+    return logPathSchema.parse(`${folder}/${sliceFolderOf(sliceId)}/slice.log.jsonl`);
+  const name = folder === "agents" ? folder : row.atTime.slice(0, 10);
+  return logPathSchema.parse(`${folder}/${name}.log.jsonl`);
 };
 
 /** A row's line: its canonical JSON, keys in RFC 8785's order, its type, id and author with it. */
