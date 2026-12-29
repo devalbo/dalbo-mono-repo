@@ -67,7 +67,8 @@ export const listTests = async (
       for (const config of left) done.push(await listed(root, config, reports));
       return done;
     };
-    return (await Promise.all(Array.from({ length: AT_ONCE }, working))).flat();
+    const all = await Promise.all(Array.from({ length: AT_ONCE }, working));
+    return all.flat();
   } finally {
     rmSync(reports, { recursive: true });
   }
