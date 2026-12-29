@@ -91,8 +91,8 @@ export const loadSchema = counted("load", z.number().nonnegative());
 export const workersSchema = counted("workers a run had", z.int().positive());
 
 /**
- * `scenario-times.json`, in `historic/scenario-times/<commit>/`: every scenario of a whole run, kept for each landing, so any two can be compared. The folder is its own, since
- * `counts:trend` refuses one with a file in it that isn't a check's. In the file each scenario is a list, its names once at the top; this is what it's read into.
+ * `scenario-times.json`, in `historic/scenario-times/<commit>/`: every scenario of a whole run, kept for each landing, so any two can be compared. In the file each scenario is a list, its names
+ * once at the top; this is what it's read into.
  */
 export const landingTimesSchema = z.strictObject({
   commit: atCommitSchema,
