@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { JSONL_FS } from "dalbo-facts";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { NOTHING } from "#tests/helpers/fakeLayout.ts";
+import { FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
+import { configOf, readBack } from "#tests/helpers/storeConfigs.ts";
 
 /**
  * `pages render` (slice-012c, part 8; Design 7): every page the JSON store's rows make written again
@@ -128,6 +131,11 @@ describe("pages render --check: what's current, and what's kept by hand (slice-0
   });
 });
 
+/** What's printed where there's no JSON store to render from. */
+const NO_JSON_STORE = [
+  "dalbo: JSON_STORE_REQUIRED: this store keeps no JSON store, and the pages are rendered from its rows\n  set one up with init --root, jsonl-fs or the trio, or run it where one is",
+];
+
 describe("pages render refused (slice-012c, Design 7)", () => {
   it("is refused, JSON_STORE_REQUIRED, for a store with no JSON store, exit 2", async () => {
     // Arrange
@@ -138,11 +146,20 @@ describe("pages render refused (slice-012c, Design 7)", () => {
     const { code, printed } = await cli(fake, "pages", "render", "--check");
 
     // Assert
-    expect([code, printed]).toEqual([
-      2,
-      [
-        "dalbo: JSON_STORE_REQUIRED: this store keeps no JSON store, and the pages are rendered from its rows\n  set one up with init --root, jsonl-fs or the trio, or run it where one is",
-      ],
-    ]);
+    expect([code, printed]).toStrictEqual([2, NO_JSON_STORE]);
+  });
+
+  it("is refused the same for the trio's SQLite asked for by itself, no page written", async () => {
+    // Arrange
+    const config = readBack(configOf("trio", FAKE_REPO));
+    const seen: StoreSeen = { ...SET_UP, config, [JSONL_FS]: "there" };
+    const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", store: "sqlite", seen });
+
+    // Act
+    const { code, printed } = await cli(fake, "pages", "render");
+
+    // Assert
+    expect([code, printed]).toStrictEqual([2, NO_JSON_STORE]);
+    expect([...fake.json.files.keys()]).toStrictEqual([]);
   });
 });

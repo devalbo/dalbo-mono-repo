@@ -58,26 +58,33 @@ const folderOf = <S extends FactSchemas<S>>({
   broughtUp: () => Promise.resolve(NOBODYS),
 });
 
-/** Its rows for a migration, each step under the folder's lock. */
-const migratingOf = <S extends FactSchemas<S>>({
-  ports,
-  files,
-  folder,
-  held,
-}: Kept<S>): Pick<JsonKeeping<S>, "rowsAsWritten" | "rewritten"> => {
-  const { ops } = ports;
-  const { locking } = lockedOver({ ...ports, folder, held });
-  return {
-    rowsAsWritten: async () => {
-      const logs = await locking(() => logsAsWritten(ops, files));
-      return logs.flatMap(({ rows }) => rows);
-    },
-    rewritten: async (rewriting) => {
-      await locking(() => rewrittenIn(ops, files, rewriting));
-      return NOBODYS;
-    },
+/** Its rows for a migration, read under the folder's lock. */
+const readOf =
+  <S extends FactSchemas<S>>({
+    ports,
+    files,
+    folder,
+    held,
+  }: Kept<S>): JsonKeeping<S>["rowsAsWritten"] =>
+  async () => {
+    const { locking } = lockedOver({ ...ports, folder, held });
+    const logs = await locking(() => logsAsWritten(ports.ops, files));
+    return logs.flatMap(({ rows }) => rows);
   };
-};
+
+/** What a migration makes of them, under the same lock. */
+const rewritingOf =
+  <S extends FactSchemas<S>>({
+    ports,
+    files,
+    folder,
+    held,
+  }: Kept<S>): JsonKeeping<S>["rewritten"] =>
+  async (rewriting) => {
+    const { locking } = lockedOver({ ...ports, folder, held });
+    await locking(() => rewrittenIn(ports.ops, files, rewriting));
+    return NOBODYS;
+  };
 
 /** Every row, opened for nobody: a stopped write's journal is finished under the lock before any's read. */
 const everyRowOf = <S extends FactSchemas<S>>({
@@ -109,7 +116,8 @@ export const jsonKeeping =
     const kept = { schemas, ports, folder, root, held, files: jsonFilesAt(root) };
     return {
       ...folderOf(kept),
-      ...migratingOf(kept),
+      rowsAsWritten: readOf(kept),
+      rewritten: rewritingOf(kept),
       everyRow: () => everyRowOf(kept),
       opened: async (author) => {
         const at = { root, lockFolder: folder };

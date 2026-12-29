@@ -22,6 +22,9 @@ const textOf = (rows: readonly RowAsWritten[]): FileText =>
 
 type Texts = ReadonlyMap<LogPath, FileText>;
 
+/** What's to go, and what's to be there: whoever runs it is the store's to ask. */
+type Becoming<S extends FactSchemas<S>> = Pick<Rewriting<S>, "gone" | "rows">;
+
 /** Each log that loses a row, as it's to be. */
 const withoutGone = (logs: readonly LogRows[], gone: ReadonlySet<RowAsWritten["id"]>): Texts =>
   new Map(
@@ -33,7 +36,7 @@ const withoutGone = (logs: readonly LogRows[], gone: ReadonlySet<RowAsWritten["i
 /** Each log the rewrite touches, its whole new text: its rows kept, then the rows written into it, one there already passed over. */
 const textsOf = <S extends FactSchemas<S>>(
   logs: readonly LogRows[],
-  { gone, rows: written }: Pick<Rewriting<S>, "gone" | "rows">,
+  { gone, rows: written }: Becoming<S>,
 ): Texts => {
   const leaving = new Set(gone.map(({ id }) => id));
   const texts = new Map(withoutGone(logs, leaving));
@@ -52,7 +55,7 @@ const textsOf = <S extends FactSchemas<S>>(
 export const rewrittenIn = async <S extends FactSchemas<S>>(
   ops: FileOps,
   files: JsonFiles,
-  rewriting: Pick<Rewriting<S>, "gone" | "rows">,
+  rewriting: Becoming<S>,
 ): Promise<void> => {
   const logs = await logsAsWritten(ops, files);
   const texts = textsOf(logs, rewriting);
