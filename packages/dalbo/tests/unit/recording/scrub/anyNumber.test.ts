@@ -28,6 +28,11 @@ const ENDS: readonly Kept[] = [
   { typed: [`-relay:${V}`], kept: [`-relay:${RELAY}`] },
   { typed: [`—RELAY:${V}`], kept: [`—RELAY:${RELAY}`] },
   { typed: ["——relay", V], kept: ["——relay", RELAY] },
+  { typed: ["—relay", "=", V], kept: ["—relay", "=", RELAY] },
+  { typed: ["—relay", ":", V], kept: ["—relay", ":", RELAY] },
+  { typed: ["--", "--relay", "=", V], kept: ["--", "--relay", "=", RELAY] },
+  { typed: [`—relay = ${V}`], kept: [`—relay =${RELAY}`] },
+  { typed: [`--relay : ${V}`], kept: [`--relay :${RELAY}`] },
   { typed: ["--", "--relay", V], kept: ["--", "--relay", RELAY] },
   { typed: ["--", `--relay=${V}`], kept: ["--", `--relay=${RELAY}`] },
   { typed: ["--", `--relay:${V}`], kept: ["--", `--relay:${RELAY}`] },
@@ -85,6 +90,17 @@ describe("what's beside a relay's value", () => {
 
     // Assert
     expect(kept).toStrictEqual(["view", "checks", `—relay=${RELAY}`, "docs", "—relay=<withheld>"]);
+  });
+
+  it("is left where what looks like the relay's option is another option's own value", () => {
+    // Arrange
+    const line = ["records", "checkpoint", "--subject", "—relay", "docs/a.md"];
+
+    // Act
+    const once = asRead(line);
+
+    // Assert
+    expect(once).toStrictEqual({ read: true, kept: line });
   });
 
   it("is left where the option isn't one that's withheld, a word with a colon in it too", () => {
