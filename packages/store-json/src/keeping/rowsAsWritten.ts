@@ -1,7 +1,8 @@
 import { freeText, type ShownWords, shownWords } from "dalbo-brands";
-import { agentSchema, factIdSchema } from "dalbo-facts";
+import { agentSchema, canonicalJson, factIdSchema } from "dalbo-facts";
 import type { RowAsWritten } from "dalbo-store-interface";
 import { z } from "zod";
+import { eachOnce } from "#src/eachOnce.ts";
 import type { FileOps } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { badLine, readLogs } from "#src/jsonRead.ts";
@@ -51,4 +52,16 @@ export const logsAsWritten = async (
     }
     return { log, rows: rows.map((row) => rowAt(files, log, row)) };
   });
+};
+
+/** Them all, each once however many times its line is there: for a migration to read. What rewrites the logs asks for every line. */
+export const rowsOnceIn = async (
+  ops: FileOps,
+  files: JsonFiles,
+): Promise<readonly RowAsWritten[]> => {
+  const logs = await logsAsWritten(ops, files);
+  return eachOnce(
+    logs.flatMap(({ rows }) => rows),
+    ({ type, id, author, fields }) => ({ id, says: () => canonicalJson({ type, author, fields }) }),
+  );
 };

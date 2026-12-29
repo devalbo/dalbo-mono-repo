@@ -2,6 +2,7 @@ import { type Message, message } from "@optique/core/message";
 import { freeText, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
+  canonicalJson,
   type FileText,
   type FactSchema,
   type FactSchemas,
@@ -12,6 +13,7 @@ import {
   type OldRow,
 } from "dalbo-facts";
 import { type HeldRow, LineUnreadableError } from "dalbo-store-interface";
+import { eachOnce } from "./eachOnce.ts";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
 import { type LogPath, type LogRead, readLog } from "./logs.ts";
@@ -107,6 +109,13 @@ const checkedIn = <S extends FactSchemas<S>>(
   });
 };
 
+/** Every log's rows, each once. */
+const rowsOnce = (rows: readonly LoggedRow[]): readonly LoggedRow[] =>
+  eachOnce(rows, ({ type, stored }) => ({
+    id: stored.id,
+    says: () => canonicalJson({ type, stored }),
+  }));
+
 /** Every log's text, by its log: what's compared to know whether the store has changed (slice-033b). */
 export type LogTexts = ReadonlyMap<LogPath, FileText>;
 
@@ -150,7 +159,7 @@ export const readIn = <S extends FactSchemas<S>>(
   said: ((words: Message) => void) | null,
 ): StoreRead => {
   const logs = linesOf(texts);
-  const rows = [...logs].flatMap(([log, read]) => checkedIn(files, schemas, log, read));
+  const rows = rowsOnce([...logs].flatMap(([log, read]) => checkedIn(files, schemas, log, read)));
   tornSaid(files, logs, said);
   return { logs, rows };
 };
@@ -189,7 +198,7 @@ export const readingAll = <S extends FactSchemas<S>>(
     kept = read;
     const logs = new Map([...read].map(([log, { lines }]) => [log, lines]));
     tornSaid(files, logs, said);
-    return { logs, rows: [...read.values()].flatMap(({ rows }) => rows) };
+    return { logs, rows: rowsOnce([...read.values()].flatMap(({ rows }) => rows)) };
   };
 };
 

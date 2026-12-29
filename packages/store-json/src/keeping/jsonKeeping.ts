@@ -14,7 +14,7 @@ import { journalFinished } from "#src/jsonWrite.ts";
 import { type JsonPorts, openJsonStore } from "#src/jsonStore.ts";
 import { jsonFileIs } from "./fileIs.ts";
 import { rewrittenIn } from "./rewritten.ts";
-import { logsAsWritten } from "./rowsAsWritten.ts";
+import { rowsOnceIn } from "./rowsAsWritten.ts";
 
 /** The JSON store looked after as `StoreKeeping` asks (slice-062c): what `adapters` gives the rest of dalbo. It keeps no list of migrations, and no copy of itself: its history is git's. */
 
@@ -66,10 +66,9 @@ const readOf =
     folder,
     held,
   }: Kept<S>): JsonKeeping<S>["rowsAsWritten"] =>
-  async () => {
+  () => {
     const { locking } = lockedOver({ ...ports, folder, held });
-    const logs = await locking(() => logsAsWritten(ports.ops, files));
-    return logs.flatMap(({ rows }) => rows);
+    return locking(() => rowsOnceIn(ports.ops, files));
   };
 
 /** What a migration makes of them, under the same lock. */
