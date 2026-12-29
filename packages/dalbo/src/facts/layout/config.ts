@@ -1,8 +1,15 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { migrationSchema } from "dalbo-store-interface";
 import { z } from "zod";
-import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
-import { repoSchema, type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from "dalbo-facts";
+import {
+  repoSchema,
+  type HeldStore,
+  JSONL_FS,
+  repoIdSchema,
+  STORE_FILES,
+  type JsonRoot,
+  jsonRootSchema,
+} from "dalbo-facts";
 
 /**
  * A store's config, `dalbo-store.json`: what its folder holds, and at what version (slice-003a2c,

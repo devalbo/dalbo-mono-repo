@@ -1,5 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
+import type { ChecksNow } from "#src/checksNow.contract.ts";
 import {
   type RecordChange,
   recordChangeSchema,
@@ -85,6 +86,13 @@ export const runningIn = (connection: Connection, file: FolderPath): readonly Ru
       .filter((suite) => suite.run === run.id)
       .map((suite) => ({ suite, workers: workersOf.get(suite.id) ?? [] })),
   }));
+};
+
+/** Each branch and folder that any run has ever had, once each, those long ended too. */
+export const everRunIn = (connection: Connection, file: FolderPath): ChecksNow["everRun"] => {
+  const placeSchema = SHARED_TABLES.check_runs.pick({ branch: true, folder: true });
+  const rows = connection.all(shownWords("select distinct branch, folder from check_runs"));
+  return readFrom(file, "check_runs", () => rows.map((row) => placeSchema.parse({ ...row })));
 };
 
 /** A run's suites that have ended, first to last. */

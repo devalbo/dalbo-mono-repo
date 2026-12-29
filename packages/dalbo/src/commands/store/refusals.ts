@@ -1,6 +1,6 @@
 import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
-import type { StoreUnreadable } from "dalbo-store-json";
+import type { LineUnreadableError } from "dalbo-store-interface";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
@@ -170,7 +170,7 @@ export const missingRefusal = (
  * A JSON store's line before its last that isn't a fact (slice-003a3, Design 3, amended): never
  * dropped or repaired; put back from git, or the store moved aside and filled from the others.
  */
-export const logUnreadable = (error: StoreUnreadable, asMe: ShownWords): Faulted =>
+export const logUnreadable = (error: LineUnreadableError, asMe: ShownWords): Faulted =>
   faulted(
     "STORE_UNREADABLE",
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,

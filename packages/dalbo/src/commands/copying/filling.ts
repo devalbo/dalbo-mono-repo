@@ -1,5 +1,4 @@
-import { JSONL_FS } from "dalbo-facts";
-import type { JsonRoot } from "dalbo-store-json";
+import { JSONL_FS, type JsonRoot } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { type JudgedWhere, judgedToCopy, stillCurrentBy } from "#src/commands/store/judged.ts";
@@ -37,10 +36,12 @@ interface Lost extends Pick<Copying, "place" | "judged" | "hold" | "stillCurrent
 
 /** SQLite's file filled apart, with what the other stores lack, and put in its place once whole. */
 const copiedApart = async (ctx: Context, { missing, ...lost }: Lost): Promise<CopiedOver> => {
-  const { judged, reached } = lost;
+  const { place, judged, reached } = lost;
   if (!missing.includes("sqlite"))
     return copyBetween(ctx, { ...lost, sqliteAt: judged, sqliteApart: false });
-  const fill = await stoppingAt("sqlite", reached, () => ctx.facts.fillSqlite(judged.folder));
+  const fill = await stoppingAt("sqlite", reached, () =>
+    ctx.facts.fillSqlite(judged.folder, place.me),
+  );
   const done = await copyBetween(ctx, { ...lost, sqliteAt: fill.store, sqliteApart: true });
   await stoppingAt("sqlite", reached, () => fill.done());
   reached.add({ is: "in-place" });

@@ -1,11 +1,11 @@
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema } from "#src/fileOps.ts";
-import { StoreUnreadable, saidOnce, tornWords } from "#src/jsonRead.ts";
+import { journalOf, jsonPathSchema, lineOf, saidOnce } from "dalbo-store-json";
+import { shownWords } from "dalbo-brands";
+import { LineUnreadableError } from "dalbo-store-interface";
+import { tornWords } from "#src/jsonRead.ts";
 import { agentSchema } from "dalbo-facts";
-import { journalOf } from "#src/journal.ts";
-import { lineOf } from "#src/logs.ts";
 import { jsonStorage } from "#tests/helpers/madeUp.ts";
 import { JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
 
@@ -61,7 +61,8 @@ describe("a command's words (Design 3, amended 2026-12-15)", () => {
     });
 
     // Act
-    for (const log of ["a.log.jsonl", "b.log.jsonl", "a.log.jsonl"]) said(tornWords(log, 3));
+    for (const log of ["a.log.jsonl", "b.log.jsonl", "a.log.jsonl"])
+      said(tornWords(shownWords(log), 3));
 
     // Assert
     expect(heard.map((words) => words.split(":")[1])).toEqual([" a.log.jsonl", " b.log.jsonl"]);
@@ -112,12 +113,12 @@ describe("a bad line before the last (Design 3, amended)", () => {
       const store = await storage.open(AUTHOR);
 
       // Act, Assert
-      await expect(store.list("sliceAdded")).rejects.toThrow(StoreUnreadable);
+      await expect(store.list("sliceAdded")).rejects.toThrow(LineUnreadableError);
       await expect(store.list("sliceAdded")).rejects.toThrow(
         "store/slices/slice-001/slice.log.jsonl, line 2: ",
       );
       await expect(store.list("sliceAdded")).rejects.toThrow(why);
-      await expect(store.write([stateSetFact()])).rejects.toThrow(StoreUnreadable);
+      await expect(store.write([stateSetFact()])).rejects.toThrow(LineUnreadableError);
       expect(storage.files.get(LOG)).toBe(before);
     },
   );

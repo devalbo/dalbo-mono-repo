@@ -1,12 +1,7 @@
+import { type PagePath, pagePathSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "dalbo-facts";
-import {
-  jsonPathSchema,
-  jsonFilesAt,
-  type PagePath,
-  pagePathSchema,
-  rewritePages,
-} from "dalbo-store-json";
+import { jsonPathSchema, jsonFilesAt, rewritePages } from "dalbo-store-json";
 import { pagePortsOver } from "#tests/helpers/jsonStores.ts";
 import { HOLDING_PAGES, JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
 import { mayWrite } from "#src/pages/kinds.ts";

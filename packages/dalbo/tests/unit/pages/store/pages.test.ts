@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type SliceId, sliceIdSchema } from "dalbo-facts";
 import { PAGES } from "#src/pages/pagesMade.ts";
 import { pageSliceOf, SLICES_PAGE, slicePageOf } from "#src/pages/paths.ts";
-import { type PageRow, pagePathSchema } from "dalbo-store-json";
+import { type PageRow, pagePathSchema } from "dalbo-store-interface";
 import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "#src/pages/slices.ts";
 import { slicePageText, slicesPageText } from "#src/pages/templates/slices.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";

@@ -15,12 +15,12 @@ const FACTS = [
   { fact: sliceStartedOnBranchFact(), author: DEVALBO },
 ];
 
-/** A fake with no store in its folder, the zip given at `ZIP`, Evolu's authors as the zip's. */
+/** A fake with no store in its folder, the zip given at `ZIP`. */
 const intoWith = (
   zip: Uint8Array,
   options: Parameters<typeof workspace>[0],
 ): ReturnType<typeof workspace> => {
-  const fake = workspace({ seen: NOTHING, authors: [DEVALBO, CLANKER], ...options });
+  const fake = workspace({ seen: NOTHING, ...options });
   fake.bytes.set(ZIP, zip);
   return fake;
 };

@@ -184,6 +184,30 @@ Feature: dalbo facts migrate
       And SQLite's file holds 2 slikRelatesTo
       And SQLite's file holds 7 rowLabelled
 
+    @slice:062b @test-id:MIGRATE-22 @store-setup:with-sqlite
+    Scenario: a run that stopped partway, finished from what it kept by three at once
+      Given a facts migrate by cl-b of an older dalbo's SQLite file stopped partway, what it kept there
+      When these are run at once:
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-rv1  |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-vk7  |
+      Then each of them exits 0
+      And SQLite's file holds 2 slikWritten
+      And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
+      And each migrated label in SQLite's file is cl-b's
+      And nothing a stopped run kept is there
+
+    @slice:062b @test-id:MIGRATE-23 @store-setup:with-sqlite
+    Scenario: what a stopped run kept, cut short
+      Given a facts migrate by cl-b of an older dalbo's SQLite file stopped partway, what it kept there
+      And what it kept is cut short
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names MIGRATE_FAILED, what a stopped migrate left, dalbo-store-rewriting-sqlite.json and nothing was changed
+      And it exits 2
+      And SQLite's file holds 0 slikRelatesTo
+      And what a stopped run kept is still there
+
     @slice:062 @test-id:MIGRATE-19 @store-setup:all-together
     Scenario: an old file put back beside two others, to the end
       Given these slices have been added:

@@ -12,7 +12,7 @@ import {
   standingOf,
   type Timestamp,
 } from "dalbo-facts";
-import type { PageRow } from "dalbo-store-json";
+import type { PageRow } from "dalbo-store-interface";
 import {
   type IndexPage,
   type InboxPage,

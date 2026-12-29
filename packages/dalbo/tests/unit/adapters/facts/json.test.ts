@@ -2,12 +2,13 @@ import { formatMessage, type Message } from "@optique/core/message";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { agentSchema, defaultLabelsBlob, filePathSchema } from "dalbo-facts";
-import { sliceAddedFact } from "dalbo-facts/shared-test";
-import { jsonRootSchema } from "dalbo-store-json";
+import { agentSchema, defaultLabelsBlob, filePathSchema, jsonRootSchema } from "dalbo-facts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { jsonFilesAt, journalOf } from "dalbo-store-json";
 import { factsOver } from "#src/adapters/facts.ts";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
+import { logsRewritten } from "#src/facts/migrating/logsUp.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
@@ -79,25 +80,76 @@ describe("factsOver, the JSON store, where the config names none (slice-003a3, c
 describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, A)", () => {
   it("rewrites its logs' old rows for facts migrate, refusing a line not a row (slice-012c, A, R8)", async () => {
     // Arrange
-    const root = jsonRootSchema.parse(join(freshFolder(), "records"));
-    const facts = realFacts();
+    const folder = freshFolder();
+    const root = jsonRootSchema.parse(join(folder, "records"));
     const by = {
       runner: agentSchema.parse("cl-vk7"),
       migration: migrationNameSchema.parse("20261220162356_facts"),
       labelsBlob: await defaultLabelsBlob(),
     };
 
-    // Act, Assert
-    expect((await facts.rewriteJson(root, by)).gone).toEqual([]);
+    const rewritten = () => {
+      const facts = realFacts();
+      return facts.holdingLock(folder, (hold) =>
+        logsRewritten(facts.jsonIn(folder, root, hold), root, by),
+      );
+    };
+
+    // Act
+    const none = await rewritten();
+
+    // Assert
+    expect(none).toMatchObject({ gone: [] });
 
     // Arrange
     await mkdir(join(root, "store", "agents"), { recursive: true });
     await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"slikAnswers"}\n');
 
     // Act, Assert
-    await expect(facts.rewriteJson(root, by)).rejects.toMatchObject({
+    await expect(rewritten()).rejects.toMatchObject({
       log: "store/agents/agents.log.jsonl",
       line: 1,
     });
+  });
+});
+
+describe("factsOver, the JSON store looked after (slice-062c)", () => {
+  it("is there once it's been made, and not before", async () => {
+    // Arrange
+    const folder = freshFolder();
+    const facts = realFacts();
+    const root = jsonRootSchema.parse(join(folder, "records"));
+
+    // Act
+    const there = await facts.holdingLock(folder, async (hold) => {
+      const store = facts.jsonIn(folder, root, hold);
+      const before = store.isThere();
+      await store.madeFor(agentSchema.parse("cl-vk7"));
+      return [before, store.isThere()];
+    });
+
+    // Assert
+    expect(there).toStrictEqual([false, true]);
+  });
+
+  it("gives every row, a write that was stopped partway finished first", async () => {
+    // Arrange
+    const folder = freshFolder();
+    const facts = realFacts();
+    const root = jsonRootSchema.parse(join(folder, "records"));
+    const author = agentSchema.parse("cl-vk7");
+    const fact = sliceAddedFact();
+    const id = idOf(fact, author);
+    await mkdir(join(root, "store"), { recursive: true });
+    await writeFile(jsonFilesAt(root).journal, journalOf([{ ...fact, id, author }]));
+
+    // Act
+    const rows = await facts.holdingLock(folder, async (hold) => {
+      await using every = await facts.jsonIn(folder, root, hold).everyRow();
+      return await every.list("sliceAdded");
+    });
+
+    // Assert
+    expect(rows.map((row) => row.id)).toStrictEqual([id]);
   });
 });

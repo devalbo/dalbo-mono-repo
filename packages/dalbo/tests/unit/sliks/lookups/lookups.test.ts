@@ -1,5 +1,5 @@
 import { type SlikNumber, slikNumberSchema } from "dalbo-facts";
-import type { PageRow } from "dalbo-store-json";
+import type { PageRow } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { inboxPageQuery, indexPageQuery, messagePageQuery, slikRowsOf } from "#src/pages/sliks.ts";
 import { pagesTouchedBy } from "#src/pages/touched.ts";

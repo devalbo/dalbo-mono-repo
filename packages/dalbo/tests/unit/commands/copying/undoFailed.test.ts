@@ -1,5 +1,5 @@
+import { undoFailed } from "dalbo-store-json/shared-test";
 import { JSONL_FS } from "dalbo-facts";
-import { JournalLeftError } from "dalbo-store-json";
 import { describe, expect, it } from "vitest";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
@@ -8,7 +8,7 @@ import { copyTold, eachLacking, ME, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where the JSON store fails, and can't undo what it had begun (slice-033d2, Design 2; cl-vk7/818#19). */
 
-const undoFailing = () => Promise.reject(new JournalLeftError(new Error("disk full")));
+const undoFailing = () => Promise.reject(undoFailed(new Error("disk full")));
 
 /** Three that each lack something, the JSON store failing as it's given what it lacks. */
 const jsonFailing = async (): Promise<Fake> => {

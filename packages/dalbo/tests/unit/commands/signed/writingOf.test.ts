@@ -1,6 +1,6 @@
+import { undoFailed } from "dalbo-store-json/shared-test";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { factTypeNameSchema, type HeldStore, JSONL_FS, StoreWriteError } from "dalbo-facts";
-import { JournalLeftError } from "dalbo-store-json";
 import { describe, expect, it } from "vitest";
 import { type HasIt, leftBy, writingOf } from "#src/commands/signed/writingOf.ts";
 
@@ -29,7 +29,7 @@ describe("what each store has of a write that failed", () => {
     ],
     [
       shownWords("the JSON store's undo alone"),
-      new JournalLeftError(FULL),
+      undoFailed(FULL),
       ["not-kept", "not-kept", "perhaps"],
     ],
     [shownWords("what no store said"), FULL, ["not-kept", "not-kept", "not-kept"]],

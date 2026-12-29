@@ -11,7 +11,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileTextSchema } from "dalbo-facts";
-import { type FileOps, type JsonPath, jsonPathSchema } from "dalbo-store-json";
+import { type FileOps, HALF_WRITTEN, type JsonPath, jsonPathSchema } from "dalbo-store-json";
 
 /**
  * The JSON store's file operations on Node (slice-003a3, Design 11): `node:fs/promises`, each file
@@ -23,7 +23,7 @@ const isMissing = (error: unknown): boolean =>
   error instanceof Error && "code" in error && error.code === "ENOENT";
 
 /** `path`'s handle synced and closed; nothing when it isn't there. */
-const fsyncAt = async (path: string): Promise<void> => {
+const fsyncAt = async (path: JsonPath): Promise<void> => {
   const handle = await open(path, "r").catch((error: unknown) => {
     if (isMissing(error)) return null;
     throw error;
@@ -57,7 +57,7 @@ export const nodeFileOps: FileOps = {
   // it's rewritten is the old one or the new (slice-003a3, Design 7), and a read-only folder refuses it.
   writeWhole: async (path, text) => {
     await madeFor(path);
-    const writing = `${path}.writing`;
+    const writing = `${path}${HALF_WRITTEN}`;
     await writeFile(writing, text);
     await rename(writing, path);
   },
@@ -76,6 +76,6 @@ export const nodeFileOps: FileOps = {
   },
   sync: async (path) => {
     await fsyncAt(path);
-    await fsyncAt(dirname(path));
+    await fsyncAt(jsonPathSchema.parse(dirname(path)));
   },
 };

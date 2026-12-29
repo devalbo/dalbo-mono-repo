@@ -1,18 +1,9 @@
-import { oldRowsRewriter } from "#src/facts/migrating/rewrite.ts";
 import { PAGES } from "#src/pages/pagesMade.ts";
+import { leftWords } from "#src/pages/templates/leftWords.ts";
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  folderLocked,
-  otherAuthorsIn,
-  everyEvoluStore,
-  evoluAuthorsIn,
-  openEvoluReader,
-  DALBO_EVOLU,
-  evoluFolderSchema,
-  openEvoluStore,
-  startRelay,
-} from "dalbo-store-evolu";
+import { DALBO_EVOLU, evoluKeeping, folderLocked, startRelay } from "dalbo-store-evolu";
 import {
   relayFolderSchema,
   JSONL_FS,
@@ -20,7 +11,7 @@ import {
   STORE_FILES,
   type LockWait,
   type LockTiming,
-  type DalboFacts,
+  type JsonRoot,
   FACTS,
 } from "dalbo-facts";
 import {
@@ -35,17 +26,14 @@ import { configOf, lookAt } from "#src/facts/layout/look.ts";
 import { importingInto, makeJson, writeConfig } from "#src/facts/layout/make.ts";
 import { backupsOf } from "#src/facts/layout/backup.ts";
 import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
-import {
-  jsonFilesAt,
-  leavingEvery,
-  rewriteJson,
-  saidOnce,
-  type JsonStore,
-  openJsonStore,
-} from "dalbo-store-json";
+import { jsonKeeping, saidOnce } from "dalbo-store-json";
+import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import { configOver } from "#src/workspace/workspaceConfig.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
+import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
+import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
+import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
@@ -76,37 +64,51 @@ const openSqliteOver =
       sqliteKeeping(DALBO_SQLITE, { lockWait, timing })(judged.folder).opened(author),
     );
 
-/**
- * The JSON store at the root the judged config names, its lock the store folder's (slice-003a3,
- * chosen 9): on Node's files and lock, its torn lines said through `said`.
- */
-const openJson = (
-  judged: JudgedStore,
-  { author, held, stillCurrent }: JsonChoice,
-  given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes" | "naming">,
-): Promise<JsonStore<DalboFacts>> => {
-  const root = judged.jsonRoot;
+type JsonGiven = Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes" | "naming">;
+
+/** Where one is: its root, and the store folder whose lock it takes. */
+interface JsonAt extends Pick<JudgedStore, "folder"> {
+  readonly root: JsonRoot;
+}
+
+/** The JSON store at `root` looked after, its lock `folder`'s (slice-003a3, chosen 9): on Node's files and lock, its torn lines said through `said`. */
+const jsonAt = (
+  { folder, root }: JsonAt,
+  { held, stillCurrent }: Pick<JsonChoice, "held" | "stillCurrent">,
+  given: JsonGiven,
+): PagesKeeping => {
   const configAt = configOver(nodeConfigFiles, given.said);
-  return root === null
-    ? Promise.reject(new Error("the JSON store is opened only at a root its judged config names"))
-    : openJsonStore(
-        FACTS,
-        { root, lockFolder: judged.folder },
-        {
-          ops: nodeFileOps,
-          lock: nodeLock,
-          pagesLock: nodePagesLock,
-          timing: timingOf(given),
-          lockWait: given.lockWait,
-          said: given.said,
-          featureFlags: () => configAt({ root, folder: judged.folder }).read(FEATURE_FLAGS),
-          pages: PAGES,
-          stillCurrent,
-        },
-        author,
-        held,
-      );
+  return jsonKeeping(
+    FACTS,
+    {
+      ops: nodeFileOps,
+      lock: nodeLock,
+      pagesLock: nodePagesLock,
+      timing: timingOf(given),
+      lockWait: given.lockWait,
+      said: given.said,
+      featureFlags: () => configAt({ root, folder }).read(FEATURE_FLAGS),
+      pages: PAGES,
+      leftWords,
+      stillCurrent,
+      isFolder: (at) => existsSync(at),
+      madeFolder: async (at) => {
+        await mkdir(at, { recursive: true });
+      },
+    },
+    { root, held },
+  )(folder);
 };
+
+/** The JSON store opened at the root the judged config names. */
+const openJson = (
+  { folder, jsonRoot: root }: JudgedStore,
+  choice: JsonChoice,
+  given: JsonGiven,
+): Promise<PagesStore> =>
+  root === null
+    ? Promise.reject(new Error("the JSON store is opened only at a root its judged config names"))
+    : jsonAt({ folder, root }, choice, given).opened(choice.author);
 
 /** The folder's lock held while `body` runs, the folder made first when it isn't there. */
 const holdingOver =
@@ -123,19 +125,11 @@ const holdingOver =
  * was given, and no other store or command opens an author's database to make it so.
  */
 const openEvoluOver =
-  ({ syncWaitMs, running, clock }: FactsTimed): Facts["openEvolu"] =>
-  async (judged, { author, relay }) => {
-    const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+  ({ syncWaitMs, running, clock, lockWait }: FactsTimed): Facts["openEvolu"] =>
+  (judged, { author, relay }) => {
     const waits = syncWaitMs === null ? {} : { syncWaitMs };
-    const own = await openEvoluStore(DALBO_EVOLU, {
-      folder,
-      author,
-      relay,
-      running,
-      clock,
-      ...waits,
-    });
-    return everyEvoluStore(own, otherAuthorsIn(folder, author));
+    const evoluIn = evoluKeeping(DALBO_EVOLU, { relay, running, clock, lockWait, ...waits });
+    return evoluIn(judged.folder).opened(author);
   };
 
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
@@ -154,12 +148,6 @@ const openerOver =
       timing: timingOf(given),
       lockWait: given.lockWait,
     };
-    if (kind === "reader") {
-      const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
-      return openEvoluReader(DALBO_EVOLU, { folder, author }).then((store) =>
-        folderLocked(store, by),
-      );
-    }
     if (kind === "evolu") {
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
     }
@@ -180,9 +168,13 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const { stopper, lockWait } = given;
   const timing = timingOf(given);
   const sqliteIn = sqliteKeeping(DALBO_SQLITE, { lockWait, timing });
+  const known = knownMigrations(DALBO_SQLITE.migrations);
+  const evolus = evoluKeepingsBy(given);
+  const rewriteFiles = rewriteFilesFor(known);
+  const making = { ...evolus, sqliteIn, rewriteFiles, relayCopied: relayCopiedWithin(lockWait) };
   return {
-    ...takersOver({ running: given.running, sqliteIn }, timing),
-    known: knownMigrations(DALBO_SQLITE.migrations),
+    ...takersOver(making, timing),
+    known,
     configOf,
     configAt: configOver(nodeConfigFiles, given.said),
     look: lookAt,
@@ -191,18 +183,16 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     makeJson,
     importing: importingInto,
     backups: backupsOf,
-    rewriteJson: (root, by) => {
-      const files = jsonFilesAt(root);
-      return rewriteJson(nodeFileOps, files, leavingEvery(nodeFileOps, files, oldRowsRewriter(by)));
-    },
+    jsonIn: (folder, root, held) =>
+      jsonAt({ folder, root }, { held, stillCurrent: () => Promise.resolve() }, given),
     rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite: openSqliteOver(lockWait, timing),
     openJson: (judged, as) => openJson(judged, as, given),
     openEvolu: openEvoluOver(given),
     open: openerOver(given),
-    authorsIn: (judged) =>
-      evoluAuthorsIn(evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu))),
+    everyRow: ({ folder }, store) =>
+      (store === "sqlite" ? sqliteIn(folder) : evolus.evoluIn(folder)).everyRow(),
     serveRelay: async (folder, port, started) => {
       const relay = await startRelay(
         relayFolderSchema.parse(join(folder, STORE_FILES.relay)),

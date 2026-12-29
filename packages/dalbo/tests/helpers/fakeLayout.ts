@@ -1,7 +1,6 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { lockedBySomebody, timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 import {
-  agentSchema,
   JSONL_FS,
   STORE_FILES,
   type StoreFolder,
@@ -15,31 +14,29 @@ import {
   type MeasureValue,
   measureValueSchema,
   type StoreType,
+  type JsonRoot,
 } from "dalbo-facts";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import type { ShownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import type { Ask, Facts } from "#src/adapters/ports.ts";
 import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { Backup } from "#src/facts/layout/backup.ts";
+import type { RewriteLeft } from "#src/facts/migrating/rewriteKept.ts";
 import type { Kept } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
-import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
+import { fakeMigrate } from "#tests/helpers/fakeFolder/fakeMigrate.ts";
 import { fakeAsk } from "#tests/helpers/fakeFolder/fakeAsk.ts";
 import { listIn, unlisted } from "#tests/helpers/fakeFolder/fakeList.ts";
-import { type FolderSeen, listOf, SET_UP } from "./storeConfigs.ts";
-import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
+import { type FolderSeen, SET_UP } from "./storeConfigs.ts";
 import {
   type FakeRebuild,
   fakeRebuilding,
   fakeRebuildOf,
   type FakeRebuildOptions,
   stopsAt,
-  backupOf,
-  backupsOf,
-  MADE_AT,
   type BackedUpAt,
   type Seeing,
 } from "#tests/helpers/fakeFolder/fakeRebuild.ts";
@@ -61,9 +58,9 @@ export interface FakeLayoutOptions {
   readonly underLock?: (layout: FakeLayout) => void;
   /** `facts migrate`'s step that fails: the backup, SQLite's migrations, an author's Evolu, the config. */
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
-  /** The JSON store's logs not read, or a row in them no dalbo had (slice-012c, A). */
-  readonly rewriteJsonFails?: "read" | "row";
-  /** A store's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
+  /** The JSON store's logs not read: the disk's refusal (slice-012c, A). */
+  readonly rewriteJsonFails?: "read";
+  /** SQLite's or Evolu's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
   readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly BackedUpAt[];
@@ -73,6 +70,8 @@ export interface FakeLayoutOptions {
   readonly stoppedThere?: BackedUpAt;
   /** The backup the run that left SQLite's file past its config made, where it's there (slice-062, Design 6). */
   readonly stoppedBackup?: Backup;
+  /** What a run that stopped kept of its rewrite (slice-062b, Design 6): nothing, unless given. */
+  readonly rewriteLeft?: RewriteLeft;
   /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
   readonly evoluAuthors?: readonly Agent[];
   /** Answers to `ask`, in order, a store or the JSON store's root; given, there's a terminal, and none left is refused. */
@@ -85,6 +84,8 @@ export interface FakeLayoutOptions {
 
 /** The ports of `Facts` the fake folder answers. */
 export type LayoutPorts = keyof FolderPorts;
+/** The fake folder's own: the JSON store's keeping is over its files, which the context has (`jsonPortsIn`). */
+export type FolderAlone = Pick<Facts, Exclude<LayoutPorts, "jsonIn">>;
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout extends Seeing {
@@ -165,56 +166,6 @@ const fakeWriteConfig =
     return Promise.resolve();
   };
 
-/** The JSON store's rewrite (slice-012c, R8): refused as asked, or the ids given, said as done. */
-const fakeRewrite =
-  (options: FakeLayoutOptions, layout: FakeLayout): Facts["rewriteJson"] =>
-  (root, by) => {
-    if (options.rewriteJsonFails === "read") return Promise.reject(new Error("permission denied"));
-    if (options.rewriteJsonFails === "row") {
-      const why = "slikAsked isn't a kind";
-      return Promise.reject(new StoreUnreadable(root, "store/days/d.log.jsonl", 3, why));
-    }
-    layout.migrated.push(
-      shownWords(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`),
-    );
-    const ids = options.rewritten ?? new Map<FactId, FactId>();
-    return Promise.resolve({ gone: [...ids.keys()], written: [], ids });
-  };
-
-/** `facts migrate`'s ports: a backup made, the store brought up, the backups listed. */
-const fakeMigrate = (
-  options: FakeLayoutOptions,
-  layout: FakeLayout,
-): Pick<Facts, "backUp" | "backups" | "stoppedBackup" | "bringUp" | "rewriteJson"> => {
-  const times = [...(options.backupsThere ?? [])];
-  return {
-    backUp: (_folder, of) => {
-      if (options.migrateFails === "backUp") return Promise.reject(new Error("no space left"));
-      layout.migrated.push(shownWords(`backed up ${of.store}`));
-      times.push(MADE_AT);
-      return Promise.resolve(backupOf(of.store, MADE_AT));
-    },
-    backups: (_folder, of) => Promise.resolve(backupsOf(of.store, times, options)),
-    stoppedBackup: () => Promise.resolve(options.stoppedBackup ?? null),
-    bringUp: (_folder, store, { rowsFrom }) => {
-      if (options.migrateFails === store) {
-        return Promise.reject(
-          store === "evolu"
-            ? new EvoluBringUpFailed(agentSchema.parse("cl-albo1"), new Error("database is locked"))
-            : new Error("no such table: slice"),
-        );
-      }
-      const from = rowsFrom === null ? "" : `, its old rows from ${rowsFrom}`;
-      layout.migrated.push(shownWords(`brought up ${store}${from}`));
-      if (store === "sqlite") layout.seen = { ...layout.seen, list: listOf(VERSION_1) };
-      const authors = options.evoluAuthors ?? [agentSchema.parse("devalbo")];
-      const ids = options.rewritten ?? new Map<FactId, FactId>();
-      return Promise.resolve({ authors: store === "evolu" ? authors : [], ids });
-    },
-    rewriteJson: fakeRewrite(options, layout),
-  };
-};
-
 /** A store made: in `facts import`'s own folder, or in the store folder, which then holds it. */
 const fakeMake =
   (layout: FakeLayout): Facts["make"] =>
@@ -251,7 +202,7 @@ export const fakeLayout = (
   // the JSON store's lock, when it's given: one lock a folder, so a write that forgets its hold is refused
   lock: LockPort = memoryLock().port,
 ): {
-  readonly facts: Pick<Facts, LayoutPorts>;
+  readonly facts: FolderAlone;
   readonly ask: Ask;
   readonly layout: FakeLayout;
 } => {

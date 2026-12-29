@@ -1,6 +1,6 @@
 import { timestampSchema, agentSchema } from "dalbo-facts";
 import type { fieldNameSchema, FieldValue, Kinds, Timestamp } from "dalbo-facts";
-import type { PageRow } from "dalbo-store-json";
+import type { PageRow } from "dalbo-store-interface";
 import { slikRowsOf } from "#src/pages/sliks.ts";
 import type { SlikRows } from "#src/pages/sliks.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";

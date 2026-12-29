@@ -4,9 +4,10 @@ import type {
   PageMade,
   PagePath,
   PageRow,
+  PagesFound,
   PagesOfRows,
   PagesRead,
-} from "./pagesOfRows.ts";
+} from "dalbo-store-interface";
 import { type STORE_FILES, whyOf } from "dalbo-facts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
@@ -149,19 +150,7 @@ export const rewritePages = async (
 };
 
 /** A page as `pages render` finds it: written, already current, or, checked, missing or stale. */
-export type PageFound = "written" | "current" | "missing" | "stale";
-
-/** A page, and what `pages render` found of it. */
-export interface PageOf {
-  readonly page: PagePath;
-  readonly found: PageFound;
-}
-
-/** What `pages render` found: each page, and whether the slik pages were rendered or are off (slice-012f, answer 1). */
-export interface PagesFound {
-  readonly pages: readonly PageOf[];
-  readonly messagePages: boolean;
-}
+export type PageFound = PagesFound["pages"][number]["found"];
 
 /** What `pages render` walks through: a write's, and where a page refused is said. */
 export interface RenderPorts extends PagePorts {

@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { realClock, STORE_FILES, agentSchema, TEN_SECONDS } from "dalbo-facts";
 import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
-import { V1_EVOLU } from "#src/facts/v1/stores.ts";
+import { V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -17,7 +17,6 @@ import {
   sqliteFileSchema,
   VersionOneRowsHeld,
 } from "dalbo-store-sqlite";
-import { V1_EVOLU_TABLES } from "#src/facts/v1/evoluTables.ts";
 import { V1_FACTS } from "#src/facts/v1/schemas.ts";
 import { sqliteUpTo } from "#tests/helpers/invented.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
@@ -75,7 +74,7 @@ describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
   it("keeps its facts in Evolu with the same fields, the id and the author", () => {
     // Assert
     for (const type of V1_KINDS) {
-      expect(Object.keys(V1_EVOLU_TABLES[type]).toSorted()).toEqual(
+      expect(Object.keys(V1_EVOLU.tables[type]).toSorted()).toEqual(
         [...Object.keys(V1_FACTS[type].shape), "id", "author"].toSorted(),
       );
     }

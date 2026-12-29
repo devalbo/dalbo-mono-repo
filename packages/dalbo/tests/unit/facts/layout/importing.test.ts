@@ -9,10 +9,10 @@ import {
   STORE_FILES,
   type StoreFolder,
   storeFolderSchema,
+  jsonRootSchema,
 } from "dalbo-facts";
 import { factsGiven, UNHELD } from "#shared-test/opening.ts";
 import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
-import { jsonRootSchema } from "dalbo-store-json";
 import { migrationSchema } from "dalbo-store-interface";
 import { type Importing, moved } from "#src/facts/layout/make.ts";
 

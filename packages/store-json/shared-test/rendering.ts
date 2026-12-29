@@ -8,7 +8,7 @@ import type { MemoryFileOps } from "./memoryFileOps.ts";
 import { lineOf, logOf, placedSchema } from "#src/logs.ts";
 import { everyPageShared } from "#src/pages/pagesShared.ts";
 import type { RenderPorts } from "#src/pages/pagesWritten.ts";
-import type { PageRow } from "#src/pages/pagesOfRows.ts";
+import type { PageRow } from "dalbo-store-interface";
 import { HOLDING_PAGES, JSON_ROOT, LOCK_FOLDER, STILL_CURRENT } from "./jsonStores.ts";
 import { memoryLock, steppedClock, timedBy } from "dalbo-facts/shared-test";
 

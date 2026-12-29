@@ -1,15 +1,14 @@
+import { type PagePath, pagePathSchema, type PagesFound } from "dalbo-store-interface";
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
+import { jsonPathSchema, jsonFilesAt, rewritePages } from "dalbo-store-json";
 import {
-  jsonPathSchema,
-  jsonFilesAt,
-  type PageFound,
-  type PagePath,
-  pagePathSchema,
-  rewritePages,
-  staleIn,
-} from "dalbo-store-json";
-import { HOLDING_PAGES, JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
+  HOLDING_PAGES,
+  JSON_ROOT,
+  memoryFileOps,
+  logged,
+  staleNamesIn,
+} from "dalbo-store-json/shared-test";
 import { pagePortsOver } from "#tests/helpers/jsonStores.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
 import { everyPageOver } from "#tests/helpers/pages/rendering.ts";
@@ -25,10 +24,6 @@ const MESSAGE_1 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md");
 const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
 const HAND_KEPT = "🐠 cl-vk7 → cl-rv1 @ Dec 20 10:00:00 UTC [msg 1]: kept by hand\n";
 const EVERY_ROW = [...PAGE_ROWS, ...SLIK_ROWS];
-
-/** The pages named stale in these files. */
-const staleNow = (files: ReturnType<typeof memoryFileOps>["files"]) =>
-  staleIn(files.get(FILES.pagesStale) ?? null);
 
 describe("the write check (slice-012c, Design 2)", () => {
   it("leaves a file at a page's path with no generated line as it is, says so, and names it stale", async () => {
@@ -53,7 +48,7 @@ describe("the write check (slice-012c, Design 2)", () => {
     expect(plain(said)).toEqual([
       `dalbo: ${MESSAGE_1} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`,
     ]);
-    expect(staleNow(files)).toEqual([MESSAGE_1]);
+    expect(staleNamesIn({ files })).toEqual([MESSAGE_1]);
   });
 });
 
@@ -67,7 +62,9 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     const first = (await everyPageOver(ops, false)).pages;
 
     // Assert
-    expect(new Set(first.map(({ found }) => found))).toEqual(new Set<PageFound>(["written"]));
+    expect(new Set(first.map(({ found }) => found))).toEqual(
+      new Set<PagesFound["pages"][number]["found"]>(["written"]),
+    );
     expect(first.map(({ page }) => page)).toContain(MSG_6);
     expect(first.map(({ page }) => page)).not.toContain("sliks/messages/by-cl-albo1/msg-9.md");
     expect(files.get(where(MSG_6))).toContain("[msg 6]: for the record");

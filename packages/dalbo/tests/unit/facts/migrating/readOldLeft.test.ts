@@ -14,13 +14,13 @@ const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 describe("what's left after a version-1 store is read", () => {
   it("is no copy", async () => {
     // Arrange
-    const store = tempFolder("dalbo-v1-left-");
+    const store = storeFolderSchema.parse(tempFolder("dalbo-v1-left-"));
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, VERSION_1_FACTS);
     const temp = tempFolder("dalbo-temp-");
     vi.stubEnv("TMPDIR", temp);
 
     // Act
-    const old = await readOldSqlite(storeFolderSchema.parse(store), keptIn);
+    const old = await readOldSqlite(store, keptIn);
     vi.unstubAllEnvs();
 
     // Assert

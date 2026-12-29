@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { durationMsSchema, relayAddressSchema } from "dalbo-facts";
-import { RelaySlow, type Watched, waitFor } from "#src/syncing/waitFor.ts";
-import { steppedClock, joined, wsAt } from "dalbo-facts/shared-test";
+import { durationMsSchema } from "dalbo-facts";
+import { type Watched, waitFor } from "#src/syncing/waitFor.ts";
+import { steppedClock } from "dalbo-facts/shared-test";
 
 const LONG = durationMsSchema.parse(10_000);
 const SHORT = durationMsSchema.parse(5);
-const RELAY = relayAddressSchema.parse(wsAt("localhost:4398/"));
 
 /** How far along it is. */
 type Step = 0 | 1 | 2;
@@ -90,19 +89,5 @@ describe("waitFor, never done", () => {
     // Assert
     expect(listeners.size).toBe(0);
     expect(await waiting).toBe("timed out");
-  });
-});
-
-describe("a relay silent past the wait (slice-022a, A17)", () => {
-  it("names the relay and the wait", () => {
-    // Act
-    const slow = new RelaySlow(RELAY, durationMsSchema.parse(5000));
-
-    // Assert
-    expect([slow.message, slow.relay, slow.waitMs]).toEqual([
-      joined("the relay at w", "s://localhost:4398/ didn't answer within 5000 ms"),
-      wsAt("localhost:4398/"),
-      5000,
-    ]);
   });
 });

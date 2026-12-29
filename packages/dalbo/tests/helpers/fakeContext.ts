@@ -8,26 +8,20 @@ import {
   type Say,
   type SliceStartAsked,
 } from "#src/adapters/ports.ts";
-import type { Agent, DalboFacts, FactId, FactOf, FilePath } from "dalbo-facts";
-import type { StoreFolder, Written } from "dalbo-facts";
-import {
-  filePathSchema,
-  FACTS,
-  relayAddressSchema,
-  JSONL_FS,
-  storeFolderSchema,
-  agentSchema,
+import type {
+  Agent,
+  DalboFacts,
+  DatabaseStore,
+  FactId,
+  FactOf,
+  FilePath,
+  StoreFolder,
 } from "dalbo-facts";
+import { filePathSchema, relayAddressSchema, JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
-import {
-  idOf,
-  commitFailing,
-  heldOver,
-  memoryStore,
-  type Row,
-  wsAt,
-} from "dalbo-facts/shared-test";
+import { idOf, commitFailing, heldOver, type Row, wsAt } from "dalbo-facts/shared-test";
 import { fakeLayout } from "./fakeLayout.ts";
+import { everyRowOver, inMemory, openerOver } from "#tests/helpers/fakeFolder/fakeRows.ts";
 import { heldIn } from "#tests/helpers/fakeFolder/fakeList.ts";
 import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
@@ -36,7 +30,7 @@ import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "#tests/helpers/git/scriptedGit.ts";
 import { configIn, jsonOpened, jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "dalbo-store-json/shared-test";
-import { importingIn } from "./jsonImporting.ts";
+import { withJson } from "./jsonImporting.ts";
 import { parityOver } from "#src/adapters/parity.ts";
 import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
@@ -75,8 +69,8 @@ export interface FakeOptions extends FakeLayoutOptions, Partial<GivenAsIs> {
   readonly readOnly?: Parameters<typeof filesOver>[1];
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
-  /** The authors with an Evolu database in the store folder; none unless given. */
-  readonly authors?: readonly unknown[];
+  /** The store that, read whole, has none of what was written. */
+  readonly rowsLostOf?: DatabaseStore;
   /** `DALBO_STORE`, as a test sets it; not set (so `parity`) unless given. */
   readonly store?: unknown;
   /** `DALBO_AUTHOR`, as the shell sets it; not set unless given. */
@@ -131,34 +125,6 @@ const servedRelay: Context["facts"]["serveRelay"] = (_folder, _port, started) =>
   return Promise.resolve();
 };
 
-/** Opens SQLite's rows or Evolu's as a store in memory, the failing one failing as `options` say. */
-const openerOver = (options: FakeOptions, rows: Fake["rows"]) => {
-  const refused = { sqlite: 0, evolu: 0 };
-  return (kind: "sqlite" | "evolu", author: Agent) => {
-    const store = memoryStore(FACTS, rows[kind], author, { ownRowsOnly: kind === "evolu" });
-    // A write or a keep of `failAtFact` or more refused, `failTimes` times, or every time.
-    const failingOr = <R extends readonly unknown[]>(
-      given: R,
-      run: (given: R) => Promise<Written>,
-    ): Promise<Written> => {
-      if (given.length < (options.failAtFact ?? 1)) {
-        return run(given);
-      }
-      refused[kind] += 1;
-      return options.failTimes === undefined || refused[kind] <= options.failTimes
-        ? Promise.reject(new Error("disk full"))
-        : run(given);
-    };
-    return options.failing === kind
-      ? {
-          ...store,
-          write: (facts: Parameters<typeof store.write>[0]) => failingOr(facts, store.write),
-          keep: (kept: Parameters<typeof store.keep>[0]) => failingOr(kept, store.keep),
-        }
-      : store;
-  };
-};
-
 /** Stores in memory, SQLite's rows and Evolu's kept apart, a failing one failing as `options` say. */
 const factsOver = (
   options: FakeOptions,
@@ -198,8 +164,7 @@ const factsOver = (
       noted(judged, { kind: "sqlite", author });
       return sqliteAs(judged, author);
     },
-    // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.
-    authorsIn: () => Promise.resolve((options.authors ?? []).map((raw) => agentSchema.parse(raw))),
+    everyRow: everyRowOver(options, rows),
     serveRelay: servedRelay,
   };
 };
@@ -230,8 +195,6 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   clanker: envValueOrNull(options.clanker),
 });
 
-const inMemory = () => new Map<FactId, Row<DalboFacts>>();
-
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
   const say = sayOver(options);
@@ -250,7 +213,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({
       ...factsOver(options, { rows, json }, opened, heldIn(folder.facts)),
-      ...importingIn(folder.facts, json),
+      ...withJson(folder, options, json),
     }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: envOf(options),

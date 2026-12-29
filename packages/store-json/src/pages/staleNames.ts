@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { fileTextSchema, canonicalJson } from "dalbo-facts";
+import { type FileText, fileTextSchema, canonicalJson } from "dalbo-facts";
 import type { StaleSettled } from "./sharing.ts";
-import { type PagePath, pagePathSchema } from "./pagesOfRows.ts";
+import { type PagePath, pagePathSchema } from "dalbo-store-interface";
 import type { FileOps } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 
@@ -13,7 +13,7 @@ import type { JsonFiles } from "#src/jsonFiles.ts";
 const staleLineSchema = z.object({ page: pagePathSchema });
 
 /** A line as JSON, or nothing where it isn't. */
-const jsonOf = (line: string): unknown => {
+const jsonOf = (line: FileText): unknown => {
   try {
     return JSON.parse(line);
   } catch {
@@ -22,9 +22,9 @@ const jsonOf = (line: string): unknown => {
 };
 
 /** The pages `pages-stale.jsonl` names, a line each; a line it can't read, a torn one, left out. */
-export const staleIn = (text: string | null): readonly PagePath[] =>
+export const staleIn = (text: FileText | null): readonly PagePath[] =>
   (text ?? "").split("\n").flatMap((line) => {
-    const read = staleLineSchema.safeParse(jsonOf(line));
+    const read = staleLineSchema.safeParse(jsonOf(fileTextSchema.parse(line)));
     return read.success ? [read.data.page] : [];
   });
 

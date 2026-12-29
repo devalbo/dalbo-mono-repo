@@ -1,12 +1,7 @@
 import { shownWords } from "dalbo-brands";
-import {
-  type Backup,
-  type BackupOf,
-  type BackupPath,
-  type Backups,
-} from "#src/facts/layout/backup.ts";
-import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
-import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
+import { type Backup, type BackupPath, type Backups } from "#src/facts/layout/backup.ts";
+import { StoreUnreadableError } from "dalbo-store-interface";
+import type { WhoseRun } from "#src/facts/migrating/stoppedBackup.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import type { OneStore } from "#src/commands/store/rebuilding.ts";
@@ -16,6 +11,18 @@ import { broughtUp, type MigrateSaid, type Under } from "./under.ts";
 /** A store backed up, brought up and its version written in the config, each step's failure named (slice-003a2c, Design 2). */
 
 type Step = Parameters<typeof migrateFailed>[0];
+
+/** What a store's bringing up is called, where it isn't said whose failed. */
+const STEP_OF: Readonly<Record<OneStore["type"], Step>> = {
+  sqlite: shownWords("sqlite's migrations"),
+  evolu: shownWords("evolu's databases"),
+};
+
+/** Whose part of a store it was that couldn't be read or made, where each author has their own; null for everybody's. */
+const whoseOf = ({ store, failed }: StoreUnreadableError): Step | null =>
+  failed.is === "folder" || failed.author === null
+    ? null
+    : shownWords(`${store}, for ${failed.author}`);
 
 /** What `run` gives, or `step` refused as failed, naming the author whose Evolu database it was; `backup` holds the store as it was. */
 export const tried = async <T>(
@@ -27,9 +34,8 @@ export const tried = async <T>(
     const done = await run();
     return succeeded(done);
   } catch (error) {
-    const failed =
-      error instanceof EvoluBringUpFailed ? shownWords(`evolu, for ${error.author}`) : step;
-    return migrateFailed(failed, error, backup);
+    const whose = error instanceof StoreUnreadableError ? whoseOf(error) : null;
+    return migrateFailed(whose ?? step, error, backup);
   }
 };
 
@@ -47,10 +53,8 @@ const stoppedRun = (backups: Backups, own: BackupPath, entry: OneStore): BackupP
     .at(-1)?.path ?? null;
 
 /** What a run is given of its store: whose backups, what's to do, who does it, and the backup its old rows are in. */
-interface Bringing {
-  readonly of: BackupOf;
+interface Bringing extends WhoseRun {
   readonly todo: BringUp;
-  readonly by: Rewriter;
   readonly rowsFrom: Backup | null;
 }
 
@@ -58,15 +62,15 @@ interface Bringing {
 export const bringingUp = async (
   under: Under,
   entry: OneStore,
-  { of, todo, by, rowsFrom }: Bringing,
+  { of, todo, by, kept, rowsFrom }: Bringing,
 ): Promise<CommandResult<MigrateSaid>> => {
   const { ctx, set } = under;
   const { folder } = under.where;
   const backedUp = await tried("backing up", null, () => ctx.facts.backUp(folder, of, ctx.now()));
   if (!backedUp.success) return backedUp;
   const { data: backup } = backedUp;
-  const bringing = await tried(shownWords("sqlite's migrations"), backup, () =>
-    ctx.facts.bringUp(folder, entry.type, { by, rowsFrom: rowsFrom?.path ?? null }),
+  const bringing = await tried(STEP_OF[entry.type], backup, () =>
+    ctx.facts.bringUp(folder, entry.type, { by, kept, rowsFrom: rowsFrom?.path ?? null }),
   );
   if (!bringing.success) return bringing;
   const { data: up } = bringing;
@@ -74,6 +78,7 @@ export const bringingUp = async (
     ctx.facts.writeConfig(folder, broughtUp(set, entry, under)),
   );
   if (!written.success) return written;
+  await ctx.facts.rewriteFiles.forget(folder, entry.type);
   const backups = await ctx.facts.backups(folder, of);
   const before = rowsFrom === null ? stoppedRun(backups, backup, entry) : null;
   return succeeded({

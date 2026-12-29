@@ -1,6 +1,6 @@
 import type { FileText } from "dalbo-facts";
 import { inboxOfPage, indexOfPage, messageOfPage, pageSliceOf } from "./paths.ts";
-import { type PagePath, type PageRow } from "dalbo-store-json";
+import type { PagePath, PageRow } from "dalbo-store-interface";
 import { slicePageQuery, type SliceRows, sliceRowsOf, slicesPageQuery } from "./slices.ts";
 import {
   inboxPageQuery,

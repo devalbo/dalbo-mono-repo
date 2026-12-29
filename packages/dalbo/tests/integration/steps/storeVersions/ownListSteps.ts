@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
-import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { factTypeSchema, manySchema, reading, wordsOf } from "#tests/integration/steps/reading.ts";
@@ -65,7 +65,7 @@ const manyOfType = wordsOf([manySchema, factTypeSchema]);
 Then(
   /^SQLite's file holds (?<many>\d+) (?<type>\w+)$/u,
   reading(manyOfType, async (world, many, type) => {
-    const rows = await sqliteRowsIn(keptIn(folderOf(world)));
+    const rows = await checkedRowsIn(keptIn(folderOf(world)));
     expect(rows.filter((row) => row.type === type)).toHaveLength(many);
   }),
 );

@@ -4,7 +4,7 @@ import { WHY } from "#src/recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Context } from "#src/adapters/ports.ts";
-import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
+import { filePathSchema, type HeldStore, JSONL_FS, jsonLogsAt } from "dalbo-facts";
 import type { CopyDone } from "#src/commands/copying/filling.ts";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
@@ -20,7 +20,6 @@ import { recorded } from "#src/recording/recorded.ts";
 import { argumentOf, commandOf, nameOf, valuedOf } from "#src/catalog/parsers.ts";
 import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
-import { jsonFilesAt } from "dalbo-store-json";
 import { suggested } from "#src/catalog/said.ts";
 
 /** Why a store doesn't take a fact with no author. */
@@ -66,7 +65,7 @@ const printCopied = (ctx: Context, done: CopyDone): ReturnType<typeof refuse> =>
     ctx.print(shownWords("dalbo: made dalbo-db.sqlite again, filled from the others"));
   }
   if (json !== null) {
-    ctx.print(shownWords(`dalbo: made ${jsonFilesAt(json).store}, filled from the others`));
+    ctx.print(shownWords(`dalbo: made ${jsonLogsAt(json)}, filled from the others`));
   }
   for (const { held, to } of done.copied) {
     ctx.print(shownWords(`dalbo: copied ${rowWords(held.type, held.fact, held.id)} to ${to}`));

@@ -1,4 +1,4 @@
-import type { AlarmClock, DurationMs, RelayAddress } from "dalbo-facts";
+import type { AlarmClock, DurationMs } from "dalbo-facts";
 
 /** A value that changes, and tells its listeners when it does (Evolu's stores). */
 export interface Watched<T> {
@@ -41,19 +41,3 @@ export const waitFor = <T>(
     }, waitMs);
     if (isDoneNow(watched.get())) end("done");
   });
-
-/**
- * A relay reached but not answering in time, as a store opens to be read (slice-022a, A17; devalbo:
- * refused, never read without other authors' facts, "Refuse, with a code"). An unreachable relay
- * isn't this: a store then goes on, syncing the next time it opens.
- */
-export class RelaySlow extends Error {
-  readonly relay: RelayAddress;
-  readonly waitMs: DurationMs;
-
-  constructor(relay: RelayAddress, waitMs: DurationMs) {
-    super(`the relay at ${relay} didn't answer within ${String(waitMs)} ms`);
-    this.relay = relay;
-    this.waitMs = waitMs;
-  }
-}

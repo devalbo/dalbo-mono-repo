@@ -10,7 +10,7 @@ import {
 } from "dalbo-facts";
 import type { CommandError, CommandResult } from "#src/commands/result.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";
-import type { PagesFound } from "dalbo-store-json";
+import type { PagesFound } from "dalbo-store-interface";
 
 /**
  * slice-033b's contract as code: types and schemas, so it typechecks and runs nothing. What each does, the refusals and

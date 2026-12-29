@@ -106,7 +106,7 @@ export const CHECK_LIST = listOf([
     name: "part-rules",
     for: "each part of dalbo uses only the packages it may",
     underReview: "package-and-folder-layout",
-    heldTo: "approved-list",
+    heldTo: "fixed-rule",
     runs: EVERY,
   },
   {

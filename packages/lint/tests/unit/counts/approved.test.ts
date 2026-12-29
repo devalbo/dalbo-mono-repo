@@ -18,15 +18,6 @@ const LISTS = [
     says: "packages/one/src/a.ts: 4 counted, and naked-types.approved.json has 3",
   },
   {
-    checker: "part-rules",
-    list: { files: { "packages/one/src/a.ts": ["dalbo-two", "dalbo-three"] } },
-    counts: [
-      count("dalbo-two", "packages/one/src/a.ts", 1),
-      count("dalbo-three", "packages/one/src/a.ts", 1),
-    ],
-    says: "packages/one/src/a.ts: dalbo-two: 2 counted, and part-rules.approved.json has 1",
-  },
-  {
     checker: "code-smells",
     list: {
       rows: [

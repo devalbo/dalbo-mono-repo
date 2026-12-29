@@ -71,17 +71,21 @@ const locked = (connection: Connection) =>
     connection.exec(shownWords("begin exclusive"));
   });
 
+/** Whether a process has its lock, by a look that shares it for a moment. A file that can't be looked at is thrown. */
+export const isLocked = (file: FolderPath): boolean =>
+  isBusy(() => {
+    const looking = openedToLook(file);
+    try {
+      looking.all(shownWords("select count(*) from sqlite_master"));
+    } finally {
+      looking.close();
+    }
+  });
+
 /** Whether a process has it. One that's cleared as it's looked at is nobody's, and so is a file that isn't one of these. */
 const isHeld = (file: FolderPath) => {
   try {
-    return isBusy(() => {
-      const looking = openedToLook(file);
-      try {
-        looking.all(shownWords("select count(*) from sqlite_master"));
-      } finally {
-        looking.close();
-      }
-    });
+    return isLocked(file);
   } catch {
     return false;
   }

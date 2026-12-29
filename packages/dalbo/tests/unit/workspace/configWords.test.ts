@@ -1,7 +1,12 @@
 import { formatMessage } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type FilePath, filePathSchema, storeFolderSchema, timestampSchema } from "dalbo-facts";
-import { jsonRootSchema } from "dalbo-store-json";
+import {
+  type FilePath,
+  filePathSchema,
+  storeFolderSchema,
+  timestampSchema,
+  jsonRootSchema,
+} from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import {
   type ConfigFileFound,

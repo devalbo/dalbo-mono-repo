@@ -1,6 +1,6 @@
 import { counted } from "dalbo-brands";
-import { type FactTypeName, type HeldStore, JSONL_FS, StoreWriteError } from "dalbo-facts";
-import { JournalLeftError } from "dalbo-store-json";
+import { type FactTypeName, type HeldStore, StoreWriteError } from "dalbo-facts";
+import { StoreUndoFailedError } from "dalbo-store-interface";
 import { z } from "zod";
 import type { Refused, StoreFaulted } from "#src/commands/result.ts";
 import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
@@ -47,7 +47,8 @@ export const writingOf = (
 export const leftBy =
   (thrown: Error): HasIt =>
   (store) => {
-    if (thrown instanceof JournalLeftError) return store === JSONL_FS ? "perhaps" : "not-kept";
+    if (thrown instanceof StoreUndoFailedError)
+      return store === thrown.store ? "perhaps" : "not-kept";
     if (!(thrown instanceof StoreWriteError) || !thrown.heldBy.includes(store)) return "not-kept";
     return thrown.store === "sqlite" ? "kept" : "perhaps";
   };

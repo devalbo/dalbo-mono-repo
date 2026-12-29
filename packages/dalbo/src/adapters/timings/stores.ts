@@ -1,5 +1,5 @@
 import { type DalboFacts, type FactStore, JSONL_FS, type Readings } from "dalbo-facts";
-import type { JsonStore } from "dalbo-store-json";
+import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 import type { Facts } from "#src/adapters/ports.ts";
 import type { Steps } from "./steps.ts";
@@ -22,9 +22,9 @@ const readingsOf = (
 
 /** What the JSON store does under its lock, timed; the lock's own wait is in none of its writes. */
 const heldByJson = (
-  inner: JsonStore<DalboFacts>,
+  inner: PagesStore,
   { time, timeOver, within }: Steps,
-): Pick<JsonStore<DalboFacts>, "writeHeld" | "keepHeld" | "staging" | "everyPage"> => ({
+): Pick<PagesStore, "writeHeld" | "keepHeld" | "staging" | "everyPage"> => ({
   writeHeld: (facts, hold) =>
     timeOver(`${JSONL_FS} writeHeld`, facts, () => inner.writeHeld(facts, hold)),
   keepHeld: (rows, hold) =>

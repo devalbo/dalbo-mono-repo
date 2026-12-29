@@ -1,8 +1,8 @@
 import type { PackageName } from "#src/limitsApproved/check.ts";
-import { type RepoPath, repoPathSchema } from "#src/report.ts";
-import type { PackageUse, PartList, PartRule, PartTable } from "./parts.contract.ts";
+import type { RepoPath } from "#src/report.ts";
+import type { PackageUse, PartRule, PartTable } from "./parts.contract.ts";
 
-/** Which uses go against the table, by file and package (slice-063, Design 2 and 4). */
+/** Which uses go against the table, by file and package (slice-063, Design 2). */
 
 /** One file, and one package. */
 export interface Pair {
@@ -11,7 +11,7 @@ export interface Pair {
 }
 export type NamedUse = Exclude<PackageUse, { readonly is: "untold" }>;
 
-export const samePair = (one: Pair, other: Pair): boolean =>
+const samePair = (one: Pair, other: Pair): boolean =>
   one.file === other.file && one.uses === other.uses;
 
 /** The row with the longest folder that holds a file; null where none does. */
@@ -31,9 +31,3 @@ export const pairsOf = (uses: readonly Pair[]): readonly Pair[] =>
   uses
     .filter((use, at) => uses.findIndex((other) => samePair(use, other)) === at)
     .map(({ file, uses: name }) => ({ file, uses: name }));
-
-/** The list's rows, a package at a time. */
-export const pairsListed = ({ files }: PartList): readonly Pair[] =>
-  Object.entries(files).flatMap(([file, packages]) =>
-    packages.map((uses) => ({ file: repoPathSchema.parse(file), uses })),
-  );
