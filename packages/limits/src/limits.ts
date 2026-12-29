@@ -1,7 +1,7 @@
 import { counted, nonEmptyFreeText } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { JsonHeld } from "#src/ports.ts";
+import type { JsonHeld } from "#src/reading/ports.ts";
 
 /**
  * The style guide's size limits, typed once (slice-017, Design 1), from bfg-mono-repo's

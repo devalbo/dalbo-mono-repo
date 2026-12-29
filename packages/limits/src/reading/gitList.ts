@@ -1,8 +1,8 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { repoPathSchema } from "./report.ts";
-import type { RepoPath } from "./report.ts";
+import { repoPathSchema } from "#src/report.ts";
+import type { RepoPath } from "#src/report.ts";
 
 /**
  * Git's list of files, split (slice-024, Design 10): asked with `-z`, so each name is whole and ends in

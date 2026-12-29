@@ -1,7 +1,7 @@
 import { defaultBranded, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import { type FolderPath, type RepoPath, repoPathSchema } from "./report.ts";
+import { type FolderPath, type RepoPath, repoPathSchema } from "#src/report.ts";
 
 /**
  * What the checks read through, so their judging is pure and the unit tests reach it (slice-017,

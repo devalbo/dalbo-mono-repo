@@ -1,8 +1,8 @@
 import { shownWords } from "dalbo-brands";
 
 import { packagesIn } from "#src/folderSizes/sizes.ts";
-import { manifestsIn, readJson } from "#src/ports.ts";
-import type { PortsAt } from "#src/ports.ts";
+import { manifestsIn, readJson } from "#src/reading/ports.ts";
+import type { PortsAt } from "#src/reading/ports.ts";
 import { unable, folderPathSchema, repoPathSchema } from "#src/report.ts";
 import type { Argv, CheckReport } from "#src/report.ts";
 import { packageRulesReport } from "./check.ts";
