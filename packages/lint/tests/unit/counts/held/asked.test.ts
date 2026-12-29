@@ -58,15 +58,15 @@ describe("what lists-held says of a raise", () => {
 
   it("counts each list's rows that went up, and none that has its approval", async () => {
     // Arrange
-    const row = { folder: "packages/one", entries: 13 };
-    const oversized = [
+    const row = { folder: "packages/one", most: 13 };
+    const rows = [
       { ...row, approvedBy: approvedAt("2026-12-29T04:05:06.789Z") },
       { ...row, folder: "packages/two" },
       { ...row, folder: "packages/three" },
     ];
 
     // Act
-    const { counts } = await heldOver({ now: { "folder-sizes.approved.json": { oversized } } });
+    const { counts } = await heldOver({ now: { "folder-sizes.approved.json": { rows } } });
 
     // Assert
     expect(counts).toStrictEqual([

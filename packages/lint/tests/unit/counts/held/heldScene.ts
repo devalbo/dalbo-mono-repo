@@ -43,17 +43,17 @@ const LOG =
 export const looked = (list: Words, sought: Words): Words =>
   `${LOG} -S${sought} ${LEFT} -- ${list}`;
 
+const NO_ROWS = { approvedBy: [], rows: [] };
 /** Each list with no row in it, as a repo has it that allows nothing. */
 export const EMPTY: Files = {
-  "naked-types.approved.json": { files: {}, forGood: {} },
-  "part-rules.approved.json": { files: {} },
-  "code-smells.approved.json": { rows: [] },
-  "lint-counts.approved.json": { measured: { leftOut: [] }, rows: [] },
-  "folder-sizes.approved.json": { oversized: [] },
-  "limits.approved.json": { approved: [] },
-  "switched-off-checks.approved.json": { approved: [] },
-  "coverage-exclusions.approved.json": { approved: [] },
-  "config-conventions.approved.json": { rows: [] },
+  "naked-types.approved.json": { ...NO_ROWS, forGood: [] },
+  "code-smells.approved.json": NO_ROWS,
+  "lint-counts.approved.json": { ...NO_ROWS, measured: { leftOut: [] } },
+  "folder-sizes.approved.json": NO_ROWS,
+  "limits.approved.json": NO_ROWS,
+  "switched-off-checks.approved.json": NO_ROWS,
+  "coverage-exclusions.approved.json": NO_ROWS,
+  "config-conventions.approved.json": NO_ROWS,
   "secrets-scan-allowed.approved.json": [],
   [APPROVERS]: { approvers: ["devalbo"] },
 };

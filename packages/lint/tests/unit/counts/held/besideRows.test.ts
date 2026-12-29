@@ -6,7 +6,7 @@ import { approvedAt, type Files, heldOver } from "./heldScene.ts";
 
 const AT = "2026-12-29T04:05:06.789Z";
 const [SMELLS, LINT] = ["code-smells.approved.json", "lint-counts.approved.json"];
-const [NAKED, PARTS] = ["naked-types.approved.json", "part-rules.approved.json"];
+const NAKED = "naked-types.approved.json";
 const measured = (more: Files, by: Json | null): Json => ({
   measured: { leftOut: [], ...more },
   measuredApprovedBy: by,
@@ -73,34 +73,78 @@ describe("what's beside the rows", () => {
   });
 });
 
-const NO_PLACE: readonly (readonly [what: Words, list: Words, was: Json, now: Json])[] = [
-  ["a file's count", NAKED, { files: { "a.ts": 1 } }, { files: { "a.ts": 2 } }],
-  ["a file kept for good", NAKED, { files: {} }, { files: {}, forGood: { "a.ts": "why" } }],
-  ["a part's new use", PARTS, { files: {} }, { files: { "a.ts": ["dalbo-store-json"] } }],
-];
-
-describe("a list whose rows have no place for an approval yet", () => {
-  it.each(NO_PLACE)("refuses %s, whatever it says", async (_what, list, was, now) => {
+const forGood = (approvedBy: Json | null): Json => ({
+  rows: [{ file: "a.ts", most: 1 }],
+  forGood: [{ file: "a.ts", why: "it makes the brands", approvedBy }],
+});
+describe("a file with plain types for good", () => {
+  const WAS = { [NAKED]: { rows: [{ file: "a.ts", most: 1 }], forGood: [] } };
+  it("is refused with no approval", async () => {
     // Act
-    const { exit, lines } = await heldOver({ was: { [list]: was }, now: { [list]: now } });
+    const { exit, lines } = await heldOver({ was: WAS, now: { [NAKED]: forGood(null) } });
 
     // Assert
     expect(exit).toBe(1);
-    expect(lines[0]).toContain("it has no approval of its own");
+    expect(lines[0]).toContain("forGood: a.ts: new: it has no approval of its own");
+  });
+
+  it("is let by with one of its own", async () => {
+    // Act
+    const { exit } = await heldOver({ was: WAS, now: { [NAKED]: forGood(approvedAt(AT)) } });
+
+    // Assert
+    expect(exit).toBe(0);
+  });
+});
+
+describe("a list main has in its old form", () => {
+  const WAS = { [NAKED]: { approval: "devalbo: yes", files: { "a.ts": 2 }, forGood: {} } };
+  const now = (most: 2 | 3): Files => ({
+    [NAKED]: { rows: [{ file: "a.ts", most }], forGood: [] },
+  });
+  it("is held to what it said, the same counts passing and one more refused", async () => {
+    // Act
+    const same = await heldOver({ was: WAS, now: now(2) });
+    const more = await heldOver({ was: WAS, now: now(3) });
+
+    // Assert
+    expect([same.exit, more.exit]).toStrictEqual([0, 1]);
+    expect(more.lines[0]).toContain("a.ts: 2 -> 3: it has no approval of its own");
   });
 });
 
 const SECRETS = "secrets-scan-allowed.approved.json";
-const OLD = 'devalbo, 2026-12-20: "yes, those"';
+const EARLIER = "2026-12-20T10:11:12.131Z";
+const DAY = 'devalbo, 2026-12-20: "yes, those"';
 const secret = (sha256: Words, approved: Words) => ({ file: "notes.md", sha256, approved });
+/** The list with one more row, approved by these words, beside one from before a time was asked for. */
+const oneMore = (approved: Words) => ({
+  was: { [SECRETS]: [secret("one", DAY)] },
+  now: { [SECRETS]: [secret("one", DAY), secret("two", approved)] },
+});
+const NO_TIME: readonly (readonly [what: Words, approved: Words])[] = [
+  ["a day alone", 'devalbo, 2026-12-29: "yes"'],
+  ["an old approval with a note after it", `${DAY}; moved, ${AT}`],
+  ["a time with no milliseconds", 'devalbo, 2026-12-29T04:05:06Z: "yes"'],
+  ["a time that runs on into more", `devalbo, ${AT}ulu: "yes"`],
+  ["nobody named", `${AT}: "yes"`],
+];
 
-describe("the secrets scan's list", () => {
-  it("refuses one more secret in a file that has some, by an old text with a quotation in it", async () => {
+describe("a new row of the secrets scan's list", () => {
+  it.each(NO_TIME)("is refused with %s, and shown the form", async (_what, approved) => {
+    // Act
+    const { exit, lines } = await heldOver(oneMore(approved));
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines[0]).toContain("notes.md two: new: its approval has to begin with who and when");
+  });
+
+  it("is refused with an old approval's time in a new sentence", async () => {
     // Act
     const { exit, lines } = await heldOver({
-      was: { [SECRETS]: [secret("one", OLD)] },
-      now: { [SECRETS]: [secret("one", OLD), secret("two", OLD)] },
-      had: [[SECRETS, String.raw`devalbo, 2026-12-20: \"yes, those\"`]],
+      ...oneMore(`devalbo, ${EARLIER}: "yes, this too"`),
+      had: [[SECRETS, EARLIER]],
     });
 
     // Assert
@@ -108,15 +152,40 @@ describe("the secrets scan's list", () => {
     expect(lines[0]).toContain("notes.md two: new: its approval has been in this list before");
   });
 
-  it("lets one by with a text of its own, and says it", async () => {
+  it("is refused where whoever approved it isn't named in main", async () => {
     // Act
-    const { exit, lines } = await heldOver({
-      was: { [SECRETS]: [secret("one", OLD)] },
-      now: { [SECRETS]: [secret("one", OLD), secret("two", "devalbo, 2026-12-29: yes")] },
-    });
+    const { exit, lines } = await heldOver(oneMore(`cl-rv1, ${AT}: "yes"`));
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines[0]).toContain("who approved it isn't named in main's dalbo/approvers.json");
+  });
+});
+
+describe("a new row of the secrets scan's list, approved at a time of its own", () => {
+  it.each([`devalbo, ${AT}: "yes"`, `devalbo, ${AT}, asked of that file: "yes"`, `devalbo, ${AT}`])(
+    "is let by, and said: %s",
+    async (approved) => {
+      // Act
+      const { exit, lines } = await heldOver(oneMore(approved));
+
+      // Assert
+      expect(exit).toBe(0);
+      expect(lines[0]).toContain(`notes.md two: new, approved by ${approved}`);
+    },
+  );
+
+  it("may be one of two with the same plain yes of one day, each at its own time", async () => {
+    // Arrange
+    const now = [
+      secret("two", `devalbo, ${AT}: "yes"`),
+      secret("three", 'devalbo, 2026-12-29T04:06:07.890Z: "yes"'),
+    ];
+
+    // Act
+    const { exit } = await heldOver({ was: { [SECRETS]: [] }, now: { [SECRETS]: now } });
 
     // Assert
     expect(exit).toBe(0);
-    expect(lines[0]).toContain("notes.md two: new, approved by devalbo, 2026-12-29: yes");
   });
 });

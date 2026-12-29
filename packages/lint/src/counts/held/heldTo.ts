@@ -1,12 +1,14 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type {
-  EverApproved,
-  Held,
-  HeldTo,
-  ListCompared,
-  NotApproved,
-  Raised,
-  RowRead,
+import {
+  type ApprovedAtIn,
+  approvedAtSchema,
+  type EverApproved,
+  type Held,
+  type HeldTo,
+  type ListCompared,
+  type NotApproved,
+  type Raised,
+  type RowRead,
 } from "./listsHeld.contract.ts";
 
 /** A list beside itself as it was: each row that lets by more than it did, and whether its approval is one of its own (slice-047d, Design 3 and 4). */
@@ -54,30 +56,42 @@ const raisedIn = ({ list, before, now }: ListCompared): readonly Raised[] => {
     }));
 };
 
-/** Why a raised row isn't let by, or null where it is. git is asked only of one that has an approval, by somebody who may give it. */
-const whyNot = async (
-  { row, list }: Raised,
+/** How the secrets scan's approvals begin: who, and when, with whatever's after. */
+const BEGINS = /^(?<approver>[^\s,]+), (?<at>\S+Z)(?=[\s:,]|$)/u;
+/** Who and when, from how a sentence begins; null where the time isn't given, as with a day alone. */
+export const approvedAtIn: ApprovedAtIn = (words) =>
+  approvedAtSchema.safeParse({ ...BEGINS.exec(words)?.groups }).data ?? null;
+
+const refused = (raised: Raised, why: NotApproved): Held => ({
+  approved: [],
+  not: [{ ...raised, why }],
+});
+/** Which of the two a raised row is in. git is asked only of one that has an approval, by somebody who may give it. */
+const judged = async (
+  raised: Raised,
   { upTo, mayApprove }: ListCompared,
   everApproved: EverApproved,
-): Promise<NotApproved | null> => {
-  const by = row.approvedBy;
-  if (by === null) return "no-approval";
-  if (typeof by !== "string" && mayApprove?.approvers.includes(by.approver) !== true)
-    return "not-an-approver";
+): Promise<Held> => {
+  const { row, list } = raised;
+  const { approvedBy } = row;
+  if (approvedBy === null) return refused(raised, "no-approval");
+  const by = typeof approvedBy === "string" ? approvedAtIn(approvedBy) : approvedBy;
+  if (by === null) return refused(raised, "no-time");
+  if (mayApprove?.approvers.includes(by.approver) !== true)
+    return refused(raised, "not-an-approver");
   const before = await everApproved(upTo, list, by);
-  return before ? "approved-before" : null;
+  return before
+    ? refused(raised, "approved-before")
+    : { approved: [{ ...raised, row: { ...row, approvedBy } }], not: [] };
 };
 
 export const heldTo: HeldTo = async (compared, everApproved): Promise<Held> => {
-  const judged = await Promise.all(
-    raisedIn(compared).map(async (raised) => {
-      const why = await whyNot(raised, compared, everApproved);
-      return { raised, why };
-    }),
+  const each = await Promise.all(
+    raisedIn(compared).map((raised) => judged(raised, compared, everApproved)),
   );
   return {
-    approved: judged.filter(({ why }) => why === null).map(({ raised }) => raised),
-    not: judged.flatMap(({ raised, why }) => (why === null ? [] : [{ ...raised, why }])),
+    approved: each.flatMap(({ approved }) => approved),
+    not: each.flatMap(({ not }) => not),
   };
 };
 

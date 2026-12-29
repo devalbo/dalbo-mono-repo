@@ -8,7 +8,7 @@ import {
   smellCounts,
   smellsJudged,
 } from "#src/codeSmells/check.ts";
-import { siteFileSchema } from "#src/codeSmells/codeSmells.contract.ts";
+import { siteFileSchema, smellCountsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { listOf, site } from "#tests/helpers/lists/smells.ts";
 import { APPROVAL, BEFORE } from "#tests/helpers/lists/approval.ts";
 
@@ -172,6 +172,23 @@ describe("listToday", () => {
 
     // Assert
     expect(today).toStrictEqual({ lowered: null, wouldRise: listOf(["let", 1]).rows });
+  });
+});
+
+describe("a list as an old commit has it", () => {
+  it("is read for its counts, whether its approvals were sentences or are in parts", () => {
+    // Arrange
+    const row = { package: "packages/p", part: "src", smell: "let", most: 1 };
+    const rows = [
+      { ...row, approvedBy: "devalbo, that day: yes" },
+      { ...row, approvedBy: APPROVAL },
+    ];
+
+    // Act
+    const read = smellCountsListSchema.parse({ approvedBy: "devalbo, that day: yes", rows });
+
+    // Assert
+    expect(read.rows).toStrictEqual([row, { ...row, approvedBy: APPROVAL }]);
   });
 });
 

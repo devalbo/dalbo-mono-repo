@@ -28,8 +28,14 @@ export const approvalSchema = z.strictObject({
 });
 export type Approval = Inferred<typeof approvalSchema>;
 
-/** The secrets scan's rows, whose form other repos have too: who and when in one text, held by the whole of it. */
+/** The secrets scan's rows, whose form other repos have too: who and when in one text. */
 export const approvedInWordsSchema = nonEmptyFreeText("who approved it, when, in their words");
+
+/** How that text begins in a row that's new: `devalbo, 2026-12-29T04:36:55.685Z: "yes"`. The two are read from it, and asked as any approval's. */
+export const approvedAtSchema = approvalSchema.pick({ approver: true, at: true });
+export type ApprovedAt = Inferred<typeof approvedAtSchema>;
+/** Null for one that doesn't begin so, as with a day alone: `no-time`. */
+export type ApprovedAtIn = (words: Inferred<typeof approvedInWordsSchema>) => ApprovedAt | null;
 
 const mostSchema = counted("how many a row lets by", z.number().int().positive());
 
@@ -87,6 +93,8 @@ export interface Raised {
 /** Why a raised row isn't let by. */
 export const notApprovedSchema = z.enum([
   "no-approval",
+  /** The secrets scan's: it doesn't begin with who and when, the time given. */
+  "no-time",
   /** The list has had it already: another row's, or this one's from before. */
   "approved-before",
   /** Who's named isn't in `dalbo/approvers.json`, as it is on `main`. */
@@ -96,23 +104,28 @@ export type NotApproved = Inferred<typeof notApprovedSchema>;
 
 /**
  * Whether a list has ever had this approval, on any row or over the whole, up to `upTo`, the commit it's compared with, and never `main` as it is now: landed and not
- * pushed, `main` has it already. It's looked for by its `at`, or by its text in the secrets scan's. Asked only of a raised row that has one.
+ * pushed, `main` has it already. It's looked for by its `at`, in the secrets scan's too. Asked only of a raised row that has one.
  * **Merges are looked in too,** each beside each of its parents, and no side of the history is left out: `--diff-merges=separate --full-history`.
  */
 export type EverApproved = (
   upTo: Inferred<typeof comparedWithSchema>,
   list: ListFile,
-  by: Approval | Inferred<typeof approvedInWordsSchema>,
+  by: ApprovedAt,
 ) => Promise<boolean>;
+
+/** One that's let by, which has an approval always. */
+export interface Approved extends Raised {
+  readonly row: RowRead & { readonly approvedBy: NonNullable<RowRead["approvedBy"]> };
+}
 
 /** Every raised row is in one of the two. */
 export interface Held {
-  readonly approved: readonly Raised[];
+  readonly approved: readonly Approved[];
   readonly not: readonly (Raised & { readonly why: NotApproved })[];
 }
 /**
  * `dalbo/approvers.json`: who may approve a raise, the workspace's to say. **Read as it is at the commit compared with, never as the branch has it.**
- * With no such file there, or nobody in it, every raise is `not-an-approver`. The secrets scan's rows don't say who as a part, so it isn't asked of them.
+ * With no such file there, or nobody in it, every raise is `not-an-approver`. It's asked of the secrets scan's new rows too, by how each begins.
  */
 export const approversSchema = z.strictObject({ approvers: z.array(agentSchema) });
 export type Approvers = Inferred<typeof approversSchema>;

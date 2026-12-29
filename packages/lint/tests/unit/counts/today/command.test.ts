@@ -72,6 +72,27 @@ describe("lists:today, where it can't all be done", () => {
   });
 });
 
+describe("lists:today, what a check says of a list it brought", () => {
+  it("is told where it's something to be done, and not where it's how many rows there are", async () => {
+    // Arrange
+    const said = passing(shownWords("folder-sizes.approved.json: 1 rows"), []);
+    const lines = [shownWords("✗ a rule has come to none: name it"), ...said.lines];
+    const { answer } = repoWith({
+      files: { [NAKED]: nakedOf(2), [SIZES]: SIZED },
+      own: new Map([[listFileSchema.parse(SIZES), () => ({ ...said, lines })]]),
+    });
+
+    // Act
+    const told = await answer();
+
+    // Assert
+    expect(told).toStrictEqual({
+      exit: 0,
+      lines: ["✗ a rule has come to none: name it", "every list is as it was"],
+    });
+  });
+});
+
 describe("lists:today --raise", () => {
   it("raises the one list it names, and no other", async () => {
     // Arrange

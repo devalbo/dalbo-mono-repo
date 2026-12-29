@@ -7,16 +7,21 @@ import { approvedAt, heldOver } from "./heldScene.ts";
 const [OLD, NEW] = ["2026-12-20T12:00:00.000Z", "2026-12-29T04:05:06.789Z"];
 type Row = (approvedBy: Json | null, most: 1 | 2) => Json;
 const withRow =
-  (key: Words, row: Row): Row =>
-  (...given) => ({ [key]: [row(...given)] });
+  (row: Row): Row =>
+  (...given) => ({ approvedBy: [], rows: [row(...given)] });
 const [PACKAGE, FILE] = ["packages/one", "packages/one/src/a.ts"];
 
 /** Each whose rows have a place for an approval, with one row. */
 const LISTS: readonly (readonly [list: Words, name: Words, held: Row])[] = [
   [
+    "naked-types.approved.json",
+    FILE,
+    withRow((approvedBy, most) => ({ file: FILE, most, approvedBy })),
+  ],
+  [
     "code-smells.approved.json",
     "packages/one src: let",
-    withRow("rows", (approvedBy, most) => ({
+    withRow((approvedBy, most) => ({
       package: PACKAGE,
       part: "src",
       smell: "let",
@@ -35,16 +40,16 @@ const LISTS: readonly (readonly [list: Words, name: Words, held: Row])[] = [
   [
     "folder-sizes.approved.json",
     PACKAGE,
-    withRow("oversized", (approvedBy, most) => ({
+    withRow((approvedBy, most) => ({
       folder: PACKAGE,
-      entries: most,
+      most,
       approvedBy,
     })),
   ],
   [
     "limits.approved.json",
     "one's fileLines",
-    withRow("approved", (approvedBy, most) => ({
+    withRow((approvedBy, most) => ({
       package: "one",
       limit: "fileLines",
       most,
@@ -54,11 +59,11 @@ const LISTS: readonly (readonly [list: Words, name: Words, held: Row])[] = [
   [
     "switched-off-checks.approved.json",
     `${FILE}: lint curly`,
-    withRow("approved", (approvedBy, most) => ({
+    withRow((approvedBy, most) => ({
       file: FILE,
       kind: "lint",
       rule: "curly",
-      count: most,
+      most,
       approvedBy,
     })),
   ],
@@ -68,12 +73,12 @@ const THINGS: readonly (readonly [list: Words, name: Words, held: Row])[] = [
   [
     "coverage-exclusions.approved.json",
     "one's src/a.ts",
-    withRow("approved", (approvedBy) => ({ package: "one", file: "src/a.ts", approvedBy })),
+    withRow((approvedBy) => ({ package: "one", file: "src/a.ts", approvedBy })),
   ],
   [
     "config-conventions.approved.json",
     `${PACKAGE}: task/unit`,
-    withRow("rows", (approvedBy) => ({ kind: "task", folder: PACKAGE, task: "unit", approvedBy })),
+    withRow((approvedBy) => ({ kind: "task", folder: PACKAGE, task: "unit", approvedBy })),
   ],
 ];
 const EVERY = [...LISTS, ...THINGS];

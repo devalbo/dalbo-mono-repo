@@ -137,6 +137,14 @@ describe("naked-types, refused before it asks the lint", () => {
       expect.stringContaining(`✗ ${LIST}: not as it should be: rows 0 file`),
     ],
     [
+      "a file for good with nobody's approval, by its file",
+      {
+        ...REPO,
+        [LIST]: `{ "approvedBy": [], "rows": [], "forGood": [{ "file": "${A}", "why": "a test's" }] }`,
+      },
+      expect.stringContaining(`✗ ${LIST}: not as it should be: forGood 0 approvedBy ${A}`),
+    ],
+    [
       "a list with a file twice",
       {
         ...REPO,
@@ -151,7 +159,9 @@ describe("naked-types, refused before it asks the lint", () => {
     // Act, Assert
     expect(run(files, never)).toEqual({ exit: 2, counts: [], lines: [line] });
   });
+});
 
+describe("naked-types, asked of what it can't look at", () => {
   it("says its usage when given more than a root", () => {
     // Act
     const report = nakedTypesRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);

@@ -118,7 +118,7 @@ const reportOf = ({ at, before, each }: Compared, held: readonly Held[]): CheckR
   }
   const verdict = `lists-held ✗: ${String(not.length)} raised with no approval of its own, of ${against}`;
   return failing(
-    [...not.map((one) => refusedLine(one)), TO_DO, ...more, shownWords(verdict)],
+    [...not.map((one) => refusedLine(one)), ...more, TO_DO, shownWords(verdict)],
     countsRaised(not),
   );
 };
@@ -139,8 +139,8 @@ const comparedAt = (ports: Ports, git: AskGit): Compared | NotCompared => {
   if (before.is === "cant") return notCompared([before]);
   const read = HELD.map((one) => comparedOf(one, before, { at, readText: ports.readText }));
   const cants = read.filter((one) => one.is === "cant");
-  if (cants.length > 0) return notCompared(cants);
   const each = read.flatMap((one) => (one.is === "read" ? [one.value] : []));
+  if (cants.length > 0) return notCompared(cants);
   return { is: "compared", at, before, each };
 };
 

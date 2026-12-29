@@ -77,7 +77,7 @@ const [LISTED, SHOWN] = [
 const CANT_SAY: readonly (readonly [what: Words, scene: Scene, line: Words])[] = [
   [
     "a list that main has in a form nobody reads",
-    { was: { [SHOWN]: { approved: "none" } } },
+    { was: { [SHOWN]: { rows: "none" } } },
     `✗ LIST_UNREADABLE: ${SHOWN}, at ${LEFT}: `,
   ],
   [
@@ -128,7 +128,7 @@ describe("a list that can't be held", () => {
 });
 
 const FIRST_ROWS: readonly (readonly [list: Words, held: Json])[] = [
-  ["coverage-exclusions.approved.json", { approved: [{ package: "one", file: "src/a.ts" }] }],
+  ["coverage-exclusions.approved.json", { rows: [{ package: "one", file: "src/a.ts" }] }],
   ["config-conventions.approved.json", { rows: [{ kind: "task", folder: ".", task: "unit" }] }],
 ];
 

@@ -116,10 +116,6 @@ export const textAt = (git: AskGit, commit: ComparedWith, file: RepoPath): FileT
   return text.kind === "printed" ? fileTextSchema.parse(text.text) : null;
 };
 
-/** What an approval is looked for by: its time, or its text as JSON writes it, each `"` as `\"`. */
-const soughtOf = (by: Parameters<EverApproved>[2]) =>
-  typeof by === "string" ? JSON.stringify(by).slice(1, -1) : by.at;
-
 /**
  * Whether a list has had an approval by then, on any side of the history and in what a merge itself brought. `-s`, since each patch would be
  * printed whole; the root's own files are looked in too, whatever `log.showRoot` says.
@@ -139,7 +135,7 @@ export const everApprovedBy =
         "--format=%H",
         "--diff-merges=separate",
         "--full-history",
-        `-S${soughtOf(by)}`,
+        `-S${by.at}`,
         upTo,
         "--",
         list,

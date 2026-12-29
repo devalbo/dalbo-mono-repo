@@ -16,9 +16,9 @@ import { heldOver, LEFT } from "./heldScene.ts";
 /** A row beside itself as it was: moved, fallen, or with its count gone (slice-047d, Design 3 and 4). */
 
 const LIST = "folder-sizes.approved.json";
-type Sized = readonly [folder: Words, entries: 13 | 14 | 20];
+type Sized = readonly [folder: Words, most: 13 | 14 | 20];
 const folders = (...sized: readonly Sized[]): Json => ({
-  oversized: sized.map(([folder, entries]) => ({ folder, entries })),
+  rows: sized.map(([folder, most]) => ({ folder, most })),
 });
 const MOVED = "It may have moved from packages/one: a move needs an approval too";
 

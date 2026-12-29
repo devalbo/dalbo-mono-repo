@@ -7,7 +7,7 @@ import { countedToday } from "#src/counts/today/counted.ts";
 import { APPROVAL, BEFORE } from "#tests/helpers/lists/approval.ts";
 import { broughtBy } from "#tests/helpers/lists/broughtBy.ts";
 import { count, type CountSaid, resultWith } from "#tests/helpers/results.ts";
-import type { Json } from "#tests/helpers/written.ts";
+import type { Json, Words } from "#tests/helpers/written.ts";
 
 /** A list brought to what its check counted, by its counts alone (src/counts/today/counted.ts; slice-047d, Design 7). */
 
@@ -15,7 +15,7 @@ const PACKAGES = [{ folder: filePathSchema.parse("packages/one"), name: shownWor
 const [A, B] = ["packages/one/src/a.ts", "packages/one/src/b.ts"];
 
 interface Given {
-  readonly file: `${"naked-types" | "limits" | "switched-off-checks" | "coverage-exclusions"}.approved.json`;
+  readonly file: `${"naked-types" | "limits" | "folder-sizes" | "switched-off-checks" | "coverage-exclusions"}.approved.json`;
   readonly list: Json;
   readonly counts: readonly CountSaid[];
   readonly approval: Parameters<ReturnType<typeof broughtBy>["brought"]>[0];
@@ -164,24 +164,34 @@ describe("a list where something would rise", () => {
   });
 });
 
+interface NewRow extends Pick<Given, "file"> {
+  readonly counted: CountSaid;
+  readonly row: Readonly<Record<Words, Json>>;
+}
 describe("a row there wasn't", () => {
-  it("says all its list's rows say", () => {
+  it.each<NewRow>([
+    {
+      file: "limits.approved.json",
+      counted: count("fileLines", "packages/one", 400),
+      row: { package: "dalbo-one", limit: "fileLines", most: 400 },
+    },
+    {
+      file: "folder-sizes.approved.json",
+      counted: count("entries", "packages/one/src", 14),
+      row: { folder: "packages/one/src", most: 14 },
+    },
+  ])("says all the rows of $file say", ({ file, counted, row }) => {
     // Act
     const { written } = brought({
-      file: "limits.approved.json",
+      file,
       list: { approvedBy: [], rows: [] },
-      counts: [count("fileLines", "packages/one", 400)],
+      counts: [counted],
       approval: APPROVAL,
     });
 
     // Assert
-    const row = {
-      package: "dalbo-one",
-      limit: "fileLines",
-      most: 400,
-      approvedBy: { ...APPROVAL },
-    };
-    expect(written).toStrictEqual([{ approvedBy: [], rows: [row] }]);
+    const approvedBy = { ...APPROVAL };
+    expect(written).toStrictEqual([{ approvedBy: [], rows: [{ ...row, approvedBy }] }]);
   });
 
   it("is asked for by hand, approved or not, where a row says why too", () => {
