@@ -12,6 +12,8 @@ I build it. Begun 2026-12-29T18:45Z, after steps 1 to 3 were committed, so all o
 - **Step 3, two throws in the git package:** a throw is let by where the comment over it says it can't happen. Six that the outside world can cause had no way but a row in `lint-counts`, which devalbo approved (2026-12-29T18:29:24.388Z).
 - **The hand-off's runs:** dalbo's property and integration tests waited for workers behind the open candidate's check. That order is right; a guess of how long would have helped me say so to devalbo.
 
+- **2026-12-29T19:15Z, planting in my own new check:** expected a list with its approval taken out to be refused; no check refuses it, for any list. Asked of cl-albo1 (928).
+
 ## As it went
 
 - **2026-12-29, steps 1 to 3 committed:** `d6a79737`, `db8c58ec`, `741d68e8`.
@@ -23,18 +25,20 @@ none so far
 
 ## Joining the candidate
 
-nothing asked so far
+- **about 2026-12-29T19:54Z, `main` merged in with slices 031h6 and 031i:** three clashes, all named by the merge plan beforehand. The two programs took a few minutes, and the list one command.
 
 ## My own mistakes
 
-| What I did                                                                    | Who caught it, and when       | What it cost | What would have prevented it                             |
-| ----------------------------------------------------------------------------- | ----------------------------- | ------------ | -------------------------------------------------------- |
-| Began these notes after three steps, not before the first                     | devalbo, 2026-12-29T18:38:55Z | the times    | `building.md` 1, which says it now                       |
-| Wrote tests that start the lint with no time limit of their own for a program | me, as they failed            | not kept     | A check that a test starting a program has the limit set |
+| What I did                                                                                                                        | Who caught it, and when               | What it cost                                   | What would have prevented it                             |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| Began these notes after three steps, not before the first                                                                         | devalbo, 2026-12-29T18:38:55Z         | the times                                      | `building.md` 1, which says it now                       |
+| Told devalbo all 48 tests that were gone had a successor, counted by their titles; `quick` lists one more, an empty list of files | me, reading `quick`'s list            | a line in the next report                      | Going by `quick`'s list from the start                   |
+| Wrote tests that start the lint with no time limit of their own for a program                                                     | me, as they failed                    | not kept                                       | A check that a test starting a program has the limit set |
+| Changed one line of a listed file, `gitProcess.ts`, and left its 20 plain types                                                   | `handoff.py`, about 2026-12-29T20:35Z | a commit, and every check of dalbo's run again | Asking whether a file is listed before its first edit    |
 
 ## Checks run again
 
-not kept
+- **2026-12-29, the mends of cl-rp1/971:** dalbo's whole set of tests three times: for the mends, for the listed file, and for one comment of the contract. The last two could have been one, had I waited for cl-albo1's answer on #4. Those before the review weren't kept.
 
 ## Each new check, run on the right code first
 

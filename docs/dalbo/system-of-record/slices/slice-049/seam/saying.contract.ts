@@ -14,7 +14,7 @@ import type { ForOne } from "#src/sliks/agentAsked.ts";
 import type { MessagesRefusal } from "#src/sliks/messages/refusals.contract.ts";
 
 /**
- * slice-049, messages' seam: the top's half, which stays in `dalbo`. By cl-albo1, 2026-12-29, the second version. In
+ * slice-049, messages' seam: the top's half, which stays in `dalbo`. By cl-albo1, 2026-12-29, the third version. In
  * `packages/dalbo/src/sliks/saying/`.
  */
 
@@ -40,6 +40,12 @@ export type Said = (refusal: MessagesRefusal, saying: SayingFor) => CommandError
 /** How a refusal of the part's is said. */
 type SaidOf<H extends Handing> = (refusal: H["refusal"]) => CommandError;
 
+/** A write as the part handed it over, and how its refusals are said. */
+export interface HandedAndSaid<T extends FactType<DalboFacts>, H extends Handing> {
+  readonly handed: HandedWrite<DalboFacts, T, H>;
+  readonly said: SaidOf<H>;
+}
+
 /** Who runs it, and what it makes. */
 interface Run<M> extends Handing {
   readonly who: Signer;
@@ -57,8 +63,7 @@ export type RunHanded = <
 >(
   ctx: Context,
   runIn: RunIn,
-  handed: HandedWrite<DalboFacts, T, H>,
-  said: SaidOf<H>,
+  write: HandedAndSaid<T, H>,
 ) => Promise<CommandResult<MaybeSigned<H["made"]["extra"]>>>;
 
 /** The same of one that always writes, as `runWritten` does: what's signed is never null. */
@@ -69,6 +74,5 @@ export type RunHandedWritten = <
 >(
   ctx: Context,
   runIn: RunIn,
-  handed: HandedWrite<DalboFacts, T, H>,
-  said: SaidOf<H>,
+  write: HandedAndSaid<T, H>,
 ) => Promise<CommandResult<SignedWith<H["made"]["extra"]>>>;

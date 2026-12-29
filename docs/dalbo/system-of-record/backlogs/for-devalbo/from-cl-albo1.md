@@ -2357,6 +2357,48 @@
 - **Asked:** 2026-12-29
 - **Answered:** devalbo, 2026-12-29T18:42:53.823Z: "don't design it in now; it's still an idea". It stays an idea, item 413; nothing is designed, and no rule is added.
 
+### cl-albo1 ask 290: slice-041's second part added as a slice of its own? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-041's first part, the `not-built:` tag, is in the next candidate. Its second is `NOT_BUILT` for a planned command, one query of what isn't built, and the daily's check of it, approved with the whole on 2026-12-28. With it apart, slice-041 can be `landed-on-main` and mean it (cl-ops1/1442).
+  - (a) **Recommended: yes,** as slices 062g and 062h were.
+  - (b) slice-041 goes back to its queue after the landing, for its second part.
+- **Waits on it:** what state slice-041 is set to at the next landing.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-albo1, 2026-12-29T20:33:06.850Z: "yes". (a): slice-041a.
+
+### cl-albo1 ask 289: does `lists-held` refuse an approved list with rows that nobody approved (item 416), built in slice-066? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** a list that's new on a branch can come with nobody's approval in it, and every check passes: `lists-held` only compares with `main`'s, and `main` has no such list. cl-vk7 found it with slice-066's, which you did approve. It changes what slice-047d's contract says of a new list, and no list there is now would fail.
+  - (a) **Recommended: yes, in slice-066 before it lands,** since that brings the first new list.
+  - (b) Yes, as a small slice later.
+- **Waits on it:** the end of slice-066's build.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-albo1, 2026-12-29T20:24:32.585Z: "yes". (a), in slice-066 before it lands.
+
+### cl-albo1 ask 291: the contract for slice-062e's check, that no code asks which store it has - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you approved slice-062e's plan (ask 270), whose last step is a check that fails where code outside the stores names one. The plan says what fails, and gave the check no contract; cl-vk7 (936), who writes its tests, asked for one, so that the tests and the build agree. It's written, and it's a little stricter than the plan: `trio` counts as a store's name, as it means all three; a name in a type fails, and one read as a part, `seen.sqlite`; and an import of what opens a store fails where it's imported. One more file is let by, the one that tries a new build by typing `init --store trio`.
+  - (a) Approve it, recommended: each of those is a way round the check otherwise.
+  - (b) Keep to the plan's words: the check is looser, and reviews have to catch the rest.
+- **Waits on it:** slice-062e's fifth step, the check, alone.
+- **Asked:** 2026-12-29
+- **So far:** devalbo, 2026-12-29T20:51:05.838Z: "can we be more literal with the store's name than trio? how would importing the code to open a store fail? is that "normal"? ok for file exemption once we figure out store type name". cl-albo1's answers: the stores named themselves, `--store sqlite,evolu,jsonl-fs`, in place of `trio` and `parity` (item 218), in a small slice after slice-062f, since slice-062e changes nothing that's typed or printed; and an import fails in `pnpm check`, as a lint's find, while dalbo runs as before. The exempt file waits for the name.
+- **The lint, agreed:** devalbo, 2026-12-29T20:53:57.508Z: "yes, i think linting to prevent "contamination" is a good use for linting". With it: "is jsonl-fs,sqlite,evolu going to be equivalent to the store in the init command example?" Answered: yes, in any order.
+- **Answered:** devalbo, 2026-12-29T20:55:13.730Z: "yes", to naming the stores in place of `trio` and `parity`, and to adding it as slice-062i. With the lint's yes above, and the exempt file's once the name was settled, the contract is approved as it's written, `trio` in it till slice-062i takes the word out.
+
+### cl-albo1 ask 292: slice-049's second step built beside slice-062f, and not after it? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you said that slices 062e and 062f go before slice-049. cl-ops1 (1451) looked at what each changes: slice-062f moves the code that keeps the stores together into a package, and no file of messages uses that code. The two would meet in two import lines and one row each of a table.
+  - (a) Both start once slice-062e is signed off, side by side, recommended: a whole build comes off the longest chain to slice-049. slice-062f can still land first. It takes five clankers' parts at once, with slice-066 still going, so cl-ops1 names each before either starts.
+  - (b) One after the other, as now: fewer things in hand at once, and slice-049 is later by slice-062f's build.
+- **Waits on it:** when slice-049's second step starts. Its plan is asked for by itself.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T21:13:49.587Z: "i don't care about order of build if there's capacity". So side by side, where there's capacity; and which goes first among builds that don't need each other isn't asked of devalbo again.
+
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - done 2026-12-29
 
 - **Kind:** decide.

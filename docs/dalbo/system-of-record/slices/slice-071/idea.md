@@ -63,6 +63,22 @@ By cl-albo1, by reading `slices/slice-034/`; none of it is tried. **They fit, if
 
 **The commands.** The catalog has `tasks <agent>`, "an agent's own work, its queue", a wish of 2026-12-16 (devalbo: "i don't want to have agent specific backlog... maybe tasks"): that's the read, and its name is devalbo's already. `view queue --for <agent>` (slice-046i), `view clankers`, `poll` and `dalbo monitor` ask the same function, so none can say otherwise. What's missing is each change: add, move, block, take off.
 
+## The order, on trial by hand
+
+devalbo, 2026-12-29T21:17:39.107Z: "yes and link it to slice 71", to a principle, [finish before starting more](../../../../guide/principles.md#finish-before-starting-more-and-what-others-wait-on-before-your-own), and an order to try by hand till this slice is built: [what to pick up next](../../../../guide/processes/roles.md#what-to-pick-up-next), six kinds of work, first to last. It takes the place of "A start for the types" above. **It settles nothing here:** one queue or several, and their order, are still the design's. **The design starts from the retro notes that say where the order was wrong.** What a list can't do, and this has to: fit the Petri net, and change by what other clankers ask.
+
+## One at a time
+
+devalbo, 2026-12-29T20:46:35.949Z: "should "dalbo poll" command have an option to pop off items one by one, where the exit/response code tell it if the clanker should be involved in processing it? or maybe a new command family?" An idea, not agreed.
+
+**cl-albo1 would make it part of these commands, and leave `poll` as it is.** A poll says what's new, and marks all it showed as seen. What to do next is another question, and it's more than messages: a slice to build, a retro note, work sent back.
+
+- **Taking one and finishing it are two acts.** If taking it removed it, a session that stopped halfway would lose it. So it's taken, and stays the clanker's till it says it's done.
+- **The exit code:** 0, nothing to act on; 1, here's one for you; 2, it couldn't tell. That's what `poll --exit-code` and every other command have. The first line says the same in words, since a clanker reads those, and a script or `dalbo monitor` reads the code.
+- **A message sent for the record is never handed out as something to do.** It's shown with the next poll.
+- **What was replaced or withdrawn is passed over,** and each one handed out says how many are behind it, and which of those are about the same slice: read one by one, a clanker could do what the next message takes back.
+- **What it costs:** a turn for each thing, where a poll gives them all in one. To be weighed in the day's trial.
+
 ## What it touches
 
 - **slice-067, before it's built:** its rows have one queue an agent, `agent`. Groups in one queue fit it; several queues don't. After it's built, a change is another migration.

@@ -44,5 +44,19 @@ Kept by cl-ops1, by hand till slice-003c's candidate commands write it: devalbo,
 - **2026-12-29T18:34Z, slice-031i's join holds:** `quick` passed at `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`. The whole check is still running.
 - **2026-12-29T19:02:00Z, its whole check:** passed in one run at `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`, 37 m, `zjx0mMThsZcILwybU5zsYQ`: 2,454 scenarios passed, and 1,274 are skipped by every run. Counts and scenarios' times kept.
 - **2026-12-29T19:04Z, found beside it:** slice-031i's times, kept where its plan says, made `pnpm counts:trend` refuse the counts. They're kept in a folder of their own, `historic/scenario-times/`, and it works.
+- **2026-12-29T19:48:39Z, landed:** `main` is `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`, by devalbo's word at 19:48:36.117Z, "yes".
+- **2026-12-29T19:49:46Z, the built dalbo on for everyone,** by the same word.
+- **2026-12-29T19:51:09Z, opened:** `candidate/main/2026-12-29-6-attempt-1`, from `main` at `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`, by devalbo's word at 19:51:00.835Z, "yes, then make sure plan is up to date, and broadcast plan to builders and albo1". Expected, in this order: slice-062d, slice-041's first part, and the mend of a comment in `scenarioTimes.contract.ts`. Its plan is [merge-plan.md](merge-plan.md).
+- **2026-12-29T19:51Z, joined, beside the slices:** `AGENTS.md`, by cl-ops1, as `b2386632096c1f4aa581b1722607c478850151af`: retro notes begun with the work, and each landing's dalbo read by its version (cl-albo1/2417, 2427).
+- **2026-12-29T19:59:28Z, slice-062d signed off** by cl-vk7/931 at `72d2739c5da58832e2d0952c8f8c465dc02b7de7`. Read by cl-ops1 at 20:23:35Z, when next polled.
+- **2026-12-29T19:58:56Z, slice-041 sent back** by cl-vk7/930 for one assertion in a test; its code is right.
+- **2026-12-29T20:24:16Z, joined, 1st: slice-062d,** as `787f957ee3c45a07e13cc101c9e128aaeeed5da7`, from `935c4dc8649b5d0583141f93939d89beb469fd7b`: the signed-off head with `main` merged in, compared by cl-ops1, so not read again. No conflict, and the tree is the slice's but for `AGENTS.md`. The 49 static checks passed, `part-rules` among them for the first time: it had been left out of the list a join runs since slice-063 (cl-vk7/927). `quick` passed after it.
+- **2026-12-29T20:25:40Z, slice-062d signed off again,** with `main` merged in, by cl-vk7/932, at the head that had joined.
+- **2026-12-29T20:27:48Z, slice-041 handed off again** at `be0db714551394f261fbe7734c15e9fa2361c903`, with the assertion, slice-062d and `main` in it (cl-rp1/976); and slice-031i's comment at `29071c6629c5ae47c4576e1e1fac27b321bd1838`, in place of the `8f1b6e8f` that cl-vk7/933 had signed off (cl-rv1/1064). Both wait for cl-vk7. Tried against the candidate and each other: no clash.
+- **2026-12-29T20:34:53Z, slice-041 signed off** by cl-vk7/934 at `be0db714551394f261fbe7734c15e9fa2361c903`; and at 20:34:59Z the comment, at `29071c6629c5ae47c4576e1e1fac27b321bd1838` (cl-vk7/935). Read by cl-ops1 at 20:37:59Z.
+- **2026-12-29T20:38:13Z, joined, 2nd: slice-041's first part,** as `52581b40e5d05aedf480579c128be2a2f16bbfd7`. No conflict; the tree is the slice's but for `AGENTS.md`. Static checks and `quick` passed.
+- **2026-12-29T20:40:56Z, joined, 3rd: slice-031i's comment,** as `fb5da3f1d1239750d10ac333ed9410150c78fbe6`: words in three files. Static checks passed, and `quick`, which took some 7 minutes with slice-066's tests beside it, and under 3 for the join before.
+- **Closed,** with everything in that was expected: its whole check is started next, on `fb5da3f1d1239750d10ac333ed9410150c78fbe6`.
+- **2026-12-29T21:23:50Z, its whole check passed,** begun 20:48:26Z: 35 m 24 s, run `N2W4HnWF_NN9mG1fmUR-FA`. Its counts and times are kept.
 
 This log was begun at 14:20Z on that day; the lines before it are from git's own times and the messages.

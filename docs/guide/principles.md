@@ -32,6 +32,7 @@ dalbo embodies it; the [practices](practices.md) that follow from them link here
 - [Knowledge grows by cases](#knowledge-grows-by-cases)
 - [Ad hoc with clankers, until the one obvious way emerges](#ad-hoc-with-clankers-until-the-one-obvious-way-emerges)
 - [Several short steps, each better asked, than one big one](#several-short-steps-each-better-asked-than-one-big-one)
+- [Finish before starting more, and what others wait on before your own](#finish-before-starting-more-and-what-others-wait-on-before-your-own)
 - [Public and read-only, ideally; personal information withheld, for now](#public-and-read-only-ideally-personal-information-withheld-for-now)
 - [Raw, then curated: organized for whoever comes later](#raw-then-curated-organized-for-whoever-comes-later)
 - [Diffuse what's found by running it, not by describing it](#diffuse-whats-found-by-running-it-not-by-describing-it)
@@ -456,6 +457,26 @@ four items.
 
 _How dalbo embodies it:_ [is it there already](recipes.md#is-it-there-already-three-short-steps), the three steps written down; and,
 to come, each slice and item that's found linked to its documents, so the next step is there to take (backlog item 402).
+
+## Finish before starting more, and what others wait on before your own
+
+devalbo, 2026-12-29T21:14:39.044Z: "but capacity is related to clankers working through stuff"; 2026-12-29T21:14:55.159Z: "if a clanker has
+bandwidth, what should they pick next?"; 21:16:18.008Z, of the answer: "this feels like its own software development principle";
+and to these words, 21:17:39.107Z: "yes and link it to slice 71".
+
+**Get work finished before starting more, and what others wait on before your own.** Work half done helps nobody, and work waiting
+on you holds up more than you. So with room to spare, pick what gets something else moving: an answer, then a review, then what's
+nearest to landing. New work comes last, and only when someone is free to review it.
+
+- **Good:** a clanker finishes its build and sees a review waiting. It does the review, though its next build is ready to start.
+- **Smell:** five slices being built, three waiting for a review, and someone starts a sixth.
+- **Smell:** a clanker with eight unread messages is counted as having room.
+
+_What it resembles:_ Kanban's limit on work in progress, "stop starting, start finishing".
+
+_How dalbo embodies it:_ by hand, [the order things are picked up in](processes/roles.md#what-to-pick-up-next), on trial; to come,
+[slice-071](../dalbo/system-of-record/slices/slice-071/idea.md), where each clanker's queue is kept in dalbo, in that order or a better one, and
+changes by what others ask.
 
 ## Public and read-only, ideally; personal information withheld, for now
 

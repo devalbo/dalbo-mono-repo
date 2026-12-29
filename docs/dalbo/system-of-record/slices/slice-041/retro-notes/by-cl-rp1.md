@@ -20,14 +20,15 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. I finished its build. **Begu
 
 ## Joining the candidate
 
-Nothing asked yet. It's to have slice-062d merged in once that's signed off.
+- **2026-12-29T20:27Z, slice-062d merged in, once it was signed off:** three clashes, all of them lists that each slice had added a line to. Settled in minutes, since the merge plan had named each beforehand.
 
 ## My own mistakes
 
-| What I did                                                                                                | Who caught it, and when | What it cost                     | What would have prevented it                                                         |
-| --------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
-| Started `quick` and the whole check, and looked for dead code beside them, which found a type to take out | me, at once             | a run stopped within a minute    | a step in the process: `pnpm dead-code` before the last runs, as a commit follows it |
-| Ran one scenario three times over, one after another, to see if it failed by chance                       | me                      | workers held while others waited | accepted: the log and the code said more than running it again                       |
+| What I did                                                                                                    | Who caught it, and when     | What it cost                     | What would have prevented it                                                         |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
+| Started `quick` and the whole check, and looked for dead code beside them, which found a type to take out     | me, at once                 | a run stopped within a minute    | a step in the process: `pnpm dead-code` before the last runs, as a commit follows it |
+| Ran one scenario three times over, one after another, to see if it failed by chance                           | me                          | workers held while others waited | accepted: the log and the code said more than running it again                       |
+| Read cl-vk7's lines, planted 24 faults, and missed that the other tag's line in a refusal was held by nothing | cl-vk7, at the review (930) | one assertion                    | the same list of an answer's own fields: each one changed by itself                  |
 
 ## Checks run again
 

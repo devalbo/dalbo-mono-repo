@@ -1074,3 +1074,25 @@ the answers quoted.
 - **Done when:** your answer, quoted here, and the list changed in slice-062d.
 - **Blocks:** slice-062d's hand-off, not its building.
 - **Asked:** 2026-12-29 (UTC), here; and in my session.
+
+### cl-rp1 ask 61: may principle 11 say that code never decides by which store, or which version control, it has? - answered 2026-12-29
+
+- **Answer:** devalbo, 2026-12-29T20:39:42.939Z: "yes", to the fuller words, asked whether they should be a principle of its own (a, which I recommended), under 11 (b), or left off (c).
+- **Read as:** a, a principle of its own, number 21. It's on the page.
+- **Kind:** decide.
+- **Framing:** you've said this twice today, once of each, and no principle has it. Of stores, 2026-12-29T13:23:09.636Z: "non-store code should not be aware if they're talking to the single store or 3 store or any combination of pairs store". Of version control, 2026-12-29T16:04:40.205Z: "it's going to be a real code/pproccess smell if a clanker makes decisoins based aon a type determination". Slices 062d, 062e and 066 hold it in the code. The principles page is what a design starts from, and I change it only once you've seen the words. Principle 11 is there today: "**Portability over convenience.** The core never branches on its platform; differences live in adapters."
+  - a, add to it: "**The same of a store, and of version control: which one it is may be shown, kept and compared, and never decided by.** Needing to is a question missing from the interface." It costs two sentences, and reviews can send a design back by it.
+  - **a, in more words, with examples,** after devalbo asked for both ("give some examples for the principle and maybe avoid being so terse"):
+
+    > **Code asks what a thing can do, and never which kind it is.** dalbo can keep its facts in one store, in two or in three, and a repo may one day be in Fossil or Jujutsu and not git. The code that uses them has to work the same whichever it has. So when it needs to know something, it asks for that: "do you keep pages, and where?", never "are you the JSON store?". If there's no way to ask, the interface is missing a question, and that's what to add. A name may still be printed for a person, kept in a record, or used to tell whether two records are of the same thing.
+    >
+    > - **Pages.** Not "if it's the JSON store, write the pages", but "where do you keep pages?", and a store that keeps none says so. A new store that keeps pages then works with no command changed.
+    > - **Backups.** `facts migrate` tells people that a backup has secrets in it by checking for `store === "evolu"`. It should ask the store whether its backups have secrets. A second store with secrets would be described wrongly today, and nothing would fail.
+    > - **Version control.** Not "if it's git, take twelve letters of the first commit", but "which repo is this?", and each system answers in its own way.
+    > - **Fine as it is.** "Couldn't write to SQLite: the disk is full" names the store, for a person to read. Nothing is decided by it.
+
+  - b, leave the page as it is. The three slices still hold it for stores and version control, and the next interface of that kind has nothing to go by.
+- **Mine:** a.
+- **Done when:** your answer, quoted here, and the page changed or left.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-29 (UTC), here; and in my session.

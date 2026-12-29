@@ -198,6 +198,26 @@ else:
     said("right", "no listed file you edited has a plain type left")
 if imports_only:
     said("say", f"{len(imports_only)} listed files have plain types left, and only their imports changed, which is allowed in a commit of its own")
+    # Whether they went in commits of their own (cl-rv1's note on slice-031i, through cl-rp1/983). A commit is one by itself where every file of code in it
+    # changed its import lines alone; one that also moves files, or that `pnpm codemod` made, is for whoever reads this to know.
+    wanted, beside = {f for _, f in imports_only}, {}
+    for block in git("log", "--no-merges", "--format=%x00%H %s", "--name-only", f"{base}..{head}").split("\0")[1:]:
+        lines = [one for one in block.split("\n") if one]
+        commit, subject = lines[0].split(" ", 1)
+        code = [f for f in lines[1:] if f.endswith((".ts", ".tsx", ".mts"))]
+        if not wanted & set(code):
+            continue
+        others_in_it = []
+        for f in code:
+            then, now = text_at(f"{commit}^", f), text_at(commit, f)
+            if then is None or now is None or no_imports(then) != no_imports(now):
+                others_in_it.append(f)
+        if others_in_it:
+            beside[f"{commit[:9]} {subject}"] = (len(wanted & set(code)), len(others_in_it))
+    if beside:
+        said("say", "commits that change a listed file's imports, and other code beside them", [f"{k}: {n} listed, {m} files with more than imports" for k, (n, m) in beside.items()])
+    else:
+        said("right", "each of those went in commits with nothing but import lines")
 
 # 4. The lists of what's allowed: none rises
 rises = [f"naked-types: {f}: {types_then.get(f, 0)} to {n}" for f, n in types_now.items() if n > types_then.get(f, 0)]

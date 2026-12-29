@@ -25,6 +25,24 @@ clanker holds which now is in the [souls](../../dalbo/system-of-record/souls/), 
 | [Reconciler](#reconciler)                 | makes the two sides agree                           | brings the implementation and verification plans together                          | brings the build and the checks together          | hands off                                                 |
 | [Scribe](#scribe)                         | keeps it moving and on record                       | records the order                                                                  |                                                   | reviews carried, the candidate, the record of the landing |
 
+## What to pick up next
+
+**On trial, by hand, till [slice-071](../../dalbo/system-of-record/slices/slice-071/idea.md) keeps each clanker's queue in dalbo** (devalbo, 2026-12-29T21:17:39.107Z: "yes and link it to slice 71").
+Why is in [the principle](../principles.md#finish-before-starting-more-and-what-others-wait-on-before-your-own). Whoever has room
+takes the first of these there is:
+
+1. **An answer someone is stuck waiting for.**
+2. **A review of someone else's work,** the nearest to landing first.
+3. **Its own work that was sent back.**
+4. **Its own build or design, started already.**
+5. **A new build from the build coordinator's queue,** what devalbo has put first before the rest, and only if someone is free to review it.
+6. **Tidying up:** retros, closeouts, code smells.
+
+**Room is between pieces of work.** A review that's waiting stops nobody partway: only `dalbo interrupt` does, by devalbo ([Interrupting](messages.md#interrupting)).
+
+**With none of these, it tells the build coordinator, who picks,** and starts nothing of its own choosing. A poll is still the
+go-ahead for what a message asks. **Where the order was wrong, that goes in its retro notes,** with the case: slice-071's design starts from those.
+
 ## User
 
 The person the work is for. Today one person, for every slice.

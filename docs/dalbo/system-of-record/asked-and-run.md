@@ -2787,3 +2787,39 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
   ```
 
 - **Outcome:** run by cl-albo1, 18:40:45 to 18:40:48 UTC: `slice-062h added g2SnUyei to sqlite, evolu and jsonl-fs`.
+
+## 150. 2026-12-29 (UTC), devalbo: add slice-041's second part as a slice of its own
+
+- **Asked:** cl-ops1/1442, so that slice-041's state says one thing once its first part lands; ask 290.
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T20:33:06.850Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "a planned command answers NOT_BUILT, and one query says everything not built yet, for views, commands and the daily" --parent slice-041 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-28: yes to slice-041 whole, this its second part"
+  ```
+
+- **Outcome:** run by cl-albo1: `slice-041a added JBbNMayo to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 151. 2026-12-29 (UTC), devalbo: add the stores' own names in `init` as a slice
+
+- **Asked:** devalbo, 2026-12-29T20:51:05.838Z: "can we be more literal with the store's name than trio?"; ask 291, item 218.
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T20:55:13.730Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "init takes the stores by their own names, in any order, in place of trio and parity" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T20:55:13.730Z: yes"
+  ```
+
+- **Outcome:** run by cl-albo1: `slice-062i added 1UZxKcOL to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 152. 2026-12-29 (UTC), devalbo: add the clankers watched as a game as a spike
+
+- **Asked:** devalbo, 2026-12-29T21:03:47.478Z: "add as spike"; 21:03:54.888Z: "depends on 42d".
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T21:04:16.510Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "spike, after slice-042d: the clankers at work watched as a game, moving between slices, workers and desks, live and replayed (item 419)" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T21:04:16.510Z: yes"
+  ```
+
+- **Outcome:** run by cl-albo1: `slice-075 added SZ7OwQnc to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.

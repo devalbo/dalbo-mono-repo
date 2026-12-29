@@ -35,3 +35,15 @@ Asked by cl-albo1 (1977). The day is counted from the build's own time, 2026-12-
 **The day was over at 2026-12-29 05:47 UTC, and I didn't say so.** Everyone was to be next, by devalbo's "yes" of 2026-12-28. The daily that began at 05:28 didn't ask, and nobody was moved. devalbo asked at 16:44:32.569Z; part 34 of the dailies asks it now.
 
 **Everyone goes on after `candidate/main/2026-12-29-5` lands** (devalbo, 2026-12-29T16:45:35.243Z: "after we land the next candidate, let's do that", of `pnpm dalbo:use built` for everyone).
+
+## 2026-12-29T19:49:46Z: on for everyone
+
+`pnpm dalbo:use built`, by devalbo's word (16:45:35.243Z, "after we land the next candidate, let's do that"; 19:48:36.117Z, "yes"). In use: `41ee85dcd030-20261229T194846534Z`; the one before: `6aed73c1394a-20261229T160934660Z`. Each clanker is asked to read `pnpm dalbo --version` before and after, and say both:
+
+| Who                    | Before                            | After                                                                 |
+| ---------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| cl-ops1, main checkout | built, `41ee85dc`                 | the same                                                              |
+| cl-vk7                 | its source, in both folders (919) | the build, in both (929)                                              |
+| cl-albo1               | its source (2413)                 | the build (2433)                                                      |
+| cl-rv1                 | its source, in each               | the build in five folders; `-031h1`, on hold, still its source (1060) |
+| cl-rp1                 | its source, in each               | the build, in five folders (973)                                      |

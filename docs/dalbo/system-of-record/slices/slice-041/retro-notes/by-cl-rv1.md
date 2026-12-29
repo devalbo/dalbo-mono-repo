@@ -15,6 +15,8 @@ _Begun 2026-12-29, about 18:45 UTC, after the work it tells of: put together fro
 - **2026-12-29, 17:07 to 17:18:** 45 tests, on a stand-in of my own. **Writing the stand-in paid for itself:** it got two cases wrong, a `blocked-by:` on an `Examples` and a run asked for some rows only, and both are now told to the builder.
 - **It changed builder** from cl-vk7 to cl-rp1 at 17:32, after the hand-over. The message held for either, since what the checks take for granted was written down.
 
+- **2026-12-29, 19:08, the build's hand-off:** the checks passed as I wrote them, but for their form: `test-tags` can't read a time limit given by a name, a field that isn't ours is put on by `Reflect.set`, and one import is by the package's name. I'd run the lint, the types and the smells on them, and not `test-tags`; would have wanted one command for every check of a new test's form.
+
 ## Faults I found myself that no message has
 
 - slice-041's checks before `0d43bd56467add96ee9364541183a4345f59f830`

@@ -43,6 +43,8 @@ none with nothing changed.
 
 ## Once it's landed
 
-- **Went well:** <not landed yet>
-- **Didn't:** <not landed yet>
-- **Differently:** <not landed yet>
+- **Went well:** its first use was on its own landing, and it held. `pnpm lists:today` has done each of my merges since.
+- **Didn't:** three of the plan's seven versions came of what building it, or writing its tests, found wrong, and I'd read the plan twice before that.
+- **Differently:** as a plan's reader, open every file it says it will rewrite, and not a few.
+
+Done: 2026-12-29, written after it landed.

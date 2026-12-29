@@ -9,6 +9,8 @@ I review it. Begun 2026-12-29T18:38Z, as it goes; the review isn't over.
 - **2026-12-29, what a poll shows as owed:** expected it to show what I owe; it's 141 old entries, and not this review. What I'd have wanted is below, under "To bring up".
 - **2026-12-29, my trials of STORE-05 and STORE-16:** expected minutes; they waited for workers behind the open candidate's check, which is the right order. Would have wanted to know how long that check still had.
 
+- **about 2026-12-29T19:53Z, its mends read:** they came back within the hour, with a fault more that cl-rp1 had met on the way and mended. Better than I'd hoped.
+
 ## As it went
 
 - **2026-12-29, its hand-off read (cl-rp1/962), and reviewed by reading.** My trials waited for workers behind the open candidate's full check.

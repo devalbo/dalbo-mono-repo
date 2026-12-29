@@ -56,7 +56,7 @@ export interface WorkingFolder {
       readonly ignoredToo: boolean;
     },
   ) => Promise<readonly FilePath[]>;
-  /** Whether something here isn't settled yet: a merge stopped half way, or one commit's change being put on another, or taken back. */
+  /** Whether a merge, a pick or a revert has stopped half way here. A rebase that has stopped isn't asked about by itself: only where it leaves one of those. */
   readonly unsettled: (cwd: FilePath) => Promise<boolean>;
 }
 
@@ -187,6 +187,7 @@ export interface ReadsVersions {
  */
 export const programWordSchema = defaultBranded("ProgramWord", z.string()).schema();
 export const programSaidSchema = defaultBranded("ProgramSaid", z.string()).schema();
+/** **Whoever gives it has the program speak English,** as `LC_ALL=C` does: that a folder is in no checkout, git says by its words alone. */
 export type StartsProgram = (
   words: readonly Inferred<typeof programWordSchema>[],
   cwd: FilePath,

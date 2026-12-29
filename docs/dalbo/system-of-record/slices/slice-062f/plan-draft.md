@@ -26,7 +26,7 @@ The stores together are a store's package, beside the three, and every command g
 - [ ] **Whoever opens any set of stores waits for whoever has any other,** two of them or three.
 - [ ] **Nothing else changes:** every scenario passes as it's written.
 
-**The rest of what's agreed is in two parts after it,** each a slice with a plan of its own, to be added: [a write that was stopped is finished](second/plan-draft.md), "Done when" 3; and [made, brought up and copied as one store](third/for-the-draft.md), 2, 4, 5 and 6. slice-049's second step waits for all three.
+**The rest of what's agreed is in two parts after it,** each a slice with a plan of its own, to be added: [a write that was stopped is finished](second/plan-draft.md), "Done when" 3; and [made, brought up and copied as one store](third/for-the-draft.md), 2, 4, 5 and 6. They're slices 062g and 062h now. slice-049's second step waits for this one alone (devalbo, 2026-12-29T17:46:37.432Z, ask 282).
 
 ## Design and contracts
 

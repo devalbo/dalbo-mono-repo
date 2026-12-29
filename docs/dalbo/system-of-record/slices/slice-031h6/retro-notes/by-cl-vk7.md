@@ -33,3 +33,5 @@ not kept
 none written
 
 ## Once it's landed
+
+Landed at `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`, with slice-031i: what I'd say of the landing and its plan is in that slice's note. Nothing of this one's own to add. Done: 2026-12-29.

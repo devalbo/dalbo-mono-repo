@@ -7,4 +7,7 @@
 # `lists-held` came with slice-047d, and a branch from before it has none.
 HELD=""
 if grep -q "^  lists-held:" moon.yml; then HELD=":lists-held"; fi
+# `part-rules` came with slice-063 and was left out here till 2026-12-29; `starts-git` comes with slice-066 (both cl-vk7/927).
+if grep -q "^  part-rules:" moon.yml; then HELD="$HELD :part-rules"; fi
+if grep -q "^  starts-git:" moon.yml; then HELD="$HELD :starts-git"; fi
 exec npx moon exec --on-failure continue "$@" $HELD :brand-names :closed-sets-spelled-once :code-smells :commit-messages :config-by-convention :doc-links :exclusions :format :limits :lint :lint-counts :naked-types :one-way-to-home :package-rules :secrets-scan :sizes :switched-off-checks :test-tags :tests-load :typecheck :vitest-configs-by-preset

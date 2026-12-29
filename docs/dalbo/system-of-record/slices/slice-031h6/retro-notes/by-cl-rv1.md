@@ -37,8 +37,9 @@ Five faults were planted in the mends and each failed its own test (cl-rv1/1037)
 
 ## Once it's landed
 
-- **Went well:** <not landed yet>
-- **Didn't:** <not landed yet>
-- **Differently:** <not landed yet>
+- **Went well:** four mends in twelve minutes, signed off at the first look.
+- **Didn't:** nothing that I saw.
+- **Differently:** nothing.
+- **The order, and the waiting:** it was ready about an hour and a quarter before the slice it landed with, signed off at 16:44 and that one at 17:57. Nothing else waited on it.
 
-Done: not yet.
+Done: 2026-12-29.

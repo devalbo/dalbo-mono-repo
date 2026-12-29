@@ -151,6 +151,7 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 - **`createdAt`, `updatedAt`** never read outside `packages/store-evolu/src/`: dalbo reads a row's `atTime` (slice-003a2a, G1).
 - **A package is imported by its name, never by its folder,** and what tests share (`…/shared-test`, `dalbo-vitest-preset`) never from a `src/` or a `bin/` (slice-031b). Which package may use which is `packages/limits/src/packageRules/rules.ts`, held by `:package-rules`.
 - **A part of `dalbo` uses the packages its row in `PART_TABLE` has; a store is reached by `dalbo-store-interface`** (slice-063): held by `part-rules`.
+- **Outside the stores, no code asks which store it has:** what it needs, it asks the store (`writesTo`, `writeFailed`), and `store-named` holds that (slice-062e). Where a store may still be named is `STORE_NAMED_TABLE`, in `packages/limits`.
 - **`mkdtemp` and `mkdtempSync`** refused in every package's `tests/`: a test's temp folder is made by
   `dalbo-vitest-preset`'s `tempFolder`, which removes it at its file's end, so no run leaves its folders behind (slice-022a,
   A13; devalbo, of some 100,000 left in the system's temp folder: "why can't we delete the leftover tmp folders now?").

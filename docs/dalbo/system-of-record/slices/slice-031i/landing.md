@@ -101,9 +101,9 @@ echo "dalbo: end build-031i-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run state-031i-ops1"
 date -u
-pnpm dalbo slice set slice-031h6 --state landed-on-main --note "landed on main at 41ee85dc" --author cl-ops1 --asked-by devalbo --because "devalbo, <when>: <their words>"
+pnpm dalbo slice set slice-031h6 --state landed-on-main --note "landed on main at 41ee85dc" --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T19:48:36.117Z: yes"
 echo "exit $?"
-pnpm dalbo slice set slice-031i --state landed-on-main --note "landed on main at 41ee85dc" --author cl-ops1 --asked-by devalbo --because "devalbo, <when>: <their words>"
+pnpm dalbo slice set slice-031i --state landed-on-main --note "landed on main at 41ee85dc" --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T19:48:36.117Z: yes"
 echo "exit $?"
 date -u
 echo "dalbo: end state-031i-ops1"
@@ -115,7 +115,7 @@ echo "dalbo: end state-031i-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run records-031i-ops1"
 date -u
-pnpm dalbo records checkpoint --subject "records: slices 031h6 and 031i landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo, <when>: <their words>"
+pnpm dalbo records checkpoint --subject "records: slices 031h6 and 031i landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T19:48:36.117Z: yes"
 echo "exit $?"
 git ls-remote origin refs/heads/records
 git push origin records:refs/heads/records
@@ -185,3 +185,12 @@ Put in `docs/changelog/2026-12-29.md` as it lands.
 **After block 11 alone, with the next checkpoint,** as it isn't so till then (cl-albo1/2411#2):
 
 - **`pnpm dalbo` is the build of `main` for everyone,** in the main checkout and in every folder whose branch has slice-045d in it. `pnpm dalbo:dev` runs your folder's own source, on a store of its own. (slice-045e's trial, by devalbo's word)
+
+## After the land
+
+- **Landed 2026-12-29T19:48:39Z,** by devalbo's word at 19:48:36.117Z, "yes", asked of the land, the pushes, the switch, and the wording left for the next candidate. States: `SEdDBx2E` (slice-031h6), `iLoHpFF7` (slice-031i). `records` pushed at `edd11db267dc685b4316c3dd3ab9627386e0a05c` by 19:49:21, and `main` by 19:49:27, 48 seconds after block 4 began.
+- **From the check's end to the commands shown:** some 3 minutes, 19:02:00 to about 19:05, where it was 13 at the last landing with the go in it. What took it was a fault found in block 3, and not the page.
+- **The build:** `41ee85dcd030-20261229T194846534Z`, in use, and on for everyone at 19:49:46.
+- **`dalbo view conflicts` after it:** slices 062d and 041, one file each; slice-066, three; slice-031h1, on hold, many.
+- **The tests' record:** exit 0. **Eleven tests are gone, and not the nine said above:** the same ones, but `quick` counts a test tried on three lists as one. With one added, `packages/lint` has ten fewer. 274 are added in all, 7 moved, none weaker.
+- **Beside the blocks:** outputs cut or kept in a file; the script that looks for keys and tokens, 488 files, with its one known hit, a heading's link in `principles.md`; the changelog written between blocks 6 and 8. **And one read of `pnpm dalbo --version` with `DALBO_CLANKER` set as cl-rv1,** to see that another clanker gets the build too. It was cl-ops1's act and not cl-rv1's.

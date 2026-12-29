@@ -36,6 +36,8 @@ Nothing asked. The candidate waited for this slice alone, from about 17:03 to 17
 | Built the command with `PATH` unquoted, and it has a space in it                                                  | me: it printed nothing       | a minute, for the third time         | a shared script to run one package's tests, so nobody types that line: a new one                                               |
 | Ran integration, units, quick and property side by side on a busy computer                                        | me, by the 15 s that ran out | integration whole again, 209 s       | the pool of workers holds back suites and not what each starts; accepted, as the check of the candidate runs beside others too |
 
+And one more, found by cl-ops1 at the landing: the import lines of `packages/dalbo/tests/helpers/featureWorld.ts`, a listed file, went in commits with other files (`0dad640b8`, `7116fbc78`), and not in one of their own. No count rose, and it cost nothing but a line in the landing. What would have prevented it: `handoff.py` could ask it of each listed file changed.
+
 ## Checks run again
 
 - **Integration, whole:** once, at the next head, which has one test more in another package, at a load of 12 rising to 42, since the first had come back 1. It passed.
@@ -48,8 +50,9 @@ The case for a run's start not cleared: passed on the right code, 12 tests, and 
 
 ## Once it's landed
 
-- **Went well:** <not landed yet>
-- **Didn't:** <not landed yet>
-- **Differently:** <not landed yet>
+- **Went well:** the first landing's times are whole: 2,454 scenarios, none with more than a tenth of its time in no part, and 0.3 s untold of 11,715. Taking the judging out left something small that nobody had to wait on a number for. The recorder's faults were found by reviews, before the landing.
+- **Didn't:** the times' folder. The plan had them beside the counts, and `counts:trend` refuses that whole folder. I built `--keep` and never ran `counts:trend` over a folder with its file in it; cl-ops1 found it at the landing.
+- **Differently:** where a plan puts a file in a folder that something else reads, "Done when" has that other command run on it.
+- **The order, and the waiting:** it suited me. This slice held the candidate from its hand-off at 17:03 to its sign-off at 17:57, three mends in it; the next one's work went on beside it, so I'd call the cost small. I merged `main` in three times on 2026-12-29 (UTC), the last with no clash; of the other two I kept nothing.
 
-Done: not yet.
+Done: 2026-12-29.

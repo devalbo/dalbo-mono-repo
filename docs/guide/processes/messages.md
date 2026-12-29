@@ -202,6 +202,21 @@ cl-vk7: msgs 154 and 156", never a message's number alone.
 **No line in `by-hand.md` for a message or a poll:** dalbo keeps each command run (`dalbo usage`). That log is for what's
 still done by hand.
 
+## Interrupting
+
+**`dalbo interrupt <agent>|--self`, by hand till item 422:** devalbo stops a clanker partway through its work, for messages that needn't
+be about it (devalbo, 2026-12-29T21:26:31.603Z: "tailored for interrupting clankers to handle not-necessarily-related messages").
+
+1. **Say which it is:** `--self is <you>, from DALBO_CLANKER`, as for a poll, and what's being set down.
+2. **Save the place.** Commit what's there on the slice's branch, broken or not; with nothing of its own to commit, as a review half read, the next step is enough. Then write a few lines at the end of its own retro notes for the slice: what it was doing, what's next, and what it knows is wrong. They're there still if the session is cut down to a summary.
+3. **Poll** (above), and do what the messages ask, [in the usual order](roles.md#what-to-pick-up-next).
+4. **Go back:** read those lines first, then what changed meanwhile, and carry on. Say so.
+
+With no work in hand, it's a poll, and says so.
+
+**A poll is for a clanker between pieces of work, and forcing one on a clanker that's partway through is a smell** (devalbo, 2026-12-29T21:27:56.494Z: "no, it becomes a smell if i use poll instead of interrupt when i force it"). It leaves the
+place unsaved, and nothing says that an interruption was meant. So **it turns into an interrupt** (devalbo, 2026-12-29T21:28:23.350Z: "although maybe one can morph into the other if i can figure out it ended up being forced into"): the clanker saves its place first, as above, and says so in one line, `smell: a poll in the middle of <what>, done as an interrupt`. **It was forced if any of these is so:** its turn was cut short, as Claude Code tells it; it has changes of its own not committed; or it had said what it was going on to do, and hasn't.
+
 ## Awaiting
 
 - **Awaited** is a request no answer names yet: `dalbo sliks owed <agent>` for one agent's, `dalbo sliks --to <agent>

@@ -4,7 +4,7 @@ Branch `slice-NNN-<short>`. Decided by devalbo.
 
 Affects: `packages/facts`: a write that's handed over, and three small functions; `packages/dalbo`: messages' files, gathered in `src/sliks/messages/`, and what calls them; `oxlint.config.ts` and `packages/limits`: a fence and its test.
 
-**State: the third draft, 2026-12-29 (UTC), by cl-albo1,** which takes the second's place, `6d366c16`, with its four contracts, read against `main` at `9b65f3be`, which has slices 062 and 063. The contracts compile there; the first draft's did over slice-062c's branch too, at `c1977080` (cl-ops1/1296). The second of slice-049's three steps for messages ([its design](../design-draft.md), 6). A subslice of slice-049, not added yet, so it has no id. What done means is agreed (devalbo, 2026-12-29: "yes", ask 246). **Not approved.** Built after slices 062b, 062c, 062d, 031i and 047d, and read again once they're on `main`.
+**State: the fourth draft, 2026-12-29 (UTC), by cl-albo1,** which takes the third's place, `reviews/third/`. Read against the open candidate at `787f957ee3c45a07e13cc101c9e128aaeeed5da7`, `main` at `41ee85dc` with slice-062d on it: its five contracts compile there and pass the lint. The second of slice-049's three steps for messages ([its design](../design-draft.md), 6). A subslice of slice-049, not added yet, so it has no id. What done means is agreed (devalbo, 2026-12-29: "yes", ask 246). **Not approved.** Built after slice-062e, beside slice-062f where there's capacity, and read again where they change what it rests on. It doesn't wait for slice-066: no file of messages touches git.
 
 ## Why this slice
 
@@ -17,6 +17,8 @@ slice-049 takes `dalbo` apart, messages first. This makes the edge between messa
 - devalbo, 2026-12-29, of what to read it against: "you can try assuming the candidate lands successfully and use its branch", "as a starting point".
 
 - devalbo, 2026-12-29, of what done means: "why does it need 2 entry files? everything else seems good"; it doesn't, that was the design's choice, so the second point says what has to be so, with no number: "yes" (ask 246).
+
+- devalbo, 2026-12-29: "do we have a "messages interface" so that other internal operations can leverage messages as well as the "dalbo commands" invocation via CLI?" This is it: Design 10.
 
 ## Goal
 
@@ -38,7 +40,7 @@ This is one. A builder, a verifier and a reviewer, none of them another.
 
 ### The design
 
-The contracts: [handedWrite](handedWrite.contract.ts), [refusals](refusals.contract.ts), [messages](messages.contract.ts), and [saying](saying.contract.ts), the top's half.
+The contracts: [handedWrite](handedWrite.contract.ts), [refusals](refusals.contract.ts), [what messages reads](messageReads.contract.ts) and [what it writes](messages.contract.ts), and [saying](saying.contract.ts), the top's half.
 
 1. **15 of the 21 files are messages', and six aren't.** The third draft had all 21 go. Read one by one, six are where messages meets something else, and they stay at the top:
 
@@ -78,7 +80,7 @@ The contracts: [handedWrite](handedWrite.contract.ts), [refusals](refusals.contr
 
    | Code                          | Its second line today                                      | Then                                              |
    | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
-   | `BOX_NOT_IMPORTED`            | its messages are imported first (slice-012f)               | the four lines below                              |
+   | `BOX_NOT_IMPORTED`            | its messages are imported first (slice-012f)               | the six lines below                               |
    | `REFERENCE_NOT_YET`, `label`  | a label on any other row waits on item 27: label a message | only a message can be labelled                    |
    | `REFERENCE_NOT_YET`, `tx`     | other references wait on item 27                           | a message can be about a slice or another message |
    | `label`'s help, not a refusal | …as cl-vk7/181: any other reference waits on item 27       | …as cl-vk7/181                                    |
@@ -87,16 +89,22 @@ The contracts: [handedWrite](handedWrite.contract.ts), [refusals](refusals.contr
 
    ```text
    dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it
-     nothing was sent or marked as seen
-     if its last line says "Rendered by dalbo", the store has lost a row: leave the file there, and tell the maintainer
-     if not, it was written by hand: cl-vk7 moves it out, and sends its text with dalbo sliks tx --file
+     nothing was written, and nobody can read or send messages till this is put right
+     the file is <the records' folder>/sliks/messages/by-cl-vk7/msg-7.md
+     tell the maintainer, since no message can be sent, and which of these it is:
+     if the file's last line says "Rendered by dalbo", the store has lost a row: leave the file there
+     if not, it was written by hand: cl-vk7 moves it out, then sends its text with dalbo sliks tx --file
    ```
 
-   Its first line is today's, whatever that is to the letter. It says whose move it is, and what to do for each of the two causes: sending again a message whose row was lost would make a second one, with another number (cl-rv1/994#2, cl-rp1/913). **The by-hand half was followed** on a throwaway store: the file moved out and sent with `--file` took the next number, and arrived whole. The other half is followed as it's built.
+   Its first line is today's, whatever that is to the letter. **Read by somebody new** (cl-ops1/1310): whose move it is was clear; where the file is, and that everybody's messages stop, weren't, and are said now. The path is whole, and the top puts it in, since it lists the boxes: the case has no need of it. **The maintainer is told in both cases** (cl-rp1/980#1): whoever meets it is seldom the box's owner, and can't write to them. It says whose move it is, and what to do for each of the two causes: sending again a message whose row was lost would make a second one, with another number (cl-rv1/994#2, cl-rp1/913). **The by-hand half was followed** on a throwaway store: the file moved out and sent with `--file` took the next number, and arrived whole. The other half is followed as it's built.
 
    **The search that finds them all,** run again before the hand-off: `git grep -nE "(item [0-9]+|slice-[0-9]{3}[a-z0-9]*)" -- 'packages/*/src'`, less the comments. Of messages' own it finds these three refusals and `label`'s help, and nothing else.
 
    **The fourth of item 379's stays, "can't be read as AGENTS":** it's how every option of every command says a value is wrong, and `--help` has the word, `--to AGENTS`, with what it takes. Changed for `sliks tx` alone it'd be the odd one out; changed for all, it isn't messages' to do. devalbo says, with the plan.
+
+10. **Anything in dalbo can use messages, and a command is only one of those that do.** `Messages` takes what's asked as values, prints nothing and knows no flag, so whoever has the store hands it the text, whom it's to and what it's about, and runs what comes back with `runHandedWritten`. Today `poll` and `view clankers` read messages from inside, and nothing but `sliks tx` sends one.
+    - **A test sends one with no command:** no command line, nothing printed, and the message is there with the number after its writer's last.
+    - **A message in the same write as another part's rows,** as a hand-off that sets a slice's state and tells its reviewer (slice-003b), can be had later with this contract as it is: two handed writes decided under one lock, by the same rows and the same time, their rows one after the other, and a refusal of either refusing both. Tried as types, in a throwaway. **It isn't built here,** since nothing needs it yet. **What it can't join is two writes where one decides by what the other writes** (cl-vk7/937#1): two sends by one writer would take one number, two labels by one agent on one message would both be let by, and two takes would mark a message twice. Whoever builds the joining refuses those, or has the second decide by the first's rows too.
 
 ### What it rests on
 
@@ -104,10 +112,10 @@ Nothing outside our own code.
 
 ### What it changes, and what that reaches
 
-- **Adds:** `HandedWrite`, the two entries, the table of words, `runHanded`, two fences, `checkedWrite`. **Reworks:** `tx`, `rx`, `label`, `marks`, `txRefusals`, and the files that call them; `poll`, which takes its parts from `messageReads`. **Takes out:** Optique from messages; `BoxFiles` and `BoxFilesRefusal` from `facts/storeHolding.contract.ts`.
+- **Adds:** `HandedWrite`, the entry and `made.ts`, the table of words, `runHanded`, two fences, `checkedWrite`. **Reworks:** `tx`, `rx`, `label`, `marks`, `txRefusals`, and the files that call them; `poll`, which takes its parts from `messageReads`. **Takes out:** Optique from messages; `BoxFiles` and `BoxFilesRefusal` from `facts/storeHolding.contract.ts`.
 - **Tests:** messages' unit tests rest on the part's contract, with a given of their own, and no longer on `dalbo`'s whole context; their titles stay. What tests the words goes to the table's.
-- **Crosses:** slice-062c, which changes pages, `boxes.ts`' config read, `PageRow`, five files of `commands/signed/` that `runHanded` and the reports rest on (`faultWhere`, `reached`, `refusedFault`, `setAside`, `writingOf`), and `packages/facts/src/index.ts`: on `main` first. slice-063: `src/sliks/messages/` gets its row in `PART_TABLE`, which devalbo approves with this. slices 031i and 047d, before it by devalbo's word. slice-062, which changes `boxes.ts` in one line.
-- **The guide's pages, and their words:** `docs/guide/style-guide.md`: "**A part refuses with data, and the top puts it in words:** a refusal is a case, with what its sentence needs, never a sentence, a code or a flag. **A part that writes hands the write over,** as a `HandedWrite`, and whoever has the store runs it." `packages/dalbo/README.md`: what's in `src/sliks/messages/`, and its two entries. `commands.md`: the lines of Design 9, where it has them.
+- **Crosses:** slice-062e, which takes a store's name out of commands, messages and pages: `src/sliks`, `src/pages` and `commands/signed/` among them; and slice-062f, which moves the stores together to a package. slice-062e is on `main` first. **slice-062f could be built beside this one** (cl-ops1/1451): no file of messages imports what it moves, and they'd meet in two imports of `commands/signed/` and a row each of `PART_TABLE`. Agreed where there's capacity, devalbo, 2026-12-29T21:13:49.587Z: "i don't care about order of build if there's capacity" (ask 292). slice-066 changes who asks git, and no file of messages: whichever lands second merges. slice-063's `PART_TABLE` gets a row for `src/sliks/messages/`, which devalbo approves with this.
+- **The guide's pages, and their words:** `docs/guide/style-guide.md`: "**A part refuses with data, and the top puts it in words:** a refusal is a case, with what its sentence needs, never a sentence, a code or a flag. **A part that writes hands the write over,** as a `HandedWrite`, and whoever has the store runs it." `packages/dalbo/README.md`: what's in `src/sliks/messages/`, and "**To send a message from inside dalbo, use `Messages`, and never `sliks tx`'s own code.**" `commands.md`: the lines of Design 9, where it has them.
 
 ## Implementation steps
 
@@ -128,12 +136,13 @@ Nothing outside our own code.
 - **A store's fault made while a message is sent, and one while it's marked:** both dalbos' trouble reports are the same whole, but for times and ids, with `writing` and the exit code. At three moments each: a write refused, SQLite's COMMIT failing once the others have the rows, and a store failing as it closes.
 - **A send and a label that are refused, with the lock held by another dalbo:** refused at once, and not `STORE_LOCKED`.
 - **Faults planted, each caught:** two sentences swapped; a line break lost; a value made plain; the number made in `before`; the box judged before `about`; a case with no row in the table, which mustn't compile.
+- **A message sent with no command,** by Design 10's test.
 - **The fences:** an import of Optique, of `#src/commands/`, and of `dalbo-store-json`, each planted in `src/sliks/messages/`; and one of `made.ts` from a command: each refused.
-- `pnpm check`, and `pnpm tests:kept` with each title there or named.
+- **Before the hand-off:** every static check, `pnpm quick`, `pnpm dead-code`, every test of `dalbo`, `facts` and `limits`, and the scenarios of every command of messages. Each title is there by `pnpm tests:kept`, or named.
 
 ## Timings
 
-`DALBO_TIMINGS=1` on `poll --check` and `sliks tx`, before and after, on a copy of a store as large as ours, made up. No slower is what's wanted; said at the hand-off.
+`DALBO_TIMINGS=1` on `poll --check` and `sliks tx`, before and after, on a copy of a store as large as ours, made up. Kept and shown at the hand-off; no limit is set.
 
 ## Verification record
 
@@ -154,4 +163,7 @@ Nothing outside our own code.
 - **2026-12-29:** what done means agreed by devalbo, its second point with no number of files.
 - **2026-12-29, the second draft:** cl-vk7/842's four, cl-rp1/911's eight and cl-ops1/1296's four. A throwaway sketch of `checkedWrite`, and of a send, a label and a poll run by the two runners, compiled; nothing was run. The first is in `reviews/first/`.
 - **2026-12-29, the third draft:** cl-rv1/994's three, and cl-rp1/913's reading of the new sentences by somebody who hadn't seen them. The second is in `reviews/second/`.
-- **Next:** `BOX_NOT_IMPORTED`'s lines read by somebody new; then again against `main` once slices 062b to 062d are there, and then devalbo.
+- **2026-12-29, the fourth draft,** against the candidate with slice-062d: of messages' own files, only an import in `pages/sliks.ts` has changed since the third. `messages.contract.ts` is in two, what it reads and what it writes, and the lint's finds are cleared; `BOX_NOT_IMPORTED` says where the file is and who's stopped (cl-ops1/1310); and Design 10. The third is in `reviews/third/`.
+- **2026-12-29:** cl-vk7 agrees (937), with Design 10's words on what can't be joined, which are in.
+- **2026-12-29:** cl-rp1 signs off (980), once the maintainer is told in both cases of `BOX_NOT_IMPORTED`, which is in as they wrote it. cl-ops1 agrees (1451): the timing's words that read as a limit are out; its three people, and slice-062f's two, are named before either starts; and it could be built beside slice-062f, asked of devalbo.
+- **Next:** read by cl-rv1; then devalbo, with item 379's fourth.

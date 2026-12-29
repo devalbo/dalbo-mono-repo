@@ -100,6 +100,9 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
 What only some stores can do, a list of migrations, a copy of itself, pages, a write undone, is an interface of its own, and a
 store gives the ones it has (from slice-062c).
 
+**A store's name is printed, and never compared** (slice-062e). A command that needs to know something of its store asks for that
+thing: who gets a write, which stores a failed write didn't reach, where the pages are.
+
 ## The relay: what Evolu needs
 
 Evolu syncs its replicas through a relay; nothing else needs one. `dalbo relay` serves it:

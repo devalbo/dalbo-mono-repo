@@ -172,7 +172,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-039](slices/slice-039/slice.md): dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101); landed-on-main; cl-albo1
 - [slice-040](slices/slice-040/slice.md): each check switched off in the code on an approved list, and how many over time (item 237); landed-on-main; cl-albo1
   - [slice-040a](slices/slice-040a/slice.md): the readonly rules on, and the dailies clear them a section at a time; landed-on-main; cl-albo1
-- [slice-041](slices/slice-041/slice.md): `a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)`; building; cl-albo1
+- [slice-041](slices/slice-041/slice.md): `a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)`; landed-on-main; cl-albo1
+  - [slice-041a](slices/slice-041a/slice.md): `a planned command answers NOT_BUILT, and one query says everything not built yet, for views, commands and the daily`; no state; no owner
 - [slice-042](slices/slice-042/slice.md): dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187); no state; cl-albo1
   - [slice-042a](slices/slice-042a/slice.md): dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187); no state; cl-albo1
   - [slice-042b](slices/slice-042b/slice.md): what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187); no state; cl-albo1
@@ -229,7 +230,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-055g](slices/slice-055g/slice.md): the three stores' own tests are cleaned of all but their imports; landed-on-main; cl-rp1
   - [slice-055h](slices/slice-055h/slice.md): the tests of dalbo's commands are cleaned of all but their imports; landed-on-main; cl-rp1
   - [slice-055i](slices/slice-055i/slice.md): dalbo's message, docs, pairs and property tests are cleaned of all but their imports; landed-on-main; cl-rp1
-- [slice-056](slices/slice-056/slice.md): the few smells of each other kind are cleared (item 329); no state; no owner
+- [slice-056](slices/slice-056/slice.md): the few smells of each other kind are cleared (item 329); building; no owner
 - [slice-057](slices/slice-057/slice.md): what oxlint's design rules flag is cleared (item 329); no state; no owner
   - [slice-057a](slices/slice-057a/slice.md): a lint rule's cases are ordinary tests; landed-on-main; no owner
   - [slice-057b](slices/slice-057b/slice.md): the limits and lint packages are cleaned of all but what a script clears; landed-on-main; no owner
@@ -257,11 +258,12 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-062a](slices/slice-062a/slice.md): all of SQLite's code is behind an interface to a store; landed-on-main; no owner
   - [slice-062b](slices/slice-062b/slice.md): all of Evolu's code is behind an interface to a store; landed-on-main; no owner
   - [slice-062c](slices/slice-062c/slice.md): all of the JSON store's code is behind an interface to a store; landed-on-main; no owner
-  - [slice-062d](slices/slice-062d/slice.md): what every store owes is one scenario outline, run on each through the interface; building; no owner
-  - [slice-062e](slices/slice-062e/slice.md): no ordinary command, page, message or setting knows which store it has, and a check holds it; no state; no owner
+  - [slice-062d](slices/slice-062d/slice.md): what every store owes is one scenario outline, run on each through the interface; landed-on-main; no owner
+  - [slice-062e](slices/slice-062e/slice.md): no ordinary command, page, message or setting knows which store it has, and a check holds it; building; no owner
   - [slice-062f](slices/slice-062f/slice.md): the combined store is a package of its own, made, brought up and copied as any store, and finishes a write that was killed; no state; no owner
   - [slice-062g](slices/slice-062g/slice.md): a write that was killed between two stores is finished by the next one, a repeated slice add or sliks tx is stopped once, and killed commands are logged; no state; no owner
   - [slice-062h](slices/slice-062h/slice.md): facts migrate brings every store up in one run, which can be stopped and run again, and leaves no store lacking a row another has; no state; no owner
+  - [slice-062i](slices/slice-062i/slice.md): init takes the stores by their own names, in any order, in place of trio and parity; no state; no owner
 - [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; landed-on-main; no owner
 - [slice-064](slices/slice-064/slice.md): renames, moves and clean-ups across the code are made by a command; no state; no owner
   - [slice-064a](slices/slice-064a/slice.md): clean-ups across the code are made by a command; landed-on-main; no owner
@@ -277,3 +279,4 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-072](slices/slice-072/slice.md): one way to end or kill a process or command, logged with who, what and why (item 406); no state; no owner
 - [slice-073](slices/slice-073/slice.md): spike: the parts of what dalbo keeps and what's expected of each, then whether fossil could be the centre of its stores, version control and records (item 407); no state; no owner
 - [slice-074](slices/slice-074/slice.md): spike: one tool, for any repo, that checks documents and the diagrams in them: what a program can find, and what takes a reader (item 411); no state; no owner
+- [slice-075](slices/slice-075/slice.md): spike, after slice-042d: the clankers at work watched as a game, moving between slices, workers and desks, live and replayed (item 419); no state; no owner

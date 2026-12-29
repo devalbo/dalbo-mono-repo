@@ -1083,3 +1083,21 @@ Written together at 16:15, from the messages and git's own times, and not one by
 - **Asked:** devalbo, 2026-12-29T17:08:27.300Z, "yes", to starting slice-041 for cl-vk7, its branch and folder made from `main`.
 - **The command,** in the main checkout: `pnpm dalbo slice start slice-041 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-041/plan-draft.md --short not-built --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-041 --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T17:08:27.300Z: yes"`.
 - **Outcome: done.** `slice-041-not-built` from `6aed73c1394adde261e31c73e397e38067268b0b`, its head `ef14958aecd9ba7e0f2a3de917cb31a705481f3b`; its plan `3912f14f33e24fa165da5013e68159ab50791616`; state `building`.
+
+## 93. 2026-12-29 (UTC), 19:48: slices 031h6 and 031i landed, and the built dalbo on for everyone, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T19:48:36.117Z, "yes", to landing both slices and the two clean-ups, pushing `records` and `main`, switching everyone to the built dalbo, and leaving a wording fix for the next candidate.
+- **The commands:** [the landing's](slices/slice-031i/landing.md), blocks 4 to 11, to the letter.
+- **Outcome: done,** each of them; `main` at `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`, pushed by 19:49:27.
+
+## 94. 2026-12-29 (UTC), 20:27: slice-062e started from slice-062d's work, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T20:27:42.663Z, "yes", to moving the branch `slice-062-good-store` up to slice-062d's work and starting slice-062e for cl-rv1, after asking whether there was any reason not to.
+- **The commands,** in the main checkout: `git fetch . 935c4dc8649b5d0583141f93939d89beb469fd7b:slice-062-good-store`, a fast-forward from `a3ebef87e417929a5e494b573a1e6676ead67ef8`; then `pnpm dalbo slice start slice-062e --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062e/plan-draft.md --short no-store-known --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062e --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T20:27:42.663Z: yes"`.
+- **Outcome: done.** `slice-062e-no-store-known` from `935c4dc8649b5d0583141f93939d89beb469fd7b`, its head `03e152cc31c8fba7e9a5424ff2cc867121ab976c`; its plan `f9cc8734e1b9bb774770d9fec1f4a30c28426717`; state `building`. slice-062d isn't on `main` yet.
+
+## 95. 2026-12-29 (UTC), 21:04: slice-056 started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T21:04:43.147Z, "yes", to starting slice-056 now for cl-rp1 to build and cl-vk7 to review, after "why not start now?" and "we have the candidate branch already".
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-056 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-056/plan-draft.md --short six-smells-none --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-056 --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T21:04:43.147Z: yes"`.
+- **Outcome: done.** `slice-056-six-smells-none` from `main` at `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`, its head `5a1ffe5baf4fb56adc0ead935b6b4270dee326c0`; its plan `bf8ca1e1486000b3cbd1d207a23ed1db3854e751`; state `building`. The candidate is merged in by its builder, first.

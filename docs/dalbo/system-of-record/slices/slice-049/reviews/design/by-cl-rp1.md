@@ -51,3 +51,24 @@
 **7. Certain, wording. The style guide's new sentence says more than is done.** "A part answers with data, and the top puts it in words", but messages keeps its pages' text and `linesOf`, which are words. That's right: a page is what messages makes. **Mend:** "A part **refuses** with data, and the top puts it in words: …".
 
 **Looked at, nothing to change:** `HandedWrite`'s name, and `SignedCommand` becoming a name for it; `about`'s three answers; `P`, who runs it, passed through unread; `label-rule` as the one case with a sentence. `MessageReads` is long, and it's all functions of rows, so one object is fine.
+
+## The second step's fourth draft, 2026-12-29 (UTC) (cl-albo1 msgs 2447, 2450)
+
+`seam/plan-draft.md` at `a3ca2527f2690a75c8794889bf250f4dd2a6a3d9`. Read: what changed since the third draft, and Designs 9 and 10 whole. Of the contracts, `refusals` and `messageReads`; the other three weren't read again.
+
+**1. Certain, wording, blocks. `BOX_NOT_IMPORTED`: whoever meets it is told what cl-vk7 has to do, and has no way to tell them.** Everybody's messages stop, so the one who meets it is seldom the box's owner. The first cause ends "tell the maintainer"; the second ends with cl-vk7's own step, and the way to ask cl-vk7 for it is a message, which can't be sent. **Mend:** the maintainer is told in both, and said once, before the two:
+
+```text
+dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it
+  nothing was written, and nobody can read or send messages till this is put right
+  the file is <the records' folder>/sliks/messages/by-cl-vk7/msg-7.md
+  tell the maintainer, since no message can be sent, and which of these it is:
+  if the file's last line says "Rendered by dalbo", the store has lost a row: leave the file there
+  if not, it was written by hand: cl-vk7 moves it out, then sends its text with dalbo sliks tx --file
+```
+
+"Nothing was written" is in place of "nothing was sent or marked as seen", since commands that only look are refused with it too, and somebody who only looked had nothing to send. I looked at one box, cl-vk7's, for the test of the last line: every message in it ends with "Rendered by dalbo".
+
+**2. Design 10: agreed.** Principle 7 is what it is: a command is one caller of a part, and not the part. The test that sends with no command holds it. Not building the joined write is right too, since nothing asks for it, and cl-vk7's words say what would go wrong.
+
+**What it waits for,** slices 062e and 062f and not 066, is right by me: no file of messages asks git.

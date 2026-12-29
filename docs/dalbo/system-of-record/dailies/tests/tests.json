@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "6aed73c1394adde261e31c73e397e38067268b0b",
+  "commit": "41ee85dcd0307c281852fdd5197e5f51c21ae2a3",
   "kinds": [
     {
       "kind": "unit",
@@ -3480,6 +3480,141 @@
             },
             {
               "name": "dalbo's timings with each hold (slice-033d) are none where none were asked for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/ownTimes/joined.test.ts",
+          "tests": [
+            {
+              "name": "a command's steps, told to its own times (slice-031i) are each step as it's done",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's waits, told to its own times (slice-031i) are each wait for a lock, and the one that isn't over",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's waits, told to its own times (slice-031i) are no wait where every one is over as it ends",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/ownTimes/ownTimes.test.ts",
+          "tests": [
+            {
+              "name": "a process's own times (slice-031i) are one line, as it ends, of what it did from its first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a process was still doing as it ended (slice-031i) is among its times",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process's programs and its core (slice-031i) a program waited for the sync way is among its programs, and isn't wanting a core",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process's waits for a lock and its core (slice-031i) sqlite's wait leaves 20 ms of wanting one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process's waits for a lock and its core (slice-031i) folder's wait leaves 60 ms of wanting one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file with another process's times (slice-031i) has this one's after them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that tells no times (slice-031i) writes nothing with no test's store",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that tells no times (slice-031i) writes nothing with a test's store that's empty",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that tells no times (slice-031i) has nothing to do as it ends where no file is named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that tells no times (slice-031i) ends as it would where its file can't be written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process whose times can't be worked out (slice-031i) ends as it would, and writes nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/timings/ownTimes/timesRead.test.ts",
+          "tests": [
+            {
+              "name": "the line a command wrote of its times is its own, by its process, whatever half a line is beside it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the line a command wrote of its times is none, and nothing is thrown, where it's half a line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the line a command wrote of its times is none, and nothing is thrown, where it's no line of times",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the line a command wrote of its times is none, and nothing is thrown, where it wrote none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the line a command wrote of its times is none, and nothing is thrown, where there's no file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the line a command wrote of its times is none, and nothing is thrown, where the file can't be read",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -12918,7 +13053,19 @@
               "setup": "any"
             },
             {
+              "name": "a function that changes a file is a step, counted: node:fs appendFileSync",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a function that changes a file is a step, counted: node:fs chmodSync",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a function that changes a file is a step, counted: node:fs copyFileSync",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -12949,6 +13096,12 @@
             },
             {
               "name": "a function that changes a file is a step, counted: node:fs rmSync",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a function that changes a file is a step, counted: node:fs truncateSync",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -13032,7 +13185,19 @@
               "setup": "any"
             },
             {
+              "name": "a function that changes a file is killed before, having changed nothing: node:fs appendFileSync",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a function that changes a file is killed before, having changed nothing: node:fs chmodSync",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a function that changes a file is killed before, having changed nothing: node:fs copyFileSync",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -13063,6 +13228,12 @@
             },
             {
               "name": "a function that changes a file is killed before, having changed nothing: node:fs rmSync",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a function that changes a file is killed before, having changed nothing: node:fs truncateSync",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -18776,6 +18947,89 @@
             },
             {
               "name": "a command line's words (slice-013a, chosen 7) splits a line into words, and refuses a quote left open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/usage/commandTimes.test.ts",
+          "tests": [
+            {
+              "name": "a command's time (slice-031i) with no step is its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's time (slice-031i) in a store",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's time (slice-031i) in two stores at once is told once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's time (slice-031i) in git and a store at once is git's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's time (slice-031i) in a lock timed as a step is the lock's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's time (slice-031i) in a step of neither kind is its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's time (slice-031i) in a step begun before it and ended aft…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's time (slice-031i) waiting for a lock inside a store's write is the lock's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's parts added up (slice-031i) comes to its whole to the ms, whatever parts of one its steps ended on",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command's parts added up (slice-031i) is none where the computer's clock was set back while it ran",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command had a core for (slice-031i) leaves what it wanted one for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command had a core for (slice-031i) has a program waited for the sync way t…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a command had a core for (slice-031i) is none wanted where the two clocks wou…",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -32051,12 +32305,6 @@
               "type": "unit",
               "runs": "check+",
               "setup": "any"
-            },
-            {
-              "name": "a list main has in its old form is held to what it said, the same counts passing and one more refused",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
             }
           ]
         },
@@ -32254,6 +32502,12 @@
               "setup": "any"
             },
             {
+              "name": "a list that can't be read, now or then refuses a list that main has as it was before slice-047d",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a list that can't be read, now or then refuses what's beside the rows gone from a list",
               "type": "unit",
               "runs": "check+",
@@ -32309,71 +32563,6 @@
             },
             {
               "name": "a list that main hadn't holds the first row of a new config-conventions.approved.json to an approval",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/lint/tests/unit/counts/held/oldForms.test.ts",
-          "tests": [
-            {
-              "name": "a list in an old form is read in the one there is now: folder-sizes'",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list in an old form is read in the one there is now: switched-off-checks'",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list in an old form is read in the one there is now: coverage-exclusions', whose rows have n…",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list in an old form is read in the one there is now: naked-types'",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list in an old form is read in the one there is now: naked-types', none for good",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list in an old form is left as it is where it's in that already, or in the secrets scan's own",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list as it is now, with an old form's key beside its rows is read by its rows, so one that's raised is seen: { oversized: [] }",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list as it is now, with an old form's key beside its rows is read by its rows, so one that's raised is seen: { approved: [] }",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list as it is now, with an old form's key beside its rows is read by its rows, so one that's raised is seen: { files: {}, forGood: {} }",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a list as it is now, with an old form's key beside its rows isn't read where it's in the old form alone, which is for main's side",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40159,6 +40348,614 @@
           ]
         },
         {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/after.test.ts",
+          "tests": [
+            {
+              "name": "after a reset the view shows the new record's change, and no old run",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "after a reset one more in the same second has a copy of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the machine's folder where there was no folder at all, a record is there for a suite to start in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the machine's folder a folder of another's name among the copies is no matter to it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/command.test.ts",
+          "tests": [
+            {
+              "name": "the command exits 0 where the record was put right, its copy named by the time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command exits 1 where it refused",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/longUse.test.ts",
+          "tests": [
+            {
+              "name": "a record that was torn where SQLite's own check doesn't look is put right all the same, and is well once it's been used for long",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/meanwhile.test.ts",
+          "tests": [
+            {
+              "name": "a record that needs a newer dalbo is refused, and as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that needs a newer dalbo is refused where it's closed only once the reset has begun",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one that starts while a reset goes on is seen by the second look, and nothing is changed: the record reads well",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one that starts while a reset goes on is seen by the second look, and nothing is changed: it can't be written over as it is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one that starts while a reset goes on once the file has been cut is told that it's empty and where its copy is, and it's put right when it's run again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a copy cut short never has a copy's name, and the record is as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that another has is busy, once it has waited as long as it may, and nothing is changed then or after",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/putOver.test.ts",
+          "tests": [
+            {
+              "name": "the look under the lock is made once, while nobody else can change the record",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look that throws stops it, and the old record is as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look that throws what SQLite says of a torn file is still a throw, and never a reason to cut the record",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a look may take as long as it needs: the wait is for the lock alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a new record of one page is refused before it starts, since SQLite would never ask for the look",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a new record in a folder that isn't there is a throw, and never taken for a record to cut",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/reset.test.ts",
+          "tests": [
+            {
+              "name": "a record that's broken is put right, and kept to the byte: a row that can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: a table that's gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: no format",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: torn from its second page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: torn from its seventh page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: of a schema format SQLite hasn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: no bytes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: no file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: not SQLite's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: cut to half its pages",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: cut to its first page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: cut in the middle of a page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: of another page size",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: made with other pages",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that's broken is put right, and kept to the byte: of a format SQLite hasn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what SQLite had beside it is in the copy, and nothing of it is in the new record",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong is said, on one line and by the record's name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong is said, on one line and by the record's name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong is said, on one line and by the record's name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong is said, on one line and by the record's name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was wrong is found by SQLite's own check, where each row reads well",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that reads well is put right too, says so, and its history is in the copy",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a record that reads well of a newer format that allows this one is made at this one's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/said.test.ts",
+          "tests": [
+            {
+              "name": "put right says what was wrong, where the old one is, and what's learnt again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "put right says so where nothing was wrong, or SQLite couldn't use it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the usual times are said by how each came through, in words of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "refused names each, in columns, and what to do of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "refused says how long it's been quiet: { quietForSeconds: 1, who: null }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "refused says how long it's been quiet: { quietForSeconds: 119 }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "refused says how long it's been quiet: { quietForSeconds: 120, stuck: true }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "refused says how long it's been quiet: { quietForSeconds: null, stuck: null }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "nothing done says why, and what to do: { is: 'needs-newer', format: 3 }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "nothing done says why, and what to do: { is: 'record-busy', aside: null }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "nothing done says why, and what to do: { is: 'record-busy', …(1) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "nothing done says why, and what to do: { is: 'another-did' }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/stopped.test.ts",
+          "tests": [
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: a row that can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: a table that's gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: no format",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: torn from its second page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: torn from its seventh page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: of a schema format SQLite hasn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: no bytes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: no file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: not SQLite's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: cut to half its pages",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: cut to its first page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: cut in the middle of a page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: of another page size",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: made with other pages",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "while anything runs a reset refuses, and the record is as it was: of a format SQLite hasn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one that's running is named from the record: a run, and a suite of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one that's running is named, too, from the view, where the record can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one that's running is named, too, as somebody's, where nobody said who",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how quiet it is for 119 seconds: stuck is false, as workers:tidy has it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how quiet it is for 120 seconds: stuck is true, as workers:tidy has it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that can't be looked at is running while there's a process of its number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that nobody holds is one its suite left behind",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that nobody holds is nobody's once it's gone, since the folder was read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file there's no leave to read is running",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file there's no leave to read is nobody's once the process it names has ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/reset/turn.test.ts",
+          "tests": [
+            {
+              "name": "two resets at once are one: the second waits, says the first did it, and does nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "two resets at once gives up on one that never ends",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second reset puts the record right itself where the first did nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second reset puts the record right itself where the only copy was there before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second reset puts the record right itself where the first left a copy, and the record is broken still",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/say/broken.test.ts",
+          "tests": [
+            {
+              "name": "a suite's message names the reset where the record is what's broken, and says which file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite's message names the reset where the record is what's broken, and says which file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite's message names the reset where the record is what's broken, and says which file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite's message names the reset where the record is what's broken, and says which file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite's message names the reset in a change, a look at the last one, and a run's suites that ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite's message names the reset by SQLite's own number where SQLite's number says more than that it's torn, as of an index",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite's message doesn't name it where the record needs a newer dalbo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite's message doesn't name it for a full disk, whose words stay as they were",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/shared-dalbo-folder/tests/unit/say/waiting.test.ts",
           "tests": [
             {
@@ -46386,6 +47183,23 @@
           ]
         },
         {
+          "file": "packages/store-tests/tests/unit/numbered.test.ts",
+          "tests": [
+            {
+              "name": "a slice's number, as two dalbos take it is there twice where both took it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a slice's number, as two dalbos take it is by what's there under the lock, and not by what was read before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/vitest-preset/tests/unit/checks/checkCounts.test.ts",
           "tests": [
             {
@@ -48310,6 +49124,53 @@
             },
             {
               "name": "a temp folder's name, and its removal's place (slice-022a, A13) is removed at each file's end by the setup file every kind's run takes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/inTests/timings.test.ts",
+          "tests": [
+            {
+              "name": "the stopwatch times each step in order, giving back what it ran",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stopwatch keeps a step that threw, and throws it on",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stopwatch, by its clock and its steps' names never keeps a negative time, should the clock go back",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stopwatch, by its clock and its steps' names reads the real clock when given none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stopwatch, by its clock and its steps' names refuses a step with no name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the timings kept are a file per test file, beside the reports",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the timings kept are written under the package's folder, read back as they were",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -50689,6 +51550,655 @@
           ]
         },
         {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/command.test.ts",
+          "tests": [
+            {
+              "name": "scenarios:times, of the last whole run says where its time went",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, of the last whole run keeps it for its commit, under the folder named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, of the last whole run leaves those kept for the commit already as they were",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, where the last run's aren't of what's here refuses to say or keep any where none were kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, where the last run's aren't of what's here refuses to say or keep any where they're another commit's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, where the last run's aren't of what's here refuses to say or keep any where files aren't committed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, where the last run's aren't of what's here refuses to say or keep any where they can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times --between says the second beside the first, with nothing of the last run asked",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times --between, with times that aren't there to compare refuses where the first has none kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times --between, with times that aren't there to compare refuses where the second has none kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times --between, with times that aren't there to compare refuses where one is under another commit's name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times --between, with times that aren't there to compare refuses where one can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, how it's run is said for a folder and nothing more",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, how it's run is said for no folder to keep them in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, how it's run is said for an option for a folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, how it's run is said for one commit alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, how it's run is said for a commit in short",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "scenarios:times, how it's run is said for an option there isn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/compared.test.ts",
+          "tests": [
+            {
+              "name": "a scenario beside itself is told of where dalbo is started more times, in whichever stretch",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a scenario beside itself isn't told of for any time, the clock's or a core's, nor for fewer starts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a scenario that one run alone has is new or gone, each on its own stores, and nothing else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how many times as long they took is the middle one's, so one that's far slower doesn't move it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how many times as long they took is 1 where no scenario is in both",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/keptText.test.ts",
+          "tests": [
+            {
+              "name": "a landing's times, kept read back as they were: with scenarios",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a landing's times, kept read back as they were: with none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a landing's times, kept read back as they were: with commands and steps",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a landing's times, kept have a line a scenario, and each name of a number once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a landing's times, kept go by the names kept with them, in whatever order those are",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a landing's times, kept are refused where a list is short of a number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/knownBy.test.ts",
+          "tests": [
+            {
+              "name": "a feature's scenarios are known by their id, or by their title where they have none, in the feature's order",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a feature's scenarios are one for each row of their examples, known by its words, whichever table it's in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a feature's scenarios are none in a file with no feature",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/noneKept.test.ts",
+          "tests": [
+            {
+              "name": "whether a run was asked for every scenario is so of one with nothing left out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether a run was asked for every scenario isn't of one asked for by a name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether a run was asked for every scenario isn't of one asked for by a tag",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether a run was asked for every scenario isn't of one asked for by a set of stores",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether a run was asked for every scenario isn't of one asked for by a part of the whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether a run was asked for every scenario isn't of one asked for by a line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether a run was asked for every scenario isn't of one asked for by a feature's file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run of some of the scenarios writes none, says so once, and leaves the last whole run's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run of some of the scenarios writes none after a whole one in the same Vitest, as one that watches begins again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that was stopped writes none, and says so",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "times that can't be put away or written fail no run as it begins: it says why, once, and writes none at its end",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "times that can't be put away or written fail no run as it ends: it says why, and leaves nothing half written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/reporter.test.ts",
+          "tests": [
+            {
+              "name": "a run of the scenarios, its times written as it ends has each scenario that ran, by its feature, its set and its own place among them all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run of the scenarios, its times written as it ends has each command and each step over them all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run of the scenarios, its times written as it ends leaves out a test that the feature has no scenario for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a scenario that skipped itself partway has no times kept, since only a part of it was run",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how busy the computer was, kept with the times has the load as it began and as it ended, and its workers",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose times are nobody's to keep puts the last run's away as it begins, so two are never mixed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose times are nobody's to keep writes none, and says so, where files weren't committed as it began",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose times are nobody's to keep writes none, and says so, where files weren't committed as it ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose times are nobody's to keep writes none, and says so, where files weren't committed at all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose times are nobody's to keep writes none, and says so, where another commit was there by its end",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second run, as where Vitest watches goes by the commit it began at itself, not the first one's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a scenario whose times are told twice is refused, as where its hooks are loaded twice",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/stretchOf.test.ts",
+          "tests": [
+            {
+              "name": "a stretch with one command in it has the command's own parts, the step's own work beside it, and what nothing told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a stretch with one command in it has all of one that was killed as not said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a stretch with one command in it has what a command left out of its own account as not said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a stretch with two commands at once tells the time they shared once, a lock's wait before a store's work",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a stretch with two commands at once has one that's inside another's time add none of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a stretch with two commands at once and one that was killed has the killed one's time, after them, as not said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a stretch with two commands at once and one that was killed has the killed one's time, as they end, as not said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command that goes on into the next stretch has its parts shared between the two, and is started in the first alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command that goes on into the next stretch isn't in a stretch that it never reached",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a stretch whose parts don't come out even still has them come to the whole, each rounded with those before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/told/toldBeside.test.ts",
+          "tests": [
+            {
+              "name": "the scenarios that two runs differ by has a line for one that's started more times",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the scenarios that two runs differ by has a line for one that's new",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the scenarios that two runs differ by has a line for one that's gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how much longer the scenarios took is the middle one's, with no scenario told of, where it took longer",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how much longer the scenarios took is the middle one's, with no scenario told of, where it took less",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how much longer the scenarios took is the middle one's, with no scenario told of, where it took as long, to a tenth",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "two runs' times by the clock are said by part and feature, from what to what, those that didn't move left out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "two runs' commands are said the same way, in the order they were kept, and one that either hasn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how busy the computer was is said of each run, as it began and as it ended, with its workers",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/told/toldTogether.test.ts",
+          "tests": [
+            {
+              "name": "a run's time is shared out by stretch and by part, what took none left out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's time is no more than its first five lines where nothing ran",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the scenarios of one feature, or of one set of stores are said together, by name, with how many there are",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how far a run's times can be gone by is said by how many hold a dalbo, and have 100 ms of a second not told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how far a run's times can be gone by is said by how many hold a dalbo, and have 101 ms of a second not told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each command of a run is said with how much of it was setting up",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/totals.test.ts",
+          "tests": [
+            {
+              "name": "each command over a run has how often, how long, and how much of it setting up, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each step over a run has how often and how long, by name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's words are the same whatever it's given: a slice named \"one\" is owned by \"cl-rv1\"",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's words are the same whatever it's given: it says \"\"",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's words are the same whatever it's given: it starts with \"--title \"A part\"\"",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's words are the same whatever it's given: \"one\"'s owner, and \"two\"",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's words are the same whatever it's given: it exits 12, after 3 tries",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's words are the same whatever it's given: a file \"v2.json\" of 40 lines",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's words are the same whatever it's given: I run it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/scenarioTimes/watched.test.ts",
+          "tests": [
+            {
+              "name": "a scenario's time is setting up till its first When, tested till its last step, then cleared away and looked at",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a scenario's time is all setting up where it has no When, and nothing's looked at where nobody looks",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a scenario with no step is clearing away alone where it had no step",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program that a scenario's step starts has its parts in the stretch it was in, by what it said of itself",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program that a scenario's step starts is held on purpose where a later step begins before it's gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program that never ended goes on to the scenario's end where neither it nor its step ever ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the commands and steps that a scenario says has each command's whole time, and whether it began before the first When",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the commands and steps that a scenario says leaves out a program that's no command of dalbo's, whose time is in its stretch all the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the steps that a scenario says has each by its words, the last one till its clearing away is over where it never ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/vitest-preset/tests/unit/tags/besideFeatures.test.ts",
           "tests": [
             {
@@ -52007,53 +53517,6 @@
             },
             {
               "name": "a task's inputs, for what runs and where are found lacking when either is left out",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/vitest-preset/tests/unit/timings.test.ts",
-          "tests": [
-            {
-              "name": "the stopwatch times each step in order, giving back what it ran",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the stopwatch keeps a step that threw, and throws it on",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the stopwatch, by its clock and its steps' names never keeps a negative time, should the clock go back",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the stopwatch, by its clock and its steps' names reads the real clock when given none",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the stopwatch, by its clock and its steps' names refuses a step with no name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the timings kept are a file per test file, beside the reports",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the timings kept are written under the package's folder, read back as they were",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -53797,6 +55260,59 @@
             },
             {
               "name": "pnpm dalbo:dev prints on stdout what the source does",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/integration/bins/ownTimes.test.ts",
+          "tests": [
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) dalbo.ts adds one line as it ends",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) scrubCheck.ts adds one line as it ends",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) pollHook.ts adds one line as it ends",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) commitMsg.ts adds one line as it ends",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) dalbo.ts writes none with no test's store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) scrubCheck.ts writes none with no test's store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) pollHook.ts writes none with no test's store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each of dalbo's programs, its own times asked for (slice-031i) commitMsg.ts writes none with no test's store",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -56715,6 +58231,223 @@
           "tests": [
             {
               "name": "58: started with --inspect-brk, and paused, with another waiting is still there after one that makes no progress has been ended",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/integration/reset/amid.test.ts",
+          "tests": [
+            {
+              "name": "suites that start while resets go on each have workers that nobody else has at the time, and the record is whole after: the record well",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "suites that start while resets go on each have workers that nobody else has at the time, and the record is whole after: torn: none starts till it's put right",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/integration/reset/busy.test.ts",
+          "tests": [
+            {
+              "name": "a process in the middle of a change is given up on within 30 seconds or so: the command ends, and nothing was changed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/integration/reset/command.test.ts",
+          "tests": [
+            {
+              "name": "the command puts it right, and a suite then starts: a row that can't be read",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: a table that's gone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: no format",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: torn from its second page",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: torn from its seventh page",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: of a schema format SQLite hasn't",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: no bytes",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: no file",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: not SQLite's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: cut to half its pages",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: cut to its first page",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: cut in the middle of a page",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: of another page size",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: made with other pages",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command puts it right, and a suite then starts: of a format SQLite hasn't",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command, with others about refuses beside a real suite, and puts it right once that has ended: no table",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command, with others about refuses beside a real suite, and puts it right once that has ended: not SQLite's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the command, with others about run twice at once does it once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/integration/reset/held.test.ts",
+          "tests": [
+            {
+              "name": "a process that has had the record open since before starts its suite in the new one, beside a newcomer, no worker given twice: well",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a process that has had the record open since before starts its suite in the new one, beside a newcomer, no worker given twice: torn",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that had to be cut, and that another holds still is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: not SQLite's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that had to be cut, and that another holds still is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: cut to half its pages",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that had to be cut, and that another holds still is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: cut to its first page",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that had to be cut, and that another holds still is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: cut in the middle of a page",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that had to be cut, and that another holds still is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: of another page size",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that had to be cut, and that another holds still is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: made with other pages",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that had to be cut, and that another holds still is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: of a format SQLite hasn't",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/integration/reset/killed.test.ts",
+          "tests": [
+            {
+              "name": "a reset that's killed at any moment loses nothing, and run again it's put right: written over",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a reset that's killed at any moment loses nothing, and run again it's put right: cut first",
               "type": "integration",
               "runs": "check+",
               "setup": "any"

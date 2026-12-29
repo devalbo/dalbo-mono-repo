@@ -5,7 +5,7 @@ import type { RowsRead } from "#src/stores/readings.ts";
 import type { Before, Reading } from "#src/stores/shortHolds.ts";
 
 /**
- * slice-049, messages' seam: a signed write as a part hands it over, never made by the part itself. By cl-albo1, 2026-12-29, the second
+ * slice-049, messages' seam: a signed write as a part hands it over, never made by the part itself. By cl-albo1, 2026-12-29, the third
  * version. In `packages/facts/src/stores/commands/`, with `shortHolds.ts` moved beside it. `dalbo`'s `SignedCommand` is this shape, with its own refusal: it becomes a name for it.
  */
 
@@ -15,7 +15,7 @@ export type Answered<T, R> =
   | { readonly success: false; readonly error: R };
 
 /** Facts written together: one at the least. */
-export type HandedFacts<S extends FactSchemas<S>> = readonly [FactOf<S>, ...FactOf<S>[]];
+export type HandedFacts<S extends FactSchemas<S>> = readonly [FactOf<S>, ...(readonly FactOf<S>[])];
 
 /** What's made by a write that always writes where it isn't refused, and what making it worked out, for after it's written. */
 export interface HandedMade<S extends FactSchemas<S>, E> {

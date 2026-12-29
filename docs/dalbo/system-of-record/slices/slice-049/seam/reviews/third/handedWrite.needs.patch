@@ -1,0 +1,22 @@
+--- a/packages/facts/src/index.ts
++++ b/packages/facts/src/index.ts
+@@ -220,6 +220,19 @@
+   type ShortHolds,
+   shortHoldsOver,
+ } from "#src/stores/shortHolds.ts";
++export type {
++  Answered,
++  CheckedHanding,
++  CheckedWriteOf,
++  HandedCheck,
++  HandedDeciding,
++  HandedFacts,
++  HandedMade,
++  HandedMaybe,
++  HandedRead,
++  HandedWrite,
++  Handing,
++} from "#src/stores/commands/handedWrite.contract.ts";
+ export { heldBy } from "#src/stores/holding/heldBy.ts";
+ export { namedOnce, noted, watching } from "#src/stores/holding/watching.ts";
+ export { lockFileOf, notHad, StoreLocked } from "#src/stores/storeLocked.ts";

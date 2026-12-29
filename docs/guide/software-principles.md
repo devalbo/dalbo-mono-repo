@@ -116,6 +116,15 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
     What starts as talk may be read by code while there's nothing firmer, and only as far as that can be trusted: it says what it read and from where, and where it isn't sure it says so, and takes the reading that hides nothing (4, 19).
     A decision that matters, or that code keeps having to make, moves to a firmer form: a mark by whoever decided, then a typed row (1, 5). The words stay beside it, to check it against.
     _Here:_ `view questions` worked out from its answer's wording whether an ask was closed, and was wrong four times (slices 046b and 046c's retro); next its asker's mark says so, and later a row.
+21. **<a id="ask-what-it-can-do"></a>Code asks what a thing can do, and never which kind it is.** (devalbo, 2026-12-29T20:39:42.939Z: "yes", to these words. Of stores, 2026-12-29T13:23:09.636Z: "non-store code should not be aware if they're talking to the single store or 3 store or any combination of pairs store". Of version control, 2026-12-29T16:04:40.205Z: "it's going to be a real code/pproccess smell if a clanker makes decisoins based aon a type determination".)
+    dalbo can keep its facts in one store, in two or in three, and a repo may one day be in Fossil or Jujutsu instead of git. The code that uses them has to work the same whichever it has. So when it needs to know something, it asks for that: "do you keep pages, and where?", never "are you the JSON store?" (7, 11).
+    If there's no way to ask, the interface is missing a question, and that's what to add. A name may still be printed for a person, kept in a record, or used to tell whether two records are about the same thing.
+    - **Pages.** Not "if it's the JSON store, write the pages", but "where do you keep pages?", and a store that keeps none says so. A new store that keeps pages then works without changing any command.
+    - **Backups.** `facts migrate` tells people a backup has secrets in it by checking `store === "evolu"` (so on 2026-12-29). It should ask the store whether its backups hold secrets. If a second store had secrets, that code would describe its backups wrongly, and nothing would fail.
+    - **Version control.** Not "if it's git, take twelve letters of the first commit", but "which repo is this?", and each system answers in its own way.
+    - **Fine as it is:** a message like "couldn't write to SQLite: the disk is full". It names the store for a person to read, and nothing is decided by it.
+
+    _Here:_ slices 062d, 062e and 066. The code that makes, upgrades and copies stores may ask which it has until slice-062f.
 
 And from [principles.md](principles.md#two-way-doors): **prefer two-way doors.** A choice that can be walked back
 costs little when it's wrong; one that can't is asked first.
@@ -148,20 +157,21 @@ costs little when it's wrong; one that can't is asked first.
 
 ## When in doubt
 
-| Situation                            | Default move                                                             |
-| ------------------------------------ | ------------------------------------------------------------------------ |
-| A type error at a call site          | Fix the type where it's defined; parse or construct, never cast          |
-| Untrusted input arrives              | Parse it at the boundary, with its schema; trust it after                |
-| A value "can't" be missing           | Throw; don't `!` it or default it away                                   |
-| A test is hard to write              | Refactor the code, don't grow the test; find the missing seam            |
-| A change breaks a test               | Decide: wrong code or wrong expectation; never edit it silently          |
-| Code and its tests both need tidying | One, its tests passing; then the other, in a commit of its own (8)       |
-| Code that waits or asks the time     | Give it a clock; step it by hand in tests                                |
-| A check varies with load             | Look first for logic tangled with timing (14)                            |
-| A new operation                      | A command returning a structured result, its adapters injected           |
-| A page that shows and changes things | A view given its data, and the commands there are, met at a button (7)   |
-| A limit, or a rule for how to behave | None till something seen calls for it; then with what was seen (18)      |
-| A number in the code                 | A named parameter, or worked out from one (19)                           |
-| A library                            | Portable, strictly typed, maintained; ask first, exact version           |
-| Code reads a decision out of prose   | Ask how sure it can be, show what it read, and plan its firmer form (20) |
-| A real decision                      | Write it down, with what was rejected and why, quoted and dated          |
+| Situation                             | Default move                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| A type error at a call site           | Fix the type where it's defined; parse or construct, never cast          |
+| Untrusted input arrives               | Parse it at the boundary, with its schema; trust it after                |
+| A value "can't" be missing            | Throw; don't `!` it or default it away                                   |
+| A test is hard to write               | Refactor the code, don't grow the test; find the missing seam            |
+| A change breaks a test                | Decide: wrong code or wrong expectation; never edit it silently          |
+| Code and its tests both need tidying  | One, its tests passing; then the other, in a commit of its own (8)       |
+| Code that waits or asks the time      | Give it a clock; step it by hand in tests                                |
+| A check varies with load              | Look first for logic tangled with timing (14)                            |
+| A new operation                       | A command returning a structured result, its adapters injected           |
+| A page that shows and changes things  | A view given its data, and the commands there are, met at a button (7)   |
+| A limit, or a rule for how to behave  | None till something seen calls for it; then with what was seen (18)      |
+| A number in the code                  | A named parameter, or worked out from one (19)                           |
+| A library                             | Portable, strictly typed, maintained; ask first, exact version           |
+| Code reads a decision out of prose    | Ask how sure it can be, show what it read, and plan its firmer form (20) |
+| Code asks which store or system it is | Ask it for what's needed; if it can't be asked, add the question (21)    |
+| A real decision                       | Write it down, with what was rejected and why, quoted and dated          |

@@ -24,7 +24,7 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. I read its plan, and built i
 
 ## Joining the candidate
 
-Nothing asked yet. It's to have `main` merged in once the open candidate has landed.
+- **2026-12-29, `main` merged in:** one clash, in a list of exports, which cl-ops1 had named. It crossed with the sign-off, which came some minutes after for the head before, so there's one more read for cl-vk7. Would have been saved by asking for the merge before the review, or after the sign-off, and never beside it.
 
 ## My own mistakes
 

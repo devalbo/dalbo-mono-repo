@@ -1,10 +1,10 @@
-# slice-041: a test of what isn't built yet
+# slice-041a: a planned command answers `NOT_BUILT`, and one query of what isn't built
 
-Branch `slice-041-not-built`. Decided by devalbo.
+Branch `slice-041a-not-built-query`. Decided by devalbo.
 
 Affects: `packages/vitest-preset`: the tag and its hook; `packages/dalbo`: `NOT_BUILT`, its scenarios' steps; `oxlint.config.ts`; the guide's `test-design.md`, `gherkin.md` and `dailies.md`
 
-**State: slice-041's second part since 2026-12-29, to be added as a slice of its own and brought up to date with the first, `../plan-draft.md`, which has the tag and its judging (Designs 1 to 6 here, but for a view's cell and a command's answer).** What follows is as it was approved whole. **Approved by devalbo with two changes, which are in, and agreed by all four readers,** 2026-12-28 (UTC), by cl-albo1, read against `main` at `2b366c8a`. Their words: "1 - has it landed? should come from the VCS interface, not directly from git... 2 - this should be embodied in a tool/query that is accessed by the command, but can be used by same "not built yet" reporter... 3- yes". First approved 2026-12-23, at blob `f8799c663e415975c94f80d738e30e9a3e7e59ad`. **slice-041** (`G1Uks-Ky`), backlog item 236.
+**State: slice-041a (`JBbNMayo`), slice-041's second part, added 2026-12-29; to be brought up to date with the first before its build, `../plan-draft.md`, which has the tag and its judging (Designs 1 to 6 here, but for a view's cell and a command's answer).** What follows is as it was approved whole. **Approved by devalbo with two changes, which are in, and agreed by all four readers,** 2026-12-28 (UTC), by cl-albo1, read against `main` at `2b366c8a`. Their words: "1 - has it landed? should come from the VCS interface, not directly from git... 2 - this should be embodied in a tool/query that is accessed by the command, but can be used by same "not built yet" reporter... 3- yes". First approved 2026-12-23, at blob `f8799c663e415975c94f80d738e30e9a3e7e59ad`. **slice-041** (`G1Uks-Ky`), backlog item 236.
 
 **For its next version** (cl-vk7/907, 908; cl-rv1/1045, 1046): a cell or an answer is let by at the scenario's last step alone, which takes the place of the rule of one `Then`; dalbo's helpers put the mark on, by the list, and the judge is the first part's; a set's skip of what isn't its own has a mark; and the lint's refusal of `task.fails` is here.
 
@@ -131,4 +131,5 @@ The scenarios' run before and after.
 - **2026-12-28 (UTC):** devalbo, asked again: yes, with version control asked by its interface, and one query for all that say "not built yet". The version before is `../reviews/design/plan-eb471922.md`.
 - **2026-12-28 (UTC):** its readers' finds in: three ask the query and not four, the daily among them, and it has a word for a row that isn't here and one for not known. The version before is `../reviews/design/plan-66221.md`.
 - **2026-12-28 (UTC):** cl-rv1's yes (863), with the query's own checks written, QUAL-07; handed to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-29:** added as slice-041a (devalbo, to cl-albo1, 2026-12-29T20:33:06.850Z: "yes", ask 290).
+- **Next:** brought up to date with slice-041's first part, once that's on `main`; then its build.

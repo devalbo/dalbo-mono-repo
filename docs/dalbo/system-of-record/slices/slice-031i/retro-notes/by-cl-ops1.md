@@ -44,4 +44,6 @@ none written
 
 ## Once it's landed
 
-Not yet.
+- **Went well:** the page was written and read before the check ended; the commands were shown some 3 minutes after it.
+- **Didn't:** 43 minutes went by between the commands being shown and the go, and 26 between slice-031i's sign-off and my reading of it. Both are waits for somebody to be told.
+- **Differently:** try a new file in a shared folder with every tool that reads that folder, at the hand-off.

@@ -76,6 +76,8 @@ for a test gives the fault to try.**
    in both) is read for the same fault, and said either way.
    **A reviewer's yes waits till the faults they've planted have finished running** (devalbo, 2026-12-26: "1 - a; 2 - a; 3 - a; 4 - a"; cl-rp1's ask 44, slice-044's retro). **Tests found missing on the way are sent together or one by one, as the reviewer decides:** [the decision guide](decision-guides/missing-tests.md).
 
+   **What reading alone has settled is sent at once, and the yes once the runs are done** (cl-rp1/982: devalbo had to ask how slice-031i's review stood).
+
    **Of each query that names a list, the review asks how long the list can be,** and a slice that rewrites rows is tried at the shared store's size (slice-062b's retro, cl-rp1/937: more than 32,766 rows in one rewrite were refused, and half of that fault was older than the slice).
 
 1. **Alone.** Each reviewer writes its report without seeing the other's, as its brief says, with
