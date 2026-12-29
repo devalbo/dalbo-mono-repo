@@ -24,7 +24,7 @@ SQLite went behind `StoreKeeping` in slice-062a. This does the same for Evolu, w
 - [x] **No file of `src/` or `bin/` outside `adapters` uses Evolu's package.**
 - [x] **It's asked through `StoreKeeping`,** as SQLite is. What doesn't fit is put right in the interface, for both, and never by a way round it.
 - [x] **Its rows in `part-rules.approved.json` are gone.**
-- [ ] **Nothing dalbo does is changed:** what it prints, writes and refuses is as it was, but for two faults mended: a backup of Evolu's is whole or refused (8), and a `facts migrate` that was stopped loses nothing when it's run again (6).
+- [x] **Nothing dalbo does is changed:** what it prints, writes and refuses is as it was, but for two faults mended: a backup of Evolu's is whole or refused (8), and a `facts migrate` that was stopped loses nothing when it's run again (6).
 
 ## Design and contracts
 
@@ -124,12 +124,13 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 
 ## Verification record
 
-| Step | Commit                   | Verified by         | Came back                                                                                                                    |
-| ---- | ------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `d3da599a8`, `af1cee44b` | cl-rv1, its builder | static checks and units; slice-062's four late tests with it                                                                 |
-| 2    | `ac8d0858b`, `2be0a1cc8` | cl-rv1              | 13 faults planted: 9 caught, 4 got past, a test for each                                                                     |
-| 3    | `6ec57d582`              | cl-rv1              | units, coverage at 100%                                                                                                      |
-| 4    | `ad2028d5f`, `2ecf83a34` | cl-rv1              | 25 faults planted in the backup: 5 got past; 3 have a test, one was a line that did nothing and is gone, one changes nothing |
+| Step | Commit                   | Verified by         | Came back                                                                                                                                                           |
+| ---- | ------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `d3da599a8`, `af1cee44b` | cl-rv1, its builder | static checks and units; slice-062's four late tests with it                                                                                                        |
+| 2    | `ac8d0858b`, `2be0a1cc8` | cl-rv1              | 13 faults planted: 9 caught, 4 got past, a test for each                                                                                                            |
+| 3    | `6ec57d582`              | cl-rv1              | units, coverage at 100%                                                                                                                                             |
+| 4    | `ad2028d5f`, `2ecf83a34` | cl-rv1              | 25 faults planted in the backup: 5 got past; 3 have a test, one was a line that did nothing and is gone, one changes nothing                                        |
+| 5    | `d9954f8ab`, `54cf03ad5` | cl-rv1              | 20 faults planted in how the stores are joined to the rest: 18 caught, 2 got past, each held now; units, integration, property, and the `facts` and `init` features |
 
 ## What went differently from the plan, and why
 
@@ -141,6 +142,7 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 - **Two errors by other names than the plan's,** by devalbo, 2026-12-29: `RelaySyncSlowError` and `StoreNeverStillError`; the contract has them.
 - **`EvoluBringUpFailed` is gone:** what it said is `StoreUnreadableError`'s, with whose it was.
 - **One dependency more, between our own packages:** `dalbo-store-evolu` on `dalbo-store-interface`. **And one file more may use Node,** `src/node/evoluCopied.ts`.
+- **Three tests written here and taken out again, none on `main`:** two said again what others had, and one tested SQLite's own `backup()`.
 - **Tests reworded, moved or gone:**
   - "is this dalbo's list, and there, once it's brought up from nothing": now "once it's made for somebody to write", as making is a step of its own;
   - "gives Evolu's as EvoluUnreadableError…": the same, by the error's new name;
