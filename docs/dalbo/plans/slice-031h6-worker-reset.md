@@ -169,7 +169,7 @@ By its builder, cl-rp1, 2026-12-29. Its reviewer is named by cl-ops1.
 | 1 to 4  | `f3fc07be` | cl-rp1: the 47 static checks, `pnpm quick`, 404 unit tests with coverage at 100%, 78 integration tests, `pnpm dead-code` | all passed; dead code as the last daily's                                                         |
 | 1 to 4  | `e7495306` | cl-rp1: 24 faults, one at a time in throwaway copies                                                                     | 20 failed a test, one of them by a slip in how it was planted                                     |
 | 2 and 3 | `63537eef` | cl-rp1: that one, the four missed and one more, planted again                                                            | five of six fail a test. The sixth, the `-wal` left after the cut, changes nothing a test can see |
-| mends   | `1c33de6e` | cl-rv1: cl-vk7/882's four; 411 unit tests with coverage at 100%, 79 integration tests; and each mend's fault planted     | all passed, and each fault fails a test                                                           |
+| mends   | `1c33de6e` | cl-rv1: cl-vk7/882's four; 410 unit tests with coverage at 100%, 79 integration tests; and each mend's fault planted     | all passed, and each fault fails a test                                                           |
 
 ## What went differently from the plan, and why
 
