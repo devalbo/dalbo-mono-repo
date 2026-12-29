@@ -20,10 +20,10 @@ One rule about how a file is imported, said once, and none that asks for the oth
 
 ## Done when
 
-- [ ] **The rule is gone,** with its tests and its count each day.
-- [ ] **So is `waits-for-a-slice`,** which only it used.
+- [x] **The rule is gone,** with its tests and its count each day. _Shown by:_ `code-smells` runs 22 rules, and `counts:trend` from `main` to `f011ef12` has 3,150 of `for-later/folder-reach` come to none.
+- [x] **So is `waits-for-a-slice`,** which only it used. _Shown by:_ a search of `packages/` finds it only in the test of an old list, as one says it.
 - [ ] **The style guide says the rule we keep.**
-- [ ] **No other check changes, and no other count.**
+- [x] **No other check changes, and no other count.** _Shown by:_ `code-smells` finds 623 before and after, by the same rows; what's for later goes from 4,409 to 1,259, by the 3,150 alone; the trend has nothing else but one more file laid out.
 
 ## Design and contracts
 
@@ -68,10 +68,15 @@ None.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                     | Verified by                      | Came back                                                                                                                                                                                                                                                      |
+| ---- | ------------------------------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `f011ef1276b412dafa8438fc79febe9575f186b8` | cl-vk7, by hand and by its tests | 47 static checks; `lint`'s 1,253 units with coverage, and 100 integration; `pnpm quick`. The daily's part 26 reads all 52 of `main`'s landings with the same kind and figures as `main`'s own does, none unreadable. Six faults planted in a copy, each caught |
 
 ## What went differently from the plan, and why
+
+- **`folder-reach` is still written in `packages/`, where the search was to find neither name:** in the list of smells that have gone, which Design 3 asks for, in the comment on the smells beside it, and in that list's test. `waits-for-a-slice` is in that test alone, as an old list says it.
+- **Two numbers the plan hadn't, in the tests:** `lintOutput.ts` and `counts.test.ts` say how many rules oxlint runs, 23 before and 22 now.
+- **The style guide's box is open:** its words are in this plan, and go onto `records` at the landing, with `AGENTS.md`'s 23.
 
 ## Closeout
 
@@ -85,4 +90,5 @@ None.
 - **2026-12-28, the second version:** cl-ops1/1228's one, cl-rv1/954's three, cl-vk7/779's one.
 - **2026-12-28:** Design 3 signed by cl-ops1, whose one line for the builder is in it.
 - **2026-12-28:** approved by devalbo, "yes", and handed to cl-ops1.
-- **Next:** its build.
+- **2026-12-29:** built by cl-vk7, and handed to cl-rv1.
+- **Next:** its review.
