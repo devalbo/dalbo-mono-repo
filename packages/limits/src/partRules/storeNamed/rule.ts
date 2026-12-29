@@ -111,7 +111,6 @@ const textsIn = ({ say, keys }: Saying) => {
       said(node, String(node.value));
     },
     TemplateLiteral: whole,
-    TSTemplateLiteralType: whole,
   };
 };
 
