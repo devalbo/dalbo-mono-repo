@@ -13,7 +13,7 @@ import {
   systemWordsSchema,
   type Unstaging,
 } from "dalbo-version-control";
-import { type Ended, failedAs, type Printed, type Runner, type Word } from "./runner.ts";
+import { type Ended, type Printed, printedBy, type Runner, type Word } from "#src/runner.ts";
 import { changedAmong, type GitStatus, pickedOf, statusOf } from "./status.ts";
 
 /**
@@ -39,11 +39,8 @@ const isBusy = ({ result: { code, stderr } }: Asked): boolean =>
   code !== 0 && stderr.includes("index.lock");
 
 /** What git printed; a failure nothing here expects is thrown, in git's words, by its command's name alone. */
-const printedBy = ({ args, result }: Asked): Printed => {
-  const name = args.filter((arg) => !arg.startsWith("-")).slice(0, 1);
-  if (result.code !== 0) throw failedAs(name, result);
-  return result.stdout;
-};
+const printedOf = ({ args, result }: Asked): Printed =>
+  printedBy(args.filter((arg) => !arg.startsWith("-")).slice(0, 1), result);
 
 const STATUS = [
   "--no-optional-locks",
@@ -57,26 +54,26 @@ const STATUS = [
 
 const statusAt = async (git: Git): Promise<GitStatus> => {
   const asked = await git(STATUS);
-  return statusOf(printedBy(asked));
+  return statusOf(printedOf(asked));
 };
 
 /** `MERGE_HEAD` there, exit 0; not, exit 1. */
 const mergingAt = async (git: Git): Promise<boolean> => {
   const found = await git(["rev-parse", "--quiet", "--verify", "MERGE_HEAD"]);
-  if (found.result.code !== 1) printedBy(found);
+  if (found.result.code !== 1) printedOf(found);
   return found.result.code === 0;
 };
 
 /** The tree of what's staged, or null with another git holding the index. */
 const treeAt = async (git: Git): Promise<StagedTree | null> => {
   const written = await git(["write-tree"]);
-  return isBusy(written) ? null : stagedTreeSchema.parse(printedBy(written).trim());
+  return isBusy(written) ? null : stagedTreeSchema.parse(printedOf(written).trim());
 };
 
 const unstagedAt = async (git: Git): Promise<Unstaging> => {
   const reset = await git(["reset", "--quiet"]);
   if (isBusy(reset)) return "busy";
-  printedBy(reset);
+  printedOf(reset);
   return "unstaged";
 };
 
@@ -101,7 +98,7 @@ const stagedAt = async (
     programSaidSchema.parse(picked.map((name) => `${name}\0`).join("")),
   );
   if (isBusy(added)) return { is: "busy", stillStaged: false };
-  printedBy(added);
+  printedOf(added);
   return stagedNow(git, picked);
 };
 
@@ -121,7 +118,7 @@ const committedAt = async (
     return { is: "refused", words: systemWordsSchema.parse(words.trimEnd()) };
   }
   const head = await git(["rev-parse", "HEAD"]);
-  return { is: "committed", commit: commitSchema.parse(printedBy(head).trim()) };
+  return { is: "committed", commit: commitSchema.parse(printedOf(head).trim()) };
 };
 
 export const gitCheckpoints = (runner: Runner): Checkpoints => ({

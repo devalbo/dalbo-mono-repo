@@ -13,6 +13,8 @@
     "store-json",
     "store-sqlite",
     "store-tests",
+    "version-control",
+    "version-control-git",
     "vitest-preset"
   ],
   "lint": [
@@ -29,6 +31,8 @@
     "store-json",
     "store-sqlite",
     "store-tests",
+    "version-control",
+    "version-control-git",
     "vitest-preset"
   ],
   "coverage": [
@@ -44,6 +48,8 @@
     "store-json",
     "store-sqlite",
     "store-tests",
+    "version-control",
+    "version-control-git",
     "vitest-preset"
   ],
   "integration": ["codemods", "dalbo", "lint", "shared-dalbo-folder", "store-tests"],
@@ -84,6 +90,8 @@
     "store-interface",
     "store-json",
     "store-sqlite",
+    "version-control",
+    "version-control-git",
     "vitest-preset"
   ],
   "scenarios-quick": ["dalbo"]

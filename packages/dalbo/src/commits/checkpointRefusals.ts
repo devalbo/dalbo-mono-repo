@@ -15,7 +15,7 @@ import type {
 const NAMED = 10;
 
 /** A name on one line: each control character, U+2028 and U+2029 as `\\u` and its four hex digits. */
-const onOneLine = (name: string): string =>
+const onOneLine = (name: ChangedFile | CheckpointPath) =>
   name.replaceAll(
     /[\p{Cc}\u2028\u2029]/gu,
     (letter) => String.raw`\u${Number(letter.codePointAt(0)).toString(16).padStart(4, "0")}`,

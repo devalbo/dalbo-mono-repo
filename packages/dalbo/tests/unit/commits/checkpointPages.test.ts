@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   agentSchema,
   filePathSchema,
+  type FileText,
+  fileTextSchema,
   JSON_STORE_FILES,
   JSONL_FS,
   type LockHold,
@@ -43,9 +45,9 @@ const committed = async (git: Git): Promise<Commits[number]["files"]> => {
 const records = async () => {
   const fake = fakeContext({ files: workspaceFiles(), author: ME, seen: NOTHING });
   const { checkpoints, git } = memoryCheckpoints(() => {
-    const named = [...fake.json.files].map(([path, text]): readonly [ChangedFile, typeof text] => [
+    const named = [...fake.json.files].map(([path, text]): readonly [ChangedFile, FileText] => [
       inGit(path),
-      text,
+      fileTextSchema.parse(text),
     ]);
     return new Map(named);
   });

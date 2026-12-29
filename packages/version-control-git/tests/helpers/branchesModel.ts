@@ -1,9 +1,7 @@
+import { branchNameSchema, planPathSchema } from "dalbo-facts";
+import type { BranchAsked, programWordSchema, StartsProgram } from "dalbo-version-control";
 import type { z } from "zod";
-import { branchNameSchema, type FilePath, planPathSchema } from "dalbo-facts";
-import type { ProcessOutput, toolArgSchema } from "#src/adapters/ports.ts";
-import { type Runner, runnerOver } from "#src/adapters/git/runner.ts";
-import type { BranchAsked } from "#src/facts/landing/landing.contract.ts";
-import { noProcesses, out } from "#tests/helpers/git/scriptedGit.ts";
+import { ended, type GitAsked, gitThat, printed } from "#tests/helpers/scriptedGit.ts";
 
 /**
  * A git that knows its branches, what's on each line, and which plans, and answers slice-059's three commands, word for word. It refuses any other, so a
@@ -11,7 +9,8 @@ import { noProcesses, out } from "#tests/helpers/git/scriptedGit.ts";
  */
 
 type BranchWritten = z.input<typeof branchNameSchema>;
-type CommandWritten = z.input<typeof toolArgSchema>;
+type CommandWritten = z.input<typeof programWordSchema>;
+type Ended = Awaited<ReturnType<StartsProgram>>;
 
 /** What a line has: the branches whose every commit is on it, itself apart, and the plans of those that brought theirs. */
 export interface LineHas {
@@ -41,25 +40,23 @@ export const askedOf = (branch: BranchWritten, onto: BranchWritten): BranchAsked
   plan: planPathSchema.parse(planWritten(branch)),
 });
 
-const BAD_OBJECT = out("", 128, "fatal: malformed object name");
-
 /** What `answer` makes of a line's own, or git's refusal where the line isn't there. */
 const ofLine = (
   has: RepoHas,
   line: BranchWritten,
   answer: (on: LineHas) => readonly CommandWritten[],
-): ProcessOutput =>
+): Ended =>
   has.branches.includes(line)
-    ? out(answer(has.lines[line] ?? { merged: [], plansOf: [] }).join("\n"))
-    : BAD_OBJECT;
+    ? printed(answer(has.lines[line] ?? { merged: [], plansOf: [] }).join("\n"))
+    : ended(128, "fatal: malformed object name");
 
 /** The plans of `on` that are among `asked`, as git prints them. */
 const plansAmong = (on: LineHas, asked: ReadonlySet<CommandWritten>) =>
   on.plansOf.map((branch) => planWritten(branch)).filter((plan) => asked.has(plan));
 
 /** What git prints of `command`, or null for one that isn't of the three. */
-const answerOf = (has: RepoHas, command: CommandWritten): ProcessOutput | null => {
-  if (command === EACH_BRANCH) return out(has.branches.join("\n"));
+const answerOf = (has: RepoHas, command: CommandWritten): Ended | null => {
+  if (command === EACH_BRANCH) return printed(has.branches.join("\n"));
   const { line: mergedLine } = MERGED.exec(command)?.groups ?? {};
   if (mergedLine !== undefined) {
     return ofLine(has, mergedLine, ({ merged }) => [mergedLine, ...merged]);
@@ -70,36 +67,11 @@ const answerOf = (has: RepoHas, command: CommandWritten): ProcessOutput | null =
   return ofLine(has, line, (on) => plansAmong(on, asked));
 };
 
-const CANT_READ = out("", 128, "fatal: bad config line 1");
-
 /** Whether `command` is one that fails. */
 const fails = ({ failing }: RepoHas, command: CommandWritten) =>
   failing !== undefined && command.startsWith(failing);
 
-/** A command it was asked, and where. */
-export interface CommandSeen {
-  readonly command: CommandWritten;
-  readonly cwd: FilePath;
-}
-
-/** A runner over that git, and each command it's asked. */
-export interface ModelGit {
-  readonly runner: Runner;
-  readonly seen: readonly CommandSeen[];
-}
-
-export const gitThatHas = (has: RepoHas): ModelGit => {
-  const seen: CommandSeen[] = [];
-  const runner = runnerOver({
-    ...noProcesses(),
-    run: (_tool, args, cwd) => {
-      const command = args.join(" ");
-      seen.push({ command, cwd });
-      const answer = fails(has, command) ? CANT_READ : answerOf(has, command);
-      return answer === null
-        ? Promise.reject(new Error(`not one of the three: git ${command}`))
-        : Promise.resolve(answer);
-    },
-  });
-  return { runner, seen };
-};
+export const gitThatHas = (has: RepoHas): GitAsked =>
+  gitThat(({ command }) =>
+    fails(has, command) ? ended(128, "fatal: bad config line 1") : answerOf(has, command),
+  );

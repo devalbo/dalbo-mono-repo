@@ -8,7 +8,7 @@ import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
-import { gitCodeByHand } from "#src/adapters/git/git.ts";
+import { gitAsked, gitCodeByHand } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "#src/adapters/timings/timedOn.ts";
@@ -21,9 +21,7 @@ import {
   envValueSchema,
   type Processes,
 } from "./ports.ts";
-import { gitCheckpoints, gitTriedMerges, runnerOver } from "dalbo-version-control-git";
 import { commitByFiles } from "dalbo-version-control-git/node";
-import { startsPrograms } from "#src/adapters/git/startsPrograms.ts";
 import { thisCommand } from "#src/adapters/node/thisCommand.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
 
@@ -103,8 +101,7 @@ const ranBy = (
     runFor: setIn(vars, "DALBO_CHECK_FOR"),
   }),
   processes,
-  checkpoints: gitCheckpoints(runnerOver(startsPrograms(processes))),
-  merges: gitTriedMerges(runnerOver(startsPrograms(processes))),
+  ...gitAsked(processes),
 });
 
 /** stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal. */

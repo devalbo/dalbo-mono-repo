@@ -20,9 +20,8 @@ import {
 } from "dalbo-facts";
 import type { z } from "zod";
 import { ROOT_COMMIT } from "dalbo-facts/shared-test";
-import { byteOrder } from "#src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
-import { type BranchAt, CommitUnknownError } from "dalbo-version-control";
+import { type BranchAt, CommitUnknownError, inByteOrderBy } from "dalbo-version-control";
 
 /** A branch as a test writes it. */
 type BranchTyped = z.input<typeof branchNameSchema>;
@@ -109,13 +108,15 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
       const files = state.committed?.[commit];
       if (files === undefined) return Promise.reject(new CommitUnknownError(commit));
       return Promise.resolve(
-        Object.entries(files)
-          .filter(([path]) => path.startsWith(`${folder}/`))
-          .map(([path, text]) => ({
-            path: filePathSchema.parse(path),
-            text: fileTextSchema.parse(text),
-          }))
-          .toSorted((a, b) => byteOrder(a.path, b.path)),
+        inByteOrderBy(
+          Object.entries(files)
+            .filter(([path]) => path.startsWith(`${folder}/`))
+            .map(([path, text]) => ({
+              path: filePathSchema.parse(path),
+              text: fileTextSchema.parse(text),
+            })),
+          ({ path }) => path,
+        ),
       );
     },
   };

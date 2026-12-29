@@ -84,15 +84,19 @@ describe("a row with no file in it", () => {
 });
 
 describe("this repo's table", () => {
-  it("lets the stores' packages into adapters, and nowhere else", () => {
-    // Arrange
-    const stores = PART_TABLE.kept.flatMap(({ packages }) => packages);
-
+  it.each([
+    ["the stores'", ["dalbo-store-sqlite", "dalbo-store-evolu", "dalbo-store-json"]],
+    ["git's", ["dalbo-version-control-git"]],
+  ])("lets %s packages into dalbo's adapters, and no other part of its source", (_, packages) => {
     // Act
-    const having = PART_TABLE.parts.filter(({ uses }) => stores.some((one) => uses.includes(one)));
+    const kept = PART_TABLE.kept.flatMap((each) => each.packages);
+    const having = PART_TABLE.parts
+      .filter(({ uses }) => packages.some((one) => uses.includes(one)))
+      .map(({ folder }) => folder)
+      .filter((folder) => folder.startsWith("packages/dalbo/src"));
 
     // Assert
-    expect(stores).toHaveLength(3);
-    expect(having.map(({ folder }) => folder)).toStrictEqual(["packages/dalbo/src/adapters"]);
+    expect(kept).toStrictEqual(expect.arrayContaining(packages));
+    expect(having).toStrictEqual(["packages/dalbo/src/adapters"]);
   });
 });

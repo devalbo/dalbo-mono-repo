@@ -32,6 +32,7 @@ export const gitTriedMerges = ({ run }: Runner): TriedMerges => ({
     if (result.code === 0) return commitSchema.parse(result.stdout.trim());
     // quiet: a branch that isn't there ends 1 with nothing said
     if (result.code === 1 && result.stderr === "") return null;
+    // fails loudly: neither a commit nor "no such branch"
     throw failed("rev-parse", result);
   },
   between: async (cwd, onto, head) => {
@@ -41,6 +42,7 @@ export const gitTriedMerges = ({ run }: Runner): TriedMerges => ({
     if (result.code === 1 && hasTree && files.length > 0) {
       return files.map((file) => filePathSchema.parse(file));
     }
+    // fails loudly: it says neither that they merge nor that they conflict
     throw failed("merge-tree", result);
   },
 });

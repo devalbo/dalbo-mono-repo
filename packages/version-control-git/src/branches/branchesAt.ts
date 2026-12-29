@@ -6,7 +6,7 @@ import {
   type BranchesAt,
   programWordSchema,
 } from "dalbo-version-control";
-import { headOf, type Runner, type Word } from "./runner.ts";
+import { headOf, type Runner, type Word } from "#src/runner.ts";
 
 /** What git has of many branches at once (slice-059, Design 6): three commands for `main`, and two for each other branch started on, however many are asked. */
 
@@ -60,7 +60,8 @@ const asksIn = ({ git }: Runner, cwd: FilePath): Asks => {
   };
   return {
     there: () => lines(FOR_EACH, BY_NAME, HEADS),
-    on: (line) => lines(FOR_EACH, programWordSchema.parse(`--merged=${headOf(line)}`), BY_NAME, HEADS),
+    on: (line) =>
+      lines(FOR_EACH, programWordSchema.parse(`--merged=${headOf(line)}`), BY_NAME, HEADS),
     plansOn: (line, plans) => {
       const paths = plans.map((plan) => programWordSchema.parse(plan));
       return lines(...LS_TREE, headOf(line), programWordSchema.parse("--"), ...paths);

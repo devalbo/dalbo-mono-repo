@@ -60,10 +60,12 @@ export {
 } from "./startSteps.contract.ts";
 export type { TriedMerges } from "./triedMerges.contract.ts";
 export {
+  type ChangedAsked,
   type ChangedSince,
   type CommitUnknown,
   type Conflicts,
   type Depths,
+  type EverHeldAsked,
   type FileChanged,
   type History,
   type InConflict,

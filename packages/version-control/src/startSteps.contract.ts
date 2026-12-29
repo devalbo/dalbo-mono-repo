@@ -66,7 +66,11 @@ export const startStepSchema = z.discriminatedUnion("does", [
 export type StartStep = Inferred<typeof startStepSchema>;
 
 /** A plan's three steps, there together or not at all. */
-const PLANS: ReadonlySet<StartStepKind> = new Set(["write-plan", "add-plan", "commit-plan"]);
+const PLANS: ReadonlySet<StartStepKind> = new Set<StartStepKind>([
+  "write-plan",
+  "add-plan",
+  "commit-plan",
+]);
 
 /**
  * The steps of one start, each kind once and in order. `branch` is always there; a plan's three together or none, as a
@@ -101,7 +105,7 @@ export const startStepsSchema = z
 export type StartSteps = Inferred<typeof startStepsSchema>;
 
 /** What a step's program is given beside the session's own variables. */
-export type GivenVariables = Extract<StartStep, { does: "run" }>["given"];
+export type GivenVariables = Extract<StartStep, { readonly does: "run" }>["given"];
 
 /** What `--in` adds to what `slice start` is asked today. */
 export const startInSchema = z.strictObject({

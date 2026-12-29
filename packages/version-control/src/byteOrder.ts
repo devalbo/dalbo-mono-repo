@@ -11,14 +11,9 @@ const bytes = new TextEncoder();
 const bytesOf = (path: Named) => String.fromCodePoint(...bytes.encode(path));
 
 /** Those of `items` by their paths, one of a path that's there twice. */
-export const inByteOrderBy = <T>(
-  items: Iterable<T>,
-  pathOf: (item: T) => Named,
-): readonly T[] => {
+export const inByteOrderBy = <T>(items: Iterable<T>, pathOf: (item: T) => Named): readonly T[] => {
   const each = new Map(Array.from(items, (item) => [bytesOf(pathOf(item)), item]));
-  return [...each]
-    .toSorted(([one], [other]) => (one < other ? -1 : 1))
-    .map(([, item]) => item);
+  return [...each].toSorted(([one], [other]) => (one < other ? -1 : 1)).map(([, item]) => item);
 };
 
 /** Paths in byte order, each once. */

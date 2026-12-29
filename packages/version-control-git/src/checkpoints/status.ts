@@ -8,7 +8,7 @@ import {
   type MayStage,
 } from "dalbo-version-control";
 import { z } from "zod";
-import type { Printed } from "./runner.ts";
+import type { Printed } from "#src/runner.ts";
 
 /**
  * What git says has changed (slice-033b): `status --porcelain=v2 --branch -z --no-renames`, read, and what's under the
@@ -16,7 +16,7 @@ import type { Printed } from "./runner.ts";
  */
 
 export interface GitStatus {
-  /** Null when no branch is checked out. */
+  /** The one checked out, where one is. */
   readonly branch: BranchName | null;
   readonly staged: readonly ChangedFile[];
   /** Changed in any way: staged, not staged, or new. */

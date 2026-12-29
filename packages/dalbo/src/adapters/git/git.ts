@@ -5,6 +5,8 @@ import { programSaidSchema } from "dalbo-version-control";
 import {
   filesAt,
   gitBranches,
+  gitCheckpoints,
+  gitTriedMerges,
   headCommit,
   headOf,
   outputOf,
@@ -12,7 +14,7 @@ import {
   runnerOver,
   startLooks,
 } from "dalbo-version-control-git";
-import type { Code, Landed, Paint, Processes } from "#src/adapters/ports.ts";
+import type { Code, Context, Landed, Paint, Processes } from "#src/adapters/ports.ts";
 import { printSteps } from "#src/commands/starting/printSteps.ts";
 import { startsPrograms } from "./startsPrograms.ts";
 
@@ -105,4 +107,12 @@ export const gitCodeByHand = (
     landed: (folder) => landedIn(runner, folder),
     filesAt: filesAt(runner),
   };
+};
+
+/** What a checkpoint and a try at a merge ask of git, on whatever runs processes. */
+export const gitAsked = (
+  processes: Pick<Processes, "run">,
+): Pick<Context, "checkpoints" | "merges"> => {
+  const runner = runnerOver(startsPrograms(processes));
+  return { checkpoints: gitCheckpoints(runner), merges: gitTriedMerges(runner) };
 };

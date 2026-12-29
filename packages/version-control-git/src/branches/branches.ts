@@ -9,7 +9,7 @@ import {
 import { z } from "zod";
 import { addedFrom } from "./added.ts";
 import { branchesAt } from "./branchesAt.ts";
-import { headOf, outputOf, type Runner } from "./runner.ts";
+import { headOf, outputOf, type Runner } from "#src/runner.ts";
 import { stepsFor } from "./stepsFor.ts";
 
 /**
@@ -38,6 +38,7 @@ const parentOf = async ({ git }: Runner, cwd: FilePath, commit: Commit): Promise
   const line = await git(cwd, "rev-list", "--parents", "-n", "1", commit);
   const parent = /^\S+ (?<parent>\S+)/u.exec(line);
   if (parent === null) {
+    // fails loudly: a history no start of ours leaves
     throw new VersionControlFailedError(
       shownWords(`git: ${commit} has no parent, so no branch starts there`),
     );
@@ -69,5 +70,5 @@ const sliceStartIn =
 export const gitBranches = (runner: Runner, byHand: DoSteps): Branches => ({
   sliceStart: sliceStartIn(runner),
   branchesAt: branchesAt(runner),
-  startSlice: (cwd, asked, doSteps = byHand) => doSteps(stepsFor(cwd, asked)),
+  startSlice: (cwd, asked, doSteps) => (doSteps ?? byHand)(stepsFor(cwd, asked)),
 });

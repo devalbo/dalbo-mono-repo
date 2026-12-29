@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { filePathSchema } from "dalbo-facts";
+import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import type { ErrorCode } from "#src/commands/result.ts";
@@ -36,7 +36,12 @@ const recordsOver = async (store: "jsonl-fs" | "sqlite", more: OwnWay): Promise<
   const fake = fakeContext({ files: workspaceFiles(), author: "devalbo", seen: NOTHING });
   const { checkpoints, git } = memoryCheckpoints(
     () =>
-      new Map([...fake.json.files].map(([path, text]) => [name(path.slice(TOP.length + 1)), text])),
+      new Map(
+        [...fake.json.files].map(([path, text]) => [
+          name(path.slice(TOP.length + 1)),
+          fileTextSchema.parse(text),
+        ]),
+      ),
   );
   const ctx = {
     ...fake.ctx,

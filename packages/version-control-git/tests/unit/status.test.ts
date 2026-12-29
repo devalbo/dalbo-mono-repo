@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { toolOutputSchema } from "#src/adapters/ports.ts";
 import {
   type ChangedFile,
   changedFileSchema,
   checkpointPathSchema,
-} from "#src/commits/checkpoint.contract.ts";
-import { changedAmong, inByteOrder, pickedOf, statusOf } from "#src/commits/gitStatus.ts";
+  programSaidSchema,
+} from "dalbo-version-control";
+import { changedAmong, pickedOf, statusOf } from "#src/checkpoints/status.ts";
 
 /** slice-033b: git's list of what's changed, read, and what of it a checkpoint takes. */
 
-const output = (...entries: readonly z.input<typeof toolOutputSchema>[]) =>
-  toolOutputSchema.parse(entries.map((entry) => `${entry}\0`).join(""));
+const output = (...entries: readonly z.input<typeof programSaidSchema>[]) =>
+  programSaidSchema.parse(entries.map((entry) => `${entry}\0`).join(""));
 const HASHES = `100644 100644 100644 ${"a".repeat(40)} ${"b".repeat(40)}`;
 const change = (xy: ".M" | "M." | "D.", name: z.input<typeof changedFileSchema>) =>
   `1 ${xy} N... ${HASHES} ${name}`;
@@ -38,7 +38,7 @@ describe("git's status, read", () => {
     );
 
     // Assert
-    expect(read).toEqual({
+    expect(read).toStrictEqual({
       branch: "records",
       staged: ["a removed one.md", "both.md", "staged.md"],
       changed: ["a removed one.md", "both.md", "new.md", "staged.md", "z.md"],
@@ -50,8 +50,8 @@ describe("git's status, read", () => {
     const none = { branch: null, staged: [], changed: [] };
 
     // Act, Assert
-    expect(statusOf(output("# branch.head (detached)"))).toEqual(none);
-    expect(statusOf(output())).toEqual(none);
+    expect(statusOf(output("# branch.head (detached)"))).toStrictEqual(none);
+    expect(statusOf(output())).toStrictEqual(none);
   });
 
   it("takes a name as it is: spaces, a line break, U+2028, an accent", () => {
@@ -62,22 +62,7 @@ describe("git's status, read", () => {
     const read = statusOf(output(...odd.map((name) => `? ${name}`)));
 
     // Assert
-    expect(new Set(read.changed)).toEqual(new Set(odd));
-  });
-});
-
-describe("byte order", () => {
-  it("is the names' UTF-8 bytes', a shorter first, each once, one past U+FFFF after one before it", () => {
-    // Act, Assert
-    expect(inByteOrder(["b", "ab", "a", "a", "\u{1F600}", "\uFF5E", "a/b", "a.b"])).toEqual([
-      "a",
-      "a.b",
-      "a/b",
-      "ab",
-      "b",
-      "\uFF5E",
-      "\u{1F600}",
-    ]);
+    expect(new Set(read.changed)).toStrictEqual(new Set(odd));
   });
 });
 
@@ -90,15 +75,15 @@ describe("what a checkpoint takes of what's changed", () => {
     // Act, Assert
     expect(
       changedAmong(CHANGED, paths("e.md", "docs", "docs", "docs/b", "doc", "none.md")),
-    ).toEqual(["docs", "docs/b", "e.md"]);
+    ).toStrictEqual(["docs", "docs/b", "e.md"]);
   });
 
   it("is each file under a path asked for, that may be, each once", () => {
     // Act, Assert
-    expect(pickedOf(CHANGED, paths("docs", "docs/b/c.md", "e.md"), notA)).toEqual([
+    expect(pickedOf(CHANGED, paths("docs", "docs/b/c.md", "e.md"), notA)).toStrictEqual([
       "docs/b/c.md",
       "e.md",
     ]);
-    expect(pickedOf(CHANGED, [], () => true)).toEqual([]);
+    expect(pickedOf(CHANGED, [], () => true)).toStrictEqual([]);
   });
 });

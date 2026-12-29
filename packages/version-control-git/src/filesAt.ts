@@ -7,7 +7,7 @@ import {
   programSaidSchema,
   VersionControlFailedError,
 } from "dalbo-version-control";
-import type { Ended, Printed, Runner } from "./runner.ts";
+import { type Printed, printedBy, type Runner } from "./runner.ts";
 
 /**
  * Every file under a folder as it stands at a commit, nothing checked out (slice-012f, answer 8): one `ls-tree` and one
@@ -32,8 +32,9 @@ export const batchFiles = (paths: readonly FilePath[], said: Printed): readonly 
   const upTo = { at: 0 };
   return paths.map((path) => {
     const end = all.indexOf(10, upTo.at);
-    const size = SIZED.exec(text.decode(all.slice(upTo.at, end)))?.groups?.["size"];
-    if (end < 0 || size === undefined) {
+    const size = SIZED.exec(text.decode(all.slice(upTo.at, end)))?.groups?.size;
+    if (end === -1 || size === undefined) {
+      // fails loudly: the batch has no file for a path git had just listed
       throw new VersionControlFailedError(shownWords(`git cat-file: no blob for ${path}`));
     }
     const from = end + 1;
@@ -43,23 +44,21 @@ export const batchFiles = (paths: readonly FilePath[], said: Printed): readonly 
   });
 };
 
-const failed = (what: "ls-tree" | "cat-file", { stderr }: Ended) =>
-  new VersionControlFailedError(shownWords(`git ${what} failed: ${stderr.trim()}`));
-
 export const filesAt =
   ({ run }: Runner): History["filesAt"] =>
   async (cwd, commit, folder) => {
     const verify = ["rev-parse", "--verify", "--quiet", `${commit}^{commit}`];
     const known = await run(cwd, null, verify);
+    // fails loudly: the contract's own word for a commit that isn't here
     if (known.result.code !== 0) throw new CommitUnknownError(commit);
     const list = ["ls-tree", "-r", "-z", "--name-only", commit, "--", folder];
-    const { result: listed } = await run(cwd, null, list);
-    if (listed.code !== 0) throw failed("ls-tree", listed);
-    const names = listed.stdout.split("\0").filter((path) => path !== "");
+    const listed = await run(cwd, null, list);
+    const names = printedBy(listed.args, listed.result)
+      .split("\0")
+      .filter((path) => path !== "");
     const paths = inByteOrder(names.map((path) => filePathSchema.parse(path)));
     if (paths.length === 0) return [];
     const asked = programSaidSchema.parse(paths.map((path) => `${commit}:${path}\n`).join(""));
-    const { result: batch } = await run(cwd, asked, ["cat-file", "--batch"]);
-    if (batch.code !== 0) throw failed("cat-file", batch);
-    return batchFiles(paths, batch.stdout);
+    const batch = await run(cwd, asked, ["cat-file", "--batch"]);
+    return batchFiles(paths, printedBy(batch.args, batch.result));
   };

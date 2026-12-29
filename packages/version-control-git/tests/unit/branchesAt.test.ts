@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { filePathSchema } from "dalbo-facts";
-import { branchesAt } from "#src/adapters/git/branchesAt.ts";
-import type { BranchAsked, BranchAt } from "#src/facts/landing/landing.contract.ts";
-import { askedOf, gitThatHas, type LineHas, type RepoHas } from "./branchesModel.ts";
+import type { BranchAsked, BranchAt } from "dalbo-version-control";
+import { branchesAt } from "#src/branches/branchesAt.ts";
+import { askedOf, gitThatHas, type LineHas, type RepoHas } from "#tests/helpers/branchesModel.ts";
 
 /** What git has of each started slice's branch (slice-059, Designs 5 and 6): three commands, asked by the line and never by the slice. */
 

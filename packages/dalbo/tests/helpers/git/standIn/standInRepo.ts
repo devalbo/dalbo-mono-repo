@@ -30,7 +30,7 @@ const PROCESS = join(import.meta.dirname, "gitProcess.ts");
 const LOOK_MS = 5;
 
 /** `run` once the stand-in waits, then the stand-in let go on; what `run` threw, kept for the next read. */
-const between = async (folder: string, run: () => Promise<void>): Promise<unknown> => {
+const between = async (folder: FilePath, run: () => Promise<void>): Promise<unknown> => {
   while (!existsSync(pausedAt(folder))) {
     // Not held open by a commit that never comes: the test ends, and this with it.
     await sleep(LOOK_MS, null, { ref: false });
@@ -84,7 +84,7 @@ const fileIn =
     await writeFile(path, text);
   };
 
-const drivenAt = (folder: string, top: FilePath): GitByHand => {
+const drivenAt = (folder: FilePath, top: FilePath): GitByHand => {
   let threw: unknown = null;
   const set = (change: (state: State) => Partial<State>): Promise<void> => {
     const state = readState(folder);

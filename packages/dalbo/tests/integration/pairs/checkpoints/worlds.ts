@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
-import { gitCheckpoints } from "#src/commits/checkpoint.ts";
+import { gitAsked } from "#src/adapters/git/git.ts";
 import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
 import { standInRepo } from "#tests/helpers/git/standIn/standInRepo.ts";
 import {
@@ -34,7 +34,7 @@ const overTheStandIn = async (): Promise<World> => {
     vi.unstubAllEnvs();
   });
   vi.stubEnv("PATH", `${path}${delimiter}${process.env["PATH"] ?? ""}`);
-  return { top, git, checkpoints: gitCheckpoints(nodeProcesses) };
+  return { top, git, checkpoints: gitAsked(nodeProcesses).checkpoints };
 };
 const inMemory = (): Promise<World> =>
   Promise.resolve().then(() => ({ top: filePathSchema.parse("/records"), ...memoryCheckpoints() }));

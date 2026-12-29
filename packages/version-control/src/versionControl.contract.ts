@@ -35,6 +35,15 @@ export type OnBranch =
   | { readonly is: "named"; readonly branch: BranchName }
   | { readonly is: "in-words"; readonly words: ShownWords };
 
+/** Which files that aren't as committed are asked for: each path from the top, as it's written and never a pattern. */
+export interface ChangedAsked {
+  /** None: everywhere. */
+  readonly within: readonly FilePath[];
+  readonly but: readonly FilePath[];
+  /** Those it's told to ignore as well. */
+  readonly ignoredToo: boolean;
+}
+
 /** The folder worked in, as it is now. `cwd` is any folder in it. */
 export interface WorkingFolder {
   /** Its top; null where `cwd` is in no checkout. */
@@ -48,14 +57,7 @@ export interface WorkingFolder {
   /** Whether `path`, from the top, is kept there. */
   readonly keeps: (cwd: FilePath, path: FilePath) => Promise<boolean>;
   /** Each file that isn't as committed, a new one too, whatever a person's own settings; one that was moved is both its names. `within`, `but` and the answer are all from the top, each path as it's written and never a pattern. `within` none: everywhere. `ignoredToo`: those it's told to ignore as well, which are never as committed. */
-  readonly changed: (
-    cwd: FilePath,
-    asked: {
-      readonly within: readonly FilePath[];
-      readonly but: readonly FilePath[];
-      readonly ignoredToo: boolean;
-    },
-  ) => Promise<readonly FilePath[]>;
+  readonly changed: (cwd: FilePath, asked: ChangedAsked) => Promise<readonly FilePath[]>;
   /** Whether something here isn't settled yet: a merge stopped half way, or one commit's change being put on another, or taken back. */
   readonly unsettled: (cwd: FilePath) => Promise<boolean>;
 }
@@ -121,21 +123,25 @@ export interface History {
   ) => Promise<readonly { readonly path: FilePath; readonly text: FileText }[]>;
 }
 
+/** Words that may have been in a file, at any commit up to one. */
+export interface EverHeldAsked {
+  readonly upTo: Commit;
+  readonly path: FilePath;
+  readonly words: FileText;
+}
+
 /** What git alone answers, or answers in a way of its own. It's handed to whoever needs it, and a system that hasn't it hands none. */
 export interface Depths {
   /** `WorkingFolder`'s `at`, by reading the system's own files, with nothing started: for what's kept of each run. Null in no checkout, or where they can't be read; it never throws. */
   readonly atByFiles: (cwd: FilePath) => Promise<Commit | null>;
   /** Whether any commit up to `upTo`, on any side of a merge and in what a merge itself brought, put `words` into the file or took them out. */
-  readonly everHeld: (
-    cwd: FilePath,
-    asked: { readonly upTo: Commit; readonly path: FilePath; readonly words: FileText },
-  ) => Promise<boolean>;
+  readonly everHeld: (cwd: FilePath, asked: EverHeldAsked) => Promise<boolean>;
   /** The hash `text` would have if it were kept. Nothing is written. */
   readonly hashOf: (cwd: FilePath, text: FileText) => Promise<Blob>;
 }
 
 /** A line of a file, from 1. */
-export const lineNumberSchema = defaultBranded("LineNumber", z.int().min(1)).schema();
+export const lineNumberSchema = defaultBranded("ChangedLineNumber", z.int().min(1)).schema();
 /**
  * One file that isn't as it was, and the lines of it now that are new or beside one taken out. `all`: a new file, or one whose lines can't be told, as a picture's. A renamed file is one gone and
  * one new.

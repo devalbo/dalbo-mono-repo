@@ -71,8 +71,7 @@ export const commitByFiles: Depths["atByFiles"] = async (folder): Promise<Commit
   if (gitFolder === null) return null;
   const head = await textOf(under(gitFolder, "HEAD"));
   if (head === null) return null;
-  const hash = head.startsWith(POINTS)
-    ? await refIn(gitFolder, programWordSchema.parse(head.slice(POINTS.length)))
-    : head;
-  return commitSchema.safeParse(hash).data ?? null;
+  if (!head.startsWith(POINTS)) return commitSchema.safeParse(head).data ?? null;
+  const pointed = await refIn(gitFolder, programWordSchema.parse(head.slice(POINTS.length)));
+  return commitSchema.safeParse(pointed).data ?? null;
 };

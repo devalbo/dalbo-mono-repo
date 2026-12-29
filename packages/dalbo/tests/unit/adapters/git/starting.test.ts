@@ -23,7 +23,7 @@ describe("Code in git: starting a slice, by hand", () => {
     const { code, printed, seen } = scripted({});
 
     // Act
-    await code.startSlice(HERE, {
+    const done = await code.startSlice(HERE, {
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
@@ -33,6 +33,7 @@ describe("Code in git: starting a slice, by hand", () => {
     });
 
     // Assert
+    expect(done).toEqual({ is: "printed" });
     expect(printed).toEqual([
       [
         "For the maintainer, git (from Code's by-hand implementer):",

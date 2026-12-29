@@ -8,10 +8,8 @@ import {
   toolOutputSchema,
 } from "#src/adapters/ports.ts";
 import { checksStoodIn } from "#tests/helpers/across/checks/checksStoodIn.ts";
-import { gitCheckpoints } from "#src/commits/checkpoint.ts";
-import { gitTriedMerges } from "#src/commits/triedMerges.ts";
 import { type ShownWords } from "dalbo-brands";
-import { gitCodeByHand } from "#src/adapters/git/git.ts";
+import { gitAsked, gitCodeByHand } from "#src/adapters/git/git.ts";
 import { exitCodeSchema, pidSchema } from "dalbo-facts";
 
 /**
@@ -78,7 +76,6 @@ export const withoutProcesses = (
       branchNow: () => Promise.resolve(null),
     },
     asCommand: (_, run) => run(),
-    checkpoints: gitCheckpoints(processes),
-    merges: gitTriedMerges(processes),
+    ...gitAsked(processes),
   };
 };
