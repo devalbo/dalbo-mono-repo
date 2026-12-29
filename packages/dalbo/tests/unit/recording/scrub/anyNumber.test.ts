@@ -23,6 +23,11 @@ const ENDS: readonly Kept[] = [
   { typed: ["–relay", V], kept: ["–relay", RELAY] },
   { typed: [`—relay=${V}`], kept: [`—relay=${RELAY}`] },
   { typed: [`—relay:${V}`], kept: [`—relay:${RELAY}`] },
+  { typed: ["—relay=", V], kept: ["—relay=", RELAY] },
+  { typed: ["—relay:", V], kept: ["—relay:", RELAY] },
+  { typed: [`-relay:${V}`], kept: [`-relay:${RELAY}`] },
+  { typed: [`—RELAY:${V}`], kept: [`—RELAY:${RELAY}`] },
+  { typed: ["——relay", V], kept: ["——relay", RELAY] },
   { typed: ["--", "--relay", V], kept: ["--", "--relay", RELAY] },
   { typed: ["--", `--relay=${V}`], kept: ["--", `--relay=${RELAY}`] },
   { typed: ["--", `--relay:${V}`], kept: ["--", `--relay:${RELAY}`] },
@@ -82,9 +87,9 @@ describe("what's beside a relay's value", () => {
     expect(kept).toStrictEqual(["view", "checks", `—relay=${RELAY}`, "docs", "—relay=<withheld>"]);
   });
 
-  it("is left where the option isn't withheld, a word with a colon in it too", () => {
+  it("is left where the option isn't one that's withheld, a word with a colon in it too", () => {
     // Arrange
-    const line = ["view", "checks", "—owner", "devalbo", "docs:x"];
+    const line = ["view", "checks", "—owner", "devalbo", "—rely", "x", "src/a.ts:12"];
 
     // Act
     const { kept } = asRead(line);

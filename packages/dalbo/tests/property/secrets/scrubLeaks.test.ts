@@ -103,6 +103,8 @@ const PLACES: readonly ((secret: Secret) => Placed)[] = [
   () => ({ words: ["—relay", RELAY_BY_PLACE], secrets: [byPlace] }),
   () => ({ words: [`—relay=${RELAY_BY_PLACE}`], secrets: [byPlace] }),
   () => ({ words: [`—relay:${RELAY_BY_PLACE}`], secrets: [byPlace] }),
+  () => ({ words: ["—relay=", RELAY_BY_PLACE], secrets: [byPlace] }),
+  () => ({ words: [`-relay:${RELAY_BY_PLACE}`], secrets: [byPlace] }),
   () => ({ words: ["--onwer", "--rely", RELAY_BY_PLACE], secrets: [byPlace] }),
   (secret) => ({ words: ["--rely", spoken(secret)], secrets: [secret] }),
   (secret) => ({ words: ["--", "--relay", spoken(secret)], secrets: [secret] }),
