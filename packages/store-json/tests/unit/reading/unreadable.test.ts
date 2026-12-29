@@ -124,11 +124,13 @@ describe("a row in a folder that isn't its kind's", () => {
   });
 });
 
+type OpenOptions = NonNullable<Parameters<JsonStorage["open"]>[1]>;
+
 /** Storage where another's row is added to the days' log at each look a read takes, `at` spoilt first. */
-const addedAtEachLook = async (at: FolderCase) => {
+const addedAtEachLook = async (at: FolderCase, options: OpenOptions) => {
   const storage = await withEveryKind();
   halfARow(storage, at);
-  const store = await storage.open(ME);
+  const store = await storage.open(ME, options);
   const { ops } = storage.last();
   const list = ops.list.bind(ops);
   const looks = vi.spyOn(ops, "list").mockImplementation((folder) => {
@@ -143,7 +145,7 @@ const addedAtEachLook = async (at: FolderCase) => {
 describe("a read never settled, and so finished under the lock", () => {
   it("answers, with a line that can't be read in another folder", async () => {
     // Arrange
-    const { store, looks } = await addedAtEachLook(caseOf("agents"));
+    const { store, looks } = await addedAtEachLook(caseOf("agents"), {});
 
     // Act
     const read = await store.readTogether(["repoNamed"]);
@@ -153,5 +155,14 @@ describe("a read never settled, and so finished under the lock", () => {
     expect(looks.mock.calls.map(([folder]) => folder)).toStrictEqual(
       looks.mock.calls.map(() => FILES.folder("days")),
     );
+  });
+
+  it("is refused where the store was made again since it was opened", async () => {
+    // Arrange
+    const stillCurrent = () => Promise.reject(new Error("made again since"));
+    const { store } = await addedAtEachLook(caseOf("agents"), { stillCurrent });
+
+    // Act, Assert
+    await expect(store.readTogether(["repoNamed"])).rejects.toThrow("made again since");
   });
 });

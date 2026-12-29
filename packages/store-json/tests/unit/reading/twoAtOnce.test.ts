@@ -50,6 +50,34 @@ describe("two kinds of two folders, written together while they're read together
     const torn = found.filter(([slices, names]) => slices !== names);
     expect(torn).toStrictEqual([]);
     expect(found).toHaveLength(ROUNDS.length);
+    expect(new Set(found.map(([slices]) => slices)).size).toBeGreaterThan(2);
+  });
+});
+
+/** The lines of a slice and a row of the day, as a journal has them. */
+const linesOfPair = async () => {
+  const elsewhere = await jsonStorage().open(OTHER);
+  await elsewhere.write(pair("10"));
+  const rows = await Promise.all(KINDS.map((each) => elsewhere.list(each)));
+  return rows.flatMap((found, at) => found.map((row) => ({ ...row, type: KINDS[at] })));
+};
+
+describe("a hold whose own write left its journal", () => {
+  it("has that finished before it's told what was added", async () => {
+    // Arrange
+    const storage = jsonStorage();
+    const store = await storage.open(ME);
+    const lines = await linesOfPair();
+
+    // Act
+    const added = await store.exclusive(async () => {
+      await store.write(pair("11"));
+      storage.files.set(FILES.journal, journalOf(lines));
+      return store.addedSince("sliceAdded", new Set());
+    });
+
+    // Assert
+    expect(added.rows).toHaveLength(2);
   });
 });
 
@@ -58,11 +86,7 @@ describe("a write killed once its journal was there", () => {
     // Arrange
     const storage = jsonStorage();
     const reader = await storage.open(ME);
-    const others = jsonStorage();
-    const elsewhere = await others.open(OTHER);
-    await elsewhere.write(pair("10"));
-    const rows = await Promise.all(KINDS.map((each) => elsewhere.list(each)));
-    const lines = rows.flatMap((found, at) => found.map((row) => ({ ...row, type: KINDS[at] })));
+    const lines = await linesOfPair();
     storage.files.set(FILES.journal, journalOf(lines));
 
     // Act
