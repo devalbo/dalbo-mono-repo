@@ -31,11 +31,11 @@ code-smells: 4 rows lower, 1 gone; naked-types: 1 gone; the rest as they were
 
 ## Done when
 
-- [ ] **A row that's new or higher than `main`'s fails `pnpm check` and `pnpm quick`** where it doesn't carry an approval of its own, new to that list.
-- [ ] **One that has it passes, and is said** with who, when and their words, at each run, so whoever reviews reads them.
-- [ ] **Every list has one form,** but the secrets scan's, which other repos have too.
-- [ ] **One command lowers them all.**
-- [ ] No row is changed by the rewriting but in its form: the same counts, proven by the reader there is today.
+- [x] **A row that's new or higher than `main`'s fails `pnpm check` and `pnpm quick`** where it doesn't carry an approval of its own, new to that list. _Shown by:_ `lists-held`, in `moon.yml` and in `CHECK_LIST` for every command; and `packages/lint/tests/unit/counts/held/`, each list by `raisedIn.test.ts`.
+- [x] **One that has it passes, and is said** with who, when and their words, at each run, so whoever reviews reads them. _Shown by:_ the same tests, each with its line.
+- [x] **Every list has one form,** but the secrets scan's, which other repos have too. _Shown by:_ the eight files, and `HELD`'s one way to read them.
+- [x] **One command lowers them all.** _Shown by:_ `pnpm lists:today`, used for this slice's own two merges; `tests/unit/counts/today/`.
+- [x] No row is changed by the rewriting but in its form: the same counts, proven by the reader there is today. _Shown by:_ the 446 rows read by `main`'s reader, by the new one and by the old forms' reader: the same.
 
 **What isn't part of it:** whether the words are really devalbo's. No check can know that; it's what the review is for.
 
@@ -114,8 +114,12 @@ git 2.50.1's own pages, as installed here.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                   | Commit                   | Verified by                 | Came back                                                                                                                                                                                                |
+| ---------------------- | ------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                      | `ad5407bb0`, `97486db05` | cl-rp1                      | `lists-held`, within every count                                                                                                                                                                         |
+| 2, 3                   | `28c8fcc6c`, `799261496` | cl-rp1                      | the lists in one form, `pnpm lists:today`, and the docs. 30 faults planted at `6ae952d09`: 27 caught, 3 got past, each held now                                                                          |
+| 4, the seventh version | `fa873d90a`              | cl-rp1, with cl-rv1's tests | the two merges after it have the candidate of slices 046f1, 062b and 062c, and cl-rv1's last tests                                                                                                       |
+| all of it              | `88043cd8f`              | cl-rp1                      | 48 static checks; units, coverage at 100%: lint 1,419, limits, brands and vitest-preset; lint's integration tests. 19 more faults planted: 18 caught, and the last is held now, by a test in this commit |
 
 ## What went differently from the plan, and why
 
@@ -123,6 +127,7 @@ git 2.50.1's own pages, as installed here.
 - **Three lists are brought down by their own code,** `code-smells`, `lint-counts` and `config-by-convention`, since a count doesn't say all that's in them; five by what their check prints with `--json`; the secrets scan's by hand, since each row is by a match's hash.
 - **Where one list would rise, the others are still lowered,** and it exits 1. The plan didn't say.
 - **A new row that says why too is written by hand:** of `switched-off-checks`, `coverage-exclusions`, and `config-conventions` where there's a list.
+- **The contract's `Held.approved` is of `Approved`,** a raised row whose approval is there by its type, so what says it has no case for one that has none (cl-rv1/1008#2).
 - **A root with none of the checks is refused,** exit 2: it would have said every list was as it was.
 - **The three `--today` options are gone,** and are a usage error.
 - **`limits`' reader of keys given twice is gone:** the old forms had a file as a key, and a row given twice is refused by its name.
@@ -147,4 +152,5 @@ git 2.50.1's own pages, as installed here.
 - **2026-12-29:** approved by devalbo, "yes" (ask 248).
 - **2026-12-29, the seventh version, approved by devalbo at 2026-12-29T04:37:44.916Z:** a new row in the secrets scan's list has its approval's time, as every other list's. cl-rv1 found that the sixth let an old approval by with a note added (1007#1). The sixth is `reviews/design/plan-sixth-7257b792.md`.
 - **2026-12-29:** built by cl-rp1: `lists-held`; slices 062b and 062c's join taken in; the eight lists written again, the same 446 rows by today's reader, by the new one, and by the old forms' reader; `pnpm lists:today`, and the docs.
-- **Next:** its review, and `lists-held`'s own tests, by cl-rv1. Till those are in, `packages/lint`'s units are short of 100%, in `src/counts/held/` and what only it reads.
+- **2026-12-29:** cl-rv1's tests taken in, and the seventh version built: a new row of the secrets scan's list has its approval's time. It's on the candidate of slices 046f1, 062b and 062c.
+- **Next:** cl-rv1's review.
