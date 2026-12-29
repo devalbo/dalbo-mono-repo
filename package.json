@@ -30,6 +30,7 @@
     "counts:trend": "node packages/lint/bin/countsTrend.ts",
     "lists:today": "node packages/lint/bin/listsToday.ts",
     "workers:tidy": "node packages/vitest-preset/bin/workersTidy.ts",
+    "workers:reset": "node packages/shared-dalbo-folder/bin/workersReset.ts",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
     "test": "vitest"
   },

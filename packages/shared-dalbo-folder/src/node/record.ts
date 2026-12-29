@@ -11,6 +11,7 @@ import { applied, lostFreed } from "./changing.ts";
 import { recordMade } from "#src/node/making/made.ts";
 import type { Places } from "./places.ts";
 import { endedOf, formatIn, lastIn, runningIn } from "./rows.ts";
+import { orNamesReset } from "#src/say/broken.ts";
 import { type Connection, isBusy, openedToChange, openedToRead } from "./sqlite.ts";
 
 /** The record in SQLite (slice-031h2, Designs 1 and 2): one change at a time, each a transaction, and a read that waits for none. */
@@ -67,6 +68,7 @@ const atOnceIn =
     }
   };
 
+/** Where the record itself is broken, each of these names the command that puts it right (slice-031h6). */
 export const recordInSqlite = (
   places: Places,
   now: () => Moment,
@@ -75,14 +77,17 @@ export const recordInSqlite = (
   recordMade(places, now());
   const changing = openedToChange(places.record);
   const reading = openedToRead(places.record);
-  allowed(reading, places);
+  orNamesReset(places, () => {
+    allowed(reading, places);
+  });
+  const atOnce = atOnceIn(changing, places, { now, limit });
   return {
-    lastChange: () => lastIn(reading, places.record),
-    format: () => formatIn(reading, places.record),
+    lastChange: () => orNamesReset(places, () => lastIn(reading, places.record)),
+    format: () => orNamesReset(places, () => formatIn(reading, places.record)),
     record: {
-      running: () => runningIn(reading, places.record),
-      endedOf: (run) => endedOf(reading, places.record, run),
-      atOnce: atOnceIn(changing, places, { now, limit }),
+      running: () => orNamesReset(places, () => runningIn(reading, places.record)),
+      endedOf: (run) => orNamesReset(places, () => endedOf(reading, places.record, run)),
+      atOnce: (work) => orNamesReset(places, () => atOnce(work)),
     },
   };
 };

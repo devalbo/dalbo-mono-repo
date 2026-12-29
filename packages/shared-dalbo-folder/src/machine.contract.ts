@@ -5,7 +5,7 @@ import { z } from "zod";
 
 /**
  * Under the person's home: what every project on this machine shares, whichever dalbo each has (devalbo, 2026-12-24: "across multiple
- * projects, we might need a shared .dalbo folder"). All that's in it is short-lived, so it can be deleted at any time.
+ * projects, we might need a shared .dalbo folder"). **Nothing in it is deleted by hand while any suite runs:** it would give that suite's workers out again. A record that's broken is put right by `pnpm workers:reset` (slice-031h6).
  */
 export const MACHINE_FOLDER = ".dalbo/machine";
 /** Under the home too, and never in the folder above: what the machine's owner sets by hand. */
