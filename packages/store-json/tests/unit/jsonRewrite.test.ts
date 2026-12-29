@@ -3,12 +3,16 @@ import { agentSchema, fileTextSchema, type OldRow } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { JSON_ROOT, type MemoryFileOps, memoryFileOps } from "#shared-test/index.ts";
-import type { JsonPath } from "#src/fileOps.ts";
-import type { OldRowsRewriter } from "#src/given.ts";
-import { jsonFilesAt } from "#src/jsonFiles.ts";
-import { StoreUnreadable } from "#src/jsonRead.ts";
-import { rewriteJson } from "#src/jsonRewrite.ts";
-import { lineOf, logOf, placedSchema } from "#src/logs.ts";
+import { LineUnreadableError } from "dalbo-store-interface";
+import {
+  jsonFilesAt,
+  type JsonPath,
+  lineOf,
+  logOf,
+  type OldRowsRewriter,
+  placedSchema,
+  rewriteJson,
+} from "dalbo-store-json";
 
 /**
  * Old rows rewritten through the store's journal, by a rewriter made up here that changes one row (slice-031b): what
@@ -117,7 +121,7 @@ describe("a store with a line that can't be rewritten", () => {
     const refused = rewriteJson(memory.ops, FILES, BY);
 
     // Assert
-    await expect(refused).rejects.toBeInstanceOf(StoreUnreadable);
+    await expect(refused).rejects.toBeInstanceOf(LineUnreadableError);
     await expect(refused).rejects.toThrow(why);
     expect(memory.files).toEqual(files);
   });

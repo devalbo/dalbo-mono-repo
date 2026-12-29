@@ -9,4 +9,5 @@ export {
   type PagesGiven,
 } from "./jsonStores.ts";
 export { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
+export { undoFailed } from "#src/jsonWrite.ts";
 export { everyPageOf, logged, renderingOf } from "./rendering.ts";

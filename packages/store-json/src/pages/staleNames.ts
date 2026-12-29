@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { fileTextSchema, canonicalJson } from "dalbo-facts";
 import type { StaleSettled } from "./sharing.ts";
-import { type PagePath, pagePathSchema } from "./pagesOfRows.ts";
+import { type PagePath, pagePathSchema } from "dalbo-store-interface";
 import type { FileOps } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 

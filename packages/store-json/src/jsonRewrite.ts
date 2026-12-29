@@ -11,7 +11,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { OldRowsRewriter } from "./given.ts";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
-import { readLogs, StoreUnreadable } from "./jsonRead.ts";
+import { badLine, readLogs } from "./jsonRead.ts";
 import { rewriteJournalOf } from "./journal.ts";
 import { replayJournal } from "./jsonWrite.ts";
 import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.ts";
@@ -46,19 +46,17 @@ const rowOf = (row: unknown, whyNot: OldRowsRewriter["whyNot"]): OldRow | ShownW
   return whyNot(old) ?? old;
 };
 
-/** Every log's rows, each line checked; `StoreUnreadable` naming the first that isn't a row. */
+/** Every log's rows, each line checked; `LineUnreadableError` naming the first that isn't a row. */
 const rowsIn = (
   files: JsonFiles,
   logs: ReadonlyMap<LogPath, LogRead>,
   whyNot: OldRowsRewriter["whyNot"],
 ): readonly LogRows[] =>
   [...logs].map(([log, read]) => {
-    const where = files.fromRoot(log);
-    if (read.bad !== null)
-      throw new StoreUnreadable(files.root, where, read.bad.line, read.bad.why);
+    if (read.bad !== null) throw badLine(files, log, read.bad.line, shownWords(read.bad.why));
     const rows = read.rows.map(({ line, row }) => {
       const found = rowOf(row, whyNot);
-      if (typeof found === "string") throw new StoreUnreadable(files.root, where, line, found);
+      if (typeof found === "string") throw badLine(files, log, line, found);
       return found;
     });
     return { log, rows };

@@ -1,4 +1,4 @@
-import { idOf, rawRowOf } from "dalbo-facts/shared-test";
+import { idOf, rowOf } from "dalbo-facts/shared-test";
 import { type FileText, fileTextSchema } from "dalbo-facts";
 import type { z } from "zod";
 import {
@@ -7,7 +7,7 @@ import {
   type PageMade,
   type PageRow,
   type PagesOfRows,
-} from "#src/pages/pagesOfRows.ts";
+} from "dalbo-store-interface";
 import {
   type JsonStorage,
   jsonStorageOf,
@@ -37,29 +37,21 @@ type Held = PageRow & { readonly id: ReturnType<typeof idOf> };
 
 /** A fact as the store holds it: who wrote it, and its id. */
 const held = (
-  type: Parameters<typeof rawRowOf>[0],
-  fact: PageRow,
+  type: Parameters<typeof rowOf>[0],
+  fields: Parameters<typeof rowOf>[1],
   author: Parameters<typeof idOf>[1],
 ): Held => {
-  const typed = { ...fact, type };
+  const typed = { ...rowOf(type, fields), type };
   return { ...typed, id: idOf(typed, author), author };
 };
 const message = (number: 1 | 6): Held =>
-  held(
-    "slikWritten",
-    rawRowOf("slikWritten", { writtenByAgent: "cl-vk7", slikNumber: number }),
-    "cl-vk7",
-  );
+  held("slikWritten", { writtenByAgent: "cl-vk7", slikNumber: number }, "cl-vk7");
 /** Message 6 answers message 1. */
 const [ONE, SIX] = [message(1), message(6)];
-const ANSWER: PageRow = held(
-  "slikRelatesTo",
-  rawRowOf("slikRelatesTo", { slikId: SIX.id, toSlikId: ONE.id }),
-  "cl-vk7",
-);
+const ANSWER: PageRow = held("slikRelatesTo", { slikId: SIX.id, toSlikId: ONE.id }, "cl-vk7");
 const ANSWERS_1 = pagePathSchema.parse("sliks/answers/by-cl-vk7/msg-1.md");
-const slice = (fields: Readonly<Parameters<typeof rawRowOf>[1]>): PageRow =>
-  held("sliceAdded", rawRowOf("sliceAdded", fields), "cl-vk7");
+const slice = (fields: Parameters<typeof rowOf>[1]): PageRow =>
+  held("sliceAdded", fields, "cl-vk7");
 
 const SLICE_001 = slicePage("slice-001");
 const SLICE_002 = slicePage("slice-002");
@@ -108,7 +100,7 @@ const isAnswer = ({ type }: PageRow): boolean => type === "slikRelatesTo";
 
 const MADE_UP: PagesOfRows = {
   mayTouch: (row) => pageOf(row, [row]).length > 0 || isAnswer(row),
-  mayTouchFlagged: ({ type }) => type === "slikWritten" || isAnswer({ type }),
+  mayTouchFlagged: (row) => row.type === "slikWritten" || isAnswer(row),
   touched: (rows, all) => [...new Set(rows.flatMap((row) => pageOf(row, all)))],
   of: (rows) => {
     const made = madeFrom(rows);

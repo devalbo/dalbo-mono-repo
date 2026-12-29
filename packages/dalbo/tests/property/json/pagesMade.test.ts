@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PAGES } from "#src/pages/pagesMade.ts";
 import { pagesTouched } from "#src/pages/kinds.ts";
 import { inboxOfPage, indexOfPage, messageOfPage, SLICES_PAGE } from "#src/pages/paths.ts";
-import { type PagePath } from "dalbo-store-json";
+import type { PagePath } from "dalbo-store-interface";
 import { madeAlone } from "#tests/helpers/pages/madeAlone.ts";
 import { rowsBySeed } from "#tests/helpers/pages/rowsBySeed.ts";
 

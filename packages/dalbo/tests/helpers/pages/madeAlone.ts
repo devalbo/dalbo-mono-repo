@@ -1,4 +1,4 @@
-import type { PageMade, PagePath, PageRow } from "dalbo-store-json";
+import type { PageMade, PagePath, PageRow } from "dalbo-store-interface";
 import { pagesTouched } from "#src/pages/kinds.ts";
 import { PAGES } from "#src/pages/pagesMade.ts";
 

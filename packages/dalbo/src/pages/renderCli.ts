@@ -4,10 +4,12 @@ import type { Context } from "#src/adapters/ports.ts";
 import { commandOf, flagOf, nameOf } from "#src/catalog/parsers.ts";
 import { PASSED, settle } from "#src/cli/args.ts";
 import { author, writeOf } from "#src/cli/sliceCli.ts";
-import type { PageFound } from "dalbo-store-json";
 import { recorded } from "#src/recording/recorded.ts";
 import { WHY } from "#src/recording/why.ts";
 import { type Rendered, renderPages } from "./render.ts";
+
+/** What was found of a page. */
+type PageFound = Rendered["pages"][number]["found"];
 
 /** `--check`'s exit when a page is missing or stale: found, not refused (Design 7). */
 const FOUND_WRONG = 1;

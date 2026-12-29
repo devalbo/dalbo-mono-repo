@@ -1,7 +1,11 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { heldStoreSchema } from "dalbo-facts";
-import type { StoreUnreadable } from "dalbo-store-json";
-import { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "dalbo-store-interface";
+import {
+  sqliteNumberSchema,
+  type StoreProblem,
+  storeProblemSchema,
+  type LineUnreadableError,
+} from "dalbo-store-interface";
 import type { Where, Writing } from "./storeFault.contract.ts";
 import { type ProblemSaid, type Trouble } from "./trouble.contract.ts";
 
@@ -11,7 +15,7 @@ type SqliteNumber = Extract<StoreProblem, { readonly is: "sqlite" }>["number"];
 type FileCode = Extract<StoreProblem, { readonly is: "file" }>["code"];
 
 /** A line of the JSON store's that's no fact, by its log and its place in it, and never what's in it. */
-export const lineProblem = ({ log, line }: StoreUnreadable): StoreProblem =>
+export const lineProblem = ({ log, line }: LineUnreadableError): StoreProblem =>
   storeProblemSchema.parse({ is: "log-line", log, line });
 
 /** What SQLite's numbers mean here: one of its own that's told apart, or the kind it's of, its low byte. */

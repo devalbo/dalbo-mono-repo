@@ -6,28 +6,13 @@ export { type FileOps, type JsonPath, jsonPathSchema } from "./fileOps.ts";
 export { type OldRowsRewriter } from "./given.ts";
 export { journalOf } from "./journal.ts";
 export { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
-export { readingAll, saidOnce, StoreUnreadable } from "./jsonRead.ts";
+export { readingAll, saidOnce } from "./jsonRead.ts";
 export { rewriteJson } from "./jsonRewrite.ts";
 export { type JsonStore, type JsonWritten, openJsonStore } from "./jsonStore.ts";
-export { JournalLeftError } from "./jsonWrite.ts";
 export { lineOf, logOf, placedSchema } from "./logs.ts";
-export {
-  type PageMade,
-  type PagePath,
-  pagePathSchema,
-  type PageRow,
-  type PagesOfRows,
-} from "#src/pages/pagesOfRows.ts";
 export { leavingEvery, leftToPageSchema } from "#src/pages/leftToPage.ts";
-export { leftWords, type PagesCameTo } from "#src/pages/pagesAfter.ts";
+export { leftWords } from "#src/pages/pagesAfter.ts";
 export { everyPageShared } from "#src/pages/pagesShared.ts";
-export { type PagesStaged } from "#src/pages/pagesStaged.ts";
-export {
-  type PageFound,
-  type PageOf,
-  type PagesFound,
-  pagesOwed,
-  rewritePages,
-} from "#src/pages/pagesWritten.ts";
-export { SHARED_LOCK, type SharedRenderPorts, type StillCurrent } from "#src/pages/sharing.ts";
+export { pagesOwed, rewritePages } from "#src/pages/pagesWritten.ts";
+export { SHARED_LOCK, type SharedRenderPorts } from "#src/pages/sharing.ts";
 export { staleIn } from "#src/pages/staleNames.ts";

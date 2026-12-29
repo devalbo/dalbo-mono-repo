@@ -1,4 +1,4 @@
-import { StoreUnreadable } from "dalbo-store-json";
+import { LineUnreadableError } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import type { CommandResult } from "#src/commands/result.ts";
 import { StoreMovedOn } from "#src/commands/store/judged.ts";
@@ -17,7 +17,7 @@ export const copyRefused = (
   const refused = refusedBy(thrown, (error) => {
     if (isStopped(error)) return toldOf(ctx, stoppedRefusal(error, place), place.me);
     if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
-    if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
+    if (error instanceof LineUnreadableError) return logUnreadable(error, where.asMe);
     return slowOrConfig(error, where.now);
   });
   return sayingWhatWasCopied(refused, reached);

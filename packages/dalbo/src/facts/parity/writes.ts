@@ -14,13 +14,13 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
+import type { JsonStore, JsonWritten } from "dalbo-store-json";
 import {
-  StoreUnreadable,
-  type JsonStore,
-  type JsonWritten,
-  JournalLeftError,
-} from "dalbo-store-json";
-import { isForEveryCommand, type WriteHoldingStore } from "dalbo-store-interface";
+  isForEveryCommand,
+  type WriteHoldingStore,
+  LineUnreadableError,
+  StoreUndoFailedError,
+} from "dalbo-store-interface";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /**
@@ -48,7 +48,7 @@ export interface ParityParts<S extends FactSchemas<S>> {
 const saidAsItIs = (thrown: unknown): boolean =>
   thrown instanceof ValueUnknown ||
   thrown instanceof LabelRefused ||
-  thrown instanceof StoreUnreadable ||
+  thrown instanceof LineUnreadableError ||
   isForEveryCommand(thrown) ||
   thrown instanceof ConfigInvalid;
 
@@ -56,7 +56,11 @@ const saidAsItIs = (thrown: unknown): boolean =>
 const jsonRefusal = (thrown: unknown): unknown =>
   saidAsItIs(thrown)
     ? thrown
-    : new StoreWriteError(JSONL_FS, thrown, thrown instanceof JournalLeftError ? [JSONL_FS] : []);
+    : new StoreWriteError(
+        JSONL_FS,
+        thrown,
+        thrown instanceof StoreUndoFailedError ? [thrown.store] : [],
+      );
 
 /**
  * What was thrown under SQLite's hold, as the stores say it: a word off the repo's list as it is,

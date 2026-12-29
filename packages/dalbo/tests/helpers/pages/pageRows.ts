@@ -1,4 +1,4 @@
-import type { PageRow } from "dalbo-store-json";
+import type { PageRow } from "dalbo-store-interface";
 import {
   idOf,
   ownerSetFact,

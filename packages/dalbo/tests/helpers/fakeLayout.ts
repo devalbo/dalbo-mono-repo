@@ -16,11 +16,12 @@ import {
   measureValueSchema,
   type StoreType,
   type JsonRoot,
+  filePathSchema,
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import type { Ask, Facts } from "#src/adapters/ports.ts";
-import type { Migration } from "dalbo-store-interface";
+import { type Migration, LineUnreadableError } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { Backup } from "#src/facts/layout/backup.ts";
@@ -31,7 +32,6 @@ export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { fakeAsk } from "#tests/helpers/fakeFolder/fakeAsk.ts";
 import { listIn, unlisted } from "#tests/helpers/fakeFolder/fakeList.ts";
 import { type FolderSeen, listOf, SET_UP } from "./storeConfigs.ts";
-import { StoreUnreadable } from "dalbo-store-json";
 import {
   type FakeRebuild,
   fakeRebuilding,
@@ -173,7 +173,13 @@ const fakeRewrite =
     if (options.rewriteJsonFails === "read") return Promise.reject(new Error("permission denied"));
     if (options.rewriteJsonFails === "row") {
       const why = "slikAsked isn't a kind";
-      return Promise.reject(new StoreUnreadable(root, "store/days/d.log.jsonl", 3, why));
+      return Promise.reject(
+        new LineUnreadableError(
+          filePathSchema.parse(root),
+          { log: shownWords("store/days/d.log.jsonl"), line: 3 },
+          shownWords(why),
+        ),
+      );
     }
     layout.migrated.push(
       shownWords(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`),

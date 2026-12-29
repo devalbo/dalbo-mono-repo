@@ -8,11 +8,13 @@ import type { SliceNode, SlicePage, SlicePart, SlicesPage } from "#src/pages/sli
  * written (slice-003a3, chosen 4 and 5). Each says it's rendered, and is never edited by hand.
  */
 
-const textOf = (lines: readonly string[]): FileText =>
-  fileTextSchema.parse(`${lines.join("\n")}\n`);
+/** A line of a page. */
+type Line = ReturnType<FileText["slice"]>;
+
+const textOf = (lines: readonly Line[]): FileText => fileTextSchema.parse(`${lines.join("\n")}\n`);
 
 /** What's known of a slice now, a line a thing. */
-const knownLines = (known: NonNullable<SlicePart["known"]>): readonly string[] => [
+const knownLines = (known: NonNullable<SlicePart["known"]>): readonly Line[] => [
   `- **Name:** ${valueSaid(known.name)}`,
   `- **Parent:** ${valueSaid(known.parent)}`,
   `- **State:** ${valueSaid(known.state)}`,
@@ -25,14 +27,14 @@ const knownLines = (known: NonNullable<SlicePart["known"]>): readonly string[] =
 ];
 
 /** A fact as a line: its time, kind, author and id, then each of its fields. */
-const factLine = (fact: SlicePart["facts"][number]): string => {
+const factLine = (fact: SlicePart["facts"][number]): Line => {
   const head = `${valueSaid(fact.at)}, ${valueSaid(fact.type)} by ${valueSaid(fact.author)} (${codeSpan(fact.id)})`;
   const fields = fact.fields.map(({ field, value }) => `${field} ${valueSaid(value)}`);
   return fields.length === 0 ? `- ${head}` : `- ${head}: ${fields.join("; ")}`;
 };
 
 /** One slice's part of a page: what's known, then every fact about it, newest last. */
-const partLines = (part: SlicePart, level: string): readonly string[] => [
+const partLines = (part: SlicePart, level: "##" | "###"): readonly Line[] => [
   ...(part.known === null ? [] : [...knownLines(part.known), ""]),
   `${level} Facts, newest last`,
   "",
@@ -53,12 +55,12 @@ export const slicePageText = (page: SlicePage): FileText => {
 };
 
 /** A slice's line in `slices.md`, its page linked, then each of its children under it. */
-const treeLines = (node: SliceNode, depth: number): readonly string[] => {
+const treeLines = (node: SliceNode, indent: Line): readonly Line[] => {
   const what = [node.name, node.state ?? "no state", node.owner ?? "no owner"].map((each) =>
     each === null ? "no name" : said(each),
   );
-  const line = `${"  ".repeat(depth)}- [${node.slice}](${node.page}): ${what.join("; ")}`;
-  return [line, ...node.children.flatMap((child) => treeLines(child, depth + 1))];
+  const line = `${indent}- [${node.slice}](${node.page}): ${what.join("; ")}`;
+  return [line, ...node.children.flatMap((child) => treeLines(child, `${indent}  `))];
 };
 
 /** `slices.md`: every slice by its parent, its state and owner, as the facts know them now (Design 7). */
@@ -70,5 +72,5 @@ export const slicesPageText = (page: SlicesPage): FileText =>
     "",
     ...(page.slices.length === 0
       ? ["No slice yet."]
-      : page.slices.flatMap((node) => treeLines(node, 0))),
+      : page.slices.flatMap((node) => treeLines(node, ""))),
   ]);

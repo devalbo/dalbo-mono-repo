@@ -1,6 +1,9 @@
 import { type HeldStore, StoreWriteError, whyOf } from "dalbo-facts";
-import { isForEveryCommand } from "dalbo-store-interface";
-import { JournalLeftError, StoreUnreadable } from "dalbo-store-json";
+import {
+  isForEveryCommand,
+  StoreUndoFailedError,
+  LineUnreadableError,
+} from "dalbo-store-interface";
 import { withWriting, writingOf } from "#src/commands/signed/writingOf.ts";
 import type { Refused } from "#src/commands/result.ts";
 import { StoreMovedOn } from "#src/commands/store/judged.ts";
@@ -60,7 +63,7 @@ export class CopyStoppedError extends Error {
   /** The store had them, and failed after: as it closed. */
   readonly hadThem: HadThem;
   /** The log that's no log now, where that's what stopped it. */
-  readonly goneBad: StoreUnreadable | null;
+  readonly goneBad: LineUnreadableError | null;
 
   constructor(refused: StoreWriteError, writing: Writing | null) {
     const hadThem = has(writing, refused.store) === "kept";
@@ -74,7 +77,7 @@ export class CopyStoppedError extends Error {
     this.refused = refused;
     this.writing = writing;
     this.hadThem = hadThem;
-    this.goneBad = refused.cause instanceof StoreUnreadable ? refused.cause : null;
+    this.goneBad = refused.cause instanceof LineUnreadableError ? refused.cause : null;
   }
 }
 
@@ -115,7 +118,7 @@ export const stoppingAt = async <T>(
       store,
       error instanceof StoreWriteError ? error.cause : error,
     );
-    const perhaps = refused.cause instanceof JournalLeftError ? store : null;
+    const perhaps = refused.cause instanceof StoreUndoFailedError ? store : null;
     throw new CopyStoppedError(refused, leftOf(reached.soFar(), perhaps));
   }
 };

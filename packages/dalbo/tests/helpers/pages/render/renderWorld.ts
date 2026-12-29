@@ -1,3 +1,4 @@
+import type { PagePath } from "dalbo-store-interface";
 import { PAGES } from "#src/pages/pagesMade.ts";
 import type { Message } from "@optique/core/message";
 import { counted, type ShownWords, shownWords } from "dalbo-brands";
@@ -9,7 +10,6 @@ import {
   type FileOps,
   type JsonPath,
   journalOf,
-  type PagePath,
 } from "dalbo-store-json";
 import {
   holdLock,

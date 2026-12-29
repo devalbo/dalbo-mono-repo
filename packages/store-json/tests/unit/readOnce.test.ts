@@ -1,7 +1,7 @@
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import { StoreUnreadable } from "#src/jsonRead.ts";
+import { LineUnreadableError } from "dalbo-store-interface";
 import { FACTS, agentSchema } from "dalbo-facts";
 import { jsonStorage } from "#tests/helpers/madeUp.ts";
 import { JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
@@ -171,8 +171,8 @@ describe("a log that isn't right", () => {
     storage.files.set(LOG_ONE, `{"type":"none"}\n${text}`);
 
     // Act, Assert
-    await expect(slices()).rejects.toThrow(StoreUnreadable);
-    await expect(slices()).rejects.toThrow(StoreUnreadable);
+    await expect(slices()).rejects.toThrow(LineUnreadableError);
+    await expect(slices()).rejects.toThrow(LineUnreadableError);
 
     // Arrange
     storage.files.set(LOG_ONE, text);

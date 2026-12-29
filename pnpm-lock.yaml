@@ -447,6 +447,9 @@ importers:
       dalbo-facts:
         specifier: workspace:*
         version: link:../facts
+      dalbo-store-interface:
+        specifier: workspace:*
+        version: link:../store-interface
       zod:
         specifier: 4.6.7
         version: 4.6.7

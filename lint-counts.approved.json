@@ -581,7 +581,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 95,
+      "most": 58,
       "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
@@ -620,19 +620,13 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 18
+      "most": 17
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
       "most": 9
-    },
-    {
-      "rule": "closed-sets/no-bare-closed-name",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 3
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -668,7 +662,7 @@
       "rule": "closed-sets/no-plain-schema-leaf",
       "package": "packages/store-json",
       "part": "src",
-      "most": 4
+      "most": 3
     },
     {
       "rule": "closed-sets/no-untyped-literal-collection",
@@ -1214,7 +1208,7 @@
       "rule": "import/max-dependencies",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "import/max-dependencies",
@@ -1628,7 +1622,7 @@
       "rule": "unicorn/custom-error-definition",
       "package": "packages/store-json",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "unicorn/custom-error-definition",

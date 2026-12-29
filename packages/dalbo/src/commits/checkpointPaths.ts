@@ -1,11 +1,6 @@
+import { type PagePath, pagePathSchema } from "dalbo-store-interface";
 import type { FilePath } from "dalbo-facts";
-import {
-  type JsonPath,
-  jsonPathSchema,
-  type JsonFiles,
-  type PagePath,
-  pagePathSchema,
-} from "dalbo-store-json";
+import { type JsonPath, jsonPathSchema, type JsonFiles } from "dalbo-store-json";
 import { isSlikPage } from "#src/pages/kinds.ts";
 import { pageSliceOf } from "#src/pages/paths.ts";
 import {

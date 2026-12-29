@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred, shownWords, shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
 import {
   parentOf,
@@ -10,6 +10,9 @@ import {
   sliceNameSchema,
   timestampSchema,
   FACTS,
+  type DalboFacts,
+  type FactType,
+  type FieldValue,
   type FactSchema,
   type StoredHead,
   storedHeadSchema,
@@ -19,7 +22,7 @@ import {
 } from "dalbo-facts";
 import { type SliceView, viewSlices } from "#src/commands/sliceView.ts";
 import { ownerOf, slicePageOf, sliceOf } from "./paths.ts";
-import { type PageRow, pagePathSchema } from "dalbo-store-json";
+import { type PageRow, pagePathSchema } from "dalbo-store-interface";
 
 /**
  * The slices' two pages as query functions (slice-012c, Design 2, moved from `facts/json/pages.ts`):
@@ -31,6 +34,16 @@ import { type PageRow, pagePathSchema } from "dalbo-store-json";
 export const shownIdSchema = defaultBranded("ShownId", z.string()).schema();
 /** A field's name as a row holds it, whatever its kind. */
 export const rowFieldSchema = defaultBranded("RowField", z.string()).schema();
+
+/** A field's value on its way to a page: what it holds, its text not looked at. */
+const fieldShownSchema = z.union([
+  shownWordsSchema,
+  counted("a field's number", z.number()),
+  z.boolean(),
+  z.null(),
+]);
+const shownOf = (value: FieldValue | undefined): Inferred<typeof fieldShownSchema> =>
+  typeof value === "string" ? shownWords(value) : (value ?? null);
 
 /** What's known of a slice now. */
 export const sliceKnownSchema = z.strictObject({
@@ -47,11 +60,11 @@ export const sliceKnownSchema = z.strictObject({
 
 /** A fact as a page lists it: its time, kind, author and id, then each of its other fields. */
 export const factShownSchema = z.strictObject({
-  at: z.unknown(),
-  type: z.unknown(),
-  author: z.unknown(),
+  at: fieldShownSchema,
+  type: fieldShownSchema,
+  author: fieldShownSchema,
   id: shownIdSchema,
-  fields: z.array(z.strictObject({ field: rowFieldSchema, value: z.unknown() })),
+  fields: z.array(z.strictObject({ field: rowFieldSchema, value: fieldShownSchema })),
 });
 
 /** One slice's part of its page: what's known, when it was added, then its facts, oldest first. */
@@ -97,7 +110,7 @@ export type SlicesPage = Inferred<typeof slicesPageSchema>;
 /** Rows of one kind as its schema reads them, each with its id and author; others left out. */
 export const ofKind = <F extends FactSchema>(
   rows: readonly PageRow[],
-  kind: string,
+  kind: FactType<DalboFacts>,
   schema: F,
 ): (z.output<F> & StoredHead)[] =>
   rows.flatMap(({ type, ...row }) => {
@@ -146,17 +159,17 @@ const knownOf = (view: SliceView): Inferred<typeof sliceKnownSchema> => ({
 const LEFT_OUT = new Set(["type", "id", "author", "atTime", "repoId", "sliceId"]);
 
 const factOf = (row: PageRow): Inferred<typeof factShownSchema> => ({
-  at: row.atTime,
-  type: row.type,
-  author: row.author,
+  at: shownOf(row.atTime),
+  type: shownOf(row.type),
+  author: shownOf(row.author),
   id: shownIdSchema.parse(String(row.id).slice(0, 8)),
   fields: Object.entries(row)
     .filter(([name]) => !LEFT_OUT.has(name))
-    .map(([field, value]) => ({ field: rowFieldSchema.parse(field), value })),
+    .map(([field, value]) => ({ field: rowFieldSchema.parse(field), value: shownOf(value) })),
 });
 
 /** Oldest first, by time then id: a page's facts, newest last. */
-const oldestFirst = (a: PageRow, b: PageRow): number =>
+const oldestFirst = (a: PageRow, b: PageRow) =>
   String(a.atTime).localeCompare(String(b.atTime)) || String(a.id).localeCompare(String(b.id));
 
 /** The rows read for the slices' pages, gone through once, however many pages are made from them. */

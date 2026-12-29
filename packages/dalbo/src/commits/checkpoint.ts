@@ -1,8 +1,9 @@
+import type { PagesStaged } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import { type FilePath, filePathSchema, type DalboFacts, jsonRootSchema } from "dalbo-facts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { withOpened, type WriteArgs } from "#src/commands/storeAccess.ts";
-import { type JsonStore, type JsonFiles, jsonFilesAt, type PagesStaged } from "dalbo-store-json";
+import { type JsonStore, type JsonFiles, jsonFilesAt } from "dalbo-store-json";
 import { jsonStoreOpened } from "#src/pages/render.ts";
 import {
   changedFileSchema,

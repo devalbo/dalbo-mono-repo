@@ -31,8 +31,7 @@ import { leave, type LeftFile } from "#src/pages/leftToPage.ts";
 import { bothLocks, thenPages } from "#src/pages/letGo.ts";
 import { type ReadForPages, writesPages } from "#src/pages/pagesAfter.ts";
 import { pagesAfterPorts, type StorePages, storePagesOf } from "#src/pages/storePages.ts";
-import type { PageFlags, PagesOfRows } from "#src/pages/pagesOfRows.ts";
-import type { StillCurrent } from "#src/pages/sharing.ts";
+import type { PageFlags, PagesOfRows, StillCurrent } from "dalbo-store-interface";
 
 /**
  * The JSON store (slice-003a3): each fact a line of JSON in a log under its root's `store/`,

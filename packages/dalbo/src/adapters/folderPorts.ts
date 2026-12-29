@@ -1,4 +1,4 @@
-import type { StillCurrent, JsonStore } from "dalbo-store-json";
+import type { JsonStore } from "dalbo-store-json";
 import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
@@ -18,7 +18,7 @@ import type {
   JsonRoot,
 } from "dalbo-facts";
 import type { BringingUp, BroughtUp } from "#src/facts/layout/bringUp.ts";
-import type { ListFound, Migration } from "dalbo-store-interface";
+import type { ListFound, Migration, StillCurrent } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
@@ -90,7 +90,7 @@ export interface FolderPorts {
   /**
    * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
    * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);
-   * `StoreUnreadable` thrown at the first row that doesn't read, naming its log and line, nothing
+   * `LineUnreadableError` thrown at the first row that doesn't read, naming its log and line, nothing
    * changed. Run under the folder's lock, which the caller holds.
    */
   readonly rewriteJson: (root: JsonRoot, by: Rewriter) => Promise<Rewrite>;

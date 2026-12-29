@@ -14,7 +14,7 @@ import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { staleIn } from "#src/pages/staleNames.ts";
 import { agentSchema } from "dalbo-facts";
-import { type PagePath, pagePathSchema } from "#src/pages/pagesOfRows.ts";
+import { type PagePath, pagePathSchema } from "dalbo-store-interface";
 import { logOf, placedSchema } from "#src/logs.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT, type JsonStorage, LOCK_FOLDER, logged } from "#shared-test/index.ts";

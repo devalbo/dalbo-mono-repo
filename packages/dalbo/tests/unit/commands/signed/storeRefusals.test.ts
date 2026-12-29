@@ -8,7 +8,7 @@ import {
   JSONL_FS,
   StoreWriteError,
 } from "dalbo-facts";
-import { jsonPathSchema, JournalLeftError } from "dalbo-store-json";
+import { jsonPathSchema } from "dalbo-store-json";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
 import { refusalOf, storesSaid } from "#src/commands/signed/storeRefusals.ts";
 import { succeeded } from "#src/commands/result.ts";
@@ -18,7 +18,7 @@ import { asMeOf } from "#src/commands/storeChoice.ts";
 import { type FakeOptions, fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { idOf, ownerSetFact, sliceAddedFact } from "dalbo-facts/shared-test";
 import type { Joined, Recording } from "#src/adapters/recordingPorts.ts";
-import { JSON_ROOT } from "dalbo-store-json/shared-test";
+import { JSON_ROOT, undoFailed } from "dalbo-store-json/shared-test";
 import { plainResult } from "#tests/helpers/plainError.ts";
 import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
 
@@ -203,9 +203,7 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
 
   it("in the JSON store alone, says to look for them first, with nothing to copy between", () => {
     // Act, Assert
-    expect(
-      plainResult(refusalOf(new JournalLeftError(new Error("gone")), asMe, TRIO)),
-    ).toMatchObject({
+    expect(plainResult(refusalOf(undoFailed(new Error("gone")), asMe, TRIO))).toMatchObject({
       error: {
         message:
           "the JSON store's write failed, and so did its undo: it may hold them after its next open\nlook for them before running it again: pnpm dalbo slices --author cl-vk7",

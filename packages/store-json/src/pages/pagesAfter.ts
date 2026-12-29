@@ -9,7 +9,7 @@ import {
   rowsToPage,
   seenTo,
 } from "#src/pages/leftToPage.ts";
-import type { HeldRow } from "#src/pages/pagesOfRows.ts";
+import type { HeldRow, PagesCameTo } from "dalbo-store-interface";
 import {
   type PagesHold,
   pagesOwed,
@@ -49,9 +49,6 @@ export interface PagesAfterPorts extends RenderPorts {
   /** The store's lock taken, the store still this dalbo's, a stopped write's journal replayed, then the reading. */
   readonly readForPages: (pages: PagesHold) => Promise<ReadForPages>;
 }
-
-/** What it came to; only what stops all of it is left for the next, a page that can't be written being that page's trouble alone. */
-export type PagesCameTo = "written" | "seen-to-by-another" | "left-for-the-next";
 
 /** The facts are kept, and nothing refuses the command: whoever read a refusal would send the message again. */
 export const leftWords = (why: ReturnType<typeof whyOf>): Message =>

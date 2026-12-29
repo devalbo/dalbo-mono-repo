@@ -11,7 +11,7 @@ import {
   readTogetherOver,
 } from "dalbo-facts";
 import type { ReadAll, StoreRead } from "#src/jsonRead.ts";
-import type { StillCurrent } from "#src/pages/sharing.ts";
+import type { StillCurrent } from "dalbo-store-interface";
 
 /** The JSON store as one reading of its logs found it, and the one reading a hold makes (slice-033c). */
 

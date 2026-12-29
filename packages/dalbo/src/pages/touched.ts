@@ -7,7 +7,7 @@ import {
   slicePageOf,
   sliceOf,
 } from "./paths.ts";
-import { type PagePath, type PageRow } from "dalbo-store-json";
+import type { PagePath, PageRow } from "dalbo-store-interface";
 import type { SlikRows } from "./sliks.ts";
 
 /**

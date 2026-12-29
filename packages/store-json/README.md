@@ -5,7 +5,7 @@ dalbo's facts kept as JSON lines in git, with the pages rendered from them besid
 - **The store** (`src/jsonStore.ts`): `openJsonStore`, over the file operations and the lock it's given.
 - **Its logs,** under `store/`, a line a row: which log a row goes in, a line's form, and a torn last line cut
   (`logs.ts`); where the files are, from the root (`jsonFiles.ts`); every log read at each list and write, and checked
-  again only when its text has changed since this store last read it (`jsonRead.ts`, `StoreUnreadable`; slice-036).
+  again only when its text has changed since this store last read it (`jsonRead.ts`, `LineUnreadableError`; slice-036).
 - **A write** (`jsonWrite.ts`) is all or none, undone at any failure; one that stopped partway is put right at the next,
   from its journal (`journal.ts`). An older dalbo's rows are rewritten the same way (`jsonRewrite.ts`).
 - **Its pages** (`src/pages/`): which are stale, writing them, and sharing the lock while many are. **What a page says

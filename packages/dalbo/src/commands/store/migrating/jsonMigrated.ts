@@ -1,5 +1,5 @@
 import { JSONL_FS, type Rewrite } from "dalbo-facts";
-import { StoreUnreadable } from "dalbo-store-json";
+import { LineUnreadableError } from "dalbo-store-interface";
 import { judge } from "#src/facts/layout/version.ts";
 import { rewriterOf } from "#src/commands/store/migrating/rewriter.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
@@ -33,7 +33,7 @@ export const jsonBroughtUp = async (
   try {
     rewrite = await ctx.facts.rewriteJson(json.config.root, await rewriterOf(under.place));
   } catch (error) {
-    return error instanceof StoreUnreadable
+    return error instanceof LineUnreadableError
       ? jsonRowInvalid(error)
       : migrateFailed("the JSON store's logs", error, null);
   }

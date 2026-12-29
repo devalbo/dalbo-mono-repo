@@ -1,15 +1,7 @@
+import type { PageMade, PagePath, PageRow } from "dalbo-store-interface";
 import type { Random } from "dalbo-vitest-preset";
 import { fileTextSchema, type DalboFacts, FACTS, agentSchema, type KeptOf } from "dalbo-facts";
-import {
-  type PageMade,
-  type PagePath,
-  type PageRow,
-  type JsonPath,
-  jsonPathSchema,
-  jsonFilesAt,
-  readingAll,
-  staleIn,
-} from "dalbo-store-json";
+import { type JsonPath, jsonPathSchema, jsonFilesAt, readingAll, staleIn } from "dalbo-store-json";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { JSON_ROOT, type JsonStorage, memoryFileOps } from "dalbo-store-json/shared-test";
 import { madeAlone } from "#tests/helpers/pages/madeAlone.ts";

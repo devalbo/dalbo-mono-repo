@@ -17,7 +17,7 @@ import type { Importing } from "#src/facts/layout/make.ts";
 import { type Asked, type InitStore, keptBy, setUpFor } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
-import type { PageOf } from "dalbo-store-json";
+import type { PagesFound } from "dalbo-store-interface";
 import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "#src/commands/store/init/asked.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
@@ -48,7 +48,10 @@ export interface Imported {
   /** Each old id's new one, of an older dalbo's zip's rows rewritten (slice-012c, R8). */
   readonly ids: ReadonlyMap<FactId, FactId>;
   /** The JSON store's root and its pages, rendered once it's in place; null with none (item 166). */
-  readonly json: { readonly root: JsonRoot; readonly pages: readonly PageOf[] } | null;
+  readonly json: {
+    readonly root: JsonRoot;
+    readonly pages: readonly PagesFound["pages"][number][];
+  } | null;
 }
 
 /**

@@ -12,13 +12,12 @@ import {
 import {
   jsonFilesAt,
   readingAll,
-  StoreUnreadable,
   rewriteJson,
   lineOf,
   logOf,
   placedSchema,
 } from "dalbo-store-json";
-import { migrationNameSchema } from "dalbo-store-interface";
+import { migrationNameSchema, LineUnreadableError } from "dalbo-store-interface";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
 
@@ -205,7 +204,7 @@ const refusedWith = async (text: ReturnType<typeof lineOf>) => {
   try {
     await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
   } catch (error) {
-    if (!(error instanceof StoreUnreadable)) throw error;
+    if (!(error instanceof LineUnreadableError)) throw error;
     return { why: error.why, atItsLine: error.line === line, left: memory.files, files };
   }
   return null;
