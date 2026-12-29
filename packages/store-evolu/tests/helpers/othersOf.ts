@@ -1,6 +1,5 @@
-import type { OtherAuthors } from "#src/given.ts";
-import type { EvoluDatabase } from "#src/evoluLook.ts";
 import { type DalboFacts, agentSchema } from "dalbo-facts";
+import type { EvoluDatabase, OtherAuthors } from "dalbo-store-evolu";
 
 /** Other authors' databases, each given once, named by where it is: `author-0`, `author-1`. */
 export const othersOf = (stores: readonly EvoluDatabase<DalboFacts>[]): OtherAuthors => {

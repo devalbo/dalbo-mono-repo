@@ -8,7 +8,7 @@ import {
   waitOf,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { othersOf } from "#shared-test/othersOf.ts";
+import { othersOf } from "#tests/helpers/othersOf.ts";
 import { everyEvoluStore } from "#src/evoluReader.ts";
 import { databaseInMemory } from "#tests/helpers/inMemory.ts";
 import { folderLocked } from "#src/folderLocked.ts";

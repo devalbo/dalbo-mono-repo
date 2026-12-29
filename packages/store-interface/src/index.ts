@@ -76,7 +76,6 @@ export { noneHasIt, saysOfOne } from "#src/saying/oneStore.ts";
 export { evoluWhere, fileWhere, ONE_DATABASE } from "#src/saying/where.ts";
 export {
   type AfterFailure,
-  copiedBySchema,
   type FailedWhere,
   inStoreSchema,
   keptInSchema,

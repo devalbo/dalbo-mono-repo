@@ -5,8 +5,6 @@ export {
   lockedInMemory,
   ownRowsOnly,
   type RowsInMemory,
-  saidInMemory,
-  type TakesBack,
   TAKES_BACK_FOLDER,
   takesBack,
 } from "./storesInMemory.ts";

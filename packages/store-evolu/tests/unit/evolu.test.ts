@@ -4,7 +4,7 @@ import { everyEvoluStore, together } from "#src/evoluReader.ts";
 import type { EvoluDatabase } from "#src/evoluLook.ts";
 import { FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
 import { memoryStore, type Row, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { othersOf } from "#shared-test/othersOf.ts";
+import { othersOf } from "#tests/helpers/othersOf.ts";
 import { EVOLU_SAYS } from "#src/faults/says.ts";
 import { databaseInMemory } from "#tests/helpers/inMemory.ts";
 import { AGENT_A, AGENT_B, freshFolder } from "#tests/helpers/evoluFolder.ts";

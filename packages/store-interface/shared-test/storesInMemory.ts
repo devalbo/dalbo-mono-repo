@@ -37,7 +37,7 @@ import {
 export type RowsInMemory = Parameters<typeof memoryStore<DalboFacts>>[1];
 
 /** A store in memory, saying of itself what one alone does. */
-export const saidInMemory = <T>(store: HeldStore, inMemory: T): SaysOfItself & T => ({
+const saidInMemory = <T>(store: HeldStore, inMemory: T): SaysOfItself & T => ({
   ...inMemory,
   ...saysOfOne({ store, pages: store === JSONL_FS, failedWhere: () => ONE_DATABASE }),
 });
@@ -58,7 +58,7 @@ export const ownRowsOnly = (
   saidInMemory("evolu", memoryStore(FACTS, rows, author, { ownRowsOnly: true }));
 
 /** One whose write can be taken back, and its lock. */
-export interface TakesBack {
+interface TakesBack {
   readonly store: WriteUndoingStore<DalboFacts>;
   readonly lock: MemoryLock;
 }

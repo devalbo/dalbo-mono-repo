@@ -24,7 +24,7 @@ The stores together are a store's package, beside the three, and every command g
 
 - [x] **The stores together are a store's package of their own,** beside `store-sqlite`, `store-evolu` and `store-json`.
 - [x] **Whoever opens any set of stores waits for whoever has any other,** two of them or three.
-- [ ] **Nothing else changes:** every scenario passes as it's written.
+- [x] **Nothing else changes:** every scenario passes as it's written, but the two that held the pair to not waiting (What went differently).
 
 **The rest of what's agreed is in two parts after it,** each a slice with a plan of its own, to be added: [a write that was stopped is finished](second/plan-draft.md), "Done when" 3; and [made, brought up and copied as one store](third/for-the-draft.md), 2, 4, 5 and 6. They're slices 062g and 062h now. slice-049's second step waits for this one alone (devalbo, 2026-12-29T17:46:37.432Z, ask 282).
 
@@ -75,6 +75,13 @@ Nothing outside our own code.
 
 `slice add` on SQLite with Evolu, before and after, kept and shown.
 
+| `slice add` whole, from source, seven by turns after one not counted | middle | least to most |
+| -------------------------------------------------------------------- | ------ | ------------- |
+| before, slice-062e's `8464f8ee`                                      | 0.59 s | 0.56 to 0.65  |
+| after, with the lock                                                 | 0.54 s | 0.52 to 0.61  |
+
+The load was about 21. The two ranges overlap: the lock costs nothing that shows here.
+
 ## Verification record
 
 | Step                         | Commit                             | Verified by                                                                                                                    | Came back   |
@@ -93,6 +100,10 @@ Nothing outside our own code.
 - **A write under way is waited for at the folder's lock in SQLite with Evolu,** and not at SQLite's: the first lock a write takes is the one to wait at. One test in `shortReads.test.ts` says so now.
 - **The seven places that may still name a store say `slice-062h`** (cl-albo1, 2483), and the row for `src/facts` says what is left there.
 - **The lint lets any package's tests use `store-interface`'s `shared-test`:** it's no store. And the test of the lint's fences fails at once where the lint can't read its own config, in the lint's words; it waited for good.
+- **Two scenarios change, against "every scenario passes as it's written":** Design 2 decides that SQLite with Evolu waits at the folder's lock, and these two held it to not waiting. `HELD-07c` said that a write goes on with the folder's lock held: it says now that the write is refused, `STORE_LOCKED`, with nothing written, in `HELD-07a`'s words. `LOCKS-04` said that a write there takes SQLite's lock alone: it says both locks now. Found by the scenario run, not by reading.
+- **`waits-then-says` leaves nothing out now:** it said that SQLite with Evolu didn't wait for a dalbo with Evolu alone open.
+- **`store-evolu` has no `shared-test` entry:** nothing outside its own tests used it once the tests of the stores together moved. Its one helper is in the package's `tests/helpers/`.
+- **`toldAndSaid.test.ts` is new:** three planted faults passed every test, two that said anybody may copy a fact into the last store, and one that said the stores in the order they're held in.
 - **`heldOpen.test.ts` stays in `dalbo`,** in `tests/integration/pairs/parity/`, and not in `store-tests`: it needs `facts copy`.
 
 ### Where each test went
