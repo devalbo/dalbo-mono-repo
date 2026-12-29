@@ -37,6 +37,6 @@ describe("a comment its tool takes no notice of", () => {
     ["a whole file's, in a longer word", "// @ts-nochecked"],
   ])("isn't found: %s", (_name, comment) => {
     // Act, Assert
-    expect(foundIn(`${comment}\nexport const a = 1;\n`)).toEqual([]);
+    expect(foundIn(`${comment}\nexport const a = 1;\n`)).toStrictEqual([]);
   });
 });
