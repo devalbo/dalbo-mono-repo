@@ -114,12 +114,13 @@ git 2.50.1's own pages, as installed here.
 
 ## Verification record
 
-| Step                   | Commit                   | Verified by                 | Came back                                                                                                                                                                                                |
-| ---------------------- | ------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1                      | `ad5407bb0`, `97486db05` | cl-rp1                      | `lists-held`, within every count                                                                                                                                                                         |
-| 2, 3                   | `28c8fcc6c`, `799261496` | cl-rp1                      | the lists in one form, `pnpm lists:today`, and the docs. 30 faults planted at `6ae952d09`: 27 caught, 3 got past, each held now                                                                          |
-| 4, the seventh version | `fa873d90a`              | cl-rp1, with cl-rv1's tests | the two merges after it have the candidate of slices 046f1, 062b and 062c, and cl-rv1's last tests                                                                                                       |
-| all of it              | `88043cd8f`              | cl-rp1                      | 48 static checks; units, coverage at 100%: lint 1,419, limits, brands and vitest-preset; lint's integration tests. 19 more faults planted: 18 caught, and the last is held now, by a test in this commit |
+| Step                   | Commit                       | Verified by                 | Came back                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | ---------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                      | `ad5407bb0`, `97486db05`     | cl-rp1                      | `lists-held`, within every count                                                                                                                                                                                                                                                                                                                                                       |
+| 2, 3                   | `28c8fcc6c`, `799261496`     | cl-rp1                      | the lists in one form, `pnpm lists:today`, and the docs. 30 faults planted at `6ae952d09`: 27 caught, 3 got past, each held now                                                                                                                                                                                                                                                        |
+| 4, the seventh version | `fa873d90a`                  | cl-rp1, with cl-rv1's tests | the two merges after it have the candidate of slices 046f1, 062b and 062c, and cl-rv1's last tests                                                                                                                                                                                                                                                                                     |
+| all of it              | `88043cd8f`                  | cl-rp1                      | 48 static checks; units, coverage at 100%: lint 1,419, limits, brands and vitest-preset; lint's integration tests. 19 more faults planted: 18 caught, and the last is held now, by a test in this commit                                                                                                                                                                               |
+| cl-rv1's review        | `cb8a24cb6`, and this commit | cl-rp1                      | sent back at `32ca51229` (cl-rv1/1019): 78 faults planted by cl-rv1, 70 caught; `raises.py`'s eight raises of `main`'s history all refused, by cl-rv1. Its four are mended, each test seen to fail first where the code was wrong. 19 faults planted again at `cb8a24cb6`: 18 caught, and the last, the secrets scan's list among those brought down, is held by a test in this commit |
 
 ## What went differently from the plan, and why
 
@@ -130,6 +131,7 @@ git 2.50.1's own pages, as installed here.
 - **The contract's `Held.approved` is of `Approved`,** a raised row whose approval is there by its type, so what says it has no case for one that has none (cl-rv1/1008#2).
 - **A root with none of the checks is refused,** exit 2: it would have said every list was as it was.
 - **The three `--today` options are gone,** and are a usage error.
+- **`--raise` refuses a list it can't raise,** exit 2: the secrets scan's, which is written by hand, and one whose check isn't at that root. It had said that every list was as it was (cl-rv1/1019#2, and the second found while mending it).
 - **`limits`' reader of keys given twice is gone:** the old forms had a file as a key, and a row given twice is refused by its name.
 
 ## Closeout
@@ -153,4 +155,5 @@ git 2.50.1's own pages, as installed here.
 - **2026-12-29, the seventh version, approved by devalbo at 2026-12-29T04:37:44.916Z:** a new row in the secrets scan's list has its approval's time, as every other list's. cl-rv1 found that the sixth let an old approval by with a note added (1007#1). The sixth is `reviews/design/plan-sixth-7257b792.md`.
 - **2026-12-29:** built by cl-rp1: `lists-held`; slices 062b and 062c's join taken in; the eight lists written again, the same 446 rows by today's reader, by the new one, and by the old forms' reader; `pnpm lists:today`, and the docs.
 - **2026-12-29:** cl-rv1's tests taken in, and the seventh version built: a new row of the secrets scan's list has its approval's time. It's on the candidate of slices 046f1, 062b and 062c.
-- **Next:** cl-rv1's review.
+- **2026-12-29:** sent back by cl-rv1 (1019), four finds, and mended. An old form is read of `main`'s side alone.
+- **Next:** cl-rv1 reads the mends.

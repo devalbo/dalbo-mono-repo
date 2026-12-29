@@ -134,7 +134,10 @@ describe("lists:today --raise", () => {
 describe("lists:today --raise, a list it can't raise", () => {
   it("refuses the secrets scan's, says it's written by hand and how, and looks at nothing", async () => {
     // Arrange
-    const { answer, written } = repoWith({ files: { [NAKED]: nakedOf(3), [SIZES]: SIZED } });
+    const { answer, written } = repoWith({
+      files: { [NAKED]: nakedOf(3), [SIZES]: SIZED },
+      ran: { ...RAN, "secrets-scan": RAN["coverage-exclusions-approved"] },
+    });
 
     // Act
     const said = await answer("--raise", "secrets-scan-allowed", ...BY);
