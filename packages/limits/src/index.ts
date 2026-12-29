@@ -8,7 +8,7 @@ export type { Limits, Most } from "./limits.ts";
 export { limitOverrides, packageFolderSchema, sharedLimitRules } from "#src/lint/limitRules.ts";
 export { PACKAGE_RULES } from "#src/packageRules/rules.ts";
 export { packagesIn } from "#src/folderSizes/sizes.ts";
-export { asked, commitAt } from "#src/commitMessages/onBranch.ts";
+export { asked, commitAt, gitPrintedSchema } from "#src/commitMessages/onBranch.ts";
 export type { AskGit } from "#src/commitMessages/onBranch.ts";
 export type { GitAt } from "#src/commitMessages/command.ts";
 export { fileTextSchema, readJson } from "#src/reading/ports.ts";
