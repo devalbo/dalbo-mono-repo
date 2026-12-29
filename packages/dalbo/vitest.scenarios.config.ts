@@ -43,12 +43,12 @@ if (process.env["DALBO_SCENARIOS"] === "whole" && (RUN === "check" || RUN === "q
 }
 
 /** Each kind of run has a report of its own, so none writes over another's. */
-const REPORT = {
+const REPORT: Readonly<Record<typeof RUN, Parameters<typeof testReportOf>[0]>> = {
   quick: "scenarios-quick",
   check: "scenarios",
   whole: "scenarios-whole",
   daily: "scenarios-whole",
-} as const satisfies Record<typeof RUN, Parameters<typeof testReportOf>[0]>;
+};
 
 const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
 /** Given to the preset, which hasn't quickpickle. Its second word is whether the text is Markdown. */

@@ -697,12 +697,6 @@
       }
     },
     {
-      "rule": "boundaries/stay-in-package",
-      "package": "packages/limits",
-      "part": "tests",
-      "most": 2
-    },
-    {
       "rule": "closed-sets/no-bare-brand",
       "package": "packages/dalbo",
       "part": "src",

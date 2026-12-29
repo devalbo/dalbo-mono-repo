@@ -104,12 +104,14 @@ describe("what moon is told of a file one task reads or writes by name", () => {
     const inputs = filesNamed(lint, /(?<="\/)packages\/[^"]+(?=")/gu);
 
     // Act
-    const from = filesNamed(read("oxlint.config.ts"), /(?<=from "\.\/)packages\/[^"]+(?=")/gu);
+    const from = filesNamed(read("oxlint.config.ts"), /(?<=from "#)packages\/[^"]+(?=")/gu);
     const unnamed = from.filter((file) => !inputs.some((input) => matchesGlob(file, input)));
 
     // Assert
     expect(from.length).toBeGreaterThan(1);
     expect(unnamed).toEqual([]);
+    // Where `#packages/` is.
+    expect(lint).toContain('"/package.json"');
   });
 
   // One left out isn't there from the cache, so `quick` would say nothing of a contract that can't be told.

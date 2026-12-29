@@ -27,7 +27,7 @@ export const AT_NONE = rulesNamed({
   oxc: `
     no-accumulating-spread`,
   boundaries: `
-    no-pass-through-in-tests`,
+    no-pass-through-in-tests stay-in-package`,
   "closed-sets": `
     no-bare-numeric-name no-enum-as-pattern no-string-default no-tag-by-reflection`,
   flow: `

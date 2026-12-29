@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { freeText } from "dalbo-brands";
 import { z } from "zod";
-import config from "../../../../oxlint.config.ts";
 import { type Linted, linting } from "#tests/helpers/fences/linted.ts";
 import { fenceSchema } from "#tests/helpers/fences/planted.ts";
+import { printedConfig } from "#tests/helpers/printedBy.ts";
 import { FENCE_ROWS } from "#tests/helpers/fences/rows.ts";
 
 // Its tests start programs (slice-031h).
@@ -30,15 +30,15 @@ const wrongIn = (linted: Linted) =>
     return right ? [] : [{ ...row, said }];
   });
 
-/** Every message of a fence in the config, by the rule's own shape. */
+/** Every message of a fence in the config, by the rule's own shape; `deny` is how oxlint prints `error`. */
 const fencedSchema = z.object({
   "no-restricted-imports": z.tuple([
-    z.literal("error"),
+    z.literal("deny"),
     z.object({ patterns: z.array(z.object({ message: freeText("a fence's words") })) }),
   ]),
 });
 const messages = new Set(
-  config.overrides.flatMap(({ rules }) => {
+  printedConfig().overrides.flatMap(({ rules }) => {
     const fenced = fencedSchema.safeParse(rules);
     return fenced.success
       ? fenced.data["no-restricted-imports"][1].patterns.map(({ message }) => message)

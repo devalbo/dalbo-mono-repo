@@ -11,12 +11,6 @@
   "forLater": [],
   "rows": [
     {
-      "package": ".",
-      "part": "src",
-      "smell": "subfolder-import",
-      "most": 4
-    },
-    {
       "package": "packages/brands",
       "part": "src",
       "smell": "unknown",
@@ -32,7 +26,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 49,
+      "most": 42,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-24T12:00:00.000Z",
@@ -67,12 +61,6 @@
     {
       "package": "packages/dalbo",
       "part": "src",
-      "smell": "satisfies",
-      "most": 7
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "src",
       "smell": "stray-re-export",
       "most": 7
     },
@@ -80,7 +68,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 60
+      "most": 59
     },
     {
       "package": "packages/dalbo",
@@ -191,30 +179,6 @@
       "most": 1
     },
     {
-      "package": "packages/limits",
-      "part": "tests",
-      "smell": "deep-import",
-      "most": 2,
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-24T12:00:00.000Z",
-        "asked": "\"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\"",
-        "words": "only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a"
-      }
-    },
-    {
-      "package": "packages/limits",
-      "part": "tests",
-      "smell": "parent-import",
-      "most": 2,
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-24T12:00:00.000Z",
-        "asked": "\"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\"",
-        "words": "only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a"
-      }
-    },
-    {
       "package": "packages/lint",
       "part": "tests",
       "smell": "let",
@@ -235,12 +199,6 @@
     {
       "package": "packages/store-evolu",
       "part": "src",
-      "smell": "as-const",
-      "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
       "smell": "let",
       "most": 1
     },
@@ -248,12 +206,6 @@
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "loose-shape",
-      "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
-      "smell": "satisfies",
       "most": 1
     },
     {
@@ -314,7 +266,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "as-const",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/store-sqlite",
@@ -332,12 +284,6 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "loose-shape",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
-      "smell": "satisfies",
       "most": 1
     },
     {
