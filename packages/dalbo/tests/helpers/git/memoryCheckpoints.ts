@@ -1,18 +1,18 @@
 import { createHash } from "node:crypto";
 import { fileTextSchema, type BranchName, commitSchema, measureValueSchema } from "dalbo-facts";
+import { RECORDS } from "#src/commits/checkpoint.contract.ts";
+import type { CommitMade, GitByHand } from "./gitByHand.ts";
 import {
   type ChangedFile,
-  type Checkpoints,
   type CheckpointPath,
+  type Checkpoints,
   type CheckpointSubject,
-  type GitWords,
+  inByteOrder,
   type MayStage,
-  RECORDS,
   type StagedTree,
   stagedTreeSchema,
-} from "#src/commits/checkpoint.contract.ts";
-import { inByteOrder } from "#src/commits/gitStatus.ts";
-import type { CommitMade, GitByHand } from "./gitByHand.ts";
+  type SystemWords,
+} from "dalbo-version-control";
 
 /** `Checkpoints` over an index in memory, no process run, and what drives it (slice-033b). */
 
@@ -25,7 +25,7 @@ interface Repo {
   branch: BranchName | null;
   merging: boolean;
   busy: boolean;
-  refusing: GitWords | null;
+  refusing: SystemWords | null;
   before: (() => Promise<void>) | null;
   readonly folder: Map<ChangedFile, string>;
   index: Map<ChangedFile, string>;

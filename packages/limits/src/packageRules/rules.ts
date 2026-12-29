@@ -70,6 +70,19 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
     uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
     node: true,
   },
+  // What's asked of version control, and no system: git's package answers it, and only what puts the two together names that (slice-066).
+  {
+    name: "dalbo-version-control",
+    folder: "packages/version-control",
+    uses: ["dalbo-brands", "dalbo-facts"],
+    node: false,
+  },
+  {
+    name: "dalbo-version-control-git",
+    folder: "packages/version-control-git",
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-version-control"],
+    node: true,
+  },
   {
     name: "dalbo",
     folder: "packages/dalbo",
@@ -81,6 +94,8 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
       "dalbo-store-interface",
       "dalbo-store-json",
       "dalbo-store-sqlite",
+      "dalbo-version-control",
+      "dalbo-version-control-git",
     ],
     node: true,
   },

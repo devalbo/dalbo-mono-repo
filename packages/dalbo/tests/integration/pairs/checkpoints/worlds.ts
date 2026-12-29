@@ -5,19 +5,19 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
 import { gitCheckpoints } from "#src/commits/checkpoint.ts";
+import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
+import { standInRepo } from "#tests/helpers/git/standIn/standInRepo.ts";
 import {
   type ChangedFile,
   changedFileSchema,
   checkpointPathSchema,
   type Checkpoints,
   checkpointSubjectSchema,
-  type GitWords,
-  gitWordsSchema,
   type MayStage,
   type StagedTree,
-} from "#src/commits/checkpoint.contract.ts";
-import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
-import { standInRepo } from "#tests/helpers/git/standIn/standInRepo.ts";
+  type SystemWords,
+  systemWordsSchema,
+} from "dalbo-version-control";
 
 /** Git's adapter over the stand-in, and the fake in memory, for G-SAME (`checkpoints.test.ts`): each made afresh, with what a case writes, stages and reads. */
 
@@ -75,8 +75,8 @@ const stagedTree = (world: World, asked: Paths): Promise<StagedTree> =>
 type Made = Checkpointed<"commit">;
 type CommitMade = Extract<Made, Readonly<Record<"is", "committed">>>["commit"];
 const commitOf = (made: Made): CommitMade | null => (made.is === "committed" ? made.commit : null);
-const refusalOf = (made: Made): GitWords | null =>
-  made.is === "refused" ? gitWordsSchema.parse(made.words.trim()) : null;
+const refusalOf = (made: Made): SystemWords | null =>
+  made.is === "refused" ? systemWordsSchema.parse(made.words.trim()) : null;
 
 /** `files` written and committed, so what comes after is a change to them. */
 const committed = async (world: World, ...files: readonly Raw[]): Promise<void> => {

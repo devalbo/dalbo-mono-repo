@@ -13,6 +13,7 @@ export {
   type BranchStart,
   type SliceStartAsked,
 } from "./branches.contract.ts";
+export { inByteOrder, inByteOrderBy } from "./byteOrder.ts";
 export {
   type ChangedFile,
   changedFileSchema,

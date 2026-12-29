@@ -9,11 +9,11 @@ import {
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import type { JsonPath } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { type ChangedFile, changedFileSchema } from "#src/commits/checkpoint.contract.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
+import { type ChangedFile, changedFileSchema } from "dalbo-version-control";
 
 /** A checkpoint that begins between a write's facts and its pages (slice-033c, Design 13a; cl-ops1/811#1). */
 

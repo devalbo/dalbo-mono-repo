@@ -1,16 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import {
-  batchFiles,
-  byteOrder,
-  CommitUnknown,
-  folderFilesAt,
-} from "#src/adapters/node/committedFiles.ts";
+import { batchFiles, byteOrder, folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { filesOver } from "#tests/helpers/fakeFiles.ts";
 import { codeOver } from "#tests/helpers/fakeCode.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import { out, scripted } from "#tests/helpers/git/scriptedGit.ts";
 import { commitSchema, type fileTextSchema } from "dalbo-facts";
+import { CommitUnknownError } from "dalbo-version-control";
 
 /**
  * `Code.filesAt` (slice-012f, answer 8): every file under a folder at a commit, by path in byte
@@ -60,7 +56,7 @@ describe("filesAt in git, where it can't be read", () => {
     const { code } = scripted({ [KNOWN]: out("", 1) });
 
     // Act, Assert
-    await expect(code.filesAt(HERE, AT, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
+    await expect(code.filesAt(HERE, AT, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 
   it("throws with git's words when listing or reading fails", async () => {
@@ -129,7 +125,7 @@ describe("filesAt from the scenarios' folder", () => {
     const other = commitSchema.parse("1111111111111111111111111111111111111111");
 
     // Act, Assert
-    await expect(filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
+    await expect(filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 });
 
@@ -150,6 +146,6 @@ describe("filesAt in the fake", () => {
     const other = commitSchema.parse("1111111111111111111111111111111111111111");
 
     // Act, Assert
-    await expect(code.filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
+    await expect(code.filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 });

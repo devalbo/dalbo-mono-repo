@@ -4,7 +4,7 @@ import type { TerminalWidth } from "#src/pages/views/view.contract.ts";
 import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
 import type { ContextChecks } from "#src/commands/check/checkPorts.ts";
-import type { ContextMerges } from "#src/commits/triedMerges.ts";
+import type { ContextMerges } from "#src/commits/conflicts.contract.ts";
 import type {
   ContextAsCommand,
   ContextLockTimes,
@@ -32,10 +32,16 @@ import type { NodeVersion } from "#src/commands/nodeVersion.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
 import type { ContextTrouble } from "#src/recording/trouble/watch/troublePorts.ts";
-import type { DoSteps, GivenVariables, StepsDone } from "#src/adapters/git/startSteps.contract.ts";
-import type { StartLooks } from "#src/adapters/git/startLooks.contract.ts";
-import type { BranchesAt } from "#src/facts/landing/landing.contract.ts";
-import type { AddedFile, BranchStart, SliceStartAsked } from "#src/adapters/git/slicePorts.ts";
+import type {
+  AddedFile,
+  BranchesAt,
+  BranchStart,
+  DoSteps,
+  GivenVariables,
+  SliceStartAsked,
+  StartLooks,
+  StepsDone,
+} from "dalbo-version-control";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with

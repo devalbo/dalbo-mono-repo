@@ -23,9 +23,9 @@ import {
   type FileText,
   fileTextSchema,
 } from "dalbo-facts";
-import { CommitUnknown } from "#src/adapters/node/committedFiles.ts";
 import { codeOver } from "#tests/helpers/fakeCode.ts";
 import { noProcesses } from "#tests/helpers/git/scriptedGit.ts";
+import { CommitUnknownError } from "dalbo-version-control";
 
 /**
  * slice-012f's S1 (its contract, answers 8 and 14): `Code.filesAt`, one set of cases held by each way it's served:
@@ -185,6 +185,6 @@ describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
     // Act, Assert
-    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
+    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 });

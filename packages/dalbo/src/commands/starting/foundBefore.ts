@@ -8,13 +8,13 @@ import {
   filePathSchema,
   type SliceId,
 } from "dalbo-facts";
-import type { BranchHas, Worktree } from "#src/adapters/git/startLooks.contract.ts";
-import type { StepsRunning } from "#src/adapters/git/runSteps.ts";
+import type { StepsRunning } from "#src/commands/starting/runSteps.ts";
 import type { AddedFile, Context } from "#src/adapters/ports.ts";
 import { optionNamed } from "#src/catalog/said.ts";
 import { shellQuoted } from "#src/cli/words.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { branchTaken, planTaken } from "#src/commands/sliceStartChecks.ts";
+import type { BranchHas, Worktree } from "dalbo-version-control";
 
 /**
  * What's there already of a start by `--in`, looked at before anything is made (slice-044, Design 6): each thing isn't

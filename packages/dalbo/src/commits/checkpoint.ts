@@ -6,12 +6,9 @@ import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { withOpened, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { type PagesStoreAt, pagesStoreAt } from "#src/pages/render.ts";
 import {
-  changedFileSchema,
   type CheckpointAsked,
   type CheckpointMade,
-  type Committing,
   type RecordsCheckpoint,
-  type Staging,
 } from "./checkpoint.contract.ts";
 import {
   alwaysStaged,
@@ -29,8 +26,7 @@ import {
   notChanged,
   stateRefused,
 } from "./checkpointRefusals.ts";
-
-export { gitCheckpoints } from "./gitCheckpoints.ts";
+import { changedFileSchema, type Committing, type Staging } from "dalbo-version-control";
 
 /**
  * `records checkpoint` (slice-033b, Design 2): the records committed by one command, while other dalbos write. The pages

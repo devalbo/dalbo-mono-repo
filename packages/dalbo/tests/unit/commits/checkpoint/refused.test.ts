@@ -4,9 +4,9 @@ import { branchNameSchema, fileTextSchema } from "dalbo-facts";
 import { jsonFilesAt } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import type { ErrorCode } from "#src/commands/result.ts";
-import { type changedFileSchema, gitWordsSchema } from "#src/commits/checkpoint.contract.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type At, LINE, name, PAGE, records, recordsOver, refused } from "./given.ts";
+import { type changedFileSchema, systemWordsSchema } from "dalbo-version-control";
 
 /** `records checkpoint` refused (slice-033b, Design 2): what stops it, and that nothing is committed. */
 
@@ -24,7 +24,7 @@ type Stopped = readonly [
   what: "another branch" | "no branch" | "a merge" | "a file staged",
   change: (at: At) => Promise<void>,
   code: ErrorCode,
-  words: z.input<typeof gitWordsSchema>,
+  words: z.input<typeof systemWordsSchema>,
 ];
 
 const STOPPED: readonly Stopped[] = [
@@ -89,7 +89,7 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
   it("in the hook's own words, a line each, nothing staged", async () => {
     // Arrange
     const at = await records();
-    await at.git.refusing(gitWordsSchema.parse("one\ntwo"));
+    await at.git.refusing(systemWordsSchema.parse("one\ntwo"));
 
     // Act, Assert
     expect(await refusing(at)).toBe(

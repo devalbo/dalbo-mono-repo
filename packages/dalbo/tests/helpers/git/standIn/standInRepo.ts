@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tempFolder } from "dalbo-vitest-preset";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { changedFileSchema, checkpointSubjectSchema } from "#src/commits/checkpoint.contract.ts";
 import type { CommitMade, GitByHand } from "#tests/helpers/git/gitByHand.ts";
 import {
   differing,
@@ -18,6 +17,7 @@ import {
   type Tree,
   writeState,
 } from "./state.ts";
+import { changedFileSchema, checkpointSubjectSchema } from "dalbo-version-control";
 
 /** A repo whose git is the stand-in's (slice-033b): what drives it by hand, and the folder to put first on the `PATH`. */
 export interface StandInRepo {

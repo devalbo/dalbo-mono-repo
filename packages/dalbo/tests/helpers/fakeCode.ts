@@ -18,11 +18,11 @@ import {
   commitSchema,
   planPathSchema,
 } from "dalbo-facts";
-import type { BranchAt } from "#src/facts/landing/landing.contract.ts";
 import type { z } from "zod";
 import { ROOT_COMMIT } from "dalbo-facts/shared-test";
-import { byteOrder, CommitUnknown } from "#src/adapters/node/committedFiles.ts";
+import { byteOrder } from "#src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
+import { type BranchAt, CommitUnknownError } from "dalbo-version-control";
 
 /** A branch as a test writes it. */
 type BranchTyped = z.input<typeof branchNameSchema>;
@@ -107,7 +107,7 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
     landed: landedOver(state.landed, state.landedAsked),
     filesAt: (_cwd, commit, folder) => {
       const files = state.committed?.[commit];
-      if (files === undefined) return Promise.reject(new CommitUnknown(commit));
+      if (files === undefined) return Promise.reject(new CommitUnknownError(commit));
       return Promise.resolve(
         Object.entries(files)
           .filter(([path]) => path.startsWith(`${folder}/`))

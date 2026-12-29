@@ -4,7 +4,6 @@ import { askOver } from "./ask.ts";
 import { lockWaitOf, syncWaitOf, testNowOf, troubleLimitOf } from "#src/adapters/node/testOnly.ts";
 import { checksOutside } from "#src/adapters/node/kept/checksOutside.ts";
 import { checksLook } from "#src/adapters/node/kept/checksLook.ts";
-import { checkoutCommit } from "#src/adapters/node/checkout.ts";
 import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
@@ -22,8 +21,9 @@ import {
   envValueSchema,
   type Processes,
 } from "./ports.ts";
-import { gitCheckpoints } from "#src/commits/checkpoint.ts";
-import { gitTriedMerges } from "#src/commits/triedMerges.ts";
+import { gitCheckpoints, gitTriedMerges, runnerOver } from "dalbo-version-control-git";
+import { commitByFiles } from "dalbo-version-control-git/node";
+import { startsPrograms } from "#src/adapters/git/startsPrograms.ts";
 import { thisCommand } from "#src/adapters/node/thisCommand.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
 
@@ -103,8 +103,8 @@ const ranBy = (
     runFor: setIn(vars, "DALBO_CHECK_FOR"),
   }),
   processes,
-  checkpoints: gitCheckpoints(processes),
-  merges: gitTriedMerges(processes),
+  checkpoints: gitCheckpoints(runnerOver(startsPrograms(processes))),
+  merges: gitTriedMerges(runnerOver(startsPrograms(processes))),
 });
 
 /** stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal. */
@@ -117,7 +117,7 @@ const sayOnStderr = (noColor: ReturnType<typeof setIn>): Context["sayError"] =>
 /** Which dalbo this is. Under TEST_DALBO_STORE_DIR the source says no commit, so a row is the same whatever checkout a test runs in. */
 const runningIn = ({ testStoreDir }: Context["env"]): Context["code"]["running"] =>
   runningOver(BUILT, nodeFiles.readText, (folder) =>
-    testStoreDir === null ? checkoutCommit(folder) : Promise.resolve(null),
+    testStoreDir === null ? commitByFiles(folder) : Promise.resolve(null),
   );
 
 /** Where the code is kept. Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8). */

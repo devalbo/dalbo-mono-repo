@@ -10,7 +10,6 @@ import {
 } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
-import { startInSchema } from "#src/adapters/git/startSteps.contract.ts";
 import { type Context, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { usageSchema } from "#src/cli/words.ts";
 import type { CommandResult } from "#src/commands/result.ts";
@@ -27,6 +26,7 @@ import { startGit } from "./startGit.ts";
 import { asked, id, IN_REPO, set, workspace, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { plainError } from "#tests/helpers/plainError.ts";
 import { PLAN, start, TEMPLATE } from "#tests/helpers/sliceStarting.ts";
+import { startInSchema } from "dalbo-version-control";
 
 /** A slice started both ways, by hand and by `--in`, each in a repo of its own that's the same (slice-044, Validation). */
 

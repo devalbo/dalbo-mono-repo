@@ -6,9 +6,9 @@ import { type Processes, toolArgSchema, toolSchema } from "#src/adapters/ports.t
 import {
   type DoSteps,
   type StartStep,
-  type StepsDone,
   stepSaidFreeTextSchema,
-} from "./startSteps.contract.ts";
+  type StepsDone,
+} from "dalbo-version-control";
 
 type Ran = Extract<StepsDone, { is: "ran" }>;
 

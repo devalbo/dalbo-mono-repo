@@ -8,15 +8,15 @@ import {
 import type { ShownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { printSteps } from "#src/adapters/git/printSteps.ts";
+import { printSteps } from "#src/commands/starting/printSteps.ts";
+import { stepsFor } from "#src/adapters/git/stepsFor.ts";
+import { path } from "#tests/helpers/fakeContext.ts";
 import {
   type StartStep,
   type StartSteps,
   startStepsSchema,
   type stepWordSchema,
-} from "#src/adapters/git/startSteps.contract.ts";
-import { stepsFor } from "#src/adapters/git/stepsFor.ts";
-import { path } from "#tests/helpers/fakeContext.ts";
+} from "dalbo-version-control";
 
 const AT = path("/w/dalbo");
 const SLICE = sliceIdSchema.parse("slice-044");

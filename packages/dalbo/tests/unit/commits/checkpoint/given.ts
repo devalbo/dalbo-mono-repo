@@ -3,16 +3,12 @@ import { filePathSchema } from "dalbo-facts";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import type { ErrorCode } from "#src/commands/result.ts";
-import {
-  type ChangedFile,
-  changedFileSchema,
-  type Checkpoints,
-} from "#src/commits/checkpoint.contract.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import type { CommitMade, GitByHand } from "#tests/helpers/git/gitByHand.ts";
 import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
+import { type ChangedFile, changedFileSchema, type Checkpoints } from "dalbo-version-control";
 
 /** What the tests of `records checkpoint` start from (slice-033b, Design 2): a store in memory and git in memory. */
 

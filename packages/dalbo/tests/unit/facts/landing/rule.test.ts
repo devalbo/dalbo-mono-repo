@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { SliceState } from "dalbo-facts";
 import { landingOf } from "#src/facts/landing/landing.ts";
-import type {
-  BranchAt,
-  Landing,
-  LandingStep,
-  OnSlice,
-  Whole,
-} from "#src/facts/landing/landing.contract.ts";
+import type { Landing, LandingStep, OnSlice, Whole } from "#src/facts/landing/landing.contract.ts";
 import { BRANCH, keptIn, MAIN, PARENT, PARENT_BRANCH, wayBy, workIn } from "./asked.ts";
+import type { BranchAt } from "dalbo-version-control";
 
 /** The landing rule, each row of slice-059's table (Design 3), with the way it goes to its answer. */
 

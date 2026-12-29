@@ -7,7 +7,7 @@ import {
   sliceIdSchema,
 } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { runSteps } from "#src/adapters/git/runSteps.ts";
+import { runSteps } from "#src/commands/starting/runSteps.ts";
 import { stepsFor } from "#src/adapters/git/stepsFor.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import { out, scripted } from "#tests/helpers/git/scriptedGit.ts";

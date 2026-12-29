@@ -1,7 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Paint } from "#src/adapters/ports.ts";
 import { shellQuoted } from "#src/cli/words.ts";
-import type { DoSteps } from "./startSteps.contract.ts";
+import type { DoSteps } from "dalbo-version-control";
 
 /** Takes a start's steps by printing them for the maintainer to run (slice-002, Design 3), and runs none. */
 export const printSteps =

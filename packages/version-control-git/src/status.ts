@@ -1,11 +1,14 @@
-import type { ToolOutput } from "#src/adapters/ports.ts";
+import type { Inferred } from "dalbo-brands";
 import { type BranchName, branchNameSchema } from "dalbo-facts";
 import {
   type ChangedFile,
   changedFileSchema,
   type CheckpointPath,
+  inByteOrder,
   type MayStage,
-} from "./checkpoint.contract.ts";
+} from "dalbo-version-control";
+import { z } from "zod";
+import type { Printed } from "./runner.ts";
 
 /**
  * What git says has changed (slice-033b): `status --porcelain=v2 --branch -z --no-renames`, read, and what's under the
@@ -23,51 +26,41 @@ export interface GitStatus {
 const HEAD = "# branch.head ";
 const DETACHED = "(detached)";
 
-/** The fields before the name, a space after each, by an entry's first letter: a change, an unmerged file, a new one. */
-const BEFORE_NAME: ReadonlyMap<string, number> = new Map([
-  ["1", 8],
-  ["u", 10],
-  ["?", 1],
-]);
-
-/** An entry's file, and whether it's staged: an unmerged one counts as it, and a new one never is. Null for a header. */
-const fileOf = (entry: string): { readonly name: ChangedFile; readonly staged: boolean } | null => {
-  const kind = entry.slice(0, 1);
-  const before = BEFORE_NAME.get(kind);
-  if (before === undefined) return null;
-  return {
-    name: changedFileSchema.parse(entry.split(" ").slice(before).join(" ")),
-    staged: kind === "u" || (kind === "1" && entry.charAt(2) !== "."),
-  };
+/** A change, an unmerged file, a new one, by an entry's first letter; and the fields before its name, a space after each. */
+const kindSchema = z.enum(["1", "u", "?"]);
+const FIELDS: Readonly<Record<Inferred<typeof kindSchema>, 1 | 8 | 10>> = {
+  "1": 8,
+  "?": 1,
+  u: 10,
 };
 
-const encoder = new TextEncoder();
+/** An entry's file, and whether it's staged. */
+interface OfEntry {
+  readonly name: ChangedFile;
+  readonly staged: boolean;
+}
+/** An unmerged file counts as staged, and a new one never is. None for a header. */
+const filesOf = (entry: ReturnType<typeof String.raw>): readonly OfEntry[] => {
+  const { data: kind } = kindSchema.safeParse(entry.slice(0, 1));
+  if (kind === undefined) return [];
+  const name = changedFileSchema.parse(entry.split(" ").slice(FIELDS[kind]).join(" "));
+  return [{ name, staged: kind === "u" || (kind === "1" && entry.charAt(2) !== ".") }];
+};
 
-/** A name's bytes in hex, so comparing two compares their bytes. */
-const bytesOf = (name: string): string =>
-  Array.from(encoder.encode(name), (byte) => byte.toString(16).padStart(2, "0")).join("");
-
-/** Names by the bytes of their UTF-8, as git orders them, each once. */
-export const inByteOrder = <T extends string>(names: Iterable<T>): readonly T[] =>
-  [...new Set(names)]
-    .map((name) => ({ name, bytes: bytesOf(name) }))
-    .toSorted((one, other) => (one.bytes < other.bytes ? -1 : 1))
-    .map(({ name }) => name);
-
-export const statusOf = (output: ToolOutput): GitStatus => {
+export const statusOf = (output: Printed): GitStatus => {
   const entries = output.split("\0");
   const head = entries.find((entry) => entry.startsWith(HEAD))?.slice(HEAD.length);
-  const files = entries.flatMap((entry) => fileOf(entry) ?? []);
-  const sorted = (of: typeof files) => inByteOrder(of.map(({ name }) => name));
+  const files = entries.flatMap((entry) => filesOf(entry));
+  const staged = files.filter((file) => file.staged);
   return {
     branch: head === undefined || head === DETACHED ? null : branchNameSchema.parse(head),
-    staged: sorted(files.filter(({ staged }) => staged)),
-    changed: sorted(files),
+    staged: inByteOrder(staged.map(({ name }) => name)),
+    changed: inByteOrder(files.map(({ name }) => name)),
   };
 };
 
 /** A name and each folder above it, from the top: `a/b/c`, `a/b`, `a`. */
-const withFolders = (name: string): readonly string[] =>
+const withFolders = (name: ChangedFile) =>
   name.split("/").map((_part, at, parts) => parts.slice(0, parts.length - at).join("/"));
 
 /** Those of `paths` with a change: a file, or a folder with one in it. Each once, in byte order. */
@@ -75,7 +68,9 @@ export const changedAmong = (
   changed: readonly ChangedFile[],
   paths: readonly CheckpointPath[],
 ): readonly CheckpointPath[] => {
-  const there = new Set(changed.flatMap((name) => withFolders(name)));
+  const there: ReadonlySet<ReturnType<typeof String.raw>> = new Set(
+    changed.flatMap((name) => withFolders(name)),
+  );
   return inByteOrder(paths.filter((path) => there.has(path)));
 };
 
@@ -85,6 +80,6 @@ export const pickedOf = (
   paths: readonly CheckpointPath[],
   may: MayStage,
 ): readonly ChangedFile[] => {
-  const asked = new Set<string>(paths);
+  const asked: ReadonlySet<ReturnType<typeof String.raw>> = new Set(paths);
   return changed.filter((name) => withFolders(name).some((part) => asked.has(part)) && may(name));
 };
