@@ -38,7 +38,6 @@ export const comesFromSchema = z.discriminatedUnion("is", [
   /** Nothing written says it: we've only seen it so. Looked for first, and said where. */
   z.strictObject({ is: z.literal("only-tried"), looked: shownWordsSchema }),
 ]);
-export type ComesFrom = Inferred<typeof comesFromSchema>;
 
 /** Who leans on it: every command that reads, every one that writes, or one by its name, as `facts-migrate`. */
 export const neededBySchema = defaultBranded(
