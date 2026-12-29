@@ -82,10 +82,11 @@ None: one scenario more.
 
 ## Verification record
 
-| Step                                  | Commit                                     | Verified by                                                                                                                                               | Came back |
-| ------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| the scenarios filled in, and one more | `798a9fc5cb2b520d1a42d0e3bd04e3a84a58114c` | the builder: a word changed in each of the 47 lines messages refuse with, 29 first and 18 second, in copies of it: each caught, by a scenario named below |           |
-| every scenario still there            | `aef96746d6f61fe55239e1dfb050437c0e7cfacf` | the builder: `pnpm tests:list` beside `main`'s: one more, and three rows by a new id                                                                      |           |
+| Step                                  | Commit                                     | Verified by                                                                                                                                                                                                                                      | Came back |
+| ------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| the scenarios filled in, and one more | `798a9fc5cb2b520d1a42d0e3bd04e3a84a58114c` | the builder: a word changed in each of the 47 lines messages refuse with, 29 first and 18 second, in copies of it: each caught, by a scenario named below                                                                                        |           |
+| every scenario still there            | `aef96746d6f61fe55239e1dfb050437c0e7cfacf` | the builder: `pnpm tests:list` beside `main`'s: one more, and three rows by a new id                                                                                                                                                             |           |
+| `sliks owed` and `receipts` too       | `ef0d59aa5cd4bbb2f984a8918221a049bb183dbd` | the builder, in copies made from `31a227cd` with this commit's `sliks-receipts.feature`: a word changed in each of seven sentences, all 8 scenarios fail; each refusal switched off, the 5 that hold it fail; then the whole `pnpm check` passes |           |
 
 **Which scenario caught each,** by the words changed:
 
