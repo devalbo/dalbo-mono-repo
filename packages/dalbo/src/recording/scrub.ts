@@ -62,7 +62,14 @@ const kindTyped = (word: CliWord): SecretKind | null => {
   if (!startsWithDash(word)) return null;
   const at = inlineAt(word);
   const name = at === -1 ? word : word.slice(0, at);
-  return kindOf(termWordSchema.parse(name.toLowerCase().replace(/^[-\u2013\u2014]+/u, "--")));
+  return kindOf(
+    termWordSchema.parse(
+      name
+        .trim()
+        .toLowerCase()
+        .replace(/^[-\u2013\u2014]+/u, "--"),
+    ),
+  );
 };
 
 /** Whether a word's secret is in its place's words already: the word itself, or a withheld option's value in it. */
@@ -77,20 +84,29 @@ const inlinePlaced = (word: CliWord): CliWord | null => {
   return cliWordSchema.parse(`${word.slice(0, at + 1)}${withheldAs(kind)}`);
 };
 
-/** The kind of the word after a lone withheld option Optique took as an argument, after `--` (cl-albo1 msg 344), or with a joined dash; its `=` or `:` may be there with nothing after it. */
-const kindAfter = (before: ReadWord | undefined): SecretKind | null =>
-  before?.part.is === "positional" && [-1, before.word.length - 1].includes(inlineAt(before.word))
+/** A sign typed as a word of its own, with a space on each side: it's never a value itself. */
+const isSign = (word: CliWord | undefined): boolean => word === "=" || word === ":";
+
+/**
+ * The kind of the word after a lone withheld option Optique took as an argument, after `--` (cl-albo1 msg 344), or with a
+ * joined dash; or after any withheld option and a sign of its own, which Optique takes for the value.
+ */
+const kindAfter = (read: ReadWords, at: At): SecretKind | null => {
+  const signed = isSign(read[at - 1]?.word);
+  const before = read[signed ? at - 2 : at - 1];
+  if (before === undefined || (!signed && before.part.is !== "positional")) return null;
+  return [-1, before.word.length - 1].includes(inlineAt(before.word))
     ? kindTyped(before.word)
     : null;
+};
 
 /** A word's value put by place, or null when its place isn't a secret's. */
-const byPlace = ({ word, part }: ReadWord, before: ReadWord | undefined): CliWord | null => {
-  if (isPlaced(word)) return null;
+const byPlace = ({ word, part }: ReadWord, after: SecretKind | null): CliWord | null => {
+  if (isPlaced(word) || isSign(word)) return null;
   const kind = part.is === "value" && part.of !== null ? kindOf(part.of) : null;
   if (kind !== null) return withheldAs(kind);
   const inline = inlinePlaced(word);
   if (inline !== null) return inline;
-  const after = kindAfter(before);
   return after === null ? null : withheldAs(after);
 };
 
@@ -106,7 +122,7 @@ export const byShapeAlone = (read: ReadWords): ReadWords =>
 const judgedRead = (read: ReadWords): readonly CliWord[] => {
   const out = new Map<At, CliWord>();
   for (const [at, each] of read.entries()) {
-    const placed = byPlace(each, read[at - 1]);
+    const placed = byPlace(each, kindAfter(read, at));
     if (placed !== null) out.set(at, placed);
   }
   for (const [at, { word }] of read.entries()) {
@@ -223,10 +239,11 @@ const programOf = (words: readonly CliWord[]): { readonly skip: At; readonly dal
 };
 
 /**
- * Whether Optique reads a line's options, a withheld option already put in its place left out: what's
+ * Whether Optique reads a line's options, as they are or a withheld option already put in its place left out: what's
  * withheld is optional, so a line read before it was scrubbed is read after (scrubbing twice is once).
  */
 const parsed = (parser: Parser, words: readonly CliWord[]): boolean =>
+  parseSync(parser, words).success ||
   parseSync(
     parser,
     words.filter(
