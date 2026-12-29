@@ -21,6 +21,7 @@ const at = (ms: Ms) => momentSchema.parse(ms);
 /** `step` done from one moment to another, in no other step. */
 const done = (step: Parameters<typeof shownWords>[0], from: Ms, to: Ms): StepDone => ({
   step: shownWords(step),
+  kind: "store",
   inside: null,
   from: at(from),
   to: at(to),
