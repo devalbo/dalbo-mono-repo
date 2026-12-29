@@ -5,8 +5,10 @@ import {
   HARMED,
   homeWithRecord,
   indexTorn,
+  junkWithWal,
   NOT_WRITTEN_OVER,
   sqlIn,
+  tablesIn,
   wellIn,
 } from "#tests/helpers/reset/broken.ts";
 import { bytesIn, inAside, leftIn, reset } from "#tests/helpers/reset/resetting.ts";
@@ -37,6 +39,24 @@ describe("a record that's broken", () => {
       expect(leftIn(places)).toStrictEqual(["2026-12-24T15-00-00Z"]);
     },
   );
+});
+
+describe("what SQLite had beside it", () => {
+  it("is in the copy, and nothing of it is in the new record", async () => {
+    // Arrange
+    const places = homeWithRecord();
+    junkWithWal(places);
+    const before = bytesIn(places.folder);
+
+    // Act
+    const ended = await reset(places);
+
+    // Assert
+    expect(ended).toMatchObject(RIGHT);
+    expect(inAside(places, ASIDE)).toStrictEqual(before);
+    expect(tablesIn(places)).not.toContainEqual({ name: "from_before" });
+    expect(wellIn(places)).toStrictEqual(WELL);
+  });
 });
 
 describe("what was wrong", () => {

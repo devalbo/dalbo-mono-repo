@@ -96,11 +96,32 @@ export const NOT_WRITTEN_OVER = {
       bytes.writeUInt16BE(2 * PAGE, 16);
     });
   },
+  "made with other pages": ({ record }: Places): void => {
+    rmSync(record);
+    const made = openedToChange(record);
+    made.exec(
+      shownWords(
+        "pragma page_size = 8192; pragma journal_mode = wal; create table other (words text)",
+      ),
+    );
+    made.close();
+  },
   "of a format SQLite hasn't": (places: Places): void => {
     bytesOf(places, (bytes) => {
       bytes.fill(9, 18, 20);
     });
   },
+};
+
+/** Not SQLite's, with what SQLite had written beside it still there: a well record's `-wal`, which would go into the new one. */
+export const junkWithWal = (places: Places): void => {
+  const { record } = places;
+  const open = openedToChange(record);
+  open.exec(shownWords("create table from_before (words text)"));
+  const wal = readFileSync(`${record}-wal`);
+  open.close();
+  writeFileSync(record, "A".repeat(9000));
+  writeFileSync(`${record}-wal`, wal);
 };
 
 /** `integrity_check`'s own word, and how many changes the record has. */
@@ -110,4 +131,10 @@ export const wellIn = ({ record }: Places): Readonly<RawRow> => {
   const [changes] = connection.all(shownWords("select count(*) as changes from changes"));
   connection.close();
   return { ...checked, ...changes };
+};
+export const tablesIn = ({ record }: Places): readonly Readonly<RawRow>[] => {
+  const connection = openedToChange(record);
+  const rows = connection.all(shownWords("select name from sqlite_schema"));
+  connection.close();
+  return rows.map((row) => ({ ...row }));
 };

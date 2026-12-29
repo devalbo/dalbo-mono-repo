@@ -19,6 +19,9 @@ const LONG = 5000;
 const throws = () => {
   throw new Error("the folder can't be read");
 };
+const throwsTorn = () => {
+  throw Object.assign(new Error("torn, by the look"), { errcode: 11 });
+};
 const slow = () => {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200);
   return null;
@@ -63,6 +66,18 @@ describe("a look", () => {
     // Assert
     await expect(over).rejects.toThrow("the folder can't be read");
     expect(bytesIn(places.folder)).toStrictEqual(before);
+  });
+
+  it("that throws what SQLite says of a torn file is still a throw, and never a reason to cut the record", async () => {
+    // Arrange
+    const places = homeWithOne();
+    const busyAfter = LONG;
+
+    // Act
+    const over = putOver(newBeside(places), places.record, { look: throwsTorn, busyAfter });
+
+    // Assert
+    await expect(over).rejects.toThrow("torn, by the look");
   });
 
   it("may take as long as it needs: the wait is for the lock alone", async () => {

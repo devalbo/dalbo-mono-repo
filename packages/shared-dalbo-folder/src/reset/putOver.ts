@@ -38,6 +38,8 @@ const lookedOnce = <Found>(look: Over<Found>["look"], hasLock: () => void) => {
       stop.signal.throwIfAborted();
       if (looked.has("found")) return;
       hasLock();
+      // Before it's asked: whatever it throws is its own, and says nothing of the file.
+      looked.set("found", null);
       const found = look();
       looked.set("found", found);
       if (found !== null) stop.abort();

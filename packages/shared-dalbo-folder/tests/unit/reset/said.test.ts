@@ -22,8 +22,8 @@ const FIRST = {
   who: "cl-ops1",
   what: "cl-ops1's check: dalbo, scenarios",
 };
-const running = (...given: Extract<Given, { readonly is: "refused" }>["running"]) =>
-  resetLines(resetEndedSchema.parse({ is: "refused", running: [...given] })).slice(1);
+const running = (given: Readonly<Extract<Given, { readonly is: "refused" }>["running"][number]>) =>
+  resetLines(resetEndedSchema.parse({ is: "refused", running: [given] })).slice(1);
 
 describe("put right", () => {
   it("says what was wrong, where the old one is, and what's learnt again", () => {

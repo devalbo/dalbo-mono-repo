@@ -1,3 +1,4 @@
+import { mkdirSync, rmdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { recordInSqlite } from "#src/node/record.ts";
 import { change, NOW, RUN } from "#tests/helpers/recordOnDisk.ts";
@@ -82,6 +83,28 @@ describe("one that starts while a reset goes on", () => {
     expect(ended).toStrictEqual({ is: "record-busy", aside: "put-aside/2026-12-24T15-00-00Z" });
     expect(leftIn(places)).toStrictEqual(["2026-12-24T15-00-00Z"]);
     expect(Object.values(before)).toStrictEqual(["A".repeat(9000)]);
+  });
+});
+
+describe("a copy cut short", () => {
+  it("never has a copy's name, and the record is as it was", async () => {
+    // Arrange
+    const places = homeWithRecord();
+    const before = bytesIn(places.folder);
+    const beside = `${places.record}-wal`;
+    // Asked for the copy's name: what it copies second can't be read by then.
+    const now = atAsking(2, () => {
+      mkdirSync(beside);
+    });
+
+    // Act
+    const ended = reset(places, { now });
+
+    // Assert
+    await expect(ended).rejects.toThrow("-wal");
+    rmdirSync(beside);
+    expect(leftIn(places)).toStrictEqual(["2026-12-24T15-00-00Z-partial"]);
+    expect(bytesIn(places.folder)).toStrictEqual(before);
   });
 });
 
