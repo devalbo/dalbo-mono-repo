@@ -6,6 +6,7 @@ import {
   FACTS,
   factTypeNameSchema,
   storeFolderSchema,
+  TEN_SECONDS,
 } from "dalbo-facts";
 import { NO_RELAY, steppedClock } from "dalbo-facts/shared-test";
 import { DALBO_EVOLU, type EvoluKeeping, evoluKeeping } from "dalbo-store-evolu";
@@ -17,7 +18,12 @@ import { spoiltIn } from "#tests/unit/faults/spoiltIn.ts";
 
 /** Evolu's store looked after where a database can't be read, and where a row was never in it (slice-062b). */
 
-const keptIn = evoluKeeping(DALBO_EVOLU, { relay: NO_RELAY, clock: steppedClock(), running });
+const keptIn = evoluKeeping(DALBO_EVOLU, {
+  relay: NO_RELAY,
+  clock: steppedClock(),
+  running,
+  lockWait: TEN_SECONDS,
+});
 const SLICE_ADDED = factTypeNameSchema.parse("sliceAdded");
 const NEVER_HERE = factIdSchema.parse(`${"D".repeat(21)}A`);
 

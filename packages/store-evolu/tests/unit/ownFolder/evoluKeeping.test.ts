@@ -8,6 +8,7 @@ import {
   factTypeNameSchema,
   type StoreFolder,
   storeFolderSchema,
+  TEN_SECONDS,
 } from "dalbo-facts";
 import { NO_RELAY, sliceAddedFact, stateSetFact, steppedClock } from "dalbo-facts/shared-test";
 import { DALBO_EVOLU, evoluKeeping } from "dalbo-store-evolu";
@@ -19,7 +20,12 @@ import { NEW, VK7 } from "#tests/helpers/oneSlice.ts";
 
 /** Evolu's store in a folder, asked what's asked of any store that's looked after (slice-062b). */
 
-const keptIn = evoluKeeping(DALBO_EVOLU, { relay: NO_RELAY, clock: steppedClock(), running });
+const keptIn = evoluKeeping(DALBO_EVOLU, {
+  relay: NO_RELAY,
+  clock: steppedClock(),
+  running,
+  lockWait: TEN_SECONDS,
+});
 const emptyFolder = () => storeFolderSchema.parse(tempFolder("dalbo-kept-"));
 const SLICE_ADDED = factTypeNameSchema.parse("sliceAdded");
 const KINDS: KindsAsWritten = new Map<FactTypeName, FactSchema>([

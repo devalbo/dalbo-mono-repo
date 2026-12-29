@@ -3,6 +3,7 @@ import type {
   Running,
   DalboFacts,
   FactSchemas,
+  LockWait,
   Agent,
   durationMsSchema,
   RelayAddress,
@@ -32,14 +33,16 @@ export interface EvoluStoreGiven extends EvoluStoreOptions {
   readonly running: Running;
 }
 
-/** What an Evolu store is looked after with: the relay it syncs through, which processes run, and what times it. */
-export type EvoluLookedAfter = Omit<EvoluStoreGiven, "folder" | "author">;
+/** What an Evolu store is looked after with: the relay it syncs through, which processes run, what times it, and its wait. */
+export interface EvoluLookedAfter extends Omit<EvoluStoreGiven, "folder" | "author"> {
+  /** How long a copy waits for each database to hold still, all of them together. */
+  readonly lockWait: LockWait;
+}
+/** The same, where no relay is reached. */
+export type EvoluCopiedBy = Pick<EvoluLookedAfter, "running" | "clock" | "lockWait">;
 
-/** What's asked of any store, but its copy, which slice-062b's Design 8 adds: opened for an author, and never for nobody. */
-export type EvoluKeeping<S extends FactSchemas<S>> = Omit<
-  StoreKeeping<S, EvoluDatabase<S>, Agent>,
-  "copiedTo"
->;
+/** What's asked of any store: opened for an author, and never for nobody. */
+export type EvoluKeeping<S extends FactSchemas<S>> = StoreKeeping<S, EvoluDatabase<S>, Agent>;
 
 /** The same, but opening it: what needs no relay. */
 export type EvoluUnsynced<S extends FactSchemas<S>> = Omit<EvoluKeeping<S>, "opened">;

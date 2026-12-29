@@ -44,3 +44,4 @@ export {
 } from "./storeList.contract.ts";
 export { type StoreFailed, StoreUnreadableError, type Unreadable } from "./storeUnreadable.ts";
 export { SyncSlowError } from "./syncSlow.ts";
+export { StoreNeverStillError } from "./neverStill.ts";

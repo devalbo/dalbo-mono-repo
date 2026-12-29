@@ -48,6 +48,13 @@ export const evoluFileSchema = defaultBranded(
 ).schema();
 export type EvoluFile = Inferred<typeof evoluFileSchema>;
 
+const FILE_NAME = /^dalbo-db-(?<author>.+)-[\w-]{22}\.db$/u;
+const namedSchema = z.object({ author: agentSchema });
+
+/** Whose database a file is, by its name; null for a file that's none. */
+export const authorNamedIn = (name: Parameters<typeof basename>[0]): Agent | null =>
+  namedSchema.safeParse(FILE_NAME.exec(name)?.groups).data?.author ?? null;
+
 /** The file of a database, by Evolu's name for it. */
 export const evoluFileNamed = (folder: EvoluFolder, database: Name): EvoluFile =>
   evoluFileSchema.parse(join(folder, `${database}.db`));

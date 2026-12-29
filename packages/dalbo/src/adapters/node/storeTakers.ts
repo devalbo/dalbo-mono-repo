@@ -20,7 +20,7 @@ export const takersOver = (
       namedOnce(timing, () => makeStore(folder, store, author, given)),
     fillSqlite: (folder, runner) =>
       namedOnce(timing, () => fillingSqlite(folder, runner, sqliteIn)),
-    backUp: (folder, of, now) => namedOnce(timing, () => backUp(folder, of, now, sqliteIn)),
+    backUp: (folder, of, now) => namedOnce(timing, () => backUp(folder, of, now, given)),
     stoppedBackup: (folder, stopped) =>
       namedOnce(timing, () => stoppedBackupIn(folder, stopped, sqliteIn)),
     bringUp: (folder, store, how) => namedOnce(timing, () => bringUpIn(folder, store, how, given)),

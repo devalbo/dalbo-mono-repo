@@ -9,6 +9,6 @@ import { openedWithOthers } from "./openedWithOthers.ts";
 export const evoluKeeping =
   <S extends FactSchemas<S>>(schema: EvoluSchema<S>, given: EvoluLookedAfter) =>
   (at: StoreFolder): EvoluKeeping<S> => ({
-    ...evoluUnsynced(schema, given.running)(at),
+    ...evoluUnsynced(schema, given)(at),
     opened: (author) => openedWithOthers(schema, { ...given, folder: evoluFolderIn(at), author }),
   });

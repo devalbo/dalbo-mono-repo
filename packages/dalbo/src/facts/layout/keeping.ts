@@ -10,11 +10,8 @@ export interface ListKeeping
 /** The same, in whichever folder: one being filled, or a backup. */
 export type ListKeepingIn = (folder: StoreFolder) => ListKeeping;
 
-/** One whose rows are each in their author's own part of it, all that's asked of it but to open it and to copy it: Evolu's. */
-export type AuthorsKeeping = Omit<
-  StoreKeeping<DalboFacts, FactStore<DalboFacts>, Agent>,
-  "opened" | "copiedTo"
->;
+/** One whose rows are each in their author's own part of it, all that's asked of it but to open it: Evolu's. */
+export type AuthorsKeeping = Omit<StoreKeeping<DalboFacts, FactStore<DalboFacts>, Agent>, "opened">;
 
 /** What an older dalbo's rows are read from, and written again in: any store. */
 export type RewritesRows = Pick<AuthorsKeeping, "rowsAsWritten" | "broughtUp" | "rewritten">;
@@ -28,3 +25,6 @@ export interface EvoluKeepings {
   readonly olderEvoluIn: (folder: StoreFolder) => RewritesRows;
   readonly versionOneIn: (folder: StoreFolder) => ReadsRows;
 }
+
+/** A folder of a store's copied whole into another's, where it's there: the relay's. */
+export type CopiesInto = (folder: StoreFolder, to: StoreFolder) => Promise<void>;

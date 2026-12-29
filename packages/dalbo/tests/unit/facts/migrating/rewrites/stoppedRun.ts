@@ -47,7 +47,7 @@ export const olderHolding = (rows: readonly OldRow[]): StoreFolder => {
 
 /** Its store backed up at `now`. */
 export const backUpAt = (folder: StoreFolder, now: typeof LATER): Promise<BackupPath> =>
-  backUp(folder, OF, now, keptIn);
+  backUp(folder, OF, now, MAKING);
 
 /** An older dalbo's store with `rows` in it, backed up at `FIRST`, as a run does before its migrations. */
 export const backedUp = async (rows: readonly OldRow[]): Promise<BackedUp> => {

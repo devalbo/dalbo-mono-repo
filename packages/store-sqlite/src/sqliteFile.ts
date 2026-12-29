@@ -2,7 +2,7 @@ import { isBusy, sqliteReason } from "./reason.ts";
 import { accessSync, constants, lstatSync, realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DatabaseSync } from "node:sqlite";
+import { backup, DatabaseSync } from "node:sqlite";
 import {
   type DurationMs,
   type FilePath,
@@ -178,4 +178,17 @@ export const holdingSqlite: HoldingSqliteTimed = (file, waitMs, body, timing) =>
   } finally {
     letGo?.();
   }
+};
+
+/** All of a file's pages in one step: in more, another's write between two begins the copy again, and one that's written often enough never ends (sqlite.org/backup.html). */
+const IN_ONE_STEP = 2 ** 31 - 1;
+
+/** A database that isn't dalbo's own store, copied by SQLite's `backup()` as of one moment, whoever is writing it. */
+export const backedUpInOneStep = async (
+  from: FilePath,
+  to: FilePath,
+  waitMs: LockWaitMs,
+): Promise<void> => {
+  using source = new DatabaseSync(from, { readOnly: true, timeout: waitMs });
+  await backup(source, to, { rate: IN_ONE_STEP });
 };

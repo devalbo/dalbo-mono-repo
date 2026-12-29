@@ -1,7 +1,8 @@
-import { type DalboFacts, FACTS, type Running } from "dalbo-facts";
+import { type DalboFacts, FACTS } from "dalbo-facts";
 import {
   DALBO_EVOLU,
   EVOLU_TABLES,
+  type EvoluCopiedBy,
   type EvoluSchema,
   evoluTableOf,
   evoluUnsynced,
@@ -33,8 +34,8 @@ export const V1_EVOLU: EvoluSchema<typeof VERSION_ONE.facts> = {
   },
 };
 
-export const evoluKeepingsBy = (running: Running): EvoluKeepings => ({
-  evoluIn: evoluUnsynced(DALBO_EVOLU, running),
-  olderEvoluIn: evoluUnsynced(OLDER_EVOLU, running),
-  versionOneIn: evoluUnsynced(V1_EVOLU, running),
+export const evoluKeepingsBy = (given: EvoluCopiedBy): EvoluKeepings => ({
+  evoluIn: evoluUnsynced(DALBO_EVOLU, given),
+  olderEvoluIn: evoluUnsynced(OLDER_EVOLU, given),
+  versionOneIn: evoluUnsynced(V1_EVOLU, given),
 });

@@ -13,7 +13,7 @@ import {
   JSONL_FS,
 } from "dalbo-facts";
 import type { Migration } from "dalbo-store-interface";
-import type { EvoluKeepings, ListKeepingIn } from "./keeping.ts";
+import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "./keeping.ts";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
@@ -22,10 +22,11 @@ import { timeOf } from "./backup.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import { besideSqlite } from "./look.ts";
 
-/** What making, or bringing up, a store is given: SQLite's and Evolu's, in whichever folder, and where a rewrite of old rows is kept. */
+/** What making, or bringing up, a store is given: SQLite's and Evolu's, in whichever folder, where a rewrite of old rows is kept, and how the relay's folder is copied. */
 export interface Making extends EvoluKeepings {
   readonly sqliteIn: ListKeepingIn;
   readonly rewriteFiles: RewriteFiles;
+  readonly relayCopied: CopiesInto;
 }
 
 /**

@@ -22,7 +22,6 @@
     "packages/dalbo/src/commits/checkpoint.contract.ts": ["dalbo-store-json"],
     "packages/dalbo/src/commits/checkpoint.ts": ["dalbo-store-json"],
     "packages/dalbo/src/commits/checkpointPaths.ts": ["dalbo-store-json"],
-    "packages/dalbo/src/facts/layout/backup.ts": ["dalbo-store-evolu"],
     "packages/dalbo/src/facts/layout/config.ts": ["dalbo-store-json"],
     "packages/dalbo/src/facts/layout/configRead.ts": ["dalbo-store-json"],
     "packages/dalbo/src/facts/layout/make.ts": ["dalbo-store-json"],

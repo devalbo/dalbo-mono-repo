@@ -34,7 +34,7 @@ import { migrationNameSchema } from "dalbo-store-interface";
 import { v1SliceFact } from "#tests/helpers/older/v1Facts.ts";
 import { evoluAuthorMade } from "#tests/helpers/storeFiles.ts";
 import { sqliteIn, VERSION_1, VERSION_4, listOnceIn } from "dalbo-store-sqlite/shared-test";
-import { nodeProcesses } from "#src/adapters/node.ts";
+import { factsGiven } from "#shared-test/opening.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -48,7 +48,7 @@ const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
 const evoluIn = (folder: StoreFolder) => evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
 
 /** Evolu's store with a kind more than version 1 had. */
-const withInvented = evoluUnsynced(INVENTED_EVOLU, nodeProcesses.running);
+const withInvented = evoluUnsynced(INVENTED_EVOLU, factsGiven());
 
 /** The file of the author's database in `folder`. */
 const fileIn = async (folder: EvoluFolder) => {

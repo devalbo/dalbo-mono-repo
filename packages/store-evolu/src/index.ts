@@ -10,6 +10,7 @@ export { EVOLU_TABLES, evoluTableOf, type EvoluTables } from "./evoluTables.ts";
 export { rewriterOver, writerOver } from "./evoluWriter.ts";
 export { folderLocked } from "./folderLocked.ts";
 export {
+  type EvoluCopiedBy,
   type EvoluKeeping,
   type EvoluLookedAfter,
   type EvoluUnsynced,
@@ -26,5 +27,5 @@ export {
 } from "#src/node/files.ts";
 export { evoluKeeping } from "#src/node/keeping/evoluKeeping.ts";
 export { evoluUnsynced } from "#src/node/keeping/evoluUnsynced.ts";
-export { madeWhole, MAKING } from "#src/node/madeWhole.ts";
+export { madeWhole } from "#src/node/madeWhole.ts";
 export { otherAuthorsIn } from "./otherAuthors.ts";

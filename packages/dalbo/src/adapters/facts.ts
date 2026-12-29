@@ -37,6 +37,7 @@ import { configOver } from "#src/workspace/workspaceConfig.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
 import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
+import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
 import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
@@ -115,10 +116,10 @@ const holdingOver =
  * was given, and no other store or command opens an author's database to make it so.
  */
 const openEvoluOver =
-  ({ syncWaitMs, running, clock }: FactsTimed): Facts["openEvolu"] =>
+  ({ syncWaitMs, running, clock, lockWait }: FactsTimed): Facts["openEvolu"] =>
   (judged, { author, relay }) => {
     const waits = syncWaitMs === null ? {} : { syncWaitMs };
-    const evoluIn = evoluKeeping(DALBO_EVOLU, { relay, running, clock, ...waits });
+    const evoluIn = evoluKeeping(DALBO_EVOLU, { relay, running, clock, lockWait, ...waits });
     return evoluIn(judged.folder).opened(author);
   };
 
@@ -159,8 +160,9 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const timing = timingOf(given);
   const sqliteIn = sqliteKeeping(DALBO_SQLITE, { lockWait, timing });
   const known = knownMigrations(DALBO_SQLITE.migrations);
-  const evolus = evoluKeepingsBy(given.running);
-  const making = { ...evolus, sqliteIn, rewriteFiles: rewriteFilesFor(known) };
+  const evolus = evoluKeepingsBy(given);
+  const rewriteFiles = rewriteFilesFor(known);
+  const making = { ...evolus, sqliteIn, rewriteFiles, relayCopied: relayCopiedWithin(lockWait) };
   return {
     ...takersOver(making, timing),
     known,
