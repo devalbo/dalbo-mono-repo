@@ -43,7 +43,7 @@ const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const SYNC_WAIT = durationMsSchema.parse(200);
 
 /** dalbo's own stores, waiting `lockWait` for a lock, and hardly at all for a relay that isn't there. */
-const factsWaiting = (lockWait: LockWait): Facts =>
+export const factsWaiting = (lockWait: LockWait): Facts =>
   parityOver(factsOver(factsGiven({ lockWait, syncWaitMs: SYNC_WAIT })));
 
 /** The store folder inside a test's own, and the root its JSON store is at. */
@@ -91,7 +91,8 @@ export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Pr
       ? facts.makeJson(judgedStoreOf(folder, { is: "current" }, config))
       : facts.make(folder, each, author));
   }
-  await facts.writeConfig(folder, config);
+  // The stores were each made with no lock held, as each says it can be; their config is one dalbo's at a time.
+  await facts.holdingLock(folder, () => facts.writeConfig(folder, config));
 };
 
 /** `store` in `top` opened as a command opens it: `Facts.look`, judged, then `Facts.open`. */

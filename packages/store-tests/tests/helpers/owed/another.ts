@@ -13,6 +13,8 @@ import { type Many, manyOf, type Said, saidFrom, type Told, toldInWords } from "
 export interface Begun {
   /** So many of its writes are done, or it has ended. */
   readonly wrote: (many: Many) => Promise<void>;
+  /** It has the store, as a write has it. */
+  readonly holding: () => Promise<void>;
   readonly soFar: () => Many;
   readonly isOver: () => boolean;
   /** Ended as it was told to, or thrown where it was refused. */
@@ -22,6 +24,8 @@ export interface Another extends AsyncDisposable {
   /** Told, and begun, by its own word. */
   readonly begins: (told: Told) => Promise<Begun>;
   readonly does: (told: Told) => Promise<void>;
+  /** Ended at once by the system, whatever it was doing: only one that's a process can be. */
+  readonly killed: () => Promise<void>;
 }
 
 /** What it has said so far, in order, and a wait for more of it. */
@@ -79,6 +83,10 @@ const heardAs = (
     return {
       soFar: wrote,
       isOver,
+      holding: async () => {
+        await until(() => isOver() || since().some(({ is }) => is === "holding"));
+        if (isOver()) throw new Error("the other dalbo never had the store");
+      },
       wrote: (many) => until(() => wrote() >= many || isOver()),
       ended: async () => {
         await until(isOver);
@@ -99,27 +107,36 @@ const heardAs = (
 /** In this process, over a store opened for it. */
 export const anotherHere = (store: Opened): Another => {
   const heard = listening();
-  const does = doingOver(store, (said) => {
-    heard.hears(said);
-    return Promise.resolve();
-  });
+  const does = doingOver(
+    () => Promise.resolve(store),
+    (said) => {
+      heard.hears(said);
+      return Promise.resolve();
+    },
+  );
   return {
     ...heardAs(heard, (told) => {
       void does(told);
     }),
+    killed: () => Promise.reject(new Error("one in this process can't be killed by itself")),
     [Symbol.asyncDispose]: () => store[Symbol.asyncDispose](),
   };
 };
 
-const MAIN = filePathSchema.parse(join(import.meta.dirname, "anotherMain.ts"));
+/** One that has opened the store as it says it's ready, and one that makes it and opens it once it's told to do something. */
+const MAINS = {
+  opened: filePathSchema.parse(join(import.meta.dirname, "anotherMain.ts")),
+  making: filePathSchema.parse(join(import.meta.dirname, "makerMain.ts")),
+};
 
-/** A process of its own, on the store in `top`, open and ready. */
+/** A process of its own, on the store in `top`, ready. */
 export const anotherRunning = async (
+  has: keyof typeof MAINS,
   top: FilePath,
   kind: RealStore,
   author: Agent,
 ): Promise<Another> => {
-  const child = forked(MAIN, top, kind)(author, TEN_SECONDS);
+  const child = forked(MAINS[has], top, kind)(author, TEN_SECONDS);
   const heard = listening();
   const words: Buffer[] = [];
   child.stderr?.on("data", (chunk: Buffer) => {
@@ -138,6 +155,10 @@ export const anotherRunning = async (
     ...heardAs(heard, (told) => {
       child.send(toldInWords(told));
     }),
+    killed: async () => {
+      child.kill("SIGKILL");
+      await gone;
+    },
     [Symbol.asyncDispose]: async () => {
       if (child.connected) child.disconnect();
       await gone;

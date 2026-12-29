@@ -1,0 +1,86 @@
+import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import {
+  type FilePath,
+  filePathSchema,
+  type HeldStore,
+  JSON_STORE_FILES,
+  JSONL_FS,
+  STORE_FILES,
+} from "dalbo-facts";
+import { jsonRootIn, storeFolderIn } from "#tests/helpers/realStores.ts";
+
+/** A store's files on the disk: seen, compared, spoilt and shut to writing (slice-062d). */
+
+/** What each file holds, by its path. */
+export type Files = ReadonlyMap<FilePath, ShownWords>;
+
+/** Every file and folder in one, its own among them; none where it isn't there. */
+const within = (folder: FilePath): readonly FilePath[] =>
+  existsSync(folder)
+    ? readdirSync(folder, { recursive: true, encoding: "utf8" }).map((name) =>
+        filePathSchema.parse(join(folder, name)),
+      )
+    : [];
+const filesWithin = (folder: FilePath): readonly FilePath[] =>
+  existsSync(folder)
+    ? readdirSync(folder, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => filePathSchema.parse(join(entry.parentPath, entry.name)))
+    : [];
+
+/** The folder a store's files are in, which for SQLite others' are too. */
+const folderOf = (top: FilePath, store: HeldStore): FilePath => {
+  if (store === JSONL_FS) return filePathSchema.parse(jsonRootIn(top));
+  const folder = storeFolderIn(top);
+  return filePathSchema.parse(store === "evolu" ? join(folder, STORE_FILES.evolu) : folder);
+};
+const isOf = (store: HeldStore, path: FilePath): boolean =>
+  store !== "sqlite" || basename(path).startsWith(STORE_FILES.sqlite);
+
+/** Whether the first of it is on the disk. */
+export const isSeen = (top: FilePath, store: HeldStore): boolean =>
+  within(folderOf(top, store)).some((path) => isOf(store, path));
+
+export const filesOf = (top: FilePath, store: HeldStore): Files =>
+  new Map(
+    filesWithin(folderOf(top, store))
+      .filter((path) => isOf(store, path))
+      .map((path) => [path, shownWords(readFileSync(path).toString("base64"))]),
+  );
+/** Everything in the folder a store would be in, whatever it's of. */
+export const allIn = (top: FilePath, store: HeldStore): readonly FilePath[] =>
+  within(folderOf(top, store));
+
+/** What a store keeps its rows in: a database's own file, or the logs. */
+const keepsRows = (path: FilePath): boolean =>
+  path.endsWith(STORE_FILES.sqlite) ||
+  path.endsWith(".db") ||
+  (path.endsWith(".jsonl") && path.includes(`/${JSON_STORE_FILES.store}/`));
+
+const NO_STORES = "These are the words of a letter, and no store ever wrote them.\n";
+/** Each file it keeps its rows in written over, with words that no store wrote. */
+export const spoilt = (top: FilePath, store: HeldStore): void => {
+  const kept = [...filesOf(top, store).keys()].filter((path) => keepsRows(path));
+  if (kept.length === 0) throw new Error(`the ${store} store has no file with its rows`);
+  for (const path of kept) writeFileSync(path, NO_STORES.repeat(200));
+};
+
+const READ_ONLY = { file: 0o444, folder: 0o555 };
+const AS_MADE = { file: 0o644, folder: 0o755 };
+/** Its files to be read and not written, nor any added beside them; gives what puts that right. */
+export const shutToWriting = (top: FilePath, store: HeldStore): (() => void) => {
+  const files = [...filesOf(top, store).keys()];
+  const own = folderOf(top, store);
+  const folders = [own, ...within(own).filter((path) => !filesWithin(own).includes(path))];
+  const set = ({ file, folder }: typeof READ_ONLY) => {
+    for (const path of files) chmodSync(path, file);
+    // SQLite's is the store folder, whose locks every dalbo takes.
+    if (store !== "sqlite") for (const path of folders) chmodSync(path, folder);
+  };
+  set(READ_ONLY);
+  return () => {
+    set(AS_MADE);
+  };
+};

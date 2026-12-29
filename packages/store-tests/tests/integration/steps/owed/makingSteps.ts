@@ -1,0 +1,104 @@
+import { setImmediate } from "node:timers/promises";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { Given, Then, When } from "quickpickle";
+import { expect } from "vitest";
+import { allIn, filesOf, isSeen } from "#tests/helpers/owed/files.ts";
+import { keptIn } from "#tests/helpers/owed/keepings.ts";
+import type { Told } from "#tests/helpers/owed/scene.ts";
+import { MORE_TRIES } from "#tests/helpers/owed/tries.ts";
+import { heldCalled, realCalled, type StepWord } from "#tests/helpers/owed/words.ts";
+import { namesIn } from "#tests/helpers/readThenWrite/numbered.ts";
+
+/** A store made: by two at once, by one after another was killed, and by nobody (slice-062d). */
+
+const GOING = shownWords("still going");
+const ENDED = shownWords("ended before the other began");
+
+Given(/^a folder with no (?<store>\w+) store in it$/u, ({ scene }: Told, store: StepWord) => {
+  scene.disk.set(scene.unmade(realCalled(store)));
+});
+When(
+  "two other dalbos make the store there at the same moment, and each writes a slice of its own",
+  async ({ scene }: Told) => {
+    const first = scene.disk.get();
+    const { kind } = first;
+    const more = Array.from({ length: MORE_TRIES }, () => scene.unmade(kind));
+    const met: ShownWords[] = [];
+    for (const disk of [first, ...more]) {
+      const makers = await Promise.all([disk.maker(), disk.maker()]);
+      const going = await Promise.all(
+        makers.map((one, at) => one.begins({ does: "write", of: [at === 0 ? "one" : "two"] })),
+      );
+      met.push(...going.map((one) => (one.isOver() ? ENDED : GOING)));
+      // Thrown where either's refused, and why.
+      await Promise.all(going.map(({ ended }) => ended()));
+    }
+    scene.asBothBegan.set(met);
+    scene.tried.set([first, ...more]);
+  },
+);
+Then("neither is refused", ({ scene }: Told) => {
+  expect(scene.tried.get()).toHaveLength(1 + MORE_TRIES);
+});
+Then("the store lists both slices", async ({ scene }: Told) => {
+  for (const disk of scene.tried.get()) {
+    const [store] = await disk.each();
+    const names = store === undefined ? [] : await namesIn(store);
+    expect(names).toStrictEqual(["one", "two"]);
+  }
+});
+
+Given(
+  "another dalbo that was making the store there, and was killed once the first of it was seen on the disk",
+  async ({ scene }: Told) => {
+    const { top, holds, maker } = scene.disk.get();
+    const another = await maker();
+    await another.begins({ does: "write", of: ["two"] });
+    while (!holds.some((store) => isSeen(top, store))) await setImmediate();
+    await another.killed();
+  },
+);
+When("I make the store there", async ({ scene }: Told) => {
+  const disk = scene.disk.get();
+  scene.storage.set(disk);
+  const made = await disk.makes().catch((error: Error) => error);
+  scene.refused.set(made ?? null);
+});
+Then("I'm not refused", ({ scene }: Told) => {
+  expect(scene.refused.get()).toBeNull();
+});
+
+Given(
+  /^another folder with a (?<store>\w+) store that has the slice "one"$/u,
+  async ({ scene }: Told, store: StepWord) => {
+    const other = scene.unmade(realCalled(store));
+    await other.makes();
+    scene.other.set(other);
+    const another = await other.maker();
+    await another.does({ does: "write", of: ["one"] });
+    await another[Symbol.asyncDispose]();
+    scene.files.set(filesOf(other.top, heldCalled(store)));
+  },
+);
+When(
+  /^I ask in each folder whether a (?<store>\w+) store is there$/u,
+  async ({ scene }: Told, store: StepWord) => {
+    const isThere = (top: ReturnType<typeof scene.disk.get>["top"]) =>
+      keptIn(top, heldCalled(store), (keeping) => Promise.resolve(keeping.isThere()));
+    const first = await isThere(scene.disk.get().top);
+    const second = await isThere(scene.other.get().top);
+    scene.there.set({ first, second });
+  },
+);
+Then("in the first there's none, and the folder is still empty", ({ scene }: Told) => {
+  const { top, holds } = scene.disk.get();
+  expect(scene.there.get().first).toBe(false);
+  expect(holds.flatMap((store) => allIn(top, store))).toStrictEqual([]);
+});
+Then("in the second there's one, and each of its files is as it was", ({ scene }: Told) => {
+  const { top, holds } = scene.other.get();
+  const [store] = holds;
+  expect(scene.there.get().second).toBe(true);
+  expect(scene.files.get().size).toBeGreaterThan(0);
+  expect(store === undefined ? null : filesOf(top, store)).toStrictEqual(scene.files.get());
+});

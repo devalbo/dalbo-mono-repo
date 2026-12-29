@@ -1,21 +1,28 @@
-import { timestampSchema } from "dalbo-facts";
+import { durationMsSchema, timestampSchema } from "dalbo-facts";
 import type { Agent, DalboFacts, FactId, KeptOf } from "dalbo-facts";
 import { brokenBy, idOf, sliceAddedFact, v1IdOf } from "dalbo-facts/shared-test";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { factsOf, type SomeFacts, written } from "#tests/helpers/owed/doing.ts";
 import { listedIn, type Table, type Told } from "#tests/helpers/owed/scene.ts";
-import { ANOTHER, ME, sliceCalled, type StepWord } from "#tests/helpers/owed/words.ts";
+import { ANOTHER, ME, quoted, sliceCalled, type StepWord } from "#tests/helpers/owed/words.ts";
 
 /** What I write and give the store to keep, and what I'm told of it (slice-062d). */
 
 /** What came of a write kept for the steps that ask: what it wrote, or why it was refused. */
 const tried = async ({ scene }: Told, facts: SomeFacts): Promise<void> => {
-  const mine = await scene.mine();
-  const came = await written(mine, facts).catch((error: Error) => error);
+  const began = performance.now();
+  const came = await scene
+    .mine()
+    .then((mine) => written(mine, facts))
+    .catch((error: Error) => error);
+  scene.took.set(durationMsSchema.parse(Math.ceil(performance.now() - began)));
   scene.came.set(came);
 };
 
+When(/^I write (?<slices>the slice "two")$/u, (told: Told, slices: StepWord) =>
+  tried(told, factsOf(quoted(slices), "nothing")),
+);
 When(
   'I write the slice "two" together with the very same slice "one", its time the same',
   (told: Told) => tried(told, factsOf(["two", "one"], "nothing")),

@@ -4,11 +4,18 @@ import {
   agentSchema,
   type DalboFacts,
   type FactOf,
+  type HeldStore,
   type SliceId,
   sliceIdSchema,
   timestampSchema,
 } from "dalbo-facts";
-import { type SharedStore, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import {
+  HOLDS,
+  type RealStore,
+  type SharedStore,
+  sliceAddedFact,
+  stateSetFact,
+} from "dalbo-facts/shared-test";
 
 /** What the scenarios of what every store owes call things, and what each is (slice-062d). */
 
@@ -32,6 +39,20 @@ const KINDS: ReadonlyMap<StepWord, SharedStore> = new Map<StepWord, SharedStore>
 export const kindOf = (store: StepWord): SharedStore => {
   const kind = KINDS.get(store);
   if (kind === undefined) throw new Error(`no store is called ${store}`);
+  return kind;
+};
+
+/** One by itself that's on disk, by its name in a step. */
+export const heldCalled = (store: StepWord): HeldStore => {
+  const [only, ...more] = holdsOf(store);
+  if (only === undefined || more.length > 0) throw new Error(`${store} isn't one store`);
+  return only;
+};
+/** The stores on disk that one is made of, by its name in a step. */
+export const holdsOf = (store: StepWord): readonly HeldStore[] => HOLDS[realCalled(store)];
+export const realCalled = (store: StepWord): RealStore => {
+  const kind = kindOf(store);
+  if (kind === "memory") throw new Error("one in memory has no files");
   return kind;
 };
 

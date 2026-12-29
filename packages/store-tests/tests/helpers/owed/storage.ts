@@ -1,5 +1,5 @@
 import { type DalboFacts, FACTS, type FactId, filePathSchema, TEN_SECONDS } from "dalbo-facts";
-import type { Agent } from "dalbo-facts";
+import type { Agent, FilePath, HeldStore, LockWait } from "dalbo-facts";
 import { HOLDS, memoryStore } from "dalbo-facts/shared-test";
 import type { RealStore, Row, SharedStore } from "dalbo-facts/shared-test";
 import type { EveryRow } from "dalbo-store-interface";
@@ -16,12 +16,28 @@ import { ANOTHER, ME } from "./words.ts";
 export interface Storage {
   readonly kind: SharedStore;
   /** Opened as a command opens it, closed when the scenario ends. */
-  readonly opened: (author: Agent) => Promise<Opened>;
+  readonly opened: (author: Agent, lockWait: LockWait) => Promise<Opened>;
   readonly another: () => Promise<Another>;
   /** Every fact it holds, asked for on nobody's behalf: a store by itself alone can be. */
   readonly everyRow: () => Promise<Pick<EveryRow<DalboFacts>, "list">>;
   /** Each of its stores by itself; the one there is, where there's one. */
   readonly each: () => Promise<readonly Opened[]>;
+}
+
+/** One on disk. */
+export interface OnDisk extends Storage {
+  readonly kind: RealStore;
+  readonly top: FilePath;
+  /** What it's kept in: one store, or those it's made of. */
+  readonly holds: readonly HeldStore[];
+  /** One of its stores by itself, opened as me. */
+  readonly alone: (store: HeldStore) => Promise<Opened>;
+  /** Made as `init` makes it, as me. */
+  readonly makes: () => Promise<void>;
+  /** Another dalbo that hasn't made or opened it, and does both once it's told to do something. */
+  readonly maker: () => Promise<Another>;
+  /** Another dalbo on one of its stores alone. */
+  readonly anotherOn: (store: HeldStore) => Promise<Another>;
 }
 
 const inMemory = (closing: AsyncDisposableStack): Storage => {
@@ -43,20 +59,30 @@ const inMemory = (closing: AsyncDisposableStack): Storage => {
   };
 };
 
-const onDisk = async (kind: RealStore, closing: AsyncDisposableStack): Promise<Storage> => {
+/** A store of that kind in a folder of its own, not made yet. */
+export const onDisk = (kind: RealStore, closing: AsyncDisposableStack): OnDisk => {
   const top = filePathSchema.parse(tempFolder("dalbo-owed-"));
-  await madeIn(top, kind, ME);
-  const openedAs = async (store: RealStore, author: Agent) => {
-    const opened = await openIn(top, store)(author, TEN_SECONDS);
-    return commanded(closing.use(opened));
+  const openedAs = async (store: RealStore, author: Agent, lockWait: LockWait) => {
+    const opened = await openIn(top, store)(author, lockWait);
+    // Closed once, by a step or when the scenario ends.
+    const own = closing.use(new AsyncDisposableStack());
+    own.use(opened);
+    return { ...commanded(opened), [Symbol.asyncDispose]: () => own.disposeAsync() };
+  };
+  const running = async (has: "opened" | "making", store: RealStore) => {
+    const another = await anotherRunning(has, top, store, ANOTHER);
+    return closing.use(another);
   };
   return {
     kind,
-    opened: (author) => openedAs(kind, author),
-    another: async () => {
-      const running = await anotherRunning(top, kind, ANOTHER);
-      return closing.use(running);
-    },
+    top,
+    holds: HOLDS[kind],
+    alone: (store) => openedAs(store, ME, TEN_SECONDS),
+    makes: () => madeIn(top, kind, ME),
+    opened: (author, lockWait) => openedAs(kind, author, lockWait),
+    another: () => running("opened", kind),
+    maker: () => running("making", kind),
+    anotherOn: (store) => running("opened", store),
     everyRow: async () => {
       const [only, ...more] = HOLDS[kind];
       if (only === undefined || more.length > 0)
@@ -64,10 +90,17 @@ const onDisk = async (kind: RealStore, closing: AsyncDisposableStack): Promise<S
       const every = await everyRowIn(top, only);
       return closing.use(every);
     },
-    each: () => Promise.all(HOLDS[kind].map((one) => openedAs(one, ME))),
+    each: () => Promise.all(HOLDS[kind].map((one) => openedAs(one, ME, TEN_SECONDS))),
   };
 };
 
 /** A store of that kind, empty; whatever's opened of it is `closing`'s to close. */
-export const storageOf = (kind: SharedStore, closing: AsyncDisposableStack): Promise<Storage> =>
-  kind === "memory" ? Promise.resolve(inMemory(closing)) : onDisk(kind, closing);
+export const storageOf = async (
+  kind: SharedStore,
+  closing: AsyncDisposableStack,
+): Promise<Storage> => {
+  if (kind === "memory") return inMemory(closing);
+  const disk = onDisk(kind, closing);
+  await disk.makes();
+  return disk;
+};

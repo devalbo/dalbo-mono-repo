@@ -1,9 +1,10 @@
-import { FACT_TYPES } from "dalbo-facts";
+import { FACT_TYPES, TEN_SECONDS } from "dalbo-facts";
 import type { DalboFacts, FactOf } from "dalbo-facts";
 import { idOf } from "dalbo-facts/shared-test";
 import { Then, When } from "quickpickle";
 import { expect } from "vitest";
-import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
+import { factsOf, written } from "#tests/helpers/owed/doing.ts";
+import { namesIn, type Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import { listedIn, type Table, type Told } from "#tests/helpers/owed/scene.ts";
 import {
   ANOTHER,
@@ -23,6 +24,33 @@ const rowOf = ({ type: _type, ...fields }: FactOf<DalboFacts>) => ({
   author: ANOTHER,
 });
 
+/** What another dalbo that's doing something is told, once a step says it lets go. */
+const letsGo = async ({ scene }: Told): Promise<void> => {
+  const another = scene.another.get();
+  await another.does({ does: "stop", of: [] });
+  await scene.going.get().ended();
+};
+Then(
+  /^once it lets go, (?<who>the store|each of its stores) lists (?<slices>the slice "one") alone$/u,
+  async (told: Told, who: Who, slices: StepWord) => {
+    await letsGo(told);
+    const stores = await asked(told, who);
+    for (const store of stores) {
+      const names = await namesIn(store);
+      expect(names).toStrictEqual(quoted(slices));
+    }
+  },
+);
+Then(
+  /^I can write (?<slices>the slice "\w+"), and see it listed$/u,
+  async ({ scene }: Told, slices: StepWord) => {
+    const mine = await scene.mine();
+    await written(mine, factsOf(quoted(slices), "nothing"));
+    const names = await namesIn(mine);
+    expect(names).toStrictEqual(expect.arrayContaining([...quoted(slices)]));
+  },
+);
+
 type Who = "the store" | "each of its stores";
 const asked = async ({ scene }: Told, who: Who): Promise<readonly Opened[]> => {
   if (who === "the store") {
@@ -38,10 +66,8 @@ Then(
   async (told: Told, who: Who, slices: StepWord) => {
     const stores = await asked(told, who);
     for (const store of stores) {
-      const listed = await listedIn(store, "sliceAdded");
-      expect(listed.map(({ sliceName }) => sliceName).toSorted()).toStrictEqual(
-        quoted(slices).toSorted(),
-      );
+      const names = await namesIn(store);
+      expect(names).toStrictEqual(quoted(slices).toSorted());
     }
   },
 );
@@ -91,7 +117,7 @@ Then("these are given, each once, and no other:", ({ scene }: Told, table: Table
 });
 
 When("I open the store", async ({ scene }: Told) => {
-  await scene.opensAgain();
+  await scene.opensAgain(TEN_SECONDS);
 });
 Then(
   'it lists the slice "one" and its state, every field as that dalbo wrote it',

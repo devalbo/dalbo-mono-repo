@@ -6,23 +6,23 @@ import type { StepWord } from "./words.ts";
 
 /**
  * `write` writes the slices named after it in one write, and `write-with-states` each one's state too. `write-on` writes a slice and its
- * state in one write, each time another, till it's told to `stop`. `number` counts the slices and writes one by the next number, so many times over.
+ * state in one write, each time another, and `hold` has the store as a write does and writes nothing, both till it's told to `stop`. `number` counts the slices and writes one by the next number, so many times over.
  */
-export type Does = "write" | "write-with-states" | "write-on" | "stop" | "number";
-const DOES: readonly Does[] = ["write", "write-with-states", "write-on", "stop", "number"];
+export type Does = "write" | "write-with-states" | "write-on" | "hold" | "stop" | "number";
+const DOES: readonly Does[] = ["write", "write-with-states", "write-on", "hold", "stop", "number"];
 /** What it's told, and of what. */
 export interface Told {
   readonly does: Does;
   readonly of: readonly StepWord[];
 }
 
-/** What it says: ready, once its store is open; begun, before a thing's tried; each write done of those it goes on with; and how it ended. */
-type Says = "ready" | "begun" | "wrote" | "ended" | "refused";
-const SAYS: readonly Says[] = ["ready", "begun", "wrote", "ended", "refused"];
+/** What it says: ready, once its store is open; begun, before a thing's tried; each write done of those it goes on with; holding, once it has the store; and how it ended. */
+type Says = "ready" | "begun" | "wrote" | "holding" | "ended" | "refused";
+const SAYS: readonly Says[] = ["ready", "begun", "wrote", "holding", "ended", "refused"];
 export interface Said {
   readonly is: Says;
   readonly does: Does | null;
-  /** The name of what it was refused by. */
+  /** What it was refused by, in its own words. */
   readonly why: ShownWords;
 }
 
@@ -43,11 +43,11 @@ export const toldFrom = (words: StepWord): Told => {
   return { does: oneOf(DOES, does), of };
 };
 export const saidFrom = (words: StepWord): Said => {
-  const [is = "", does = "", why = ""] = words.split(BETWEEN);
+  const [is = "", does = "", ...why] = words.split(BETWEEN);
   return {
     is: oneOf(SAYS, is),
     does: does === "" ? null : oneOf(DOES, does),
-    why: shownWords(why),
+    why: shownWords(why.join(BETWEEN)),
   };
 };
 

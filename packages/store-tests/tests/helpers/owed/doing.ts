@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { setImmediate } from "node:timers/promises";
 import { shownWords } from "dalbo-brands";
 import type { DalboFacts, FactOf } from "dalbo-facts";
@@ -65,13 +66,37 @@ const forever = function* forever(
   }
 };
 
-/** Does what it's told over `store`, saying each thing begun before it's tried, and then how it ended. */
-export const doingOver = (
+/** Has the store as a write has it, says so, and writes nothing till it's stopped. */
+const holds = async (
   store: Opened,
+  has: () => Promise<void>,
+  stopped: AbortSignal,
+): Promise<void> => {
+  await store.readThenWrite({
+    begins: "now",
+    first: () => Promise.resolve(null),
+    kinds: ["sliceAdded"],
+    before: () => Promise.resolve({ is: "hold", found: null }),
+    decide: async () => {
+      await has();
+      if (!stopped.aborted) await once(stopped, "abort");
+      return { facts: null, answer: null };
+    },
+  });
+};
+
+/** Does what it's told over the store `opens` gives, asked for at the first thing it's told, saying each thing begun before it's tried, and then how it ended. */
+export const doingOver = (
+  opens: () => Promise<Opened>,
   say: (said: Said) => Promise<void>,
 ): ((told: Told) => Promise<void>) => {
   const stopped = new AbortController();
   const does = async ({ does: what, of }: Told): Promise<void> => {
+    if (what === "stop") {
+      stopped.abort();
+      return;
+    }
+    const store = await opens();
     switch (what) {
       case "write":
         await written(store, factsOf(of, "nothing"));
@@ -87,8 +112,8 @@ export const doingOver = (
           await setImmediate();
         }
         return;
-      case "stop":
-        stopped.abort();
+      case "hold":
+        await holds(store, () => say({ is: "holding", does: what, why: NO_WHY }), stopped.signal);
         return;
       case "number":
         for (const next of Array.from({ length: Number(of[0]) }, () => numberedNext)) {
@@ -102,7 +127,7 @@ export const doingOver = (
     try {
       await does(told);
     } catch (error) {
-      const why = shownWords(error instanceof Error ? error.constructor.name : "no error");
+      const why = shownWords(String(error));
       await say({ ...saying, is: "refused", why });
       return;
     }
