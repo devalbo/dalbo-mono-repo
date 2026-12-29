@@ -27,7 +27,10 @@ export const LISTS: RepoLists = {
 };
 
 /** The log `kind`'s row here is in. */
-export const logFor = (kind: Kind): JsonPath => FILES.at(logOf(placedSchema.parse(factOf(kind))));
+export const logFor = (kind: Kind): JsonPath => {
+  const placed = placedSchema.parse(factOf(kind));
+  return FILES.at(logOf(placed));
+};
 
 /** A folder, a kind whose rows are in it, and one whose rows are in another. */
 export interface FolderCase {
@@ -43,6 +46,13 @@ export const FOLDERS: readonly FolderCase[] = [
   { folder: "days", kind: "repoNamed", stray: "sliceAdded" },
 ];
 
+/** The case of `folder`, one of the five. */
+export const caseOf = (folder: LogFolder): FolderCase => {
+  const found = FOLDERS.find((each) => each.folder === folder);
+  if (found === undefined) throw new Error(`no case of ${folder}`);
+  return found;
+};
+
 /** Storage another's store has written a row of each kind to. */
 export const withEveryKind = async (): Promise<JsonStorage> => {
   const storage = jsonStorage();
@@ -51,16 +61,21 @@ export const withEveryKind = async (): Promise<JsonStorage> => {
   return storage;
 };
 
+type Files = Pick<JsonStorage, "files">;
+type Text = NonNullable<ReturnType<Files["files"]["get"]>>;
+/** A log's text, empty where there's none. */
+export const textIn = ({ files }: Files, log: JsonPath): Text => files.get(log) ?? "";
+
 /** `line` put before the first of the log's. */
-const before = ({ files }: JsonStorage, log: JsonPath, line: FileText | "half a row\n"): void => {
-  files.set(log, `${line}${files.get(log) ?? ""}`);
+const before = (storage: Files, log: JsonPath, line: FileText | "half a row\n"): void => {
+  storage.files.set(log, `${line}${textIn(storage, log)}`);
 };
 /** A line that's no row, in the log of `kind`'s. */
-export const halfARow = (storage: JsonStorage, { kind }: FolderCase): void => {
+export const halfARow = (storage: Files, { kind }: FolderCase): void => {
   before(storage, logFor(kind), "half a row\n");
 };
 /** A good row of another folder's kind, in the log of `kind`'s. */
-export const strayRow = (storage: JsonStorage, { kind, stray }: FolderCase): void => {
+export const strayRow = (storage: Files, { kind, stray }: FolderCase): void => {
   const fact = factOf(stray);
   before(storage, logFor(kind), lineOf({ ...fact, id: idOf(fact, ME), author: ME }));
 };

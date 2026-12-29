@@ -11,8 +11,8 @@ import { jsonStorage } from "#tests/helpers/madeUp.ts";
 
 /** Whether a row of a kind may leave its slice out, and so be a slice's or not. */
 const mayLeaveSliceOut = ({ shape }: z.ZodObject) =>
-  Object.entries(shape).some(
-    ([name, field]) => name === "sliceId" && z.safeParse(field, undefined).success,
+  Object.entries<z.ZodType>(shape).some(
+    ([name, field]) => name === "sliceId" && z.object({ sliceId: field }).safeParse({}).success,
   );
 
 describe("a kind's folder", () => {

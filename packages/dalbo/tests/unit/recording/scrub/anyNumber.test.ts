@@ -68,8 +68,10 @@ describe("a relay's value, in a command that takes any number of plain words", (
     expect(once.kept).toStrictEqual([...line.slice(0, 3), `—relay=${RELAY}`, `—relay:${RELAY}`]);
     expect(twice.kept).toStrictEqual(once.kept);
   });
+});
 
-  it("is all that's put: the word after it, and one withheld before with no kind said, are as they were", () => {
+describe("what's beside a relay's value", () => {
+  it("is left as it was: the word after it, and one withheld before with no kind said", () => {
     // Arrange
     const line = ["view", "checks", `—relay=${V}`, "docs", "—relay=<withheld>"];
 
@@ -80,7 +82,7 @@ describe("a relay's value, in a command that takes any number of plain words", (
     expect(kept).toStrictEqual(["view", "checks", `—relay=${RELAY}`, "docs", "—relay=<withheld>"]);
   });
 
-  it("leaves a plain word after an option that isn't withheld, and one with a colon in it", () => {
+  it("is left where the option isn't withheld, a word with a colon in it too", () => {
     // Arrange
     const line = ["view", "checks", "—owner", "devalbo", "docs:x"];
 

@@ -36,6 +36,16 @@ interface ReadThrough {
   readonly said: TornSaid;
 }
 
+/** What's kept of the logs under none of `folders`. */
+const besides = (
+  files: JsonFiles,
+  folders: readonly JsonPath[],
+  kept: ReadonlyMap<LogPath, LogKept>,
+): ReadonlyMap<LogPath, LogKept> =>
+  new Map(
+    [...kept].filter(([log]) => !folders.some((folder) => files.at(log).startsWith(`${folder}/`))),
+  );
+
 export const logsReadOver = <S extends FactSchemas<S>>(
   { ops, files, said }: ReadThrough,
   schemas: S,
@@ -52,10 +62,7 @@ export const logsReadOver = <S extends FactSchemas<S>>(
   const readUnder = async (folders: readonly JsonPath[]): Promise<StoreRead> => {
     const texts = await textsUnder(ops, files, folders);
     const read = new Map([...texts].map(([log, text]) => [log, readNow(log, text)]));
-    const others = [...kept].filter(
-      ([log]) => !folders.some((folder) => files.at(log).startsWith(`${folder}/`)),
-    );
-    kept = new Map([...others, ...read]);
+    kept = new Map([...besides(files, folders, kept), ...read]);
     const logs = new Map([...read].map(([log, { lines }]) => [log, lines]));
     tornSaid(files, logs, said);
     return { logs, rows: rowsOnce([...read.values()].flatMap(({ rows }) => rows)) };

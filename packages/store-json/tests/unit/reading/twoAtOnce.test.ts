@@ -49,7 +49,7 @@ describe("two kinds of two folders, written together while they're read together
     // Assert
     const torn = found.filter(([slices, names]) => slices !== names);
     expect(torn).toStrictEqual([]);
-    expect(found.length).toBe(ROUNDS.length);
+    expect(found).toHaveLength(ROUNDS.length);
   });
 });
 

@@ -101,17 +101,25 @@ const misplaced = ({ fromRoot }: JsonFiles, { type, stored }: LoggedRow): ShownW
   );
 };
 
+/** A folder's name in a log's path; none, for a log right under `store/`. */
+type LogPathPart = ReturnType<LogPath["split"]>[number] | undefined;
+
 /** One log's rows checked, each in its kind's folder; `STORE_UNREADABLE` on its first bad line. */
 export const checkerOf = <S extends FactSchemas<S>>(files: JsonFiles, schemas: S) => {
   const folders = foldersOf(schemas);
+  const inItsFolder = (
+    found: LoggedRow | ShownWords,
+    folder: LogPathPart,
+  ): LoggedRow | ShownWords =>
+    typeof found === "string" || folders.get(found.type) === folder
+      ? found
+      : misplaced(files, found);
   return (log: LogPath, read: LogRead): readonly LoggedRow[] => {
     if (read.bad !== null) throw badLine(files, log, read.bad.line, shownWords(read.bad.why));
     const [folder] = log.split("/");
     return read.rows.map(({ line, row }) => {
-      const found = checked(schemas, row);
+      const found = inItsFolder(checked(schemas, row), folder);
       if (typeof found === "string") throw badLine(files, log, line, found);
-      if (folders.get(found.type) !== folder)
-        throw badLine(files, log, line, misplaced(files, found));
       return found;
     });
   };

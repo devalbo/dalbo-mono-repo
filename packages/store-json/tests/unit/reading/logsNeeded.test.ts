@@ -2,7 +2,7 @@ import { FACTS } from "dalbo-facts";
 import { factOf, KIND_NAMES } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { type JsonStorage, keepingOver, type MemoryFileOps } from "#shared-test/index.ts";
-import { FILES, FOLDERS, logFor, ME, withEveryKind } from "#tests/helpers/everyFolder.ts";
+import { FILES, FOLDERS, logFor, ME, textIn, withEveryKind } from "#tests/helpers/everyFolder.ts";
 import { everyPageOver, madeUp } from "#tests/helpers/madeUp.ts";
 
 /** What each read of an open store opens: its kinds' folders of logs and nothing else, or every one (slice-070a, Designs 2, 3 and 6). */
@@ -122,7 +122,7 @@ describe("the two readings", () => {
     // Arrange
     const { storage, store } = await opened();
     const log = logFor("agentAdded");
-    const text = storage.files.get(log) ?? "";
+    const text = textIn(storage, log);
     const checks = vi.spyOn(FACTS.agentAdded, "safeParse");
 
     // Act

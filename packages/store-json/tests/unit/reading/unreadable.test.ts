@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { type JsonStorage, keepingOver, logged } from "#shared-test/index.ts";
 import { logPathSchema } from "#src/logs.ts";
+import type { LogFolder } from "#src/reading/logsNeeded.contract.ts";
 import {
+  caseOf,
   FILES,
   type FolderCase,
   FOLDERS,
@@ -13,6 +15,7 @@ import {
   ME,
   OTHER,
   strayRow,
+  textIn,
   withEveryKind,
 } from "#tests/helpers/everyFolder.ts";
 import { everyPageOver, madeUp } from "#tests/helpers/madeUp.ts";
@@ -82,24 +85,23 @@ describe.each(WRONG)("$what in $folder", (wrong) => {
 
 /** The log of `kind`'s row moved to `to`, whole. */
 const moved = (
-  { files }: JsonStorage,
+  storage: Pick<JsonStorage, "files">,
   kind: FolderCase["kind"],
   to: z.input<typeof logPathSchema>,
 ) => {
   const log = logFor(kind);
-  files.set(FILES.at(logPathSchema.parse(to)), files.get(log) ?? "");
-  files.delete(log);
+  storage.files.set(FILES.at(logPathSchema.parse(to)), textIn(storage, log));
+  storage.files.delete(log);
 };
 
 describe("a row in a folder that isn't its kind's", () => {
-  it.each([
+  it.each<readonly [LogFolder, ReturnType<typeof String.raw>]>([
     ["days", "a sliceAdded belongs in store/slices/slice-003a2a/slice.log.jsonl: move it there"],
     ["candidates", "an agentAdded belongs in store/agents/agents.log.jsonl: move it there"],
   ])("in %s, is told where it belongs, by its log and line", async (folder, words) => {
     // Arrange
-    const [wrong] = WRONG.filter((each) => each.folder === folder && each.made === strayRow);
-    if (wrong === undefined) throw new Error(`no case of ${folder}`);
-    const { store } = await spoilt(wrong);
+    const wrong = caseOf(folder);
+    const { store } = await spoilt({ ...wrong, what: "a row of another folder's", made: strayRow });
     const log = FILES.fromRoot(FILES.logOf(logFor(wrong.kind)));
 
     // Act, Assert
@@ -141,9 +143,7 @@ const addedAtEachLook = async (at: FolderCase) => {
 describe("a read never settled, and so finished under the lock", () => {
   it("answers, with a line that can't be read in another folder", async () => {
     // Arrange
-    const [, agents] = FOLDERS;
-    if (agents === undefined) throw new Error("no agents' folder");
-    const { store, looks } = await addedAtEachLook(agents);
+    const { store, looks } = await addedAtEachLook(caseOf("agents"));
 
     // Act
     const read = await store.readTogether(["repoNamed"]);

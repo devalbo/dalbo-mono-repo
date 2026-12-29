@@ -842,7 +842,7 @@
       "rule": "eslint/max-params",
       "package": "packages/store-json",
       "part": "src",
-      "most": 8
+      "most": 7
     },
     {
       "rule": "eslint/max-params",
@@ -1040,7 +1040,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-json",
       "part": "src",
-      "most": 14
+      "most": 13
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1670,7 +1670,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/store-json",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "unicorn/no-await-expression-member",
