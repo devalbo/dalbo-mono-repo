@@ -1,4 +1,4 @@
-@command:view-checks
+@command:view-checks @store-setup:none
 Feature: dalbo view checks
 
   ```text
@@ -162,6 +162,7 @@ Feature: dalbo view checks
       Then it prints:
         """
         dalbo: CHECKS_UNREADABLE: …/.dalbo/machine/shared.sqlite: has a row in suites that can't be read: …
+              → at package
           so whether a check is running can't be said
         """
       And it exits 2

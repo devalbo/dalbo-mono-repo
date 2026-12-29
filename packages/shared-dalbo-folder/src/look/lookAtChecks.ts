@@ -4,7 +4,7 @@ import { partedNow } from "#src/decide/checksNow.ts";
 import { type FolderPath, folderPathSchema, type Places, placesIn } from "#src/node/places.ts";
 import { openedToRead } from "#src/node/sqlite.ts";
 import { locksHeld } from "./locksHeld.ts";
-import { closedToThis, everIn, openIn, type OpenRecord } from "./rowsRead.ts";
+import { closedToThis, openIn, type OpenRecord, readAgain } from "./rowsRead.ts";
 import { tried, triedThere } from "./tried.ts";
 import { workersSet } from "./workersSet.ts";
 
@@ -18,17 +18,15 @@ const seenIn = (record: OpenRecord, places: Places): ChecksNow | ChecksNotSeen =
   if (before.is !== "read") return before;
   const held = locksHeld(places, before.read);
   if (held.is !== "read") return held;
-  const after = openIn(record, places);
-  if (after.is !== "read") return after;
-  const everRun = everIn(record, places);
-  if (everRun.is !== "read") return everRun;
+  const again = readAgain(record, places);
+  if (again.is !== "read") return again;
   const workersInAll = workersSet(places, availableParallelism());
   if (workersInAll.is !== "read") return workersInAll;
   return {
     is: "seen",
-    ...partedNow({ before: before.read, held: held.read, after: after.read }),
+    ...partedNow({ before: before.read, held: held.read, after: again.read.after }),
     workersInAll: workersInAll.read,
-    everRun: everRun.read,
+    everRun: again.read.everRun,
   };
 };
 

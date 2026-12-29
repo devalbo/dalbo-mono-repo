@@ -1,5 +1,5 @@
 import { readdirSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { availableParallelism, homedir } from "node:os";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { lookAtChecks, lookUnder } from "#src/look/lookAtChecks.ts";
@@ -7,7 +7,11 @@ import { folderPathSchema } from "#src/node/places.ts";
 import { oneOpen } from "#tests/helpers/looking.ts";
 import { change } from "#tests/helpers/recordOnDisk.ts";
 import { suiteSchema } from "#src/sharedRecord.contract.ts";
-import { settingsAre, settingsTextSchema } from "#tests/helpers/underHome.ts";
+import {
+  settingsAre,
+  settingsTextSchema,
+  settingsWithOneUnknown,
+} from "#tests/helpers/underHome.ts";
 
 /** The look at a record on disk (slice-046f1, Designs 1, 2 and 6): what it sees. */
 
@@ -55,6 +59,15 @@ describe("what goes with what's there", () => {
 
     // Act, Assert
     expect(lookUnder(home)).toMatchObject({ workersInAll: 1 });
+  });
+
+  it("passes over a setting it doesn't know", () => {
+    // Arrange
+    const { home } = oneOpen();
+    settingsWithOneUnknown(home);
+
+    // Act, Assert
+    expect(lookUnder(home)).toMatchObject({ workersInAll: availableParallelism() });
   });
 
   it("is each branch and folder a check was ever of, once, one that has ended too", () => {

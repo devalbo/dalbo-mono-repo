@@ -12,16 +12,28 @@ export type OpenRecord = Connection;
 type At = Pick<Places, "record">;
 
 /** Every open run, its suites and their workers as of one change, though others are being made. */
+const openNow = (record: OpenRecord, { record: file }: At): readonly RunAndSuites[] => {
+  record.exec(shownWords("begin"));
+  const open = runningIn(record, file);
+  record.exec(shownWords("commit"));
+  return open;
+};
+
 export const openIn = (
   record: OpenRecord,
   places: At,
 ): WasRead<readonly RunAndSuites[]> | NotRead =>
-  tried(places.record, () => {
-    record.exec(shownWords("begin"));
-    const open = runningIn(record, places.record);
-    record.exec(shownWords("commit"));
-    return open;
-  });
+  tried(places.record, () => openNow(record, places));
+
+/** What's read once the locks have been looked at: what's open still, and each branch and folder that a run was ever of. */
+export interface ReadAgain extends Pick<ChecksNow, "everRun"> {
+  readonly after: readonly RunAndSuites[];
+}
+export const readAgain = (record: OpenRecord, places: At): WasRead<ReadAgain> | NotRead =>
+  tried(places.record, () => ({
+    after: openNow(record, places),
+    everRun: everRunIn(record, places.record),
+  }));
 
 /** Why this dalbo may not read the record, or null where it may: a newer one has closed it, or its format can't be read. */
 export const closedToThis = (record: OpenRecord, places: At): ChecksNotSeen | null => {
@@ -32,7 +44,3 @@ export const closedToThis = (record: OpenRecord, places: At): ChecksNotSeen | nu
   const file = shownWords(places.record);
   return { is: "needs-newer", file, needs: oldestAllowed, knows: RECORD_FORMAT };
 };
-
-/** Each branch and folder that a run was ever of. */
-export const everIn = (record: OpenRecord, places: At): WasRead<ChecksNow["everRun"]> | NotRead =>
-  tried(places.record, () => everRunIn(record, places.record));

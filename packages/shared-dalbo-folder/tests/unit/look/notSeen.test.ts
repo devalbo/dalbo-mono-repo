@@ -4,7 +4,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { lookUnder } from "#src/look/lookAtChecks.ts";
 import type { FolderPath } from "#src/node/places.ts";
 import { oneOpen, somethingElse } from "#tests/helpers/looking.ts";
-import { byHand } from "#tests/helpers/recordOnDisk.ts";
+import { byHand, NOW } from "#tests/helpers/recordOnDisk.ts";
 import { settingsAre, settingsTextSchema } from "#tests/helpers/underHome.ts";
 
 /** What a look can't see (slice-046f1, Design 6): said by its file and why, and never taken for nothing running. */
@@ -45,9 +45,27 @@ describe("what can't be seen", () => {
     expect(looked).toMatchObject({ is: "unreadable", file: places.record });
     expect(whyIn(looked)).toMatch(/^has a row in suites that can't be read: /u);
   });
+
+  it("is said of a check long ended, whose folder can't be read", () => {
+    // Arrange
+    const { home, places } = oneOpen();
+    byHand(places, shownWords(`update check_runs set folder = '', endedAt = '${NOW}'`));
+
+    // Act, Assert
+    expect(lookUnder(home)).toMatchObject({ is: "unreadable", file: places.record });
+  });
 });
 
 describe("a file that isn't what it should be", () => {
+  it("is said of a record that may not be opened", () => {
+    // Arrange
+    const { home, places } = oneOpen();
+    closedTo(places.record);
+
+    // Act, Assert
+    expect(lookUnder(home)).toMatchObject({ is: "unreadable", file: places.record });
+  });
+
   it("is said of a record that isn't one", () => {
     // Arrange
     const { home, places } = oneOpen();
