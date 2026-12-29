@@ -1,14 +1,14 @@
 import type { ShownWords } from "dalbo-brands";
 import type { BranchName, Commit, FilePath } from "dalbo-facts";
-import type { AddedFile } from "#src/adapters/ports.ts";
+import type { AddedFile } from "./branches.contract.ts";
 
-/** A folder git has this repo checked out in, which may be gone from the disk: git says so only of one with no lock. */
+/** A folder this repo is checked out in, which may be gone from the disk. */
 export interface Worktree {
   readonly folder: FilePath;
   readonly head: Commit | null;
   /** Null: no branch, at a commit. */
   readonly branch: BranchName | null;
-  /** Git's reason for its lock on it, empty where none was given; null: not locked. */
+  /** Why it's locked, empty where no reason was given; null: not locked. */
   readonly mark: ShownWords | null;
   /** The main checkout, which is never a start's own. */
   readonly main: boolean;

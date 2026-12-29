@@ -1,6 +1,8 @@
 import { blobSchema, planPathSchema } from "dalbo-facts";
 import { z } from "zod";
-import type { AddedFile, ToolOutput } from "#src/adapters/ports.ts";
+import { type AddedFile, VersionControlFailedError } from "dalbo-version-control";
+import { shownWords } from "dalbo-brands";
+import type { Printed } from "./runner.ts";
 
 /** What the pattern's named groups matched. */
 const addedMatchSchema = z.strictObject({ blob: blobSchema, path: planPathSchema });
@@ -9,10 +11,12 @@ const addedMatchSchema = z.strictObject({ blob: blobSchema, path: planPathSchema
 const ADDED = /:\d+ \d+ [0-9a-f]+ (?<blob>[0-9a-f]+) A\0(?<path>[^\0]+)\0/gu;
 
 /** The files a commit added, every byte of git's output accounted for, or a throw saying not. */
-export const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
+export const addedFrom = (raw: Printed): readonly AddedFile[] => {
   const matches = [...raw.matchAll(ADDED)];
   if (matches.reduce((length, match) => length + match[0].length, 0) !== raw.length) {
-    throw new Error(`git diff-tree: output that isn't only files added: ${JSON.stringify(raw)}`);
+    throw new VersionControlFailedError(
+      shownWords(`git diff-tree: output that isn't only files added: ${JSON.stringify(raw)}`),
+    );
   }
   return matches.map((match) => addedMatchSchema.parse(match.groups));
 };

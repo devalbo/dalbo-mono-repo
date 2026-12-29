@@ -9,9 +9,8 @@ import {
 import { z } from "zod";
 
 /**
- * slice-044: a slice's start as a list of steps, printed for a person or run by dalbo. By cl-albo1, 2026-12-23. In
- * `packages/dalbo/src/adapters/`, beside `ports.ts`: `Code.startSlice`, which every kind of start goes through today,
- * makes the list, and one of the two `DoSteps` below takes it. `dalbo slices` goes through it too, for a branch not made yet,
+ * slice-044: a slice's start as a list of steps, printed for a person or run by dalbo. By cl-albo1, 2026-12-23.
+ * `Branches.startSlice`, which every kind of start goes through, makes the list, and one of the two `DoSteps` below takes it. `dalbo slices` goes through it too, for a branch not made yet,
  * and only ever prints: the one that runs is handed over by `slice start --in`, at its own call, and by nothing else.
  */
 
@@ -121,7 +120,7 @@ export const startInSchema = z.strictObject({
 });
 export type StartIn = Inferred<typeof startInSchema>;
 
-/** The folder a start by `--in` makes, its mark (git's reason for its lock on it, put on as it's made), and its install. */
+/** The folder a start by `--in` makes, its mark (the reason for its lock, put on as it's made), and its install. */
 export interface StartInto extends Pick<StartIn, "folder" | "install"> {
   readonly mark: ShownWords;
 }

@@ -1,19 +1,23 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type BranchName, branchNameSchema, type FilePath, type PlanPath } from "dalbo-facts";
-import { type ToolArg, toolArgSchema } from "#src/adapters/ports.ts";
-import type { BranchAsked, BranchAt, BranchesAt } from "#src/facts/landing/landing.contract.ts";
-import { headOf, type Runner } from "./runner.ts";
+import {
+  type BranchAsked,
+  type BranchAt,
+  type BranchesAt,
+  programWordSchema,
+} from "dalbo-version-control";
+import { headOf, type Runner, type Word } from "./runner.ts";
 
 /** What git has of many branches at once (slice-059, Design 6): three commands for `main`, and two for each other branch started on, however many are asked. */
 
 const MAIN: BranchName = branchNameSchema.parse("main");
 /** By its name alone, whole though a tag has the same. */
-const BY_NAME = toolArgSchema.parse("--format=%(refname:lstrip=2)");
-const FOR_EACH = toolArgSchema.parse("for-each-ref");
-const HEADS = toolArgSchema.parse("refs/heads");
+const BY_NAME = programWordSchema.parse("--format=%(refname:lstrip=2)");
+const FOR_EACH = programWordSchema.parse("for-each-ref");
+const HEADS = programWordSchema.parse("refs/heads");
 /** From the repo's top, whichever folder it's asked in. */
 const LS_TREE = ["ls-tree", "-r", "--full-tree", "--name-only"].map((arg) =>
-  toolArgSchema.parse(arg),
+  programWordSchema.parse(arg),
 );
 
 /** What git printed, a line each. Not branded as branches: a repo can have some that dalbo's own names don't allow. */
@@ -49,17 +53,17 @@ interface Asks {
   readonly plansOn: (line: BranchName, plans: readonly PlanPath[]) => Promise<Lines>;
 }
 const asksIn = ({ git }: Runner, cwd: FilePath): Asks => {
-  const lines = async (...args: readonly ToolArg[]): Promise<Lines> => {
+  const lines = async (...args: readonly Word[]): Promise<Lines> => {
     const said = await git(cwd, ...args);
     const each = said.split("\n");
     return new Set(each.map((line) => shownWords(line)));
   };
   return {
     there: () => lines(FOR_EACH, BY_NAME, HEADS),
-    on: (line) => lines(FOR_EACH, toolArgSchema.parse(`--merged=${headOf(line)}`), BY_NAME, HEADS),
+    on: (line) => lines(FOR_EACH, programWordSchema.parse(`--merged=${headOf(line)}`), BY_NAME, HEADS),
     plansOn: (line, plans) => {
-      const paths = plans.map((plan) => toolArgSchema.parse(plan));
-      return lines(...LS_TREE, headOf(line), toolArgSchema.parse("--"), ...paths);
+      const paths = plans.map((plan) => programWordSchema.parse(plan));
+      return lines(...LS_TREE, headOf(line), programWordSchema.parse("--"), ...paths);
     },
   };
 };

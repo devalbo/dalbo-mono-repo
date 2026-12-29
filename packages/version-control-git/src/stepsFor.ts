@@ -1,6 +1,5 @@
 import type { FilePath } from "dalbo-facts";
-import type { SliceStartAsked } from "#src/adapters/ports.ts";
-import { type StartSteps, startStepsSchema } from "./startSteps.contract.ts";
+import { type SliceStartAsked, type StartSteps, startStepsSchema } from "dalbo-version-control";
 
 /** A git step's own parts, as the list holds each. */
 const git = { does: "run", program: "git", given: {} };

@@ -9,7 +9,7 @@ import {
 } from "dalbo-facts";
 import { addedFrom } from "./added.ts";
 import { headOf, outputOf, type Runner } from "./runner.ts";
-import type { BranchHas, StartLooks, Worktree } from "./startLooks.contract.ts";
+import type { BranchHas, StartLooks, Worktree } from "dalbo-version-control";
 
 /** What `slice start --in` asks of git before it makes anything (slice-044, Design 6). Reads alone. */
 
