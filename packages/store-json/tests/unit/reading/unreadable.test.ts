@@ -142,6 +142,9 @@ const addedAtEachLook = async (at: FolderCase, options: OpenOptions) => {
   return { store, looks };
 };
 
+/** What a store made again since it was opened says of itself. */
+const madeAgain = () => Promise.reject(new Error("made again since"));
+
 describe("a read never settled, and so finished under the lock", () => {
   it("answers, with a line that can't be read in another folder", async () => {
     // Arrange
@@ -159,8 +162,7 @@ describe("a read never settled, and so finished under the lock", () => {
 
   it("is refused where the store was made again since it was opened", async () => {
     // Arrange
-    const stillCurrent = () => Promise.reject(new Error("made again since"));
-    const { store } = await addedAtEachLook(caseOf("agents"), { stillCurrent });
+    const { store } = await addedAtEachLook(caseOf("agents"), { stillCurrent: madeAgain });
 
     // Act, Assert
     await expect(store.readTogether(["repoNamed"])).rejects.toThrow("made again since");

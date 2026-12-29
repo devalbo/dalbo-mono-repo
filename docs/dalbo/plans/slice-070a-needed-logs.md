@@ -98,7 +98,7 @@ Nothing outside our own code.
 - **Two more of `dalbo`'s test files changed,** where the plan has `packages/store-json/src` and the scenarios: `judgedChoice.test.ts` broke the agents' log and expected `slices` to refuse, so it breaks a slice's now; and `logSpoiledSteps.ts` has the new scenarios' steps.
 - **`readingAll` moved** to `src/reading/logsRead.ts`, its name and form kept and still the package's: `jsonRead.ts` was over its lines.
 - **A kind can't leave its slice out by its type already:** `FactSchema` refuses an optional field. The test says it all the same.
-- **A secret after a long dash,** in commits of its own (`e4c7bc28b099c252d4ef9a4d6f84d8e503bbdf1e`, `a51d313a1d196bd9b3dc64dbb97e75621084f908`): backlog item 394, by cl-ops1/1354.
+- **A secret after a long dash,** in commits of its own (`e4c7bc28b099c252d4ef9a4d6f84d8e503bbdf1e`, `a51d313a1d196bd9b3dc64dbb97e75621084f908`, `4b79a59d4d69f758e48a243e57c41e69d0adef5f`): backlog item 394. It's handed off by itself at the last of them, by cl-ops1/1361, and is no part of this plan.
 
 ## Closeout
 
