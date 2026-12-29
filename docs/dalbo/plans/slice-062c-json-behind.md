@@ -21,10 +21,10 @@ It's the last of the three stores. Once it's done, `dalbo` can say what every st
 
 ## Done when
 
-- [ ] **No file of `src/` or `bin/` outside `adapters` uses the JSON store's package.**
-- [ ] **It's asked through `StoreKeeping`,** as the others are. What doesn't fit is put right in the interface.
+- [x] **No file of `src/` or `bin/` outside `adapters` uses the JSON store's package.** _Shown by:_ a search, which finds `adapters/facts.ts` and `adapters/node/fileOps.ts` alone; and `part-rules`, which refused an import of it planted in `commands/store/judged.ts`.
+- [x] **It's asked through `StoreKeeping`,** as the others are. What doesn't fit is put right in the interface. _Shown by:_ `packages/store-json/src/keeping/jsonKeeping.ts`, with `tests/unit/keeping/` there; and `at`, `CopiesItself` and `KeepsPages` in `packages/store-interface`.
 - [ ] **Its rows in `part-rules.approved.json` are gone, and the list with them:** what the table doesn't allow fails, and no list lets it by.
-- [ ] **Nothing dalbo does is changed,** but which of two bad lines `facts migrate` names first.
+- [x] **Nothing dalbo does is changed,** but which of two bad lines `facts migrate` names first. _Shown by:_ 18 commands and 14 files on throwaway trios, `main`'s dalbo and this one's, all the same; the features; and `twoBadLines.test.ts` for the one that changes.
 
 ## Design and contracts
 
@@ -106,15 +106,33 @@ Nothing outside our own code.
 
 None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices` and on a write, before and after, said at the hand-off.
 
+Twelve runs of each by turns, on one throwaway trio, at `8a78b56b4`, the middle one, in ms: `slices` 526 by `main`'s and 556 by this one's; `slice add` 650 and 706. The least were 394 and 386, 526 and 496. Of a `slices`, the stores took 91.0 and 90.4. The machine was busy, and the difference is less than one run's from the next.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step      | Commit      | Verified by | Came back                                                                                                                 |
+| --------- | ----------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1         | `959f0f426` | cl-vk7      | the interface, with SQLite's side of it                                                                                   |
+| 2         | `f2a31ec8b` | cl-vk7      | moves alone                                                                                                               |
+| 3, 4      | `716a485a0` | cl-vk7      | `dalbo` names the JSON store in its adapters alone                                                                        |
+| 5         | `05f43df84` | cl-vk7      | the docs, a page from SQLite's rows alone, and the trio's store that can undo                                             |
+| all but 6 | `8e265cb8a` | cl-vk7      | `dalbo`: integration, 336; property, 101; twelve features, 269 passed and 679 for other set-ups. The stores together, 357 |
+| all but 6 | `8a78b56b4` | cl-vk7      | the 47 static checks; `pnpm quick`: 4,441 unit tests, 100% covered. Only a unit test changed since the row above          |
+| 6         |             |             | to come, once slice-062b is in, with the one whole `pnpm check` of the two                                                |
+
+**Faults planted: 33, one at a time, in throwaway copies of `a60c27148`, `79e89aa2e` and `534b1f823`.** 31 fail a test, six of them, #5, #8, #9, #11, #19 and #29, only once one was written. **#22,** migrate given no hold, is refused by the type check. **#33,** `pages render` asking what's configured by another way, changes nothing `dalbo` does with today's stores, so it has no test: the one written for it was wrong, failed on the right code, and is taken out.
 
 ## What went differently from the plan, and why
 
 - **The two errors' names end in `Error`,** `LineUnreadableError` and `StoreUndoFailedError`, where the contract had `LineUnreadable` and `StoreUndoFailed`: the lint asks that an error's `name` is its class's, and that a class of one ends so. slice-062's `StoreListDiffersError` did the same. For the contracts on `records`.
 - **A page row's values are `FieldValue`, a field's,** where the contract had JSON's type: that one's lists and objects can be changed, which the lint refuses, and no fact has either, as `fieldKindOf` throws on a field that isn't text, a number, or yes or no.
+
+- **Four tests' titles are gone,** where Validation had none going:
+  - `migrate.test.ts`, "refuses one holding a row this dalbo doesn't read": two now, a row of no kind and a line that isn't JSON, by real lines of a log where the fake made the refusal up;
+  - `store-json`'s `jsonRewrite.test.ts`, "is refused for %s, its line named and nothing written": moved to `tests/unit/keeping/`, with the code, its title kept. Of its three cases, the row the rewriter can't read is in `dalbo`'s `rewrites/jsonRewrite.test.ts`, as `dalbo` judges that now;
+  - `store-json`'s `pageWords.test.ts`, "write none for nothing, …, and anything else as its JSON": moved to `dalbo` with the words (8), without its last part, as no field is anything else;
+  - `store-sqlite`'s `sqliteKeeping.test.ts`, "once it's brought up from nothing": "once it's made for somebody to write" now, by `madeFor`, which is what makes a store.
+- **`dalbo-store-json` uses `dalbo-store-interface`,** which the plan doesn't name: a package of ours, for its reviewer to approve.
 
 ## Closeout
 
@@ -131,4 +149,5 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices` and on a write, 
 - **2026-12-28, the fourth draft:** cl-rp1/879's four.
 - **2026-12-28:** approved by devalbo, "yes", walked through the three contracts first.
 - **2026-12-29, the fifth draft, approved by devalbo, "yes" (ask 243):** slice-063's list taken away as the last step (9), by devalbo's word on approving it, as cl-vk7 proposed (824). Nothing else is changed. The one approved is `reviews/design/plan-fourth-approved.md`.
-- **Next:** its build, once slice-062b's first step is committed.
+- **2026-12-29:** built, all but step 6, and handed to cl-rp1 by the short list.
+- **Next:** cl-rp1's review. Then slice-062b and the next candidate's branch merged in, step 6, and one whole `pnpm check`.
