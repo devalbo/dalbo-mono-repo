@@ -70,7 +70,8 @@ const toDoFrom = async (
     .of(rowsOf(ports, files, texts))
     .made()
     .filter(({ page }) => shown(page));
-  const stale = new Set(staleIn(await ports.ops.read(files.pagesStale)));
+  const text = await ports.ops.read(files.pagesStale);
+  const stale = new Set(staleIn(text));
   const left: PageMade[] = [];
   const right: PagePath[] = [];
   for (const each of made) {
@@ -199,10 +200,12 @@ const onlyLooked = async ({ ports, files, messagePages }: Rendering): Promise<Re
   const { ops, locking } = ports;
   const shown = shownWith(ports.pages, messagePages);
   const { rows, present } = await locking(async () => {
-    const read = rowsOf(ports, files, await textsHeld(ports, files));
+    const texts = await textsHeld(ports, files);
+    const read = rowsOf(ports, files, texts);
     const there = new Map<PagePath, Awaited<ReturnType<typeof ops.read>>>();
     for (const page of ports.pages.touched(read, read).filter((each) => shown(each))) {
-      there.set(page, await ops.read(pageAt(files, page)));
+      const text = await ops.read(pageAt(files, page));
+      there.set(page, text);
     }
     return { rows: read, present: there };
   });
@@ -230,5 +233,7 @@ export const renderShared = async (
   return check ? onlyLooked(render) : writtenInTurns(render);
 };
 
-export const everyPageShared: EveryPageShared = async (ports, files, check) =>
-  (await renderShared(ports, files, check)).found;
+export const everyPageShared: EveryPageShared = async (ports, files, check) => {
+  const rendered = await renderShared(ports, files, check);
+  return rendered.found;
+};

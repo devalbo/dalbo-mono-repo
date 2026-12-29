@@ -77,7 +77,8 @@ describe("a journal left or none, as a store that moved on stages or lists (case
     const store = await holding().open(AUTHOR, MOVED_ON);
 
     // Act, Assert
-    expect((await store.list("sliceAdded")).length).toBeGreaterThan(0);
+    const rows = await store.list("sliceAdded");
+    expect(rows.length).toBeGreaterThan(0);
   });
 });
 
@@ -160,7 +161,8 @@ describe("a page another row names", () => {
       expect(storage.files.has(at(ANSWERS_1))).toBe(true);
 
       // Act
-      const looked = (await store.everyPage(true)).pages.find(({ page }) => page === ANSWERS_1);
+      const everyPage = await store.everyPage(true);
+      const looked = everyPage.pages.find(({ page }) => page === ANSWERS_1);
 
       // Assert
       expect(looked?.found).toBe("current");

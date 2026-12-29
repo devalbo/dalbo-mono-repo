@@ -25,14 +25,18 @@ const textOf = ({ files }: JsonStorage, log: JsonPath) => files.get(log) ?? "";
 /** A store holding slice-001, opened, and each check of a slice's row counted from here. */
 const listing = async () => {
   const storage = jsonStorage();
-  await (await storage.open(OTHER)).write([ONE]);
+  const opened = await storage.open(OTHER);
+  await opened.write([ONE]);
   const store = await storage.open(ME);
   onTestFinished(() => {
     vi.restoreAllMocks();
   });
   const reads = vi.spyOn(storage.last().ops, "read");
   const checks = vi.spyOn(FACTS.sliceAdded, "safeParse");
-  const slices = async () => (await store.list("sliceAdded")).map(({ sliceId }) => sliceId);
+  const slices = async () => {
+    const rows = await store.list("sliceAdded");
+    return rows.map(({ sliceId }) => sliceId);
+  };
   const readsOf = (path: JsonPath) => reads.mock.calls.filter(([read]) => read === path).length;
   return { storage, store, slices, checks, readsOf };
 };
@@ -63,7 +67,8 @@ describe("a second list, no log changed", () => {
     const { store, slices } = await listing();
 
     // Act
-    for (const row of await store.list("sliceAdded")) Reflect.set(row, "sliceId", "slice-999");
+    const rows = await store.list("sliceAdded");
+    for (const row of rows) Reflect.set(row, "sliceId", "slice-999");
 
     // Assert
     await expect(slices()).resolves.toEqual(["slice-001"]);
@@ -102,7 +107,8 @@ describe("a list after another dalbo has written", () => {
     // Arrange
     const { storage, slices } = await listing();
     await slices();
-    await (await storage.open(OTHER)).write([TWO]);
+    const opened = await storage.open(OTHER);
+    await opened.write([TWO]);
 
     // Act, Assert
     await expect(slices()).resolves.toEqual(["slice-001", "slice-002"]);
@@ -119,7 +125,8 @@ describe("several logs, and several lists", () => {
   it("has its rows in the order the logs are found in, a changed log and a new one in their own places", async () => {
     // Arrange
     const { storage, slices } = await listing();
-    await (await storage.open(OTHER)).write([sliceAddedFact({ sliceId: "slice-003" })]);
+    const opened = await storage.open(OTHER);
+    await opened.write([sliceAddedFact({ sliceId: "slice-003" })]);
     await slices();
     const text = textOf(storage, LOG_ONE);
     storage.files.set(LOG_ONE, text + text.replace("slice-001", "slice-009"));
@@ -158,7 +165,8 @@ describe("a store's own write", () => {
     await slices();
 
     // Act, Assert
-    expect((await store.write([TWO])).written).toBe(1);
+    const written = await store.write([TWO]);
+    expect(written.written).toBe(1);
     await expect(slices()).resolves.toEqual(["slice-001", "slice-002"]);
     expect((await store.write([TWO])).written).toBe(0);
   });

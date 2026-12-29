@@ -43,7 +43,8 @@ describe("a log's torn last line (Design 3)", () => {
     const storage = logged('{"type":"sliceSt');
 
     // Act
-    await (await storage.open(AUTHOR)).write([stateSetFact()]);
+    const opened = await storage.open(AUTHOR);
+    await opened.write([stateSetFact()]);
     const lines = linesOf(storage);
 
     // Assert

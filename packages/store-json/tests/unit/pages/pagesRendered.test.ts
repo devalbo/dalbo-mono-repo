@@ -23,7 +23,8 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     logged(files, MADE_UP_ROWS);
 
     // Act
-    const first = (await everyPageOver(ops, false)).pages;
+    const made = await everyPageOver(ops, false);
+    const first = made.pages;
 
     // Assert
     expect([...new Set(first.map(({ found }) => found))]).toStrictEqual(["written"]);
@@ -49,7 +50,8 @@ describe("every page looked at, or one of them kept by hand (slice-012c, part 8:
     const before = new Map(files);
 
     // Act
-    const checked = (await everyPageOver(ops, true)).pages;
+    const made = await everyPageOver(ops, true);
+    const checked = made.pages;
 
     // Assert
     expect(checked.filter(({ found }) => found !== "current")).toEqual([

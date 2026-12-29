@@ -47,7 +47,8 @@ const heldOf = async (store: JsonStore<DalboFacts>): Promise<Count> => {
 /** Storage holding one write already, so the write under test appends to a log that's there. */
 const started = async (): Promise<JsonStorage> => {
   const storage = jsonStorage();
-  await (await storage.open(AUTHOR)).write([BEFORE]);
+  const opened = await storage.open(AUTHOR);
+  await opened.write([BEFORE]);
   return storage;
 };
 
@@ -104,7 +105,8 @@ const STALE = jsonPathSchema.parse(`${JSON_ROOT}/store/pages-stale.jsonl`);
 describe("a write stopped after each operation (Design 11)", () => {
   it("holds all of its facts or none after the next open, the journal gone, the fact before kept", async () => {
     // Arrange
-    const count = (await operationsOfTheWrite()).length;
+    const operations = await operationsOfTheWrite();
+    const count = operations.length;
 
     // Assert
     expect(count).toBeGreaterThan(10);
@@ -121,7 +123,8 @@ describe("a write stopped after each operation (Design 11)", () => {
 
   it("leaves its pages for the next write, which writes them as the facts held render them (Design 7)", async () => {
     // Arrange
-    const count = (await operationsOfTheWrite()).length;
+    const operations = await operationsOfTheWrite();
+    const count = operations.length;
 
     // Act, Assert
     for (const at of placesFrom(0, count)) {
@@ -138,7 +141,8 @@ describe("a write stopped after each operation (Design 11)", () => {
 describe("a replay stopped after each operation (Design 11)", () => {
   it("holds all or none when the replay, too, is stopped after each of its operations (G1)", async () => {
     // Arrange
-    const count = (await operationsOfTheWrite()).length;
+    const operations = await operationsOfTheWrite();
+    const count = operations.length;
 
     // Act, Assert
     for (const at of placesFrom(0, count)) {
@@ -157,7 +161,8 @@ describe("a replay stopped after each operation (Design 11)", () => {
 describe("a write failing at a step, nothing stopped (chosen 1)", () => {
   it("is undone before the lock goes, at every step of its facts: the logs as before it, no journal", async () => {
     // Arrange
-    const count = factsOperations(await operationsOfTheWrite());
+    const operations = await operationsOfTheWrite();
+    const count = factsOperations(operations);
 
     // Act, Assert
     for (const at of placesFrom(1, count)) {
@@ -175,7 +180,8 @@ describe("a write failing at a step, nothing stopped (chosen 1)", () => {
 
   it("says, when its undo fails too, that the store may hold them after its next open, and it does", async () => {
     // Arrange
-    const firstAppend = (await operationsOfTheWrite()).findIndex((op) => op.startsWith("append"));
+    const operations = await operationsOfTheWrite();
+    const firstAppend = operations.findIndex((op) => op.startsWith("append"));
     const again = await started();
     const writing = await again.open(AUTHOR);
     again.last().stopAfter(firstAppend + 1);
@@ -186,7 +192,9 @@ describe("a write failing at a step, nothing stopped (chosen 1)", () => {
     // Assert
     await expect(refused).rejects.toThrow(StoreUndoFailedError);
     await expect(refused).rejects.toThrow("it may hold them after its next open");
-    expect(await heldOf(await again.open(AUTHOR))).toBe(WRITE.length);
+    const opened = await again.open(AUTHOR);
+    const held = await heldOf(opened);
+    expect(held).toBe(WRITE.length);
   });
 });
 
@@ -218,7 +226,8 @@ describe("a write undone once it's done, as the pair undoes one another store re
     // Act, Assert
     await store.locking(async (hold) => {
       const written = await store.writeHeld(WRITE, hold);
-      expect(await heldOf(store)).toBe(WRITE.length);
+      const held = await heldOf(store);
+      expect(held).toBe(WRITE.length);
       await written.undo();
     });
     await expect(heldOf(store)).resolves.toBe(0);
@@ -236,6 +245,8 @@ describe("a write undone once it's done, as the pair undoes one another store re
       storage.last().stopAfter(3);
       await expect(written.undo()).rejects.toThrow("stopped after");
     });
-    expect(await heldOf(await storage.open(AUTHOR))).toBe(WRITE.length);
+    const opened = await storage.open(AUTHOR);
+    const held = await heldOf(opened);
+    expect(held).toBe(WRITE.length);
   });
 });
