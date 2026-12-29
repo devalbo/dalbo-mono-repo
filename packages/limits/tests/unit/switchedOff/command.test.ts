@@ -124,9 +124,8 @@ describe("a row with nothing to match", () => {
 
   it("says its file isn't there, or that it is and has none, a JSON config's too", async () => {
     // Act, Assert
-    expect((await run(files)).lines[0]).toContain(
-      `${JSON_CONFIG}: lint-rule-off no-eval: not there now`,
-    );
+    const ran = await run(files);
+    expect(ran.lines[0]).toContain(`${JSON_CONFIG}: lint-rule-off no-eval: not there now`);
 
     // Act
     const there = await run({ ...files, [JSON_CONFIG]: "{}" }, { ...CONFIGS, [JSON_CONFIG]: {} });
@@ -141,10 +140,10 @@ describe("a row with nothing to match", () => {
 describe("a rule turned off in two places of one config", () => {
   const off = { rules: { "no-eval": "off" } };
   const configs = { [CONFIG]: { categories: HELD, ...off, overrides: [off] } };
-  const said = async (text: Words) =>
-    (await run({ ...REPO, [LIST]: listText(), [CONFIG]: text }, configs)).lines
-      .slice(0, -1)
-      .map((line) => line.split(": ", 1)[0]);
+  const said = async (text: Words) => {
+    const ran = await run({ ...REPO, [LIST]: listText(), [CONFIG]: text }, configs);
+    return ran.lines.slice(0, -1).map((line) => line.split(": ", 1)[0]);
+  };
 
   it("is two, each at its own line, or both at the one that names it", async () => {
     // Arrange
