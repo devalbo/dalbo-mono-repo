@@ -112,6 +112,19 @@ describe("the JSON store's rows, while another dalbo has its lock", () => {
     );
     expect(memory.done).toStrictEqual([]);
   });
+
+  it("are not read as every row is, and the other's half-done write is left to it", async () => {
+    // Arrange
+    const { port: lock } = memoryLock();
+    await lock.tryTake(LOCK_FOLDER);
+    const { memory, store } = holding([MINE], { lock });
+    memory.files.set(FILES.journal, journalOf([THEIRS]));
+    await using every = await store.everyRow();
+
+    // Act, Assert
+    await expect(every.list("sliceAdded")).rejects.toBeInstanceOf(StoreLocked);
+    expect(memory.files.get(FILES.journal)).toBe(journalOf([THEIRS]));
+  });
 });
 
 describe("the JSON store, looked after under a hold of its lock", () => {

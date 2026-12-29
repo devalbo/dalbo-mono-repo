@@ -147,7 +147,7 @@ export interface KeepsItsList {
 }
 
 /**
- * A line of a log that's no fact, in a store kept in files: the JSON store's `StoreUnreadable`, with what it has now. **Apart from `StoreUnreadableError`,** since whoever catches
+ * A line of a log that's no fact, in a store kept in files, as the JSON store is. **Apart from `StoreUnreadableError`,** since whoever catches
  * this says to put the line back from git, which a database hasn't (cl-vk7/789).
  */
 export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
