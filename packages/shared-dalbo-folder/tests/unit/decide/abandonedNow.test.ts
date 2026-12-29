@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { abandonedNow } from "#src/decide/abandonedNow.ts";
 import type { AbandonedNow, Living } from "#src/sharedDalboFolder.contract.ts";
 import { checkRunIdSchema, momentSchema, type RunAndSuites } from "#src/sharedRecord.contract.ts";
-import { having, runOf } from "#tests/helpers/rows.ts";
+import { having, runOf } from "#shared-test/rows.ts";
 
 /** Who has gone dark (slice-031h2, Design 7): cl-rp1's cases 41, 42, 44 and 45, look by look. */
 

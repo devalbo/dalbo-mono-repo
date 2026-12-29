@@ -13,6 +13,7 @@ export const OWN_FOLDERS: readonly OwnFolder[] = [
   "packages/brands",
   "packages/dalbo",
   "packages/facts",
+  "packages/shared-dalbo-folder",
   "packages/store-evolu",
   "packages/store-interface",
   "packages/store-json",

@@ -90,7 +90,10 @@ const COMMON = ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"];
 export const PART_TABLE: PartTable = partTableSchema.parse({
   parts: [
     { folder: "packages/dalbo/bin", uses: COMMON },
-    { folder: "packages/dalbo/src/adapters", uses: [...COMMON, ...STORES] },
+    {
+      folder: "packages/dalbo/src/adapters",
+      uses: [...COMMON, ...STORES, "dalbo-shared-dalbo-folder"],
+    },
     { folder: "packages/dalbo/src/catalog", uses: COMMON },
     { folder: "packages/dalbo/src/cli", uses: COMMON },
     { folder: "packages/dalbo/src/commands", uses: COMMON },

@@ -39,6 +39,7 @@ import { RECEIPTS } from "#src/sliks/reads/receiptsCli.ts";
 import { STATUS } from "#src/sliks/reads/statusCli.ts";
 import { VIEW_CONFLICTS } from "#src/pages/views/conflictsCli.ts";
 import { VIEW_QUESTIONS } from "#src/pages/views/asks/questionsCli.ts";
+import { VIEW_CHECKS } from "#src/pages/views/checks/checksCli.ts";
 import { VIEW_CLANKERS } from "#src/pages/views/clankers/clankersCli.ts";
 import { VIEW, VIEW_GROUP, VIEW_ROADMAP } from "#src/pages/views/viewCli.ts";
 import { RX } from "#src/sliks/rxCli.ts";
@@ -93,6 +94,7 @@ export const COMMANDS: readonly Declared[] = [
   VIEW_CONFLICTS,
   VIEW_QUESTIONS,
   VIEW_CLANKERS,
+  VIEW_CHECKS,
   VIEW,
   POLL,
   CONFIG,

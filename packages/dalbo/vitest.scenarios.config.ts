@@ -67,6 +67,7 @@ const STEP_FILES = setupFilesWith([
   "tests/integration/steps/records/locksSteps.ts",
   "tests/integration/steps/records/conflictsSteps.ts",
   "tests/integration/steps/records/questionsSteps.ts",
+  "tests/integration/steps/records/checksNow/checksNowSteps.ts",
   "tests/integration/steps/records/checkpointSteps.ts",
   "tests/integration/steps/records/configSteps.ts",
   "tests/integration/steps/records/starts/startSteps.ts",

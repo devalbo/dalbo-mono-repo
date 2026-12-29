@@ -76,6 +76,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
     uses: [
       "dalbo-brands",
       "dalbo-facts",
+      "dalbo-shared-dalbo-folder",
       "dalbo-store-evolu",
       "dalbo-store-interface",
       "dalbo-store-json",

@@ -3,6 +3,7 @@ import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
 import { lockWaitOf, syncWaitOf, testNowOf, troubleLimitOf } from "#src/adapters/node/testOnly.ts";
 import { checksOutside } from "#src/adapters/node/kept/checksOutside.ts";
+import { checksLook } from "#src/adapters/node/kept/checksLook.ts";
 import { checkoutCommit } from "#src/adapters/node/checkout.ts";
 import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
@@ -90,11 +91,13 @@ const printError: Context["printError"] = (words) => {
   process.stderr.write(`${words}\n`);
 };
 
-/** The processes, git for a checkpoint, which runs by them, and what `dalbo check` starts, by the shell it was typed in. */
+/** The processes, git for a checkpoint, which runs by them, this computer's checks, and what `dalbo check` starts, by the shell it was typed in. */
 const ranBy = (
   processes: Processes,
+  env: Context["env"],
   vars: Readonly<NodeJS.ProcessEnv>,
-): Pick<Context, "processes" | "checkpoints" | "merges" | "checks"> => ({
+): Pick<Context, "processes" | "checkpoints" | "merges" | "checks" | "checksNow"> => ({
+  checksNow: checksLook(processes, env),
   checks: checksOutside(process, {
     typedIn: setIn(vars, "INIT_CWD"),
     runFor: setIn(vars, "DALBO_CHECK_FOR"),
@@ -165,7 +168,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   return {
     lockTimes: { take },
     asCommand,
-    ...ranBy(processes, vars),
+    ...ranBy(processes, env, vars),
     files: nodeFiles,
     code: codeBy({ processes, env, paint }),
     facts: parityOver(timing.facts(facts)),

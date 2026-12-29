@@ -3,7 +3,7 @@ import { workersFor } from "#src/decide/workersFor.ts";
 import type { Wait } from "#src/sharedDalboFolder.contract.ts";
 import { type RunAndSuites, type Suite, suiteSchema } from "#src/sharedRecord.contract.ts";
 import type { MachineInMemory } from "./machine.ts";
-import { runOf, suiteOf } from "#tests/helpers/rows.ts";
+import { runOf, suiteOf } from "#shared-test/rows.ts";
 
 /** Small suites that keep coming to a computer in memory while a long one waits there (slice-031h4): the case of 2026-12-28. */
 
