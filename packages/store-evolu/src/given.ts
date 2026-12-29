@@ -41,6 +41,9 @@ export type EvoluKeeping<S extends FactSchemas<S>> = Omit<
   "copiedTo"
 >;
 
+/** The same, but opening it: what needs no relay. */
+export type EvoluUnsynced<S extends FactSchemas<S>> = Omit<EvoluKeeping<S>, "opened">;
+
 /** The other authors' databases, looked for at each list; given to `everyEvoluStore` in place of `others`. */
 export interface OtherAuthors<S extends FactSchemas<S> = DalboFacts> {
   /** Each author, but the runner, whose database is in the folder now. */

@@ -1,6 +1,4 @@
-import { join } from "node:path";
-import { type LockTiming, namedOnce, STORE_FILES } from "dalbo-facts";
-import { evoluFolderSchema } from "dalbo-store-evolu";
+import { type LockTiming, namedOnce } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { backUp } from "#src/facts/layout/backup.ts";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
@@ -16,7 +14,7 @@ export const takersOver = (
   Facts,
   "make" | "fillSqlite" | "backUp" | "stoppedBackup" | "bringUp" | "readOld" | "rewriteFiles"
 > => {
-  const { sqliteIn, rewriteFiles } = given;
+  const { sqliteIn, versionOneIn, rewriteFiles } = given;
   return {
     make: (folder, store, author) =>
       namedOnce(timing, () => makeStore(folder, store, author, given)),
@@ -28,8 +26,7 @@ export const takersOver = (
     bringUp: (folder, store, how) => namedOnce(timing, () => bringUpIn(folder, store, how, given)),
     rewriteFiles,
     readOld: (folder, store) => {
-      if (store === "evolu")
-        return readOldEvolu(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)));
+      if (store === "evolu") return readOldEvolu(versionOneIn(folder));
       return namedOnce(timing, () => readOldSqlite(folder, sqliteIn));
     },
   };

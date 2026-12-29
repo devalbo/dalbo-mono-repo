@@ -13,7 +13,7 @@ import {
   STORE_FILES,
   type StoreFolder,
 } from "dalbo-facts";
-import { EvoluUnreadableError } from "#src/faults/evoluUnreadableError.ts";
+import { evoluUnreadable } from "#src/faults/evoluUnreadable.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
 export const evoluFolderSchema = defaultBranded(
@@ -95,7 +95,7 @@ export const isThere = (folder: EvoluFolder, file: FilePath): Promise<boolean> =
     (error: Error) =>
       NOT_THERE.safeParse(error).success
         ? false
-        : Promise.reject(new EvoluUnreadableError(folder, { is: "folder" }, error)),
+        : Promise.reject(evoluUnreadable(folder, { is: "folder" }, error)),
   );
 
 /** The names in the authors' folder, none where it isn't there; one that can't be listed is said, since whose facts are missing can't be. */
@@ -103,7 +103,7 @@ const secretsIn = (folder: EvoluFolder) =>
   readdir(join(folder, "authors")).catch((error: Error) =>
     NOT_THERE.safeParse(error).success
       ? []
-      : Promise.reject(new EvoluUnreadableError(folder, { is: "folder" }, error)),
+      : Promise.reject(evoluUnreadable(folder, { is: "folder" }, error)),
   );
 
 /**

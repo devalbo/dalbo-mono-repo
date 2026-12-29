@@ -42,3 +42,5 @@ export {
   type ListHeldTo,
   type StoreListDiffers,
 } from "./storeList.contract.ts";
+export { type StoreFailed, StoreUnreadableError, type Unreadable } from "./storeUnreadable.ts";
+export { SyncSlowError } from "./syncSlow.ts";

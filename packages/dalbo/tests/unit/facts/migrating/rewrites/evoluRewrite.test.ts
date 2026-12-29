@@ -1,11 +1,17 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type EvoluFolder, evoluFolderSchema } from "dalbo-store-evolu";
-import { evoluRowsIn } from "#src/facts/migrating/readOld.ts";
-import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
+import {
+  evoluAuthorsIn,
+  type EvoluFolder,
+  evoluFolderSchema,
+  openEvoluReader,
+} from "dalbo-store-evolu";
+import { OLDER_TABLES } from "#src/adapters/node/kept/evoluIn.ts";
+import { OLD_FACTS, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import {
   type Agent,
   durationMsSchema,
+  type FactId,
   type Rewrite,
   type StoreFolder,
   storeFolderSchema,
@@ -29,10 +35,21 @@ const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
 /** Evolu's folder in the store's. */
 const evoluIn = (folder: StoreFolder) => evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
 
+/** Evolu's store with the kinds an older dalbo had, and each of them by name. */
+const OLDER = { facts: OLD_FACTS, tables: OLDER_TABLES };
+const EVERY_KIND = Object.keys(OLD_FACTS).filter(
+  (name): name is keyof typeof OLD_FACTS => name in OLD_FACTS,
+);
+
 /** The ids each author's database holds now, by author, sorted. */
 const heldIn = async (evolu: EvoluFolder) => {
-  const held = await evoluRowsIn(evolu);
-  return new Map([...held].map(([author, rows]) => [author, rows.map(({ id }) => id).toSorted()]));
+  const held = new Map<Agent, readonly FactId[]>();
+  for (const author of await evoluAuthorsIn(evolu)) {
+    await using store = await openEvoluReader(OLDER, { folder: evolu, author });
+    const lists = await Promise.all(EVERY_KIND.map((type) => store.idsOf(type)));
+    held.set(author, lists.flatMap((ids) => [...ids]).toSorted());
+  }
+  return held;
 };
 
 /** The ids of `rows` by `author`, sorted. */

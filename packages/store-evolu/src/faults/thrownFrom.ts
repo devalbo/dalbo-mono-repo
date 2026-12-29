@@ -8,7 +8,8 @@ import {
 } from "#src/node/files.ts";
 import { WorkerStoppedError } from "./workerFaults.ts";
 import { computersErrorIn } from "./computersError.ts";
-import { type EvoluFailed, EvoluUnreadableError } from "./evoluUnreadableError.ts";
+import { type StoreFailed, StoreUnreadableError } from "dalbo-store-interface";
+import { evoluUnreadable } from "./evoluUnreadable.ts";
 import { sqliteNumberOf, type Thrown } from "./faultRead.ts";
 
 /** Whose database it is, and where. */
@@ -26,7 +27,7 @@ const fileOf = ({ folder, author }: Whose, thrown: Thrown): Promise<EvoluFile | 
 };
 
 /** Which of the author's failed: their database, where it's there; else the making of it; or the folder, where that can't be told. */
-const failedOf = async (whose: Whose, thrown: Thrown): Promise<EvoluFailed> => {
+const failedOf = async (whose: Whose, thrown: Thrown): Promise<StoreFailed> => {
   const { folder, author } = whose;
   try {
     const file = await fileOf(whose, thrown);
@@ -38,7 +39,7 @@ const failedOf = async (whose: Whose, thrown: Thrown): Promise<EvoluFailed> => {
 };
 
 /** Which it is, where a database was being made: the making, whatever's there by another's hand; or the folder, where that can't be told. */
-const makingFailedOf = async ({ folder, author }: Whose): Promise<EvoluFailed> => {
+const makingFailedOf = async ({ folder, author }: Whose): Promise<StoreFailed> => {
   try {
     await evoluFileOf(folder, author);
     return { is: "making", author };
@@ -47,14 +48,14 @@ const makingFailedOf = async ({ folder, author }: Whose): Promise<EvoluFailed> =
   }
 };
 
-/** Evolu's and the computer's own as `EvoluUnreadableError`, saying which of the author's failed, by `failedIn`; an error of dalbo's as it is. */
+/** Evolu's and the computer's own as `StoreUnreadableError`, saying which of the author's failed, by `failedIn`; an error of dalbo's as it is. */
 const saidAs = async (whose: Whose, thrown: Thrown, failedIn: typeof failedOf): Promise<Error> => {
   const computers = thrown instanceof Error ? computersErrorIn(thrown) : null;
   const isEvolus = computers !== null || sqliteNumberOf(thrown) !== null;
-  if (thrown instanceof EvoluUnreadableError || (thrown instanceof Error && !isEvolus))
+  if (thrown instanceof StoreUnreadableError || (thrown instanceof Error && !isEvolus))
     return thrown;
   const failed = await failedIn(whose, thrown);
-  return new EvoluUnreadableError(whose.folder, failed, computers ?? thrown);
+  return evoluUnreadable(whose.folder, failed, computers ?? thrown);
 };
 
 /** Throws on what was thrown, said as `whose` (`saidAs`), which failed told by `failedIn`. */

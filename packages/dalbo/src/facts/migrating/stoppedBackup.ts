@@ -10,7 +10,7 @@ import {
 import type { Migration } from "dalbo-store-interface";
 import { type Backup, type BackupOf, backupsOf } from "#src/facts/layout/backup.ts";
 import type { ListKeepingIn } from "#src/facts/layout/keeping.ts";
-import { sqliteRowsIn } from "./readOld.ts";
+import { checkedRowsIn } from "./readOld.ts";
 import type { KeptRewrite } from "./rewriteKept.ts";
 import { type KindAndFields, type Rewriter, rewriteOld } from "./rewrite.ts";
 
@@ -95,8 +95,8 @@ export const stoppedBackupIn = async (
 ): Promise<Backup | null> => {
   const backup = await newestAt(folder, stopped, sqliteIn);
   if (backup === null) return null;
-  const old = await sqliteRowsIn(sqliteIn(storeFolderSchema.parse(backup.path)));
-  const file = await sqliteRowsIn(sqliteIn(folder));
+  const old = await checkedRowsIn(sqliteIn(storeFolderSchema.parse(backup.path)));
+  const file = await checkedRowsIn(sqliteIn(folder));
   const made = await rewriteOld(old, stopped.by);
   return isFrom(file, old, made) ? backup : null;
 };

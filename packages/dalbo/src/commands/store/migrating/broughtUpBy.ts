@@ -1,6 +1,6 @@
 import { shownWords } from "dalbo-brands";
 import { type Backup, type BackupPath, type Backups } from "#src/facts/layout/backup.ts";
-import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
+import { StoreUnreadableError } from "dalbo-store-interface";
 import type { WhoseRun } from "#src/facts/migrating/stoppedBackup.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
@@ -12,6 +12,18 @@ import { broughtUp, type MigrateSaid, type Under } from "./under.ts";
 
 type Step = Parameters<typeof migrateFailed>[0];
 
+/** What a store's bringing up is called, where it isn't said whose failed. */
+const STEP_OF: Readonly<Record<OneStore["type"], Step>> = {
+  sqlite: shownWords("sqlite's migrations"),
+  evolu: shownWords("evolu's databases"),
+};
+
+/** Whose part of a store it was that couldn't be read or made, where each author has their own; null for everybody's. */
+const whoseOf = ({ store, failed }: StoreUnreadableError): Step | null =>
+  failed.is === "folder" || failed.author === null
+    ? null
+    : shownWords(`${store}, for ${failed.author}`);
+
 /** What `run` gives, or `step` refused as failed, naming the author whose Evolu database it was; `backup` holds the store as it was. */
 export const tried = async <T>(
   step: Step,
@@ -22,9 +34,8 @@ export const tried = async <T>(
     const done = await run();
     return succeeded(done);
   } catch (error) {
-    const failed =
-      error instanceof EvoluBringUpFailed ? shownWords(`evolu, for ${error.author}`) : step;
-    return migrateFailed(failed, error, backup);
+    const whose = error instanceof StoreUnreadableError ? whoseOf(error) : null;
+    return migrateFailed(whose ?? step, error, backup);
   }
 };
 
@@ -58,7 +69,7 @@ export const bringingUp = async (
   const backedUp = await tried("backing up", null, () => ctx.facts.backUp(folder, of, ctx.now()));
   if (!backedUp.success) return backedUp;
   const { data: backup } = backedUp;
-  const bringing = await tried(shownWords("sqlite's migrations"), backup, () =>
+  const bringing = await tried(STEP_OF[entry.type], backup, () =>
     ctx.facts.bringUp(folder, entry.type, { by, kept, rowsFrom: rowsFrom?.path ?? null }),
   );
   if (!bringing.success) return bringing;

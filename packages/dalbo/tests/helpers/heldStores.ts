@@ -12,7 +12,7 @@ import {
   relayAddressSchema,
   storeFolderSchema,
 } from "dalbo-facts";
-import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
 import { sqliteIn, VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { keptIn } from "#tests/helpers/sqlite/kept.ts";
@@ -72,7 +72,7 @@ export const held = (folder: FilePath): ReturnType<typeof snapshot> =>
 
 /** Version 1's slices in SQLite, as a refused bring-up leaves them: read as they are, since no store opens on its list. */
 export const sqliteFacts = async (folder: FilePath): Promise<readonly OldRow[]> => {
-  const rows = await sqliteRowsIn(keptIn(storeFolderSchema.parse(folder)));
+  const rows = await checkedRowsIn(keptIn(storeFolderSchema.parse(folder)));
   return rows.filter(({ type }) => type === "slice").toSorted((a, b) => a.id.localeCompare(b.id));
 };
 

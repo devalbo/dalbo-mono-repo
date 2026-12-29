@@ -1,6 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type HeldStore, JSONL_FS } from "dalbo-facts";
-import { evoluFolderSchema, EvoluUnreadableError } from "dalbo-store-evolu";
+import { evoluFolderSchema, evoluUnreadable } from "dalbo-store-evolu";
 import { describe, expect, it } from "vitest";
 import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
@@ -76,7 +76,7 @@ describe("facts copy, Evolu failing only as it closes", () => {
   it("says every store has them, Evolu's closing last", async () => {
     // Arrange
     const folder = evoluFolderSchema.parse("/store/dalbo-db-evolu");
-    const spoilt = new EvoluUnreadableError(folder, { is: "folder" }, new Error("disk full"));
+    const spoilt = evoluUnreadable(folder, { is: "folder" }, new Error("disk full"));
     const fake = await closingBadly("evolu", spoilt);
 
     // Act

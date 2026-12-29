@@ -1,8 +1,6 @@
 import { existsSync } from "node:fs";
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { madeWhole, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
-import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -15,7 +13,7 @@ import {
   JSONL_FS,
 } from "dalbo-facts";
 import type { Migration } from "dalbo-store-interface";
-import type { ListKeepingIn } from "./keeping.ts";
+import type { EvoluKeepings, ListKeepingIn } from "./keeping.ts";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
@@ -24,8 +22,8 @@ import { timeOf } from "./backup.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import { besideSqlite } from "./look.ts";
 
-/** What making, or bringing up, a store is given: SQLite's, in whichever folder, where a rewrite of old rows is kept, and which processes run. */
-export interface Making extends Pick<FactsTimed, "running"> {
+/** What making, or bringing up, a store is given: SQLite's and Evolu's, in whichever folder, and where a rewrite of old rows is kept. */
+export interface Making extends EvoluKeepings {
   readonly sqliteIn: ListKeepingIn;
   readonly rewriteFiles: RewriteFiles;
 }
@@ -41,12 +39,8 @@ export const makeStore = async (
   given: Making,
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
-  if (store === "sqlite") {
-    await given.sqliteIn(folder).madeFor(author);
-    return;
-  }
-  const at = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-  await madeWhole(DALBO_EVOLU.tables, { folder: at, author }, given.running);
+  const keeping = store === "sqlite" ? given.sqliteIn(folder) : given.evoluIn(folder);
+  await keeping.madeFor(author);
 };
 
 /** The config as a person would want to read it: two spaces, the schema's order, a line end last. */

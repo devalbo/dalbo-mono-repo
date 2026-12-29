@@ -1,11 +1,5 @@
 import { MAKING } from "#tests/helpers/sqlite/kept.ts";
-import {
-  lockedBySomebody,
-  NODE_TIMING,
-  factOf,
-  scratchFolder,
-  wsAt,
-} from "dalbo-facts/shared-test";
+import { NODE_TIMING, factOf, scratchFolder } from "dalbo-facts/shared-test";
 import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -14,23 +8,20 @@ import {
   evoluAuthorsIn,
   evoluFileOf,
   openEvoluReader,
-  DALBO_EVOLU,
   type EvoluFolder,
   evoluFolderSchema,
-  openEvoluStore,
+  evoluUnsynced,
 } from "dalbo-store-evolu";
-import { bringUpEvolu, bringUpIn } from "#src/facts/layout/bringUp.ts";
-import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
+import { bringUpIn } from "#src/facts/layout/bringUp.ts";
 import {
-  relayAddressSchema,
   agentSchema,
+  type StoreFolder,
   storeFolderSchema,
   blobSchema,
   measureNameSchema,
   stageNameSchema,
   DEFAULT_LISTS,
   TEN_SECONDS,
-  realClock,
 } from "dalbo-facts";
 import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "dalbo-store-sqlite";
 import {
@@ -49,14 +40,15 @@ import { nodeProcesses } from "#src/adapters/node.ts";
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const refusing = () => Promise.reject(new Error("file is not a database"));
-const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 /** A store folder of a test's own, empty. */
 const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
 
-/** An Evolu folder of a test's own, not made yet. */
-const evoluFolder = () => evoluFolderSchema.parse(join(storeFolder(), "dalbo-db-evolu"));
+/** Evolu's folder in the store's, not made yet. */
+const evoluIn = (folder: StoreFolder) => evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
+
+/** Evolu's store with a kind more than version 1 had. */
+const withInvented = evoluUnsynced(INVENTED_EVOLU, nodeProcesses.running);
 
 /** The file of the author's database in `folder`. */
 const fileIn = async (folder: EvoluFolder) => {
@@ -125,13 +117,14 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
 describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
   it("opens each author's database, one fact type listed, its facts kept, none made for another", async () => {
     // Arrange
-    const evolu = evoluFolder();
+    const folder = storeFolder();
+    const evolu = evoluIn(folder);
     await evoluAuthorMade(evolu, AUTHOR);
     const file = await fileIn(evolu);
     const { size } = statSync(file);
 
     // Act, Assert
-    expect(await bringUpEvolu(INVENTED_EVOLU, evolu)).toEqual([AUTHOR]);
+    expect(await withInvented(folder).broughtUp()).toEqual([AUTHOR]);
     expect(statSync(file).size).toBeGreaterThanOrEqual(size);
     expect(await evoluAuthorsIn(evolu)).toEqual([AUTHOR]);
 
@@ -141,53 +134,6 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
       0, 1,
     ]);
     await reader[Symbol.asyncDispose]();
-  });
-
-  it("is none, with no author's database", async () => {
-    // Arrange
-    const evolu = evoluFolder();
-
-    // Act, Assert
-    expect(await bringUpEvolu(DALBO_EVOLU, evolu)).toEqual([]);
-  });
-});
-
-describe("Evolu not brought up, one author's database refused (Design 2)", () => {
-  it("names the author whose database couldn't be opened", async () => {
-    // Arrange
-    const evolu = evoluFolder();
-    const own = await openEvoluStore(DALBO_EVOLU, {
-      folder: evolu,
-      author: AUTHOR,
-      relay: NO_RELAY,
-      clock: realClock,
-      running: nodeProcesses.running,
-    });
-    await own[Symbol.asyncDispose]();
-
-    // Act
-    const failing = bringUpEvolu(DALBO_EVOLU, evolu, refusing);
-
-    // Assert
-    await expect(failing).rejects.toBeInstanceOf(EvoluBringUpFailed);
-    await expect(failing).rejects.toMatchObject({
-      author: AUTHOR,
-      message: "file is not a database",
-    });
-    expect(new EvoluBringUpFailed(AUTHOR, "no words").message).toBe("no words");
-  });
-
-  it("passes a lock held past its wait on, no author's database failing (slice-033)", async () => {
-    // Arrange
-    const evolu = evoluFolder();
-    await evoluAuthorMade(evolu, AUTHOR);
-    const locked = lockedBySomebody(storeFolder(), TEN_SECONDS.ms(), "folder");
-
-    // Act
-    const failing = bringUpEvolu(INVENTED_EVOLU, evolu, () => Promise.reject(locked));
-
-    // Assert
-    await expect(failing).rejects.toBe(locked);
   });
 });
 

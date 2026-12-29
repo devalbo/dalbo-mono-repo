@@ -1,6 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { agentSchema, JSONL_FS } from "dalbo-facts";
-import { EvoluUnreadableError, evoluFolderSchema } from "dalbo-store-evolu";
+import { evoluFolderSchema, evoluUnreadable } from "dalbo-store-evolu";
+import type { StoreUnreadableError } from "dalbo-store-interface";
 import { jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
@@ -12,8 +13,8 @@ import type { Where } from "#src/recording/trouble/storeFault.contract.ts";
 const ME = agentSchema.parse("cl-vk7");
 const FOLDER = evoluFolderSchema.parse("/home/me/.local/share/dalbo/0123456789ab/dalbo-db-evolu");
 const FULL = new Error("disk full");
-type Failed = EvoluUnreadableError["failed"];
-const evolus = (failed: Failed) => new EvoluUnreadableError(FOLDER, failed, FULL);
+type Failed = StoreUnreadableError["failed"];
+const evolus = (failed: Failed) => evoluUnreadable(FOLDER, failed, FULL);
 const LOG = shownWords("store/slices/slice-001/slice.log.jsonl");
 /** What the computer says of a file it won't write. */
 const refusing = (file: ShownWords) => Object.assign(new Error("EACCES"), { path: file });

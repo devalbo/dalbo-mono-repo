@@ -1,3 +1,4 @@
+import type { GoneRow } from "dalbo-store-interface";
 import { createQueryBuilder, maxMutationSize, type SharedOwner, sqliteTrue } from "@evolu/common";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, toEvolu } from "./evoluTables.ts";
 import {
@@ -5,7 +6,6 @@ import {
   type FactId,
   type FactOf,
   type FactSchemas,
-  type FactTypeName,
   factIdSchema,
   factTypeNameSchema,
 } from "dalbo-facts";
@@ -67,12 +67,6 @@ const checkSizes = <S extends FactSchemas<S>>(
     }
   }
 };
-
-/** A row to mark deleted: its kind, whose table it's in, and its id. */
-export interface GoneRow {
-  readonly type: FactTypeName;
-  readonly id: FactId;
-}
 
 /**
  * Marks `gone` deleted, then writes the facts the group doesn't hold yet, by the ids given, worked

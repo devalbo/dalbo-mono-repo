@@ -2,17 +2,7 @@ import { oldRowsRewriter } from "#src/facts/migrating/rewrite.ts";
 import { PAGES } from "#src/pages/pagesMade.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  folderLocked,
-  otherAuthorsIn,
-  everyEvoluStore,
-  evoluAuthorsIn,
-  openEvoluReader,
-  DALBO_EVOLU,
-  evoluFolderSchema,
-  openEvoluStore,
-  startRelay,
-} from "dalbo-store-evolu";
+import { DALBO_EVOLU, evoluKeeping, folderLocked, startRelay } from "dalbo-store-evolu";
 import {
   relayFolderSchema,
   JSONL_FS,
@@ -46,6 +36,7 @@ import {
 import { configOver } from "#src/workspace/workspaceConfig.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
+import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
 import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
@@ -125,18 +116,10 @@ const holdingOver =
  */
 const openEvoluOver =
   ({ syncWaitMs, running, clock }: FactsTimed): Facts["openEvolu"] =>
-  async (judged, { author, relay }) => {
-    const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+  (judged, { author, relay }) => {
     const waits = syncWaitMs === null ? {} : { syncWaitMs };
-    const own = await openEvoluStore(DALBO_EVOLU, {
-      folder,
-      author,
-      relay,
-      running,
-      clock,
-      ...waits,
-    });
-    return everyEvoluStore(own, otherAuthorsIn(DALBO_EVOLU, folder, author));
+    const evoluIn = evoluKeeping(DALBO_EVOLU, { relay, running, clock, ...waits });
+    return evoluIn(judged.folder).opened(author);
   };
 
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
@@ -155,12 +138,6 @@ const openerOver =
       timing: timingOf(given),
       lockWait: given.lockWait,
     };
-    if (kind === "reader") {
-      const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
-      return openEvoluReader(DALBO_EVOLU, { folder, author }).then((store) =>
-        folderLocked(store, by),
-      );
-    }
     if (kind === "evolu") {
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
     }
@@ -182,7 +159,8 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const timing = timingOf(given);
   const sqliteIn = sqliteKeeping(DALBO_SQLITE, { lockWait, timing });
   const known = knownMigrations(DALBO_SQLITE.migrations);
-  const making = { running: given.running, sqliteIn, rewriteFiles: rewriteFilesFor(known) };
+  const evolus = evoluKeepingsBy(given.running);
+  const making = { ...evolus, sqliteIn, rewriteFiles: rewriteFilesFor(known) };
   return {
     ...takersOver(making, timing),
     known,
@@ -204,8 +182,8 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     openJson: (judged, as) => openJson(judged, as, given),
     openEvolu: openEvoluOver(given),
     open: openerOver(given),
-    authorsIn: (judged) =>
-      evoluAuthorsIn(evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu))),
+    everyRow: ({ folder }, store) =>
+      (store === "sqlite" ? sqliteIn(folder) : evolus.evoluIn(folder)).everyRow(),
     serveRelay: async (folder, port, started) => {
       const relay = await startRelay(
         relayFolderSchema.parse(join(folder, STORE_FILES.relay)),

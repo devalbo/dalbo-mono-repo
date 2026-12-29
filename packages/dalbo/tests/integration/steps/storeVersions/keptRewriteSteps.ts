@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { agentSchema, databaseStoreSchema, defaultLabelsBlob } from "dalbo-facts";
 import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
-import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import { REWRITE_KEPT_FILES } from "#src/facts/migrating/rewriteKept.contract.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
@@ -23,7 +23,7 @@ Given(
   async (world: Scenario) => {
     await oldStore(world);
     const folder = folderOf(world);
-    const rows = await sqliteRowsIn(keptIn(folder));
+    const rows = await checkedRowsIn(keptIn(folder));
     const labelsBlob = await defaultLabelsBlob();
     const kept = { runner: RUNNER, migration: REWRITES, labelsBlob, rows };
     await MAKING.rewriteFiles.keep(folder, sqlite, kept);
@@ -47,7 +47,7 @@ Then("what a stopped run kept is still there", async (world: Scenario) => {
 });
 
 Then("each migrated label in SQLite's file is cl-b's", async (world: Scenario) => {
-  const rows = await sqliteRowsIn(keptIn(folderOf(world)));
+  const rows = await checkedRowsIn(keptIn(folderOf(world)));
   const labels = rows.filter(({ fields: { label } }) => label === "migrated");
   expect(new Set(labels.map(({ author }) => author))).toStrictEqual(new Set([RUNNER]));
 });

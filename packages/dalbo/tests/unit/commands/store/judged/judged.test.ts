@@ -184,7 +184,7 @@ describe("the verdicts said that the config's read leaves out", () => {
 describe("the opens take a judged store, and nothing else (choice 5)", () => {
   it("doesn't take a folder, or an object shaped like a judged store", async () => {
     // Arrange
-    type Takes = Parameters<Facts["authorsIn"]>[0];
+    type Takes = Parameters<Facts["everyRow"]>[0];
 
     // Assert
     expectTypeOf<StoreFolder>().not.toExtend<Takes>();
@@ -200,6 +200,7 @@ describe("the opens take a judged store, and nothing else (choice 5)", () => {
     );
 
     // Act, Assert
-    await expect(ctx.facts.authorsIn(judged)).resolves.toEqual([]);
+    const every = await ctx.facts.everyRow(judged, "evolu");
+    await expect(every.list("sliceAdded")).resolves.toEqual([]);
   });
 });

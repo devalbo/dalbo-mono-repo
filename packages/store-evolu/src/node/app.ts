@@ -9,7 +9,7 @@ import {
   OwnerSecret,
 } from "@evolu/common";
 import { type FilePath, filePathSchema, type Agent } from "dalbo-facts";
-import { EvoluUnreadableError } from "#src/faults/evoluUnreadableError.ts";
+import { evoluUnreadable } from "#src/faults/evoluUnreadable.ts";
 import { SecretCutShortError } from "#src/faults/secretCutShortError.ts";
 import { nodeEvoluDeps } from "./evoluNode.ts";
 import type { AnyTables } from "#src/evoluTables.ts";
@@ -37,7 +37,7 @@ const secretIn = async (
   const secret = OwnerSecret.fromUnknown(new Uint8Array(bytes));
   if (secret.ok) return secret.value;
   const why = isRead ? new SecretCutShortError(file) : words;
-  throw new EvoluUnreadableError(folder, { is: "secret", author, file }, why);
+  throw evoluUnreadable(folder, { is: "secret", author, file }, why);
 };
 
 /** The author's own owner, and the machine's group, from their secrets in the store's folder. */

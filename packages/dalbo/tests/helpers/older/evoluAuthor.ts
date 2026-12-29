@@ -5,9 +5,9 @@
 // With `old` after the author, the database is an older dalbo's instead, holding the author's own
 // old messages (slice-012c, R8); with `synced`, every author's, as a sync would have left it.
 import { appIn, evoluFolderSchema, openEvoluStore, writerOver, madeWhole } from "dalbo-store-evolu";
-import { OLD_EVOLU } from "#src/facts/migrating/readOld.ts";
+import { OLDER_TABLES, V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
+import { OLD_FACTS } from "#src/facts/migrating/rewrite.ts";
 import { relayAddressSchema, factOfSchema, agentSchema, realClock } from "dalbo-facts";
-import { V1_EVOLU } from "#src/facts/v1/stores.ts";
 import { OLD_MESSAGES } from "./oldMessages.ts";
 import { v1SliceFact } from "./v1Facts.ts";
 import { wsAt } from "dalbo-facts/shared-test";
@@ -19,16 +19,16 @@ const author = agentSchema.parse(rawAuthor);
 const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
 if (old === "old" || old === "synced") {
   // Each row written as its own author's, as a sync brings another author's rows in.
-  await madeWhole(OLD_EVOLU.tables, { folder, author }, nodeProcesses.running);
-  await using app = await appIn(OLD_EVOLU.tables, folder, author);
-  const fact = factOfSchema(OLD_EVOLU.facts);
+  await madeWhole(OLDER_TABLES, { folder, author }, nodeProcesses.running);
+  await using app = await appIn(OLDER_TABLES, folder, author);
+  const fact = factOfSchema(OLD_FACTS);
   const rows = OLD_MESSAGES.filter((row) => old === "synced" || row.author === author);
   for (const writer of new Set(rows.map((row) => agentSchema.parse(row.author)))) {
     const theirs = rows.filter((row) => row.author === writer);
     const ids = new Map(
       theirs.map(({ type, id, fields }) => [id, fact.parse({ type, ...fields })]),
     );
-    await writerOver<typeof OLD_EVOLU.facts>(app.evolu, OLD_EVOLU.tables, app.group, writer)(ids);
+    await writerOver<typeof OLD_FACTS>(app.evolu, OLDER_TABLES, app.group, writer)(ids);
   }
 } else {
   const store = await openEvoluStore(V1_EVOLU, {

@@ -16,8 +16,9 @@ import type {
   RelayPort,
   DatabaseStore,
 } from "dalbo-facts";
-import type { BringingUp, BroughtUp } from "#src/facts/layout/bringUp.ts";
-import type { ListFound, Migration } from "dalbo-store-interface";
+import type { BringingUp } from "#src/facts/layout/bringUp.ts";
+import type { BroughtUp } from "#src/facts/migrating/storeUp.ts";
+import type { EveryRow, ListFound, Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
@@ -75,7 +76,7 @@ export interface FolderPorts {
   readonly backups: (folder: StoreFolder, of: BackupOf) => Promise<Backups>;
   /**
    * One store brought up to this dalbo's version (Design 2, its 4 and 5): SQLite's migrations run;
-   * each author's Evolu database opened and one fact type listed. Evolu's authors, SQLite's none.
+   * each author's Evolu database opened. Whose those were, SQLite's none.
    */
   readonly bringUp: (
     folder: StoreFolder,
@@ -106,11 +107,10 @@ export interface FolderPorts {
 }
 
 /**
- * Which store to open, as whom, and the relay its author's Evolu database syncs through. A
- * `reader` is another author's Evolu database, opened to read only (slice-002a2, Design 1).
+ * Which store to open, as whom, and the relay its author's Evolu database syncs through.
  */
 export interface StoreChoice {
-  readonly kind: StoreType | "reader";
+  readonly kind: StoreType;
   readonly author: Agent;
   readonly relay: RelayAddress;
   /** The lock's hold the JSON store's writes use, never taking it (slice-003a3, chosen 2). */
@@ -147,8 +147,8 @@ export interface Facts extends FolderPorts {
    * since parity's order holds; `open`, of kind `evolu`, is this under the folder's lock (slice-033, C18).
    */
   readonly openEvolu: (store: JudgedStore, as: EvoluChoice) => Promise<EvoluDatabase<DalboFacts>>;
-  /** The authors with an Evolu database in the judged folder's Evolu store. */
-  readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
+  /** Every row SQLite or Evolu has, whoever wrote it, to be read and closed: what a store built is checked by (slice-062b, Design 5). */
+  readonly everyRow: (store: JudgedStore, of: DatabaseStore) => Promise<EveryRow<DalboFacts>>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,

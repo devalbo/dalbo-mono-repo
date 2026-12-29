@@ -46,7 +46,7 @@ describe("an author's file that's no database, where their store is looked after
 
     // Assert
     await expect(asking).rejects.toMatchObject({
-      name: "EvoluUnreadableError",
+      name: "StoreUnreadableError",
       failed: { is: "database", author: AGENT_A },
       errcode: 26,
     });

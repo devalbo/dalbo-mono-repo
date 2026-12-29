@@ -45,21 +45,28 @@ const rowsOf = async (
   });
 };
 
-/** Each row of these kinds once, by its id, whoever's database holds it. */
+/** Two rows by their authors' names, by their characters' codes. */
+const byAuthor = ({ author: a }: OldRow, { author: b }: OldRow): ReturnType<typeof Math.sign> => {
+  const [one, other] = [String(a), String(b)];
+  return Number(one > other) - Number(one < other);
+};
+
+/** Each row of these kinds once, by its id, whoever's database holds it: the first author's by name, as version 1 made an id without its author. */
 export const evoluRowsAsWritten = async (
   tables: AnyTables,
   folder: EvoluFolder,
   kinds: KindsAsWritten,
 ): Promise<readonly OldRow[]> => {
   const authors = await evoluAuthorsIn(folder);
-  const held = new Map<OldRow["id"], OldRow>();
+  const held: OldRow[] = [];
   for (const author of authors) {
     const lists = await inDatabase(tables, { folder, author }, ({ evolu, group }) =>
       Promise.all(
         [...kinds].map(([type, schema]) => rowsOf({ evolu, group, tables }, type, schema)),
       ),
     );
-    for (const row of lists.flat()) held.set(row.id, row);
+    held.push(...lists.flat());
   }
-  return [...held.values()];
+  const lastFirst = held.toSorted(byAuthor).toReversed();
+  return [...new Map(lastFirst.map((row) => [row.id, row])).values()];
 };

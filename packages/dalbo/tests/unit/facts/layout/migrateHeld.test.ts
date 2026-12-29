@@ -4,9 +4,9 @@ import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { evoluFolderSchema, type EvoluFolder } from "dalbo-store-evolu";
+import { evoluFolderSchema, type EvoluFolder, evoluUnsynced } from "dalbo-store-evolu";
+import { factsGiven } from "#shared-test/opening.ts";
 import { backUp } from "#src/facts/layout/backup.ts";
-import { bringUpEvolu } from "#src/facts/layout/bringUp.ts";
 import {
   agentSchema,
   storeFolderSchema,
@@ -86,7 +86,8 @@ describe("facts migrate, between its steps (Design 2)", () => {
     const before = bytesIn(evolu);
 
     // Act
-    await bringUpEvolu(INVENTED_EVOLU, evolu);
+    const keeping = evoluUnsynced(INVENTED_EVOLU, factsGiven().running);
+    await keeping(storeFolderSchema.parse(place.folder)).broughtUp();
 
     // Assert
     expect(bytesIn(evolu)).toBeGreaterThan(before);

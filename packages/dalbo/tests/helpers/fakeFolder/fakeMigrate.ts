@@ -1,12 +1,20 @@
 import { shownWords } from "dalbo-brands";
-import { agentSchema, type FactId } from "dalbo-facts";
+import { agentSchema, type FactId, filePathSchema } from "dalbo-facts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { StoreUnreadable } from "dalbo-store-json";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
-import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
+import { StoreUnreadableError, type Unreadable } from "dalbo-store-interface";
 import type { FakeLayout, FakeLayoutOptions } from "#tests/helpers/fakeLayout.ts";
 import { listOf } from "#tests/helpers/storeConfigs.ts";
 import { backupOf, backupsOf, MADE_AT } from "./fakeRebuild.ts";
+
+/** An author's Evolu database that can't be read. */
+const EVOLU_FAILED: Unreadable = {
+  store: "evolu",
+  folder: filePathSchema.parse("/store/dalbo-db-evolu"),
+  failed: { is: "database", author: agentSchema.parse("cl-albo1"), files: [] },
+  errcode: null,
+};
 
 /** `facts migrate`'s part of the fake folder: a backup, a store brought up, old rows rewritten. */
 /** The JSON store's rewrite (slice-012c, R8): refused as asked, or the ids given, said as done. */
@@ -62,7 +70,7 @@ export const fakeMigrate = (
       if (options.migrateFails === store) {
         return Promise.reject(
           store === "evolu"
-            ? new EvoluBringUpFailed(agentSchema.parse("cl-albo1"), new Error("database is locked"))
+            ? new StoreUnreadableError(EVOLU_FAILED, shownWords("database is locked"))
             : new Error("no such table: slice"),
         );
       }

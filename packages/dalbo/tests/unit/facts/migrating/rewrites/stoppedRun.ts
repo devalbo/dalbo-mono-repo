@@ -10,7 +10,7 @@ import {
 } from "dalbo-facts";
 import { type BackupOf, type BackupPath, backUp } from "#src/facts/layout/backup.ts";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
-import { sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import { type Stopped, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { sixthHolding } from "#tests/helpers/older/oldStore.ts";
@@ -76,7 +76,7 @@ export const finished = async (folder: StoreFolder, by: Finisher): ReturnType<ty
 };
 
 export const idsIn = async (folder: StoreFolder): Promise<readonly FactId[]> => {
-  const rows = await sqliteRowsIn(keptIn(folder));
+  const rows = await checkedRowsIn(keptIn(folder));
   return rows.map(({ id }) => id).toSorted();
 };
 

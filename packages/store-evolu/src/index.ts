@@ -3,13 +3,18 @@
  * Only here is Evolu imported. For its tests and dalbo's, `dalbo-store-evolu/shared-test`.
  */
 export { everyEvoluStore, openEvoluReader, together } from "./evoluReader.ts";
-export { type EvoluFailed, EvoluUnreadableError } from "#src/faults/evoluUnreadableError.ts";
+export { evoluUnreadable } from "#src/faults/evoluUnreadable.ts";
 export { type EvoluDatabase } from "./evoluLook.ts";
 export { DALBO_EVOLU, type EvoluSchema, openEvoluStore } from "./evoluStore.ts";
 export { EVOLU_TABLES, evoluTableOf, type EvoluTables } from "./evoluTables.ts";
-export { type GoneRow, rewriterOver, writerOver } from "./evoluWriter.ts";
+export { rewriterOver, writerOver } from "./evoluWriter.ts";
 export { folderLocked } from "./folderLocked.ts";
-export { type EvoluKeeping, type EvoluLookedAfter, type OtherAuthors } from "./given.ts";
+export {
+  type EvoluKeeping,
+  type EvoluLookedAfter,
+  type EvoluUnsynced,
+  type OtherAuthors,
+} from "./given.ts";
 export { appIn } from "#src/node/app.ts";
 export { startRelay } from "#src/node/evoluRelay.ts";
 export {
@@ -20,6 +25,6 @@ export {
   evoluFolderSchema,
 } from "#src/node/files.ts";
 export { evoluKeeping } from "#src/node/keeping/evoluKeeping.ts";
+export { evoluUnsynced } from "#src/node/keeping/evoluUnsynced.ts";
 export { madeWhole, MAKING } from "#src/node/madeWhole.ts";
 export { otherAuthorsIn } from "./otherAuthors.ts";
-export { RelaySlow } from "#src/syncing/waitFor.ts";
