@@ -2,7 +2,7 @@ import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { type Migration } from "dalbo-store-interface";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
-import { JSONL_FS, type OldRow } from "dalbo-facts";
+import { agentSchema, factIdSchema, fileTextSchema, JSONL_FS } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
@@ -16,9 +16,9 @@ import { configOf, readBack } from "#tests/helpers/storeConfigs.ts";
 
 const FOURTH = VERSION_1.at(3);
 const NEWEST = VERSION_1.at(-1);
-/** What the fake's asked, and the rows its logs hold. */
+/** What the fake's asked, and its logs. */
 interface Asked extends FakeOptions {
-  readonly held?: readonly OldRow[];
+  readonly logs?: ReturnType<typeof storeOf>;
 }
 
 const migrated = async (
@@ -26,9 +26,9 @@ const migrated = async (
   more: Asked,
   ...args: readonly ("--reviewed" | "0123456789ab")[]
 ) => {
-  const { held = [], ...options } = more;
+  const { logs = storeOf([]), ...options } = more;
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...options });
-  for (const [path, text] of storeOf(held)) fake.json.files.set(path, text);
+  for (const [path, text] of logs) fake.json.files.set(path, text);
   const done = await cli(fake, "facts", "migrate", ...args);
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
@@ -94,7 +94,7 @@ describe("facts migrate on the JSON store, its old rows rewritten (slice-012c, R
     const now = await idsNow();
 
     // Act
-    const { fake, words } = await migrated(OLDER, { ...JSON_ALONE, held: OLD_MESSAGES });
+    const { fake, words } = await migrated(OLDER, { ...JSON_ALONE, logs: storeOf(OLD_MESSAGES) });
 
     // Assert
     expect(words).toBe(
@@ -116,18 +116,47 @@ describe("facts migrate on the JSON store, its old rows rewritten (slice-012c, R
   });
 });
 
+/** A message as an older dalbo wrote it, and after it a row of a kind no dalbo had. */
+const NO_KIND = storeOf([
+  ...OLD_MESSAGES.slice(0, 1),
+  {
+    type: "slikAsked",
+    id: factIdSchema.parse("C".repeat(22)),
+    author: agentSchema.parse("cl-vk7"),
+    fields: { atTime: "2026-12-13T10:03:00.000Z" },
+  },
+]);
+/** The same message, and after it a line that isn't JSON. */
+const NOT_JSON = new Map(
+  [...storeOf(OLD_MESSAGES.slice(0, 1))].map(([path, text]) => [
+    path,
+    fileTextSchema.parse(`${text}{not JSON\n`),
+  ]),
+);
+
 describe("facts migrate refuses the JSON store, its claim not moved (slice-012c, Design 7, A)", () => {
-  it("refuses one holding a row this dalbo doesn't read, MIGRATE_ROW_INVALID, naming it", async () => {
+  it.each([
+    {
+      holds: "a row of a kind no dalbo had",
+      logs: NO_KIND,
+      why: "slikAsked isn't a kind this dalbo knows",
+    },
+    { holds: "a line that isn't JSON", logs: NOT_JSON, why: "not JSON" },
+  ])("refuses one holding $holds, MIGRATE_ROW_INVALID, naming it", async ({ logs, why }) => {
     // Act
-    const { fake, code, words } = await migrated(OLDER, { ...JSON_ALONE, rewriteJsonFails: "row" });
+    const { fake, code, words } = await migrated(OLDER, { ...JSON_ALONE, logs });
 
     // Assert
-    expect({ code, words }).toStrictEqual({
-      code: 2,
-      words:
-        "dalbo: MIGRATE_ROW_INVALID: store/days/d.log.jsonl, line 3, can't be migrated: slikAsked isn't a kind\n  nothing was changed: the JSON store can't be brought up while it holds the row",
-    });
+    const [refusal, ...rest] = words.split("\n");
+    expect(refusal).toContain(
+      `dalbo: MIGRATE_ROW_INVALID: store/days/2026-12-13.log.jsonl, line 2, can't be migrated: ${why}`,
+    );
+    expect([code, ...rest]).toStrictEqual([
+      2,
+      "  nothing was changed: the JSON store can't be brought up while it holds the row",
+    ]);
     expect(fake.layout.written).toStrictEqual([]);
+    expect(fake.json.files).toStrictEqual(new Map(logs));
   });
 
   it("says a log not read, or the config not written, MIGRATE_FAILED, nothing lost", async () => {

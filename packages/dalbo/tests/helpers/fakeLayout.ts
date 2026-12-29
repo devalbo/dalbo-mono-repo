@@ -61,8 +61,8 @@ export interface FakeLayoutOptions {
   readonly underLock?: (layout: FakeLayout) => void;
   /** `facts migrate`'s step that fails: the backup, SQLite's migrations, an author's Evolu, the config. */
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
-  /** The JSON store's logs not read, or a row in them no dalbo had (slice-012c, A). */
-  readonly rewriteJsonFails?: "read" | "row";
+  /** The JSON store's logs not read: the disk's refusal (slice-012c, A). */
+  readonly rewriteJsonFails?: "read";
   /** SQLite's or Evolu's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
   readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */

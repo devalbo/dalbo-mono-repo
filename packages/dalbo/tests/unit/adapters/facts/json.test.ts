@@ -3,7 +3,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { agentSchema, defaultLabelsBlob, filePathSchema, jsonRootSchema } from "dalbo-facts";
-import { sliceAddedFact } from "dalbo-facts/shared-test";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { jsonFilesAt, journalOf } from "dalbo-store-json";
 import { factsOver } from "#src/adapters/facts.ts";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
@@ -109,5 +110,46 @@ describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, 
       log: "store/agents/agents.log.jsonl",
       line: 1,
     });
+  });
+});
+
+describe("factsOver, the JSON store looked after (slice-062c)", () => {
+  it("is there once it's been made, and not before", async () => {
+    // Arrange
+    const folder = freshFolder();
+    const facts = realFacts();
+    const root = jsonRootSchema.parse(join(folder, "records"));
+
+    // Act
+    const there = await facts.holdingLock(folder, async (hold) => {
+      const store = facts.jsonIn(folder, root, hold);
+      const before = store.isThere();
+      await store.madeFor(agentSchema.parse("cl-vk7"));
+      return [before, store.isThere()];
+    });
+
+    // Assert
+    expect(there).toStrictEqual([false, true]);
+  });
+
+  it("gives every row, a write that was stopped partway finished first", async () => {
+    // Arrange
+    const folder = freshFolder();
+    const facts = realFacts();
+    const root = jsonRootSchema.parse(join(folder, "records"));
+    const author = agentSchema.parse("cl-vk7");
+    const fact = sliceAddedFact();
+    const id = idOf(fact, author);
+    await mkdir(join(root, "store"), { recursive: true });
+    await writeFile(jsonFilesAt(root).journal, journalOf([{ ...fact, id, author }]));
+
+    // Act
+    const rows = await facts.holdingLock(folder, async (hold) => {
+      await using every = await facts.jsonIn(folder, root, hold).everyRow();
+      return await every.list("sliceAdded");
+    });
+
+    // Assert
+    expect(rows.map((row) => row.id)).toStrictEqual([id]);
   });
 });
