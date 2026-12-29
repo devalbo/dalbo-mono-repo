@@ -20,7 +20,7 @@ export interface LandingRead extends LandingHere {
   readonly files: ReadonlySet<TestFile>;
 }
 const subjectOf = ({ message }: Pick<Step, "message">) =>
-  shownWords(message.split("\n").at(0) ?? "");
+  shownWords(message.replace(/\n.*$/su, ""));
 /** Each landing since the last record, as it's told of: its commit, its message's first line, and its files. */
 export const landingsIn = (steps: readonly Step[]): readonly LandingRead[] =>
   steps.map((step) => ({

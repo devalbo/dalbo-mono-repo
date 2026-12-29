@@ -43,7 +43,7 @@ tasks:
       [
         "/package.json",
         "/packages/*/package.json",
-        "/packages/{brands,limits}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,version-control,version-control-git}/{src,bin}/**/*",
         "/pnpm-lock.yaml",
       ]
   # No `string` or `number` written as a type, but in the files listed when the check came in, each at a count that only
@@ -147,7 +147,7 @@ tasks:
     inputs:
       [
         "/packages/*/src/**/*.{ts,tsx,mts,cts}",
-        "/packages/{brands,limits,lint}/bin/**/*",
+        "/packages/{brands,limits,lint,version-control-git}/bin/**/*",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
@@ -171,7 +171,7 @@ tasks:
       [
         "/vitest*.config.*",
         "/packages/*/vitest*.config.*",
-        "/packages/{brands,limits,lint}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,lint,version-control,version-control-git}/{src,bin}/**/*",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
@@ -192,7 +192,7 @@ tasks:
         "/moon.yml",
         "/.moon/*.yml",
         "/.moon/tasks/*.yml",
-        "/packages/{brands,limits,lint}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,lint,version-control,version-control-git}/{src,bin}/**/*",
         "/pnpm-workspace.yaml",
         "/.gitignore",
         "/pnpm-lock.yaml",
@@ -307,7 +307,7 @@ tasks:
     inputs:
       [
         "/packages/*/package.json",
-        "/packages/{brands,limits}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,version-control,version-control-git}/{src,bin}/**/*",
         "/limits.approved.json",
         "/pnpm-lock.yaml",
       ]

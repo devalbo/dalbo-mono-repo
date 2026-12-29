@@ -167,7 +167,8 @@ describe("a checker's inputs", () => {
 
   it("are found lacking where one isn't there", () => {
     // Arrange
-    const inputs = '["/packages/limits/{src,bin}/**/*", "/packages/brands/src/**/*"]';
+    const inputs =
+      '["/packages/{facts,limits,version-control*}/**/*", "/packages/brands/src/**/*"]';
     const planted = `tasks:\n  sizes:\n    args: ["packages/limits/bin/a.ts"]\n    inputs: ${inputs}\n`;
 
     // Act
