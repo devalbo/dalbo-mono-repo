@@ -1,23 +1,12 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import type { z } from "zod";
 import type { ChecksNow } from "#src/checksNow.contract.ts";
-import type { MachineSettings } from "#src/machine.contract.ts";
-import { folderPathSchema, type Places, placesIn } from "#src/node/places.ts";
-import { recordInSqlite } from "#src/node/record.ts";
-import { type Connection, openedToChange } from "#src/node/sqlite.ts";
-import type { Living, RecordChanges } from "#src/sharedDalboFolder.contract.ts";
-import {
-  type LivingId,
-  momentSchema,
-  type RunAndSuites,
-  type Suite,
-  suiteSchema,
-  type TakenWorker,
-  takenWorkerSchema,
-} from "#src/sharedRecord.contract.ts";
-import { type RunGiven, runOf, type SuiteGiven, suiteOf } from "./rows.ts";
+import { folderPathSchema, placesIn } from "#src/node/places.ts";
+import { type RunAndSuites, suiteSchema } from "#src/sharedRecord.contract.ts";
+import { letsRunIn } from "./letsRun.ts";
+import { locksIn } from "./locksFromHere.ts";
+import type { RunGiven, SuiteGiven } from "./rows.ts";
+import { rowsIn } from "./rowsWritten.ts";
 
 /**
  * A home's record as whoever runs checks leaves it (slice-046f1), for another package's tests to look at: each check and suite holds its lock
@@ -25,7 +14,6 @@ import { type RunGiven, runOf, type SuiteGiven, suiteOf } from "./rows.ts";
  */
 
 type RunRow = RunAndSuites["run"];
-type Pool = MachineSettings["pool"];
 
 export interface ChecksOnDisk {
   /** The most workers in all: the settings' own limit, which a computer with fewer cores than that comes under. */
@@ -44,102 +32,38 @@ export interface ChecksOnDisk {
   readonly spoilsSuites: () => void;
 }
 
-const EVERY_CORE: Pool["coresPercent"] = 100;
-const AT = momentSchema.parse("2026-12-24T09:30:00.000Z");
 const FINISHED = suiteSchema.shape.ended.unwrap().parse("finished");
 
-/** The locks held from here, by whose they are. */
-const locksIn = ({ running }: Places) => {
-  const locks = new Map<LivingId, Connection>();
-  return {
-    hold: ({ id, pid }: Omit<Living, "keptAt">) => {
-      mkdirSync(running, { recursive: true });
-      const lock = openedToChange(folderPathSchema.parse(join(running, `${id}.${pid}`)));
-      lock.exec(shownWords("begin exclusive"));
-      locks.set(id, lock);
-    },
-    letGo: (id: LivingId) => {
-      locks.get(id)?.close();
-      locks.delete(id);
-    },
-    letAllGo: () => {
-      for (const lock of locks.values()) lock.close();
-      locks.clear();
-    },
-  };
-};
-
-/** The record's rows, written as a suite writes them, and by hand. */
-const rowsIn = (places: Places) => {
-  const taken: TakenWorker[] = [];
-  const change = (changes: RecordChanges) => {
-    const { record } = recordInSqlite(
-      places,
-      () => AT,
-      () => EVERY_CORE,
-    );
-    record.atOnce(() => ({ changes, answer: 0 }));
-  };
-  return {
-    change,
-    run: (given: RunGiven): RunRow => {
-      const run = runOf(given);
-      change({ run, ended: [] });
-      return run;
-    },
-    suite: (run: RunRow, given: SuiteGiven): Suite => {
-      const suite = suiteOf(run, given);
-      const workers = Array.from({ length: suite.had ?? 0 }, (_, at) =>
-        takenWorkerSchema.parse({
-          worker: taken.length + at + 1,
-          suite: suite.id,
-          doing: null,
-          doingSince: null,
-        }),
-      );
-      taken.push(...workers);
-      change({ suite, workers, ended: [] });
-      return suite;
-    },
-    byHand: (sql: ShownWords) => {
-      const record = openedToChange(places.record);
-      record.exec(sql);
-      record.close();
-    },
-  };
-};
-
-const letsRunIn =
-  ({ settings }: Places): ChecksOnDisk["letsRun"] =>
-  (most) => {
-    const pool: Pool = { coresPercent: EVERY_CORE, maxCoresAllowed: most };
-    mkdirSync(dirname(settings), { recursive: true });
-    writeFileSync(settings, JSON.stringify({ pool }));
-  };
+type Starts = Pick<ChecksOnDisk, "startsRun" | "startsSuite" | "startsAlone">;
+const startsIn = (
+  rows: ReturnType<typeof rowsIn>,
+  { hold }: Pick<ReturnType<typeof locksIn>, "hold">,
+): Starts => ({
+  startsRun: (given) => {
+    const run = rows.run(given);
+    hold(run);
+    return run;
+  },
+  startsSuite: (run, given) => {
+    hold(rows.suite(run, given));
+  },
+  startsAlone: (given, suite) => {
+    const run = rows.run(given);
+    hold(rows.suite(run, { ...suite, pid: run.pid }));
+  },
+});
 
 export const checksOnDisk = (home: z.input<typeof folderPathSchema>): ChecksOnDisk => {
   const places = placesIn(folderPathSchema.parse(home));
-  const { hold, letGo, letAllGo } = locksIn(places);
-  const rows = rowsIn(places);
+  const [locks, rows] = [locksIn(places), rowsIn(places)];
   return {
     letsRun: letsRunIn(places),
-    startsRun: (given) => {
-      const run = rows.run(given);
-      hold(run);
-      return run;
-    },
-    startsSuite: (run, given) => {
-      hold(rows.suite(run, given));
-    },
-    startsAlone: (given, suite) => {
-      const run = rows.run(given);
-      hold(rows.suite(run, { ...suite, pid: run.pid }));
-    },
+    ...startsIn(rows, locks),
     endsRun: ({ id }) => {
       rows.change({ ended: [{ id, how: FINISHED, exitCode: null }] });
-      letGo(id);
+      locks.letGo(id);
     },
-    killsAll: letAllGo,
+    killsAll: locks.letAllGo,
     closesToOlder: () => {
       rows.byHand(shownWords("update record_format set format = 2, oldestAllowed = 2"));
     },

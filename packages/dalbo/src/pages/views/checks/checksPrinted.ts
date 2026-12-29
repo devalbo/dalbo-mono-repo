@@ -11,7 +11,7 @@ const NOTHING = "-";
 
 export const workersOf = (suites: readonly SuiteOpen[]): WorkersCount =>
   suites.reduce((total, { workers }) => total + workers, 0);
-const counting = (many: number, one: ShownWords) =>
+const counting = (many: WorkersCount, one: ShownWords) =>
   `${String(many)} ${one}${many === 1 ? "" : "s"}`;
 const CHECK = shownWords("check");
 const SUITE = shownWords("suite");
@@ -39,7 +39,7 @@ const columnsAt = (now: Timestamp): readonly Column<CheckNamed>[] => [
 ];
 
 const FREED = "the next suite to ask frees them, or pnpm workers:tidy";
-const goneSaid = (many: number, what: ShownWords, workers: number) => {
+const goneSaid = (many: WorkersCount, what: ShownWords, workers: WorkersCount) => {
   const have = `${counting(many, what)} ${many === 1 ? "has" : "have"} gone without a word`;
   const its = many === 1 ? "its" : "theirs";
   return workers === 0
@@ -62,16 +62,14 @@ export interface ChecksToPrint {
 const thereSaid = (
   { there, typed, workersInUse, workersInAll }: ChecksToPrint,
   now: Timestamp,
-): readonly string[] => {
+): ShownWords => {
   if (there.length === 0)
-    return [
+    return shownWords(
       typed.length === 0 ? "no check is running" : `no check of ${typed.join(" or ")} is running`,
-    ];
+    );
   const longestFirst = there.toSorted((one, other) => one.since.localeCompare(other.since));
-  return [
-    tableOf(columnsAt(now), longestFirst),
-    `${String(workersInUse)} of ${String(workersInAll)} workers in use`,
-  ];
+  const table = tableOf(columnsAt(now), longestFirst);
+  return shownWords(`${table}\n${String(workersInUse)} of ${String(workersInAll)} workers in use`);
 };
 
 export const checksPrinted = (checks: ChecksToPrint, now: Timestamp): ShownWords => {
@@ -79,7 +77,7 @@ export const checksPrinted = (checks: ChecksToPrint, now: Timestamp): ShownWords
   const goneSuites = gone.flatMap(({ suites }) => suites);
   return shownWords(
     [
-      ...thereSaid(checks, now),
+      thereSaid(checks, now),
       ...(gone.length === 0 ? [] : [goneSaid(gone.length, CHECK, workersOf(goneSuites))]),
       ...(lost.length === 0 ? [] : [goneSaid(lost.length, SUITE, workersOf(lost))]),
     ].join("\n"),

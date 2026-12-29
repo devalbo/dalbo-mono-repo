@@ -51,11 +51,9 @@ export const optionIn = (word: CliWord): TermWord | null => {
 /** Each option a usage takes, by each of its names, and whether it takes a value. */
 export const takesValueIn = (usage: Usage | null): ReadonlyMap<TermWord, boolean> =>
   new Map(
-    leavesOf(usage ?? []).flatMap((leaf) =>
+    leavesOf(usage ?? []).flatMap((leaf): readonly (readonly [TermWord, boolean])[] =>
       leaf.type === "option"
-        ? leaf.names.map(
-            (name) => [termWordSchema.parse(name), leaf.metavar !== undefined] as const,
-          )
+        ? leaf.names.map((name) => [termWordSchema.parse(name), leaf.metavar !== undefined])
         : [],
     ),
   );

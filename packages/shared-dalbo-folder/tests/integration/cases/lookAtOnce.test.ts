@@ -1,38 +1,40 @@
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { lookUnder } from "#src/look/lookAtChecks.ts";
 import { askingUnder } from "#tests/helpers/anotherProcess.ts";
 import { aHome } from "#tests/helpers/underHome.ts";
 
 /** Two at once (slice-046f1): looks made without a pause while real processes start, take workers, end and are killed. */
 
-const SUITES = 5;
-const KINDS = new Set(["no-record", "seen"]);
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
+type Looked = ReturnType<typeof lookUnder>;
+const EACH: readonly Parameters<typeof askingUnder>[1][] = ["ends", "ends", "ends", "ends", "ends"];
+const cannotTell = ({ is }: Looked) => is === "unreadable" || is === "needs-newer";
 describe("a look, over and over, as suites come and go", () => {
   it("never fails, and stops none of them", async () => {
     // Arrange
     const home = aHome();
-    const found: ReturnType<typeof lookUnder>[] = [];
+    const found = new Map<ReturnType<typeof performance.now>, Looked>();
     const looks = setInterval(() => {
-      found.push(lookUnder(home));
+      found.set(performance.now(), lookUnder(home));
     }, 0);
+    const stays = await askingUnder(home, "stays");
 
     // Act
-    const stay = await askingUnder(home, "stays");
-    for (const then of Array.from({ length: SUITES }, () => "ends" as const)) {
-      const { closed } = await askingUnder(home, then);
-      await closed;
+    for (const then of EACH) {
+      const one = await askingUnder(home, then);
+      await one.closed;
     }
     const during = lookUnder(home);
-    stay.child.kill("SIGKILL");
-    await stay.closed;
+    stays.child.kill("SIGKILL");
+    await stays.closed;
     clearInterval(looks);
-    const after = lookUnder(home);
 
     // Assert
-    expect(found.length).toBeGreaterThan(SUITES);
-    expect(found.filter(({ is }) => !KINDS.has(is))).toStrictEqual([]);
+    expect(found.size).toBeGreaterThan(EACH.length);
+    expect([...found.values()].filter((each) => cannotTell(each))).toStrictEqual([]);
     expect(during).toMatchObject({ is: "seen", there: [{ suites: [{}] }] });
-    expect(after).toMatchObject({ is: "seen", there: [], gone: [{ suites: [{}] }] });
+    expect(lookUnder(home)).toMatchObject({ is: "seen", there: [], gone: [{ suites: [{}] }] });
   });
 });

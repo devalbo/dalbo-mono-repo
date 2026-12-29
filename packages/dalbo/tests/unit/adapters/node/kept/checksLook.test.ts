@@ -3,6 +3,7 @@ import { exitCodeSchema, filePathSchema, storeFolderSchema } from "dalbo-facts";
 import { checksOnDisk } from "dalbo-shared-dalbo-folder/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import type { z } from "zod";
 import { checksLook } from "#src/adapters/node/kept/checksLook.ts";
 import { type Processes, toolOutputSchema } from "#src/adapters/ports.ts";
 
@@ -10,7 +11,10 @@ import { type Processes, toolOutputSchema } from "#src/adapters/ports.ts";
 
 const REPO = filePathSchema.parse("/repos/one");
 const nothingRun: Pick<Processes, "run"> = { run: () => Promise.reject(new Error("no git")) };
-const answering = (code: number, stdout: string): Pick<Processes, "run"> => ({
+const answering = (
+  code: z.input<typeof exitCodeSchema>,
+  stdout: z.input<typeof toolOutputSchema>,
+): Pick<Processes, "run"> => ({
   run: () =>
     Promise.resolve({
       code: exitCodeSchema.parse(code),

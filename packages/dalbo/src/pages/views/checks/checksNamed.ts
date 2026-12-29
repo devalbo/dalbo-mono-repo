@@ -19,7 +19,7 @@ const worktreeOf = ({ folder }: Pick<CheckPlace, "folder">): ChecksOf => {
 };
 
 const nameOf = ({ folder, branch }: CheckPlace): ChecksOf => {
-  const slice = SLICE.exec(branch ?? "")?.groups?.["slice"];
+  const slice = SLICE.exec(branch ?? "")?.groups?.slice;
   return slice === undefined ? worktreeOf({ folder }) : checksOfSchema.parse(slice);
 };
 
@@ -30,14 +30,14 @@ const namesOf = async (
   places: readonly CheckPlace[],
   branchNow: BranchNow,
 ): Promise<readonly ChecksOf[]> => {
-  const silent = new Set(
-    places.filter(({ branch }) => branch === null).map(({ folder }) => folder),
+  const silent = places.filter(({ branch }) => branch === null).map(({ folder }) => folder);
+  const asked = await Promise.all(
+    [...new Set(silent)].map(async (folder): Promise<CheckPlace> => {
+      const branch = await branchNow(folder);
+      return { folder, branch };
+    }),
   );
-  const branches = new Map(
-    await Promise.all(
-      [...silent].map(async (folder) => [folder, await branchNow(folder)] as const),
-    ),
-  );
+  const branches = new Map(asked.map(({ folder, branch }) => [folder, branch]));
   return places.map(({ folder, branch }) =>
     nameOf({ folder, branch: branch ?? branches.get(folder) ?? null }),
   );
@@ -70,6 +70,7 @@ export const neverRun = async (
 ): Promise<ChecksOf | null> => {
   const known = new Set(everIn.flatMap((place) => [nameOf(place), worktreeOf(place)]));
   if (typed.every((name) => known.has(name))) return null;
-  const all = new Set([...known, ...(await namesOf(everIn, branchNow))]);
+  const byGit = await namesOf(everIn, branchNow);
+  const all = new Set([...known, ...byGit]);
   return typed.find((name) => !all.has(name)) ?? null;
 };

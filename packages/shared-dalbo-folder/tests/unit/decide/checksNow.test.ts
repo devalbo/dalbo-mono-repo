@@ -11,11 +11,13 @@ const OTHER = having(RUN, [3]);
 const BOTH: RunAndSuites = { run: RUN, suites: [...ONE.suites, ...OTHER.suites] };
 const idsOf = ({ suites }: RunAndSuites): readonly LivingId[] =>
   suites.map(({ suite }) => suite.id);
-const parted = (
+const partedAfter = (
   before: RunAndSuites,
   held: readonly LivingId[],
-  after: readonly RunAndSuites[] = [before],
+  after: readonly RunAndSuites[],
 ) => partedNow({ before: [before], held: new Set(held), after });
+const parted = (before: RunAndSuites, held: readonly LivingId[]) =>
+  partedAfter(before, held, [before]);
 
 describe("a check that's there", () => {
   it("is there with each suite that is", () => {
@@ -55,11 +57,14 @@ describe("a check nobody holds", () => {
 
   it("is in neither list where it ended well as its lock was looked at", () => {
     // Act, Assert
-    expect(parted(BOTH, [], [])).toStrictEqual({ there: [], gone: [] });
+    expect(partedAfter(BOTH, [], [])).toStrictEqual({ there: [], gone: [] });
   });
 
   it("isn't said to have lost a suite that ended well as its lock was looked at", () => {
     // Act, Assert
-    expect(parted(BOTH, [RUN.id, ...idsOf(ONE)], [ONE])).toStrictEqual({ there: [ONE], gone: [] });
+    expect(partedAfter(BOTH, [RUN.id, ...idsOf(ONE)], [ONE])).toStrictEqual({
+      there: [ONE],
+      gone: [],
+    });
   });
 });

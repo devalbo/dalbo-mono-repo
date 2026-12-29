@@ -3,7 +3,7 @@ import { timestampSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { ago } from "#src/pages/views/ago.ts";
 import { cli } from "#tests/helpers/cli.ts";
-import { at, checkOf, computerWith, seenWith, suiteWith, TEN } from "./checksMade.ts";
+import { at, checkOf, computerWith, seenWith, suiteWith, TEN, waitingSince } from "./checksMade.ts";
 
 /** `view checks` in words (slice-046f1). */
 
@@ -15,7 +15,7 @@ describe("a line a check", () => {
       whose: shownWords("cl-vk7"),
       runFor: shownWords("its hand-off"),
       since: at("06:55"),
-      suites: [suiteWith(9), suiteWith(0, at("09:58")), suiteWith(0, at("09:50"))],
+      suites: [suiteWith(9), waitingSince(at("09:58")), waitingSince(at("09:50"))],
     });
     const { fake } = computerWith(seenWith({ there: [later, first] }));
 

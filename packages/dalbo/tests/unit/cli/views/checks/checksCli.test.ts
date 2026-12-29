@@ -6,7 +6,7 @@ import { checkOf, computerWith, placeAt, seenWith, suiteWith } from "./checksMad
 
 /** `dalbo view checks` (slice-046f1): which checks are named, what's refused, and what a script is told. */
 
-const RECORD = filePathSchema.parse("/home/me/.dalbo/machine/shared.sqlite");
+const RECORD = filePathSchema.parse("/home/me/shared.sqlite");
 const ONE = checkOf({ suites: [suiteWith(4)] });
 const OTHER = checkOf({ ...placeAt("/repos/two", "slice-002-two"), suites: [suiteWith(9)] });
 const BOTH = seenWith({

@@ -1,11 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "#tests/helpers/cli.ts";
-import { checkOf, computerWith, placeAt, seenWith } from "./checksMade.ts";
+import {
+  type BranchesNow,
+  checkOf,
+  computerOn,
+  computerWith,
+  placeAt,
+  type Raw,
+  seenWith,
+} from "./checksMade.ts";
 
 /** What the SLICE column calls a check (slice-046f1, Design 4), and when git is asked. */
 
-const nameIn = (printed: readonly string[]) =>
+const nameIn = (printed: Awaited<ReturnType<typeof cli>>["printed"]) =>
   printed.join("\n").split("\n")[1]?.split(/ {2,}/u)[2];
+
+const ONE_SILENT = checkOf(placeAt("/repos/one", null));
+const ON_FOUR: BranchesNow = new Map<Raw, Raw>([
+  ["/repos/one", "slice-004-four"],
+  ["/repos/one/packages/dalbo", "slice-004-four"],
+]);
 
 describe("a check's name", () => {
   it.each([
@@ -26,37 +40,35 @@ describe("a check's name", () => {
     ],
   ])("is %s", async (_, folder, branch, name) => {
     // Arrange
-    const { fake, asked } = computerWith(seenWith({ there: [checkOf(placeAt(folder, branch))] }));
+    const check = checkOf(placeAt(folder, branch));
+    const { fake, asked } = computerWith(seenWith({ there: [check] }));
 
     // Act
     const { printed } = await cli(fake, "view", "checks");
 
     // Assert
     expect(nameIn(printed)).toBe(name);
-    expect(asked).toStrictEqual([]);
+    expect(asked).toStrictEqual(new Set());
   });
 });
 
 describe("a check nobody said the branch of", () => {
   it("is by the branch git says its folder is on, where nobody said one", async () => {
     // Arrange
-    const alone = checkOf(placeAt("/repos/one/packages/dalbo"));
-    const { fake, asked } = computerWith(
-      seenWith({ there: [alone, alone] }),
-      new Map([["/repos/one/packages/dalbo", "slice-004-four"]]),
-    );
+    const alone = checkOf(placeAt("/repos/one/packages/dalbo", null));
+    const { fake, asked } = computerOn(seenWith({ there: [alone, alone] }), ON_FOUR);
 
     // Act
     const { printed } = await cli(fake, "view", "checks");
 
     // Assert
     expect(nameIn(printed)).toBe("slice-004");
-    expect(asked).toStrictEqual(["/repos/one/packages/dalbo"]);
+    expect([...asked]).toStrictEqual(["/repos/one/packages/dalbo"]);
   });
 
   it("is its folder, where nobody said a branch and git knows none", async () => {
     // Arrange
-    const { fake } = computerWith(seenWith({ there: [checkOf(placeAt("/repos/one"))] }));
+    const { fake } = computerWith(seenWith({ there: [ONE_SILENT] }));
 
     // Act
     const { printed } = await cli(fake, "view", "checks");
@@ -69,10 +81,7 @@ describe("a check nobody said the branch of", () => {
 describe("a name typed", () => {
   it("is known by git's branch of a folder whose suite was started by itself", async () => {
     // Arrange
-    const { fake } = computerWith(
-      seenWith({ everIn: [placeAt("/repos/one")] }),
-      new Map([["/repos/one", "slice-004-four"]]),
-    );
+    const { fake } = computerOn(seenWith({ everIn: [placeAt("/repos/one", null)] }), ON_FOUR);
 
     // Act
     const { code, printed } = await cli(fake, "view", "checks", "slice-004");
@@ -86,12 +95,12 @@ describe("a name typed", () => {
 
   it("asks git nothing where the record alone has it", async () => {
     // Arrange
-    const { fake, asked } = computerWith(seenWith({ everIn: [placeAt("/repos/one")] }));
+    const { fake, asked } = computerWith(seenWith({ everIn: [placeAt("/repos/one", null)] }));
 
     // Act
     await cli(fake, "view", "checks", "one");
 
     // Assert
-    expect(asked).toStrictEqual([]);
+    expect(asked).toStrictEqual(new Set());
   });
 });

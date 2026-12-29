@@ -1,7 +1,6 @@
 import { mkdir, readdir } from "node:fs/promises";
-import { join } from "node:path";
 import { counted, freeText, type Inferred } from "dalbo-brands";
-import { type Agent, type FilePath, filePathSchema } from "dalbo-facts";
+import { type Agent, type FilePath } from "dalbo-facts";
 import { type ChecksOnDisk, checksOnDisk } from "dalbo-shared-dalbo-folder/shared-test";
 import { After, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
@@ -16,23 +15,21 @@ const manySchema = counted("workers", z.number().int().nonnegative());
 const manyOf = (words: Word) => manySchema.parse(Number(words));
 
 type RunRow = ReturnType<ChecksOnDisk["startsRun"]>;
-interface Computer {
-  readonly checks: ChecksOnDisk;
-  run: RunRow | null;
-}
-const computers = new WeakMap<Scenario, Computer>();
+const computers = new WeakMap<Scenario, ChecksOnDisk>();
+/** The check each scenario started last: whose `its suite` is. */
+const started = new WeakMap<Scenario, RunRow>();
 
 const homeOf = (world: Scenario): FilePath => world.path("home");
-const computerOf = (world: Scenario): Computer => {
+const checksOf = (world: Scenario): ChecksOnDisk => {
   const known = computers.get(world);
   if (known !== undefined) return known;
   world.setForCommands("HOME", homeOf(world));
-  const computer = { checks: checksOnDisk(homeOf(world)), run: null };
-  computers.set(world, computer);
-  return computer;
+  const checks = checksOnDisk(homeOf(world));
+  computers.set(world, checks);
+  return checks;
 };
 After((world: Scenario) => {
-  computers.get(world)?.checks.killsAll();
+  computers.get(world)?.killsAll();
   return Promise.resolve();
 });
 
@@ -50,22 +47,21 @@ const named = (name: Word): SuiteGiven => {
   return { package: its, tests };
 };
 const starts = (world: Scenario, given: RunGiven) => {
-  const computer = computerOf(world);
-  computer.run = computer.checks.startsRun(given);
+  started.set(world, checksOf(world).startsRun(given));
 };
 const startsSuite = (world: Scenario, name: Word, given: SuiteGiven) => {
-  const { checks, run } = computerOf(world);
-  if (run === null) throw new Error("no check has been started for that suite");
-  checks.startsSuite(run, { ...named(name), ...given });
+  const run = started.get(world);
+  if (run === undefined) throw new Error("no check has been started for that suite");
+  checksOf(world).startsSuite(run, { ...named(name), ...given });
 };
 const waits = { startedAt: null, had: null };
 
-Given(/^this computer lets (\d+) workers run at once$/u, (world: Scenario, most: Word) => {
-  computerOf(world).checks.letsRun(manyOf(most));
+Given(/^this computer lets (?<said1>\d+) workers run at once$/u, (world: Scenario, most: Word) => {
+  checksOf(world).letsRun(manyOf(most));
 });
 
 Given(
-  /^(?:at (\d\d:\d\d) )?(\S+) started "([^"]+)" on (slice-\S+?)(?:, for "(.*)")?$/u,
+  /^(?:at (?<said1>\d\d:\d\d) )?(?<said2>\S+) started "(?<said3>[^"]+)" on (?<said4>slice-\S+?)(?:, for "(?<said5>.*)")?$/u,
   (
     world: Scenario,
     hour: Word | null,
@@ -86,27 +82,30 @@ Given(
 );
 
 Given(
-  /^(?:at (\d\d:\d\d) )?(\S+) started "([^"]+)" on the branch (\S+), in the folder (\S+)$/u,
+  /^(?:at (?<said1>\d\d:\d\d) )?(?<said2>\S+) started "(?<said3>[^"]+)" on the branch (?<said4>\S+), in the folder (?<said5>\S+)$/u,
   (world: Scenario, hour: Word | null, who: Agent, command: Word, branch: Word, folder: Word) => {
     starts(world, { who, command, branch, folder: folderOf(folder), since: at(hour) });
   },
 );
 
-Given(/^its suite (\S+) has (\d+) workers$/u, (world: Scenario, name: Word, many: Word) => {
-  startsSuite(world, name, { had: manyOf(many) });
-});
+Given(
+  /^its suite (?<said1>\S+) has (?<said2>\d+) workers$/u,
+  (world: Scenario, name: Word, many: Word) => {
+    startsSuite(world, name, { had: manyOf(many) });
+  },
+);
 
 Given(
-  /^its suite (\S+) (?:is waiting|has been waiting since (\d\d:\d\d))$/u,
+  /^its suite (?<said1>\S+) (?:is waiting|has been waiting since (?<said2>\d\d:\d\d))$/u,
   (world: Scenario, name: Word, hour: Word | null) => {
     startsSuite(world, name, { ...waits, askedAt: at(hour) });
   },
 );
 
 Given(
-  /^at (\d\d:\d\d) (\S+) started the suite (\S+) by itself, in the folder (\S+), and it has (\d+) workers$/u,
+  /^at (?<said1>\d\d:\d\d) (?<said2>\S+) started the suite (?<said3>\S+) by itself, in the folder (?<said4>\S+), and it has (?<said5>\d+) workers$/u,
   (world: Scenario, hour: Word, who: Agent, name: Word, folder: Word, many: Word) => {
-    computerOf(world).checks.startsAlone(
+    checksOf(world).startsAlone(
       { who, command: "vitest", folder: folderOf(folder), since: at(hour) },
       { ...named(name), had: manyOf(many), askedAt: at(hour) },
     );
@@ -114,34 +113,38 @@ Given(
 );
 
 Given(/^that check and its suite are killed$/u, (world: Scenario) => {
-  computerOf(world).checks.killsAll();
+  checksOf(world).killsAll();
 });
 
-Given(/^a check of (slice-\S+) that has ended$/u, (world: Scenario, slice: Word) => {
-  const { checks } = computerOf(world);
+Given(/^a check of (?<said1>slice-\S+) that has ended$/u, (world: Scenario, slice: Word) => {
+  const checks = checksOf(world);
   checks.endsRun(checks.startsRun({ branch: branchOf(slice), folder: folderOf(slice) }));
 });
 
 Given(/^a newer dalbo has closed the record to those before format 2$/u, (world: Scenario) => {
   starts(world, {});
-  computerOf(world).checks.closesToOlder();
+  checksOf(world).closesToOlder();
 });
 
 Given(/^a row of the record's suites that has no package$/u, (world: Scenario) => {
   starts(world, {});
   startsSuite(world, wordSchema.parse("dalbo:unit"), {});
-  computerOf(world).checks.spoilsSuites();
+  checksOf(world).spoilsSuites();
 });
 
 Given(/^a home folder with nothing in it$/u, async (world: Scenario) => {
-  computerOf(world);
+  checksOf(world);
   await mkdir(homeOf(world));
 });
 
-When(/^at (\d\d:\d\d) I run "(.*)"$/u, async (world: Scenario, hour: Word, line: Word) => {
-  await world.runAsAsked(`TEST_DALBO_NOW=${at(hour)} ${line}`);
-});
+When(
+  /^at (?<said1>\d\d:\d\d) I run "(?<said2>.*)"$/u,
+  async (world: Scenario, hour: Word, line: Word) => {
+    await world.runAsAsked(`TEST_DALBO_NOW=${at(hour)} ${line}`);
+  },
+);
 
 Then(/^the home folder still has nothing in it$/u, async (world: Scenario) => {
-  expect(await readdir(filePathSchema.parse(join(homeOf(world))))).toStrictEqual([]);
+  const files = readdir(homeOf(world));
+  await expect(files).resolves.toStrictEqual([]);
 });
