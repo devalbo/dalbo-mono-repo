@@ -137,16 +137,45 @@ const saidFault = (
     : found("TAG_SAID_TWICE", { file: carrying.file, line: said.line });
 };
 
+const joinsFault = ({ carrying: { file } }: Judged): Found =>
+  isOfAPair(file) ? null : found("PAIR_OUT_OF_PLACE");
+
+/** The first tag of a group among those of what's given. */
+const firstOf = (group: TagGroup, carriers: readonly Tagged[]): Written | undefined =>
+  carriers.flatMap(({ tags }) => tags).find(({ tag }) => cut(tag).group === group);
+
+/** One that waits to be built is run, and one that's blocked never is, so a test has one of them (slice-041, Design 1). */
+const besideBlocked = (file: TestFile, other: Written | undefined): Found =>
+  other === undefined ? null : found("NOT_BUILT_AND_BLOCKED", { file, line: other.line });
+
+/** `not-built:` is a scenario's, or an `Examples`'. */
+const notBuiltFault = ({ carrying }: Judged): Found => {
+  const { file, on, above } = carrying;
+  if (on !== "scenario" && on !== "examples") return found("NOT_BUILT_OUT_OF_PLACE");
+  return besideBlocked(file, firstOf("blocked-by", [...above, carrying]));
+};
+/** Under one that waits to be built. Where both are on one thing, or this is above it, the other says so. */
+const blockedFault = ({ carrying: { file, above } }: Judged): Found =>
+  besideBlocked(file, firstOf("not-built", above));
+
+/** The groups that have a rule of their own, but for `command`, whose is the catalog. */
+const FAULT_OF: Partial<Readonly<Record<TagGroup, (judged: Judged) => Found>>> = {
+  "test-id": idFault,
+  "test-type": typeFault,
+  "blocked-by": blockedFault,
+  "not-built": notBuiltFault,
+  joins: joinsFault,
+};
+const commandFault = ({ written }: Judged, commands: Parameters<TagFaults>[1]): Found => {
+  const known = TAG_GROUPS.command.safeParse(cut(written.tag).value).data;
+  return known === undefined || commands.has(known) ? null : found("COMMAND_NOT_KNOWN");
+};
+
 /** What's wrong with a tag by its own group's rule. */
 const groupFault = (judged: Judged, commands: Parameters<TagFaults>[1]): Found => {
-  const { group, value } = cut(judged.written.tag);
-  if (group === "test-id") return idFault(judged);
-  if (group === "test-type") return typeFault(judged);
-  if (group === "joins" && !isOfAPair(judged.carrying.file)) return found("PAIR_OUT_OF_PLACE");
-  const known = TAG_GROUPS.command.safeParse(value).data;
-  return group === "command" && known !== undefined && !commands.has(known)
-    ? found("COMMAND_NOT_KNOWN")
-    : null;
+  const { group } = cut(judged.written.tag);
+  if (group === null) return null;
+  return group === "command" ? commandFault(judged, commands) : (FAULT_OF[group]?.(judged) ?? null);
 };
 
 /**

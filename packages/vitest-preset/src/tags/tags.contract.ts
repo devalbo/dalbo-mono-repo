@@ -49,6 +49,14 @@ export const storeSetupSchema = z.enum([
   "none",
 ]);
 
+/** What a test waits for: a slice or a backlog item. */
+const waitedForSchema = z
+  .string()
+  .regex(
+    new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
+    shownWords("slice-002e, or item-12"),
+  );
+
 /** Every group, and its values: the one table. A script in the dailies holds the guide's to it. */
 export const TAG_GROUPS = {
   slice: defaultBranded(
@@ -70,15 +78,10 @@ export const TAG_GROUPS = {
   ).schema(),
   "test-type": testTypeSchema,
   "test-phase": testPhaseSchema,
-  "blocked-by": defaultBranded(
-    "BlockedByValue",
-    z
-      .string()
-      .regex(
-        new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
-        shownWords("slice-002e, or item-12"),
-      ),
-  ).schema(),
+  /** Never run: it can't be yet. */
+  "blocked-by": defaultBranded("BlockedByValue", waitedForSchema).schema(),
+  /** Run, and let by only while it fails because what this names isn't built (slice-041): `src/expected/letBy.contract.ts`. */
+  "not-built": defaultBranded("NotBuiltValue", waitedForSchema).schema(),
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
   joins: joinsValueSchema,
@@ -90,6 +93,7 @@ export const tagGroupSchema = z.enum([
   "test-type",
   "test-phase",
   "blocked-by",
+  "not-built",
   "flaky",
   "store-setup",
   "joins",
@@ -196,6 +200,8 @@ export const tagFaultCodeSchema = z.enum([
   "TYPE_IN_UNIT_FOLDER",
   "TYPE_IN_SHARED_TEST",
   "COMMAND_NOT_KNOWN",
+  "NOT_BUILT_OUT_OF_PLACE",
+  "NOT_BUILT_AND_BLOCKED",
   ...joinsFaultSchema.options,
 ]);
 export const tagFaultSchema = z.strictObject({
