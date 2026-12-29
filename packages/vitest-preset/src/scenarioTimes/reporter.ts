@@ -23,8 +23,14 @@ const metaSchema = z.object({ scenarioStretches: stretchesSchema });
 interface OfATest {
   readonly task: { readonly meta: Readonly<TestContext["task"]["meta"]> };
 }
+/** Hooks loaded twice each watch for themselves, and one alone hears the steps: refused, or the last to tell would be believed. */
+const notToldYetSchema = z.undefined({
+  error: "a scenario's times were told twice: are its hooks loaded twice?",
+});
+
 /** Where a scenario's time went, put with its test as it ends: Vitest brings it to the reporter. */
 export const stretchesTold = ({ task }: OfATest, scenarioStretches: Stretches): void => {
+  notToldYetSchema.parse(Reflect.get(task.meta, "scenarioStretches"));
   Reflect.set(task.meta, "scenarioStretches", scenarioStretches);
 };
 

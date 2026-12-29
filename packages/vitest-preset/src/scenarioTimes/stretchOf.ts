@@ -1,3 +1,5 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import { partMsSchema, startsSchema, type Stretch } from "./scenarioTimes.contract.ts";
 
 /** One stretch of a scenario, from the commands that went in it (slice-031i, Design 4). */
@@ -58,9 +60,10 @@ const covered = (each: readonly Between[]): Ms => {
   return partMsSchema.parse(ms);
 };
 
+const shareSchema = counted("a share of a command's time", z.number().nonnegative());
 /** A command as a stretch has it: how much of its time was in it, from none to 1. One that goes on into the next stretch has its parts shared between the two by that. */
 interface InIt {
-  readonly share: ReturnType<typeof Math.max>;
+  readonly share: Inferred<typeof shareSchema>;
   readonly said: CommandSaid | null;
 }
 const inIt = (whole: Between, started: Started): InIt => ({

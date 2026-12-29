@@ -992,7 +992,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1426
+      "most": 1425
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1406,7 +1406,7 @@
       "rule": "processes/no-child-process",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 19
+      "most": 18
     },
     {
       "rule": "processes/no-child-process",
@@ -2060,7 +2060,7 @@
       "rule": "vitest/require-hook",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 28
+      "most": 26
     },
     {
       "rule": "vitest/require-hook",

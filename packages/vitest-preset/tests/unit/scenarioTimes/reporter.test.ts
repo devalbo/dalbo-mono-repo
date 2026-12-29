@@ -97,3 +97,18 @@ describe("a run of the scenarios, its times written as it ends", () => {
     expect(existsSync(file)).toBe(false);
   });
 });
+
+describe("a scenario whose times are told twice", () => {
+  it("is refused, as where its hooks are loaded twice", () => {
+    // Arrange
+    const { ends } = scenarioWatched(() => partMsSchema.parse(0));
+
+    // Act
+    const again = () => {
+      stretchesTold({ task: TIMED }, ends());
+    };
+
+    // Assert
+    expect(again).toThrow("told twice");
+  });
+});

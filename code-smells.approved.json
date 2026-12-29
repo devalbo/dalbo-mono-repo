@@ -101,7 +101,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 38
+      "most": 36
     },
     {
       "package": "packages/dalbo",
@@ -113,7 +113,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 77
+      "most": 76
     },
     {
       "package": "packages/dalbo",

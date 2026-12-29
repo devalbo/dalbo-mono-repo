@@ -13,6 +13,7 @@ import {
 } from "#src/adapters/ports.ts";
 import { ownRelay } from "#tests/helpers/across/relay/served.ts";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
+import { programTimed, timesAsked } from "#tests/helpers/sets/programTimes.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with
@@ -144,6 +145,7 @@ export const envIn = (workspace: FilePath, more: EnvLaid): Readonly<NodeJS.Proce
   // Nor its clanker: a clanker's session sets it, and `--self` would read it (slice-012d).
   DALBO_CLANKER: "",
   DALBO_STORE: "",
+  ...timesAsked(),
   ...more,
 });
 
@@ -157,10 +159,9 @@ const runUntimed = async (
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const noted = noteCommand(basename(bin, ".ts"), raw, more);
-  const child = spawn(process.execPath, [bin, ...args], {
-    cwd: workspace,
-    env: envIn(workspace, more),
-  });
+  const child = programTimed(
+    spawn(process.execPath, [bin, ...args], { cwd: workspace, env: envIn(workspace, more) }),
+  );
   if (input !== null) child.stdin.end(input);
   child.stdout.on("data", (chunk: Buffer) => {
     noted.stdout += chunk.toString();

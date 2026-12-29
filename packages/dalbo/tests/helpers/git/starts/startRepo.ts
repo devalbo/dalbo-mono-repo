@@ -15,6 +15,7 @@ import {
   type RealRun,
   storeOf,
 } from "#tests/helpers/realDalbo.ts";
+import { programTimed } from "#tests/helpers/sets/programTimes.ts";
 import { setStoreId } from "#tests/helpers/sets/setStore.ts";
 import { filesAt, readState, type State, withCommit, writeState } from "./repoState.ts";
 
@@ -75,11 +76,9 @@ const begun = (main: FilePath): State => {
 };
 
 const typedIn = (env: NodeJS.ProcessEnv) => async (at: FilePath, line: FeatureCommand) => {
-  const child = spawn("/bin/sh", ["-c", line], {
-    cwd: at,
-    env,
-    stdio: ["ignore", "ignore", "pipe"],
-  });
+  const child = programTimed(
+    spawn("/bin/sh", ["-c", line], { cwd: at, env, stdio: ["ignore", "ignore", "pipe"] }),
+  );
   const said: Buffer[] = [];
   child.stderr.on("data", (chunk: Buffer) => {
     said.push(chunk);

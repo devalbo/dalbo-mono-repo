@@ -4,10 +4,12 @@ import {
   packageRootSchema,
   type ParseGherkin,
   settingsOf,
+  scenarioTimesReporter,
   setupFilesWith,
   tagsOfFeatures,
   testReportOf,
   testRunOf,
+  timesPathSchema,
   withWorkers,
 } from "dalbo-vitest-preset";
 import { parseGherkin, quickpickle } from "quickpickle";
@@ -47,7 +49,7 @@ const REPORT = {
 
 const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
 /** Given to the preset, which hasn't quickpickle. Its second word is whether the text is Markdown. */
-const parse: ParseGherkin = (text) => parseGherkin(text, false);
+const parse = (text: Parameters<ParseGherkin>[0]) => parseGherkin(text, false);
 const TAGS = tagsOfFeatures(FEATURES, parse);
 
 /** Every file of steps, for each set. */
@@ -115,11 +117,16 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
 });
 
 const ROOT = packageRootSchema.parse(import.meta.dirname);
+const REPO = timesPathSchema.parse(join(ROOT, "..", ".."));
+const TIMES_FILE = timesPathSchema.parse(join(ROOT, ".check", "numbers", "scenario-times.json"));
+/** Where each scenario's time went, of a run of them whole alone (slice-031i, Design 5). */
+const TIMES =
+  RUN === "whole" || RUN === "daily" ? [scenarioTimesReporter(REPO, TIMES_FILE, parse)] : [];
 export default withWorkers(
   ROOT,
   REPORT[RUN],
   settingsOf(ROOT, {
-    reporters: ["default", "json"],
+    reporters: ["default", "json", ...TIMES],
     outputFile: { json: testReportOf(REPORT[RUN]) },
     projects: [
       featureSet("sqlite"),
