@@ -13,8 +13,7 @@ import {
 } from "#tests/helpers/git/builtDalbo.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
 import { AS, type initJson, passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
-import { dalboAt, freshWorkspace } from "#tests/helpers/realDalbo.ts";
-import { relayForTests } from "#tests/helpers/across/relay/relayForTests.ts";
+import { dalboAt, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
 
 /**
  * dalbo built for real, by `bin/build.ts`, put in a folder outside the repo, and run there (slice-045b): each test takes a copy of

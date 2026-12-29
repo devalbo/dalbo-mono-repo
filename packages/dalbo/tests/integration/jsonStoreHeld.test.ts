@@ -23,8 +23,7 @@ import {
   setUpJson,
   withoutRan,
 } from "#tests/helpers/jsonStoreHeld.ts";
-import { dalbo, freshWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
-import { relayForTests } from "#tests/helpers/across/relay/relayForTests.ts";
+import { dalbo, freshWorkspace, relayForTests, storeOf } from "#tests/helpers/realDalbo.ts";
 
 /**
  * slice-003a3's JSON store through the real binary, its files read as a person would (cl-rv1's

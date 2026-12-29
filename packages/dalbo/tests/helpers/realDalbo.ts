@@ -2,7 +2,8 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
-import { type FilePath, filePathSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, type RelayAddress } from "dalbo-facts";
+import { afterAll, beforeAll } from "vitest";
 import {
   toolArgSchema,
   type ToolInput,
@@ -10,6 +11,7 @@ import {
   type ToolOutput,
   toolOutputSchema,
 } from "#src/adapters/ports.ts";
+import { ownRelay } from "#tests/helpers/across/relay/served.ts";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
 
 /**
@@ -190,4 +192,15 @@ export const setUpWorkspaceIn = async (
   const run = await dalbo(workspace, ["init", "--store", store, "--author", "devalbo"]);
   if (run.code !== 0) throw new Error(`init --store ${store} failed: ${run.stdout}${run.stderr}`);
   return workspace;
+};
+
+/**
+ * Serves a relay for the test file that calls this, so Evolu syncs with it rather than waiting for
+ * one, and never meets a relay of the machine's own; gives the option that names it.
+ */
+export const relayForTests = (): (() => readonly ["--relay", RelayAddress]) => {
+  const relay = ownRelay();
+  beforeAll(relay.serves);
+  afterAll(relay.stops);
+  return () => ["--relay", relay.address()];
 };

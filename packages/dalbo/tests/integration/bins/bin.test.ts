@@ -3,8 +3,13 @@ import { join } from "node:path";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import type { FilePath, SliceState } from "dalbo-facts";
-import { dalbo, freshWorkspace, type RealRun, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
-import { relayForTests } from "#tests/helpers/across/relay/relayForTests.ts";
+import {
+  dalbo,
+  freshWorkspace,
+  type RealRun,
+  relayForTests,
+  setUpWorkspace,
+} from "#tests/helpers/realDalbo.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process: what the unit tests' fakes can't show,
