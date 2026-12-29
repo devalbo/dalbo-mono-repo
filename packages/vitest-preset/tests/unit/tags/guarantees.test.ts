@@ -43,6 +43,25 @@ const faultsIn = (files: Parameters<typeof filesOf>[0]) =>
       `${file}:${line} ${code} ${tag}${also === null ? "" : ` ${also.file}:${also.line}`}`,
   );
 
+describe("a file's faults", () => {
+  it("are said in the order of their lines, whichever each is", () => {
+    // Arrange
+    const file = [
+      titled(carrying("scenario", 3, [WHOLE], [1]), "a title of its own"),
+      titled(carrying("scenario", 5, ["also-in:NONE-1"], [1]), "nothing promised"),
+    ];
+
+    // Act
+    const faults = faultsIn({ [FEATURE]: file });
+
+    // Assert
+    expect(faults).toStrictEqual([
+      `${FEATURE}:3 GUARANTEE_NOT_IN_FULL ${WHOLE}`,
+      `${FEATURE}:5 ALSO_IN_NOT_KNOWN also-in:NONE-1`,
+    ]);
+  });
+});
+
 describe("a scenario that tries a guarantee", () => {
   it("is right with its words after its store's, tagged itself or by its Rule", () => {
     // Arrange

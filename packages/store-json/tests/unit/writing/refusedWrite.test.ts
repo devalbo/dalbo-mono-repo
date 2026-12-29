@@ -60,6 +60,19 @@ describe("a write that the computer refuses the JSON store at a log", () => {
     await expect(store.list("sliceStateSet")).resolves.toStrictEqual([]);
   });
 
+  it("is as it was thrown where it wasn't the computer that refused it", async () => {
+    // Arrange
+    const { store, ops } = await started();
+    const other = new Error("a fault of dalbo's own");
+    vi.spyOn(ops, "append").mockRejectedValueOnce(other);
+
+    // Act
+    const written = store.write([stateSetFact()]);
+
+    // Assert
+    await expect(written).rejects.toBe(other);
+  });
+
   it("is a failed undo's where that was refused as well", async () => {
     // Arrange
     const { store, ops } = await started();
