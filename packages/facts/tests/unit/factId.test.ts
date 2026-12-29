@@ -23,8 +23,9 @@ const AUTHOR = agentSchema.parse("cl-vk7");
 describe("factId", () => {
   it("has the author in it: the same words by two authors, or none, are three ids (Design 3)", async () => {
     // Act
+    const id = await factId(sliceAddedFact(), AUTHOR);
     const ids = new Set([
-      await factId(sliceAddedFact(), AUTHOR),
+      id,
       await factId(sliceAddedFact(), agentSchema.parse("devalbo")),
       await factId(sliceAddedFact(), null),
     ]);
@@ -41,9 +42,8 @@ describe("factId", () => {
     const { type, sliceId, ...rest } = sliceAddedFact();
 
     // Act, Assert
-    expect(await factId({ sliceId, ...rest, type }, AUTHOR)).toBe(
-      await factId(sliceAddedFact(), AUTHOR),
-    );
+    const id = await factId({ sliceId, ...rest, type }, AUTHOR);
+    expect(id).toBe(await factId(sliceAddedFact(), AUTHOR));
     expect(await factId(sliceAddedFact({ sliceName: "another" }), AUTHOR)).not.toBe(
       await factId(sliceAddedFact(), AUTHOR),
     );
@@ -56,7 +56,8 @@ describe("factId", () => {
       sliceAddedFact({ sliceName: 'é, 😀, "quoted"\nover lines, \t and \\' }),
       stateSetFact({ note: "ü".repeat(500) }),
     ]) {
-      expect(await factId(fact, AUTHOR)).toBe(idOf(fact, AUTHOR));
+      const id = await factId(fact, AUTHOR);
+      expect(id).toBe(idOf(fact, AUTHOR));
       expect(await factId(fact, null)).toBe(idOf(fact, null));
     }
   });
