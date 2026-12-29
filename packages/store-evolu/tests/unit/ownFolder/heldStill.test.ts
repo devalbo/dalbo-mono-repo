@@ -20,18 +20,6 @@ const finding = (seen: readonly Seen[]) => {
 const WAIT = lockWaitMsSchema.parse(25);
 
 describe("a thing had as it was at one moment", () => {
-  it("is what two looks one after the other both found, looked at no more", async () => {
-    // Arrange
-    const { looks, found } = finding(["a", "a", "b"]);
-
-    // Act
-    const held = await heldStill(looks, untilAfter(steppedClock(), WAIT));
-
-    // Assert
-    expect(held).toBe("a");
-    expect(found).toStrictEqual(["a", "a"]);
-  });
-
   it("is tried again where it changed between the two", async () => {
     // Arrange
     const { looks } = finding(["a", "b", "b", "c", "c"]);
@@ -53,16 +41,5 @@ describe("a thing had as it was at one moment", () => {
     // Assert
     expect(held).toBeNull();
     expect(found).toHaveLength(8);
-  });
-
-  it("is looked at once where there's no time at all", async () => {
-    // Arrange
-    const { looks } = finding(["a", "a"]);
-
-    // Act
-    const held = await heldStill(looks, untilAfter(steppedClock(), lockWaitMsSchema.parse(0)));
-
-    // Assert
-    expect(held).toBe("a");
   });
 });

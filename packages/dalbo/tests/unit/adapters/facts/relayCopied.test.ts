@@ -38,12 +38,13 @@ describe("the relay's folder copied", () => {
 
     // Assert
     running.close();
+    const names = readdirSync(into).toSorted();
+    expect(names).toStrictEqual(["beside.txt", DATABASE]);
     using copy = new DatabaseSync(join(into, DATABASE), { readOnly: true });
     expect(copy.prepare("SELECT count(*) AS n FROM t").get()).toMatchObject({ n: 1 });
     expect([into, join(into, DATABASE)].map((each) => statSync(each).mode & 0o777)).toStrictEqual([
       0o700, 0o600,
     ]);
-    expect(existsSync(join(into, "beside.txt"))).toBe(true);
   });
 
   it("is nothing where there's no relay's folder, and has no database where the relay has none", async () => {

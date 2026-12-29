@@ -80,13 +80,14 @@ const databaseCopied = (ways: Ways, { waitMs, until }: Waiting): Promise<void> =
     whole === null ? Promise.reject(neverStill(ways, waitMs)) : written(whole, ways),
   );
 
-/** Whether a name is a database's, or that of a file SQLite keeps beside one: one made since the databases were listed isn't copied without looking. */
+/** Whether a name is a database's, or that of a file SQLite keeps beside one: each is copied with its database, or not at all. */
 const isDatabases = (name: Parameters<typeof authorNamedIn>[0]): boolean =>
   authorNamedIn(name.replace(/-(?:journal|wal|shm)$/u, "")) !== null;
 
 /**
  * The databases first, one after another and all within the one wait, then everything else, the secrets among it: a new author's secret is linked in
- * before their database is, so one copied first could be missing beside a database that isn't. What's still being made is left out.
+ * before their database is, so copied first, one could be missing beside a database that isn't. Listed once: a database there has its secrets there
+ * already. What's still being made is left out.
  */
 export const evoluCopied = async (
   folder: EvoluFolder,
@@ -102,8 +103,7 @@ export const evoluCopied = async (
   const names = await readdir(folder);
   for (const name of names.filter((each) => authorNamedIn(each) !== null))
     await databaseCopied(waysFor(folder, into, name), { waitMs, until });
-  const now = await readdir(folder);
-  const rest = now.filter((name) => !name.startsWith(MAKING) && !isDatabases(name));
+  const rest = names.filter((name) => !name.startsWith(MAKING) && !isDatabases(name));
   await Promise.all(
     rest
       .map((name) => waysFor(folder, into, name))

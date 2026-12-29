@@ -42,6 +42,14 @@ const oneDatabase = () => {
   return { folder, into: freshFolder() };
 };
 
+/** A clock that runs `then` as it comes to `at` ms. */
+const steppedOnce = (at: 30, then: () => void) => {
+  const clock: ReturnType<typeof steppedClock> = steppedClock(0, () => {
+    if (clock.now() === at) then();
+  });
+  return clock;
+};
+
 const written = async (folder: StoreFolder) => {
   for (const author of [AGENT_A, AGENT_B]) {
     await using store = await keptIn(folder).opened(author);
@@ -166,5 +174,25 @@ describe("a store of Evolu's copied as others write", () => {
       "agent-b.secret",
     ]);
     expect(statSync(join(into, DATABASE_A)).size).toBe(statSync(join(folder, DATABASE_A)).size);
+  });
+});
+
+describe("a store of Evolu's with more than one database", () => {
+  it("waits once for all of them: what one author's took is gone from the next one's", async () => {
+    // Arrange: the first held still after 30 of the 50 ms, the second never
+    const { folder, into } = oneDatabase();
+    writeFileSync(join(folder, DATABASE_B), "another's");
+    const letBe = beingWritten(inFolder(folder, DATABASE_A));
+    const clock = steppedOnce(30, () => {
+      letBe();
+      beingWritten(inFolder(folder, DATABASE_B));
+    });
+
+    // Act
+    const copying = evoluCopied(folder, into, { clock, running, lockWait: waitOf(50) });
+
+    // Assert
+    await expect(copying).rejects.toMatchObject({ of: AGENT_B });
+    expect(clock.now()).toBe(50);
   });
 });

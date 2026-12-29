@@ -72,6 +72,8 @@ describe("a store's backup (choice 8)", () => {
     const folder = storeFolder();
     const file = sqliteWith(folder, measureValueSchema.parse(10));
     writeFileSync(join(folder, STORE_FILES.config), "{}");
+    // Evolu's relay, which goes with Evolu's backup alone
+    mkdirSync(join(folder, STORE_FILES.relay));
 
     // Act
     const made = await backUp(folder, SQLITE, NOON, MAKING);
