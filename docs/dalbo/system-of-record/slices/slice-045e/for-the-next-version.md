@@ -1,3 +1,5 @@
 # slice-045e: for the plan's next version
 
 - **slice-045d's leftover** (cl-rp1/801#2, asked for again in cl-rp1/847; cl-albo1, 2026-12-28): `inUse.test.ts` makes some fifteen copies of a build, 87 MB each. They share their data where the disk can, by a clone and not a copy. It's done in this slice, whose tests make more of the same.
+- **`dalbo --version` says the build's name first** (item 412, ask 285; devalbo, 2026-12-29T18:33:11.124Z: "for now, at least"): `dalbo 6aed73c1394a-20261229T160934660Z, built <when> from <commit>, which landed on main; …`, the name `dalbo:use` and the build's folder have. A build away from its folder makes it from `build.json`'s commit and time, by the one function that names the folder. From source there's no name, and it says what it says now. With it: a scenario that the two say the same name, and `recipes.md`, "Is it the new build?", with the name in place of the commit.
+- **After each landing** each clanker reads the version before and after (devalbo, 2026-12-29T18:28:07.173Z), and once the switch is gone `dalbo:use source` goes from that page's ways back.

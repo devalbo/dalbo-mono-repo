@@ -44,7 +44,7 @@ From the [software principles](software-principles.md), by their numbers there:
 
 _In use:_ the first three, and stress. _Agreed:_ e2e's folder (slice-002e).
 
-- **What every store owes is one shared test,** run on each store, below any command. A scenario is for a command's behaviour, not for finding a store that differs. _Agreed: slice-031a, slice-031d._
+- **What every store owes is one shared test,** run on each store, below any command. _Agreed: slice-031a, slice-031d._ It's in the features of `packages/store-tests`, `every-store.feature` first, a scenario for each guarantee, run on each store through the interface. A command that leans on something it hasn't adds it there first. A fault in a command that turns out to be a store's gives it a new one. _Built: slice-062d; in use when it lands._
 - **A lint rule's cases are ordinary tests,** by `problemWith` (`packages/lint/tests/helpers/problemWith.ts`): never `tester.run` outside one. _In use: slice-057a._
 - **Coverage counts `tests/unit/` alone,** so nothing else goes in it. In the other folders a test may be put where it's handy and sorted out later, its type said by its tag (devalbo, 2026-12-22).
 - **Any kind may use any other's helpers** (devalbo: "nothing prevents steps from leveraging integration or other test type infrastructure!").
@@ -83,6 +83,7 @@ Two phases, and the daily runs everything the check does. _In use, since slice-0
 - **How hard it's tried is the run's, not a tag:** a property test runs a few cases in a check, more in the whole one, most in the daily.
 - **A fault met once in fifty tries isn't found by a check that tries once.** Say in the test how many tries there are, and what they rule out.
 - **Each check runs what the change can break, once.** Everything is still run whole before `main` changes. _Agreed: slice-031d._
+- **Where the scenarios' time goes is `pnpm scenarios:times`, after a whole check.** Each landing's is kept, and any two can be put beside each other. Nothing waits for a time or fails by one (devalbo, 2026-12-29T16:23:16.286Z: "stop being so interested in timings as gates"), and no plan says how long a suite should take ([planning](processes/planning.md) 1). _Built: slice-031i; in use when it lands._
 
 **Every run's workers come from one pool, the machine's** (slice-031h), so several checks at once share its cores: a run says how many it has, `4 of 13 workers`, and a long suite may wait for its least, saying who holds them. A run of one file never waits. **A test that starts a program has a minute at least,** and one with less is refused as it starts it; a program started in a hook, or by `exec` through `promisify`, isn't seen, so reviews look.
 
@@ -138,17 +139,19 @@ Both by hand. The tests there are now aren't gathered by library yet: backlog it
 
 **None is required, but `joins` in `pairs/`, and each says what a person decided that a run can't find out.** How it exited, how long it took and which stores it had are the run's to record. One form, `group:value`, and one meaning on every kind of test: `@slice:012d` in Gherkin, `{ tags: ["slice:012d"] }` in TypeScript. _In use, since slice-031f._ How a scenario has them, and how some are run: [writing Gherkin](gherkin.md), rule 9.
 
-| Group         | Says                                                                                                                 | Such as                                                        | Left out                |
-| ------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------- |
-| `slice`       | the slices it was written for, or changed by                                                                         | `slice:012d`                                                   | not known               |
-| `test-id`     | which test it is, for good, beside its file and line                                                                 | `test-id:TX-02`                                                | known by file and title |
-| `command`     | what it tests                                                                                                        | `command:sliks-tx`                                             | not known               |
-| `test-type`   | its kind, where the folder doesn't say it                                                                            | `test-type:property`                                           | the folder's            |
-| `test-phase`  | the first phase it runs in                                                                                           | `test-phase:check+`, `daily+`, `by-hand`                       | its type's usual one    |
-| `store-setup` | the stores it's set up with; left out, all together in an ordinary check and every set in a whole one                | `store-setup:all-together`, `each`, `with-json`, `sqlite-only` | any                     |
-| `blocked-by`  | what has to come first; it's skipped till then                                                                       | `blocked-by:slice-002e`, `blocked-by:item-54`                  | nothing                 |
-| `joins`       | the two things that must agree, in the alphabet's order; only in `tests/integration/pairs/`, where each test has one | `joins:checkpoints+its-fake`, `joins:dalbo+store-sqlite`       | refused in `pairs/`     |
-| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to                                                     | `flaky:load`, `timing`, `order`, `relay`, `unknown`            | not known to be         |
+| Group         | Says                                                                                                                                                   | Such as                                                        | Left out                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------------------- |
+| `slice`       | the slices it was written for, or changed by                                                                                                           | `slice:012d`                                                   | not known               |
+| `test-id`     | which test it is, for good, beside its file and line                                                                                                   | `test-id:TX-02`                                                | known by file and title |
+| `command`     | what it tests                                                                                                                                          | `command:sliks-tx`                                             | not known               |
+| `test-type`   | its kind, where the folder doesn't say it                                                                                                              | `test-type:property`                                           | the folder's            |
+| `test-phase`  | the first phase it runs in                                                                                                                             | `test-phase:check+`, `daily+`, `by-hand`                       | its type's usual one    |
+| `store-setup` | the stores it's set up with; left out, all together in an ordinary check and every set in a whole one                                                  | `store-setup:all-together`, `each`, `with-json`, `sqlite-only` | any                     |
+| `blocked-by`  | what has to come first; it's skipped till then                                                                                                         | `blocked-by:slice-002e`, `blocked-by:item-54`                  | nothing                 |
+| `joins`       | the two things that must agree, in the alphabet's order; only in `tests/integration/pairs/`, where each test has one                                   | `joins:checkpoints+its-fake`, `joins:dalbo+store-sqlite`       | refused in `pairs/`     |
+| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to                                                                                       | `flaky:load`, `timing`, `order`, `relay`, `unknown`            | not known to be         |
+| `guarantee`   | which of what every store owes it tries, by its name in `packages/store-interface/shared-test/guarantees/`. _Built: slice-062d; in use when it lands._ | `guarantee:store/kept-whole`                                   | none                    |
+| `also-in`     | on a TypeScript test: the scenario that says the same, by its id. _Built: slice-062d; in use when it lands._                                           | `also-in:STORE-16`                                             | said nowhere else       |
 
 Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`. The sets each `store-setup` runs on: [slice-031f](../dalbo/system-of-record/slices/slice-031/031f-tags.plan-draft.md).
 

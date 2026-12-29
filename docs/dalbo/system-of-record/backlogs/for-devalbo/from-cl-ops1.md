@@ -308,14 +308,14 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answer, devalbo, 2026-12-29T13:44:35.806Z:** "Yes, push all three (Recommended)", picked.
 - **Read as:** a. Pushed at once, one at a time, each read back from GitHub: 023l `498fffb7`, 047d `32ca5122`, 031i `b15c5358`. Not a standing yes: a later daily asks again.
 
-### cl-ops1 ask 18: slice-012f's old copies, and the switch `messagePages`: delete them now? - open, asked again 2026-12-30
+### cl-ops1 ask 18: slice-012f's old copies, and the switch `messagePages`: delete them now? - later
 
 - **Kind:** decide.
 - **How it came up:** you kept them on 2026-12-28, and I said I'd ask again once slices 033d and 062 had landed. Both have. Compared again on copies, 2026-12-29, 05:33 UTC: nothing the old store had is lost or changed, and the three stores hold the same 102,803 rows.
 - **The options:** (a) delete the three rehearsal folders, `dalbo-012f-staging-1`, `-2` and `-3`, 14 MB, and the store from before, `~/.local/share/dalbo/a5e9d7879587.before-012f`, 7 MB, and take the switch out in a small slice (recommended); (b) keep them, and not be asked again till you bring it up. What (a) costs: the only way back to that store, which would lose everything since 2026-12-22.
 - **Waits on it:** item 239, and cl-albo1's ask 108.
 - **Asked:** 2026-12-29 (UTC), in the session.
-- **Answer, devalbo, 2026-12-29T13:44:35.806Z:** "ask again tomorrow".
+- **Said so far:** devalbo, 2026-12-29T13:44:35.806Z: "ask again tomorrow". To be asked again 2026-12-30.
 - **Read as:** nothing is deleted, and the switch stays, till it's asked again.
 
 ### cl-ops1 ask 19: may the 55 worktrees whose work is done be removed? - answered 2026-12-29
@@ -368,14 +368,14 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answer, devalbo, 2026-12-29T13:47:52.250Z:** "slice refresh (Recommended), ask2run (Recommended)", picked of three.
 - **Read as:** both are kept. `ask give` as a command of its own wasn't picked, so it joins `view questions`.
 
-### cl-ops1 ask 24: cl-vk7's three steps for a review: take them? - open, the examples shown 2026-12-29
+### cl-ops1 ask 24: cl-vk7's three steps for a review: take them? - open
 
 - **Kind:** decide. By cl-vk7 (793), from slices 062a and 057e, for the guide's `merging.md`.
 - **The three:** a fault is planted for each value that something is made of; where a function was split out, two faults, one inside it and one with it not called; and for a clean-up, the old code and the new are asked the same questions by a script.
 - **The options:** (a) all three (recommended): the third showed 57 differences for a planted fault in slice-062c, and none in the real change; (b) leave them to each reviewer.
 - **Waits on it:** nothing.
 - **Asked:** 2026-12-29 (UTC), in the session.
-- **Answer, devalbo, 2026-12-29T13:51:11.189Z:** "i don't remember seeing the examples".
+- **Said so far:** devalbo, 2026-12-29T13:51:11.189Z: "i don't remember seeing the examples". They were shown the same day.
 - **Read as:** not answered: I hadn't shown the examples devalbo asked for. Asked again with them.
 
 ### cl-ops1 ask 25: the backlog only grows: a sitting to close what's done? - answered 2026-12-29
@@ -387,3 +387,20 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Answer, devalbo, 2026-12-29T13:51:11.189Z:** "Yes, now (Recommended)", picked.
 - **Read as:** a. To cl-albo1, now.
+
+### cl-ops1 ask 26: `dalbo monitor`: may its first version wake a clanker by what a message asks today, before slice-035? - done 2026-12-29
+
+- **Kind:** decide
+- **How it came up:** you want `dalbo monitor` next after slice-049 (2026-12-29T16:29:49.895Z), so you can keep to this page. As designed it waits for slice-035, which works out whose turn it is, and has a migration. On 2026-12-23 you said "no, we need that 35 figured out... i don't want to 1/2 ass this". Since then each message says whether it asks something, so there's something to wake by already.
+- **The options:** (a) a first version now, woken by a new message that asks something of that clanker, or that replaces one it hasn't finished; slice-035's turns take its place later (recommended). It misses what isn't a message to them, such as the last sign-off of their hand-off. (b) slice-035 first, and monitor whole: later, with a migration, and nothing done twice.
+- **Waits on it:** what slice-042a is built to, and whether slice-035 comes before it. Nothing before slice-049 is in.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-29T16:31:36.218Z: "yes", to "Should the first version of `dalbo monitor` wake clankers on messages that ask them something (A), without waiting for slice 35?" So (a). To cl-albo1, by message.
+
+### cl-ops1 ask 27: may I look at cl-rv1's three older worktrees, and remove those that hold nothing of their own? - open
+
+- **Kind:** decide
+- **How it came up:** `dalbo-mono-repo-033d`, `dalbo-mono-repo-rv1` and `dalbo-mono-repo-rv1-003a2b` are from slices that landed, and weren't among the 55 you let me remove.
+- **The options:** (a) I look for anything not committed or not on `main`, and remove only those with nothing (recommended); (b) leave them.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.

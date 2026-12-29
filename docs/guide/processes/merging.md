@@ -37,19 +37,22 @@ flowchart TD
   handoff --> asked{"2. Reviews asked?<br/>(nobody named)"}
   handoff1 --> asked
   asked -->|"into main, or a big part"| review["2. Reviewed at the pinned head<br/>(reviewers)"]
-  asked -->|"no, into a parent's branch"| candidate["3. Candidate built on a branch of its own, in its own worktree<br/>(build coordinator, at the user's go)"]
+  asked -->|"no, into a parent's branch"| candidate["3. Joins the open candidate as one commit, on a branch and in a worktree of its own<br/>(build coordinator)"]
   review --> reconciled["2. Hand-off and reviews read against each other<br/>(scribe)"]
   reconciled --> answered{"2. Findings answered<br/>(user)"}
   answered -->|"holds the landing: changes"| fix["Fixed on the slice's branch<br/>(builder, or the scribe only to unblock)"]
   answered -->|"approved, all of it mended"| candidate
   candidate -->|"a conflict"| fix
-  candidate --> check{"3. The candidate's check passes?<br/>(scribe)"}
+  opened(["3. The candidate opened, at the user's go"]) --> candidate
+  opened --> page["3. Its landing page written as it's expected to land, and read<br/>(build coordinator, and a reader who built and reviewed nothing in it)"]
+  page --> shown
+  candidate --> check{"3. Closed: the candidate's check passes?<br/>(build coordinator)"}
   check -->|"no"| fix
   fix --> does{"3. Changes what the slice or subslice does?<br/>(nobody named)"}
   does -->|"yes"| again(["To building: signed off again, then back here"])
   does -->|"no: a new hand-off, a new head pinned"| asked
   again -->|"a new hand-off, a new head pinned"| asked
-  check -->|"yes"| shown{"4. The land's commands shown, and read first where 4 says so: go?<br/>(user)"}
+  check -->|"yes"| shown{"4. The land's commands shown: go?<br/>(user)"}
   shown -->|"main has moved"| candidate
   shown -->|"go"| land["4. Landed: fast-forward, dalbo built and tried, the slice's state set, pushed<br/>(build coordinator)"]
   land --> recorded["4. Recorded in landing.md<br/>(scribe)"]
@@ -57,6 +60,8 @@ flowchart TD
   notes --> retro{"5. Retro written, or skipped<br/>with the user's permission?<br/>(plan reviewer)"}
   retro -->|"written, or skipped and said"| closed(["Closed out"])
 ```
+
+**Steps 3 and 4 closer up,** with what goes on at the same time, are in [the next section](#a-candidate-and-its-landing-page-side-by-side).
 
 **The landing and the closeout as stages** ([a slice's stages](README.md#a-slices-stages)), 3 to 5. Steps 1 and 2 are the end of the [build](building.md)'s:
 
@@ -66,9 +71,9 @@ stateDiagram-v2
   [*] --> waiting: signed off, the landing's start
   waiting --> preparing: its turn in the order
   preparing --> back: a conflict, or its check failed
-  preparing --> being_read: the candidate checked, the commands written
+  preparing --> being_read: the page written, while the candidate is put together
   being_read --> preparing: sent back, with why
-  being_read --> waiting_go: read, or no reading needed
+  being_read --> waiting_go: read, and the candidate's check passed
   waiting_go --> preparing: changes asked, or main has moved
   waiting_go --> landed: go, and it's pushed
   landed --> closing: the closeout's start
@@ -76,13 +81,128 @@ stateDiagram-v2
   state "waiting its turn to land" as waiting
   state "candidate made and checked" as preparing
   state "back to its build" as back
-  state "commands being read" as being_read
+  state "landing page being read, the check run" as being_read
   state "waiting for the user's go" as waiting_go
   state "on main, or its parent's branch" as landed
   state "being closed out" as closing
 ```
 
+## A candidate and its landing page, side by side
+
+**The landing page is written, and read, while the candidate is being put together** (devalbo, 2026-12-29T17:51:37.576Z: "actually, the landing page, in theory, can be written (optimistically) while the candidate is being prepared, since what will land shouldn't be a surprise at that point"; and of this section, 17:52:04.063Z: "i feel like this process should be in the docs with diagrams and everything"). It used to be begun once the check had passed. On 2026-12-29 that was 13 minutes, from the check's end to the user's go, with everything else waiting.
+
+**What goes on at once.** Three lines of work, which meet at the go. Only the thick arrows are waited for:
+
+```mermaid
+flowchart TD
+  opened(["The candidate opened, with the slices expected in it<br/>(build coordinator, at the user's go)"])
+
+  subgraph slices ["The slices"]
+    build["Built, and handed off<br/>(builder)"] --> read["Reviewed<br/>(a reviewer who didn't build it)"]
+    read -->|"sent back"| build
+    read -->|"signed off"| fits{"Merges with the candidate?<br/>(build coordinator)"}
+    fits -->|"no: mended on its own branch"| build
+  end
+
+  subgraph branch ["The candidate's branch"]
+    joined["Joined as one commit, then the static checks and quick<br/>(build coordinator)"] --> all{"Is what somebody waits for in?"}
+    all -->|"not yet"| joined
+    all ==>|"yes: closed"| check["The one whole check, then the counts<br/>(build coordinator)"]
+  end
+
+  subgraph page ["The landing page"]
+    written["Written as it's expected to land, its changelog lines too<br/>(build coordinator)"] --> pageread["Read<br/>(somebody who built and reviewed nothing in it)"]
+    pageread -->|"changes"| written
+    pageread --> filled["What's known now put in, and the reader told of what came out otherwise<br/>(build coordinator)"]
+  end
+
+  opened --> build
+  opened --> written
+  fits ==>|"yes"| joined
+  joined -.->|"its commit, and who signed it off"| filled
+  check -->|"failed: mended on the slice's branch"| build
+  check ==>|"passed: its result"| filled
+  filled ==> go{"The exact commands shown: go?<br/>(user)"}
+  go ==>|"go"| landed(["Landed, built, recorded and pushed"])
+```
+
+**Who waits for whom,** from the opening to the push:
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant C as Build coordinator
+  participant B as Builders and reviewers
+  participant R as The page's reader
+  C->>U: the candidate's opening, its slices and its theme
+  U->>C: go
+  par the slices
+    B->>B: built, reviewed, mended
+    B->>C: each one signed off
+    C->>C: joined, static checks, quick, a line in the log
+  and the page
+    C->>R: the page, as we expect it to land
+    R->>C: read, or what to change
+  end
+  C->>C: closed, and the whole check run
+  C->>C: the result, the commit and the tests gone put in
+  opt something came out otherwise than the page said
+    C->>R: what differs
+    R->>C: read
+  end
+  C->>U: the exact commands
+  U->>C: go
+  C->>C: landed, installed, built, states set
+  C->>C: the records pushed, then main
+  C->>U: it's on main
+  C->>C: the count of tests kept, conflicts looked for, the next candidate
+```
+
+**What the page has, and when each part is known:**
+
+| Part of the page                                                               | Known                                           |
+| ------------------------------------------------------------------------------ | ----------------------------------------------- |
+| what each slice is, who built it, what people will notice, its changelog lines | from the opening, by its plan and its branch    |
+| libraries, migrations, a store's shape, rows of approved lists                 | from its hand-off                               |
+| the commands, and where each one stops                                         | from the opening, but for the commit            |
+| who signed it off, and its commit on the candidate                             | as it joins                                     |
+| the candidate's commit and tree                                                | as it closes                                    |
+| the check's result, the counts, the tests gone                                 | once the check has passed                       |
+| the user's words, and their time                                               | once they've said them, and never written ahead |
+
+**The states a page goes through:**
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> expected: the candidate opened
+  expected --> with_reader: every part that can be known written
+  with_reader --> expected: changes asked
+  with_reader --> agreed: read
+  agreed --> with_reader: something came out otherwise
+  agreed --> complete: the check passed, the blanks filled in
+  complete --> shown: the exact commands shown to the user
+  shown --> landed: go, and it's pushed
+  shown --> expected: changes asked, or the candidate made again
+  landed --> [*]
+  state "written as it's expected to land" as expected
+  state "with its reader" as with_reader
+  state "read, and waiting for the check" as agreed
+  state "nothing left blank" as complete
+  state "waiting for the user's go" as shown
+  state "on main" as landed
+```
+
+**What keeps an early page honest:**
+
+- **It says at its top that it's written before it's so.** What isn't known is `NOT YET`, never a guess that reads as a fact.
+- **It can't be run by mistake.** Its commit is a word that git refuses till the candidate has closed, and the user is shown the commands only once the check has passed. On 2026-12-27 the user ran a landing's three commands from a page before its check had ended: "oh, because command was there, i thought it was OK t orun".
+- **What comes out otherwise is put right, and the reader told of it by name.** They read that part again, not the whole page. A slice taken out, or a row of an approved list going up, always counts as otherwise.
+- **The reader built and reviewed nothing in the candidate.** Whoever that will be is known as it opens, so they're asked then.
+
 ## 1. Hand off (slice-003b: `dalbo handoff`)
+
+**Before you hand off, look back over your retro notes** ([building](building.md#1-built-and-the-checks-written-apart-and-at-once) 1): a habit, and nothing checks it.
 
 **By the reconciler** (devalbo, 2026-12-13: "yes, update handoff responsibility to reconciler, since
 they have all the information to make decision about whether it's "done (enough)""; until then, the
@@ -172,6 +292,8 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 <head>: <why>`, then commits, checks, and hands off again; no one reads a head that's moving.
 
 ## 2. Review (slice-003b: `dalbo review`)
+
+**Before you send a review, look back over your retro notes** ([building](building.md#1-built-and-the-checks-written-apart-and-at-once) 1): a habit, and nothing checks it.
 
 The reviews the slice's process asks, each at the pinned head:
 
@@ -349,6 +471,8 @@ target's last check against the candidate's and the difference; the skipped by t
 
 **Once the candidate's check has passed, `pnpm counts:keep <a folder outside the repo>` in its folder** (slice-023h; cl-ops1/796). It has to end 0 with every checker kept before the land; it's copied into `historic/runs/` after it.
 
+**Where the scenarios' time went is kept then too:** `pnpm scenarios:times --keep <records>/docs/dalbo/system-of-record/historic/scenario-times`, in the same folder of the candidate, once its check has passed (slice-031i). **In a folder of its own, never in `historic/runs/`:** `counts:trend` refuses a file there that isn't a checker's. Nothing waits for it.
+
 **The candidate's `pnpm check:all` is the secrets scan before its push** (slice-024, from its own land on:
 Designs 1 and 6): `secrets-scan` reads every file git has or would add, but the archives, so nothing is
 scanned ahead and no block has a line for it. Its line goes in `landing.md` with the check's summary, and the block pushes the
@@ -405,11 +529,11 @@ slice-022c's merge while the block's `slice set` ran on.
 block's message, with its restart from `souls/STARTING.md`; slice-029 raised Node to 26.15.1, and the sessions on
 26.14 were found after.
 
-**A land on `main` is one commit on its first-parent line** (devalbo, 2026-12-22, of slice-012f's part 12, which went on as five, one
+**A land on `main` is one commit on its first-parent line for each thing that joined the candidate:** a slice, a mend, or the rules beside them. It was one for the whole land till candidates were opened early (devalbo, 2026-12-29, 3 above); the whole check is behind the last of them alone. **What it was till then:** one commit a land (devalbo, 2026-12-22, of slice-012f's part 12, which went on as five, one
 of them failing `pnpm check`: "Yes, one commit each"): the candidate is one `merge --no-ff` onto `main`'s head, whatever was merged or fixed on
 the way kept on the merge's second parent. One check, and still one `--no-ff` merge onto `main`, its tree the same as the checked head's
-(cl-ops1's words, msg 239): a check that serves for the reconciliation and the candidate both doesn't do away with the merge. So every commit on that line is one `pnpm check:all` passed at (`pnpm check`, before slice-031d), or an archive, which goes on by itself with the format check. This is run first, and
-the land's block isn't unless it prints `1`:
+(cl-ops1's words, msg 239): a check that serves for the reconciliation and the candidate both doesn't do away with the merge. So every commit on that line till then is one `pnpm check:all` passed at (`pnpm check`, before slice-031d), or an archive, which goes on by itself with the format check. **Now it's the last of each land that is,** and the others had the static checks and `quick`. This is run first, and
+the land's block isn't unless it prints as many as the candidates' log has joined:
 
 ```sh
 git --no-pager rev-list --first-parent --count main..<candidate commit>
@@ -445,6 +569,8 @@ pnpm dalbo:use
 ```
 
 The last names the build in use, which has the commit that landed in its name, and who's on. A build that doesn't run isn't used, and what's printed says which one is: tell devalbo, and go on with the landing. **A store is migrated only once the new build is in use,** or whoever is on an older one is refused by it. `pnpm dalbo:build --back` goes back to the one before.
+
+**Then each clanker is told, by a message:** the build now in use and the one before, by name, and the line `pnpm dalbo --version` should print. Each reads it before and after, and merges `main` into its branch at its next step ([recipes](../recipes.md#is-it-the-new-build); devalbo, 2026-12-29T18:28:07.173Z: "it should also become standing practice to update their dalbo every time a new candidate is landed").
 
 **Then the slice's state, once the head shows the candidate**, never before: run first, the store said `landed-on-main` for minutes while `main` hadn't moved (slice-014's landing):
 
@@ -485,8 +611,8 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
 
 1. **A note from each peer, kept as the slice goes** (devalbo, 2026-12-20: "maybe we should create place for retro notes
    to be put early in slice process"; asked whether it replaces the note sent at the end, "Replace the message"): each
-   peer's own file, `slices/<slice>/retro-notes/by-<agent>.md` on `records`, its own area, begun when it first has
-   something to say: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. From [its template](../../dalbo/system-of-record/templates/retro-note.md): dated
+   peer's own file, `slices/<slice>/retro-notes/by-<agent>.md` on `records`, its own area, **begun as it starts its part**
+   ([building](building.md#1-built-and-the-checks-written-apart-and-at-once) 1), and added to whenever something doesn't work as it expected or hoped: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. From [its template](../../dalbo/system-of-record/templates/retro-note.md): dated
    lines as things happen, the faults its writer found itself that no message has, and the checks it ran again; once the slice has landed and the plan reviewer asks, each finishes its file in a few lines
    from where it stood: **what went well, what didn't, what to do differently,** and says it's done. A peer with nothing
    to say says so there. No note is sent as a message. Each reads only its own until the retro is written, as the

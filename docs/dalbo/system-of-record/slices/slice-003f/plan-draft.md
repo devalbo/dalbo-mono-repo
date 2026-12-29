@@ -116,7 +116,7 @@ Contract: [environment.contract.ts](environment.contract.ts).
 
 ## Timings
 
-`code-smells` before and after, from no cache: over 2 seconds more is too slow.
+`code-smells` before and after, from no cache: kept and shown. **It had a limit, taken out** (devalbo, 2026-12-29T17:42:15.252Z: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work").
 
 ## Verification record
 

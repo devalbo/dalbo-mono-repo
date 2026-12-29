@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "a3ebef87e417929a5e494b573a1e6676ead67ef8",
+  "commit": "6aed73c1394adde261e31c73e397e38067268b0b",
   "kinds": [
     {
       "kind": "unit",
@@ -206,7 +206,48 @@
           ]
         },
         {
-          "file": "packages/brands/tests/unit/checkCounts.test.ts",
+          "file": "packages/brands/tests/unit/checks/approvedList.test.ts",
+          "tests": [
+            {
+              "name": "what's above a list's rows is taken with one approval, with a note",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's above a list's rows is taken with none over the whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's above a list's rows is refused with no approvals at all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's above a list's rows is refused with a sentence, as they were",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's above a list's rows is refused with an approval that says nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's above a list's rows is refused with a part that's blank",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/brands/tests/unit/checks/checkCounts.test.ts",
           "tests": [
             {
               "name": "countsOf adds up each thing in each place, by the thing and then the place",
@@ -235,7 +276,7 @@
           ]
         },
         {
-          "file": "packages/brands/tests/unit/checkPrinted.test.ts",
+          "file": "packages/brands/tests/unit/checks/checkPrinted.test.ts",
           "tests": [
             {
               "name": "a checker's words are all it prints where no result is asked for, on stdout, with its exit",
@@ -17125,6 +17166,239 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/recording/scrub/anyNumber.test.ts",
+          "tests": [
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '–relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay=pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay=', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay:', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '-relay:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—RELAY:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '——relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay', '=', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay', ':', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '--', '--relay', '=', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '—relay = pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '--relay : pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '--', '--relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '--', '--relay=pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'view', 'checks', 'x' ] [ '--', '--relay:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '–relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay=pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay=', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay:', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '-relay:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—RELAY:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '——relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay', '=', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay', ':', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '--', '--relay', '=', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '—relay = pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '--relay : pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '--', '--relay', 'pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '--', '--relay=pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words isn't kept: [ 'records', 'checkpoint', …(3) ] [ '--', '--relay:pl4ce' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a relay's value, in a command that takes any number of plain words stays as it was put, among cmd's lines too, scrubbed again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside a relay's value is left as it was: the word after it, and one withheld before with no kind said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside a relay's value is left where what looks like the relay's option is another option's own value",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside a relay's value is left where the option isn't one that's withheld, a word with a colon in it too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/recording/scrub/because.test.ts",
           "tests": [
             {
@@ -17246,6 +17520,77 @@
             },
             {
               "name": "by shape, the words not given or given whole (Design 1) takes a whole word that starts as a relay's address, its spaces too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/scrub/twice.test.ts",
+          "tests": [
+            {
+              "name": "a line scrubbed twice dalbo cmd blk-1 —relay=pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo cmd blk-1 —relay:pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo cmd blk-1 —relay = pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo cmd blk-1 —relay pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo view checks —relay = pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo view checks --relay = pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo view checks --relay : pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo records checkpoint --subject hi —relay : pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice dalbo slices --relay = pl4ce is as it was once, and its value isn't in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice is of a command dalbo knows, so it's read as one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line scrubbed twice keeps the id of a block whose one line is a relay's",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -25812,6 +26157,12 @@
               "setup": "any"
             },
             {
+              "name": "limitsApprovedRun, a row with no approval refuses the list whole, naming the row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "limitsApprovedRun, a list naming one package's limit twice (amended) refuses the list whole, naming the package, the limit and both rows' most",
               "type": "unit",
               "runs": "check+",
@@ -26018,19 +26369,31 @@
               "setup": "any"
             },
             {
+              "name": "naked-types, refused before it asks the lint says a row whose file isn't one, by where it is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "naked-types, refused before it asks the lint says a file for good with nobody's approval, by its file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "naked-types, refused before it asks the lint says a list with a file twice",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "naked-types, refused before it asks the lint says its usage when given more than a root",
+              "name": "naked-types, asked of what it can't look at says its usage when given more than a root",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "naked-types, refused before it asks the lint says when git can't list the files",
+              "name": "naked-types, asked of what it can't look at says when git can't list the files",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -26637,7 +27000,7 @@
           "file": "packages/limits/tests/unit/nakedTypes/unguarded.test.ts",
           "tests": [
             {
-              "name": "the approved list a list with its own files twice, each whole, is refused by that name",
+              "name": "the approved list a file for good twice is refused by its name",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -28822,6 +29185,12 @@
               "setup": "any"
             },
             {
+              "name": "the list of checkers runs lists-held as its check does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "the list of checkers runs closed-sets-spelled-once as its check does",
               "type": "unit",
               "runs": "check+",
@@ -28878,53 +29247,6 @@
           ]
         },
         {
-          "file": "packages/lint/tests/unit/codeSmells/bothLowered.test.ts",
-          "tests": [
-            {
-              "name": "bothLowered asks both with --today, and ends as the worse: 0 and 0, 0",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "bothLowered asks both with --today, and ends as the worse: 0 and 1, 1",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "bothLowered asks both with --today, and ends as the worse: 1 and 0, 1",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "bothLowered asks both with --today, and ends as the worse: 1 and 2, 2",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "bothLowered asks code-smells alone, given []: words for one list let nothing by in the other",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "bothLowered asks code-smells alone, given [\"--today\",\"--raise\",\"--approved-by\",\"devalbo: yes\"]: words for one list let nothing by in the other",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "bothLowered asks code-smells alone, given [\"--what\"]: words for one list let nothing by in the other",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
           "file": "packages/lint/tests/unit/codeSmells/bucket/bucketed.test.ts",
           "tests": [
             {
@@ -28952,12 +29274,6 @@
           "tests": [
             {
               "name": "forLaterRun, of everything goes by what each is for, the junk drawer last, and by rule under it, the most first",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "forLaterRun, of one that waits for a slice names the slice, after the scenarios' and before the junk drawer",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29135,13 +29451,19 @@
               "setup": "any"
             },
             {
-              "name": "listRaised puts the words on each row that rose, and on no other",
+              "name": "a list as an old commit has it is read for its counts, whether its approvals were sentences or are in parts",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "listRaised makes a list approved by the words, with none on a row",
+              "name": "listRaised puts the approval on each row that rose, and on no other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "listRaised makes a list approved by it, with none on a row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29158,7 +29480,7 @@
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun, judging exits 1 for a count past its row, writing nothing",
+              "name": "codeSmellsRun, judging exits 1 for a count past its row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29188,7 +29510,7 @@
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun, with a smell for later (slice-023k) takes its row off by --today, and leaves it for later",
+              "name": "codeSmellsRun, with a smell for later (slice-023k) has its row taken off by codeSmellsToday, and leaves it for later",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29218,61 +29540,37 @@
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun, where it can't says how it's run, given [\"--raise\"]",
+              "name": "codeSmellsRun, where it can't says how it's run, given [\"--today\"]",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun, where it can't says how it's run, given [\"--approved-by\",\"devalbo: yes\"]",
+              "name": "codeSmellsToday lowers the list, unasked",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun, where it can't says how it's run, given [\"--today\",\"--raise\"]",
+              "name": "codeSmellsToday raises no row unasked: it names it, writes nothing, and exits 1",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun, where it can't says how it's run, given [\"--today\",\"--approved-by\",\"\"]",
+              "name": "codeSmellsToday raises one with an approval, and puts it on the row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun --today lowers the list, unasked",
+              "name": "codeSmellsToday, making the list and refusing one makes the list where there's none, by an approval alone",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "codeSmellsRun --today raises no row unasked: it names it, writes nothing, and exits 1",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "codeSmellsRun --today raises one by --raise, with the words on it",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "codeSmellsRun --today, making the list and refusing one takes the words only with --raise, where there's a list",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "codeSmellsRun --today, making the list and refusing one makes the list where there's none, by the words alone",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "codeSmellsRun --today, making the list and refusing one won't write over a list that has a row twice, or one that can't be read",
+              "name": "codeSmellsToday, making the list and refusing one won't write over a list that has a row twice, or one that can't be read",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29326,6 +29624,47 @@
             },
             {
               "name": "sitesIn, where it can't tell says the lint didn't run, where it printed \"{}\"",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/codeSmells/daily/keptLists.test.ts",
+          "tests": [
+            {
+              "name": "the landings of a list that had a smell since gone are counted on both sides of the one it went at, its rows among what rose and fell",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list kept at an earlier commit is read where it says nothing of what's for later, as each did before slice-023k",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list kept at an earlier commit is read where a smell that's gone has a sentence for its approval, as slice-051's had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list kept at an earlier commit is unreadable where it names a smell that never was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "today's list is refused where a row names a smell that's gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "today's list is refused where what's for later names a smell that's gone",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29598,7 +29937,7 @@
               "setup": "any"
             },
             {
-              "name": "lintRatchetRun, judging exits 1 for a count past its row, writing nothing",
+              "name": "lintRatchetRun, judging exits 1 for a count past its row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29646,43 +29985,37 @@
               "setup": "any"
             },
             {
-              "name": "lintRatchetRun --today lowers the list, unasked",
+              "name": "lintToday lowers the list, unasked",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "lintRatchetRun --today says a rule that came to none is to be named, or the check fails",
+              "name": "lintToday says a rule that came to none is to be named, or the check fails",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "lintRatchetRun --today, where a row would rise raises no row unasked, nor writes what's measured otherwise: it names each, and exits 1",
+              "name": "lintToday, where a row would rise raises no row unasked, nor writes what's measured otherwise: it names each, and exits 1",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "lintRatchetRun --today, where a row would rise raises one by --raise, with the words on it",
+              "name": "lintToday, where a row would rise raises one with an approval, and puts it on the row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "lintRatchetRun --today, making the list and refusing one makes the list where there's none, by the words alone",
+              "name": "lintToday, making the list and refusing one makes the list where there's none, by an approval alone",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "lintRatchetRun --today, making the list and refusing one takes the words only with --raise, where there's a list",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "lintRatchetRun --today, making the list and refusing one won't write over a list that has a row twice, or one that can't be read",
+              "name": "lintToday, making the list and refusing one won't write over a list that has a row twice, or one that can't be read",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29877,19 +30210,19 @@
               "setup": "any"
             },
             {
-              "name": "lintListRaised puts the words on each row that rose, by rule in byte order, and on no other",
+              "name": "lintListRaised puts the approval on each row that rose, by rule in byte order, and on no other",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "lintListRaised puts the words after the list's own where what's measured changed, which has no row",
+              "name": "lintListRaised puts the approval beside the rows where what's measured changed, which has no row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "lintListRaised makes a list approved by the words, with none on a row",
+              "name": "lintListRaised makes a list approved by it, with none on a row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -30073,78 +30406,6 @@
             },
             {
               "name": "deep-import refuses: a type's import()",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: files of its own folder, by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: one file, by name and by a dot",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: files of no package's of its own",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: files of its own folder",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: one file each of two folders",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: one file of a folder, twice",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: packages and names",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: a folder's entry re-exporting its files",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of a folder, by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of a folder, one by name and one by a dot",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of a sibling folder",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of the folder above, one by import()",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -30949,13 +31210,7 @@
               "setup": "any"
             },
             {
-              "name": "config-by-convention, its arguments is its usage for [ '--approved-by', 'words' ]",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "config-by-convention, its arguments is its usage for [ '--today', '--approved-by', '' ]",
+              "name": "config-by-convention, its arguments is its usage for [ '--today' ]",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -31169,43 +31424,55 @@
           "file": "packages/lint/tests/unit/convention/conventionToday.test.ts",
           "tests": [
             {
-              "name": "config-by-convention --today makes a list of what's there, by the words given, where there's none",
+              "name": "conventionsToday makes a list of what's there, by the approval given, where there's none",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "config-by-convention --today, a list made or lowered lists a task that isn't there as running nothing",
+              "name": "conventionsToday, a list made or lowered lists a task that isn't there as running nothing",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "config-by-convention --today, a list made or lowered takes out the rows nothing needs, and keeps the rest as they are",
+              "name": "conventionsToday, a list made or lowered takes out the rows nothing needs, and keeps the rest as they are",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "config-by-convention --today, with nothing to write writes nothing for a difference that isn't on it",
+              "name": "conventionsToday, what it can't ask exits 2 and writes nothing where the runner can't be asked",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "config-by-convention --today, with nothing to write writes nothing for tests nothing runs, which no row lets by",
+              "name": "conventionsToday, with nothing to write writes nothing for a difference that isn't on it",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "config-by-convention --today, with nothing to write writes nothing for no list and no words",
+              "name": "conventionsToday, with nothing to write writes nothing for tests nothing runs, which no row lets by",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "config-by-convention --today, with nothing to write writes nothing for words for a list that's there",
+              "name": "conventionsToday, with nothing to write writes nothing for no list and no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "conventionsToday, with nothing to write writes nothing for an approval for a list that's there, wh…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "conventionsToday, with nothing to write writes nothing for no list, and nothing to list",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -31664,6 +31931,819 @@
           ]
         },
         {
+          "file": "packages/lint/tests/unit/counts/held/asked.test.ts",
+          "tests": [
+            {
+              "name": "lists-held, as it's run gives its usage for --all",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists-held, as it's run gives its usage for .",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists-held, as it's run is run at the root it's given, asked of its files and its git",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists-held, as it's run refuses where git can't list the root's files",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists-held says of a raise cuts a name that runs to pages, as how the lint is measured does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists-held says of a raise counts each list's rows that went up, and none that has its approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists-held says to do of a new secret is by hand, and never by a command that doesn't raise that list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists-held says to do of a new secret is said beside what's to be done of the other lists",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists-held ends with where it refuses says what to do next, once, above how it all came out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/besideRows.test.ts",
+          "tests": [
+            {
+              "name": "what's beside the rows refuses a smell put off for later with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside the rows refuses a lint rule put off for later with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside the rows refuses how the lint is measured with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside the rows lets a smell put off for later by with one, and says it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside the rows lets a lint rule put off for later by with one, and says it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside the rows lets how the lint is measured by with one, and says it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside the rows holds a rule already put off to the options that let its finds by",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's beside the rows takes the same settings in another order as no change",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file with plain types for good is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file with plain types for good is let by with one of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list main has in its old form is held to what it said, the same counts passing and one more refused",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/heldToWhat.test.ts",
+          "tests": [
+            {
+              "name": "the commit the lists are held to is where the branch left main, whatever main has lowered since",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the commit the lists are held to is asked with main first and what's being merged last, in a merge not committed yet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the commit they're held to on main itself is origin/main's on main itself, where an approved raise that's landed still passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the commit they're held to on main itself is main's own on main where there's no origin",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses a clone without its whole history, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses git not saying whether it's whole, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses no commit yet, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses no main, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses main not told of, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses origin/main not told of on main, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses a merge git can't tell of, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said refuses nothing in common with main, and never passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where the commit can't be said takes an approval git couldn't look for as one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/movedAndFallen.test.ts",
+          "tests": [
+            {
+              "name": "a row that may have moved is refused as new, and says which row went that let by as much",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that may have moved says a row that fell by as much as this one rose",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that may have moved names none where nothing fell by as much",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that isn't raised passes where it fell, and where it's gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's count, there and not is raised where it becomes none, which lets by any number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row's count, there and not isn't raised where it had none and is given one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/namedAndGone.test.ts",
+          "tests": [
+            {
+              "name": "lists-held, over lists as they were passes, naming how many lists it held and to what",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there refuses naked-types.approved.json gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there refuses code-smells.approved.json gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there refuses lint-counts.approved.json gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there refuses folder-sizes.approved.json gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there refuses limits.approved.json gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there refuses switched-off-checks.approved.json gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there refuses secrets-scan-allowed.approved.json gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there passes with no coverage-exclusions.approved.json, which a repo may be without",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that isn't there passes with no config-conventions.approved.json, which a repo may be without",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be read, now or then refuses a list that main has in a form nobody reads",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be read, now or then refuses what's beside the rows gone from a list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be read, now or then refuses git not showing a list as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be read, now or then refuses git not listing the files there were",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be held refuses a tenth list at the root",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be held refuses two rows of one name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be held refuses a list that isn't JSON",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that can't be held holds one in a folder below the root to nothing, since it's no list of the repo's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that main hadn't passes, saying there's nothing to hold it to",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that main hadn't holds the first row of a new coverage-exclusions.approved.json to an approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list that main hadn't holds the first row of a new config-conventions.approved.json to an approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/oldForms.test.ts",
+          "tests": [
+            {
+              "name": "a list in an old form is read in the one there is now: folder-sizes'",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list in an old form is read in the one there is now: switched-off-checks'",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list in an old form is read in the one there is now: coverage-exclusions', whose rows have n…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list in an old form is read in the one there is now: naked-types'",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list in an old form is read in the one there is now: naked-types', none for good",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list in an old form is left as it is where it's in that already, or in the secrets scan's own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list as it is now, with an old form's key beside its rows is read by its rows, so one that's raised is seen: { oversized: [] }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list as it is now, with an old form's key beside its rows is read by its rows, so one that's raised is seen: { approved: [] }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list as it is now, with an old form's key beside its rows is read by its rows, so one that's raised is seen: { files: {}, forGood: {} }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list as it is now, with an old form's key beside its rows isn't read where it's in the old form alone, which is for main's side",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/raisedIn.test.ts",
+          "tests": [
+            {
+              "name": "a row that's higher in naked-types.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in code-smells.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in lint-counts.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in folder-sizes.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in limits.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in switched-off-checks.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in naked-types.approved.json is let by with one of its own, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in code-smells.approved.json is let by with one of its own, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in lint-counts.approved.json is let by with one of its own, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in folder-sizes.approved.json is let by with one of its own, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in limits.approved.json is let by with one of its own, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's higher in switched-off-checks.approved.json is let by with one of its own, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in naked-types.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in code-smells.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in lint-counts.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in folder-sizes.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in limits.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in switched-off-checks.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in coverage-exclusions.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in config-conventions.approved.json is refused with no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in naked-types.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in code-smells.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in lint-counts.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in folder-sizes.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in limits.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in switched-off-checks.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in coverage-exclusions.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row that's new in config-conventions.approved.json is refused with one the list has had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/secretsRows.test.ts",
+          "tests": [
+            {
+              "name": "one more secret in a file that has some, let by is let by with a plain yes, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret in a file that has some, let by is let by with what was asked after the time, and said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret in a file that has some, let by is let by beside another by a second plain yes of the same day",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: an old row's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: an old row's, a note after it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: a new one with a day alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: one whose time comes later on",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: one that begins with the time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: one with a time that there isn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: one whose time has no milliseconds",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: one whose time runs on into more",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: one with no comma after who",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret with no time at the start of its text is refused, and shown how it's written: one that begins with other words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret whose text has who and when is refused where the list has had its time, in whatever sentence",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one more secret whose text has who and when is refused where who isn't one that main names",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a secrets list no longer than it was is as it was, its rows with a day alone let be",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/held/whoApproves.test.ts",
+          "tests": [
+            {
+              "name": "who may approve is not a clanker, though the list's own approvedBy names it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who may approve is not one that only the branch names, and the change is said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who may approve is one that main names, whatever the branch took out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where main names nobody who may is nobody where main has no such file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where main names nobody who may is nobody where main names nobody",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where main names nobody who may is as main has it where the branch took the file away",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where main names nobody who may can't be read from a file that says it wrongly",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an approval is a new one by its time, its words as another's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an approval is an old one by its time, its words changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an approval may be of several rows, each let by",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an approval leaves the row with none where there's none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an approval leaves the row with none where it's in a sentence, which is nobody's in particular",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an approval is a day with no time, and its list isn't read, on one that's raised",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what isn't an approval is a day with no time, and its list isn't read, on one that's as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/lint/tests/unit/counts/keepCommand.test.ts",
           "tests": [
             {
@@ -31852,6 +32932,302 @@
             },
             {
               "name": "the trend says what's the same, what was counted once, none where a checker looked, and where a tool changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/today/asked.test.ts",
+          "tests": [
+            {
+              "name": "what lists:today is asked is every list lowered, here, where nothing's said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked is of another root where one's named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked raises one by its name, naked-types",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked raises one by its name, naked-types.approved.json",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's a list nobody has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's a list and no approval",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's an approval of no list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's an approval without who",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's an approval without when",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's an approval without what was asked",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's an approval without their words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's a day with no time",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's words that say nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's two roots",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what lists:today is asked isn't read where it's an option there isn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/today/command.test.ts",
+          "tests": [
+            {
+              "name": "lists:today lowers what's come down, writes no other, and says what moved in a line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today says every list is as it was where none has moved",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, where it can't all be done ends 2 where the root has none of the checks, and never says all's as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, where it can't all be done leaves the list where something would rise, and lowers the others, ending 1",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, what a check says of a list it brought is told where it's something to be done, and not where it's how many rows there are",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today --raise raises the one list it names, and no other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today --raise says how it's run, and looks at nothing, where the approval isn't whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today --raise, a list it can't raise refuses the secrets scan's, says it's written by hand and how, and looks at nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today --raise, a list it can't raise refuses one whose check isn't here, and never says it's as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, a list that isn't there makes a list there's none of",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, a list that isn't there lets a list be gone that a repo may be without",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, a check that couldn't look, or broke ends 2, and leaves its list, where it couldn't look",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, a check that couldn't look, or broke ends 2, and leaves its list, where it broke",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, a check that couldn't look, or broke ends 2, and leaves its list, where it printed something else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, one check that couldn't look beside others that could ends 2, and still lowers the others",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "lists:today, a list its own code brings is brought by that, and not by its counts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/today/counted.test.ts",
+          "tests": [
+            {
+              "name": "a list brought to its counts lowers a row, takes out one at none, and keeps who approved one and what's above the rows",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row brought down has its fields in the order they were in, so only what's changed is in the diff",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list with more than rows of counts takes a file out of those for good with its row, and leaves the rest there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list with more than rows of counts keeps a row that lets by a thing while it's found, and takes it out when it isn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list where something would rise is as it was with no approval, each named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list where something would rise is raised with one, on the rows that rose and no other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row there wasn't says all the rows of limits.approved.json say",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row there wasn't says all the rows of folder-sizes.approved.json say",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row there wasn't is asked for by hand, approved or not, where a row says why too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/lint/tests/unit/counts/today/moved.test.ts",
+          "tests": [
+            {
+              "name": "what moved in a list says each way a row can move",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what moved in a list says a list made",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what moved in a list says one whose old text can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what moved in a list says rows no different",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what moved in a list whose rows have no count says which are new and gone, and none as higher or lower",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether two texts say the same goes by what they say, and not by how they're laid out",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -32591,60 +33967,6 @@
         {
           "file": "packages/lint/tests/unit/imports/seenAlike.test.ts",
           "tests": [
-            {
-              "name": "folder-reach lets by: one file each of two folders, by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: one file, by dots and by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: files of its own folder, by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: folders of one name in `src` and `tests`",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach lets by: a folder's entry re-exporting its files, by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of a folder, by dots",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of a folder, by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of a folder, one by dots and one by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "folder-reach refuses: two files of the helpers, by name",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
             {
               "name": "entry-exported-in-tests lets by: a name the entry doesn't have, by name",
               "type": "unit",
@@ -42138,10 +43460,548 @@
           ]
         },
         {
+          "file": "packages/store-json/tests/unit/reading/logFolders.test.ts",
+          "tests": [
+            {
+              "name": "a kind's folder of sliceAdded is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of sliceStateSet is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of sliceOwnerSet is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of sliceStartedOnBranch is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of sliceWorkflowSet is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of branchMergedIntoSlice is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of planPartWritten is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of planApproved is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of workDone is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of workAccepted is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of mergeRequested is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of mergeReviewAsked is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of mergeReviewed is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of rowLabelled is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of rowBlocked is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of rowUnblocked is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of rowSettled is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of referenceAttached is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of candidateProposed is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of candidateIncluded is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of candidateReadyToLand is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of candidateAbandoned is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of candidateLandingTried is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of runStarted is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of runStageReached is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of runEnded is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of slikWritten is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of slikRelatesTo is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of slikAddressedTo is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of slikSeen is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of slikHighlighted is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of commandRan is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of workSpent is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of measured is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of repoNamed is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder of agentAdded is where a write puts its row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder is one of five, and there's a kind in each",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a kind's folder is one alone, as no kind may leave its slice out: its rows would be in two",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-json/tests/unit/reading/logGone.test.ts",
           "tests": [
             {
               "name": "a log listed and gone by its read (Design 3) reads as empty, as an undo may remove a log it made while another reads",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-json/tests/unit/reading/logsNeeded.test.ts",
+          "tests": [
+            {
+              "name": "a read of what's in slices opens that folder alone, listing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in slices opens that folder alone, by id and together",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in agents opens that folder alone, listing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in agents opens that folder alone, by id and together",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in runs opens that folder alone, listing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in runs opens that folder alone, by id and together",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in candidates opens that folder alone, listing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in candidates opens that folder alone, by id and together",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in days opens that folder alone, listing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read of what's in days opens that folder alone, by id and together",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "kinds of two folders read together open those two, and no other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what opens every log is a write, and what a hold is told was added",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what opens every log is every row, and every page",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of sliceAdded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of sliceStateSet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of sliceOwnerSet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of sliceStartedOnBranch",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of sliceWorkflowSet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of branchMergedIntoSlice",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of planPartWritten",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of planApproved",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of workDone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of workAccepted",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of mergeRequested",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of mergeReviewAsked",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of mergeReviewed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of rowLabelled",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of rowBlocked",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of rowUnblocked",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of rowSettled",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of referenceAttached",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of candidateProposed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of candidateIncluded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of candidateReadyToLand",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of candidateAbandoned",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of candidateLandingTried",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of runStarted",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of runStageReached",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of runEnded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of slikWritten",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of slikRelatesTo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of slikAddressedTo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of slikSeen",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of slikHighlighted",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of commandRan",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of workSpent",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of measured",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of repoNamed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings give the same rows of agentAdded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the two readings check a log once between them, and again where it was gone when its folder was read",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -42524,6 +44384,250 @@
             },
             {
               "name": "a hold asked for several kinds at once reads them again after a reading that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-json/tests/unit/reading/twoAtOnce.test.ts",
+          "tests": [
+            {
+              "name": "two kinds of two folders, written together while they're read together are both found, or neither",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a hold whose own write left its journal has that finished before it's told what was added",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write killed once its journal was there has its row found by a read of sliceAdded alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write killed once its journal was there has its row found by a read of repoNamed alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-json/tests/unit/reading/unreadable.test.ts",
+          "tests": [
+            {
+              "name": "half a row in slices refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in slices refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in slices refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in slices refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in slices refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in slices refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in agents refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in agents refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in agents refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in agents refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in agents refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in agents refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in runs refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in runs refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in runs refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in runs refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in runs refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in runs refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in candidates refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in candidates refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in candidates refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in candidates refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in candidates refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in candidates refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in days refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in days refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "half a row in days refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in days refuses each read of a kind that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in days refuses no read of any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of another folder's in days refuses a write of any kind, every row and every page, and nothing's changed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row in a folder that isn't its kind's in days, is told where it belongs, by its log and line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row in a folder that isn't its kind's in candidates, is told where it belongs, by its log and line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row in a folder that isn't its kind's is let be in another day's log, or another slice's, where a read of its kind finds it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read never settled, and so finished under the lock answers, with a line that can't be read in another folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a read never settled, and so finished under the lock is refused where the store was made again since it was opened",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -53817,7 +55921,7 @@
               "setup": "any"
             },
             {
-              "name": "the list's rules for later, against those the code says fail where they differ, and aren't written unasked: an option widened, its old words left on it",
+              "name": "the list's rules for later, against those the code says fail where they differ, and aren't written unasked: an option widened, its old approval left on it",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -53937,6 +56041,12 @@
             },
             {
               "name": "each checker of ours lint-counts prints what it counted with --json",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each checker of ours lists-held prints what it counted with --json",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -54063,6 +56173,12 @@
             },
             {
               "name": "each checker of ours lint-counts ends the same without it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each checker of ours lists-held ends the same without it",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -54242,7 +56358,7 @@
               "setup": "any"
             },
             {
-              "name": "lint-counts, brought down says to take a row out with one fewer, and --today does, saying the rule is to be held at none",
+              "name": "lint-counts, brought down says to take a row out with one fewer, and lists:today does, saying the rule is to be held at none",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -61949,6 +64065,24 @@
               "type": "integration",
               "runs": "check+",
               "setup": "json-only"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a day's log with a line that's no row, and a command that doesn't need it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-json"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a day's log with a line that's no row, and a command that needs it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-json"
+            },
+            {
+              "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: a day's log with a line that's no row, and a write of another's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-json"
             },
             {
               "name": "Feature: What goes wrong leaves a report Rule: What's wrong is said last, and changes nothing else Scenario: SQLite's file, not a database",

@@ -1,0 +1,52 @@
+# slice-062d: cl-rp1's retro notes
+
+Template: retro-note, version 6, 2026-12-29T18:39Z. I read its plan, and built it. **Begun 2026-12-29T18:47Z, once it was handed off:** what's before that is from my messages, commits and memory.
+
+## Not as I expected or hoped
+
+- **2026-12-29, building:** expected each store to keep every guarantee already, as the plan did; got SQLite's file made by two at once failing for one of them, 72 of 200 times. It's what the slice is for.
+- **2026-12-29, planting faults:** expected the scenarios to catch what they name; got STORE-03 and 35 passing with a JSON store that gave a log as it first read it, and four more that let a fault by. Would have wanted each scenario seen to fail as its steps were written, and not all at the end.
+- **2026-12-29T17:38Z, timing the suite:** expected the plan's "over a minute is too slow" to be a thing to meet; got a file split for it and a report to devalbo that it was over, and "we SHOULD NOT be setting timing expectations for how long test suites run from the outset!!!!". I'd read that plan and signed it with the line in.
+- **2026-12-29T17:54Z, `pnpm quick`'s list of tests gone:** expected the tests I'd taken out, which is none; got 17, of which 15 have the same name under a `describe` that was split. Tracing them took a search by hand. Would have wanted it to pair those by their own title, and say "under another heading".
+- **2026-12-29, `quick` on two scenarios:** expected nothing of a tag changed from `any` to `each`; got "weaker". As I read it, any change of setup is.
+- **2026-12-29, the plan's Validation:** names `integration` in `vitest-preset`, which has none. Nobody of the three who read it saw that, I among them.
+- **2026-12-29T19:06Z, `pnpm quick` on the mends:** expected a pass; got a crash before any test ran, with an empty string refused and no file named. I'd called a variable `it`, which is read as a test with no title. Would have wanted the file's name. It's listed as `(no title)` now.
+- **2026-12-29T18:50Z, a trial in a throwaway copy:** expected my limit of 200 s to hold; got every scenario failing in 0 ms, as the most is 120 s. Read at a glance, that was the fault being caught.
+
+## As it went
+
+- **2026-12-29, the whole check before the hand-off:** it took 19 minutes, and cl-ops1 had the hand-off go before it (1426). It ended just before I'd written the message.
+- **2026-12-29T18:37Z, cl-vk7's review:** read whole and two findings half an hour after the hand-off, with its trials still to run. Begun on at once, as it was sent in halves: that worked well.
+
+## Faults I found myself that no message has
+
+- none: they're in the plan's records.
+
+## Joining the candidate
+
+Nothing asked yet. It's to have `main` merged in once the open candidate has landed.
+
+## My own mistakes
+
+| What I did                                                                                                                   | Who caught it, and when           | What it cost                    | What would have prevented it                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Built STORE-16 so that it could pass having killed nothing partway, with STORE-01 and 20 beside it, which look for just that | cl-vk7, by reading, at the review | a fix and another round         | a step in the process: a planted fault for each step that says something was stopped, that stops nothing    |
+| Wrote in the hand-off that STORE-16 holds the mend of two at once: it's STORE-05                                             | cl-rv1 (1058), then cl-vk7        | a line in each of two messages  | accepted: I named it from memory. Look the id up as it's written                                            |
+| Said nothing in the plan of how likely STORE-05's one try is to catch the old fault, though I had the 72 of 200              | cl-vk7, at the review             | a line                          | the same step: for what's met by chance, the plan has how often                                             |
+| Ran all 73 faults again by a filter that was empty                                                                           | me, some 200 s in                 | that run, and copies to restore | a tool: a runner of planted faults that refuses a filter that names none. Each of us writes their own today |
+
+## Checks run again
+
+None with nothing changed.
+
+## Each new check, run on the right code first
+
+Each of `test-tags`' new faults, and the test of who needs a store, passed on the right code first. How long each took: not kept.
+
+## Once it's landed
+
+- **Went well:**
+- **Didn't:**
+- **Differently:**
+
+Done: not yet.

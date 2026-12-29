@@ -421,3 +421,35 @@
 - **Waits on it:** that slice's design, cl-albo1's.
 - **Asked:** 2026-12-29, in the session.
 - **Answered:** option 1: devalbo, 2026-12-29T13:46:02.948Z: "yes", to cl-albo1 (cl-albo1/2310). It's slice-070a's.
+
+### cl-vk7 ask 21: slice-066, do you approve the list of files that may go on naming or starting git? - done 2026-12-29T18:29:24.388Z
+
+- **Kind:** decide.
+- **Why:** slice-066's new check, `starts-git`, lets only `packages/version-control-git` start git or know it by name. 26 files elsewhere do today, 43 uses in all. The check needs `starts-git.approved.json` to say which of them may, and that list is devalbo's.
+- **The options:**
+  1. **Approve the list as it is today** (recommended). Its two parts are below. Any new use fails. Cost: 12 files keep some for good.
+  2. **Approve only the 14 that are to be moved.** Cost: the other 12 have to be written another way first, and most can't be: they read a line somebody typed that begins with `git`.
+- **To be moved, by this slice's second part; the count only goes down (14 files, 20 uses):** in `brands`, `bin/printReport.ts` 2 and `src/checks/checkPrinted.ts` 1; in `codemods`, `bin/codemod.ts` 1; in `dalbo`, `tests/tags/testsKept.ts` 1; in `limits`, `bin/gitAt.ts` 1 and `bin/nodePorts.ts` 1; in `lint`, `bin/codeSmellsDaily.ts` 1, `bin/countsKeep.ts` 1 and `bin/importsByName.ts` 1; in `vitest-preset`, `bin/checkRun.ts` 2, `bin/kept/git.ts` 1, `bin/quick/changedSince.ts` 4, `bin/ran.ts` 1 and `src/runs/checkRun.ts` 2.
+- **For good, each with why (12 files, 23 uses):**
+  - a line somebody typed: in `dalbo`'s `src/`, `commands/cmd/block.ts` 3, `commands/cmd/runBlock.ts` 3, `recording/scrub.ts` 1, `recording/typed.ts` 2, `recording/usage/usage.ts` 1;
+  - `dalbo`'s `workspace/shipped/launcher/here.ts` 5: it finds the main checkout before any package is installed;
+  - `version-control`'s `src/checkpoints.contract.ts` 1: it only refuses a path with `.git` in it;
+  - `vitest-preset`'s `src/inTests/programLimit.ts` 1 and `programLimitHeld.ts` 1: they hold every way a test starts a program to a time limit, so they name each way;
+  - a table that names every package, git's among them: `dalbo`'s `workspace/shipped/ownFolders.ts` 1, `limits`' `src/packageRules/rules.ts` 3 and `src/partRules/parts.contract.ts` 1.
+- **Not in the approved plan's table of exceptions:** `programLimitHeld.ts`, and the three tables of packages. The plan's own row for the check's file isn't needed.
+- **Outcome:** `starts-git.approved.json`, in slice-066.
+- **Blocks:** slice-066's step 3 passing its own check, and so its hand-off.
+- **Asked:** 2026-12-29T18:11Z, in the session.
+- **Answer:** option 1: devalbo, 2026-12-29T18:29:24.388Z: "yes", in the session, asked "Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?"
+
+### cl-vk7 ask 22: slice-066, may git's new package have a row for its 6 throws? - done 2026-12-29T18:29:24.388Z
+
+- **Kind:** decide.
+- **Why:** `lint-counts` counts each `throw`. dalbo's git code moved out to `packages/version-control-git`, a new package, which starts with none allowed. It has 6, each where git failed or said what can't be read. dalbo's own row goes down from 48 to 38 in the same change, so there are 4 fewer in all. It had 8; two could never happen, and are marked so.
+- **The options:**
+  1. **A row of 6 for the new package** (recommended): `unwritable/no-throw`, `packages/version-control-git`, `src`. It only goes down from there. Cost: one new row.
+  2. **None:** each answer from git becomes a result that says it failed, and everyone who asks handles that. Cost: every caller in dalbo changes, and the approved contract, which says a failure is thrown.
+- **Outcome:** `lint-counts.approved.json`, in slice-066.
+- **Blocks:** slice-066's hand-off.
+- **Asked:** 2026-12-29T18:11Z, in the session.
+- **Answer:** option 1: devalbo, 2026-12-29T18:29:24.388Z: "yes", in the session, asked "Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?"

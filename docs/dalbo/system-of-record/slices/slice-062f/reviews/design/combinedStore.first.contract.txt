@@ -1,0 +1,121 @@
+import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import {
+  type Agent,
+  agentSchema,
+  type FactSchemas,
+  type FactStore,
+  factIdSchema,
+  factTypeNameSchema,
+  type HeldStore,
+  heldStoreSchema,
+} from "dalbo-facts";
+import type { StoreKeeping } from "dalbo-store-interface";
+import { z } from "zod";
+
+/**
+ * slice-062f: the stores together, looked after as one store is. By cl-albo1, 2026-12-29. In `packages/store-combined/src/`, a package that's given its stores through the interface and imports none
+ * of theirs. It knows each by what it can do, as holding a write open or taking one back, and by its name only to say it. **Every store's name it gives a command is slice-062e's `StoreNamed`,** an object nobody can decide by: `heldStoreSchema` stands for it here, since that isn't on `main` yet.
+ */
+
+/** A row, by its kind and id: every store can be asked for it so, and one that has it has all of it. */
+export const rowNamedSchema = z.strictObject({ type: factTypeNameSchema, id: factIdSchema });
+export type RowNamed = Inferred<typeof rowNamedSchema>;
+
+/** One note's name, its file's too: a new one for each write. */
+export const noteNameSchema = defaultBranded(
+  "NoteName",
+  z.string().regex(/^[0-9a-z-]{8,64}$/u, "a note's name, as 20261229t161900-3f9ab2c1"),
+).schema();
+export type NoteName = Inferred<typeof noteNameSchema>;
+
+/**
+ * A write that's begun, noted before the first store has any of it, and taken away once the last has it all. **A gap whose row is in a note is a write that was stopped,** and is finished; any other gap is
+ * one nobody can explain, and is refused as today. The rows themselves aren't in it: whichever store has one has all of it.
+ */
+export const begunSchema = z.strictObject({
+  format: z.literal(1),
+  name: noteNameSchema,
+  /** Whose write it was: where a store takes a fact from its author alone, only they can finish it there. */
+  by: agentSchema,
+  rows: z.array(rowNamedSchema).min(1),
+  /** The stores it was for, two or three. */
+  into: z.array(heldStoreSchema).min(2),
+});
+export type Begun = Inferred<typeof begunSchema>;
+
+/** A note as it's found. `unreadable`: it's let be, and finishes nothing, so its gap is refused as one nobody can explain. */
+export type NoteFound =
+  | { readonly is: "begun"; readonly begun: Begun }
+  | { readonly is: "unreadable"; readonly name: NoteName };
+
+/** Where the notes are kept, in the store's folder: given by `adapters`. Each is asked under the folder's lock, but for `all`. */
+export interface Notes {
+  /** Kept whole and synced before it returns: a store may be written next. */
+  readonly begin: (begun: Begun) => Promise<void>;
+  /** Taken away. Not synced: one that comes back after a power cut is of a write that every store has, and is taken away again. */
+  readonly end: (name: NoteName) => Promise<void>;
+  /** Oldest first. It writes nothing, so a read may ask. */
+  readonly all: () => Promise<readonly NoteFound[]>;
+}
+
+export const rowCountSchema = counted("rows a stopped write left", z.int().positive());
+/** What came of the notes there were, for the line that's said. A write that no store had any of leaves nothing to say. */
+export const finishedSchema = z.discriminatedUnion("is", [
+  /** Before a write: they're in every store now. */
+  z.strictObject({
+    is: z.literal("finished"),
+    by: agentSchema,
+    rows: rowCountSchema,
+    into: z.array(heldStoreSchema).min(1),
+  }),
+  /** In every store but one that takes them from their author alone: their next write finishes it. */
+  z.strictObject({
+    is: z.literal("waits-for-its-author"),
+    by: agentSchema,
+    rows: rowCountSchema,
+    missingFrom: heldStoreSchema,
+  }),
+  /** A read met it: the rows were given, and nothing was written. */
+  z.strictObject({ is: z.literal("next-write-finishes"), by: agentSchema, rows: rowCountSchema }),
+]);
+export type Finished = Inferred<typeof finishedSchema>;
+
+/** A row copied, and where to. */
+export const copiedRowSchema = z.strictObject({ row: rowNamedSchema, to: heldStoreSchema });
+/** A row that was left: its author's to copy, or nobody's, having none. */
+export const leftRowSchema = z.strictObject({
+  row: rowNamedSchema,
+  author: agentSchema.nullable(),
+  missingFrom: heldStoreSchema,
+});
+/** What making a store whole did. **One store by itself has nothing to copy between, and answers `one`,** so `facts copy` asks the same of any store. */
+export const madeWholeSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("one") }),
+  z.strictObject({
+    is: z.literal("several"),
+    /** The stores that were lost, made again and filled from the others. */
+    made: z.array(heldStoreSchema),
+    copied: z.array(copiedRowSchema),
+    left: z.array(leftRowSchema),
+  }),
+]);
+export type MadeWhole = Inferred<typeof madeWholeSchema>;
+
+/** What every store looked after says and does, beside `StoreKeeping`: one store, or several together. */
+export interface KeptWhole {
+  /** Of the stores it's made of, those whose files aren't there: none, or itself, for one store. */
+  readonly missing: () => readonly HeldStore[];
+  /** Each store given what it lacks of the others', one that's lost made again first; `me` is who runs it. */
+  readonly madeWhole: (me: Agent) => Promise<MadeWhole>;
+}
+
+/** One of its stores: its name, to be said, and how it's looked after. `takesFrom`: whose rows it keeps, anybody's or its author's alone. */
+export interface Part<S extends FactSchemas<S>> {
+  readonly name: HeldStore;
+  readonly keeping: StoreKeeping<S, FactStore<S>, Agent>;
+  readonly takesFrom: "anybody" | "its-author";
+}
+
+/** The stores together, looked after as one store: made, brought up, read whole and opened by the same words, each asked of every one of them. */
+export type CombinedKeeping<S extends FactSchemas<S>> = StoreKeeping<S, FactStore<S>, Agent> &
+  KeptWhole;

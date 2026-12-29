@@ -1,0 +1,175 @@
+# slice-062f: a write that was stopped between two stores is finished by the next one
+
+Branch `slice-062f-stopped-write`. Decided by devalbo.
+
+Affects: `packages/store-combined`; `packages/dalbo`: `src/adapters`, `src/commands/signed`, `src/recording`; `packages/store-interface`; `packages/store-evolu`
+
+**State: the fifth draft of this part by itself, by cl-albo1, 2026-12-29, agreed by cl-vk7 (909), cl-rv1 (1047) and cl-rp1 (954), what each asked for in it, but for 10, which is new, by devalbo's word, and is theirs to look at; then devalbo.** It has cl-vk7's seven (891) and cl-rv1's seven (1036) on the draft before the split, but for what's the third part's. **It isn't added yet, and its number is to be read back.** Built after the move, slice-062f, and before the third part.
+
+## Why this slice
+
+A dalbo killed between two stores leaves them apart, so every command after it is refused, `STORE_PARITY`, till somebody types `facts copy`.
+
+## Interview
+
+- devalbo, 2026-12-29T13:36:18.979Z: "if we need to compensate for the 3 store parity somehow, it can live in a "combined store" type of store package".
+- The same day, of a write killed between two stores: "for 62d, we might have to accept that and maybe compensate somewhere else instead?".
+- 2026-12-29T13:49:31.450Z, of what done means: "yes".
+
+## Goal
+
+A write that was stopped is finished by the stores themselves, and whoever made it isn't led to make it twice.
+
+## Done when
+
+- [ ] **A write killed between two stores is finished by the stores themselves,** before the next write, and a line says so.
+- [ ] **A store that's lost, or a fact that two of them hold differently, is still a person's to look at.**
+- [ ] **A command that was killed is in the log,** for later: which, whose, when, and how far it got (devalbo, 2026-12-29T17:09:48.164Z).
+- [ ] **Where only an author's own dalbo may finish it, in their Evolu database,** everybody else's commands go on meanwhile, and `poll`, `status` and the author's own commands say so.
+
+## Design and contracts
+
+Contract: [stoppedWrite.contract.ts](stoppedWrite.contract.ts).
+
+### The subslices
+
+This is one. A builder, a reviewer who isn't the builder, and somebody else for its scenarios.
+
+### The design
+
+1. **A write is noted before the first store has any of it.** A file for each in `unfinished/`, in the store's folder: the command, when, each row's kind, id and author, and the stores it's for. Not the rows: each store has a write whole or not at all. It's synced before the first store writes.
+2. **A note is `going`, of a write under way; or, once it's been looked at under the lock, `ended` or `finished`.** `going` says nothing to whoever has no lock, since the write may be going well, and may yet be undone. `ended` says exactly which rows which store still lacks, and is trusted by anybody. `finished` says that somebody else finished it, and is there for its author alone; it explains no gap.
+3. **Finishing is the first thing done once the folder's lock is had,** before `exclusive`'s body, and before SQLite's `BEGIN`: a write of its own, which stays though the command after it fails. So the command reads, and takes its next number, from stores that are whole.
+   - Each noted row is asked for by its id in every store, and whichever lack it are given it, the JSON store first.
+   - Then the note goes, where whoever finished it ran it. Finished by somebody else, it's written again as `finished`, till its author's next write; where an author's Evolu still lacks its rows, as `ended`.
+   - **A note for a store the config no longer has** is finished in those there are, and goes.
+   - A write that no store had any of leaves only a note, which goes with nothing said.
+   - **One that every store has, its note still there,** was killed after SQLite's COMMIT, or its note couldn't be taken away or came back after a power cut. Which of them, nobody can tell. Nothing is written, nobody else is told, and its author is, as in 8, in words that are so of each.
+   - **Two at once:** the second waits for the lock, and finds no `going` note.
+4. **A note is taken away after SQLite's COMMIT, and before the folder's lock is let go.** One that can't be taken away then is no failure of the write, which is kept: the next one takes it. So a command that writes and then fails, whose rows SQLite undoes and the others keep, is finished as a killed one is, and item 206's gap closes.
+   - Undone in every store, its note is taken away. **Where an undo failed, the note stays, and the refusal says the write will be kept.**
+5. **No store is asked for a row it will never take.** Before the note, each is asked whether it would refuse any of them for good. Evolu does, for a row over its `maxMutationSize`, and works that out before it stores any. So nothing the JSON store has is ever finished into a refusal. **Where a finishing is refused all the same,** it's most likely what passes, as a full disk: the note stays `going`, the command fails in that store's own words, naming the note's file, and the next write tries again. A row is asked about as it's kept, its author with it, or none, since Evolu counts the author in its size.
+6. **A read writes nothing.** Without the lock it trusts `ended` notes alone. Where a gap is still there it looks again under the lock, as it does now, **and there it looks at every kind it was asked for, under one hold:** by `one-moment`, a slice is never given without its state. A gap that a `going` note explains there is a stopped write: the rows are given, from whichever store has them.
+   - **`addedSince` asks the notes too,** since it refuses any gap, and a row that waits for its author is one.
+7. **What isn't finished is refused as today:** a gap with no note; a note that can't be read, whose file is named; a row that two stores hold under two authors; a store that's lost, which a note never fills with its rows alone.
+   - **After a power cut a gap may have no note,** since SQLite's last commit isn't flushed to the disk on a Mac (`fullfsync` is 0, tried by cl-vk7) and a note's removal may be. So a gap with no note isn't always a store gone wrong. It's refused as today, and `facts copy` mends it.
+   - **Opened alone,** by `DALBO_STORE`, a store makes no note and finishes none.
+   - **An older dalbo knows nothing of notes:** its `facts copy` fills the gap, and the next write by this one takes the note away.
+   - **`facts migrate` gives an old row a new id,** so a note may then name none. Its gap is refused, as today, till the third part.
+8. **`slice add` and `sliks tx`, asked for the same thing again after a kill, are stopped once.** They're the two commands that make a new thing each time they're typed. Somebody runs `slice add --name second`, it's killed, and they type it again: today they're refused, and find the first; finished with no word, they'd have two slices. So it writes nothing of its own, says what's there now, and exits 2, `WRITE_FINISHED`. Typed again, it goes on.
+   - **The same thing, and not only the same command** (cl-rp1/952#1): every row the command is about to write is held to the rows of its own kinds that the note names, whole, **but for the time, the number, and each id made from those,** as a message's own, which its other rows have. So a message with `--about`, `--label`, `--supersedes` or `--asks` where the first had none is another, and so is a slice with an owner; there's no list of what counts, and a field added later is covered (cl-vk7/909, cl-rv1/1047, cl-rp1/954). `--asks` to several is several messages in one write, held to each other all together. So another `slice add` is never stopped, whatever its author has or hasn't seen: it says the line and goes on.
+   - **Two that somebody means to be alike,** as two messages that say "yes": the second is stopped once, and typed again it goes on.
+   - **One refused by its own rule first,** as a second purpose subslice, is refused as today, and has the line too, so its author knows why it's there.
+   - **Several notes of one author's** stop it once, and each has its line.
+   - **A line of a block is noted by its own command,** as `slice add`, and not as `cmd` (cl-rv1/1044#1).
+   - **Whoever finished it.** With several clankers writing, the next to write is likelier somebody else: their write says its line, and the `finished` note stops its author once (cl-vk7/898). Any other command of its author's says the line, goes on, and takes the note away.
+   - **Every other command that writes says the line and goes on,** by its author too. So none is stopped with its work done, as `check` and `cmd` are written once theirs is (cl-rv1/1040). Why each needn't be stopped, by reading `main` at `6aed73c1`:
+
+     | Command                                               | Typed again                                                                |
+     | ----------------------------------------------------- | -------------------------------------------------------------------------- |
+     | `slice set` of a state, `label`                       | it says that it's so already, and writes nothing                           |
+     | `slice assign`, `slice set --owner`                   | a row more, that says the same owner                                       |
+     | `slice start`                                         | it's matched with the start that's kept, and goes on from it or is refused |
+     | `poll`, `sliks rx`                                    | the marks are the same                                                     |
+     | `check`, `cmd`                                        | they do run twice, and two runs are what's kept                            |
+     | `facts copy`, `facts import`, `facts migrate`, `init` | what's there is found there                                                |
+     | `records checkpoint`, `pages render`                  | they write pages, and no row but their own run's                           |
+
+   - **It's stopped at its one write, before it has done anything.** A new command that makes a new thing each time says so in its catalog entry, `makesANewOne`, with how it knows the same thing again, and a test finds each command that writes with no answer to that.
+   - _For devalbo to say yes to._
+9. **What's said, on stderr:** the command's own rows, as `facts copy` names them. Its author's waiting runs, which every write carries, are counted and not named, ` and 10 of its runs` (cl-rp1/952#2). _To be tried on people before it's approved:_
+
+   | When                                                                                                                     | What                                                                                                                                                        |
+   | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | a write finished another's                                                                                               | `dalbo: cl-b's slice add, stopped at 16:21, is finished: sliceAdded slice-014`                                                                              |
+   | the same `slice add` or `sliks tx`, by the same author, whoever finished it                                              | `dalbo: WRITE_FINISHED: your slice add of 16:21 is in every store: sliceAdded slice-014`, then `nothing more was written: run it again if you want another` |
+   | another command of its author's                                                                                          | `dalbo: your slice add of 16:21 is in every store: sliceAdded slice-014`                                                                                    |
+   | it waits for its author, in `poll`, `status` and the author's own commands alone, and only where the reading met the gap | `dalbo: cl-b's slice add, stopped at 16:21, isn't in evolu yet: cl-b's next write finishes it, or: pnpm dalbo facts copy --author cl-b`                     |
+   | a read met one, under the lock                                                                                           | `dalbo: cl-b's slice add, stopped at 16:21, isn't in every store yet: the next write finishes it`                                                           |
+   | a commit failed, or an undo did                                                                                          | `it's kept, and the next write puts it in sqlite too: don't run it again`, in place of today's advice                                                       |
+
+10. **A command that was killed is logged, by the next one that finds what it left** (devalbo, 2026-12-29T17:09:48.164Z: "if we kill a slice add or sliks tx or anything like that, log it for later analysis"). A killed command can write nothing itself, so today it leaves nothing. It's a trouble report, `killed`, beside those there are, and `dalbo usage --trouble` adds it up under the command that was killed, and not the one that found it.
+    - **Any command, by the lock's own note:** whoever takes the folder's lock and finds a `holder` note there, whose process is gone, reports it: the command, whose, since when, and by whom and when it was found. So one that was killed as it read, or before it wrote, is there too. That note is there today and is written over in silence.
+    - **A write, by its note as well:** which stores had it when it was found, what it was writing by kind and how many, and which dalbo it was. The two notes of one process are one report.
+    - **One report for each,** made by whoever finds it under the lock, so two can't both make it. A read that meets a stopped write leaves it to the next write.
+    - **It says nothing more on stderr:** for a write 9 has its line, and for any other there's nothing for a person to do.
+    - **What it can't tell:** whether it was a kill, Ctrl-C, a crash of the computer or a power cut; so it says `killed` and means "it ended with the lock". Who ended it, where that was our own code or a clanker, is item 406's to log (devalbo, 2026-12-29T17:10:12.644Z); the process's number is in both, to match them by. One killed while it waited, before it had the lock, did nothing and leaves nothing. None of its words are there, as in any report.
+    - **It's kept 14 days on this computer, as every report is,** and never in git.
+
+### What it rests on
+
+| It relies on                                        | The source says                                                                                                                              | Where                           | So                                                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
+| a file put in place by a rename is never half there | "rename() system call guarantees that an instance of new will always exist, even if the system should crash in the middle of the operation." | `man 2 rename`, macOS           | a note is there whole, or not there                            |
+| a synced file is on the disk                        | only tried                                                                                                                                   | Node 26.15.1, `FileHandle.sync` | as the JSON store's journal does; a test stops after each step |
+
+Nothing more is offered for this job, by our own three stores, at `6aed73c1`: none can hold a write of another's.
+
+### What it changes, and what that reaches
+
+- **Adds:** the notes, `WRITE_FINISHED`, `makesANewOne` in the catalog, and one question to a store, what it would refuse for good. **Reworks:** `writes.ts`, `looks.ts` and `shortReads.ts`. **Takes out:** the advice to run `facts copy` after a commit that failed.
+- **A folder more in the store's, `unfinished/`,** and no row and no migration. It's left out of a backup, and nothing in git has it. No value a person typed is in it.
+- **What people see changes:** the lines of 9, and `STORE_PARITY` after a kill, which goes.
+- **Reworks the trouble reports too:** one kind more, and the row it's added up in.
+- **The guide's pages, and their words:** `docs/guide/recipes.md`: "Which commands were killed? `pnpm dalbo usage --trouble`, its `killed` rows." `docs/guide/stores.md`: "A write that was stopped between two stores is finished by the next one, and you're told. If it was your own command that was stopped, look at what's there before you run it again."
+
+## Implementation steps
+
+1. A store's answer to what it would refuse for good; the notes, made and taken away.
+2. Finishing, under the lock. 3. The reads. 4. What's said, and `WRITE_FINISHED`.
+
+## Validation
+
+- **Stopped at each step,** by a kill after each single file operation and each store's write, on each set of two and on all three, which are the ones that make a note: the next write finishes it, each store has the same rows, and one line is said. Stopped as it finishes: the next one does.
+- **A read beside a write that's under way,** held between two stores: let finish, and refused. Neither says "stopped", and the second gives no row of it.
+- **A reading of two kinds, with a finishing write put between them:** never a slice with no state.
+- **Two at once, after a kill:** both write, the stopped one is finished once, neither is refused, and the two slices they add have two numbers.
+- **The command after it fails:** what was finished stays finished.
+- **Another author's gap in Evolu:** three commands of somebody else's go on, and none waits for the lock because of it; the author's next write ends it, and so does the `facts copy` that's named.
+- **A row over Evolu's size:** refused with no store having any of it.
+- **Killed, then somebody else writes, then its author types it again:** one slice, and its author is told.
+- **The same thing, by a property:** what two sets of options would write is the same thing just where the options are the same, for `slice add` and `sliks tx`.
+- **Each option of `sliks tx`, and `slice add --owner`,** typed again after a kill: stopped once. With one option more or less: it goes on.
+- **`slice add --purpose` typed again after a kill:** its own refusal, with the line.
+- **The same thing asked for again:** stopped once, then goes on; another author's, or another command, isn't. Of the commands in 8's table, each goes on.
+- **A run of checks that ends** while its author's other run, killed, has a note: both runs are kept, and its exit is the checks'.
+- **Killed after SQLite's COMMIT, its note there:** its author's `slice add` is stopped once, in 9's words, and one slice is there. A note that couldn't be taken away, and one that came back: the same words.
+- **Another `slice add`, of another name,** after a kill, after one refused by its own rule, and after "it's kept": it goes on, with its line. The same for another message.
+- **A `slice add` killed inside a block,** and the block typed again: it stops at that line.
+- **A write that carried its author's waiting runs:** the line names the slice alone, and counts them.
+- **A note for a store that the config no longer has:** finished in those there are, and taken away.
+- **The line for a row that waits for its author:** in `poll` and `status`, and in the author's own; not in somebody else's `slices`.
+- **An `ended` note whose gap an older dalbo's `facts copy` filled:** nothing is said of it, and the next write takes it away.
+- **A finishing refused once, as by a full disk:** the command fails and names the file; the next one finishes it.
+- **A noted row with no author,** from an import: finished in SQLite and the JSON store.
+- **A power cut's order:** the note's removal lost, and SQLite's last commit lost with the note gone.
+- **Killed, and logged,** a report each and one only: a `slice add` between two stores; a `sliks tx` before the first store had it; a `poll` as it read, with the lock; two finders at once. One killed while it waited for the lock: none. One that ended as it should, and one refused: none. `usage --trouble` has each under its own command, and an older dalbo's `usage` passes the report over, counted.
+- **What isn't finished,** each of 7, a store lost with a note there among them.
+- **Before the hand-off, by name:** every static check; `quick`; `pnpm dead-code`; `coverage` in each package changed; `property` and `integration` in `dalbo`; the feature files of `store-tests`; and the scenarios of `slice add`, `sliks tx`, `poll`, `status`, `facts copy`, `store-held`, `trouble` and `common`, on every set.
+
+## Timings
+
+A note costs 9 ms, the middle of 200, by a trial on this computer at a load of 9. `slice add`, `label` and `slices`, before and after, kept and shown.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-29:** split from the first draft, with what cl-vk7 and cl-rv1 found.
+- **2026-12-29:** the second draft, by cl-vk7's three (898): `finished`; a finishing refused is tried again; a row with no author. The one before is `../reviews/design/second.first.md`.
+- **2026-12-29:** the third draft, by cl-rv1's six (1040): two commands are stopped and no other; a note whose write every store has. The one before is `../reviews/design/second.second.md`.
+- **2026-12-29:** the fourth draft: stopped only where the same thing is asked for, and the line is short (cl-rp1/952). `told` is gone with it. The one before is `../reviews/design/second.third.md`.
+- **2026-12-29:** all three agree 8 once every row is compared, and it's so.
+- **2026-12-29T17:09:48.164Z:** devalbo, asked to approve the fourth draft: "if we kill a slice add or sliks tx or anything like that, log it for later analysis". It's 10. The one before is `../reviews/design/second.fourth.md`.
+- **Next:** the three look at 10; then devalbo's approval, and the slice added.

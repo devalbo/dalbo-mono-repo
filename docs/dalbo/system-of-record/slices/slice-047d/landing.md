@@ -146,3 +146,13 @@ pnpm tests:kept /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dal
 echo "exit $?"
 echo "dalbo: end kept-047d-ops1"
 ```
+
+## After the land
+
+- **Landed 2026-12-29, 16:09:31 UTC,** by devalbo's word at 16:09:23.651Z, "yes, and figure out/propose next candidate". States at 16:09:47: `i7e55fJG` (slice-023l), `CqYoNxYW` (slice-047d) and `F_tty0bj` (slice-070a). `records` pushed at `4fcd99a880161266f672a818d656bd350980f9e0` by 16:10:11, and `main` by 16:10:15, 44 seconds after block 4 began.
+- **The check:** passed in one run, 23 m 30 s, 15:32:48 to 15:56:25, `namMoMLCaDhH6kSKPm1UGA`; 2,454 scenarios passed, and 1,274 are skipped by every run. The whole scenarios took 20 m 42 s.
+- **Counts:** 22 checkers, exit 0.
+- **The build:** `6aed73c1394a-20261229T160934660Z`, in use, on for cl-ops1 alone.
+- **`dalbo view conflicts` after it:** none for slices 031h6, 031i, 060 and 062d; slice-031h1, on hold, 36 files.
+- **What was run beside the blocks:** outputs cut to their last lines or kept in a file. Between blocks 7 and 8, the script that looks for keys and tokens, 339 files, had one hit, in `docs/guide/principles.md`: a link to a heading, `#ask-…`, all words, which was in the page already. Nothing was committed till that was known.
+- **Tests, by `tests:kept`:** 10,013 in all, 407 added, 68 gone and none weaker, beside `a3ebef87`. **The 45 this page gives above, and that devalbo was told, is `quick`'s count of the same loss:** it counts a test written once and run over several rows as one, where `tests:kept` counts each row. No package has fewer tests than it had.

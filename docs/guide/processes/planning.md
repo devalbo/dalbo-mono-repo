@@ -506,7 +506,11 @@ as they were begun.
 
    **Where work can stop partway, or is left for later, the design has a test with two callers at once** (devalbo, 2026-12-28: "yes to "two-callers test required in every design where work can stop partway""): two commands arrive together, and the plan's Validation says what each is to find ([test design](../test-design.md)).
 
-   **The plan of a new view says how slow is too slow, and who times it,** on a copy of the day's rows, before the hand-off (devalbo, 2026-12-26, slices 046b and 046c's retro, cl-rp1's ask 43, 2: "a", yes, held by reviews). It goes in the plan's Timings, with the number and the name of the role. `dalbo view clankers` landed taking 4 to 8 s, its plan having asked for a time with neither. No check holds it: reviews do.
+   **A plan sets no timing limit, unless making something faster, or keeping it fast, is what the slice is for** (devalbo, 2026-12-29T17:42:15.252Z: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work";
+   and of test suites, 17:38:22.569Z: "we SHOULD NOT be setting timing expectations for how long test suites run from the
+   outset!!!!"). What a thing takes is seen as it runs, and kept; where that shows a trouble, it's looked into then. Nothing
+   is held up by it. A plan's Timings says what's kept, and names no number to be under. Reviews send a limit back. **It
+   takes the place of "the plan of a new view says how slow is too slow"** (2026-12-26).
 
    **A tool that reports what happened is designed with its feature file,** each outcome a row, on trial: [test design](../test-design.md#a-scenario-is-for-a-person).
 

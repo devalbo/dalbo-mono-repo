@@ -1,0 +1,35 @@
+# slice-031h6: cl-vk7's retro notes
+
+Template: retro-note, version 6, 2026-12-29T18:39Z.
+
+I reviewed it, and signed it off at `d403aa35cd1037bd3063eb31bd1abaa741db209b`. Begun 2026-12-29T18:45Z, after that, from memory.
+
+## Not as I expected or hoped
+
+nothing that I remember
+
+## As it went
+
+- **2026-12-29:** reviewed and signed off. What it cost wasn't kept.
+
+## Faults I found myself that no message has
+
+none
+
+## Joining the candidate
+
+nothing asked of me
+
+## My own mistakes
+
+none that I remember
+
+## Checks run again
+
+not kept
+
+## Each new check, run on the right code first
+
+none written
+
+## Once it's landed

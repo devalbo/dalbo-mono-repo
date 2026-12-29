@@ -45,7 +45,7 @@ export const stretchSchema = z.strictObject({
   testsOwn: partMsSchema,
   notTold: partMsSchema,
   starts: startsSchema,
-  /** Beside the parts, of the commands' own time: what they had a core for, by which a scenario is held to its last, and what they wanted one for. */
+  /** Beside the parts, of the commands' own time: what they had a core for, and what they wanted one for. */
   hadCore: partMsSchema,
   wantedCore: partMsSchema,
 });
@@ -56,7 +56,7 @@ export const scenarioTimedSchema = z.strictObject({
   feature: featurePathSchema,
   scenario: scenarioKnownBySchema,
   ranIn: ranInSchema,
-  /** A step held a dalbo on purpose while a later one worked: its times aren't to be made faster. */
+  /** A step held a dalbo on purpose while a later one worked: its time is the hold's. */
   heldOnPurpose: z.boolean(),
   settingUp: stretchSchema,
   tested: stretchSchema,
@@ -86,6 +86,10 @@ export const stepTotalSchema = z.strictObject({
   ms: partMsSchema,
 });
 
+/** The computer's load over a minute, as `uptime` has it. */
+export const loadSchema = counted("load", z.number().nonnegative());
+export const workersSchema = counted("workers a run had", z.int().positive());
+
 /**
  * `scenario-times.json`, in `historic/runs/<commit>/`: every scenario of a whole run, kept for each landing, so any two can be compared. In the file each scenario is a list, its names
  * once at the top; this is what it's read into.
@@ -95,7 +99,13 @@ export const landingTimesSchema = z.strictObject({
   scenarios: z.array(scenarioTimedSchema),
   /** Loading each feature's file and its steps, once a set of stores: in no scenario. */
   loading: partMsSchema,
-  /** Each once, the longest first. */
+  /** How busy the computer was, and how many scenarios it ran at once: a time is read beside them. */
+  ranWith: z.strictObject({
+    loadAsItBegan: loadSchema,
+    loadAsItEnded: loadSchema,
+    workers: workersSchema,
+  }),
+  /** Each once, by name. */
   commands: z.array(commandTotalSchema),
   steps: z.array(stepTotalSchema),
 });
@@ -106,10 +116,7 @@ const oneSchema = {
   scenario: scenarioKnownBySchema,
   ranIn: ranInSchema,
 };
-/**
- * What's told of a scenario beside an earlier run's. **Its time by the clock names none,** since a busy computer moves it. How much more time with a core is told isn't here yet: it's set by two runs
- * of one commit, which are to name none.
- */
+/** What differs of a scenario beside an earlier run's. **No time is told of one:** the times are kept, and nobody is told that a scenario is slow. */
 export const toldOfScenarioSchema = z.discriminatedUnion("is", [
   z.strictObject({
     is: z.literal("more-starts"),
@@ -117,18 +124,12 @@ export const toldOfScenarioSchema = z.discriminatedUnion("is", [
     starts: startsSchema,
     were: startsSchema,
   }),
-  z.strictObject({
-    is: z.literal("more-core"),
-    ...oneSchema,
-    hadCore: partMsSchema,
-    was: partMsSchema,
-  }),
   z.strictObject({ is: z.literal("new"), ...oneSchema }),
   z.strictObject({ is: z.literal("gone"), ...oneSchema }),
 ]);
 export type ToldOfScenario = Inferred<typeof toldOfScenarioSchema>;
 
-/** Two landings beside each other. `timesAsLong` is the middle one of every scenario's time over its earlier: a busier computer, or slower code, and it says so. */
+/** Two landings beside each other. `timesAsLong` is the middle one of every scenario's time over its earlier, said with both runs' loads. */
 export const comparedSchema = z.strictObject({
   told: z.array(toldOfScenarioSchema),
   timesAsLong: counted("times as long", z.number().positive()),

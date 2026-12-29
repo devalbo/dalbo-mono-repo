@@ -136,8 +136,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-031h3](slices/slice-031h3/slice.md): model engines shared on this computer as workers are; no state; cl-albo1
     - [slice-031h4](slices/slice-031h4/slice.md): no suite has more than a set number of workers, and one that waits asks for fewer the longer it waits; landed-on-main; no owner
     - [slice-031h5](slices/slice-031h5/slice.md): a simulator of the queue for workers: inputs and a seed in, a report with its assessment out, by dalbo's own rule; no state; no owner
-    - [slice-031h6](slices/slice-031h6/slice.md): the shared worker record can be put right by a command; building; no owner
-  - [slice-031i](slices/slice-031i/slice.md): where each scenario's time goes, kept at every full check, ending in a list of what each change would save and risk; building; no owner
+    - [slice-031h6](slices/slice-031h6/slice.md): the shared worker record can be put right by a command; landed-on-main; no owner
+  - [slice-031i](slices/slice-031i/slice.md): where each scenario's time goes, kept at every full check, ending in a list of what each change would save and risk; landed-on-main; no owner
   - [slice-031j](slices/slice-031j/slice.md): the scenarios made faster, by what devalbo picks from that list; first, a store made once and copied for each; no state; no owner
 - [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner
 - [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-main; cl-albo1
@@ -172,11 +172,12 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-039](slices/slice-039/slice.md): dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101); landed-on-main; cl-albo1
 - [slice-040](slices/slice-040/slice.md): each check switched off in the code on an approved list, and how many over time (item 237); landed-on-main; cl-albo1
   - [slice-040a](slices/slice-040a/slice.md): the readonly rules on, and the dailies clear them a section at a time; landed-on-main; cl-albo1
-- [slice-041](slices/slice-041/slice.md): `a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)`; no state; cl-albo1
+- [slice-041](slices/slice-041/slice.md): `a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)`; building; cl-albo1
 - [slice-042](slices/slice-042/slice.md): dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187); no state; cl-albo1
   - [slice-042a](slices/slice-042a/slice.md): dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187); no state; cl-albo1
   - [slice-042b](slices/slice-042b/slice.md): what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187); no state; cl-albo1
   - [slice-042c](slices/slice-042c/slice.md): dalbo monitors: every monitor on one live screen, stopped by a key (item 187); no state; cl-albo1
+  - [slice-042d](slices/slice-042d/slice.md): the petri net's tokens as text, now, at a past time or replayed step by step: each request, who it's with and whether it should wake them, to check the monitor by (item 409); no state; no owner
 - [slice-043](slices/slice-043/slice.md): dalbo config: every setting in one place, its value now and what's shipped (item 185); landed-on-main; cl-albo1
 - [slice-044](slices/slice-044/slice.md): slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248); landed-on-main; cl-albo1
 - [slice-045](slices/slice-045/slice.md): a build has an identity, and checks go by it (item 257); no state; cl-albo1
@@ -259,15 +260,20 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-062d](slices/slice-062d/slice.md): what every store owes is one scenario outline, run on each through the interface; building; no owner
   - [slice-062e](slices/slice-062e/slice.md): no ordinary command, page, message or setting knows which store it has, and a check holds it; no state; no owner
   - [slice-062f](slices/slice-062f/slice.md): the combined store is a package of its own, made, brought up and copied as any store, and finishes a write that was killed; no state; no owner
+  - [slice-062g](slices/slice-062g/slice.md): a write that was killed between two stores is finished by the next one, a repeated slice add or sliks tx is stopped once, and killed commands are logged; no state; no owner
+  - [slice-062h](slices/slice-062h/slice.md): facts migrate brings every store up in one run, which can be stopped and run again, and leaves no store lacking a row another has; no state; no owner
 - [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; landed-on-main; no owner
 - [slice-064](slices/slice-064/slice.md): renames, moves and clean-ups across the code are made by a command; no state; no owner
   - [slice-064a](slices/slice-064a/slice.md): clean-ups across the code are made by a command; landed-on-main; no owner
   - [slice-064b](slices/slice-064b/slice.md): renames and moves across the code are made by a command; no state; no owner
 - [slice-065](slices/slice-065/slice.md): no file reaches into the inside of another folder, and a new one that does fails; dropped; no owner
-- [slice-066](slices/slice-066/slice.md): version control is asked through an interface, and git is behind it; no state; no owner
+- [slice-066](slices/slice-066/slice.md): version control is asked through an interface, and git is behind it; building; no owner
 - [slice-067](slices/slice-067/slice.md): one migration adds the rows for check runs, a slice's parents, paused slices and clankers' queues; no state; no owner
 - [slice-068](slices/slice-068/slice.md): a hand-off's checklist is run by one command, which says what's missing; no state; no owner
 - [slice-069](slices/slice-069/slice.md): builders can run StrykerJS on what they changed; no state; no owner
 - [slice-070](slices/slice-070/slice.md): a spike: where the time of dalbo slices goes, measured, and what would fix each part; no state; no owner
   - [slice-070a](slices/slice-070a/slice.md): a read of the JSON store reads only the logs it needs, so dalbo slices takes half a second and stops growing; landed-on-main; no owner
 - [slice-071](slices/slice-071/slice.md): each clanker keeps what it has to do and in what order, fitting the petri net and changed by other clankers' requests; no state; no owner
+- [slice-072](slices/slice-072/slice.md): one way to end or kill a process or command, logged with who, what and why (item 406); no state; no owner
+- [slice-073](slices/slice-073/slice.md): spike: the parts of what dalbo keeps and what's expected of each, then whether fossil could be the centre of its stores, version control and records (item 407); no state; no owner
+- [slice-074](slices/slice-074/slice.md): spike: one tool, for any repo, that checks documents and the diagrams in them: what a program can find, and what takes a reader (item 411); no state; no owner

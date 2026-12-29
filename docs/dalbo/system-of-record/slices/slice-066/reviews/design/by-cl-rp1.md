@@ -35,3 +35,11 @@ Read 2026-12-29 (UTC): the plan at `712bb5f28989acac136ff9baa4972d5b26b40e8c`, i
 9. **The second part, certain, a line in Design 2 or step 5:** `lint/src/imports/versions.ts`, which reads git's print of what moved, is git's and goes with `Conflicts`. And `Settle`, in slice-051's contract, and the ports in `command.ts` are answered at once today, so they come to be awaited; that contract is one to change, and the 13 commands of "What it changes" don't have it among them.
 
 **Design 4's rows: none missing.** Each place that starts git, or reads its files, on the candidate is in a row, in Design 2, in the table of exceptions, or in the second part's list. The other uses of its name are stand-ins under `tests/`. **Design 10** has the minute as I'd measure it.
+
+# The seventh version
+
+Read 2026-12-29 (UTC): the plan at `59e65d2ac70b1d44d8ceaf674fa293303e26931f`, its contract at `057beebbb299c25b68c028a6e308f2da53d28bdb`. My three on `Conflicts`, and what's new since the fifth. By reading and by search; nothing was run.
+
+**Signed off.** #7: `mergedByLine` has its folder, Design 9 says why, and `marked-as-it-stopped` holds it. #8: every path of `Conflicts` is from the top and never a pattern, and the sides' names are the system's. #9: both are in the second part.
+
+**`git` as a key, looked for in `packages/*/src` and `bin`:** three places have it, `brands/src/checks/checkPrinted.ts`, `dalbo`'s `adapters/git/runner.ts` and `vitest-preset`'s `runs/checkRun.ts`. The runner goes to git's package, and the other two are ports that the second part rewrites, so the rule needs no new exception.

@@ -35,8 +35,11 @@ const INIT = {
   inSettingUp: { times: 2000, ms: 1_800_000 },
 };
 const STEP = { step: 'a slice named "…" is added', times: 40, ms: 31_000 };
+const RAN_WITH = { loadAsItBegan: 4.2, loadAsItEnded: 11, workers: 9 };
 const COMMIT = "cf563f06b3f3b9f1eb57a8a4158e406c79df1981";
 export const EXAMPLES = {
+  loadSchema: { takes: [0, 11.4], refuses: [-1] },
+  workersSchema: { takes: [1, 9], refuses: [0, 1.5] },
   partMsSchema: { takes: [0, 1500], refuses: [-1, 0.5] },
   startsSchema: { takes: [0, 3], refuses: [-1, 1.5] },
   featurePathSchema: { takes: [WHERE.feature], refuses: ["/Users/a/start.feature", "start.ts"] },
@@ -54,22 +57,31 @@ export const EXAMPLES = {
   stretchSchema: { takes: [NONE, SET_UP], refuses: [{ ...NONE, notTold: -1 }, {}] },
   scenarioTimedSchema: { takes: [TIMED], refuses: [{ ...TIMED, took: 3 }, WHERE] },
   landingTimesSchema: {
-    takes: [{ commit: COMMIT, scenarios: [TIMED], loading: 4200, commands: [INIT], steps: [STEP] }],
+    takes: [
+      {
+        commit: COMMIT,
+        scenarios: [TIMED],
+        loading: 4200,
+        ranWith: RAN_WITH,
+        commands: [INIT],
+        steps: [STEP],
+      },
+    ],
     refuses: [
-      { commit: COMMIT, scenarios: [TIMED], commands: [INIT], steps: [STEP] },
-      { commit: COMMIT, scenarios: [TIMED], loading: 4200 },
+      { commit: COMMIT, scenarios: [TIMED], loading: 4200, commands: [INIT], steps: [STEP] },
+      { commit: COMMIT, scenarios: [TIMED], loading: 4200, ranWith: RAN_WITH },
     ],
   },
   toldOfScenarioSchema: {
     takes: [
       { is: "more-starts", ...WHERE, starts: 4, were: 3 },
-      { is: "more-core", ...WHERE, hadCore: 2100, was: 1100 },
       { is: "new", ...WHERE },
       { is: "gone", ...WHERE },
     ],
     refuses: [
       { is: "slower", ...WHERE, ms: 21_000 },
       { is: "more-starts", ...WHERE, starts: 4 },
+      { is: "more-core", ...WHERE, hadCore: 2100, was: 1100 },
     ],
   },
   comparedSchema: {

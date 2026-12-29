@@ -834,6 +834,11 @@ check in each package: whether it passed, was run or taken from the cache, and h
 for, with every file committed as it began and nothing moved by its end. Not a verdict: a verdict is a review's. A failure put down to a flake is logged first, as a **suspected flake** ([P7](practices.md)).
 **Built:** `dalbo check` and `runs` (slice-003a4), kept in two logs on this computer, and in the store once its rows are made. **By hand till that lands:** `pnpm check`.
 
+### Guarantee
+
+**A behaviour that something promises to whoever uses it, so that they needn't check it themselves.** What every store guarantees is a list in
+`packages/store-interface`, each tried by a scenario in `packages/store-tests`. _Built: slice-062d; in use when it lands._
+
 ### Contract check
 
 **What a contract passes before its design is handed off** (devalbo, 2026-12-23: "let's add the concept of a "contract check" to handle those"). A contract is code nobody has built yet, on `records`, where `pnpm check` never looks; so it has a check of its own, a second or two long:

@@ -1,0 +1,99 @@
+import { counted, type Inferred, shownWordsSchema } from "dalbo-brands";
+import { agentSchema, sliceIdSchema, timestampSchema } from "dalbo-facts";
+import { z } from "zod";
+import type { SlikRows } from "#src/pages/sliks.ts";
+import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
+
+/**
+ * slice-042d: the net's tokens as text. By cl-albo1, 2026-12-29. In `packages/dalbo/src/pages/views/tokens/`. Pure, over rows and the monitors' files.
+ * **It imports neither `sliks/queries/sliks.ts` nor the monitor's `Wakes`:** it's what they're checked by.
+ */
+
+/** A request that's with a clanker. */
+export const tokenSchema = z.strictObject({
+  agent: agentSchema,
+  message: slikNamedSchema,
+  /** `in-its-place`: it asks nothing, and replaces one that was seen and owed; it goes once it's seen. */
+  why: z.enum(["asks", "in-its-place"]),
+  at: timestampSchema,
+  /** Null: not seen, so a waiting monitor should wake by it. */
+  seenAt: timestampSchema.nullable(),
+  /** Null where it names no slice. */
+  about: sliceIdSchema.nullable(),
+});
+export type Token = Inferred<typeof tokenSchema>;
+
+/** A monitor by its id: slice-042a's `monitorIdSchema`, which isn't on `main` yet, stands here. */
+const monitorSchema = shownWordsSchema;
+const ofAToken = { at: timestampSchema, agent: agentSchema, message: slikNamedSchema };
+/** One thing that happened, in this order where two are at one moment, and then by the row's id. */
+export const stepSchema = z.discriminatedUnion("is", [
+  z.strictObject({ is: z.literal("asked"), ...ofAToken }),
+  /** Put in the place of `instead`, which goes by a `replaced` of its own. */
+  z.strictObject({ is: z.literal("in-its-place"), ...ofAToken, instead: slikNamedSchema }),
+  z.strictObject({ is: z.literal("seen"), ...ofAToken }),
+  z.strictObject({ is: z.literal("declined"), ...ofAToken }),
+  /** Accepted after it was declined: with the clanker again. */
+  z.strictObject({ is: z.literal("taken-back-up"), ...ofAToken }),
+  z.strictObject({ is: z.literal("answered"), ...ofAToken, by: slikNamedSchema }),
+  z.strictObject({ is: z.literal("replaced"), ...ofAToken, by: slikNamedSchema }),
+  z.strictObject({
+    is: z.literal("woke"),
+    at: timestampSchema,
+    agent: agentSchema,
+    monitor: monitorSchema,
+    by: z.array(slikNamedSchema).min(1),
+  }),
+]);
+export type Step = Inferred<typeof stepSchema>;
+
+/** Every step there is, the first first. `woke` comes from the monitors' files, and is put among them by its time. */
+export type StepsOf = (rows: SlikRows) => readonly Step[];
+/** What's there once these have happened: the steps up to a time give that time's, and all of them give now's. */
+export type TokensAfter = (steps: readonly Step[]) => readonly Token[];
+
+/** How much of a replay: one of the two, always. */
+export const replayForSchema = z.discriminatedUnion("is", [
+  z.strictObject({
+    is: z.literal("steps"),
+    many: counted("steps to replay", z.int().min(1).max(10_000)),
+  }),
+  z.strictObject({ is: z.literal("until"), at: timestampSchema }),
+]);
+export type ReplayFor = Inferred<typeof replayForSchema>;
+/** Those at `from` or later, as many or as long as asked. */
+export type Replayed = (
+  steps: readonly Step[],
+  from: Inferred<typeof timestampSchema>,
+  asked: ReplayFor,
+) => readonly Step[];
+
+/** Where a monitor did otherwise than the tokens say. */
+export const otherwiseSchema = z.discriminatedUnion("is", [
+  /** `message` was in the wake's `by`, and was no token that hadn't been seen. */
+  z.strictObject({
+    is: z.literal("wake-with-no-token"),
+    monitor: monitorSchema,
+    agent: agentSchema,
+    at: timestampSchema,
+    message: slikNamedSchema,
+  }),
+  /** There and not seen at `at`: at a wake that doesn't name it, or as a monitor had waited longer than it may. */
+  z.strictObject({
+    is: z.literal("token-with-no-wake"),
+    monitor: monitorSchema,
+    at: timestampSchema,
+    token: tokenSchema,
+    how: z.enum(["left-out-of-a-wake", "waited-past-it"]),
+  }),
+]);
+export type Otherwise = Inferred<typeof otherwiseSchema>;
+
+/** The tokens held to what the monitors did. */
+export const comparedSchema = z.strictObject({
+  wakes: counted("wakes looked at", z.int().nonnegative()),
+  otherwise: z.array(otherwiseSchema),
+  /** The start of the first monitor whose file is kept: before it, nothing can be said. Null: there's none. */
+  knownSince: timestampSchema.nullable(),
+});
+export type Compared = Inferred<typeof comparedSchema>;

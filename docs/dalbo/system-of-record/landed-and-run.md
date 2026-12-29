@@ -1048,3 +1048,38 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** nothing was shown first. devalbo, 2026-12-29T04:49:16.922Z, while the check ran: "if the landing check succeeds, do the merge, push the changes. regardless of landing success, then run the COMPLETE dailies (i grant network access) - do you have any questions?"
 - **The commands:** `slices/slice-062b/landing.md`, blocks 1 to 10.
 - **Outcome: done,** at the first candidate, `a3ebef87`, on `candidate/main/2026-12-29-3-attempt-1`. Landed 05:25:43; `records` at `59f4959b`, 311 files, and pushed; `main` pushed by 05:26:25. None forced. One thing is left over, by devalbo's word: backlog item 387.
+
+## 88. 2026-12-29 (UTC), what was run between two landings, by cl-ops1
+
+Written together at 16:15, from the messages and git's own times, and not one by one as each was run.
+
+- **55 finished worktrees removed,** and the branches of slices 023l, 047d and 031i pushed, that day only: devalbo, 2026-12-29T13:44:35.806Z.
+- **slice-070a started,** for cl-vk7: devalbo, 2026-12-29T14:05:47.376Z, "yes".
+- **slice-031h6 started,** for cl-rp1: devalbo, 2026-12-29T14:35:04.037Z, "yes, start 31h6 for rp1".
+- **slice-062d started,** for cl-rp1, from `main`: devalbo, 2026-12-29T15:16:55.644Z, "yes, start 62d for rp1". `slice-062-good-store` was moved up to `main` first, `a7d3a6213` to `a3ebef87e`, a fast-forward, since devalbo asked "why wouldn't you cut slice from head of main?".
+- **Outcome: done,** each of them.
+
+## 89. 2026-12-29 (UTC), slices 023l, 047d and 070a together, with a relay's mend: the candidate, check, counts, land, install, build, states, the records' checkpoint and both pushes, by cl-ops1
+
+- **Asked:** the steps were shown in the session after the check had passed. devalbo, 2026-12-29T16:09:23.651Z: "yes, and figure out/propose next candidate".
+- **The commands:** `slices/slice-047d/landing.md`, blocks 1 to 10.
+- **Outcome: done,** at `6aed73c1`, on `candidate/main/2026-12-29-4-attempt-2`. Landed 16:09:31; `records` at `4fcd99a8`, 339 files, and pushed; `main` pushed by 16:10:15. None forced. Attempt 1 was cl-ops1's own mistake, and no slice's.
+
+## 90. 2026-12-29 (UTC), 16:15: the next candidate opened, and a folder made for two mends, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T16:15:51.691Z, "yes...", to opening the candidate, moving slice-031h6's mends to cl-rv1, and giving cl-vk7 items 384 and 397.
+- **The commands:** in the candidate's folder, `git checkout -b candidate/main/2026-12-29-5-attempt-1 6aed73c1394adde261e31c73e397e38067268b0b`; in the main checkout, `git worktree add -b mends-384-397 ../dalbo-mono-repo-mends-384 6aed73c1394adde261e31c73e397e38067268b0b`; an install in each. The branch and folder for the mends weren't named to devalbo beforehand.
+- **Outcome: done,** both.
+
+## 91. 2026-12-29 (UTC), 17:00: slice-066 started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T16:59:24.231Z, "yes", to starting slice-066 for cl-vk7, its branch and folder made from `main`.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-066 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-066/plan-draft.md --short version-control --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-066 --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T16:59:24.231Z: yes"`.
+- **Its plan was `e224c17c1c03f3e958b4ac9f8dd4b1faaf6a7e9d`,** and not the `38bf4d93` that was approved at 16:52:37.603Z: Design 12 changed since, by devalbo's words of 16:54:47.858Z and 16:56:19.954Z, and cl-albo1/2380 queued the new one. Read before the command was run.
+- **Outcome: done.** `slice-066-version-control` from `6aed73c1394adde261e31c73e397e38067268b0b`, its head `10875f2456f9f026a65f06e27b31ea05a11dc054`; state `building`.
+
+## 92. 2026-12-29 (UTC), 17:08: slice-041's first part started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T17:08:27.300Z, "yes", to starting slice-041 for cl-vk7, its branch and folder made from `main`.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-041 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-041/plan-draft.md --short not-built --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-041 --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T17:08:27.300Z: yes"`.
+- **Outcome: done.** `slice-041-not-built` from `6aed73c1394adde261e31c73e397e38067268b0b`, its head `ef14958aecd9ba7e0f2a3de917cb31a705481f3b`; its plan `3912f14f33e24fa165da5013e68159ab50791616`; state `building`.

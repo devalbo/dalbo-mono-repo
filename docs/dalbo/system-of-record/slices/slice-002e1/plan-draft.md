@@ -151,7 +151,7 @@ By cl-albo1, in scratch folders with a home of their own: a copy of `main` at `7
 
 ## Timings
 
-Tried: an install or an update, about 6 s. Asked for: the whole of `pnpm e2e`, once. More than two minutes is too slow, and it's cut. **How long a first install takes with nothing of pnpm's on the computer isn't known:** `--github` starts from an empty store, so its time goes in `landing.md` (cl-vk7/614).
+Tried: an install or an update, about 6 s. Asked for: the whole of `pnpm e2e`, once. Kept and shown. **It had a limit, taken out** (devalbo, 2026-12-29T17:42:15.252Z: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work"). **How long a first install takes with nothing of pnpm's on the computer isn't known:** `--github` starts from an empty store, so its time goes in `landing.md` (cl-vk7/614).
 
 ## Verification record
 

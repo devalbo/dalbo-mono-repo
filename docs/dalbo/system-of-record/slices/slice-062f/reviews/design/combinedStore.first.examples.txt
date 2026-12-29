@@ -1,0 +1,54 @@
+const ROW = { type: "sliceAdded", id: "14a-evJl0Kz9OiZcZLOoZg" };
+const BEGUN = {
+  format: 1,
+  name: "20261229t161900-3f9ab2c1",
+  by: "devalbo",
+  rows: [ROW],
+  into: ["jsonl-fs", "evolu", "sqlite"],
+};
+
+/** What each schema of the contract beside this takes and refuses. */
+export const EXAMPLES = {
+  rowNamedSchema: { takes: [ROW], refuses: [{ type: "sliceAdded" }, { ...ROW, fact: {} }] },
+  noteNameSchema: { takes: ["20261229t161900-3f9ab2c1"], refuses: ["", "../x", "a b", "short"] },
+  begunSchema: {
+    takes: [BEGUN, { ...BEGUN, into: ["evolu", "sqlite"] }],
+    refuses: [
+      { ...BEGUN, format: 2 },
+      { ...BEGUN, rows: [] },
+      { ...BEGUN, into: ["sqlite"] },
+      { ...BEGUN, into: ["parity", "sqlite"] },
+    ],
+  },
+  rowCountSchema: { takes: [1, 40], refuses: [0, -1, 1.5] },
+  finishedSchema: {
+    takes: [
+      { is: "finished", by: "devalbo", rows: 2, into: ["sqlite"] },
+      { is: "waits-for-its-author", by: "cl-b", rows: 1, missingFrom: "evolu" },
+      { is: "next-write-finishes", by: "devalbo", rows: 1 },
+    ],
+    refuses: [
+      { is: "finished", by: "devalbo", rows: 2, into: [] },
+      { is: "finished", by: "devalbo", rows: 0, into: ["sqlite"] },
+      { is: "waits-for-its-author", rows: 1, missingFrom: "evolu" },
+    ],
+  },
+  copiedRowSchema: { takes: [{ row: ROW, to: "sqlite" }], refuses: [{ row: ROW, to: "parity" }] },
+  leftRowSchema: {
+    takes: [
+      { row: ROW, author: "cl-b", missingFrom: "evolu" },
+      { row: ROW, author: null, missingFrom: "sqlite" },
+    ],
+    refuses: [{ row: ROW, missingFrom: "evolu" }],
+  },
+  madeWholeSchema: {
+    takes: [
+      { is: "one" },
+      { is: "several", made: ["sqlite"], copied: [{ row: ROW, to: "sqlite" }], left: [] },
+    ],
+    refuses: [
+      { is: "one", made: [] },
+      { is: "several", made: [] },
+    ],
+  },
+};

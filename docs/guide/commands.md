@@ -129,8 +129,8 @@ dalbo
 │   └── questions [<ask>] [--for <agent>]   what's asked of a person or a clanker and not answered yet, the oldest first, from `backlogs/for-<agent>/from-<asker>.md`; one with no `Kind`, `Asked` or `Blocks` is listed after, with what it lacks; those to be asked later named last; an ask named is printed whole, open or closed. `ASK_NOT_FOUND`, `JSON_STORE_REQUIRED`   built: slice-046b
 ├── audit                           the process and git's practices, checked                designed: item 23
 ├── roadmap, next                   slices in order; what's next                            by hand (roadmap.md); designed: item 36
-├── check [--before <step>] [--reviewing <what>] [--stop-at-first-failure] [--cached]   the repo's own checks, as thorough as the step before you asks, the next edit where it's left out; the run is kept; `<check>…`: slice-047e, designed   built: slice-003a4, once it lands (was all)
-├── runs [<run>] [--commit <hash>] [--agent <agent>]   the runs of checks this computer has kept, the newest twenty; one, with its stages and each check; `--watch`: slice-046a, designed   built: slice-003a4, once it lands
+├── check [--before <step>] [--reviewing <what>] [--stop-at-first-failure] [--cached]   the repo's own checks, as thorough as the step before you asks, the next edit where it's left out; the run is kept; `<check>…`: slice-047e, designed   built: slice-003a4 (was all)
+├── runs [<run>] [--commit <hash>] [--agent <agent>]   the runs of checks this computer has kept, the newest twenty; one, with its stages and each check; `--watch`: slice-046a, designed   built: slice-003a4
 ├── slice handoff                   work in git handed off at an exact head, or taken back  by hand (merging.md); designed: slice-003b
 ├── finding, findings               something noticed; every finding still open             by hand (messages.md, entries); designed: slice-003b
 ├── slice review                    what came of reading what was handed off                by hand (merging.md); designed: slice-003b

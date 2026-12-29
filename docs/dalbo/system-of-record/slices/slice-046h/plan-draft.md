@@ -85,7 +85,7 @@ The contract is [candidates.contract.ts](candidates.contract.ts), its examples b
 
 ## Timings
 
-One: the command on a copy of the day's rows and the day's real branches, beside `view conflicts`. **Over 3 s on a quiet computer is too slow,** and goes back to the design; the builder times it, before the hand-off, and the reviewer sees the number (devalbo, 2026-12-26, cl-rp1/628). `view conflicts`, which it's built on, took 0.7 s with three branches on 2026-12-26, at a load of 3.
+One: the command on a copy of the day's rows and the day's real branches, beside `view conflicts`. Kept and shown, holding nothing up. **It had a limit, taken out** (devalbo, 2026-12-29T17:42:15.252Z: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work"). `view conflicts`, which it's built on, took 0.7 s with three branches on 2026-12-26, at a load of 3.
 
 ## Verification record
 

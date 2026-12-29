@@ -1,16 +1,20 @@
-const NOTHING = { store: "evolu", has: "not-kept" };
+const SQLITE = { shown: "sqlite" };
+const EVOLU = { shown: "evolu" };
+const JSON_STORE = { shown: "jsonl-fs" };
+const PARITY = { shown: "parity" };
+const NOTHING = { store: EVOLU, has: "not-kept" };
 const AGAIN = {
-  stores: ["evolu"],
+  stores: [EVOLU],
   where: { is: "database", of: "cl-rp1", making: false },
-  left: [NOTHING, { store: "sqlite", has: "not-kept" }],
+  left: [NOTHING, { store: SQLITE, has: "not-kept" }],
   after: { is: "run-again" },
 };
 const COPY = {
-  stores: ["sqlite"],
+  stores: [SQLITE],
   where: { is: "database", of: null, making: false },
   left: [
-    { store: "sqlite", has: "not-kept" },
-    { store: "evolu", has: "kept" },
+    { store: SQLITE, has: "not-kept" },
+    { store: EVOLU, has: "kept" },
   ],
   after: {
     is: "copy-over",
@@ -20,6 +24,7 @@ const COPY = {
 
 /** What each schema of the contract beside this takes and refuses. */
 export const EXAMPLES = {
+  storeNamedSchema: { takes: [SQLITE, JSON_STORE], refuses: ["sqlite", PARITY, {}] },
   inStoreSchema: {
     takes: ["store/slices/slice-001/slice.log.jsonl"],
     refuses: ["/Users/a/x", "../x"],
@@ -34,9 +39,9 @@ export const EXAMPLES = {
     refuses: [{ is: "copy-over" }, { is: "run-again", since: "it was" }],
   },
   writeFailedSchema: {
-    takes: [AGAIN, COPY, { ...AGAIN, stores: ["evolu", "sqlite"], where: null }],
+    takes: [AGAIN, COPY, { ...AGAIN, stores: [EVOLU, SQLITE], where: null }],
     refuses: [
-      { ...AGAIN, stores: ["evolu", "sqlite"] },
+      { ...AGAIN, stores: [EVOLU, SQLITE] },
       { ...AGAIN, left: [NOTHING, NOTHING] },
       { ...COPY, after: { is: "run-again" } },
       { ...AGAIN, left: [] },
@@ -44,20 +49,20 @@ export const EXAMPLES = {
   },
   ownWritesSchema: {
     takes: [
-      { stores: ["sqlite"], pages: false },
-      { stores: ["sqlite", "evolu", "jsonl-fs"], pages: true },
+      { stores: [SQLITE], pages: false },
+      { stores: [SQLITE, EVOLU, JSON_STORE], pages: true },
     ],
     refuses: [
       { stores: [], pages: false },
-      { stores: ["sqlite"], lacks: [], pages: false },
+      { stores: [SQLITE], lacks: [], pages: false },
     ],
   },
   writesToSchema: {
-    takes: [{ stores: ["sqlite", "evolu", "jsonl-fs"], lacks: [], pages: true }],
+    takes: [{ stores: [SQLITE, EVOLU, JSON_STORE], lacks: [], pages: true }],
     refuses: [
       { stores: [], lacks: [], pages: false },
-      { stores: ["sqlite"], lacks: ["sqlite"], pages: false },
-      { stores: ["parity"], lacks: [], pages: true },
+      { stores: [SQLITE], lacks: [SQLITE], pages: false },
+      { stores: [PARITY], lacks: [], pages: true },
     ],
   },
   copiedBySchema: { takes: ["its-author"], refuses: ["evolu"] },

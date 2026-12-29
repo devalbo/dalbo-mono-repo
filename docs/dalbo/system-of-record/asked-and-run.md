@@ -2688,3 +2688,102 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
 
 - **Outcome: done,** 14:56:20 to 14:56:22 UTC: `slice-071 added kwGq9_A4`, to all three stores.
 - **Would be:** as it is.
+
+## 144. 2026-12-29 (UTC), devalbo: add the slice of one way to end a process
+
+- **Asked:** devalbo, 2026-12-29T17:10:12.644Z: "'killing a command' sounds like a good thing to route through a common interface"; what done means agreed, 2026-12-29T17:12:23.158Z: "yes" (ask 279).
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T17:14:00.750Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-ending-a-process-albo1"
+  pnpm dalbo slice add --name "one way to end or kill a process or command, logged with who, what and why (item 406)" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T17:12:23.158Z: yes, to what done means (ask 279)"
+  echo "dalbo: end add-ending-a-process-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 17:14:05 to 17:14:07 UTC: `slice-072 added 9gNEfQko`, to all three stores.
+- **Would be:** as it is.
+
+## 145. 2026-12-29 (UTC), devalbo: add the Fossil spike
+
+- **Asked:** devalbo, 2026-12-29T17:14:32.874Z: "another slice should be if there's a "fossil-centric" way to impleemnt dalbo's stores/VCS/records"; then "this is a spike".
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T17:15:55.858Z: "yes, learning fossil is the first part of that spike".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-fossil-spike-albo1"
+  pnpm dalbo slice add --name "spike: the parts of what dalbo keeps and what's expected of each, then whether fossil could be the centre of its stores, version control and records (item 407)" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T17:14:32.874Z: another slice should be if there's a fossil-centric way"
+  echo "dalbo: end add-fossil-spike-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 17:16:00 to 17:16:02 UTC: `slice-073 added dMQkSYPz`, to all three stores.
+- **Would be:** as it is.
+
+## 146. 2026-12-29 (UTC), devalbo: add the token view's slice
+
+- **Asked:** devalbo, 2026-12-29T17:21:46.293Z: "as we implement the monitor, showing the raw tokens in a "text petrinet" view might be helpful to confirm/refute expected behaviors"; what done means agreed, 17:27:44.939Z: "yes" (ask 281); replay, 17:28:09.365Z.
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T17:31:51.025Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-tokens-as-text-albo1"
+  pnpm dalbo slice add --name "the petri net's tokens as text, now, at a past time or replayed step by step: each request, who it's with and whether it should wake them, to check the monitor by (item 409)" --parent slice-042 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T17:27:44.939Z: yes, to what done means (ask 281); and 17:28:09.365Z: ideally, we could replay the token view as well"
+  echo "dalbo: end add-tokens-as-text-albo1"
+  date -u
+  ```
+
+- **Outcome: done,** 17:31:56 to 17:32:00 UTC: `slice-042d added CgGcmrJJ`, to all three stores.
+- **Would be:** as it is.
+
+## 147. 2026-12-29 (UTC), devalbo: add the slice for a write that was killed
+
+- **Asked:** slice-062f's second part, approved by devalbo, 2026-12-29T17:40:31.718Z: "i'm fine, as long as we can retroactively identify duplicate slice add and sliks tx" (ask 278).
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T17:44:56.262Z: "yes... do we need it built soon?".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-stopped-write-albo1"
+  pnpm dalbo slice add --name "a write that was killed between two stores is finished by the next one, a repeated slice add or sliks tx is stopped once, and killed commands are logged" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T17:40:31.718Z: i'm fine, as long as we can retroactively identify duplicate slice add and sliks tx"
+  echo "dalbo: end add-stopped-write-albo1"
+  date -u
+  ```
+
+- **Outcome:** run by cl-albo1, 17:45:03 to 17:45:05 UTC: `slice-062g added VcFw2nF3 to sqlite, evolu and jsonl-fs`.
+
+## 148. 2026-12-29 (UTC), devalbo: add the document and diagram checker's spike
+
+- **Asked:** devalbo, 2026-12-29T17:52:28.245Z: "i think the concept of a document/embedded diagram reviewer/validator would be a useful generic tool"; 17:52:36.769Z: "make a spike for this".
+- **Shown to devalbo, and their go,** with what done means (ask 284): devalbo, 2026-12-29T18:23:17.026Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-document-checker-albo1"
+  pnpm dalbo slice add --name "spike: one tool, for any repo, that checks documents and the diagrams in them: what a program can find, and what takes a reader (item 411)" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T17:52:36.769Z: make a spike for this"
+  echo "dalbo: end add-document-checker-albo1"
+  date -u
+  ```
+
+- **Outcome:** run by cl-albo1, 18:23:23 to 18:23:26 UTC: `slice-074 added uJGLCcmH to sqlite, evolu and jsonl-fs`.
+
+## 149. 2026-12-29 (UTC), devalbo: add the slice for `facts migrate` in one run
+
+- **Asked:** slice-062f's third part, approved by devalbo, 2026-12-29T18:38:55.032Z: "yes" (ask 287).
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T18:40:39.696Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-migrate-in-one-run"
+  pnpm dalbo slice add --name "facts migrate brings every store up in one run, which can be stopped and run again, and leaves no store lacking a row another has" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T18:38:55.032Z: yes"
+  echo "dalbo: end add-migrate-in-one-run"
+  date -u
+  ```
+
+- **Outcome:** run by cl-albo1, 18:40:45 to 18:40:48 UTC: `slice-062h added g2SnUyei to sqlite, evolu and jsonl-fs`.

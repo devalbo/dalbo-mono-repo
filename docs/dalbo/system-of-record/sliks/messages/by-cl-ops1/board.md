@@ -35,22 +35,39 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 **What comes first** (Dec 28, 20:08 UTC): everybody builds toward slice-049, in chains, landed in groups. devalbo: "i want to organize builders so they focus on getting to slice 49 and eliminating critical path"; "i want to keep 31i and 47d"; "i am ok with building multiple slices in chains and landing less frequently"; "yes, send the new build order to all four clankers" (cl-ops1/1236 to 1239).
 
-| Clanker  | Now                                     | Then, in order | Reviews  |
-| -------- | --------------------------------------- | -------------- | -------- |
-| cl-rv1   | slice-047d's tests, slice-023l's review | slice-031i     | cl-rp1's |
-| cl-vk7   | slice-023l, handed off, in review       | reviews        | cl-rv1's |
-| cl-rp1   | slice-047d                              | slice-062d     | cl-vk7's |
-| cl-albo1 | slice-049's second step, slice-003e     |                |          |
+| Clanker  | Now                       | Then, in order           | Reviews  |
+| -------- | ------------------------- | ------------------------ | -------- |
+| cl-rv1   | slice-031h6's four mends  | slice-031i               | cl-rp1's |
+| cl-vk7   | items 384 and 397         | slice-066, once approved | cl-rv1's |
+| cl-rp1   | slice-062d                |                          | cl-vk7's |
+| cl-albo1 | slices 066, 062e and 062f | slice-049's fourth draft |          |
 
 slice-062c goes to whichever of cl-rv1 and cl-vk7 is free first. slice-063 may be built beside 062 (its plan now `75598f78`), and 062c once 062b's first step is committed: cl-albo1's yes, 2166. slice-049's first landing needn't wait for slice-033d2 (cl-albo1/2210): it waits for its plan, being written, and devalbo's approval. slice-031i is cl-rv1's again, from cl-vk7 at `46a2c01aa`, 2026-12-29, 02:22 UTC, slice-062b first; cl-vk7 reviews it.
 
 **What devalbo has asked for next, 2026-12-29T04:49:16.922Z:** "if the landing check succeeds, do the merge, push the changes. regardless of landing success, then run the COMPLETE dailies (i grant network access)". Then, of the dailies: "leave the parts of the dailies that require my feedback and review to the last part of the dailies and i'll get to them when i'm available". So every part that needs nothing of theirs is run first, and what does is one list at the end. Pushing the open slice branches (part 11) is asked, and not answered.
 
-**The candidate:** none open. The next is `candidate/main/2026-12-29-4-attempt-1`, for slices 023l and 047d as each is signed off.
+**After the open candidate lands:** `pnpm dalbo:use built`, for everyone, and all four told (2026-12-29T16:45:35.243Z: "after we land the next candidate, let's do that").
 
-**What can start:** slice-062d, cl-rp1's, since slices 062b and 062c are landed: its command goes to devalbo first. slice-031i goes on with cl-rv1.
+**slice-066 is building** (cl-vk7, steps 1 to 3, after slice-031i's review; reviewer cl-rp1; `dalbo-mono-repo-066`), started 17:00Z. Its suite waits for slices 062d and 041.
+
+**In my queue (2026-12-29):** slice-062e, approved 16:48:35.088Z, from slice-062d's branch once that's signed off, cl-rv1 to build. **slice-041's first part, the `not-built:` tag, is building** (cl-rp1, from cl-vk7, by devalbo's word; its checks cl-rv1; reviewer cl-vk7; `dalbo-mono-repo-041`), started 17:08Z. **Queued by cl-albo1/2389,** each held to `main` by the two scripts at its start: slice-062f's move `685d057a`, once slice-062e is on `main`; slice-056 `bf8ca1e1`, once slice-031i is; slice-059a `747e1205`, once slice-066 is; slice-042a `fe4e02b3`, with slice-042d `fcb94a4f` beside it by another builder (approved 18:35:34.325Z; cl-albo1/2425; plan-check and contract-check pass for both),, after slice-049's breaking apart, or sooner only where a builder is free. Slices 041, 066, 062d and 062e come first. **slice-062g, approved, has no start** (cl-albo1/2406, 2407): `703236ff`, in `slices/slice-062f/second/`; it waits till cl-albo1 names the first of what needs it, slice-062h, slice-072 or slice-042b. **slice-062h, approved, no hurry** (cl-albo1/2431): `c6db965a`, in `slices/slice-062f/third/`, after slices 062f and 062g. slice-049's second step waits for slices 062e and 062f's move, and not for it.
+
+**For this candidate's landing page and retro notes:**
+
+- **Plain types:** `packages/dalbo/tests/helpers/featureWorld.ts` keeps its 15. slice-031i changed its import lines alone, but in `0dad640b8` and `7116fbc78`, with 12 and 16 other files, and not in a commit of its own as the rule has it. No count rose.
+- **My mistake, 2026-12-29T17:05Z:** message 1413 gave devalbo's words of 17:04:34 as the approval of slice-059a. `said-at.ts` doesn't have a message typed mid-turn yet, and my check matched the older one, which names 59a too. Put right in 1414. A quote is read by eye before it's sent, not only matched.
+
+**When the next candidate opens:** `merge-plan.md` brought up to date and sent to all four (2026-12-29T17:29:46.558Z: "send it when we kick off next candidate"). Each landing asks all five how well it worked.
+
+**To watch, slice-047e's one second:** the condition stays, and devalbo is told if it has the slice going back and forth (2026-12-29T16:25:00.053Z: "tell me if the 1-second condition becomes a problem because it goes back and forth a few times"). From its start, each time it's sent back or reworked for that second is counted here. So far: 0, not started.
+
+**The candidate:** `candidate/main/2026-12-29-5-attempt-1`, open since 16:15 UTC, nothing in it yet; it closes when slice-031i is in, with slice-031h6 and items 384 and 397 if they're ready. slice-062d goes in the next.
+
+**What can start:** nothing new till devalbo has slice-066 or slice-062e to approve.
 
 **The groups:** slices 062a and 057e, landed 21:01 UTC; then 003a4, 031h4 and 057j, landed 23:59 UTC; then 033d2 and 049a, landed 02:15 UTC on the 29th; then 062 and 063, landed 02:56 UTC; then 046f1, 062b and 062c, landed 05:25 UTC; then 023l and 047d, with 062d and 031i as they're ready; then slice-049, its move by itself. A group that's ready doesn't wait for a late slice. **If slices 003a4 and 033d2 are signed off before 062 is well along,** those two land by themselves, told to devalbo when they're ready: 033d2 mends a loss of data, and slice-049's first landing waits for it (devalbo, 20:31 UTC, to that suggestion: "ok").
+
+**slices 023l, 047d and 070a landed** 2026-12-29, 16:09 UTC, at `6aed73c1`.
 
 **slices 046f1, 062b and 062c landed** 2026-12-29, 05:25 UTC, at `a3ebef87`. The daily began at 05:27 UTC.
 
@@ -85,7 +102,6 @@ slice-062c goes to whichever of cl-rv1 and cl-vk7 is free first. slice-063 may b
 | slice-057h, over dalbo's unit tests                         | approved by devalbo (cl-albo1/1986), `51e01c85`; no contract; no branch                                                                                                                    | named at its start                                              | not its builder                                    | slice-057g                                                                                                                                             |
 | slice-057i, over dalbo's source and other tests             | approved by devalbo (cl-albo1/1986), `197bcf0a`; no contract; no branch; lands by itself, the day it's signed off                                                                          | named at its start                                              | not its builder                                    | slice-057h                                                                                                                                             |
 | slice-057f, the three stores                                | approved by devalbo (cl-albo1/1931), `e26060db`; no branch                                                                                                                                 | devalbo's to say                                                | named at its start                                 | slice-062                                                                                                                                              |
-| slice-041, a test of what isn't built yet                   | approved by devalbo (cl-albo1/1941), `c28df9be`, contract `b45aac05`, passed at `2d92c82a`; no branch, `--onto main`                                                                       | named at its start                                              | not its builder                                    | a builder                                                                                                                                              |
 | slice-047d, an approval in parts                            | step 1 written, `97486db0`, 2026-12-29, 03:45 UTC, its tests to be written; `slice-047d-lists-alike`, `dalbo-mono-repo-047d`; plan `7257b792`, contract `7f7a589c`                         | cl-rp1, by devalbo's "yes", 2026-12-29                          | cl-rv1                                             | its tests, by cl-rv1 after slice-062b; steps 2 and 3, slices 062b and 062c in the candidate                                                            |
 | slice-003f, one contract for the environment                | approved by devalbo, "yes", with its contract (cl-albo1/2119): plan `31e97df2`, contract `b6316fd5`, passed at `98f885d4`; no branch                                                       | named at its start                                              | not its builder                                    | slice-003a4; stops once in its build, for devalbo to see its first counts                                                                              |
 | slice-031h6, `pnpm workers:reset`                           | approved by devalbo, "i approve 31h6 plan/contract" (cl-albo1/2138): plan `0bba0030`, contract `71db168e`, passed at `98f885d4`; no branch                                                 | named at its start                                              | not its builder                                    | slice-062a landed, for its mends in `shared-dalbo-folder`; before slice-031h4                                                                          |

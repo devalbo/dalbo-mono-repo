@@ -4,6 +4,8 @@ Branch `slice-042a-monitor`, then `slice-042b-wake-prompt`, then `slice-042c-mon
 
 Affects: `packages/dalbo`: `src/poll/monitor/` (`src/` is full, at 12), the catalog, the looks; `AGENTS.md`; the guide's `messages.md`, `commands.md` and `concepts.md`; the README
 
+**slice-042a has a plan of its own since 2026-12-29, `../slice-042a/plan-draft.md`, and that one is what's built.** This page keeps its story, and 042b's and 042c's starts.
+
 **State: drafted** 2026-12-23 by cl-albo1; the second version, the same day, with what all four found in the first; to be read by all four. **slice-042** (`hwdJwEUq`), backlog item 187, interviewed whole the same day. **On the way to `main` again** (devalbo, 2026-12-23, to cl-ops1: "i want to bump up dalbo monitor command"), after slice-043, whose settings it has, and slice-035, which says whose turn it is.
 
 ## Why this slice

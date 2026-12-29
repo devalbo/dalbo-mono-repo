@@ -1,0 +1,625 @@
+{
+  "format": 1,
+  "commit": "6aed73c1394adde261e31c73e397e38067268b0b",
+  "before": "a3ebef87e417929a5e494b573a1e6676ead67ef8",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 36
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 868
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 83
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 236
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 89
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 3297
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 103
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 336
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 274
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 559
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1419
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 102
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 317
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 47
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 184
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 56
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 482
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 228
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 904
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/limits/tests/unit/nakedTypes/command.test.ts",
+        "tests": [
+          {
+            "name": "naked-types, refused before it asks the lint says its usage when given more than a root",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "naked-types, refused before it asks the lint says when git can't list the files",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/nakedTypes/unguarded.test.ts",
+        "tests": [
+          {
+            "name": "the approved list a list with its own files twice, each whole, is refused by that name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/integration/bucket/bucket.test.ts",
+        "tests": [
+          {
+            "name": "the list's rules for later, against those the code says fail where they differ, and aren't written unasked: an option widened, its old words left on it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/integration/lintRatchet.test.ts",
+        "tests": [
+          {
+            "name": "lint-counts, brought down says to take a row out with one fewer, and --today does, saying the rule is to be held at none",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/bothLowered.test.ts",
+        "tests": [
+          {
+            "name": "bothLowered asks both with --today, and ends as the worse: 0 and 0, 0",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "bothLowered asks both with --today, and ends as the worse: 0 and 1, 1",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "bothLowered asks both with --today, and ends as the worse: 1 and 0, 1",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "bothLowered asks both with --today, and ends as the worse: 1 and 2, 2",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "bothLowered asks code-smells alone, given []: words for one list let nothing by in the other",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "bothLowered asks code-smells alone, given [\"--today\",\"--raise\",\"--approved-by\",\"devalbo: yes\"]: words for one list let nothing by in the other",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "bothLowered asks code-smells alone, given [\"--what\"]: words for one list let nothing by in the other",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/bucket/command.test.ts",
+        "tests": [
+          {
+            "name": "forLaterRun, of one that waits for a slice names the slice, after the scenarios' and before the junk drawer",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/check.test.ts",
+        "tests": [
+          {
+            "name": "listRaised puts the words on each row that rose, and on no other",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "listRaised makes a list approved by the words, with none on a row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/command.test.ts",
+        "tests": [
+          {
+            "name": "codeSmellsRun, judging exits 1 for a count past its row, writing nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun, with a smell for later (slice-023k) takes its row off by --today, and leaves it for later",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun, where it can't says how it's run, given [\"--raise\"]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun, where it can't says how it's run, given [\"--approved-by\",\"devalbo: yes\"]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun, where it can't says how it's run, given [\"--today\",\"--raise\"]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun, where it can't says how it's run, given [\"--today\",\"--approved-by\",\"\"]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun --today lowers the list, unasked",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun --today raises no row unasked: it names it, writes nothing, and exits 1",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun --today raises one by --raise, with the words on it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun --today, making the list and refusing one takes the words only with --raise, where there's a list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun --today, making the list and refusing one makes the list where there's none, by the words alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "codeSmellsRun --today, making the list and refusing one won't write over a list that has a row twice, or one that can't be read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/lintRatchet/command.test.ts",
+        "tests": [
+          {
+            "name": "lintRatchetRun, judging exits 1 for a count past its row, writing nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintRatchetRun --today lowers the list, unasked",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintRatchetRun --today says a rule that came to none is to be named, or the check fails",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintRatchetRun --today, where a row would rise raises no row unasked, nor writes what's measured otherwise: it names each, and exits 1",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintRatchetRun --today, where a row would rise raises one by --raise, with the words on it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintRatchetRun --today, making the list and refusing one makes the list where there's none, by the words alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintRatchetRun --today, making the list and refusing one takes the words only with --raise, where there's a list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintRatchetRun --today, making the list and refusing one won't write over a list that has a row twice, or one that can't be read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/lintRatchet/today.test.ts",
+        "tests": [
+          {
+            "name": "lintListRaised puts the words on each row that rose, by rule in byte order, and on no other",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintListRaised puts the words after the list's own where what's measured changed, which has no row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "lintListRaised makes a list approved by the words, with none on a row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/rules/importSmells.test.ts",
+        "tests": [
+          {
+            "name": "folder-reach lets by: files of its own folder, by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: one file, by name and by a dot",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: files of no package's of its own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: files of its own folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: one file each of two folders",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: one file of a folder, twice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: packages and names",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: a folder's entry re-exporting its files",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of a folder, by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of a folder, one by name and one by a dot",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of a sibling folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of the folder above, one by import()",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/convention/conventionCommand.test.ts",
+        "tests": [
+          {
+            "name": "config-by-convention, its arguments is its usage for [ '--approved-by', 'words' ]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "config-by-convention, its arguments is its usage for [ '--today', '--approved-by', '' ]",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/convention/conventionToday.test.ts",
+        "tests": [
+          {
+            "name": "config-by-convention --today makes a list of what's there, by the words given, where there's none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "config-by-convention --today, a list made or lowered lists a task that isn't there as running nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "config-by-convention --today, a list made or lowered takes out the rows nothing needs, and keeps the rest as they are",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "config-by-convention --today, with nothing to write writes nothing for a difference that isn't on it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "config-by-convention --today, with nothing to write writes nothing for tests nothing runs, which no row lets by",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "config-by-convention --today, with nothing to write writes nothing for no list and no words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "config-by-convention --today, with nothing to write writes nothing for words for a list that's there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/imports/seenAlike.test.ts",
+        "tests": [
+          {
+            "name": "folder-reach lets by: one file each of two folders, by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: one file, by dots and by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: files of its own folder, by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: folders of one name in `src` and `tests`",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach lets by: a folder's entry re-exporting its files, by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of a folder, by dots",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of a folder, by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of a folder, one by dots and one by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "folder-reach refuses: two files of the helpers, by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 12,
+    "added": 407,
+    "weaker": [],
+    "fewer": []
+  }
+}

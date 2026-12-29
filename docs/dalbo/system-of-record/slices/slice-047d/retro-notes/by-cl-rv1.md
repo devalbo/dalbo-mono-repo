@@ -36,8 +36,8 @@ none written
 
 ## Once it's landed
 
-- **Went well:** <…>
-- **Didn't:** <…>
-- **Differently:** <…>
+- **Went well:** the clash with slice-023l was known before either was joined, so its mend was one commit, and the landing's check passed with it in.
+- **Didn't:** the raised row that got by was in none of the plan's cases to try. I found it by editing a list by hand.
+- **Differently:** for a check of a file that people write by hand, the plan lists what a hand could leave in it: an old key, a row twice, a word misspelt.
 
-Done: <date>.
+Done: 2026-12-29.

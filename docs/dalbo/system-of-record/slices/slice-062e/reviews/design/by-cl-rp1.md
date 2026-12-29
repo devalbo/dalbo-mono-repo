@@ -16,3 +16,11 @@ Read 2026-12-29 (UTC): the plan's third draft at `b4c4a07be2a1ada6b3569736df9c75
 - **The rest of the table:** every other name of a store as a value in `packages/dalbo/src` is in a folder or file it lets by, or in one the design takes it out of: `txCli.ts`, `problems.ts`, `storeChoice.ts`, `signing.ts`, five files of `signed/`, `pagesLeft.ts` and `render.ts`.
 - **`writeFailed` holds each case `writes.ts` can make:** the last step failing, an undo that failed with Evolu refusing, the JSON store's own undo failing alone and with others, and an error that names no store.
 - **The Validation** names each check, and its table of cases comes from the classes in the code, which I'd have asked for.
+
+# The sixth draft
+
+Read 2026-12-29 (UTC): the plan at `c5cb663940cd42925c393c5403064c51ff5b69a5`, its contract at `a04f0031916077eb8520d84f0ca76694cbefc145`. My five, and `StoreNamed`. By reading and by search, and one trial of the compiler on nine lines (TypeScript as this repo has it).
+
+**My five are in as I meant them. Signed off once #6 is in; it needn't come back to me.**
+
+6. **Contract and Designs 6 and 7, certain, blocks, two lines: two `StoreNamed`s compared with each other compile, and are never the same.** The compiler refuses `=== "sqlite"`, `STORE_FILES[store]` and `["sqlite"].includes(store)`, as Design 6 says: tried. But `lacks.includes(store)`, `each === store` and `new Set(lacks).has(store)` all compile, and two objects read apart are never equal. Design 7 needs just that comparison: what a row still lacked and this write lacks too. `stillMissing` in `recording/pending.ts` does it today by `into.includes(store)`, so carried over as it stands it finds nothing lacking, and lets go of a row that has reached one store of three. **One way:** the contract says two are the same by `shown`; Design 7 names one function in `store-interface` that gives what's in both lists, and `pending.ts` calls it. The Validation's "gone at the third" row would catch the fault, so nothing more to test.

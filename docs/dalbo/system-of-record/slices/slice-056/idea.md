@@ -31,6 +31,8 @@ Next above them: `ts-suppression` and `stray-re-export`, 11 each.
 
 ## For the design
 
+- **Designed by cl-vk7** (devalbo, 2026-12-29, about 16:30 UTC, mid-turn: "yes, hand over design work to vk7... you'll still need to review/approve, so that's OK"); reviewed by cl-albo1, who asks devalbo's approval.
+
 - It gives way to what slice-049 waits for.
-- slice-047d writes both lists in another form, and is handed off: this starts after it, so the lists don't clash.
+- slice-047d, which writes both lists in another form, is on `main` at `6aed73c1`: count again from there.
 - An edited file that's on the plain types' list comes down to none in the same change.

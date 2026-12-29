@@ -45,7 +45,9 @@ context, the set-up to paste, the command, and the outcome against the one expec
    the scenarios there now** (backlog item 216), steps say what, not how: a `Given` states the situation (`Given slice-001 has been added`),
    not the commands that make it (`Given I have run "pnpm dalbo slice add …"`); the step
    definition knows how. The one command a scenario is about is spelled out in its `When`, since
-   the command is what the contract promises.
+   the command is what the contract promises. **A guarantee's scenario is the one kind whose steps nobody can run by hand:** they ask a store
+   through its interface, and no command does just that. It has the store and its words as its title; its rows have their `id` column and
+   its scenarios their `@test-id:`, as any. _Built: slice-062d; in use when it lands._
 3. **No quotes inside quotes.** A step's quoted text holds no quotes of its own. When a command's
    argument has spaces, the command goes in a doc string under the step, or the step takes the
    value as its own parameter (`When I start slice-001 with the title "Validate"`).

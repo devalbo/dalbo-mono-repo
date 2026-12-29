@@ -2136,13 +2136,235 @@
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Answered:** devalbo, 2026-12-29T15:41:24.687Z: "ok for one change to allow real git". So (a): the one suite, and no other test.
 
-### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - open
+### cl-albo1 ask 267: may a refused SQLite store's error say which store it is, in slice-062's contract? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** cl-rp1, building slice-062d (948), found that when SQLite's file is no database, the error says "the store can't be read" and not which store. The guarantee you approved, `store/trouble-names-the-store`, says that it does. Four of the slice's scenarios fail by it. The error's shape is in a contract you approved with slice-062, so changing it is yours. (a) **Recommended:** the error gets one more field, `store`, and its message names the store; no line a person sees changes. The changed contract is `slices/slice-062d/storeList.contract.ts`. (b) The guarantee says less, and slice-062e adds the field later.
+- **Waits on it:** four rows of slice-062d's scenarios, STORE-21a, 38a, 38c and 38g; its other steps go on.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29, between 16:16 and 16:20 UTC, mid-turn, so its exact time isn't kept: "i am fine with adding store's name to contract, but we need to detect misuse in future logic like VCS interface". The first is in slice-062d; the second in slice-062e, its sixth draft.
+
+### cl-albo1 ask 268: do you approve slice-031i keeping a history of each scenario's times, and judging nothing? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-031i was to run the scenarios three times by itself, name the slower ones, and end with a list of what to make faster. By your words of 2026-12-29, 16:22 to 16:24 UTC, those are out. What's left: at each whole check and daily, where each scenario's time went is kept beside the counts, with how busy the computer was; and `pnpm scenarios:times --between` puts any two landings beside each other. It's what you asked for on 2026-12-28 ("aren't we keeping this type of info on a per landing basis"). It's built already but for taking those parts out. "Done when" goes from four to three: the list goes, and so does naming a slower scenario.
+  - (a) **Recommended: approve it, and it lands.**
+  - (b) Drop the slice, and keep no times.
+- **Waits on it:** slice-031i's hand-off, by cl-rv1. The plan is `slices/slice-031i/plan-draft.md`, its fifth version.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T16:25:46.913Z: "to me, the value of 31i is being able to record the info, get it merged so we start getting "real world" timings as we're doing other work" (to cl-ops1, its 1400). Never put to them: it was answered as it was written.
+
+### cl-albo1 ask 269: what done means for slice-050a, the questions page you can work from alone? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you want to work from the questions page while clankers wake each other. Today it missed two open questions of cl-ops1's, because a word in their text was taken for an answer. Done would mean: a question is closed only by its asker's mark, and shown where that can't be read; everything that waits for you is on it, with plans to approve and commands that need your go; what holds up work comes first, saying what waits for it. In full: `slices/slice-050a/idea.md`.
+  - (a) **Recommended: yes, as it's written.**
+  - (b) Say what to change.
+- **Waits on it:** slice-050a's design, which goes beside `dalbo monitor`, after slice-049.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T16:37:23.188Z: "yes".
+
+### cl-albo1 ask 270: slice-062e approved, so no ordinary command knows which store it has? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** today some commands ask whether they have SQLite, Evolu, the JSON store or all three, and act by it. After this none does but those that make, upgrade and copy stores, which are slice-062f's. A command asks the store what it can do, as whether it keeps pages, and a store that refused a write says what happened and what to do. A check fails on any code that asks for a store by name, and the compiler refuses to decide by one, as you asked on 2026-12-29. What people see stays the same. Signed off by cl-rp1; the one fault cl-vk7 found in an earlier version is put right, and it has not read this one. The plan is `slices/slice-062e/plan-draft.md` at `f30cf8c92162c26793976456e5decd6b7388d36f`, its contract `storeSays.contract.ts` at `9ba40c8cdf373b692806c1b663f54369bac9685c`.
+  - (a) **Recommended: approve it.**
+  - (b) Say what to change.
+- **Waits on it:** slice-062e's build, right after slice-062d; then slice-062f and slice-049's second step.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T16:48:35.088Z: "yes for 62e plan and contract".
+
+### cl-albo1 ask 271: slice-066 approved, version control behind an interface, with `quickpickle` 1.12.0 in its git package? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** dalbo and our checks start git in many places, each in its own way. After this one package has the questions they ask, in words that fit Fossil and Jujutsu too, and one package answers them with git. A check fails on anything else that starts git, or that decides by which system it is. 34 scenarios hold git's package to each promise, on real git in a throwaway folder. Nothing dalbo does changes. It adds one dependency for tests, `quickpickle` 1.12.0, which two of our packages have already; cl-rv1 approved that as a reviewer. Signed off by cl-rv1 and cl-rp1; cl-vk7's last two points are in. The plan is `slices/slice-066/plan-draft.md` at `7afa97c32a8cd0234b0ce367c6f816abf55d9522`, its contract at `057beebbb299c25b68c028a6e308f2da53d28bdb`.
+  - (a) **Recommended: approve it, with the dependency.**
+  - (b) Say what to change.
+- **Waits on it:** its build, whose first steps can go beside slice-062d; then slice-049's second step.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T16:52:37.603Z: "yes, and we're going to do scenario outlines for VCS features, right? this would be a good place to expect failures for jujutsu and fossil".
+
+### cl-albo1 ask 272: Jujutsu's and Fossil's rows in the version control scenarios: with slice-028's trial, or now? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** each of the 34 scenarios is an outline with a row for each system, and has git's alone. You said that this is a good place to expect failures for the other two. There's no code of ours that asks either anything, and neither is installed here, so today each of their 68 rows would fail for that one reason, and would say nothing of where they differ from git.
+  - (a) **Recommended: with slice-028, the trial of Jujutsu.** A small package is written that answers for it, its rows are added and run, and each that fails is marked as expected, with why. By cl-ops1's reading, that's at least: looking changes nothing (Jujutsu takes a snapshot as it looks), a stopped merge (it has no such state), and the branch a folder is on (nearly always none). Fossil the same way, if it's ever tried. It needs an exception to "no test is expected to fail", for a system we don't support, which I'd write into slice-028's plan.
+  - (b) Now: 68 rows, marked as not built, each failing since there's nothing to run.
+- **Waits on it:** nothing. slice-066 is built with git's rows in either case.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, (b), 2026-12-29T16:54:47.858Z: "we should add their rows now since we're establishing baseline expectations that will need to be met via implementation... we're also expecting failure because those implementations haven't been done yet"; then 2026-12-29T16:55:02.597Z: "this would be a good place for a failure expected type of tag".
+
+### cl-albo1 ask 273: slice-062f approved, the combined store a package of its own? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** the code that keeps SQLite, Evolu and the JSON store the same sits inside dalbo. It moves to a package of its own, beside the three stores' packages, and is given its stores. One thing changes for whoever uses it: SQLite with Evolu alone takes the store folder's lock too, so no set of stores writes past another (item 205). It has no contract. Signed off by cl-rp1. Two parts come after it, each asked by itself: a stopped write finished, and making, upgrading and copying stores. The plan is `slices/slice-062f/plan-draft.md` at `23f0893cbed694ba09cb4c5abf7cd16c6620a6a1`.
+  - (a) **Recommended: approve it.**
+  - (b) Say what to change.
+- **Waits on it:** its build, after slice-062e; then its two other parts, and slice-049's second step.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-ops1, 2026-12-29T17:02:51.249Z: "273 - yes".
+
+### cl-albo1 ask 274: slice-042a approved, `dalbo monitor`? In ask 98's place - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** a clanker runs `dalbo monitor --for 2h` and waits, and a message that asks it something wakes it: the messages are printed and marked seen, with what to do next. So you needn't poll it. It ends at its time, after the wakes it's allowed, or when anybody runs `dalbo monitor stop`. Your answer to an ask wakes whoever asked. This workspace would allow 20 wakes, where dalbo ships with 1. Agreed by cl-vk7, cl-rv1 and cl-ops1. Who is blocked is a slice right after it. The plan is `slices/slice-042a/plan-draft.md` at `a3714ce3c6b8db600c29b02df31681cb6556d63b`, its contract at `dbe986fc34cc7044cb795ebd8b08f6dc430209f9`, what a woken clanker is told, `monitor-wake.md`, at `94d871db092dbfb6d507bdf4cdb09ed3cdc87b57`.
+  - (a) **Recommended: approve it.**
+  - (b) Say what to change.
+- **Waits on it:** its build, right after slice-049, or beside what comes before that if a builder is free.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-ops1, 2026-12-29T17:04:34.942Z: "1 - as planned, with --for", the 1 being this ask; before it, 2026-12-29T17:02:51.249Z, "274 - also allow a duration option", which `--for` is.
+
+### cl-albo1 ask 275: slice-056 approved, the six rarest kinds of code smell brought to none? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** 26 places are put right, so each of six kinds is at none and the next one of it fails the check. No rule or limit changes, and nothing dalbo does. cl-vk7's design, agreed by cl-rv1 and cl-albo1. It has no contract. The plan is `slices/slice-056/plan-draft.md` at `bf8ca1e1486000b3cbd1d207a23ed1db3854e751`.
+  - (a) **Recommended: approve it.**
+  - (b) Say what to change.
+- **Waits on it:** its build, once slice-031i is on `main`. Nothing waits for it.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-ops1, 2026-12-29T17:02:51.249Z: "275 - yes".
+
+### cl-albo1 ask 276: slice-059a approved, a slice begins with today's `main`? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** `slice start` puts `main` in the slice's branch before it makes the folder, so nobody has to remember to merge it. Where the two conflict it's refused, naming the files, with nothing made. One thing to see: a start that stopped partway and is run again stays where it began, even if `main` has moved since, and ends by saying to merge. cl-vk7's design, tried on real git, agreed by cl-rv1 and cl-albo1. The plan is `slices/slice-059a/plan-draft.md` at `747e1205de33d75fd43b74a5b13bdd76aae65e0e`, its contract at `4fb5f2b63bd8acde2ece41170567c555979424ef`.
+  - (a) **Recommended: approve it.**
+  - (b) Say what to change.
+- **Waits on it:** its build, after slice-066. Nothing waits for it.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-ops1, 2026-12-29T17:05:11.302Z: "ok for 59a".
+
+### cl-albo1 ask 277: slice-041's first part approved, the `not-built:` tag? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** the tag you asked for on Jujutsu's and Fossil's rows (2026-12-29T16:55:02.597Z). A tagged row is run each time, and let by only while it fails because what the tag names has no code. Any other failure fails the check, and so does passing, which says to take the tag off. The run ends with how many wait, for each slice or backlog item. You approved slice-041 whole on 2026-12-28; this is the part slice-066 needs, with a contract of its own, and the rest comes later. cl-vk7 and cl-rv1 each tried it on the real test runner, and what they found is in. The plan is `slices/slice-041/plan-draft.md` at `279bcba7650613bef8a755c16e1c874114182dd4`, its contract `letBy.contract.ts` at `759edd25f46c605cddbdda4f306c7303cb22e92b`.
+  - (a) **Recommended: approve it.**
+  - (b) Say what to change.
+- **Waits on it:** its build; then slice-066's scenarios, and slice-049's second step after them.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T17:06:19.873Z: "yes".
+
+### cl-albo1 ask 278: slice-062f's second part approved, a write that was killed is finished by the next one? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** a write goes to each store in turn. Killed between two, every command after it is refused till somebody runs `facts copy`. After this the next write finishes it and says so. It never guesses: a store that's lost, or a row that two stores hold differently, is still refused for a person to look at. **One thing to say yes to by name:** where a killed `slice add` or `sliks tx` was finished, and its author asks for the same thing again, that's stopped once, so there aren't two slices or two messages: `WRITE_FINISHED: your slice add of 16:21 is in every store: sliceAdded slice-014`, then `nothing more was written: run it again if you want another`. All but Design 10 is agreed by cl-vk7, cl-rv1 and cl-rp1. The plan is `slices/slice-062f/second/plan-draft.md` at `cc810be0e8addb278da4cc69ae100c5d50d4a704`, its contracts `stoppedWrite.contract.ts` at `49810d9a8b389a0526353b3ea3dfddfb933fe87c` and `killed.contract.ts` at `5a9bfe2e78c767abd00ada03e662df641ab11fec`.
+  - (a) **Recommended: approve it, that stop with it.**
+  - (b) Say what to change, in the lines too.
+- **Waits on it:** its `slice add` and its build, after slice-062f's move; then slice-049's second step.
+- **Asked:** 2026-12-29
+- **Put by:** devalbo, 2026-12-29T17:09:48.164Z: "if we kill a slice add or sliks tx or anything like that, log it for later analysis". It's in the fifth draft, as Design 10; asked again once its readers have looked at that.
+- **Asked again:** 2026-12-29: cl-vk7 has agreed Design 10, with three things put in (913). What cl-rv1 (1049) and cl-rp1 (955) found in it is put in too, and they haven't signed off the draft that has it. **Two things to say yes to:** the same `slice add` or `sliks tx`, typed again after a kill, is stopped once and says what's there already; and a command killed while it had a lock is logged, once, for 14 days, in `dalbo usage --trouble`. A read has no lock mostly, so one that's killed mostly isn't logged. It wrote nothing.
+- **Answered:** devalbo, 2026-12-29T17:40:31.718Z: "i'm fine, as long as we can retroactively identify duplicate slice add and sliks tx". They can, by the rows alone, tried on this repo's: it's in the plan, with a test.
+
+### cl-albo1 ask 279: what done means for one way to end a process, logged (item 406)? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you said that killing a command sounds like something to route through a common interface (2026-12-29T17:10:12.644Z). Our own code ends or signals a process in five places, mostly test suites and checks, and none logs it. Done would be three things: everything of ours that ends a process asks one interface, and a check fails on any other way; each is logged before it's done, with what, who, why and when; and a clanker or you can end a dalbo command by one dalbo command, with a reason, but only one they started or one that has plainly stopped. `slices/slice-072/idea.md`.
+  - (a) **Recommended: yes to the three,** its `slice add` then shown, and its design after slice-049's step.
+  - (b) Say what to change.
+- **Waits on it:** its `slice add` and its design. Nothing else.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T17:12:23.158Z: "yes".
+
+### cl-albo1 ask 280: what done means for the spike on how another repo uses dalbo (item 408)? - open
+
+- **Kind:** decide
+- **Framing:** you wondered whether other repos would like dalbo by command, perhaps as MCP, or as a library (2026-12-29T17:20:49.203Z). The spike would list the real uses bfg, your site and our own scripts have; try each way once in a throwaway repo, one read and one write; and recommend which ways to offer, with the short list of what a library gives out. The hard part is the library: today the rules on who writes and what's recorded are partly in the commands, so a raw write would go round them. `slices/ideas/ways-to-use-dalbo.idea.md`.
+  - (a) **Recommended: yes,** its `slice add` then shown, and the spike run once slice-049 has made messages a library.
+  - (b) Say what to change.
+- **Waits on it:** its `slice add`. Nothing else.
+- **Asked:** 2026-12-29
+
+### cl-albo1 ask 281: what done means for the tokens as text, to check the monitor by (item 409)? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you'd like the raw tokens shown as text while the monitor is built, to see whether it does what it should (2026-12-29T17:21:46.293Z). A token here is a request sitting with a clanker till it's answered. Done would be: one command that prints every token now, by clanker, and whether it should wake them; the same for a time gone by; it's held against the monitor both ways, a wake with no token and a token with no wake; and it changes nothing and needs no new row. It's worked out apart from the monitor, by another builder, or the two would share a fault and agree. `slices/slice-042d/idea.md`.
+  - (a) **Recommended: yes,** its `slice add` then shown, and it's built beside slice-042a.
+  - (b) Say what to change.
+- **Waits on it:** its `slice add` and its design. slice-042a isn't held up by it.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T17:27:44.939Z: "yes".
+
+### cl-albo1 ask 282: slice-062g and slice-062f's third part, built after slice-049's second step and the monitor? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** devalbo, 2026-12-29T17:44:56.262Z, of slice-062g: "do we need it built soon?". Not by what's recorded: two commands were refused for stores that differed, both on 2026-12-22, and `facts copy` has been run once, on 2026-12-15, beside 3,725 polls, 2,949 sends and 219 slices added. What's refused isn't always recorded, so it may be a few more. When it does happen, `facts copy` puts it right. Nothing in slice-049, the monitor or the questions page is built on it; only slice-062f's third part is. devalbo had said that slices 062e and 062f are both to be done before slice-049 (2026-12-29), and these two were parts of slice-062f then, so it's theirs to change.
+  - (a) **Recommended: after slice-049's second step and the monitor.** slices 062e and 062f itself, the move, stay before slice-049. That's two builds fewer in front of it. Cost: a killed write goes on needing `facts copy` till then, and killed commands aren't logged.
+  - (b) Before slice-049, as now.
+- **Waits on it:** their place in cl-ops1's queue, and how soon slice-049's second step starts.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T17:46:37.432Z: "just figure out things that would depend on it and note it with them". So slice-062g has no place of its own, and is built before the first that needs it: slice-062f's third part, slice-072, and slice-042b before clankers are left to a monitor alone. It's noted with each.
+
+### cl-albo1 ask 284: what done means for the document and diagram checker's spike (item 411)? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** devalbo asked for the spike, 2026-12-29T17:52:36.769Z. Four points: the faults we've really had, each marked as a program's to find or a reader's; what's there already looked at and tried first; a throwaway checker run over our documents and bfg's, with how many of our 103 diagrams don't draw; and a recommendation. Nothing goes into `main`. `slices/slice-074/idea.md`.
+  - (a) **Recommended: yes, and it's added as a slice,** to run when somebody is free. It waits for nothing, but goes behind what slice-049 needs.
+  - (b) Say what to change.
+- **Waits on it:** its `slice add`.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T18:23:17.026Z: "yes". Added as slice-074.
+
+### cl-albo1 ask 283: is slice-042d's command `view requests` or `view tokens`? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** it shows each request that's with a clanker, to check the monitor by. "Token" is the petri net's word, and in the guide it's already what a model reads and is paid for, so `view tokens` in `help` reads as what a session cost (cl-rp1/961).
+  - (a) **Recommended: `view requests`.** "Token" stays the net's word, in the guide.
+  - (b) `view tokens`, its line in `help` saying what it is.
+- **Waits on it:** nothing yet: it's asked for good with slice-042d's plan. The draft has (a).
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-albo1, 2026-12-29T18:35:34.325Z: "yes". `view requests`, with ask 286.
+
+### cl-albo1 ask 285: is the name each build has already its identifier, said first by `--version` (item 412)? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** 18:26:56.948Z: "ideally, a version number". Today a build is told by its time and its commit's 40 letters. It needs a number that a person can say, that goes up, and that nobody has to choose.
+  - (a) **Recommended, by devalbo, 2026-12-29T18:27:32.278Z: "or some type of build identifier": the name each build has already,** `6aed73c1394a-20261229T160934660Z`: the first 12 letters of its commit, and when it was built. No two are the same, and nobody chooses it. `pnpm dalbo:use` and the build's folder say it, and `pnpm dalbo --version` doesn't: it gives the two parts in a longer line. The work is one line, so that `--version` says the name first.
+  - (b) **A number as well: the day, and which landing of that day: `2026.12.29-5`.** It's what the candidate is called already, so nobody thinks it up, and it says how old a build is. It goes up by itself, and `package.json` takes it as a version. It says nothing of whether something breaks for whoever uses it.
+  - (c) `0.1.0`, `0.2.0` and so on: what other tools do, and it can say that something breaks. Somebody has to judge that at each landing, and no other repo uses dalbo from here yet.
+- **Waits on it:** a small slice, beside slice-045e. The next landing doesn't: everyone reads the commit.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T18:33:11.124Z: "for now, at least". (a): the build's name is its identifier, said first by `--version`, in slice-045e. A number stays possible, in item 412.
+
+### cl-albo1 ask 287: slice-062f's third part approved, `facts migrate` in one run? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** after a landing that changes how the stores keep things, `facts migrate` is run once for each store today. This makes it one run, that can be stopped anywhere and run again, and that leaves no store lacking a row another has. Agreed by cl-vk7 (916, 919), cl-rv1 (1056) and cl-rp1 (961). **Asked apart:** its Design 7, the way up from a store of before 2026-12-13 taken out, six files and some 800 lines; nothing on this computer needs it, and the refusal says how, step by step. The plan is `slices/slice-062f/third/plan-draft.md` at `8d29857d88dbd4a7fd8f0e0706140c0ccb482c5a`, its contracts `wholeStore.contract.ts` at `ab2cc924e0e2808447f481421c2fd1006d94ba3b` and `migrateKept.contract.ts` at `2e675dffd2efb7e45d42c248f0dbf4ae96871411`. It's built after slice-062g, with no hurry (ask 282).
+  - (a) **Recommended: approve it, and the old way up out.**
+  - (b) Approve it, and keep the old way up.
+- **Waits on it:** its `slice add`. Nothing now being built.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-albo1, 2026-12-29T18:38:55.032Z: "yes". (a): approved, and the old way up out.
+
+### cl-albo1 ask 286: slice-042d approved, `dalbo view requests`, to check the monitor by? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** it shows each request that a clanker hasn't seen, now, at a past time, or step by step from a time, and lists where a monitor did otherwise: a wake with no request, a request left out of a wake or waited past, a wake that reached nobody, and one that woke twice. It changes nothing. Signed off by cl-vk7 (919), cl-rv1 (1057) and cl-rp1 (963). **Two things in the yes:** the name, `view requests` and not `view tokens` (ask 283); and one line more in slice-042a's contract, approved already: a wake that's tried again keeps its first time. The plan is `slices/slice-042d/plan-draft.md` at `7da5e7e9a4a6305264dacf9c3c4b89c9c2a6ba38`, its contract `requests.contract.ts` at `514b101dc90cc8763ecb9ba726abc612a5b002c2`.
+  - (a) **Recommended: approve it, with both.**
+  - (b) Say what to change, in what it prints too.
+- **Waits on it:** its place in cl-ops1's queue, beside slice-042a.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, to cl-albo1, 2026-12-29T18:35:34.325Z: "yes". (a), with the name and slice-042a's line.
+
+### cl-albo1 ask 288: is `poll` what reminds a clanker to write its retro notes (item 413)? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** devalbo, 2026-12-29T18:41:43.556Z: "and maybe a clanker or timer tells clankers every so often to jot down notes as they've been having them". Since today they're begun as a slice's part starts (`building.md` 1). What reminds them after that?
+  - (a) **Recommended: `poll`,** in a line at its end, and only to a clanker with a slice under way and no new note for a set time, 2 hours to begin with. It costs a line, and comes when they've stopped anyway. Until it's built: a look back before each hand-off and each review sent, by hand.
+  - (b) A timer in each session. It comes in a long build too, and wakes one with nothing to do.
+  - (c) cl-ops1 asks, in its messages. Nothing to build, and one more thing for cl-ops1 to remember.
+- **Waits on it:** a small slice of its own. Nothing now being built.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T18:42:53.823Z: "don't design it in now; it's still an idea". It stays an idea, item 413; nothing is designed, and no rule is added.
+
+### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - done 2026-12-29
 
 - **Kind:** decide.
 - **Framing:** a clanker runs `dalbo monitor --for 2h` and is woken when it's its turn, so devalbo needn't poll it; once by default, and stopped at any time by `dalbo monitor stop`. `slices/slice-042/plan-draft.md`, plan at blob `e74d1373`, contract at `b5ee9a29`; agreed by all four at `8dffc0c0` and `83e89b77`, since when only where the code goes, the subslices' table and the trial's result have changed. An idle session was seen woken by a wait that ended, 2026-12-24. (a) Approve the design and contract of slice-042a (recommended); (b) say what to change.
 - **Blocks:** its start, after slices 043 and 035.
 - **Asked:** 2026-12-24 (UTC).
 - **Held, 2026-12-24 (UTC):** devalbo: "should i approve if 35's design isn't settled yet?" No: what wakes a clanker is slice-035's `turns.contract.ts`, still being read. Asked again once slice-035 is approved, read against it as it is then.
+- **Replaced by ask 274, 2026-12-29:** it no longer waits for slice-035 (devalbo, 2026-12-29T16:31:36.218Z). The third version, `slices/slice-042a/plan-draft.md`, is with its readers; asked again once they've said yes.
 
 ### cl-albo1 ask 99: turning slice-035 on, a subslice of its own? - answered 2026-12-24
 

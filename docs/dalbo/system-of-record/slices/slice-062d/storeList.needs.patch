@@ -1,0 +1,71 @@
+diff -ru a/packages/store-interface/src/listHeldTo.ts b/packages/store-interface/src/listHeldTo.ts
+--- a/packages/store-interface/src/listHeldTo.ts	2026-12-29 11:14:51
++++ b/packages/store-interface/src/listHeldTo.ts	2026-12-29 11:14:51
+@@ -1,3 +1,4 @@
++import type { HeldStore } from "dalbo-facts";
+ import type { Migration } from "./storeKeeping.contract.ts";
+ import type { ListDiffers, ListHeldTo, StoreListDiffers } from "./storeList.contract.ts";
+ 
+@@ -20,14 +21,16 @@
+ /** The store isn't this dalbo's to use: no row was read, and none was written. */
+ export class StoreListDiffersError extends Error implements StoreListDiffers {
+   override readonly name = "StoreListDiffersError";
++  readonly store: HeldStore;
+   readonly differs: ListDiffers;
+ 
+-  constructor(differs: ListDiffers) {
++  constructor(store: HeldStore, differs: ListDiffers) {
+     super(
+       differs.is === "unreadable"
+-        ? `the store can't be read: ${differs.why}`
+-        : `the store's list of migrations isn't this dalbo's: ${differs.is}`,
++        ? `${store} can't be read: ${differs.why}`
++        : `${store}'s list of migrations isn't this dalbo's: ${differs.is}`,
+     );
++    this.store = store;
+     this.differs = differs;
+   }
+ }
+diff -ru a/packages/store-interface/tests/unit/listHeldTo.test.ts b/packages/store-interface/tests/unit/listHeldTo.test.ts
+--- a/packages/store-interface/tests/unit/listHeldTo.test.ts	2026-12-29 11:15:03
++++ b/packages/store-interface/tests/unit/listHeldTo.test.ts	2026-12-29 11:15:03
+@@ -81,12 +81,12 @@
+   it.each([
+     {
+       differs: missing("none"),
+-      says: "the store's list of migrations isn't this dalbo's: missing",
++      says: "sqlite's list of migrations isn't this dalbo's: missing",
+     },
+-    { differs: UNREADABLE, says: "the store can't be read: malformed" },
++    { differs: UNREADABLE, says: "sqlite can't be read: malformed" },
+   ])("is thrown with why, and says $says", ({ differs, says }) => {
+     // Act
+-    const thrown = new StoreListDiffersError(listDiffersSchema.parse(differs));
++    const thrown = new StoreListDiffersError("sqlite", listDiffersSchema.parse(differs));
+ 
+     // Assert
+     expect(thrown).toMatchObject({ name: "StoreListDiffersError", message: says, differs });
+diff -ru a/packages/store-interface/tests/unit/unwritable.test.ts b/packages/store-interface/tests/unit/unwritable.test.ts
+--- a/packages/store-interface/tests/unit/unwritable.test.ts	2026-12-29 11:15:03
++++ b/packages/store-interface/tests/unit/unwritable.test.ts	2026-12-29 11:15:03
+@@ -18,7 +18,7 @@
+     expect(
+       isForEveryCommand(new StoreUnwritableError(unwritablePathSchema.parse("/a"), "EACCES")),
+     ).toBe(true);
+-    expect(isForEveryCommand(new StoreListDiffersError({ is: "missing", found: "none" }))).toBe(
++    expect(isForEveryCommand(new StoreListDiffersError("sqlite", { is: "missing", found: "none" }))).toBe(
+       true,
+     );
+     expect(isForEveryCommand(new Error("anything else"))).toBe(false);
+diff -ru a/packages/store-sqlite/src/keeping/held.ts b/packages/store-sqlite/src/keeping/held.ts
+--- a/packages/store-sqlite/src/keeping/held.ts	2026-12-29 11:14:51
++++ b/packages/store-sqlite/src/keeping/held.ts	2026-12-29 11:14:51
+@@ -22,7 +22,7 @@
+ 
+ const refused = (differs: ListDiffers): never => {
+   // fails loudly: the store isn't this dalbo's to use, and the command is refused with why
+-  throw new StoreListDiffersError(differs);
++  throw new StoreListDiffersError("sqlite", differs);
+ };
+ 
+ export const holdingTo =

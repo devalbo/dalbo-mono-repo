@@ -162,7 +162,7 @@ StrykerJS 10.2.0. **All of it is read and none of it tried,** which is what the 
 
 ## Timings
 
-The trial says what a file costs. For a slice's change, over 10 minutes is too slow, and is brought back before it's landed.
+The trial says what a file costs. **It had a limit, taken out** (devalbo, 2026-12-29T17:42:15.252Z: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work").
 
 ## Verification record
 

@@ -31,3 +31,4 @@ In the order cl-albo1 would bring them, the checks first. **Those with an id wer
 | an owner for each stage of a slice, and an idea stage                             | backlog item 303 | said                                                       |
 | a person's own settings over the repo's                                           | backlog item 313 | said                                                       |
 | model engines shared on this computer as workers are                              | slice-031h3      | said                                                       |
+| a clanker reminded, every so often, to write down its retro notes                 | backlog item 413 | said                                                       |

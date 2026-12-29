@@ -644,6 +644,14 @@ devalbo says it is. "i believe doing things clean and well compounds, so any slo
 each step of the process earns its place. So a piece of work is cut where its subject changes, not where it would land
 soonest, and a recommendation gives those as its reasons.
 
+**Times are kept and shown, and they aren't gates** (devalbo, 2026-12-29T16:23:16.286Z: "stop being so interested in timings as gates"). They come
+from the runs we make anyway, rough as those are, with how busy the computer was beside them; no run is made for its times alone. Nothing waits
+for one, and nothing fails by one. A suite that has stopped is still ended: that's a hang, and not a time.
+
+**Nobody goes looking for slow ones.** An improvement is proposed when the history shows something worth changing, with its reason in that place:
+"we should be able to find scenario improvements based on historical behavior, not specifically go "looking for slow ones"... this is a bad approach
+for general coding where the value of "optimum" in all situations is not clear" (16:24:32.353Z).
+
 ## A rendering isn't kept beside its source
 
 devalbo, 2026-12-14, of the guide's commands page once it's made from the command catalog: "the page is a rendering of the

@@ -1057,13 +1057,19 @@ the answers quoted.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-29 (UTC), here; and in my session.
 
-### cl-rp1 ask 60: may one more call at the top of a test file be let by, the one that sets up a feature's scenarios? - open
+### cl-rp1 ask 60: may one more call at the top of a test file be let by, the one that sets up a feature's scenarios? - answered 2026-12-29
 
-- **Turn:** devalbo
+- **Answer:** devalbo, 2026-12-29T16:57:58.036Z: "yes", after asking how bfg-mono-repo does it: by name too, 18 of them in `packages/config/oxlint-config/src/base.ts`.
+- **Read as:** a. `setWorldConstructor` is let by for `vitest/require-hook` alone, and the rows of `dalbo` and `lint` come down, in slice-062d.
 - **Kind:** decide.
 - **Framing:** slice-062d writes what every store owes as scenarios, in `packages/store-tests`. The code behind a feature's steps has to begin with one line, `setWorldConstructor(…)`, which tells the test library what each scenario carries from step to step. It only works at the top of the file: I tried it inside a hook, and all 80 scenarios failed. A lint rule, `vitest/require-hook`, counts each call at the top of a test file, and that package is at its limit of 8, so this makes 9 and the check fails. On 2026-12-27 you let five such calls by for scenarios, `Given`, `When`, `Then`, `Before` and `After`; this one wasn't among them. The slice takes no test out, so nothing else makes up for it.
   - a, let `setWorldConstructor` by, beside those five: one word in `lint-counts.approved.json`. It's counted for later as they are. The next package with scenarios won't have to ask. `dalbo` and `lint` each have the call too, and their limits come down with it.
   - b, raise that package's limit from 8 to 9, once. The next package with scenarios asks again.
+- **Other setups, tried 2026-12-29,** after devalbo asked whether I'd looked, and said that one fix has to work for all four suites with scenarios, and that making smells worse isn't an option. So b is out.
+  - **What all four do today:** a class that extends quickpickle's own, given by this line, the way its README has it. Two in `dalbo`, one in `lint`, one here.
+  - **No setting of the library's does it,** and a hook is too late: a feature file picks its class as it's loaded.
+  - **A `Before` hook that puts our scene on the library's own world** takes this fault away, but adds two smells, since it changes the world after it's made. `dalbo`'s two suites have about 400 steps that take their class by name, so all of those would change as well.
+  - **a, measured on all four:** `dalbo` 28 to 26, `lint` 1 to 0, `store-tests` 9 to 8. Nothing goes up.
 - **Mine:** a.
 - **Done when:** your answer, quoted here, and the list changed in slice-062d.
 - **Blocks:** slice-062d's hand-off, not its building.

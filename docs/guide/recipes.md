@@ -30,21 +30,63 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 ## dalbo itself
 
-| You want to know                                    | Run                                                |
-| --------------------------------------------------- | -------------------------------------------------- |
-| which commands have been run, how often, how long   | `pnpm dalbo usage`; `--agent cl-vk7` for one's own |
-| what waits for a lock, and how long each is held    | `pnpm dalbo usage --locks --since 2026-12-28`      |
-| what went wrong or was slow, and the report to read | `pnpm dalbo usage --trouble`                       |
-| which build of dalbo is in use, and for whom        | `pnpm dalbo:use`                                   |
+| You want to know                                    | Run                                                            |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| which commands have been run, how often, how long   | `pnpm dalbo usage`; `--agent cl-vk7` for one's own             |
+| what waits for a lock, and how long each is held    | `pnpm dalbo usage --locks --since 2026-12-28`                  |
+| what went wrong or was slow, and the report to read | `pnpm dalbo usage --trouble`                                   |
+| which build of dalbo is in use, and for whom        | `pnpm dalbo:use`                                               |
+| which dalbo I'm running, in this folder             | `pnpm dalbo --version`; [what to expect](#is-it-the-new-build) |
+
+### Is it the new build?
+
+**Each clanker reads its own version before a new build is switched to, and again after, and looks for itself that it changed to what was said** (devalbo, 2026-12-29T18:26:38.386Z: "everyone should also have an expectation for how to identify the new build and confirm that themselves"; and then: "they should read version before and after the cutover"). In each folder it works in, since a folder answers for itself:
+
+```sh
+pnpm dalbo --version
+```
+
+| It says                                                      | It means                                                                                                                                                                                   |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dalbo, built <when> from <commit>, which landed on main; …` | the build. **It's the new one where `<commit>` is the one cl-ops1 named,** and that's `git rev-parse main` in the main checkout too                                                        |
+| the same, with another commit                                | an older build: tell cl-ops1                                                                                                                                                               |
+| `dalbo, run from its source, at <commit>: not a build`       | this folder's own source. Once the build is on for everyone, it's a folder whose branch is from before slice-045d: merge `main` into it, and read it again. If it isn't that, tell cl-ops1 |
+
+`pnpm dalbo:use` says which build is in use and who it's on for, and not which one a folder runs. Say both readings in the next message you send anyway. **A build's identifier is its name there,** `6aed73c1394a-20261229T160934660Z`: the first 12 letters of its commit, and when it was built. `--version` gives those two in its line, and not yet the name itself (backlog item 412).
+
+**It's done after every landing,** and not at the first alone (devalbo, 2026-12-29T18:28:07.173Z: "they should also know how to switch between versions in case something goes wrong... it should also become standing practice to update their dalbo every time a new candidate is landed"). There's one build for this computer, in the main checkout, and cl-ops1's landing puts the new one in use for all, so there's nothing to install. What's each clanker's: read the version before and after, and merge `main` into the branch it's working on, at its next step between commits.
+
+### Something's wrong with the new build
+
+**First, is it the build?** Run the same line by the build before, and by `main`'s source, in the main checkout. Neither changes anything for anybody else. The builds kept are the folders of `packages/dalbo/dist/`; put in the name of the one before, which cl-ops1's message has:
+
+```sh
+cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+node packages/dalbo/dist/<the build before>/app/bin/dalbo.mjs <the command>
+node packages/dalbo/bin/dalbo.ts <the command>
+```
+
+Then tell cl-ops1 what each of the three said. **You can go on working by one of those two lines meanwhile.**
+
+| To switch                                  | Run, in the main checkout | Who                        |
+| ------------------------------------------ | ------------------------- | -------------------------- |
+| yourself, a command at a time              | either line above         | anybody, for itself        |
+| everyone, to the build before              | `pnpm dalbo:build --back` | cl-ops1, on devalbo's word |
+| everyone, to each folder's own source      | `pnpm dalbo:use source`   | cl-ops1, on devalbo's word |
+| everyone, to a build made anew from `main` | `pnpm dalbo:build`        | cl-ops1, on devalbo's word |
+
+- **One clanker can't be switched off by itself** once it's on for everyone: `pnpm dalbo:use source --for <agent>` is refused then.
+- **After a landing with a migration, no older build opens the store,** so `--back` isn't the way: the refusal says so, and it's mended by a new build.
 
 ## What dalbo can't answer yet
 
-| You want to know                                            | Till then                                                                                                      | What brings it                 |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| which checks were run of a commit, and which failed         | the hand-off's message, and its plan's verification record                                                     | `dalbo runs`, slice-003a4      |
-| how long checks have waited, and how often each kind is run | the same record, by SQL; cl-ops1 reads it at each landing                                                      | backlog item 377               |
-| whether an idea is on the backlog already                   | `pnpm dalbo slices`, and the items' titles, by the [three short steps](#is-it-there-already-three-short-steps) | items 63 and 402               |
-| what waits for review, for a candidate or for a landing     | ask cl-ops1                                                                                                    | `dalbo view queue`, slice-046i |
+| You want to know                                            | Till then                                                                                                                                                                                             | What brings it                 |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| which checks were run of a commit, and which failed         | the hand-off's message, and its plan's verification record                                                                                                                                            | `dalbo runs`, slice-003a4      |
+| how long checks have waited, and how often each kind is run | the same record, by SQL; cl-ops1 reads it at each landing                                                                                                                                             | backlog item 377               |
+| whether an idea is on the backlog already                   | `pnpm dalbo slices`, and the items' titles, by the [three short steps](#is-it-there-already-three-short-steps)                                                                                        | items 63 and 402               |
+| what waits for review, for a candidate or for a landing     | ask cl-ops1                                                                                                                                                                                           | `dalbo view queue`, slice-046i |
+| was a slice added twice, or a message sent twice            | `python3 -I ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062f/second/trial/duplicates.py ../dalbo-mono-repo-records/docs/dalbo/system-of-record/store`, from the main checkout | backlog item 410               |
 
 ## Is it there already: three short steps
 
