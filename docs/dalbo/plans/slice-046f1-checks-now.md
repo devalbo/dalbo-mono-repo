@@ -21,12 +21,12 @@ Before a long run, whoever starts it knows in one command who has the workers, a
 
 ## Done when
 
-- [ ] **One command says who has the workers now and who's waiting,** a line a check: whose, which slice, what for, how many.
-- [ ] **A script can tell by it whether a slice's check is still there,** by its exit code.
-- [ ] **It never says that a check is running whose process has gone.**
-- [ ] **It changes nothing of the record, and no check waits for it.**
-- [ ] **What it can't see it says, by exit 2,** and never as "nothing is running".
-- [ ] **`packages/shared-dalbo-folder/README.md` names it,** in place of its SQL.
+- [x] **One command says who has the workers now and who's waiting,** a line a check: whose, which slice, what for, how many. CHECKS-NOW-01, 02, 03, 07.
+- [x] **A script can tell by it whether a slice's check is still there,** by its exit code. CHECKS-NOW-05, 08, 11.
+- [x] **It never says that a check is running whose process has gone.** CHECKS-NOW-04; `checksNow.test.ts`; `lookAtOnce.test.ts`, whose process is killed.
+- [x] **It changes nothing of the record, and no check waits for it.** CHECKS-NOW-06; `changesNothing.test.ts`; `lookAtOnce.test.ts`, where suites start as looks are made without a pause.
+- [x] **What it can't see it says, by exit 2,** and never as "nothing is running". CHECKS-NOW-09, 10; `notSeen.test.ts`.
+- [x] **`packages/shared-dalbo-folder/README.md` names it,** in place of its SQL.
 
 ## Design and contracts
 
@@ -92,11 +92,13 @@ Measured on 2026-12-29 (UTC), on a busy computer (load 34 of 14 cores), 50 looks
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                     | Verified by                                                                                                                                                      | Came back |
+| ---- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1, 2 | `db604721f4d5750b58facd7499fb8b518d213ca7` | the builder: its 14 scenarios pass; in two copies made from it, 18 faults planted one at a time, 8 in the look and 10 in the command, each caught by a unit test |           |
 
 ## What went differently from the plan, and why
 
+- **`packages/shared-dalbo-folder` is one of dalbo's own folders now** (`OWN_FOLDERS`), as each package it depends on is: a change there that isn't committed makes a dalbo one that isn't released. The plan hadn't said so.
 - **A folder typed finds its checks though the SLICE column has their slice** (Design 4 has only what the column shows). Tried on this computer: `dalbo-mono-repo-049a --exit-code` gave 0 while that folder's check was running, listed as `slice-049a`. The name wasn't refused, since a suite started there by itself says no branch, so a script would have gone ahead. CHECKS-NOW-11.
 - **The workers in use are the computer's, whatever is typed:** "0 of 13 workers in use" under one check, with all 13 taken by others, reads as if they were free.
 - **A suite started by itself whose own process is there isn't in `gone` for its run's lock:** it has one lock for both, the suite's (Design 2), so a run is there while its command or any of its suites is.
@@ -117,4 +119,5 @@ Measured on 2026-12-29 (UTC), on a busy computer (load 34 of 14 cores), 50 looks
 - **2026-12-28, the second draft:** cl-rp1/892's seven and two questions. The first is in `reviews/design/`.
 - **2026-12-28:** signed off by its builder, the contract and the scenarios with it (cl-rp1/895).
 - **2026-12-28:** approved by devalbo, and handed to cl-ops1's build queue. Its dependency is approved by its reviewer.
-- **Next:** its build, when nothing slice-049 waits for needs its builder.
+- **2026-12-29:** built, its first use the same evening: who has the workers, asked by its builder with no SQL.
+- **Next:** its review, by cl-albo1.
