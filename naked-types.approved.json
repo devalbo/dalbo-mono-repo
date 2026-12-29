@@ -98,10 +98,6 @@
       "most": 16
     },
     {
-      "file": "packages/dalbo/src/facts/parity/bodyError.ts",
-      "most": 1
-    },
-    {
       "file": "packages/dalbo/src/poll/hook.ts",
       "most": 11
     },

@@ -26,15 +26,19 @@ import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandS
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
-import { LineUnreadableError, type SaysOfItself, type WritesTo } from "dalbo-store-interface";
-import { writesToOf } from "#src/facts/parity/says.ts";
+import {
+  LineUnreadableError,
+  type SaysOfItself,
+  type WritesTo,
+  writesToOf,
+  thrownApart,
+} from "dalbo-store-interface";
 import {
   closedAfter,
   refusedBy,
   slowOrConfig,
   logUnreadable,
 } from "#src/commands/store/refusals.ts";
-import { closesSaid } from "#src/facts/parity/bodyError.ts";
 import {
   type JudgedWhere,
   judgedFor,
@@ -227,7 +231,7 @@ const ranOn = async <S extends Opens, T>(
     return done;
   } catch (thrown) {
     // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
-    if (done?.success === false) return closedAfter(done, closesSaid(thrown));
+    if (done?.success === false) return closedAfter(done, thrownApart(thrown).every);
     return refusedBy(thrown, (error) => {
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError)

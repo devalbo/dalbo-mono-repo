@@ -5,12 +5,10 @@ import {
   noneHasIt,
   type OwnWrites,
   type SaysOfItself,
-  storeNamed,
   StoreUndoFailedError,
   type WriteFailed,
-  type WritesTo,
+  storesSaid,
 } from "dalbo-store-interface";
-import { storesSaid } from "#src/facts/storesSaid.ts";
 
 /** What the stores together say of themselves (slice-062e): each is asked of its own, and what the others have is added here. */
 
@@ -65,15 +63,3 @@ export const saysTogether = (each: readonly SaysOfItself[]): SaysOfItself => {
     },
   };
 };
-
-/** How far a write of an opened store goes, of all that the workspace's config holds: what it says itself, and the stores it doesn't reach. */
-export const writesToOf = (
-  { stores, pages }: OwnWrites,
-  holds: readonly HeldStore[],
-): WritesTo => ({
-  stores,
-  pages,
-  lacks: holds
-    .filter((held) => !stores.some(({ shown }) => shown === held))
-    .map((held) => storeNamed(held)),
-});

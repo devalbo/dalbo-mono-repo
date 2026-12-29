@@ -35,6 +35,7 @@ export { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "./sto
 export { nameOfError, problemIn, sqliteNumberIn } from "./problemIn.ts";
 export { listHeldTo, StoreListDiffersError } from "./listHeldTo.ts";
 export { type ListDiffers, listDiffersSchema, type ListHeldStore } from "./storeList.contract.ts";
+export { thrownApart } from "#src/errors/thrownApart.ts";
 export { LineUnreadableError } from "#src/errors/lineUnreadable.ts";
 export { StoreUndoFailedError } from "#src/errors/storeUndoFailed.ts";
 export {
@@ -89,3 +90,5 @@ export {
   writesToSchema,
 } from "./storeSays.contract.ts";
 export { problemSaid } from "#src/saying/problemSaid.ts";
+export { storesSaid } from "#src/saying/storesSaid.ts";
+export { writesToOf } from "#src/saying/writesTo.ts";

@@ -11,7 +11,6 @@ import { LineUnreadableError, type WriteFailed, writeFailedSchema } from "dalbo-
 import { JSON_ROOT, undoFailed } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
 import { saidTogether } from "#shared-test/saidAs.ts";
-import { writesToOf } from "#src/facts/parity/says.ts";
 
 /** What the stores together say of themselves (slice-062e, Designs 1 and 2). */
 
@@ -113,21 +112,16 @@ describe("a write through the stores together that failed", () => {
   });
 });
 
-describe("how far a write goes", () => {
-  it("is each store, pages kept where one of them keeps any, and what it lacks of the workspace's", () => {
-    // Arrange
-    const [alone, pair] = [saidTogether(["sqlite"]).writesTo, saidTogether(["evolu", JSONL_FS])];
-
+describe("how far a write through them goes", () => {
+  it("is each store, pages kept where one of them keeps any", () => {
     // Act, Assert
-    expect(writesToOf(alone, TRIO)).toStrictEqual({
-      stores: [{ shown: "sqlite" }],
+    expect(saidTogether(["sqlite", "evolu"]).writesTo).toStrictEqual({
+      stores: [{ shown: "sqlite" }, { shown: "evolu" }],
       pages: false,
-      lacks: [{ shown: "evolu" }, { shown: JSONL_FS }],
     });
-    expect(writesToOf(pair.writesTo, ["evolu", JSONL_FS])).toStrictEqual({
+    expect(saidTogether(["evolu", JSONL_FS]).writesTo).toStrictEqual({
       stores: [{ shown: "evolu" }, { shown: JSONL_FS }],
       pages: true,
-      lacks: [],
     });
   });
 });

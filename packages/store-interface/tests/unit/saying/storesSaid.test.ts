@@ -1,7 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { JSONL_FS } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { storesSaid } from "#src/facts/storesSaid.ts";
+import { storesSaid } from "dalbo-store-interface";
 
 describe("stores as a sentence names them", () => {
   it.each<readonly [Parameters<typeof storesSaid>[0], ShownWords]>([

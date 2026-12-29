@@ -42,9 +42,6 @@ export interface FactsGiven {
   readonly syncWaitMs: DurationMs | null;
 }
 
-/** `bodyError`: the body's error from a `SuppressedError`, any other as it is; used wherever a refusal is told by class. */
-export type BodyError = (thrown: unknown) => unknown;
-
 /**
  * The messages with a file in a box, by agent in byte order, then number; none with no JSON store or no boxes (C20).
  * Listed before the rows: a file is written after its row, so one listed first has its row by the time they're read.

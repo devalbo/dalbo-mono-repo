@@ -778,7 +778,7 @@
       "rule": "comments/nullable-said-in-docblock",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 33
+      "most": 32
     },
     {
       "rule": "comments/nullable-said-in-docblock",
@@ -1084,7 +1084,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1420
+      "most": 1418
     },
     {
       "rule": "flow/await-stands-alone",
@@ -2068,7 +2068,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1408
+      "most": 1407
     },
     {
       "rule": "vitest/prefer-strict-equal",

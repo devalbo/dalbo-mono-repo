@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyError, closeErrorOf, closesSaid } from "#src/facts/parity/bodyError.ts";
+import { thrownApart } from "dalbo-store-interface";
 
 /** A body's error told from its closes' (slice-033, Design 6; case 11). */
 
@@ -24,22 +24,33 @@ describe("a body's error, its stores closed after it", () => {
     const thrown = await thrownBy(failing);
 
     // Act, Assert
-    expect([bodyError(thrown), closeErrorOf(thrown)]).toEqual([BODY, null]);
-    expect(bodyError("no error")).toBe("no error");
+    expect(thrownApart(thrown)).toStrictEqual({
+      body: BODY,
+      closes: null,
+      every: "Error: the body's",
+    });
+    expect(thrownApart("no error").body).toBe("no error");
   });
 
   it("is the body's, under every close's, those said in the order they closed", async () => {
     // Arrange
     const thrown = await thrownBy(failing, "opened first", "opened last");
 
-    // Act, Assert
-    expect(bodyError(thrown)).toBe(BODY);
-    expect(closeErrorOf(thrown)).toBe("Error: opened last\nError: opened first");
+    // Act
+    const { body, closes } = thrownApart(thrown);
+
+    // Assert
+    expect(body).toBe(BODY);
+    expect(closes).toBe("Error: opened last\nError: opened first");
   });
 
   it("is none when the body worked: what's thrown is all the closes'", async () => {
+    // Arrange
+    const one = await thrownBy(worked, "the only one");
+    const two = await thrownBy(worked, "first", "last");
+
     // Act, Assert
-    expect(closesSaid(await thrownBy(worked, "the only one"))).toBe("Error: the only one");
-    expect(closesSaid(await thrownBy(worked, "first", "last"))).toBe("Error: last\nError: first");
+    expect(thrownApart(one).every).toBe("Error: the only one");
+    expect(thrownApart(two).every).toBe("Error: last\nError: first");
   });
 });
