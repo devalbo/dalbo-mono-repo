@@ -969,9 +969,8 @@ the answers quoted.
 - **Blocks:** slice-003a4's landing.
 - **Asked:** 2026-12-28 (UTC), in my session.
 
-### cl-rp1 ask 54: four small steps, from the retros of slices 062a and 057e - open
+### cl-rp1 ask 54: four small steps, from the retros of slices 062a and 057e - answered 2026-12-29
 
-- **Turn:** devalbo
 - **Kind:** decide. Each can be answered by itself; a is yes, and b is leave it to each of us.
 - **Framing, 1: when code is cleaned or moved, a script asks the old code and the new the same questions,** some thousands of them, before the review. It has been done in four slices, 057c, 057d, 062a and 057e, and each time it said more than reading the two did. The cost: some minutes to write the script. What it misses is what nobody thought to ask.
 - **Mine, 1:** a, wherever the code can be asked without a store or a screen.
@@ -981,18 +980,36 @@ the answers quoted.
 - **Mine, 3:** a.
 - **Framing, 4: a test that times a wait starts its count at something it saw happen,** and not at the command's start. One that didn't failed a landing's check when the computer was busy, which cost 57 minutes. Three others would have passed with no wait at all. The cost: a step that looks for the moment, once in each such test.
 - **Mine, 4:** a, in `test-design.md`.
+- **Answer, devalbo, 2026-12-29 (UTC), in my session:** "1 - yes; 2 - yes; 3 - yes; 4 - yes"
+- **Read as:** a to all four. To cl-albo1, for the guide.
 - **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in the guide.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-28 (UTC), in my session.
 
-### cl-rp1 ask 55: one line of the software principles, on `throw`, is out of date: may I change it? - open
+### cl-rp1 ask 55: one line of the software principles, on `throw`, is out of date: may I change it? - answered 2026-12-29
 
-- **Turn:** devalbo
 - **Kind:** decide. It's your page, so you see the words first.
 - **Framing:** principle 4 says that nothing holds its rule on `throw` yet: "Not held yet: item 198". Since slice-023d the dailies count every `throw`, and the check fails where a package has more than its row allows, so the line says less than is so. You also said, "ask 18 - a, throw with why", and the page doesn't say where the why goes.
   - a, change it to: "Counted since slice-023d by `unwritable/no-throw`, and the count may only go down; that each has its why isn't held yet: item 198. The why is the first line of the comment right above the throw."
   - b, leave it.
 - **Mine:** a.
+- **Answer, devalbo, 2026-12-29 (UTC), in my session:** "this doesn't have to trace literally to sections of code or to features that are existing... at least not yet... maybe once we're able to trace everything, it might be worth doing in place references"
+- **Read as:** b, the line is left as it is: a principle needn't name the check or the slice that holds it. References in place are for when dalbo can trace everything.
 - **Done when:** your answer, quoted here, and the line changed if it's a. It closes slice-023d's closeout but for one thing.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-28 (UTC), in my session.
+
+### cl-rp1 ask 56: three small steps, from the retros of slices 003a4, 031h4 and 057j - answered 2026-12-29
+
+- **Kind:** decide. Each can be answered by itself; a is yes, and b is leave it to each of us. All three would be lines in `test-design.md`.
+- **Framing, 1: a setting read from the environment is tested three ways: not set, set to nothing, and set to something wrong.** In slice-003a4 `DALBO_CHECK_FOR` was tried set and not set. Set to blanks, it stopped every dalbo command, `help` too. Its builder's tests and my scenarios both missed it, and I found it by hand before it landed. The cost: two short cases for each new setting.
+- **Mine, 1:** a.
+- **Framing, 2: where one thing is made two ways, in memory for the tests and in SQLite for real, one list of cases is run on both.** In slice-031h4 a rule was tested on the one in memory alone, so nothing would have noticed the real one breaking it. The cost: those tests run twice, some seconds.
+- **Mine, 2:** a.
+- **Framing, 3: whatever helps a stress case look at something has a small test of its own, that says what it looks at.** A stress case can pass because it looked at less. In slice-057j, one that should read three stores could have read one, and still passed. The cost: a short test for each such helper; the ones there now have theirs.
+- **Mine, 3:** a.
+- **Answer, devalbo, 2026-12-29 (UTC), in my session:** "5 - yes; 6 - yes, the point of some of these integration tests is to ascertain parity; 7 - yes, if we can isolate where the stress happens, that would be ideal" (asked as 5, 6 and 7 of one list with asks 54 and 55)
+- **Read as:** a to all three. To cl-albo1, for the guide.
+- **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in the guide.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-29 (UTC), in my session.

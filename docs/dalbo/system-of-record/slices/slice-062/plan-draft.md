@@ -158,4 +158,5 @@ One open of the file fewer a command, and a small query more at each read and wr
 - **2026-12-28, the eighth version:** the move is a subslice by itself, at cl-ops1's word, and the readers' last finds are in the two. The seventh is `reviews/design/plan-seventh-6998b2ec.md`.
 - **2026-12-28, 04:21 UTC:** approved by devalbo, the move with it, and handed to cl-ops1's build queue.
 - **2026-12-28:** "What it rests on" added, as cl-ops1/1258 asked; the design is as it was approved.
+- **2026-12-28, as it's built, approved by devalbo, "yes" (ask 242):** `storeList.contract.ts`'s `unreadable` has `problem`, SQLite's number, as slice-033d2 gave `ListFound`; and the error is `StoreListDiffersError`, as the lint wants (cl-rv1/972). The one before is `reviews/design/contracts/storeList-approved.contract.ts.txt`.
 - **Next:** its build, after slices 062a, 033d and 061.

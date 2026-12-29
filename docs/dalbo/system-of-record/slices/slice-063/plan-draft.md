@@ -113,5 +113,5 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 - **2026-12-28:** built beside slice-062, by devalbo's order.
 - **2026-12-28:** "What it rests on" added, as cl-ops1/1258 asked; the design is as it was approved.
 - **2026-12-28, approved by devalbo, "yes" (ask 240):** the contract's table brought up to slice-062a: `dalbo-store-interface` in `COMMON`, for every part, and `instead` names it (cl-vk7/813). The one before is `reviews/design/parts-third-approved.contract.ts.txt`.
-- **2026-12-28, as it's built, not approved yet (ask 241):** cl-vk7/814's three: `LookedAt`, `here.ts`'s row, and `createRequire`. The contract before is `reviews/design/parts-fourth-approved.contract.ts.txt`.
-- **Next:** its build, going on; devalbo approves those three.
+- **2026-12-28, as it's built, approved by devalbo, "yes" (ask 241):** cl-vk7/814's three: `LookedAt`, `here.ts`'s row, and `createRequire`. The contract before is `reviews/design/parts-fourth-approved.contract.ts.txt`.
+- **Next:** its build, going on.

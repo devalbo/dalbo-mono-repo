@@ -113,11 +113,11 @@ echo "dalbo: end build-003a4-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run state-003a4-ops1"
 date -u
-pnpm dalbo slice set slice-003a4 --state landed-on-main --note "landed on main at 16cc9668" --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo slice set slice-003a4 --state landed-on-main --note "landed on main at 16cc9668" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
-pnpm dalbo slice set slice-031h4 --state landed-on-main --note "landed on main at 16cc9668" --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo slice set slice-031h4 --state landed-on-main --note "landed on main at 16cc9668" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
-pnpm dalbo slice set slice-057j --state landed-on-main --note "landed on main at 16cc9668" --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo slice set slice-057j --state landed-on-main --note "landed on main at 16cc9668" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
 date -u
 echo "dalbo: end state-003a4-ops1"
@@ -129,7 +129,7 @@ echo "dalbo: end state-003a4-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run records-003a4-ops1"
 date -u
-pnpm dalbo records checkpoint --subject "records: slices 003a4, 031h4 and 057j landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo records checkpoint --subject "records: slices 003a4, 031h4 and 057j landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
 git ls-remote origin refs/heads/records
 git push origin records:refs/heads/records
@@ -164,3 +164,13 @@ cp -R /private/tmp/claude-501/s/468523279055/scratchpad/counts-003a4/16cc9668692
 ls /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/historic/runs/16cc9668692d829687ae41aa367126b02eb7e9ed
 echo "dalbo: end kept-003a4-ops1"
 ```
+
+## After the land
+
+- **Landed 2026-12-28, 23:59:21 UTC;** states `mbbFCetw` (slice-003a4), `8VnqGmxV` (slice-031h4) and `dX1JkQLi` (slice-057j); `records` pushed at `2bf688fae504a37c05c0635997a46d565cdb5321`, 00:00:24 on the 29th, and `main` by 00:00:34. devalbo: "yes".
+- **The check:** passed in one run, 30 m 23 s, 22:51:47 to 23:22:10; 2,393 scenarios passed, and 1,195 are skipped by every run, 228 more than before, as slice-003a4's 76 new ones run on one set of stores each. It waited for devalbo's go from 23:24 to 23:59.
+- **The first of three landings to be timed after slice-031h4,** though this one had its pause still: the whole scenarios began 3 m 12 s in, on 9 of 13 workers, and took 27 m 11 s, with others' checks beside them. The one before waited 18 m 26 s and took 38 m on 4.
+- **The build:** `16cc9668692d-20261228T235928356Z`, in use by 23:59:38, on for cl-ops1 alone. It has `dalbo check` and `dalbo runs`.
+- **The record of the tests:** 9,126, 394 added, 6 moved, none weaker. Two titles are gone, both named at their hand-offs: in `holds.test.ts`, reworded and holding more; and in `holding.test.ts`, for a rule that slice-031h4's Design 8 ends.
+- **The pause is out of `merging.md`,** and cl-ops1 writes the quiet file no more.
+- **What was run beside the blocks:** the outputs of the merge, the pushes and `tests:kept` cut to their last lines, the checkpoint's kept in a file, and between blocks 7 and 8 a script that looks for keys and tokens in what was to be committed, 248 files: none.

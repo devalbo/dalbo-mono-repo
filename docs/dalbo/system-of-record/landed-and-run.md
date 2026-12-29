@@ -994,3 +994,27 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** each command shown, and then devalbo's words. slice-062: "yes, start 62 once rv1 hands off 33d2", which cl-rv1 did at 22:22 (969). slice-063: asked whether it should be cl-rp1's and not cl-vk7's, "vk7". slice-049a: "yes, start 49a for rp1".
 - **The commands,** one a slice, each output cut to its last lines: `pnpm dalbo slice start <slice> --short <short> --onto main --in …/dalbo-mono-repo-<n> --plan-from …/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: <those words>"`, with `good-store`, `part-rules` and `refusals-in-full`. slice-063's reason has, after "vk7", what was asked.
 - **Outcome: done,** by 22:29, 22:33 and 22:53. State rows `3ImyAq0k`, `lKzA4q0x` and `Ua9dj9Oz`; all three from `main` at `aad5fc58`, with their plans at blobs `d6834557`, `75598f78` and `a67c4c81`.
+
+## 79. 2026-12-28 (UTC), slices 003a4, 031h4 and 057j together: the candidate, check, counts, land, install, build, states, the records' checkpoint and both pushes, by cl-ops1
+
+- **Asked:** blocks 4 to 9 shown once the check had passed, cl-albo1 having read the page (2227). devalbo: "yes".
+- **The commands:** `slices/slice-003a4/landing.md`, blocks 1 to 10.
+- **Outcome: done,** at the first candidate, `16cc9668`, on `candidate/main/2026-12-28-15-attempt-1`. Landed 23:59:21; `records` at `2bf688fa`, 250 files, every clanker's documents with it, and pushed; `main` pushed by 00:00:34 on the 29th. None forced.
+
+## 80. 2026-12-29 (UTC), slice-046f1 started, for cl-rp1
+
+- **Asked:** the command shown; devalbo: "yes".
+- **The command,** its output cut to its last lines: `pnpm dalbo slice start slice-046f1 --short checks-now --onto main --in …/dalbo-mono-repo-046f1 --plan-from …/slices/slice-046f1/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"`.
+- **Outcome: done,** 00:19. State row `i8j33viZ`; from `main` at `16cc9668`, its plan at blob `5888c472`.
+
+## 81. 2026-12-29 (UTC), slice-062b started, for cl-rv1
+
+- **Asked:** the command shown, without its reason; devalbo: "yes, start 62b for rv1".
+- **The command,** its output cut to its last lines: `pnpm dalbo slice start slice-062b --short evolu-behind --in …/dalbo-mono-repo-062b --plan-from …/slices/slice-062b/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes, start 62b for rv1"`. No `--onto`: slice-062, its parent, has a branch.
+- **Outcome: done,** 01:34:25 to 01:34:35. State row `ZkTrlJAk`; from slice-062's head, `350fe3af`, its plan at blob `3f039383`.
+
+## 82. 2026-12-29 (UTC), slice-062c started, for cl-vk7
+
+- **Asked:** the command shown, without its reason, and cl-vk7 named; devalbo: "yes".
+- **The command,** its output cut to its last lines: `pnpm dalbo slice start slice-062c --short json-behind --in …/dalbo-mono-repo-062c --plan-from …/slices/slice-062c/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"`. No `--onto`, as slice-062b's.
+- **Outcome: done,** 01:48:18 to 01:48:29. State row `qPWra655`; from slice-062's head, `350fe3af`, its plan at blob `006f5e3c`.

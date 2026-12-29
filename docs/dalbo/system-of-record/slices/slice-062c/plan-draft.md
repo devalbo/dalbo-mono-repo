@@ -2,9 +2,9 @@
 
 Branch `slice-062c-json-behind`. Decided by devalbo.
 
-Affects: `packages/store-interface`; `packages/store-json`; `packages/facts`: where a store is; `packages/dalbo`: the 36 files below, and `adapters`.
+Affects: `packages/store-interface`; `packages/store-json`; `packages/facts`: where a store is; `packages/dalbo`: the 36 files below, and `adapters`; `packages/limits`, `packages/lint` and `packages/vitest-preset`: slice-063's list.
 
-**State: approved by devalbo, "yes", 2026-12-28 (UTC); the fourth draft, with its three contracts, 2026-12-28 (UTC), by cl-albo1,** read against `main` at `98f885d4` and slice-062b as it was approved. slice-062c, `fO1CgsCz`, a subslice of slice-062. What done means is agreed (devalbo, 2026-12-28: "yes"). Whose the pages are is decided (3). Built once slice-062b's first step is committed.
+**State: approved by devalbo, "yes", 2026-12-28 (UTC), and its last step, 9 below, "yes", 2026-12-29 (UTC); the fifth draft, with its three contracts, by cl-albo1,** read against `main` at `98f885d4` and slice-062b as it was approved. slice-062c, `fO1CgsCz`, a subslice of slice-062. What done means is agreed (devalbo, 2026-12-28: "yes"). Whose the pages are is decided (3). Built once slice-062b's first step is committed.
 
 ## Why this slice
 
@@ -23,7 +23,7 @@ It's the last of the three stores. Once it's done, `dalbo` can say what every st
 
 - [ ] **No file of `src/` or `bin/` outside `adapters` uses the JSON store's package.**
 - [ ] **It's asked through `StoreKeeping`,** as the others are. What doesn't fit is put right in the interface.
-- [ ] **Its rows in `part-rules.approved.json` are gone.**
+- [ ] **Its rows in `part-rules.approved.json` are gone, and the list with them:** what the table doesn't allow fails, and no list lets it by.
 - [ ] **Nothing dalbo does is changed,** but which of two bad lines `facts migrate` names first.
 
 ## Design and contracts
@@ -60,6 +60,7 @@ This is one. A builder, and a reviewer who isn't them.
 6. **A checkpoint asks the store what a path is:** `a-log`, `its-working-file`, or `neither`. The journal, the stale list and a half-written `.writing` are the second. So the names of the store's files stay with it, and which are committed stays in `commits/`. **The root is the config's to say,** and the logs' folder is `JSON_STORE_FILES`' name for it, where `alwaysStaged` writes `store` by hand today.
 7. **A write that another store's failure undoes is `WriteUndoingStore`'s,** beside slice-062a's `WriteHoldingStore`: `locking`, `writeHeld` and `keepHeld`, each giving its `undo`. The trio asks for one of each, so a store that can't do it doesn't compile there. `StillCurrent` goes with it.
 8. **`codeSpan`, `said` and `valueSaid` go to `dalbo`'s `pages/`.** Nothing in the store uses them. **`sliceFolderOf` goes to `dalbo-facts`,** beside `parentOf`: which folder a slice's rows are in is said by its id, and the store and the pages both ask.
+9. **slice-063's list is taken away, once it's empty** (devalbo, 2026-12-29, on approving it: "we'll need to revoke this allow at some point"). Its 44 uses are slice-062b's 8 and this one's 36, so the last step here is where it's empty. `part-rules.approved.json` goes, with what reads it, `--today`, and its row among the approved lists. In slice-063's contract, `partListSchema` and `PartList` go, and `PartRulesReport` is `(looked, table) => CheckReport`. **What's left to let a use by is the table alone,** `PART_TABLE`, with `mayWorkOut` for a file that loads by a path it works out. Each is code, so a change to it is a contract's, and devalbo's to approve.
 
 ### What it rests on
 
@@ -70,10 +71,10 @@ Nothing outside our own code.
 - **One thing is said in another order:** where a store has two bad lines, one that isn't a row at all is named before one of a wrong kind, though that's in an earlier log, since the rows are all read before any is judged (cl-rp1/879#6). Both are still refused, one at a time, with nothing changed.
 - **`PageRow`'s values are JSON's,** where they were `unknown`, as `store-interface` has no smells.
 - **Reworks:** `StoreKeeping` in the three of 2, and so what SQLite and Evolu give; the 36 files; `adapters`.
-- **Adds:** `CopiesItself`, `KeepsPages`, `PagesOfRows` moved, `WriteUndoingStore`, `LineUnreadable`, `StoreUndoFailed`. **Takes out:** the store's names from `dalbo`.
+- **Adds:** `CopiesItself`, `KeepsPages`, `PagesOfRows` moved, `WriteUndoingStore`, `LineUnreadable`, `StoreUndoFailed`. **Takes out:** the store's names from `dalbo`; slice-063's list, and what reads it.
 - **Tests:** those of what moves go with it, with their titles and what they expect. `dalbo`'s own tests may still use the store's package, to set one up.
-- **Crosses:** slice-033d2, which changes the refusals and moves `factsCopy`: on `main` first, and the 36 counted again then. slice-062b, whose interface it changes: beside it after its first step, joined before either's hand-off. slice-063's list, which it shortens. slice-057m, which cleans `pages/` and `commits/`: whichever is second counts again.
-- **The guide's pages, and their words:** `docs/guide/style-guide.md`, beside slice-062a's line: "All three stores give it." `docs/guide/stores.md`: "What only some stores can do, a list of migrations, a copy of itself, pages, a write undone, is an interface of its own, and a store gives the ones it has." `packages/store-json`'s README: "What `dalbo` asks of it is in `packages/store-interface`."
+- **Crosses:** slice-033d2, which changes the refusals and moves `factsCopy`: on `main` first, and the 36 counted again then. slice-062b, whose interface it changes: beside it after its first step, joined before either's hand-off. slice-063's list, which it empties and takes away. slice-057m, which cleans `pages/` and `commits/`: whichever is second counts again.
+- **The guide's pages, and their words:** `docs/guide/style-guide.md`, beside slice-062a's line: "All three stores give it." `docs/guide/stores.md`: "What only some stores can do, a list of migrations, a copy of itself, pages, a write undone, is an interface of its own, and a store gives the ones it has." In `docs/guide/style-guide.md`, slice-063's line ends at "held by `part-rules`." `packages/store-json`'s README: "What `dalbo` asks of it is in `packages/store-interface`."
 
 ## Implementation steps
 
@@ -82,6 +83,7 @@ Nothing outside our own code.
 3. The JSON store's side, and the files that take its errors and its writes.
 4. Pages (3) and the checkpoint (6).
 5. The plain strings and numbers of each file edited, to none, and the docs.
+6. With slice-062b in, and the list empty: the list taken away (9), in a commit of its own.
 
 ## Validation
 
@@ -97,6 +99,7 @@ Nothing outside our own code.
 - **An Evolu database that can't be read,** through `facts copy` and an ordinary command: said as Evolu's, and never as a line of a log.
 - **A page's text is made from SQLite's rows alone,** with no JSON store, the same as the file's: a test, as nothing asks it yet.
 - **The trio given a store that can't undo its write** doesn't compile: a test of types.
+- **With the list gone,** an import of a store's package planted in `commands` is refused by `part-rules`; and with a `part-rules.approved.json` that names it put back, it's refused still.
 - `pnpm check`.
 
 ## Timings
@@ -124,4 +127,5 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices` and on a write, 
 - **2026-12-28, the third draft:** cl-vk7/789's four and cl-rv1/963's three. `CopiesItself` and `at` stay in this slice, as slice-062b is approved.
 - **2026-12-28, the fourth draft:** cl-rp1/879's four.
 - **2026-12-28:** approved by devalbo, "yes", walked through the three contracts first.
+- **2026-12-29, the fifth draft, approved by devalbo, "yes" (ask 243):** slice-063's list taken away as the last step (9), by devalbo's word on approving it, as cl-vk7 proposed (824). Nothing else is changed. The one approved is `reviews/design/plan-fourth-approved.md`.
 - **Next:** its build, once slice-062b's first step is committed.

@@ -175,6 +175,7 @@ A design found wrong as it's built comes back in at `drafting`.
    builder follows it; a new way of persisting, found needed at the build, goes back to the design as a question,
    never pioneered in the code. slice-012f's feature flag was left "the builder's" and put back.
    **A feature flag's design says what ends it,** and what goes with it then, the code, tests and docs of the way not taken; taking it out is a Done when line, or a backlog item where that comes after the slice. The daily asks of each one whether it can go ([dailies](dailies.md), part 23; devalbo, 2026-12-23).
+   **A plan that says "nothing uses this any more" says what will keep it so,** or why nothing does (devalbo, 2026-12-29, "yes", cl-rp1's ask 54).
    **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
    the verification will hold, whether it's a scenario, a unit test, a property test or by hand, before the verifier
    builds, **and one by hand says why it can't be a test** (devalbo, 2026-12-23, slice-031b's retro proposal 2: "ok"); slice-024's `--row` cases were "a scenario each" for a bin no scenario could run, and the runner had to grow.

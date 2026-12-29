@@ -155,7 +155,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-033c](slices/slice-033c/slice.md): the store's lock is held only while writing, so a slow poll blocks nobody; landed-on-main; no owner
   - [slice-033d](slices/slice-033d/slice.md): when dalbo is in trouble it says who holds the lock, and leaves a report to find the cause by; landed-on-main; no owner
     - [slice-033d1](slices/slice-033d1/slice.md): one that's refused a lock says who had it; landed-on-main; no owner
-    - [slice-033d2](slices/slice-033d2/slice.md): slice-033d's leftovers: trouble reports that say more, a well store left alone, and eight tests; building; no owner
+    - [slice-033d2](slices/slice-033d2/slice.md): slice-033d's leftovers: trouble reports that say more, a well store left alone, and eight tests; landed-on-main; no owner
 - [slice-034](slices/slice-034/slice.md): a slice's life as a petri net, drawn and checked, a spike of the libraries first (item 207); backlog; cl-albo1
 - [slice-035](slices/slice-035/slice.md): messages that say what they do, in fields dalbo checks (item 208); no state; cl-albo1
   - [slice-035a](slices/slice-035a/slice.md): our message history sorted by the same form, and drawn (item 208); no state; cl-albo1
@@ -192,7 +192,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-046d](slices/slice-046d/slice.md): dashboards: several views on one screen, one of them devalbo's (item 289); no state; cl-albo1
   - [slice-046e](slices/slice-046e/slice.md): whom to poll, and who owes what: view polls, designqueue and buildqueue (items 209 and 247); no state; cl-albo1
   - [slice-046f](slices/slice-046f/slice.md): every check running on the machine, its workers and the load, shown and logged: dalbo view checks; no state; cl-albo1
-    - [slice-046f1](slices/slice-046f1/slice.md): who has the workers now, and whether a check is still running: dalbo view checks, its first part; no state; no owner
+    - [slice-046f1](slices/slice-046f1/slice.md): who has the workers now, and whether a check is still running: dalbo view checks, its first part; building; no owner
   - [slice-046g](slices/slice-046g/slice.md): what each landing waits for, and whose move it is: dalbo view landing; no state; cl-albo1
   - [slice-046h](slices/slice-046h/slice.md): the open candidate, and what is lining up for the next: dalbo view candidates; no state; cl-albo1
   - [slice-046i](slices/slice-046i/slice.md): `every queue in one command: dalbo view queue <type>, and alone, how many wait in each and who has the next act`; no state; cl-albo1
@@ -207,7 +207,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-048](slices/slice-048/slice.md): which branches in flight conflict with main, or with those ahead of them; landed-on-main; cl-albo1
   - [slice-048a](slices/slice-048a/slice.md): branches in flight tried on each other too; dropped; cl-albo1
 - [slice-049](slices/slice-049/slice.md): a top level that registers and routes every command, what they do in libraries under it (item 328); no state; no owner
-  - [slice-049a](slices/slice-049a/slice.md): every refusal of messages is held by a scenario, word for word; building; no owner
+  - [slice-049a](slices/slice-049a/slice.md): every refusal of messages is held by a scenario, word for word; landed-on-main; no owner
 - [slice-050](slices/slice-050/slice.md): asks and skeins: a question kept with all that was said, and where it stands (item 312); no state; no owner
   - [slice-050a](slices/slice-050a/slice.md): dalbo view questions reads each ask's mark, and never guesses from its words; no state; no owner
   - [slice-050b](slices/slice-050b/slice.md): skeins: a question's back-and-forth kept together (item 25); no state; no owner
@@ -253,8 +253,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-061](slices/slice-061/slice.md): a message is looked up, never searched for; landed-on-main; no owner
 - [slice-062](slices/slice-062/slice.md): a good store is never called broken because it was being written; building; no owner
   - [slice-062a](slices/slice-062a/slice.md): all of SQLite's code is behind an interface to a store; landed-on-main; no owner
-  - [slice-062b](slices/slice-062b/slice.md): all of Evolu's code is behind an interface to a store; no state; no owner
-  - [slice-062c](slices/slice-062c/slice.md): all of the JSON store's code is behind an interface to a store; no state; no owner
+  - [slice-062b](slices/slice-062b/slice.md): all of Evolu's code is behind an interface to a store; building; no owner
+  - [slice-062c](slices/slice-062c/slice.md): all of the JSON store's code is behind an interface to a store; building; no owner
   - [slice-062d](slices/slice-062d/slice.md): what every store owes is one scenario outline, run on each through the interface; no state; no owner
 - [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; building; no owner
 - [slice-064](slices/slice-064/slice.md): renames, moves and clean-ups across the code are made by a command; no state; no owner

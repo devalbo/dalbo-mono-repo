@@ -397,3 +397,15 @@
 - **Waits on it:** slice-023j's `pnpm check`. Its building doesn't: it begins after slice-045d.
 - **Asked:** 2026-12-27, in the session.
 - **Answer:** no row goes up: "why would i approve raising it? don't we have the rule to try to ratchet down code smells/issues during development?" (devalbo, 2026-12-27, in the session). cl-vk7 had asked too soon, having looked only for rule tests to put together. Looked at since, by devalbo's next question, "are you deleting it because it's easy or because you're making it better?": the 21 lines in `countsSteps.ts` each do a job, and `ruleTester.ts`' wrapper of `describe` is there for two other rules, so nothing was taken out to make room. The find is still one too many, and goes to slice-023k's design.
+
+### cl-vk7 ask 19: slice-063, do you approve the list of files that may go on using a store's own package? - done 2026-12-29
+
+- **Kind:** decide.
+- **Why:** slice-063's `part-rules` holds each part of `dalbo` to the packages its row of the table allows, and a store's own package is for `adapters` alone. 43 files elsewhere use one today, 44 uses in all: 36 of the JSON store's and 8 of Evolu's, one file using both.
+- **The options:**
+  1. **Approve the list** (recommended): those 43 go on, each with the package it uses today, and any new use fails. The list only gets shorter, as slice-062 and those after it take files off. Cost: 43 files stay as they are till then.
+  2. **Mend them first.** Cost: that's slice-062's work and more, and nothing stops a new one meanwhile.
+- **Outcome:** `part-rules.approved.json`, in slice-063.
+- **Waits on it:** slice-063's landing.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answer:** option 1: "yes" (devalbo, 2026-12-29 UTC, in the session, asked "Do you approve slice-063's list of 43 files and 44 uses, for me to record in that file in your words?"). And that it's to end: "we'll need to revoke this allow at some point" (devalbo, soon after). Slices 062b and 062c empty it; which slice then takes the list itself away is asked of cl-albo1.

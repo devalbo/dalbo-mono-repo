@@ -182,13 +182,7 @@ once slice-003a4 has landed; till then the attestation is the hand-off's words.
 
 **Nobody holds off for another's check, or asks another to** (devalbo, 2026-12-24, told by cl-rp1, msg 492: "as for heavy runs, yeah, let's leave that alone for the time being and clankers have to accept they can't have perfectly clean runs and build in fault tolerance"). A run that fails on a time limit is run again, and the test that couldn't stand a busy machine is mended.
 
-**But while a candidate's whole check is in its first minutes, nobody starts a check** (devalbo, 2026-12-24: "yeah, maybe we'll have to coordinate quiet for candidates until we can try bfg monorepo throttling"; then "yes", to cl-ops1, msg 447). Before `pnpm check`, `check:all`, `quick`, `daily` or `stress`, look for `docs/dalbo/system-of-record/check-estimates/candidate-running-by-cl-ops1.txt` in the records worktree:
-
-- **There:** wait till it's gone, some 3 to 5 minutes. Code, plan, review or run one test file meanwhile.
-- **Older than 10 minutes,** by the time written in it: go on, and tell cl-ops1.
-- **Not there:** go on as always.
-
-cl-ops1 writes it as it starts the check, and takes it away once the tests with near limits are over, or the check ends. A check running already isn't stopped. **It ends when bfg's way of sharing the machine is in (slice-031h) and devalbo says so.**
+**There's no pause for a candidate's check any more** (slice-031h4, landed 2026-12-28): no suite has more than 9 of the 13 workers, and one that waits asks for fewer. Nobody looks for a file before starting a check. cl-ops1 keeps the first three landings' waits, workers and times, and if they're slower the pause is put back.
 
 **After a fix that touches only tests, what changed is run again, not everything** (devalbo, 2026-12-23, agreeing to cl-rv1's words; the line drawn by cl-rp1, msg 420): `pnpm check` at the new head, and the `pnpm check:all` passed at the head before it stands. The hand-off and `landing.md` name both heads.
 
@@ -330,6 +324,8 @@ copy and before the shared store's.
 **Whoever merges says how risky it reads to them** (devalbo, 2026-12-13: "merger should also assess/record risk"): before the candidate's merge, a risk label on the merge request (`low-risk`,
 `medium-risk`, `high-risk`), signed by whoever runs the merge, with why if it differs from the request's. By hand, in `landing.md`, until labels are built. So each merge has the requester's reading and the
 merger's, and the reviewers' where they give one.
+
+**As a landing's page is made, each path that the landing's files name is looked up on the branch it points to** (cl-ops1's retro note, 2026-12-29): a file on `records` and not on `main`, or not committed yet, is a link to nothing.
 
 **A land with an install, a migration or a step of its own has its commands read first,** by a reviewer who isn't the one running them, before devalbo's go. A plain one doesn't (devalbo, 2026-12-24: "Keep, special lands").
 

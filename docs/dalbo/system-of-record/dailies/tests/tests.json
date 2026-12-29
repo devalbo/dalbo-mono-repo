@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "aad5fc588e207c71515ced862a13fecf5e815d2d",
+  "commit": "16cc9668692d829687ae41aa367126b02eb7e9ed",
   "kinds": [
     {
       "kind": "unit",
@@ -4369,6 +4369,18 @@
               "setup": "any"
             },
             {
+              "name": "every value refused is refused as VALUE_INVALID, dalbo's own (slice-012b, Design 3) check: each option and argument that refuses a value says it in dalbo's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "every value refused is refused as VALUE_INVALID, dalbo's own (slice-012b, Design 3) runs: each option and argument that refuses a value says it in dalbo's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "every value refused is refused as VALUE_INVALID, dalbo's own (slice-012b, Design 3) usage: each option and argument that refuses a value says it in dalbo's words",
               "type": "unit",
               "runs": "check+",
@@ -5257,6 +5269,1227 @@
             },
             {
               "name": "what doesn't go together plan isn't built, and says what brings it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/addsToLog.test.ts",
+          "tests": [
+            {
+              "name": "a line added to a log makes the log and its folder, and leaves what's there as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a line added to a log is whole beside every other added at the same time, long ones too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/beforehand/asked.test.ts",
+          "tests": [
+            {
+              "name": "the program that runs a repo's checks is the root's package.json's to name, whatever else is in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the program that runs a repo's checks is refused for as not set, saying where it's set: no package.json",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the program that runs a repo's checks is refused for as not set, saying where it's set: one with nothing of dalbo's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the program that runs a repo's checks is refused for as wrong, saying what is: no JSON",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the program that runs a repo's checks is refused for as wrong, saying what is: a setting that names none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the program that runs a repo's checks is refused for as wrong, saying what is: no words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the program that runs a repo's checks is refused for as wrong, saying what is: a setting nobody knows",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the program offers is its answer, one JSON object",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the program offers is taken with a key dalbo doesn't know passed over",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the program offers is refused where it can't be read: hello",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the program offers is refused where it can't be read: {\"before\":[]}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the program offers is refused where it can't be read: {\"before\":[\"next-edit\",\"review\"],\"unles…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the program offers is refused where it can't be read: {\"before\":[\"next-edit\",\"review\"],\"unles…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's asked of it is the step typed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's asked of it is the program's own where none is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's asked of it is refused for a step it hasn't, with those it has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's asked of it is refused for what it can't be narrowed to, that alone named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/beforehand/askedWords.test.ts",
+          "tests": [
+            {
+              "name": "what the program is asked is the step, each thing under review, and what's handed through as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/beforehand/program.test.ts",
+          "tests": [
+            {
+              "name": "a worktree's program of checks is the one its package.json names, asked at its root what it offers",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worktree's program of checks is never started where none is named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worktree's program of checks is refused, saying why, where it ends badly",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worktree's program of checks is refused, saying why, where it answers nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worktree's program of checks is refused, saying why, where it isn't there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/beforehand/whereRun.test.ts",
+          "tests": [
+            {
+              "name": "a run's place is its worktree's name, with no folder of a person's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's place is the folder it was typed in, from the root: /home/someone/a-repo-013a",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's place is the folder it was typed in, from the root: /home/someone/a-repo-013a/packages/facts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's place is the folder it was typed in, from the root: /home/someone/a-repo-013ab",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's place is the folder it was typed in, from the root: /elsewhere",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's place is the words started, the same in every worktree",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's worktree is asked of git at its root, as it is now",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's worktree has moved where it isn't as it was: nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's worktree has moved where it isn't as it was: the commit",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's worktree has moved where it isn't as it was: a file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/followed.test.ts",
+          "tests": [
+            {
+              "name": "what a running program tells is given a line at a time, each once, and one half written when it's whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a running program tells is given to its last line, with no end to that line, once it has ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a running program tells is null for a line that can't be read: {",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a running program tells is null for a line that can't be read: {\"is\":\"a-new-kind\"}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a running program tells fails as the program does where it couldn't be started",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/howItEnded.test.ts",
+          "tests": [
+            {
+              "name": "a run whose program ended well passed, where all that a pass has was told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well passed in part, where it left a check out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: it didn't say, first and once, what it …",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: it didn't say, first and once, what it …",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: it didn't say, first and once, what it …",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: it didn't say, last and once, that it e…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: it didn't say, last and once, that it e…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: it didn't say, last and once, that it e…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: it said that it failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: format was in no stage that began",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: static didn't begin once and end once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: tests didn't begin once and end once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: static had a check that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: static had a check that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: lint was given no result",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: lint didn't pass",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program ended well disagrees where less than that was: lint didn't pass",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that had nothing to run is as it was told, where it was told alone and the program ended well",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that had nothing to run disagrees with a whole run",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that had nothing to run disagrees with itself again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that had nothing to run disagrees with an exit of 1",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that had nothing to run disagrees with a signal",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program didn't end well disagrees where it said that it passed, by its exit of 1",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program didn't end well disagrees where it said that it passed, by its exit of null",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program didn't end well failed in the stage that said so, with the checks it named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program didn't end well failed in the stage it was in, where it was ended there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose program didn't end well failed in no stage, where it said nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/listing/endFound.test.ts",
+          "tests": [
+            {
+              "name": "a run whose end is in the log is said as passed in part, 11 m",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in the log is said as passed, files moved as it ran, 11 m",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in the log is said as not a pass: it did, 11 m",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in the log is said as failed, 11 m",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in the log is said as passed, 1 h 16 m",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in the log is said as passed, 0 s",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in the log is said as passed, files not committed, 11 m",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in the log is said as passed, from the cache, and this step a…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end isn't in the log is running, by its process",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end isn't in the log is never ended, by its process",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end isn't in the log never ended, where it began before the computer was last started, whatever has its number",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in its report alone is as its report has it, and said not to be recorded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in its report alone isn't said to be unrecorded while its process is there, about to record it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run whose end is in its report alone never ended, where its report's end is half written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run nobody here can say the end of has no end recorded, where its report is gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run nobody here can say the end of has no end recorded, where it was on another computer",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/listing/nothingChanged.test.ts",
+          "tests": [
+            {
+              "name": "a run with nothing changed names the run that passed of the commit it's the same as, and is kept so",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run with nothing changed names the newest of two",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run with nothing changed says so where the log has none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's no pass of the commit isn't stood on, and an older pass is: one that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's no pass of the commit isn't stood on, and an older pass is: one that ran a part",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's no pass of the commit isn't stood on, and an older pass is: another commit's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's no pass of the commit isn't stood on, and an older pass is: one over files not committed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's no pass of the commit isn't stood on, and an older pass is: one before no step",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's no pass of the commit isn't stood on, and an older pass is: one from a cache its step can't use",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "one after another with nothing changed each stands on the run that really passed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a log that can't be read as the run ends costs which run it stands on, and nothing else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run with nothing changed, looked back at is listed with the run it stands on, and says there was nothing to leave out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run with nothing changed, looked back at is as its report has it, where its end isn't in the log",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run with nothing changed, looked back at isn't said of a run that told more",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/listing/oneRun.test.ts",
+          "tests": [
+            {
+              "name": "dalbo runs, given one has all it was run with, its stages, and each check's result",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what dalbo runs says of one leaves out what isn't known, and says so of what matters",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what dalbo runs says of one says what it was run over: files not committed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what dalbo runs says of one says what it was run over: files or a commit that moved as it ran",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that came from the cache names the last run before it that really ran it, over the same files",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that came from the cache isn't given a run over other files",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that came from the cache isn't given a run in another place",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that came from the cache isn't given a run of another check",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that came from the cache isn't given one that failed over the same files",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that came from the cache isn't given one where nothing says what it read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/listing/runsCli.test.ts",
+          "tests": [
+            {
+              "name": "dalbo runs lists each run, newest first, its id whole, by when it began",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo runs lists only what's asked for, by its commit",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo runs lists only what's asked for, by its agent",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo runs says there are none, where nothing is as it's asked or nothing has been kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what dalbo runs says under its list is of how many, where it lists its twenty",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what dalbo runs says under its list is how many lines it can't read: 1 line of the log can't be read, and is…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what dalbo runs says under its list is how many lines it can't read: 2 lines of the log can't be read, and a…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that dalbo runs can't give is refused by its id, where the log hasn't it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that dalbo runs can't give isn't said to be none, where the log is there and can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that dalbo runs can't give is refused where there's no repo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/listing/runsIn.test.ts",
+          "tests": [
+            {
+              "name": "a log's runs are listed newest first, by when each began and not by where its line is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each run listed is as the contract has it: one ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each run listed is as the contract has it: one with no end",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each run listed says when it began, and when it ended where that's known",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each run listed say what they were run on: as-committed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each run listed say what they were run on: not-committed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each run listed say what they were run on: moved",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each run listed say what they were run on: not-known",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run is its commit's pass, its cache none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run is its commit's pass, its cache allowed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's another step's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's of no step",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's never ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's in part",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's on files not committed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's on files that moved",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's by a cache its step can't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run isn't, where it's by a cache nobody told of",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/logLines.test.ts",
+          "tests": [
+            {
+              "name": "the log of runs gives back each line that was added, in order",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the log of runs has none where nothing's in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the log of runs passes over a line cut short, counted, and has the one after it whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the log of runs passes over what's no line of its own, and the end of a run that never began",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the log of checks' results gives back each, and counts what it can't read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/running/cameSaid.test.ts",
+          "tests": [
+            {
+              "name": "what's said once the checks have run is nothing where they passed whole and it's recorded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said once the checks have run is that it's a part, with each check it left out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said once the checks have run is how its exit and its words differ",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's said once the checks have run is each part that isn't recorded, and why",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/running/checkCli.test.ts",
+          "tests": [
+            {
+              "name": "dalbo check, typed asks the program for its first step where none is given, and says what isn't recorded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo check, typed hands on each word there is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the exit of dalbo check is 3 where the program's is 3",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the exit of dalbo check is 1 where the program's is null",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the exit of dalbo check is dalbo's own for a refusal, with nothing started, for a step the program hasn't",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/running/checksRun.test.ts",
+          "tests": [
+            {
+              "name": "a run of checks is told where to tell, and its exit, how it went and its report are kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run of checks whose report can't be written is run all the same, and says it isn't recorded",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program that exits 0 and never tells anything is recorded, and is no pass",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether anything moved as the checks ran is so where another commit's checked out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "whether anything moved as the checks ran is so where git can't say",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/running/onThisComputer.test.ts",
+          "tests": [
+            {
+              "name": "the reports of runs are taken away once they're old, and nothing else beside them is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports of runs are taken away though one beside them can't be looked at",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reports of runs are let be where there are none yet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this computer and this shell, for a run of checks give each run an id of its own, how busy it is, and its cores",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this computer and this shell, for a run of checks say when it was last started, before this process was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this computer and this shell, for a run of checks give where it was typed and what it's for, where they say",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this computer and this shell, for a run of checks take what it's for as unsaid where that's blank, as every command makes them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/running/recorded.test.ts",
+          "tests": [
+            {
+              "name": "a run that's recorded has its start, each stage, each check's result and its end, in order",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that's recorded says what it leaves out, and a stage that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that has only begun is there from the program's first line, before anything else is told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program that says less than it should has its start put there as it ends, where it said nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program that says less than it should is no pass with lines that can't be read, and begins once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program that says less than it should has no result kept that was told in no stage",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a log that can't be written costs what it was to keep, said, and not how the run came out: start",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a log that can't be written costs what it was to keep, said, and not how the run came out: stages",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a log that can't be written costs what it was to keep, said, and not how the run came out: end",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a log that can't be written costs what it was to keep, said, and not how the run came out: checks",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/running/theChecks.test.ts",
+          "tests": [
+            {
+              "name": "dalbo check runs the repo's own program at its root, and says how it came out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo check is recorded in the store's folder, with no store opened",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo check, by where and when it's typed says where it was typed as pnpm has it, which starts it at the root",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo check, by where and when it's typed takes away the reports of runs over thirty days old, by the store's folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that can't be recorded is run all the same where nobody's name is known, and says so",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that can't be recorded is run all the same where no store is set up, and says so",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run that can't be recorded is run all the same where what it was can't be written in a log, and says so",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo check, refused starts nothing outside a repo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo check, refused starts nothing where no program is named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "dalbo check, refused says why the program couldn't be started, and the way to run it without dalbo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/running/unchangedAnswered.test.ts",
+          "tests": [
+            {
+              "name": "dalbo check, typed where nothing has changed is answered in one line, and passes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/check/startsChecks.test.ts",
+          "tests": [
+            {
+              "name": "a program of checks gives its own exit, run in the folder it's started in, and leaves nothing listening",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program of checks is outlasted where both are stopped by Ctrl-C, and told of a SIGTERM",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program of checks is said to be no program where it isn't there",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -6392,7 +7625,7 @@
           ]
         },
         {
-          "file": "packages/dalbo/tests/unit/commands/sliceStartPart.test.ts",
+          "file": "packages/dalbo/tests/unit/commands/slices/sliceStartPart.test.ts",
           "tests": [
             {
               "name": "slice start, a store refusing its second fact, keeps none of them SQLite in the pair: none in either store, run it again, and it finishes (cl-rp1's A)",
@@ -9976,6 +11209,12 @@
               "setup": "any"
             },
             {
+              "name": "a case's tries have the lowest seed first where a later one failed before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "what a case prints is nothing where no try failed",
               "type": "unit",
               "runs": "check+",
@@ -10020,6 +11259,41 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/docs/stress/held.test.ts",
+          "tests": [
+            {
+              "name": "the stores of a case are [ 'sqlite', 'evolu', 'jsonl-fs' ] for all-together",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores of a case are [ 'sqlite' ] for sqlite",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores of a case are [ 'evolu' ] for evolu",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the stores of a case are [ 'jsonl-fs' ] for jsonl-fs",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rows a killed write left are those that weren't there before, by store, and none dalbo adds of any command",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/docs/stress/holds.test.ts",
           "tests": [
             {
@@ -10053,7 +11327,7 @@
               "setup": "any"
             },
             {
-              "name": "a try's holds in all aren't said to be few where one wasn't counted",
+              "name": "a try's holds in all aren't said to be few where one of them wasn't counted",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -10364,6 +11638,23 @@
             },
             {
               "name": "the locks' times are a fault where the command is refused, as it is where the stores differ",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/docs/stress/saidOn.test.ts",
+          "tests": [
+            {
+              "name": "what's said on a stream has each character whole, one that's cut between two chunks too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a command that says something on stderr has it, beside what's on stdout and how it ended",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -10824,6 +12115,36 @@
             },
             {
               "name": "a function that changes a file is killed before, having changed nothing: node:fs/promises writeFile",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file opened to read is no step, its flags given as ''",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file opened to read is no step, its flags given as ', undefined'",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that's written is named in its step, given as a URL",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that's written is named in its step, given as bytes",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that's written is named in its step, given as an open file's number",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -33316,7 +34637,13 @@
               "setup": "any"
             },
             {
-              "name": "19: a typed number that holds the rest back says nothing where it's no more than the heaviest leaves free",
+              "name": "19: a typed number that holds the rest back says so beside one that's running, whatever that needed as it started",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "19: a typed number that holds the rest back says nothing where another that's waiting needs as many",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -33667,6 +34994,130 @@
           ]
         },
         {
+          "file": "packages/shared-dalbo-folder/tests/unit/decide/askingNow.test.ts",
+          "tests": [
+            {
+              "name": "a long suite that waits after 0 ms needs 9, and takes 9 at the most",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that waits after 179999 ms needs 9, and takes 9 at the most",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that waits after 180000 ms needs 7, and takes 9 at the most",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that waits after 1096199 ms needs 7, and takes 9 at the most",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that waits after 1096200 ms needs 4, and takes 9 at the most",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that waits with a minute's patience, after 59999 ms needs 9, and never half",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that waits with a minute's patience, after 60000 ms needs 4, and never half",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that waits with a minute's patience, after 180000 ms needs 4, and never half",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a suite needs is its least, with no patience",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a suite needs is its least, over half",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a suite needs is half, rounded up",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a suite needs is the most, under half",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a suite needs is a typed number, at once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a suite needs is a typed number, at the last",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most a suite takes is one, where that's the most, and it needs no more",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most a suite takes is the most, under its least, and it needs no more",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most a suite takes is all it wants, and it needs no more",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/decide/bothAges.test.ts",
+          "tests": [
+            {
+              "name": "suites of an older dalbo and of this one, in one queue never go over the limit, and none starts on what one ahead of it needs",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "suites of an older dalbo and of this one, in one queue start, each of both, once those there have ended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/shared-dalbo-folder/tests/unit/decide/mostItCouldHave.test.ts",
           "tests": [
             {
@@ -33890,6 +35341,48 @@
             },
             {
               "name": "the most workers there are are 1, by { coresPercent: 10 } of 4 cores",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most workers one suite may have is 1 of 1 where nobody has set it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most workers one suite may have is 3 of 5 where nobody has set it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most workers one suite may have is 9 of 13 where nobody has set it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most workers one suite may have is 21 of 30 where nobody has set it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most workers one suite may have is 1 of 13 where 1 is set",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most workers one suite may have is 13 of 13 where 13 is set",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the most workers one suite may have is 13 of 13 where 20 is set",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -34372,6 +35865,106 @@
             },
             {
               "name": "the view's file, where it can't be written leaves nothing beside it where it can't be written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/open/asksForFewer.test.ts",
+          "tests": [
+            {
+              "name": "a suite on a computer nobody else uses has 9 of 13, and its row says it wanted 13",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a suite whose least is more than one may have starts with the most, and isn't refused, where nobody typed it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that could never start is said to need its least, which it could have started with, and not what it asks for now",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite with 4 workers free for as long as it waits says in its row 9, then 7, then 4, which it starts with: in memory",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite with 4 workers free for as long as it waits says in its row 9, then 7, then 4, which it starts with: in SQLite",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite with 4 workers free for as long as it waits is no change of the record's number as it comes to need fewer: in memory",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite with 4 workers free for as long as it waits is no change of the record's number as it comes to need fewer: in SQLite",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that comes to need fewer has what it needs written at the next look, where the record was busy",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that comes to need fewer says each minute how many it needs by then",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a number typed that's more than one suite may have is refused as it asks: 70% of this computer's 13, as maxWorker…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a number typed that's more than one suite may have is refused as it asks: maxWorkersPerSuite in ~/.dalbo/settings…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a number typed that's more than one suite may have is had once the settings are what it said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the settings to write for a number typed are every one there was, and that one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/unit/open/longAmidSmall.test.ts",
+          "tests": [
+            {
+              "name": "a long suite with small ones coming all the time starts at 3 minutes with 7, all that aren't held",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite with small ones coming all the time would wait out its patience if its row kept saying its least",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40068,7 +41661,19 @@
               "setup": "any"
             },
             {
+              "name": "DEVCHECK-03: a command that isn't the one that reads the list check is found, started with no line kept of it by dalbo",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "DEVCHECK-03: a command that isn't the one that reads the list check is found, check:all's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "DEVCHECK-03: a command that isn't the one that reads the list check is found, of no step, so quick's",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -43149,6 +44754,12 @@
               "setup": "any"
             },
             {
+              "name": "pnpm check, narrowed to what's under review starts only the checks of it, and says which each stage has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "pnpm check:all has every task of both stages run again, and each scenario on every store",
               "type": "unit",
               "runs": "check+",
@@ -43156,6 +44767,124 @@
             },
             {
               "name": "pnpm check:all takes what passed from the cache with --cached, which moon isn't given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/runs/reportsKept.test.ts",
+          "tests": [
+            {
+              "name": "a quick run's reports from moon are beside what it tells, each by what it was for: { …(1) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a quick run's reports from moon are beside what it tells, each by what it was for: { …(2) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a quick run's reports from moon are beside what it tells, each by what it was for: {}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report that can't be kept is said, and stops nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/runs/results.test.ts",
+          "tests": [
+            {
+              "name": "a check's result is how it ended, how long it took and waited, and the mark of what it reads",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check's result is from the cache where moon says cached, with no wait",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check's result is from the cache where moon says cached-from-remote, with no wait",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check's result has no time and no mark where moon gives none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that didn't pass { what: 'failed', …(4) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that didn't pass { …(5) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that didn't pass { …(5) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that didn't pass { …(5) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that didn't pass { …(5) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a check that didn't pass { …(5) }",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's no check's result is left out: moon's own steps, a task that's no check, and one never run",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's no check's result is anything in a report that can't be read, as null",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's no check's result is anything in a report that can't be read, as {",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's no check's result is anything in a report that can't be read, as {}",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -43274,6 +45003,160 @@
             },
             {
               "name": "what a check says last doesn't say a check failed where none is named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run narrowed to one stage says a stage with nothing of what was asked for wasn't run, and that's no failure",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/runs/steps.test.ts",
+          "tests": [
+            {
+              "name": "a step's checks before next-edit are the root's own command's, all of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's checks before review are the root's own command's, all of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's checks before main are the root's own command's, all of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's checks before next-day are the root's own command's, all of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's checks are the next edit's where no step is typed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a step's program is started with have each word handed on, and the file to tell in",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's checks, in part are those of what's under review, and each of the rest is said to be left out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a step's checks, in part are no pass of main's where it takes what passed from the cache",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for is each step, the first where none's typed, and every word of the list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ '--before', 'lunch' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ '--reviewing', 'lunch' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ '--oops' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ 'dalbo' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ '--before', 'review', '--cached' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ '--before', 'next-day', '--cached' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ '--stop-at-first-failure' ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what can be asked for isn't [ '--before', 'next-day', …(2) ]",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/runs/told.test.ts",
+          "tests": [
+            {
+              "name": "a stage, told is each of its own checks' results, then its end, a check that failed named once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how long a check waited for its workers is its suite's wait: for coverage, that of unit",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how long a check waited for its workers is its suite's wait: for quick-unit, that of unit",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how long a check waited for its workers is its suite's wait: for scenarios-whole, that of scenarios-whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "how long a check waited for its workers isn't known of a check with no suite there, or whose suite never had its workers",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's handed to a step's program is where to tell and what's under review, taken out of the rest",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -45089,6 +46972,18 @@
               "setup": "any"
             },
             {
+              "name": "the reader follows Optique (slice-012b, Design 1) check: each word's part is the trace's, and both readings read back",
+              "type": "property",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the reader follows Optique (slice-012b, Design 1) runs: each word's part is the trace's, and both readings read back",
+              "type": "property",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "the reader follows Optique (slice-012b, Design 1) usage: each word's part is the trace's, and both readings read back",
               "type": "property",
               "runs": "check+",
@@ -45402,6 +47297,18 @@
             },
             {
               "name": "slice-012a, V2's place: a secret as any option's value, in a command not read (A5) relay: no option's value keeps a secret",
+              "type": "property",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "slice-012a, V2's place: a secret as any option's value, in a command not read (A5) check: no option's value keeps a secret",
+              "type": "property",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "slice-012a, V2's place: a secret as any option's value, in a command not read (A5) runs: no option's value keeps a secret",
               "type": "property",
               "runs": "check+",
               "setup": "any"
@@ -46360,6 +48267,23 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/integration/bins/runForBlank.test.ts",
+          "tests": [
+            {
+              "name": "DALBO_CHECK_FOR, with nothing but spaces in it stops no other command: help",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "DALBO_CHECK_FOR, with nothing but spaces in it stops no other command: slices",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/integration/bins/suiteKilled.test.ts",
           "tests": [
             {
@@ -47032,6 +48956,141 @@
             },
             {
               "name": "G-SAME, the fake in memory: a staging's odd names stage: a name's never a pattern, and one with a line break goes by its folder",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/integration/pairs/checks/checksProgram.test.ts",
+          "tests": [
+            {
+              "name": "this repo's program for its checks, as dalbo reads it tells a pass of [ '--before', 'review' ], whole or in part",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it tells a pass of [ '--before', 'main' ], whole or in part",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it tells a pass of [ '--before', 'next-day' ], whole or in part",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it tells a pass of [ '--before', 'review', …(2) ], whole or in part",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it tells a pass of [ '--before', 'review', …(2) ], whole or in part",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it tells the stage and the check that failed: lint",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it tells the stage and the check that failed: coverage",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it leaves moon's own reports beside what it tells, before review",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, as dalbo reads it leaves moon's own reports beside what it tells, before next-day",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, with nothing that fails tells that nothing has changed, since which commit, and leaves dalbo to say it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's program for its checks, with nothing that fails offers what dalbo can read, and tells nothing of a run it refuses",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/integration/pairs/checks/checksStopped.test.ts",
+          "tests": [
+            {
+              "name": "this repo's checks, stopped as the tests run before review: tells what had passed and what nobody knows, begins no more, and fails",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's checks, stopped as the tests run before next-day: tells what had passed and what nobody knows, begins no more, and fails",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's checks, stopped as the tests run before review, at coverage: is no pass, though all that had begun passed as the stop came",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's checks, stopped as the tests run before next-day, at coverage: is no pass, though all that had begun passed as the stop came",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's checks, stopped as the tests run before next-day, at stress: is no pass, though all that had begun passed as the stop came",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/integration/pairs/checks/dailyFails.test.ts",
+          "tests": [
+            {
+              "name": "this repo's daily, with a kind that fails fails, and names it: coverage",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's daily, with a kind that fails fails, and names it: stress",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's daily, with a kind that fails runs every other kind all the same, afresh, and stress by itself after them",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's daily, with a kind that fails tells nothing of a kind whose report was lost, and no other's in its place",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -48863,6 +50922,23 @@
             },
             {
               "name": "49: a dead suite whose number another program has now has its workers freed, and that program is never touched",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/shared-dalbo-folder/tests/integration/cases/fewer.test.ts",
+          "tests": [
+            {
+              "name": "two long suites that ask in the same moment both start, the first asked with 9 and the other with its least, and never over 13",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a long suite that's killed as it waits has 9 kept for it till then, and they're free again after",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -51301,6 +53377,299 @@
       "kind": "scenarios",
       "files": [
         {
+          "file": "docs/dalbo/features/check.feature",
+          "tests": [
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario: Checking my work before I ask for a review, and having it on record",
+              "type": "integration",
+              "runs": "quick+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A check fails: it exits as the checks did, and what failed is kept: fails naked-types, in static",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A check fails: it exits as the checks did, and what failed is kept: fails scenarios, in tests",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A check fails: it exits as the checks did, and what failed is kept: fails scenarios, in tests, and exits 7",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: says all passed, and exits 1",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: tells nothing, and exits 0",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: names no check, and says it passed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: says static failed, and that it passed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: never ends tests, and says it passed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: names typecheck, and never runs it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: never says that it ended",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: says static passed, with naked-types am…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: says static passed, and that naked-type…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: says static passed, and that naked-type…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: says static passed, and nothing of nake…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: tells a line that dalbo doesn't know, a…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: never says what it runs, and says it pa…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: says that it failed, and exits 0",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario Outline: A run that says less than a pass, or something else than it did, is no pass: passes typecheck, which no stage said i…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario: It tells nothing and fails: a failure, in no stage",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario: The program is killed: never taken for a pass",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: The answer is the checks' own Scenario: Stopped partway: what had passed is kept, and what hadn't ended isn't known",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: What's asked for is the program's to understand Scenario Outline: Each word goes through as it's typed: --before next-edit",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: What's asked for is the program's to understand Scenario Outline: Each word goes through as it's typed: --before main",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: What's asked for is the program's to understand Scenario Outline: Each word goes through as it's typed: --before next-day",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: What's asked for is the program's to understand Scenario Outline: Each word goes through as it's typed: --before review --stop-at-first-failure",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: What's asked for is the program's to understand Scenario Outline: Each word goes through as it's typed: --before main --cached",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: What's asked for is the program's to understand Scenario: No step typed: the one the program would take",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: What's asked for is the program's to understand Scenario: Only what a review is of: what's left out is named, and the run is a part",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Refused, no check started, and the way round dalbo named Scenario Outline: The repo names no program dalbo can start: its package.json names no checks program",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Refused, no check started, and the way round dalbo named Scenario Outline: The repo names no program dalbo can start: its package.json names its checks program with no words",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Refused, no check started, and the way round dalbo named Scenario Outline: The repo names no program dalbo can start: its package.json names a checks program that isn't there",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Refused, no check started, and the way round dalbo named Scenario Outline: The repo names no program dalbo can start: its package.json has a word of its own there",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Refused, no check started, and the way round dalbo named Scenario Outline: A word the program doesn't offer: those it does are named: --before lunch",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Refused, no check started, and the way round dalbo named Scenario Outline: A word the program doesn't offer: those it does are named: --before review --reviewing tea",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario Outline: The store is of no use, and the checks run as ever: it isn't set up",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario Outline: The store is of no use, and the checks run as ever: it has a SQLite file that isn't a database",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario Outline: The store is of no use, and the checks run as ever: it is a newer dalbo's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario Outline: The store is of no use, and the checks run as ever: it is an older dalbo's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario: Another dalbo has the store's lock: run and kept, and nothing waited for",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario: With no store there's nowhere to keep it, and it says so",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario: Nobody's name is known: run, and not recorded",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario: The log of runs can't be written: run, and not recorded",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A record that can't be kept costs the record, and nothing else Scenario: The log of results can't be written: the run is kept, and it says its checks aren't",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A run can be done again as it was, and says nothing of a person's folders Scenario Outline: Typed in .: the folder and the command are kept",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: A run can be done again as it was, and says nothing of a person's folders Scenario Outline: Typed in packages/dalbo: the folder and the command are kept",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Each worktree's checks are its own Scenario: Another worktree's program does otherwise: each runs its own",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo check Rule: Each worktree's checks are its own Scenario: Two at once: two runs, and neither's stages in the other",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            }
+          ]
+        },
+        {
           "file": "docs/dalbo/features/cmd.feature",
           "tests": [
             {
@@ -53236,6 +55605,179 @@
               "type": "integration",
               "runs": "quick+",
               "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "docs/dalbo/features/runs.feature",
+          "tests": [
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario: Finding the run that shows my commit passed before I ask for a review",
+              "type": "integration",
+              "runs": "quick+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario: What had passed over the same files may come from the cache, for a step that lets it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: Its checks passed, and the commit still has no pass of review: it passes them all",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: Its checks passed, and the commit still has no pass of review: it runs sizes alone, and says what it leav…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: Its checks passed, and the commit still has no pass of review: it passes them all, from the cache, for a …",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: Its checks passed, and the commit still has no pass of review: it changes a file before its first line",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: Its checks passed, and the commit still has no pass of review: it changes a file as it runs",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: Its checks passed, and the commit still has no pass of review: it passes them all, a file changed and the…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario: I committed as it ran: what passed is neither commit's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: A file wasn't committed as it began: said, and no pass: notes.md has been changed there, and no…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario Outline: A file wasn't committed as it began: said, and no pass: notes.md is there, and git doesn't know…",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: What can be taken for a commit's pass, and what can't Scenario: The log's last line couldn't be written: its end is from its report, and it says so",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: How each came out is said, and one with no end never passed Scenario: Killed partway, dalbo with it: never ended, and never passed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: How each came out is said, and one with no end never passed Scenario: Still going: running, and never passed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: How each came out is said, and one with no end never passed Scenario: What failed is said, by its stage and its check",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: How each came out is said, and one with no end never passed Scenario: Another computer's run with no end: nobody here can say whether it's still going",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: Which are listed Scenario: The newest first, and twenty",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: Which are listed Scenario: One clanker's runs",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: Which are listed Scenario: One commit's runs, and no other's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: Which are listed Scenario Outline: The log has a line cut short: passed over, and counted",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: Which are listed Scenario Outline: The log has the end of a run that never began: passed over, and counted",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: Which are listed Scenario: A line cut short doesn't spoil the run after it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: One run, whole Scenario: What a run was and how each of its checks did, after its report is gone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: One run, whole Scenario: One that ran part of a step says what it left out, and where it was typed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: One run, whole Scenario: A run that this computer hasn't got is refused, and never an empty list",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: One run, whole Scenario: An earlier run is shown as it was, and nothing of the one after it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: One run, whole Scenario: A check that came from the cache names the run that really ran it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
+            },
+            {
+              "name": "Feature: dalbo runs Rule: One run, whole Scenario: The log of results has a line cut short: the others are shown, and it's counted",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "none"
             }
           ]
         },

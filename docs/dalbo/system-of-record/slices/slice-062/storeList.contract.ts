@@ -8,6 +8,7 @@ import {
   storeSaidSchema,
   type WriteHoldingStore,
 } from "./storeKeeping.contract.ts";
+import { storeProblemSchema } from "./storeProblem.ts";
 
 /**
  * slice-062: a store's own list of migrations, held to this dalbo's wherever its files are used. By cl-albo1, 2026-12-28, the fourth version. In
@@ -17,7 +18,12 @@ import {
 /** Why the store isn't this dalbo's to use. */
 export const listDiffersSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("missing"), found: z.enum(["no-file", "none"]) }),
-  z.strictObject({ is: z.literal("unreadable"), why: storeSaidSchema }),
+  /** `problem` is as slice-033d2 put it in `ListFound`: what a trouble report says of it (cl-rv1/972). */
+  z.strictObject({
+    is: z.literal("unreadable"),
+    why: storeSaidSchema,
+    problem: storeProblemSchema,
+  }),
   /** What it hasn't got, of this dalbo's, in order. */
   z.strictObject({ is: z.literal("older"), missing: z.array(migrationNameSchema).min(1) }),
   /** The first this dalbo doesn't know, or knows by another hash. */
@@ -33,7 +39,7 @@ export type ListHeldTo = (found: ListFound, own: readonly Migration[]) => ListDi
  * is undone. `dalbo` refuses the command with it, in the plan's words.
  */
 export interface StoreListDiffers extends Error {
-  readonly name: "StoreListDiffers";
+  readonly name: "StoreListDiffersError";
   readonly differs: ListDiffers;
 }
 

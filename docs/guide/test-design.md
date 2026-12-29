@@ -170,6 +170,10 @@ Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`
 - **Whoever designs or reviews a slice looks for the tests already waiting for it** (devalbo, 2026-12-23: "part of design/review should be checking for existing test cases of this type"): each tagged `blocked-by:` or `not-built:` with its id. The design says what becomes of each: runs and passes when it lands, changed and why, or moved to another slice. The review sees that none is left naming it.
 - **A new refusal is tried on what works today** (devalbo, 2026-12-23, the same ask, 2: "Take it (Recommended)"): `main` and the build side by side, on the same stores. Nothing that works on `main` is refused, unless the design says so. The builder does it, before the hand-off.
 - **No order it didn't ask for,** and no wait where a clock could be stepped.
+- **A test that times a wait starts its count at something it saw happen,** and not at the command's start, which a loaded computer puts off (devalbo, 2026-12-29, "yes", cl-rp1's asks 54 and 56, as the next three).
+- **A setting read from the environment is tested not set, blank, and wrong.**
+- **What's made two ways, in memory for the tests and in SQLite for real, is asked the same list of cases** (devalbo: "the point of some of these integration tests is to ascertain parity").
+- **Each helper that a stress case looks by has a small test of its own,** that says what it looks at (devalbo: "if we can isolate where the stress happens, that would be ideal").
 - **A failure shows what the program said:** its output and its errors, not an exit code alone. Its setup's steps too (slice-031a).
 - **A test changed to pass is a decision:** wrong code, or wrong expectation? Say which.
 

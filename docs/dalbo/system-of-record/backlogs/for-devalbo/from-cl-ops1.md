@@ -261,3 +261,18 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Waits on it:** nothing. Till it's answered cl-ops1 doesn't read it.
 - **Asked:** 2026-12-28, in the session.
 - **Answered,** 2026-12-28, in the session: "if the command you'd expect isn't implemented, then sql is ok, but it's a last resort". Wider than was asked: for any clanker, as it's said. Sent to cl-albo1 for `recipes.md`.
+
+### cl-ops1 ask 14: slice-063's approved list, with the rows of files that slices 033d2 and 062 split or moved - done 2026-12-29
+
+- **Kind:** approve.
+- **Why:** `part-rules.approved.json` was made with `main` at `16cc9668`, 43 files and 44 uses, and approved so. Slices 033d2 and 062 split or moved four of its files. On the join of all four slices the check fails, "9 refused, of 407 files", and says to move the rows.
+- **What goes:** `commands/factsCopy.ts`, `commands/signed/faultsFound.ts`, `commands/signed/storeRefusals.ts` and `commands/store/rebuildRefusals.ts`, one use each.
+- **What comes in their place,** all in `packages/dalbo/src/commands/`: `copying/between.ts`, `copying/copyRefused.ts`, `copying/filling.ts`, `copying/stopped.ts`, `signed/faultWhere.ts` (two uses, Evolu's and the JSON store's), `signed/refusedFault.ts`, `signed/writingOf.ts` and `store/refusing/rebuildRefusals.ts`.
+- **So the list is 47 files and 49 uses.**
+- **The options:**
+  1. **Yes** (recommended). slice-062b takes Evolu's uses away and slice-062c the JSON store's, and then the list itself goes.
+  2. **No:** those files are changed first not to use a store's package. That's slices 062b and 062c's own work, so slice-063 waits for them.
+- **Waits on it:** the landing of slices 062 and 063 together. slice-062 alone doesn't.
+- **Asked:** 2026-12-29, in the session.
+- **Answered,** 2026-12-29, in the session: "yes". Option 1.
+- **Put right,** 2026-12-29 (cl-vk7/836): not every one of the nine uses is a use moved. `signed/faultWhere.ts`'s of Evolu's package is new, slice-033d2's; `signed/evoluRefusal.ts` still has its own. The numbers are as asked; devalbo told in the session.

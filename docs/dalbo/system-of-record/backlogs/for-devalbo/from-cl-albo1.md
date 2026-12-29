@@ -1878,13 +1878,62 @@
 - **Asked:** 2026-12-28 (UTC), in the session.
 - **Answered:** 2026-12-28, devalbo: "yes".
 
-### cl-albo1 ask 241: slice-063's contract as it's built, with three small differences, approved? - open
+### cl-albo1 ask 241: slice-063's contract as it's built, with three small differences, approved? - done 2026-12-28
 
 - **Kind:** approve
 - **Framing:** cl-vk7 found three as it built (814). A function takes two of its four values together, since the lint's limit is three. `bin/here.ts` has the exception the plan already said it would. And any use of `createRequire`, Node's other way to load a file, is refused unless it's excepted, as it could load a store with nothing to see it by; `dalbo` has none today.
 - **cl-albo1 recommends:** yes: the last closes a way round the check, and the others change nothing it does.
 - **Waits on it:** nothing now. Its sign-off, later.
 - **Asked:** 2026-12-28 (UTC), in the session.
+- **Answered:** 2026-12-28, devalbo: "yes".
+
+### cl-albo1 ask 242: slice-062's contract as it's built, with SQLite's error number and one name changed, approved? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** two small differences cl-rv1 met as it built (972). Where a store's list of migrations can't be read, the error carries SQLite's own number beside its words, as slice-033d2 does everywhere else; without it a trouble report of a spoilt file has none. And the error is called `StoreListDiffersError`, since the lint wants an error's name to end so.
+- **cl-albo1 recommends:** yes. Nothing dalbo does changes, but what a report says.
+- **Waits on it:** nothing now. slice-062's sign-off, later.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "yes".
+
+### cl-albo1 ask 243: slice-062c takes slice-063's list away as its last step, approved? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** devalbo approved slice-063's list of 43 files that still use a store's own package, and said "we'll need to revoke this allow at some point". slices 062b and 062c empty it, but nothing took the list itself away, so a row could be put back. slice-062c is the last of the two: with the list empty, the file and the code that reads it go, and a use the table doesn't allow fails with no way round. It's a change to an approved plan, one step more.
+- **The other way:** a small slice of its own after it, which could be put off.
+- **cl-albo1 recommends:** yes, in slice-062c, so it can't be forgotten.
+- **Waits on it:** nothing now: slice-062c isn't being built yet.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "yes".
+
+### cl-albo1 ask 244: slice-003e's list is asked of one slice, and worked back from landed? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** devalbo asked whether slice-003e can be framed as landing a single slice, with everything that has to happen worked back from there. It can. It changes the first of the five points agreed: "one command shows a landing's list" becomes "one command, given a slice, shows every step left till it's landed, each with its proof, or whose move it is and what it waits for". The other four stay. `slices/slice-003e/idea.md`, "Worked back from landed".
+- **The other way:** as agreed, a list for a landing alone, from the candidate on.
+- **cl-albo1 recommends:** yes. One set of steps then serves slices 068, 046g and 034 too.
+- **Waits on it:** slice-003e's design. Nothing being built.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "yes".
+
+### cl-albo1 ask 245: slice-003e reads sign-offs from messages' entries, till slice-003b keeps them as rows? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** a slice's list has to show that it was handed off, signed off, and its landing page read. No row says so today. Each is a line in a message, under `## Entries`, as `signed off: slice-049a at 1fca942d…`, signed by who sent it; nothing reads those lines. slice-003b, approved, will keep each as a row, but it waits for slice-035, which is brought back once slice-049 is going.
+- **(a), recommended:** read those lines now. They're in the store, signed and dated, so no new row and no migration; slice-003b takes them over later with the same words. What's against it: a line typed wrong isn't found, so the list says "no sign-off found", never that there's one.
+- **(b)** slice-003e waits for slices 035 and 003b. One way of doing it, and later.
+- **Waits on it:** slice-003e's design. Nothing being built.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "yes".
+
+### cl-albo1 ask 246: what's done means for slice-049's second step, messages' edge? - open
+
+- **Kind:** decide
+- **Framing:** slice-049 takes `dalbo` apart, messages first, in three steps. The first, slice-049a, is in the candidate. The second draws the edge between messages and the rest while its files are still in the `dalbo` package, so the third is a move and nothing else. Its done, five points: messages' working code is in one folder that uses only `dalbo-brands`, `dalbo-facts` and zod, held by a check; everything else reaches it by two entries; each refusal leaves it as data, and the words are put on at the top; everything printed and each exit code is the same; the folder has no smell, no lint find and no plain type.
+- **(a), recommended:** those five.
+- **(b)** without the last, the clean-up left to a slice after. Sooner by a little, but the move would then ask for rows in the approved lists.
+- **Waits on it:** this step's readers. Nothing being built: its build comes after slices 062 to 062d.
+- **Asked:** 2026-12-29 (UTC), in the session.
 
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - open
 

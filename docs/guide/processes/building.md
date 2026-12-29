@@ -131,6 +131,8 @@ only the review after it. By the same yes, so that none can be left in:
    left, since a fault that got past them once does so again.
 3. **The hand-off names the commit it was copied from,** with nothing uncommitted in the slice's folder. The reviewer reads what the source has changed since.
 
+**Code cleaned or moved is asked the same questions as the old** (devalbo, 2026-12-29, "yes", cl-rp1's ask 54): before the review, a script puts them to the old code and the new, side by side, wherever the code can be asked without a store or a screen. **And where code was moved, its builder looks for the old comments in the new files** (the same), since no check says that one was lost.
+
 **Do the same for any slice's new code:** devalbo was asked of clean-ups, and the danger is the same. In `packages/shared-dalbo-folder`, `HOME` is a new
 folder too, since its code works on everybody's worker record.
 
@@ -219,8 +221,6 @@ worktree while `pnpm check:all` or `pnpm check` runs there; a change mid-run mak
 **A hand-off names its run, from `dalbo runs --commit`** (slice-003a4, once it's on `main`).
 
 **A slice that changes the stress tests makes a short run of them before its hand-off,** every case, a try or two each; the next daily makes the whole one, and is set beside the last (devalbo, 2026-12-28: "can't we take advantage of the next time the stress tests are run rather than monopolize workers in the normal course of development"). One that mends a fault only a stress case shows still runs that case.
-
-**Before any check, look whether a candidate's is running:** [merging](merging.md) says where, and how long to wait (devalbo, 2026-12-24).
 
 **A new command goes in the usage text too,** `docs/dalbo/features/texts/usage.txt`: `common.feature` run by itself says so before a whole check does (slice-039's retro, cl-rv1's).
 

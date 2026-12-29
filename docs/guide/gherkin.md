@@ -63,6 +63,7 @@ context, the set-up to paste, the command, and the outcome against the one expec
 5. **Every Rule's outcome is checked.** A scenario under `Rule: Refused, nothing written` checks
    both: the refusal's words and exit code, and that nothing was written (`And the store holds 0
    sliceStarted facts`).
+   **A refusal is held whole:** every line it prints, by `it prints:`. A `…` stands for a time, an id or a folder, and never for words (slice-049a).
 6. **Only the set-up the scenario uses.** A `Background` holds what every scenario under it needs;
    a scenario's own `Given`s hold only what it reads. A file it never opens isn't written.
 7. **Real data, named.** Ids, names and texts look like the real ones (`slice-001`, `devalbo`,
