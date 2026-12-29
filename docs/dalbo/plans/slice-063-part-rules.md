@@ -41,7 +41,7 @@ Contract: `parts.contract.ts`, beside this.
 3. **What counts as a use** (cl-rv1 planted nine, 823):
    - **Every import by name:** a type's, `import()`'s, `import("…").T`'s, and a package's deeper entry. A type is let by nowhere: a command that names `SqliteFile` knows which store it has.
    - **Of a store's package, any string that names it,** or a path into it by `node_modules`: so `createRequire`, `import.meta.resolve` and `declare module` too. By its whole name, since `dalbo-store-migrating` is a folder. `dalbo` has no such string today.
-   - **An import that can't be told is refused:** a path that leaves the package, anywhere; and a name that's worked out, but in a file that `mayWorkOut` names, with why. It starts empty. slice-045d's `bin/here.ts` is one, since it loads whichever build is in use: whichever of the two slices lands second puts its row in (cl-rv1/828#1, cl-ops1/1040). A row whose file has no such import fails.
+   - **An import that can't be told is refused:** a path that leaves the package, anywhere; and a name that's worked out, but in a file that `mayWorkOut` names, with why. slice-045d's `bin/here.ts` is the one there is, since it loads whichever build is in use (cl-rv1/828#1, cl-ops1/1040). **Having `createRequire` at all counts as one that's worked out,** wherever it's taken from: what it's then given is no import, and may name no package (cl-vk7/814). `dalbo` has none today. A row whose file has no such import fails.
    - **`export … from` a store's package is refused outside `adapters`,** listed file or not: whoever took from it would go unseen. There's none today.
    - **What's said:** the file and line, the row, where the table is; and for a store's, what to use instead.
 4. **The list is by file and package,** 43 files and 44 pairs at `main`'s `aad5fc588` (cl-vk7/813; 46 and 58 before slice-062a). The check makes its own as it's built, and devalbo approves that one. A listed file that takes a second store's package fails, and so does a row that's no longer so, till it's taken out.
@@ -89,7 +89,7 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 
 ## Timings
 
-`naked-types` lints every package's files; this lints `dalbo`'s 277. Said at the hand-off beside it, and no limit is set.
+`naked-types` lints every package's files; this lints `dalbo`'s 342, JavaScript too, but not its `tests/`, its `shared-test/` or the config files beside its folders (cl-vk7/814). Said at the hand-off beside it, and no limit is set.
 
 ## Verification record
 
@@ -107,6 +107,8 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 - **`mayWorkOut` starts with `bin/here.ts`,** since slice-045d landed first.
 - **342 files are looked at, not 277:** `bin/` and slices landed since.
 - **Two found by planting, and closed:** `/// <reference types="dalbo-store-json" />` went by every check, and a package twice in one row counted as two uses.
+- **Three more, found by cl-rp1 (901), and closed:** a file beside the package's folders is in no row, but for vitest's configs, by name; a path is settled as Node settles it before the package in it is read; and `node:module` is refused but for the compile cache's two names, rather than each way `createRequire` can be taken from it.
+- **A package's name is read in small letters,** since a Mac's disk finds `Dalbo-Store-JSON` too.
 - **`counts:keep`'s test took the first four checkers by place,** and a new one moved them. It names them now.
 
 ## Closeout
@@ -124,4 +126,6 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 - **2026-12-28:** built beside slice-062, by devalbo's order.
 - **2026-12-28:** "What it rests on" added, as cl-ops1/1258 asked; the design is as it was approved.
 - **2026-12-28, approved by devalbo, "yes" (ask 240):** the contract's table brought up to slice-062a: `dalbo-store-interface` in `COMMON`, for every part, and `instead` names it (cl-vk7/813). The one before is `reviews/design/parts-third-approved.contract.ts.txt`.
+- **2026-12-28, as it's built, approved by devalbo, "yes" (ask 241):** cl-vk7/814's three: `LookedAt`, `here.ts`'s row, and `createRequire`. The contract before is `reviews/design/parts-fourth-approved.contract.ts.txt`.
+- **2026-12-28:** built and handed to cl-rp1 at `d9eb72adf` (cl-vk7/815); sent back with three ways in (cl-rp1/901), mended with `main` merged in at `16cc96686`.
 - **Next:** its build, going on.

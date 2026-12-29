@@ -17,7 +17,8 @@ type Untold = Extract<PackageUse, { readonly is: "untold" }>;
 
 const SAID = /^(?<is>used|passed-on|named): (?<text>.*)$/su;
 const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
-const INSTALLED = /^.*node_modules\//su;
+const INSTALLED = /^.*\/node_modules\//su;
+const AS_CODE = /%[\da-f]{2}/giu;
 const IS_PATH = /^(?:\.{1,2})?(?:[/\\]|$)/u;
 
 const writtenSchema = z.object({
@@ -35,13 +36,28 @@ const leavesItsPackage = (file: RepoPath, text: Text): boolean => {
   if (HAS_SCHEME.test(text)) return !text.startsWith("node:");
   if (!IS_PATH.test(text)) return false;
   const own = file.split("/", 2).join("/");
-  const inside = new URL(`${own}/`, "file:///").pathname;
-  return !new URL(text, new URL(file, "file:///")).pathname.startsWith(inside);
+  return !settled(file, text).startsWith(`/${own}/`);
 };
 
-/** The package an import names, by its name or by a path into where it's installed, a deeper entry of it too; null for one not of `names`. */
-const packageNamed = (text: Text, names: readonly PackageName[]): PackageName | null => {
-  const asked = text.replace(INSTALLED, "");
+/** Where a name or a path comes to from `file`, as Node settles it: each `..` followed, and a letter written as a code read as the letter. */
+const settled = (file: RepoPath, text: Text): Text => {
+  const from = IS_PATH.test(text) ? file : `${file}/node_modules/`;
+  const { pathname } = new URL(text, new URL(from, "file:///"));
+  return pathname.replaceAll(AS_CODE, (code) =>
+    String.fromCodePoint(Number.parseInt(code.slice(1), 16)),
+  );
+};
+
+/**
+ * The package an import names, by its name or by a path into where it's installed, a deeper entry of it too; null for one not of `names`.
+ * In small letters, as every name is: a Mac's disk finds it by either.
+ */
+const packageNamed = (
+  file: RepoPath,
+  text: Text,
+  names: readonly PackageName[],
+): PackageName | null => {
+  const asked = settled(file, text).replace(INSTALLED, "").toLowerCase();
   return names.find((name) => asked === name || asked.startsWith(`${name}/`)) ?? null;
 };
 
@@ -52,7 +68,7 @@ const writtenAs = (
   names: readonly PackageName[],
 ): readonly PackageUse[] => {
   if (is !== "named" && leavesItsPackage(at.file, text)) return untold(at, "leaves-its-package");
-  const uses = packageNamed(text, names);
+  const uses = packageNamed(at.file, text, names);
   const kind = is === "passed-on" ? is : "used";
   return uses === null ? [] : [packageUseSchema.parse({ is: kind, ...at, uses })];
 };

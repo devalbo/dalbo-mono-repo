@@ -57,7 +57,7 @@ export const packageUseSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("used"), ...placeInSource, uses: packageNameSchema }),
   /** `export … from` it. No list lets this by: the file that takes from this one would go unseen. */
   z.strictObject({ is: z.literal("passed-on"), ...placeInSource, uses: packageNameSchema }),
-  /** An import by a name that's worked out, or by a path that leaves its own package: refused, but the first in a file of `mayWorkOut`. */
+  /** An import by a name that's worked out, `createRequire` had at all among them (cl-vk7/814), or by a path that leaves its own package: refused, but the first in a file of `mayWorkOut`. */
   z.strictObject({
     is: z.literal("untold"),
     ...placeInSource,

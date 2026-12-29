@@ -10,8 +10,9 @@ import type { LookedAt, PartTable } from "./parts.contract.ts";
 /** What part-rules looks at in a repo, and what the lint finds there (slice-063). */
 
 const MANIFEST = /^packages\/[^/]+\/package\.json$/u;
-/** A file in one of a package's folders, its tests' apart: not its config files, which are beside its folders. */
-const SOURCE = /^(?<own>packages\/[^/]+)\/(?!tests\/|shared-test\/)[^/]+\/.+\.[cm]?[jt]sx?$/u;
+/** A package's file, beside its folders too: but for its tests, what they share, and the configs that vitest is run by. */
+const SOURCE =
+  /^(?<own>packages\/[^/]+)\/(?!tests\/|shared-test\/|vitest(?:\.[a-z]+)?\.config\.ts$).+\.[cm]?[jt]sx?$/u;
 
 const manifestSchema = z.looseObject({ name: packageNameSchema });
 

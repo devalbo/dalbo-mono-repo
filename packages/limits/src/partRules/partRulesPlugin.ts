@@ -23,6 +23,11 @@ interface Written extends Node {
   readonly value?: Value;
   readonly quasis?: readonly Quasi[];
 }
+/** The name of a thing's part: as it is, or as a text. */
+interface Named extends Node {
+  readonly name?: Value;
+  readonly value?: Value;
+}
 interface Sourced extends Node {
   readonly source: Written;
 }
@@ -37,11 +42,18 @@ interface Called extends Node {
 interface Required extends Node {
   readonly expression: Written;
 }
+/** One name of an import; `imported` is only where it's one the module exports by that name, and not all of it. */
 interface Specifier extends Node {
-  readonly imported: Written;
+  readonly imported?: Named;
+}
+interface Imported extends Sourced {
+  readonly specifiers: readonly Specifier[];
+}
+interface Keyed extends Node {
+  readonly key: Named;
 }
 interface Member extends Node {
-  readonly property: Written;
+  readonly property: Named;
 }
 interface Found {
   readonly node: Node;
@@ -68,8 +80,11 @@ interface Saying {
   };
 }
 
-/** It gives a way to load by a name nobody can follow, so having it at all is an import that can't be told. */
-const LOADER = "createRequire";
+/** Each gives a way to load by a name nobody can follow, so having one at all is an import that can't be told. */
+const LOADER = /^(?:createRequire|getBuiltinModule)$/u;
+/** Node's own module of loaders, and what may be had of it, which loads nothing. */
+const LOADERS_MODULE = /^(?:node:)?module$/u;
+const LOADS_NOTHING = /^(?:enableCompileCache|getCompileCacheDir)$/u;
 const KEPT = PART_TABLE.kept.flatMap(({ packages }) => packages);
 
 /** A source's text as it's written; null where it's worked out. */
@@ -81,7 +96,7 @@ const textOf = ({ type, value, quasis }: Written): Text | null => {
 
 const saySource = ({ report, said }: Saying, node: Written, is: "used" | "passed-on"): void => {
   const text = textOf(node);
-  if (text === null) {
+  if (text === null || LOADERS_MODULE.test(text)) {
     report({ node, message: "worked-out" });
     return;
   }
@@ -89,13 +104,20 @@ const saySource = ({ report, said }: Saying, node: Written, is: "used" | "passed
   report({ node, message: `${is}: ${text}` });
 };
 
+const loadsNothing = ({ imported }: Specifier): boolean =>
+  LOADS_NOTHING.test(String(imported?.name));
+
 /** Each import, a type's too, and `require`'s. */
 const importsIn = (saying: Saying) => {
   const used = ({ source }: Sourced): void => {
     saySource(saying, source, "used");
   };
   return {
-    ImportDeclaration: used,
+    ImportDeclaration: ({ source, specifiers }: Imported) => {
+      if (!LOADERS_MODULE.test(String(source.value))) saySource(saying, source, "used");
+      else if (!specifiers.every((each) => loadsNothing(each)))
+        saying.report({ node: source, message: "worked-out" });
+    },
     ImportExpression: used,
     TSImportType: used,
     TSExternalModuleReference: ({ expression }: Required) => {
@@ -144,12 +166,12 @@ const referencesIn = ({ report }: Saying) => ({
 });
 
 const loadersIn = ({ report }: Saying) => {
-  const loader = (node: Node, { name, value }: Written): void => {
-    if (name === LOADER || String(value) === LOADER) report({ node, message: "worked-out" });
+  const loader = (node: Node, { name, value }: Named): void => {
+    if (LOADER.test(String(name ?? value))) report({ node, message: "worked-out" });
   };
   return {
-    ImportSpecifier: (node: Specifier) => {
-      loader(node, node.imported);
+    Property: (node: Keyed) => {
+      loader(node, node.key);
     },
     MemberExpression: (node: Member) => {
       loader(node, node.property);

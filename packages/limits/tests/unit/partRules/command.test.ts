@@ -4,7 +4,7 @@ import { type PartPorts, partRulesRun, USAGE } from "#src/partRules/command.ts";
 import { type LintAt, lintOutputSchema } from "#src/reading/ruleOutput.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Keeps, Words } from "#tests/helpers/written.ts";
-import { A, ADAPTER, JSON_STORE, LOADER, TABLE } from "./asked.ts";
+import { A, ADAPTER, JSON_STORE, LOADER, TABLE, TABLE_AT } from "./asked.ts";
 
 /** part-rules over a repo, git, the files and the lint stood in (src/partRules/command.ts; slice-063). */
 
@@ -22,6 +22,7 @@ const REPO = {
   // None of these is looked at.
   "packages/dalbo/src/commands/README.md": "",
   "packages/dalbo/vitest.config.ts": "",
+  "packages/dalbo/vitest.stress.config.ts": "",
   "packages/dalbo/tests/unit/a.test.ts": "",
   "packages/dalbo/shared-test/index.ts": "",
   "packages/dalbo-other/src/a.ts": "",
@@ -102,6 +103,29 @@ describe("part-rules, over a repo", () => {
       lines: [`${LIST}: 0 uses, 1 before`, `taken out: ${A}, dalbo-store-json`],
     });
     expect(written).toStrictEqual(['{\n  "approval": "devalbo",\n  "files": {}\n}\n']);
+  });
+});
+
+describe("part-rules, a file beside the package's folders", () => {
+  it("is in no row, so it fails, as a config of any name but vitest's does", () => {
+    // Arrange
+    const beside = ["packages/dalbo/stores.ts", "packages/dalbo/other.config.ts"];
+
+    // Act
+    const { report, asked } = ran(
+      [],
+      { ...REPO, ...Object.fromEntries(beside.map((file) => [file, ""])) },
+      USES,
+    );
+
+    // Assert
+    expect(asked).toStrictEqual([[...LOOKED_AT, ...beside]]);
+    expect(report.lines).toStrictEqual([
+      ...beside.map(
+        (file) => `✗ ${file}: in no row, so what it may use isn't decided (${TABLE_AT})`,
+      ),
+      "part-rules ✗: 2 refused, of 6 files",
+    ]);
   });
 });
 
