@@ -91,4 +91,5 @@ None.
 - **2026-12-28:** Design 3 signed by cl-ops1, whose one line for the builder is in it.
 - **2026-12-28:** approved by devalbo, "yes", and handed to cl-ops1.
 - **2026-12-29:** built by cl-vk7, and handed to cl-rv1.
-- **Next:** its review.
+- **2026-12-29:** sent back for two tests (cl-rv1/1011), and both are in: a list of before slice-023k, with no `forLater`, is read, as 25 of `main`'s landings need; and one with a smell that never was is `unreadable`.
+- **Next:** cl-rv1's look at those two.

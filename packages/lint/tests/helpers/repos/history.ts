@@ -1,19 +1,20 @@
 import { type Commit, commitSchema } from "dalbo-facts";
 import { fileTextSchema } from "dalbo-limits";
 import { codeSmellsDailySchema } from "#src/codeSmells/codeSmells.contract.ts";
-import type {
-  CodeSmellsDaily,
-  CodeSmellsList,
-  KeptList,
-} from "#src/codeSmells/codeSmells.contract.ts";
+import type { CodeSmellsDaily } from "#src/codeSmells/codeSmells.contract.ts";
 import { codeSmellsDaily, logTextSchema } from "#src/codeSmells/daily/command.ts";
 import type { Count, Json, Words } from "#tests/helpers/written.ts";
 
 /** `main`'s history as the dailies' part reads it, git stood in: each land with the list it left, and what else it changed. */
 
-/** One land: its list, one of before a smell went among them (null for none, words for one that isn't a list), the files it changed, and its oxlint, null where package.json can't be read. */
+/** A list as it was written at some commit, by whichever schema there was then: its smells any words. */
+interface ListWritten {
+  readonly approvedBy: Words;
+  readonly rows: readonly Readonly<Record<"smell", Words>>[];
+}
+/** One land: its list (null for none, `{` for one that isn't JSON), the files it changed, and its oxlint, null where package.json can't be read. */
 interface Land {
-  readonly list: CodeSmellsList | KeptList | "{" | null;
+  readonly list: ListWritten | "{" | null;
   readonly changed?: readonly Words[];
   readonly oxlint?: Words | null;
   /** `packages/p`'s own limits, in its package.json; none where it has no package.json yet. */

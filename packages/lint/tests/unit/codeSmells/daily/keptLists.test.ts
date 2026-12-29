@@ -40,6 +40,30 @@ describe("the landings of a list that had a smell since gone", () => {
   });
 });
 
+describe("a list kept at an earlier commit", () => {
+  it("is read where it says nothing of what's for later, as each did before slice-023k", () => {
+    // Arrange
+    const list = { approvedBy, rows };
+
+    // Act
+    const { landings } = dailyOver([{ list }, { list }]);
+
+    // Assert
+    expect(landings).toStrictEqual([{ commit: commitAt(1), kind: "code", added: 0, removed: 0 }]);
+  });
+
+  it("is unreadable where it names a smell that never was", () => {
+    // Arrange
+    const list = { approvedBy, rows: [{ ...ANY, smell: "folder-stretch" }] };
+
+    // Act
+    const { landings } = dailyOver([{ list: TODAY }, { list }, { list: TODAY }]);
+
+    // Assert
+    expect(landings.map(({ kind }) => kind)).toStrictEqual(["unreadable", "unreadable"]);
+  });
+});
+
 describe("today's list", () => {
   it.each([
     ["a row", { approvedBy, rows: [goneAt(1)] }],
