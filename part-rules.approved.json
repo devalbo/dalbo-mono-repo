@@ -1,5 +1,5 @@
 {
-  "approval": "to be approved by devalbo",
+  "approval": "devalbo, 2026-12-29 (UTC), asked \"Do you approve slice-063's list of 43 files and 44 uses, for me to record in that file in your words?\": \"yes\". And that it's to end: \"we'll need to revoke this allow at some point\". Made from slice-063 at cbba8e2f, with main at 16cc9668.",
   "files": {
     "packages/dalbo/src/cli/factsCli.ts": ["dalbo-store-json"],
     "packages/dalbo/src/cli/initCli.ts": ["dalbo-store-json"],

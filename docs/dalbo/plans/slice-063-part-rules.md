@@ -23,7 +23,7 @@ A new way round the stores' interface can't come in unseen, and those there are 
 
 - [x] **One table says which packages each part of `dalbo` may use,** a part being a folder till it's a package. _Shown by:_ `PART_TABLE` in `packages/limits/src/partRules/parts.contract.ts`, and `tests/unit/partRules/table.test.ts`.
 - [x] **A new import against it fails `pnpm check`,** and says what to use instead. _Shown by:_ `part-rules` in `moon.yml` and `CHECK_LIST`; `found.test.ts`, each way in by the real lint; and `judged.test.ts`, its words.
-- [x] **The files that go against it today are listed, and the list only gets shorter.** _Shown by:_ `part-rules.approved.json`, devalbo's to approve at the hand-off; `today.test.ts`; and `judged.test.ts`, a row that's no longer so.
+- [x] **The files that go against it today are listed, and the list only gets shorter.** _Shown by:_ `part-rules.approved.json`, approved by devalbo, "yes" (cl-vk7's ask 19); `today.test.ts`; and `judged.test.ts`, a row that's no longer so.
 - [x] **A part that becomes a package keeps its row,** and the check goes on. _Shown by:_ `table.test.ts`, a whole package's row beside rows for another's folders.
 
 ## Design and contracts
@@ -93,10 +93,11 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 
 ## Verification record
 
-| Step | Commit      | Verified by | Came back                                                             |
-| ---- | ----------- | ----------- | --------------------------------------------------------------------- |
-| 1    | `c6b59337f` | cl-vk7      | room made in `packages/limits`: files moved, and nothing else changed |
-| 2, 3 | `ad41e62fa` | cl-vk7      | 542 unit tests, 100% covered; the checkers' own integration tests, 44 |
+| Step                    | Commit      | Verified by | Came back                                                             |
+| ----------------------- | ----------- | ----------- | --------------------------------------------------------------------- |
+| 1                       | `c6b59337f` | cl-vk7      | room made in `packages/limits`: files moved, and nothing else changed |
+| 2, 3                    | `ad41e62fa` | cl-vk7      | 542 unit tests, 100% covered; the checkers' own integration tests, 44 |
+| the mends of cl-rp1/901 | `cbba8e2f2` | cl-vk7      | 566 unit tests, 100% covered; `pnpm check`, whole, passed             |
 
 ## What went differently from the plan, and why
 
@@ -128,4 +129,5 @@ Oxlint and `@oxlint/plugins` are 1.98.0. Read 2026-12-28, after the approval: no
 - **2026-12-28, approved by devalbo, "yes" (ask 240):** the contract's table brought up to slice-062a: `dalbo-store-interface` in `COMMON`, for every part, and `instead` names it (cl-vk7/813). The one before is `reviews/design/parts-third-approved.contract.ts.txt`.
 - **2026-12-28, as it's built, approved by devalbo, "yes" (ask 241):** cl-vk7/814's three: `LookedAt`, `here.ts`'s row, and `createRequire`. The contract before is `reviews/design/parts-fourth-approved.contract.ts.txt`.
 - **2026-12-28:** built and handed to cl-rp1 at `d9eb72adf` (cl-vk7/815); sent back with three ways in (cl-rp1/901), mended with `main` merged in at `16cc96686`.
-- **Next:** its build, going on.
+- **2026-12-29 (UTC), the list approved by devalbo:** "yes", and "we'll need to revoke this allow at some point": slices 062b and 062c empty it, and slice-062c takes it away (cl-albo1/2240).
+- **Next:** cl-rp1's look at the mends.
