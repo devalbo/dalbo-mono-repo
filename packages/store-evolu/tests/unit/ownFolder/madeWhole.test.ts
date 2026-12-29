@@ -64,10 +64,9 @@ describe("an author's database, made whole", () => {
       await expect(evoluFileOf(folder, VK7)).resolves.not.toBeNull();
       await expect(making()).resolves.toEqual([]);
       for (const secret of [join("authors", "cl-vk7.secret"), "group.secret"]) {
-        const [words, { mode }] = [
-          await readFile(join(folder, secret), "utf8"),
-          await stat(join(folder, secret)),
-        ];
+        const file = await readFile(join(folder, secret), "utf8");
+        const stats = await stat(join(folder, secret));
+        const [words, { mode }] = [file, stats];
         expect(words).toHaveLength(43);
         expect(mode % 0o1000).toBe(0o600);
       }

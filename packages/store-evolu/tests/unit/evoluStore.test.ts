@@ -27,7 +27,8 @@ const opened = (folder: EvoluFolder, author: Agent, relay: RelayAddress) =>
 
 /** A store opened in `folder` by agent-a, a relay answering, and closed. */
 const openedOnce = async (folder: EvoluFolder) => {
-  const store = await opened(folder, AGENT_A, await relayRunning());
+  const relay = await relayRunning();
+  const store = await opened(folder, AGENT_A, relay);
   await store[Symbol.asyncDispose]();
 };
 

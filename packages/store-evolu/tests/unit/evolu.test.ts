@@ -85,7 +85,8 @@ describe("a row with no author beside an author's own (cl-rv1's finding 1)", () 
     const none = memoryStore(FACTS, unsignedRows, null);
     const theirs = databaseOf("cl-x");
     await theirs.write([fact]);
-    const [unsigned, signed] = [await none.list("sliceAdded"), await theirs.list("sliceAdded")];
+    const unsigned = await none.list("sliceAdded");
+    const signed = await theirs.list("sliceAdded");
 
     // Act, Assert
     expect(together([unsigned, signed])).toEqual(signed);

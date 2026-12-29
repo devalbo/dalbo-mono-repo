@@ -68,7 +68,8 @@ const openedFor = async <S extends FactSchemas<S>>(
     batches: "all-or-none",
     write: async (facts) => {
       checkFacts(schema.facts, facts, schema.lists);
-      const added = await writeFresh(await withIds(facts, author, schema.idOf));
+      const byId = await withIds(facts, author, schema.idOf);
+      const added = await writeFresh(byId);
       await synced();
       return writtenOf(facts, added);
     },

@@ -30,7 +30,8 @@ const madeBy = (name: FilePath) => {
 
 /** This author's making folders whose process is gone, removed: killed before it could, it left them. */
 const clearLeft = async (folder: EvoluFolder, author: Agent, running: Running): Promise<void> => {
-  for (const name of await readdir(folder)) {
+  const names = await readdir(folder);
+  for (const name of names) {
     const by = madeBy(filePathSchema.parse(name));
     if (by?.author === author && !(await running(by.pid))) {
       await rm(join(folder, name), { recursive: true, force: true, maxRetries: 3 });
@@ -73,7 +74,8 @@ const databaseMade = async (
       );
     }
   }
-  for (const name of (await readdir(making)).filter((each) => each.endsWith(".db"))) {
+  const names = await readdir(making);
+  for (const name of names.filter((each) => each.endsWith(".db"))) {
     const made = filePathSchema.parse(join(making, name));
     await linkedAs(made, filePathSchema.parse(join(folder, name)));
   }

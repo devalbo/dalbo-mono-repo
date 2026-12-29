@@ -138,7 +138,8 @@ describe("the other authors in a real folder (C15)", () => {
 
       // Act, Assert
       await expect(others.now()).resolves.toEqual([RV1]);
-      expect((await store.list("sliceAdded")).map(({ author }) => author)).toEqual([RV1]);
+      const rows = await store.list("sliceAdded");
+      expect(rows.map(({ author }) => author)).toEqual([RV1]);
       await store[Symbol.asyncDispose]();
     },
   );

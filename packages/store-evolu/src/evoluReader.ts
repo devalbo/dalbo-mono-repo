@@ -77,7 +77,10 @@ const openedOnce = <S extends FactSchemas<S>>(others: OtherAuthors<S>) => {
     return store;
   };
   return {
-    now: async () => Promise.all((await others.now()).map((author) => opening(author))),
+    now: async () => {
+      const authors = await others.now();
+      return Promise.all(authors.map((author) => opening(author)));
+    },
     [Symbol.asyncDispose]: async () => {
       await last;
       await opened.disposeAsync();
