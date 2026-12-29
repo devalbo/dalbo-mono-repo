@@ -45,7 +45,7 @@ describe("22: a number that's typed", () => {
     const its = suiteIn(home, made, ["run", "one", ...args], env);
     await vi.waitFor(
       () => {
-        expect(madeRows(home)).toEqual([{ had: null, typed: 1, watching: 0, there: 1 }]);
+        expect(madeRows(home)).toStrictEqual([{ had: null, typed: 1, watching: 0, there: 1 }]);
       },
       { timeout: 20_000 },
     );
@@ -55,7 +55,7 @@ describe("22: a number that's typed", () => {
 
     // Assert
     expect(ranBefore).toBe("");
-    expect([exit, textAt(made, SETTLED)]).toEqual([0, `${many}\n`]);
+    expect([exit, textAt(made, SETTLED)]).toStrictEqual([0, `${many}\n`]);
     expect(madeRows(home)).toMatchObject([{ had: many, typed: 1 }]);
   });
 });
@@ -86,7 +86,7 @@ describe("22: what Vitest settles on, told by a way the preset doesn't read", ()
     // Assert
     const [row] = madeRows(home);
     expect(row?.had).toBeGreaterThan(1);
-    expect([exit, textAt(made, SETTLED), textAt(made, RAN)]).toEqual([0, "1\n", "ran\n"]);
+    expect([exit, textAt(made, SETTLED), textAt(made, RAN)]).toStrictEqual([0, "1\n", "ran\n"]);
   });
 });
 
@@ -100,11 +100,11 @@ describe("23: a Vitest that a test starts", () => {
     const exit = await its.ended;
 
     // Assert
-    expect([exit, its.wrote()]).toEqual([0, expect.stringContaining("1 passed")]);
+    expect([exit, its.wrote()]).toStrictEqual([0, expect.stringContaining("1 passed")]);
     expect(textAt(made, SETTLED)).toBe("2\n1\n");
     expect(textAt(made, RAN)).toBe("ran\n");
     expect(madeRows(home)).toMatchObject([{ had: 2 }]);
-    expect(rowsOf(home, "select max(used) as most from changes")).toEqual([{ most: 2 }]);
+    expect(rowsOf(home, "select max(used) as most from changes")).toStrictEqual([{ most: 2 }]);
   });
 });
 
@@ -150,7 +150,7 @@ describe("24: a watching run", () => {
 
     // Assert
     expect(settledIn(made).filter((each) => each !== "1")).toStrictEqual([]);
-    expect(whileOpen).toEqual([{ had: 1, typed: 0, watching: 1, there: 1 }]);
+    expect(whileOpen).toStrictEqual([{ had: 1, typed: 0, watching: 1, there: 1 }]);
     expect(hadBeside).toBe(IN_ALL - 1);
     await expect(after.had("asks")).resolves.toBe(IN_ALL);
   });

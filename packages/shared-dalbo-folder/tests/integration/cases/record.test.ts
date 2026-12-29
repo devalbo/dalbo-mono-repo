@@ -53,11 +53,11 @@ describe("28: a newer format's column and table, with values in", () => {
     await waits.had("asks");
 
     // Assert
-    expect(rowsOf(home, "select cost, ended, had from suites order by asked")).toEqual([
+    expect(rowsOf(home, "select cost, ended, had from suites order by asked")).toStrictEqual([
       { cost: 7, ended: "gone", had: 13 },
       { cost: 7, ended: null, had: 13 },
     ]);
-    expect(rowsOf(home, "select who from reservations")).toEqual([{ who: "cl-rp1" }]);
+    expect(rowsOf(home, "select who from reservations")).toStrictEqual([{ who: "cl-rp1" }]);
   });
 });
 
@@ -73,7 +73,7 @@ describe("29: a record that allows no format under 2", () => {
 
     // Assert
     await expect(refused).rejects.toThrow(process.cwd());
-    expect(rowsOf(home, "select * from changes")).toEqual(before);
+    expect(rowsOf(home, "select * from changes")).toStrictEqual(before);
   });
 });
 
@@ -123,7 +123,7 @@ describe("32: the tables", () => {
     );
 
     // Assert
-    expect(columns.map((each) => new Set(each))).toEqual(
+    expect(columns.map((each) => new Set(each))).toStrictEqual(
       Object.values(SHARED_TABLES).map(({ shape }) => new Set(Object.keys(shape))),
     );
   });
@@ -162,12 +162,12 @@ describe("35: `select * from who_has_what`", () => {
     const rows = rowsOf(home, "select * from who_has_what");
 
     // Assert
-    expect(rows.map(({ worker }) => worker)).toEqual([
+    expect(rows.map(({ worker }) => worker)).toStrictEqual([
       ...Array.from({ length: 13 }, (_, at) => at + 1),
       null,
     ]);
     expect(rows.at(-1)).toMatchObject({ package: "next" });
-    expect(rows.slice(0, 1).map((row) => Object.keys(row))).toEqual([
+    expect(rows.slice(0, 1).map((row) => Object.keys(row))).toStrictEqual([
       expect.arrayContaining(["who", "command", "purpose", "package", "tests", "doing"]),
     ]);
   });
@@ -210,7 +210,7 @@ describe("21 and 36: the settings and the view, as files", () => {
     const none = viewShows();
 
     // Assert
-    expect(now).toEqual(lastChange());
+    expect(now).toStrictEqual(lastChange());
     expect(then?.number).toBeLessThan(lastChange().number);
     expect(none).toBeNull();
   });

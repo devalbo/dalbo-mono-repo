@@ -53,8 +53,8 @@ describe("43: one that's there and does nothing", () => {
       await stuck.ended;
 
       // Assert
-      expect([had, stuck.child.signalCode]).toEqual([13, "SIGKILL"]);
-      expect(rowsOf(home, "select ended from suites where package = 'stuck'")).toEqual([
+      expect([had, stuck.child.signalCode]).toStrictEqual([13, "SIGKILL"]);
+      expect(rowsOf(home, "select ended from suites where package = 'stuck'")).toStrictEqual([
         { ended: "abandoned" },
       ]);
     },
@@ -76,8 +76,8 @@ describe("44: one stopped inside a change", () => {
     await stuck.ended;
 
     // Assert
-    expect([had, stuck.child.signalCode]).toEqual([13, "SIGKILL"]);
-    expect(rowsOf(home, "select package from suites")).toEqual([{ package: "dalbo" }]);
+    expect([had, stuck.child.signalCode]).toStrictEqual([13, "SIGKILL"]);
+    expect(rowsOf(home, "select package from suites")).toStrictEqual([{ package: "dalbo" }]);
   });
 
   it("is found the same in a later change, with its row", async () => {
@@ -96,8 +96,8 @@ describe("44: one stopped inside a change", () => {
     await stuck.ended;
 
     // Assert
-    expect([had, stuck.child.signalCode]).toEqual([13, "SIGKILL"]);
-    expect(rowsOf(home, "select package, ended from suites order by asked")).toEqual([
+    expect([had, stuck.child.signalCode]).toStrictEqual([13, "SIGKILL"]);
+    expect(rowsOf(home, "select package, ended from suites order by asked")).toStrictEqual([
       { package: "stuck", ended: "abandoned" },
       { package: "dalbo", ended: null },
     ]);
@@ -146,6 +146,6 @@ describe("49: a dead suite whose number another program has now", () => {
 
     // Assert
     expect(had).toBe(13);
-    expect([other.exitCode, other.signalCode]).toEqual([null, null]);
+    expect([other.exitCode, other.signalCode]).toStrictEqual([null, null]);
   });
 });

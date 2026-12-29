@@ -30,7 +30,7 @@ describe("workers, with nobody waiting", () => {
     const got = workersFor(suite, { running: [], queue: [] }, LIMITS);
 
     // Assert
-    expect(got).toEqual(upTo(13));
+    expect(got).toStrictEqual(upTo(13));
   });
 
   it.each<readonly [Workers, ReturnType<typeof workersFor>]>([
@@ -45,7 +45,7 @@ describe("workers, with nobody waiting", () => {
     const got = workersFor(suite, { running: [taken(many)], queue: [] }, LIMITS);
 
     // Assert
-    expect(got).toEqual(expected);
+    expect(got).toStrictEqual(expected);
   });
 
   it("are the numbers that are free, whichever they are", () => {
@@ -56,7 +56,7 @@ describe("workers, with nobody waiting", () => {
     const got = workersFor(asks({ most: 3, least: 1 }), { running, queue: [] }, LIMITS);
 
     // Assert
-    expect(got).toEqual([1, 3, 5]);
+    expect(got).toStrictEqual([1, 3, 5]);
   });
 });
 
@@ -72,7 +72,7 @@ describe("workers, typed or by a limit that's come down", () => {
     const got = workersFor(suite, { running: [taken(many)], queue: [] }, LIMITS);
 
     // Assert
-    expect(got).toEqual(expected);
+    expect(got).toStrictEqual(expected);
   });
 
   it("are still to be had where the limit has come down under what's taken", () => {
@@ -83,7 +83,7 @@ describe("workers, typed or by a limit that's come down", () => {
     const got = workersFor(asks({ least: 1 }), { running, queue: [] }, limitsOf(4));
 
     // Assert
-    expect(got).toEqual([1, 2]);
+    expect(got).toStrictEqual([1, 2]);
   });
 });
 
@@ -102,7 +102,7 @@ describe("workers, with others ahead", () => {
       const got = workersFor(suite, { running: [taken(many)], queue: [asks()] }, LIMITS);
 
       // Assert
-      expect(got).toEqual(expected);
+      expect(got).toStrictEqual(expected);
     },
   );
 
@@ -115,7 +115,7 @@ describe("workers, with others ahead", () => {
     const got = workersFor(asks({ most: 1, least: 1 }), { running, queue: [never] }, LIMITS);
 
     // Assert
-    expect(got).toEqual([2]);
+    expect(got).toStrictEqual([2]);
   });
 
   it("aren't kept from it by one whose run can't be found", () => {
@@ -130,7 +130,7 @@ describe("workers, with others ahead", () => {
     );
 
     // Assert
-    expect(got).toEqual([5]);
+    expect(got).toStrictEqual([5]);
   });
 });
 
@@ -148,7 +148,7 @@ describe("workers, with a run left open", () => {
     const got = workersFor(suite, { running: [open], queue: [] }, LIMITS);
 
     // Assert
-    expect(got).toEqual(expected);
+    expect(got).toStrictEqual(expected);
   });
 
   it.each<readonly [Workers, ReturnType<typeof workersFor>]>([
@@ -162,7 +162,7 @@ describe("workers, with a run left open", () => {
     const got = workersFor(suite, { running: [open], queue: [] }, limitsOf(inAll));
 
     // Assert
-    expect(got).toEqual(expected);
+    expect(got).toStrictEqual(expected);
   });
 });
 
@@ -177,7 +177,7 @@ describe("workers, under a project's own limit", () => {
     const got = workersFor(suite, { running: [taken(6)], queue: [] }, LIMITS);
 
     // Assert
-    expect(got).toEqual([7, 8]);
+    expect(got).toStrictEqual([7, 8]);
   });
 
   it("wait behind one of its own that the limit holds back", () => {
@@ -204,7 +204,7 @@ describe("workers, with two projects", () => {
     const got = workersFor(asks({ least: 7 }), { running, queue: [suite] }, LIMITS);
 
     // Assert
-    expect(got).toEqual([7, 8, 9, 10, 11, 12, 13]);
+    expect(got).toStrictEqual([7, 8, 9, 10, 11, 12, 13]);
   });
 
   it("wait behind another project's that its own limit doesn't hold back", () => {

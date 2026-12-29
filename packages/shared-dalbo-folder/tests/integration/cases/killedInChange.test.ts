@@ -52,6 +52,6 @@ describe("27: killed at any step of a change", () => {
     for (const ms of MOMENTS) seen.push(await killedAfter(ms));
 
     // Assert
-    expect(seen).toEqual(MOMENTS.map(() => whole));
+    expect(seen).toStrictEqual(MOMENTS.map(() => whole));
   });
 });

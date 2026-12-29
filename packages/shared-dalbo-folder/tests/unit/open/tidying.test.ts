@@ -35,8 +35,8 @@ describe("tidying", () => {
     const tidied = abandonedTidied(processOn(machine, ME));
 
     // Assert
-    expect(tidied).toEqual([]);
-    expect(machine.record.running()).toEqual(before);
+    expect(tidied).toStrictEqual([]);
+    expect(machine.record.running()).toStrictEqual(before);
   });
 
   it("frees at once the workers of one that has gone, and says whose they were", () => {
@@ -50,7 +50,7 @@ describe("tidying", () => {
 
     // Assert
     expect(tidied).toMatchObject([{ run: { who: run.who, command: "check" }, freed: upTo(4) }]);
-    expect(machine.record.running()).toEqual([{ run, suites: [] }]);
+    expect(machine.record.running()).toStrictEqual([{ run, suites: [] }]);
   });
 });
 
@@ -65,8 +65,8 @@ describe("tidying what's stopped, or has nobody to read it", () => {
     const tidied = abandonedTidied(processOn(machine, ME));
 
     // Assert
-    expect(machine.ended()).toEqual(ids);
-    expect(tidied.map(({ freed }) => freed)).toEqual([upTo(4)]);
+    expect(machine.ended()).toStrictEqual(ids);
+    expect(tidied.map(({ freed }) => freed)).toStrictEqual([upTo(4)]);
     expect(machine.life.seconds()).toBe(120);
   });
 
@@ -80,9 +80,9 @@ describe("tidying what's stopped, or has nobody to read it", () => {
     const tidied = abandonedTidied(processOn(machine, ME));
 
     // Assert
-    expect(machine.ended()).toEqual(ids);
+    expect(machine.ended()).toStrictEqual(ids);
     expect(tidied).toHaveLength(1);
-    expect(machine.record.running()).toEqual([]);
+    expect(machine.record.running()).toStrictEqual([]);
   });
 
   it("ends one that has no row yet, by its file", () => {
@@ -95,7 +95,7 @@ describe("tidying what's stopped, or has nobody to read it", () => {
     const tidied = abandonedTidied(processOn(machine, ME));
 
     // Assert
-    expect(tidied).toEqual([]);
-    expect(machine.ended()).toEqual([id]);
+    expect(tidied).toStrictEqual([]);
+    expect(machine.ended()).toStrictEqual([id]);
   });
 });
