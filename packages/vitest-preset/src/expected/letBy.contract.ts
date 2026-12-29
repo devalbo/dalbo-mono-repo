@@ -41,7 +41,7 @@ export type TaggedEnd = Inferred<typeof taggedEndSchema>;
 /** An error as Vitest keeps it on a test: the step's words are put before those it was thrown with, and its own fields stay. */
 export interface ErrorKept {
   readonly message: Error["message"];
-  readonly nothingBuilt?: unknown;
+  readonly nothingBuilt?: z.input<typeof nothingBuiltSchema>;
 }
 /** None: `passed`. One alone, with `nothingBuilt`, whose words end as it was thrown: `nothing-built`. Any other is `other`, as where a hook threw beside it, or added to its words. */
 export type EndOf = (errors: readonly ErrorKept[]) => TaggedEnd;

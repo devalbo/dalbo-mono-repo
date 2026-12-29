@@ -159,13 +159,16 @@ const blockedFault = ({ carrying: { file, above } }: Judged): Found =>
   besideBlocked(file, firstOf("not-built", above));
 
 /** The groups that have a rule of their own, but for `command`, whose is the catalog. */
-const FAULT_OF: Partial<Readonly<Record<TagGroup, (judged: Judged) => Found>>> = {
-  "test-id": idFault,
-  "test-type": typeFault,
-  "blocked-by": blockedFault,
-  "not-built": notBuiltFault,
-  joins: joinsFault,
-};
+const FAULT_OF: ReadonlyMap<TagCut["group"], (judged: Judged) => Found> = new Map<
+  TagGroup,
+  (judged: Judged) => Found
+>([
+  ["test-id", idFault],
+  ["test-type", typeFault],
+  ["blocked-by", blockedFault],
+  ["not-built", notBuiltFault],
+  ["joins", joinsFault],
+]);
 const commandFault = ({ written }: Judged, commands: Parameters<TagFaults>[1]): Found => {
   const known = TAG_GROUPS.command.safeParse(cut(written.tag).value).data;
   return known === undefined || commands.has(known) ? null : found("COMMAND_NOT_KNOWN");
@@ -174,8 +177,8 @@ const commandFault = ({ written }: Judged, commands: Parameters<TagFaults>[1]): 
 /** What's wrong with a tag by its own group's rule. */
 const groupFault = (judged: Judged, commands: Parameters<TagFaults>[1]): Found => {
   const { group } = cut(judged.written.tag);
-  if (group === null) return null;
-  return group === "command" ? commandFault(judged, commands) : (FAULT_OF[group]?.(judged) ?? null);
+  if (group === "command") return commandFault(judged, commands);
+  return FAULT_OF.get(group)?.(judged) ?? null;
 };
 
 /**

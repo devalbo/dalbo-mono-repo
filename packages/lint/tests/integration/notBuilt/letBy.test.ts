@@ -7,7 +7,6 @@ import { type Came, runOf, runWith } from "./letByRepo.ts";
  * Vitest and quickpickle, since what they do with an error, a hook and a skip is what the design rests on. By cl-rv1, who doesn't build it.
  */
 
-const LIMIT = { timeout: PROGRAM_LIMIT_MS };
 const TAG = "@not-built:item-404";
 type Line = Parameters<typeof runOf>[0];
 type Row = readonly [name: Line, tag: Line, ...steps: readonly Line[]];
@@ -58,22 +57,26 @@ const FAILS: readonly Row[] = [
 ];
 
 describe("a tagged row that fails because its thing isn't built", () => {
-  it("is let by at any step, its last too, and counted there", LIMIT, async () => {
-    // Arrange
-    const feature = featureOf(LET_BY);
+  it(
+    "is let by at any step, its last too, and counted there",
+    { timeout: PROGRAM_LIMIT_MS },
+    async () => {
+      // Arrange
+      const feature = featureOf(LET_BY);
 
-    // Act
-    const { exit, printed, came } = await runOf(feature);
+      // Act
+      const { exit, printed, came } = await runOf(feature);
 
-    // Assert
-    expect(outs(LET_BY, came), printed).toStrictEqual(LET_BY.map(([name]) => [name, "let by"]));
-    expect(counted(printed, "4 for item-404")).toHaveLength(1);
-    expect(exit).toBe("0");
-  });
+      // Assert
+      expect(outs(LET_BY, came), printed).toStrictEqual(LET_BY.map(([name]) => [name, "let by"]));
+      expect(counted(printed, "4 for item-404")).toHaveLength(1);
+      expect(exit).toBe("0");
+    },
+  );
 
   it(
     "is counted by what it waits for, once in each project, and never with the blocked",
-    LIMIT,
+    { timeout: PROGRAM_LIMIT_MS },
     async () => {
       // Arrange
       const feature = featureOf([
@@ -98,7 +101,7 @@ describe("a tagged row that fails because its thing isn't built", () => {
 });
 
 describe("a tagged row that fails for anything else", () => {
-  it("fails, each way, and none is counted", LIMIT, async () => {
+  it("fails, each way, and none is counted", { timeout: PROGRAM_LIMIT_MS }, async () => {
     // Arrange
     const feature = featureOf(FAILS);
 
@@ -113,7 +116,7 @@ describe("a tagged row that fails for anything else", () => {
 });
 
 describe("a tagged row that passes", () => {
-  it("fails, saying to take the tag off", LIMIT, async () => {
+  it("fails, saying to take the tag off", { timeout: PROGRAM_LIMIT_MS }, async () => {
     // Arrange
     const feature = featureOf([["built now", TAG, "Given a git repo"]]);
 
@@ -143,7 +146,7 @@ const outlineOn = (system: Line): Line =>
   ].join("\n");
 
 describe("an Outline's Examples", () => {
-  it("have the tag for their own rows alone", LIMIT, async () => {
+  it("have the tag for their own rows alone", { timeout: PROGRAM_LIMIT_MS }, async () => {
     // Arrange
     const [built, notBuilt] = [outlineOn("git"), outlineOn("jujutsu")];
 
@@ -165,26 +168,30 @@ describe("an Outline's Examples", () => {
 });
 
 describe("the run's end", () => {
-  it("fails the run, by name, for a tagged row that skipped itself", LIMIT, async () => {
-    // Arrange
-    const feature = featureOf([
-      ["never judged", TAG, "Given the row skips itself"],
-      ["let by", TAG, "Given a jujutsu repo"],
-    ]);
+  it(
+    "fails the run, by name, for a tagged row that skipped itself",
+    { timeout: PROGRAM_LIMIT_MS },
+    async () => {
+      // Arrange
+      const feature = featureOf([
+        ["never judged", TAG, "Given the row skips itself"],
+        ["let by", TAG, "Given a jujutsu repo"],
+      ]);
 
-    // Act
-    const { exit, printed, refused } = await runOf(feature);
+      // Act
+      const { exit, printed, refused } = await runOf(feature);
 
-    // Assert
-    expect(exit, printed).toBe("1");
-    expect(refused).not.toContain("let by");
-    expect(refused).toContain("never judged");
-    expect(counted(printed, "1 for item-404")).toHaveLength(1);
-  });
+      // Assert
+      expect(exit, printed).toBe("1");
+      expect(refused).not.toContain("let by");
+      expect(refused).toContain("never judged");
+      expect(counted(printed, "1 for item-404")).toHaveLength(1);
+    },
+  );
 
   it(
     "fails the run, by name, for one that passed where the package has no judge",
-    LIMIT,
+    { timeout: PROGRAM_LIMIT_MS },
     async () => {
       // Arrange
       const feature = featureOf([["never judged", TAG, "Given a git repo"]]);
@@ -204,23 +211,27 @@ describe("the run's end", () => {
 });
 
 describe("the run's end, of what it has nothing to hold", () => {
-  it("holds none that Vitest was told to leave out, by a name", LIMIT, async () => {
-    // Arrange
-    const feature = featureOf([
-      ["wanted", TAG, "Given a jujutsu repo"],
-      ["left out", TAG, "Given a jujutsu repo"],
-    ]);
+  it(
+    "holds none that Vitest was told to leave out, by a name",
+    { timeout: PROGRAM_LIMIT_MS },
+    async () => {
+      // Arrange
+      const feature = featureOf([
+        ["wanted", TAG, "Given a jujutsu repo"],
+        ["left out", TAG, "Given a jujutsu repo"],
+      ]);
 
-    // Act
-    const { exit, printed, refused } = await runWith(feature, { only: "wanted" });
+      // Act
+      const { exit, printed, refused } = await runWith(feature, { only: "wanted" });
 
-    // Assert
-    expect(exit, printed).toBe("0");
-    expect(refused).not.toContain("left out");
-    expect(counted(printed, "1 for item-404")).toHaveLength(1);
-  });
+      // Assert
+      expect(exit, printed).toBe("0");
+      expect(refused).not.toContain("left out");
+      expect(counted(printed, "1 for item-404")).toHaveLength(1);
+    },
+  );
 
-  it("says nothing of it where no row is tagged", LIMIT, async () => {
+  it("says nothing of it where no row is tagged", { timeout: PROGRAM_LIMIT_MS }, async () => {
     // Arrange
     const feature = featureOf([["plain", "", "Given a git repo"]]);
 

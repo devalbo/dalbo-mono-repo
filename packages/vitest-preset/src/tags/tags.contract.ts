@@ -4,8 +4,10 @@ import { z } from "zod";
 import {
   joinsFaultSchema,
   joinsValueSchema,
+  SLICE,
   type TestTypeWord,
   testTypeSchema,
+  waitedForSchema,
 } from "./kinds.contract.ts";
 
 /**
@@ -15,7 +17,6 @@ import {
 
 // ---- One tag
 
-const SLICE = String.raw`\d{3}[a-z0-9]*`;
 /** A test's ID, a form each for its type (Design 3a). A feature file's scenarios have one of their own. */
 export const TEST_ID_FORMS: Readonly<Record<TestTypeWord | "feature" | "shared", RegExp>> = {
   feature: /^(?![UPIETC]-)[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[A-Z]?\d+[a-z]?\d*$/u,
@@ -49,14 +50,6 @@ export const storeSetupSchema = z.enum([
   "none",
 ]);
 
-/** What a test waits for: a slice or a backlog item. */
-const waitedForSchema = z
-  .string()
-  .regex(
-    new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
-    shownWords("slice-002e, or item-12"),
-  );
-
 /** Every group, and its values: the one table. A script in the dailies holds the guide's to it. */
 export const TAG_GROUPS = {
   slice: defaultBranded(
@@ -79,9 +72,9 @@ export const TAG_GROUPS = {
   "test-type": testTypeSchema,
   "test-phase": testPhaseSchema,
   /** Never run: it can't be yet. */
-  "blocked-by": defaultBranded("BlockedByValue", waitedForSchema).schema(),
+  "blocked-by": waitedForSchema,
   /** Run, and let by only while it fails because what this names isn't built (slice-041): `src/expected/letBy.contract.ts`. */
-  "not-built": defaultBranded("NotBuiltValue", waitedForSchema).schema(),
+  "not-built": waitedForSchema,
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
   joins: joinsValueSchema,

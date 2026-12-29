@@ -16,6 +16,11 @@ count by kind.
 **No test may be expected to fail** (slice-031a; `src/expected/expectedFailures.ts`): every run asks Vitest of each test it collected, and one
 marked, by `it.fails`, an option, or its `describe`'s, skipped or not, fails the run, named with its file.
 
+**A test of what isn't built yet is tagged `not-built:`**, with the slice or the backlog item that brings it (slice-041; `src/expected/letBy.ts`): it's run,
+and let by only while it fails because that isn't built. A step that finds a thing has no code throws `NothingBuiltError`; the package's steps have one
+`After`, of a large `weight` so that it's the last, which asks `endOf` and `letBy`, puts the mark on the test's `meta` and then skips it. Every run ends with
+how many wait for each thing, and fails, by name, for one that passed or skipped itself.
+
 **A test skipped where it's written says why by a tag** (slice-040; `src/expected/writtenOff.ts`): one skipped or `todo`, by its own
 name, an option or its `describe`'s, fails the run unless it has a tag the run is told to skip, as `blocked-by:`. A run asked
 for some of its tests, by a name, a line or a tag, isn't held to it, since Vitest gives those left out the same mode. **None is
@@ -99,6 +104,7 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
 - **`settingsOf` gives Vitest the list,** from the package's own tests and every package's `shared-test/`, so a run takes a
   filter: `npx vitest run --tagsFilter 'slice:012d'`, `'test-id:TX-02*'`, `'slice:012d && !test-id:TX-02'`. To see what's
   skipped, `npx vitest list --tagsFilter 'blocked-by:*'`; a skipped test that a `shared-test/` declares isn't shown.
+- **`not-built:` never stops one:** it's run, and what lets it by is above. It's a scenario's or an `Examples`', and never beside a `blocked-by:`.
 - **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
   `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `quick`,
   `whole`, or `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.

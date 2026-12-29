@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
-  broughtBySchema,
   type ErrorKept,
   nothingBuiltSchema,
   type TaggedEnd,
   taggedRanSchema,
 } from "#src/expected/letBy.contract.ts";
-import { atTheRunsEnd, endOf, letBy, NothingBuiltError } from "dalbo-vitest-preset";
+import {
+  atTheRunsEnd,
+  broughtBySchema,
+  endOf,
+  letBy,
+  NothingBuiltError,
+} from "dalbo-vitest-preset";
 
 /** slice-041: how a tagged row's end is judged, by the plain functions. By cl-rv1, who doesn't build it. */
 
@@ -19,6 +24,12 @@ const thrown = () => new NothingBuiltError(JUJUTSU);
 const addedTo = (): ErrorKept => {
   const error = thrown();
   error.message += "\n\nand another store differs";
+  return error;
+};
+/** With a field of that name that isn't one of ours, which no type of ours lets be written. */
+const misnamed = (): ErrorKept => {
+  const error = new Error(thrown().message);
+  Reflect.set(error, "nothingBuilt", "yes");
   return error;
 };
 /** As quickpickle keeps it: the step's words before its own. */
@@ -47,11 +58,7 @@ describe("endOf", () => {
     ["the same twice", [thrown(), thrown()], { is: "other" }],
     ["its words alone", [new Error(thrown().message)], { is: "other" }],
     ["words added after it", [addedTo()], { is: "other" }],
-    [
-      "a field that isn't one",
-      [{ message: thrown().message, nothingBuilt: "yes" }],
-      { is: "other" },
-    ],
+    ["a field that isn't one", [misnamed()], { is: "other" }],
   ])("%s", (_name, errors, wanted) => {
     // Act
     const end = endOf(errors);

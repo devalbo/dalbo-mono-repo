@@ -78,11 +78,11 @@ Two, each signed by itself: this one, and [the second part](second/plan-draft.md
 
 ## Validation
 
-- **A real run of a small feature, each row told apart:** let by at a `Given`, at a `Then`, and at the scenario's last step, each counted; let by at a second step, the first having passed; failed for another item, by a plain error, by a crash, by a time limit, by an error whose words say "not built", by another system's name, by a name with a typing mistake, and where another `After`, registered before it or later, threw or added to the error; passing, which fails and says so; an `Examples` tagged, and the one beside it not.
+- **A real run of a small feature, each row told apart:** let by at a `Given`, at a `Then`, and at the scenario's last step, each counted; let by at a second step, the first having passed; failed for another item, by a plain error, by a crash, by a time limit, by an error whose words say "not built", by a name with a typing mistake, and where another `After`, registered before it or later, threw or added to the error; passing, which fails and says so; an `Examples` tagged, and the one beside it not.
 - **At the run's end:** a tagged row that skipped itself, and with the `After` left out one that passed, each fail the run by name.
 - **`test-tags`:** the tag on a TypeScript test, two of them, one on a scenario and one on its `Examples`, one beside a `blocked-by:`, and a word that's no slice or item, each refused.
 - **The last line:** none where there are none; two items counted apart.
-- **Before the hand-off, by name:** every static check; `quick`; `pnpm dead-code`; `coverage` and `integration` in `vitest-preset`. slice-066 is built on it, so its last head has a whole `pnpm check` too.
+- **Before the hand-off, by name:** every static check; `quick`; `pnpm dead-code`; `coverage` in `vitest-preset`; `integration` in `lint`, where its real run is (cl-rv1/1050). slice-066 is built on it, so its last head has a whole `pnpm check` too.
 
 ## Timings
 

@@ -11,6 +11,7 @@ import {
   taggedRanSchema,
   waitingForSchema,
 } from "./letBy.contract.ts";
+import type { Collected } from "./writtenOff.ts";
 
 /**
  * What a run's end says of its tests of what isn't built yet (slice-041, Design 7). Each that ran failed, or was let by and has the
@@ -28,9 +29,7 @@ export const atTheRunsEnd: AtTheRunsEnd = (ran) => {
 };
 
 /** A collected test, once the run has ended, as far as this looks. */
-type Ended = DeepReadonly<
-  Pick<TestCase, "fullName" | "tags"> & { readonly options: Pick<TestCase["options"], "mode"> }
-> & {
+type Ended = Collected & {
   readonly result: () => DeepReadonly<Pick<ReturnType<TestCase["result"]>, "state">>;
   readonly meta: () => DeepReadonly<ReturnType<TestCase["meta"]>>;
 };
@@ -58,12 +57,13 @@ const taggedRanIn = ({ children }: FileEnded): readonly TaggedRan[] =>
     return [taggedRanSchema.parse({ test: test.fullName, tag, state, mark })];
   });
 
-const WHY: Readonly<Record<Exclude<TaggedRan["state"], "failed">, ShownWords>> = {
-  passed: shownWords("it passes now: take the tag off"),
-  skipped: shownWords("it skipped itself, so nobody knows whether it's built"),
+const lineOf = ({ test, tag, state }: TaggedRan): ShownWords => {
+  const why =
+    state === "passed"
+      ? "it passes now: take the tag off"
+      : "it skipped itself, so nobody knows whether it's built";
+  return shownWords(`  ${test}: not-built:${tag}: ${why}`);
 };
-const lineOf = ({ test, tag, state }: TaggedRan): ShownWords =>
-  shownWords(`  ${test}: not-built:${tag}: ${state === "failed" ? "" : WHY[state]}`);
 
 const HEADING =
   "A test of what isn't built yet fails for that, and its package's After lets it by (slice-041):";
