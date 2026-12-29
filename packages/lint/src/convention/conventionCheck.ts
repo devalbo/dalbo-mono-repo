@@ -10,6 +10,11 @@ import {
 import { filePathSchema } from "dalbo-facts";
 import { type CheckReport, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
+import {
+  type Approval,
+  approvalSchema,
+  approvedListSchema,
+} from "#src/counts/held/listsHeld.contract.ts";
 import { type ConventionFinding, tsconfigPartSchema } from "./conventionFindings.ts";
 import {
   conventionTaskSchema,
@@ -25,7 +30,6 @@ import {
 export const LIST_FILE = repoPathSchema.parse("config-conventions.approved.json");
 
 const why = nonEmptyFreeText("why a package's config differs from the conventions");
-const approvedBy = nonEmptyFreeText("the words approving it, whose and when");
 
 const conventionRowSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -33,7 +37,7 @@ const conventionRowSchema = z.discriminatedUnion("kind", [
     folder: filePathSchema,
     part: tsconfigPartSchema,
     why,
-    approvedBy,
+    approvedBy: approvalSchema,
   }),
   z.strictObject({
     kind: z.literal("task"),
@@ -42,17 +46,17 @@ const conventionRowSchema = z.discriminatedUnion("kind", [
     /** What it runs in place of the rest's, or null where it hasn't the task. */
     runs: taskRunsSchema.nullable(),
     why,
-    approvedBy,
+    approvedBy: approvalSchema,
   }),
 ]);
 export type ConventionRow = Inferred<typeof conventionRowSchema>;
 
-export const conventionListSchema = z.strictObject({ rows: z.array(conventionRowSchema) });
+export const conventionListSchema = z.strictObject({
+  note: approvedListSchema.shape.note,
+  approvedBy: approvedListSchema.shape.approvedBy,
+  rows: z.array(conventionRowSchema),
+});
 export type ConventionList = Inferred<typeof conventionListSchema>;
-
-/** The words that approve a list as it's first made. */
-export const approvedBySchema = approvedBy;
-export type ApprovedBy = Inferred<typeof approvedBySchema>;
 
 const runsOf = (differs: TaskDifference) => (differs.is === "not-there" ? null : differs.runs);
 
@@ -81,7 +85,7 @@ interface HeldTo {
 }
 export const heldTo = (
   findings: readonly ConventionFinding[],
-  { rows }: ConventionList,
+  { rows }: Pick<ConventionList, "rows">,
 ): HeldTo => ({
   refused: findings.filter((finding) => !rows.some((row) => approves(row, finding))),
   unneeded: rows.filter((row) => !findings.some((finding) => approves(row, finding))),
@@ -132,7 +136,7 @@ const rowLines = ({ unneeded, twice }: HeldTo): readonly ShownWords[] => [
 /** A run's report. */
 export const conventionsReport = (
   { folders, findings, notes }: JudgedBy,
-  list: ConventionList,
+  list: Pick<ConventionList, "rows">,
 ): CheckReport => {
   const held = heldTo(findings, list);
   const { refused, unneeded, twice } = held;
@@ -157,10 +161,14 @@ export const conventionsReport = (
 /** The row each finding would have, none for one that may have none. */
 const rowsFor = (
   findings: readonly ConventionFinding[],
-  words: ApprovedBy,
+  approval: Approval,
 ): readonly ConventionRow[] =>
   findings.flatMap((finding) => {
-    const given = { folder: finding.folder, why: "there as the list was made", approvedBy: words };
+    const given = {
+      folder: finding.folder,
+      why: "there as the list was made",
+      approvedBy: approval,
+    };
     if (finding.kind === "tests" || finding.kind === "names") return [];
     return [
       conventionRowSchema.parse(
@@ -176,13 +184,14 @@ const rowsFor = (
     ];
   });
 
-/** The list with the rows nothing needs taken out; or, where there's none yet, made of what's there, by `words`. */
+/** The list with the rows nothing needs taken out; or, where there's none yet, made of what's there, by `approval`. */
 export const listToday = (
   findings: readonly ConventionFinding[],
   list: ConventionList | null,
-  words: ApprovedBy | null,
+  approval: Approval | null,
 ): ConventionList | null => {
-  if (list === null) return words === null ? null : { rows: rowsFor(findings, words) };
+  if (list === null)
+    return approval === null ? null : { approvedBy: [approval], rows: rowsFor(findings, approval) };
   const { unneeded } = heldTo(findings, list);
-  return { rows: list.rows.filter((row) => !unneeded.includes(row)) };
+  return { ...list, rows: list.rows.filter((row) => !unneeded.includes(row)) };
 };

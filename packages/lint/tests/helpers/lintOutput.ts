@@ -30,7 +30,7 @@ export const found = (smell: Smell, ...at: At): Warned => warned(`code-smells(${
 export const printed = (
   said: Words | readonly (Warned | Json)[],
   files: Count = 3,
-  rules: Count = 23,
+  rules: Count = 22,
 ): LintOutput =>
   lintOutputSchema.parse(
     typeof said === "string"

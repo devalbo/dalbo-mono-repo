@@ -11,9 +11,9 @@ const size = (folder: Words, entries: Entries) => ({
   entries,
   limit: 12,
 });
-const row = (folder: Words, entries: Entries) => ({
+const row = (folder: Words, most: Entries) => ({
   folder: repoPathSchema.parse(folder),
-  entries,
+  most,
 });
 
 describe("folder-sizes, passing", () => {

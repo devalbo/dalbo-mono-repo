@@ -1,4 +1,3 @@
-import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { Argv } from "#src/codeSmells/asked.ts";
 import { LATER_USAGE } from "#src/codeSmells/bucket/command.ts";
@@ -33,29 +32,6 @@ describe("forLaterRun, of everything", () => {
       `  ${STEPS}: 1`,
     ]);
     expect(lines[2]).toContain(CAPITALS);
-  });
-});
-
-describe("forLaterRun, of one that waits for a slice", () => {
-  it("names the slice, after the scenarios' and before the junk drawer", () => {
-    // Arrange
-    const smells = LET_LATER.replace(
-      '{"is":"scenario-style"}',
-      '{"is":"waits-for-a-slice","slice":"slice-065"}',
-    );
-
-    // Act
-    const { lines } = laterOf({ smells });
-
-    // Assert
-    const from = lines.indexOf(shownWords("for later as waits-for-a-slice:"));
-    expect(lines.slice(from, from + 5).map(String)).toStrictEqual([
-      "for later as waits-for-a-slice:",
-      "let: 1, as a step's own",
-      "  waits for: slice-065",
-      `  ${STEPS}: 1`,
-      "for later as junk-drawer:",
-    ]);
   });
 });
 

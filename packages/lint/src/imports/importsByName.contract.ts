@@ -3,23 +3,9 @@ import { type FileText, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 
 /**
- * slice-051: every import out of its folder by its package's name for it, `#src/…`, written by a script. By cl-albo1, 2026-12-28, the second version: a kind of the bucket's more. In
+ * slice-051: every import out of its folder by its package's name for it, `#src/…`, written by a script. By cl-albo1, 2026-12-28, the second version. In
  * `packages/lint/src/imports/`; `pnpm imports:by-name` runs it, by `packages/lint/bin/importsByName.ts`.
  */
-
-/** A slice by its name, `slice-057b`. */
-export const sliceNamedSchema = defaultBranded(
-  "SliceNamed",
-  z.string().regex(/^slice-\d{3}[a-z0-9]*$/u),
-).schema();
-
-/**
- * One more of `laterForSchema`'s, slice-023k's: what a check finds is for later till a slice brings it down. `folder-reach` is the first, all its finds.
- */
-export const waitsForASliceSchema = z.strictObject({
-  is: z.literal("waits-for-a-slice"),
-  slice: sliceNamedSchema,
-});
 
 /** The folders of a package that have a name, each `"#<it>/*.ts": "./<it>/*.ts"` in its `package.json`'s `imports`, where the folder is there. `config-by-convention` holds it. */
 export const namedFolderSchema = z.enum(["src", "tests", "shared-test", "bin"]);
@@ -81,6 +67,6 @@ export type SettleRefusal = Inferred<typeof settleRefusalSchema>;
 
 /**
  * What a rule asks of an import: the file in the package that it reaches, `../x.ts` and `#src/x.ts` alike; null for one that's another package's. **The one way a rule
- * of ours finds out,** so none goes blind to a name again: `folder-reach`, `boundaries/entry-exported-in-tests`, and the walk along what a package's entry exports.
+ * of ours finds out,** so none goes blind to a name again: `boundaries/entry-exported-in-tests`, and the walk along what a package's entry exports.
  */
 export type ReachedBy = (from: RepoPath, source: ShownWords) => RepoPath | null;

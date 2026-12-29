@@ -170,12 +170,14 @@ wanted next is in [the backlog](docs/requirements.md).
   call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
 - **A package's code smells only go down** (slice-023a; devalbo, 2026-12-22, of what it asks day to day: "Yes, as in bfg (Recommended)"):
-  `code-smells` counts 23 in its source and its tests, and fails where a count isn't its row's in `code-smells.approved.json`. So a new
+  `code-smells` counts 22 in its source and its tests, and fails where a count isn't its row's in `code-smells.approved.json`. So a new
   test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is by its package's name, `#src/…`, `#tests/…`,
-  `#shared-test/…` or `#bin/…`, which `pnpm imports:by-name` writes, and a new `let` is made up for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
-  merged by hand: merge `main`, then `--today`. A row rises only with devalbo's words (`packages/lint/README.md`).
+  `#shared-test/…` or `#bin/…`, which `pnpm imports:by-name` writes, and a new `let` is made up for in its package. Take one out, and `pnpm lists:today` lowers the row, in the same commit. It's never
+  merged by hand: merge `main`, then `pnpm lists:today`. A row rises only with devalbo's words (`packages/lint/README.md`).
+- **No row of an approved list goes up without an approval of its own** (slice-047d): `lists-held` holds all nine `*.approved.json` to `main`'s, a moved file's row too. An approval says who, when,
+  what they were asked and their words, and is devalbo's; once they've given one, `pnpm lists:today --raise <list>` writes it.
 - **What the lint's design rules flag only goes down too** (slice-023b1): `lint-counts` fails where one flags more than its row in
-  `lint-counts.approved.json`, or the lint measures less than it did. The same `--today` lowers both lists. A rule that comes to none is named in
+  `lint-counts.approved.json`, or the lint measures less than it did. `pnpm lists:today` lowers it too. A rule that comes to none is named in
   `packages/lint/src/lintCounts/atNone.ts`, which makes it an error; it's never taken out again to let one in.
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
@@ -372,6 +374,7 @@ pnpm counts:keep <folder>         # what every checker counted at this commit, a
 pnpm counts:trend <folder>        # each count over the commits kept; --between <commit> <commit>, what moved and in which file
 pnpm scenarios:times              # after check:all, where each scenario's time went, by dalbo's command and by step too; --keep <folder>, for the history: cl-ops1's, at each landing; <folder> --between <commit> <commit>, two landings compared (slice-031i)
 pnpm counts:for-later             # what the lint finds and nobody has judged yet: a scenario's steps, and a message given to `expect`. Counted, and failing nothing; --of <rule> for each line (slice-023k)
+pnpm lists:today                  # every approved list brought to what its check counts today: rows lowered, none raised; --raise <list>, with an approval in its four parts, that one's too (slice-047d)
 pnpm imports:by-name              # each import out of its folder, by its package's name for it; --settle, in a merge that's stopped, before any conflict is settled by hand (slice-051)
 pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)

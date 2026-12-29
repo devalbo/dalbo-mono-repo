@@ -7,6 +7,7 @@ import { CHECKERS } from "#src/checkers/checkers.ts";
 import { type LintList, lintListSchema } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
 import {
   formatted,
+  listsToday,
   ranOver,
   REPO,
   smallRepo,
@@ -55,7 +56,7 @@ const settings = (change: ReturnType<typeof join>) =>
   `import config from ${from(DAILIES)};\nexport default { ...config, ${change} };\n`;
 
 const NONE = {
-  approvedBy: "nobody: a test",
+  approvedBy: [],
   measured: { designRules: {}, countedBySmell: {}, leftOut: [] },
   rows: [],
 };
@@ -65,7 +66,7 @@ const listMade = async () => {
   put(small, "oxlint.config.ts", CHECKS);
   // The config reads the list, so there's one with no rows until it's made.
   put(small, LIST, JSON.stringify(NONE));
-  await run(small, "--today", "--raise", "--approved-by", "nobody: a test");
+  await listsToday(small, "lint-counts");
   return readFileSync(join(small.root, LIST), "utf8");
 };
 /** It's made once, for whichever asks first: each test has a repo of its own with it. */
@@ -112,22 +113,23 @@ describe("lint-counts over a small repo", () => {
 });
 
 describe("lint-counts, brought down", () => {
-  it.concurrent("says to take a row out with one fewer, and --today does, saying the rule is to be held at none", async () => {
+  it.concurrent("says to take a row out with one fewer, and lists:today does, saying the rule is to be held at none", async () => {
     // Arrange
     const repo = await listed();
     put(repo, FOUR, "export const four = 4;\n");
 
     // Act
     const checked = await run(repo);
-    const lowered = await run(repo, "--today");
+    const lowered = await listsToday(repo);
     const format = await formatted(repo, LIST);
 
     // Assert
-    expect([checked.exit, lowered.exit, format]).toStrictEqual(["1", "0", "0"]);
+    expect([checked.exit, format]).toStrictEqual(["1", "0"]);
     expect(checked.lines).toContain(
       `✗ ${LIST} allows packages/one src: eslint/max-params 1, and there's none: take its row out`,
     );
-    expect(lowered.lines.join("\n")).toContain("✗ eslint/max-params has come to none");
+    expect(lowered.stdout).toContain("✗ eslint/max-params has come to none");
+    expect(lowered.stdout).toContain("lint-counts: 2 gone");
     expect(listIn(repo).rows.map(({ rule }) => String(rule))).not.toContain("eslint/max-params");
   });
 });
@@ -152,12 +154,12 @@ describe("lint-counts, where a count would come down with no code better", () =>
 
     // Act
     const checked = await run(repo);
-    const asked = await run(repo, "--today");
+    const asked = await listsToday(repo);
 
     // Assert
     expect([checked.exit, asked.exit]).toStrictEqual(["1", "1"]);
     expect(checked.lines.join("\n")).toContain(`measured otherwise: ${why}`);
-    expect(asked.lines.join("\n")).toContain(`measured otherwise: ${why}`);
+    expect(asked.stdout).toContain(`measured otherwise: ${why}`);
     expect(listIn(repo)).toStrictEqual(before);
   });
 });

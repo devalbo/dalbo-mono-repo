@@ -11,12 +11,13 @@ export {
   type JsonOpened,
 } from "#src/keeping/jsonKeeping.ts";
 export { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
-export { readingAll, saidOnce } from "./jsonRead.ts";
+export { saidOnce } from "./jsonRead.ts";
 export { type JsonStore, type JsonWritten, openJsonStore } from "./jsonStore.ts";
 export { lineOf, logOf, placedSchema } from "./logs.ts";
 export { leftToPageSchema } from "#src/pages/leftToPage.ts";
 export { type LeftWords } from "#src/pages/pagesAfter.ts";
 export { everyPageShared } from "#src/pages/pagesShared.ts";
+export { readingAll } from "#src/reading/logsRead.ts";
 export { pagesOwed, rewritePages } from "#src/pages/pagesWritten.ts";
 export { SHARED_LOCK, type SharedRenderPorts } from "#src/pages/sharing.ts";
 export { staleIn } from "#src/pages/staleNames.ts";

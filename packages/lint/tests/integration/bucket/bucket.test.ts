@@ -1,7 +1,9 @@
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { BUCKETED as BY_THE_CODE } from "#src/codeSmells/bucket/bucketed.ts";
+import { listsToday } from "#tests/helpers/repos/smallRepo.ts";
 import {
+  APPROVAL,
   BUCKETED,
   codeSmells,
   countedIn,
@@ -22,7 +24,6 @@ import {
   textIn,
   TO_LOOK_AT,
   withSteps,
-  WORDS,
 } from "./bucketScene.ts";
 
 /**
@@ -106,7 +107,10 @@ describe("the list's rules for later", () => {
   const forNothing = { ...newCap, laterFor: undefined };
   const unsaid = { ...newCap, laterFor: { is: "junk-drawer" } };
   it.concurrent.each([
-    ["one put in with nobody's words", JSON.stringify([{ ...newCap, approvedBy: "" }, ...others])],
+    [
+      "one put in with nobody's words",
+      JSON.stringify([{ ...newCap, approvedBy: { ...APPROVAL, words: "" } }, ...others]),
+    ],
     ["one with no reason", JSON.stringify([{ ...newCap, why: "" }, ...others])],
     ["one that isn't said to be for anything", JSON.stringify([forNothing, ...others])],
     ["a junk drawer's with nothing to look at", JSON.stringify([unsaid, ...others])],
@@ -145,7 +149,7 @@ describe("the list's rules for later, against those the code says", () => {
   });
 
   it.concurrent.each([
-    ["an option widened, its old words left on it", JSON.stringify([widened, ...others])],
+    ["an option widened, its old approval left on it", JSON.stringify([widened, ...others])],
     ["one said to be for another thing", JSON.stringify([another, ...others])],
     ["a rule taken out", JSON.stringify(others)],
   ])("fail where they differ, and aren't written unasked: %s", async (_what, forLater) => {
@@ -154,7 +158,7 @@ describe("the list's rules for later, against those the code says", () => {
 
     // Act
     const checked = await lintCounts(repo);
-    const asked = await lintCounts(repo, "--today");
+    const asked = await listsToday(repo);
 
     // Assert
     expect(checked.said).toMatch(DIFFERS);
@@ -165,12 +169,12 @@ describe("the list's rules for later, against those the code says", () => {
 
 describe("a smell put in whole", () => {
   const laterFor = { is: "junk-drawer", toLookAt: TO_LOOK_AT };
-  const forLater = [{ smell: "let", laterFor, why: "a test's", approvedBy: WORDS }];
+  const forLater = [{ smell: "let", laterFor, why: "a test's", approvedBy: APPROVAL }];
   const row = { package: "packages/one", part: "src", smell: "let", most: 1 };
   it.concurrent("fails nothing, and is counted for later", async () => {
     // Arrange
     const repo = await listed();
-    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: WORDS, forLater, rows: [] }));
+    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: [APPROVAL], forLater, rows: [] }));
 
     // Act
     const { said } = await codeSmells(repo);
@@ -187,7 +191,7 @@ describe("a smell put in whole", () => {
   it.concurrent("has its rows asked to come out", async () => {
     // Arrange
     const repo = await listed();
-    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: WORDS, forLater, rows: [row] }));
+    put(repo, SMELLS_LIST, JSON.stringify({ approvedBy: [APPROVAL], forLater, rows: [row] }));
 
     // Act
     const checked = await codeSmells(repo);

@@ -1,7 +1,6 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/sourceSmells.test.ts at 7ce6e0de0. */
 import {
   deepImportRule,
-  folderReachRule,
   parentImportRule,
   strayReExportRule,
   subfolderImportRule,
@@ -40,90 +39,6 @@ describe("deep-import", () => {
   it.each(named(DEEP_IMPORT_REFUSED))("refuses: %s", (_name, each) => {
     // Act
     const problem = problemWith(deepImportRule, each);
-
-    // Assert
-    expect(problem).toBeNull();
-  });
-});
-
-/** A file of a package's, for what goes by the package's name. */
-const IN_PACKAGE = "/r/packages/a/src/game/x.ts";
-
-const FOLDER_REACH_ALLOWED: readonly Allowed[] = [
-  {
-    name: "files of its own folder, by name",
-    code: 'import { a } from "#src/game/a.ts";\nimport { b } from "#src/game/b.ts";',
-    filename: IN_PACKAGE,
-  },
-  {
-    name: "one file, by name and by a dot",
-    code: 'import { a } from "#src/keys/a.ts";\nimport type { A } from "../keys/a.ts";',
-    filename: IN_PACKAGE,
-  },
-  {
-    name: "files of no package's of its own",
-    code: 'import { a } from "#other/a.ts";\nimport { b } from "#other/b.ts";',
-    filename: IN_PACKAGE,
-  },
-  {
-    name: "files of its own folder",
-    code: 'import { a } from "./a.ts";\nimport { b } from "./b.ts";',
-  },
-  {
-    name: "one file each of two folders",
-    code: 'import { a } from "./x/a.ts";\nimport { b } from "./y/b.ts";',
-  },
-  {
-    name: "one file of a folder, twice",
-    code: 'import { a } from "./x/a.ts";\nimport type { A } from "./x/a.ts";',
-  },
-  {
-    name: "packages and names",
-    code: 'import { a } from "a/x.ts";\nimport { b } from "a/y.ts";\nconst c = import(path);',
-  },
-  {
-    name: "a folder's entry re-exporting its files",
-    code: 'export { a } from "./x/a.ts";\nexport { b } from "./x/b.ts";',
-  },
-];
-
-const FOLDER_REACH_REFUSED: readonly Refused[] = [
-  smelly(
-    "two files of a folder, by name",
-    'import { a } from "#src/keys/a.ts";\nimport { b } from "#src/keys/b.ts";',
-    2,
-    IN_PACKAGE,
-  ),
-  smelly(
-    "two files of a folder, one by name and one by a dot",
-    'import { a } from "#src/keys/a.ts";\nimport { b } from "../keys/b.ts";',
-    2,
-    IN_PACKAGE,
-  ),
-  smelly(
-    "two files of a sibling folder",
-    'import { a } from "./game/a.ts";\nimport { b } from "./game/b.ts";\nimport { c } from "./c.ts";',
-    2,
-  ),
-  smelly(
-    "two files of the folder above, one by import()",
-    'import { a } from "../a.ts";\nconst b = import("../b.ts");',
-    2,
-  ),
-];
-
-describe("folder-reach", () => {
-  it.each(named(FOLDER_REACH_ALLOWED))("lets by: %s", (_name, each) => {
-    // Act
-    const problem = problemWith(folderReachRule, each);
-
-    // Assert
-    expect(problem).toBeNull();
-  });
-
-  it.each(named(FOLDER_REACH_REFUSED))("refuses: %s", (_name, each) => {
-    // Act
-    const problem = problemWith(folderReachRule, each);
 
     // Assert
     expect(problem).toBeNull();

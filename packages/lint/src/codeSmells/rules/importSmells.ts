@@ -1,16 +1,14 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/sourceSmells.ts at 7ce6e0de0. */
-import { dirname, relative, resolve } from "node:path";
+import { resolve } from "node:path";
 import { defineRule } from "@oxlint/plugins";
 import type { Context, ESTree, Rule } from "@oxlint/plugins";
 import { defaultBranded } from "dalbo-brands";
 import { z } from "zod";
-import { reachedFrom } from "#src/imports/reachedBy.ts";
 import { manifestOver } from "./manifests.ts";
 import type { ManifestAt } from "./manifests.ts";
 
 /**
- * code-smells' rules on how a package's files import one another: one reaching two or more folders up; a file reaching
- * into two or more files of one other folder; one leaving its folder by `../`, or going into a subfolder by `./`, either
+ * code-smells' rules on how a package's files import one another: one reaching two or more folders up; one leaving its folder by `../`, or going into a subfolder by `./`, either
  * of which `#src/…` names instead; and a re-export in a file the package's `exports` doesn't name (bfg's user, 2026-12-04:
  * "Same folder only (Recommended)", "No barrels but declared exports (Recommended)").
  */
@@ -50,63 +48,6 @@ const deepImportRule = defineRule({
       ExportAllDeclaration: check,
       ImportExpression: check,
       TSImportType: check,
-    };
-  },
-});
-
-/** One import of a file in another folder: the import, and the folder and file it reaches. */
-interface Reach {
-  readonly node: ESTree.Node;
-  readonly folder: SourceFile;
-  readonly file: SourceFile;
-}
-
-/** The folder and file `node`, in the file at `from`, reaches by a dot or by name, when it's another folder's. */
-const reachOf = (from: SourceFile, node: Importing): Reach | undefined => {
-  const source = sourceOf(node);
-  const file = source === undefined ? null : reachedFrom(from, source);
-  if (file === null) {
-    return undefined;
-  }
-  const folder = dirname(file);
-  return folder === dirname(from) ? undefined : { node, folder, file };
-};
-
-/** The reaches into a folder whose files `reaches` takes two or more of. */
-const crowded = (reaches: readonly Reach[]): readonly Reach[] => {
-  const folders = new Set(
-    [...Map.groupBy(reaches, ({ folder }) => folder)]
-      .filter(([, each]) => new Set(each.map(({ file }) => file)).size >= 2)
-      .map(([folder]) => folder),
-  );
-  return reaches.filter(({ folder }) => folders.has(folder));
-};
-
-/**
- * Each import of a file taking two or more files of one other folder (`lobby.ts` of `game/`'s).
- * Re-exports aren't counted: a folder's entry exporting its files is what the fix points at.
- */
-const folderReachRule = defineRule({
-  create: (context) => {
-    /** Each import of another folder's file, gathered as the file is walked. */
-    const reaches: Reach[] = [];
-    const gather = (node: Importing): void => {
-      const reach = reachOf(context.filename, node);
-      if (reach !== undefined) {
-        reaches.push(reach);
-      }
-    };
-    return {
-      ImportDeclaration: gather,
-      ImportExpression: gather,
-      "Program:exit": () => {
-        for (const { node, folder } of crowded(reaches)) {
-          context.report({
-            node,
-            message: `one of two or more files reached in ${relative(context.cwd, folder)}`,
-          });
-        }
-      },
     };
   },
 });
@@ -186,10 +127,4 @@ const strayReExportRule = (manifestAt: ManifestAt): Rule =>
     },
   });
 
-export {
-  deepImportRule,
-  folderReachRule,
-  parentImportRule,
-  strayReExportRule,
-  subfolderImportRule,
-};
+export { deepImportRule, parentImportRule, strayReExportRule, subfolderImportRule };

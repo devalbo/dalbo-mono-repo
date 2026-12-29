@@ -10,7 +10,7 @@ const PACKAGES = [{ folder: filePathSchema.parse("packages/one"), name: shownWor
 const LISTS = [
   {
     checker: "naked-types",
-    list: { files: { "packages/one/src/a.ts": 3 } },
+    list: { rows: [{ file: "packages/one/src/a.ts", most: 3 }] },
     counts: [
       count("string", "packages/one/src/a.ts", 2),
       count("number", "packages/one/src/a.ts", 1),
@@ -44,24 +44,24 @@ const LISTS = [
   },
   {
     checker: "folder-sizes",
-    list: { oversized: [{ folder: "packages/one/src", entries: 14 }] },
+    list: { rows: [{ folder: "packages/one/src", most: 14 }] },
     counts: [count("entries", "packages/one/src", 14)],
     says: "packages/one/src: 15 counted, and folder-sizes.approved.json has 14",
   },
   {
     checker: "limits-approved",
-    list: { approved: [{ package: "dalbo-one", limit: "fileLines", most: 400 }] },
+    list: { rows: [{ package: "dalbo-one", limit: "fileLines", most: 400 }] },
     counts: [count("fileLines", "packages/one", 400)],
     says: "dalbo-one's fileLines: 401 counted, and limits.approved.json has 400",
   },
   {
     checker: "switched-off-checks",
     list: {
-      approved: [
-        { file: "a.ts", kind: "lint-rule-hidden", rule: "no-var", count: 1 },
-        { file: "a.ts", kind: "type-error-hidden", comment: "@ts-expect-error", count: 1 },
-        { file: "a.ts", kind: "coverage-hidden", hides: "next", count: 1 },
-        { file: "a.ts", kind: "format-hidden", tool: "oxfmt", count: 1 },
+      rows: [
+        { file: "a.ts", kind: "lint-rule-hidden", rule: "no-var", most: 1 },
+        { file: "a.ts", kind: "type-error-hidden", comment: "@ts-expect-error", most: 1 },
+        { file: "a.ts", kind: "coverage-hidden", hides: "next", most: 1 },
+        { file: "a.ts", kind: "format-hidden", tool: "oxfmt", most: 1 },
       ],
     },
     counts: [
@@ -80,7 +80,7 @@ const LISTS = [
 const BY_THING = [
   {
     checker: "coverage-exclusions-approved",
-    list: { approved: [{ package: "dalbo-one", file: "src/a.ts" }] },
+    list: { rows: [{ package: "dalbo-one", file: "src/a.ts" }] },
     counts: [count("left-out", "packages/one/src/a.ts", 1)],
     name: "dalbo-one's src/a.ts",
     file: "coverage-exclusions.approved.json",
@@ -99,7 +99,7 @@ const BY_THING = [
   },
   {
     checker: "secrets-scan",
-    list: [{ file: "a.md" }],
+    list: [{ file: "a.md", sha256: "a".repeat(64), approved: "devalbo: a test" }],
     // Two places alike, under one row.
     counts: [count("a login", "a.md", 2)],
     name: "a.md",

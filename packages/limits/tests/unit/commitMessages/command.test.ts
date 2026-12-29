@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { commitMessagesRun, USAGE } from "#src/commitMessages/command.ts";
-import { gitPrintedSchema } from "#src/commitMessages/onBranch.ts";
+import { gitPrintedSchema } from "dalbo-limits";
 import type { GitAnswer } from "#src/commitMessages/onBranch.ts";
 import type { Words } from "#tests/helpers/written.ts";
 

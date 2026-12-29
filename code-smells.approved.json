@@ -1,16 +1,14 @@
 {
-  "approvedBy": "devalbo, 2026-12-24, shown 9,978 smells in 180 rows at `6d5cd7fc`, asked whether they approve the list as it is: \"i'm ok with 23a list as is... it's just supposed to get smaller anyway\"",
-  "forLater": [
+  "note": "Approvals before 2026-12-29 are at noon UTC because their times weren't kept: the day is right, the hour is a stand-in. slice-047d.",
+  "approvedBy": [
     {
-      "smell": "folder-reach",
-      "laterFor": {
-        "is": "waits-for-a-slice",
-        "slice": "slice-065"
-      },
-      "why": "it sees an import by its package's name too since slice-051, and finds what it had missed",
-      "approvedBy": "devalbo, 2026-12-28, of slice-051's plan with folder-reach counted and not held: \"yes, with only counting for now\""
+      "approver": "devalbo",
+      "at": "2026-12-24T12:00:00.000Z",
+      "asked": "shown 9,978 smells in 180 rows at `6d5cd7fc`, asked whether they approve the list as it is",
+      "words": "i'm ok with 23a list as is... it's just supposed to get smaller anyway"
     }
   ],
+  "forLater": [],
   "rows": [
     {
       "package": ".",
@@ -35,7 +33,12 @@
       "part": "src",
       "smell": "as-const",
       "most": 49,
-      "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\"",
+        "words": "1 - ok"
+      }
     },
     {
       "package": "packages/dalbo",
@@ -150,7 +153,12 @@
       "part": "tests",
       "smell": "unknown",
       "most": 66,
-      "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\"",
+        "words": "1 - ok"
+      }
     },
     {
       "package": "packages/dalbo",
@@ -187,14 +195,24 @@
       "part": "tests",
       "smell": "deep-import",
       "most": 2,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "\"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\"",
+        "words": "only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a"
+      }
     },
     {
       "package": "packages/limits",
       "part": "tests",
       "smell": "parent-import",
       "most": 2,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "\"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\"",
+        "words": "only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a"
+      }
     },
     {
       "package": "packages/lint",
@@ -207,7 +225,12 @@
       "part": "tests",
       "smell": "unknown",
       "most": 2,
-      "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "\"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\"",
+        "words": "only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a"
+      }
     },
     {
       "package": "packages/store-evolu",
@@ -340,7 +363,12 @@
       "part": "src",
       "smell": "hand-narrowing",
       "most": 3,
-      "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\"",
+        "words": "1 - ok"
+      }
     },
     {
       "package": "packages/vitest-preset",
@@ -353,7 +381,12 @@
       "part": "src",
       "smell": "unknown",
       "most": 8,
-      "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-24T12:00:00.000Z",
+        "asked": "told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\"",
+        "words": "1 - ok"
+      }
     },
     {
       "package": "packages/vitest-preset",

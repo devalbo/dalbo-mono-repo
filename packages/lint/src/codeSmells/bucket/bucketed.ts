@@ -4,13 +4,18 @@ import { type LintBucketed, lintBucketedSchema } from "./bucket.contract.ts";
 
 /**
  * The rules some of whose finds are for later (slice-023k), each with what lets those by. `lint-counts.approved.json` has the same at `measured.forLater`, so one put
- * in here, or an option widened, is refused until devalbo's words are given.
+ * in here, or an option widened, is refused until there's an approval of it.
  */
 
 /** What a scenario's step file calls outside any test, by Gherkin's own names. */
 const STEPS = ["Given", "When", "Then", "Before", "After"];
-const APPROVED_BY =
-  'devalbo, 2026-12-27: "don\'t turn the rules off, just put them into a different bucket for later analysis"; and of these four, "i think the patterns you\'ve listed make sense"';
+const APPROVED_BY = {
+  approver: "devalbo",
+  at: "2026-12-27T12:00:00.000Z",
+  asked: "slice-023k, and then these four rules with what lets some of their finds by",
+  words:
+    '"don\'t turn the rules off, just put them into a different bucket for later analysis"; and of these four, "i think the patterns you\'ve listed make sense"',
+};
 
 export const BUCKETED: readonly LintBucketed[] = z.array(lintBucketedSchema).parse([
   {

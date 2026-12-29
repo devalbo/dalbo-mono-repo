@@ -48,7 +48,7 @@ describe("a word with spaces, judged inside (Design 1, In a block)", () => {
       scrubbed(reading, "cmd", "blk-1", "dalbo slices", "—relay", "pl4ce"),
     ]).toEqual([
       ["cmd", "blk-1", "--", `dalbo slices --rely ${WITHHELD}`],
-      ["cmd", "blk-1", "dalbo slices", "—relay", WITHHELD],
+      ["cmd", "blk-1", "dalbo slices", "—relay", RELAY],
     ]);
     expect(
       scrubbed(SLICES_READ, "slices", "--note", joined("fix -x thing --relay w", "s://y")),

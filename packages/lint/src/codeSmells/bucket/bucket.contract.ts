@@ -8,7 +8,7 @@ import {
 import { z } from "zod";
 import type { smellBucketedSchema, SmellSite } from "#src/codeSmells/codeSmells.contract.ts";
 import type { LintSite } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
-import { waitsForASliceSchema } from "#src/imports/importsByName.contract.ts";
+import { approvalSchema } from "#src/counts/held/listsHeld.contract.ts";
 import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
 /**
@@ -16,20 +16,17 @@ import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
  * for later analysis"). By cl-albo1, 2026-12-27, the fourth version: what each entry waits for, by devalbo. In `packages/lint/src/codeSmells/bucket/`, for `lint-counts` and `code-smells` both.
  */
 
-const approvedBy = nonEmptyFreeText("who approved it, when, in their words");
 const why = nonEmptyFreeText("why what it finds is for later");
 
 /**
  * What an entry is for later for (devalbo, 2026-12-27: "do we have a type to limit the possibilities of the bucket?"). A kind of its own is added here, in the code, and nowhere else.
  *
  * - `scenario-style`: till there's a style settled for scenarios and their steps.
- * - `waits-for-a-slice`: till that slice brings it down (slice-051).
  * - `junk-drawer`: of no kind there is, with what's to be looked at, so whoever comes to it knows (devalbo: "a "junk drawer" type of bucket, too, which requires a
  *   dsecription to help with later analysis").
  */
 export const laterForSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("scenario-style") }),
-  waitsForASliceSchema,
   z.strictObject({
     is: z.literal("junk-drawer"),
     toLookAt: nonEmptyFreeText("what's to be looked at, for whoever comes to it later"),
@@ -56,14 +53,14 @@ export const letBySchema = z.union([
  * held, as any rule's.
  *
  * **In `lint-counts.approved.json` at `measured.forLater`,** a list, one a rule: a rule named twice is refused, and the list not written is an empty one. The rules are said in
- * the code too, as `countedBySmell` is, and the two compared: a rule or an option in one and not the other fails, `measured otherwise`, till `--today --raise --approved-by`.
+ * the code too, as `countedBySmell` is, and the two compared: a rule or an option in one and not the other fails, `measured otherwise`, till `pnpm lists:today --raise lint-counts` with an approval.
  */
 export const lintBucketedSchema = z.strictObject({
   rule: lintRuleNameSchema,
   letBy: letBySchema,
   laterFor: laterForSchema,
   why,
-  approvedBy,
+  approvedBy: approvalSchema,
 });
 export type LintBucketed = Inferred<typeof lintBucketedSchema>;
 
