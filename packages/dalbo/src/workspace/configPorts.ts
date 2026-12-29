@@ -1,6 +1,5 @@
 import type { Message } from "@optique/core/message";
-import type { FilePath, Timestamp } from "dalbo-facts";
-import type { JsonRoot } from "dalbo-store-json";
+import type { FilePath, Timestamp, JsonRoot } from "dalbo-facts";
 import type { StoreFolder } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { ConfigFileFound, JudgeConfig, ReadSection } from "./config.contract.ts";

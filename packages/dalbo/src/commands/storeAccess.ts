@@ -27,7 +27,7 @@ import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandS
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
-import { StoreUnreadable } from "dalbo-store-json";
+import { LineUnreadableError } from "dalbo-store-interface";
 import {
   closedAfter,
   refusedBy,
@@ -228,7 +228,7 @@ const ranOn = async <S extends AsyncDisposable, T>(
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError)
         return toldOf(ctx, parityRefusal(error, writer), writer.me);
-      if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
+      if (error instanceof LineUnreadableError) return logUnreadable(error, writer.asMe);
       return slowOrConfig(error, ctx.now);
     });
   }

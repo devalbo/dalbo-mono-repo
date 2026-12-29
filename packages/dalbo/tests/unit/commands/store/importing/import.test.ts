@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { importFacts } from "#src/commands/store/import.ts";
-import { repoIdSchema, repoSchema } from "dalbo-facts";
+import { repoIdSchema, repoSchema, jsonRootSchema } from "dalbo-facts";
 import { setUpFor } from "#src/facts/layout/setUp.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { exportedOf, textsOf, ZIP, zipWith } from "#tests/helpers/exportZips.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
-import { jsonRootSchema } from "dalbo-store-json";
 import { LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
 import {

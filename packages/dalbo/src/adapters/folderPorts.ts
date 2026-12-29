@@ -1,9 +1,6 @@
-import type { StillCurrent, JsonRoot, JsonStore } from "dalbo-store-json";
 import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
-import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
 import type {
-  Rewrite,
   Agent,
   Clock,
   LockHold,
@@ -15,11 +12,13 @@ import type {
   StoreType,
   RelayPort,
   DatabaseStore,
+  JsonRoot,
 } from "dalbo-facts";
 import type { BringingUp } from "#src/facts/layout/bringUp.ts";
 import type { BroughtUp } from "#src/facts/migrating/storeUp.ts";
-import type { EveryRow, ListFound, Migration } from "dalbo-store-interface";
+import type { EveryRow, ListFound, Migration, StillCurrent } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
+import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
@@ -91,12 +90,10 @@ export interface FolderPorts {
   /** What a rewrite of old rows comes of, kept while it's done (slice-062b, Design 6). */
   readonly rewriteFiles: RewriteFiles;
   /**
-   * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
-   * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);
-   * `StoreUnreadable` thrown at the first row that doesn't read, naming its log and line, nothing
-   * changed. Run under the folder's lock, which the caller holds.
+   * The JSON store at `root` looked after, its lock `folder`'s, had already by whoever gives its hold (slice-062c): `facts migrate`'s, which has its old
+   * rows rewritten before its config's claim is moved (slice-012c, Design 7, A and R8).
    */
-  readonly rewriteJson: (root: JsonRoot, by: Rewriter) => Promise<Rewrite>;
+  readonly jsonIn: (folder: StoreFolder, root: JsonRoot, held: LockHold) => PagesKeeping;
   /**
    * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
    * its bytes: SQLite's from a copy; Evolu's, every author's database together.
@@ -141,7 +138,7 @@ export interface Facts extends FolderPorts {
    * Opens the JSON store as `author`, as the trio takes it: with its writes under a hold, which its
    * writes use when it's given one (slice-003a3, chosen 2).
    */
-  readonly openJson: (store: JudgedStore, as: JsonChoice) => Promise<JsonStore<DalboFacts>>;
+  readonly openJson: (store: JudgedStore, as: JsonChoice) => Promise<PagesStore>;
   /**
    * Opens Evolu as parity takes it: every author's database read together, with no lock of its own,
    * since parity's order holds; `open`, of kind `evolu`, is this under the folder's lock (slice-033, C18).

@@ -1,6 +1,6 @@
 import type { Inferred, ShownWords } from "dalbo-brands";
 import type { Agent, DatabaseStore, FilePath } from "dalbo-facts";
-import type { sqliteNumberSchema } from "./storeProblem.ts";
+import type { sqliteNumberSchema } from "#src/storeProblem.ts";
 
 /** What of a store can't be opened, read or made (slice-033d2, Design 7): Evolu's as it was built, for any store that has an author's rows apart (slice-062b, Design 9). */
 

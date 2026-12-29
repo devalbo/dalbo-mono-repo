@@ -21,6 +21,8 @@ import {
   storeFolderSchema,
   defaultLabelsBlob,
   repoSchema,
+  type JsonRoot,
+  jsonRootSchema,
 } from "dalbo-facts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
@@ -29,7 +31,6 @@ import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { listOnceIn, sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { evoluAuthorsIn, evoluFolderSchema } from "dalbo-store-evolu";
-import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import type { BackupOf } from "#src/facts/layout/backup.ts";

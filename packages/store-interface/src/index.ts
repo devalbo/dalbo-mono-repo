@@ -3,12 +3,15 @@
  * `packages/dalbo/src/adapters` alone puts the two together.
  */
 export {
+  type CopiesItself,
   type EveryRow,
   type GoneRow,
   goneRowSchema,
   type KeepingIn,
   type KeepsItsList,
   type KindsAsWritten,
+  lineAtSchema,
+  type LineUnreadable,
   type ListFound,
   listFoundSchema,
   type Migration,
@@ -17,6 +20,7 @@ export {
   migrationNameSchema,
   migrationSchema,
   type Rewriting,
+  type RowAsWritten,
   type StoreKeeping,
   type StoreNeverStill,
   type StoreSaid,
@@ -42,6 +46,38 @@ export {
   type ListHeldTo,
   type StoreListDiffers,
 } from "./storeList.contract.ts";
-export { type StoreFailed, StoreUnreadableError, type Unreadable } from "./storeUnreadable.ts";
-export { RelaySyncSlowError } from "./relaySyncSlow.ts";
-export { StoreNeverStillError } from "./neverStill.ts";
+export { LineUnreadableError } from "#src/errors/lineUnreadable.ts";
+export { StoreUndoFailedError } from "#src/errors/storeUndoFailed.ts";
+export {
+  type FileIs,
+  fileIsSchema,
+  type KeepsPages,
+  pageFoundSchema,
+  type PagesCameTo,
+  pagesCameToSchema,
+  type PagesFound,
+  pagesFoundSchema,
+  type PagesStaged,
+  pathFromRootSchema,
+  type StillCurrent,
+  type StoreUndoFailed,
+  type UndoableWrite,
+  type WriteUndoingStore,
+} from "./someStores.contract.ts";
+export {
+  type HeldRow,
+  type PageFlags,
+  type PageMade,
+  type PagePath,
+  pagePathSchema,
+  type PageRow,
+  type PagesOfRows,
+  type PagesRead,
+} from "./pagesOfRows.contract.ts";
+export {
+  type StoreFailed,
+  StoreUnreadableError,
+  type Unreadable,
+} from "#src/errors/storeUnreadable.ts";
+export { RelaySyncSlowError } from "#src/errors/relaySyncSlow.ts";
+export { StoreNeverStillError } from "#src/errors/neverStill.ts";

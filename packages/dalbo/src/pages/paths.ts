@@ -1,4 +1,5 @@
-import { type PagePath, pagePathSchema, type PageRow, sliceFolderOf } from "dalbo-store-json";
+import type { z } from "zod";
+import { type PagePath, pagePathSchema, type PageRow } from "dalbo-store-interface";
 import {
   type SliceId,
   sliceIdSchema,
@@ -6,6 +7,7 @@ import {
   slikNumberSchema,
   type Agent,
   agentSchema,
+  sliceFolderOf,
 } from "dalbo-facts";
 
 /**
@@ -53,7 +55,7 @@ export const indexPageOf = (writer: Agent, to: Agent): PagePath =>
   pagePathSchema.parse(`${BOXES}/by-${writer}/to-${to}.md`);
 
 /** An agent named in a path, parsed, or undefined. */
-const agentIn = (raw: string | undefined): Agent | undefined => {
+const agentIn = (raw: z.input<typeof agentSchema> | undefined): Agent | undefined => {
   const read = agentSchema.safeParse(raw);
   return read.success ? read.data : undefined;
 };

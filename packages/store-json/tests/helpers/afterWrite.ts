@@ -5,8 +5,7 @@ import { agentSchema } from "dalbo-facts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT, type JsonStorage, jsonStorageOf } from "#shared-test/index.ts";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import type { PagePath } from "#src/pages/pagesOfRows.ts";
-import type { PageOf } from "#src/pages/pagesWritten.ts";
+import type { PagePath, PagesFound } from "dalbo-store-interface";
 import { MADE_UP, madeUp } from "#tests/helpers/madeUp.ts";
 
 /** What a write leaves to be put on pages, and what's there after it (slice-033c, Design 13a). */
@@ -35,7 +34,7 @@ const plain = ({ said }: Spoken): readonly ReturnType<typeof formatMessage>[] =>
   said.map((words: Message) => formatMessage(words, { quotes: false }));
 
 /** Every page there that isn't as the rows there are now make it. */
-const pagesNotRight = async (storage: Opening): Promise<readonly PageOf[]> => {
+const pagesNotRight = async (storage: Opening): Promise<PagesFound["pages"]> => {
   const store = await storage.open(AUTHOR);
   const { pages } = await store.everyPage(true);
   return pages.filter(({ found }) => found !== "current");

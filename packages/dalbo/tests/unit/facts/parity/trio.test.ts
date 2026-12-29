@@ -1,7 +1,8 @@
+import { LineUnreadableError } from "dalbo-store-interface";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
-import { StoreUnreadable, jsonPathSchema } from "dalbo-store-json";
+import { jsonPathSchema } from "dalbo-store-json";
 import {
   ValueUnknown,
   StoreLocked,
@@ -176,7 +177,7 @@ describe("what the trio passes on as it is", () => {
     expect(await thrownBy(trio.parity.write([unknown]))).toBeInstanceOf(ValueUnknown);
     const log = jsonPathSchema.parse(`${JSON_ROOT}/store/agents/agents.log.jsonl`);
     trio.storage.files.set(log, "<<<<<<< HEAD\n{}\n");
-    expect(await thrownBy(trio.parity.write([FACT]))).toBeInstanceOf(StoreUnreadable);
+    expect(await thrownBy(trio.parity.write([FACT]))).toBeInstanceOf(LineUnreadableError);
     expect(await trio.evolu.list("sliceAdded")).toEqual([]);
   });
 

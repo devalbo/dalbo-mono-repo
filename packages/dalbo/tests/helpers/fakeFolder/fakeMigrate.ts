@@ -1,7 +1,6 @@
 import { shownWords } from "dalbo-brands";
 import { agentSchema, type FactId, filePathSchema } from "dalbo-facts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { StoreUnreadable } from "dalbo-store-json";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import { StoreUnreadableError, type Unreadable } from "dalbo-store-interface";
 import type { FakeLayout, FakeLayoutOptions } from "#tests/helpers/fakeLayout.ts";
@@ -15,23 +14,6 @@ const EVOLU_FAILED: Unreadable = {
   failed: { is: "database", author: agentSchema.parse("cl-albo1"), files: [] },
   errcode: null,
 };
-
-/** `facts migrate`'s part of the fake folder: a backup, a store brought up, old rows rewritten. */
-/** The JSON store's rewrite (slice-012c, R8): refused as asked, or the ids given, said as done. */
-const fakeRewrite =
-  (options: FakeLayoutOptions, layout: FakeLayout): FolderPorts["rewriteJson"] =>
-  (root, by) => {
-    if (options.rewriteJsonFails === "read") return Promise.reject(new Error("permission denied"));
-    if (options.rewriteJsonFails === "row") {
-      const why = "slikAsked isn't a kind";
-      return Promise.reject(new StoreUnreadable(root, "store/days/d.log.jsonl", 3, why));
-    }
-    layout.migrated.push(
-      shownWords(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`),
-    );
-    const ids = options.rewritten ?? new Map<FactId, FactId>();
-    return Promise.resolve({ gone: [...ids.keys()], written: [], ids });
-  };
 
 /** What a run that stopped kept of its rewrite, and that it's taken away. */
 const fakeRewriteFiles = (
@@ -51,10 +33,7 @@ const fakeRewriteFiles = (
 export const fakeMigrate = (
   options: FakeLayoutOptions,
   layout: FakeLayout,
-): Pick<
-  FolderPorts,
-  "backUp" | "backups" | "stoppedBackup" | "bringUp" | "rewriteJson" | "rewriteFiles"
-> => {
+): Pick<FolderPorts, "backUp" | "backups" | "stoppedBackup" | "bringUp" | "rewriteFiles"> => {
   const times = [...(options.backupsThere ?? [])];
   return {
     backUp: (_folder, of) => {
@@ -82,6 +61,5 @@ export const fakeMigrate = (
       const ids = options.rewritten ?? new Map<FactId, FactId>();
       return Promise.resolve({ authors: store === "evolu" ? authors : [], ids });
     },
-    rewriteJson: fakeRewrite(options, layout),
   };
 };

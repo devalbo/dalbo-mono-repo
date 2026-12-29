@@ -51,6 +51,16 @@ export const configOf = (
     relay: { folder: "dalbo-db-relay" },
   });
 
+/** A config a test changes: an entry may be at a version its list doesn't have, and it of a newer dalbo's format. */
+interface Changed extends Omit<StoreConfig, "stores" | "format"> {
+  readonly format: 1 | 2;
+  readonly stores: readonly Pick<StoreConfig["stores"][number], "id" | "type" | "config">[];
+}
+
+/** `config` as it's read back from its file. */
+export const readBack = (config: Changed): StoreSeen["config"] =>
+  readConfig(JSON.stringify(config));
+
 const isRecord = (value: unknown): value is Record<PropertyKey, unknown> =>
   typeof value === "object" && value !== null;
 

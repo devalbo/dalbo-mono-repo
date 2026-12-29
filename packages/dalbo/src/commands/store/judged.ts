@@ -18,7 +18,7 @@ import {
   toFillOf,
 } from "#src/facts/layout/version.ts";
 import type { StoreMovedOnOf } from "#src/commits/checkpoint.contract.ts";
-import type { StillCurrent } from "dalbo-store-json";
+import type { StillCurrent } from "dalbo-store-interface";
 import { refused } from "#src/commands/store/refusing/verdictRefused.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import {

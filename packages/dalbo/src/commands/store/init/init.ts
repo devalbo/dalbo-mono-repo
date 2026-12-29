@@ -1,7 +1,13 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "#src/adapters/ports.ts";
-import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
-import { jsonFilesAt } from "dalbo-store-json";
+import {
+  type FilePath,
+  whyOf,
+  type RepoId,
+  type StoreFolder,
+  repoNameSchema,
+  jsonLogsAt,
+} from "dalbo-facts";
 import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
 import type { JsonMade } from "#src/facts/layout/make.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
@@ -78,7 +84,7 @@ const jsonMade = async (
   } catch (error) {
     return failed(
       "VALUE_INVALID",
-      message`${optionNamed("root")}: ${value(jsonFilesAt(root).store)} can't be made: ${whyOf(error)}${lineBreak()}give a folder you can write in`,
+      message`${optionNamed("root")}: ${value(jsonLogsAt(root))} can't be made: ${whyOf(error)}${lineBreak()}give a folder you can write in`,
     );
   }
 };

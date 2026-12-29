@@ -1,26 +1,28 @@
-import { oldRowsRewriter, rewriteOld } from "#src/facts/migrating/rewrite.ts";
+import { logsRewritten } from "#src/facts/migrating/logsUp.ts";
+import { OLD_FACTS, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import {
   blobSchema,
   type FactId,
   FACTS,
+  type FactTypeName,
   factIdSchema,
+  type Rewrite,
   fileTextSchema,
   agentSchema,
-  type OldRow,
+  JSON_STORE_FILES,
 } from "dalbo-facts";
-import {
-  jsonFilesAt,
-  readingAll,
-  StoreUnreadable,
-  rewriteJson,
-  lineOf,
-  logOf,
-  placedSchema,
-} from "dalbo-store-json";
-import { migrationNameSchema } from "dalbo-store-interface";
+import { jsonFilesAt, readingAll, lineOf, logOf, placedSchema } from "dalbo-store-json";
+import { migrationNameSchema, LineUnreadableError } from "dalbo-store-interface";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import { JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
+import {
+  JSON_ROOT,
+  keepingOver,
+  type MemoryFileOps,
+  memoryFileOps,
+} from "dalbo-store-json/shared-test";
+import { DALBOS } from "#tests/helpers/jsonStores.ts";
+import { storeOf, withMore } from "#tests/helpers/older/oldInLogs.ts";
 
 /**
  * The JSON store's old rows rewritten through its journal (slice-012c, R8; round 7, 23): every row
@@ -78,29 +80,26 @@ const OLD = [
   },
 ];
 
-/** The JSON store's files, by their path. */
-type Files = ReturnType<typeof memoryFileOps>["files"];
-
-/** `files` with `text` after what the file at `path` has. */
-const withMore = (
-  files: Files,
-  path: ReturnType<typeof FILES.at>,
-  text: ReturnType<Files["get"]>,
-): Files => new Map([...files, [path, `${files.get(path) ?? ""}${text ?? ""}`]]);
-
-/** The files of a store holding `rows`, each in its log, in order. */
-const storeOf = (rows: readonly OldRow[]) =>
-  rows.reduce<Files>((files, { type, id, author, fields }) => {
-    const path = FILES.at(logOf(placedSchema.parse({ ...fields, type })));
-    return withMore(files, path, lineOf({ ...fields, type, id, author }));
-  }, new Map());
+/** Its old rows rewritten, as `facts migrate` asks it of the store. */
+const migrated = (memory: MemoryFileOps) =>
+  logsRewritten(keepingOver(memory, DALBOS, {}), JSON_ROOT, BY);
+/** The same, of rows that all read. */
+const rewrittenIn = async (memory: MemoryFileOps): Promise<Rewrite> => {
+  const up = await migrated(memory);
+  if (up instanceof LineUnreadableError) throw up;
+  return up;
+};
 
 /** The files after a whole run, and the operations it made. */
 const wholeRun = async () => {
   const memory = memoryFileOps(new Map(storeOf(OLD)));
-  await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+  await migrated(memory);
   return { files: new Map(memory.files), done: [...memory.done] };
 };
+
+/** The logs, and not what a run leaves to be put on pages, which has a name of its own each time. */
+const logsIn = ({ files }: Pick<MemoryFileOps, "files">) =>
+  new Map([...files].filter(([path]) => !path.includes(`/${JSON_STORE_FILES.pagesToWrite}/`)));
 
 describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   it("leaves every row this dalbo's, the old ones gone and the rewrite's written", async () => {
@@ -108,7 +107,7 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
     const memory = memoryFileOps(new Map(storeOf(OLD)));
 
     // Act
-    const rewrite = await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+    const rewrite = await rewrittenIn(memory);
 
     // Assert
     const expected = await rewriteOld(OLD, BY);
@@ -126,7 +125,7 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
     const memory = memoryFileOps(new Map(files));
 
     // Act
-    const again = await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+    const again = await rewrittenIn(memory);
 
     // Assert
     expect(again.gone).toEqual([]);
@@ -152,7 +151,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     expect(memory.files.has(day)).toBe(false);
 
     // Act
-    await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+    await migrated(memory);
 
     // Assert
     expect(memory.files.get(day)).toMatch(/"label":"migrated"/u);
@@ -167,7 +166,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     const memory = memoryFileOps(new Map(files));
 
     // Act
-    await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+    await migrated(memory);
 
     // Assert
     const read = await readingAll(memory.ops, FILES, FACTS, null)();
@@ -182,11 +181,30 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     for (const count of whole.done.keys()) {
       const stopped = memoryFileOps(new Map(storeOf(OLD)));
       stopped.stopAfter(count);
-      await rewriteJson(stopped.ops, FILES, oldRowsRewriter(BY)).catch(() => null);
+      await migrated(stopped).catch(() => null);
       const next = memoryFileOps(new Map(stopped.files));
-      await rewriteJson(next.ops, FILES, oldRowsRewriter(BY));
-      expect(next.files, `stopped after ${String(count)}`).toEqual(whole.files);
+      await migrated(next);
+      expect(logsIn(next), `stopped after ${String(count)}`).toStrictEqual(logsIn(whole));
     }
+  });
+});
+
+describe("what a rewrite asks a store for", () => {
+  it("is every kind there is, and the older ones too: a store may give no others", async () => {
+    // Arrange
+    const memory = memoryFileOps(new Map(storeOf(OLD)));
+    const store = keepingOver(memory, DALBOS, {});
+    const asked = new Set<FactTypeName>();
+    const rowsAsWritten: typeof store.rowsAsWritten = (kinds) => {
+      for (const kind of kinds.keys()) asked.add(kind);
+      return store.rowsAsWritten(kinds);
+    };
+
+    // Act
+    await logsRewritten({ ...store, rowsAsWritten }, JSON_ROOT, BY);
+
+    // Assert
+    expect([...asked]).toStrictEqual(Object.keys(OLD_FACTS));
   });
 });
 
@@ -202,13 +220,19 @@ const refusedWith = async (text: ReturnType<typeof lineOf>) => {
   const line = old.get(LOG)?.split("\n").length;
   const files = withMore(old, LOG, text);
   const memory = memoryFileOps(new Map(files));
+  const told = ({ why, line: found }: LineUnreadableError) => ({
+    why,
+    atItsLine: found === line,
+    left: memory.files,
+    files,
+  });
   try {
-    await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
+    const up = await migrated(memory);
+    return up instanceof LineUnreadableError ? told(up) : null;
   } catch (error) {
-    if (!(error instanceof StoreUnreadable)) throw error;
-    return { why: error.why, atItsLine: error.line === line, left: memory.files, files };
+    if (!(error instanceof LineUnreadableError)) throw error;
+    return told(error);
   }
-  return null;
 };
 
 describe("the JSON store's rewrite refuses a row it can't read, changing nothing (R8)", () => {

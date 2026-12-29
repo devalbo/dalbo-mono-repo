@@ -1,5 +1,4 @@
-import { JSONL_FS } from "dalbo-facts";
-import type { JsonRoot } from "dalbo-store-json";
+import { JSONL_FS, type JsonRoot } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { type JudgedWhere, judgedToCopy, stillCurrentBy } from "#src/commands/store/judged.ts";

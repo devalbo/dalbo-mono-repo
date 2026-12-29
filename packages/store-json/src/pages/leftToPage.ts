@@ -8,7 +8,6 @@ import {
 } from "dalbo-facts";
 import { z } from "zod";
 import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import type { OldRowsRewriter } from "#src/given.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 
 /**
@@ -121,17 +120,3 @@ export const rowsToPage = (left: LeftThere, inLogs: ReadonlySet<FactId>): LeftTo
   const ids = new Set(named.flat());
   return [...ids].filter((id) => inLogs.has(id));
 };
-
-/** A migration's rewriter that leaves every page to be written, before any row is rewritten: a file from before it would name none. */
-export const leavingEvery = (
-  ops: FileOps,
-  files: JsonFiles,
-  by: OldRowsRewriter,
-): OldRowsRewriter => ({
-  ...by,
-  rewrite: async (rows) => {
-    const rewrite = await by.rewrite(rows);
-    if (rewrite.gone.length > 0) await leave(ops, files, "every");
-    return rewrite;
-  },
-});

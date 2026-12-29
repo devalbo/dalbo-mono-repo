@@ -30,7 +30,7 @@ import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "#tests/helpers/git/scriptedGit.ts";
 import { configIn, jsonOpened, jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "dalbo-store-json/shared-test";
-import { importingIn } from "./jsonImporting.ts";
+import { withJson } from "./jsonImporting.ts";
 import { parityOver } from "#src/adapters/parity.ts";
 import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
@@ -213,7 +213,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({
       ...factsOver(options, { rows, json }, opened, heldIn(folder.facts)),
-      ...importingIn(folder.facts, json),
+      ...withJson(folder, options, json),
     }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: envOf(options),

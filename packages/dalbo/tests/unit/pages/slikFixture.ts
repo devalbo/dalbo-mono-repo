@@ -1,4 +1,4 @@
-import type { PageRow } from "dalbo-store-json";
+import { type PageRow, pagePathSchema } from "dalbo-store-interface";
 import type {
   agentSchema,
   becauseFreeTextSchema,
@@ -18,6 +18,9 @@ import { rawRowOf } from "dalbo-facts/shared-test";
  * with no author; cl-rv1's msg 7, its second answer to 1; cl-albo1 declining 1, saying why; and
  * cl-ops1 seeing 1, which isn't to it.
  */
+
+/** The page of cl-vk7's msg 6, to no one. */
+export const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
 
 /** The letter a row's id is made of. */
 type Letter = z.input<typeof factIdSchema>;

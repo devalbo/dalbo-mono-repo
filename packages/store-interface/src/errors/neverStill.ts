@@ -1,5 +1,5 @@
 import type { DatabaseStore } from "dalbo-facts";
-import type { StoreNeverStill } from "./storeKeeping.contract.ts";
+import type { StoreNeverStill } from "#src/storeKeeping.contract.ts";
 
 /** A copy that would have been of no one moment, refused (slice-062b, Design 8): one kept anyway couldn't always be opened. */
 export class StoreNeverStillError extends Error implements StoreNeverStill {

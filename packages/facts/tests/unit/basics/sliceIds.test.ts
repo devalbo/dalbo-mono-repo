@@ -1,5 +1,3 @@
-import { describe, expect, it } from "vitest";
-import type { z } from "zod";
 import {
   depthOf,
   LETTERS,
@@ -7,10 +5,14 @@ import {
   nextTopId,
   parentOf,
   purposeChild,
-  purposeOf,
   purposeSubsliceOf,
-} from "#src/basics/sliceIds.ts";
-import { type SliceId, sliceIdSchema } from "#src/kinds/brands.ts";
+  sliceFolderOf,
+  type SliceId,
+  sliceIdSchema,
+} from "dalbo-facts";
+import { describe, expect, it } from "vitest";
+import type { z } from "zod";
+import { purposeOf } from "#src/basics/sliceIds.ts";
 
 type Written = z.input<typeof sliceIdSchema>;
 
@@ -149,5 +151,27 @@ describe("purposeSubsliceOf", () => {
     expect(purposeSubsliceOf(id("slice-001.verification"))).toBe("verification");
     expect(purposeSubsliceOf(id("slice-001.verification.a"))).toBeNull();
     expect(purposeSubsliceOf(id("slice-001"))).toBeNull();
+  });
+});
+
+describe("the folder a slice's rows are in", () => {
+  it("is its own, one under another's too, but a purpose subslice's is its slice's", () => {
+    // Arrange
+    const slices = [
+      "slice-007",
+      "slice-007a1",
+      "slice-007.verification",
+      "slice-007a1.implementation",
+      "slice-007.verification.a",
+    ];
+
+    // Act, Assert
+    expect(slices.map((raw) => sliceFolderOf(id(raw)))).toStrictEqual([
+      "slice-007",
+      "slice-007a1",
+      "slice-007",
+      "slice-007a1",
+      "slice-007.verification.a",
+    ]);
   });
 });

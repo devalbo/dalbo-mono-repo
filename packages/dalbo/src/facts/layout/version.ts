@@ -1,4 +1,3 @@
-import type { JsonRoot } from "dalbo-store-json";
 import type {
   ListDiffers,
   Migration,
@@ -20,6 +19,7 @@ import {
   type StoreFolder,
   type StoreType,
   JSONL_FS,
+  type JsonRoot,
 } from "dalbo-facts";
 
 /**

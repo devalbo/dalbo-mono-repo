@@ -1,18 +1,18 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
+import type { FactId, FieldValue, FileText } from "dalbo-facts";
 import { z } from "zod";
-import type { FactId, FileText } from "dalbo-facts";
 
 /**
- * The pages, given to the JSON store by dalbo (slice-031b): the store decides when a page is written and keeps the stale
- * list; which pages there are, and what each says, is the maker's.
+ * What a page says, made from facts alone, whichever store they're from. Moved from `store-json` for slice-062c as it was, but that a row's values are a field's, by cl-albo1, 2026-12-28, to
+ * `packages/store-interface/src/`. `dalbo` makes them; a store that keeps them as files is given this, and a command can print one with no such store.
  */
 
-/** A page's path from the JSON store's root: `slices.md`, or `slices/<slice>/slice.md`. */
+/** A page's path from the root its store keeps them in: `slices.md`, or `slices/<slice>/slice.md`. */
 export const pagePathSchema = defaultBranded("PagePath", z.string().min(1)).schema();
 export type PagePath = Inferred<typeof pagePathSchema>;
 
-/** A row as a log holds it: its kind, id and author among its fields. */
-export type PageRow = Readonly<Record<PropertyKey, unknown>>;
+/** A row as a log holds it: its kind, id and author among its fields, each of them flat, as `fieldKindsOf` holds every kind to. */
+export type PageRow = Readonly<Record<PropertyKey, FieldValue>>;
 
 /** One the store holds, by its id. */
 export interface HeldRow extends PageRow {

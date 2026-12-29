@@ -1,7 +1,7 @@
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import { StoreUnreadable } from "#src/jsonRead.ts";
+import { LineUnreadableError } from "dalbo-store-interface";
 import { FACTS, agentSchema } from "dalbo-facts";
 import { jsonStorage } from "#tests/helpers/madeUp.ts";
 import { JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
@@ -13,10 +13,10 @@ const ME = agentSchema.parse("agent-a");
 const OTHER = agentSchema.parse("agent-b");
 const ONE = sliceAddedFact({ sliceId: "slice-001" });
 const TWO = sliceAddedFact({ sliceId: "slice-002" });
+const THREE = sliceAddedFact({ sliceId: "slice-003" });
 const logOf = (slice: "slice-001" | "slice-002" | "slice-003"): JsonPath =>
   jsonPathSchema.parse(`${JSON_ROOT}/store/slices/${slice}/slice.log.jsonl`);
 const LOG_ONE = logOf("slice-001");
-const LOG_TWO = logOf("slice-002");
 const LOG_THREE = logOf("slice-003");
 
 /** A log's text, empty where there's none. */
@@ -74,14 +74,16 @@ describe("a list after another dalbo has written", () => {
   it("has the row added to a log it had read, that log alone checked again", async () => {
     // Arrange
     const { storage, slices, checks } = await listing();
-    await (await storage.open(OTHER)).write([TWO]);
+    const others = await storage.open(OTHER);
+    await others.write([TWO]);
     await slices();
-    const text = textOf(storage, LOG_ONE);
-    storage.files.set(LOG_ONE, text + textOf(storage, LOG_TWO));
+    await others.write([THREE]);
+    storage.files.set(LOG_ONE, textOf(storage, LOG_ONE) + textOf(storage, LOG_THREE));
+    storage.files.delete(LOG_THREE);
     checks.mockClear();
 
     // Act, Assert
-    expect(await slices()).toEqual(["slice-001", "slice-002", "slice-002"]);
+    expect(await slices()).toEqual(["slice-001", "slice-003", "slice-002"]);
     expect(checks).toHaveBeenCalledTimes(2);
   });
 
@@ -171,8 +173,8 @@ describe("a log that isn't right", () => {
     storage.files.set(LOG_ONE, `{"type":"none"}\n${text}`);
 
     // Act, Assert
-    await expect(slices()).rejects.toThrow(StoreUnreadable);
-    await expect(slices()).rejects.toThrow(StoreUnreadable);
+    await expect(slices()).rejects.toThrow(LineUnreadableError);
+    await expect(slices()).rejects.toThrow(LineUnreadableError);
 
     // Arrange
     storage.files.set(LOG_ONE, text);

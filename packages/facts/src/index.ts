@@ -28,6 +28,7 @@ export {
   parentOf,
   purposeChild,
   purposeSubsliceOf,
+  sliceFolderOf,
 } from "#src/basics/sliceIds.ts";
 export { canonicalJson, factId, type IdOf, versionOneIdOf, withIds } from "./factId.ts";
 export { type FieldKind, fieldKindOf, fieldKindsOf, valueAs } from "./fieldKinds.ts";
@@ -230,6 +231,9 @@ export {
   heldStoreSchema,
   isNamed,
   JSON_STORE_FILES,
+  jsonLogsAt,
+  type JsonRoot,
+  jsonRootSchema,
   JSONL_FS,
   type RepoId,
   repoIdSchema,

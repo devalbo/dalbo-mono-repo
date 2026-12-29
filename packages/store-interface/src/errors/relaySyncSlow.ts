@@ -1,5 +1,5 @@
 import type { DatabaseStore } from "dalbo-facts";
-import type { RelaySyncSlow } from "./storeKeeping.contract.ts";
+import type { RelaySyncSlow } from "#src/storeKeeping.contract.ts";
 
 /**
  * What a store syncs with reached but not answering in time, as it opens to be read (slice-022a, A17; devalbo: refused, never read without

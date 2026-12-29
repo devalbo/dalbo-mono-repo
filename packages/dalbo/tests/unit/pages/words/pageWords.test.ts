@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeSpan, said, valueSaid } from "#src/pages/pageWords.ts";
+import { codeSpan, said, valueSaid } from "#src/pages/templates/pageWords.ts";
 
 /** Chosen 5: a value written plain only when no Markdown reads it otherwise; else in a code span. */
 
@@ -30,12 +30,11 @@ describe("words on a page", () => {
     expect(codeSpan(" ")).toBe("`   `");
   });
 
-  it("write none for nothing, numbers and yes or no as they are, and anything else as its JSON", () => {
+  it("write none for nothing, and numbers and yes or no as they are", () => {
     // Act, Assert
     expect(valueSaid(null)).toBe("none");
     expect(valueSaid(3)).toBe("3");
     expect(valueSaid("the *pages*")).toBe("`the *pages*`");
     expect(valueSaid(false)).toBe("false");
-    expect(valueSaid({ b: 1, a: ["x"] })).toBe('`{"a":["x"],"b":1}`');
   });
 });

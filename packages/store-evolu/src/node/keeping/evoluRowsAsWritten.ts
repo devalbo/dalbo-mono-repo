@@ -5,9 +5,8 @@ import {
   type FactSchema,
   type FactTypeName,
   fieldNameSchema,
-  type OldRow,
 } from "dalbo-facts";
-import type { KindsAsWritten } from "dalbo-store-interface";
+import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
 import { z } from "zod";
 import { type AnyTables, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
 import { evoluAuthorsIn, type EvoluFolder } from "#src/node/files.ts";
@@ -29,7 +28,7 @@ const rowsOf = async (
   { evolu, group, tables }: Asked,
   type: FactTypeName,
   schema: FactSchema,
-): Promise<readonly OldRow[]> => {
+): Promise<readonly RowAsWritten[]> => {
   const names = Object.keys(schema.shape).map((raw) => fieldNameSchema.parse(raw));
   const query = createQueryBuilder(tables)((db) =>
     db
@@ -41,12 +40,12 @@ const rowsOf = async (
   const rows = await evolu.loadQuery(query, { cache: false });
   return rows.map((row) => {
     const { id, author, ...fields } = headSchema.parse(fromEvolu(schema, row));
-    return { type, id, author, fields };
+    return { type, id, author, fields, at: null };
   });
 };
 
 /** Two rows by their authors' names, by their characters' codes. */
-const byAuthor = ({ author: a }: OldRow, { author: b }: OldRow) => {
+const byAuthor = ({ author: a }: RowAsWritten, { author: b }: RowAsWritten) => {
   const [one, other] = [String(a), String(b)];
   return Number(one > other) - Number(one < other);
 };
@@ -56,9 +55,9 @@ export const evoluRowsAsWritten = async (
   tables: AnyTables,
   folder: EvoluFolder,
   kinds: KindsAsWritten,
-): Promise<readonly OldRow[]> => {
+): Promise<readonly RowAsWritten[]> => {
   const authors = await evoluAuthorsIn(folder);
-  const held: OldRow[] = [];
+  const held: RowAsWritten[] = [];
   for (const author of authors) {
     const lists = await inDatabase(tables, { folder, author }, ({ evolu, group }) =>
       Promise.all(

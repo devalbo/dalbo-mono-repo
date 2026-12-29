@@ -14,6 +14,7 @@ import {
   type MeasureValue,
   measureValueSchema,
   type StoreType,
+  type JsonRoot,
 } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
@@ -30,7 +31,6 @@ import { fakeMigrate } from "#tests/helpers/fakeFolder/fakeMigrate.ts";
 import { fakeAsk } from "#tests/helpers/fakeFolder/fakeAsk.ts";
 import { listIn, unlisted } from "#tests/helpers/fakeFolder/fakeList.ts";
 import { type FolderSeen, SET_UP } from "./storeConfigs.ts";
-import type { JsonRoot } from "dalbo-store-json";
 import {
   type FakeRebuild,
   fakeRebuilding,
@@ -58,9 +58,9 @@ export interface FakeLayoutOptions {
   readonly underLock?: (layout: FakeLayout) => void;
   /** `facts migrate`'s step that fails: the backup, SQLite's migrations, an author's Evolu, the config. */
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
-  /** The JSON store's logs not read, or a row in them no dalbo had (slice-012c, A). */
-  readonly rewriteJsonFails?: "read" | "row";
-  /** A store's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
+  /** The JSON store's logs not read: the disk's refusal (slice-012c, A). */
+  readonly rewriteJsonFails?: "read";
+  /** SQLite's or Evolu's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
   readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly BackedUpAt[];
@@ -84,6 +84,8 @@ export interface FakeLayoutOptions {
 
 /** The ports of `Facts` the fake folder answers. */
 export type LayoutPorts = keyof FolderPorts;
+/** The fake folder's own: the JSON store's keeping is over its files, which the context has (`jsonPortsIn`). */
+export type FolderAlone = Pick<Facts, Exclude<LayoutPorts, "jsonIn">>;
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout extends Seeing {
@@ -200,7 +202,7 @@ export const fakeLayout = (
   // the JSON store's lock, when it's given: one lock a folder, so a write that forgets its hold is refused
   lock: LockPort = memoryLock().port,
 ): {
-  readonly facts: Pick<Facts, LayoutPorts>;
+  readonly facts: FolderAlone;
   readonly ask: Ask;
   readonly layout: FakeLayout;
 } => {

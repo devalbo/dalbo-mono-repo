@@ -1,7 +1,6 @@
 import { shownWords, shownWordsSchema } from "dalbo-brands";
 import { type Agent, type HeldStore, JSON_STORE_FILES, JSONL_FS } from "dalbo-facts";
-import { StoreUnreadableError } from "dalbo-store-interface";
-import { StoreUnreadable } from "dalbo-store-json";
+import { LineUnreadableError, StoreUnreadableError } from "dalbo-store-interface";
 import { z } from "zod";
 import { inStoreSchema, type Where } from "#src/recording/trouble/storeFault.contract.ts";
 
@@ -11,7 +10,7 @@ import { inStoreSchema, type Where } from "#src/recording/trouble/storeFault.con
 export const SQLITES: Where = { is: "database", of: null, making: false };
 
 /** A file, by its place in the store's folder; null for one that can't be said so. */
-export const fileWhere = (file: StoreUnreadable["log"]): Where | null => {
+export const fileWhere = (file: LineUnreadableError["log"]): Where | null => {
   const inStore = inStoreSchema.safeParse(file);
   return inStore.success ? { is: "file", file: inStore.data } : null;
 };
@@ -40,7 +39,7 @@ const IN_JSON = new RegExp(`^.*[\\\\/](?=${JSON_STORE_FILES.store}[\\\\/])`, "u"
 
 /** The JSON store's file: a log that's no log, or what the computer named as it refused; null where it named none. */
 const jsonWhere = (each: Error): Where | null => {
-  if (each instanceof StoreUnreadable) return fileWhere(each.log);
+  if (each instanceof LineUnreadableError) return fileWhere(each.log);
   const { data } = pathedSchema.safeParse(each);
   return data !== undefined && IN_JSON.test(data.path)
     ? fileWhere(shownWords(data.path.replace(IN_JSON, "")))

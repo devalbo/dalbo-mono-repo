@@ -1,8 +1,7 @@
 import type { Joined } from "#src/adapters/recordingPorts.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import { type FactTypeName, type HeldStore, StoreLocked, type StoreLockedOf } from "dalbo-facts";
-import { StoreUnreadable } from "dalbo-store-json";
-import { isForEveryCommand } from "dalbo-store-interface";
+import { isForEveryCommand, LineUnreadableError } from "dalbo-store-interface";
 import type { CommandError, CommandResult, Refused } from "#src/commands/result.ts";
 import { intoOf, NOTHING_JOINED } from "#src/commands/signing.ts";
 import type { SignedAs, Writer } from "#src/commands/storeAccess.ts";
@@ -63,7 +62,7 @@ export const refusalAfter = <B>(
   if (thrown instanceof StoreLocked && held !== undefined && heldOff !== undefined)
     return { success: false, error: heldOff(thrown, held.found) };
   // Said for every command as it is elsewhere: a log's line gone bad, a lock held, a file not writable.
-  const elsewhere = thrown instanceof StoreUnreadable || isForEveryCommand(thrown);
+  const elsewhere = thrown instanceof LineUnreadableError || isForEveryCommand(thrown);
   const given = givenIn(reached);
   if (elsewhere || given === undefined) return null;
   return refusalOf(thrown, asMe, { me, into: given.into, types: given.types });

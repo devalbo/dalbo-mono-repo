@@ -1,6 +1,17 @@
 import type { Random } from "dalbo-vitest-preset";
-import { FACT_TYPES, type DalboFacts, agentSchema, type KeptOf } from "dalbo-facts";
-import type { PageRow } from "dalbo-store-json";
+import {
+  FACT_TYPES,
+  type DalboFacts,
+  agentSchema,
+  type FactId,
+  factIdSchema,
+  type FactType,
+  type KeptOf,
+  type Timestamp,
+  timestampSchema,
+} from "dalbo-facts";
+import type { z } from "zod";
+import type { PageRow } from "dalbo-store-interface";
 import { idOf, factOf } from "dalbo-facts/shared-test";
 
 /**
@@ -18,13 +29,18 @@ export const pick = <T>(random: Random, from: readonly [T, ...T[]] | readonly T[
   return picked;
 };
 
-const timeOf = (random: Random): string =>
-  new Date(
-    Date.UTC(2026, 11, 13 + random.below(3), random.below(24), 0, random.below(60)),
-  ).toISOString();
+const timeOf = (random: Random): Timestamp =>
+  timestampSchema.parse(
+    new Date(
+      Date.UTC(2026, 11, 13 + random.below(3), random.below(24), 0, random.below(60)),
+    ).toISOString(),
+  );
 
 /** A fact with its id and author, as a store keeps it. */
-export const keptAs = (fact: ReturnType<typeof factOf>, by: string): KeptOf<DalboFacts> => {
+export const keptAs = (
+  fact: ReturnType<typeof factOf>,
+  by: z.input<typeof agentSchema>,
+): KeptOf<DalboFacts> => {
   const author = agentSchema.parse(by);
   return { id: idOf(fact, author), author, fact };
 };
@@ -32,28 +48,32 @@ export const keptAs = (fact: ReturnType<typeof factOf>, by: string): KeptOf<Dalb
 /** The same as a log holds it. */
 const rowOfKept = ({ id, author, fact }: KeptOf<DalboFacts>): PageRow => ({ ...fact, id, author });
 
+type Kind = FactType<DalboFacts>;
+type RawFields = NonNullable<Parameters<typeof factOf>[1]>;
+
 /** What a row is about, over its kind's own fields. */
-const fieldsOf = (random: Random, kind: string, sliks: readonly string[]) => {
+const fieldsOf = (random: Random, kind: Kind, sliks: readonly FactId[]): RawFields => {
   const slik = () => pick(random, sliks);
   const slice = { sliceId: pick(random, SLICES) };
-  switch (kind) {
-    case "sliceAdded":
-      return { ...slice, parentSliceId: random.below(2) === 0 ? null : pick(random, SLICES) };
-    case "slikRelatesTo":
-      return { slikId: slik(), toSlikId: slik(), relation: pick(random, ["re", "supersedes"]) };
-    case "slikAddressedTo":
-      return { slikId: slik(), toAgent: pick(random, AGENTS) };
-    case "slikSeen":
-      return { slikId: slik(), seenByAgent: pick(random, AGENTS) };
-    case "rowLabelled":
-      return random.below(4) === 0
+  const given: Partial<Record<Kind, () => RawFields>> = {
+    sliceAdded: () => ({
+      ...slice,
+      parentSliceId: random.below(2) === 0 ? null : pick(random, SLICES),
+    }),
+    slikRelatesTo: () => ({
+      slikId: slik(),
+      toSlikId: slik(),
+      relation: pick(random, ["re", "supersedes"]),
+    }),
+    slikAddressedTo: () => ({ slikId: slik(), toAgent: pick(random, AGENTS) }),
+    slikSeen: () => ({ slikId: slik(), seenByAgent: pick(random, AGENTS) }),
+    rowLabelled: () =>
+      random.below(4) === 0
         ? {}
-        : { aboutKind: "slikWritten", aboutId: slik(), label: pick(random, LABELS) };
-    default:
-      return kind.startsWith("slice") || /^(?:plan|work[DA]|branch|mergeRequested)/u.test(kind)
-        ? slice
-        : {};
-  }
+        : { aboutKind: "slikWritten", aboutId: slik(), label: pick(random, LABELS) },
+  };
+  const isOfSlice = /^(?:slice|plan|work[DA]|branch|mergeRequested)/u.test(kind);
+  return given[kind]?.() ?? (isOfSlice ? slice : {});
 };
 
 /** A message each writer may have written, by its number. */
@@ -73,7 +93,7 @@ const messages = (random: Random): readonly KeptOf<DalboFacts>[] =>
   );
 
 /** A message's id that no row has. */
-const NOT_HELD = "MtHWG-7GbtnFuy2RgEN2Fw";
+const NOT_HELD = factIdSchema.parse("MtHWG-7GbtnFuy2RgEN2Fw");
 
 export const keptBySeed = (random: Random): readonly KeptOf<DalboFacts>[] => {
   const written = messages(random);

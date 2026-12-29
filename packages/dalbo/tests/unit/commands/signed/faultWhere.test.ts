@@ -1,8 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { agentSchema, JSONL_FS } from "dalbo-facts";
+import { agentSchema, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { evoluFolderSchema, evoluUnreadable } from "dalbo-store-evolu";
-import type { StoreUnreadableError } from "dalbo-store-interface";
-import { jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
+import { LineUnreadableError, type StoreUnreadableError } from "dalbo-store-interface";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
 import { evoluWhere, fileWhere, writeWhere } from "#src/commands/signed/faultWhere.ts";
@@ -36,7 +35,11 @@ describe("where Evolu's fault was", () => {
 
 /** An error of ours, thrown by what a store threw. */
 const caused = (cause: Error) => new Error("it failed", { cause });
-const GONE_BAD = new StoreUnreadable(jsonRootSchema.parse(JSON_ROOT), LOG, 1, "no line");
+const GONE_BAD = new LineUnreadableError(
+  filePathSchema.parse(JSON_ROOT),
+  { log: LOG, line: 1 },
+  shownWords("no line"),
+);
 const IN_STORE = refusing(shownWords(`/Users/me/repo/records/${LOG}`));
 
 describe("where a write was refused", () => {
@@ -65,6 +68,6 @@ describe("where a write was refused", () => {
 
   it("is never a path of the computer's", () => {
     // Act, Assert
-    expect(fileWhere("/Users/me/x")).toBeNull();
+    expect(fileWhere(shownWords("/Users/me/x"))).toBeNull();
   });
 });

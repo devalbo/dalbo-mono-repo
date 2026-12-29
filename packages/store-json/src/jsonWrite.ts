@@ -1,8 +1,10 @@
-import { type FileText, fileTextSchema } from "dalbo-facts";
+import { shownWords } from "dalbo-brands";
+import { type FileText, fileTextSchema, JSONL_FS } from "dalbo-facts";
+import { StoreUndoFailedError } from "dalbo-store-interface";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
 import { journalOf, replayOf } from "./journal.ts";
-import type { StoreRead } from "./jsonRead.ts";
+import { readLogs, type StoreRead } from "./jsonRead.ts";
 import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.ts";
 
 /**
@@ -12,16 +14,14 @@ import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.
  * its noted length, the journal removed. Run under the lock alone, as is the replay.
  */
 
-/** The JSON store's write failed, and so did its undo: its journal is left, replayed at the next open. */
-export class JournalLeftError extends Error {
-  constructor(thrown: unknown) {
-    super(
-      "the JSON store's write failed, and so did its undo: it may hold them after its next open",
-      { cause: thrown },
-    );
-    this.name = "JournalLeftError";
-  }
-}
+/** What's said where the JSON store's own write failed, and so did its undo: its journal is left, replayed at the next open. */
+const MAY_HOLD = shownWords(
+  "the JSON store's write failed, and so did its undo: it may hold them after its next open",
+);
+
+/** The error thrown then: `thrown` is what stopped the write. */
+export const undoFailed = (thrown: unknown): StoreUndoFailedError =>
+  new StoreUndoFailedError(JSONL_FS, MAY_HOLD, { cause: thrown });
 
 /** What undoes a write that's done: each log cut back, as it was before it. */
 export type Undo = () => Promise<void>;
@@ -94,7 +94,7 @@ export const appendRows = async (
     await steps(ops, files, rows, noted);
   } catch (thrown) {
     await undo().catch(() => {
-      throw new JournalLeftError(thrown);
+      throw undoFailed(thrown);
     });
     throw thrown;
   }
@@ -132,4 +132,12 @@ export const replayJournal = async (
   }
   await ops.remove(files.journal);
   await ops.sync(files.journal);
+};
+
+/** A write that was stopped partway, finished: its journal, where one's left, replayed. Its logs are read unchecked, since a rewrite's may hold rows of an older kind (slice-012c, R8). */
+export const journalFinished = async (ops: FileOps, files: JsonFiles): Promise<void> => {
+  const journal = await ops.read(files.journal);
+  if (journal === null) return;
+  const logs = await readLogs(ops, files);
+  await replayJournal(ops, files, journal, logs);
 };

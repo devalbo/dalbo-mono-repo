@@ -6,7 +6,7 @@ import {
   fieldKindsOf,
   type OldRow,
 } from "dalbo-facts";
-import type { KindsAsWritten } from "dalbo-store-interface";
+import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
 import { z } from "zod";
 import type { SqliteWaiting } from "#src/given.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "#src/sqliteFile.ts";
@@ -23,7 +23,7 @@ import { columnNameOf, tableNameOf } from "#src/tables/sqliteTables.ts";
 const headSchema = z.looseObject({ id: factIdSchema, author: agentSchema.nullable() });
 
 /** One table's row made a fact's, by its kind. */
-type RowRead = (columns: OldRow["fields"]) => OldRow;
+type RowRead = (columns: OldRow["fields"]) => RowAsWritten;
 
 const rowReadAs = (type: FactTypeName, schema: FactSchema): RowRead => {
   const byColumn = new Map(
@@ -39,11 +39,11 @@ const rowReadAs = (type: FactTypeName, schema: FactSchema): RowRead => {
         return [[found.name, isYesOrNo ? value === 1 : value]];
       }),
     );
-    return { type, id, author, fields };
+    return { type, id, author, fields, at: null };
   };
 };
 
-const rowsOf = (db: SqliteConnection, kinds: KindsAsWritten): readonly OldRow[] => {
+const rowsOf = (db: SqliteConnection, kinds: KindsAsWritten): readonly RowAsWritten[] => {
   const readBy = new Map(
     [...kinds].map(([type, schema]) => [String(tableNameOf(type)), rowReadAs(type, schema)]),
   );
@@ -60,7 +60,7 @@ export const sqliteRowsAsWritten = (
   file: SqliteFile,
   kinds: KindsAsWritten,
   { lockWait, timing }: SqliteWaiting,
-): readonly OldRow[] => {
+): readonly RowAsWritten[] => {
   const waitMs = lockWait.ms();
   using db = openedSqlite(file, { waitMs, readOnly: true });
   return lockedWhenBusy(file, waitMs, timing, () => rowsOf(db, kinds));

@@ -1,10 +1,9 @@
-import { JSONL_FS, type Rewrite } from "dalbo-facts";
-import { StoreUnreadable } from "dalbo-store-json";
+import { JSONL_FS } from "dalbo-facts";
 import { judge } from "#src/facts/layout/version.ts";
-import { rewriterOf } from "#src/commands/store/migrating/rewriter.ts";
+import { jsonRewritten } from "./jsonRewritten.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { refused } from "#src/commands/store/refusing/verdictRefused.ts";
-import { jsonRowInvalid, migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
+import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import { unreleasedRefusal } from "#src/commands/store/refusals.ts";
 import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { broughtUp, type MigrateSaid, type Under } from "#src/commands/store/migrating/under.ts";
@@ -29,14 +28,8 @@ export const jsonBroughtUp = async (
   if (version.is !== "older") return refused(ctx, version, set, where);
   const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
   if (unreleased !== null) return unreleasedRefusal(unreleased);
-  let rewrite: Rewrite;
-  try {
-    rewrite = await ctx.facts.rewriteJson(json.config.root, await rewriterOf(under.place, null));
-  } catch (error) {
-    return error instanceof StoreUnreadable
-      ? jsonRowInvalid(error)
-      : migrateFailed("the JSON store's logs", error, null);
-  }
+  const rewrite = await jsonRewritten(under, json.config.root);
+  if (!rewrite.success) return rewrite;
   try {
     await ctx.facts.writeConfig(where.folder, broughtUp(set, json, under));
   } catch (error) {
@@ -48,7 +41,7 @@ export const jsonBroughtUp = async (
     done: {
       is: "read",
       added: version.why.flatMap((each) => each.missing),
-      ids: rewrite.ids,
+      ids: rewrite.data.ids,
     },
   });
 };

@@ -15,7 +15,7 @@ import {
   storeFolderSchema,
   versionOneIdOf,
 } from "dalbo-facts";
-import type { KindsAsWritten } from "dalbo-store-interface";
+import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
 import type { ListKeepingIn, ReadsRows, RewritesRows } from "#src/facts/layout/keeping.ts";
 import { V1_FACTS, type V1Facts } from "#src/facts/v1/schemas.ts";
 import type { OldRows } from "./classify.ts";
@@ -94,21 +94,21 @@ const checkedRow = (row: OldRow): OldRow => {
 /**
  * A row as its writer had it. A `slikWritten` whose `replacesSlikId` is null is this dalbo's, the column only left there, when its id is the one this dalbo makes of it without that field: so read without it, and left as it is.
  */
-const asItsWriterHad = async (row: OldRow): Promise<OldRow> => {
+const asItsWriterHad = async (row: RowAsWritten): Promise<RowAsWritten> => {
   const { type, id, author, fields } = row;
   if (type !== "slikWritten" || fields["replacesSlikId"] !== null) return row;
   const { replacesSlikId: _column, ...current } = fields;
   const ours = await factId({ type, ...current }, author);
-  return ours === id ? { type, id, author, fields: current } : row;
+  return ours === id ? { ...row, fields: current } : row;
 };
 
 /**
  * Every row a store holds, read from its tables as they are, before it's brought up (slice-012c, R8: in place, behind the backup), for the rewrite; each
- * checked as a row of its kind, one that isn't thrown.
+ * checked as a row of its kind, one that isn't thrown. Without its place, which a database has none of, as what's kept of a rewrite is the row alone.
  */
 export const checkedRowsIn = async (store: ReadsRows): Promise<readonly OldRow[]> => {
   const rows = await store.rowsAsWritten(KINDS);
-  return rows.map((row) => checkedRow(row));
+  return rows.map(({ at: _nowhere, ...row }) => checkedRow(row));
 };
 
 /** A store whose tables never lose a column, as Evolu's, its rows read as their writers had them. */

@@ -4,7 +4,7 @@ import { PART_TABLE } from "#src/partRules/parts.contract.ts";
 import type { PartTable } from "#src/partRules/parts.contract.ts";
 import { pathsOf } from "#tests/helpers/fakePorts.ts";
 import type { Words } from "#tests/helpers/written.ts";
-import { COMMANDS, JSON_STORE, NONE, type Row, SQLITE, TABLE_AT, tableOf, used } from "./asked.ts";
+import { COMMANDS, JSON_STORE, type Row, SQLITE, TABLE_AT, tableOf, used } from "./asked.ts";
 
 /** Which row a file is in, and a table that isn't as the folders are (slice-063, Design 2 and 6). */
 
@@ -15,7 +15,6 @@ const linesOf = (table: PartTable, held: readonly Words[], uses: readonly Words[
       held: pathsOf(...held),
     },
     table,
-    NONE,
   ).lines.slice(0, -1);
 
 const row = (folder: Words, uses: readonly Words[]): Row => [folder, uses];

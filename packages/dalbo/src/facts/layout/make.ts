@@ -11,12 +11,14 @@ import {
   STORE_FILES,
   storeFolderSchema,
   JSONL_FS,
+  type JsonRoot,
+  jsonRootSchema,
+  jsonLogsAt,
 } from "dalbo-facts";
 import type { Migration } from "dalbo-store-interface";
 import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "./keeping.ts";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
-import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 import { timeOf } from "./backup.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
@@ -120,7 +122,7 @@ export interface JsonMade {
  */
 export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => {
   if (jsonRoot === null) throw new Error("the JSON store is made only at a root a config names");
-  const made = await mkdir(jsonFilesAt(jsonRoot).store, { recursive: true });
+  const made = await mkdir(jsonLogsAt(jsonRoot), { recursive: true });
   return { root: jsonRoot, made: made !== undefined };
 };
 
@@ -180,7 +182,7 @@ export const importingInto = async (
       if (existsSync(join(at, STORE_FILES.evolu)))
         await rename(join(at, STORE_FILES.evolu), join(folder, STORE_FILES.evolu));
       if (json !== null) {
-        const [from, to] = [jsonFilesAt(built).store, jsonFilesAt(json.root).store];
+        const [from, to] = [jsonLogsAt(built), jsonLogsAt(json.root)];
         await moved(filePathSchema.parse(from), filePathSchema.parse(to));
       }
       await drop();
