@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { partedNow } from "#src/decide/checksNow.ts";
 import type { LivingId, RunAndSuites } from "#src/sharedRecord.contract.ts";
-import { having, runOf } from "#tests/helpers/rows.ts";
+import { having, runOf } from "#shared-test/rows.ts";
 
 /** Who's there and who has gone, by the record read twice with the locks between (slice-046f1, Design 2). */
 

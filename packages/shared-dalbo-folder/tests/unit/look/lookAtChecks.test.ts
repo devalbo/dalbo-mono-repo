@@ -112,7 +112,7 @@ describe("a look", () => {
     // Arrange
     const { home, places } = oneOpen();
     const asked = shownWords(
-      "select (select count(*) from changes) c, r.*, s.*, w.* from check_runs r, suites s, workers w",
+      "select (select max(number) || ' at ' || max(at) from changes) lastChange, r.*, s.*, w.* from check_runs r, suites s, workers w",
     );
     const before = {
       rows: byHand(places, shownWords("select 1"), asked),
@@ -128,7 +128,7 @@ describe("a look", () => {
       before.files.filter((name) => !/-(?:shm|wal)$/u.test(name)),
     );
     expect(before.rows).toHaveLength(2);
-    expect(JSON.stringify(before.rows)).toContain(NOW);
+    expect(JSON.stringify(before.rows)).toContain(`3 at ${NOW}`);
   });
 });
 

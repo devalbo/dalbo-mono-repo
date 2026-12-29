@@ -5,7 +5,7 @@ import { type RecordInSqlite, recordInSqlite } from "#src/node/record.ts";
 import { openedToChange, type RawRow } from "#src/node/sqlite.ts";
 import type { RecordChanges } from "#src/sharedDalboFolder.contract.ts";
 import { momentSchema } from "#src/sharedRecord.contract.ts";
-import { having, runOf } from "./rows.ts";
+import { having, runOf } from "#shared-test/rows.ts";
 
 /** The record in a real SQLite file, under a home made for the test (slice-031h2). */
 

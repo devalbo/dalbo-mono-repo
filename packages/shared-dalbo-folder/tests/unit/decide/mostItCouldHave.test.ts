@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mostItCouldHave } from "#src/decide/workersFor.ts";
 import { poolWorkspaceSchema } from "#src/machine.contract.ts";
-import { having, runOf, suiteOf, upTo } from "#tests/helpers/rows.ts";
+import { having, runOf, suiteOf, upTo } from "#shared-test/rows.ts";
 
 /** The number a refusal gives beside what the suite needs (slice-031h2, Design 2; cl-rp1's case 18). */
 

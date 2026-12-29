@@ -104,14 +104,18 @@ export const valuedOf = <S extends z.ZodType>(
 ) => optional(optionOf(id, schema, metavar, placeholder));
 
 /** Option `id` with no value: given or not. */
-export const flagOf = (id: OptionId) =>
+export const flagOf = (id: OptionId, line = optionIn(CATALOG, id).line) =>
   marked(
     id,
     flag(entryIn(OPTIONS, id, "option").word, {
-      description: helpOf(optionIn(CATALOG, id).line),
+      description: helpOf(line),
       hidden: hiddenOf(id),
     }),
   );
+
+/** Flag `id` as command `taker` takes it: the line its use gives, where it gives one. */
+export const flagAsOf = (taker: CommandId, id: OptionId) =>
+  flagOf(id, optionLineIn(CATALOG, taker, id));
 
 /**
  * Command `ofCommand`'s argument `id`, its word and help that command's entry's: an argument is never

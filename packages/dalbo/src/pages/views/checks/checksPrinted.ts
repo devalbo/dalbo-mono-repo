@@ -9,7 +9,7 @@ import type { CheckNamed } from "./checksNamed.ts";
 
 const NOTHING = "-";
 
-const workersOf = (suites: readonly SuiteOpen[]) =>
+export const workersOf = (suites: readonly SuiteOpen[]): WorkersCount =>
   suites.reduce((total, { workers }) => total + workers, 0);
 const counting = (many: number, one: ShownWords) =>
   `${String(many)} ${one}${many === 1 ? "" : "s"}`;
@@ -53,23 +53,24 @@ export interface ChecksToPrint {
   readonly gone: readonly CheckNamed[];
   /** Suites that have gone, of checks that are there. */
   readonly lost: readonly SuiteOpen[];
+  /** Every check's there, those not typed too. */
+  readonly workersInUse: WorkersCount;
   readonly workersInAll: WorkersCount;
   readonly typed: readonly ChecksOf[];
 }
 
 const thereSaid = (
-  { there, typed, workersInAll }: ChecksToPrint,
+  { there, typed, workersInUse, workersInAll }: ChecksToPrint,
   now: Timestamp,
 ): readonly string[] => {
   if (there.length === 0)
     return [
       typed.length === 0 ? "no check is running" : `no check of ${typed.join(" or ")} is running`,
     ];
-  const inUse = workersOf(there.flatMap(({ suites }) => suites));
   const longestFirst = there.toSorted((one, other) => one.since.localeCompare(other.since));
   return [
     tableOf(columnsAt(now), longestFirst),
-    `${String(inUse)} of ${String(workersInAll)} workers in use`,
+    `${String(workersInUse)} of ${String(workersInAll)} workers in use`,
   ];
 };
 

@@ -4,7 +4,7 @@ import { lifeInFiles } from "#src/node/life.ts";
 import { type FolderPath, folderPathSchema, type Places, placesIn } from "#src/node/places.ts";
 import { checkRunSchema, type LivingId, type RunAndSuites } from "#src/sharedRecord.contract.ts";
 import { change } from "./recordOnDisk.ts";
-import { having, runOf } from "./rows.ts";
+import { having, runOf } from "#shared-test/rows.ts";
 import { aHome } from "./underHome.ts";
 
 /** A record on disk with one check open, by this process, for a look at it (slice-046f1). */

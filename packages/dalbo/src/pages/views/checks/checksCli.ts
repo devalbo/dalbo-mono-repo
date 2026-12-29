@@ -3,7 +3,7 @@ import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { timestampSchema } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import { argumentOf, flagOf, nameOf } from "#src/catalog/parsers.ts";
+import { argumentOf, flagAsOf, nameOf } from "#src/catalog/parsers.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { PASSED, settle } from "#src/cli/args.ts";
 import { author, relay } from "#src/cli/sliceCli.ts";
@@ -12,7 +12,7 @@ import { recorded } from "#src/recording/recorded.ts";
 import { WHY } from "#src/recording/why.ts";
 import { type ChecksOf, checksOfSchema, type ChecksSeen } from "./checks.contract.ts";
 import { checksNamed, isTyped, neverRun } from "./checksNamed.ts";
-import { checksPrinted, type ChecksToPrint } from "./checksPrinted.ts";
+import { checksPrinted, type ChecksToPrint, workersOf } from "./checksPrinted.ts";
 
 /** `dalbo view checks` (slice-046f1): who has this computer's workers now, and who's waiting. It opens no store, and changes nothing. */
 
@@ -59,6 +59,7 @@ const checksAsked = async (
     (await checksNamed(checks, branchNow)).filter(
       (check) => typed.length === 0 || isTyped(typed, check),
     );
+  const inUse = seen.data.there.flatMap(({ suites }) => suites);
   const there = await named(seen.data.there);
   const gone = await named(seen.data.gone);
   const isThere = ({ folder, since }: ChecksSeen["gone"][number]) =>
@@ -67,6 +68,7 @@ const checksAsked = async (
     there,
     gone: gone.filter((check) => !isThere(check)),
     lost: gone.filter((check) => isThere(check)).flatMap(({ suites }) => suites),
+    workersInUse: workersOf(inUse),
     workersInAll: seen.data.workersInAll,
     typed,
   });
@@ -77,7 +79,7 @@ export const VIEW_CHECKS = recorded(
   merge(
     object({
       typed: multiple(argumentOf(VIEW, "check", checksOfSchema, checksOfSchema.parse("slice-001"))),
-      exitCode: optional(flagOf("exit-code")),
+      exitCode: optional(flagAsOf(VIEW, "exit-code")),
       author,
       relay,
     }),
