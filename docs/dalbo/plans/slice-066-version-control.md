@@ -33,9 +33,9 @@ Everything that wants to know what's committed asks in dalbo's words, and one pa
 
 Three of slice-066's, which need step 5, so they're this subslice's to tick; slice-066 isn't done till they are (cl-vk7/952, cl-albo1/2492, cl-ops1/1486). devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages".
 
-- [ ] **One package has git, and it's the only code that starts it,** but for a line a person typed in a block.
-- [ ] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together.
-- [ ] **The checks' packages use the same interface.**
+- [x] **One package has git, and it's the only code that starts it,** but for a line a person typed in a block. _Shown by:_ `starts-git`, whose list came down from 26 files to 12, each there for good with why.
+- [x] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together. _Shown by:_ git started by `brands`, git's package taken by `codemods`' own program, and given on by its `versions.ts`, each planted, and each refused.
+- [x] **The checks' packages use the same interface.** _Shown by:_ `bin/versions.ts`, in each of `limits`, `lint`, `vitest-preset` and `codemods`, the one file of the package that names git's; and `brands`, handed what it needs.
 
 ## Design and contracts
 
@@ -234,11 +234,14 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 | 3    | `741d68e8`, `5b7155ac`, `fcfc5c72`                           | cl-vk7, by its tests                                    |                                                                                                               |
 | 1-3  | `26294f2d`                                                   | cl-rp1's review, 971                                    | three to mend: `steps` by a person's settings, a git that isn't there, and four ways past `starts-git` unsaid |
 | 4    | `020772e4`, `d4c10adf`, `2a9341e2`, `6d08292d`, and this one | cl-vk7, by 38 tests on real repos and 37 planted faults | two scenarios that let their faults by, both mended: VCS-09 and VCS-20                                        |
+| 5    | `850581b7` to `1c4d1cbd`                                     | cl-vk7, by the packages' tests and 28 planted faults    | two let by: one mended, one said                                                                              |
 
 - **Decided by the system, tried by hand:** `=== "git"`, a lookup by it and a `switch` are each refused by the compiler (TS2367, TS2538, TS2678), and showing it compiles. The other ways are `starts-git`'s own tests, `packages/limits/tests/unit/startsGit/ways.ts`.
 - **`whichRepo`, beside `main`'s dalbo at `6aed73c1`:** the same twelve letters in this repo, a worktree of it, `records`, a whole clone, one cut short at 5 commits, and one joined to an older root by `git replace --graft`.
 - **The suite's planted faults, 37, one at a time in a throwaway copy of `6d08292d`:** one for each scenario, and three for the TypeScript tests. 35 were caught. VCS-09's repo had no file still as its first commit had it, the one case where git writes its list for a look; and VCS-20's took the merge's words out by an ordinary commit, which git finds without looking in the merge. With both mended, the right code passes and both faults are caught.
-- **Not done in this part:** each `--json` before and after, and the timings, go with step 5, where the checkers move. No run was made for its times alone.
+- **Step 5's planted faults, 28, one at a time, all but one in throwaway copies of `ba9fc6e4` and `3f5a01e6`:** 26 were caught. One gave a check no files where they couldn't be listed, and `folder-sizes` passed; there's a test by the real program now, and it's caught (`1c4d1cbd`). One is let by still: a row of `starts-git`'s list with no why in `forGood`. A new row is a raise, so it needs devalbo's approval whether it has a why or not.
+- **Every checker's `--json`, step 5's beside the code before it:** the same but for what was meant to change: `starts-git`'s rows, `lint-counts` lower, and how many files there are. It's how a pair of names spelled twice was found. `counts:keep` kept all 23 at `3f5a01e6`; dalbo's `testsKept.ts` says word for word what it did.
+- **In steps 1 to 4:** each `--json` before and after, and the timings, go with step 5, where the checkers move. No run was made for its times alone.
 
 ## What went differently from the plan, and why
 
