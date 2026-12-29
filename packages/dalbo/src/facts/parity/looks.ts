@@ -19,22 +19,26 @@ type Look<S extends FactSchemas<S>> = <T extends FactType<S>>(type: T) => Promis
 /** `look` and the stores' own `exclusive`, made the parity store's list and `exclusive`. */
 export type Looks<S extends FactSchemas<S>> = Pick<FactStore<S>, "list" | "exclusive">;
 
-/** Whatever gaps there are, thrown: one place for every look that finds them. */
+/** Whatever gaps there are, refused: one place for every look that finds them. */
 export const refuseGaps = (
   gaps: readonly ParityGap[],
   compared: StoreParityError["compared"],
-): void => {
-  if (gaps.length > 0) throw new StoreParityError(gaps, compared);
-};
+): Promise<void> =>
+  gaps.length > 0 ? Promise.reject(new StoreParityError(gaps, compared)) : Promise.resolve();
 
-/** The look's facts, or its gaps thrown. */
-const agreed = <S extends FactSchemas<S>, T extends FactType<S>>(
-  { rows, gaps }: Looked<S, T>,
-  compared: StoreParityError["compared"],
-) => {
-  refuseGaps(gaps, compared);
-  return rows;
-};
+/** One piece of work at a time, each once every one before it has ended, however that ended. */
+class Turns {
+  #last: Promise<null> = Promise.resolve(null);
+
+  take<R>(work: () => Promise<R>): Promise<R> {
+    const turn = this.#last.then(work);
+    this.#last = turn.then(
+      () => null,
+      () => null,
+    );
+    return turn;
+  }
+}
 
 /**
  * A list that finds no gap takes no lock. One that does waits its turn, takes `exclusive` and looks
@@ -46,19 +50,19 @@ export const looksOver = <S extends FactSchemas<S>>(
   exclusive: FactStore<S>["exclusive"],
   compared: StoreParityError["compared"],
 ): Looks<S> => {
-  let last: Promise<unknown> = Promise.resolve();
-  /** `work` once every turn before it has ended, however each ended. */
-  const inTurn = <R>(work: () => Promise<R>): Promise<R> => {
-    const turn = last.then(work);
-    last = turn.catch(() => null);
-    return turn;
-  };
+  const turns = new Turns();
   return {
     list: async (type) => {
       const first = await look(type);
-      if (first.gaps.length === 0) return agreed(first, compared);
-      return inTurn(() => exclusive(async () => agreed(await look(type), compared)));
+      if (first.gaps.length === 0) return first.rows;
+      return turns.take(() =>
+        exclusive(async () => {
+          const { rows, gaps } = await look(type);
+          await refuseGaps(gaps, compared);
+          return rows;
+        }),
+      );
     },
-    exclusive: (body) => inTurn(() => exclusive(body)),
+    exclusive: (body) => turns.take(() => exclusive(body)),
   };
 };

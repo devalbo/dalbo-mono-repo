@@ -201,6 +201,15 @@ const writingBy = <S extends FactSchemas<S>>(
     }),
 });
 
+/** The stores but SQLite, in the order they're written. */
+const othersOf = <S extends FactSchemas<S>>({
+  evolu,
+  json,
+}: ParityParts<S>): readonly HeldStore[] => [
+  ...(json === null ? [] : [JSONL_FS]),
+  ...(evolu === null ? [] : [EVOLU]),
+];
+
 /**
  * The writes of the stores together, and `exclusive`: what a command's write goes through. Whether
  * one in the running exclusive body reached the others is kept, for that body's COMMIT to say: one
@@ -210,20 +219,13 @@ export const writesOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   isNotTheStores: IsNotTheStores,
 ): Pick<FactStore<S>, "write" | "keep" | "exclusive"> => {
-  const { sqlite, evolu, json } = parts;
-  const others: readonly HeldStore[] = [
-    ...(json === null ? [] : [JSONL_FS]),
-    ...(evolu === null ? [] : [EVOLU]),
-  ];
+  const { sqlite, json } = parts;
   const inBody = new Set<HeldStore>();
   const through = takenBy(parts, isNotTheStores);
   const taken = (taking: Taking<S>): Promise<Written> => {
     const storedIn = new Set<HeldStore>();
     const stored = (): void => {
-      for (const other of others) {
-        storedIn.add(other);
-        inBody.add(other);
-      }
+      for (const other of othersOf(parts)) for (const seen of [storedIn, inBody]) seen.add(other);
     };
     return through(taking, stored).catch(
       refusedAs((error) => heldError(error, storedIn, isNotTheStores)),

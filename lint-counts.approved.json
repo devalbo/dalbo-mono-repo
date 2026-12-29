@@ -880,7 +880,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 49
+      "most": 48
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -910,7 +910,7 @@
       "rule": "eslint/max-nested-callbacks",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "eslint/max-params",
@@ -1078,7 +1078,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 238
+      "most": 233
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1246,7 +1246,7 @@
       "rule": "immutable/readonly-fields",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 57
+      "most": 56
     },
     {
       "rule": "immutable/readonly-fields",
@@ -1900,7 +1900,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 44
+      "most": 43
     },
     {
       "rule": "unwritable/no-throw",

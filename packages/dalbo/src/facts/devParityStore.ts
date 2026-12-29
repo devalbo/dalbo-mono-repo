@@ -6,8 +6,9 @@ import {
   type HeldStore,
   JSONL_FS,
   type Readings,
+  type StoredOf,
 } from "dalbo-facts";
-import { gapsIn } from "#src/facts/parity/gaps.ts";
+import { gapsIn, type ListedIn } from "#src/facts/parity/gaps.ts";
 import { type Looked, looksOver } from "#src/facts/parity/looks.ts";
 import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import { saysTogether } from "#src/facts/parity/says.ts";
@@ -19,7 +20,10 @@ const listedIn = async <S extends FactSchemas<S>, T extends FactType<S>>(
   store: HeldStore,
   from: FactStore<S>,
   type: T,
-) => ({ store, rows: await from.list(type) });
+): Promise<ListedIn<StoredOf<S, T>>> => {
+  const rows = await from.list(type);
+  return { store, rows };
+};
 
 /** What they say of themselves together, in `order`. */
 const saysInOrder = <S extends FactSchemas<S>>(

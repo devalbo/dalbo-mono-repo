@@ -76,7 +76,7 @@ const compared = async <S extends FactSchemas<S>, T extends FactType<S>>(
   rowsOf: (store: One<S>) => Promise<readonly StoredOf<S, T>[]>,
 ) => {
   const lists = await Promise.all(
-    stores.map(async (store) => ({ store: store.name, rows: await rowsOf(store) })),
+    stores.map((store) => rowsOf(store).then((rows) => ({ store: store.name, rows }))),
   );
   const gaps: readonly ParityGap[] = gapsIn(factTypeNameSchema.parse(kind), lists);
   const [first = []] = lists.map(({ rows }) => rows);
@@ -109,7 +109,7 @@ const goneOver =
     const left = idsOf(second.gaps);
     if (left.size === 0) return new Set(goneIn(asked, second.ids));
     const third = await exclusive(() => again(left));
-    refuseGaps(third.gaps, every);
+    await refuseGaps(third.gaps, every);
     const agreed = new Set([...asked].filter((id) => !left.has(id)));
     return new Set([...goneIn(agreed, second.ids), ...goneIn(left, third.ids)]);
   };
@@ -126,7 +126,9 @@ const togetherOver =
     return rowsReadFrom<S, T>(kinds, async (kind) => {
       const rows = read.list(kind);
       const lists = await Promise.all(
-        others.map(async (store) => ({ store: store.name, rows: await store.list(kind) })),
+        others.map((store) =>
+          store.list(kind).then((listed) => ({ store: store.name, rows: listed })),
+        ),
       );
       const gaps = gapsIn(factTypeNameSchema.parse(kind), [{ store: first.name, rows }, ...lists]);
       const undone = await gone(kind, idsOf(gaps));
@@ -142,7 +144,7 @@ const addedOver =
   ): AddedSince<S> =>
   async <T extends FactType<S>>(kind: T, known: ReadonlySet<FactId>): Promise<Since<S, T>> => {
     const said = await Promise.all(
-      stores.map(async (store) => ({ store, since: await store.addedSince(kind, known) })),
+      stores.map((store) => store.addedSince(kind, known).then((since) => ({ store, since }))),
     );
     const whole = said.some(({ since }) => since.is === "whole");
     const { first, gaps } = await compared(kind, stores, (store) => {
@@ -151,7 +153,7 @@ const addedOver =
         ? store.list(kind)
         : Promise.resolve(since.rows);
     });
-    refuseGaps(gaps, every);
+    await refuseGaps(gaps, every);
     return { is: whole ? "whole" : "added", rows: first };
   };
 
