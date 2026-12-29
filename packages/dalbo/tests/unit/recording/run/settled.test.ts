@@ -100,7 +100,14 @@ describe("a run a write couldn't settle", () => {
 
     // Assert
     expect([failed.code === 0, copied.code, added.code]).toStrictEqual([false, 0, 0]);
-    const each = ["slice add done", "slice add refused", "slices done"];
+    // The failed one's own row went in with its write, and its refusal's after it.
+    const each = [
+      "facts copy done",
+      "slice add done",
+      "slice add done",
+      "slice add refused",
+      "slices done",
+    ];
     expect(ranIn(fake, "sqlite").toSorted()).toStrictEqual(each);
     expect(ranIn(fake, "evolu").toSorted()).toStrictEqual(each);
     expect(waitingIn(fake)).toStrictEqual([]);
