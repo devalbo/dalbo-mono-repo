@@ -6,13 +6,8 @@ import {
   quoted,
   splitWords,
 } from "#src/cli/words.ts";
-import {
-  type Found,
-  type PlainText,
-  plainTextSchema,
-  type SecretKind,
-  secretsIn,
-} from "#src/secrets/shapes.ts";
+import { type Found, type PlainText, plainTextSchema, secretsIn } from "#src/secrets/shapes.ts";
+import { byPlace, isPlaced } from "#src/secrets/placed.ts";
 import { judgedUnread } from "#src/secrets/unread.ts";
 import {
   inlineAt,
@@ -24,7 +19,7 @@ import {
 } from "#src/secrets/withheld.ts";
 import { type Parser, parseSync } from "@optique/core";
 import type { z } from "zod";
-import { commandIn, kindOf, termWordSchema } from "./marks.ts";
+import { commandIn } from "./marks.ts";
 import {
   type Part,
   type ReadWord,
@@ -57,59 +52,6 @@ export const scrubText = (given: z.input<typeof plainTextSchema>): PlainText => 
   );
 };
 
-/** The kind of secret a dashed word's option takes, however it was typed: with one dash or a joined one (`—relay`), in capitals, a value after `=` or `:` left out. */
-const kindTyped = (word: CliWord): SecretKind | null => {
-  if (!startsWithDash(word)) return null;
-  const at = inlineAt(word);
-  const name = at === -1 ? word : word.slice(0, at);
-  return kindOf(
-    termWordSchema.parse(
-      name
-        .trim()
-        .toLowerCase()
-        .replace(/^[-\u2013\u2014]+/u, "--"),
-    ),
-  );
-};
-
-/** Whether a word's secret is in its place's words already: the word itself, or a withheld option's value in it. */
-const isPlaced = (word: CliWord): boolean =>
-  isPlaceholder(word) ||
-  (kindTyped(word) !== null && isPlaceholder(word.slice(inlineAt(word) + 1)));
-
-/** A withheld option's value given in its own word, put in its kind's words; null where there's none to put. */
-const inlinePlaced = (word: CliWord): CliWord | null => {
-  const [kind, at] = [kindTyped(word), inlineAt(word)];
-  if (kind === null || at === -1 || at === word.length - 1) return null;
-  return cliWordSchema.parse(`${word.slice(0, at + 1)}${withheldAs(kind)}`);
-};
-
-/** A sign typed as a word of its own, with a space on each side: it's never a value itself. */
-const isSign = (word: CliWord | undefined): boolean => word === "=" || word === ":";
-
-/**
- * The kind of the word after a lone withheld option Optique took as an argument, after `--` (cl-albo1 msg 344), or with a
- * joined dash; or after any withheld option and a sign of its own, which Optique takes for the value.
- */
-const kindAfter = (read: ReadWords, at: At): SecretKind | null => {
-  const signed = isSign(read[at - 1]?.word);
-  const before = read[signed ? at - 2 : at - 1];
-  if (before === undefined || (!signed && before.part.is !== "positional")) return null;
-  return [-1, before.word.length - 1].includes(inlineAt(before.word))
-    ? kindTyped(before.word)
-    : null;
-};
-
-/** A word's value put by place, or null when its place isn't a secret's. */
-const byPlace = ({ word, part }: ReadWord, after: SecretKind | null): CliWord | null => {
-  if (isPlaced(word) || isSign(word)) return null;
-  const kind = part.is === "value" && part.of !== null ? kindOf(part.of) : null;
-  if (kind !== null) return withheldAs(kind);
-  const inline = inlinePlaced(word);
-  if (inline !== null) return inline;
-  return after === null ? null : withheldAs(after);
-};
-
 /** Each word's part, an unknown option's taken as a positional: for a line judged by shape alone, as read. */
 export const byShapeAlone = (read: ReadWords): ReadWords =>
   read.map(({ word, part }) => ({
@@ -122,7 +64,7 @@ export const byShapeAlone = (read: ReadWords): ReadWords =>
 const judgedRead = (read: ReadWords): readonly CliWord[] => {
   const out = new Map<At, CliWord>();
   for (const [at, each] of read.entries()) {
-    const placed = byPlace(each, kindAfter(read, at));
+    const placed = byPlace(each, read, at);
     if (placed !== null) out.set(at, placed);
   }
   for (const [at, { word }] of read.entries()) {
