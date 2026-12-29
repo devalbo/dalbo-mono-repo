@@ -1,31 +1,32 @@
 import { existsSync } from "node:fs";
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { madeWhole, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
-import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import {
   type FilePath,
   filePathSchema,
   type FileText,
   fileTextSchema,
   type Agent,
-  type DalboFacts,
   type StoreFolder,
   STORE_FILES,
   storeFolderSchema,
   JSONL_FS,
 } from "dalbo-facts";
-import type { KeepingIn, Migration } from "dalbo-store-interface";
+import type { Migration } from "dalbo-store-interface";
+import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "./keeping.ts";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 import { timeOf } from "./backup.ts";
+import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import { besideSqlite } from "./look.ts";
 
-/** What making, or bringing up, a store is given: SQLite's, in whichever folder, and which processes run. */
-export interface Making extends Pick<FactsTimed, "running"> {
-  readonly sqliteIn: KeepingIn<DalboFacts>;
+/** What making, or bringing up, a store is given: SQLite's and Evolu's, in whichever folder, where a rewrite of old rows is kept, and how the relay's folder is copied. */
+export interface Making extends EvoluKeepings {
+  readonly sqliteIn: ListKeepingIn;
+  readonly rewriteFiles: RewriteFiles;
+  readonly relayCopied: CopiesInto;
 }
 
 /**
@@ -39,12 +40,8 @@ export const makeStore = async (
   given: Making,
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
-  if (store === "sqlite") {
-    await given.sqliteIn(folder).broughtUp();
-    return;
-  }
-  const at = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-  await madeWhole(DALBO_EVOLU.tables, { folder: at, author }, given.running);
+  const keeping = store === "sqlite" ? given.sqliteIn(folder) : given.evoluIn(folder);
+  await keeping.madeFor(author);
 };
 
 /** The config as a person would want to read it: two spaces, the schema's order, a line end last. */
@@ -94,12 +91,13 @@ export interface Filling {
  */
 export const fillingSqlite = async (
   folder: StoreFolder,
-  sqliteIn: KeepingIn<DalboFacts>,
+  runner: Agent,
+  sqliteIn: ListKeepingIn,
 ): Promise<Filling> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
   await rm(at, { recursive: true, force: true });
   await mkdir(at, { recursive: true });
-  await sqliteIn(at).broughtUp();
+  await sqliteIn(at).madeFor(runner);
   return {
     store: madeStoreOf(at, null),
     done: async () => {

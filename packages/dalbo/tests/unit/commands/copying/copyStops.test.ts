@@ -105,8 +105,8 @@ describe("facts copy, a lost SQLite file that can't be put in its place", () => 
     const fake = await eachLacking({ seen: { ...TRIO_SEEN, sqlite: "absent" } });
     fake.rows.sqlite.clear();
     const { facts } = fake.ctx;
-    const fillSqlite: typeof facts.fillSqlite = async (folder) => {
-      const fill = await facts.fillSqlite(folder);
+    const fillSqlite: typeof facts.fillSqlite = async (folder, runner) => {
+      const fill = await facts.fillSqlite(folder, runner);
       return { ...fill, done: () => Promise.reject(new Error("disk full")) };
     };
 

@@ -14,6 +14,7 @@ export { nodeLock, nodePagesLock } from "./nodeLock.ts";
 export { type MigrationsUrl, migrationsUrlSchema } from "./openableSqlite.ts";
 export { errcodeOf, isBusy, primary } from "./reason.ts";
 export {
+  backedUpInOneStep,
   holdingSqlite,
   lockedWhenBusy,
   openedSqlite,

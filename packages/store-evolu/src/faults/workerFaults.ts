@@ -6,7 +6,7 @@ import {
   reportDefectAfterMicrotask,
 } from "@evolu/common";
 import type { FilePath } from "dalbo-facts";
-import { evoluWhy, type SqliteCode, sqliteNumberOf, type Thrown } from "./faultRead.ts";
+import { evoluWhy, type SqliteNumber, sqliteNumberOf, type Thrown } from "./faultRead.ts";
 
 /**
  * What Evolu's database worker fails of (slice-033d, Design 3). A file it can't open stops the worker, and its whole platform
@@ -17,7 +17,7 @@ import { evoluWhy, type SqliteCode, sqliteNumberOf, type Thrown } from "./faultR
 /** Told of the worker's end: the database it couldn't open, by Evolu's name for it, null where it's not known. */
 export class WorkerStoppedError extends Error {
   readonly database: Name | null;
-  readonly errcode: SqliteCode | null;
+  readonly errcode: SqliteNumber | null;
 
   constructor(database: Name | null, thrown: Thrown) {
     super(evoluWhy(thrown), { cause: thrown });

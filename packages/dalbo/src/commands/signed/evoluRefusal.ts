@@ -2,9 +2,8 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Clock } from "dalbo-facts";
 import { evoluWhere } from "./faultWhere.ts";
 import { setAside } from "./setAside.ts";
-import { problemIn } from "dalbo-store-interface";
+import { problemIn, StoreUnreadableError, RelaySyncSlowError } from "dalbo-store-interface";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
-import { EvoluUnreadableError, RelaySlow } from "dalbo-store-evolu";
 import { suggested } from "#src/catalog/said.ts";
 import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
 import { problemSaid } from "#src/recording/trouble/problems.ts";
@@ -15,10 +14,10 @@ import { problemSaid } from "#src/recording/trouble/problems.ts";
  * An Evolu store's relay reached but silent past the wait as it opened to be read: refused, as its
  * facts may lack other authors' (slice-022a, A17; devalbo: "Refuse, with a code").
  */
-const relaySlowRefusal = (error: RelaySlow): CommandResult<never> =>
+const relaySlowRefusal = (error: RelaySyncSlowError): CommandResult<never> =>
   failed(
     "RELAY_SLOW",
-    message`the relay at ${value(error.relay)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
+    message`the relay at ${value(error.at)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
   );
 
 const LEFT_AS_IT_IS =
@@ -26,7 +25,7 @@ const LEFT_AS_IT_IS =
 
 /** What it is, then what to do about it: another thing for each, and a secret is never said to be moved (slice-033d2, Design 7). */
 const adviceFor = (
-  { folder, failed: what }: EvoluUnreadableError,
+  { folder, failed: what }: StoreUnreadableError,
   why: ShownWords,
   now: Clock["now"],
 ): Message => {
@@ -46,10 +45,10 @@ const adviceFor = (
 };
 
 /** What of Evolu's can't be opened, read or made (slice-033d, Design 3), and what's wrong in dalbo's own words. */
-const evoluUnreadable = (error: EvoluUnreadableError, now: Clock["now"]): CommandResult<never> => {
+const evoluUnreadable = (error: StoreUnreadableError, now: Clock["now"]): CommandResult<never> => {
   const problem = problemIn(error);
   return faulted("STORE_UNREADABLE", adviceFor(error, problemSaid(problem), now), {
-    stores: ["evolu"],
+    stores: [error.store],
     problem,
     where: evoluWhere(error),
     writing: null,
@@ -58,6 +57,6 @@ const evoluUnreadable = (error: EvoluUnreadableError, now: Clock["now"]): Comman
 
 /** What Evolu's store threw, refused; null for anything else. `now` is read only for a file to set aside. */
 export const evoluRefusal = (thrown: Error, now: Clock["now"]): CommandResult<never> | null => {
-  if (thrown instanceof RelaySlow) return relaySlowRefusal(thrown);
-  return thrown instanceof EvoluUnreadableError ? evoluUnreadable(thrown, now) : null;
+  if (thrown instanceof RelaySyncSlowError) return relaySlowRefusal(thrown);
+  return thrown instanceof StoreUnreadableError ? evoluUnreadable(thrown, now) : null;
 };

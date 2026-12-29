@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type EvoluSchema, evoluTableOf } from "dalbo-store-evolu";
 import { versionOneIdOf, factTypeNameSchema } from "dalbo-facts";
-import { V1_EVOLU_TABLES } from "#src/facts/v1/evoluTables.ts";
+import { V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
 import { V1_FACTS, type V1Facts } from "#src/facts/v1/schemas.ts";
 import {
   DALBO_SQLITE,
@@ -67,6 +67,6 @@ export const inventedSqlite = (): SqliteSchema<Invented> => ({
 /** Evolu with the invented fact: its table made as each author's database is opened. */
 export const INVENTED_EVOLU: EvoluSchema<Invented> = {
   facts: INVENTED_FACTS,
-  tables: { ...V1_EVOLU_TABLES, invented: evoluTableOf(V1_FACTS.sliceUpdate) },
+  tables: { ...V1_EVOLU.tables, invented: evoluTableOf(V1_FACTS.sliceUpdate) },
   idOf: versionOneIdOf,
 };

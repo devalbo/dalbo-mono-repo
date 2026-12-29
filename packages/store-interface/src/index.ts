@@ -3,7 +3,11 @@
  * `packages/dalbo/src/adapters` alone puts the two together.
  */
 export {
+  type EveryRow,
+  type GoneRow,
+  goneRowSchema,
   type KeepingIn,
+  type KeepsItsList,
   type KindsAsWritten,
   type ListFound,
   listFoundSchema,
@@ -12,9 +16,13 @@ export {
   type MigrationName,
   migrationNameSchema,
   migrationSchema,
+  type Rewriting,
   type StoreKeeping,
+  type StoreNeverStill,
   type StoreSaid,
   storeSaidSchema,
+  syncsAtSchema,
+  type RelaySyncSlow,
   type WriteHoldingStore,
 } from "./storeKeeping.contract.ts";
 export {
@@ -34,3 +42,6 @@ export {
   type ListHeldTo,
   type StoreListDiffers,
 } from "./storeList.contract.ts";
+export { type StoreFailed, StoreUnreadableError, type Unreadable } from "./storeUnreadable.ts";
+export { RelaySyncSlowError } from "./relaySyncSlow.ts";
+export { StoreNeverStillError } from "./neverStill.ts";

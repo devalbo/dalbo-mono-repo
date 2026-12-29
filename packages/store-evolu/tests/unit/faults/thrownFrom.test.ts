@@ -1,4 +1,5 @@
-import { EvoluUnreadableError, evoluFolderSchema } from "dalbo-store-evolu";
+import { evoluFolderSchema } from "dalbo-store-evolu";
+import { StoreUnreadableError } from "dalbo-store-interface";
 import { mkdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { EvoluRefusedError } from "#src/faults/evoluRefusedError.ts";
@@ -43,13 +44,13 @@ describe("thrownFrom", () => {
     },
     { what: "none", thrown: { type: "AbortError", reason: {} }, errcode: null },
   ])(
-    "gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, $what",
+    "gives Evolu's as StoreUnreadableError, of the folder where that can't be listed: number, $what",
     async ({ thrown, errcode }) => {
       // Act
       const raised = thrownFrom(WHOSE)(thrown);
 
       // Assert
-      await expect(raised).rejects.toBeInstanceOf(EvoluUnreadableError);
+      await expect(raised).rejects.toBeInstanceOf(StoreUnreadableError);
       await expect(raised).rejects.toMatchObject({
         folder: WHOSE.folder,
         failed: { is: "folder" },
@@ -94,7 +95,7 @@ describe("an error with a code", () => {
     const raised = thrownFrom(WHOSE)(thrown);
 
     // Assert
-    await expect(raised).rejects.toMatchObject({ name: "EvoluUnreadableError", cause: full });
+    await expect(raised).rejects.toMatchObject({ name: "StoreUnreadableError", cause: full });
   });
 
   it("and no call isn't the computer's, and is thrown on as it is", async () => {

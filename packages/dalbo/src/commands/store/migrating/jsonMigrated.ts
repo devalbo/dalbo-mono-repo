@@ -31,7 +31,7 @@ export const jsonBroughtUp = async (
   if (unreleased !== null) return unreleasedRefusal(unreleased);
   let rewrite: Rewrite;
   try {
-    rewrite = await ctx.facts.rewriteJson(json.config.root, await rewriterOf(under.place));
+    rewrite = await ctx.facts.rewriteJson(json.config.root, await rewriterOf(under.place, null));
   } catch (error) {
     return error instanceof StoreUnreadable
       ? jsonRowInvalid(error)

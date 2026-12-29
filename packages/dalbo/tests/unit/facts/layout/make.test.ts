@@ -22,12 +22,13 @@ import {
   defaultLabelsBlob,
   repoSchema,
 } from "dalbo-facts";
-import { judgedStoreOf, madeStoreOf } from "#src/facts/layout/version.ts";
+import { madeStoreOf } from "#src/facts/layout/version.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { listOnceIn, sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
+import { evoluAuthorsIn, evoluFolderSchema } from "dalbo-store-evolu";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
@@ -74,9 +75,8 @@ describe("a store made whole (choice 3)", () => {
     await facts.make(folder, "evolu", AUTHOR);
 
     // Assert
-    expect(
-      await facts.authorsIn(judgedStoreOf(folder, { is: "current" }, configOf("parity"))),
-    ).toEqual([AUTHOR]);
+    const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+    await expect(evoluAuthorsIn(evolu)).resolves.toEqual([AUTHOR]);
     expect(existsSync(join(folder, STORE_FILES.sqlite))).toBe(false);
   });
 });
@@ -162,9 +162,9 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     };
 
     // Act, Assert
-    await expect(short.bringUp(folder, "sqlite", { by, rowsFrom: null })).rejects.toThrow(
-      StoreLocked,
-    );
+    await expect(
+      short.bringUp(folder, "sqlite", { by, kept: null, rowsFrom: null }),
+    ).rejects.toThrow(StoreLocked);
   });
 });
 
@@ -177,7 +177,7 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     writeFileSync(join(left, STORE_FILES.sqlite), "part of a store");
 
     // Act
-    const filling = await facts.fillSqlite(folder);
+    const filling = await facts.fillSqlite(folder, AUTHOR);
 
     // Assert
     expect(filling.store.folder).toBe(left);
@@ -206,7 +206,7 @@ const walIn = (folder: Parameters<typeof sqliteIn>[0]) => {
 
 describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
   it.each([
-    { what: "facts copy", built: (folder: StoreFolder) => facts.fillSqlite(folder) },
+    { what: "facts copy", built: (folder: StoreFolder) => facts.fillSqlite(folder, AUTHOR) },
     {
       what: "facts import",
       built: async (folder: StoreFolder) => {
@@ -239,7 +239,7 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     const held = new DatabaseSync(sqliteIn(folder));
     held.exec("PRAGMA journal_mode = WAL; CREATE TABLE old (x); INSERT INTO old VALUES (1);");
     renameSync(sqliteIn(folder), `${sqliteIn(folder)}-aside`);
-    const filling = await facts.fillSqlite(folder);
+    const filling = await facts.fillSqlite(folder, AUTHOR);
 
     // Act
     await filling.done();

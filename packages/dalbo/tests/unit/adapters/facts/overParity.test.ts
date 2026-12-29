@@ -40,10 +40,11 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
       expect(await one.list("sliceAdded")).toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
-    expect(await facts.authorsIn(await judgedAt(folder))).toEqual(["agent-a"]);
-    const reader = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind: "reader" });
-    expect(await reader.list("sliceAdded")).toHaveLength(1);
-    await reader[Symbol.asyncDispose]();
+    for (const kind of PAIR) {
+      const every = await facts.everyRow(await judgedAt(folder), kind);
+      expect(await every.list("sliceAdded")).toMatchObject([{ author: "agent-a" }]);
+      await every[Symbol.asyncDispose]();
+    }
     await expect(
       realFacts().open(await judgedAt(folder), {
         ...JSON_CHOICE,

@@ -43,7 +43,7 @@ const openIn =
       running: () => Promise.resolve(true),
       syncWaitMs: 200,
     });
-    return folderLocked(everyEvoluStore(own, otherAuthorsIn(folder, author)), {
+    return folderLocked(everyEvoluStore(own, otherAuthorsIn(DALBO_EVOLU, folder, author)), {
       folder: storeFolderSchema.parse(top),
       held: null,
       lock: lock.port,
