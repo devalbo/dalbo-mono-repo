@@ -17,6 +17,6 @@ describe("a log listed and gone by its read (Design 3)", () => {
     const ops = { ...memory.ops, list: () => Promise.resolve([LOG]) };
 
     // Act, Assert
-    expect((await readingAll(ops, files, FACTS, null)()).rows).toEqual([]);
+    expect((await readingAll(ops, files, FACTS, null)()).rows).toStrictEqual([]);
   });
 });

@@ -37,7 +37,7 @@ describe("file operations in memory (Design 11)", () => {
     await write(memory.ops);
 
     // Assert
-    expect(memory.done.map((op) => op.split(" ")[0])).toEqual([
+    expect(memory.done.map((op) => op.split(" ")[0])).toStrictEqual([
       "writeWhole",
       "sync",
       "append",
@@ -45,7 +45,7 @@ describe("file operations in memory (Design 11)", () => {
       "remove",
       "sync",
     ]);
-    expect([...memory.files]).toEqual([[log, "é1\n"]]);
+    expect([...memory.files]).toStrictEqual([[log, "é1\n"]]);
   });
 
   it("stops after each operation, the files as they were then, and reopens on them", async () => {
@@ -75,9 +75,11 @@ describe("file operations in memory, one by one (Design 11)", () => {
 
     // Act, Assert
     await expect(memory.ops.read(log)).resolves.toBe("é1\n");
-    await expect(memory.ops.list(jsonPathSchema.parse("/root/store"))).resolves.toEqual([log]);
+    await expect(memory.ops.list(jsonPathSchema.parse("/root/store"))).resolves.toStrictEqual([
+      log,
+    ]);
     await expect(
       memory.ops.list(jsonPathSchema.parse("/root/store/slices/slice-1/slice")),
-    ).resolves.toEqual([]);
+    ).resolves.toStrictEqual([]);
   });
 });

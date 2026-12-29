@@ -69,7 +69,7 @@ describe("a journal left or none, as a store that moved on stages or lists (case
     // Assert
     await expect(staging).rejects.toThrow("moved on");
     expect(storage.files.get(FILES.journal)).toBe(NEWER_JOURNAL);
-    expect([run, storage.files.has(at(FIRST))]).toEqual([[], false]);
+    expect([run, storage.files.has(at(FIRST))]).toStrictEqual([[], false]);
   });
 
   it("isn't asked about when no journal is there: an open and a list judge nothing again", async () => {
@@ -95,13 +95,13 @@ describe("a staging", () => {
 
     // Assert
     expect(held).toBe(true);
-    expect(pages).toEqual(expect.arrayContaining(PATHS));
+    expect(pages).toStrictEqual(expect.arrayContaining(PATHS));
 
     // Arrange
     await store.everyPage(false);
 
     // Act, Assert
-    await expect(seen()).resolves.toEqual([true, PATHS]);
+    await expect(seen()).resolves.toStrictEqual([true, PATHS]);
     expect(storage.lock.held.size).toBe(0);
   });
 
@@ -195,7 +195,7 @@ describe("what a staging leaves, and what it says", () => {
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));
 
     // Assert
-    expect(pages.filter((page) => page.startsWith("sliks/"))).toEqual([]);
+    expect(pages.filter((page) => page.startsWith("sliks/"))).toStrictEqual([]);
     expect(pages).toContain(SLICE_001);
   });
 });

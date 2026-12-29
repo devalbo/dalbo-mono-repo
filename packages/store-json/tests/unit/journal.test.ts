@@ -56,7 +56,7 @@ describe("replayOf, a whole journal (Design 3)", () => {
     const replay = replayOf(journalOf([added, owner, named]), logs([]));
 
     // Assert
-    expect(replay).toEqual({
+    expect(replay).toStrictEqual({
       whole: true,
       cuts: [],
       appends: [
@@ -72,10 +72,10 @@ describe("replayOf, a whole journal (Design 3)", () => {
     const held = logs([[SLICE_LOG, `${lineOf(added)}${lineOf(owner)}`]]);
 
     // Act, Assert
-    expect(replayOf(journalOf([added, owner, named]), held).appends).toEqual([
+    expect(replayOf(journalOf([added, owner, named]), held).appends).toStrictEqual([
       { log: DAY_LOG, lines: lineOf(named) },
     ]);
-    expect(replayOf(journalOf([added, owner]), held)).toEqual({
+    expect(replayOf(journalOf([added, owner]), held)).toStrictEqual({
       whole: true,
       cuts: [],
       appends: [],
@@ -93,8 +93,8 @@ describe("replayOf, a whole journal over a log that isn't as it left it (Design 
     const replay = replayOf(journalOf([added, owner]), torn);
 
     // Assert
-    expect(replay.cuts).toEqual([{ log: SLICE_LOG, to: lineOf(added).length }]);
-    expect(replay.appends).toEqual([{ log: SLICE_LOG, lines: lineOf(owner) }]);
+    expect(replay.cuts).toStrictEqual([{ log: SLICE_LOG, to: lineOf(added).length }]);
+    expect(replay.appends).toStrictEqual([{ log: SLICE_LOG, lines: lineOf(owner) }]);
   });
 
   it("reads a log's other lines' ids whatever they hold, a line with none skipped", () => {
@@ -102,7 +102,7 @@ describe("replayOf, a whole journal over a log that isn't as it left it (Design 
     const odd = logs([[SLICE_LOG, `{"note":"no id"}\n${lineOf(added)}`]]);
 
     // Act, Assert
-    expect(replayOf(journalOf([added]), odd).appends).toEqual([]);
+    expect(replayOf(journalOf([added]), odd).appends).toStrictEqual([]);
   });
 });
 
@@ -147,7 +147,7 @@ describe("a rewrite's journal: each log's whole text (slice-012c, R8; round 7, 2
     const held = logs([[SLICE_LOG, `${lineOf(named)}{"torn`]]);
 
     // Act, Assert
-    expect(replayOf(journal, held)).toEqual({
+    expect(replayOf(journal, held)).toStrictEqual({
       whole: true,
       cuts: [],
       appends: [],

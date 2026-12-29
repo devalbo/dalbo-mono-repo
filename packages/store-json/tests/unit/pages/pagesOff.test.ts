@@ -26,13 +26,15 @@ describe("the pages with `messagePages` off", () => {
     expect(shown).not.toEqual(PATHS);
 
     // Act, Assert
-    await expect(store.staging(({ pages }) => Promise.resolve(pages))).resolves.toEqual(shown);
+    await expect(store.staging(({ pages }) => Promise.resolve(pages))).resolves.toStrictEqual(
+      shown,
+    );
 
     // Act
     await store.everyPage(false);
 
     // Assert
-    expect(PATHS.filter((page) => storage.files.has(at(page)))).toEqual(shown);
+    expect(PATHS.filter((page) => storage.files.has(at(page)))).toStrictEqual(shown);
   });
 
   it("leave a message's page named stale to the render that has them on", async () => {
@@ -45,7 +47,7 @@ describe("the pages with `messagePages` off", () => {
     await store.write([LATE_FACT]);
 
     // Assert
-    expect([storage.files.has(at(LATE_PAGE)), storage.files.has(at(MESSAGE_1))]).toEqual([
+    expect([storage.files.has(at(LATE_PAGE)), storage.files.has(at(MESSAGE_1))]).toStrictEqual([
       true,
       false,
     ]);
@@ -81,6 +83,8 @@ describe("a page kept by hand", () => {
     const store = await storage.open(AUTHOR);
 
     // Act, Assert
-    await expect(store.staging(({ keptAmong }) => keptAmong(PATHS))).resolves.toEqual([SLICE_001]);
+    await expect(store.staging(({ keptAmong }) => keptAmong(PATHS))).resolves.toStrictEqual([
+      SLICE_001,
+    ]);
   });
 });

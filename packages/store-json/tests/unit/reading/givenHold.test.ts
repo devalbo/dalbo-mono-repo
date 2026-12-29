@@ -50,7 +50,7 @@ describe("the hold it's given (chosen 2)", () => {
       const again = await store.writeHeld([sliceAddedFact()], hold);
       expect(again.written).toBe(0);
       await again.undo();
-      expect(storage.files).toEqual(files);
+      expect(storage.files).toStrictEqual(files);
     });
   });
 });

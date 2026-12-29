@@ -131,7 +131,7 @@ describe("a write stopped after each operation (Design 11)", () => {
       const storage = await stoppedAt(at);
       const reopened = await storage.open(AUTHOR);
       await reopened.write([NEXT]);
-      expect(pagesIn(storage)).toEqual(await pagesHeld(await heldOf(reopened)));
+      expect(pagesIn(storage)).toStrictEqual(await pagesHeld(await heldOf(reopened)));
       expect(leftIn(storage)).toStrictEqual([]);
       expect(storage.files.has(STALE)).toBe(false);
     }
@@ -173,7 +173,7 @@ describe("a write failing at a step, nothing stopped (chosen 1)", () => {
       await expect(store.write(WRITE)).rejects.toThrow("failed, by the test");
       // what it was to put on pages may be left, to go with the next write's: none of its rows is in a log
       for (const path of leftIn(storage)) storage.files.delete(path);
-      expect(storage.files).toEqual(before);
+      expect(storage.files).toStrictEqual(before);
       expect(storage.lock.held.size).toBe(0);
     }
   });
@@ -231,7 +231,7 @@ describe("a write undone once it's done, as the pair undoes one another store re
       await written.undo();
     });
     await expect(heldOf(store)).resolves.toBe(0);
-    expect(logsIn(storage.files)).toEqual(logsIn(before));
+    expect(logsIn(storage.files)).toStrictEqual(logsIn(before));
   });
 
   it("stopped partway, is finished by the next open: all of the write is there, never some", async () => {

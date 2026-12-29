@@ -33,7 +33,7 @@ describe("a log's torn last line (Design 3)", () => {
 
     // Act, Assert
     await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
-    expect(storage.said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
+    expect(storage.said.map((words) => formatMessage(words, { quotes: false }))).toStrictEqual([
       "dalbo: store/slices/slice-001/slice.log.jsonl: its last line was torn, a write stopped partway; dropped (16 bytes)",
     ]);
   });
@@ -66,7 +66,10 @@ describe("a command's words (Design 3, amended 2026-12-15)", () => {
       said(tornWords(shownWords(log), 3));
 
     // Assert
-    expect(heard.map((words) => words.split(":")[1])).toEqual([" a.log.jsonl", " b.log.jsonl"]);
+    expect(heard.map((words) => words.split(":")[1])).toStrictEqual([
+      " a.log.jsonl",
+      " b.log.jsonl",
+    ]);
   });
 });
 
@@ -86,7 +89,7 @@ describe("a journal left beside a torn log (Design 3)", () => {
     // Assert
     expect(storage.files.get(LOG)).toBe(`${lineOf(ROW)}${lineOf(second)}`);
     await expect(store.list("sliceStateSet")).resolves.toHaveLength(1);
-    expect(storage.said).toEqual([]);
+    expect(storage.said).toStrictEqual([]);
   });
 });
 
