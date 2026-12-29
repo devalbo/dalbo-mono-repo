@@ -74,7 +74,7 @@ export const rowsIn = (
 const OVER_ALL: z.ZodType<readonly Approval[]> = z.union([
   z
     .looseObject({ approvedBy: z.array(approvalSchema).default([]) })
-    .transform((one) => one.approvedBy),
+    .transform(({ approvedBy }) => approvedBy),
   z.array(z.json()).transform(() => []),
 ]);
 /** Those of a list as it is now; none where it isn't there. */
