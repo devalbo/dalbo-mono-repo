@@ -56,24 +56,6 @@ describe("what lists-held says of a raise", () => {
     expect(lines[0]).toMatch(/^✗ lint-counts\.approved\.json: measured: .{150}…: new: /u);
   });
 
-  it("says what to do next, once, above how it all came out", async () => {
-    // Arrange
-    const rows = [
-      { folder: "packages/one", most: 13 },
-      { folder: "packages/two", most: 13 },
-    ];
-
-    // Act
-    const { lines } = await heldOver({ now: { "folder-sizes.approved.json": { rows } } });
-
-    // Assert
-    expect(lines).toHaveLength(4);
-    expect(lines[2]).toBe(
-      "  put each right, then `pnpm lists:today`; or, once it's approved, `pnpm lists:today --raise <list>`, with the approval",
-    );
-    expect(lines[3]).toContain("lists-held ✗: 2 raised with no approval of its own");
-  });
-
   it("counts each list's rows that went up, and none that has its approval", async () => {
     // Arrange
     const row = { folder: "packages/one", most: 13 };
@@ -95,5 +77,25 @@ describe("what lists-held says of a raise", () => {
         needsApproval: false,
       },
     ]);
+  });
+});
+
+describe("what lists-held ends with where it refuses", () => {
+  it("says what to do next, once, above how it all came out", async () => {
+    // Arrange
+    const rows = [
+      { folder: "packages/one", most: 13 },
+      { folder: "packages/two", most: 13 },
+    ];
+
+    // Act
+    const { lines } = await heldOver({ now: { "folder-sizes.approved.json": { rows } } });
+
+    // Assert
+    expect(lines).toHaveLength(4);
+    expect(lines[2]).toBe(
+      "  put each right, then `pnpm lists:today`; or, once it's approved, `pnpm lists:today --raise <list>`, with the approval",
+    );
+    expect(lines[3]).toContain("lists-held ✗: 2 raised with no approval of its own");
   });
 });
