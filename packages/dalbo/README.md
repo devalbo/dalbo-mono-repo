@@ -490,8 +490,8 @@ From the repo's root: `pnpm dalbo <command>`.
   backup, and the `mv` a refusal prints quotes its paths.
 - **The JSON store is brought up by reading it, its old rows rewritten** (slice-012c, Design 7, A
   and R8): `DALBO_STORE=jsonl-fs facts migrate` reads every row in its logs, rewrites the rows an
-  older dalbo wrote into this dalbo's kinds (`rewriteJson`, in `packages/store-json/src/jsonRewrite.ts`, over
-  `rewrite.ts`), each written row labelled `migrated` by the runner, every row naming a changed id
+  older dalbo wrote into this dalbo's kinds (`src/facts/migrating/logsUp.ts`, over `rewrite.ts`,
+  and written by the store's own `rewritten`), each written row labelled `migrated` by the runner, every row naming a changed id
   rewritten with it, and says each old id's new one; then moves its config's claim to the newest; no
   backup, its history being git's. The rewrite goes through the store's journal, each log it touches
   written whole, so a run stopped partway is finished by the next open's replay and a rerun writes
