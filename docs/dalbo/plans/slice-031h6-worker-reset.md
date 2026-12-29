@@ -162,6 +162,14 @@ Under a second where nothing runs. The second look is while starts wait, so that
 
 ## Verification record
 
+By its builder, cl-rp1, 2026-12-29. Its reviewer is named by cl-ops1.
+
+| Step    | Commit     | Verified by                                                                                                              | Came back                                                                                         |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1 to 4  | `f3fc07be` | cl-rp1: the 47 static checks, `pnpm quick`, 404 unit tests with coverage at 100%, 78 integration tests, `pnpm dead-code` | all passed; dead code as the last daily's                                                         |
+| 1 to 4  | `e7495306` | cl-rp1: 24 faults, one at a time in throwaway copies                                                                     | 20 failed a test, one of them by a slip in how it was planted                                     |
+| 2 and 3 | `63537eef` | cl-rp1: that one, the four missed and one more, planted again                                                            | five of six fail a test. The sixth, the `-wal` left after the cut, changes nothing a test can see |
+
 ## What went differently from the plan, and why
 
 - **Copied by `node:fs`, not `cp`** (Design 2): a lint rule holds child processes to a list. `cp` was for the locks this process has, so nothing is copied while it has any: the look under the lock reads the record by SQLite, where it is.
