@@ -163,5 +163,23 @@ Feature: dalbo sliks receipts
       Given dalbo waits 200 ms for a lock
       And another dalbo holds the store's folder
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"
-      Then it says "dalbo: STORE_LOCKED: another dalbo has been using the store at …"
+      Then it prints:
+        """
+        --self is cl-vk7, from DALBO_CLANKER
+        dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
+          run this again once it's done
+        """
+      And it exits 2
+
+  Rule: Whose it is, is always said: by name, or --self
+
+    @slice:049a @test-id:REC-06
+    Scenario: neither a name nor --self: AGENT_REQUIRED
+      When cl-vk7 runs "pnpm dalbo sliks receipts"
+      Then it prints:
+        """
+        dalbo: AGENT_REQUIRED: sliks receipts needs an agent: name one, or --self
+          did you mean: dalbo sliks receipts --self
+        """
       And it exits 2

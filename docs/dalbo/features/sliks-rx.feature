@@ -138,8 +138,12 @@ Feature: dalbo sliks rx
     @slice:012d @test-id:RX-05d
     Scenario: --self's line first, the refusal right under it, no blank line (answer 25)
       When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo sliks rx --self"
-      Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
-      And its second line is "dalbo: AUTHOR_REQUIRED…"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+        dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one
+          set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>
+        """
       And it exits 2
       And nothing is marked seen
 

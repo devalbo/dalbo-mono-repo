@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { folderSizesOf, packagesIn } from "#src/folderSizes/sizes.ts";
-import { gitListSchema, pathsIn } from "#src/gitList.ts";
+import { gitListSchema, pathsIn } from "#src/reading/gitList.ts";
 import { LIMITS } from "#src/limits.ts";
 import type { Words } from "#tests/helpers/written.ts";
 

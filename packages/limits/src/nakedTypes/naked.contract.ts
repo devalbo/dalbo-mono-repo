@@ -1,5 +1,6 @@
 import { defaultBranded, type FreeText, type Inferred } from "dalbo-brands";
 import { z } from "zod";
+import type { LintOutput, RuleFound } from "#src/reading/ruleOutput.ts";
 import type { CheckReport, RepoPath } from "#src/report.ts";
 import { repoPathSchema } from "#src/report.ts";
 
@@ -15,9 +16,6 @@ export const nakedTypeSchema = z.strictObject({
 });
 export type NakedType = Inferred<typeof nakedTypeSchema>;
 
-/** What `oxlint --format json` prints. */
-export const lintOutputSchema = defaultBranded("LintOutput", z.string()).schema();
-export type LintOutput = Inferred<typeof lintOutputSchema>;
 /** A file the check holds, and its text, as git lists it: what the lint was asked to read. */
 export const heldFileSchema = z.strictObject({
   file: repoPathSchema,
@@ -26,12 +24,7 @@ export const heldFileSchema = z.strictObject({
 export type HeldFile = Inferred<typeof heldFileSchema>;
 
 /** The lint's findings, or why they can't be believed: never none found, where it didn't look. */
-export type NakedIn = (
-  output: LintOutput,
-  held: readonly HeldFile[],
-) =>
-  | { readonly is: "read"; readonly found: readonly NakedType[] }
-  | { readonly is: "not-read"; readonly report: CheckReport };
+export type NakedIn = (output: LintOutput, held: readonly HeldFile[]) => RuleFound<NakedType>;
 
 /** How many naked types a listed file has: never none, which would hide nothing and stay. */
 export const nakedCountSchema = defaultBranded("NakedCount", z.int().positive()).schema();

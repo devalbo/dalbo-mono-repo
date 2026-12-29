@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { limitsWith, overridesOf, packageJsonSchema } from "#src/limits.ts";
-import { manifestsIn, readJson } from "#src/ports.ts";
-import type { PortsAt } from "#src/ports.ts";
+import { manifestsIn, readJson } from "#src/reading/ports.ts";
+import type { PortsAt } from "#src/reading/ports.ts";
 import { unable, folderPathSchema } from "#src/report.ts";
 import type { Argv, CheckReport } from "#src/report.ts";
 import { LIST_FILE, listSchema, sizesReport } from "./check.ts";

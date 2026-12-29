@@ -130,6 +130,11 @@ Feature: dalbo sliks tx
         """
       When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it refuses, BOX_NOT_IMPORTED, naming cl-vk7
+      And it prints:
+        """
+        dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it
+          its messages are imported first (slice-012f)
+        """
       And the stores hold 2 slikWritten facts
 
     @slice:012d @test-id:TX-07c @store-setup:with-json
@@ -146,6 +151,11 @@ Feature: dalbo sliks tx
         """
       When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it refuses, BOX_NOT_IMPORTED, naming cl-albo1
+      And it prints:
+        """
+        dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-3.md, and the store has no row for it
+          its messages are imported first (slice-012f)
+        """
       And the stores hold 2 slikWritten facts
 
   Rule: --label, one of the four, adds to the request rule
@@ -186,24 +196,49 @@ Feature: dalbo sliks tx
         <command>
         """
       Then it refuses, <code>
-      And it says "<code>: <why>"
+      And it prints:
+        """
+        dalbo: <code>: <why>
+        """
       And the stores hold 2 slikWritten facts
 
       Examples:
-        | case                           | command                                                                   | code               | why                                                 |
-        | no text                        | pnpm dalbo sliks tx "" --to cl-rv1                                         | TEXT_REQUIRED      | …                                                   |
-        | to its own writer              | pnpm dalbo sliks tx "hello me" --to cl-vk7                                 | TX_TO_SELF         | …                                                   |
-        | --asks to nobody               | pnpm dalbo sliks tx "anyone?" --to nobody --asks                           | ASKS_NOBODY        | …                                                   |
-        | --re naming no message         | pnpm dalbo sliks tx "yes" --to cl-rv1 --re cl-rv1/999                      | SLIK_NOT_FOUND     | …cl-rv1/999…                                        |
-        | --supersedes naming none       | pnpm dalbo sliks tx "again" --to cl-rv1 --supersedes cl-vk7/999            | SLIK_NOT_FOUND     | …cl-vk7/999…                                        |
-        | --supersedes another's         | pnpm dalbo sliks tx "mine now" --to cl-rv1 --supersedes cl-rv1/90          | SLIK_NOT_YOURS     | cl-rv1/90…                                          |
-        | a label not in the list        | pnpm dalbo sliks tx "hm" --to cl-rv1 --label pondering                     | LABEL_UNKNOWN      | pondering…                                          |
-        | a label not one of the four    | pnpm dalbo sliks tx "ok" --to cl-rv1 --label accepted                      | LABEL_NOT_AT_ENTRY | accepted…: give nit, smell, wish, finding           |
+        | case                     | command                                                           | code           | why                                                                |
+        | no text                  | pnpm dalbo sliks tx "" --to cl-rv1                                | TEXT_REQUIRED  | no text: give it, or --file                                        |
+        | to its own writer        | pnpm dalbo sliks tx "hello me" --to cl-vk7                        | TX_TO_SELF     | cl-vk7 sends to others, never to itself                            |
+        | --asks to nobody         | pnpm dalbo sliks tx "anyone?" --to nobody --asks                  | ASKS_NOBODY    | --asks asks somebody: give --to the agents asked                   |
+        | --re naming no message   | pnpm dalbo sliks tx "yes" --to cl-rv1 --re cl-rv1/999             | SLIK_NOT_FOUND | no message cl-rv1/999 in the store                                 |
+        | --supersedes naming none | pnpm dalbo sliks tx "again" --to cl-rv1 --supersedes cl-vk7/999   | SLIK_NOT_FOUND | no message cl-vk7/999 in the store                                 |
+        | --supersedes another's   | pnpm dalbo sliks tx "mine now" --to cl-rv1 --supersedes cl-rv1/90 | SLIK_NOT_YOURS | cl-rv1/90 is cl-rv1's: a message supersedes its writer's own alone |
+
+    @slice:012d @test-id:TX-04i
+    Scenario Outline: refused, <code>: <case>
+      When cl-vk7 runs:
+        """
+        <command>
+        """
+      Then it refuses, <code>
+      And it prints:
+        """
+        dalbo: <code>: <why>
+          <todo>
+        """
+      And the stores hold 2 slikWritten facts
+
+      Examples:
+        | case                        | command                                                | code               | why                                                                         | todo                                                                                                                                                                                                                                                                                                                                         |
+        | a label not in the list     | pnpm dalbo sliks tx "hm" --to cl-rv1 --label pondering | LABEL_UNKNOWN      | pondering: it isn't one of the repo's labels                                | give one of observation, comment, decision, status, belief, low-risk, medium-risk, high-risk, picked-up, landed, folded-into-another-slice, parked, waiting-on-a-dependency, request, finding, nit, smell, process-smell, code-smell, brittleness-smell, hole, gap, mismatch, wish, upstream-issue, migrated, accepted, declined, questioned |
+        | a label not one of the four | pnpm dalbo sliks tx "ok" --to cl-rv1 --label accepted  | LABEL_NOT_AT_ENTRY | accepted isn't said as a message is written: give nit, smell, wish, finding | another wanted is a wish                                                                                                                                                                                                                                                                                                                     |
 
     @slice:012f @test-id:TX-04h
     Scenario Outline: nobody with another, a usage error: --to <to> refused, VALUE_INVALID (slice-012f, item 189)
       When cl-vk7 runs "pnpm dalbo sliks tx "to all" --to <to>"
       Then it refuses, VALUE_INVALID, naming --to
+      And it prints:
+        """
+        dalbo: VALUE_INVALID: --to: <to> can't be read as AGENTS
+          nobody isn't an agent: name one
+        """
       And the stores hold 2 slikWritten facts
       And the stores hold 2 slikAddressedTo facts
 
@@ -232,6 +267,11 @@ Feature: dalbo sliks tx
     Scenario: a typed text over 8,000: COMMAND_TOO_LONG, as every command line is
       When cl-vk7 sends a text of 8,001 characters to cl-rv1
       Then it refuses, COMMAND_TOO_LONG
+      And it prints:
+        """
+        dalbo: COMMAND_TOO_LONG: the command is 8,028 characters, and the most is 8,000
+          nothing was run: give a shorter one, or put what's long in a file, and say where
+        """
       And the stores hold 2 slikWritten facts
 
     @slice:012d @test-id:TX-04g
@@ -285,11 +325,30 @@ Feature: dalbo sliks tx
     Scenario Outline: --about, refused, <code>: <case>
       When cl-vk7 runs "pnpm dalbo sliks tx "about it" --to cl-rv1 --about <reference>"
       Then it refuses, <code>, naming <reference>
+      And it prints:
+        """
+        dalbo: <code>: <why>
+        """
       And the stores hold 2 slikWritten facts
       And the stores hold 0 slikHighlighted facts
 
       Examples:
-        | case                     | reference  | code              |
-        | a slice it hasn't        | slice-999  | SLICE_NOT_FOUND   |
-        | a message it hasn't      | cl-rv1/999 | SLIK_NOT_FOUND    |
-        | any other reference      | src/cli.ts | REFERENCE_NOT_YET |
+        | case                | reference  | code            | why                                |
+        | a slice it hasn't   | slice-999  | SLICE_NOT_FOUND | no slice slice-999 in the store    |
+        | a message it hasn't | cl-rv1/999 | SLIK_NOT_FOUND  | no message cl-rv1/999 in the store |
+
+    @slice:012d @test-id:TX-11d
+    Scenario Outline: --about, refused, <code>: <case>
+      When cl-vk7 runs "pnpm dalbo sliks tx "about it" --to cl-rv1 --about <reference>"
+      Then it refuses, <code>, naming <reference>
+      And it prints:
+        """
+        dalbo: <code>: <why>
+          <todo>
+        """
+      And the stores hold 2 slikWritten facts
+      And the stores hold 0 slikHighlighted facts
+
+      Examples:
+        | case                | reference  | code              | why                                                                      | todo                             |
+        | any other reference | src/cli.ts | REFERENCE_NOT_YET | src/cli.ts isn't a slice or a message's writer and number, as cl-vk7/181 | other references wait on item 27 |

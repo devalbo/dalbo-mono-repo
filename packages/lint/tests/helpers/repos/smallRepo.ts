@@ -72,6 +72,7 @@ const FILES = {
   "oxlint.config.ts": `export default { categories: { correctness: "error", suspicious: "error" } };\n`,
   "folder-sizes.approved.json": { approval: "nobody: a test", oversized: [] },
   "limits.approved.json": APPROVED,
+  "part-rules.approved.json": { approval: "nobody: a test", files: {} },
   "naked-types.approved.json": { approval: "nobody: a test", files: {}, forGood: {} },
   "switched-off-checks.approved.json": APPROVED,
   "code-smells.approved.json": { approvedBy: "nobody: a test", rows: [] },
@@ -100,6 +101,8 @@ const FILES = {
   "packages/one/src/four.ts": "export const four = (a: 1, b: 2, c: 3, d: 4) => [a, b, c, d];\n",
   "packages/one/src/relay.ts": `export const at = "${["ws", "://localhost:4000/"].join("")}";\n`,
   "packages/one/tests/unit/one.test.ts": `import { it } from "vitest";\nit("one", () => {});\n`,
+  "packages/dalbo/package.json": { name: "dalbo", type: "module", coverageMinimum: 100 },
+  "packages/dalbo/src/commands/one.ts": `import "dalbo-store-json";\n`,
   "docs/dalbo/features/one.feature": FEATURE,
   "packages/one/tests/features/two.feature": FEATURE,
 };
