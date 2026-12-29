@@ -88,7 +88,7 @@ const timeout = (CHANGES.length + 2) * MOON_START_MS;
 describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
   it("test a package's users when its contract changed, and not when its internals did", async () => {
     // Act, Assert
-    expect(await wrongUnder(QUICK)).toEqual([]);
+    await expect(wrongUnder(QUICK)).resolves.toEqual([]);
   });
 
   it.each([
@@ -115,7 +115,7 @@ describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
     const added = `${before}  quick-unit:\n    inputs: [\n        "${EVERY_SRC}",\n${after}`;
 
     // Act, Assert
-    expect(await wrongUnder(QUICK, tasksTextSchema.parse(added))).toEqual([
+    await expect(wrongUnder(QUICK, tasksTextSchema.parse(added))).resolves.toEqual([
       "packages/store-sqlite/src/inside.ts: dalbo store-sqlite",
     ]);
   });

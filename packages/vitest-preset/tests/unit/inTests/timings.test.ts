@@ -25,7 +25,7 @@ describe("the stopwatch", () => {
     const watch = stopwatch(clockOf(10, 25, 30, 31));
 
     // Act, Assert
-    expect(await watch.step("spawn", () => Promise.resolve("ran"))).toBe("ran");
+    await expect(watch.step("spawn", () => Promise.resolve("ran"))).resolves.toBe("ran");
 
     // Act
     await watch.step("migrate", () => Promise.resolve());
