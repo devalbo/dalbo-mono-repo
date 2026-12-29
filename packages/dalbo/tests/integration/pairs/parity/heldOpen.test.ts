@@ -88,31 +88,38 @@ const commitFailed = async (put: Way["put"]) => {
   return { folder: stores.folder, refused };
 };
 
-describe.each(WAYS)("SQLite's COMMIT failing on disk, $how", ({ put }) => {
-  it("is said, and that Evolu holds it, and the next list says so too", async () => {
-    // Act
-    const { folder, refused } = await commitFailed(put);
+describe.each(WAYS)(
+  "SQLite's COMMIT failing on disk, $how",
+  { tags: ["joins:its-stores+parity"] },
+  ({ put }) => {
+    it("is said, and that Evolu holds it, and the next list says so too", async () => {
+      // Act
+      const { folder, refused } = await commitFailed(put);
 
-    // Assert
-    expect(refused).toMatchObject({
-      status: "rejected",
-      reason: { name: "StoreWriteError", store: "sqlite", heldBy: ["evolu"] },
+      // Assert
+      expect(refused).toMatchObject({
+        status: "rejected",
+        reason: { name: "StoreWriteError", store: "sqlite", heldBy: ["evolu"] },
+      });
+      await using next = await openAs(folder, AGENT_A);
+      const gaps = [{ type: "sliceAdded", id: idOf(FACT, AGENT_A), missingFrom: "sqlite" }];
+      await expect(next.list("sliceAdded")).rejects.toMatchObject({
+        name: "StoreParityError",
+        gaps,
+      });
     });
-    await using next = await openAs(folder, AGENT_A);
-    const gaps = [{ type: "sliceAdded", id: idOf(FACT, AGENT_A), missingFrom: "sqlite" }];
-    await expect(next.list("sliceAdded")).rejects.toMatchObject({ name: "StoreParityError", gaps });
-  });
 
-  it("is completed by facts copy", async () => {
-    // Arrange
-    const { folder } = await commitFailed(put);
+    it("is completed by facts copy", async () => {
+      // Arrange
+      const { folder } = await commitFailed(put);
 
-    // Act
-    const copied = await copiedOver(folder, facts());
+      // Act
+      const copied = await copiedOver(folder, facts());
 
-    // Assert
-    expect(copied.success).toBe(true);
-    await using whole = await openAs(folder, AGENT_A);
-    await expect(whole.list("sliceAdded")).resolves.toMatchObject([{ id: idOf(FACT, AGENT_A) }]);
-  });
-});
+      // Assert
+      expect(copied.success).toBe(true);
+      await using whole = await openAs(folder, AGENT_A);
+      await expect(whole.list("sliceAdded")).resolves.toMatchObject([{ id: idOf(FACT, AGENT_A) }]);
+    });
+  },
+);
