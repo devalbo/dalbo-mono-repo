@@ -2,7 +2,7 @@ import type { shownWordsSchema } from "dalbo-brands";
 import type { z } from "zod";
 import { describe, expect, it } from "vitest";
 import { type FaultFound, problemSaid, storesAtFault } from "#src/recording/trouble/problems.ts";
-import { KEPT_CHANGING, storeProblemSchema } from "dalbo-store-interface";
+import { storeProblemSchema } from "dalbo-store-interface";
 
 /** What was wrong in a store, and its words: dalbo's own, never the error's (slice-033d, Design 3). */
 
@@ -25,7 +25,7 @@ describe("a problem's words", () => {
     ],
     [{ is: "differ", facts: 1 }, "1 fact differs"],
     [{ is: "differ", facts: 3 }, "3 facts differ"],
-    [KEPT_CHANGING, "an error named KeptChanging"],
+    [{ is: "other", name: "TypeError" }, "an error named TypeError"],
   ])("are, for %j, %s", (problem, said) => {
     // Act, Assert
     expect(problemSaid(storeProblemSchema.parse(problem))).toBe(said);

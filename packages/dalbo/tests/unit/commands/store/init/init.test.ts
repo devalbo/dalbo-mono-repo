@@ -1,9 +1,8 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
-import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, listOf } from "#tests/helpers/storeConfigs.ts";
 import {
   FOLDER,
   REPO,
@@ -13,7 +12,7 @@ import {
 } from "#tests/unit/commands/store/init/foldersSeen.ts";
 
 /** Version 1's stores, made with no config: the shared store as this slice finds it. */
-const VERSION_1_PAIR: StoreSeen = { ...NOTHING, sqlite: { migrations: VERSION_1 }, evolu: "there" };
+const VERSION_1_PAIR: FolderSeen = { ...NOTHING, sqlite: "there", evolu: "there" };
 
 const AT_NEWEST = "at 20261206171733_facts";
 
@@ -99,7 +98,7 @@ describe("dalbo init on nothing, in a test's folder or after a making stopped (V
 
   it("makes again a SQLite file whose making was stopped, with no list", async () => {
     // Arrange
-    const fake = fakeOn({ ...NOTHING, sqlite: { migrations: [] } });
+    const fake = fakeOn({ ...NOTHING, sqlite: "there", list: listOf([]) });
 
     // Act
     await cli(fake, "init", "--store", "sqlite");
@@ -113,7 +112,7 @@ describe("dalbo init on what an older dalbo made (V46; S15)", () => {
   it("keeps each store at the version it reads, changing none, and says what it found", async () => {
     // Arrange
     const older = VERSION_1.slice(0, 3);
-    const fake = fakeOn({ ...VERSION_1_PAIR, sqlite: { migrations: older } });
+    const fake = fakeOn({ ...VERSION_1_PAIR, list: listOf(older) });
 
     // Act
     const ran = await cli(fake, "init", "--store", "parity");

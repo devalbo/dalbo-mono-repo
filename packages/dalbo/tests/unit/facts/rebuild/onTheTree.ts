@@ -6,11 +6,10 @@ import type { Facts } from "#src/adapters/ports.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import { writeConfig, importingInto } from "#src/facts/layout/make.ts";
 import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
-import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { JSONL_FS, STORE_FILES, type StoreFolder, storeFolderSchema } from "dalbo-facts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, listOf } from "#tests/helpers/storeConfigs.ts";
 import { StoppingProvider } from "./stoppingProvider.ts";
 
 /**
@@ -59,11 +58,12 @@ const markOf = (path: Parameters<typeof join>[0]) =>
   existsSync(path) ? readFileSync(path, "utf8") : null;
 
 /** What `look` finds on the tree: the config read, SQLite's version by its mark, Evolu's folder there or not. */
-export const seenOn = ({ folder }: Tree): StoreSeen => {
+export const seenOn = ({ folder }: Tree): FolderSeen => {
   const sqlite = markOf(join(folder, STORE_FILES.sqlite));
   return {
     config: readConfig(markOf(join(folder, STORE_FILES.config))),
-    sqlite: sqlite === null ? "absent" : { migrations: sqlite === "new" ? VERSION_2 : VERSION_1 },
+    sqlite: sqlite === null ? "absent" : "there",
+    list: listOf(sqlite === "new" ? VERSION_2 : VERSION_1),
     evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
     [JSONL_FS]: "absent",
   };
@@ -74,6 +74,7 @@ export const onTree = (fake: Fake, tree: Tree): Fake => {
   const facts: Facts = {
     ...fake.ctx.facts,
     look: () => Promise.resolve(seenOn(tree)),
+    sqliteList: () => Promise.resolve(seenOn(tree).list ?? { is: "no-file" }),
     rebuilding: () => {
       const real = rebuildingIn(tree.folder);
       // node:vfs at 26.14.0 writes a Buffer and refuses a bare Uint8Array: the same bytes, as Buffers.

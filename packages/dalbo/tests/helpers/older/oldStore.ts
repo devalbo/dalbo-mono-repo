@@ -44,6 +44,14 @@ export const sixthHolding = (folder: StoreFolder, rows: readonly OldRow[]): Sqli
   return file;
 };
 
+/** Its last migration by the same name, and another's SQL, as a draft of it had. */
+export const lastRedrafted = (file: SqliteFile): void => {
+  using db = new DatabaseSync(file);
+  db.exec(
+    "UPDATE __drizzle_migrations SET hash = lower(hex(zeroblob(32))) WHERE id = (SELECT max(id) FROM __drizzle_migrations)",
+  );
+};
+
 /** `store` in `folder` brought up, its older rows rewritten by `REWRITER`. */
 export const broughtUp = (folder: StoreFolder, store: RebuiltStore): ReturnType<typeof bringUpIn> =>
-  bringUpIn(folder, store, REWRITER, MAKING);
+  bringUpIn(folder, store, { by: REWRITER, rowsFrom: null }, MAKING);

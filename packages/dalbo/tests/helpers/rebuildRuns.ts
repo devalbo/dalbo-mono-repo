@@ -1,23 +1,22 @@
-import { VERSION_1, VERSION_2 } from "dalbo-store-sqlite/shared-test";
-import { envValueSchema } from "#src/adapters/ports.ts";
+import { VERSION_2 } from "dalbo-store-sqlite/shared-test";
 import { versionOneIdOf, type Agent, agentSchema, JSONL_FS } from "dalbo-facts";
+import type { V1Facts } from "#src/facts/v1/schemas.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import type { OldRows } from "#src/facts/migrating/classify.ts";
-import { cli, type Ran } from "./cli.ts";
 import { type Fake, fakeContext, type FakeOptions, workspaceFiles } from "./fakeContext.ts";
 import { configOf, FAKE_REPO } from "./storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
 
 /**
- * `facts migrate`'s two runs on the fake (slice-003a2a, implementation 5): a folder set up by
+ * What `facts migrate`'s two runs are given on the fake (slice-003a2a, implementation 5): a folder set up by
  * version 1, a dalbo that knows version 2, and version-1 rows for each store to read.
  */
 
 export const BUILDER = agentSchema.parse("clanker-d-albo-1");
 
 /** A version-1 fact as its store lists it: its fields, its id version 1's way, and its author. */
-export const stored = async <F extends { readonly type: string }>(
+export const stored = async <F extends { readonly type: keyof V1Facts }>(
   { type, ...fields }: F,
   author: Agent | null = BUILDER,
 ) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author });
@@ -39,7 +38,7 @@ export const oldRows = async (): Promise<OldRows> => ({
 /** A folder set up by version 1, for `kind`. */
 export const versionOneSeen = (kind: "sqlite" | "evolu" | "parity"): StoreSeen => ({
   config: readConfig(JSON.stringify(configOf(kind, FAKE_REPO))),
-  sqlite: kind === "evolu" ? "absent" : { migrations: VERSION_1 },
+  sqlite: kind === "evolu" ? "absent" : "there",
   evolu: kind === "sqlite" ? "absent" : "there",
   [JSONL_FS]: "absent",
 });
@@ -60,21 +59,3 @@ export const rebuildFake = (
     ...more,
     rebuild: { old: { sqlite: old, evolu: old }, ...more.rebuild },
   });
-
-/** `facts migrate` run on the fake, `DALBO_STORE` set to `store`, or unset: its words and code. */
-export const migrating = async (
-  fake: Fake,
-  store: string | null,
-  ...more: readonly string[]
-): Promise<Ran & { readonly words: string }> => {
-  const env = { ...fake.ctx.env, store: store === null ? null : envValueSchema.parse(store) };
-  const done = await cli({ ...fake, ctx: { ...fake.ctx, env } }, "facts", "migrate", ...more);
-  return { ...done, words: done.printed.join("\n") };
-};
-
-/** The hash a first run printed, as `--reviewed` takes it. */
-export const hashIn = (words: string): string => /--reviewed ([0-9a-f]+)/u.exec(words)?.[1] ?? "";
-
-/** The first run, then the hash it printed. */
-export const reviewed = async (fake: Fake): Promise<string> =>
-  hashIn((await migrating(fake, null)).words);

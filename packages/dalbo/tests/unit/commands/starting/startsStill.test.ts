@@ -55,7 +55,7 @@ describe("a start, looked at again under the lock", () => {
 
   it("is refused where there's no branch to start on any more", () => {
     // Arrange
-    const onto = failed<never>("ONTO_INVALID", shownWords("none"));
+    const onto = failed("ONTO_INVALID", shownWords("none"));
 
     // Act
     const still = startsStill(ADDED, { ...STARTING, onto });

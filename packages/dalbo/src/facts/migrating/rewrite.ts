@@ -69,7 +69,8 @@ export const OLD_WRITTEN = z.strictObject({
 export const OLD_FACTS = { ...FACTS, slikWritten: OLD_WRITTEN, slikAnswers: OLD_ANSWERS };
 const factSchema = factOfSchema(FACTS);
 
-type KindAndFields = Pick<OldRow, "type" | "fields">;
+/** What says a row's kind, and what it holds. */
+export type KindAndFields = Pick<OldRow, "type" | "fields">;
 
 /** A row of a kind this dalbo no longer writes: a `slikAnswers`, or a `slikWritten` with `replacesSlikId`. */
 export const isOld = ({ type, fields }: KindAndFields): boolean =>

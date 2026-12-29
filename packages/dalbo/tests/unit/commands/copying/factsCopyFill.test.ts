@@ -1,16 +1,16 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
-import { type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
+import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
 
 const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const setUpAs = (stores: "sqlite" | "evolu" | "parity"): StoreSeen["config"] =>
   readConfig(JSON.stringify(configOf(stores, FAKE_REPO)));
-const storeOf = (seen: StoreSeen, more: FakeOptions) =>
+const storeOf = (seen: FolderSeen, more: FakeOptions) =>
   fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
 const saidBy = async (
   fake: ReturnType<typeof fakeContext>,
@@ -20,11 +20,11 @@ const saidBy = async (
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
 /** `facts copy` run on a folder as it's `seen`, the fake set up with `more`. */
-const copiedWith = (seen: StoreSeen, more: FakeOptions) =>
+const copiedWith = (seen: FolderSeen, more: FakeOptions) =>
   saidBy(storeOf(seen, more), "facts", "copy");
-const copied = (seen: StoreSeen) => copiedWith(seen, {});
+const copied = (seen: FolderSeen) => copiedWith(seen, {});
 /** Any other command, on the same. */
-const slicesOn = (seen: StoreSeen) => saidBy(storeOf(seen, {}), "slices");
+const slicesOn = (seen: FolderSeen) => saidBy(storeOf(seen, {}), "slices");
 const SQLITE_LOST: StoreSeen = { ...SET_UP, sqlite: "absent" };
 const EVOLU_LOST: StoreSeen = { ...SET_UP, evolu: "absent" };
 /** SQLite alone, by the config and in the folder. */
@@ -137,7 +137,7 @@ describe("facts copy's second look, refused (choice 9)", () => {
 
   it("is refused as every command is when there's worse beside the lost one", async () => {
     // Arrange
-    const older = { ...EVOLU_LOST, sqlite: { migrations: VERSION_1.slice(0, 4) } };
+    const older: FolderSeen = { ...EVOLU_LOST, list: listOf(VERSION_1.slice(0, 4)) };
 
     // Act, Assert
     expect((await copied(older)).words).toMatch(/^dalbo: STORE_OLDER/u);
@@ -177,18 +177,12 @@ describe("no store left to fill from (Design 1's words, no backup yet)", () => {
 });
 
 describe("STORE_UNREADABLE's words (Design 1)", () => {
-  const unreadable: StoreSeen["sqlite"] = {
-    unreadable: sqliteWordsSchema.parse("file is not a database"),
-    problem: { is: "sqlite", number: 26 },
-    beside: [],
-  };
-
   it("with the pair: set it aside by the printed mv, named by its time, then facts copy", async () => {
     // Arrange
     const clock = [Date.UTC(2026, 11, 13, 8, 22)];
 
     // Act
-    const { words } = await saidBy(storeOf({ ...SET_UP, sqlite: unreadable }, { clock }), "slices");
+    const { words } = await saidBy(storeOf({ ...SET_UP, list: UNREADABLE }, { clock }), "slices");
 
     // Assert
     expect(words).toBe(
@@ -198,7 +192,7 @@ describe("STORE_UNREADABLE's words (Design 1)", () => {
 
   it("with one store: there's nothing to fill it from, and no backup", async () => {
     // Act, Assert
-    expect((await slicesOn({ ...ONE, sqlite: unreadable })).words).toMatch(
+    expect((await slicesOn({ ...ONE, list: UNREADABLE })).words).toMatch(
       /\n {2}there's no backup\n {2}or start with an empty store/u,
     );
   });

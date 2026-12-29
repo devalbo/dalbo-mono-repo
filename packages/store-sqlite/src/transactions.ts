@@ -17,6 +17,17 @@ import { folderOf, lockedWhenBusy, type SqliteConnection } from "./sqliteFile.ts
 import { isBusy } from "./reason.ts";
 import type { SqliteFile, SqliteSchema } from "./sqliteStore.ts";
 
+/** `read` within one read transaction, or the write's it's in. */
+export const inOneTransaction = <R>(client: SqliteConnection, read: () => R): R => {
+  if (client.isTransaction) return read();
+  client.exec("BEGIN");
+  try {
+    return read();
+  } finally {
+    client.exec("ROLLBACK");
+  }
+};
+
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
 const SAVEPOINT = "dalbo_write";
 
@@ -59,7 +70,7 @@ const committed = async <R>(client: SqliteConnection, body: () => Promise<R>): P
 };
 
 /** Which file, and what its lock is waited for by. */
-interface Waited {
+export interface Waited {
   readonly file: SqliteFile;
   readonly waitMs: LockWaitMs;
   readonly timing: LockTiming;
@@ -129,23 +140,24 @@ export const begunInTurns = async (
  * trigger's RAISE(ROLLBACK), a full disk), so it's undone only while it's still open; a failed
  * COMMIT is undone and thrown as `CommitFailed`. `BEGIN IMMEDIATE` is where a writer waits for
  * another's: held past `waitMs`, it's `StoreLocked`, and nothing was written (slice-033). Its wait
- * is told there, and its hold once the transaction has ended, either way (slice-033a).
+ * is told there, and its hold once the transaction has ended, either way (slice-033a). `hold` is asked just
+ * after it, under the lock a migration needs, so no row is written under another dalbo's list (slice-062).
  */
 export const transactionsOn = (
   client: SqliteConnection,
-  file: SqliteFile,
-  waitMs: LockWaitMs,
-  timing: LockTiming,
+  { file, waitMs, timing }: Waited,
+  hold: () => void,
 ): Transactions => ({
   transacted: async (body) => {
     const letGo = await begunInTurns(client, { file, waitMs, timing });
     try {
-      // one in memory is nobody else's: no note of it is left
-      return await committed(client, () =>
-        file === ":memory:"
+      return await committed(client, () => {
+        hold();
+        // one in memory is nobody else's: no note of it is left
+        return file === ":memory:"
           ? body()
-          : noted(timing, { folder: folderOf(file), lock: "sqlite" }, body),
-      );
+          : noted(timing, { folder: folderOf(file), lock: "sqlite" }, body);
+      });
     } finally {
       letGo();
     }

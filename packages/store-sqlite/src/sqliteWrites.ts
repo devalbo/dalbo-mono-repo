@@ -3,6 +3,7 @@ import { getTableColumns, sql } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/node-sqlite";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import {
+  factTypeNameSchema,
   withIds,
   type FactId,
   type FactOf,
@@ -18,6 +19,8 @@ import {
   type HeldWrite,
 } from "dalbo-facts";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
+import type { SqliteConnection } from "./sqliteFile.ts";
+import { tableNameOf } from "#src/tables/sqliteTables.ts";
 
 /**
  * How the SQLite store writes its rows (sqliteStore.ts): each inserted unless its id is held, and a
@@ -112,4 +115,17 @@ export const heldWrites = <S extends FactSchemas<S>>(
         return writtenOf(rows, await held(rows, then));
       }),
   };
+};
+
+/** Each of `gone` deleted from every table: the migration's rewrite's (slice-012c, R8). */
+export const removedFrom = <S extends FactSchemas<S>>(
+  client: SqliteConnection,
+  schema: SqliteSchema<S>,
+  gone: readonly FactId[],
+): void => {
+  for (const type of Object.keys(schema.tables)) {
+    const table = tableNameOf(factTypeNameSchema.parse(type));
+    const remove = client.prepare(`DELETE FROM "${table}" WHERE id = ?`);
+    for (const id of gone) remove.run(id);
+  }
 };

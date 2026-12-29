@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
+import { migrating, reviewed } from "#tests/helpers/fakeFolder/migrateRuns.ts";
+import { oldRows, rebuildFake } from "#tests/helpers/rebuildRuns.ts";
 import { callNumberSchema } from "./stoppingProvider.ts";
 import { onTree, type Tree, treeOf } from "./onTheTree.ts";
 

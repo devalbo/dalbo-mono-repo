@@ -62,6 +62,9 @@ const watched = (atFirst: () => void) => {
   return { notes, timing };
 };
 
+/** A list that's held: whose the file is isn't what's tried here. */
+const NOT_HELD = vi.fn<() => void>();
+
 /** How long the connection's next statement would wait. */
 const waitLeft = (client: SqliteConnection) => {
   const { timeout } = client.prepare("PRAGMA busy_timeout").get() ?? {};
@@ -76,9 +79,11 @@ describe("a write that waits for SQLite's lock (slice-033d1)", () => {
     const { notes, timing } = watched(nothing);
 
     // Act
-    const refused = transactionsOn(client, file, waitOf(700).ms(), timing).transacted(() =>
-      Promise.resolve(),
-    );
+    const refused = transactionsOn(
+      client,
+      { file, waitMs: waitOf(700).ms(), timing },
+      NOT_HELD,
+    ).transacted(() => Promise.resolve());
 
     // Assert
     await expect(refused).rejects.toMatchObject({
@@ -98,7 +103,11 @@ describe("a write that waits for SQLite's lock (slice-033d1)", () => {
     });
 
     // Act
-    const written = await transactionsOn(client, file, WAIT, timing).transacted(() => {
+    const written = await transactionsOn(
+      client,
+      { file, waitMs: WAIT, timing },
+      NOT_HELD,
+    ).transacted(() => {
       client.exec("INSERT INTO kept VALUES (1)");
       return Promise.resolve(notes.letGo.mock.calls.length);
     });
@@ -121,8 +130,8 @@ describe("the statement after a BEGIN (slice-033d1; cl-rv1/800)", () => {
     });
 
     // Act
-    const left = await transactionsOn(client, file, WAIT, timing).transacted(() =>
-      Promise.resolve(waitLeft(client)),
+    const left = await transactionsOn(client, { file, waitMs: WAIT, timing }, NOT_HELD).transacted(
+      () => Promise.resolve(waitLeft(client)),
     );
 
     // Assert
@@ -137,21 +146,27 @@ describe("the statement after a BEGIN (slice-033d1; cl-rv1/800)", () => {
     const wait = waitOf(450).ms();
 
     // Act
-    const refused = transactionsOn(client, file, wait, timing).transacted(() => Promise.resolve());
+    const refused = transactionsOn(client, { file, waitMs: wait, timing }, NOT_HELD).transacted(
+      () => Promise.resolve(),
+    );
 
     // Assert
     await expect(refused).rejects.toThrow(StoreLocked);
     expect(waitLeft(client)).toBe(wait);
   });
+});
 
-  it("isn't tried again where it failed for another reason, which is what's thrown", async () => {
+describe("a BEGIN that fails for another reason than the lock", () => {
+  it("isn't tried again, and that reason is what's thrown", async () => {
     // Arrange
     const { file, client } = twoOn();
     client.exec("BEGIN");
     const { notes, timing } = watched(nothing);
 
     // Act
-    const failed = transactionsOn(client, file, WAIT, timing).transacted(() => Promise.resolve());
+    const failed = transactionsOn(client, { file, waitMs: WAIT, timing }, NOT_HELD).transacted(() =>
+      Promise.resolve(),
+    );
 
     // Assert
     await expect(failed).rejects.toThrow("within a transaction");

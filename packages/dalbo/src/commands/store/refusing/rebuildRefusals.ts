@@ -8,10 +8,10 @@ import type { MigrationName } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { GivenHash, RebuiltStore, ReviewHash, Steps } from "#src/facts/migrating/steps.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { closedAfter } from "./refusals.ts";
+import { closedAfter } from "#src/commands/store/refusals.ts";
 import { type FactId, type FilePath, whyOf, type StoreFolder } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import type { Differing } from "./rebuildZips.ts";
+import type { Differing } from "#src/commands/store/rebuildZips.ts";
 import { suggested } from "#src/catalog/said.ts";
 
 /**
@@ -133,7 +133,12 @@ export const storeChanged = (
 };
 
 /** A step of the migration, as a refusal names it: its own words, or a store's. */
-type MigrateStep = "backing up" | "the config" | "the JSON store's logs" | ShownWords;
+type MigrateStep =
+  | "backing up"
+  | "the backup a stopped run left"
+  | "the config"
+  | "the JSON store's logs"
+  | ShownWords;
 
 /**
  * A step of the migration failed, named, with the backup that holds the store as it was. A lock held

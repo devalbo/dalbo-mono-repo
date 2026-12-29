@@ -588,7 +588,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 50,
+      "most": 22,
       "approvedBy": "devalbo, 2026-12-28, of slice-051's plan, its rows for this rule raised to what it finds now it sees an import by name: \"yes, with only counting for now\""
     },
     {
@@ -626,7 +626,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 10
+      "most": 9
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
@@ -716,7 +716,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 25
+      "most": 24
     },
     {
       "rule": "complexity/complexity",
@@ -746,7 +746,7 @@
       "rule": "eslint/init-declarations",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 8
+      "most": 6
     },
     {
       "rule": "eslint/init-declarations",
@@ -788,7 +788,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 52
+      "most": 51
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -854,7 +854,7 @@
       "rule": "eslint/max-params",
       "package": "packages/store-sqlite",
       "part": "src",
-      "most": 11
+      "most": 10
     },
     {
       "rule": "eslint/max-params",
@@ -866,7 +866,7 @@
       "rule": "eslint/max-statements",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 16
+      "most": 14
     },
     {
       "rule": "eslint/max-statements",
@@ -968,7 +968,7 @@
       "rule": "eslint/prefer-named-capture-group",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 233
+      "most": 232
     },
     {
       "rule": "eslint/prefer-named-capture-group",
@@ -986,13 +986,13 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 259
+      "most": 252
     },
     {
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1433
+      "most": 1426
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1112,7 +1112,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 71
+      "most": 69
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1520,7 +1520,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 57
+      "most": 56
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -1646,13 +1646,13 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 41
+      "most": 40
     },
     {
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 363
+      "most": 360
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -1934,7 +1934,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 556
+      "most": 551
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -1994,7 +1994,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1431
+      "most": 1426
     },
     {
       "rule": "vitest/prefer-strict-equal",
@@ -2036,7 +2036,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-sqlite",
       "part": "tests",
-      "most": 34
+      "most": 33
     },
     {
       "rule": "vitest/prefer-strict-equal",

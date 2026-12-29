@@ -1,11 +1,10 @@
 import { message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
-import { type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
 import {
   agentSchema,
   type Clock,
@@ -22,21 +21,16 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const THERE: FakeOptions = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
-const said = async (seen: StoreSeen, more: FakeOptions) => {
+const said = async (seen: FolderSeen, more: FakeOptions) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
   return (await cli(fake, "slices")).printed.join("\n");
 };
-const oneSqlite = (sqlite: StoreSeen["sqlite"]): StoreSeen => ({
+const oneSqlite = (sqlite: Pick<FolderSeen, "sqlite" | "list">): FolderSeen => ({
   config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
-  sqlite,
+  ...sqlite,
   evolu: "absent",
   [JSONL_FS]: "absent",
 });
-const UNREADABLE: StoreSeen["sqlite"] = {
-  unreadable: sqliteWordsSchema.parse("file is not a database"),
-  problem: { is: "sqlite", number: 26 },
-  beside: [],
-};
 
 describe("refusals naming the newest backup (choice 8)", () => {
   it("a lost Evolu: its secrets are in the newest backup", async () => {
@@ -54,14 +48,16 @@ describe("refusals naming the newest backup (choice 8)", () => {
     const newest = `\\n {2}the newest backup: ${BACKUPS}-sqlite-2026-12-12T08-00-00Z\\n {2}move any dalbo-db.sqlite-wal and -shm aside before one of its is put back: SQLite would write them over it\\n {2}or start with an empty store`;
 
     // Act, Assert
-    expect(await said(oneSqlite("absent"), THERE)).toMatch(new RegExp(newest, "u"));
-    expect(await said(oneSqlite(UNREADABLE), THERE)).toMatch(new RegExp(newest, "u"));
+    expect(await said(oneSqlite({ sqlite: "absent" }), THERE)).toMatch(new RegExp(newest, "u"));
+    expect(await said(oneSqlite({ sqlite: "there", list: UNREADABLE }), THERE)).toMatch(
+      new RegExp(newest, "u"),
+    );
   });
 
   it("puts the mv's paths in double quotes, escaping what a shell would read", async () => {
     // Act
     const words = await said(
-      { ...SET_UP, sqlite: UNREADABLE },
+      { ...SET_UP, list: UNREADABLE },
       { testStoreDir: '/tmp/a$b"c`d\\e', clock: [0] },
     );
 
@@ -76,13 +72,13 @@ describe("a spoilt SQLite file, and what's beside it (slice-033d2)", () => {
   it("moves what SQLite keeps beside a spoilt file with it, by names that still belong together", async () => {
     // Arrange
     const file = "/tmp/a/dalbo-db.sqlite";
-    const beside = [filePathSchema.parse(`${file}-wal`), filePathSchema.parse(`${file}-shm`)];
+    const files = { ...workspaceFiles(), [`${file}-wal`]: "", [`${file}-shm`]: "" };
     const aside = `${file}-aside-19700101T000000Z`;
 
     // Act
     const words = await said(
-      { ...SET_UP, sqlite: { ...UNREADABLE, beside } },
-      { testStoreDir: "/tmp/a", clock: [0] },
+      { ...SET_UP, list: UNREADABLE },
+      { testStoreDir: "/tmp/a", clock: [0], files },
     );
 
     // Assert

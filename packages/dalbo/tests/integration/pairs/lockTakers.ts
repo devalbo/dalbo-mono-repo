@@ -17,11 +17,10 @@ import {
   nodeLock,
   openSqliteStore,
   type OpenSqliteStoreTimed,
-  type ReadMigrationsTimed,
   type SqliteFile,
   sqliteKeeping,
 } from "dalbo-store-sqlite";
-import { sqliteIn, readMigrations } from "dalbo-store-sqlite/shared-test";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { holdingLockBy } from "#src/facts/layout/lock.ts";
 import { readOldSqlite, sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
@@ -39,7 +38,6 @@ const [open, make, holding]: [OpenSqliteStoreTimed, MakeSqliteStoreTimed, Holdin
   holdingSqlite,
 ];
 const holdingFolder: HoldingFolderLockTimed = holdingLockBy(nodeLock);
-const readList: ReadMigrationsTimed = readMigrations;
 /** SQLite's store in any folder, as `adapters` gives it, waiting this long and told of here. */
 const keptWith = (timing: Timed, ms: Ms) =>
   sqliteKeeping(DALBO_SQLITE, { lockWait: waitOf(ms), timing });
@@ -74,7 +72,7 @@ type TakerName =
   | "a list"
   | "makeSqliteStore"
   | "holdingSqlite"
-  | "readMigrations"
+  | "listFound"
   | "sqliteRowsIn"
   | "readOldSqlite";
 
@@ -210,12 +208,12 @@ const TAKERS: readonly Taker[] = [
       }),
   },
   {
-    name: "readMigrations",
+    name: "listFound",
     lock: "sqlite",
     takes: false,
     heldBy: "killed",
     body: false,
-    run: ({ file }, timing, _body, ms) => readList(file, waitOf(ms), timing),
+    run: ({ folder }, timing, _body, ms) => keptWith(timing, ms)(folder).listFound(),
   },
   {
     name: "sqliteRowsIn",

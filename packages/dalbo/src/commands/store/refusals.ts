@@ -17,7 +17,7 @@ import {
   faulted,
   type Refused,
 } from "#src/commands/result.ts";
-import { unreadableRefusal } from "#src/commands/signed/setAside.ts";
+import type { NoStore } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
 import { fileWhere } from "#src/commands/signed/faultWhere.ts";
 import type { JudgedWhere } from "./judged.ts";
@@ -30,15 +30,14 @@ import { suggested } from "#src/catalog/said.ts";
  * verdicts in words, and the lock's. The judging itself is `judged.ts`.
  */
 
-export const NEWER_ADVICE =
-  "a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside";
+export const NEWER_ADVICE = "a newer dalbo's, or a draft's: run dalbo from main's head";
 
 export const wrongRepo = (
   folder: StoreFolder,
   name: Repo | undefined,
   holds: RepoId,
   repo: RepoId,
-): CommandResult<never> =>
+): Refused =>
   failed(
     "STORE_WRONG_REPO",
     message`the store at ${value(folder)} is ${name ?? "another repo"}'s (${holds}), and this repo's id is ${repo}${lineBreak()}it was copied or renamed into this repo's place: move that folder aside`,
@@ -47,7 +46,7 @@ export const wrongRepo = (
 export const configInvalid = (
   folder: StoreFolder,
   lines: Extract<StoreVersion, { readonly is: "config-invalid" }>["lines"],
-): CommandResult<never> =>
+): Refused =>
   failed(
     "STORE_CONFIG_INVALID",
     message`${value(`${folder}/${STORE_FILES.config}`)} isn't a store's config${lineBreak()}${lines.join("\n")}${lineBreak()}put it right: dalbo won't change it`,
@@ -75,7 +74,7 @@ export const olderWords = (why: readonly OlderWhy[]): ShownWords =>
 export const notSetUp = (
   found: Extract<StoreVersion, { readonly is: "not-set-up" }>["found"],
   { folder, asMe }: JudgedWhere,
-): CommandResult<never> =>
+): Refused =>
   failed(
     "STORE_NOT_SET_UP",
     message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(suggested("init", [], asMe))}`,
@@ -137,7 +136,7 @@ export const missingRefusal = (
   config: StoreConfig,
   { folder, asMe }: JudgedWhere,
   newest: BackupPath | null,
-): CommandResult<never> => {
+): Refused => {
   const root = jsonRootOf(config);
   const json = config.stores.find((entry) => entry.type === JSONL_FS)?.id;
   const inFolder = stores.filter((id) => id !== json);
@@ -188,14 +187,14 @@ const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE
  * An older shared store, found by an unreleased dalbo (Design 4): `STORE_OLDER`'s second words,
  * which never name `facts migrate`.
  */
-export const olderUnreleased = (folder: StoreFolder, why: WhyUnreleased): CommandResult<never> =>
+export const olderUnreleased = (folder: StoreFolder, why: WhyUnreleased): Refused =>
   failed(
     "STORE_OLDER",
     message`the store at ${value(folder)} was made by an older dalbo than this one, which isn't released: ${why}${lineBreak()}${MAIN_ADVICE}`,
   );
 
 /** `facts migrate` by an unreleased dalbo on the shared store (Design 4). */
-export const unreleasedRefusal = (why: WhyUnreleased): CommandResult<never> =>
+export const unreleasedRefusal = (why: WhyUnreleased): Refused =>
   failed(
     "DALBO_UNRELEASED",
     message`this dalbo isn't released: ${why}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
@@ -209,7 +208,7 @@ const olderRefusal = (
   version: Extract<StoreVersion, { readonly is: "older" }>,
   folder: StoreFolder,
   asMe: ShownWords,
-): CommandResult<never> => {
+): Refused => {
   const rebuilds = version.why.some((each) => each.missing.includes(REBUILDS));
   const runs = version.why.map(
     (each) => `DALBO_STORE=${each.store} ${suggested("facts migrate", [], asMe)}`,
@@ -222,11 +221,11 @@ const olderRefusal = (
 
 /** Each verdict but current, said as the design says it, with what to do. */
 export const refusalFor = (
-  version: Exclude<StoreVersion, { readonly is: "current" }>,
+  version: Exclude<StoreVersion, { readonly is: "current" } | NoStore>,
   config: StoreConfig,
   where: JudgedWhere,
   newest: BackupPath | null = null,
-): CommandResult<never> => {
+): Refused => {
   const { folder, asMe } = where;
   if (version.is === "older") return olderRefusal(version, folder, asMe);
   if (version.is === "diverged") {
@@ -240,13 +239,6 @@ export const refusalFor = (
     return failed(
       "STORE_UNLISTED",
       message`${version.stores.map((type) => (type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite)).join(" and ")} is in ${value(folder)}, and ${STORE_FILES.config} doesn't name it${lineBreak()}put its entry back, or move it out of the folder`,
-    );
-  }
-  if (version.is === "unreadable") {
-    return unreadableRefusal(
-      version,
-      where,
-      storesOf(config).length === 1 ? backupWords(newest) : null,
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);
