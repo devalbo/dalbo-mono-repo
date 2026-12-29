@@ -24,14 +24,14 @@ Anyone can read, on one page, what dalbo's stores guarantee, and each store is h
 
 ## Done when
 
-- [ ] **Each guarantee of a store is listed, with its words in full and what it comes from,** a principle or what a tool promises.
-- [ ] **Each has a scenario,** run on each store by itself; what only some offer, on those.
-- [ ] **Two at once, and one killed partway, are among them.**
-- [ ] **Each scenario names the commands that need it,** and each command's needs of a store are there.
-- [ ] **The store in memory passes it too,** for all it offers.
-- [ ] **So do the stores together, all three and each pair,** which is what every command uses each day: as far as these guarantees go, a command can't tell which it has.
-- [ ] **It's run before a landing whenever a store or the interface has changed,** a short stress among it.
-- [ ] **The TypeScript cases there are now are mapped to the scenarios first:** each to the one that says the same, or to none.
+- [x] **Each guarantee of a store is listed, with its words in full and what it comes from,** a principle or what a tool promises. _`packages/store-interface/shared-test/storeGuarantees.ts`, 26._
+- [x] **Each has a scenario,** run on each store by itself; what only some offer, on those. _39 outlines, 142 rows; `test-tags` fails where one has none (tried)._
+- [x] **Two at once, and one killed partway, are among them.** _STORE-04, 05 and 36; STORE-01, 16, 20 and 39._
+- [x] **Each scenario names the commands that need it,** and each command's needs of a store are there. _`neededBy` in the list, held to the catalog by `packages/dalbo/tests/unit/catalog/storeNeeds/`._
+- [x] **The store in memory passes it too,** for all it offers. _A row of memory's in each outline of `every-store`._
+- [x] **So do the stores together, all three and each pair,** which is what every command uses each day: as far as these guarantees go, a command can't tell which it has. _`stores-together` and `stores-together-on-disk`._
+- [x] **It's run before a landing whenever a store or the interface has changed,** a short stress among it. _In `store-tests`' `integration`, whose inputs are each store's `src/`; a whole run gives 10 tries more, the daily 30._
+- [x] **The TypeScript cases there are now are mapped to the scenarios first:** each to the one that says the same, or to none. _`also-in:` and `guarantee:` on each, held by `test-tags`._
 
 ## Design and contracts
 
@@ -181,10 +181,51 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step    | Commit                                | Verified by                                                                       | Came back                                                                                                  |
+| ------- | ------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 1 to 6  | `c042b32b4` to `bdb170dc1`            | cl-rp1, building; the scenarios are cl-rv1's                                      | SQLite made by two at once, which failed for one of them; and two errors that didn't say which store       |
+| 7 to 8  | `64fd98964`, `0fbaa9937`              | cl-rp1, building; the lint's name approved by devalbo, 2026-12-29T16:57:58.036Z   | nothing                                                                                                    |
+| 9 to 11 | `654a72935`, `fe8789fee`, `da19cddca` | cl-rp1, by faults planted in throwaway copies of `0fbaa9937` and of what followed | five scenarios or steps that let a fault by, six conditions with no test of their own, and a suite of 74 s |
+
+**Each scenario seen to fail,** by 73 faults, one at a time, and with none planted they pass. By outline, the stores with a fault that it caught, or the sets:
+
+| Outlines                     | The fault                                                 | Caught in                                                     |
+| ---------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| STORE-07, 27                 | a field dropped                                           | SQLite, Evolu, JSON; each set                                 |
+| STORE-08, 28                 | written again, or said to be                              | SQLite, Evolu, JSON; each set                                 |
+| STORE-09, 11, 29, 31         | ids made without the author                               | SQLite, Evolu, JSON; each set                                 |
+| STORE-10, 30                 | a brought fact given a new id                             | SQLite, Evolu, JSON; each set                                 |
+| STORE-02, 32                 | nothing checked; what was written kept when refused       | Evolu, JSON; the three sets with Evolu                        |
+| STORE-12, 33                 | kinds read apart; a write half there not noticed          | SQLite, JSON; Evolu with JSON                                 |
+| STORE-13                     | a row left out, or its author's alone                     | SQLite, Evolu, JSON                                           |
+| STORE-14, 34                 | a write said and not kept                                 | SQLite, JSON; Evolu, by rows left out; each set               |
+| STORE-03, 35                 | what was read first given again; the others' left out     | Evolu, JSON; each set                                         |
+| STORE-04, 36                 | the lock taken late, or not held                          | SQLite, JSON; two sets                                        |
+| STORE-15, 37                 | no wait                                                   | SQLite, Evolu, JSON; each store of each set held              |
+| STORE-01                     | a row at a time, or no journal                            | SQLite, Evolu, JSON                                           |
+| STORE-39                     | the same; a gap not told; a write not taken back          | each set, killed and failed                                   |
+| STORE-05, 16, 17, 18, 19, 20 | each step of making, bringing up and writing again undone | 05, 16, 18: SQLite, Evolu; 17, 19: all three; 20: Evolu, JSON |
+| STORE-21, 38                 | the store not said, or another said                       | SQLite, Evolu, JSON; each store of each set                   |
+| STORE-06, 22, 23, 24, 25, 26 | the copy, list, hold, undo and pages, each left undone    | each store that offers it                                     |
+
+- **By chance in a check, and each time in a whole run (2 of 2):** Evolu writing a row at a time and the JSON store with no journal, in STORE-01; the JSON store holding nothing, in STORE-04. In a check a set's row catches the last two.
+- **Caught by the package's own unit tests, and not by a scenario:** SQLite that checks nothing, a yes given as 1, an old row rewritten in two transactions, Evolu copied as it moves, a line of the JSON store given twice, and a failed COMMIT that doesn't say who holds the write.
+- **Which nothing planted fails:** JSON's row of STORE-05, 16 and 18, since it makes nothing before its first write and has no list to bring up; SQLite's `foreign_keys`, which Node turns on by itself; and an error other than "busy" asked again, which the next line refuses the same way.
+- **The conditions of the three mends and the tags:** 29 broken one at a time, 27 caught, the two that aren't said just above.
+- **The planted cases of Validation:** all as it says. Each fault of `test-tags`, and four of each tag let by; a store out of a table and one in the map alone; the test of 7 three ways. A guarantee's words changed in the list ran `test-tags` again; the second run of `store-tests`' `integration` came whole from the cache.
 
 ## What went differently from the plan, and why
+
+- **A store that didn't keep a guarantee, mended here** (Design 2, last line): SQLite's file made by two at once failed for one of them, 72 of 200 times. WAL is asked for again once the other lets go, and the migrations are run once more. After it, none of 600.
+- **Two that didn't say which store,** mended here, asked of cl-albo1: `StoreListDiffersError` has its `store`, and a write that the computer refuses the JSON store is `JsonRefusedError`.
+- **Five feature files, not four:** `stores-together` took 73 s in one worker, so what sets owe on the disk is in `stores-together-on-disk`. The whole suite went from 74 s to 59.
+- **STORE-03 and STORE-35 say more than cl-rv1 wrote:** the slice "one" is there first, and the other dalbo then writes a log that this one has read and one that it hasn't. As they were, a store that gave a log as it first read it passed.
+- **In STORE-12 and 33 a write's slices and states are of two slices,** so the JSON store has two logs to be caught between. No word of theirs changed.
+- **STORE-19 and 20 write what the store gave,** and not what the test knows it had; and SQLite's kill in 20 is once the new row itself is on the disk.
+- **`setWorldConstructor` is one of the calls that the lint lets a file make at its top** (ask 60), and seven rows of the lint's list went down, three of them to nothing.
+- **`OPENS_NONE`:** `config`, `view` and `view questions` have scenarios set up with stores, and open none.
+- **A feature's edit runs `dalbo`'s units again,** about 75 s, since the test of 7 reads every feature.
+- **Moved:** the tags' readers to `src/tags/read/`, the JSON store's write to `src/writing/`. Eighteen files of tests were split or indented anew by their tags, so some full titles changed, for `tests:kept`.
 
 ## Closeout
 
@@ -203,4 +244,5 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 - **2026-12-29, the fifth draft:** cl-rp1/933's eight. The fourth is `reviews/design/plan-fourth.md`.
 - **2026-12-29:** cl-rp1 signed it off (942) once one row's words were changed: no fact is over Evolu's size limit, so a set's refusal is another author's row. It's in.
 - **2026-12-29T15:03:33.932Z:** approved by devalbo, "yes", and queued to cl-ops1.
-- **Next:** its build.
+- **2026-12-29:** built, by cl-rp1, with cl-rv1's scenarios; approved mends, ask 60; faults planted.
+- **Next:** its hand-off, to cl-rv1 for review and cl-ops1 for the candidate.
