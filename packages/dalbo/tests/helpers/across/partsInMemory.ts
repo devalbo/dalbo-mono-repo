@@ -1,10 +1,9 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { devParityStore } from "dalbo-store-combined";
-import { COMBINING, saidAs } from "#shared-test/saidAs.ts";
+import { devParityStore, type LastStore } from "dalbo-store-combined";
+import { COMBINING, partsBy, saidAs } from "#shared-test/saidAs.ts";
 import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
-import type { ParityParts } from "dalbo-store-combined";
 import {
   type DalboFacts,
   FACTS,
@@ -42,8 +41,9 @@ export interface PartsOptions {
 }
 
 /** SQLite's part is its own store whole, as `Facts` opens it, with its `rewrite`. */
-interface Parts extends ParityParts<DalboFacts> {
+interface Parts {
   readonly sqlite: SqliteStore<DalboFacts> | null;
+  readonly evolu: LastStore<DalboFacts>["store"];
   readonly json: PagesStore | null;
 }
 
@@ -148,7 +148,7 @@ export const partsInMemory = (
   };
   return {
     parts,
-    parity: devParityStore(parts, COMBINING),
+    parity: devParityStore(partsBy(parts), COMBINING),
     taken: () => times.parse(lock.asked() - landings),
     listed,
     land: (fact, between = () => Promise.resolve()) => {

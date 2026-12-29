@@ -12,24 +12,29 @@ import {
 
 /** What the stores together say of themselves (slice-062e): each is asked of its own, and what the others have is added here. */
 
-/** Which store refused, and which have the write all the same. */
-type Refusal = Pick<StoreWriteError, "store" | "heldBy">;
+/** Which stores have the write all the same, and whether it was refused by the one that's held open, once they had it. */
+interface Refusal extends Pick<StoreWriteError, "store" | "heldBy"> {
+  readonly atItsLastStep: boolean;
+}
 
 /** Why a write that other stores hold all the same, or may, is copied over and not run again (slice-003a3, chosen 1). */
-const heldElsewhere = ({ store, heldBy }: Refusal): AfterFailure => ({
+const heldElsewhere = ({ store, heldBy, atItsLastStep }: Refusal): AfterFailure => ({
   is: "copy-over",
   since: shownWords(
-    store === "sqlite"
-      ? `${storesSaid(heldBy)} took them, so copying them to sqlite completes the write`
+    atItsLastStep
+      ? `${storesSaid(heldBy)} took them, so copying them to ${store} completes the write`
       : "the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again",
   ),
 });
 
-/** What each has once one refused: SQLite's last step failing leaves it in the others, and any other's is undone everywhere, but where an undo failed. */
-const leftIn = ({ store, heldBy }: Refusal, stores: OwnWrites["stores"]): WriteFailed["left"] =>
+/** What each has once one refused: the held store's last step failing leaves it in the others, and any other's is undone everywhere, but where an undo failed. */
+const leftIn = (
+  { heldBy, atItsLastStep }: Refusal,
+  stores: OwnWrites["stores"],
+): WriteFailed["left"] =>
   stores.map((each) => {
     if (!heldBy.includes(each.shown)) return { store: each, has: "not-kept" };
-    return { store: each, has: store === "sqlite" ? "kept" : "perhaps" };
+    return { store: each, has: atItsLastStep ? "kept" : "perhaps" };
   });
 
 /** A store's own answer, the others beside it that haven't got the write. */
@@ -45,7 +50,11 @@ const amongAll = (own: WriteFailed, stores: OwnWrites["stores"]): WriteFailed =>
 const refusing = (thrown: Error): HeldStore | null =>
   thrown instanceof StoreWriteError || thrown instanceof StoreUndoFailedError ? thrown.store : null;
 
-export const saysTogether = (each: readonly SaysOfItself[]): SaysOfItself => {
+/** `each` in the order they're said, `heldOpen` the one of them whose write is held open, by its name. */
+export const saysTogether = (
+  each: readonly SaysOfItself[],
+  heldOpen: HeldStore | null,
+): SaysOfItself => {
   const stores = each.flatMap(({ writesTo }) => writesTo.stores);
   const oneOf = (store: HeldStore | null) =>
     each.find(({ writesTo }) => writesTo.stores.some(({ shown }) => shown === store));
@@ -55,10 +64,12 @@ export const saysTogether = (each: readonly SaysOfItself[]): SaysOfItself => {
       const own = oneOf(refusing(thrown))?.writeFailed(thrown, me);
       if (own === undefined) return noneHasIt(stores);
       if (!(thrown instanceof StoreWriteError)) return amongAll(own, stores);
+      const { store, heldBy } = thrown;
+      const refusal: Refusal = { store, heldBy, atItsLastStep: store === heldOpen };
       return {
         ...own,
-        left: leftIn(thrown, stores),
-        after: thrown.heldBy.length > 0 ? heldElsewhere(thrown) : { is: "run-again" },
+        left: leftIn(refusal, stores),
+        after: heldBy.length > 0 ? heldElsewhere(refusal) : { is: "run-again" },
       };
     },
   };

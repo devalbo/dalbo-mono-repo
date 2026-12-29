@@ -30,6 +30,7 @@ const saidTogether = (stores: readonly HeldStore[]) =>
     stores.map((store) =>
       saysOfOne({ store, pages: store === JSONL_FS, failedWhere: () => WHERE[store] }),
     ),
+    "sqlite",
   );
 const failed = (thrown: Error) => saidTogether(TRIO).writeFailed(thrown, ME);
 const since = (words: ShownWords): After => ({ is: "copy-over", since: words });

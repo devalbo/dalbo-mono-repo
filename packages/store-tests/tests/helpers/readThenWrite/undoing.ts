@@ -2,7 +2,7 @@ import { type DalboFacts, FACTS, type FactId, type FactStore } from "dalbo-facts
 import { memoryStore, type Row } from "dalbo-facts/shared-test";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { JSON_ROOT, type JsonStorage } from "dalbo-store-json/shared-test";
-import { COMBINING, saidAs, sqliteInMemory } from "dalbo/shared-test";
+import { COMBINING, partsBy, saidAs, sqliteInMemory } from "dalbo/shared-test";
 import { devParityStore } from "dalbo-store-combined";
 import { vi } from "vitest";
 import { pageless } from "#tests/helpers/readThenWrite/inMemory.ts";
@@ -27,16 +27,14 @@ export const undoing = async (): Promise<Undoing> => {
   const json = await storage.open(AGENT_A);
   const atEvolu = vi.fn<() => Promise<void>>().mockResolvedValue();
   const evolu = memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), AGENT_A);
-  const parity = devParityStore(
-    {
-      sqlite: sqliteInMemory(new Map<FactId, Row<DalboFacts>>(), AGENT_A),
-      evolu: {
-        ...saidAs("evolu", evolu),
-        write: (facts) => atEvolu().then(() => evolu.write(facts)),
-      },
-      json,
+  const parts = partsBy({
+    sqlite: sqliteInMemory(new Map<FactId, Row<DalboFacts>>(), AGENT_A),
+    evolu: {
+      ...saidAs("evolu", evolu),
+      write: (facts) => atEvolu().then(() => evolu.write(facts)),
     },
-    COMBINING,
-  );
+    json,
+  });
+  const parity = devParityStore(parts, COMBINING);
   return { parity, storage, files: storage.last(), atEvolu };
 };

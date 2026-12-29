@@ -9,6 +9,8 @@ type Stored = ParityGap["fact"];
 /** One store's facts of a type: Evolu's, every author's database together. */
 export interface ListedIn<Row> {
   readonly store: HeldStore;
+  /** Who may copy into it a fact it lacks. */
+  readonly copiedBy: ParityGap["copiedBy"];
   readonly rows: readonly Row[];
 }
 
@@ -27,13 +29,8 @@ const byId = <Row extends { readonly id: FactId }>(
   return held;
 };
 
-/** Who can copy a fact into a store that lacks it. */
-const copiedInto = (store: HeldStore): ParityGap["copiedBy"] =>
-  store === "evolu" ? "its-author" : "anybody";
-
 /** What one store holds of a type, by id. */
-interface HeldIn<Row> {
-  readonly store: HeldStore;
+interface HeldIn<Row> extends Pick<ListedIn<Row>, "store" | "copiedBy"> {
   readonly held: ReadonlyMap<FactId, Rows<Row>>;
 }
 
@@ -59,13 +56,13 @@ const firstsOf = <Row>(stores: readonly HeldIn<Row>[]): ReadonlyMap<FactId, Firs
 const gapOf = <Row extends Compared>(
   type: FactTypeName,
   first: FirstHeld<Row>,
-  { store, held }: HeldIn<Row>,
+  { store, copiedBy, held }: HeldIn<Row>,
 ): readonly ParityGap[] => {
   const [fact] = first.rows;
   const { id, author } = fact;
   const theirs = held.get(id);
   if (theirs === undefined) {
-    return [{ type, id, author, fact, missingFrom: store, copiedBy: copiedInto(store) }];
+    return [{ type, id, author, fact, missingFrom: store, copiedBy }];
   }
   if (theirs.some((row) => first.rows.some((had) => had.author === row.author))) return [];
   const heldAs: Required<ParityGap>["heldAs"] = [
@@ -86,7 +83,7 @@ export const gapsIn = <Row extends Compared>(
   type: FactTypeName,
   lists: readonly ListedIn<Row>[],
 ): readonly ParityGap[] => {
-  const stores = lists.map(({ store, rows }) => ({ store, held: byId(rows) }));
+  const stores = lists.map(({ rows, ...of }) => ({ ...of, held: byId(rows) }));
   return [...firstsOf(stores).values()].flatMap((first) =>
     stores.flatMap((each) => gapOf(type, first, each)),
   );

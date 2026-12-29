@@ -5,7 +5,7 @@ import { devParityStore, type ParityParts } from "dalbo-store-combined";
 import { holdsOpen, ownRowsOnly, type RowsInMemory } from "dalbo-store-interface/shared-test";
 import { StoreParityError } from "dalbo-store-interface";
 import { shortReadsOver } from "#src/shortReads.ts";
-import { COMBINING, ME, togetherBy, trio } from "#tests/helpers/together.ts";
+import { COMBINING, lastOf, ME, togetherBy, trio } from "#tests/helpers/together.ts";
 
 /** How the combined store reads for a command's two calls (slice-033c, Design 11; combinedStore.contract.ts). */
 
@@ -49,7 +49,11 @@ const pair = (during: (stores: Inside) => Promise<void>) => {
     await once(inside);
     return evolu.list(kind);
   };
-  const parts: ParityParts<DalboFacts> = { sqlite, evolu: { ...evolu, list }, json: null };
+  const parts: ParityParts<DalboFacts> = {
+    heldOpen: sqlite,
+    takenBack: null,
+    last: lastOf({ ...evolu, list }),
+  };
   return { ...inside, parity: devParityStore(parts, COMBINING) };
 };
 
@@ -114,7 +118,7 @@ describe("the combined store's gap", () => {
       return body();
     };
     const parity = devParityStore(
-      { sqlite: { ...sqlite, exclusive: late }, evolu, json: null },
+      { heldOpen: { ...sqlite, exclusive: late }, takenBack: null, last: lastOf(evolu) },
       COMBINING,
     );
 
@@ -130,7 +134,10 @@ describe("the combined store's gap", () => {
     // Arrange
     const { sqlite, evolu, locks } = stored();
     await sqlite.write([ONE]);
-    const parity = devParityStore({ sqlite, evolu, json: null }, COMBINING);
+    const parity = devParityStore(
+      { heldOpen: sqlite, takenBack: null, last: lastOf(evolu) },
+      COMBINING,
+    );
 
     // Act
     const read = parity.readTogether(["sliceAdded"]);
@@ -146,12 +153,12 @@ const waitedAt = async (over: readonly HeldStore[]) => {
   const at = vi.fn<(store: HeldStore) => Promise<void>>(() => Promise.resolve());
   const waits = (store: HeldStore) => ({ writeUnderWayEnds: () => at(store) });
   const { parts } = togetherBy({}, over, COMBINING);
-  const { sqlite, evolu, json } = parts;
+  const { heldOpen, takenBack } = parts;
   const parity = devParityStore(
     {
-      sqlite: sqlite === null ? null : { ...sqlite, ...waits("sqlite") },
-      evolu,
-      json: json === null ? null : { ...json, ...waits(JSONL_FS) },
+      ...parts,
+      heldOpen: heldOpen === null ? null : { ...heldOpen, ...waits("sqlite") },
+      takenBack: takenBack === null ? null : { ...takenBack, ...waits(JSONL_FS) },
     },
     COMBINING,
   );
@@ -201,7 +208,10 @@ describe("what's been added, in the combined store", () => {
     // Arrange
     const { sqlite, evolu } = stored();
     await sqlite.write([ONE]);
-    const parity = devParityStore({ sqlite, evolu, json: null }, COMBINING);
+    const parity = devParityStore(
+      { heldOpen: sqlite, takenBack: null, last: lastOf(evolu) },
+      COMBINING,
+    );
 
     // Act
     const added = parity.addedSince("sliceAdded", NONE);
@@ -243,15 +253,20 @@ describe("a row that was read and is gone, in the combined store", () => {
   });
 });
 
-describe("the combined store's readings with Evolu alone", () => {
+describe("the combined store's readings with its last store alone", () => {
   it("can't be made: neither of the stores it's read by is there", () => {
     // Arrange
     const { evolu, sqlite } = stored();
 
     // Act
-    const made = () => shortReadsOver({ sqlite: null, evolu, json: null }, sqlite.exclusive, []);
+    const made = () =>
+      shortReadsOver(
+        { heldOpen: null, takenBack: null, last: lastOf(evolu) },
+        sqlite.exclusive,
+        [],
+      );
 
     // Assert
-    expect(made).toThrow("can't happen: the combined store with Evolu alone");
+    expect(made).toThrow("can't happen: the combined store with its last store alone");
   });
 });

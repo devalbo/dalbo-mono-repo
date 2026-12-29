@@ -29,9 +29,9 @@ const lists = (
   evolu: readonly Row[],
   json: readonly Row[],
 ): readonly ListedIn<Row>[] => [
-  { store: "sqlite", rows: sqlite },
-  { store: "evolu", rows: evolu },
-  { store: JSONL_FS, rows: json },
+  { store: "sqlite", copiedBy: "anybody", rows: sqlite },
+  { store: "evolu", copiedBy: "its-author", rows: evolu },
+  { store: JSONL_FS, copiedBy: "anybody", rows: json },
 ];
 
 /** The gaps, as the id's letter and where each is missing. */
@@ -77,5 +77,18 @@ describe("gapsIn", () => {
         { store: JSONL_FS, author: null },
       ],
     });
+  });
+});
+
+describe("a gap", () => {
+  it("says who may copy each, as the store that lacks it was given", () => {
+    // Act
+    const gaps = gapsIn(TYPE, lists([row("a")], [], []));
+
+    // Assert
+    expect(gaps).toMatchObject([
+      { missingFrom: "evolu", copiedBy: "its-author" },
+      { missingFrom: JSONL_FS, copiedBy: "anybody" },
+    ]);
   });
 });

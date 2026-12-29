@@ -14,7 +14,12 @@ import {
   type RowsInMemory,
   takesBack,
 } from "dalbo-store-interface/shared-test";
-import { type Combining, devParityStore, type ParityParts } from "dalbo-store-combined";
+import {
+  type Combining,
+  devParityStore,
+  type LastStore,
+  type ParityParts,
+} from "dalbo-store-combined";
 
 /** Two stores or three in memory, put together, and what goes wrong in each as a write goes by. */
 
@@ -83,6 +88,12 @@ const jsonAsked = (store: Json, { atJson }: Steps): Json => ({
   keepHeld: (rows, hold) => atJson().then(() => store.keepHeld(rows, hold)),
 });
 
+/** Evolu's as the stores together are given it. */
+export const lastOf = (store: LastStore<DalboFacts>["store"]): LastStore<DalboFacts> => ({
+  store,
+  copiedBy: "its-author",
+});
+
 const emptyRows = (): RowsInMemory => new Map();
 
 /** `over`'s stores together, `steps` met on the way, and told what `combining` says. */
@@ -96,10 +107,10 @@ export const togetherBy = (
   const sqlite = holdsOpen(rows.sqlite, ME, each.failingCommit);
   const evolu = ownRowsOnly(rows.evolu, ME);
   const { store: json, lock } = takesBack(rows[JSONL_FS], ME, each.undoing);
-  const parts = {
-    sqlite: over.includes("sqlite") ? sqliteAsked(sqlite, each) : null,
-    evolu: over.includes("evolu") ? evoluAsked(evolu, each) : null,
-    json: over.includes(JSONL_FS) ? jsonAsked(json, each) : null,
+  const parts: ParityParts<DalboFacts> = {
+    heldOpen: over.includes("sqlite") ? sqliteAsked(sqlite, each) : null,
+    takenBack: over.includes(JSONL_FS) ? jsonAsked(json, each) : null,
+    last: over.includes("evolu") ? lastOf(evoluAsked(evolu, each)) : null,
   };
   return {
     parts,

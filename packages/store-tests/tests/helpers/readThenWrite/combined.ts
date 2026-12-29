@@ -2,7 +2,7 @@ import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
 import { AGENT_A, AGENT_B } from "#tests/helpers/readThenWrite/stage.ts";
 import { type DalboFacts, FACTS, type FactId } from "dalbo-facts";
 import { memoryStore, type Row } from "dalbo-facts/shared-test";
-import { COMBINING, saidAs, sqliteInMemory } from "dalbo/shared-test";
+import { COMBINING, partsBy, saidAs, sqliteInMemory } from "dalbo/shared-test";
 import { devParityStore } from "dalbo-store-combined";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import { pageless } from "#tests/helpers/readThenWrite/inMemory.ts";
@@ -26,7 +26,7 @@ export const refusingInMemory = async (): Promise<Refusing> => {
   const evolus = saidAs("evolu", memoryStore(FACTS, evolu, AGENT_A));
   const written = await storage.open(AGENT_A);
   const refused = devParityStore(
-    {
+    partsBy({
       sqlite: sqliteInMemory(sqlite, AGENT_A),
       evolu: {
         ...evolus,
@@ -42,16 +42,13 @@ export const refusingInMemory = async (): Promise<Refusing> => {
         },
       },
       json: written,
-    },
+    }),
     COMBINING,
   );
   const read = await storage.open(AGENT_B);
+  const others = saidAs("evolu", memoryStore(FACTS, evolu, AGENT_B));
   const looks = devParityStore(
-    {
-      sqlite: sqliteInMemory(sqlite, AGENT_B),
-      evolu: saidAs("evolu", memoryStore(FACTS, evolu, AGENT_B)),
-      json: read,
-    },
+    partsBy({ sqlite: sqliteInMemory(sqlite, AGENT_B), evolu: others, json: read }),
     COMBINING,
   );
   return {

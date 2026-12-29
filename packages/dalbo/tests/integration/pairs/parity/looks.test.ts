@@ -1,4 +1,4 @@
-import { COMBINING } from "#shared-test/saidAs.ts";
+import { COMBINING, partsBy } from "#shared-test/saidAs.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { timedBy, steppedClock, wsAt, lockedBySomebody } from "dalbo-facts/shared-test";
@@ -102,7 +102,7 @@ type Evolu = PartsInMemory["parts"]["evolu"];
 /** Evolu's store behind at its first list, and not after: a gap that passes with the lock held. */
 const behindAtFirst = (evolu: Evolu) => {
   const looked: FactType<DalboFacts>[] = [];
-  const behind: Evolu = evolu && {
+  const behind: Evolu = {
     ...evolu,
     list: async (type) => {
       looked.push(type);
@@ -132,7 +132,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
         const json = await storage.open(AUTHOR, { held });
         return endsWithin(
           TURNS,
-          devParityStore({ ...parts, evolu, json }, COMBINING).list("sliceAdded"),
+          devParityStore(partsBy({ ...parts, evolu, json }), COMBINING).list("sliceAdded"),
         );
       },
       TEN_SECONDS,

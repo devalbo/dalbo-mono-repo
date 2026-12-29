@@ -1,10 +1,23 @@
-import { devParityStore } from "dalbo-store-combined";
+import { devParityStore, type LastStore, type ParityParts } from "dalbo-store-combined";
 import type { Facts } from "#src/adapters/ports.ts";
-import { JSONL_FS } from "dalbo-facts";
+import { type DalboFacts, JSONL_FS } from "dalbo-facts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
 const isNotTheStores = (thrown: Error): boolean => thrown instanceof ConfigInvalid;
+
+/** The stores opened. */
+interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
+  readonly evolu: LastStore<DalboFacts>["store"] | null;
+}
+
+/** They as one, said in `order`. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
+const togetherOf = ({ evolu, ...first }: Opened, order: JudgedStore["holds"]) =>
+  devParityStore(
+    { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
+    { order, isNotTheStores },
+  );
 
 /**
  * `facts` with `parity` opened over them (slice-002a2, Design 1), as `DevParityStore` over the
@@ -44,6 +57,6 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    return devParityStore({ sqlite, evolu, json }, { order: holds, isNotTheStores });
+    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, holds);
   },
 });

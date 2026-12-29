@@ -7,7 +7,7 @@ import { ME } from "#tests/helpers/together.ts";
 
 /** What the trio asks of the store written to before the others: that its write can be undone (slice-062c, Design 7). */
 
-type Undone = NonNullable<ParityParts<DalboFacts>["json"]>;
+type Undone = NonNullable<ParityParts<DalboFacts>["takenBack"]>;
 
 describe("the trio's store written first", () => {
   it("is one whose write can be undone: another doesn't compile there", () => {

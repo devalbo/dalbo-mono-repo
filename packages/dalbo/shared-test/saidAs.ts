@@ -2,8 +2,12 @@ import { type Agent, type DalboFacts, FACTS, type HeldStore, JSONL_FS } from "da
 import { heldOver, type HeldInMemory, memoryStore } from "dalbo-facts/shared-test";
 import { type SaysOfItself, saysOfOne } from "dalbo-store-interface";
 import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
-import type { Combining } from "dalbo-store-combined";
-import { saysTogether } from "dalbo-store-combined";
+import {
+  type Combining,
+  type LastStore,
+  type ParityParts,
+  saysTogether,
+} from "dalbo-store-combined";
 
 /** A store in memory, saying of itself what the real one does, by the same words (slice-062e). */
 export const saidAs = <T>(store: HeldStore, inMemory: T): T & SaysOfItself => ({
@@ -23,10 +27,27 @@ export const sqliteInMemory = (
 
 /** What the stores together say of themselves, of these. */
 export const saidTogether = (stores: readonly HeldStore[]): SaysOfItself =>
-  saysTogether(stores.map((store) => saidAs(store, {})));
+  saysTogether(
+    stores.map((store) => saidAs(store, {})),
+    "sqlite",
+  );
 
 /** Stores put together by a test: said SQLite first, and whatever one throws its own fault. */
 export const COMBINING: Combining = {
   order: ["sqlite", "evolu", JSONL_FS],
   isNotTheStores: () => false,
 };
+
+/** Stores by their names, for a test. */
+interface ByName {
+  readonly sqlite: ParityParts<DalboFacts>["heldOpen"];
+  readonly evolu: LastStore<DalboFacts>["store"];
+  readonly json: ParityParts<DalboFacts>["takenBack"];
+}
+
+/** They as the stores together are given them: each by what it can do. */
+export const partsBy = ({ sqlite, evolu, json }: ByName): ParityParts<DalboFacts> => ({
+  heldOpen: sqlite,
+  takenBack: json,
+  last: { store: evolu, copiedBy: "its-author" },
+});

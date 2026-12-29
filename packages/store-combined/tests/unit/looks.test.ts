@@ -3,7 +3,7 @@ import { lockedBySomebody, sliceAddedFact, waitOf } from "dalbo-facts/shared-tes
 import { holdsOpen, ownRowsOnly, type RowsInMemory } from "dalbo-store-interface/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { devParityStore } from "dalbo-store-combined";
-import { COMBINING, ME } from "#tests/helpers/together.ts";
+import { COMBINING, lastOf, ME } from "#tests/helpers/together.ts";
 
 /** Parity's two looks (slice-033, Design 5; bug 2; cases 6 to 9 and 13). */
 
@@ -79,9 +79,9 @@ const pair = (given: Partial<Meanwhile>) => {
   };
   const store = devParityStore<DalboFacts>(
     {
-      sqlite: { ...sqlite, list: listed, exclusive },
-      evolu: { ...evolu, list: after },
-      json: null,
+      heldOpen: { ...sqlite, list: listed, exclusive },
+      takenBack: null,
+      last: lastOf({ ...evolu, list: after }),
     },
     COMBINING,
   );

@@ -1,8 +1,6 @@
 import {
   CommitFailed,
-  type AskedById,
   type LockHold,
-  type Look,
   ValueUnknown,
   LabelRefused,
   type FactId,
@@ -14,40 +12,25 @@ import {
   writtenOf,
   StoreWriteError,
   type HeldStore,
-  JSONL_FS,
+  heldStoreSchema,
 } from "dalbo-facts";
 import {
   isForEveryCommand,
-  type SaysOfItself,
   type UndoableWrite,
   type WriteHoldingStore,
   type WriteUndoingStore,
   LineUnreadableError,
   StoreUndoFailedError,
 } from "dalbo-store-interface";
+import { nameOf, type ParityParts } from "#src/parts.ts";
 
 /**
  * A write through two or three stores at once (slice-003a3, Design 5 and chosen 1): in what order,
  * what a refusal undoes, and which stores hold the facts when one can't be undone.
  */
 
-/**
- * The stores `DevParityStore` holds, the two or three its config's `parity` entry names
- * (slice-003a3, Design 5), null for one it doesn't: SQLite; Evolu, as its own open gives it, written
- * to the author's own database (slice-030); the JSON store.
- */
-export interface ParityParts<S extends FactSchemas<S>> {
-  /** SQLite, which holds its write open while the others write (`writeHeld`). */
-  readonly sqlite: WriteHoldingStore<S> | null;
-  readonly evolu: (FactStore<S> & Look<S> & AskedById<S> & SaysOfItself) | null;
-  /** The JSON store, whose lock every write takes first (slice-003a3, chosen 1). */
-  readonly json: WriteUndoingStore<S> | null;
-}
-
 /** Whether what was thrown is no store's fault, as no config to read a setting from: said as it is, whoever met it. Given by whoever puts the stores together. */
 export type IsNotTheStores = (thrown: Error) => boolean;
-
-const EVOLU: HeldStore = "evolu";
 
 /**
  * Said as it is, whichever store found it: a word off the repo's list, a label its rules refuse, a
@@ -66,82 +49,98 @@ const refusedAs =
   (error: Error): Promise<never> =>
     Promise.reject(said(error));
 
-/** What the JSON store threw, as the stores' refusal: held by it only when its own undo failed. */
-const jsonRefusal = (thrown: Error, isNotTheStores: IsNotTheStores): Error =>
+/** What the store whose write is taken back threw, as the stores' refusal: held by it only when its own undo failed. */
+const firstRefusal = (store: HeldStore, thrown: Error, isNotTheStores: IsNotTheStores): Error =>
   saidAsItIs(thrown, isNotTheStores)
     ? thrown
     : new StoreWriteError(
-        JSONL_FS,
+        store,
         thrown,
         thrown instanceof StoreUndoFailedError ? [thrown.store] : [],
       );
 
+/** Whose a throw is that no store has said for itself, and what's no store's. */
+interface Blame {
+  readonly store: HeldStore;
+  readonly isNotTheStores: IsNotTheStores;
+}
+
 /**
- * What was thrown under SQLite's hold, as the stores say it: a word off the repo's list as it is,
+ * What was thrown under the hold of the store held open, as the stores say it: a word off the repo's list as it is,
  * the writer's to put right, before any store was asked (slice-003a2a, V3); another store's refusal
- * as it is (SQLite's write undone); anything else SQLite's, held by those that had stored: at its
+ * as it is (the held write undone); anything else its own, held by those that had stored: at its
  * COMMIT, or at a step before it, the others have it, so copying completes it (slice-003a1,
  * implementation, chosen 3; slice-033d2).
  */
 const heldError = (
   thrown: Error,
   storedIn: ReadonlySet<HeldStore>,
-  isNotTheStores: IsNotTheStores,
+  { store, isNotTheStores }: Blame,
 ): Error => {
   if (saidAsItIs(thrown, isNotTheStores)) return thrown;
   // Asked first: a `CommitFailed` is a `StoreWriteError` too, and doesn't know who else holds them.
   if (thrown instanceof CommitFailed)
-    return new StoreWriteError("sqlite", thrown.cause, [...storedIn]);
+    return new StoreWriteError(store, thrown.cause, [...storedIn]);
   return thrown instanceof StoreWriteError
     ? thrown
-    : new StoreWriteError("sqlite", thrown, [...storedIn]);
+    : new StoreWriteError(store, thrown, [...storedIn]);
 };
 
 /** A write or a keep, as each store takes it. */
 interface Taking<S extends FactSchemas<S>> {
   /** What's given, to count what was held already. */
   readonly given: readonly (FactOf<S> | KeptOf<S>)[];
-  readonly sqlite: (store: WriteHoldingStore<S>, then: () => Promise<void>) => Promise<Written>;
-  readonly json: (store: WriteUndoingStore<S>, hold: LockHold) => Promise<UndoableWrite>;
-  readonly evolu: (store: FactStore<S>) => Promise<Written>;
+  readonly heldOpen: (store: WriteHoldingStore<S>, then: () => Promise<void>) => Promise<Written>;
+  readonly takenBack: (store: WriteUndoingStore<S>, hold: LockHold) => Promise<UndoableWrite>;
+  readonly last: (store: FactStore<S>) => Promise<Written>;
 }
 
-/** The JSON store's write undone, if it made one: the stores left holding it, none unless that fails. */
-const leftIn = async (inJson: UndoableWrite | undefined): Promise<readonly HeldStore[]> => {
+/** One store's write, and its name to say it by. */
+interface Turn<W extends Written> {
+  readonly name: HeldStore;
+  readonly take: () => Promise<W>;
+}
+/** The write as the others take it, null for one there isn't. */
+interface Others {
+  readonly takenBack: Turn<UndoableWrite> | null;
+  readonly last: Turn<Written> | null;
+}
+/** A write that's in, by the store that can take it back. */
+type Undoable = Pick<UndoableWrite, "undo"> & Pick<Turn<UndoableWrite>, "name">;
+
+/** The write taken back, if one was made: the stores left holding it, none unless that fails. */
+const leftIn = async (first: Undoable | null): Promise<readonly HeldStore[]> => {
+  if (first === null) return [];
   try {
-    await inJson?.undo();
+    await first.undo();
     return [];
   } catch {
-    return [JSONL_FS];
+    return [first.name];
   }
 };
 
-/** Evolu's refusal, the JSON store's write undone, and said to be held by it where that fails. */
-const evoluRefused =
-  (inJson: UndoableWrite | undefined) =>
+/** The last store's refusal, the write before it taken back, and said to be held there where that fails. */
+const lastRefused =
+  (store: HeldStore, first: Undoable | null) =>
   (error: Error): Promise<never> =>
-    leftIn(inJson).then((left) =>
-      refusedAs(() => new StoreWriteError("evolu", error, left))(error),
-    );
-
-/** The write as the others take it, null for one there isn't. */
-interface Others {
-  readonly json: (() => Promise<UndoableWrite>) | null;
-  readonly evolu: (() => Promise<Written>) | null;
-}
+    leftIn(first).then((left) => refusedAs(() => new StoreWriteError(store, error, left))(error));
 
 /**
- * The JSON store's write, then the author's Evolu's, giving the ids either added. Evolu refusing
- * undoes the JSON store's, under the same hold; that undo failing too leaves the JSON store
+ * The write that can be taken back, then the last store's, giving the ids either added. The last refusing
+ * takes the first's back, under the same hold; that failing too leaves the first
  * holding them (slice-003a3, chosen 1).
  */
 const othersTake = async (
-  { json, evolu }: Others,
+  { takenBack, last }: Others,
   isNotTheStores: IsNotTheStores,
 ): Promise<readonly FactId[]> => {
-  const inJson = await json?.().catch(refusedAs((error) => jsonRefusal(error, isNotTheStores)));
-  const inEvolu = await evolu?.().catch(evoluRefused(inJson));
-  return [inJson, inEvolu].flatMap((written) => [...(written?.ids ?? [])]);
+  const first = await takenBack
+    ?.take()
+    .catch(refusedAs((error) => firstRefusal(takenBack.name, error, isNotTheStores)));
+  const undoable =
+    takenBack === null || first === undefined ? null : { name: takenBack.name, undo: first.undo };
+  const second = await last?.take().catch(lastRefused(last.name, undoable));
+  return [first, second].flatMap((written) => [...(written?.ids ?? [])]);
 };
 
 /** A write through every store: `stored` is told once the others have it. */
@@ -151,34 +150,37 @@ type Through<S extends FactSchemas<S>> = (
 ) => Promise<Written>;
 
 /**
- * A write through every store, in order (slice-003a3, chosen 1): the JSON store's lock taken, so
- * never after SQLite's; SQLite's write opened and held; the JSON store's; Evolu's; SQLite's COMMIT.
- * Its pages are written once its lock has been let go, by the JSON store itself (slice-033c, Design 13a).
+ * A write through every store, in order (slice-003a3, chosen 1): the lock taken of the store whose write can be taken back, so
+ * never after the held one's; the held store's write opened; the first's; the last's; the held store's COMMIT.
+ * Its pages are written once its lock has been let go, by the store that keeps them (slice-033c, Design 13a).
  */
 const takenBy =
   <S extends FactSchemas<S>>(
-    { sqlite, evolu, json }: ParityParts<S>,
+    { heldOpen, takenBack, last }: ParityParts<S>,
     isNotTheStores: IsNotTheStores,
   ): Through<S> =>
   (taking, stored) => {
-    const through = async (inJson: Others["json"]): Promise<Written> => {
+    const through = async (first: Others["takenBack"]): Promise<Written> => {
       const others = async (): Promise<readonly FactId[]> => {
-        const inEvolu = evolu === null ? null : () => taking.evolu(evolu);
-        const ids = await othersTake({ json: inJson, evolu: inEvolu }, isNotTheStores);
+        const inLast =
+          last === null ? null : { name: nameOf(last.store), take: () => taking.last(last.store) };
+        const ids = await othersTake({ takenBack: first, last: inLast }, isNotTheStores);
         stored();
         return ids;
       };
-      if (sqlite !== null) {
-        return taking.sqlite(sqlite, async () => {
+      if (heldOpen !== null) {
+        return taking.heldOpen(heldOpen, async () => {
           await others();
         });
       }
       const ids = await others();
       return writtenOf(taking.given, ids);
     };
-    return json === null
+    return takenBack === null
       ? through(null)
-      : json.locking((hold) => through(() => taking.json(json, hold)));
+      : takenBack.locking((hold) =>
+          through({ name: nameOf(takenBack), take: () => taking.takenBack(takenBack, hold) }),
+        );
   };
 
 /** A write and a keep of the stores together, each through every one of them by `taken`. */
@@ -188,27 +190,33 @@ const writingBy = <S extends FactSchemas<S>>(
   write: (facts) =>
     taken({
       given: facts,
-      sqlite: (store, then) => store.writeHeld(facts, then),
-      json: (store, hold) => store.writeHeld(facts, hold),
-      evolu: (store) => store.write(facts),
+      heldOpen: (store, then) => store.writeHeld(facts, then),
+      takenBack: (store, hold) => store.writeHeld(facts, hold),
+      last: (store) => store.write(facts),
     }),
   keep: (rows) =>
     taken({
       given: rows,
-      sqlite: (store, then) => store.keepHeld(rows, then),
-      json: (store, hold) => store.keepHeld(rows, hold),
-      evolu: (store) => store.keep(rows),
+      heldOpen: (store, then) => store.keepHeld(rows, then),
+      takenBack: (store, hold) => store.keepHeld(rows, hold),
+      last: (store) => store.keep(rows),
     }),
 });
 
-/** The stores but SQLite, in the order they're written. */
+/** The stores but the one held open, in the order they're written. */
 const othersOf = <S extends FactSchemas<S>>({
-  evolu,
-  json,
+  takenBack,
+  last,
 }: ParityParts<S>): readonly HeldStore[] => [
-  ...(json === null ? [] : [JSONL_FS]),
-  ...(evolu === null ? [] : [EVOLU]),
+  ...(takenBack === null ? [] : [nameOf(takenBack)]),
+  ...(last === null ? [] : [nameOf(last.store)]),
 ];
+
+/** The store that everything else happens inside: the one held open, or, with none, the first the others are. */
+const outermostOf = <S extends FactSchemas<S>>(parts: ParityParts<S>): HeldStore => {
+  const [first] = othersOf(parts);
+  return parts.heldOpen === null ? heldStoreSchema.parse(first) : nameOf(parts.heldOpen);
+};
 
 /**
  * The writes of the stores together, and `exclusive`: what a command's write goes through. Whether
@@ -219,7 +227,8 @@ export const writesOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   isNotTheStores: IsNotTheStores,
 ): Pick<FactStore<S>, "write" | "keep" | "exclusive"> => {
-  const { sqlite, json } = parts;
+  const { heldOpen, takenBack } = parts;
+  const blame: Blame = { store: outermostOf(parts), isNotTheStores };
   const inBody = new Set<HeldStore>();
   const through = takenBy(parts, isNotTheStores);
   const taken = (taking: Taking<S>): Promise<Written> => {
@@ -227,19 +236,17 @@ export const writesOf = <S extends FactSchemas<S>>(
     const stored = (): void => {
       for (const other of othersOf(parts)) for (const seen of [storedIn, inBody]) seen.add(other);
     };
-    return through(taking, stored).catch(
-      refusedAs((error) => heldError(error, storedIn, isNotTheStores)),
-    );
+    return through(taking, stored).catch(refusedAs((error) => heldError(error, storedIn, blame)));
   };
   return {
     ...writingBy(taken),
     exclusive: (body) => {
       inBody.clear();
-      const inSqlite = () => (sqlite === null ? body() : sqlite.exclusive(body));
-      const ran = json === null ? inSqlite() : json.exclusive(inSqlite);
+      const held = () => (heldOpen === null ? body() : heldOpen.exclusive(body));
+      const ran = takenBack === null ? held() : takenBack.exclusive(held);
       return ran.catch(
         refusedAs((error) =>
-          error instanceof CommitFailed ? heldError(error, inBody, isNotTheStores) : error,
+          error instanceof CommitFailed ? heldError(error, inBody, blame) : error,
         ),
       );
     },
