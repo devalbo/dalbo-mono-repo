@@ -109,7 +109,8 @@ describe("45: a run's command, killed", () => {
     // Arrange
     const home = aHome();
     const command = acting(home, [{ does: "runs" }, { does: "stays" }]);
-    const run = checkRunIdSchema.parse(await command.had("runs"));
+    const said = await command.had("runs");
+    const run = checkRunIdSchema.parse(said);
     const suite = acting(home, [{ does: "asks", asked: { run } }, { does: "stays" }]);
     await suite.had("stays");
     const waits = acting(home, [{ does: "asks", asked: { package: "next" } }]);
