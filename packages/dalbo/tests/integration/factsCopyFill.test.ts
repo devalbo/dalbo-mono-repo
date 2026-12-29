@@ -3,7 +3,8 @@ import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import { dalbo, relayForTests, setUpWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
+import { dalbo, setUpWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
+import { relayForTests } from "#tests/helpers/across/relay/relayForTests.ts";
 
 /** Each case spawns dalbo up to six times, one making the pair. */
 const SPAWNS_MS = 90_000;

@@ -7,11 +7,11 @@ import { type FilePath, filePathSchema, storeFolderSchema } from "dalbo-facts";
 import {
   dalbo,
   freshWorkspace,
-  relayForTests,
   setUpWorkspace,
   setUpWorkspaceIn,
   storeOf,
 } from "#tests/helpers/realDalbo.ts";
+import { relayForTests } from "#tests/helpers/across/relay/relayForTests.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 
 /** Each case spawns dalbo three times, one of them making the pair. */

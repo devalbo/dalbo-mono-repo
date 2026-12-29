@@ -2,16 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
-import { afterAll, beforeAll } from "vitest";
-import {
-  STORE_FILES,
-  type FilePath,
-  filePathSchema,
-  type RelayAddress,
-  relayAddressSchema,
-  relayFolderSchema,
-  type RunningRelay,
-} from "dalbo-facts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import {
   toolArgSchema,
   type ToolInput,
@@ -19,8 +10,6 @@ import {
   type ToolOutput,
   toolOutputSchema,
 } from "#src/adapters/ports.ts";
-import { startRelay } from "dalbo-store-evolu";
-import { wsAt } from "dalbo-facts/shared-test";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
 
 /**
@@ -201,25 +190,4 @@ export const setUpWorkspaceIn = async (
   const run = await dalbo(workspace, ["init", "--store", store, "--author", "devalbo"]);
   if (run.code !== 0) throw new Error(`init --store ${store} failed: ${run.stdout}${run.stderr}`);
   return workspace;
-};
-
-/** Nothing listens on port 9 (discard): the address before the relay has started. */
-export const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
-
-/**
- * Serves a relay for the test file that calls this, so Evolu syncs with it rather than waiting for
- * one, and never meets a relay of the machine's own; gives the option that names it.
- */
-export const relayForTests = (): (() => readonly ["--relay", RelayAddress]) => {
-  const relay: { running?: RunningRelay } = {};
-  beforeAll(async () => {
-    relay.running = await startRelay(
-      relayFolderSchema.parse(join(tempFolder("dalbo-bin-relay-"), STORE_FILES.relay)),
-      0,
-    );
-  });
-  afterAll(async () => {
-    await relay.running?.stop();
-  });
-  return () => ["--relay", relay.running?.address ?? NO_RELAY];
 };

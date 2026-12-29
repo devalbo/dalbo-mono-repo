@@ -15,9 +15,7 @@ import {
   dalbo,
   freshFolder,
   freshWorkspace,
-  NO_RELAY,
   type RealRun,
-  relayForTests,
   scrubCheckIn,
   storeOf,
 } from "./realDalbo.ts";
@@ -26,7 +24,8 @@ import { type Counts, storeCounts } from "./storeCounts.ts";
 import { EndsApart } from "#tests/helpers/sets/endsApart.ts";
 import type { RowCount, StoreSet } from "#tests/helpers/sets/sets.contract.ts";
 import { setStore, setStoreId } from "#tests/helpers/sets/setStore.ts";
-import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
+import { NO_RELAY, RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
+import { relayForTests } from "#tests/helpers/across/relay/relayForTests.ts";
 
 /**
  * The features' world (docs/dalbo/features/): a scenario's workspace and store, the commands it

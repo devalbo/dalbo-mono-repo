@@ -1,7 +1,7 @@
 import type { FilePath } from "dalbo-facts";
 import { z } from "zod";
 import { envValueSchema, type ToolArg, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
-import { NO_RELAY } from "#tests/helpers/realDalbo.ts";
+import { NO_RELAY } from "dalbo-facts/shared-test";
 import type { Ran } from "#tests/stress/judging/judged.contract.ts";
 import type { Count } from "#tests/stress/judging/setting.ts";
 import { bounded } from "#tests/stress/running/bounded.ts";

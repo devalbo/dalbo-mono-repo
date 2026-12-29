@@ -13,13 +13,8 @@ import {
 import { shownWords } from "dalbo-brands";
 import { mustBe } from "#tests/helpers/older/mustBe.ts";
 import { exportedOf, textsOf, zipWith } from "#tests/helpers/exportZips.ts";
-import {
-  dalbo,
-  freshWorkspace,
-  relayForTests,
-  setUpWorkspace,
-  storeOf,
-} from "#tests/helpers/realDalbo.ts";
+import { dalbo, freshWorkspace, setUpWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
+import { relayForTests } from "#tests/helpers/across/relay/relayForTests.ts";
 import { stateSetFact, factOf } from "dalbo-facts/shared-test";
 
 /** Three spawns to write and export, then an import and an export a store. */
