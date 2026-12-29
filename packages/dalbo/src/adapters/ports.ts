@@ -30,11 +30,9 @@ import type { ContextTrouble } from "#src/recording/trouble/watch/troublePorts.t
 import type {
   AddedFile,
   Branches,
-  BranchStart,
   Depths,
   GivenVariables,
   History,
-  SliceStartAsked,
   StartLooks,
   WorkingFolder,
 } from "dalbo-version-control";
@@ -88,7 +86,7 @@ export interface Processes {
   readonly running: Running;
 }
 
-export type { AddedFile, BranchStart, Files, SliceStartAsked };
+export type { AddedFile, Files };
 
 /**
  * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
