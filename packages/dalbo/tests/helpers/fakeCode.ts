@@ -1,12 +1,6 @@
 import { createHash } from "node:crypto";
 import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
-import {
-  type BranchStart,
-  type Context,
-  type ContextVersions,
-  type Landed,
-  type SliceStartAsked,
-} from "#src/adapters/ports.ts";
+import type { Context, ContextVersions, Landed } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -26,9 +20,11 @@ import { landedOver } from "./fakeLanded.ts";
 import {
   type BranchAt,
   type Branches,
+  type BranchStart,
   CommitUnknownError,
   type History,
   inByteOrderBy,
+  type SliceStartAsked,
   systemNameSchema,
   type WorkingFolder,
 } from "dalbo-version-control";
