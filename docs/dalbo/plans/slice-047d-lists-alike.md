@@ -119,6 +119,14 @@ git 2.50.1's own pages, as installed here.
 
 ## What went differently from the plan, and why
 
+- **What the lists have above their rows is a shape in `dalbo-brands`,** `ABOVE_ROWS`, since the checks that read them are in three packages and none of those needs a new dependency for it. It asks only that an approval has parts; which parts is `lists-held`'s to say.
+- **Three lists are brought down by their own code,** `code-smells`, `lint-counts` and `config-by-convention`, since a count doesn't say all that's in them; five by what their check prints with `--json`; the secrets scan's by hand, since each row is by a match's hash.
+- **Where one list would rise, the others are still lowered,** and it exits 1. The plan didn't say.
+- **A new row that says why too is written by hand:** of `switched-off-checks`, `coverage-exclusions`, and `config-conventions` where there's a list.
+- **A root with none of the checks is refused,** exit 2: it would have said every list was as it was.
+- **The three `--today` options are gone,** and are a usage error.
+- **`limits`' reader of keys given twice is gone:** the old forms had a file as a key, and a row given twice is refused by its name.
+
 ## Closeout
 
 ## Retro
@@ -137,4 +145,5 @@ git 2.50.1's own pages, as installed here.
 - **2026-12-29, the fifth version:** cl-rp1/918's three, as it came to build it: four lists have no approval over the whole, the old forms name nobody, and a list that isn't named went by. **"What it rests on" found two more:** a plain `git log -S` doesn't look in merges, where slice-063's own approval is, and `merge-base` has to have `main` first. The fourth is `reviews/design/plan-fourth-76ff7ce8.md`, and its contract beside it.
 - **2026-12-29, the sixth version:** devalbo said yes to the third change and to what's left for the next landing, and has who may approve named in the workspace's config. So nobody's name is in the code, and there's no rule for a repo where no list names anybody. The fifth is `reviews/design/plan-fifth-e1c7934e.md`.
 - **2026-12-29:** approved by devalbo, "yes" (ask 248).
-- **Next:** its build, by cl-rp1 (devalbo, 2026-12-29: "yes").
+- **2026-12-29:** built by cl-rp1: `lists-held`; slices 062b and 062c's join taken in; the eight lists written again, the same 446 rows by today's reader, by the new one, and by the old forms' reader; `pnpm lists:today`, and the docs.
+- **Next:** its review, and `lists-held`'s own tests, by cl-rv1. Till those are in, `packages/lint`'s units are short of 100%, in `src/counts/held/` and what only it reads.

@@ -37,6 +37,10 @@ const wordsOf = ({ approvedBy }: Raised["row"]) =>
 
 export const approvedLine = (raised: Raised): ShownWords =>
   shownWords(`  ${rose(raised)}, approved by ${wordsOf(raised.row)}`);
+/** What to do of what's refused, once for them all. */
+export const TO_DO = shownWords(
+  "  put each right, then `pnpm lists:today`; or, once it's approved, `pnpm lists:today --raise <list>`, with the approval",
+);
 export const refusedLine = (raised: Held["not"][number]): ShownWords =>
   shownWords(`✗ ${rose(raised)}: ${WHY[raised.why]}${moved(raised)}`);
 
