@@ -8,7 +8,7 @@ import type { SqliteFile } from "./sqliteStore.ts";
 export const lockFileSchema = defaultBranded("LockFile", z.string().min(1)).schema();
 export type LockFile = Inferred<typeof lockFileSchema>;
 
-/** A store's file to list migrations from, its query (`?immutable=1`, `?mode=ro&readonly_shm=1`) given to SQLite as it is. */
+/** A store's file opened as it is, and never made: its query, `?mode=ro` or `?mode=rw`, given to SQLite as it is. */
 export const migrationsUrlSchema = defaultBranded("MigrationsUrl", z.instanceof(URL)).schema();
 export type MigrationsUrl = Inferred<typeof migrationsUrlSchema>;
 

@@ -37,6 +37,22 @@ describe("a facts migrate that stopped after its migrations, finished", () => {
     expect(held).toStrictEqual(expected.written.map(({ id }) => id).toSorted());
   });
 
+  it("has the new rows where each old one was in a table that a migration dropped", async () => {
+    // Arrange
+    const answers = OLD_MESSAGES.filter(({ type }) => type === "slikAnswers");
+    const { folder } = await backedUp(answers);
+    await migrated(folder);
+    const expected = await rewriteOld(answers, REWRITER);
+
+    // Act
+    await finished(folder, REWRITER);
+
+    // Assert
+    const held = await idsIn(folder);
+    expect(answers.length).toBeGreaterThan(0);
+    expect(held).toStrictEqual(expected.written.map(({ id }) => id).toSorted());
+  });
+
   it("writes nothing twice where the rewrite was done, whoever finishes it", async () => {
     // Arrange
     const { folder, backup } = await backedUp(OLD_MESSAGES);
