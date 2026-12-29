@@ -95,6 +95,7 @@ const CANT: readonly (readonly [what: Words, answers: Answers, line: Words])[] =
   ],
   ["no commit yet", { [ref("HEAD")]: NONE }, "✗ NO_COMMON_COMMIT: HEAD has no commit"],
   ["no main", { [MAIN_REF]: NONE }, "✗ NO_MAIN: there's no branch main here to compare with"],
+  ["main not told of", { [MAIN_REF]: FAILED }, "✗ NO_MAIN: fatal: git broke"],
   [
     "origin/main not told of on main",
     { ...ON_MAIN, [ORIGIN_REF]: FAILED },

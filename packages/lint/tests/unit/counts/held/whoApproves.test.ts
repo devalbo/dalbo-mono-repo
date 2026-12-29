@@ -72,6 +72,17 @@ describe("where main names nobody who may", () => {
     expect(lines).toContain(NOBODY);
   });
 
+  it("is as main has it where the branch took the file away", async () => {
+    // Act
+    const { exit, lines } = await heldOver({
+      now: { ...smells(approvedAt(AT)), [APPROVERS]: null },
+    });
+
+    // Assert
+    expect(exit).toBe(0);
+    expect(lines).toContain(CHANGED);
+  });
+
   it("can't be read from a file that says it wrongly", async () => {
     // Act
     const { exit, lines } = await heldOver({ now: { [APPROVERS]: { approvers: "devalbo" } } });

@@ -8,6 +8,7 @@ import {
   type ListCompared,
   type RowRead,
 } from "#src/counts/held/listsHeld.contract.ts";
+import { refusedLine } from "#src/counts/held/said.ts";
 import { manySchema } from "#src/counts/listRows.ts";
 import type { Json, Words } from "#tests/helpers/written.ts";
 import { heldOver, LEFT } from "./heldScene.ts";
@@ -97,7 +98,9 @@ describe("a row's count, there and not", () => {
 
     // Assert
     expect(approved).toStrictEqual([]);
-    expect(not).toMatchObject([{ why: "no-approval", was: { says: 3 }, row: { says: null } }]);
+    expect(not.map((one) => refusedLine(one))).toStrictEqual([
+      `✗ ${LIST}: one: 3 -> any number: it has no approval of its own`,
+    ]);
     expect(everApproved).not.toHaveBeenCalled();
   });
 

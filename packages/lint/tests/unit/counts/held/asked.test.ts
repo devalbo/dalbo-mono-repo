@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { listsHeldRun, USAGE } from "#src/counts/held/command.ts";
+import { describe, expect, it, vi } from "vitest";
+import { type HeldPorts, listsHeldRun, USAGE } from "#src/counts/held/command.ts";
 import type { Words } from "#tests/helpers/written.ts";
 import { approvedAt, FAILED, filesOver, heldOver } from "./heldScene.ts";
 
@@ -17,6 +17,17 @@ describe("lists-held, as it's run", () => {
 
     // Assert
     expect(report).toMatchObject({ exit: 2, lines: [USAGE] });
+  });
+
+  it("is run at the root it's given, asked of its files and its git", async () => {
+    // Arrange
+    const portsAt = vi.fn<HeldPorts["portsAt"]>(() => filesOver({}));
+
+    // Act
+    await listsHeldRun(["packages/one"], { gitAt: () => () => FAILED, portsAt });
+
+    // Assert
+    expect(portsAt).toHaveBeenCalledExactlyOnceWith("packages/one");
   });
 
   it("refuses where git can't list the root's files", async () => {
