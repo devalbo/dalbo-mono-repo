@@ -6,7 +6,13 @@ import {
   quoted,
   splitWords,
 } from "#src/cli/words.ts";
-import { type Found, type PlainText, plainTextSchema, secretsIn } from "#src/secrets/shapes.ts";
+import {
+  type Found,
+  type PlainText,
+  plainTextSchema,
+  type SecretKind,
+  secretsIn,
+} from "#src/secrets/shapes.ts";
 import { judgedUnread } from "#src/secrets/unread.ts";
 import {
   inlineAt,
@@ -18,9 +24,8 @@ import {
 } from "#src/secrets/withheld.ts";
 import { type Parser, parseSync } from "@optique/core";
 import type { z } from "zod";
-import { commandIn, kindOf } from "./marks.ts";
+import { commandIn, kindOf, termWordSchema } from "./marks.ts";
 import {
-  optionIn,
   type Part,
   type ReadWord,
   readWords,
@@ -52,21 +57,39 @@ export const scrubText = (given: z.input<typeof plainTextSchema>): PlainText => 
   );
 };
 
+/** The kind of secret a dashed word's option takes, however it was typed: a joined dash (`—relay`) read as two, a value after `=` or `:` left out. */
+const kindTyped = (word: CliWord): SecretKind | null => {
+  if (!startsWithDash(word)) return null;
+  const at = inlineAt(word);
+  const name = at === -1 ? word : word.slice(0, at);
+  return kindOf(termWordSchema.parse(name.replace(/^[\u2013\u2014]/u, "--")));
+};
+
+/** Whether a word's secret is in its place's words already: the word itself, or a withheld option's value in it. */
+const isPlaced = (word: CliWord): boolean =>
+  isPlaceholder(word) ||
+  (kindTyped(word) !== null && isPlaceholder(word.slice(inlineAt(word) + 1)));
+
+/** A withheld option's value given in its own word, put in its kind's words; null where there's none to put. */
+const inlinePlaced = (word: CliWord): CliWord | null => {
+  const [kind, at] = [kindTyped(word), inlineAt(word)];
+  if (kind === null || at === -1) return null;
+  return cliWordSchema.parse(`${word.slice(0, at + 1)}${withheldAs(kind)}`);
+};
+
+/** The kind of the word after a lone withheld option Optique took as an argument, after `--` (cl-albo1 msg 344), or with a joined dash. */
+const kindAfter = (before: ReadWord | undefined): SecretKind | null =>
+  before?.part.is === "positional" && inlineAt(before.word) === -1 ? kindTyped(before.word) : null;
+
 /** A word's value put by place, or null when its place isn't a secret's. */
 const byPlace = ({ word, part }: ReadWord, before: ReadWord | undefined): CliWord | null => {
-  if (isPlaceholder(word)) return null;
+  if (isPlaced(word)) return null;
   const kind = part.is === "value" && part.of !== null ? kindOf(part.of) : null;
   if (kind !== null) return withheldAs(kind);
-  const option = optionIn(word);
-  const inline = option === null ? null : kindOf(option);
-  if (inline !== null && word.includes("=")) {
-    const value = word.slice(word.indexOf("=") + 1);
-    return isPlaceholder(value) ? null : cliWordSchema.parse(`${option}=${withheldAs(inline)}`);
-  }
-  // The word after a lone withheld option Optique took as an argument, after `--` (cl-albo1 msg 344).
-  const lone = before?.part.is === "positional" ? optionIn(before.word) : null;
-  const after = lone === null ? null : kindOf(lone);
-  return after === null || before?.word.includes("=") === true ? null : withheldAs(after);
+  const inline = inlinePlaced(word);
+  if (inline !== null) return inline;
+  const after = kindAfter(before);
+  return after === null ? null : withheldAs(after);
 };
 
 /** Each word's part, an unknown option's taken as a positional: for a line judged by shape alone, as read. */
@@ -85,7 +108,7 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
     if (placed !== null) out.set(at, placed);
   }
   for (const [at, { word }] of read.entries()) {
-    if (out.has(at) || isPlaceholder(word)) continue;
+    if (out.has(at) || isPlaced(word)) continue;
     if (/^wss?:\/\//iu.test(word)) out.set(at, withheldAs("a relay address"));
     else if (isLineOfCmd(read, at) || /\s/u.test(word.replaceAll(PLACEHOLDER, "")))
       out.set(at, withinWord(read, at, word));

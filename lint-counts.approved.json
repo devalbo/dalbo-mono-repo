@@ -710,7 +710,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 23
+      "most": 21
     },
     {
       "rule": "complexity/complexity",
@@ -728,7 +728,7 @@
       "rule": "eslint/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 33
+      "most": 32
     },
     {
       "rule": "eslint/guard-for-in",
