@@ -125,10 +125,12 @@ describe("not-built: beside a blocked-by:, which is never run", () => {
     ["the tag on the scenario", tagged({ scenario: [TAG], examples: ["blocked-by:slice-002e"] })],
   ])("is refused: %s", (_name, files) => {
     // Act
-    const faults = faultsIn(files);
+    const faults = tagFaults(filesOf(files), commandsOf("next"), []);
 
     // Assert
-    expect(faults).toHaveLength(1);
+    expect(faults.map(({ code, also }) => ({ code, also }))).toStrictEqual([
+      { code: "NOT_BUILT_AND_BLOCKED", also: { file: FEATURE, line: 3 } },
+    ]);
   });
 });
 
