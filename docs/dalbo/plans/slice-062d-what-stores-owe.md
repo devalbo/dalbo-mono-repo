@@ -213,7 +213,7 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 | STORE-21, 38                 | the store not said, or another said                       | SQLite, Evolu, JSON; each store of each set                   |
 | STORE-06, 22, 23, 24, 25, 26 | the copy, list, hold, undo and pages, each left undone    | each store that offers it                                     |
 
-- **By chance in a check, and each time in a whole run (2 of 2):** Evolu writing a row at a time and the JSON store with no journal, in STORE-01; the JSON store holding nothing, in STORE-04. In a check a set's row catches the last two.
+- **By chance in a check, and each time in a whole run (2 of 2):** Evolu writing a row at a time and the JSON store with no journal, in STORE-01; the JSON store holding nothing, in STORE-04. In a check a set's row catches the last two. **And SQLite made by two at once as it was, in STORE-05:** by the 72 of 200, its one try in a check misses it about two times in three. `madeAtOnce.test.ts`, a unit test of `store-sqlite`, holds that mend each time (cl-vk7/921#2).
 - **Caught by the package's own unit tests, and not by a scenario:** SQLite that checks nothing, a yes given as 1, an old row rewritten in two transactions, Evolu copied as it moves, a line of the JSON store given twice, and a failed COMMIT that doesn't say who holds the write.
 - **Which nothing planted fails:** JSON's row of STORE-05, 16 and 18, since it makes nothing before its first write and has no list to bring up; SQLite's `foreign_keys`, which Node turns on by itself; and an error other than "busy" asked again, which the next line refuses the same way.
 - **The conditions of the three mends and the tags:** 29 broken one at a time, 27 caught, the two that aren't said just above.
@@ -226,6 +226,7 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 - **Five feature files, not four:** what sets owe on the disk is in `stores-together-on-disk`, as single stores' two files are cut. I split it to meet the time limit that the plan had, which is gone; the split stays, since a file is one worker's and the two are easier to find things in.
 - **STORE-03 and STORE-35 say more than cl-rv1 wrote:** the slice "one" is there first, and the other dalbo then writes a log that this one has read and one that it hasn't. As they were, a store that gave a log as it first read it passed.
 - **In STORE-12 and 33 a write's slices and states are of two slices,** so the JSON store has two logs to be caught between. No word of theirs changed.
+- **STORE-16 knows that it stopped a making partway** (cl-vk7/921#1): the other dalbo says when it has made the store, and where it had said so by the kill, another is tried, up to 20, and then the scenario fails. The JSON store has nothing on the disk till its first write, so that write is its making. STORE-01, 16 and 20 try by one helper, `tillCutShort`.
 - **STORE-19 and 20 write what the store gave,** and not what the test knows it had; and SQLite's kill in 20 is once the new row itself is on the disk.
 - **`setWorldConstructor` is one of the calls that the lint lets a file make at its top** (ask 60), and seven rows of the lint's list went down, three of them to nothing.
 - **`OPENS_NONE`:** `config`, `view` and `view questions` have scenarios set up with stores, and open none.

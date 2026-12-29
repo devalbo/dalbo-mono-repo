@@ -1,9 +1,9 @@
-import { setImmediate } from "node:timers/promises";
 import { shownWords } from "dalbo-brands";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { allIn, filesOf, isSeen } from "#tests/helpers/owed/files.ts";
 import { keptIn } from "#tests/helpers/owed/keepings.ts";
+import { tillCutShort } from "#tests/helpers/owed/killing.ts";
 import type { Told } from "#tests/helpers/owed/scene.ts";
 import { inTurn, MORE_TRIES } from "#tests/helpers/owed/tries.ts";
 import { heldCalled, realCalled, type StepWord } from "#tests/helpers/owed/words.ts";
@@ -51,11 +51,15 @@ Then("the store lists both slices", async ({ scene }: Told) => {
 Given(
   "another dalbo that was making the store there, and was killed once the first of it was seen on the disk",
   async ({ scene }: Told) => {
-    const { top, holds, maker } = scene.disk.get();
-    const another = await maker();
-    await another.begins({ does: "write", of: ["two"] });
-    while (!holds.some((store) => isSeen(top, store))) await setImmediate();
-    await another.killed();
+    const { kind } = scene.disk.get();
+    const partway = await tillCutShort(async () => {
+      const it = scene.unmade(kind);
+      const another = await it.maker();
+      const isBegun = () => it.holds.some((store) => isSeen(it.top, store));
+      const over = await another.killedOnce({ does: "write", of: ["two"] }, isBegun);
+      return { over, it };
+    });
+    scene.disk.set(partway);
   },
 );
 When("I make the store there", async ({ scene }: Told) => {

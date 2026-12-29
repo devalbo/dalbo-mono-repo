@@ -1,6 +1,7 @@
 import type { HeldStore } from "dalbo-facts";
 import { lengthsOf } from "./files.ts";
 import type { Killed } from "./laterSlots.ts";
+import type { Over } from "#tests/helpers/owed/running/another.ts";
 import type { Told } from "#tests/helpers/owed/running/told.ts";
 import type { OnDisk } from "./storage.ts";
 
@@ -8,8 +9,18 @@ import type { OnDisk } from "./storage.ts";
 
 export const THREE = ["one", "two", "three"];
 export const WRITES: Told = { does: "write", of: THREE };
-/** So many stores are tried for one caught between its first byte and its end. */
+/** So many are tried for one that's killed partway. */
 const MOST = 20;
+/** Tried till one is cut short, which is given back; thrown where none was, since a scenario would pass having tried nothing. */
+export const tillCutShort = async <T>(
+  tries: () => Promise<{ readonly over: Over; readonly it: T }>,
+): Promise<T> => {
+  for (const next of Array.from({ length: MOST }, () => tries)) {
+    const { over, it } = await next();
+    if (over === "cut short") return it;
+  }
+  throw new Error(`of ${String(MOST)} tried, none was killed before it ended`);
+};
 
 type Kills = (disk: OnDisk) => Promise<void>;
 export const stoppedBy = async (
@@ -22,15 +33,15 @@ export const stoppedBy = async (
   return { disk, when, lists: [] };
 };
 
-/** One killed with some of its write on the disk and no word yet that it's done; thrown where none was caught. */
+/** One killed with some of its write on the disk and no word yet that it's done. */
 export const caught = async (unmade: () => OnDisk, store: HeldStore): Promise<Killed> => {
-  for (const next of Array.from({ length: MOST }, () => unmade)) {
-    const disk = next();
-    await disk.makes();
-    const another = await disk.another();
-    const before = lengthsOf(disk.top, store);
-    const over = await another.killedOnce(WRITES, () => lengthsOf(disk.top, store) !== before);
-    if (over === "cut short") return { disk, when: "once it was seen", lists: [] };
-  }
-  throw new Error(`of ${String(MOST)} writes, none was killed before it ended`);
+  const disk = await tillCutShort(async () => {
+    const it = unmade();
+    await it.makes();
+    const another = await it.another();
+    const before = lengthsOf(it.top, store);
+    const over = await another.killedOnce(WRITES, () => lengthsOf(it.top, store) !== before);
+    return { over, it };
+  });
+  return { disk, when: "once it was seen", lists: [] };
 };

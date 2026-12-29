@@ -26,7 +26,7 @@ export const onArgv = (argv: readonly ShownWords[]): On => {
 };
 
 /** Said once it's handed over: SQLite's wait stops this process, and what it had still to send. */
-const say = (said: Said): Promise<void> =>
+export const say = (said: Said): Promise<void> =>
   new Promise((resolve) => {
     process.send?.(saidInWords(said), () => {
       resolve();

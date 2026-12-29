@@ -4,14 +4,13 @@ import { expect } from "vitest";
 import { hasItsWrite, isJournalThere, isWrittenIn } from "#tests/helpers/owed/files.ts";
 import { olderLeft, rewroteOld, rowsIn } from "#tests/helpers/owed/older/older.ts";
 import { isOld, NEW_ID, OLD_ROWS } from "#tests/helpers/owed/older/rows.ts";
+import { tillCutShort } from "#tests/helpers/owed/killing.ts";
 import type { Told } from "#tests/helpers/owed/scene.ts";
 import { type OnDisk, onlyOf } from "#tests/helpers/owed/storage.ts";
 import { heldCalled, realCalled, type StepWord } from "#tests/helpers/owed/words.ts";
 
 /** An older dalbo's rows written again, and that stopped partway (slice-062d). */
 
-/** So many are tried for one killed before it ended. */
-const MOST = 20;
 /** Once a new row is on the disk: Evolu's first author's whole, the JSON store's in its journal, and SQLite's in its `-wal`. */
 const newRowSeen = (disk: OnDisk): (() => boolean) => {
   const [top, store] = [disk.top, onlyOf(disk)];
@@ -41,16 +40,15 @@ Given(
 Given(
   "another was doing the same in the second, and was killed once a new row was seen on the disk",
   async ({ scene }: Told) => {
-    for (const _ of Array.from({ length: MOST })) {
-      const disk = scene.other.get();
-      const another = await disk.rewriter();
-      const over = await another.killedOnce({ does: "rewrite", of: [] }, newRowSeen(disk));
-      if (over === "cut short") return;
-      const next = scene.unmade(disk.kind);
-      await olderLeft(next.top, onlyOf(next), "all-old");
-      scene.other.set(next);
-    }
-    throw new Error(`of ${String(MOST)}, none was killed before it ended`);
+    const { kind } = scene.other.get();
+    const second = await tillCutShort(async () => {
+      const it = scene.unmade(kind);
+      await olderLeft(it.top, onlyOf(it), "all-old");
+      const another = await it.rewriter();
+      const over = await another.killedOnce({ does: "rewrite", of: [] }, newRowSeen(it));
+      return { over, it };
+    });
+    scene.other.set(second);
   },
 );
 When("I ask the second for the same again", async ({ scene }: Told) => {

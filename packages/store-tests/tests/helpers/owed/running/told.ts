@@ -37,9 +37,9 @@ export interface Told {
   readonly of: readonly StepWord[];
 }
 
-/** What it says: ready, once its store is open; begun, before a thing's tried; each write done of those it goes on with; holding, once it has the store; and how it ended. */
-type Says = "ready" | "begun" | "wrote" | "holding" | "ended" | "refused";
-const SAYS: readonly Says[] = ["ready", "begun", "wrote", "holding", "ended", "refused"];
+/** What it says: ready, once its store is open; made, once it has made one that's on the disk by then; begun, before a thing's tried; each write done of those it goes on with; holding, once it has the store; and how it ended. */
+type Says = "ready" | "made" | "begun" | "wrote" | "holding" | "ended" | "refused";
+const SAYS: readonly Says[] = ["ready", "made", "begun", "wrote", "holding", "ended", "refused"];
 export interface Said {
   readonly is: Says;
   readonly does: Does | null;

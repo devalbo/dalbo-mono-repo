@@ -26,7 +26,7 @@ export interface Another extends AsyncDisposable {
   readonly does: (told: Told) => Promise<void>;
   /** Ended at once by the system, whatever it was doing: only one that's a process can be. */
   readonly killed: () => Promise<void>;
-  /** Told, and killed the moment `isTime`; whether it had said by then that it was over. */
+  /** Told, and killed the moment `isTime`; whether it had said by then that it was over, or that what it was making was made. */
   readonly killedOnce: (told: Told, isTime: () => boolean) => Promise<Over>;
 }
 export type Over = "said over" | "cut short";
@@ -179,7 +179,7 @@ export const anotherRunning = async (...starts: Starts): Promise<Another> => {
       // Looked at without a pause: a write is over in a few ms, and a turn given up here would miss it.
       while (!isTime() && performance.now() < until);
       await killed();
-      return heard.said().some(({ is }) => is === "ended" || is === "refused")
+      return heard.said().some(({ is }) => is === "made" || is === "ended" || is === "refused")
         ? "said over"
         : "cut short";
     },
