@@ -49,5 +49,6 @@ export const oldStore = async (world: Scenario): Promise<void> => {
 };
 
 /** This dalbo's migrations run on the file, and no more. */
-export const migrationsRun = (world: Scenario): Promise<void> =>
-  keptIn(folderOf(world)).broughtUp();
+export const migrationsRun = async (world: Scenario): Promise<void> => {
+  await keptIn(folderOf(world)).broughtUp();
+};

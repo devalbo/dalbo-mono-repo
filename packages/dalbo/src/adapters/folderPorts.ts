@@ -53,7 +53,7 @@ export interface FolderPorts {
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: DatabaseStore, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
-  readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
+  readonly fillSqlite: (folder: StoreFolder, runner: Agent) => Promise<Filling>;
   /** The JSON store's folder, `<root>/store`, made where the judged config says, or left as it is. */
   readonly makeJson: (store: JudgedStore) => Promise<JsonMade>;
   /**

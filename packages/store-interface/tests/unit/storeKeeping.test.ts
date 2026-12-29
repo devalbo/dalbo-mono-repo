@@ -1,4 +1,9 @@
-import { listFoundSchema, migrationSchema } from "dalbo-store-interface";
+import {
+  goneRowSchema,
+  listFoundSchema,
+  migrationSchema,
+  syncsAtSchema,
+} from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 
 /** What a store's list of migrations can be found to be: the contract's own examples (slice-062a). */
@@ -32,5 +37,23 @@ describe("a store's list, as it's found", () => {
   ])("is never $what", ({ found }) => {
     // Act, Assert
     expect(listFoundSchema.safeParse(found).success).toBe(false);
+  });
+});
+
+describe("a row to delete, and where a store syncs (slice-062b)", () => {
+  it("names the row by its kind and its id, both", () => {
+    // Arrange
+    const [type, id] = ["slikWritten", "a".repeat(22)];
+
+    // Act, Assert
+    expect(goneRowSchema.parse({ type, id })).toStrictEqual({ type, id });
+    expect(goneRowSchema.safeParse({ id }).success).toBe(false);
+    expect(goneRowSchema.safeParse({ type }).success).toBe(false);
+  });
+
+  it("says somewhere, and is never empty", () => {
+    // Act, Assert
+    expect(syncsAtSchema.parse("the relay on this computer")).toBe("the relay on this computer");
+    expect(syncsAtSchema.safeParse("").success).toBe(false);
   });
 });

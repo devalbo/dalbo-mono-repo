@@ -9,13 +9,13 @@ import {
   type FileText,
   fileTextSchema,
   type Agent,
-  type DalboFacts,
   type StoreFolder,
   STORE_FILES,
   storeFolderSchema,
   JSONL_FS,
 } from "dalbo-facts";
-import type { KeepingIn, Migration } from "dalbo-store-interface";
+import type { Migration } from "dalbo-store-interface";
+import type { ListKeepingIn } from "./keeping.ts";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
@@ -25,7 +25,7 @@ import { besideSqlite } from "./look.ts";
 
 /** What making, or bringing up, a store is given: SQLite's, in whichever folder, and which processes run. */
 export interface Making extends Pick<FactsTimed, "running"> {
-  readonly sqliteIn: KeepingIn<DalboFacts>;
+  readonly sqliteIn: ListKeepingIn;
 }
 
 /**
@@ -40,7 +40,7 @@ export const makeStore = async (
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
   if (store === "sqlite") {
-    await given.sqliteIn(folder).broughtUp();
+    await given.sqliteIn(folder).madeFor(author);
     return;
   }
   const at = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
@@ -94,12 +94,13 @@ export interface Filling {
  */
 export const fillingSqlite = async (
   folder: StoreFolder,
-  sqliteIn: KeepingIn<DalboFacts>,
+  runner: Agent,
+  sqliteIn: ListKeepingIn,
 ): Promise<Filling> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
   await rm(at, { recursive: true, force: true });
   await mkdir(at, { recursive: true });
-  await sqliteIn(at).broughtUp();
+  await sqliteIn(at).madeFor(runner);
   return {
     store: madeStoreOf(at, null),
     done: async () => {
