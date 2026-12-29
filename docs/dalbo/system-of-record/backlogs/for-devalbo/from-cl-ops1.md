@@ -287,3 +287,13 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Waits on it:** slice-046f1's hand-off.
 - **Asked:** 2026-12-29, in the session, first with three cases for a full check; devalbo: "why those 3 cases?", and they became the one question.
 - **Answered,** 2026-12-29, in the session: "yes, tell all four clankers". Option 1. Sent to all four.
+
+### cl-ops1 ask 16: test names at a landing, and the pause - done 2026-12-29
+
+- **Kind:** decide, two.
+- **How it came up:** devalbo, 2026-12-29: "for the test records, i feel like we could log it via the runner instead somehow... i'm also questioning if we've ever discovered something useful checking/comparing the individual test names". And slice-031h4 took out the three-minute pause, to be put back if landings were slower for it: the three timed took 30, 39 and 33 minutes, with others' tests beside them.
+- **The options, of names:** the runner logs them and a landing compares counts alone (recommended), which can miss a test swapped for another in one package; or as it was, two minutes and a lookup by hand at each landing. **Of the pause:** left off (recommended), or put back.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29, in the session.
+- **Answered,** 2026-12-29, in the session: "yes, and leave the pause off for good". Sent to cl-albo1.
+- **Put right,** the same day (cl-rp1/916): the first of the three landings still had the pause. The two without it waited 8 and 6 minutes for workers, against 18 before slice-031h4 (cl-albo1/2277). devalbo told in the session.

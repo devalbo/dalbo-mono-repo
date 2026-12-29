@@ -1,6 +1,6 @@
 # slice-NNN's design: <what it does, in one line>
 
-Template: design, version 10, 2026-12-28T18:45Z.
+Template: design, version 11, 2026-12-29T03:48Z.
 
 Kind: <feature, migration, maintenance or spike: what its verification is about, [concepts](../../../guide/concepts.md#slice)>.
 
@@ -13,6 +13,7 @@ what, never how. It's reviewed by any peer but its author, first, before the oth
 docs/dalbo/system-of-record/templates/reviews/design.md as the reviewer's guide.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 11, 2026-12-29T03:48Z: "What it rests on" says what the library already offers for the job, and why it isn't used (devalbo, 2026-12-29: "send those 3 rules to albo1 as well").
 - 10, 2026-12-28T18:45Z: "What it rests on", required, its sources quoted (devalbo, 2026-12-28: "how do we get "check the docs, look at the source code" to be a more native behavior?"; then "yes").
 - 9, 2026-12-28T16:30Z: two callers at once, where work can stop partway (devalbo, 2026-12-28).
 - 8, 2026-12-26T23:10Z: Affects names the guide's pages, their words written with the plan (three slices landed that day with a page not written).
@@ -68,7 +69,9 @@ key once, what a shrink does, what a row that matches nothing does. **Can it sto
 
 <Each thing it takes for so of a library, a tool or the computer, looked up **before any trial of it**: in its own docs at the version we have, then in its
 code where they're silent. The words themselves, quoted by whoever decides by them, and not a link alone. What nobody promises says "only tried", and has a
-test. A trial shows what one version did once. With none, this one line and no table: Nothing outside our own code.>
+test. A trial shows what one version did once. **What the library already offers for this job, and isn't used, has a row too,** beginning
+"not used:", with what it says it does, and why not, by what was tried. Where there's nothing, a line under the table: Nothing more is offered for this job, by <what was read, and its
+version>. The plan check asks for one or the other. With nothing relied on, this one line and no table: Nothing outside our own code.>
 
 | It relies on                       | The source says                                       | Where                                 | So                                                    |
 | ---------------------------------- | ----------------------------------------------------- | ------------------------------------- | ----------------------------------------------------- |

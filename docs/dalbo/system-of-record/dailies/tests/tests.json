@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "9232221beced10dc01615c7679211330891c6ab4",
+  "commit": "9b65f3beadfe731478dbb648e04c2b2d9874509a",
   "kinds": [
     {
       "kind": "unit",
@@ -2165,19 +2165,72 @@
               "setup": "any"
             },
             {
-              "name": "parityOver, over two of the three (slice-003a3, Design 5) opens sqlite and the JSON store, as the config names them, and no third",
+              "name": "parityOver, over two of the three (slice-003a3, Design 5) opens sqlite and the JSON store, as the config names them, SQLite first, and no third",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "parityOver, over two of the three (slice-003a3, Design 5) opens evolu and the JSON store, as the config names them, and no third",
+              "name": "parityOver, over two of the three (slice-003a3, Design 5) opens evolu and the JSON store, as the config names them, SQLite first, and no third",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
               "name": "factsOver, under parityOver: the trio (slice-003a3, Design 5) opens the three on this machine, a fact in each, under the folder's lock",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "parityOver, SQLite's list not its config's (slice-062, Design 3) is refused with a stopped write's journal left as it is, no store written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "parityOver, SQLite's list not its config's (slice-062, Design 3) is asked again under the folder's lock, before a journal is replayed, though it was the config's as it was opened",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/facts/ownList.test.ts",
+          "tests": [
+            {
+              "name": "SQLite's file not as its config says, on each set of stores is refused where it's shorter, every store as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite's file not as its config says, on each set of stores is refused where it's longer, every store as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite's file not as its config says, on each set of stores is refused where it's gone, every store as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite's file not as its config says, on each set of stores is refused where it's empty, every store as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite's file not as its config says, on each set of stores is refused where it's spoilt, every store as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an older dalbo that has the three open, its SQLite file brought up by a newer one is refused its read and its write, and no store is written",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -2189,6 +2242,17 @@
           "tests": [
             {
               "name": "factsOver, for facts migrate's rebuild (slice-003a2a) reads a version-1 store by its kind, each from its own file in the folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/adapters/facts/stoppedRun.test.ts",
+          "tests": [
+            {
+              "name": "factsOver, for a facts migrate that stopped (slice-062, Design 6) asks SQLite's own file for its list, and a stopped run's backup of it",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -6898,6 +6962,17 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/commands/copying/notStores.test.ts",
+          "tests": [
+            {
+              "name": "what a copy is refused with that's no store's fault says nothing of the stores, and is as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/commands/copying/stopped.test.ts",
           "tests": [
             {
@@ -9611,6 +9686,59 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/commands/store/judged/listDiffers.test.ts",
+          "tests": [
+            {
+              "name": "a SQLite file whose own list isn't what its config says is refused STORE_OLDER by a read and a write, no row kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a SQLite file whose own list isn't what its config says is refused STORE_DIVERGED by a read and a write, no row kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a SQLite file whose own list isn't what its config says is refused STORE_MISSING by a read and a write, no row kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a SQLite file whose own list isn't what its config says is refused STORE_UNREADABLE by a read and a write, no row kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a SQLite file whose own list isn't what its config says is refused by facts copy too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a SQLite file whose own list differs, and a store beside it that can't close is refused for its list, and what the close said is said after it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store that changes as its SQLite file is found to differ is refused STORE_NOT_SET_UP, by the config that's there by then",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store that changes as its SQLite file is found to differ is refused STORE_CONFIG_INVALID, by the config that's there by then",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/commands/store/migrateRebuild.test.ts",
           "tests": [
             {
@@ -9869,6 +9997,94 @@
             },
             {
               "name": "facts migrate refused before it brings anything up (Design 1, as every command) gives a size as a person reads it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/store/migrating/migrateStopped.test.ts",
+          "tests": [
+            {
+              "name": "facts migrate where a run stopped before its config was written takes the old rows from that run's backup, and says which",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts migrate where a run stopped before its config was written is refused with that backup gone, the file to be filled from the others",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts migrate where a run stopped before its config was written is refused with that backup gone, where it's the one store, saying what may be missing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts migrate on an old file put back under a config ahead of it writes the file's own version in the config first, then goes on as from any old one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts migrate on an old file put back under a config ahead of it is refused where that can't be written, nothing backed up yet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts migrate on a file that's no store is refused as every command is, nothing backed up",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/store/migrating/migrateTodo.test.ts",
+          "tests": [
+            {
+              "name": "what facts migrate does with a file this dalbo knows (slice-062, Designs 5 and 6) does nothing where the file and its config are both this dalbo's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what facts migrate does with a file this dalbo knows (slice-062, Designs 5 and 6) adds what an older file lacks, its rows its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what facts migrate does with a file this dalbo knows (slice-062, Designs 5 and 6) puts the config to an old file's own version first, where one was put back",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what facts migrate does with a file this dalbo knows (slice-062, Designs 5 and 6) takes the rows from the stopped run's backup, where the file is past its config",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what facts migrate won't touch (slice-062, Design 5) refuses a config whose version it doesn't know, whatever the file has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what facts migrate won't touch (slice-062, Design 5) refuses a file that's another dalbo's, empty, gone or unreadable, as an open does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the names it adds are every one the file lacks, in this dalbo's order",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -13743,19 +13959,13 @@
               "setup": "any"
             },
             {
-              "name": "a store folder, looked at (Design 1) reads the config, SQLite's own list and Evolu's folder, changing nothing",
+              "name": "a store folder, looked at (Design 1) reads the config, and that SQLite's file and Evolu's folder are there, changing nothing",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store folder that can't be read, looked at (Design 1) takes a SQLite file with no list in it as one that lacks every migration (slice-062a)",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store folder that can't be read, looked at (Design 1) says SQLite's words for a file it can't read, and a config that's a mistake",
+              "name": "a store folder that can't be read, looked at (Design 1) opens no file: one that isn't SQLite's is there as any is, and a config that's a mistake is said (slice-062)",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -13937,7 +14147,7 @@
               "setup": "any"
             },
             {
-              "name": "a folder's version, by what's in it (Design 1) is missing, unreadable or unlisted by what the folder holds",
+              "name": "a folder's version, by what's in it (Design 1) is missing or unlisted by what the folder holds",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -13949,13 +14159,7 @@
               "setup": "any"
             },
             {
-              "name": "the worst of them, in order (V1) diverged over unreadable",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the worst of them, in order (V1) unreadable over unlisted",
+              "name": "the worst of them, in order (V1) diverged over unlisted",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -14002,13 +14206,19 @@
               "setup": "any"
             },
             {
-              "name": "Evolu by the config, SQLite by its own list (V4) takes SQLite's list over what the config says of it",
+              "name": "a SQLite file that's no store of dalbo's, found as it's opened (slice-062, Design 4) is missing where it's gone, and unreadable in SQLite's words",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "Evolu by the config, SQLite by its own list (V4) reads Evolu's claim: an earlier migration is older, one dalbo doesn't know diverged",
+              "name": "each store's version is the config's claim (V4; slice-062, Design 1) takes the config's word for SQLite, as for the others: its file isn't opened to look",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each store's version is the config's claim (V4; slice-062, Design 1) reads Evolu's claim: an earlier migration is older, one dalbo doesn't know diverged",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -14092,88 +14302,6 @@
             },
             {
               "name": "classify: refused, for what the new kinds won't take refuses a row whose new kind won't take a value, in the kind's words",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/dalbo/tests/unit/facts/migrating/evoluRewrite.test.ts",
-          "tests": [
-            {
-              "name": "Evolu's older dalbo's rows rewritten in place (slice-012c, R8) leaves each author's rewritten rows in their own database, the labels in the runner's",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "Evolu's older dalbo's rows rewritten in place (slice-012c, R8) finds nothing to rewrite at a rerun, this dalbo's messages read as its own",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "Evolu's older rows held from a sync, rewritten in place (slice-012c, R8) marks deleted each old row a database holds from a sync, every author's written once",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "Evolu's older rows held from a sync, rewritten in place (slice-012c, R8) refuses a rewrite whose row's author has no database here, nothing written",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/dalbo/tests/unit/facts/migrating/jsonRewrite.test.ts",
-          "tests": [
-            {
-              "name": "the JSON store's old rows rewritten (slice-012c, R8) leaves every row this dalbo's, the old ones gone and the rewrite's written",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the JSON store's old rows rewritten (slice-012c, R8) does nothing to a store with no old row: a rerun reads, and writes nothing",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the JSON store's rewrite, where its rows go (slice-012c, R8) makes a day's log for a label when the day has none",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the JSON store's rewrite, where its rows go (slice-012c, R8) writes a row the store holds already once, as when a copy brought it",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the JSON store's rewrite, where its rows go (slice-012c, R8) finishes a run stopped after any of its operations, the next run leaving the same files",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the JSON store's rewrite refuses a row it can't read, changing nothing (R8) refuses a row of no kind any dalbo had, naming its log and line",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the JSON store's rewrite refuses a row it can't read, changing nothing (R8) refuses an old row not as its older kind had it, and a line that's no row",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "the JSON store's rewrite refuses a row it can't read, changing nothing (R8) refuses a log holding a line that isn't JSON",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -14415,7 +14543,89 @@
           ]
         },
         {
-          "file": "packages/dalbo/tests/unit/facts/migrating/sqliteRewrite.test.ts",
+          "file": "packages/dalbo/tests/unit/facts/migrating/rewrites/evoluRewrite.test.ts",
+          "tests": [
+            {
+              "name": "Evolu's older dalbo's rows rewritten in place (slice-012c, R8) leaves each author's rewritten rows in their own database, the labels in the runner's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Evolu's older dalbo's rows rewritten in place (slice-012c, R8) finds nothing to rewrite at a rerun, this dalbo's messages read as its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Evolu's older rows held from a sync, rewritten in place (slice-012c, R8) marks deleted each old row a database holds from a sync, every author's written once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Evolu's older rows held from a sync, rewritten in place (slice-012c, R8) refuses a rewrite whose row's author has no database here, nothing written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/facts/migrating/rewrites/jsonRewrite.test.ts",
+          "tests": [
+            {
+              "name": "the JSON store's old rows rewritten (slice-012c, R8) leaves every row this dalbo's, the old ones gone and the rewrite's written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the JSON store's old rows rewritten (slice-012c, R8) does nothing to a store with no old row: a rerun reads, and writes nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the JSON store's rewrite, where its rows go (slice-012c, R8) makes a day's log for a label when the day has none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the JSON store's rewrite, where its rows go (slice-012c, R8) writes a row the store holds already once, as when a copy brought it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the JSON store's rewrite, where its rows go (slice-012c, R8) finishes a run stopped after any of its operations, the next run leaving the same files",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the JSON store's rewrite refuses a row it can't read, changing nothing (R8) refuses a row of no kind any dalbo had, naming its log and line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the JSON store's rewrite refuses a row it can't read, changing nothing (R8) refuses an old row not as its older kind had it, and a line that's no row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the JSON store's rewrite refuses a row it can't read, changing nothing (R8) refuses a log holding a line that isn't JSON",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/facts/migrating/rewrites/sqliteRewrite.test.ts",
           "tests": [
             {
               "name": "SQLite's older dalbo's rows rewritten in place (slice-012c, R8) reads every row as it was written, the older kinds too, before its migrations run",
@@ -14443,6 +14653,65 @@
             },
             {
               "name": "SQLite's rewrite, run again or refused (slice-012c, R8) keeps the old rows when a rewritten one is refused: one transaction, all or none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/facts/migrating/rewrites/stoppedBackup.test.ts",
+          "tests": [
+            {
+              "name": "a facts migrate that stopped after its migrations, finished has every old row, the ones a migration dropped among them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a facts migrate that stopped after its migrations, finished has the new rows where each old one was in a table that a migration dropped",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a facts migrate that stopped after its migrations, finished writes nothing twice where the rewrite was done, whoever finishes it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "which backup a stopped run left is passed over where a later run's has the new file, for the one that has the old",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "which backup a stopped run left is the newest, where an earlier run that stopped as soon left one of the same version",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where no backup is a stopped run's is none where its last migration has the version's name, and another's SQL",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where no backup is a stopped run's is none where its own SQLite file can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where no backup is a stopped run's is none where there's no backup, or an earlier run's alone, which hasn't all the file has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a stopped run's rewrite has left to write is all of it at first, and nothing once the file has it",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -16771,7 +17040,7 @@
               "setup": "any"
             },
             {
-              "name": "a problem's words are, for {\"is\":\"other\",\"name\":\"KeptChanging\"}, an error named KeptChanging",
+              "name": "a problem's words are, for {\"is\":\"other\",\"name\":\"TypeError\"}, an error named TypeError",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -23725,6 +23994,23 @@
           ]
         },
         {
+          "file": "packages/facts/tests/unit/programs/helperProcess.test.ts",
+          "tests": [
+            {
+              "name": "a program started beside a test is refused at once where it ends before it's ready, and not waited for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a program started beside a test is given once it's ready, and gone once it's released",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/facts/tests/unit/schema.test.ts",
           "tests": [
             {
@@ -24728,29 +25014,6 @@
           ]
         },
         {
-          "file": "packages/limits/tests/unit/gitList.test.ts",
-          "tests": [
-            {
-              "name": "pathsIn splits on NUL, each name as it is, outside ASCII or holding a newline, each once",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "pathsIn gives none for an empty list",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "pathsIn so a folder's file with such a name is counted",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
           "file": "packages/limits/tests/unit/limits.test.ts",
           "tests": [
             {
@@ -24880,7 +25143,7 @@
           ]
         },
         {
-          "file": "packages/limits/tests/unit/lint.test.ts",
+          "file": "packages/limits/tests/unit/lint/lint.test.ts",
           "tests": [
             {
               "name": "the lint's limit rules set a file's and a function's lines from the limits, every other option at oxlint's default",
@@ -24909,7 +25172,7 @@
           ]
         },
         {
-          "file": "packages/limits/tests/unit/lintConfig.test.ts",
+          "file": "packages/limits/tests/unit/lint/lintConfig.test.ts",
           "tests": [
             {
               "name": "the repo's lint, read back finds every package",
@@ -24997,6 +25260,35 @@
             },
             {
               "name": "the repo's lint, read back writes the other size rules at pedantic's values",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/lint/readonlyTypes.test.ts",
+          "tests": [
+            {
+              "name": "a type that can be changed is refused, planted, and one that can't be is let by",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the sections still to be cleared are each let off the rules it's listed for, and no other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the sections still to be cleared are each one folder that's there, once and in order, in PARAMETERS_TO_CLEAR",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the sections still to be cleared are each one folder that's there, once and in order, in COLLECTIONS_TO_CLEAR",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -25806,28 +26098,789 @@
           ]
         },
         {
-          "file": "packages/limits/tests/unit/readonlyTypes.test.ts",
+          "file": "packages/limits/tests/unit/partRules/command.test.ts",
           "tests": [
             {
-              "name": "a type that can be changed is refused, planted, and one that can't be is let by",
+              "name": "part-rules, over a repo asks the lint of the source of each package with a row, and counts each file's packages",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "the sections still to be cleared are each let off the rules it's listed for, and no other",
+              "name": "part-rules, over a repo tells a store's package by the table, where no manifest has its name",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "the sections still to be cleared are each one folder that's there, once and in order, in PARAMETERS_TO_CLEAR",
+              "name": "part-rules, over a repo fails a use that isn't listed",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "the sections still to be cleared are each one folder that's there, once and in order, in COLLECTIONS_TO_CLEAR",
+              "name": "part-rules, over a repo writes the list brought down, by --today, and says what it took out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, a file beside the package's folders is in no row, so it fails, as a config of any name but vitest's does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where it can't look says no list, and asks no lint",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where it can't look says a list with a file twice, and asks no lint",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where it can't look says a list with a package twice in a file's row, and asks no lint",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where it can't look says a package whose name can't be read, and asks no lint",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where it can't look says its usage for a,b",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where it can't look says its usage for --todya",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where git or the lint can't be asked says when git can't list the files",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "part-rules, where git or the lint can't be asked writes nothing where the lint can't be believed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/partRules/found.test.ts",
+          "tests": [
+            {
+              "name": "each way a file can use a package is found by the lint for what it is, each by itself: one by its name",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each way a file can use a package is found by the lint for what it is, each by itself: one that can't be told",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each way a file can use a package is found by the lint for what it is, each by itself: one that isn't looked at",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a finding with no place isn't believed, since which line it's on can't be said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the lint finds a file uses names the package, whichever it is of this repo's, and the line",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what the lint finds a file uses isn't believed where a file doesn't parse",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/partRules/judged.test.ts",
+          "tests": [
+            {
+              "name": "a use of a package is let by where its part's row has it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a use of a package is refused where its row hasn't, each place said, with what to use instead",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a use of a package is refused for a package in no row, and not kept: where the table is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a use in a listed file is let by where the list has that file with that package",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a use in a listed file is refused for another store's package, and in another file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package that's exported again is refused in a listed file too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a package that's exported again is let by where its row has it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of the list that's no longer so is refused where the use is gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of the list that's no longer so is refused where the table allows it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row of the list that's no longer so is refused where the file is gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that can't be told is refused by a path that leaves its package, in packages/dalbo/src/commands/a.ts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that can't be told is refused by a path that leaves its package, in packages/dalbo/src/adapters/store.ts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that can't be told is refused by a path that leaves its package, in packages/dalbo/bin/here.ts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an import that can't be told is let by once where the file may work it out, and refused after it, and in any other",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that may work an import's name out has a store's package refused all the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that may work an import's name out has its row refused once the file has none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/partRules/plugin.test.ts",
+          "tests": [
+            {
+              "name": "the rule is found by the name the check looks for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import \"dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import type { A } from \"dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { type A } from \"dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"dalbo-store-json/shared-test\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of await import(\"dalbo-store-json\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of await import(`dalbo-store-json`);",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of type A = import(\"dalbo-store-json\").A;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of type A = typeof import(\"dalbo-store-json\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import a = require(\"dalbo-store-json\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of /// <reference types=\"dalbo-store-json\" />",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const a = require(\"dalbo-store-json\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import.meta.resolve(\"dalbo-store-json\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of declare module \"dalbo-store-json\" {}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const a = \"dalbo-store-json/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const a = \"node_modules/dalbo-store-json/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const a = `${b}/node_modules/dalbo-store-json/src/index.ts`;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const a = \"dalbo-store-\\x6ason\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"./node_modules/dalbo-store-json/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"../../node_modules/dalbo-facts/../dalbo-store-json/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"../../node_modules/dalbo-store%2djson/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"../../node_modules/Dalbo-Store-JSON/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"dalbo-facts/../dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of export { a } from \"dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of export * from \"dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of export type { A } from \"dalbo-store-json\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of await import(a);",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of await import(`${a}`);",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of await import(\"dalbo-store\" + \"-json\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of require(a);",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { createRequire } from \"node:module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { createRequire as a } from \"node:module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import * as a from \"node:module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import a from \"module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { register } from \"node:module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of export { createRequire } from \"node:module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const a = await import(\"node:module\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const { createRequire } = await import(\"node:module\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const { createRequire: a } = b;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const { \"createRequire\": a } = b;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of process.getBuiltinModule(\"node:module\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of const { getBuiltinModule } = process;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of a.createRequire(b);",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of a[\"createRequire\"](b);",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of a.createRequire(b)(\"dalbo-store-json\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import { a } from \"../../../../store-sqlite/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of type A = import(\"../../../../store-sqlite/src/index.ts\").A;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of /// <reference path=\"../../../../store-sqlite/src/index.ts\" />",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import a = require(\"../../../../store-sqlite/src/index.ts\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of await import(\"../../../../store-sqlite/src/index.ts\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of require(\"../../../../store-sqlite/src/index.ts\");",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of export * from \"../../../../store-sqlite/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import \"../../../dalbo-other/a.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import \"../../../%2e%2e/store-sqlite/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import \"/packages/store-sqlite/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says something of import \"file:///packages/store-sqlite/src/index.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { a } from \"node:fs\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { enableCompileCache, getCompileCacheDir } from \"node:module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import type { getCompileCacheDir } from \"node:module\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { a } from \"../../node_modules/zod/index.js\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of const { a, [b]: c } = d;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { z } from \"zod\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { a } from \"#src/commands/b.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { a } from \"../commands/b.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { a } from \"../../tests/b.ts\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of import { a } from \"dalbo-store-jsonl\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of const a = \"dalbo-store-migrating\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of const a = \"use dalbo-store-json, by name\";",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of // dalbo-store-json",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of // <reference types=\"dalbo-store-json\" />",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of /// <reference lib=\"es2023\" />",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of export const a = 1;",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of export {};",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says only what's imported of require();",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the rule says each package a string names, and each as it's written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/partRules/table.test.ts",
+          "tests": [
+            {
+              "name": "the row a file is in is none for packages/dalbo/src/new/a.ts, which is refused though it uses nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row a file is in is none for packages/dalbo/src/a.ts, which is refused though it uses nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row a file is in is none for packages/dalbo/src/commandsOld/a.ts, which is refused though it uses nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row a file is in is the longest folder's, whichever comes first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the row a file is in is a whole package's, beside rows for another's folders",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a row with no file in it is refused, though a longer row under it has one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "this repo's table lets the stores' packages into adapters, and nowhere else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/partRules/today.test.ts",
+          "tests": [
+            {
+              "name": "the list, brought to today has what's gone taken out, a package at a time, and what's still so left",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the list, brought to today never has one put in: a row moved and lost is said, beside what was taken out",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/reading/gitList.test.ts",
+          "tests": [
+            {
+              "name": "pathsIn splits on NUL, each name as it is, outside ASCII or holding a newline, each once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pathsIn gives none for an empty list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "pathsIn so a folder's file with such a name is counted",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/limits/tests/unit/reading/lintOfSome.test.ts",
+          "tests": [
+            {
+              "name": "the lint, given files is never run for none, and that's said as no file to read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the lint, given files is run for some, and what it printed is given back",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -27110,6 +28163,12 @@
             },
             {
               "name": "the list of checkers runs package-rules as its check does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the list of checkers runs part-rules as its check does",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -29853,6 +30912,12 @@
               "setup": "any"
             },
             {
+              "name": "a result beside a list whose rows are counts agrees where part-rules's add up to each row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a result beside a list whose rows are counts agrees where code-smells's add up to each row",
               "type": "unit",
               "runs": "check+",
@@ -29884,6 +30949,12 @@
             },
             {
               "name": "a result beside a list whose rows are counts names naked-types's row and both sides",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a result beside a list whose rows are counts names part-rules's row and both sides",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -38081,6 +39152,101 @@
           ]
         },
         {
+          "file": "packages/store-interface/tests/unit/listHeldTo.test.ts",
+          "tests": [
+            {
+              "name": "a list held to this dalbo's is this dalbo's where it's the same, each and in order",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's shorter",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's longer",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's another's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's out of order",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's short of its first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's of the same name, its SQL another's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's no file",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a list held to this dalbo's differs where it's one that can't be read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "why a list differs, as a schema takes it is never older with nothing said of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "why a list differs, as a schema takes it is never missing with nothing said of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "why a list differs, as a schema takes it is never unreadable with nothing said of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store that isn't this dalbo's to use is thrown with why, and says the store's list of migrations isn't th…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store that isn't this dalbo's to use is thrown with why, and says the store can't be read: malformed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-interface/tests/unit/problemIn.test.ts",
           "tests": [
             {
@@ -38196,7 +39362,7 @@
           "file": "packages/store-interface/tests/unit/unwritable.test.ts",
           "tests": [
             {
-              "name": "a refusal every command meets the same way is a lock's or a file that can't be written, and nothing else thrown",
+              "name": "a refusal every command meets the same way is a lock's, a file that can't be written or a list that isn't this dalbo's, and nothing else thrown",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40428,16 +41594,34 @@
           ]
         },
         {
-          "file": "packages/store-sqlite/tests/unit/keeping/migrations/copyRead.test.ts",
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/found.test.ts",
           "tests": [
             {
-              "name": "a copy's read (choice 1) is the files moved when one is gone by the time it's copied",
+              "name": "a file's list, found is the whole of it, from a file that's closed, and the file is as it was",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a copy's read (choice 1) is SQLite's error when the copy isn't a database",
+              "name": "a file's list, found is what's only in the -wal, another process having it open, or having stopped with it left",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file's list, found is none for an empty file, which stays empty, and for a list with nothing in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that others use all the while has its whole list, each time, beside one that writes, checkpoints, closes and opens without pause",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that can't be read is said so in SQLite's words, whether it's no database or no file",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40445,34 +41629,40 @@
           ]
         },
         {
-          "file": "packages/store-sqlite/tests/unit/keeping/migrations/filesLooked.test.ts",
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/heldToOwn.test.ts",
           "tests": [
             {
-              "name": "what's left after a look is no copy, read or not",
+              "name": "a file whose list isn't this dalbo's, opened is refused as older, naming what it lacks, and is left as it was",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a file's stamp is another once it's written again, its size as it was",
+              "name": "a file whose list isn't this dalbo's, opened is refused as missing where it's empty, and stays empty",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a file's stamp, its time as it was is another once the file has more in it, or is another file",
+              "name": "a file whose list isn't this dalbo's, opened is refused as missing where there's no file, and none is made",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "files that move while they're read give nothing, whichever it is that moved",
+              "name": "a file that's somebody else's, or none, opened is refused, and somebody else's database is byte for byte as it was",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "this dalbo's migrations are the folders alone, whatever file is beside them",
+              "name": "a file that's somebody else's, or none, opened is refused as unreadable where SQLite can't open it, or finds no database in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file brought up by a newer dalbo while this one has it open refuses the next read and the next write, and keeps nothing",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40487,14 +41677,9 @@
               "type": "unit",
               "runs": "check+",
               "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/store-sqlite/tests/unit/keeping/migrations/notWritable.test.ts",
-          "tests": [
+            },
             {
-              "name": "a store's file that can't be written, on disk isn't taken for one that's no database when its list is read",
+              "name": "this dalbo's migrations are the folders alone, whatever file is beside them",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40502,46 +41687,40 @@
           ]
         },
         {
-          "file": "packages/store-sqlite/tests/unit/keeping/migrations/read.test.ts",
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/leftAsItWas.test.ts",
           "tests": [
             {
-              "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads a store closed cleanly",
+              "name": "a file with a newer one's -wal beside it is left as it was, and its -wal, by a look where it's spoilt",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads what's only in the -wal of a store another process holds open",
+              "name": "a file with a newer one's -wal beside it is left as it was, and its -wal, by a look where it's an old one put back",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads a -wal with no -shm beside it from a copy, making neither",
+              "name": "a store that's refused as it's opened is left as it was, its -wal too, where it's spoilt",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads an empty file as a list of none: its making was stopped",
+              "name": "a store that's refused as it's opened is left as it was, its -wal too, where it's an old one put back",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store's list, from what isn't one refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)",
+              "name": "an old store that was closed as it should be, no -wal beside it has no file more after a look",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store's list, read beside a busy store (choice 1) leaves this process able to write the file, another holding it open",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a store's list, read beside a busy store (choice 1) reads beside a process that writes, checkpoints, closes and opens without pause",
+              "name": "an old store that was closed as it should be, no -wal beside it has no file more after it's refused as it's opened",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40549,10 +41728,16 @@
           ]
         },
         {
-          "file": "packages/store-sqlite/tests/unit/keeping/migrations/replacedAsRead.test.ts",
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/notHad.test.ts",
           "tests": [
             {
-              "name": "a store's file replaced as its list is read is read again, and the list given is the new file's",
+              "name": "a good file that can't be had just now isn't called broken where it can't be written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a good file that can't be had just now is said to be held, once the wait is out",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40560,40 +41745,22 @@
           ]
         },
         {
-          "file": "packages/store-sqlite/tests/unit/keeping/migrations/retried.test.ts",
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/notSqlites.test.ts",
           "tests": [
             {
-              "name": "what's tried again, and for how long (F2) tries SQLite's busy, locked, read-only and can't-open again, and a read the files moved under",
+              "name": "a file whose list can't be read is said so where what's thrown isn't SQLite's: no code",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "what's said once the wait is out (F2) says it waited, and for what, once the wait is out",
+              "name": "a file whose list can't be read is said so where what's thrown isn't SQLite's: no words given",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "what's said once the wait is out (F2) says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "what isn't tried again (F2) is unreadable at once, an error without SQLite's code too",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a look at the migrations, told once as it ends nothing when no try was busy; its whole wait when some were",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a look at the migrations, told once as it ends its wait, then the refusal, busy past it",
+              "name": "a file whose list can't be read is said so where what's thrown isn't SQLite's: not an error",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40601,16 +41768,16 @@
           ]
         },
         {
-          "file": "packages/store-sqlite/tests/unit/keeping/migrations/waitTold.test.ts",
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/openedBusy.test.ts",
           "tests": [
             {
-              "name": "a look's wait, told is told where a try was busy and the next only found the files moved",
+              "name": "a good store, opened beside one that's the last to close it, over and over is opened each time",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a look's wait, told is told with the refusal where the first try is the last",
+              "name": "a good store, its last user stopped with its -wal left is opened by each of those that come to it at once, one of them recovering it",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -40874,7 +42041,7 @@
               "setup": "any"
             },
             {
-              "name": "the statement after a BEGIN (slice-033d1; cl-rv1/800) isn't tried again where it failed for another reason, which is what's thrown",
+              "name": "a BEGIN that fails for another reason than the lock isn't tried again, and that reason is what's thrown",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -41222,7 +42389,7 @@
           "file": "packages/store-sqlite/tests/unit/sqliteStore.test.ts",
           "tests": [
             {
-              "name": "the sqlite store's migrations are run by makeSqliteStore alone: a file is opened as it is (slice-003a2c, choice 3)",
+              "name": "the sqlite store's migrations are run by makeSqliteStore alone: a file that isn't there is refused, and none is made (slice-062)",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -49415,7 +50582,7 @@
               "setup": "any"
             },
             {
-              "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) fills an unreadable SQLite file once it's set aside, its -wal too, by each mv its refusal prints",
+              "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) fills an unreadable SQLite file once it's set aside, its -wal and -shm too, by each mv its refusal prints",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -50173,7 +51340,7 @@
               "setup": "any"
             },
             {
-              "name": "T-TOLD: each that waits for a lock tells it (slice-033a) readMigrations, had at once",
+              "name": "T-TOLD: each that waits for a lock tells it (slice-033a) listFound, had at once",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -50245,7 +51412,7 @@
               "setup": "any"
             },
             {
-              "name": "T-TOLD: each that waits for a lock tells it (slice-033a) readMigrations, held off past its wait",
+              "name": "T-TOLD: each that waits for a lock tells it (slice-033a) listFound, held off past its wait",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -51420,6 +52587,12 @@
               "setup": "any"
             },
             {
+              "name": "each checker of ours part-rules prints what it counted with --json",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "each checker of ours naked-types prints what it counted with --json",
               "type": "integration",
               "runs": "check+",
@@ -51535,6 +52708,12 @@
             },
             {
               "name": "each checker of ours package-rules ends the same without it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "each checker of ours part-rules ends the same without it",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -55014,6 +56193,24 @@
               "setup": "sqlite-and-evolu"
             },
             {
+              "name": "Feature: Every dalbo command Rule: Refused while the store isn't this dalbo's Scenario Outline: SQLite's file, empty, under a config that says it's a store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-and-evolu"
+            },
+            {
+              "name": "Feature: Every dalbo command Rule: Refused while the store isn't this dalbo's Scenario Outline: SQLite's file, somebody else's, under a config that says it's a store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-and-evolu"
+            },
+            {
+              "name": "Feature: Every dalbo command Rule: Refused while the store isn't this dalbo's Scenario: an old SQLite file put back under a config ahead of it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "sqlite-and-evolu"
+            },
+            {
               "name": "Feature: Every dalbo command Rule: Why it was run, said on any command (slice-013a, Design 4) Scenario: a read with its reason, printed as without",
               "type": "integration",
               "runs": "check+",
@@ -55457,6 +56654,48 @@
               "type": "integration",
               "runs": "check+",
               "setup": "sqlite-and-evolu"
+            },
+            {
+              "name": "Feature: dalbo facts migrate Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6) Scenario: a run that stopped partway, finished",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-sqlite"
+            },
+            {
+              "name": "Feature: dalbo facts migrate Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6) Scenario: a run that stopped partway, its backup gone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-sqlite"
+            },
+            {
+              "name": "Feature: dalbo facts migrate Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6) Scenario: an old file put back under a config ahead of it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-sqlite"
+            },
+            {
+              "name": "Feature: dalbo facts migrate Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6) Scenario: a run that stopped partway, finished by three at once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-sqlite"
+            },
+            {
+              "name": "Feature: dalbo facts migrate Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6) Scenario: an old file put back, brought up by three at once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-sqlite"
+            },
+            {
+              "name": "Feature: dalbo facts migrate Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6) Scenario: an old file put back beside two others, to the end",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "all-together"
+            },
+            {
+              "name": "Feature: dalbo facts migrate Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6) Scenario: an empty file, never made an empty store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "with-sqlite"
             },
             {
               "name": "Feature: dalbo facts migrate Rule: The JSON store brought up, every row read, the old ones rewritten Scenario: a JSON store a migration behind, brought up",

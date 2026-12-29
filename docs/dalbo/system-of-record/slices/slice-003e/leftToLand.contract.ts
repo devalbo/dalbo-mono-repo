@@ -97,7 +97,7 @@ const wordsSchema = nonEmptyFreeText("why, in somebody's own words");
  * - `candidate: <full hash> has <slice> at <full hash>[, <slice> at <full hash>]…`
  * - `landing page read: <the page's blob> at <the candidate's full hash>`
  * - `join read: <the candidate's full hash>`
- * - `go: <the candidate's full hash>, devalbo: "<their words>"`
+ * - `go: <the candidate's full hash>, devalbo, <when they said it, the time given>: "<their words>"`
  * - `failed before: <check> in <place> at <full hash>: <why>`
  * - `withdrawn: <any of these, as it was sent>`, by whoever sent it. With none of these after it, it's passed over
  *
@@ -120,7 +120,12 @@ export const entrySchema = z.discriminatedUnion("is", [
   }),
   z.strictObject({ is: z.literal("page-read"), page: blobSchema, at: commitSchema }),
   z.strictObject({ is: z.literal("join-read"), at: commitSchema }),
-  z.strictObject({ is: z.literal("go"), at: commitSchema, words: wordsSchema }),
+  z.strictObject({
+    is: z.literal("go"),
+    at: commitSchema,
+    said: timestampSchema,
+    words: wordsSchema,
+  }),
   z.strictObject({
     is: z.literal("failed-before"),
     check: checkNamedSchema,

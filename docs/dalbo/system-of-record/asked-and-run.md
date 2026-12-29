@@ -2606,3 +2606,19 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
 
 - **Outcome: done,** 22:47:31 to 22:47:33 UTC: `slice-049a added NONd9wsy`, to all three stores.
 - **Would be:** as it is.
+
+## 139. 2026-12-29 (UTC), devalbo: add the landing's record of tests
+
+- **Shown to devalbo, and their go:** "yes, assuming there's nothing redundant". Every slice's name was looked through first, and none does it.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-test-record"
+  pnpm dalbo slice add --name "each landing keeps a record of every test, its file and its time, and says where a package has fewer" --parent slice-047 --author cl-albo1 --asked-by devalbo --because "devalbo: yes"
+  echo "dalbo: end add-test-record"
+  date -u
+  ```
+
+- **Outcome: done,** 03:20:59 to 03:21:02 UTC: `slice-047h added vfA2Sm5B`, to all three stores.
+- **Would be:** as it is.

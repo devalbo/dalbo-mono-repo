@@ -111,9 +111,9 @@ echo "dalbo: end build-062-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run state-062-ops1"
 date -u
-pnpm dalbo slice set slice-062 --state landed-on-main --note "landed on main at 9b65f3be" --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo slice set slice-062 --state landed-on-main --note "landed on main at 9b65f3be" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
-pnpm dalbo slice set slice-063 --state landed-on-main --note "landed on main at 9b65f3be" --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo slice set slice-063 --state landed-on-main --note "landed on main at 9b65f3be" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
 date -u
 echo "dalbo: end state-062-ops1"
@@ -125,7 +125,7 @@ echo "dalbo: end state-062-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run records-062-ops1"
 date -u
-pnpm dalbo records checkpoint --subject "records: slices 062 and 063 landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo records checkpoint --subject "records: slices 062 and 063 landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
 git ls-remote origin refs/heads/records
 git push origin records:refs/heads/records
@@ -160,3 +160,15 @@ cp -R /private/tmp/claude-501/s/468523279055/scratchpad/counts-062/9b65f3beadfe7
 ls /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/historic/runs/9b65f3beadfe731478dbb648e04c2b2d9874509a
 echo "dalbo: end kept-062-ops1"
 ```
+
+## After the land
+
+- **Landed 2026-12-29, 02:56:49 UTC;** states `YGrpFrAJ` (slice-062) and `SFErbdHX` (slice-063); `records` pushed at `74f254b2f584481993392d062514b90f6715f1b7` by 02:57:36, and `main` by 02:57:41, 52 seconds after block 4 began. devalbo: "yes".
+- **slice-062 was signed off before it** (cl-vk7/845): all 39 planted faults run, 34 caught, one that changes nothing to be seen, and four that want a test each. The code is right in all of them. **Those four tests are what's left over,** cl-rv1's, to land with slice-062b.
+- **The check:** passed in one run, 33 m 26 s, 02:20:28 to 02:53:54; 2,430 scenarios passed, and 1,222 are skipped by every run.
+- **The third of three landings timed for slice-031h4:** the whole scenarios waited 5 m 38 s, were given 9 of 13 workers, and took 27 m 36 s. At 02:30 it had all 13, and cl-vk7's planted faults waited for it.
+- **Counts:** 21 checkers and not 20, since `part-rules` is new.
+- **The build:** `9b65f3beadfe-20261229T025653368Z`, in use by 02:56:59, on for cl-ops1 alone.
+- **The record of the tests:** 9,469, 234 added, 44 moved, none weaker, 40 gone, all slice-062's. 23 went with the seven files that its plan names, and 11 more are in its plan by title. The other six, looked up by cl-ops1: `readMigrations`' two waits and `KeptChanging`'s words went with that code; "diverged over unreadable" and "unreadable over unlisted" went as a folder's version no longer opens SQLite's file; and `factsCopyFill`'s now holds the `-shm` too.
+- **`dalbo view conflicts` after it:** slice-062c, `part-rules.approved.json` alone, where its own side is right; slice-031h1, on hold, 33 files; no other.
+- **What was run beside the blocks:** the outputs of the merge, the install, the checkpoint, the pushes and `tests:kept` cut to their last lines or kept in a file, and between blocks 7 and 8 the script that looks for keys and tokens, 178 files: none.

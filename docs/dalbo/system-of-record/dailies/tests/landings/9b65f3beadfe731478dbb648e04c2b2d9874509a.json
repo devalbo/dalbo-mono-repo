@@ -1,0 +1,472 @@
+{
+  "format": 1,
+  "commit": "9b65f3beadfe731478dbb648e04c2b2d9874509a",
+  "before": "9232221beced10dc01615c7679211330891c6ab4",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 35
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 850
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 77
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 236
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 89
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 3156
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 101
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 336
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 269
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 566
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1272
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 100
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 291
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 46
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 159
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 33
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 222
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 904
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/integration/factsCopyFill.test.ts",
+        "tests": [
+          {
+            "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) fills an unreadable SQLite file once it's set aside, its -wal too, by each mv its refusal prints",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/pairs/lockTold.test.ts",
+        "tests": [
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) readMigrations, had at once",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) readMigrations, held off past its wait",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/facts/overParity.test.ts",
+        "tests": [
+          {
+            "name": "parityOver, over two of the three (slice-003a3, Design 5) opens sqlite and the JSON store, as the config names them, and no third",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parityOver, over two of the three (slice-003a3, Design 5) opens evolu and the JSON store, as the config names them, and no third",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/look.test.ts",
+        "tests": [
+          {
+            "name": "a store folder, looked at (Design 1) reads the config, SQLite's own list and Evolu's folder, changing nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store folder that can't be read, looked at (Design 1) takes a SQLite file with no list in it as one that lacks every migration (slice-062a)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store folder that can't be read, looked at (Design 1) says SQLite's words for a file it can't read, and a config that's a mistake",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/version/folders.test.ts",
+        "tests": [
+          {
+            "name": "a folder's version, by what's in it (Design 1) is missing, unreadable or unlisted by what the folder holds",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the worst of them, in order (V1) diverged over unreadable",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the worst of them, in order (V1) unreadable over unlisted",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/version/lists.test.ts",
+        "tests": [
+          {
+            "name": "Evolu by the config, SQLite by its own list (V4) takes SQLite's list over what the config says of it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Evolu by the config, SQLite by its own list (V4) reads Evolu's claim: an earlier migration is older, one dalbo doesn't know diverged",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/trouble/problems.test.ts",
+        "tests": [
+          {
+            "name": "a problem's words are, for {\"is\":\"other\",\"name\":\"KeptChanging\"}, an error named KeptChanging",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-interface/tests/unit/unwritable.test.ts",
+        "tests": [
+          {
+            "name": "a refusal every command meets the same way is a lock's or a file that can't be written, and nothing else thrown",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/migrations/copyRead.test.ts",
+        "tests": [
+          {
+            "name": "a copy's read (choice 1) is the files moved when one is gone by the time it's copied",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a copy's read (choice 1) is SQLite's error when the copy isn't a database",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/migrations/filesLooked.test.ts",
+        "tests": [
+          {
+            "name": "what's left after a look is no copy, read or not",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a file's stamp is another once it's written again, its size as it was",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a file's stamp, its time as it was is another once the file has more in it, or is another file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "files that move while they're read give nothing, whichever it is that moved",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/migrations/notWritable.test.ts",
+        "tests": [
+          {
+            "name": "a store's file that can't be written, on disk isn't taken for one that's no database when its list is read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/migrations/read.test.ts",
+        "tests": [
+          {
+            "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads a store closed cleanly",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's list, read changing nothing in its folder (choice 1; V8) reads what's only in the -wal of a store another process holds open",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads a -wal with no -shm beside it from a copy, making neither",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's list, from a -wal alone, an empty file, or what isn't one reads an empty file as a list of none: its making was stopped",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's list, from what isn't one refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's list, read beside a busy store (choice 1) leaves this process able to write the file, another holding it open",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's list, read beside a busy store (choice 1) reads beside a process that writes, checkpoints, closes and opens without pause",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/migrations/replacedAsRead.test.ts",
+        "tests": [
+          {
+            "name": "a store's file replaced as its list is read is read again, and the list given is the new file's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/migrations/retried.test.ts",
+        "tests": [
+          {
+            "name": "what's tried again, and for how long (F2) tries SQLite's busy, locked, read-only and can't-open again, and a read the files moved under",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's said once the wait is out (F2) says it waited, and for what, once the wait is out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's said once the wait is out (F2) says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what isn't tried again (F2) is unreadable at once, an error without SQLite's code too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a look at the migrations, told once as it ends nothing when no try was busy; its whole wait when some were",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a look at the migrations, told once as it ends its wait, then the refusal, busy past it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/migrations/waitTold.test.ts",
+        "tests": [
+          {
+            "name": "a look's wait, told is told where a try was busy and the next only found the files moved",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a look's wait, told is told with the refusal where the first try is the last",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/locks/turns.test.ts",
+        "tests": [
+          {
+            "name": "the statement after a BEGIN (slice-033d1; cl-rv1/800) isn't tried again where it failed for another reason, which is what's thrown",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/sqliteStore.test.ts",
+        "tests": [
+          {
+            "name": "the sqlite store's migrations are run by makeSqliteStore alone: a file is opened as it is (slice-003a2c, choice 3)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 44,
+    "added": 234,
+    "weaker": [],
+    "fewer": []
+  }
+}

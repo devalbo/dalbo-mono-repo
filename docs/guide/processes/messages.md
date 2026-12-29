@@ -218,6 +218,15 @@ alternative is the message sends the expectaiton to the clanker to ask me the qu
 The message, `--asks`, names the entry in `backlogs/for-devalbo/`, which has the framing. Whoever is asked owes the reply
 till devalbo has answered, and gives it in devalbo's words. **Nothing goes back `--re` that message till the answer is in it,** since any reply ends what's owed; `label <message> accepted` says it's been taken on (cl-rp1/347#1). A question nothing waits on is an entry alone, as before.
 
+## <a id="approvals"></a>An approval has its time
+
+**Wherever an approval of devalbo's is written, it says who, when to the time and not the day alone, and their words** (devalbo, 2026-12-29, asked for the time in each new row of the secrets scan's list: "yes, and anywhere else approvals might be required", 2026-12-29T04:37:44.916Z): `devalbo, 2026-12-29T04:36:55.685Z: "yes"`. A day has many a plain "yes", and the time says which.
+
+- **Where:** a row of an approved list; an ask's `Answered`; a plan's State and its story; `--because`, where they said go for that command; a landing's go, in `landing.md` and in its message; a leftover they let be left; a dependency they agreed to.
+- **The time is when they said it,** copied and never remembered. From the main checkout, `node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/said-at/said-at.ts` prints the last three things they typed in your own session, each with its time. One given in another clanker's session is asked of that clanker.
+- **What's written already stays as it is.** The approved lists' old ones are given noon by slice-047d.
+- **Held** in the approved lists by slice-047d's check, once it lands; elsewhere by hand, and at reviews.
+
 ## Something to be run
 
 **A clanker that needs something run asks cl-albo1 for it, in words. cl-albo1 works out the commands, devalbo looks at
@@ -240,7 +249,7 @@ that"). What a clanker runs itself, it still does: its reads, its own messages, 
 4. **The run:** the commands devalbo was shown, to the letter (devalbo, 2026-12-23: "the dalbo commands you show me should be literally what you run"), one block at a time, what each prints read before the next. At the
    first thing that differs it stops, mends nothing, and says so.
 5. **The answer,** to who asked and to devalbo: what it printed, how long it took, and anything odd though it passed.
-   **Who signs** (devalbo, 2026-12-23, asked whether cl-albo1 signs the dalbo commands it runs as itself: "yes"): cl-albo1, as whoever runs it, `--author cl-albo1 --asked-by devalbo --because "devalbo: <their words>"`, with `--prompted-by` the message where one asked. **Whoever runs it signs it, always; `--asked-by devalbo` is there only where devalbo said go for that command, in the words that follow it,** and is left out otherwise, since it'd claim an approval nobody gave (devalbo, 2026-12-28: "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"). What needs their go needs it still. **An approval or a decision stays in the name of whoever made it.** Both are kept with the run, not on the slice's row. **One start has one signer:** a `slice start` stopped halfway is run again by whoever began it, or dalbo refuses it, `SLICE_STARTED`. A git commit is in devalbo's name, by the repo's settings.
+   **Who signs** (devalbo, 2026-12-23, asked whether cl-albo1 signs the dalbo commands it runs as itself: "yes"): cl-albo1, as whoever runs it, `--author cl-albo1 --asked-by devalbo --because "devalbo, <when>: <their words>"`, with `--prompted-by` the message where one asked. **Whoever runs it signs it, always; `--asked-by devalbo` is there only where devalbo said go for that command, in the words that follow it,** and is left out otherwise, since it'd claim an approval nobody gave (devalbo, 2026-12-28: "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"). What needs their go needs it still. **An approval or a decision stays in the name of whoever made it.** Both are kept with the run, not on the slice's row. **One start has one signer:** a `slice start` stopped halfway is run again by whoever began it, or dalbo refuses it, `SLICE_STARTED`. A git commit is in devalbo's name, by the repo's settings.
 6. **The note,** for later review (devalbo, 2026-12-23: "ideally, you'd make notes about verbal request and command
    mapping for later review"): the words asked, the commands made of them, what devalbo changed and the outcome, in `docs/dalbo/system-of-record/asked-and-run.md` on `records`, begun when the plan is written. cl-ops1's are in `landed-and-run.md` beside it, so each file has one writer.
 

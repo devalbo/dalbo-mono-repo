@@ -125,6 +125,15 @@ The whole of it: [the sample](../dalbo/system-of-record/slices/slice-031/sample-
 
 _In use_ for scenarios written from the next slice on. Those already being written keep their form, and the ones there now are backlog item 216.
 
+## What's the library's, and what's ours
+
+Read what the library does before testing around it ([getting started](processes/getting-started.md), 1) (devalbo, 2026-12-29: "how could we have set things up so you wouldn't have done so much duplicative testing of a library that should provide capabilities/features about these things we hopefully don't have to make concerns of ours?"). Then:
+
+- **What we take for so of a library is held by one small set of tests for that library,** in the package that uses it, and looked at when it's upgraded. No slice tests it again: it adds to that set, or names the test there.
+- **Each new test can name the line of ours that would break it.** Where only the library could, it isn't written. In slice-062b a test of Evolu's copying passed and proved nothing, and two said again what others had (cl-rv1/999).
+
+Both by hand. The tests there are now aren't gathered by library yet: backlog item 385.
+
 ## Tags
 
 **None is required, but `joins` in `pairs/`, and each says what a person decided that a run can't find out.** How it exited, how long it took and which stores it had are the run's to record. One form, `group:value`, and one meaning on every kind of test: `@slice:012d` in Gherkin, `{ tags: ["slice:012d"] }` in TypeScript. _In use, since slice-031f._ How a scenario has them, and how some are run: [writing Gherkin](gherkin.md), rule 9.

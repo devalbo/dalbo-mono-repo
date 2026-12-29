@@ -23,6 +23,10 @@ because the library's way wasn't looked up is a finding against the work, and th
 Before writing against a library, read what it ships for agents, then its docs, then how this repo already uses it.
 Never a workaround first.
 
+**A reviewer does the same, before reviewing code that uses a library, and before writing a test around it** (devalbo, 2026-12-29: "i think if a reviewer is reviewing a
+code that leverages a library, it should get an understanding of that library before it starts reviewing and certainly before poking around testing").
+The review says what was read, and at which version.
+
 1. **The version installed,** from the package's `package.json` (`packages/dalbo/package.json`), never from memory: an
    agent's knowledge of a library is of some other version.
 2. **Its files for agents,** where it ships them: a skill in the package (`node_modules/<package>/skills/*/SKILL.md`),

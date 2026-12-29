@@ -143,14 +143,14 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 
 - **`@evolu/*`** only in `packages/store-evolu/src/` (slice-003a2a, Design 8; a package of its own since slice-031b).
 - **`node:sqlite`** only in `packages/store-sqlite/src/sqliteFile.ts`: SQLite is opened one way, by `openedSqlite`, so no file is met before its wait is set (slice-033, Design 1).
-- **`node:*`** nowhere in `dalbo-facts` or `dalbo-store-json`. In `dalbo-store-interface`, nowhere (slice-062a). In `dalbo-store-sqlite`, only `sqliteFile.ts`, `sqliteStore.ts`, `nodeLock.ts` and `keeping/`'s; in `dalbo-store-evolu`, only four files of `src/node/`; in `packages/dalbo/src/facts/`, only six of `layout/`'s and `migrating/readOld.ts`: each named in the config. Elsewhere in dalbo's
+- **`node:*`** nowhere in `dalbo-facts` or `dalbo-store-json`. In `dalbo-store-interface`, nowhere (slice-062a). In `dalbo-store-sqlite`, only `sqliteFile.ts`, `sqliteStore.ts`, `nodeLock.ts` and `keeping/`'s; in `dalbo-store-evolu`, only five files of `src/node/` (the fifth from slice-062b); in `packages/dalbo/src/facts/`, only six of `layout/`'s and `migrating/readOld.ts`: each named in the config. Elsewhere in dalbo's
   `src/` it isn't refused by the lint yet, though the rule is the same: `node:*` only in `src/adapters/` and Node's
   stores (AGENTS.md; backlog item 86).
 - **What `dalbo` asks of a store is in `packages/store-interface`,** which names none. A store's own package gives it, and `adapters` alone puts the two together (slice-062a). All three stores give it (from slice-062c).
 - **`v1/`** imported only by the migration that rebuilds a version-1 store (slice-003a2a, chosen 11).
 - **`createdAt`, `updatedAt`** never read outside `packages/store-evolu/src/`: dalbo reads a row's `atTime` (slice-003a2a, G1).
 - **A package is imported by its name, never by its folder,** and what tests share (`…/shared-test`, `dalbo-vitest-preset`) never from a `src/` or a `bin/` (slice-031b). Which package may use which is `packages/limits/src/packageRules/rules.ts`, held by `:package-rules`.
-- **A part of `dalbo` uses the packages its row in `PART_TABLE` has; a store is reached by `dalbo-store-interface`** (from slice-063): held by `part-rules`, but for the files `part-rules.approved.json` lists, which only go.
+- **A part of `dalbo` uses the packages its row in `PART_TABLE` has; a store is reached by `dalbo-store-interface`** (slice-063): held by `part-rules`.
 - **`mkdtemp` and `mkdtempSync`** refused in every package's `tests/`: a test's temp folder is made by
   `dalbo-vitest-preset`'s `tempFolder`, which removes it at its file's end, so no run leaves its folders behind (slice-022a,
   A13; devalbo, of some 100,000 left in the system's temp folder: "why can't we delete the leftover tmp folders now?").

@@ -128,4 +128,7 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices` and on a write, 
 - **2026-12-28, the fourth draft:** cl-rp1/879's four.
 - **2026-12-28:** approved by devalbo, "yes", walked through the three contracts first.
 - **2026-12-29, the fifth draft, approved by devalbo, "yes" (ask 243):** slice-063's list taken away as the last step (9), by devalbo's word on approving it, as cl-vk7 proposed (824). Nothing else is changed. The one approved is `reviews/design/plan-fourth-approved.md`.
+- **2026-12-29, two names in the contract, approved by devalbo, "yes" (ask 249):** `RelaySyncSlowError`, which was `SyncSlow`, and `StoreNeverStillError`, since the lint has each error's name end so (cl-rv1/997). Nothing else of either changed.
+- **2026-12-29, the contracts as built, in three places, approved by devalbo, "yes" (ask 251):** `LineUnreadableError` and `StoreUndoFailedError`, as the lint has each error's name end; and `PageRow`'s values are `FieldValue`, where they were any JSON (cl-vk7/849).
+- **2026-12-29, comments of the contracts alone:** two named errors that are gone (cl-rp1/922#2), and "each once" says that it's of a line that's in a log twice as well (922#3). The store holds it, so whoever reads needn't ask.
 - **Next:** its build, once slice-062b's first step is committed.

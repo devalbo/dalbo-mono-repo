@@ -12,17 +12,19 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 ## The work
 
-| You want to know                                             | Run                                                                                           |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| what's open, and in what state                               | `pnpm dalbo view roadmap`                                                                     |
-| what I have, or another has                                  | `pnpm dalbo slices --owner cl-vk7 --state building`; without the state, every one it ever had |
-| what's being built now                                       | `pnpm dalbo slices --state building`                                                          |
-| whether there's a slice for something, by a word in its name | `pnpm dalbo slices \| grep -i messages`: try a few words, as it looks at names alone          |
-| which branches conflict with `main`                          | `pnpm dalbo view conflicts`; for one, its id after it                                         |
-| what devalbo has to answer, and what waits on each           | `pnpm dalbo view questions`                                                                   |
-| who's there, when each last did something, and whom to poll  | `pnpm dalbo view clankers`                                                                    |
-| who has messages they haven't seen                           | `pnpm dalbo inbox --unread`                                                                   |
-| what I still owe an answer to                                | `pnpm dalbo sliks owed --self`                                                                |
+| You want to know                                                | Run                                                                                                                                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| what's open, and in what state                                  | `pnpm dalbo view roadmap`                                                                                                                              |
+| what I have, or another has                                     | `pnpm dalbo slices --owner cl-vk7 --state building`; without the state, every one it ever had                                                          |
+| what's being built now                                          | `pnpm dalbo slices --state building`                                                                                                                   |
+| whether there's a slice for something, by a word in its name    | `pnpm dalbo slices \| grep -i messages`: try a few words, as it looks at names alone                                                                   |
+| which branches conflict with `main`                             | `pnpm dalbo view conflicts`; for one, its id after it                                                                                                  |
+| what devalbo has to answer, and what waits on each              | `pnpm dalbo view questions`                                                                                                                            |
+| who's there, when each last did something, and whom to poll     | `pnpm dalbo view clankers`                                                                                                                             |
+| which checks are running now, who has the workers and who waits | `pnpm dalbo view checks`                                                                                                                               |
+| whether a slice's check has ended                               | `pnpm dalbo view checks --exit-code <slice>`: 0 none there, 1 one running or waiting, 2 unable. 0 is also what one gives whose next check hasn't begun |
+| who has messages they haven't seen                              | `pnpm dalbo inbox --unread`                                                                                                                            |
+| what I still owe an answer to                                   | `pnpm dalbo sliks owed --self`                                                                                                                         |
 
 `pnpm dalbo poll --self` is for when devalbo has you poll: it marks what it shows as seen.
 
@@ -37,12 +39,11 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 ## What dalbo can't answer yet
 
-| You want to know                                                                                   | Till then                                                                                                                              | What brings it                                                                                        |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| which checks are running now, who has the workers and who waits; whether a slice's check has ended | `who_has_what`, by the line in `packages/shared-dalbo-folder/README.md`. **Asked by SQL most:** 80 times in three days by cl-rp1 alone | `pnpm dalbo view checks`, with `--exit-code <slice>` for a script: slice-046f1, built, being reviewed |
-| which checks were run of a commit, and which failed                                                | the hand-off's message, and its plan's verification record                                                                             | `dalbo runs`, slice-003a4                                                                             |
-| how long checks have waited, and how often each kind is run                                        | the same record, by SQL; cl-ops1 reads it at each landing                                                                              | backlog item 377                                                                                      |
-| what waits for review, for a candidate or for a landing                                            | ask cl-ops1                                                                                                                            | `dalbo view queue`, slice-046i                                                                        |
+| You want to know                                            | Till then                                                  | What brings it                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------ |
+| which checks were run of a commit, and which failed         | the hand-off's message, and its plan's verification record | `dalbo runs`, slice-003a4      |
+| how long checks have waited, and how often each kind is run | the same record, by SQL; cl-ops1 reads it at each landing  | backlog item 377               |
+| what waits for review, for a candidate or for a landing     | ask cl-ops1                                                | `dalbo view queue`, slice-046i |
 
 ## Add to it
 

@@ -1,0 +1,41 @@
+import { spawn } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
+import { join, basename } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { createRun, Name } from "@evolu/common";
+import { createNodeJsSqliteDriver } from "@evolu/nodejs";
+import { agentSchema, realClock } from "dalbo-facts";
+import { NO_RELAY, sliceAddedFact } from "dalbo-facts/shared-test";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore, openEvoluReader } from "dalbo-store-evolu";
+import { appIn, ownersIn } from "#src/node/app.ts";
+import { evoluFileOf } from "#src/node/files.ts";
+const S: any = DALBO_EVOLU, author = agentSchema.parse("agent-a");
+const top = mkdtempSync("/private/tmp/claude-501/s/973098486321/scratchpad/exporttrial/t-");
+const dir = (n: string) => { const d = join(top, n, "dalbo-db-evolu"); mkdirSync(d, { recursive: true }); return evoluFolderSchema.parse(d); };
+const from = dir("from");
+const said = async (n: string, f: () => Promise<unknown>) => { const t = performance.now(); try { console.log(n, "->", await f(), `${Math.round(performance.now() - t)} ms`); } catch (e: any) { let c = e, w = []; while (c) { w.push(String(c.message ?? JSON.stringify(c)).slice(0, 160)); c = c.cause; } console.log(n, "-> FAILED", w.join(" | ")); } };
+{ await using s = await openEvoluStore(S, { folder: from, author, relay: NO_RELAY, clock: realClock, running: async () => true } as any);
+  await s.write([1, 2, 3].map((n) => sliceAddedFact({ sliceName: `s ${n}` } as any)) as any); }
+const file = (await evoluFileOf(from, author))!;
+let bytes!: Uint8Array;
+await said("export", async () => { await using a: any = await appIn(S.tables, from, author); bytes = await a.evolu.exportDatabase(); return bytes.length; });
+console.log("begins", JSON.stringify(Buffer.from(bytes.slice(0, 15)).toString()), "| the store's own begins", JSON.stringify(readFileSync(file).subarray(0, 8).toString("hex")));
+const plain = join(top, "plain.db"); writeFileSync(plain, bytes);
+await said("plain read by node:sqlite, tables", async () => { using d = new DatabaseSync(plain, { readOnly: true }); return (d.prepare("select count(*) n from sqlite_master").get() as any).n; });
+const back = dir("back"); cpSync(join(from, "authors"), join(back, "authors"), { recursive: true }); cpSync(join(from, "group.secret"), join(back, "group.secret")); writeFileSync(join(back, basename(file)), bytes);
+await said("export put back as the store's file, opened", async () => { await using r: any = await openEvoluReader(S, { folder: back, author }); return (await r.list("sliceAdded")).length; });
+// restore by copying the tables, in Evolu's own driver, into a new encrypted file
+const re = dir("re"); cpSync(join(from, "authors"), join(re, "authors"), { recursive: true }); cpSync(join(from, "group.secret"), join(re, "group.secret"));
+await said("rebuilt encrypted, table by table, opened", async () => {
+  const { appOwner } = await ownersIn(from, author); const run: any = createRun({} as any);
+  const d: any = await run.ok(createNodeJsSqliteDriver((process.chdir(re), Name.orThrow(basename(file, ".db"))) as any, { mode: "encrypted", encryptionKey: (appOwner as any).encryptionKey } as any));
+  const x = (sql: string) => d.exec({ sql, parameters: [] });
+  x(`attach '${plain}' as p`); const t = x("select name, type, sql from p.sqlite_master where sql is not null and name not like 'sqlite_%' order by type='table' desc").rows;
+  x("begin"); for (const r of t) { x(r.sql); if (r.type === "table") x(`insert into main."${r.name}" select * from p."${r.name}"`); } x("commit"); d[Symbol.dispose]();
+  await using r: any = await openEvoluReader(S, { folder: re, author }); return (await r.list("sliceAdded")).length; });
+await said("written on after the rebuild", async () => { await using s: any = await openEvoluStore(S, { folder: re, author, relay: NO_RELAY, clock: realClock, running: async () => true } as any); await s.write([sliceAddedFact({ sliceName: "after" } as any)]); return (await s.list("sliceAdded")).length; });
+process.exit(0);
+// exports beside another process that writes
+const w = dir("w"); const c = spawn(process.execPath, [join(import.meta.dirname, "writingEvolu.ts"), w, "40"], { stdio: ["pipe", "pipe", "inherit"] }); await new Promise((r) => c.stdout.once("data", r));
+for (let i = 0; i < 6; i++) await said(`export ${i} beside a writer`, async () => { await using a: any = await appIn(S.tables, w, author); const b = await a.evolu.exportDatabase(); const p = join(top, `w${i}.db`); writeFileSync(p, b); using d = new DatabaseSync(p, { readOnly: true }); return [(d.prepare("pragma integrity_check").get() as any).integrity_check, (d.prepare(`select count(*) n from "sliceAdded"`).get() as any).n]; });
+c.kill("SIGKILL"); process.exit(0);

@@ -332,8 +332,9 @@ The plan says who read it or what was tried, and what came of it.
 trial code?"), in its own docs at our version, and then in its code where they're silent. A trial shows what one version did once.
 
 - **Each new plan has a table, "What it rests on"** (devalbo, the same day: "yes"): what it relies on, the source's own words, where, and what the design does by it.
+  **It says too what the library already offers for the job,** a row for each that isn't used, beginning "not used:", which says why not and what was tried; or, under the table, "Nothing more is offered for this job, by" and what was read (cl-rv1/1000, 2026-12-29). Slice-062b set Evolu's own export aside in a line, untried, and its reason was the wrong one.
   **Whoever decides by it quotes it.** What was only tried says so, and has a test. In a plan that `slice start` takes, it's a `###` under "Design and contracts".
-- **The plan check refuses a plan without it:** from the main checkout,
+- **The plan check refuses a plan without it,** or without what's already offered (devalbo, 2026-12-29: "yes"; new plans alone): from the main checkout,
   `node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/plan-check/check-plan.ts <plan>`. It's run before a plan goes to its readers. Plans approved
   before this are left alone.
 - **A trial script opens with what the docs say,** by [its template](../../dalbo/system-of-record/templates/trial.md).

@@ -34,9 +34,9 @@ export interface WriteUndoingStore<S extends FactSchemas<S>>
   /** `body` under the lock of the store's folder: the hold it was opened with, the running `exclusive`'s, or one taken for it. **Taken before a store that holds its write open is asked to write,** or two writers could each wait for the other. */
   readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
 }
-/** A store's own write that failed, and so did its own undo of it: the store may hold the facts after its next open. The JSON store's `JournalLeftError`, by a name any store can have. */
+/** A store's own write that failed, and so did its own undo of it: the store may hold the facts after its next open. The JSON store's is a journal it couldn't take back. */
 export interface StoreUndoFailed extends Error {
-  readonly name: "StoreUndoFailed";
+  readonly name: "StoreUndoFailedError";
   readonly store: HeldStore;
 }
 

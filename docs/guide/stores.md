@@ -123,7 +123,7 @@ The same for every command (slice-033):
 - **Opened one way.** Every SQLite file is opened by `openedSqlite`, its wait for another's lock set before its first
   statement. The wait is 10 seconds, given to whatever waits, never a default.
 - **A store's version is its config's before it's opened,** and SQLite's own list is asked as it's opened, before the other
-  stores are, and at each read and write (from slice-062): a dalbo that doesn't know it is refused before it writes to
+  stores are, and at each read and write (slice-062): a dalbo that doesn't know it is refused before it writes to
   any store. A SQLite file that's past its config was left by a `facts migrate` that stopped, and the next one takes its old
   rows from the backup that run made.
 - **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.
@@ -134,6 +134,8 @@ The same for every command (slice-033):
   the lock's let go. One that left none, as a dalbo from before it, is said to be one.
 - **An author's Evolu database appears whole or not at all:** made in a folder of its own, `making-<author>-…`, then
   linked to its name. One left by a dalbo that was killed is cleared at that author's next open, and a backup leaves it out.
+- **A backup of the Evolu store has each author's database as of one moment** (slice-062b). One that's being written the whole time
+  is refused, and nothing is migrated.
 - **A command reads first, and holds the store only to write** (slice-033c). With no lock it reads the kinds it named,
   works out what it can, and prints. Then it takes the lock, reads what's been added since, decides again by both,
   writes, and lets go. So one that reads for seconds keeps nobody waiting.

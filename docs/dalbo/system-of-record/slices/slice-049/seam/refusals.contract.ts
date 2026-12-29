@@ -4,9 +4,10 @@ import { z } from "zod";
 import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
 
 /**
- * slice-049, messages' seam: every refusal of messages, as data. By cl-albo1, 2026-12-29, the second version. In
- * `packages/dalbo/src/sliks/messages/`, till the move. **The case is what's told, and not a code:** three codes have two sentences each. No
- * case names a flag, a command or a code: the top knows those (`saying.contract.ts`).
+ * slice-049, messages' seam: every refusal of messages, as data. By cl-albo1, 2026-12-29, the third version. In
+ * `packages/dalbo/src/sliks/messages/`, till the move. **The case is what's told, and not a code:** two codes have
+ * two cases each, `LABEL_UNKNOWN` and `REFERENCE_NOT_YET`. `TEXT_REQUIRED` and `STORE_LOCKED` have one here, and another sentence that never leaves
+ * the top or the store: no file at a path, and a lock not had before anything was done. No case names a flag, a command or a code: the top knows those (`saying.contract.ts`).
  */
 
 export const charactersSchema = counted("characters in a message's text", z.int().min(0));

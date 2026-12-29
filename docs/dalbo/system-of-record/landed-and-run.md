@@ -1024,3 +1024,21 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** the commands of blocks 4 to 9 shown once the check had passed, cl-albo1 having read the page (2244). devalbo asked what the four refusals are, and then: "yes".
 - **The commands:** `slices/slice-033d2/landing.md`, blocks 1 to 10.
 - **Outcome: done,** at the first candidate, `9232221b`, on `candidate/main/2026-12-29-1-attempt-1`. Landed 02:15:08; `records` at `6293d74f`, 212 files, every clanker's documents with it, and pushed; `main` pushed by 02:15:56. None forced.
+
+## 84. 2026-12-29 (UTC), slices 062 and 063 together: the candidate, check, counts, land, install, build, states, the records' checkpoint and both pushes, by cl-ops1
+
+- **Asked:** the commands of blocks 4 to 9 shown once the check had passed, cl-vk7 had signed slice-062 off (845) and cl-albo1 had read the page as it was then (2267). devalbo: "yes".
+- **The commands:** `slices/slice-062/landing.md`, blocks 1 to 10.
+- **Outcome: done,** at the first candidate, `9b65f3be`, on `candidate/main/2026-12-29-2-attempt-1`, whose check began before the sign-off. Landed 02:56:49; `records` at `74f254b2`, 178 files, and pushed; `main` pushed by 02:57:41. None forced. Four tests are left to slice-062b, by devalbo's word.
+
+## 85. 2026-12-29 (UTC), 03:33: slice-047d started, for cl-rp1, by cl-ops1
+
+- **Asked:** devalbo, shown the command and asked "Do you want cl-rp1 to build 47d, with me starting it as soon as cl-albo1 has added that section?": "yes". The plan changed after it, and devalbo approved the new one, "yes" (cl-albo1's ask 248), before the start.
+- **The command shown was refused,** exit 2, nothing written: `ONTO_INVALID`, since slice-047 has no start. Run again with `--onto main --short lists-alike`, as slice-046f1's start had it and as the plan names its branch.
+- **Outcome: done.** `slice-047d-lists-alike`, in `dalbo-mono-repo-047d`, from `9b65f3be`; state `UmbOs-71`.
+
+## 86. 2026-12-29 (UTC), 04:02: slice-023l started, for cl-vk7, by cl-ops1
+
+- **Asked:** devalbo, asked "Do you want me to start slice 23l for cl-vk7, to build while the join's full check runs?": "yes, start 23l for vk7". The command itself wasn't shown first.
+- **Run:** `slice start slice-023l --short folder-reach --onto main`, with the approved plan `393b7e56`, in `dalbo-mono-repo-023l`.
+- **Outcome: done.** `slice-023l-folder-reach`, from `9b65f3be`; state `2gq1DGZk`.

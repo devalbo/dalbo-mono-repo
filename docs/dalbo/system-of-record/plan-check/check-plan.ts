@@ -8,7 +8,8 @@ import { pathToFileURL } from "node:url";
  *   node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/plan-check/check-plan.ts <plan> …
  *
  * It asks two things. That `slice start` would take the plan, by dalbo's own reader. And that it says what it rests on: a table of what it relies on,
- * the source's own words, where, and what's done by it; or the one line that nothing outside our own code is relied on. It can't tell whether a quote is
+ * the source's own words, where, and what's done by it; or the one line that nothing outside our own code is relied on. With a table, it says too what's
+ * already offered for the job and isn't used, a row for each, or that there's nothing, by what was read (devalbo, 2026-12-29: "yes"). It can't tell whether a quote is
  * right, or a row missing: that's its readers'. It writes nothing. By cl-albo1, until dalbo has it.
  */
 
@@ -27,6 +28,8 @@ const template = planTextSchema.parse(
 
 const HEADING = /^#{2,3} What it rests on$/mu;
 const NOTHING = /^Nothing outside our own code\.$/mu;
+const NOT_USED = /^not used:/iu;
+const NOTHING_MORE = /^Nothing more is offered for this job, by \S.{7,}$/mu;
 const cellsOf = (line = "") =>
   line
     .split(/(?<!\\)\|/u)
@@ -46,16 +49,25 @@ const restsOn = (plan = "") => {
     return NOTHING.test(section)
       ? []
       : ['"What it rests on" has no row, and doesn\'t say "Nothing outside our own code."'];
-  return rows.flatMap((row) => {
+  const offered =
+    NOTHING_MORE.test(section) || rows.some((row) => NOT_USED.test(cellsOf(row)[0] ?? ""))
+      ? []
+      : [
+          'it doesn\'t say what\'s already offered for the job: a row that begins "not used:" for each, or the line "Nothing more is offered for this job, by <what was read, and its version>"',
+        ];
+  const wrong = rows.flatMap((row) => {
     const cells = cellsOf(row);
     const [relies = "", says = "", , so = ""] = cells;
     const named = `"${relies.slice(0, 50)}"`;
     if (cells.length !== 4 || cells.some((cell) => cell === "" || /^<.*>$/u.test(cell)))
       return [`the row ${named} hasn't all four: relies on, the source says, where, so`];
+    if (NOT_USED.test(relies) && !/\btr(?:ied|ial)\b/iu.test(so))
+      return [`${named} doesn't say what was tried before it was set aside`];
     if (/\bonly tried\b/iu.test(says))
       return /\btest/iu.test(so) ? [] : [`${named} was only tried, and its row names no test`];
     return /["“][^"”]{8,}["”]/u.test(says) ? [] : [`${named} has no words of its source, quoted`];
   });
+  return [...offered, ...wrong];
 };
 
 const faults = given.flatMap((path) => {

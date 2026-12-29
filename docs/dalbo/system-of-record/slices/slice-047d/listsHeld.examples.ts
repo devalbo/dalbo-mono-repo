@@ -17,6 +17,18 @@ export const EXAMPLES = {
       'devalbo, 2026-12-28: "yes"',
     ],
   },
+  approversSchema: {
+    takes: [{ approvers: ["devalbo"] }, { approvers: [] }],
+    refuses: [{}, { approvers: "devalbo" }, { approvers: ["Dev Albo"] }],
+  },
+  approvedAtSchema: {
+    takes: [{ approver: "devalbo", at: "2026-12-29T04:36:55.685Z" }],
+    refuses: [
+      { approver: "devalbo", at: "2026-12-29" },
+      { approver: "devalbo" },
+      { approver: "devalbo", at: "2026-12-29T04:36:55.685Z", words: "yes" },
+    ],
+  },
   notApprovedSchema: { takes: ["approved-before"], refuses: ["old"] },
   listRowSchema: {
     takes: [
@@ -32,15 +44,16 @@ export const EXAMPLES = {
   approvedListSchema: {
     takes: [
       { approvedBy: [approval], rows: [] },
+      { approvedBy: [], rows: [] },
       { note: "noon is a stand-in", approvedBy: [approval], rows: [] },
       { approvedBy: [approval], rows: [{ most: 1 }], forLater: [] },
     ],
-    refuses: [{ rows: [] }, { approvedBy: [], rows: [] }],
+    refuses: [{ rows: [] }, { approvedBy: approval, rows: [] }],
   },
   listFileSchema: {
     takes: ["naked-types.approved.json"],
     refuses: ["naked-types.json", "a/b.approved.json"],
   },
   comparedWithSchema: { takes: ["2b366c8a039bb623b952029da3efccf06ed93518"], refuses: ["main"] },
-  cantCompareSchema: { takes: ["NO_MAIN"], refuses: ["no main"] },
+  cantCompareSchema: { takes: ["NO_MAIN", "LIST_UNNAMED"], refuses: ["no main"] },
 };

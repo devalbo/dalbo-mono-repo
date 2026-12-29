@@ -1936,6 +1936,78 @@
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Answered:** 2026-12-29, devalbo: "for definition of done for slice 49, why does it need 2 entry files? everything else seems good"; then, to the second point as "The rest of dalbo uses messages only through what it makes public, and only one place in dalbo sets it up. A check enforces both.": "yes". The fourth had its exception by then, the four refusals of item 379.
 
+### cl-albo1 ask 247: what's done means for the runner's log of tests? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** a landing lists every test twice, 1 m 48 s each, to compare their names with the last landing's, and that has never found a test lost by mistake. devalbo said to log them by the runner and compare counts (cl-ops1/1309). Its done, five points: after a check, a log on this computer has every test that ran and how it ended; a landing says where a package has fewer tests of any one kind than at the landing before, naming none and failing nothing; that takes a few seconds, with no listing; `pnpm quick` still names each test a branch takes out; `pnpm tests:kept` goes, and the counts kept so far stay to compare with.
+- **(a), recommended:** those five.
+- **(b)** counts by package alone, and not by kind. A little less to read, but five property tests gone beside ten more unit tests would read as five more.
+- **devalbo, on seeing it, 2026-12-29:** "can't we have a landing record where we record each test, its location, and its time to run?" Yes: the first point is now that record, kept in git at each landing, in place of a log on this computer. The other four are as they were.
+- **Waits on it:** its design. Nothing being built: it's behind what slice-049 waits for.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo, 2026-12-29: "yes... didn't we have a slice for recording these histories somewhere? i feel like a landing record/log is like that". Read as: the five, with the record kept in slice-023h's `historic/runs/<commit>/`.
+
+### cl-albo1 ask 248: slice-047d's new version, approved? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-047d fails a check when a row of an approved list goes up with no approval of its own. You approved it on 2026-12-28. Coming to build it, cl-rp1 found three things that don't fit the lists there are, and git's own pages showed two more. What changes: (1) whoever any of the lists on `main` names may approve a raise, and not only that list's own, since four lists name nobody; in a repo where none does, the first one named is taken, and said; (2) as this lands, `main` still has the old forms, which name nobody as a part, so there it's you, written in the code, taken out in the landing after (item 384); (3) an approved list that the check doesn't know is refused; (4) approvals are looked for in merges too: a plain search misses slice-063's own; (5) `main` is given first where a merge isn't committed yet.
+- **(a), recommended:** approve it, plan at `cdf345a253c257364b13873b490ed05fe4577465` and contract at `7f7a589c2e1f96cb972b586b883c305c77acbf20`, the sixth version, and (2)'s leftover with it.
+- **(b)** say what to change.
+- **devalbo, 2026-12-29, of the five:** "1 - where does the list of approvers come from? i feel like that's a workspace config thing, isn't it?; 2 - ok; 3 - ok; 4 - not sure how approvals go in during a merge... ; 5 - i think this relates to 4?" So the sixth version has who may approve in `dalbo/approvers.json`, on `main`, and no name in the code. 4 and 5 explained.
+- **Waits on it:** its start, by cl-ops1; cl-rp1 builds it.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "yes", with the approvers in `dalbo/approvers.json`.
+
+### cl-albo1 ask 249: two errors in slices 062b and 062c's contract named as our lint wants? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** the contract you approved for slices 062b and 062c names two errors `SyncSlow`, a relay that's too slow, and `StoreNeverStill`, a store that keeps changing as it's copied. Our lint refuses an error whose name doesn't end in `Error`, so cl-rv1 built them as `SyncSlowError` and `StoreNeverStillError` (cl-rv1/997). The names are the only change: what each carries and when it's thrown are as they were. slice-062's is named so already, `StoreListDiffersError`.
+- **(a), recommended:** the contract says the two names as built, in both slices.
+- **(b)** the names stay, and the lint's rule is let by for these two, with a row in the approved list.
+- **Waits on it:** slice-062b's hand-off, and slice-062c joined with it.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "how about RelaySyncSlow?"; then, to `RelaySyncSlowError` and `StoreNeverStillError`: "yes".
+
+### cl-albo1 ask 250: how the new rules on libraries are held? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you said a reviewer understands a library before reviewing code that uses it, and before testing around it, and had cl-rv1 send me three rules more (cl-rv1/999, 1000). All are in the guide and the templates, held by hand. The three: a plan says what the library already offers for the job, and why it isn't used; what we take for so of a library is tested in one place; each new test can name the line of ours that would break it.
+- **(a), recommended:** the plan check refuses a plan that relies on a library and doesn't say what it already offers for the job. The rest is asked at each review, which says which docs were read, since a program can't tell whether somebody understood a library, or whose fault a test would catch. Cost: a small change to the plan check, for new plans alone.
+- **(b)** all of it at the reviews, and no check.
+- **Waits on it:** nothing; the rules are in use.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "yes", (a). In the plan check that day.
+
+### cl-albo1 ask 251: slice-062c's contracts put as it was built, in three places? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-062c is built and with its reviewer. Its contracts, which you approved, differ from the code in three places (cl-vk7/849). Two errors have `Error` at the end of their names, as our lint asks and as you said yes to for slice-062b's: `LineUnreadableError`, a line of a log that can't be read, and `StoreUndoFailedError`, a store that couldn't take back a write. And a row that a page is made from holds a field's values, text, a number, yes or no, or nothing, where the contract let in any JSON, lists too. No kind of fact has a list, so nothing that works today is refused; it's stricter.
+- **(a), recommended:** the contracts say all three as built.
+- **(b)** the names alone, and the row's type goes back to any JSON.
+- **Waits on it:** slice-062c's sign-off.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "yes", all three.
+
+### cl-albo1 ask 252: slice-047d, the secrets scan's list, an old approval with a note added is refused? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-047d refuses a raised row that gives an approval used before. In eight lists that's known by the approval's time. The secrets scan's list keeps its old form, a sentence, `devalbo, 2026-12-20, of the 32 lines…: "i reviewed 32 lines... and am OK with them"`, and the design has it known by the whole sentence. So the same sentence with "the file has moved" after it passes as new. cl-rv1 found that seven rows on `main` got in so, slice-031b's six and slice-033's one, which the plan says the check finds (cl-rv1/1007#1).
+- **(a), recommended:** it's known by the sentence up to the end of your words: who, when, of what, and the words. A note after them changes nothing. Tried by cl-rv1: all seven are refused. Cost: the sentence has a day and no time, so a second plain "yes" on one day has to say what it's of, or the time, before the words; the refusal says so.
+- **(b)** left as it is: the seven are printed with their words, for the reviewer to judge.
+- **Waits on it:** slice-047d's mend, by cl-rp1.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-29T04:36:55.685Z: "i guess you're saying my notes/messages don't have timestamps associated with them?" So neither: each new row has its approval's full time, as in the other eight lists. devalbo, 2026-12-29T04:37:44.916Z: "yes, and anywhere else approvals might be required".
+
+### cl-albo1 ask 253: a fact changed in the JSON store's logs goes unnoticed: its own slice, after the landing? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** a fact's id is made from what it says. Nothing checks, as a log is read, that the two still agree. So a line changed by a merge or by hand is read as it was changed, the other two stores keep what it was, and comparing the stores doesn't say so, since that goes by id and author. cl-vk7 found it in slice-062c (854), and it's older than that. You've said that nothing found in a slice is left but by your word.
+- **(a), recommended:** a slice of its own, backlog item 387, after slices 062b and 062c land. It needs a design: whether every read checks it, over about 100,000 lines, or only a few commands and the daily; and what the other stores do.
+- **(b)** mended in slice-062c, which waits for that design.
+- **Waits on it:** nothing is stopped; slice-062c lands without it, if (a).
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-29T04:45:37.537Z: "ye", (a).
+
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - open
 
 - **Kind:** decide.

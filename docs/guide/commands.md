@@ -115,7 +115,7 @@ dalbo
 │   ├── <name> --watch              for a person: the view stays in place and is drawn again every few seconds, what changed marked; stopped by `q`   named: 2026-12-24, by devalbo ("like a primitive dashboard"); wish: item 289
 │   ├── buildqueue                  the slices approved and being built, in the order to land: where each is, who's working on it now and on what, who's next, what it waits for   named: 2026-12-24, by devalbo ("it would be good know who is working on what"); the twin of designqueue, cl-ops1 msg 418; by hand from cl-ops1's board; to be `queue build`
 │   ├── candidates                  the open candidate and how far it is, and the slices lining up for the next; those before it, `log candidates`   by hand from git; designed: slice-046h
-│   ├── checks [--exit-code] [<slice or folder>...]   who has this computer's workers now, and who's waiting, a line a check; `--exit-code` for a script: 0 none there, 1 one running or waiting, 2 unable; opens no store   built, not on `main` yet: slice-046f1; how far each is, and the load, slice-046f
+│   ├── checks [--exit-code] [<slice or folder>...]   who has this computer's workers now, and who's waiting, a line a check; `--exit-code` for a script: 0 none there, 1 one running or waiting, 2 unable; opens no store   built: slice-046f1; how far each is, and the load, slice-046f
 │   ├── landings                    what `main` waits for, a row a candidate in order: its state, what it waits for and whose move that is; what has landed, `log landings`   named: 2026-12-24, by devalbo; slice-046g
 │   ├── conflicts [<slice>…]        each slice's branch tried on `main` as it is now, and the files that conflict; none named: every one building, the first started first; exits 0 either way. Not tried, and says so: a branch that isn't here, a slice with no start. `SLICE_NOT_FOUND`. On each other: slice-048a, designed   built: slice-048
 │   ├── critical-path [<slice>] [--for <agent>] [--what-if <step>]   the steps left to the top of the order landing, or to one slice: who holds the next, the kind of wait, how long, and what each would free; for one agent, what frees the most first; or the path were a step done   by hand (concepts, "The critical path"); wish: item 117
@@ -523,7 +523,7 @@ whoever imports.
   still connecting goes on), naming the relay and
   the wait, nothing written (slice-022a, A17, landed 2026-12-16). `STORE_LOCKED`, another dalbo using the store for more than 10 seconds, its folder's lock or SQLite's, naming who had it: the clanker, the command, and for how long it was seen (slice-033d1), the write it met it at in no store,
   "run this again once it's done" (every kind of store since slice-033; before it, a write to a JSON store alone). **A write besides:** `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
-  it all the same, saying which and to run `facts copy`. **Whose version it is** (from slice-062): a store's version is its config's
+  it all the same, saying which and to run `facts copy`. **Whose version it is** (slice-062): a store's version is its config's
   before it's opened, and SQLite's own list is asked as it's opened, and at each read and write: a dalbo that doesn't know it is refused before
   it writes to any store. By that list, `STORE_OLDER`, an old file put back, `facts migrate` first; `STORE_DIVERGED`, a newer dalbo's;
   `STORE_MISSING`, an empty file or somebody else's, as well as one that's gone; and `STORE_UNREADABLE`, one that's no database, its file

@@ -1,6 +1,6 @@
 # slice-NNN's plan: <what it changes, in one line>
 
-Template: plan, version 9, 2026-12-28T18:45Z.
+Template: plan, version 10, 2026-12-29T03:50Z.
 
 Author: <a name as dalbo's --author takes it (cl-albo1, devalbo)>. Asked by: <who asked>.
 Reviewer: <any peer but the author>.
@@ -15,6 +15,7 @@ reviewer, any peer but the author, with templates/reviews/review.md as the form;
 is ready to pick up, by the reviewer or any peer (formats.md 13, 14).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 10, 2026-12-29T03:50Z: what's already offered for the job, in "What it rests on" (devalbo, 2026-12-29: "yes").
 - 9, 2026-12-28T18:45Z: "What it rests on", required, its sources quoted (devalbo, 2026-12-28: "how do we get "check the docs, look at the source code" to be a more native behavior?"; then "yes").
 - 8, 2026-12-26T20:35Z: says what's added, reworked and taken out, tests too (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design").
 - 7, 2026-12-24T00:20Z: says it's one phase to sign, or is planned by the design template (devalbo, 2026-12-23: "maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off").
@@ -56,7 +57,8 @@ what real history should show once it holds.>
 
 <Each thing it takes for so of a library, a tool or the computer, looked up **before any trial of it**: in its own docs at the version we have, then in its
 code where they're silent. The words themselves, quoted by whoever decides by them, and not a link alone. What nobody promises says "only tried", and has a
-test. A trial shows what one version did once. With none, this one line and no table: Nothing outside our own code.>
+test. A trial shows what one version did once. **What's already offered for this job, and isn't used, has a row too,** beginning "not used:", with why not,
+by what was tried; or, under the table: Nothing more is offered for this job, by <what was read, and its version>. With nothing relied on, this one line and no table: Nothing outside our own code.>
 
 | It relies on                       | The source says                                       | Where                                 | So                                                    |
 | ---------------------------------- | ----------------------------------------------------- | ------------------------------------- | ----------------------------------------------------- |

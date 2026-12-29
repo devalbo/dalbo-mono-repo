@@ -1,0 +1,138 @@
+# slice-047d: no approved count goes up without the words that approve it
+
+Branch `slice-047d-lists-alike`. Decided by devalbo.
+
+Affects: `packages/lint`: a check more, one command for every list; the nine `*.approved.json` there are once slice-062c is in, eight of them written again in one form; the checks that read them, in `packages/lint`, `packages/limits` and `packages/vitest-preset`
+
+**State: the fifth version, 2026-12-29 (UTC), by cl-albo1, for devalbo to approve again;** the fourth is approved ("yes, 47d approved", 2026-12-28), at `76ff7ce8`. What changed is in the story. Read against `main` at `9b65f3be`, with its contract. A part of slice-047. What done means is agreed (devalbo, 2026-12-28: "yes"). After slice-051, which has landed. Built beside slices 062b and 062c, and handed off on top of both: slice-062c takes `part-rules.approved.json` away, the tenth list there is till then.
+
+## Why this slice
+
+"It only goes down" is held by reviewers. Each check compares the code with its list in the same commit, so a branch that raises both passes. On `main` till now, 36 rows have come new or gone up, and eight of them with no words: a folder's size and a file let by the secrets scan with slices 031b and 033, by [raises.py](raises.py). None was hidden; nothing would have said so if it had been. And the nine lists have five forms, so each is lowered its own way, most by hand.
+
+## Interview
+
+- devalbo, 2026-12-24: "is it clear that i want to be able to run these smell checks and other types of checks in projects that import dalbo for usage?"
+- devalbo, 2026-12-28: "didn't we already have something that prevented counts from going up?": yes, against the code; this is the list against `main`'s. "should this comparison be against main or against where the "system of record" records these stats": then "yes", `main`.
+- devalbo, 2026-12-28: "i want the checks all cleaned up and running reliably and well so we can get to thinking about performance improvements, but on well-defined behavior we can trust".
+
+- devalbo, 2026-12-28, shown the third version: "should approvedBy be broken up so that more details can be queried (i.e. approver agent ID, timestamp)"; then "make times mandatory, and use noon for old dates without times"; and "make a note in the slice/contract as well", "so that someone asking why everything before a certain date is noon can find an answer".
+
+> **Note: noon is a stand-in.** An approval from before this slice at `T12:00:00.000Z` is one whose time wasn't kept: its day is right, and its hour isn't known. Every later one has the time it was said.
+
+## Goal
+
+```text
+$ pnpm check
+✗ lists-held: naked-types.approved.json: packages/dalbo/src/x.ts is 3 where main has 1, and says nobody approved it
+$ pnpm lists:today
+code-smells: 4 rows lower, 1 gone; naked-types: 1 gone; the rest as they were
+```
+
+## Done when
+
+- [ ] **A row that's new or higher than `main`'s fails `pnpm check` and `pnpm quick`** where it doesn't carry an approval of its own, new to that list.
+- [ ] **One that has it passes, and is said** with who, when and their words, at each run, so whoever reviews reads them.
+- [ ] **Every list has one form,** but the secrets scan's, which other repos have too.
+- [ ] **One command lowers them all.**
+- [ ] No row is changed by the rewriting but in its form: the same counts, proven by the reader there is today.
+
+**What isn't part of it:** whether the words are really devalbo's. No check can know that; it's what the review is for.
+
+## Design and contracts
+
+### The subslices
+
+One, whole: a builder, and a reviewer who writes the new check's tests.
+
+### The design
+
+Contract: [listsHeld.contract.ts](listsHeld.contract.ts).
+
+1. **`lists-held`, a check more,** in `packages/lint/src/counts/held/`, on slice-047a's list, in the static stage. It reads all nine by the one reader there is, `LISTS` in `counts/approved.ts`, which gives each row a name and a count. **The nine are named:** one that's not there, or renamed, is refused, but the two that `LISTS` says a repo may be without. **So is any other `*.approved.json` at the root,** `LIST_UNNAMED`, so a new list can't be held by nobody (cl-rp1/918#3). **Two rows of one name are refused,** since today's reader adds them up. The secrets scan's are named by file and `sha256`: by file alone its 46 rows have 15 names, and a new one wouldn't be seen.
+2. **Compared with where the branch left `main`,** `git merge-base HEAD main`, so a branch that's behind isn't told of rows `main` has lowered since. After `main` is merged in, that's `main`'s head, and a merge that brought an old count back is caught. In a merge not committed yet, it's `git merge-base main HEAD MERGE_HEAD`, in that order. On `main` itself it's compared with `origin/main`, as `commit-messages` is. **`main`'s list and not the history on `records`:** the list is the limit devalbo has allowed, kept with the code; the history is what was counted, can be behind, and isn't there in a fresh clone or another project.
+3. **An approval of its own, in parts** (devalbo, 2026-12-28: "should approvedBy be broken up so that more details can be queried (i.e. approver agent ID, timestamp)"): `approver`, `at`, `asked` and `words`.
+   - **Its `at` tells it from every other,** so a second plain "yes" is taken. It's one the list has never had **up to the commit it's compared with,** in any row or over the whole. Asked of `main` itself, every raise devalbo approved would fail between a land and its push (cl-rv1/853#1, cl-vk7/711#3). So neither a neighbour's will do, copied, nor its own old one, where a row went and comes back. One `git log -S --diff-merges=separate --full-history` for each raised row that has one, so nearly always none: merges looked in too, since a row is often raised as slices are joined. It looks for its `at` (the secrets scan's: its text, as the file has it, each `"` as JSON's `\"`, cl-rp1/789#1). **A clone with part of its history can't say, and is refused,** `HISTORY_CUT_SHORT`.
+   - **Several rows may have the same new one:** one answer of devalbo's can be of several.
+   - **`approver` is one of those in the `approvedBy` of any of the lists on `main`,** so a clanker can't approve its own raise by its own name, and no new setting is needed. Of any, since four of the lists have no approval over the whole, three of them being empty (cl-rp1/918#1): `approvedBy` may be empty. **Where no list there names anybody,** as in a repo that has just taken dalbo up, whoever is named is taken, and the run says that they're the first.
+   - **`at` always has its time** (devalbo, 2026-12-28: "make times mandatory, and use noon for old dates without times"). One approved before this, with a day alone, is written at noon of it, UTC, `T12:00:00.000Z`. A raise is given the time it was said. **Whoever wonders at the noons finds why in the list itself:** each that has one begins with a `note`, "Approvals before <the day this lands> are at noon UTC because their times weren't kept: the day is right, the hour is a stand-in. slice-047d.", the day written in as it lands. The same is beside `approvalSchema` in the code, and in the guide.
+   - **A count that becomes none is a raise:** it lets by any number.
+   - **What's beside the rows is held too:** each entry new in `forLater` or `forGood`, by its own `approvedBy`; and `measured`, which says how each rule is set: one that differs from `main`'s needs a new `measuredApprovedBy`. Else a rule moved to `forLater` takes its finds out of the count, and its row falls.
+4. **A file or a folder that's moved is a new row,** and needs an approval as any. The message says where the same count went from, if a row of that list fell by as much, so it's quick to judge.
+5. **A list that's new,** or that `main` has in its old form, is compared by what the reader makes of it; one `main` hasn't at all passes, saying so. **The old forms name nobody as a part, so there it's devalbo who may approve,** written in the code beside the old forms' reader (cl-rp1/918#2). Both are needed till this is on `main`, and go in the next landing after it: item 384.
+6. **The form:** `{ "approvedBy": [approval, …], "rows": [{ …what it's for, "most", "approvedBy"? }] }`. A row that lets by a thing, and no count, has no `most`. What a list has beside, `forLater`, `measured` and `forGood`, stays. `entries` and `count` become `most`; `approved`, `oversized` and `files` become `rows`; `approval` and today's `approvedBy`, each a sentence, are taken apart by hand into the parts, nothing left out: five lists' and the rows' of `switched-off-checks`. `lint-counts` has two approvals over the whole, so it's a list.
+7. **`pnpm lists:today`** lowers every row to what its check counts, takes out those at none, and raises none; `--raise <list> --approver <name> --at <when> --asked "<what>" --words "<theirs>"` raises that one's, each with the approval. None is implied, the time least of all: it's when they said it. `codeSmells.ts --today` goes: `AGENTS.md` and the guide name the new one.
+8. **`secrets-scan-allowed` keeps its form,** since `dalbo secrets-scan` reads it in any repo. It's held to `main` as the rest are, by the words each row has already, `approved`.
+9. **It may be a link to a recorded approval later,** once dalbo keeps them: the parts are what such a fact has, so each can be made into one. Then a check can look it up. Nothing's built for it here.
+
+### What it rests on
+
+git 2.50.1's own pages, as installed here.
+
+| It relies on                                                           | The source says                                                                                                                                                                                | Where                                           | So                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| where a branch left `main` can be asked with a merge not committed yet | "one is specified by the first commit argument on the command line; the other commit is a (possibly hypothetical) commit that is a merge across all the remaining commits on the command line" | `git help merge-base`, Operation modes          | `main` is given first: `git merge-base main HEAD MERGE_HEAD`. Given last it answers for another question: with slice-046f1's head and `main` being merged, `16cc9668`, where the branch left, and not `9b65f3be`. A test holds the order |
+| there's one such commit                                                | "Note that there can be more than one merge base for a pair of commits."                                                                                                                       | `git help merge-base`, Description              | the one git prints is taken: each is on `main`, so its lists were held as they landed                                                                                                                                                    |
+| `MERGE_HEAD` is there while a merge isn't committed                    | "records the commit(s) which you are merging into your branch when you run git merge"                                                                                                          | `git help revisions`, `MERGE_HEAD`              | asked for as `gitCheckpoints.ts` does                                                                                                                                                                                                    |
+| `log -S` finds when a text came                                        | "Look for differences that change the number of occurrences of the specified <string> (i.e. addition/deletion) in a file."                                                                     | `git help log`, `-S`                            | an approval's `at` is looked for so, as a plain text and no pattern                                                                                                                                                                      |
+| and finds it where a merge brought it                                  | "Specify diff format to be used for merge commits. Default is `off`"                                                                                                                           | `git help log`, `--diff-merges`                 | `--diff-merges=separate` is given, or an approval written as a slice is joined is never found: slice-063's, "47 files and 49 uses", is in the landing's own merge, and a plain `log -S` finds nothing                                    |
+| and finds one that went again before the end                           | "it prunes some side branches if the end result is the same"                                                                                                                                   | `git help log`, Default mode                    | `--full-history` is given                                                                                                                                                                                                                |
+| a clone with part of its history says so                               | "When the repository is shallow print "true", otherwise "false"."                                                                                                                              | `git help rev-parse`, `--is-shallow-repository` | `HISTORY_CUT_SHORT`, asked as `commitMessages/onBranch.ts` does                                                                                                                                                                          |
+
+### What it changes, and what that reaches
+
+- **Adds:** `lists-held`, `pnpm lists:today`. **Reworks:** eight lists' form, and what reads each. **Takes out:** `--today` in three programs, for the one.
+- **Reaches:** every branch with an old form of a list: it takes `main`, then runs `pnpm lists:today`, and never merges a list by hand, as now.
+- **Crosses:** slices 062b and 062c, which change three of the lists and take a tenth away: step 2 is made on top of them, by its script.
+- **The guide's pages, and their words:** `style-guide.md`, where it tells of the approved lists: "An approval has who, when, what they were asked and their words. **One at noon UTC exactly, from before slice-047d, is one whose time wasn't kept:** the day is right, the hour is a stand-in." `building.md` and `style-guide.md`, for `--today`: "`pnpm lists:today` lowers every approved list, in the same commit." `reviewing.md`: "`lists-held` prints each row that went up with its words: read them, and ask devalbo where you doubt them."
+
+## Implementation steps
+
+1. The check, over the lists as they are. A raise in `naked-types`, whose rows have no place for an approval yet, is refused whatever it says, till step 2. The two land together.
+2. The one form, by a script, and the readers.
+3. The one command; the docs.
+
+## Validation
+
+- **Each of the nine lists,** a row raised by one, and a new row: refused; with an approval of its own, passed and said; with `main`'s own old one, refused; with its neighbour's, refused; in the secrets scan's, an old text that has a quotation in it, refused; one that went from `main` and comes back with its old approval, refused; a count that becomes none, refused.
+- **Beside the rows:** a rule added to `forLater`, a file to `forGood`, a rule's setting changed in `measured`: each refused with no approval, and said with one.
+- **An approval that came in a merge itself,** taken for another row later: refused, as is one that came and went on a side branch. **A merge not committed yet,** its order of commits held.
+- **An approver:** one named on another list on `main`, taken; no list with anybody, taken and said; the old form, devalbo alone. **A tenth `*.approved.json`** at the root: refused.
+- **A fourteenth secret in a file that has thirteen:** refused. **Two rows of one name,** and a list renamed: refused.
+- **A branch behind `main`,** where `main` lowered a row: passes. The same after a merge that kept the old count: refused.
+- **On `main`, landed and not pushed:** an approved raise passes. **A branch behind `main`,** where the same approval has landed since with another slice: passes.
+- **Git given, never run,** as `commit-messages`' tests have it. No `main`, or a clone without its history: refused, saying so, and never passed.
+- **`raises.py`'s eight,** each commit's lists given to the check: found, all eight.
+- **The rewriting:** `LISTS` gives the same rows from each list before and after.
+- **An approval:** the same words with another `at`, taken; the same `at` with other words, refused; a day with no time, refused, in any row; a clanker's name as the approver, refused, and so is one the branch itself has put in a list's `approvedBy`.
+- **The sentences taken apart:** each beside its parts, read by the reviewer, each at noon of the day it names. Each list with a noon has its `note`.
+- `pnpm check`.
+
+## Timings
+
+`lists-held` under a second: it reads eighteen small files.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-24:** outlined with slice-047.
+- **2026-12-28:** drafted, with what `main`'s history shows.
+- **2026-12-28, the second version:** seven ways round it closed, by all four readers. The first is `reviews/design/plan-first-56ab2df6.md`.
+- **2026-12-28, the third version:** the words are asked of the commit compared with. The second is `reviews/design/plan-second-61bc25f8.md`.
+- **2026-12-28:** agreed by all four; slice-055h's landing lowered rows of the lists and changed nothing it rests on.
+- **2026-12-28, the fourth version:** shown to devalbo, who asked that an approval be in parts, its time always given, and noon where an old one has none. The third is `reviews/design/plan-third-e7f8c7c0.md`.
+- **2026-12-28:** approved by devalbo, and handed to cl-ops1's build queue.
+- **2026-12-29, the fifth version:** cl-rp1/918's three, as it came to build it: four lists have no approval over the whole, the old forms name nobody, and a list that isn't named went by. **"What it rests on" found two more:** a plain `git log -S` doesn't look in merges, where slice-063's own approval is, and `merge-base` has to have `main` first. The fourth is `reviews/design/plan-fourth-76ff7ce8.md`, and its contract beside it.
+- **Next:** devalbo; then its build, by cl-rp1 (devalbo, 2026-12-29: "yes").

@@ -4,7 +4,7 @@ Branch `slice-NNN-<short>`. Decided by devalbo.
 
 Affects: `packages/facts`: a write that's handed over, and three small functions; `packages/dalbo`: messages' files, gathered in `src/sliks/messages/`, and what calls them; `oxlint.config.ts` and `packages/limits`: a fence and its test.
 
-**State: the second draft, 2026-12-29 (UTC), by cl-albo1,** with its four contracts, read against slices 033d2 and 049a's candidate, `9232221b`, which has since landed on `main` as it was. The contracts compile there; the first draft's did over slice-062c's branch too, at `c1977080` (cl-ops1/1296). The second of slice-049's three steps for messages ([its design](../design-draft.md), 6). A subslice of slice-049, not added yet, so it has no id. What done means is agreed (devalbo, 2026-12-29: "yes", ask 246). **Not approved.** Built after slices 062, 063, 062b, 062c, 062d, 031i and 047d, and read again once they're on `main`.
+**State: the third draft, 2026-12-29 (UTC), by cl-albo1,** which takes the second's place, `6d366c16`, with its four contracts, read against `main` at `9b65f3be`, which has slices 062 and 063. The contracts compile there; the first draft's did over slice-062c's branch too, at `c1977080` (cl-ops1/1296). The second of slice-049's three steps for messages ([its design](../design-draft.md), 6). A subslice of slice-049, not added yet, so it has no id. What done means is agreed (devalbo, 2026-12-29: "yes", ask 246). **Not approved.** Built after slices 062b, 062c, 062d, 031i and 047d, and read again once they're on `main`.
 
 ## Why this slice
 
@@ -69,19 +69,32 @@ The contracts: [handedWrite](handedWrite.contract.ts), [refusals](refusals.contr
    - A refusal of the store's never passes through messages, so its fault, its row and its `partly` reach the trouble report as they do now. That's simpler than the draft's result with two owners.
    - **Marks not made since the lock was held** are messages' refusal, `shown-not-marked`, with the store's own word of who had it, unread.
 4. **It's given two things:** the files in the boxes; and what a message may be about that isn't a message. `about` says which kinds it reads, and is asked under the same reading: there, not there, or not a name of its form. So `tx --about slice-049` works, and messages has no word for a slice: `Sent` no longer says what it's about, which nobody read. `inbox --unread`'s owners of slices are given as agents.
-5. **17 cases, for 19 of the 22 codes.** The other three are `agentAsked.ts`'s, which stays. Each case has what its sentence needs and names no flag. `SaysOf` is the top's table, a row a case. **`label-rule` alone has a sentence in it,** made in `facts`, where `facts import` says it too; a test holds it to be the only one.
+5. **17 cases, for 19 of the 22 codes.** The other three are `agentAsked.ts`'s, which stays. Each case has what its sentence needs and names no flag. **Which is said first, where two things are wrong, is part of what's printed,** and stays as it is: for `tx`, the text, whom it's to, `--re` and `--supersedes`, `--about`, the box, the label; for `label`, the reference as typed, the label, the message, then the label's rules. The files in the boxes are given before the rows are read, as now, and judged after `about` is asked. `SaysOf` is the top's table, a row a case. **`label-rule` alone has a sentence in it,** made in `facts`, where `facts import` says it too; a test holds it to be the only one.
 6. **Everything else is a function of rows:** no clock, no file, no environment. `messageReads` has them, for pages, `poll`, `view clankers` and the reads. **The entry gives schemas too,** the three the top reads values with: `typedTextSchema`, `namedSchema` and `messageNamedSchema`. **What's public says "message", never "slik",** in a commit of its own; the stored kinds keep their names.
 7. **Three small functions go to `facts`,** since messages and the rest both use them: `timeSaid`, `ofKind` and `once`. **`Told` and `tells` go there too,** since receipts and `slices --changed` both use them; the rest of `since.ts`, when an agent last looked, has no word of a message, and stays at the top beside `looks.ts`. `shortHolds.ts` goes in a folder with `handedWrite`, as `stores/` has 12 entries already.
 8. **The fence** is in `oxlint.config.ts`, beside the others: `src/sliks/messages/` may import nothing by `#src/` but its own folder, no Optique, no `node:*` and no other package of ours. A second, the other way: only `src/sliks/messagesMade.ts` imports `made.ts`, and the rest take the shapes alone. **Two files, so that a fence can go by the file and not by the name taken from it.**
 
 9. **The refusals that name our own numbers** (backlog item 379), last, each second line saying what can be done now:
 
-   | Code                          | Its second line today                                      | Then                                                                                       |
-   | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-   | `BOX_NOT_IMPORTED`            | its messages are imported first (slice-012f)               | if it was written by hand, move it out of the box, and send its text with `dalbo sliks tx` |
-   | `REFERENCE_NOT_YET`, `label`  | a label on any other row waits on item 27: label a message | only a message can be labelled                                                             |
-   | `REFERENCE_NOT_YET`, `tx`     | other references wait on item 27                           | a message can be about a slice or another message                                          |
-   | `label`'s help, not a refusal | …as cl-vk7/181: any other reference waits on item 27       | …as cl-vk7/181                                                                             |
+   | Code                          | Its second line today                                      | Then                                              |
+   | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
+   | `BOX_NOT_IMPORTED`            | its messages are imported first (slice-012f)               | the four lines below                              |
+   | `REFERENCE_NOT_YET`, `label`  | a label on any other row waits on item 27: label a message | only a message can be labelled                    |
+   | `REFERENCE_NOT_YET`, `tx`     | other references wait on item 27                           | a message can be about a slice or another message |
+   | `label`'s help, not a refusal | …as cl-vk7/181: any other reference waits on item 27       | …as cl-vk7/181                                    |
+
+   `BOX_NOT_IMPORTED` whole, for a file `msg-7.md` in cl-vk7's box:
+
+   ```text
+   dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it
+     nothing was sent or marked as seen
+     if its last line says "Rendered by dalbo", the store has lost a row: leave the file there, and tell the maintainer
+     if not, it was written by hand: cl-vk7 moves it out, and sends its text with dalbo sliks tx --file
+   ```
+
+   Its first line is today's, whatever that is to the letter. It says whose move it is, and what to do for each of the two causes: sending again a message whose row was lost would make a second one, with another number (cl-rv1/994#2, cl-rp1/913). **The by-hand half was followed** on a throwaway store: the file moved out and sent with `--file` took the next number, and arrived whole. The other half is followed as it's built.
+
+   **The search that finds them all,** run again before the hand-off: `git grep -nE "(item [0-9]+|slice-[0-9]{3}[a-z0-9]*)" -- 'packages/*/src'`, less the comments. Of messages' own it finds these three refusals and `label`'s help, and nothing else.
 
    **The fourth of item 379's stays, "can't be read as AGENTS":** it's how every option of every command says a value is wrong, and `--help` has the word, `--to AGENTS`, with what it takes. Changed for `sliks tx` alone it'd be the odd one out; changed for all, it isn't messages' to do. devalbo says, with the plan.
 
@@ -108,12 +121,13 @@ Nothing outside our own code.
 
 ## Validation
 
-- **Every refusal, and each command that isn't refused, by `main`'s dalbo and the branch's,** on two copies of one made-up store: what's printed and the exit code compared to the byte. Each at three: no terminal, one 60 wide, and `NO_COLOR`.
+- **Every refusal, and each command that isn't refused, by `main`'s dalbo and the branch's,** on two copies of one made-up store: what's printed and the exit code compared to the byte. Each at three: no terminal; a terminal 60 wide, **in colour,** since a value put in as plain text reads the same without it; and `NO_COLOR`.
+- **Each two neighbours of the order in Design 5, wrong at once,** by both dalbos: for `tx`, the text with whom it's to, whom it's to with a reference, a reference with `--about`, `--about` with a box, and a box with the label; for `label`, a label not listed on a message that isn't there, and a message not there with a rule broken. Those two, and `tx`'s last three, are in no scenario today, so each becomes one.
 - **slice-049a's scenarios pass unchanged,** till the last commit, which changes the lines of Design 9 and no other: LABEL-05, LABEL-06g, the box's in `poll` and `sliks-tx`, and `sliks-tx`'s any other reference.
 - **Two sends by one writer at once** take two numbers; **two polls of one agent at once** mark each message once. Whole dalbos, on a throwaway store.
 - **A store's fault made while a message is sent, and one while it's marked:** both dalbos' trouble reports are the same whole, but for times and ids, with `writing` and the exit code. At three moments each: a write refused, SQLite's COMMIT failing once the others have the rows, and a store failing as it closes.
 - **A send and a label that are refused, with the lock held by another dalbo:** refused at once, and not `STORE_LOCKED`.
-- **Faults planted, each caught:** two sentences swapped; a line break lost; a value made plain; the number made in `before`; a case with no row in the table, which mustn't compile.
+- **Faults planted, each caught:** two sentences swapped; a line break lost; a value made plain; the number made in `before`; the box judged before `about`; a case with no row in the table, which mustn't compile.
 - **The fences:** an import of Optique, of `#src/commands/`, and of `dalbo-store-json`, each planted in `src/sliks/messages/`; and one of `made.ts` from a command: each refused.
 - `pnpm check`, and `pnpm tests:kept` with each title there or named.
 
@@ -139,4 +153,5 @@ Nothing outside our own code.
 - **2026-12-29 (UTC):** drafted from slice-049's third design draft, against the candidate. A throwaway sketch of sending, of what's given, and of `runHanded` over today's `runSigned` compiled on it; nothing was run.
 - **2026-12-29:** what done means agreed by devalbo, its second point with no number of files.
 - **2026-12-29, the second draft:** cl-vk7/842's four, cl-rp1/911's eight and cl-ops1/1296's four. A throwaway sketch of `checkedWrite`, and of a send, a label and a poll run by the two runners, compiled; nothing was run. The first is in `reviews/first/`.
-- **Next:** cl-rv1's part, then its readers again, then again against `main` once slices 062 to 062d are there.
+- **2026-12-29, the third draft:** cl-rv1/994's three, and cl-rp1/913's reading of the new sentences by somebody who hadn't seen them. The second is in `reviews/second/`.
+- **Next:** `BOX_NOT_IMPORTED`'s lines read by somebody new; then again against `main` once slices 062b to 062d are there, and then devalbo.

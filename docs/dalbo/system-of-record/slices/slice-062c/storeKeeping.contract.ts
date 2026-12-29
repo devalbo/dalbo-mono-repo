@@ -96,7 +96,7 @@ export interface Rewriting<S extends FactSchemas<S>> {
   readonly rows: readonly KeptOf<S>[];
 }
 
-/** Every row a store holds, whoever wrote it, each once. */
+/** Every row a store holds, whoever wrote it, each once, however many times its line is there. */
 export interface EveryRow<S extends FactSchemas<S>>
   extends Pick<FactStore<S>, "list">, AsyncDisposable {}
 
@@ -116,8 +116,8 @@ export interface StoreKeeping<
   /** What's there brought up to this dalbo's version. It makes nothing where there's nothing, and writes no old row again. Whose were opened, where each author has their own. */
   readonly broughtUp: () => Promise<readonly Agent[]>;
   /**
-   * Each row of these tables, once, whoever wrote it, before anything is brought up, and none of them checked: whoever asks checks each by its own kinds. A table
-   * that isn't there has none. **A row of a kind that wasn't asked for is given too, where it's met,** as a log holds every kind, for whoever asks to refuse. **A write that was stopped partway is finished first,** where the store does that as it opens, or its rows would be lost. A line that's no row at all is `LineUnreadable`, thrown. **Else it changes no row,** and may make a table that's lacking or leave the store's working files, so who may change nothing asks it of a copy.
+   * Each row of these tables, once, whoever wrote it, a line that's in a log twice among them, before anything is brought up, and none of them checked: whoever asks checks each by its own kinds. A table
+   * that isn't there has none. **A row of a kind that wasn't asked for is given too, where it's met,** as a log holds every kind, for whoever asks to refuse. **A write that was stopped partway is finished first,** where the store does that as it opens, or its rows would be lost. A line that's no row at all is `LineUnreadableError`, thrown. **Else it changes no row,** and may make a table that's lacking or leave the store's working files, so who may change nothing asks it of a copy.
    */
   readonly rowsAsWritten: (tables: KindsAsWritten) => Promise<readonly RowAsWritten[]>;
   /**
@@ -136,7 +136,7 @@ export interface StoreKeeping<
 export interface CopiesItself {
   /**
    * Copied whole into `to`, a folder that's there, with others writing or not. **Each database is as of one moment,** and where there's more than one they may
-   * be of moments apart. All that opening the copy needs goes with it, the authors' secrets too, and not one that's being made. One that never holds still within the lock's wait is `StoreNeverStill`, thrown: never the last try kept.
+   * be of moments apart. All that opening the copy needs goes with it, the authors' secrets too, and not one that's being made. One that never holds still within the lock's wait is `StoreNeverStillError`, thrown: never the last try kept.
    */
   readonly copiedTo: (to: StoreFolder) => Promise<void>;
 }
@@ -147,11 +147,11 @@ export interface KeepsItsList {
 }
 
 /**
- * A line of a log that's no fact, in a store kept in files: the JSON store's `StoreUnreadable`, with what it has now. **Apart from `StoreUnreadableError`,** since whoever catches
+ * A line of a log that's no fact, in a store kept in files: the JSON store's. **Apart from `StoreUnreadableError`,** since whoever catches
  * this says to put the line back from git, which a database hasn't (cl-vk7/789).
  */
 export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
-  readonly name: "LineUnreadable";
+  readonly name: "LineUnreadableError";
   /** Where the store keeps its files. */
   readonly root: FilePath;
   /** Why it's no fact. */
@@ -159,14 +159,14 @@ export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
 }
 /** A database that was being written each time it was copied, till the wait was over: `of` is whose, null for everybody's. */
 export interface StoreNeverStill extends Error {
-  readonly name: "StoreNeverStill";
+  readonly name: "StoreNeverStillError";
   readonly store: DatabaseStore;
   readonly of: Agent | null;
   readonly waitMs: LockWaitMs;
 }
-/** What it syncs with was reached, and didn't answer in time: `RelaySlow`, by a name that any store that syncs can have. */
-export interface SyncSlow extends Error {
-  readonly name: "SyncSlow";
+/** The relay a store syncs with was reached, and didn't answer in time (named by devalbo, 2026-12-29). */
+export interface RelaySyncSlow extends Error {
+  readonly name: "RelaySyncSlowError";
   readonly store: DatabaseStore;
   readonly at: Inferred<typeof syncsAtSchema>;
   readonly waitMs: LockWaitMs;

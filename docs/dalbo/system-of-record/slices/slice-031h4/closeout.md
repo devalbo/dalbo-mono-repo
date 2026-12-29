@@ -37,7 +37,21 @@ In the plan's own section: three points, none a change in what it does.
 
 None.
 
+## Whether it helped
+
+**Yes, for landings, and the three-minute pause is off for good** (devalbo, 2026-12-29: "yes, and leave the pause off for good"). The numbers are cl-ops1's (1305):
+
+| Landing               | The pause | The scenarios waited | Workers | They took |
+| --------------------- | --------- | -------------------- | ------- | --------- |
+| the one before        | yes       | 18 m 26 s            | 4       | 38 m      |
+| 003a4, 031h4 and 057j | yes       | 3 m 12 s             | 9       | 27 m 11 s |
+| 033d2 and 049a        | no        | 8 m 3 s              | 8       | 31 m 7 s  |
+| 062 and 063           | no        | 5 m 38 s             | 9       | 27 m 36 s |
+
+- **Two of the three had no pause, not all three:** the first still had it, by [its landing page](../slice-003a4/landing.md).
+- **For everybody else it can't be told yet.** By cl-albo1's count of the worker record over 4.2 hours, no suite had more than 9. A wait of a minute or more was 6.4 minutes on average, against 4.9 before, in four busy hours.
+- **One check can still hold more than 9 with several suites together.** A limit on a whole check waits for the simulator, item 372.
+
 ## What's left
 
-- **Whether it helped.** cl-ops1 keeps the waits, workers and times of the first three landings after it, and the pause comes back if they're slower. The first began its scenarios after 3 m 12 s on 9 workers, and they took 27 m 11 s; the landing before waited 18 m 26 s, and took 38 m on 4. That first one still had the pause.
 - **The three points put off:** the choice of shapes as a setting, to slice-031h5; how long workers stood free with somebody waiting, and a quick check going first, each to a slice of its own.

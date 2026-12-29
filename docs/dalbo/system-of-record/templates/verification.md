@@ -2,7 +2,7 @@
 
 **Its kind first** ([concepts](../../../guide/concepts.md#slice), devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"): for a migration, the checks are of the data's integrity and portability, every item from the old form to the new and back; for a feature, of what it does, case by case; for maintenance, that nothing changed that shouldn't.
 
-Template: verification, version 11, 2026-12-23T02:20Z.
+Template: verification, version 12, 2026-12-29T03:48Z.
 
 Author: <the verifier, named by the user, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer:
 <the builder>.
@@ -37,7 +37,9 @@ HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
    and where each is best tested. The checks follow from that list, and each row of it has one.
 
 4. Only tests that add value. Each new test says what it shows that no other test does; a test
-   that adds nothing isn't planned.
+   that adds nothing isn't planned. Read what the library does first: where nothing of ours could
+   break the test, only the library, it isn't planned (test design, "What's the library's, and
+   what's ours").
 
 5. The kinds past unit, each with what it adds or why the slice needs none (TEST_PLAN.md places
    them). Three are always weighed (versions 6 and 7):
@@ -76,6 +78,7 @@ HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
    build when the halves are joined (devalbo, 2026-12-23, slice-033's retro, 4: "Take it (Recommended)").
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 12, 2026-12-29T03:48Z: no test of what only the library could break (rule 4) (devalbo, 2026-12-29, by cl-rv1/999 and 1000).
 - 11, 2026-12-23T02:20Z: no test is marked as expected to fail (rule 9) (slice-031a).
 - 10, 2026-12-23T01:20Z: each check's fault, and what's printed with it in (rule 10) (slice-033's retro, 4).
 - 9, 2026-12-21T14:30Z: the checks unmarked while the build is in flight (rule 9) (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged").

@@ -1,6 +1,6 @@
 # Reviewing a design
 
-Template: review guide: design, version 6, 2026-12-28T18:45Z.
+Template: review guide: design, version 7, 2026-12-29T03:48Z.
 
 <!--
 The guide for a design review (bfg-mono-repo's docs/principles/practices/STARTING_A_SLICE.md, "A plan in three"),
@@ -8,6 +8,7 @@ by any peer but its author, before the other plans are approved. The review itse
 docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/design/by-<reviewer>.md.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 7, 2026-12-29T03:48Z: the library understood first, and what it already offers (devalbo, 2026-12-29, by cl-rv1/999 and 1000).
 - 6, 2026-12-28T18:45Z: what it rests on, judged and not looked up again (devalbo, 2026-12-28: "how do we get "check the docs, look at the source code" to be a more native behavior?"; then "yes").
 - 5, 2026-12-26T20:35Z: what's added, reworked and taken out (devalbo, 2026-12-26).
 - 4, 2026-12-11T00:10Z: by any peer but the author, not an assigner (slice-002's reviews: devalbo, 2026-12-10, peers, not roles).
@@ -35,3 +36,4 @@ Read design.md whole, its definition of done first (refuse it empty), against th
 9. **What it rests on: judge the reasoning, and don't look it all up again** (devalbo, 2026-12-28: "why would the reviewers want to check the links vs. the
    implementer stating where the docs support their decision?"). Does each quote bear out what's made of it? **What does the design rely on that has no row?**
    That's the one its author couldn't see. Has each "only tried" a test? Open the source only where a quote doesn't seem to fit.
+   **Know the library first** (devalbo, 2026-12-29): what does it offer for this job that the design doesn't use, and is there a trial behind each "no"?

@@ -15,3 +15,5 @@ there ([P41](../../guide/practices.md)).
 in as the maintainer without asking): its state, labels, and comments since the last daily. A
 reply asking something of us goes to the maintainer, who answers from their account; a change in
 what we rely on goes to the slice it touches; closed, the row keeps its last status and why.
+
+- **moon is renamed Titon,** by its own site, `titon.dev`, and its docs have a version 3; we're on 2.6.10. Told by cl-albo1 (2299), 2026-12-29, not looked at by me: for the next daily's look at libraries.

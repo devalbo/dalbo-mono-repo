@@ -4,7 +4,7 @@ A stand-in, by cl-ops1, 2026-12-28, till slice-068 is built and landed. devalbo:
 through a checklist, then create an unofficial one to use until the slice can be built "correctly" and verified/landed
 properly". Not reviewed, and it has no tests: where it says something odd, look yourself, and tell cl-ops1.
 
-From your slice's worktree, once `pnpm check` has passed on what you're handing over:
+From your slice's worktree, once what a hand-off runs has passed on what you're handing over (the guide's merging 1):
 
     python3 -I ../dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/handoff.py [--head <branch or hash>] [--main <branch>] [--planted-from <hash>]
 
@@ -99,6 +99,9 @@ main = git("rev-parse", "--verify", f"{args.main}^{{commit}}").strip()
 base = git("merge-base", main, head).strip()
 here = head == git("rev-parse", "HEAD").strip()
 branch = git("rev-parse", "--abbrev-ref", args.head).strip()
+if not branch:  # given by its hash: the slice's branch that's at it, so its own plan is read and not another's
+    at_it = [b for b in git("branch", "--format=%(refname:short)", "--points-at", head).split() if re.match(r"slice-\d", b)]
+    branch = at_it[0] if len(at_it) == 1 else head
 print(f"the hand-off of {branch} at {head}\n  against {args.main} at {main}\n")
 
 # 1. Where it stands
@@ -132,7 +135,9 @@ else:
             since_planted,
         )
 
-# 2. `pnpm check` passed on it, by the shared record
+# 2. What a hand-off runs, by the shared record: `pnpm quick` at this head, or a whole `pnpm check`. devalbo, 2026-12-29: "yes, tell
+# all four clankers", of the shorter list
+ASKED = "is anyone else's work lost if this is broken, before the landing's check finds it? If so a whole `pnpm check` comes first; if not, say so, with what ran of the shorter list and what it came to"
 passed = None
 try:
     db = sqlite3.connect(f"file:{os.path.expanduser('~/.dalbo/machine/shared.sqlite')}?mode=ro", uri=True, timeout=5)
@@ -151,15 +156,24 @@ if runs is not None:
     if on_branch and on_branch[0][4] != 0:
         r = on_branch[0]
         said("say", f"the last that passed was at {r[0][:8]} with {r[4]} files not committed: say what they were, since it's no pass of that commit alone")
+    quick = db.execute(
+        "select endedAt, who from check_runs where command = 'quick' and exitCode = 0 and uncommitted = 0 and \"commit\" = ? order by endedAt desc",
+        (head,),
+    ).fetchone()
+    if passed is None or passed[0] != head:
+        if quick:
+            said("right", f"`pnpm quick` passed on this head, {quick[0][:16]}, by {quick[1]}")
+        else:
+            said("WRONG", "neither `pnpm quick` nor a whole `pnpm check` has passed on this head with everything committed")
     if passed is None:
-        said("WRONG", "`pnpm check` hasn't passed on this head, or on any commit of this branch, with everything committed")
+        said("say", f"no whole `pnpm check` has passed on this branch: {ASKED}")
     elif passed[0] == head:
         said("right", f"`pnpm check` passed on this head, {passed[3][:16]}, by {passed[2]}")
     else:
         moved = [f for f in git("diff", "-z", "--name-only", passed[0], head).split("\0") if f]
         code = [f for f in moved if not f.endswith(".md")]
         if code:
-            said("WRONG", f"`pnpm check` last passed at {passed[0][:8]}, and code has changed since", code)
+            said("say", f"a whole `pnpm check` last passed at {passed[0][:8]}, and code has changed since: {ASKED}", code)
         else:
             said("say", f"`pnpm check` passed at {passed[0][:8]}, and only docs have changed since: run `static-checks.sh` on this head", moved)
 
@@ -253,7 +267,8 @@ else:
 # 8. The plan's record
 plans = [p for p in (f"docs/dalbo/plans/{branch}.md",) if text_at(head, p)]
 if not plans:
-    plans = [f for f in kept if re.match(r"docs/dalbo/plans/slice-[^/]+\.md$", f)][:1]
+    plans = [f for f in kept if re.match(r"docs/dalbo/plans/slice-[^/]+\.md$", f)]
+    plans = plans if len(plans) == 1 else []  # with more than one, whose it is would be a guess
 if not plans:
     said("say", "no plan was found by the branch's name: look yourself that its boxes are ticked and its record written")
 else:

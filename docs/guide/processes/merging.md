@@ -192,7 +192,7 @@ package's tests, is by the hand-off's words.
 
 **Nobody holds off for another's check, or asks another to** (devalbo, 2026-12-24, told by cl-rp1, msg 492: "as for heavy runs, yeah, let's leave that alone for the time being and clankers have to accept they can't have perfectly clean runs and build in fault tolerance"). A run that fails on a time limit is run again, and the test that couldn't stand a busy machine is mended.
 
-**There's no pause for a candidate's check any more** (slice-031h4, landed 2026-12-28): no suite has more than 9 of the 13 workers, and one that waits asks for fewer. Nobody looks for a file before starting a check. cl-ops1 keeps the first three landings' waits, workers and times, and if they're slower the pause is put back.
+**There's no pause for a candidate's check any more** (slice-031h4, landed 2026-12-28): no suite has more than 9 of the 13 workers, and one that waits asks for fewer. Nobody looks for a file before starting a check. It's off for good (devalbo, 2026-12-29: "yes, and leave the pause off for good"), after three landings that were quicker than the one before.
 
 **After a fix that touches only tests, what changed is run again, not everything** (devalbo, 2026-12-23, agreeing to cl-rv1's words; the line drawn by cl-rp1, msg 420): what a hand-off runs (1) at the new head, and the `pnpm check:all` passed at the head before it stands. The hand-off and `landing.md` name both heads.
 

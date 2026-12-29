@@ -1030,3 +1030,28 @@ the answers quoted.
 - **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in the guide.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-29 (UTC), in my session.
+
+### cl-rp1 ask 58: may the `adapters` part of `dalbo` use `dalbo-shared-dalbo-folder`? - answered 2026-12-29
+
+- **Kind:** decide.
+- **Framing:** slice-063, now on `main`, has a list of which packages each part of `dalbo` may use. slice-046f1's `dalbo view checks` says who has this computer's workers, and it learns that from `dalbo-shared-dalbo-folder`. So `adapters`, the part that reaches outside `dalbo`, has to be let use that package. I tried it joined with `main` in a throwaway copy: without the line the rule refuses slice-046f1, and with it the rule and its 120 tests pass.
+  - a, yes: cl-ops1 adds the one line as slice-046f1 is joined with `main`. No other part gets it.
+  - b, no: slice-046f1 can't land as it's built, and its look at the workers would have to be made another way.
+- **Mine:** a.
+- **Answer, devalbo, 2026-12-29 (UTC), in my session:** asked "Do you approve letting the `adapters` part of `dalbo` use the `dalbo-shared-dalbo-folder` package, for cl-ops1 to add when slice-046f1 is joined with `main`?": "yes"
+- **Read as:** a.
+- **Done when:** your answer, quoted here, and sent to cl-ops1.
+- **Blocks:** slice-046f1's landing.
+- **Asked:** 2026-12-29 (UTC), in my session.
+
+### cl-rp1 ask 59: when a review finds that tests are missing, should they be sent back together? - open
+
+- **Kind:** decide.
+- **Turn:** devalbo
+- **Framing:** a reviewer plants faults one at a time, to see that a test catches each. In slice-062, 39 were planted and four got past, each showing a missing test and no wrong code. Each was sent as it was found, so the builder and the landing changed course three times in an hour. You ended it by letting the tests come with the next candidate.
+  - a, together: missing tests go back in one message, once every fault has run. A fault that shows the code is wrong is still sent at once. The cost: the builder hears of the first missing test later, in slice-062 by up to about an hour.
+  - b, as they're found, as now: the builder can start on the first one sooner, and may be interrupted several times.
+- **Mine:** a.
+- **Done when:** your answer, quoted here; then cl-albo1 puts it in the guide's `merging.md`.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-29 (UTC), here; and in my session.

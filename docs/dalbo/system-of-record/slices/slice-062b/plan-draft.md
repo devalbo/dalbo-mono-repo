@@ -70,7 +70,7 @@ This is one. A builder, and a reviewer who isn't them.
    - **the authors' secrets go with it, copied after every database,** or the copy couldn't be opened: a new author's secret is linked in before their database, and without the folder's lock, so copied first, one made in between would have a database there and no secret (cl-rv1/958#9); one that's being made, `making-…`, is left out;
    - **the relay's database, which isn't encrypted, by `backup()` in one step,** in `dalbo`, as its folder isn't the store's: 36 of 36, 98 ms at the most;
    - **the limit is the lock's own wait,** given as every wait is, for the whole backup and not for each author. Past it: refused, naming whose, and the part copied is left as `-partial`, as now. Another command may be refused for the lock in that time, by the holder's name.
-9. **A store that can't be read, and a relay that's silent, are errors of `store-interface`,** with the store's name and slice-033d2's fields as they're built: its `where` says what part it was for every store, a secret among them, and comes along. **`SyncSlow`** is the second's name, and `StoreNeverStill` the third's. `dalbo` words them.
+9. **A store that can't be read, and a relay that's silent, are errors of `store-interface`,** with the store's name and slice-033d2's fields as they're built: its `where` says what part it was for every store, a secret among them, and comes along. **`RelaySyncSlowError`** is the second's name, and `StoreNeverStillError` the third's. `dalbo` words them.
 
 ### What it rests on
 
@@ -143,4 +143,5 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 - **2026-12-28, the fourth version:** cl-rv1/957's one, cl-vk7/784's and 786's.
 - **2026-12-28, the fifth version:** cl-vk7/787's one, cl-rv1/958's and cl-rp1/877's three. Each had given their yes with these in.
 - **2026-12-28:** approved by devalbo, "yes".
+- **2026-12-29, two names in the contract, approved by devalbo, "yes" (ask 249):** `RelaySyncSlowError`, which was `SyncSlow`, and `StoreNeverStillError`, since the lint has each error's name end so (cl-rv1/997). Nothing else of either changed.
 - **Next:** its build, after slice-062.
