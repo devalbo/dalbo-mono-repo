@@ -138,7 +138,7 @@ Feature: dalbo view conflicts
         """
       And it exits 0
 
-    @slice:048 @test-id:CONF-03b
+    @slice:048 @test-id:CONF-03b @store-setup:each
     Scenario: Asking when nothing is being built
 
       There's nothing to try, and it says that, not that nothing conflicts.

@@ -15,6 +15,7 @@ tasks:
         "src/**/*",
         "/packages/vitest-preset/bin/contractSum.ts",
         "/packages/vitest-preset/src/quick/**/*",
+        "/packages/vitest-preset/src/tags/guarantees.contract.ts",
         "/packages/vitest-preset/src/tags/kinds.contract.ts",
         "/packages/vitest-preset/src/tags/tags.contract.ts",
         "tsconfig.json",

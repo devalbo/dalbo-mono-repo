@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deadCodeCounts, testsKeptCounts, testTagsCounts } from "#src/checks/checkCounts.ts";
 import { deadCodeDailySchema } from "#src/daily/deadCode/deadCode.contract.ts";
 import { landingTestsSchema } from "#src/daily/testsKept/testsKept.contract.ts";
+import { guaranteeNameSchema } from "dalbo-vitest-preset";
 import { notOnceQuick } from "#src/quick/notOnceQuick.ts";
 import { tagFaults } from "#src/tags/faults.ts";
 import { tagsReport } from "#src/tags/report.ts";
@@ -67,11 +68,14 @@ const FEATURE = "docs/dalbo/features/a.feature";
 const tagsCounted = (files: Parameters<typeof filesOf>[0]) => {
   const read = filesOf(files);
   const faults = tagFaults(read, COMMANDS, []);
-  return testTagsCounts(faults, tagsReport(read, faults, []).read, notOnceQuick(read, COMMANDS));
+  return testTagsCounts(faults, tagsReport(read, faults, []).read, {
+    notOnce: notOnceQuick(read, COMMANDS),
+    notTried: [guaranteeNameSchema.parse("store/kept-whole")],
+  });
 };
 
 describe("test-tags' counts", () => {
-  it("are each fault by its code, a place that gave nothing, and each command without one scenario for quick", () => {
+  it("are each fault by its code, a place that gave nothing, each command without one scenario for quick, and each guarantee not tried", () => {
     // Arrange
     const quick = ["test-phase:quick+", "command:poll"];
 
@@ -86,6 +90,7 @@ describe("test-tags' counts", () => {
     // Assert
     expect(counts.map(({ of, in: place, many }) => [of, place, many])).toStrictEqual([
       ["TAG_NOT_KNOWN", FEATURE, 1],
+      ["guarantee-not-tried", "packages", 1],
       ["not-one-quick-scenario", "docs/dalbo/features", 1],
       ["not-one-quick-scenario", FEATURE, 1],
       ["nothing-read/shared-test", "packages", 1],

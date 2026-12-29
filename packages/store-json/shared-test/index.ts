@@ -13,6 +13,6 @@ export {
 export { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
 export { type KeepingOptions, keepingOver } from "./keepings.ts";
 export { jsonFileIs } from "#src/keeping/fileIs.ts";
-export { undoFailed } from "#src/jsonWrite.ts";
+export { undoFailed } from "#src/writing/jsonWrite.ts";
 export { staleNamesIn } from "./staleNamesIn.ts";
 export { everyPageOf, logged, renderingOf } from "./rendering.ts";

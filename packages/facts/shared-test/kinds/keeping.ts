@@ -23,50 +23,58 @@ const writtenOf = (kind: keyof Kinds): readonly ShownWords[] => {
 };
 
 const keepingFullAndEmpty = (fresh: FreshKinds): void => {
-  test("writes a row of each kind, full and empty, and lists each as it was written (V1)", async () => {
-    // Arrange
-    const open = await fresh();
-    const facts = ROW_KINDS.flatMap((kind) => [
-      factFrom(kind, fullRawOf(kind)),
-      factFrom(kind, emptyRawOf(kind)),
-    ]);
-    const withTwo = ROW_KINDS.filter((kind) => writtenOf(kind).length === 2);
+  test(
+    "writes a row of each kind, full and empty, and lists each as it was written (V1)",
+    { tags: ["test-id:C-KINDS-01", "guarantee:store/as-it-was-written", "also-in:STORE-07"] },
+    async () => {
+      // Arrange
+      const open = await fresh();
+      const facts = ROW_KINDS.flatMap((kind) => [
+        factFrom(kind, fullRawOf(kind)),
+        factFrom(kind, emptyRawOf(kind)),
+      ]);
+      const withTwo = ROW_KINDS.filter((kind) => writtenOf(kind).length === 2);
 
-    // Act
-    const { written } = await wrote(open, facts);
+      // Act
+      const { written } = await wrote(open, facts);
 
-    // Assert
-    expect(written).toBe(withTwo.length + 36);
-    await using store = await open(AGENT, LISTS);
-    for (const kind of ROW_KINDS) {
-      const listed = await store.list(kind);
-      expect({ kind, rows: rowsOf(listed) }).toStrictEqual({ kind, rows: writtenOf(kind) });
-    }
-  });
+      // Assert
+      expect(written).toBe(withTwo.length + 36);
+      await using store = await open(AGENT, LISTS);
+      for (const kind of ROW_KINDS) {
+        const listed = await store.list(kind);
+        expect({ kind, rows: rowsOf(listed) }).toStrictEqual({ kind, rows: writtenOf(kind) });
+      }
+    },
+  );
 };
 
 const keepingApart = (fresh: FreshKinds): void => {
-  test("keeps yes and no, and a whole number at its least, apart", async () => {
-    // Arrange
-    const open = await fresh();
-    await using store = await open(AGENT, LISTS);
-    const facts = [
-      factOf("runStarted", { cacheIgnored: true }),
-      factOf("runStarted", { cacheIgnored: false }),
-      factOf("runEnded", { durationMs: 0, savedByCacheMs: 0 }),
-    ];
+  test(
+    "keeps yes and no, and a whole number at its least, apart",
+    { tags: ["test-id:C-KINDS-02", "guarantee:store/as-it-was-written"] },
+    async () => {
+      // Arrange
+      const open = await fresh();
+      await using store = await open(AGENT, LISTS);
+      const facts = [
+        factOf("runStarted", { cacheIgnored: true }),
+        factOf("runStarted", { cacheIgnored: false }),
+        factOf("runEnded", { durationMs: 0, savedByCacheMs: 0 }),
+      ];
 
-    // Act
-    const written = await store.write(facts);
-    const started = await store.list("runStarted");
-    const ended = await store.list("runEnded");
+      // Act
+      const written = await store.write(facts);
+      const started = await store.list("runStarted");
+      const ended = await store.list("runEnded");
 
-    // Assert
-    expect(written).toMatchObject({ written: 3 });
-    expect(started.filter((row) => row.cacheIgnored)).toHaveLength(1);
-    expect(started.filter((row) => !row.cacheIgnored)).toHaveLength(1);
-    expect(ended).toStrictEqual([expect.objectContaining({ durationMs: 0, savedByCacheMs: 0 })]);
-  });
+      // Assert
+      expect(written).toMatchObject({ written: 3 });
+      expect(started.filter((row) => row.cacheIgnored)).toHaveLength(1);
+      expect(started.filter((row) => !row.cacheIgnored)).toHaveLength(1);
+      expect(ended).toStrictEqual([expect.objectContaining({ durationMs: 0, savedByCacheMs: 0 })]);
+    },
+  );
 };
 
 export const keepingEvery = (fresh: FreshKinds): void => {
@@ -85,6 +93,7 @@ const REFUSED = [
 export const refusingEach = (fresh: FreshKinds): void => {
   test.each(REFUSED)(
     "refuses row $at its schema refuses, keeping none of the write and the rows there as they were (V2)",
+    { tags: ["test-id:C-KINDS-03", "guarantee:store/refused-changes-nothing", "also-in:STORE-02"] },
     async ({ bad }) => {
       // Arrange
       const open = await fresh();

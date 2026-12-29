@@ -11,6 +11,7 @@ interface Node {
   readonly file: z.input<typeof testFileSchema>;
   readonly line: Line;
   readonly on: Tagged["on"];
+  readonly title: null;
   readonly tags: readonly { readonly tag: Tag; readonly line: Line }[];
   readonly under: readonly Line[];
 }
@@ -25,6 +26,7 @@ export const nodeOf = (
   file: FEATURE_FILE,
   line,
   on,
+  title: null,
   tags: Object.entries(tags).map(([tag, at]) => ({ tag, line: at })),
   under,
 });

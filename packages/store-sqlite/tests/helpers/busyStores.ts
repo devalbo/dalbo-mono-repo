@@ -1,3 +1,4 @@
+import type { DurationMs } from "dalbo-facts";
 import type { SqliteFile } from "dalbo-store-sqlite";
 import { join } from "node:path";
 import { type Helper, startedIn } from "dalbo-facts/shared-test";
@@ -21,3 +22,7 @@ export const holdingStore = (file: SqliteFile, list: readonly Migration[]): Prom
 /** A second process writing beside `file`'s list without pause, opening and closing it each time. */
 export const churningStore = (file: SqliteFile, list: readonly Migration[]): Promise<Helper> =>
   startedIn(PROGRAMS, "churnStore.ts", [file, ...list.map((each) => asGiven(each))]);
+
+/** A second process that has begun a write on `file`, there or not, and lets go by itself after `ms`. */
+export const beginningStore = (file: SqliteFile, ms: DurationMs): Promise<Helper> =>
+  startedIn(PROGRAMS, "beginStore.ts", [file, String(ms)]);

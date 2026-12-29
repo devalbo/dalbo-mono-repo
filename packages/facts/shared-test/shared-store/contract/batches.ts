@@ -57,26 +57,32 @@ const refusedThenLifted = async ({ open, refusing }: SharedStorage, within: Plac
  * refusal, not throws, as `signAndWriteWith`'s does, so the lock's end commits what's kept.
  */
 const refusedPartway = (fresh: Fresh, { where, within }: Place): void => {
-  test(`keeps none of a write refused partway, ${where}`, async () => {
-    // Arrange
-    const storage = await fresh();
+  test(
+    `keeps none of a write refused partway, ${where}`,
+    {
+      tags: ["test-id:C-BATCHES-01", "guarantee:store/refused-changes-nothing", "also-in:STORE-02"],
+    },
+    async () => {
+      // Arrange
+      const storage = await fresh();
 
-    // Act
-    const { refused, slices, states, again } = await refusedThenLifted(storage, within);
-    const after = await wroteBy(storage.open, AGENT_A, [stateSetFact()]);
-    const kept = await listedBy(storage.open, AGENT_A, "sliceAdded");
+      // Act
+      const { refused, slices, states, again } = await refusedThenLifted(storage, within);
+      const after = await wroteBy(storage.open, AGENT_A, [stateSetFact()]);
+      const kept = await listedBy(storage.open, AGENT_A, "sliceAdded");
 
-    // Assert
-    expect(refused).toBeInstanceOf(Error);
-    expect({ slices, states }).toStrictEqual({ slices: [], states: [] });
-    expect(again).toMatchObject({ written: 1 });
-    expect(after).toMatchObject({ written: 1 });
-    expect(kept).toHaveLength(1);
-  });
+      // Assert
+      expect(refused).toBeInstanceOf(Error);
+      expect({ slices, states }).toStrictEqual({ slices: [], states: [] });
+      expect(again).toMatchObject({ written: 1 });
+      expect(after).toMatchObject({ written: 1 });
+      expect(kept).toHaveLength(1);
+    },
+  );
 };
 
 export const allOrNone = (kind: SharedStore, fresh: Fresh): void => {
-  test("declares its batches", async () => {
+  test("declares its batches", { tags: ["test-id:C-BATCHES-02"] }, async () => {
     // Arrange
     const { open } = await fresh();
 

@@ -26,74 +26,96 @@ const migrationsBefore = () => {
 };
 
 describe("SQLite's store brought up", () => {
-  it("makes nothing where there's nothing, and opens nobody's", async () => {
-    // Arrange
-    const store = kept();
+  it(
+    "makes nothing where there's nothing, and opens nobody's",
+    { tags: ["test-id:U-SQLITE-FILE-01", "guarantee:store/looking-makes-nothing"] },
+    async () => {
+      // Arrange
+      const store = kept();
 
-    // Act
-    const opened = await store.broughtUp();
+      // Act
+      const opened = await store.broughtUp();
 
-    // Assert
-    expect(opened).toStrictEqual([]);
-    expect(store.isThere()).toBe(false);
-  });
+      // Assert
+      expect(opened).toStrictEqual([]);
+      expect(store.isThere()).toBe(false);
+    },
+  );
 
-  it("gives one the dalbo before made this dalbo's list, and opens nobody's", async () => {
-    // Arrange
-    const folder = emptyFolder();
-    const older = sqliteKeeping({ ...DALBO_SQLITE, migrations: migrationsBefore() }, WAITING);
-    await older(folder).madeFor(ME);
+  it(
+    "gives one the dalbo before made this dalbo's list, and opens nobody's",
+    {
+      tags: [
+        "test-id:U-SQLITE-FILE-02",
+        "guarantee:store/brought-up-keeps-all",
+        "guarantee:store/knows-its-version",
+      ],
+    },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      const older = sqliteKeeping({ ...DALBO_SQLITE, migrations: migrationsBefore() }, WAITING);
+      await older(folder).madeFor(ME);
 
-    // Act
-    const opened = await keptIn(folder).broughtUp();
+      // Act
+      const opened = await keptIn(folder).broughtUp();
 
-    // Assert
-    expect(opened).toStrictEqual([]);
-    const found = await keptIn(folder).listFound();
-    expect(found).toStrictEqual({ is: "list", migrations: LISTS.own });
-  });
+      // Assert
+      expect(opened).toStrictEqual([]);
+      const found = await keptIn(folder).listFound();
+      expect(found).toStrictEqual({ is: "list", migrations: LISTS.own });
+    },
+  );
 });
 
 describe("SQLite's store, made for one author", () => {
-  it("is ready for another, and gives every row, whoever wrote it", async () => {
-    // Arrange
-    const store = kept();
-    await store.madeFor(ME);
-    await using mine = await store.opened(ME);
-    await using theirs = await store.opened(ANOTHER);
-    await mine.write([sliceAddedFact()]);
-    await theirs.write([sliceAddedFact({ sliceId: "slice-002" })]);
+  it(
+    "is ready for another, and gives every row, whoever wrote it",
+    { tags: ["test-id:U-SQLITE-FILE-03", "guarantee:store/every-fact-once"] },
+    async () => {
+      // Arrange
+      const store = kept();
+      await store.madeFor(ME);
+      await using mine = await store.opened(ME);
+      await using theirs = await store.opened(ANOTHER);
+      await mine.write([sliceAddedFact()]);
+      await theirs.write([sliceAddedFact({ sliceId: "slice-002" })]);
 
-    // Act
-    await using every = await store.everyRow();
-    const rows = await every.list("sliceAdded");
+      // Act
+      await using every = await store.everyRow();
+      const rows = await every.list("sliceAdded");
 
-    // Assert
-    expect(new Set(rows.map(({ author }) => author))).toStrictEqual(new Set([ME, ANOTHER]));
-  });
+      // Assert
+      expect(new Set(rows.map(({ author }) => author))).toStrictEqual(new Set([ME, ANOTHER]));
+    },
+  );
 });
 
 describe("SQLite's store, the same rewrite asked for twice, as after a stop", () => {
-  it("ends as it did the first time, and nobody's database is made", async () => {
-    // Arrange
-    const store = kept();
-    await store.madeFor(ME);
-    await using open = await store.opened(ME);
-    const { ids } = await open.write([sliceAddedFact()]);
-    const rewriting = {
-      runner: ME,
-      gone: [...ids].map((id) => ({ type: factTypeNameSchema.parse("sliceAdded"), id })),
-      rows: [...ids].map((id) => ({ id, author: ANOTHER, fact: factOf("rowLabelled") })),
-    };
-    await store.rewritten(rewriting);
-    const once = await open.list("rowLabelled");
+  it(
+    "ends as it did the first time, and nobody's database is made",
+    { tags: ["test-id:U-SQLITE-FILE-04", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const store = kept();
+      await store.madeFor(ME);
+      await using open = await store.opened(ME);
+      const { ids } = await open.write([sliceAddedFact()]);
+      const rewriting = {
+        runner: ME,
+        gone: [...ids].map((id) => ({ type: factTypeNameSchema.parse("sliceAdded"), id })),
+        rows: [...ids].map((id) => ({ id, author: ANOTHER, fact: factOf("rowLabelled") })),
+      };
+      await store.rewritten(rewriting);
+      const once = await open.list("rowLabelled");
 
-    // Act
-    const made = await store.rewritten(rewriting);
+      // Act
+      const made = await store.rewritten(rewriting);
 
-    // Assert
-    expect(made).toStrictEqual([]);
-    await expect(open.list("rowLabelled")).resolves.toStrictEqual(once);
-    await expect(open.list("sliceAdded")).resolves.toStrictEqual([]);
-  });
+      // Assert
+      expect(made).toStrictEqual([]);
+      await expect(open.list("rowLabelled")).resolves.toStrictEqual(once);
+      await expect(open.list("sliceAdded")).resolves.toStrictEqual([]);
+    },
+  );
 });

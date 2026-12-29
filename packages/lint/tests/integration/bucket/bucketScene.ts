@@ -37,7 +37,11 @@ const signed = {
 export const TO_LOOK_AT = "whether it's our style in every test";
 export const BUCKETED = [
   { rule: "eslint/new-cap", letBy: { capIsNewExceptions: STEP_NAMES }, ...signed },
-  { rule: "vitest/require-hook", letBy: { allowedFunctionCalls: STEP_NAMES }, ...signed },
+  {
+    rule: "vitest/require-hook",
+    letBy: { allowedFunctionCalls: [...STEP_NAMES, "setWorldConstructor"] },
+    ...signed,
+  },
   {
     rule: "vitest/no-standalone-expect",
     letBy: { additionalTestBlockFunctions: STEP_NAMES },

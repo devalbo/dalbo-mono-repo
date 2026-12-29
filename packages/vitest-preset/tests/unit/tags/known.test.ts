@@ -14,9 +14,12 @@ const TAKEN: Table = {
   "test-type": ["unit", "property", "integration", "e2e", "stress"],
   "test-phase": ["quick+", "check+", "daily+", "by-hand"],
   "blocked-by": ["slice-002e", "item-12"],
+  "not-built": ["slice-020", "item-404"],
   flaky: ["unknown", "load", "timing", "order", "relay"],
   "store-setup": storeSetupSchema.options,
   joins: ["checkpoints+its-fake", "dalbo+store-sqlite"],
+  guarantee: ["store/kept-whole", "worker-pool/one-worker-each"],
+  "also-in": ["STORE-01", "I-STORE"],
 };
 const REFUSED: Table = {
   slice: ["12", "slice-012", "012D", ""],
@@ -25,9 +28,12 @@ const REFUSED: Table = {
   "test-type": ["units", "Unit", "", "seams"],
   "test-phase": ["check", "chek+", "daily", "landing+"],
   "blocked-by": ["002e", "item-0", "item-012", "slice-2"],
+  "not-built": ["jujutsu", "item-0", "item-012", "slice-", ""],
   flaky: ["yes", "network"],
   "store-setup": ["sqlite", "trio", "with-sqlite:only"],
   joins: ["git", "git+git", "its-fake+checkpoints", "a+b+c"],
+  guarantee: ["kept-whole", "store/", "Store/kept", "store/kept/whole"],
+  "also-in": ["store-01", ""],
 };
 
 const pairs = (table: Table) =>

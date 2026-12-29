@@ -4,18 +4,12 @@
  */
 export { type FileOps, HALF_WRITTEN, type JsonPath, jsonPathSchema } from "./fileOps.ts";
 export { journalOf } from "./journal.ts";
-export {
-  type JsonKeeping,
-  type JsonKeepingPorts,
-  jsonKeeping,
-  type JsonOpened,
-} from "#src/keeping/jsonKeeping.ts";
-export { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
+export { jsonKeeping } from "#src/keeping/jsonKeeping.ts";
+export { jsonFilesAt } from "./jsonFiles.ts";
 export { saidOnce } from "./jsonRead.ts";
-export { type JsonStore, type JsonWritten, openJsonStore } from "./jsonStore.ts";
+export { type JsonStore, openJsonStore } from "./jsonStore.ts";
 export { lineOf, logOf, placedSchema } from "./logs.ts";
 export { leftToPageSchema } from "#src/pages/leftToPage.ts";
-export { type LeftWords } from "#src/pages/pagesAfter.ts";
 export { everyPageShared } from "#src/pages/pagesShared.ts";
 export { readingAll } from "#src/reading/logsRead.ts";
 export { pagesOwed, rewritePages } from "#src/pages/pagesWritten.ts";

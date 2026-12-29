@@ -20,26 +20,34 @@ const finding = (seen: readonly Seen[]) => {
 const WAIT = lockWaitMsSchema.parse(25);
 
 describe("a thing had as it was at one moment", () => {
-  it("is tried again where it changed between the two", async () => {
-    // Arrange
-    const { looks } = finding(["a", "b", "b", "c", "c"]);
+  it(
+    "is tried again where it changed between the two",
+    { tags: ["test-id:U-EVOLU-HELD-STILL-01", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const { looks } = finding(["a", "b", "b", "c", "c"]);
 
-    // Act
-    const held = await heldStill(looks, untilAfter(steppedClock(), WAIT));
+      // Act
+      const held = await heldStill(looks, untilAfter(steppedClock(), WAIT));
 
-    // Assert
-    expect(held).toBe("c");
-  });
+      // Assert
+      expect(held).toBe("c");
+    },
+  );
 
-  it("is none where it's changed each time till the time is up", async () => {
-    // Arrange
-    const { looks, found } = finding(["a", "b", "a", "b", "a", "b", "a", "b", "c", "c"]);
+  it(
+    "is none where it's changed each time till the time is up",
+    { tags: ["test-id:U-EVOLU-HELD-STILL-02", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const { looks, found } = finding(["a", "b", "a", "b", "a", "b", "a", "b", "c", "c"]);
 
-    // Act
-    const held = await heldStill(looks, untilAfter(steppedClock(), WAIT));
+      // Act
+      const held = await heldStill(looks, untilAfter(steppedClock(), WAIT));
 
-    // Assert
-    expect(held).toBeNull();
-    expect(found).toHaveLength(8);
-  });
+      // Assert
+      expect(held).toBeNull();
+      expect(found).toHaveLength(8);
+    },
+  );
 });

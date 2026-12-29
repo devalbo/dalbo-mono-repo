@@ -44,7 +44,7 @@ export const askedOf = (
     : "every-test";
 
 /** A collected test, and its file, as far as this looks. */
-type Collected = DeepReadonly<
+export type Collected = DeepReadonly<
   Pick<TestCase, "fullName" | "tags"> & { readonly options: Pick<TestCase["options"], "mode"> }
 >;
 export interface FileCollected {

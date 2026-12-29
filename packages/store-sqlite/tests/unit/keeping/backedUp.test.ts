@@ -32,21 +32,25 @@ const committing = (db: DatabaseSync) => {
 };
 
 describe("a database copied in one step", () => {
-  it("is finished though another connection commits all the while: in more steps, each commit would begin it again", async () => {
-    // Arrange
-    const { db, from, to } = opened();
-    db.exec(
-      "CREATE TABLE pad AS SELECT randomblob(4000) AS bytes FROM (WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 500) SELECT i FROM n)",
-    );
-    const writing = committing(db);
+  it(
+    "is finished though another connection commits all the while: in more steps, each commit would begin it again",
+    { tags: ["test-id:U-SQLITE-BACKED-UP-01", "guarantee:store/copied-whole"] },
+    async () => {
+      // Arrange
+      const { db, from, to } = opened();
+      db.exec(
+        "CREATE TABLE pad AS SELECT randomblob(4000) AS bytes FROM (WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 500) SELECT i FROM n)",
+      );
+      const writing = committing(db);
 
-    // Act
-    await backedUpInOneStep(from, to, TEN_SECONDS.ms());
+      // Act
+      await backedUpInOneStep(from, to, TEN_SECONDS.ms());
 
-    // Assert
-    writing.on = false;
-    db.close();
-    using copy = new DatabaseSync(to, { readOnly: true });
-    expect(copy.prepare("PRAGMA integrity_check").get()).toMatchObject({ integrity_check: "ok" });
-  });
+      // Assert
+      writing.on = false;
+      db.close();
+      using copy = new DatabaseSync(to, { readOnly: true });
+      expect(copy.prepare("PRAGMA integrity_check").get()).toMatchObject({ integrity_check: "ok" });
+    },
+  );
 });

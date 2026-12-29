@@ -34,7 +34,7 @@ setting up                       121    60
 what's tested                     74    36
 clearing away                      8     4
 
-$ pnpm scenarios:times historic/runs --between 797d5ffc… 93f24a25…
+$ pnpm scenarios:times historic/scenario-times --between 797d5ffc… 93f24a25…
 start.feature, START-04, on evolu: started dalbo 5 times, where it was 3
 the middle scenario took 1.3 times as long; the load was 9, where it was 4
 ```
@@ -81,7 +81,7 @@ Contracts: [commandTimes.contract.ts](commandTimes.contract.ts), a command's; [s
    - **Every place a step starts dalbo goes through `realDalbo.ts`,** but two: `commitMsgSteps` and `secretsScanRepo`, which are given the same start and end.
 5. **It's on in the whole scenarios alone,** `check:all` and the daily, whose times are the ones kept. An ordinary check and `quick` are as they are.
 6. **`pnpm scenarios:times` puts them together:** by part, in the parts' order; and by feature, by dalbo's command and by set of stores, in the order of their names. **It ranks nothing and names none as slow.** Each scenario's and each step's are in what's kept, for whoever has a question of them.
-   - **`--keep <folder>` writes every scenario's times for the commit,** `scenario-times.json`, beside the counts in `historic/runs/<commit>/` (devalbo, 2026-12-28: "aren't we keeping this type of info on a per landing basis for historical comparison so we can compute the differences?"). As lists of numbers with their names once at the top: some 0.5 MB, 0.15 compressed. cl-ops1 runs it with `counts:keep`, at each landing and in the daily.
+   - **`--keep <folder>` writes every scenario's times for the commit,** `scenario-times.json`, in `historic/scenario-times/<commit>/`, a folder of its own, since `counts:trend` refuses one with anything but counts (cl-ops1/1437) (devalbo, 2026-12-28: "aren't we keeping this type of info on a per landing basis for historical comparison so we can compute the differences?"). As lists of numbers with their names once at the top: some 0.5 MB, 0.15 compressed. cl-ops1 runs it with `counts:keep`, at each landing and in the daily.
    - **`--between <commit> <commit>`** compares any two, as `counts:trend` does: and says what differs: a scenario that starts dalbo more times, by the numbers; one that's new, or gone; and how many times as long the middle scenario took, with both runs' loads. A scenario is known by its `@test-id`, its example's words and its stores, never the example's number, and by its title where it has no id. **What's kept has each command's total and each step's too** (cl-rv1/1016), a command's with how much of it was in setting up: about 100 rows and 800, some 50 KB. **What's kept has the run's load too,** as it began and as it ended, and how many workers it had.
    - **It takes the last whole run at the commit it's at,** and refuses times from another commit, or from files not committed. The whole scenarios are never taken from the cache (slice-031d), so there's no other run they could be of. A run begins by putting the last one's times away, so two are never mixed.
 
@@ -138,6 +138,7 @@ None of its own. What it adds to the scenarios shows in the landings' own times,
 - **`--between` shows each part's, feature's and command's time in the two runs as well,** beside what differs.
 - **"Done when" 2 is seen on the scenarios of two features so far.** The first whole run says it of them all.
 - **Tests that went:** a scenario named past so much more of a core, with its line; the twenty longest scenarios and steps, and the furthest apart; the twenty that moved most; a step's line; "a busier computer, or slower code". Each was of something taken out.
+- **The times are kept in `historic/scenario-times/`,** and not beside the counts in `historic/runs/`, where the plan had them: `pnpm counts:trend` refuses that whole folder for a file that isn't a check's. Found by cl-ops1 as slice-031i landed; the plan's two lines and the contract's comment put right after, by devalbo's word, 2026-12-29T19:48:36.117Z (cl-ops1/1436).
 
 ## Closeout
 

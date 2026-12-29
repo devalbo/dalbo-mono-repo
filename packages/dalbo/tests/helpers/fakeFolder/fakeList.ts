@@ -41,5 +41,5 @@ export const heldIn =
   async ({ folder }: Where): Promise<void> => {
     if ([STORE_FILES.filling, STORE_FILES.importing].some((name) => folder.endsWith(name))) return;
     const differs = listHeldTo(await sqliteList(folder), known);
-    if (differs !== null) throw new StoreListDiffersError(differs);
+    if (differs !== null) throw new StoreListDiffersError("sqlite", differs);
   };

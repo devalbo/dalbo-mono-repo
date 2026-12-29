@@ -1,16 +1,16 @@
 import type { Inferred } from "dalbo-brands";
 import type { z } from "zod";
-import { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
+import { taggedInTypeScript } from "#src/tags/read/inTypeScript.ts";
+import type { GherkinFeature, ParseGherkin } from "#src/tags/read/gherkin.contract.ts";
 import {
-  type GherkinFeature,
   lineNumberSchema,
-  type ParseGherkin,
   TAG_GROUPS,
   type Tagged,
   type TaggedInFile,
   type TestFile,
   testFileSchema,
   type TestFileText,
+  testTitleSchema,
   testFileTextSchema,
   writtenTagSchema,
 } from "#src/tags/tags.contract.ts";
@@ -36,6 +36,7 @@ export const carrying = (
 ): Omit<Tagged, "file"> => ({
   line: lineNumberSchema.parse(line),
   on,
+  title: null,
   tags: tags.map((tag) => ({
     tag: writtenTagSchema.parse(tag),
     line: lineNumberSchema.parse(line),
@@ -61,6 +62,12 @@ export const commandsOf = (
   ...names: readonly z.input<typeof TAG_GROUPS.command>[]
 ): ReadonlySet<Command> => new Set(names.map((name) => TAG_GROUPS.command.parse(name)));
 
+/** The same, with a title. */
+export const titled = (
+  one: ReturnType<typeof carrying>,
+  title: z.input<typeof testTitleSchema>,
+): ReturnType<typeof carrying> => ({ ...one, title: testTitleSchema.parse(title) });
+
 const at = (line: LineAt) => ({ location: { line } });
 const tag = (name: Tag, line: LineAt) => ({ name, ...at(line) });
 /**
@@ -69,23 +76,26 @@ const tag = (name: Tag, line: LineAt) => ({ name, ...at(line) });
  */
 export const FEATURE: GherkinFeature = {
   ...at(2),
+  name: "a",
   tags: [tag("@slice:012d", 1)],
   children: [
     {},
-    { scenario: { ...at(7), tags: [tag("@test-id:AB-01", 6)], examples: [] } },
+    { scenario: { ...at(7), name: "one", tags: [tag("@test-id:AB-01", 6)], examples: [] } },
     {
       rule: {
         ...at(12),
+        name: "a rule",
         tags: [tag("@store-setup:none", 11)],
         children: [
           {},
           {
             scenario: {
               ...at(15),
+              name: "two",
               tags: [tag("@command:label", 14)],
               examples: [
-                { ...at(19), tags: [tag("@test-id:AB-02", 18)] },
-                { ...at(24), tags: [] },
+                { ...at(19), name: "", tags: [tag("@test-id:AB-02", 18)] },
+                { ...at(24), name: "", tags: [] },
               ],
             },
           },

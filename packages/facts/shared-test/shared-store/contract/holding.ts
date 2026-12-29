@@ -36,6 +36,7 @@ const wroteIn = async (other: OtherDalbo): Promise<OtherEnded> => {
 const holdingOthersOff = (fresh: Fresh): void => {
   test.each<"write" | "keep">(["write", "keep"])(
     "holds another's %s off while an exclusive body runs: past its wait it's StoreLocked, nothing kept",
+    { tags: ["test-id:C-HOLDING-01", "guarantee:store/waits-then-says", "also-in:STORE-15"] },
     async (what) => {
       // Arrange
       const storage = await fresh();
@@ -57,142 +58,176 @@ const holdingOthersOff = (fresh: Fresh): void => {
 };
 
 const lettingItInAfter = (fresh: Fresh): void => {
-  test("lets the other in once the body has ended", async () => {
-    // Arrange
-    const storage = await fresh();
-    await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    await using other = await otherOn(storage);
+  test(
+    "lets the other in once the body has ended",
+    { tags: ["test-id:C-HOLDING-02", "guarantee:store/one-writer-at-a-time"] },
+    async () => {
+      // Arrange
+      const storage = await fresh();
+      await using store = await storage.open(AGENT_A, TEN_SECONDS);
+      await using other = await otherOn(storage);
 
-    // Act
-    const { inBody, ended } = await store.exclusive(async () => {
-      const begun = await other.begin("write");
-      const during = await store.list("sliceAdded");
-      return { inBody: during, ended: begun.ended };
-    });
-    const how = await ended;
-    const after = await store.list("sliceAdded");
+      // Act
+      const { inBody, ended } = await store.exclusive(async () => {
+        const begun = await other.begin("write");
+        const during = await store.list("sliceAdded");
+        return { inBody: during, ended: begun.ended };
+      });
+      const how = await ended;
+      const after = await store.list("sliceAdded");
 
-    // Assert
-    expect(inBody).toStrictEqual([]);
-    expect(how).toStrictEqual(DONE);
-    expect(after).toHaveLength(1);
-  });
+      // Assert
+      expect(inBody).toStrictEqual([]);
+      expect(how).toStrictEqual(DONE);
+      expect(after).toHaveLength(1);
+    },
+  );
 };
 
 const seeingOthers = (fresh: Fresh): void => {
-  test("lists what's there now: what another wrote since, by the same author and by another", async () => {
-    // Arrange
-    const storage = await fresh();
-    await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    await using same = await otherApartOn(storage, AGENT_A);
-    await using another = await otherApartOn(storage);
-    const before = await store.list("sliceAdded");
-    expect(before).toStrictEqual([]);
+  test(
+    "lists what's there now: what another wrote since, by the same author and by another",
+    { tags: ["test-id:C-HOLDING-03", "guarantee:store/others-seen", "also-in:STORE-03"] },
+    async () => {
+      // Arrange
+      const storage = await fresh();
+      await using store = await storage.open(AGENT_A, TEN_SECONDS);
+      await using same = await otherApartOn(storage, AGENT_A);
+      await using another = await otherApartOn(storage);
+      const before = await store.list("sliceAdded");
+      expect(before).toStrictEqual([]);
 
-    for (const [at, other] of [same, another, same, another].entries()) {
-      // Act
-      const how = await wroteIn(other);
-      const now = await store.list("sliceAdded");
+      for (const [at, other] of [same, another, same, another].entries()) {
+        // Act
+        const how = await wroteIn(other);
+        const now = await store.list("sliceAdded");
 
-      // Assert
-      expect(how).toStrictEqual(DONE);
-      expect(now).toHaveLength(at + 1);
-    }
-  });
+        // Assert
+        expect(how).toStrictEqual(DONE);
+        expect(now).toHaveLength(at + 1);
+      }
+    },
+  );
 };
 
 const seeingAFirst = (fresh: Fresh): void => {
-  test("lists an author's facts whose first dalbo came after it was opened, and had listed", async () => {
-    // Arrange
-    const storage = await fresh();
-    await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    const before = await store.list("sliceAdded");
-    await using other = await otherApartOn(storage);
+  test(
+    "lists an author's facts whose first dalbo came after it was opened, and had listed",
+    { tags: ["test-id:C-HOLDING-04", "guarantee:store/others-seen"] },
+    async () => {
+      // Arrange
+      const storage = await fresh();
+      await using store = await storage.open(AGENT_A, TEN_SECONDS);
+      const before = await store.list("sliceAdded");
+      await using other = await otherApartOn(storage);
 
-    // Act
-    const how = await wroteIn(other);
-    const after = await store.list("sliceAdded");
+      // Act
+      const how = await wroteIn(other);
+      const after = await store.list("sliceAdded");
 
-    // Assert
-    expect(before).toStrictEqual([]);
-    expect(how).toStrictEqual(DONE);
-    expect(after).toHaveLength(1);
-  });
+      // Assert
+      expect(before).toStrictEqual([]);
+      expect(how).toStrictEqual(DONE);
+      expect(after).toHaveLength(1);
+    },
+  );
 };
 
 const lookingFirst = (fresh: Fresh): void => {
   // The other's file stays open, so SQLite's `-wal` holds its write: the look at the store's version
   // reads that, and a connection it left open would hold the store's own open to what was there then.
-  test("looks at a store another has open and has written to, then opens it and writes", async () => {
-    // Arrange
-    const storage = await fresh();
-    await using other = await otherOn(storage);
-    const how = await wroteIn(other);
+  test(
+    "looks at a store another has open and has written to, then opens it and writes",
+    { tags: ["test-id:C-HOLDING-05", "guarantee:store/others-seen"] },
+    async () => {
+      // Arrange
+      const storage = await fresh();
+      await using other = await otherOn(storage);
+      const how = await wroteIn(other);
 
-    // Act
-    await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    await store.write([slice("after the look")]);
-    const both = await store.list("sliceAdded");
+      // Act
+      await using store = await storage.open(AGENT_A, TEN_SECONDS);
+      await store.write([slice("after the look")]);
+      const both = await store.list("sliceAdded");
 
-    // Assert
-    expect(how).toStrictEqual(DONE);
-    expect(both).toHaveLength(2);
-  });
+      // Assert
+      expect(how).toStrictEqual(DONE);
+      expect(both).toHaveLength(2);
+    },
+  );
 };
 
 const lettingAListIn = (fresh: Fresh): void => {
-  test("lets another list during a write, giving what was there before it or after", async () => {
-    // Arrange
-    const storage = await fresh();
-    await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    await using other = await otherOn(storage);
+  test(
+    "lets another list during a write, giving what was there before it or after",
+    { tags: ["test-id:C-HOLDING-06", "guarantee:store/one-moment"] },
+    async () => {
+      // Arrange
+      const storage = await fresh();
+      await using store = await storage.open(AGENT_A, TEN_SECONDS);
+      await using other = await otherOn(storage);
 
-    // Act
-    const how = await store.exclusive(async () => {
-      await store.write([slice("partway")]);
-      const { ended } = await other.begin("list");
-      return ended;
-    });
+      // Act
+      const how = await store.exclusive(async () => {
+        await store.write([slice("partway")]);
+        const { ended } = await other.begin("list");
+        return ended;
+      });
 
-    // Assert
-    expect([listed(0), listed(1)]).toContainEqual(how);
-  });
+      // Assert
+      expect([listed(0), listed(1)]).toContainEqual(how);
+    },
+  );
 };
 
+const listWaits = (fresh: Fresh): void => {
+  test(
+    "has another's list wait for a write partway: past its wait it's StoreLocked",
+    { tags: ["test-id:C-HOLDING-07", "guarantee:store/waits-then-says"] },
+    async () => {
+      // Arrange
+      const storage = await fresh();
+      await using store = await storage.open(AGENT_A, TEN_SECONDS);
+      await using other = await otherOn(storage, SHORT);
+
+      // Act
+      const how = await store.exclusive(async () => {
+        await store.write([slice("partway")]);
+        const { ended } = await other.begin("list");
+        return ended;
+      });
+
+      // Assert
+      expect(how).toStrictEqual(LOCKED);
+    },
+  );
+};
+
+const listHasItWhole = (fresh: Fresh): void => {
+  test(
+    "gives another's list, begun during a write, the whole of it once it's done",
+    { tags: ["test-id:C-HOLDING-08", "guarantee:store/one-moment"] },
+    async () => {
+      // Arrange
+      const storage = await fresh();
+      await using store = await storage.open(AGENT_A, TEN_SECONDS);
+      await using other = await otherOn(storage);
+
+      // Act
+      const { ended } = await store.exclusive(async () => {
+        await store.write([slice("partway")]);
+        return other.begin("list");
+      });
+      const how = await ended;
+
+      // Assert
+      expect(how).toStrictEqual(listed(1));
+    },
+  );
+};
 const havingAListWait = (fresh: Fresh): void => {
-  test("has another's list wait for a write partway: past its wait it's StoreLocked", async () => {
-    // Arrange
-    const storage = await fresh();
-    await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    await using other = await otherOn(storage, SHORT);
-
-    // Act
-    const how = await store.exclusive(async () => {
-      await store.write([slice("partway")]);
-      const { ended } = await other.begin("list");
-      return ended;
-    });
-
-    // Assert
-    expect(how).toStrictEqual(LOCKED);
-  });
-
-  test("gives another's list, begun during a write, the whole of it once it's done", async () => {
-    // Arrange
-    const storage = await fresh();
-    await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    await using other = await otherOn(storage);
-
-    // Act
-    const { ended } = await store.exclusive(async () => {
-      await store.write([slice("partway")]);
-      return other.begin("list");
-    });
-    const how = await ended;
-
-    // Assert
-    expect(how).toStrictEqual(listed(1));
-  });
+  listWaits(fresh);
+  listHasItWhole(fresh);
 };
 
 /** A list begun while another's write is partway: what THROWN_BODY says apart, a list waits for. */

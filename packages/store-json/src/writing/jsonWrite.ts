@@ -1,11 +1,12 @@
 import { shownWords } from "dalbo-brands";
 import { type FileText, fileTextSchema, JSONL_FS } from "dalbo-facts";
 import { StoreUndoFailedError } from "dalbo-store-interface";
-import type { FileOps } from "./fileOps.ts";
-import type { JsonFiles } from "./jsonFiles.ts";
-import { journalOf, replayOf } from "./journal.ts";
-import { readLogs, type StoreRead } from "./jsonRead.ts";
-import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.ts";
+import type { FileOps } from "#src/fileOps.ts";
+import type { JsonFiles } from "#src/jsonFiles.ts";
+import { journalOf, replayOf } from "#src/journal.ts";
+import { readLogs, type StoreRead } from "#src/jsonRead.ts";
+import { asRefused } from "./refusedWrite.ts";
+import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "#src/logs.ts";
 
 /**
  * The JSON store's write, all or none (slice-003a3, Design 3 and chosen 1): the journal written
@@ -93,10 +94,10 @@ export const appendRows = async (
   try {
     await steps(ops, files, rows, noted);
   } catch (thrown) {
-    await undo().catch(() => {
-      throw undoFailed(thrown);
-    });
-    throw thrown;
+    const refused = await undo()
+      .then(() => asRefused(thrown))
+      .catch(() => undoFailed(thrown));
+    throw refused;
   }
   // The journal's gone, so it's written again before a log is cut: an undo stopped partway is
   // replayed whole at the next open, never left holding some of them.

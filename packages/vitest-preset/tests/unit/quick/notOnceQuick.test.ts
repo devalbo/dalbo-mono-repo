@@ -32,6 +32,7 @@ const file = (
     file: at,
     line,
     on,
+    title: null,
     tags: tags.map((tag) => ({ tag, line })),
     under,
   }));

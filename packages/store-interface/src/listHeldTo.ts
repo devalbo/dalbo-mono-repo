@@ -1,3 +1,4 @@
+import type { HeldStore } from "dalbo-facts";
 import type { Migration } from "./storeKeeping.contract.ts";
 import type { ListDiffers, ListHeldTo, StoreListDiffers } from "./storeList.contract.ts";
 
@@ -20,14 +21,16 @@ export const listHeldTo: ListHeldTo = (found, own) => {
 /** The store isn't this dalbo's to use: no row was read, and none was written. */
 export class StoreListDiffersError extends Error implements StoreListDiffers {
   override readonly name = "StoreListDiffersError";
+  readonly store: HeldStore;
   readonly differs: ListDiffers;
 
-  constructor(differs: ListDiffers) {
+  constructor(store: HeldStore, differs: ListDiffers) {
     super(
       differs.is === "unreadable"
-        ? `the store can't be read: ${differs.why}`
-        : `the store's list of migrations isn't this dalbo's: ${differs.is}`,
+        ? `${store} can't be read: ${differs.why}`
+        : `${store}'s list of migrations isn't this dalbo's: ${differs.is}`,
     );
+    this.store = store;
     this.differs = differs;
   }
 }
