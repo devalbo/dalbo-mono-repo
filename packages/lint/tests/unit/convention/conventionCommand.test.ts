@@ -155,18 +155,16 @@ describe("config-by-convention, a row for something else", () => {
 });
 
 describe("config-by-convention, its arguments", () => {
-  it.each([
-    { argv: ["a", "b"] },
-    { argv: ["--approved-by", "words"] },
-    { argv: ["--today", "--approved-by", ""] },
-    { argv: ["--yesterday"] },
-  ])("is its usage for $argv", ({ argv }) => {
-    // Act
-    const answer = conventionsOver(ALIKE).run(...argv);
+  it.each([{ argv: ["a", "b"] }, { argv: ["--today"] }, { argv: ["--yesterday"] }])(
+    "is its usage for $argv",
+    ({ argv }) => {
+      // Act
+      const answer = conventionsOver(ALIKE).run(...argv);
 
-    // Assert
-    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
-  });
+      // Assert
+      expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
+    },
+  );
 });
 
 describe("config-by-convention, what it can't ask", () => {
@@ -175,9 +173,6 @@ describe("config-by-convention, what it can't ask", () => {
     const answer = configConventionsRun([], {
       portsAt: repoOf({}, "can't"),
       runners: [],
-      writeList: () => {
-        throw new Error("the check writes no list");
-      },
     });
 
     // Assert

@@ -97,12 +97,12 @@ describe("the trio with a store missing (slice-003a3, part 4)", () => {
 
 describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", () => {
   const LOG = jsonPathSchema.parse(
-    "/records/docs/dalbo/system-of-record/store/agents/agents.log.jsonl",
+    "/records/docs/dalbo/system-of-record/store/slices/slice-001/slice.log.jsonl",
   );
   it("refuses a line before the last that isn't a fact, naming it and what to do", async () => {
     // Arrange
     const fake = fakeOn(TRIO, { store: JSONL_FS });
-    fake.json.files.set(LOG, 'not json\n{"type":"agentAdded"}\n');
+    fake.json.files.set(LOG, 'not json\n{"type":"sliceAdded"}\n');
 
     // Act
     const ran = await cli(fake, "slices");
@@ -112,11 +112,11 @@ describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", (
     expect([ran.code, first]).toEqual([
       2,
       expect.stringMatching(
-        /^dalbo: STORE_UNREADABLE: store\/agents\/agents.log.jsonl, line 1: not JSON: /u,
+        /^dalbo: STORE_UNREADABLE: store\/slices\/slice-001\/slice.log.jsonl, line 1: not JSON: /u,
       ),
     ]);
     expect(todo).toEqual([
-      "  put the line back from git, in /records/docs/dalbo/system-of-record: git log -p -- store/agents/agents.log.jsonl",
+      "  put the line back from git, in /records/docs/dalbo/system-of-record: git log -p -- store/slices/slice-001/slice.log.jsonl",
       "  or move /records/docs/dalbo/system-of-record/store aside and fill it from the others: pnpm dalbo facts copy",
     ]);
   });

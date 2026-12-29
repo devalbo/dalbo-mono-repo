@@ -9,6 +9,7 @@ import {
   twiceLines,
   underLines,
 } from "#src/codeSmells/rowsKept.ts";
+import type { Approval } from "#src/counts/held/listsHeld.contract.ts";
 import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 import {
   type LintJudged,
@@ -214,22 +215,21 @@ interface Today {
 }
 
 /**
- * The list at today's counts and measure, each row that rose with the words that approve it; or one made, approved by them. A change in
- * what's measured has no row, so its words go after the list's own.
+ * The list at today's counts and measure, each row that rose with the approval of it; or one made, approved by it. A change in what's measured
+ * has no row, so its approval is beside it.
  */
 export const lintListRaised = (
   { sites, measured }: Today,
   list: LintList | null,
-  approvedBy: LintList["approvedBy"],
+  approval: Approval,
 ): LintList => {
   const today = rowsOf(FINDS, heldOf(sites, measured));
-  if (list === null) return lintListSchema.parse({ approvedBy, measured, rows: today });
+  if (list === null) return lintListSchema.parse({ approvedBy: [approval], measured, rows: today });
   const same = measuredLines(list.measured, measured).length === 0;
   return lintListSchema.parse({
-    approvedBy: same
-      ? list.approvedBy
-      : `${list.approvedBy}; what's measured, changed since: ${approvedBy}`,
+    ...list,
+    ...(same ? {} : { measuredApprovedBy: approval }),
     measured,
-    rows: rowsToday(FINDS, { today, rows: list.rows }, approvedBy),
+    rows: rowsToday(FINDS, { today, rows: list.rows }, approval),
   });
 };

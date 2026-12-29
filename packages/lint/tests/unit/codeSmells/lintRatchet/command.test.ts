@@ -1,12 +1,13 @@
 import { fileTextSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import type { Argv } from "#src/codeSmells/asked.ts";
-import { LINT_USAGE, lintRatchetRun } from "#src/codeSmells/lintRatchet/command.ts";
+import { LINT_USAGE, lintRatchetRun, lintToday } from "#src/codeSmells/lintRatchet/command.ts";
 import { type LintList, lintListSchema } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
 import { configPrintedSchema, measuredIn } from "#src/codeSmells/lintRatchet/measured.ts";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 import { printed, warned } from "#tests/helpers/lintOutput.ts";
-import { WORDS } from "./lintScene.ts";
+import { broughtBy } from "#tests/helpers/lists/broughtBy.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 
 /** lint-counts over a repo, git and oxlint stood in (src/codeSmells/lintRatchet/command.ts). */
 
@@ -31,7 +32,7 @@ const errorsBut = (...rules: readonly (typeof CYCLE)[]) =>
 
 const listOf = (most: LintList["rows"][number]["most"] | null, daily = DAILY) =>
   lintListSchema.parse({
-    approvedBy: WORDS,
+    approvedBy: [APPROVAL],
     measured: measuredIn(daily),
     rows: most === null ? [] : [{ rule: PARAMS, package: "packages/p", part: "src", most }],
   });
@@ -62,26 +63,22 @@ const repoWith = ({ list, output, check = errorsBut(), git }: Repo) => {
   );
   if (list !== null) files.set(LIST, list);
   const linted: (readonly RepoPath[])[] = [];
-  const written: LintList[] = [];
-  const run = (...argv: Argv) =>
-    lintRatchetRun(argv, {
-      portsAt: () => ({
-        readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),
-        listPaths: () =>
-          git === undefined ? [...files.keys()].map((path) => repoPathSchema.parse(path)) : null,
-      }),
-      lintAt: (_root, paths) => {
-        linted.push(paths);
-        return output ?? printed(ONE, 1, DAILY_RULES.length);
-      },
-      // As it is where nothing it's given is let by.
-      lintBy: (_root, _config, paths) => printed([], paths.length, 1),
-      configAt: (_root, file) => (file === "oxlint.config.ts" ? check : DAILY),
-      writeList: (_root, text) => {
-        written.push(lintListSchema.parse(JSON.parse(text)));
-      },
-    });
-  return { run, linted, written };
+  const ports: Parameters<typeof lintRatchetRun>[1] = {
+    portsAt: () => ({
+      readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),
+      listPaths: () =>
+        git === undefined ? [...files.keys()].map((path) => repoPathSchema.parse(path)) : null,
+    }),
+    lintAt: (_root, paths) => {
+      linted.push(paths);
+      return output ?? printed(ONE, 1, DAILY_RULES.length);
+    },
+    // As it is where nothing it's given is let by.
+    lintBy: (_root, _config, paths) => printed([], paths.length, 1),
+    configAt: (_root, file) => (file === "oxlint.config.ts" ? check : DAILY),
+  };
+  const run = (...argv: Argv) => lintRatchetRun(argv, ports);
+  return { run, linted, ...broughtBy(lintToday, ports) };
 };
 
 describe("lintRatchetRun, judging", () => {
@@ -101,15 +98,15 @@ describe("lintRatchetRun, judging", () => {
     expect(linted).toStrictEqual([[FILE]]);
   });
 
-  it("exits 1 for a count past its row, writing nothing", () => {
+  it("exits 1 for a count past its row", () => {
     // Arrange
-    const { run, written } = repoWith({ list: listed(null) });
+    const { run } = repoWith({ list: listed(null) });
 
     // Act
     const { exit } = run();
 
     // Assert
-    expect({ exit, written }).toStrictEqual({ exit: 1, written: [] });
+    expect(exit).toBe(1);
   });
 });
 
@@ -157,29 +154,29 @@ describe("lintRatchetRun, where it can't", () => {
   });
 });
 
-describe("lintRatchetRun --today", () => {
+describe("lintToday", () => {
   it("lowers the list, unasked", () => {
     // Arrange
-    const { run, written } = repoWith({ list: listed(4) });
+    const { brought, written } = repoWith({ list: listed(4) });
 
     // Act
-    const answer = run("--today");
+    const answer = brought(null);
 
     // Assert
     expect(answer).toStrictEqual({
       exit: 0,
       counts: COUNTS,
-      lines: [`${LIST}: 1 rows, at today's counts`],
+      lines: [],
     });
     expect(written).toStrictEqual([listOf(1)]);
   });
 
   it("says a rule that came to none is to be named, or the check fails", () => {
     // Arrange
-    const { run, written } = repoWith({ list: listed(1), check: errorsBut(CYCLE) });
+    const { brought, written } = repoWith({ list: listed(1), check: errorsBut(CYCLE) });
 
     // Act
-    const { exit, lines } = run("--today");
+    const { exit, lines } = brought(null);
 
     // Assert
     expect([exit, written.length]).toStrictEqual([0, 1]);
@@ -187,64 +184,51 @@ describe("lintRatchetRun --today", () => {
   });
 });
 
-describe("lintRatchetRun --today, where a row would rise", () => {
+describe("lintToday, where a row would rise", () => {
   it("raises no row unasked, nor writes what's measured otherwise: it names each, and exits 1", () => {
     // Arrange
     const rising = repoWith({ list: listed(null) });
     const loosened = repoWith({ list: listed(1, config("deny", DESIGN.slice(1))) });
 
     // Act
-    const answers = [rising.run("--today"), loosened.run("--today")];
+    const answers = [rising.brought(null), loosened.brought(null)];
 
     // Assert
     expect(answers.map(({ exit }) => exit)).toStrictEqual([1, 1]);
     expect(answers[0]?.lines).toStrictEqual([
       `✗ packages/p src: ${PARAMS} would rise to 1`,
-      `✗ ${LIST} is as it was: a row rises, or what's measured changes, only by --raise --approved-by "<words>"`,
+      expect.stringContaining(`✗ ${LIST} is as it was: something of it rises only by --raise`),
     ]);
     expect(answers[1]?.lines[0]).toContain("measured otherwise");
     expect([rising.written, loosened.written]).toStrictEqual([[], []]);
   });
 
-  it("raises one by --raise, with the words on it", () => {
+  it("raises one with an approval, and puts it on the row", () => {
     // Arrange
-    const { run, written } = repoWith({ list: listed(null) });
+    const { brought, written } = repoWith({ list: listed(null) });
 
     // Act
-    const { exit } = run("--today", "--raise", "--approved-by", "devalbo: yes");
+    const { exit } = brought(APPROVAL);
 
     // Assert
     expect(exit).toBe(0);
-    expect(written[0]?.rows.map(({ most, approvedBy }) => [most, approvedBy])).toStrictEqual([
-      [1, "devalbo: yes"],
-    ]);
+    expect(written).toMatchObject([{ rows: [{ most: 1, approvedBy: APPROVAL }] }]);
   });
 });
 
-describe("lintRatchetRun --today, making the list and refusing one", () => {
-  it("makes the list where there's none, by the words alone", () => {
+describe("lintToday, making the list and refusing one", () => {
+  it("makes the list where there's none, by an approval alone", () => {
     // Arrange
-    const { run, written } = repoWith({ list: null });
+    const { brought, written } = repoWith({ list: null });
 
     // Act
-    const without = run("--today");
-    const made = run("--today", "--approved-by", WORDS);
+    const without = brought(null);
+    const made = brought(APPROVAL);
 
     // Assert
     expect([without.exit, made.exit]).toStrictEqual([1, 0]);
     expect(without.lines.at(-1)).toContain("makes it");
     expect(written).toStrictEqual([listOf(1)]);
-  });
-
-  it("takes the words only with --raise, where there's a list", () => {
-    // Arrange
-    const { run, written } = repoWith({ list: listed(1) });
-
-    // Act
-    const { exit } = run("--today", "--approved-by", WORDS);
-
-    // Assert
-    expect({ exit, written }).toStrictEqual({ exit: 2, written: [] });
   });
 
   it("won't write over a list that has a row twice, or one that can't be read", () => {
@@ -256,7 +240,7 @@ describe("lintRatchetRun --today, making the list and refusing one", () => {
     const unread = repoWith({ list: "{" });
 
     // Act
-    const exits = [twice.run("--today").exit, unread.run("--today").exit];
+    const exits = [twice.brought(null).exit, unread.brought(null).exit];
 
     // Assert
     expect([exits, twice.written, unread.written]).toStrictEqual([[1, 2], [], []]);

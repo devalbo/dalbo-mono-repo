@@ -1,12 +1,19 @@
 /** From bfg-mono-repo's tooling/scripts/tests/packages/conventionWorkspaces.ts at 7ce6e0de0. */
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
-import { type ConventionPorts, configConventionsRun } from "#src/convention/conventionCommand.ts";
+import {
+  type ConventionPorts,
+  configConventionsRun,
+  conventionsToday,
+} from "#src/convention/conventionCommand.ts";
+import type { Approval } from "#src/counts/held/listsHeld.contract.ts";
 import {
   type PackageTask,
   packageTaskSchema,
   type TaskRunner,
 } from "#src/convention/conventions.contract.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
+import { broughtBy } from "#tests/helpers/lists/broughtBy.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
 
 /** Made-up repos config-by-convention is run over, by names that are no repo of ours: its settings, its shared files and its packages. */
@@ -85,9 +92,9 @@ export const runnerOf = (
 
 /** The approved list's file, and what each row of it has besides. */
 export const LIST = "config-conventions.approved.json";
-export const GIVEN = { why: "a test's", approvedBy: "a test" };
+export const GIVEN = { why: "a test's", approvedBy: APPROVAL };
 export const listed = (...rows: readonly Json[]): Files =>
-  file(LIST, { rows: rows.map((row) => ({ ...row, ...GIVEN })) });
+  file(LIST, { approvedBy: [], rows: rows.map((row) => ({ ...row, ...GIVEN })) });
 export const LOOSE = {
   ...ALIKE,
   ...packageAt("tools/saw", {
@@ -99,28 +106,27 @@ export const LOOSE = {
 export const OTHERWISE = runnerOf([...TASKS.slice(1), runs("tools/saw", "types", "check src")]);
 
 /** A list as it's written. */
-export const listText = (...rows: readonly Json[]): Written =>
-  `${JSON.stringify({ rows }, null, 2)}\n`;
+export const listWritten = (approvedBy: readonly Approval[], ...rows: readonly Json[]): Json => ({
+  approvedBy: approvedBy.map((one) => ({ ...one })),
+  rows,
+});
 
-/** The command, and each list it wrote. */
-interface Over {
+/** The command, the list brought to what's there, and each it wrote. */
+interface Over extends ReturnType<typeof broughtBy> {
   readonly run: (
     ...argv: Parameters<typeof configConventionsRun>[0]
   ) => ReturnType<typeof configConventionsRun>;
-  readonly written: readonly Parameters<ConventionPorts["writeList"]>[1][];
 }
 /** The command over `files`, what it wrote kept. */
 export const conventionsOver = (files: Files, runner: TaskRunner = runnerOf(TASKS)): Over => {
-  const written: Parameters<ConventionPorts["writeList"]>[1][] = [];
-  const run: Over["run"] = (...argv) =>
-    configConventionsRun(argv, {
-      portsAt: repoOf(files),
-      runners: [{ name: shownWords("planted"), runner }],
-      writeList: (_root, text) => {
-        written.push(text);
-      },
-    });
-  return { run, written };
+  const ports: ConventionPorts = {
+    portsAt: repoOf(files),
+    runners: [{ name: shownWords("planted"), runner }],
+  };
+  return {
+    run: (...argv) => configConventionsRun(argv, ports),
+    ...broughtBy(conventionsToday, ports),
+  };
 };
 
 export const at = (path: Written): FilePath => filePathSchema.parse(path);

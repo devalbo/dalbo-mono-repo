@@ -4,6 +4,7 @@ import { lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
 import type { Argv, FolderPath } from "#src/report.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Fields, Json, Keeps, Words } from "#tests/helpers/written.ts";
+import { APPROVAL } from "#tests/helpers/approval.ts";
 
 /** switched-off-checks over a repo, git, the files and the configs' loading stood in (src/switchedOff/command.ts; slice-040). */
 
@@ -11,14 +12,14 @@ const A = "packages/a/src/a.ts";
 const LIST = "switched-off-checks.approved.json";
 const CONFIG = "oxlint.config.ts";
 const HELD = { correctness: "error", suspicious: "error", pedantic: "error" };
-const listText = (...approved: readonly Fields[]) => JSON.stringify({ approved });
+const listText = (...rows: readonly Fields[]) => JSON.stringify({ approvedBy: [], rows });
 const ROW = {
   kind: "lint-rule-off",
   rule: "no-eval",
   file: CONFIG,
-  count: 1,
+  most: 1,
   why: "it's wrong here",
-  approvedBy: "devalbo, for the tests",
+  approvedBy: APPROVAL,
 };
 const REPO = {
   [LIST]: listText(ROW),
@@ -233,8 +234,8 @@ describe("switched-off-checks, refused before it reads the code", () => {
     ["a list that isn't JSON", { ...REPO, [LIST]: "{" }, `✗ ${LIST}: not JSON`],
     [
       "a list with a row twice",
-      { ...REPO, [LIST]: listText(ROW, { ...ROW, count: 2 }) },
-      `✗ ${LIST}: not as it should be: approved.1 ${CONFIG}: lint-rule-off no-eval is listed twice, at 1 and at 2: each once`,
+      { ...REPO, [LIST]: listText(ROW, { ...ROW, most: 2 }) },
+      `✗ ${LIST}: not as it should be: rows.1 ${CONFIG}: lint-rule-off no-eval is listed twice, at 1 and at 2: each once`,
     ],
     ["no config at the root", noConfig, `✗ ${CONFIG}: not there, and its categories are held`],
   ])("says %s", async (_name, files, line) => {

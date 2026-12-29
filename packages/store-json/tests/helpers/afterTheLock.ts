@@ -19,7 +19,7 @@ import { MADE_UP, madeUp, pagesMade } from "#tests/helpers/madeUp.ts";
 import { type PagePath, pagePathSchema, type PagesOfRows } from "dalbo-store-interface";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import type { JsonStore } from "#src/jsonStore.ts";
-import { readingAll } from "#src/jsonRead.ts";
+import { readingAll } from "#src/reading/logsRead.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { vi } from "vitest";
 

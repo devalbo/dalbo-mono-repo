@@ -6,6 +6,7 @@ import type { LintOutput } from "#src/codeSmells/counts.ts";
 import { configPrintedSchema, DESIGN } from "#src/codeSmells/lintRatchet/measured.ts";
 import { DAILY_RULES } from "#src/lintCounts/dailyRules.ts";
 import { found, printed, warned } from "#tests/helpers/lintOutput.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 
 /** `pnpm counts:for-later` over a repo of one package, git and oxlint stood in (slice-023k). */
 
@@ -13,7 +14,6 @@ type Warned = ReturnType<typeof warned>;
 export const STEPS: RepoPath = repoPathSchema.parse("packages/p/tests/one.steps.ts");
 export const THIRD: RepoPath = repoPathSchema.parse("packages/p/tests/three.steps.ts");
 export const OTHER: RepoPath = repoPathSchema.parse("packages/p/tests/two.steps.ts");
-const WORDS = "nobody: a test";
 
 /** What a rule says at a line of a file, a place in it no other line has. */
 export const at = (code: Warned["code"], file: RepoPath, line: 1 | 2 | 3 | 4): Warned => ({
@@ -36,13 +36,13 @@ const EVEN_SO = [at("eslint(new-cap)", OTHER, 4)];
 
 /** The smells' list, with `let` for later as a scenario's. */
 export const LET_LATER: Argv[number] = JSON.stringify({
-  approvedBy: WORDS,
+  approvedBy: [APPROVAL],
   forLater: [
-    { smell: "let", laterFor: { is: "scenario-style" }, why: "a step's own", approvedBy: WORDS },
+    { smell: "let", laterFor: { is: "scenario-style" }, why: "a step's own", approvedBy: APPROVAL },
   ],
   rows: [],
 });
-const NONE_LATER = JSON.stringify({ approvedBy: WORDS, rows: [] });
+const NONE_LATER = JSON.stringify({ approvedBy: [APPROVAL], rows: [] });
 
 /** The dailies' config: each design rule on, with no options. */
 const WARNED = Object.fromEntries(DESIGN.map((rule) => [rule, "warn"]));

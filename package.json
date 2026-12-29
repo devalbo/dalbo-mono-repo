@@ -28,6 +28,7 @@
     "counts:for-later": "node packages/lint/bin/countsForLater.ts",
     "counts:keep": "node packages/lint/bin/countsKeep.ts",
     "counts:trend": "node packages/lint/bin/countsTrend.ts",
+    "lists:today": "node packages/lint/bin/listsToday.ts",
     "workers:tidy": "node packages/vitest-preset/bin/workersTidy.ts",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
     "test": "vitest"

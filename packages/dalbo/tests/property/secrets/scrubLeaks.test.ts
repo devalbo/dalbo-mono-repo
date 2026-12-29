@@ -58,10 +58,19 @@ const ARGUMENTS = new Map<UsageLeaf["metavar"], Typed>([
   ["LINE", "dalbo slices"],
 ]);
 
-/** The words a command needs to be read: its name and a value for each argument. */
+/** The options a command isn't read without, each with a value. */
+const NEEDED = new Map<Declared["name"], readonly Typed[]>(
+  COMMANDS.filter(({ name }) => name === "records checkpoint").map(({ name }) => [
+    name,
+    ["--subject", "hi"],
+  ]),
+);
+
+/** The words a command needs to be read: its name, an option it can't do without, and a value for each argument. */
 const baseOf = (command: Declared): readonly CliWord[] =>
   words([
     ...command.name.split(" "),
+    ...(NEEDED.get(command.name) ?? []),
     ...leavesOf(command.options.usage).flatMap((leaf) =>
       leaf.type === "argument" ? [ARGUMENTS.get(leaf.metavar) ?? "x"] : [],
     ),
@@ -92,6 +101,11 @@ const PLACES: readonly ((secret: Secret) => Placed)[] = [
   () => ({ words: [`--relay=${RELAY_BY_PLACE}`], secrets: [byPlace] }),
   () => ({ words: ["--rely", RELAY_BY_PLACE], secrets: [byPlace] }),
   () => ({ words: ["—relay", RELAY_BY_PLACE], secrets: [byPlace] }),
+  () => ({ words: [`—relay=${RELAY_BY_PLACE}`], secrets: [byPlace] }),
+  () => ({ words: [`—relay:${RELAY_BY_PLACE}`], secrets: [byPlace] }),
+  () => ({ words: ["—relay=", RELAY_BY_PLACE], secrets: [byPlace] }),
+  () => ({ words: ["—relay", "=", RELAY_BY_PLACE], secrets: [byPlace] }),
+  () => ({ words: [`-relay:${RELAY_BY_PLACE}`], secrets: [byPlace] }),
   () => ({ words: ["--onwer", "--rely", RELAY_BY_PLACE], secrets: [byPlace] }),
   (secret) => ({ words: ["--rely", spoken(secret)], secrets: [secret] }),
   (secret) => ({ words: ["--", "--relay", spoken(secret)], secrets: [secret] }),
@@ -112,7 +126,8 @@ const aLine = (random: Random, secret: Secret): Line => {
   const command = pick(random, COMMANDS);
   const base = baseOf(command);
   const named = command.name.split(" ").length;
-  const at = named + random.below(base.length - named + 1);
+  const first = named + (NEEDED.get(command.name) ?? []).length;
+  const at = first + random.below(base.length - first + 1);
   const given = words([...base.slice(0, at), ...placed.words, ...base.slice(at)]);
   const read = parseSync(command.options, given.slice(named)).success;
   return { given, reading: { named, options: command.options.usage, read }, placed };

@@ -48,20 +48,20 @@ const countsFound = (needRow: readonly SwitchedOffFound[], inTests: readonly Swi
   ]);
 
 const againstRow = (row: SwitchedOffRow, found: readonly SwitchedOffFound[], isThere: boolean) => {
-  const { file, count } = row;
+  const { file, most } = row;
   const words = wordsOf(allowedBy(row));
   const many = found.length;
-  if (many === count) return [];
+  if (many === most) return [];
   if (many === 0)
     return [
-      `✗ ${file}: ${words}: ${isThere ? "none that needs a row now" : "not there now"}, and ${SWITCHED_OFF_LIST} lists ${String(count)}: remove its row`,
+      `✗ ${file}: ${words}: ${isThere ? "none that needs a row now" : "not there now"}, and ${SWITCHED_OFF_LIST} lists ${String(most)}: remove its row`,
     ];
-  return many > count
+  return many > most
     ? [
-        `✗ ${file}: ${words}: ${String(many)}, past the ${String(count)} approved, at lines ${found.map(({ line }) => line).join(", ")}: put the code right, or ask devalbo to raise its row`,
+        `✗ ${file}: ${words}: ${String(many)}, past the ${String(most)} approved, at lines ${found.map(({ line }) => line).join(", ")}: put the code right, or ask devalbo to raise its row`,
       ]
     : [
-        `✗ ${file}: ${words}: ${String(many)}, below the ${String(count)} ${SWITCHED_OFF_LIST} lists: lower its row to ${String(many)}, so it's kept`,
+        `✗ ${file}: ${words}: ${String(many)}, below the ${String(most)} ${SWITCHED_OFF_LIST} lists: lower its row to ${String(many)}, so it's kept`,
       ];
 };
 
@@ -111,8 +111,8 @@ export const switchedOffJudged: SwitchedOffJudged = ({ found, list, held, read }
   const needRow = found.filter((one) => !showsARefusal(one));
   const lines = [
     ...held.filter((file) => !wereRead.has(file)).map((file) => `✗ ${file}: it wasn't read`),
-    ...unlisted(needRow, list.approved),
-    ...rowsDiffering(list.approved, needRow, held),
+    ...unlisted(needRow, list.rows),
+    ...rowsDiffering(list.rows, needRow, held),
   ].map((line) => shownWords(line));
   const tally = tallied(needRow, inTests);
   return lines.length === 0

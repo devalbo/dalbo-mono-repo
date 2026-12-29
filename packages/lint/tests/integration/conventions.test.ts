@@ -40,9 +40,6 @@ describe("config-by-convention over its fixture", () => {
           runner: moonRunner({ isIn: () => true, projects: () => KEPT }),
         },
       ],
-      writeList: () => {
-        throw new Error("the check writes no list");
-      },
     });
 
     // Assert

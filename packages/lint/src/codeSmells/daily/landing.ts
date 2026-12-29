@@ -6,12 +6,8 @@ import type { FileText, RepoPath } from "dalbo-limits";
 import { z } from "zod";
 import { LIST_FILE, movedRows } from "#src/codeSmells/check.ts";
 import type { Moved } from "#src/codeSmells/rowsKept.ts";
-import { codeSmellsListSchema, landingSmellsSchema } from "#src/codeSmells/codeSmells.contract.ts";
-import type {
-  CodeSmellsDaily,
-  CodeSmellsList,
-  SmellRow,
-} from "#src/codeSmells/codeSmells.contract.ts";
+import { keptListSchema, landingSmellsSchema } from "#src/codeSmells/codeSmells.contract.ts";
+import type { CodeSmellsDaily, KeptList, KeptRow } from "#src/codeSmells/codeSmells.contract.ts";
 
 /**
  * What a land on `main` did to the counts, read from git with no lint run: `pnpm check` passed at each, so its list is its
@@ -101,8 +97,8 @@ const packagesChanged = ({ changed }: Landed): ReadonlySet<ShownWords> =>
 
 /** The list before a land, and each row that rose or fell in it. */
 interface Changed {
-  readonly was: CodeSmellsList;
-  readonly moved: readonly SmellRow[];
+  readonly was: KeptList;
+  readonly moved: readonly KeptRow[];
 }
 
 const kindOf = (
@@ -127,15 +123,15 @@ const unreadable = (commit: Commit, why: ShownWords): Read => ({
   raised: [],
 });
 
-const sum = (moves: readonly Pick<Moved<SmellRow>, "by">[]) =>
+const sum = (moves: readonly Pick<Moved<KeptRow>, "by">[]) =>
   moves.reduce((all, { by }) => all + by, 0);
 
 /** What `landed` did, or null where there was no list before it: it's the one that brought the list, or one older. */
 export const landingRead = (landed: Landed, textAt: TextAt): Read | null => {
   const { commit, before } = landed;
   if (before === null || textAt(before, LIST_FILE) === null) return null;
-  const was = readJson((path) => textAt(before, path), LIST_FILE, codeSmellsListSchema);
-  const is = readJson((path) => textAt(commit, path), LIST_FILE, codeSmellsListSchema);
+  const was = readJson((path) => textAt(before, path), LIST_FILE, keptListSchema);
+  const is = readJson((path) => textAt(commit, path), LIST_FILE, keptListSchema);
   if (is.kind === "unusable") return unreadable(commit, is.why);
   if (was.kind === "unusable")
     return unreadable(commit, shownWords(`the one before it: ${was.why}`));
