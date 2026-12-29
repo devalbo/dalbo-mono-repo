@@ -122,3 +122,36 @@ describe("facts migrate on a file that's no store", () => {
     expect(empty?.fake.layout.migrated).toStrictEqual([]);
   });
 });
+
+/** SQLite alone, its config at the third migration and its file at the fourth, as an older dalbo that was stopped leaves it: the last is still to come. */
+const PART_WAY: FolderSeen = {
+  ...ONE,
+  config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO, VERSION_1[2]))),
+  list: AT_FOURTH,
+};
+
+describe("facts migrate where the run that stopped was an older dalbo's", () => {
+  it("says what that run added, and not the migration that's still to come", async () => {
+    // Act
+    const { code, words } = await migrated(PART_WAY, {});
+
+    // Assert
+    expect(code).toBe(2);
+    expect(words).toContain(
+      `is past dalbo-store.json: a run that stopped added ${versionOnes("fourth").name}, and no backup`,
+    );
+  });
+});
+
+describe("facts migrate where the folder has a store the config doesn't name", () => {
+  it("is refused, nothing changed", async () => {
+    // Act
+    const { fake, code, words } = await migrated({ ...ONE, evolu: "there" }, {});
+
+    // Assert
+    expect(code).toBe(2);
+    expect(words).toMatch(/^dalbo: STORE_UNLISTED: /u);
+    expect(fake.layout.migrated).toStrictEqual([]);
+    expect(fake.layout.written).toStrictEqual([]);
+  });
+});

@@ -13,6 +13,7 @@ import {
   BY_VK7,
   finished,
   idsIn,
+  isOtherLabel,
   LATER,
   migrated,
   olderHolding,
@@ -175,5 +176,22 @@ describe("what a stopped run's rewrite has left to write", () => {
     // Assert
     expect(first).toStrictEqual({ gone: made.gone, written: made.written });
     expect(last).toStrictEqual({ gone: [], written: [] });
+  });
+
+  it("is a label that isn't `migrated`, though the row it's about is written", async () => {
+    // Arrange
+    const made = await rewriteOld(OLD_MESSAGES, REWRITER);
+    const labels = made.written.filter(isOtherLabel);
+    const labelIds = new Set(labels.map(({ id }) => id));
+    const file = made.written
+      .filter(({ id }) => !labelIds.has(id))
+      .map(({ id, author, fact: { type, ...fields } }) => ({ type, id, author, fields }));
+
+    // Act
+    const { written } = leftOf(made, file);
+
+    // Assert
+    expect(labels).toHaveLength(1);
+    expect(written).toStrictEqual(labels);
   });
 });
