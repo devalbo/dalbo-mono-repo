@@ -1,4 +1,4 @@
-import { type PagePath, pagePathSchema, type PageRow, sliceFolderOf } from "dalbo-store-json";
+import { type PagePath, pagePathSchema, type PageRow } from "dalbo-store-json";
 import {
   type SliceId,
   sliceIdSchema,
@@ -6,6 +6,7 @@ import {
   slikNumberSchema,
   type Agent,
   agentSchema,
+  sliceFolderOf,
 } from "dalbo-facts";
 
 /**

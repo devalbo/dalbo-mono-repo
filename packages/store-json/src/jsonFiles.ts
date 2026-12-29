@@ -1,6 +1,11 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { z } from "zod";
-import { type FileText, fileTextSchema, JSON_STORE_FILES } from "dalbo-facts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import {
+  type FileText,
+  fileTextSchema,
+  JSON_STORE_FILES,
+  jsonLogsAt,
+  type JsonRoot,
+} from "dalbo-facts";
 import { type JsonPath, jsonPathSchema } from "./fileOps.ts";
 import { type LogPath, logPathSchema } from "./logs.ts";
 
@@ -9,13 +14,6 @@ import { type LogPath, logPathSchema } from "./logs.ts";
  * record's folder, which the person gives; the logs under its `store/`, with the journal and the
  * stale pages' names; the pages beside `store/`.
  */
-
-/** The JSON store's root: the system of record's folder, absolute, never a default (Design 1). */
-export const jsonRootSchema = defaultBranded(
-  "JsonRoot",
-  z.string().regex(/^\/./u, "an absolute path, as /…/docs/dalbo/system-of-record"),
-).schema();
-export type JsonRoot = Inferred<typeof jsonRootSchema>;
 
 export interface JsonFiles {
   readonly root: JsonRoot;
@@ -30,14 +28,14 @@ export interface JsonFiles {
   /** Whether a file under `store/` is a log: a `.log.jsonl`. */
   readonly isLog: (path: JsonPath) => boolean;
   /** A log as it's named in words: from the root, `store/<log>`. */
-  readonly fromRoot: (log: LogPath) => string;
+  readonly fromRoot: (log: LogPath) => ShownWords;
   /** A file that isn't there, read as empty. */
   readonly empty: FileText;
 }
 
 /** The JSON store's files under `root`. */
 export const jsonFilesAt = (root: JsonRoot): JsonFiles => {
-  const store = jsonPathSchema.parse(`${root}/${JSON_STORE_FILES.store}`);
+  const store = jsonPathSchema.parse(jsonLogsAt(root));
   return {
     root,
     store,
@@ -46,7 +44,7 @@ export const jsonFilesAt = (root: JsonRoot): JsonFiles => {
     at: (log) => jsonPathSchema.parse(`${store}/${log}`),
     logOf: (path) => logPathSchema.parse(path.slice(store.length + 1)),
     isLog: (path) => path.endsWith(".log.jsonl"),
-    fromRoot: (log) => `${JSON_STORE_FILES.store}/${log}`,
+    fromRoot: (log) => shownWords(`${JSON_STORE_FILES.store}/${log}`),
     empty: fileTextSchema.parse(""),
   };
 };

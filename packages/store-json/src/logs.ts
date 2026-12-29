@@ -3,12 +3,10 @@ import { z } from "zod";
 import {
   type FileText,
   fileTextSchema,
-  parentOf,
-  purposeSubsliceOf,
   canonicalJson,
   CANDIDATE_KINDS,
   RUN_KINDS,
-  type SliceId,
+  sliceFolderOf,
   sliceIdSchema,
   timestampSchema,
   factTypeNameSchema,
@@ -40,10 +38,6 @@ const isCandidate = (type: Kind): boolean => Object.hasOwn(CANDIDATE_KINDS, type
  * subslice's in its parent's; `agentAdded` in the agents' log; runs and candidates by day; every
  * other kind in its day's log. The day is the row's own time's, UTC, never the clock's (Design 11).
  */
-/** The folder a slice's rows are in: a purpose subslice's are its slice's (Design 2, chosen 4). */
-export const sliceFolderOf = (slice: SliceId): SliceId =>
-  (purposeSubsliceOf(slice) === null ? null : parentOf(slice)) ?? slice;
-
 export const logOf = (row: Placed): LogPath => {
   const day = row.atTime.slice(0, 10);
   if (row.sliceId !== undefined) {

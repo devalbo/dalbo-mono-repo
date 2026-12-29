@@ -18,8 +18,9 @@ import {
   agentSchema,
   storeFolderSchema,
   TEN_SECONDS,
+  jsonRootSchema,
 } from "dalbo-facts";
-import { jsonRootSchema, openJsonStore } from "dalbo-store-json";
+import { openJsonStore } from "dalbo-store-json";
 import { loggedIn, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";
 

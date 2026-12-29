@@ -63,6 +63,17 @@ export const JSON_STORE_FILES = z.enum({
   pagesToWrite: "pages-to-write",
 }).enum;
 
+/** The JSON store's root: the system of record's folder, absolute, never a default (slice-003a3, Design 1). */
+export const jsonRootSchema = defaultBranded(
+  "JsonRoot",
+  z.string().regex(/^\/./u, "an absolute path, as /…/docs/dalbo/system-of-record"),
+).schema();
+export type JsonRoot = Inferred<typeof jsonRootSchema>;
+
+/** The logs' folder, `<root>/store`. */
+export const jsonLogsAt = (root: JsonRoot): FilePath =>
+  filePathSchema.parse(`${root}/${JSON_STORE_FILES.store}`);
+
 /** A path as it's given, before a brand takes it. */
 type GivenPath = z.input<typeof filePathSchema>;
 

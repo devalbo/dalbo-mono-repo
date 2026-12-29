@@ -1,7 +1,7 @@
 import { canonicalJson } from "dalbo-facts";
 
 /**
- * Words as the JSON store's pages write them (slice-003a3, Design 7; chosen 5): what dalbo writes is
+ * Words as dalbo's pages write them (slice-003a3, Design 7; chosen 5): what dalbo writes is
  * what the formatter leaves, so a value is written plain only when it's words no Markdown reads
  * otherwise, and in a code span when it isn't.
  */
@@ -15,9 +15,8 @@ const PLAIN = /^[\p{L}\p{N}.,:;'"()/?!-]+(?: [\p{L}\p{N}.,:;'"()/?!-]+)*$/u;
  */
 export const codeSpan = (text: string): string => {
   const runs = new Set([...text.matchAll(/`+/gu)].map(([run]) => run.length));
-  let length = 1;
-  while (runs.has(length)) length += 1;
-  const fence = "`".repeat(length);
+  const lengths = Array.from({ length: runs.size + 1 }, (_each, at) => at + 1);
+  const fence = "`".repeat(Math.min(...lengths.filter((length) => !runs.has(length))));
   const pad = text.startsWith("`") || text.endsWith("`") || text.trim() === "" ? " " : "";
   return `${fence}${pad}${text}${pad}${fence}`;
 };

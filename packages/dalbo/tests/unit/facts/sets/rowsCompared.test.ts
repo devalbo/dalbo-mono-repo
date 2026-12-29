@@ -11,10 +11,10 @@ import {
   JSONL_FS,
   storeFolderSchema,
   TEN_SECONDS,
+  jsonRootSchema,
 } from "dalbo-facts";
 import { NODE_TIMING, sliceAddedFact, snapshot } from "dalbo-facts/shared-test";
 import { evoluFolderSchema } from "dalbo-store-evolu";
-import { jsonRootSchema } from "dalbo-store-json";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { Migration } from "dalbo-store-interface";

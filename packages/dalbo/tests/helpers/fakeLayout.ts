@@ -15,6 +15,7 @@ import {
   type MeasureValue,
   measureValueSchema,
   type StoreType,
+  type JsonRoot,
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
@@ -30,7 +31,7 @@ export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { fakeAsk } from "#tests/helpers/fakeFolder/fakeAsk.ts";
 import { listIn, unlisted } from "#tests/helpers/fakeFolder/fakeList.ts";
 import { type FolderSeen, listOf, SET_UP } from "./storeConfigs.ts";
-import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
+import { StoreUnreadable } from "dalbo-store-json";
 import {
   type FakeRebuild,
   fakeRebuilding,

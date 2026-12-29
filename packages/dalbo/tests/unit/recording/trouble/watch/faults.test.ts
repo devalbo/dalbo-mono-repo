@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { message } from "@optique/core/message";
-import { type RowAt, timestampSchema } from "dalbo-facts";
-import { jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
+import { type RowAt, timestampSchema, jsonRootSchema } from "dalbo-facts";
+import { StoreUnreadable } from "dalbo-store-json";
 import { describe, expect, it, vi } from "vitest";
 import type { Refused } from "#src/commands/result.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";

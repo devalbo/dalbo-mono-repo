@@ -7,9 +7,10 @@ import {
   factIdSchema,
   type StoredHead,
   agentSchema,
+  type JsonRoot,
 } from "dalbo-facts";
 import type { FileOps } from "./fileOps.ts";
-import { type JsonFiles, type JsonRoot } from "./jsonFiles.ts";
+import type { JsonFiles } from "./jsonFiles.ts";
 import { type LogPath, type LogRead, readLog } from "./logs.ts";
 
 /**

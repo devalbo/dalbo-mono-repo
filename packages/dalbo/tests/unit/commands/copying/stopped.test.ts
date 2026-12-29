@@ -1,7 +1,13 @@
 import { shownWords } from "dalbo-brands";
-import { CommitFailed, factTypeNameSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
+import {
+  CommitFailed,
+  factTypeNameSchema,
+  type HeldStore,
+  JSONL_FS,
+  jsonRootSchema,
+} from "dalbo-facts";
 import { idOf } from "dalbo-facts/shared-test";
-import { JournalLeftError, jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
+import { JournalLeftError, StoreUnreadable } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
 import { CopyStoppedError, type SoFar, stoppingAt } from "#src/commands/copying/stopped.ts";

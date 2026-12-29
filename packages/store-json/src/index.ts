@@ -5,13 +5,12 @@
 export { type FileOps, type JsonPath, jsonPathSchema } from "./fileOps.ts";
 export { type OldRowsRewriter } from "./given.ts";
 export { journalOf } from "./journal.ts";
-export { type JsonFiles, jsonFilesAt, type JsonRoot, jsonRootSchema } from "./jsonFiles.ts";
+export { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
 export { readingAll, saidOnce, StoreUnreadable } from "./jsonRead.ts";
 export { rewriteJson } from "./jsonRewrite.ts";
 export { type JsonStore, type JsonWritten, openJsonStore } from "./jsonStore.ts";
 export { JournalLeftError } from "./jsonWrite.ts";
-export { lineOf, logOf, placedSchema, sliceFolderOf } from "./logs.ts";
-export { codeSpan, said, valueSaid } from "#src/pages/pageWords.ts";
+export { lineOf, logOf, placedSchema } from "./logs.ts";
 export {
   type PageMade,
   type PagePath,

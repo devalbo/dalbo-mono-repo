@@ -2,13 +2,12 @@ import { merge, object } from "@optique/core";
 import { WHY } from "#src/recording/why.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Context } from "#src/adapters/ports.ts";
-import { filePathSchema, JSONL_FS } from "dalbo-facts";
+import { filePathSchema, JSONL_FS, jsonLogsAt } from "dalbo-facts";
 import { initStoreSchema, type FoundStore } from "#src/facts/layout/setUp.ts";
 import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
 import { type InitSaid, init, type Named } from "#src/commands/store/init/init.ts";
 import { lineBreak, message, text } from "@optique/core/message";
 import { told } from "./told.ts";
-import { jsonFilesAt } from "dalbo-store-json";
 import { renderSigned } from "./renderSlices.ts";
 import { type Exit, PASSED, settle } from "./args.ts";
 import { author } from "./sliceCli.ts";
@@ -75,7 +74,7 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): Exit
     ),
   );
   if (done.json !== null) {
-    const { store: at } = jsonFilesAt(done.json.root);
+    const at = jsonLogsAt(done.json.root);
     say(
       ctx,
       shownWords(

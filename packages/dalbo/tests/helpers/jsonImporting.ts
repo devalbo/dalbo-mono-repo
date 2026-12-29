@@ -1,5 +1,6 @@
+import { jsonRootSchema } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
-import { jsonPathSchema, jsonRootSchema } from "dalbo-store-json";
+import { jsonPathSchema } from "dalbo-store-json";
 import { jsonBuiltAt } from "#src/facts/layout/make.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import type { JsonStorage } from "dalbo-store-json/shared-test";

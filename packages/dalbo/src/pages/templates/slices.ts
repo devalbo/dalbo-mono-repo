@@ -1,5 +1,5 @@
 import { type FileText, fileTextSchema } from "dalbo-facts";
-import { codeSpan, said, valueSaid } from "dalbo-store-json";
+import { codeSpan, said, valueSaid } from "./pageWords.ts";
 import type { SliceNode, SlicePage, SlicePart, SlicesPage } from "#src/pages/slices.ts";
 
 /**

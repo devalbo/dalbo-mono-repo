@@ -1,5 +1,5 @@
-import { type FileOps, jsonPathSchema, type JsonRoot, type JsonStore } from "dalbo-store-json";
-import { type DalboFacts, type StoreFolder, whyOf } from "dalbo-facts";
+import { type FileOps, jsonPathSchema, type JsonStore } from "dalbo-store-json";
+import { type DalboFacts, type StoreFolder, whyOf, type JsonRoot } from "dalbo-facts";
 import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import {
   jsonStorageOf,

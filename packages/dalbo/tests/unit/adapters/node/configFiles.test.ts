@@ -1,6 +1,6 @@
 import { chmod } from "node:fs/promises";
-import { fileTextSchema, storeFolderSchema } from "dalbo-facts";
-import { jsonPathSchema, jsonRootSchema } from "dalbo-store-json";
+import { fileTextSchema, storeFolderSchema, jsonRootSchema } from "dalbo-facts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";

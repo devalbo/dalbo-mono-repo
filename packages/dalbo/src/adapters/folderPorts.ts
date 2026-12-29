@@ -1,4 +1,4 @@
-import type { StillCurrent, JsonRoot, JsonStore } from "dalbo-store-json";
+import type { StillCurrent, JsonStore } from "dalbo-store-json";
 import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
@@ -15,6 +15,7 @@ import type {
   StoreType,
   RelayPort,
   DatabaseStore,
+  JsonRoot,
 } from "dalbo-facts";
 import type { BringingUp, BroughtUp } from "#src/facts/layout/bringUp.ts";
 import type { ListFound, Migration } from "dalbo-store-interface";

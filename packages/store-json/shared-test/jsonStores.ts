@@ -7,6 +7,7 @@ import {
   type LockHold,
   type RepoLists,
   type Agent,
+  jsonRootSchema,
   STORE_FILES,
   storeFolderSchema,
   TEN_SECONDS,
@@ -14,7 +15,6 @@ import {
 import type { FileOps } from "#src/fileOps.ts";
 import type { PagesHold, RenderPorts } from "#src/pages/pagesWritten.ts";
 import type { StillCurrent } from "#src/pages/sharing.ts";
-import { jsonRootSchema } from "#src/jsonFiles.ts";
 import { type JsonPlace, type JsonStore, openJsonStore } from "#src/jsonStore.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
 import {

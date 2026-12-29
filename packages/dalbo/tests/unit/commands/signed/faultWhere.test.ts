@@ -1,7 +1,7 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { agentSchema, JSONL_FS } from "dalbo-facts";
+import { agentSchema, JSONL_FS, jsonRootSchema } from "dalbo-facts";
 import { EvoluUnreadableError, evoluFolderSchema } from "dalbo-store-evolu";
-import { jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
+import { StoreUnreadable } from "dalbo-store-json";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
 import { evoluWhere, fileWhere, writeWhere } from "#src/commands/signed/faultWhere.ts";

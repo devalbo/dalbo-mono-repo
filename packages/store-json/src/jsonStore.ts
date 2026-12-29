@@ -20,9 +20,10 @@ import {
   type LockHold,
   type LockPort,
   type HeldWrite,
+  type JsonRoot,
 } from "dalbo-facts";
 import type { FileOps } from "./fileOps.ts";
-import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
+import { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
 import { looksIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
 import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";

@@ -9,13 +9,15 @@ import {
   type Agent,
   JSONL_FS,
   type StoreFolder,
+  type JsonRoot,
+  jsonLogsAt,
 } from "dalbo-facts";
 import { type Manifest } from "#src/facts/export/manifest.ts";
 import type { Importing } from "#src/facts/layout/make.ts";
 import { type Asked, type InitStore, keptBy, setUpFor } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
-import { jsonFilesAt, type JsonRoot, type PageOf } from "dalbo-store-json";
+import type { PageOf } from "dalbo-store-json";
 import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "#src/commands/store/init/asked.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
@@ -77,7 +79,7 @@ const notEmpty = async (ctx: Context, place: Into): Promise<CommandResult<null>>
       message`${value(place.folder)} holds a store already: ${held}${lineBreak()}import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR`,
     );
   }
-  const store = "root" in place.asked ? jsonFilesAt(place.asked.root).store : null;
+  const store = "root" in place.asked ? jsonLogsAt(place.asked.root) : null;
   return store === null || !(await ctx.files.exists(filePathSchema.parse(store)))
     ? succeeded(null)
     : failed(
