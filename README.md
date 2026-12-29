@@ -26,6 +26,7 @@ pnpm install
 pnpm check          # every check, through moon, each run again only when something it reads has changed
 pnpm check:all      # every check from no cache, and each scenario on every store it could differ on: before a land
 pnpm daily          # every kind of test, more tries than a check's, and many dalbos at once: once a day
+pnpm check:direct   # the same checks with no dalbo, for when dalbo is what's broken: --before review, main or next-day
 pnpm workers:tidy   # frees the workers of test suites that have stopped, whosever they were
 pnpm dalbo help
 ```

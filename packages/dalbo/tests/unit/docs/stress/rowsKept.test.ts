@@ -9,15 +9,15 @@ import {
   keptBySending,
   locksRead,
 } from "#tests/stress/judging/rowsKept.ts";
-import type { OneStore, Row } from "#tests/stress/running/held.ts";
+import { type OneStore, type Row, rowSchema } from "#tests/stress/running/held.ts";
 
 /** DAILY-01b (slice-031e): each row a try can lose beside a message, and a relay or a lock not looked at, fails it. */
 
-const row = (id: Row["id"], type: Row["type"], rest: Partial<Row>): Row => ({
-  ...rest,
-  id,
-  type,
-});
+type Written = z.input<typeof rowSchema>;
+const row = (id: Written["id"], type: Written["type"], rest: Partial<Written>): Row =>
+  rowSchema.parse({ ...rest, id, type });
+/** Another like it, but for what's given. */
+const like = (one: Row, over: Partial<Written>): Row => rowSchema.parse({ ...one, ...over });
 /** The message there before, which cl-d answers. */
 const WAS = [
   row("m1", "slikWritten", { writtenByAgent: "cl-a", slikNumber: 1, slikText: "before" }),
@@ -83,7 +83,7 @@ describe("what a try kept beside its messages", () => {
 describe("what a try kept that it shouldn't have", () => {
   it("isn't right with one there twice, or one nobody asked for", () => {
     // Arrange
-    const twice = [...ALL, { ...SEEN, id: "s2" }];
+    const twice = [...ALL, like(SEEN, { id: "s2" })];
 
     // Act, Assert
     expect(faultsOf(twice, twice)).toEqual([
@@ -92,7 +92,7 @@ describe("what a try kept that it shouldn't have", () => {
     ]);
 
     // Arrange
-    const another = [...ALL, { ...LABEL, id: "l2", author: "cl-e" }];
+    const another = [...ALL, like(LABEL, { id: "l2", author: "cl-e" })];
 
     // Act, Assert
     expect(faultsOf(another, another)).toEqual([
@@ -103,7 +103,7 @@ describe("what a try kept that it shouldn't have", () => {
 
   it("isn't right with one about a message that isn't there", () => {
     // Arrange
-    const astray = [...without(SEEN), { ...SEEN, slikId: "m9" }];
+    const astray = [...without(SEEN), like(SEEN, { slikId: "m9" })];
 
     // Act, Assert
     expect(faultsOf(astray, astray)).toContain(
@@ -115,8 +115,8 @@ describe("what a try kept that it shouldn't have", () => {
 describe("the stores of a try, beside each other", () => {
   it.each([
     ["missing from one", without(RECORD)],
-    ["with another value in one", [...without(RECORD), { ...RECORD, durationMs: 6 }]],
-    ["with another ID in one", [...without(RECORD), { ...RECORD, id: "c2" }]],
+    ["with another value in one", [...without(RECORD), like(RECORD, { durationMs: 6 })]],
+    ["with another ID in one", [...without(RECORD), like(RECORD, { id: "c2" })]],
   ])("isn't right with a row of any other kind %s", (_name, evolu) => {
     // Act, Assert
     expect(faultsOf(ALL, evolu)).toEqual(["stores-differ: their commandRan rows"]);

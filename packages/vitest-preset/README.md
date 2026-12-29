@@ -40,15 +40,15 @@ which is `dalbo-shared-dalbo-folder`'s to say, in one record; what's here is wha
 
 - **By its usual time,** its test files' times summed from its last whole run that passed, kept in `.check/numbers/<kind>-usual.json`; what
   each file takes to start isn't in it. A short one asks for a share by its time, and starts with one or more. A long one waits a tenth of
-  its usual time for all it wants, then for its least. One with no usual time yet asks for its least at once. None asks for more
+  its usual time before its least will do, and needs fewer the longer it waits (slice-031h4). One with no usual time yet asks for its least at once. None asks for more
   than its files.
 - **A part of a suite,** a file or a `-t`, neither sets that time nor goes by it: it asks for up to a long suite's least, and starts with one or more.
 - **A number typed** is that many or none: `--maxWorkers=6`, `--maxWorkers=50%`, or `VITEST_MAX_WORKERS`, which Vitest takes first. It
-  waits for them; more than there can be is refused, naming both numbers.
+  waits for them; more than there can be is refused, naming both numbers, and so is more than one suite may have, naming the setting.
 - **A run a person has open** has one worker till it's closed: a plain `vitest` in a terminal, or one started with `--inspect` or `--inspect-brk`.
 - **A Vitest that a test starts** has one, the worker that's waiting for it, and asks for nothing. `pnpm tests:list` and knip ask for nothing either.
 
-It keeps what it starts with, and says it: `4 of 13 workers`. A suite that waits says each minute who has them. **A Vitest that settles
+It keeps what it starts with, and says it: `4 of 13 workers`. A suite that waits says each minute how many it needs by then, and who has them. **A Vitest that settles
 on more than it was given is stopped as it starts,** and a folder that can't be used fails the run, naming it: no run goes on uncounted.
 
 **A suite says how far it has got** (`src/pool/progressTold.ts`): a file's tests found, a test ended, the coverage gathered. **One that
@@ -56,13 +56,16 @@ goes two minutes with nothing done fails, naming the files it was on,** since a 
 piece it does with Vitest's own `annotate`: `it("…", async ({ annotate }) => { await annotate("3 of 40"); })`.
 
 - **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the share of the
-  cores that all suites may have, 95 with no file; and the most, if it's given.
+  cores that all suites may have, 95 with no file; and the most, if it's given. `maxWorkersPerSuite`, the most one suite may have, 70% of
+  the workers unless it's set. One that waits asks for that many, for half of what it wants after 3 minutes, and for its least at the end.
+  A number typed that's over it is refused, with the file to write for it. That has the settings this dalbo knows: any it passed over,
+  as a newer dalbo's, was said as it was read, and is yours to keep.
 - **The workspace's,** `check-workers.json` at the root: `longFromSeconds` and `leastForLong`, and `maxWorkersAllowed`, if it's given, the
   most all this repo's worktrees hold at once. It's in no task's inputs, on purpose: workers change how long a suite takes, not
   what it shows.
 - Either one wrong fails the run, naming the file.
 
-**The root's scripts say which run they are** (`bin/checkRun.ts`): `check`, `check:all`, `quick`, `daily` and `stress` each make a run
+**The root's commands say which run they are** (`bin/checkRun.ts`): `check`, `check:all`, `quick`, `daily` and `stress` each make a run
 in the record, with who, the branch and the commit, and every suite they start is in it. `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`
 says what it's for. As it ends it names any of its suites that somebody ended as abandoned: that isn't a failed test.
 
@@ -119,14 +122,18 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
   - **`dev-checks.json` at the root is where each runs,** by moon's files: a package gone from a check is a line in its diff. A
     package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is lost, and
     passes (slice-038a).
-- **`pnpm check` and `pnpm check:all` are `bin/check.ts`,** which has moon run what the list says; what's typed after goes on to moon.
+- **`pnpm check`, `check:all` and `daily` are `dalbo check`** before `review`, `main` and `next-day` (slice-003a4), which starts `bin/checks.ts`, named
+  in the root's `package.json`, and keeps the run. `bin/checks.ts` starts each step's program below, and tells dalbo how it goes, by a file of
+  lines (`src/runs/told.ts`). **`pnpm check:direct` is the same with no dalbo,** for when dalbo is what's broken: `pnpm check:direct --before review`.
+  What may be typed after is `dalbo check`'s own, `--stop-at-first-failure` and `--reviewing <what>`, and `--cached` for `check:all`: no word goes on to moon.
+- **Before `review` and `main` it's `bin/check.ts`,** which has moon run what the list says.
   **They run in two stages** (slice-047b): `static`, every check that only reads, then `tests`, every one that runs dalbo. All of a stage
   runs whatever fails in it, so one run names all that's wrong, and no test starts on code the first stage failed. The last two lines say
   how each ended: `check: static: failed: root:format, dalbo:typecheck`, then `check: tests: not run, since static failed`.
   - **A check's stage is by its row's `underReview`,** `STAGE_OF` in `src/runs/stages.contract.ts`: nothing more is written for a new one.
   - **`--stop-at-first-failure`** stops at the first failure in either stage, and ends the suites beside it. What it names may not be all.
   - **Each stage's report by moon is kept** in the root's `.check/numbers/`, `check-static.json` and `check-tests.json`, till the next run.
-    A stage passed only where moon wrote one: a run stopped, `--help`, or words that match none of a stage's checks, didn't pass.
+    A stage passed only where moon wrote one: a run that was stopped didn't pass.
   - **`check:all` runs every task again,** but `pnpm check:all --cached` takes what already passed from the cache, and its run is kept as
     `check:all:cached`.
   - **A stop, a Ctrl-C or a closed terminal** goes to moon and all it started, and the command waits till they've gone.

@@ -7,7 +7,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
-} from "#tests/helpers/machineInMemory.ts";
+} from "#tests/helpers/inMemory/machine.ts";
 import { runOf } from "#tests/helpers/rows.ts";
 
 /** This process's own suite, through the interface (slice-031h2, Design 12), after cl-rp1's cases 13, 55 to 61. */

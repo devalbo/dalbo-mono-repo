@@ -65,9 +65,13 @@ describe("a try's holds in all", () => {
     expect(found.map(({ is }) => is)).toStrictEqual(faults);
   });
 
-  it("aren't said to be few where one wasn't counted", () => {
-    // Arrange, Act
-    const found = judgeHolds([untimed(ran({ stderr: "" }))]);
+  it("aren't said to be few where one of them wasn't counted", () => {
+    // Arrange
+    const counted = timed("  folder lock held  12.0");
+    const uncounted = untimed(ran({ stderr: "" }));
+
+    // Act
+    const found = judgeHolds([counted, uncounted]);
 
     // Assert
     expect(found.map(({ is }) => is)).toStrictEqual(["nothing-looked-at"]);

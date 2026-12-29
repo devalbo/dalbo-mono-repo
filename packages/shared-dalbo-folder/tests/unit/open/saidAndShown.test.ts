@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
 import type { Suite } from "#src/sharedRecord.contract.ts";
 import { another, asking, ME, OTHER } from "#tests/helpers/asking.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
+import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
 
 /** What a suite says as it starts to wait, and when its start is in the view (slice-031h2, Designs 2 and 4). */
 
