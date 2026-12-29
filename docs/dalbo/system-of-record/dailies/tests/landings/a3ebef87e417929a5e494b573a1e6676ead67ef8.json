@@ -1,0 +1,415 @@
+{
+  "format": 1,
+  "commit": "a3ebef87e417929a5e494b573a1e6676ead67ef8",
+  "before": "9b65f3beadfe731478dbb648e04c2b2d9874509a",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 36
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 865
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 77
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 236
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 89
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 3248
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 103
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 336
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 274
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 556
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1270
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 100
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 317
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 47
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 184
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 56
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 355
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 228
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 904
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/integration/pairs/lockTold.test.ts",
+        "tests": [
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) sqliteRowsIn, had at once",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) sqliteRowsIn, held off past its wait",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/json/migrate.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate refuses the JSON store, its claim not moved (slice-012c, Design 7, A) refuses one holding a row this dalbo doesn't read, MIGRATE_ROW_INVALID, naming it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/bringUp.test.ts",
+        "tests": [
+          {
+            "name": "Evolu brought up (Design 2, its 5; cl-rv1's F3) is none, with no author's database",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Evolu not brought up, one author's database refused (Design 2) names the author whose database couldn't be opened",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Evolu not brought up, one author's database refused (Design 2) passes a lock held past its wait on, no author's database failing (slice-033)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/partRules/command.test.ts",
+        "tests": [
+          {
+            "name": "part-rules, over a repo asks the lint of the source of each package with a row, and counts each file's packages",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "part-rules, over a repo fails a use that isn't listed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "part-rules, over a repo writes the list brought down, by --today, and says what it took out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "part-rules, where it can't look says no list, and asks no lint",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "part-rules, where it can't look says a list with a file twice, and asks no lint",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "part-rules, where it can't look says a list with a package twice in a file's row, and asks no lint",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "part-rules, where it can't look says its usage for --todya",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "part-rules, where git or the lint can't be asked writes nothing where the lint can't be believed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/partRules/judged.test.ts",
+        "tests": [
+          {
+            "name": "a use in a listed file is let by where the list has that file with that package",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a use in a listed file is refused for another store's package, and in another file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a package that's exported again is refused in a listed file too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a row of the list that's no longer so is refused where the use is gone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a row of the list that's no longer so is refused where the table allows it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a row of the list that's no longer so is refused where the file is gone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/partRules/today.test.ts",
+        "tests": [
+          {
+            "name": "the list, brought to today has what's gone taken out, a package at a time, and what's still so left",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the list, brought to today never has one put in: a row moved and lost is said, beside what was taken out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/counts/approved.test.ts",
+        "tests": [
+          {
+            "name": "a result beside a list whose rows are counts agrees where part-rules's add up to each row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a result beside a list whose rows are counts names part-rules's row and both sides",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/faults/thrownFrom.test.ts",
+        "tests": [
+          {
+            "name": "thrownFrom gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, an abort's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "thrownFrom gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, a body's under a close that failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "thrownFrom gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/overSize.test.ts",
+        "tests": [
+          {
+            "name": "a fact over Evolu's maxMutationSize (slice-003a1, chosen 5) is refused before the batch's first is written, naming it and both sizes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/waitFor.test.ts",
+        "tests": [
+          {
+            "name": "a relay silent past the wait (slice-022a, A17) names the relay and the wait",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/jsonRewrite.test.ts",
+        "tests": [
+          {
+            "name": "a store with a line that can't be rewritten is refused for a row the rewriter can't read, its line named and nothing written",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/pages/pageWords.test.ts",
+        "tests": [
+          {
+            "name": "words on a page write none for nothing, numbers and yes or no as they are, and anything else as its JSON",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/sqliteKeeping.test.ts",
+        "tests": [
+          {
+            "name": "what a folder's store is found to be is this dalbo's list, and there, once it's brought up from nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 30,
+    "added": 237,
+    "weaker": [],
+    "fewer": [
+      {
+        "place": "packages/limits",
+        "type": "unit",
+        "by": 10
+      },
+      {
+        "place": "packages/lint",
+        "type": "unit",
+        "by": 2
+      }
+    ]
+  }
+}

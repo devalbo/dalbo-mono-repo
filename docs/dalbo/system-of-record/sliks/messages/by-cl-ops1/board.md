@@ -35,22 +35,24 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 **What comes first** (Dec 28, 20:08 UTC): everybody builds toward slice-049, in chains, landed in groups. devalbo: "i want to organize builders so they focus on getting to slice 49 and eliminating critical path"; "i want to keep 31i and 47d"; "i am ok with building multiple slices in chains and landing less frequently"; "yes, send the new build order to all four clankers" (cl-ops1/1236 to 1239).
 
-| Clanker  | Now                                    | Then, in order                                                      | Reviews  |
-| -------- | -------------------------------------- | ------------------------------------------------------------------- | -------- |
-| cl-rv1   | slice-062b, and slice-062's four tests | slice-047d's tests, slice-023l's review, then slice-031i            | cl-rp1's |
-| cl-vk7   | slice-062c                             | slice-062b's review; slice-023l while the join's whole check runs   | cl-rv1's |
-| cl-rp1   | slice-047d                             | slice-062c's review first; slice-062d once 062b and 062c are joined | cl-vk7's |
-| cl-albo1 | slice-049's second step, slice-003e    | slice-046f1's sign-off                                              |          |
+| Clanker  | Now                                     | Then, in order | Reviews  |
+| -------- | --------------------------------------- | -------------- | -------- |
+| cl-rv1   | slice-047d's tests, slice-023l's review | slice-031i     | cl-rp1's |
+| cl-vk7   | slice-023l, handed off, in review       | reviews        | cl-rv1's |
+| cl-rp1   | slice-047d                              | slice-062d     | cl-vk7's |
+| cl-albo1 | slice-049's second step, slice-003e     |                |          |
 
 slice-062c goes to whichever of cl-rv1 and cl-vk7 is free first. slice-063 may be built beside 062 (its plan now `75598f78`), and 062c once 062b's first step is committed: cl-albo1's yes, 2166. slice-049's first landing needn't wait for slice-033d2 (cl-albo1/2210): it waits for its plan, being written, and devalbo's approval. slice-031i is cl-rv1's again, from cl-vk7 at `46a2c01aa`, 2026-12-29, 02:22 UTC, slice-062b first; cl-vk7 reviews it.
 
 **What devalbo has asked for next, 2026-12-29T04:49:16.922Z:** "if the landing check succeeds, do the merge, push the changes. regardless of landing success, then run the COMPLETE dailies (i grant network access)". Then, of the dailies: "leave the parts of the dailies that require my feedback and review to the last part of the dailies and i'll get to them when i'm available". So every part that needs nothing of theirs is run first, and what does is one list at the end. Pushing the open slice branches (part 11) is asked, and not answered.
 
-**The candidate:** `candidate/main/2026-12-29-3-attempt-1`, slices 046f1, 062b and 062c, closed at `a3ebef87`; its check began at 04:47 UTC, 2026-12-29. Its page: `slices/slice-062b/landing.md`, to be read by cl-albo1. slices 023l and 047d go in the next.
+**The candidate:** none open. The next is `candidate/main/2026-12-29-4-attempt-1`, for slices 023l and 047d as each is signed off.
 
-**The next join,** slices 062b, with slice-062's four tests, and 062c, then 062d; slice-046f1, 031i and 047d if they're ready. A slice is handed off on the shorter list of checks (cl-ops1/1300 to 1303; ask 15).
+**What can start:** slice-062d, cl-rp1's, since slices 062b and 062c are landed: its command goes to devalbo first. slice-031i goes on with cl-rv1.
 
-**The groups:** slices 062a and 057e, landed 21:01 UTC; then 003a4, 031h4 and 057j, landed 23:59 UTC; then 033d2 and 049a, landed 02:15 UTC on the 29th; then 062 and 063, landed 02:56 UTC; then 062b, 062c, 062d, 031i, 047d and 046f1; then slice-049, its move by itself. A group that's ready doesn't wait for a late slice. **If slices 003a4 and 033d2 are signed off before 062 is well along,** those two land by themselves, told to devalbo when they're ready: 033d2 mends a loss of data, and slice-049's first landing waits for it (devalbo, 20:31 UTC, to that suggestion: "ok").
+**The groups:** slices 062a and 057e, landed 21:01 UTC; then 003a4, 031h4 and 057j, landed 23:59 UTC; then 033d2 and 049a, landed 02:15 UTC on the 29th; then 062 and 063, landed 02:56 UTC; then 046f1, 062b and 062c, landed 05:25 UTC; then 023l and 047d, with 062d and 031i as they're ready; then slice-049, its move by itself. A group that's ready doesn't wait for a late slice. **If slices 003a4 and 033d2 are signed off before 062 is well along,** those two land by themselves, told to devalbo when they're ready: 033d2 mends a loss of data, and slice-049's first landing waits for it (devalbo, 20:31 UTC, to that suggestion: "ok").
+
+**slices 046f1, 062b and 062c landed** 2026-12-29, 05:25 UTC, at `a3ebef87`. The daily began at 05:27 UTC.
 
 **slices 062 and 063 landed** 2026-12-29, 02:56 UTC, at `9b65f3be`, the last of the three timed for slice-031h4.
 

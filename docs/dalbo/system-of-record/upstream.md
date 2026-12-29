@@ -16,4 +16,4 @@ in as the maintainer without asking): its state, labels, and comments since the 
 reply asking something of us goes to the maintainer, who answers from their account; a change in
 what we rely on goes to the slice it touches; closed, the row keeps its last status and why.
 
-- **moon is renamed Titon,** by its own site, `titon.dev`, and its docs have a version 3; we're on 2.6.10. Told by cl-albo1 (2299), 2026-12-29, not looked at by me: for the next daily's look at libraries.
+- **moon is renamed Titon,** told by cl-albo1 (2299). Looked at in the 2026-12-29 daily: GitHub gives moon's releases from `titon/moon`, and `titon.dev` answers a program with a browser check, so its own words weren't read. Version 3 is an alpha, `v3.0.0-alpha.3` of 2026-12-23; the newest finished one is 2.6.10, ours. Version 3 changes options and settings, with `moon migrate v3` to do it; of the names searched for (`mutex`, `allowFailure`, `--upstream`, `--downstream`, `--dependents`), we use one, `allowFailure`, in a made-up file of a test. Nothing to do till it's finished.

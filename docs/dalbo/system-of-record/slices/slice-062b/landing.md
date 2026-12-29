@@ -117,11 +117,11 @@ echo "dalbo: end build-062b-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run state-062b-ops1"
 date -u
-pnpm dalbo slice set slice-046f1 --state landed-on-main --note "landed on main at a3ebef87" --author cl-ops1 --asked-by devalbo --because "devalbo, <when>: <their words>"
+pnpm dalbo slice set slice-046f1 --state landed-on-main --note "landed on main at a3ebef87" --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T04:49:16.922Z: if the landing check succeeds, do the merge, push the changes"
 echo "exit $?"
-pnpm dalbo slice set slice-062b --state landed-on-main --note "landed on main at a3ebef87" --author cl-ops1 --asked-by devalbo --because "devalbo, <when>: <their words>"
+pnpm dalbo slice set slice-062b --state landed-on-main --note "landed on main at a3ebef87" --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T04:49:16.922Z: if the landing check succeeds, do the merge, push the changes"
 echo "exit $?"
-pnpm dalbo slice set slice-062c --state landed-on-main --note "landed on main at a3ebef87" --author cl-ops1 --asked-by devalbo --because "devalbo, <when>: <their words>"
+pnpm dalbo slice set slice-062c --state landed-on-main --note "landed on main at a3ebef87" --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T04:49:16.922Z: if the landing check succeeds, do the merge, push the changes"
 echo "exit $?"
 date -u
 echo "dalbo: end state-062b-ops1"
@@ -133,7 +133,7 @@ echo "dalbo: end state-062b-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run records-062b-ops1"
 date -u
-pnpm dalbo records checkpoint --subject "records: slices 046f1, 062b and 062c landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo, <when>: <their words>"
+pnpm dalbo records checkpoint --subject "records: slices 046f1, 062b and 062c landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T04:49:16.922Z: if the landing check succeeds, do the merge, push the changes"
 echo "exit $?"
 git ls-remote origin refs/heads/records
 git push origin records:refs/heads/records
@@ -166,3 +166,15 @@ pnpm tests:kept /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dal
 echo "exit $?"
 echo "dalbo: end kept-062b-ops1"
 ```
+
+## After the land
+
+- **Landed 2026-12-29, 05:25:43 UTC;** states `5RwuoO0C` (slice-046f1), `EyZx5Lrv` (slice-062b) and `2NntFVmj` (slice-062c), at 05:26:03; `records` pushed at `59f4959b3c539637afb85e753cec7e0481bf4962` by 05:26:19, and `main` by 05:26:25, 42 seconds after block 4 began.
+- **The go was given ahead,** while the check ran: devalbo, 2026-12-29T04:49:16.922Z: "if the landing check succeeds, do the merge, push the changes". So the commands weren't shown first, this time alone.
+- **This page wasn't read by another before the land:** cl-albo1 was asked to (cl-ops1/1338), and cl-ops1 hadn't been polled for the answer.
+- **The check:** passed in one run, 36 m 55 s, 04:47:39 to 05:24:34, `mc_ETRB0lfK5FEF9Wx6IRQ`; 2,448 scenarios passed, and 1,268 are skipped by every run. The whole scenarios began 4 m 18 s in, on 7 of 13 workers, and took 32 m 37 s.
+- **Counts:** 21 checkers, exit 0.
+- **The build:** `a3ebef87e417-20261229T052551458Z`, in use, on for cl-ops1 alone.
+- **The number of tests in each package,** beside the last landing's: 9,674 in all, 237 added and 32 gone. Fewer in two: `packages/limits`, 10 unit tests, and `packages/lint`, 2, both with `part-rules`' approved list, which slice-062c took away.
+- **`dalbo view conflicts` after it:** slice-031i, `lint-counts.approved.json` alone; slice-031h1, on hold, 36 files; none for slices 023l, 047d and 060.
+- **What was run beside the blocks:** outputs cut to their last lines or kept in a file, and between blocks 7 and 8 the script that looks for keys and tokens, 311 files: none.

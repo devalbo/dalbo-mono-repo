@@ -14,6 +14,9 @@
 # will from `docs/dalbo/plans/` once started, cl-albo1 msg 339), the kept sessions (`sliks/*-session-*/`), and links
 # to the web. An anchor (`#…`) isn't checked: the file is.
 #
+# **What's under a slice's `reviews/` is counted apart, and not listed** (the 2026-12-28 daily's finding 3): the versions
+# of a plan kept as they were read, whose links were right where the plan was, and which nobody mends.
+#
 # Prints the counts, then each broken link as `file:line: target`, sorted.
 import os, re, sys
 
@@ -27,7 +30,7 @@ folders = args or ['docs']
 cross = 0
 LINK = re.compile(r'\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
 FENCE = re.compile(r'^\s*(```|~~~)')
-links = broken_n = drafts = 0
+links = broken_n = drafts = kept = 0
 broken = []
 for folder in folders:
     for here, dirs, files in os.walk(os.path.join(root, folder)):
@@ -62,8 +65,11 @@ for folder in folders:
                     if draft:
                         drafts += 1
                         continue
+                    if re.search(r'/slices/.+/reviews/', rel):
+                        kept += 1
+                        continue
                     broken_n += 1
                     broken.append(f'{rel}:{n}: {target}')
-print(f'{links} relative links; {broken_n} broken; {cross} resolving on the other branch only; {drafts} in plan drafts left out')
+print(f'{links} relative links; {broken_n} broken; {cross} resolving on the other branch only; {drafts} in plan drafts left out; {kept} in kept versions')
 for b in sorted(broken):
     print(b)

@@ -1042,3 +1042,9 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** devalbo, asked "Do you want me to start slice 23l for cl-vk7, to build while the join's full check runs?": "yes, start 23l for vk7". The command itself wasn't shown first.
 - **Run:** `slice start slice-023l --short folder-reach --onto main`, with the approved plan `393b7e56`, in `dalbo-mono-repo-023l`.
 - **Outcome: done.** `slice-023l-folder-reach`, from `9b65f3be`; state `2gq1DGZk`.
+
+## 87. 2026-12-29 (UTC), slices 046f1, 062b and 062c together: the candidate, check, counts, land, install, build, states, the records' checkpoint and both pushes, by cl-ops1
+
+- **Asked:** nothing was shown first. devalbo, 2026-12-29T04:49:16.922Z, while the check ran: "if the landing check succeeds, do the merge, push the changes. regardless of landing success, then run the COMPLETE dailies (i grant network access) - do you have any questions?"
+- **The commands:** `slices/slice-062b/landing.md`, blocks 1 to 10.
+- **Outcome: done,** at the first candidate, `a3ebef87`, on `candidate/main/2026-12-29-3-attempt-1`. Landed 05:25:43; `records` at `59f4959b`, 311 files, and pushed; `main` pushed by 05:26:25. None forced. One thing is left over, by devalbo's word: backlog item 387.

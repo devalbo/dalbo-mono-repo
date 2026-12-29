@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33', '34', '35']
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33', '34', '35', '38']
 here = os.path.dirname(os.path.abspath(__file__))
 # each day's folder, moved out of dailies/ as slice-023h landed, 2026-12-27
 DAYS = os.path.abspath(os.path.join(here, '..', 'historic', 'dailies'))
@@ -354,6 +354,8 @@ def build_in_use(text, codes):
     return {'build': used.group(1) if used else None, "main's head": codes[1] == 0, 'said': text.splitlines()[:3]}
 
 
+# Every worktree, and which are done (the 2026-12-28 daily's list, by hand till then).
+parts['38'] = lambda: run('38', 'the worktrees, and which are done', [f'{TOOL("worktrees.py")} {here}/../../../../../dalbo-mono-repo'], lines_first)
 parts['34'] = lambda: run('34', 'the build of dalbo in use',
                           ['pnpm --silent dalbo:use', 'pnpm --silent dalbo:use | grep -qF "is $(git rev-parse main | cut -c1-12)-"'], build_in_use)
 

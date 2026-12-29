@@ -297,3 +297,75 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Asked:** 2026-12-29, in the session.
 - **Answered,** 2026-12-29, in the session: "yes, and leave the pause off for good". Sent to cl-albo1.
 - **Put right,** the same day (cl-rp1/916): the first of the three landings still had the pause. The two without it waited 8 and 6 minutes for workers, against 18 before slice-031h4 (cl-albo1/2277). devalbo told in the session.
+
+### cl-ops1 ask 17: may the open slices' branches be pushed to GitHub, as the daily's backup? - open
+
+- **Kind:** decide.
+- **How it came up:** the daily's part 11 backs up what isn't on GitHub. slices 023l and 047d aren't there at all, and slice-031i's branch there is 191 commits behind, so that work is on this computer alone. You granted the network for the 2026-12-29 daily, and I asked whether that covers these.
+- **The options:** (a) push the three, one at a time, never forced (recommended); (b) leave them till they land. What (b) costs: the work of 023l, 047d and 031i if this disk fails.
+- **Waits on it:** nothing being built.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 18: slice-012f's old copies, and the switch `messagePages`: delete them now? - open
+
+- **Kind:** decide.
+- **How it came up:** you kept them on 2026-12-28, and I said I'd ask again once slices 033d and 062 had landed. Both have. Compared again on copies, 2026-12-29, 05:33 UTC: nothing the old store had is lost or changed, and the three stores hold the same 102,803 rows.
+- **The options:** (a) delete the three rehearsal folders, `dalbo-012f-staging-1`, `-2` and `-3`, 14 MB, and the store from before, `~/.local/share/dalbo/a5e9d7879587.before-012f`, 7 MB, and take the switch out in a small slice (recommended); (b) keep them, and not be asked again till you bring it up. What (a) costs: the only way back to that store, which would lose everything since 2026-12-22.
+- **Waits on it:** item 239, and cl-albo1's ask 108.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 19: may the 55 worktrees whose work is done be removed? - open
+
+- **Kind:** decide.
+- **How it came up:** the daily's part 38: 55 folders, 24 GB, whose head is in `main` with nothing uncommitted. Their branches would be kept. 280 GB are free, so nothing presses.
+- **The options:** (a) remove them, once each clanker has said which it still uses (recommended); (b) leave them.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 20: what must the stress cases show each day? - open
+
+- **Kind:** decide.
+- **How it came up:** 2026-12-26, "we'll work something through about what's strictly necessary for stress tests as part of dailies". The notes are `dailies/stress-notes.md`.
+- **The options:** (a) all of them each day, in the background, with the report not waiting for them (recommended: it was the waiting that you minded); (b) all of them only on a day when the stores, the lock or messages have changed, and weekly otherwise; (c) fewer tries, which I advise against: 60 tries with no failure rule out a fault seen 1 time in 20, and 30 only 1 in 10.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 21: do the dailies still need a folder cleaned each day? - open
+
+- **Kind:** decide.
+- **How it came up:** parts 25, 28 and 29 of the daily each clear a folder, by your words of 2026-12-24, and none has been picked since the cleaning slices began. Those took 109 files off the plain types' list in a day, and 65 are left.
+- **The options:** (a) stop the three parts, and leave it to the cleaning slices and to whoever edits a file (recommended); (b) pick one each day: `packages/dalbo/src/adapters` first.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 22: pnpm to 12.31.0, for its security fixes? - open
+
+- **Kind:** decide.
+- **How it came up:** you said "no" to a slice for library updates on 2026-12-27. Since then pnpm 12.31.0 has four security fixes. One could reach us: a package's program could put shell commands into `node_modules/.bin`. The others are about settings that we don't use.
+- **The options:** (a) pnpm alone, 12.30.1 to 12.31.0, in a small slice (recommended); (b) leave it with the rest, for later.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 23: three command ideas, two weeks old: keep, join or drop? - open
+
+- **Kind:** decide.
+- **How it came up:** the daily's part 19, by your 14 days. The three were named on 2026-12-15.
+- **The options, one by one:** `slice refresh`, which brings a waiting plan up to date with `main`: keep (recommended), as it's still done by hand. `ask2run`, a block asked of an agent to run, in one form and kept (item 107): keep (recommended), as `asked-and-run.md` is at 139 entries by hand. `ask give`, an ask handed to somebody else (item 109): join it to `view questions`' slice (recommended).
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 24: cl-vk7's three steps for a review: take them? - open
+
+- **Kind:** decide. By cl-vk7 (793), from slices 062a and 057e, for the guide's `merging.md`.
+- **The three:** a fault is planted for each value that something is made of; where a function was split out, two faults, one inside it and one with it not called; and for a clean-up, the old code and the new are asked the same questions by a script.
+- **The options:** (a) all three (recommended): the third showed 57 differences for a planted fault in slice-062c, and none in the real change; (b) leave them to each reviewer.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.
+
+### cl-ops1 ask 25: the backlog only grows: a sitting to close what's done? - open
+
+- **Kind:** decide.
+- **How it came up:** four dailies running, items were added and none closed: 294 are drafted and 99 are on `main`. 100 slices have landed, so many are likely done.
+- **The options:** (a) cl-albo1 marks what landed slices have done, and brings you the rest in one list (recommended); (b) leave it till slice-049 is in.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-29 (UTC), in the session.

@@ -1,0 +1,8 @@
+0 faults; 59 tests waiting, on 4 slices
+  slice-002c (-): 1 by not-built
+  slice-002e (-): 41 by blocked-by
+  slice-020 (backlog): 16 by not-built
+  slice-021 (-): 1 by not-built
+docs/dalbo/system-of-record/slices/slice-041/checks/notBuiltTag.test.ts:25: not-built:020 names no slice: read it by hand
+docs/dalbo/system-of-record/slices/slice-041/checks/notBuiltTag.test.ts:25: not-built:item-101 names no slice: read it by hand
+docs/dalbo/system-of-record/slices/slice-041/checks/notBuiltTag.test.ts:25: not-built:next names no slice: read it by hand

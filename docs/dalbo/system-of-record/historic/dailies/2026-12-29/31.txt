@@ -1,0 +1,50 @@
+read: brands unit, 77 tests timed, run 2026-12-29 05:28 UTC
+read: codemods integration, 89 tests timed, run 2026-12-29 05:28 UTC
+read: codemods unit, 236 tests timed, run 2026-12-29 05:29 UTC
+read: dalbo integration, 336 tests timed, run 2026-12-29 05:30 UTC
+read: dalbo property, 103 tests timed, run 2026-12-29 05:29 UTC
+read: dalbo scenarios-whole, 2448 tests timed, run 2026-12-29 05:31 UTC
+left out, not 2026-12-29's: dalbo seams, run 2026-12-27 13:42 UTC
+read: dalbo stress, 24 tests timed, run 2026-12-29 05:49 UTC
+read: dalbo unit, 3248 tests timed, run 2026-12-29 05:30 UTC
+read: facts unit, 274 tests timed, run 2026-12-29 05:28 UTC
+read: limits unit, 556 tests timed, run 2026-12-29 05:28 UTC
+read: lint integration, 100 tests timed, run 2026-12-29 05:28 UTC
+read: lint unit, 1270 tests timed, run 2026-12-29 05:28 UTC
+read: shared-dalbo-folder integration, 47 tests timed, run 2026-12-29 05:28 UTC
+read: shared-dalbo-folder unit, 317 tests timed, run 2026-12-29 05:28 UTC
+read: store-evolu unit, 184 tests timed, run 2026-12-29 05:29 UTC
+read: store-interface unit, 56 tests timed, run 2026-12-29 05:28 UTC
+read: store-json unit, 355 tests timed, run 2026-12-29 05:28 UTC
+read: store-sqlite unit, 228 tests timed, run 2026-12-29 05:28 UTC
+read: store-tests integration, 357 tests timed, run 2026-12-29 05:32 UTC
+read: store-tests unit, 0 tests timed, run 2026-12-29 05:33 UTC
+read: vitest-preset unit, 904 tests timed, run 2026-12-29 05:29 UTC
+   1158 s  dalbo stress  Feature: At once, with a relay running Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+   1043 s  dalbo stress  Feature: At once, with a relay running Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+    747 s  dalbo stress  Feature: Messages sent at once Scenario: a new author's two sends at once are both kept (@slice:031e @test-id:STRESS-01b @store-setup:with-evolu)
+    745 s  dalbo stress  Feature: Messages sent at once Scenario: a new author's two sends at once are both kept (@slice:031e @test-id:STRESS-01b @store-setup:with-evolu)
+    732 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    707 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+    638 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    605 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+    585 s  dalbo stress  Feature: A full store on a busy computer Scenario: polls and sends at once on a full store are none of them refused (@slice:033c @test-id:STRESS-06 @store-setup:with-sqlite)
+    577 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    459 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    352 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+    342 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+    334 s  dalbo stress  Feature: Authors at work at once Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03)
+    297 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    245 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    208 s  dalbo stress  Feature: A writer killed partway Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04)
+    204 s  dalbo stress  Feature: A full store on a busy computer Scenario: polls and sends at once on a full store are none of them refused (@slice:033c @test-id:STRESS-06 @store-setup:with-sqlite)
+    184 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+    164 s  dalbo stress  Feature: At once, with a relay running Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+    145 s  dalbo stress  Feature: Messages sent at once Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02)
+     87 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+     85 s  dalbo stress  Feature: At once, with a relay running Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+     78 s  dalbo stress  Feature: Messages sent at once Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01)
+     61 s  shared-dalbo-folder integration  25: processes killed at random for a minute never have more than the limit between them
+     39 s  shared-dalbo-folder integration  58: started with --inspect-brk, and paused, with another waiting is still there after one that makes no progress has been ended
+     33 s  dalbo property  P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) every read gives the rows written, and each old store is aside, whole
+27 tests quiet for 30 s or more; 21 for 2 minutes or more

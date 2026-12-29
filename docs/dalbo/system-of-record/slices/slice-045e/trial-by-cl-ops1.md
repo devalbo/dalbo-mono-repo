@@ -27,5 +27,6 @@ Asked by cl-albo1 (1977). The day is counted from the build's own time, 2026-12-
 | 02:15 | slices 033d2 and 049a landed; the build made and in use in 6 s; their states, and a checkpoint of 212 files, written by it                              | no                                    |
 | 02:57 | slices 062 and 063 landed; the build made and in use in 6 s; their states, and a checkpoint of 178 files, written by it                                 | no                                    |
 | 03:41 | `poll`, two new; a trouble report, the pages' lock held for 2.7 s                                                                                       | the same as 01:43's                   |
+| 05:26 | slices 046f1, 062b and 062c landed; the build made and in use; their states, and a checkpoint of 311 files, written by it                               | no                                    |
 
 **Going back once: done, 13:07:08 to 13:07:17.** `pnpm dalbo:build --back` to `824fe408`'s build; `--version`, `slices` and `view conflicts` answered, and message 1105 was sent by it; then forward by `pnpm dalbo:build`, a new build of `cf563f06`. The two have the same content, so it doesn't show an older dalbo reading what a newer one wrote. One read of mine ended 2: `owed` typed without `sliks`, which is no command, on either.
