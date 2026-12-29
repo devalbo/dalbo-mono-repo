@@ -1,9 +1,11 @@
 import { filePathSchema } from "dalbo-facts";
 import { shownWords } from "dalbo-brands";
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import type { RewriteLeft } from "#src/facts/migrating/rewriteKept.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import type { FakeOptions } from "#tests/helpers/fakeContext.ts";
+import { listOf } from "#tests/helpers/storeConfigs.ts";
 import { migrated, pairWith, seenWith, SQLITE_OLDER } from "./storesBehind.ts";
 
 /** `facts migrate` where a run that stopped kept what its rewrite comes of (slice-062b, Design 6). */
@@ -25,6 +27,18 @@ describe("facts migrate, a stopped run's rewrite kept", () => {
       TAKEN_AWAY,
     ]);
     expect(fake.layout.written).toStrictEqual([pairWith([])]);
+  });
+
+  it("asks for no backup where the file is past its config: what was kept has every old row", async () => {
+    // Arrange
+    const past = { ...SQLITE_OLDER, list: listOf(VERSION_1) };
+
+    // Act
+    const { fake, code } = await migrated(past, STOPPED);
+
+    // Assert
+    expect(code).toBe(0);
+    expect(fake.layout.migrated).toContain(TAKEN_AWAY);
   });
 
   it("only takes it away where the store is current: all of it was done", async () => {
