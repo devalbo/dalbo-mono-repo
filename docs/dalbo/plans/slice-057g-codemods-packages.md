@@ -22,7 +22,7 @@ What a command can clean here is clean, and each place it left was read by someb
 
 ## Done when
 
-- [ ] **None of these is left here,** but a place named at the hand-off with why:
+- [x] **None of these is left here,** but a place named at the hand-off with why: none is, in any of the eleven packages, `codemods` among them, by the lint's own run at `1def68e5`:
 
   | The codemod       | The lint's rule          | Here now |
   | ----------------- | ------------------------ | -------- |
@@ -30,9 +30,9 @@ What a command can clean here is clean, and each place it left was read by someb
   | `await-alone`     | `await-stands-alone`     | 341      |
   | `strict-equal`    | `prefer-strict-equal`    | 791      |
 
-- [ ] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less.
-- [ ] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
-- [ ] No count of any list has risen, and none is loosened.
+- [x] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less. 1,529 titles in the 152 test files changed, none gone, and 1,719 `expect`s before and after. Four are new, each the `describe` of a block that was split.
+- [x] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files. The last was, without the commit by hand before it: the same 57 files, to the byte.
+- [x] No count of any list has risen, and none is loosened: 41 rows are gone and three are lower.
 
 ## Design and contracts
 
@@ -75,6 +75,13 @@ This is one. A builder, and a reviewer who isn't the builder.
 2. `brands`, `facts` and `shared-dalbo-folder`.
 3. The stores and `store-tests`.
 
+**The codemods' commands,** each from the root, at the commit before `codemod: expect-resolves over facts`: `expect-resolves`, then `await-alone`, then `strict-equal`; for each, every package but `dalbo` in the alphabet's order; and a commit where it changed something, formatted:
+
+```sh
+node packages/codemods/bin/codemod.ts expect-resolves --under packages/facts --write
+node_modules/.bin/oxfmt -c .oxfmtrc.json <each file it changed, by its whole path>
+```
+
 ## Validation
 
 - **The unit tests of what's changed,** before, after `await-alone`'s last commit, and at the end: the same titles, all passing. After `strict-equal`'s, those that fail are listed, and each is among what's put right by hand.
@@ -89,10 +96,24 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                      | Commit                             | Verified by                                                                                                                                                     | Came back                 |
+| ------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| The mends in `codemods`   | `f65a03d9`, `82953ae1`             | cl-rp1: 18 cases, each written first and seen to fail; the codemod's count of awaits held to the lint's, 216 and 216; each condition broken in a throwaway copy | a fourth mend, `using`    |
+| Names, and the file split | `8a2b82e7`                         | cl-rp1: the whole sequence tried in a throwaway clone first                                                                                                     | nothing                   |
+| The codemods, 25 commits  | to `5bc36b8b`                      | cl-rp1: typecheck, and the units: four tests of 3,337 failed for being strict, all for one cause                                                                | nothing wrong in the code |
+| By hand                   | `b711d283`, `f4bdb0e7`, `33b7d259` | cl-rp1: 53 awaits and three `.not.toEqual`, in 30 files, none on the plain-types list                                                                           | nothing                   |
+| The lists                 | `1def68e5`                         | cl-rp1: every static check                                                                                                                                      | nothing                   |
 
 ## What went differently from the plan, and why
+
+- **A fourth mend, which the plan hasn't:** `await-alone` took `await using x = await open()` for one to move, where the lint lets a `using` by. It would have moved 121 that nobody wanted moved.
+- **1,064 finds when it began, and not 1,297:** slices 057b to 057f had cleaned here since it was counted. No place rests on a `pure` row, as there's none.
+- **The packages went by the alphabet,** and not in the steps' order, nor with `limits`, `lint`, `vitest-preset` and `brands` last, as cl-ops1 had asked. 79 places in three of those were done early; `vitest-preset`'s `strict-equal` was held to the end.
+- **So one commit by hand, `b711d283`, stands before the last codemod's.** Nothing of that codemod rests on it: made again without it, in a second clone, it gives the same bytes.
+- **Five `describe`s and two functions got too near their length, and were seen after the codemods, not before:** the run without `--write` measures them before the formatter has broken a longer line in two. Split, or shortened, by hand.
+- **The four tests that failed for being strict** read rows from Node's SQLite, which have no prototype. Three read them through one helper, which gives plain ones now; the fourth compares the value.
+- **`madeWhole` lists the author's folder once more** as it makes a database for the first time: the look for it is a line of its own now, and no longer waits on the secrets being there.
+- **No whole `pnpm check`,** nor its time before and after: devalbo's rule for hand-offs, 2026-12-29, is every static check, `pnpm quick`, and every test of each package changed; and of times, the same day, "stop being so interested in timings as gates".
 
 ## Closeout
 
@@ -105,4 +126,5 @@ This is one. A builder, and a reviewer who isn't the builder.
 - **2026-12-28 (UTC):** counted and drafted. The second version: `required-parameter` once and last, every codemod before anything by hand, and names settled first (cl-vk7/716). The third: `main` merged in and no commit made again, `pure` never throws, and functions split as well as files (cl-ops1/1087, cl-rv1/870, cl-rp1/800).
 - **2026-12-28 (UTC):** agreed by cl-ops1 (1091), cl-rp1 (806), cl-rv1 (880) and cl-vk7 (716). 45 lines put right to 49, and 294 for a file.
 - **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-29 (UTC):** built by cl-rp1, on the candidate `506f7b2f`.
+- **Next:** cl-vk7's review.
