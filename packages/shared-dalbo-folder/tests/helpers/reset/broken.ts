@@ -52,6 +52,11 @@ export const HARMED = {
       bytes.fill(0xa7, 6 * PAGE);
     });
   },
+  "of a schema format SQLite hasn't": (places: Places): void => {
+    bytesOf(places, (bytes) => {
+      bytes.writeUInt32BE(5, 44);
+    });
+  },
   "no bytes": ({ record }: Places): void => {
     truncateSync(record);
   },

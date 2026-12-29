@@ -10,7 +10,11 @@ import { HARMED, homeWithRecord, NOT_WRITTEN_OVER, sqlIn } from "#tests/helpers/
 
 const RESET =
   "; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running";
-const { "a row that can't be read": row, "a table that's gone": table } = HARMED;
+const {
+  "a row that can't be read": row,
+  "a table that's gone": table,
+  "of a schema format SQLite hasn't": schema,
+} = HARMED;
 const { "not SQLite's": junk } = NOT_WRITTEN_OVER;
 
 describe("a suite's message names the reset", () => {
@@ -20,6 +24,7 @@ describe("a suite's message names the reset", () => {
       " has a row in check_runs that can't be read: Too small: expected number to be >0 → at pid",
     ],
     [table, " can't be read: no such table: workers"],
+    [schema, " can't be read: unsupported file format"],
     [junk, " isn't whole: file is not a database"],
   ])("where the record is what's broken, and says which file", (harm, why) => {
     // Arrange
@@ -52,6 +57,22 @@ describe("a suite's message names the reset", () => {
 
     // Assert
     for (const each of asked) expect(each).toThrow(RESET);
+  });
+});
+
+describe("a suite's message names the reset by SQLite's own number", () => {
+  it("where SQLite's number says more than that it's torn, as of an index", () => {
+    // Arrange
+    const torn = Object.assign(new Error("database disk image is malformed"), { errcode: 779 });
+
+    // Act
+    const work = () =>
+      orNamesReset(homeWithRecord(), () => {
+        throw torn;
+      });
+
+    // Assert
+    expect(work).toThrow(` isn't whole: database disk image is malformed${RESET}`);
   });
 });
 

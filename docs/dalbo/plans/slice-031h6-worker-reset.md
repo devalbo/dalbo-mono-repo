@@ -169,17 +169,21 @@ By its builder, cl-rp1, 2026-12-29. Its reviewer is named by cl-ops1.
 | 1 to 4  | `f3fc07be` | cl-rp1: the 47 static checks, `pnpm quick`, 404 unit tests with coverage at 100%, 78 integration tests, `pnpm dead-code` | all passed; dead code as the last daily's                                                         |
 | 1 to 4  | `e7495306` | cl-rp1: 24 faults, one at a time in throwaway copies                                                                     | 20 failed a test, one of them by a slip in how it was planted                                     |
 | 2 and 3 | `63537eef` | cl-rp1: that one, the four missed and one more, planted again                                                            | five of six fail a test. The sixth, the `-wal` left after the cut, changes nothing a test can see |
+| mends   | `MENDS`    | cl-rv1: cl-vk7/882's four; 410 unit tests with coverage at 100%, 79 integration tests; and each mend's fault planted     | all passed, and each fault fails a test                                                           |
 
 ## What went differently from the plan, and why
 
 - **Copied by `node:fs`, not `cp`** (Design 2): a lint rule holds child processes to a list. `cp` was for the locks this process has, so nothing is copied while it has any: the look under the lock reads the record by SQLite, where it is.
 - **What a person is told to run is `kill -9`,** not `kill`: a process that's been stopped takes no gentler signal.
 - **"Stuck" goes by the time of the suite's own file,** two minutes or more, as there's one look here and not `workers:tidy`'s one a second.
+- **A suite that's called stuck is said so with a doubt** (cl-vk7/882, #4): its file's time stands still while the computer sleeps, so just after, one that's well looks stuck. The line says to run it again in a minute if that may be why, and then to ask devalbo. A second look some seconds later would tell them apart, and every refusal would wait for it.
 - **Whether another reset has just done it** is told by a copy that wasn't there and a record that reads well.
 - **A free list torn past its first link** is `ok` by SQLite's own check, and fails once those pages are wanted (page 486, tried 2026-12-29). So the reset says nothing wrong was found, and puts it right.
 - **Taking away the `-wal` after the cut** (Design 2) is in, and no test shows it's needed: with it left there, every test passes, since SQLite takes one away itself beside an empty file.
 - **No worker given to two** is counted in this package's integration tests, 24 starts with 12 resets among them, and not in the stress cases, which are `packages/dalbo`'s. The use after a reset is 300 runs, not a thousand starts.
 - **An older worktree's code** was tried by hand, `main`'s at `a3ebef87e`, in a home of its own: refused before the reset, 9 workers after. No test of it is kept, since a test has one worktree's code.
+
+- **A record whose schema format SQLite hasn't** was put right by nothing at first, and no suite named the command (cl-vk7/882, #1): SQLite says number 1 of it, as it does of much else. It's known by its words now.
 
 ## Closeout
 

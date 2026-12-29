@@ -42,7 +42,9 @@ const lasted = (seconds: NonNullable<StillRunning["quietForSeconds"]>) => {
 const toDo = ({ pid, quietForSeconds, stuck, who }: StillRunning) => {
   const ask = `ask devalbo to end it: kill -9 ${pid}`;
   if (quietForSeconds === null) return `whether it's running can't be told: ${ask}`;
-  if (stuck === true) return `nothing for ${lasted(quietForSeconds)}: ${ask}`;
+  // Its file's own time stands still while the computer sleeps, so a suite that's well looks stuck just after.
+  if (stuck === true)
+    return `nothing for ${lasted(quietForSeconds)}: if this computer has just been asleep, run this again in a minute; if not, ${ask}`;
   return `last sign of life ${lasted(quietForSeconds)} ago: wait for it, or have ${who ?? "whoever started it"} end it`;
 };
 

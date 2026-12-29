@@ -11,10 +11,10 @@ type At = Pick<Places, "record">;
 
 /** A row that its table's schema refuses, as `rows.ts` throws it. */
 const ROW = z.object({ message: shownWordsSchema, cause: z.instanceof(z.ZodError) });
-/** SQLite's own numbers: 1, with these words, for a table or a column that isn't there; 11 for torn pages; 26 for a file that isn't its. */
+/** SQLite's own numbers: 1, with these words, for a table or a column that isn't there, or a header with a schema format it hasn't; 11 for torn pages; 26 for a file that isn't its. */
 const NOT_THERE = z.object({
   errcode: z.literal(1),
-  message: shownWordsSchema.regex(/^no such (?:table|column)/u),
+  message: shownWordsSchema.regex(/^(?:no such (?:table|column)|unsupported file format)/u),
 });
 const NOT_SQLITE = z.object({
   errcode: counted("SQLite's number for what's wrong", z.int()).refine((code) =>

@@ -94,7 +94,7 @@ describe("refused", () => {
     expect(lines).toStrictEqual([
       "workers:reset: not while these are running",
       "  process 85528  cl-ops1's check: dalbo, scenarios  last sign of life 4 seconds ago: wait for it, or have cl-ops1 end it",
-      "  process 853    not known whose                    nothing for 6 minutes: ask devalbo to end it: kill -9 853",
+      "  process 853    not known whose                    nothing for 6 minutes: if this computer has just been asleep, run this again in a minute; if not, ask devalbo to end it: kill -9 853",
     ]);
   });
 
@@ -104,7 +104,10 @@ describe("refused", () => {
       "last sign of life 1 second ago: wait for it, or have whoever started it end it",
     ],
     [{ quietForSeconds: 119 }, "last sign of life 119 seconds ago"],
-    [{ quietForSeconds: 120, stuck: true }, "nothing for 2 minutes: ask devalbo to end it"],
+    [
+      { quietForSeconds: 120, stuck: true },
+      "nothing for 2 minutes: if this computer has just been asleep, run this again in a minute; if not, ask devalbo to end it",
+    ],
     [
       { quietForSeconds: null, stuck: null },
       "whether it's running can't be told: ask devalbo to end it: kill -9 85528",
