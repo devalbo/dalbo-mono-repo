@@ -170,7 +170,7 @@ wanted next is in [the backlog](docs/requirements.md).
   call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
 - **A package's code smells only go down** (slice-023a; devalbo, 2026-12-22, of what it asks day to day: "Yes, as in bfg (Recommended)"):
-  `code-smells` counts 23 in its source and its tests, and fails where a count isn't its row's in `code-smells.approved.json`. So a new
+  `code-smells` counts 22 in its source and its tests, and fails where a count isn't its row's in `code-smells.approved.json`. So a new
   test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is by its package's name, `#src/…`, `#tests/…`,
   `#shared-test/…` or `#bin/…`, which `pnpm imports:by-name` writes, and a new `let` is made up for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
   merged by hand: merge `main`, then `--today`. A row rises only with devalbo's words (`packages/lint/README.md`).

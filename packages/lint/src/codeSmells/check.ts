@@ -5,6 +5,7 @@ import { type CheckReport, repoPathSchema } from "dalbo-limits";
 import { smellRowSchema } from "./codeSmells.contract.ts";
 import type {
   CodeSmellsList,
+  KeptRow,
   ListToday,
   SmellRow,
   SmellSite,
@@ -29,8 +30,8 @@ import {
 
 export const LIST_FILE = repoPathSchema.parse("code-smells.approved.json");
 
-/** What a count is kept by: a package, its part and a smell. */
-type Counted = Pick<SmellSite, "package" | "part" | "smell">;
+/** What a count is kept by: a package, its part and a smell, one that's gone among them. */
+type Counted = Pick<KeptRow, "package" | "part" | "smell">;
 
 const SMELLS: ListKept<Counted, SmellSite, SmellRow> = {
   file: LIST_FILE,
@@ -108,5 +109,5 @@ export const listRaised = (
 };
 
 /** Each row that rose from `was` to `is`, and each that fell, one that's gone as it was. */
-export const movedRows = (was: readonly SmellRow[], is: readonly SmellRow[]): ListMoved<SmellRow> =>
+export const movedRows = (was: readonly KeptRow[], is: readonly KeptRow[]): ListMoved<KeptRow> =>
   rowsMoved(SMELLS, was, is);

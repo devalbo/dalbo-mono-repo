@@ -6,7 +6,6 @@ import { lintDisableRule, mutableRule, tsSuppressionRule } from "./commentSmells
 import type { Smell } from "#src/codeSmells/codeSmells.contract.ts";
 import {
   deepImportRule,
-  folderReachRule,
   parentImportRule,
   strayReExportRule,
   subfolderImportRule,
@@ -46,7 +45,6 @@ const rulesBy = (manifestAt: ManifestAt): Readonly<Record<Smell, Rule>> => ({
   mutable: mutableRule,
   "untyped-argument": untypedArgumentRule,
   "deep-import": deepImportRule,
-  "folder-reach": folderReachRule,
   "parent-import": parentImportRule,
   "subfolder-import": subfolderImportRule,
   "stray-re-export": strayReExportRule(manifestAt),

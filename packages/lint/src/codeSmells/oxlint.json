@@ -17,7 +17,6 @@
     "code-smells/mutable": "warn",
     "code-smells/untyped-argument": "warn",
     "code-smells/deep-import": "warn",
-    "code-smells/folder-reach": "warn",
     "code-smells/parent-import": "warn",
     "code-smells/subfolder-import": "warn",
     "code-smells/stray-re-export": "warn",

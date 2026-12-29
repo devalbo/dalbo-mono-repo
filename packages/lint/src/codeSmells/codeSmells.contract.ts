@@ -10,7 +10,7 @@ import { laterForSchema } from "#src/codeSmells/bucket/bucket.contract.ts";
  * `packages/lint/src/codeSmells/`, the package this slice makes.
  */
 
-/** Every smell counted, each the plugin's rule of the same name: bfg's 24 but `raw-type`, which `naked-types` holds. */
+/** Every smell counted, each the plugin's rule of the same name: bfg's 24 but `raw-type`, which `naked-types` holds, and `folder-reach`, retired in slice-023l. */
 export const smellSchema = z.enum([
   "unknown",
   "any",
@@ -24,7 +24,6 @@ export const smellSchema = z.enum([
   "mutable",
   "untyped-argument",
   "deep-import",
-  "folder-reach",
   "parent-import",
   "subfolder-import",
   "stray-re-export",
@@ -57,7 +56,7 @@ export const smellRowSchema = z.strictObject({
   approvedBy: nonEmptyFreeText("who approved it, when, in their words").optional(),
 });
 export type SmellRow = Inferred<typeof smellRowSchema>;
-/** A smell all of whose finds are for later (slice-023k). None as that lands, and slice-051 puts `folder-reach` there. */
+/** A smell all of whose finds are for later (slice-023k). None is there now. */
 export const smellBucketedSchema = z.strictObject({
   smell: smellSchema,
   laterFor: laterForSchema,
@@ -78,6 +77,20 @@ export const codeSmellsListSchema = z.strictObject({
   rows: z.array(smellRowSchema),
 });
 export type CodeSmellsList = Inferred<typeof codeSmellsListSchema>;
+
+/** The smells there were, and aren't now: only a list kept before they went names one (slice-023l). */
+const goneSmellSchema = z.enum(["folder-reach"]);
+/** A row of the list as it was at an earlier commit. */
+export const keptRowSchema = smellRowSchema.extend({
+  smell: z.union([smellSchema, goneSmellSchema]),
+});
+export type KeptRow = Inferred<typeof keptRowSchema>;
+/** The list as it was at an earlier commit: a smell that's gone is read, and what was for later is passed over, as its kinds change too. */
+export const keptListSchema = codeSmellsListSchema.extend({
+  forLater: z.array(z.object({})).default([]),
+  rows: z.array(keptRowSchema),
+});
+export type KeptList = Inferred<typeof keptListSchema>;
 
 /** One smell, where it is. */
 export const smellSiteSchema = z.strictObject({
@@ -132,7 +145,7 @@ export const codeSmellsDailySchema = z.strictObject({
   since: commitSchema.nullable(),
   /** Oldest first, each counted once. */
   landings: z.array(landingSmellsSchema),
-  raised: z.array(z.strictObject({ row: smellRowSchema, from: total, commit: commitSchema })),
+  raised: z.array(z.strictObject({ row: keptRowSchema, from: total, commit: commitSchema })),
   opportunities: z.strictObject({
     /** The rows at 1 or 2. */
     nearlyGone: z.array(smellRowSchema),
