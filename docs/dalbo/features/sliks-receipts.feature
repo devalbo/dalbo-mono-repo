@@ -165,6 +165,7 @@ Feature: dalbo sliks receipts
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"
       Then it prints:
         """
+        --self is cl-vk7, from DALBO_CLANKER
         dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
           who had it: a dalbo that left no note
           run this again once it's done
