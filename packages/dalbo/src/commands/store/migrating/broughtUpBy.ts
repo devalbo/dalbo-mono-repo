@@ -1,12 +1,7 @@
 import { shownWords } from "dalbo-brands";
-import {
-  type Backup,
-  type BackupOf,
-  type BackupPath,
-  type Backups,
-} from "#src/facts/layout/backup.ts";
+import { type Backup, type BackupPath, type Backups } from "#src/facts/layout/backup.ts";
 import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
-import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
+import type { WhoseRun } from "#src/facts/migrating/stoppedBackup.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import type { OneStore } from "#src/commands/store/rebuilding.ts";
@@ -47,10 +42,8 @@ const stoppedRun = (backups: Backups, own: BackupPath, entry: OneStore): BackupP
     .at(-1)?.path ?? null;
 
 /** What a run is given of its store: whose backups, what's to do, who does it, and the backup its old rows are in. */
-interface Bringing {
-  readonly of: BackupOf;
+interface Bringing extends WhoseRun {
   readonly todo: BringUp;
-  readonly by: Rewriter;
   readonly rowsFrom: Backup | null;
 }
 
@@ -58,7 +51,7 @@ interface Bringing {
 export const bringingUp = async (
   under: Under,
   entry: OneStore,
-  { of, todo, by, rowsFrom }: Bringing,
+  { of, todo, by, kept, rowsFrom }: Bringing,
 ): Promise<CommandResult<MigrateSaid>> => {
   const { ctx, set } = under;
   const { folder } = under.where;
@@ -66,7 +59,7 @@ export const bringingUp = async (
   if (!backedUp.success) return backedUp;
   const { data: backup } = backedUp;
   const bringing = await tried(shownWords("sqlite's migrations"), backup, () =>
-    ctx.facts.bringUp(folder, entry.type, { by, rowsFrom: rowsFrom?.path ?? null }),
+    ctx.facts.bringUp(folder, entry.type, { by, kept, rowsFrom: rowsFrom?.path ?? null }),
   );
   if (!bringing.success) return bringing;
   const { data: up } = bringing;
@@ -74,6 +67,7 @@ export const bringingUp = async (
     ctx.facts.writeConfig(folder, broughtUp(set, entry, under)),
   );
   if (!written.success) return written;
+  await ctx.facts.rewriteFiles.forget(folder, entry.type);
   const backups = await ctx.facts.backups(folder, of);
   const before = rowsFrom === null ? stoppedRun(backups, backup, entry) : null;
   return succeeded({

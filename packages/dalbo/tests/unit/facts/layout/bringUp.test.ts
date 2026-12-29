@@ -197,7 +197,7 @@ const BY = {
   migration: migrationNameSchema.parse("20261220162356_facts"),
   labelsBlob: blobSchema.parse("edd4f3a3233fe20730f729e954b3c0f47a926edc"),
 };
-const HOW = { by: BY, rowsFrom: null };
+const HOW = { by: BY, kept: null, rowsFrom: null };
 const NONE = { authors: [], ids: new Map() };
 
 /** The kinds whose tables the seventh migration rebuilds, each holding a row (slice-012c, Design 1). */

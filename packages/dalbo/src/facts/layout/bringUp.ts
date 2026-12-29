@@ -32,7 +32,7 @@ import {
 import { bodyError } from "#src/facts/parity/bodyError.ts";
 import { EvoluBringUpFailed } from "./bringUpFailed.ts";
 import type { BackupPath } from "./backup.ts";
-import { sqliteUp } from "#src/facts/migrating/sqliteUp.ts";
+import { type SqliteUp, sqliteUp } from "#src/facts/migrating/sqliteUp.ts";
 
 /**
  * Each author's Evolu database brought up (Design 2, its 5; cl-rv1's F3): opened as a reader is,
@@ -64,9 +64,8 @@ export const bringUpEvolu = async <S extends FactSchemas<S>>(
   return authors;
 };
 
-/** Who brings it up, and the backup its old rows are in, where a stopped run left SQLite's file past its config; else null. */
-export interface BringingUp {
-  readonly by: Rewriter;
+/** Who brings it up, and where a stopped run left its old rows: what it kept, or, an older dalbo's, the backup it made; null where there's neither. */
+export interface BringingUp extends Pick<SqliteUp, "by" | "kept"> {
   readonly rowsFrom: BackupPath | null;
 }
 
@@ -150,13 +149,14 @@ const evoluRewritten = async (
 export const bringUpIn = async (
   folder: StoreFolder,
   store: DatabaseStore,
-  { by, rowsFrom }: BringingUp,
+  { by, kept, rowsFrom }: BringingUp,
   given: Making,
 ): Promise<BroughtUp> => {
   if (store === "sqlite") {
     const sqlite = given.sqliteIn(folder);
     const backup = rowsFrom === null ? null : given.sqliteIn(storeFolderSchema.parse(rowsFrom));
-    const sqliteIds = await sqliteUp(sqlite, backup, by);
+    const keeps: SqliteUp["keeps"] = (rewrite) => given.rewriteFiles.keep(folder, store, rewrite);
+    const sqliteIds = await sqliteUp(sqlite, { by, kept, backup, keeps });
     return { authors: [], ids: sqliteIds };
   }
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));

@@ -71,7 +71,7 @@ export const stoppedAtSixth = (by: Finisher): Stopped => {
 export const finished = async (folder: StoreFolder, by: Finisher): ReturnType<typeof bringUpIn> => {
   const rowsFrom = await stoppedBackupIn(folder, stoppedAtSixth(by), keptIn);
   if (rowsFrom === null) throw new Error("the stopped run's backup is there");
-  return bringUpIn(folder, "sqlite", { by, rowsFrom: rowsFrom.path }, MAKING);
+  return bringUpIn(folder, "sqlite", { by, kept: null, rowsFrom: rowsFrom.path }, MAKING);
 };
 
 export const idsIn = async (folder: StoreFolder): Promise<readonly FactId[]> => {

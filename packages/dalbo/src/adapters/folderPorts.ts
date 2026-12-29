@@ -19,6 +19,7 @@ import type {
 import type { BringingUp, BroughtUp } from "#src/facts/layout/bringUp.ts";
 import type { ListFound, Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
+import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
 import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
@@ -86,6 +87,8 @@ export interface FolderPorts {
    * where there's none, or the newest isn't that run's.
    */
   readonly stoppedBackup: (folder: StoreFolder, stopped: Stopped) => Promise<Backup | null>;
+  /** What a rewrite of old rows comes of, kept while it's done (slice-062b, Design 6). */
+  readonly rewriteFiles: RewriteFiles;
   /**
    * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
    * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);

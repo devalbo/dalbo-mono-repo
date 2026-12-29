@@ -21,11 +21,13 @@ import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 import { timeOf } from "./backup.ts";
+import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import { besideSqlite } from "./look.ts";
 
-/** What making, or bringing up, a store is given: SQLite's, in whichever folder, and which processes run. */
+/** What making, or bringing up, a store is given: SQLite's, in whichever folder, where a rewrite of old rows is kept, and which processes run. */
 export interface Making extends Pick<FactsTimed, "running"> {
   readonly sqliteIn: ListKeepingIn;
+  readonly rewriteFiles: RewriteFiles;
 }
 
 /**

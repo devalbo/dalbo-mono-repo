@@ -46,6 +46,7 @@ import {
 import { configOver } from "#src/workspace/workspaceConfig.ts";
 import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
+import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
@@ -180,9 +181,11 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const { stopper, lockWait } = given;
   const timing = timingOf(given);
   const sqliteIn = sqliteKeeping(DALBO_SQLITE, { lockWait, timing });
+  const known = knownMigrations(DALBO_SQLITE.migrations);
+  const making = { running: given.running, sqliteIn, rewriteFiles: rewriteFilesFor(known) };
   return {
-    ...takersOver({ running: given.running, sqliteIn }, timing),
-    known: knownMigrations(DALBO_SQLITE.migrations),
+    ...takersOver(making, timing),
+    known,
     configOf,
     configAt: configOver(nodeConfigFiles, given.said),
     look: lookAt,

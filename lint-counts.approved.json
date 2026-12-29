@@ -986,7 +986,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 252
+      "most": 251
     },
     {
       "rule": "flow/await-stands-alone",

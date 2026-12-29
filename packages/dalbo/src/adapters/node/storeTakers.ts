@@ -12,8 +12,11 @@ import { readOldEvolu, readOldSqlite } from "#src/facts/migrating/readOld.ts";
 export const takersOver = (
   given: Making,
   timing: LockTiming,
-): Pick<Facts, "make" | "fillSqlite" | "backUp" | "stoppedBackup" | "bringUp" | "readOld"> => {
-  const { sqliteIn } = given;
+): Pick<
+  Facts,
+  "make" | "fillSqlite" | "backUp" | "stoppedBackup" | "bringUp" | "readOld" | "rewriteFiles"
+> => {
+  const { sqliteIn, rewriteFiles } = given;
   return {
     make: (folder, store, author) =>
       namedOnce(timing, () => makeStore(folder, store, author, given)),
@@ -23,6 +26,7 @@ export const takersOver = (
     stoppedBackup: (folder, stopped) =>
       namedOnce(timing, () => stoppedBackupIn(folder, stopped, sqliteIn)),
     bringUp: (folder, store, how) => namedOnce(timing, () => bringUpIn(folder, store, how, given)),
+    rewriteFiles,
     readOld: (folder, store) => {
       if (store === "evolu")
         return readOldEvolu(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)));
