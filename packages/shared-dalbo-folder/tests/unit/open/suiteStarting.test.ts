@@ -8,7 +8,7 @@ import {
   processOn,
 } from "#tests/helpers/inMemory/machine.ts";
 import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
-import { having, runOf, upTo } from "#tests/helpers/rows.ts";
+import { having, runOf, upTo } from "#shared-test/rows.ts";
 
 /** A suite that starts, on a computer in memory (slice-031h2, Design 2), after cl-rp1's cases 14 to 18, 21 and 40 to 47. */
 

@@ -293,6 +293,9 @@ importers:
       dalbo-facts:
         specifier: workspace:*
         version: link:../facts
+      dalbo-shared-dalbo-folder:
+        specifier: workspace:*
+        version: link:../shared-dalbo-folder
       dalbo-store-evolu:
         specifier: workspace:*
         version: link:../store-evolu

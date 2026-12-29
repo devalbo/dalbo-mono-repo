@@ -16,7 +16,7 @@ import {
   opened,
   RUN,
 } from "#tests/helpers/recordOnDisk.ts";
-import { having, runOf } from "#tests/helpers/rows.ts";
+import { having, runOf } from "#shared-test/rows.ts";
 import { aHome as aHomeFolder } from "#tests/helpers/underHome.ts";
 
 /** What slice-057d's review found that no test held of the record's rows, by faults put in on purpose. */

@@ -1,4 +1,4 @@
-import { SLOWER, USUAL } from "./longest.ts";
+import { USUAL } from "./longest.ts";
 
 /**
  * The views over the messages (slice-012e, Designs 1 and 3): data the catalog's schema checks at
@@ -156,25 +156,5 @@ export const VIEW_COMMANDS = [
     longest: USUAL,
     concept: "View",
     contract: "view-questions.feature",
-  },
-  {
-    id: "view clankers",
-    group: "view",
-    word: "clankers",
-    line: "every clanker and whom to poll, whoever most needs it first",
-    more: [
-      "those with a message unread first, the longest since a poll before the rest",
-      "a clanker is shown for 7 days after its last command, or the last message it hasn't read",
-      "a hook's poll --check counts as neither a poll nor doing something",
-    ],
-    options: [
-      { option: "author", needed: false },
-      { option: "relay", needed: false },
-    ],
-    refuses: ["BOX_NOT_IMPORTED"],
-    reads: ["the repo's stores", "the runs not in them yet"],
-    longest: SLOWER,
-    concept: "View",
-    contract: "view-clankers.feature",
   },
 ] as const;

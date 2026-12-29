@@ -5,7 +5,7 @@ import { askingNow } from "#src/decide/askingNow.ts";
 import { workersFor } from "#src/decide/workersFor.ts";
 import type { RunAndSuites, Suite } from "#src/sharedRecord.contract.ts";
 import { asking } from "#tests/helpers/asking.ts";
-import { runOf, suiteOf } from "#tests/helpers/rows.ts";
+import { runOf, suiteOf } from "#shared-test/rows.ts";
 
 /**
  * Suites of an older dalbo, which ask for all they want till their patience is over and then for their least, and of this one, which come to
