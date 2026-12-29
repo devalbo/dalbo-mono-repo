@@ -92,9 +92,10 @@ Measured on 2026-12-29 (UTC), on a busy computer (load 34 of 14 cores), 50 looks
 
 ## Verification record
 
-| Step | Commit                                     | Verified by                                                                                                                                                      | Came back |
-| ---- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 1, 2 | `db604721f4d5750b58facd7499fb8b518d213ca7` | the builder: its 14 scenarios pass; in two copies made from it, 18 faults planted one at a time, 8 in the look and 10 in the command, each caught by a unit test |           |
+| Step | Commit                                     | Verified by                                                                                                                                                      | Came back                                                           |
+| ---- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1, 2 | `db604721f4d5750b58facd7499fb8b518d213ca7` | the builder: its 14 scenarios pass; in two copies made from it, 18 faults planted one at a time, 8 in the look and 10 in the command, each caught by a unit test |                                                                     |
+| all  | `130f702cf64448b2cb9cad1fc4e0066d23867d05` | the builder: `pnpm check`, whole, passed, run `KT3kSVHdVf5irGOPv6SvVA`: 3,067 unit tests of `dalbo`, 317 and 47 of the package, 972 scenarios                    | three failures of the first run, and one of the second, each mended |
 
 ## What went differently from the plan, and why
 
