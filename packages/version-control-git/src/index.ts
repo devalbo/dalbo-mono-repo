@@ -4,7 +4,8 @@
  */
 export { gitBranches } from "#src/branches/branches.ts";
 export { gitCheckpoints } from "#src/checkpoints/checkpoints.ts";
-export { hashOf } from "./depths.ts";
+export { everHeld, hashOf } from "./depths.ts";
+export { gitChangedSince } from "#src/folder/changedSince.ts";
 export { gitHistory } from "#src/history/history.ts";
 export { type Runner, runnerOver } from "./runner.ts";
 export { startLooks } from "#src/branches/startLooks.ts";

@@ -60,6 +60,7 @@ export {
   type FileChanged,
   type History,
   type InConflict,
+  lineNumberSchema,
   type MergedByLine,
   messageFreeTextSchema,
   type OnBranch,
