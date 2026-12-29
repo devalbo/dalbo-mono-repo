@@ -108,7 +108,8 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
       await expect(store.writeHeld([sliceAddedFact()], failing)).rejects.toThrow("evolu refused");
       await store.writeHeld([sliceAddedFact({ sliceId: "slice-002" })], passing);
     });
-    expect((await store.list("sliceAdded")).map((row) => row.sliceId)).toEqual(["slice-002"]);
+    const rows = await store.list("sliceAdded");
+    expect(rows.map((row) => row.sliceId)).toEqual(["slice-002"]);
     await store[Symbol.asyncDispose]();
   });
 });

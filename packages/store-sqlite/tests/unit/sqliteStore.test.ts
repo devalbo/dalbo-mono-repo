@@ -115,7 +115,8 @@ describe("the sqlite store's checks", () => {
     await store.write([sliceAddedFact()]);
 
     // Assert
-    expect((await store.list("sliceAdded"))[0]?.author).toBeNull();
+    const rows = await store.list("sliceAdded");
+    expect(rows[0]?.author).toBeNull();
     await store[Symbol.asyncDispose]();
   });
 });
