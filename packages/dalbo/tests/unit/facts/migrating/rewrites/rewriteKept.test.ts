@@ -1,4 +1,5 @@
 import { chmodSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { open } from "node:fs/promises";
 import { join } from "node:path";
 import { databaseStoreSchema, type FileText, fileTextSchema, type StoreFolder } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
@@ -57,6 +58,23 @@ describe("what a rewrite comes of, kept", () => {
     // Assert
     expect(statSync(fileIn(folder)).mode & 0o777).toBe(0o600);
     expect(readdirSync(folder).filter((name) => name.endsWith(".new"))).toStrictEqual([]);
+  });
+});
+
+describe("a rewrite kept in place of one kept before", () => {
+  it("is put there whole: whoever was reading the one before goes on reading that", async () => {
+    // Arrange
+    const folder = await keptFolder();
+    const before = readFileSync(fileIn(folder), "utf8");
+    await using reading = await open(fileIn(folder));
+
+    // Act
+    await FILES.keep(folder, SQLITE, { ...KEPT, rows: OLD_MESSAGES.slice(1) });
+
+    // Assert
+    const read = await reading.readFile("utf8");
+    expect(read).toBe(before);
+    expect(readFileSync(fileIn(folder), "utf8")).not.toBe(before);
   });
 });
 
