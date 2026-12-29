@@ -263,6 +263,17 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **Design 10 moves no words to `brands`:** it named four, and version control takes nine from `facts`, so four would have mended nothing (cl-albo1/2476).
 - **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
 
+**In slice-066a:**
+
+- **`printReport` asks through one function, `readAtOf`, in `packages/version-control`,** and a run of `dalbo check` asks by it too, where it had the same question written out. `closed-sets-spelled-once` found the second spelling.
+- **Listing the files a check reads is asked and waited for,** so every checker's command is `async` now.
+- **23 programs print a result, and not 21,** as Design 6 counted them.
+- **`quick --base`, and its tests-kept, take a branch's name alone.** A commit's hash or `origin/main` worked before: the interface has `partedFrom` a branch.
+- **The daily of the smells tells four of slice-066's own commits otherwise than it did:** `db8c58ec`, `985cef91`, `2a9341e2` and `6d08292d`. `workingFolder.ts` now decides which files are counted, so a commit that changes it may have moved a count by that.
+- **`gitList.ts`, `git.ts` in `tests:kept`, imports' `versions.ts` and codemods' `committed.ts` are gone, with their tests:** each read what git prints, which git's package does, and its tests and the suite try.
+- **No test ran a codemod with `--write`,** the one time it asks what's committed. One does now, over a stand-in; and by hand, in a throwaway clone, it refuses a file that's new, ignored or added and not committed, and changes one that's committed.
+- **The small repo that lint's tests make has a `.gitignore`.** Without one `oxlint --print-config` went round every link between our packages, and the new ones made it past the tests' limit with others at work: 76 s of the system's time for one test, and 1 s with it.
+
 ## Closeout
 
 ## Retro
@@ -284,4 +295,5 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **2026-12-29T16:54:47.858Z:** jujutsu's and fossil's rows go in now, by devalbo's word, tagged `not-built:` (ask 272).
 - **2026-12-29:** steps 1 to 3 signed off by cl-rp1, at `8a270abd`; step 4, the suite, built.
 - **2026-12-29:** step 4 signed off by cl-rp1 (992), and steps 1 to 4 joined to the open candidate as they were signed off.
-- **Next:** slice-066a, which is step 5.
+- **2026-12-29, slice-066a:** step 5, each package's checks moved in a commit of its own: `limits`, `lint`, `vitest-preset`, `brands`, `codemods`, then dalbo's own `testsKept.ts`.
+- **Next:** slice-066a's planted faults, its hand-off, and cl-rv1's review.

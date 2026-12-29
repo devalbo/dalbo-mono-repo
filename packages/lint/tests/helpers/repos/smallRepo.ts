@@ -65,7 +65,9 @@ export const Side = defaultBranded("Side", z.enum(["first", "second"]));
 `;
 const NO_ROWS = { approvedBy: [], rows: [] };
 const FEATURE = "Feature: One\n\n  @nothing:known\n  Scenario: One\n    Given one\n";
+/** What's installed is ignored, as in any repo: it's a link to this one's here, and `oxlint --print-config` would walk round every link between our packages (slice-066a). */
 const FILES = {
+  ".gitignore": "node_modules\n",
   "package.json": { name: "small", private: true, type: "module" },
   "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
   "README.md": "[gone](gone.md)\n",

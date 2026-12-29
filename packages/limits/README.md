@@ -58,8 +58,8 @@ of it loads by a name nobody can follow; one more is let by in `LOADS_NOTHING`, 
 everything else asks what's committed through `dalbo-version-control`. In each package's `src/`, `bin/` and `shared-test/`, its configs, the
 root's, and dalbo's `tests/tags/` and `tests/stress/`, it refuses git's name as a text, or a path that ends in it; `git` as a key; a name of
 git's own files; a shell, or what could be one; and git's package, by its name or its files, however it's reached. The files in
-`PUTS_TOGETHER` (`src/startsGit/startsGit.contract.ts`) take git's package, and never give it on. `starts-git.approved.json` lists the files
-that have some, at a count that only goes down, and those that have to for good, with why. **What it doesn't see:**
+`PUTS_TOGETHER` (`src/startsGit/startsGit.contract.ts`), one a package, take git's package, and never give it on. `starts-git.approved.json` lists the files
+that have some for good, with why, each at a count that only goes down: since slice-066a there are no others. **What it doesn't see:**
 
 - a name put together from pieces, or a line cut into words, as `"git log -1".split(" ")`;
 - a shell by a name it hasn't got, or by none, as `spawn(process.env.SHELL, ["-c", line])`: it has `sh`, `bash`, `zsh`, `dash`, `ksh`, `fish` and `pwsh`;
@@ -119,4 +119,4 @@ never passing, where git can't say: no `main`, or a clone without its whole hist
 the commits again, which changes their hashes, so that's the maintainer's.
 
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
-and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/reading/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
+and asks version control which files there are (`bin/nodePorts.ts`), a name outside ASCII too (slices 024 and 066a). Which system answers is `bin/versions.ts`'s to say. The package has no `node:*` in `src/`, as dalbo's core hasn't.
