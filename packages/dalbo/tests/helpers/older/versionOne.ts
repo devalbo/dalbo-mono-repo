@@ -12,7 +12,7 @@ import {
   openSqliteStore,
   sqliteFileSchema,
 } from "dalbo-store-sqlite";
-import { V1_EVOLU } from "#src/facts/v1/stores.ts";
+import { V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "#src/adapters/node.ts";

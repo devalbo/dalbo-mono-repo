@@ -1,40 +1,23 @@
 import type { LockTiming } from "dalbo-facts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { leftThere } from "#src/pages/leftToPage.ts";
-import {
-  type PagesAfterPorts,
-  type PagesCameTo,
-  type ReadForPages,
-  writesAnyLeft,
-} from "#src/pages/pagesAfter.ts";
-import type { PagePath } from "#src/pages/pagesOfRows.ts";
+import { type PagesAfterPorts, type ReadForPages, writesAnyLeft } from "#src/pages/pagesAfter.ts";
+import type { KeepsPages, PagePath } from "dalbo-store-interface";
 import { type RenderDone, renderShared } from "#src/pages/pagesShared.ts";
-import { type PagesStaged, stagingOver } from "#src/pages/pagesStaged.ts";
-import type { PageSaid, PagesFound, RenderPorts } from "#src/pages/pagesWritten.ts";
+import { stagingOver } from "#src/pages/pagesStaged.ts";
+import type { PageSaid, RenderPorts } from "#src/pages/pagesWritten.ts";
 import { SHARED_LOCK, type SharedRenderPorts } from "#src/pages/sharing.ts";
 
 /** What a store does with its pages: every one rendered, staged from, or what's been left (slices 033b and 033c). */
 
 /** What it does them through. */
-export interface StorePagesPorts extends RenderPorts, Pick<SharedRenderPorts, "stillCurrent"> {
+export interface StorePagesPorts
+  extends RenderPorts, Pick<SharedRenderPorts, "stillCurrent">, Pick<PagesAfterPorts, "leftWords"> {
   readonly timing: LockTiming;
 }
 
-/** A store's pages, as `JsonStore` says each. */
-export interface StorePages {
-  /**
-   * Every page it holds rendered again, or with `check` only looked at (slice-012c, R1: `pages
-   * render`), its lock let go between turns (slice-033b): each page and what was found.
-   */
-  readonly everyPage: (check: boolean) => Promise<PagesFound>;
-  /**
-   * The pages of whatever has been left, by a write under a hold it was given: for whoever took that hold, once it has let
-   * go. Nothing refuses it (slice-033c, Design 13a).
-   */
-  readonly pagesLeft: () => Promise<PagesCameTo>;
-  /** What a checkpoint does under both locks, once what writes have left is on its pages (slice-033b). */
-  readonly staging: <R>(body: (staged: PagesStaged) => Promise<R>) => Promise<R>;
-}
+/** A store's pages, but what a file of its is, which needs none opened. */
+export type StorePages = Omit<KeepsPages, "fileIs">;
 
 /** `said`, a page's words once, whatever they are: one the render and then the staging leave is said once. */
 const oncePerPage = (said: RenderPorts["said"]): PageSaid => {

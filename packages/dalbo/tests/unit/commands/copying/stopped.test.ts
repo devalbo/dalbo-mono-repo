@@ -1,8 +1,14 @@
 import { shownWords } from "dalbo-brands";
-import { CommitFailed, factTypeNameSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
+import {
+  CommitFailed,
+  factTypeNameSchema,
+  type HeldStore,
+  JSONL_FS,
+  filePathSchema,
+} from "dalbo-facts";
 import { idOf } from "dalbo-facts/shared-test";
-import { JournalLeftError, jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
-import { JSON_ROOT } from "dalbo-store-json/shared-test";
+import { LineUnreadableError } from "dalbo-store-interface";
+import { JSON_ROOT, undoFailed } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
 import { CopyStoppedError, type SoFar, stoppingAt } from "#src/commands/copying/stopped.ts";
 import { stoppedRefusal } from "#src/commands/copying/stoppedRefusal.ts";
@@ -53,7 +59,11 @@ const stoppedAt = async (store: HeldStore, thrown: Error, soFar: SoFar) => {
 describe("facts copy, a log gone bad since it was read", () => {
   it("is refused as the log's, with what the stores before it had", async () => {
     // Arrange
-    const gone = new StoreUnreadable(jsonRootSchema.parse(JSON_ROOT), LOG, 2, "no line");
+    const gone = new LineUnreadableError(
+      filePathSchema.parse(JSON_ROOT),
+      { log: LOG, line: 2 },
+      shownWords("no line"),
+    );
     const { copied, filled } = PARTWAY;
 
     // Act
@@ -99,7 +109,7 @@ describe("a lost SQLite file being filled, apart", () => {
 
   it("can't be told of a JSON store whose undo failed too", async () => {
     // Act
-    const left = new JournalLeftError(FULL);
+    const left = undoFailed(FULL);
     const { writing } = await stoppedAt(JSONL_FS, left, { ...PARTWAY, sqliteApart: false });
 
     // Assert

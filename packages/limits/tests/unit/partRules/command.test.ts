@@ -1,4 +1,4 @@
-import type { FileText, RepoPath } from "dalbo-limits";
+import type { RepoPath } from "dalbo-limits";
 import { describe, expect, it, vi } from "vitest";
 import { type PartPorts, partRulesRun, USAGE } from "#src/partRules/command.ts";
 import { type LintAt, lintOutputSchema } from "#src/reading/ruleOutput.ts";
@@ -8,13 +8,12 @@ import { A, ADAPTER, JSON_STORE, LOADER, TABLE, TABLE_AT } from "./asked.ts";
 
 /** part-rules over a repo, git, the files and the lint stood in (src/partRules/command.ts; slice-063). */
 
+/** The list slice-063 had, as it was. */
 const LIST = "part-rules.approved.json";
-const listText = (files: Readonly<Record<Words, readonly Words[]>>): Words =>
-  JSON.stringify({ approval: "devalbo", files });
 const REPO = {
-  [LIST]: listText({ [A]: [JSON_STORE] }),
   "packages/dalbo/package.json": '{ "name": "dalbo" }',
   "packages/store-json/package.json": '{ "name": "dalbo-store-json" }',
+  "packages/facts/package.json": '{ "name": "dalbo-facts" }',
   [A]: "",
   [ADAPTER]: "",
   [LOADER]: "",
@@ -49,33 +48,28 @@ const lintSaying =
   };
 
 const USES: readonly Words[] = ["used: dalbo-store-json"];
+/** One that `A`'s row has. */
+const ALLOWED: readonly Words[] = ["used: dalbo-facts"];
 const ran = (argv: readonly Words[], files: FakeFiles, said: readonly Words[]) => {
   const asked: (readonly RepoPath[])[] = [];
-  const written: FileText[] = [];
   const ports: PartPorts = {
     portsAt: fakePortsAt(fakePorts(files)),
     lintAt: lintSaying(said, asked),
-    writeList: (_root, text) => {
-      written.push(text);
-    },
   };
-  return { report: partRulesRun(argv, ports, TABLE), asked, written };
+  return { report: partRulesRun(argv, ports, TABLE), asked };
 };
 
 describe("part-rules, over a repo", () => {
-  it("asks the lint of the source of each package with a row, and counts each file's packages", () => {
+  it("asks the lint of the source of each package with a row", () => {
     // Act
-    const { report, asked, written } = ran([], REPO, USES);
+    const { report, asked } = ran([], REPO, ALLOWED);
 
     // Assert
     expect(asked).toStrictEqual([LOOKED_AT]);
-    expect(written).toStrictEqual([]);
     expect(report).toStrictEqual({
       exit: 0,
-      counts: [{ of: JSON_STORE, in: A, many: 1, needsApproval: true }],
-      lines: [
-        "part-rules ✓: 4 files in 3 parts, each using what its part may but for the 1 uses listed",
-      ],
+      counts: [],
+      lines: ["part-rules ✓: 4 files in 3 parts, each using what its part may"],
     });
   });
 
@@ -84,25 +78,19 @@ describe("part-rules, over a repo", () => {
     const { "packages/store-json/package.json": _none, ...others } = REPO;
 
     // Act, Assert
-    expect(ran([], others, USES).report.exit).toBe(0);
+    expect(ran([], others, USES).report.exit).toBe(1);
   });
 
-  it("fails a use that isn't listed", () => {
-    // Act, Assert
-    expect(ran(["/a/repo"], { ...REPO, [LIST]: listText({}) }, USES).report.exit).toBe(1);
-  });
+  it("fails a use the table doesn't allow, counted, though the list there was is put back with it", () => {
+    // Arrange
+    const list = JSON.stringify({ approval: "devalbo", files: { [A]: [JSON_STORE] } });
 
-  it("writes the list brought down, by --today, and says what it took out", () => {
     // Act
-    const { report, written } = ran(["--today"], REPO, []);
+    const { report } = ran(["/a/repo"], { ...REPO, [LIST]: list }, USES);
 
     // Assert
-    expect(report).toStrictEqual({
-      exit: 0,
-      counts: [],
-      lines: [`${LIST}: 0 uses, 1 before`, `taken out: ${A}, dalbo-store-json`],
-    });
-    expect(written).toStrictEqual(['{\n  "approval": "devalbo",\n  "files": {}\n}\n']);
+    expect(report.exit).toBe(1);
+    expect(report.counts).toStrictEqual([{ of: JSON_STORE, in: A, many: 1, needsApproval: false }]);
   });
 });
 
@@ -115,7 +103,7 @@ describe("part-rules, a file beside the package's folders", () => {
     const { report, asked } = ran(
       [],
       { ...REPO, ...Object.fromEntries(beside.map((file) => [file, ""])) },
-      USES,
+      ALLOWED,
     );
 
     // Assert
@@ -131,17 +119,6 @@ describe("part-rules, a file beside the package's folders", () => {
 
 describe("part-rules, where it can't look", () => {
   it.each([
-    ["no list", { [A]: "" }, `✗ ${LIST}: not there`],
-    [
-      "a list with a file twice",
-      { ...REPO, [LIST]: `{"approval":"d","files":{"${A}":["a"],"${A}":["b"]}}` },
-      `✗ ${LIST}: listed twice, where each is once: ${A}`,
-    ],
-    [
-      "a list with a package twice in a file's row",
-      { ...REPO, [LIST]: listText({ [A]: [JSON_STORE, JSON_STORE] }) },
-      `✗ ${LIST}: listed twice, where each is once: a package of ${A}'s`,
-    ],
     [
       "a package whose name can't be read",
       { ...REPO, "packages/store-json/package.json": "{" },
@@ -156,7 +133,7 @@ describe("part-rules, where it can't look", () => {
     expect(asked).toStrictEqual([]);
   });
 
-  it.each([[["a", "b"]], [["--todya"]]])("says its usage for %s", (argv) => {
+  it.each([[["a", "b"]], [["--today"]]])("says its usage for %s", (argv) => {
     // Act, Assert
     expect(ran(argv, REPO, USES).report).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
@@ -168,24 +145,21 @@ describe("part-rules, where git or the lint can't be asked", () => {
     const ports: PartPorts = {
       portsAt: fakePortsAt(fakePorts(REPO, "git can't")),
       lintAt: vi.fn<LintAt>(),
-      writeList: vi.fn<PartPorts["writeList"]>(),
     };
 
     // Act
-    const report = partRulesRun(["--today"], ports, TABLE);
+    const report = partRulesRun([], ports, TABLE);
 
     // Assert
     expect(report.lines).toStrictEqual(["✗ git couldn't list the root's files"]);
     expect(ports.lintAt).not.toHaveBeenCalled();
-    expect(ports.writeList).not.toHaveBeenCalled();
   });
 
-  it("writes nothing where the lint can't be believed", () => {
+  it("can't judge where the lint can't be believed", () => {
     // Act
-    const { report, written } = ran(["--today"], REPO, ["something else"]);
+    const { report } = ran([], REPO, ["something else"]);
 
     // Assert
     expect(report.exit).toBe(2);
-    expect(written).toStrictEqual([]);
   });
 });

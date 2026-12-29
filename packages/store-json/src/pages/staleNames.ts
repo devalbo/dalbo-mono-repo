@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { fileTextSchema, canonicalJson } from "dalbo-facts";
 import type { StaleSettled } from "./sharing.ts";
-import { type PagePath, pagePathSchema } from "./pagesOfRows.ts";
+import { type PagePath, pagePathSchema } from "dalbo-store-interface";
 import type { FileOps } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 
@@ -10,10 +10,13 @@ import type { JsonFiles } from "#src/jsonFiles.ts";
  * appended, its name taken out once it's written, so a page a stopped write left old is written by the next.
  */
 
+/** A file's text, or a line of it, before it's read. */
+type Written = z.input<typeof fileTextSchema>;
+
 const staleLineSchema = z.object({ page: pagePathSchema });
 
 /** A line as JSON, or nothing where it isn't. */
-const jsonOf = (line: string): unknown => {
+const jsonOf = (line: Written): unknown => {
   try {
     return JSON.parse(line);
   } catch {
@@ -22,7 +25,7 @@ const jsonOf = (line: string): unknown => {
 };
 
 /** The pages `pages-stale.jsonl` names, a line each; a line it can't read, a torn one, left out. */
-export const staleIn = (text: string | null): readonly PagePath[] =>
+export const staleIn = (text: Written | null): readonly PagePath[] =>
   (text ?? "").split("\n").flatMap((line) => {
     const read = staleLineSchema.safeParse(jsonOf(line));
     return read.success ? [read.data.page] : [];

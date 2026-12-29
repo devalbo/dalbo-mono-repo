@@ -23,7 +23,7 @@ import {
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { holdingLockBy } from "#src/facts/layout/lock.ts";
-import { readOldSqlite, sqliteRowsIn } from "#src/facts/migrating/readOld.ts";
+import { readOldSqlite, checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import type { HoldingFolderLockTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import { passedIn } from "#tests/helpers/locks/passedIn.ts";
 import type { Timed } from "#tests/helpers/locks/timed.ts";
@@ -73,7 +73,7 @@ type TakerName =
   | "makeSqliteStore"
   | "holdingSqlite"
   | "listFound"
-  | "sqliteRowsIn"
+  | "checkedRowsIn"
   | "readOldSqlite";
 
 /** One that waits for a lock: what it is, which lock, what holds it off, and itself, run once. */
@@ -216,12 +216,12 @@ const TAKERS: readonly Taker[] = [
     run: ({ folder }, timing, _body, ms) => keptWith(timing, ms)(folder).listFound(),
   },
   {
-    name: "sqliteRowsIn",
+    name: "checkedRowsIn",
     lock: "sqlite",
     takes: false,
     heldBy: "file",
     body: false,
-    run: ({ folder }, timing, _body, ms) => sqliteRowsIn(keptWith(timing, ms)(folder)),
+    run: ({ folder }, timing, _body, ms) => checkedRowsIn(keptWith(timing, ms)(folder)),
   },
   {
     // It reads a copy of its own, which nothing can hold.

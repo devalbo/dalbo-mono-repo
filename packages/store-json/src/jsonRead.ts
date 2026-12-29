@@ -1,4 +1,5 @@
 import { type Message, message } from "@optique/core/message";
+import { freeText, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
   type FileText,
@@ -7,9 +8,12 @@ import {
   factIdSchema,
   type StoredHead,
   agentSchema,
+  filePathSchema,
+  type OldRow,
 } from "dalbo-facts";
+import { type HeldRow, LineUnreadableError } from "dalbo-store-interface";
 import type { FileOps } from "./fileOps.ts";
-import { type JsonFiles, type JsonRoot } from "./jsonFiles.ts";
+import type { JsonFiles } from "./jsonFiles.ts";
 import { type LogPath, type LogRead, readLog } from "./logs.ts";
 
 /**
@@ -18,29 +22,10 @@ import { type LogPath, type LogRead, readLog } from "./logs.ts";
  * valid fact refuses the read, `STORE_UNREADABLE`, never dropped or repaired.
  */
 
-/** A log's line that isn't the last and isn't a valid fact: every read refused (Design 3, amended). */
-export class StoreUnreadable extends Error {
-  /** The JSON store's root, where its `store/` is, for what to do. */
-  readonly root: JsonRoot;
-  /** The log, from the JSON store's root: `store/slices/slice-1/slice.log.jsonl`. */
-  readonly log: string;
-  readonly line: number;
-  readonly why: string;
-
-  constructor(root: JsonRoot, log: string, line: number, why: string) {
-    super(`${log}, line ${String(line)}: ${why}`);
-    this.name = "StoreUnreadable";
-    this.root = root;
-    this.log = log;
-    this.line = line;
-    this.why = why;
-  }
-}
-
 /** A row as a log holds it: its kind, and its fields parsed by its kind's schema, with its id and author. */
 export interface LoggedRow {
-  readonly type: string;
-  readonly stored: Readonly<Record<string, unknown>> & StoredHead;
+  readonly type: OldRow["type"];
+  readonly stored: Omit<HeldRow, "type"> & StoredHead;
 }
 
 /** Every log read: each one's lines, for a write's lengths and torn lines, and every row. */
@@ -50,29 +35,36 @@ export interface StoreRead {
 }
 
 const headSchema = z.looseObject({
-  type: z.string(),
+  type: freeText("a line's kind, for this dalbo's kinds to know or not"),
   id: factIdSchema,
   author: agentSchema.nullable(),
 });
 
 /** The schema of a kind, by its name; undefined when this dalbo has no such kind. */
-const schemaOf = <S extends FactSchemas<S>>(schemas: S, type: string): FactSchema | undefined =>
+const schemaOf = <S extends FactSchemas<S>>(
+  schemas: S,
+  type: OldRow["type"],
+): FactSchema | undefined =>
   Object.entries<FactSchema>(schemas).find(([name]) => name === type)?.[1];
 
 /** A line's row checked: a kind this dalbo knows, every field as its schema has it; or why not. */
-const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow | string => {
+const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow | ShownWords => {
   const head = headSchema.safeParse(row);
-  if (!head.success) return "not a stored fact: its type, id or author is missing or wrong";
+  if (!head.success)
+    return shownWords("not a stored fact: its type, id or author is missing or wrong");
   const { type, id, author, ...fields } = head.data;
   const schema = schemaOf(schemas, type);
-  if (schema === undefined) return `${type} isn't a kind this dalbo knows`;
+  if (schema === undefined) return shownWords(`${type} isn't a kind this dalbo knows`);
   const parsed = schema.safeParse(fields);
-  if (!parsed.success) return `not a valid ${type}: ${z.prettifyError(parsed.error)}`;
+  if (!parsed.success) return shownWords(`not a valid ${type}: ${z.prettifyError(parsed.error)}`);
   return { type, stored: { ...parsed.data, id, author } };
 };
 
 /** The words a torn last line is said in (Design 3, amended 2026-12-14). */
-export const tornWords = (log: string, dropped: number): Message =>
+export const tornWords = (
+  log: LineUnreadableError["log"],
+  dropped: NonNullable<LogRead["torn"]>["dropped"],
+): Message =>
   message`dalbo: ${log}: its last line was torn, a write stopped partway; dropped (${String(dropped)} bytes)`;
 
 /**
@@ -80,14 +72,23 @@ export const tornWords = (log: string, dropped: number): Message =>
  * however many times the command reads the log, so one `said` is made once a command and shared.
  */
 export const saidOnce = (said: (words: Message) => void): ((words: Message) => void) => {
-  const already = new Set<string>();
+  const already = new Set<ShownWords>();
   return (words) => {
-    const key = JSON.stringify(words);
+    const key = shownWords(JSON.stringify(words));
     if (already.has(key)) return;
     already.add(key);
     said(words);
   };
 };
+
+/** A log's line that's no fact, for whoever reads it to refuse (Design 3, amended). */
+export const badLine = (
+  { root, fromRoot }: JsonFiles,
+  log: LogPath,
+  line: LineUnreadableError["line"],
+  why: ShownWords,
+): LineUnreadableError =>
+  new LineUnreadableError(filePathSchema.parse(root), { log: fromRoot(log), line }, why);
 
 /** One log's rows checked; `STORE_UNREADABLE` on its first bad line. */
 const checkedIn = <S extends FactSchemas<S>>(
@@ -96,12 +97,11 @@ const checkedIn = <S extends FactSchemas<S>>(
   log: LogPath,
   read: LogRead,
 ): readonly LoggedRow[] => {
-  if (read.bad !== null)
-    throw new StoreUnreadable(files.root, files.fromRoot(log), read.bad.line, read.bad.why);
+  if (read.bad !== null) throw badLine(files, log, read.bad.line, shownWords(read.bad.why));
   return read.rows.map(({ line, row }) => {
     const found = checked(schemas, row);
     if (typeof found === "string") {
-      throw new StoreUnreadable(files.root, files.fromRoot(log), line, found);
+      throw badLine(files, log, line, found);
     }
     return found;
   });

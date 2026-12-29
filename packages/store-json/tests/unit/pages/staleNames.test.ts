@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { staleIn, staleSettled } from "#src/pages/staleNames.ts";
-import { pagePathSchema } from "#src/pages/pagesOfRows.ts";
+import { pagePathSchema } from "dalbo-store-interface";
 import { HOLDING_PAGES, JSON_ROOT } from "#shared-test/jsonStores.ts";
 import { memoryFileOps } from "#shared-test/memoryFileOps.ts";
 

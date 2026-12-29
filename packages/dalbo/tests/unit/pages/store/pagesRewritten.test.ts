@@ -1,14 +1,7 @@
+import { type PagePath, pagePathSchema, type PagesFound } from "dalbo-store-interface";
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import {
-  jsonPathSchema,
-  jsonFilesAt,
-  type PageFound,
-  type PagePath,
-  pagePathSchema,
-  rewritePages,
-  staleIn,
-} from "dalbo-store-json";
+import { jsonPathSchema, jsonFilesAt, rewritePages, staleIn } from "dalbo-store-json";
 import { HOLDING_PAGES, JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
 import { pagePortsOver } from "#tests/helpers/jsonStores.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
@@ -67,7 +60,9 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     const first = (await everyPageOver(ops, false)).pages;
 
     // Assert
-    expect(new Set(first.map(({ found }) => found))).toEqual(new Set<PageFound>(["written"]));
+    expect(new Set(first.map(({ found }) => found))).toEqual(
+      new Set<PagesFound["pages"][number]["found"]>(["written"]),
+    );
     expect(first.map(({ page }) => page)).toContain(MSG_6);
     expect(first.map(({ page }) => page)).not.toContain("sliks/messages/by-cl-albo1/msg-9.md");
     expect(files.get(where(MSG_6))).toContain("[msg 6]: for the record");

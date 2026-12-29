@@ -1,3 +1,4 @@
+import { syncsAtSchema, RelaySyncSlowError } from "dalbo-store-interface";
 import { message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -5,15 +6,8 @@ import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { configOf, type FolderSeen, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
-import {
-  agentSchema,
-  type Clock,
-  durationMsSchema,
-  filePathSchema,
-  JSONL_FS,
-  relayAddressSchema,
-} from "dalbo-facts";
-import { EvoluUnreadableError, evoluFolderSchema, RelaySlow } from "dalbo-store-evolu";
+import { agentSchema, type Clock, lockWaitMsSchema, filePathSchema, JSONL_FS } from "dalbo-facts";
+import { evoluFolderSchema, evoluUnreadable } from "dalbo-store-evolu";
 import { slowRefused } from "#src/commands/store/refusals.ts";
 import { succeeded } from "#src/commands/result.ts";
 import { wsAt } from "dalbo-facts/shared-test";
@@ -90,10 +84,11 @@ describe("a spoilt SQLite file, and what's beside it (slice-033d2)", () => {
 
 const now: Clock["now"] = () => 0;
 
-const SLOW = new RelaySlow(
-  relayAddressSchema.parse(wsAt("localhost:4398/")),
-  durationMsSchema.parse(5000),
-);
+const SLOW = new RelaySyncSlowError({
+  store: "evolu",
+  at: syncsAtSchema.parse(wsAt("localhost:4398/")),
+  waitMs: lockWaitMsSchema.parse(5000),
+});
 const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ${wsAt("localhost:4398/")} didn't answer within 5000 ms, so other authors' facts may be missing
   nothing was written: run this again`;
 
@@ -130,7 +125,7 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
 const FOLDER = evoluFolderSchema.parse("/home/me/dalbo-db-evolu");
 const AUTHOR = agentSchema.parse("cl-rp1");
 const DATABASE = `${FOLDER}/dalbo-db-cl-rp1-abcdefghijklmnopqrstuv.db`;
-const NOT_A_DATABASE: ConstructorParameters<typeof EvoluUnreadableError>[2] = {
+const NOT_A_DATABASE: Parameters<typeof evoluUnreadable>[2] = {
   type: "UnknownError",
   error: { message: "a secret in it", cause: { extendedCode: 26 } },
 };
@@ -143,7 +138,7 @@ const secretOf = (name: "authors/cl-rp1.secret" | "group.secret") =>
 const FAULTS = [
   {
     what: "a database: moved with what SQLite keeps beside it, and filled by its own author",
-    thrown: new EvoluUnreadableError(
+    thrown: evoluUnreadable(
       FOLDER,
       {
         is: "database",
@@ -158,7 +153,7 @@ const FAULTS = [
   },
   {
     what: "an author's secret: never moved",
-    thrown: new EvoluUnreadableError(
+    thrown: evoluUnreadable(
       FOLDER,
       { is: "secret", author: AUTHOR, file: secretOf("authors/cl-rp1.secret") },
       FULL,
@@ -168,7 +163,7 @@ const FAULTS = [
   },
   {
     what: "the group's secret: every author's",
-    thrown: new EvoluUnreadableError(
+    thrown: evoluUnreadable(
       FOLDER,
       { is: "secret", author: null, file: secretOf("group.secret") },
       FULL,
@@ -178,13 +173,13 @@ const FAULTS = [
   },
   {
     what: "the folder",
-    thrown: new EvoluUnreadableError(FOLDER, { is: "folder" }, FULL),
+    thrown: evoluUnreadable(FOLDER, { is: "folder" }, FULL),
     says: `${FOLDER} can't be listed: file error ENOSPC: the disk is full
   ${LEAVE}`,
   },
   {
     what: "a database that couldn't be made",
-    thrown: new EvoluUnreadableError(FOLDER, { is: "making", author: AUTHOR }, FULL),
+    thrown: evoluUnreadable(FOLDER, { is: "making", author: AUTHOR }, FULL),
     says: `cl-rp1's Evolu database couldn't be made in ${FOLDER}: file error ENOSPC: the disk is full
   nothing was written: ${LEAVE}`,
   },

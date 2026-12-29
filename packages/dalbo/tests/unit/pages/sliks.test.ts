@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { slikNumberSchema, agentSchema, timestampSchema } from "dalbo-facts";
 import { PAGES } from "#src/pages/pagesMade.ts";
 import { markOf } from "#src/pages/marks.ts";
-import { pagePathSchema } from "dalbo-store-json";
+import { pagePathSchema } from "dalbo-store-interface";
 import { inboxPageQuery, indexPageQuery, messagePageQuery, slikRowsOf } from "#src/pages/sliks.ts";
 import { timeSaid } from "#src/pages/templates/sliks.ts";
 import { relates, SLIK_ROWS } from "./slikFixture.ts";

@@ -12,7 +12,7 @@ import {
 import { type LifeInMemory, lifeInMemory } from "./life.ts";
 import { type SecondsInMemory, secondsInMemory } from "./seconds.ts";
 import { type RecordInMemory, recordInMemory } from "./record.ts";
-import { runOf } from "#tests/helpers/rows.ts";
+import { runOf } from "#shared-test/rows.ts";
 
 /** A computer in memory, for the package's cases (slice-031h2): its record, who's there, and what's been said and ended. */
 export interface MachineInMemory {

@@ -41,10 +41,7 @@ more things (slice-023e): a library at two versions, the root's `package.json` r
 **part-rules** (`node packages/limits/bin/partRules.ts`, slice-063) holds each part of `dalbo`, a folder till it's a package, to the
 packages its row of `PART_TABLE` has (`src/partRules/parts.contract.ts`). A store's package is for `adapters` alone; everything else
 reaches a store by `dalbo-store-interface`. A file is in the row with the longest folder that holds it, and one in no row fails.
-`part-rules.approved.json` lists the files that went against the table when the check came in, each with the packages it uses, and only
-gets shorter: `--today` takes out what's gone, and never adds. A file that's split or moved takes its row with it, by hand. **Merging
-`main`:** take its side of the list whole, then `--today`, which says what it took out beside what isn't listed, so a row the branch had
-moved is put back. An import by a name that's worked out is refused but in a file `mayWorkOut` names, and one by a path out of its
+No list lets a use by (slice-062c took slice-063's away, once it was empty): what the table doesn't allow fails. An import by a name that's worked out is refused but in a file `mayWorkOut` names, and one by a path out of its
 package anywhere. **What it doesn't see:**
 
 - a file that imports from a store's package and exports it again by its own name, which `code-smells` counts as `stray-re-export`;

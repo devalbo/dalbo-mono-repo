@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workersFor } from "#src/decide/workersFor.ts";
 import { poolWorkspaceSchema, type Workers } from "#src/machine.contract.ts";
 import type { RunAndSuites, Suite } from "#src/sharedRecord.contract.ts";
-import { having, runOf, suiteOf, upTo } from "#tests/helpers/rows.ts";
+import { having, runOf, suiteOf, upTo } from "#shared-test/rows.ts";
 
 /** Who starts, and with how many (slice-031h2, Design 6): cl-rp1's cases 1 to 8. The limit is 13 where none is said. */
 

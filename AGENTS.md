@@ -176,8 +176,8 @@ wanted next is in [the backlog](docs/requirements.md).
   `packages/lint/src/lintCounts/atNone.ts`, which makes it an error; it's never taken out again to let one in.
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
-- **A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`, but for the files
-  `part-rules.approved.json` lists, which only go.
+- **A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`,
+  and no list lets one by: only `PART_TABLE` does, which is a contract.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
   nothing more, and its `package.json` names each of its folders in `imports` (slice-051), and it runs each shared task as they do. `config-by-convention` holds it, by `config-conventions.json`; one that has to
   differ has a row in `config-conventions.approved.json`, which is devalbo's to approve. A task `check` runs in two packages goes in
@@ -245,8 +245,11 @@ wanted next is in [the backlog](docs/requirements.md).
 
   No body: the `commit-msg` hook refuses one, and `pnpm check`'s `commit-messages` one that got past it (slice-023g). A commit while work is in progress may fail
   `pnpm check` (devalbo, 2026-12-06: "i am ok with WIP commits being broken"); one that's relied
-  on passes: the commit a step's verification row names, one named in a relay message to merge or
-  branch from, and anything merged into a parent or `main`. Two are relied on without it (devalbo, 2026-12-21): a
+  on has passed what's asked of it. **A slice's hand-off runs every static check, `pnpm quick`, every test of each package it
+  changed, and the scenarios of each command it changed; and a whole `pnpm check` first only where someone else would lose
+  work by its being broken before the landing's check finds it** (devalbo, 2026-12-29: "yes, tell all four clankers"; the
+  guide's merging 1). The commit another slice is built on is one of those. What's merged into `main` has the landing's
+  check. Two are relied on with less (devalbo, 2026-12-21): a
   contract's commit compiles ("we just need to make sure it'll compile"), and a verifier's hand-off fails on its checks
   till the reconciliation ("we know they're going to fail until reconciliation is complete"). In your own worktree you may also merge your slice's
   parent branch (or `main`, for a slice at the top) into your slice branch, when you see fit:
@@ -416,7 +419,7 @@ What is asked of a store is `packages/store-interface` (slice-062a). Each store 
 are; `packages/store-tests` has the tests of the stores together (slice-031b). Each package's unit tests cover its own `src/`. What each may
 import is `PACKAGE_RULES` in `packages/limits` and the fences in `oxlint.config.ts`.
 
-Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't done until `pnpm check` passes.
+Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't handed off till what the guide's merging 1 lists has passed.
 
 ## Skills
 

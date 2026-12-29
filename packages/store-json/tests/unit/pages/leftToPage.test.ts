@@ -1,10 +1,19 @@
-import { factIdSchema, type Rewrite } from "dalbo-facts";
+import { agentSchema, factIdSchema } from "dalbo-facts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { goneRowSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { HOLDING_PAGES, JSON_ROOT, type MemoryFileOps, memoryFileOps } from "#shared-test/index.ts";
+import {
+  HOLDING_PAGES,
+  JSON_ROOT,
+  logged,
+  type MemoryFileOps,
+  memoryFileOps,
+} from "#shared-test/index.ts";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
-import { leave, leavingEvery, leftNames, leftThere, rowsToPage } from "#src/pages/leftToPage.ts";
+import { leave, leftThere, rowsToPage } from "#src/pages/leftToPage.ts";
 import { type PagesAfterPorts, writesPages } from "#src/pages/pagesAfter.ts";
-import { pagePortsOver } from "#tests/helpers/madeUp.ts";
+import { madeUp, pagePortsOver } from "#tests/helpers/madeUp.ts";
+import { migratedBy } from "#tests/helpers/migrated.ts";
 
 /** slice-033c, Design 13a: the files a write leaves, and who sees to them. */
 
@@ -14,6 +23,7 @@ const [A, B] = [factIdSchema.parse("a".repeat(22)), factIdSchema.parse("b".repea
 /** The ports a write's pages go through, `before` run as the pages' lock is had. */
 const portsOver = (ops: MemoryFileOps["ops"], before: () => Promise<void>): PagesAfterPorts => ({
   ...pagePortsOver(ops),
+  leftWords: madeUp().leftWords,
   holdingPages: async (body) => {
     await before();
     return body(HOLDING_PAGES);
@@ -107,25 +117,32 @@ describe("whoever finds its own still there", () => {
 });
 
 describe("a migration that rewrites rows", () => {
-  const NOTHING: Rewrite = { gone: [], written: [], ids: new Map() };
+  const AGENT = agentSchema.parse("cl-vk7");
+  const ROW = sliceAddedFact();
+  const held = { ...ROW, id: idOf(ROW, AGENT), author: AGENT };
 
   it.each([
-    { does: "leaves every page, before a row is rewritten", gone: [A], files: 1 },
-    { does: "leaves none where it rewrites none", gone: [], files: 0 },
-  ])("$does", async ({ gone, files }) => {
+    {
+      does: "leaves every page, before a row is rewritten",
+      rewrites: true,
+      left: ["every"],
+      first: [true],
+    },
+    { does: "leaves none where it rewrites none", rewrites: false, left: [], first: [] },
+  ])("$does", async ({ rewrites, left, first }) => {
     // Arrange
-    const { ops } = memoryFileOps();
-    const by = leavingEvery(ops, FILES, {
-      whyNot: () => null,
-      rewrite: () => Promise.resolve({ ...NOTHING, gone }),
-    });
+    const memory = memoryFileOps();
+    logged(memory.files, [held]);
+    const gone = [goneRowSchema.parse({ type: held.type, id: held.id })].filter(() => rewrites);
 
     // Act
-    await by.rewrite([]);
-    const names = await leftNames(ops, FILES);
+    await migratedBy(memory, () => ({ gone, rows: [] }));
+    const there = await leftThere(memory.ops, FILES);
 
     // Assert
-    expect(names).toHaveLength(files);
+    expect([...there.values()].map(({ rows }) => rows)).toStrictEqual(left);
+    const written = memory.done.filter((op) => op.startsWith("writeWhole ")).slice(0, 1);
+    expect(written.map((op) => op.includes("/pages-to-write/"))).toStrictEqual(first);
   });
 });
 

@@ -1,21 +1,21 @@
+import type { PageMade, PagePath, PageRow } from "dalbo-store-interface";
 import type { Random } from "dalbo-vitest-preset";
-import { fileTextSchema, type DalboFacts, FACTS, agentSchema, type KeptOf } from "dalbo-facts";
 import {
-  type PageMade,
-  type PagePath,
-  type PageRow,
-  type JsonPath,
-  jsonPathSchema,
-  jsonFilesAt,
-  readingAll,
-  staleIn,
-} from "dalbo-store-json";
+  type FileText,
+  fileTextSchema,
+  type DalboFacts,
+  FACTS,
+  agentSchema,
+  type KeptOf,
+} from "dalbo-facts";
+import { type JsonPath, jsonPathSchema, jsonFilesAt, readingAll, staleIn } from "dalbo-store-json";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { JSON_ROOT, type JsonStorage, memoryFileOps } from "dalbo-store-json/shared-test";
 import { madeAlone } from "#tests/helpers/pages/madeAlone.ts";
 
 /** The records a render finds (slice-033b, P-RENDER): the logs, and each page right, out of date, gone, by hand or not writable. */
 
+type Files = JsonStorage["files"];
 export const FILES = jsonFilesAt(JSON_ROOT);
 export const AUTHOR = agentSchema.parse("devalbo");
 export const pathOf = (page: PagePath): JsonPath => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
@@ -37,16 +37,22 @@ export interface Records {
 }
 
 /** The logs' text, all of it: whether a write has changed them. */
-export const logsText = (files: ReadonlyMap<JsonPath, string>): string =>
-  [...files]
-    .filter(([path]) => FILES.isLog(path))
-    .map(([path, text]) => `${path}\n${text}`)
-    .toSorted((one, other) => (one < other ? -1 : 1))
-    .join("");
+export const logsText = (files: Files): FileText =>
+  fileTextSchema.parse(
+    [...files]
+      .filter(([path]) => FILES.isLog(path))
+      .map(([path, text]) => `${path}\n${text}`)
+      .toSorted((one, other) => (one < other ? -1 : 1))
+      .join(""),
+  );
 
 /** Made again only when the logs have changed: a render asks at every page. */
-const reading = (files: Map<JsonPath, string>) => {
-  let [seen, rows, made]: [string | null, readonly PageRow[], readonly PageMade[]] = [null, [], []];
+const reading = (files: Files) => {
+  let [seen, rows, made]: [FileText | null, readonly PageRow[], readonly PageMade[]] = [
+    null,
+    [],
+    [],
+  ];
   const read = async () => {
     const text = logsText(files);
     if (text !== seen) {
@@ -72,7 +78,7 @@ const STATES_BY_CHANCE: readonly PageState[] = [
 ];
 
 /** One page put in `state`: its text, as whatever left it so would have. */
-const put = (files: Map<JsonPath, string>, page: PagePath, state: PageState): void => {
+const put = (files: Files, page: PagePath, state: PageState): void => {
   const path = pathOf(page);
   if (state === "gone") files.delete(path);
   if (state === "by hand") files.set(path, "kept by hand\n");
@@ -115,7 +121,7 @@ export const recordsBySeed = async (
 };
 
 /** `files`, each of `unwritable` refused to whoever writes it, as a folder closed to writes does. */
-const refusing = (files: Map<JsonPath, string>, unwritable: ReadonlySet<JsonPath>) => {
+const refusing = (files: Files, unwritable: ReadonlySet<JsonPath>) => {
   const set = files.set.bind(files);
   files.set = (path, text) => {
     if (unwritable.has(path)) throw new Error(`EACCES: permission denied, ${path}`);

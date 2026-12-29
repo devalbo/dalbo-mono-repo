@@ -8,7 +8,7 @@ import {
   type KeptOf,
   type LockHold,
 } from "dalbo-facts";
-import type { StillCurrent } from "dalbo-store-json";
+import type { StillCurrent } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";

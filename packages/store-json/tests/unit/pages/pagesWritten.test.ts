@@ -12,16 +12,9 @@ import { HOLDING_PAGES, jsonStorageOf, JSON_ROOT, memoryFileOps } from "#shared-
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it, vi } from "vitest";
 import { fileTextSchema, agentSchema } from "dalbo-facts";
+import { type PagePath, pagePathSchema, type PagesOfRows } from "dalbo-store-interface";
 import type { FileOps, JsonPath } from "#src/fileOps.ts";
-import {
-  jsonFilesAt,
-  jsonPathSchema,
-  type PagePath,
-  pagePathSchema,
-  type PagesOfRows,
-  rewritePages,
-  staleIn,
-} from "#src/index.ts";
+import { jsonFilesAt, jsonPathSchema, rewritePages, staleIn } from "#src/index.ts";
 import { pagesOwed } from "#src/pages/pagesWritten.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 

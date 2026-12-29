@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { importFacts } from "#src/commands/store/import.ts";
-import { repoIdSchema, repoSchema } from "dalbo-facts";
+import { repoIdSchema, repoSchema, jsonRootSchema } from "dalbo-facts";
 import { setUpFor } from "#src/facts/layout/setUp.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { exportedOf, textsOf, ZIP, zipWith } from "#tests/helpers/exportZips.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
-import { jsonRootSchema } from "dalbo-store-json";
 import { LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
 import {
@@ -54,8 +53,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
           name: repoSchema.parse(FAKE_REPO.name),
         }).config,
       ]);
-      const wrote = fake.opened.filter(({ choice }) => choice.kind !== "reader");
-      expect(new Set(wrote.map(({ choice }) => choice.author))).toEqual(
+      expect(new Set(fake.opened.map(({ choice }) => choice.author))).toEqual(
         new Set([DEVALBO, CLANKER]),
       );
       expect(over.map((one) => held(fake.rows[one]))).toEqual(over.map(() => new Set(FACTS)));
@@ -122,7 +120,7 @@ describe("facts import's check (Design 5)", () => {
 describe("facts import's check, or a write, failing (Design 5)", () => {
   it("is refused when Evolu's authors together don't hold what was written", async () => {
     // Arrange
-    const fake = intoWith(await exportedOf(FACTS), { store: "evolu", authors: [] });
+    const fake = intoWith(await exportedOf(FACTS), { store: "evolu", rowsLostOf: "evolu" });
 
     // Act, Assert
     expect(await refusal(fake)).toContain("evolu's sliceAdded.csv differs");

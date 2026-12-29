@@ -1,8 +1,14 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { type StoreConfig, jsonRootOf, storeConfigSchema } from "./config.ts";
-import type { JsonRoot } from "dalbo-store-json";
-import { JSONL_FS, type RepoId, STORE_TYPES, repoIdSchema } from "dalbo-facts";
+import {
+  type fileTextSchema,
+  JSONL_FS,
+  type RepoId,
+  STORE_TYPES,
+  repoIdSchema,
+  type JsonRoot,
+} from "dalbo-facts";
 
 /**
  * A config's text read, told apart three ways before the strict parse (implementation, choice 6):
@@ -13,6 +19,8 @@ import { JSONL_FS, type RepoId, STORE_TYPES, repoIdSchema } from "dalbo-facts";
 /** One mistake in a config, in dalbo's words: `<field>: <what it should be>`. */
 export const configLineSchema = defaultBranded("ConfigLine", z.string().min(1)).schema();
 export type ConfigLine = Inferred<typeof configLineSchema>;
+/** What's said of a field, before it's a line. */
+type ConfigGiven = z.input<typeof configLineSchema>;
 
 /** A store type a newer dalbo wrote: well formed, and not this one's. */
 export const newerStoreTypeSchema = defaultBranded(
@@ -31,8 +39,11 @@ export type ConfigRead =
       readonly repoId: RepoId | null;
     };
 
+const newerFormatSchema = counted("a config's format, of a newer dalbo", z.number());
 /** What a newer dalbo wrote that this one doesn't know. */
-export type Newer = { readonly format: number } | { readonly storeType: NewerStoreType };
+export type Newer =
+  | { readonly format: Inferred<typeof newerFormatSchema> }
+  | { readonly storeType: NewerStoreType };
 
 /** Only what tells the three apart: anything else in the file is the strict parse's. */
 const looseSchema = z.looseObject({
@@ -82,14 +93,16 @@ const repoIdIn = (loose: Loose): RepoId | null => {
 };
 
 /** A path as a person reads it: `stores[0].config.file`; the whole file when there's none. */
-const fieldOf = (path: readonly PropertyKey[]): string =>
-  path.length === 0
-    ? "the file"
-    : path
-        .map((part, at) =>
-          typeof part === "number" ? `[${part}]` : `${at === 0 ? "" : "."}${String(part)}`,
-        )
-        .join("");
+const fieldOf = (path: readonly PropertyKey[]): ShownWords =>
+  shownWords(
+    path.length === 0
+      ? "the file"
+      : path
+          .map((part, at) =>
+            typeof part === "number" ? `[${part}]` : `${at === 0 ? "" : "."}${String(part)}`,
+          )
+          .join(""),
+  );
 
 const valueAt = (data: unknown, path: readonly PropertyKey[]): unknown =>
   path.reduce<unknown>(
@@ -97,50 +110,39 @@ const valueAt = (data: unknown, path: readonly PropertyKey[]): unknown =>
     data,
   );
 
-const aOrAn = (kind: string): string => `${/^[aeiou]/u.test(kind) ? "an" : "a"} ${kind}`;
+const aOrAn = (kind: z.core.$ZodIssueInvalidType["expected"]): ShownWords =>
+  shownWords(`${/^[aeiou]/u.test(kind) ? "an" : "a"} ${kind}`);
 
-/** One issue in dalbo's words, `<field>: <what it should be>`; never zod's own text. */
-const wordsOf =
-  (data: unknown) =>
-  (issue: z.core.$ZodIssue): string => {
-    const field = fieldOf(issue.path);
-    const absent = valueAt(data, issue.path) === undefined;
-    if (issue.code === "invalid_type") {
-      const kind = aOrAn(issue.expected);
-      return absent ? `${field}: missing, and should be ${kind}` : `${field}: should be ${kind}`;
-    }
-    if (issue.code === "invalid_value") {
-      const wanted = issue.values.map((value) => JSON.stringify(value)).join(" or ");
-      return absent
-        ? `${field}: missing, and should be ${wanted}`
-        : `${field}: should be ${wanted}`;
-    }
-    if (issue.code === "unrecognized_keys") {
-      return `${field}: ${issue.keys.join(", ")} isn't a field here`;
-    }
-    if (issue.code === "invalid_union") {
-      return `${field}: should be one of ${STORE_TYPES.join(", ")}`;
-    }
-    // our own words: every pattern and refinement in the schema is given them
-    if (issue.code === "invalid_format" || issue.code === "custom") {
-      return `${field}: ${issue.message}`;
-    }
-    return `${field}: isn't what a store's config holds`;
-  };
+/** What a field should be, or what's wrong with it; never zod's own text. `absent`, it isn't there at all. */
+const wordsOf = (issue: z.core.$ZodIssue, absent: boolean): ConfigGiven => {
+  const missing = absent ? "missing, and " : "";
+  if (issue.code === "invalid_type") return `${missing}should be ${aOrAn(issue.expected)}`;
+  if (issue.code === "invalid_value") {
+    return `${missing}should be ${issue.values.map((value) => JSON.stringify(value)).join(" or ")}`;
+  }
+  if (issue.code === "unrecognized_keys") return `${issue.keys.join(", ")} isn't a field here`;
+  if (issue.code === "invalid_union") return `should be one of ${STORE_TYPES.join(", ")}`;
+  // our own words: every pattern and refinement in the schema is given them
+  if (issue.code === "invalid_format" || issue.code === "custom") return issue.message;
+  return "isn't what a store's config holds";
+};
 
+/** One issue as a line, `<field>: <what it should be>`. */
 export const lineOf =
   (data: unknown) =>
-  (issue: z.core.$ZodIssue): ConfigLine =>
-    configLineSchema.parse(wordsOf(data)(issue));
+  (issue: z.core.$ZodIssue): ConfigLine => {
+    const absent = valueAt(data, issue.path) === undefined;
+    return configLineSchema.parse(`${fieldOf(issue.path)}: ${wordsOf(issue, absent)}`);
+  };
 
-const fileLine = (words: string): ConfigRead => ({
+const fileLine = (words: ConfigGiven): ConfigRead => ({
   is: "invalid",
   lines: [configLineSchema.parse(`the file: ${words}`)],
   repoId: null,
 });
 
 /** Reads a config's text, or its absence (null), into one of the four. */
-export const readConfig = (text: string | null): ConfigRead => {
+export const readConfig = (text: z.input<typeof fileTextSchema> | null): ConfigRead => {
   if (text === null) return { is: "none" };
   if (text.trim() === "") return fileLine("empty");
   let data: unknown;

@@ -32,6 +32,7 @@ are developed").
 | `dalbo runs`               | [runs.feature](runs.feature): the runs kept, and which is its commit's pass                                               | slice-003a4's                                       |
 | `dalbo relay`              | [relay.feature](relay.feature)                                                                                            | built (slice-001); its port's refusals slice-012b's |
 | `dalbo view`               | [view.feature](view.feature): the views, and `view roadmap`                                                               | built (slice-039)                                   |
+| `dalbo view checks`        | [view-checks.feature](view-checks.feature)                                                                                | built (slice-046f1)                                 |
 | `dalbo view clankers`      | [view-clankers.feature](view-clankers.feature)                                                                            | built (slice-046c)                                  |
 | `dalbo view conflicts`     | [view-conflicts.feature](view-conflicts.feature)                                                                          | built (slice-048)                                   |
 | `dalbo view questions`     | [view-questions.feature](view-questions.feature)                                                                          | built (slice-046b)                                  |

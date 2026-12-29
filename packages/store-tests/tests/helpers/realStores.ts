@@ -13,7 +13,6 @@ import {
   factsGiven,
   UNHELD,
 } from "dalbo/shared-test";
-import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import {
   type LockWait,
   TEN_SECONDS,
@@ -26,6 +25,8 @@ import {
   storeFolderSchema,
   type FilePath,
   durationMsSchema,
+  type JsonRoot,
+  jsonRootSchema,
 } from "dalbo-facts";
 
 /**

@@ -1,15 +1,10 @@
+import type { PagesStaged } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
-import { type FilePath, filePathSchema, type DalboFacts } from "dalbo-facts";
+import { type FilePath, filePathSchema, type JsonRoot } from "dalbo-facts";
+import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { withOpened, type WriteArgs } from "#src/commands/storeAccess.ts";
-import {
-  type JsonStore,
-  type JsonFiles,
-  jsonFilesAt,
-  jsonRootSchema,
-  type PagesStaged,
-} from "dalbo-store-json";
-import { jsonStoreOpened } from "#src/pages/render.ts";
+import { type PagesStoreAt, pagesStoreAt } from "#src/pages/render.ts";
 import {
   changedFileSchema,
   type CheckpointAsked,
@@ -18,7 +13,14 @@ import {
   type RecordsCheckpoint,
   type Staging,
 } from "./checkpoint.contract.ts";
-import { alwaysStaged, isTakenAnyway, mayStage, pageFrom, rootFrom } from "./checkpointPaths.ts";
+import {
+  alwaysStaged,
+  isTakenAnyway,
+  mayStage,
+  pageFrom,
+  rootFrom,
+  type RootFromTop,
+} from "./checkpointPaths.ts";
 import {
   changedMeanwhile,
   commitRefused,
@@ -41,26 +43,24 @@ interface Records {
   readonly ctx: Context;
   readonly top: FilePath;
   /** The store's root from there, `/` after it. */
-  readonly from: string;
-  readonly store: JsonStore<DalboFacts>;
-  /** Its files, their root with no link in it, as git names the top. */
-  readonly files: JsonFiles;
+  readonly from: RootFromTop;
+  readonly store: PagesStore;
 }
 
 /** The paths asked for with nothing to commit at them: no change, or a file the store never commits. */
-const unchangedOf = async ({ ctx, top, files }: Records, { paths }: CheckpointAsked) => {
-  const may = mayStage(files, top, new Set());
+const unchangedOf = async ({ ctx, top, from, store }: Records, { paths }: CheckpointAsked) => {
+  const files = { from, fileIs: store.fileIs };
+  const may = mayStage(files, new Set());
   const changed = new Set(await ctx.checkpoints.changed(top, paths));
   return [...new Set(paths)].filter(
     (path) =>
-      !isTakenAnyway(files, top, path) &&
-      !(changed.has(path) && may(changedFileSchema.parse(path))),
+      !isTakenAnyway(files, path) && !(changed.has(path) && may(changedFileSchema.parse(path))),
   );
 };
 
 /** Under the lock: git looked at again, then all of a checkpoint's changed files staged. */
 const stagedUnder = async (
-  { ctx, top, from, files }: Records,
+  { ctx, top, from, store }: Records,
   { paths }: CheckpointAsked,
   { pages, keptAmong }: PagesStaged,
 ): Promise<CommandResult<Staging>> => {
@@ -70,9 +70,10 @@ const stagedUnder = async (
   const paged = pages.map((page) => pageFrom(from, page));
   const changed = new Set(await ctx.checkpoints.changed(top, paged));
   const kept = await keptAmong(pages.filter((page) => changed.has(pageFrom(from, page))));
-  const asked = new Set<string>(paths);
+  const asked = new Set(paths);
   const left = kept.map((page) => pageFrom(from, page)).filter((path) => !asked.has(path));
-  const may = mayStage(files, top, new Set(left.map((path) => changedFileSchema.parse(path))));
+  const files = { from, fileIs: store.fileIs };
+  const may = mayStage(files, new Set(left.map((path) => changedFileSchema.parse(path))));
   return succeeded(await ctx.checkpoints.stage(top, [...alwaysStaged(from, pages), ...paths], may));
 };
 
@@ -117,21 +118,20 @@ const checkpointed = async (
 };
 
 /** The top of the repo that holds the store, the same wherever the command is run from. */
-const topOf = ({ code }: Context, { root }: JsonStore<DalboFacts>): Promise<FilePath> =>
+const topOf = ({ code }: Context, root: JsonRoot): Promise<FilePath> =>
   code.repoRoot(filePathSchema.parse(root)).catch((cause: unknown) => {
     throw new Error(`the JSON store's root, ${root}, isn't in a git repo`, { cause });
   });
 
 export const recordsCheckpoint: RecordsCheckpoint = (ctx, from, args: WriteArgs, asked) =>
-  withOpened<JsonStore<DalboFacts>, CheckpointMade>(
+  withOpened<PagesStoreAt, CheckpointMade>(
     ctx,
     { from, args },
-    jsonStoreOpened(ctx),
+    pagesStoreAt(ctx),
     async (store) => {
-      const top = await topOf(ctx, store);
-      const files = jsonFilesAt(
-        jsonRootSchema.parse(await ctx.files.realPath(filePathSchema.parse(store.root))),
-      );
-      return checkpointed({ ctx, top, from: rootFrom(files, top), store, files }, asked);
+      const top = await topOf(ctx, store.root);
+      // With no link in it, as git names the top.
+      const root = await ctx.files.realPath(filePathSchema.parse(store.root));
+      return checkpointed({ ctx, top, from: rootFrom(root, top), store }, asked);
     },
   );

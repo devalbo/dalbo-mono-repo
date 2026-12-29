@@ -5,11 +5,12 @@ import {
   type SyncState,
   syncStateToRelaySyncStates,
 } from "@evolu/common/local-first";
-import { durationMsSchema } from "dalbo-facts";
+import { durationMsSchema, lockWaitMsSchema } from "dalbo-facts";
+import { syncsAtSchema, RelaySyncSlowError } from "dalbo-store-interface";
 import type { FactsEvolu } from "#src/evoluTables.ts";
 import type { WorkerWatch } from "#src/faults/workerFaults.ts";
 import type { EvoluStoreGiven } from "#src/given.ts";
-import { RelaySlow, type TimedWait, type Waited, waitFor } from "./waitFor.ts";
+import { type TimedWait, type Waited, waitFor } from "./waitFor.ts";
 
 /** An Evolu store's group, synced by its relay: asked for, waited for, and refused where the relay is reached and says nothing. */
 
@@ -102,7 +103,11 @@ export const groupSynced = (
     // a connection still being made is a relay not reached, and goes on as an unreachable one does.
     const waited = await synced();
     if (waited === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
-      throw new RelaySlow(relay, waitMs);
+      throw new RelaySyncSlowError({
+        store: "evolu",
+        at: syncsAtSchema.parse(relay),
+        waitMs: lockWaitMsSchema.parse(waitMs),
+      });
     }
   };
   return { synced, reached };

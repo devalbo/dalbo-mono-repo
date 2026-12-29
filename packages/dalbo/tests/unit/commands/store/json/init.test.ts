@@ -4,8 +4,8 @@ import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING } from "#tests/helpers/fakeLayout.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { JSONL_FS } from "dalbo-facts";
-import { jsonPathSchema, type JsonRoot } from "dalbo-store-json";
+import { JSONL_FS, type JsonRoot } from "dalbo-facts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { CLANKER } from "#tests/helpers/sliceCommands.ts";
@@ -185,7 +185,7 @@ describe("dalbo init's root, one it can't be, nothing made", () => {
 
 /** A fake with no store, the zip of a slice's row at `facts.zip`, and what the import is over. */
 const importOn = async (more: FakeOptions) => {
-  const fake = fakeOn({ authors: [CLANKER], ...more });
+  const fake = fakeOn({ ...more });
   fake.bytes.set(ZIP, await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
   return fake;
 };

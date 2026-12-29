@@ -138,7 +138,7 @@ describe("pages render refused (slice-012c, Design 7)", () => {
     const { code, printed } = await cli(fake, "pages", "render", "--check");
 
     // Assert
-    expect([code, printed]).toEqual([
+    expect([code, printed]).toStrictEqual([
       2,
       [
         "dalbo: JSON_STORE_REQUIRED: this store keeps no JSON store, and the pages are rendered from its rows\n  set one up with init --root, jsonl-fs or the trio, or run it where one is",

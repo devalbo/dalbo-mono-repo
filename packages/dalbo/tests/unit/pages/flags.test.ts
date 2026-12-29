@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  jsonPathSchema,
-  jsonFilesAt,
-  pagesOwed,
-  staleIn,
-  type PagePath,
-  pagePathSchema,
-} from "dalbo-store-json";
+import { jsonPathSchema, jsonFilesAt, pagesOwed, staleIn } from "dalbo-store-json";
 import { CONFIG_FILE } from "#src/workspace/config.contract.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import { pagePortsOver } from "#tests/helpers/jsonStores.ts";
 import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
 import { everyPageOver } from "#tests/helpers/pages/rendering.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
-import { SLIK_ROWS } from "./slikFixture.ts";
+import { MSG_6, SLIK_ROWS } from "./slikFixture.ts";
 import { mayTouchPages } from "#src/pages/touched.ts";
 
 /**
@@ -23,8 +16,7 @@ import { mayTouchPages } from "#src/pages/touched.ts";
 
 const FILE = jsonPathSchema.parse(`${JSON_ROOT}/${CONFIG_FILE}`);
 const FILES = jsonFilesAt(JSON_ROOT);
-const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
-const slik = (page: PagePath) => page.startsWith("sliks/");
+const slik = (page: typeof MSG_6) => page.startsWith("sliks/");
 
 /** The config's texts these cases are over: the flag on, off, and a file that isn't right. */
 const TEXTS = {

@@ -1,13 +1,12 @@
 import { countsOf, type ShownWords, shownWords } from "dalbo-brands";
 import { failing, passing } from "#src/report.ts";
-import { againstTable, pairsListed, pairsOf, rowFor, samePair } from "./against.ts";
+import { againstTable, pairsOf, rowFor } from "./against.ts";
 import type { NamedUse, Pair } from "./against.ts";
-import { LIST_FILE } from "./list.ts";
 import type { LookedAt, PackageUse, PartRulesReport, PartTable } from "./parts.contract.ts";
 
 /**
- * part-rules' judging (slice-063, Design 2 to 4): each part of a package uses the packages its row allows, but for the files listed when the
- * check came in, whose uses only go.
+ * part-rules' judging (slice-063, Design 2 and 3): each part of a package uses the packages its row allows, and no list lets another by
+ * (slice-062c).
  */
 
 type Untold = Extract<PackageUse, { readonly is: "untold" }>;
@@ -15,7 +14,6 @@ type Held = LookedAt["held"];
 
 /** Where the table is, as each refusal says. */
 const TABLE_AT = "PART_TABLE, in packages/limits/src/partRules/parts.contract.ts";
-const MOVED = "if you split or moved a listed file, move its row";
 
 const insteadOf = (uses: Pair["uses"], { kept }: PartTable): ShownWords =>
   shownWords(
@@ -23,15 +21,15 @@ const insteadOf = (uses: Pair["uses"], { kept }: PartTable): ShownWords =>
       "what a part may use is decided there",
   );
 
-/** A use the table doesn't allow and the list doesn't either. */
+/** A use the table doesn't allow. */
 const lineOf = (use: NamedUse, table: PartTable): ShownWords => {
   const { file, line, uses } = use;
   const at = `✗ ${file}:${String(line)}`;
   const part = String(rowFor(file, table)?.folder);
   return shownWords(
     use.is === "passed-on"
-      ? `${at}: exports from ${uses}, so whoever takes it from here would go unseen; no list lets that by: ${insteadOf(uses, table)}`
-      : `${at}: uses ${uses}, which ${part} may not (${TABLE_AT}): ${insteadOf(uses, table)}; ${MOVED} in ${LIST_FILE}`,
+      ? `${at}: exports from ${uses}, so whoever takes it from here would go unseen: ${insteadOf(uses, table)}`
+      : `${at}: uses ${uses}, which ${part} may not (${TABLE_AT}): ${insteadOf(uses, table)}`,
   );
 };
 
@@ -50,26 +48,10 @@ const untoldLines = (untold: readonly Untold[], table: PartTable): readonly Show
   });
 };
 
-/** What was looked at, and which of its uses go against the table. */
-interface Asked extends LookedAt {
-  readonly against: readonly NamedUse[];
-}
-
-/** Each row that's no longer so: of the list, of the files that may work a name out, and of the table. */
-const goneLines = (
-  { found, held, against }: Asked,
-  table: PartTable,
-  listed: readonly Pair[],
-): readonly ShownWords[] => {
-  const there = new Set(held);
+/** Each row that's no longer so: of the files that may work a name out, and of the table. */
+const goneLines = ({ found, held }: LookedAt, table: PartTable): readonly ShownWords[] => {
   const workedOut = found.filter((use) => use.is === "untold" && use.by === "worked-out");
   return [
-    ...listed
-      .filter((pair) => !against.some((use) => samePair(use, pair)))
-      .map(
-        ({ file, uses }) =>
-          `✗ ${file}: ${there.has(file) ? `doesn't use ${uses} against the table now` : "not there now"}, and ${LIST_FILE} lists it with ${uses}: take it out by --today`,
-      ),
     ...table.mayWorkOut
       .filter(({ file }) => !workedOut.some((use) => use.file === file))
       .map(
@@ -90,28 +72,25 @@ const rowlessLines = (held: Held, table: PartTable): readonly ShownWords[] =>
     );
 
 /** Every refusal, a file in no row first. */
-const refusedIn = (asked: Asked, table: PartTable, listed: readonly Pair[]) => [
-  ...rowlessLines(asked.held, table),
-  ...asked.against
-    .filter((use) => use.is === "passed-on" || !listed.some((pair) => samePair(use, pair)))
-    .map((use) => lineOf(use, table)),
+const refusedIn = (looked: LookedAt, against: readonly NamedUse[], table: PartTable) => [
+  ...rowlessLines(looked.held, table),
+  ...against.map((use) => lineOf(use, table)),
   ...untoldLines(
-    asked.found.filter((use) => use.is === "untold"),
+    looked.found.filter((use) => use.is === "untold"),
     table,
   ),
-  ...goneLines(asked, table, listed),
+  ...goneLines(looked, table),
 ];
 
-export const partRulesReport: PartRulesReport = (looked, table, list) => {
+export const partRulesReport: PartRulesReport = (looked, table) => {
   const against = againstTable(looked.found, table);
-  const listed = pairsListed(list);
-  const lines = refusedIn({ ...looked, against }, table, listed);
+  const lines = refusedIn(looked, against, table);
   const counts = countsOf(
     pairsOf(against).map(({ file, uses }) => ({ of: uses, in: file })),
-    true,
+    false,
   );
   const files = `${String(looked.held.length)} files`;
-  const passed = `part-rules ✓: ${files} in ${String(table.parts.length)} parts, each using what its part may but for the ${String(listed.length)} uses listed`;
+  const passed = `part-rules ✓: ${files} in ${String(table.parts.length)} parts, each using what its part may`;
   const failed = `part-rules ✗: ${String(lines.length)} refused, of ${files}`;
   return lines.length === 0
     ? passing(shownWords(passed), counts)

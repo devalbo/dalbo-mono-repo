@@ -1,7 +1,7 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { STORE_FILES } from "dalbo-facts";
 import type { Backup } from "#src/facts/layout/backup.ts";
-import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
+import type { Stopped, WhoseRun } from "#src/facts/migrating/stoppedBackup.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { storesOf } from "#src/commands/store/refusals.ts";
@@ -29,13 +29,13 @@ const rowsLost = (under: Under, todo: BringUp, config: Stopped["at"]): CommandRe
   return failed("MIGRATE_FAILED", message`${found}${lineBreak()}${advice}`);
 };
 
-/** The backup a stopped run made, where the file is past its config: refused where it isn't there, since the old rows may be gone; null where the file has them. */
+/** The backup a stopped run made, where the file is past its config: refused where it isn't there, since the old rows may be gone; null where the file has them, or the stopped run kept them (slice-062b, Design 6). */
 export const oldRowsIn = async (
   under: Under,
   todo: BringUp,
-  by: Omit<Stopped, "at">,
+  { kept, ...by }: WhoseRun,
 ): Promise<CommandResult<Backup | null>> => {
-  if (todo.rowsFrom === "the-file") return succeeded(null);
+  if (kept !== null || todo.rowsFrom === "the-file") return succeeded(null);
   const { ctx, where } = under;
   const { backupAt: at } = todo.rowsFrom;
   const found = await tried("the backup a stopped run left", null, () =>

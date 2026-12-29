@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sliceIdSchema, agentSchema } from "dalbo-facts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { jsonPathSchema, jsonFilesAt, type PagePath } from "dalbo-store-json";
+import { jsonPathSchema, jsonFilesAt } from "dalbo-store-json";
 import { JSON_ROOT, logged } from "dalbo-store-json/shared-test";
 import { SLICES_PAGE, slicePageOf } from "#src/pages/paths.ts";
 import { CONFIG_FILE } from "#src/workspace/config.contract.ts";
@@ -14,7 +14,7 @@ import { SLIK_ROWS } from "#tests/unit/pages/slikFixture.ts";
 const AUTHOR = agentSchema.parse("cl-vk7");
 const FILES = jsonFilesAt(JSON_ROOT);
 const SLICE_001 = slicePageOf(sliceIdSchema.parse("slice-001"));
-const where = (page: PagePath) => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
+const where = (page: typeof SLICES_PAGE) => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
 const EVERY_ROW = [...PAGE_ROWS, ...SLIK_ROWS];
 
 describe("a write's pages (Design 7)", () => {

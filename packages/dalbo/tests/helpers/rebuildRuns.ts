@@ -54,7 +54,6 @@ export const rebuildFake = (
     author: "devalbo",
     seen: versionOneSeen(kind),
     known: VERSION_2,
-    authors: [BUILDER],
     clock: [Date.parse("2026-12-14T09:00:00.000Z")],
     ...more,
     rebuild: { old: { sqlite: old, evolu: old }, ...more.rebuild },

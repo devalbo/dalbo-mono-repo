@@ -67,16 +67,6 @@ export const LISTS: readonly List[] = [
         Object.keys(forGood).map((file) => row(shownWords(`forGood: ${file}`), null, null)),
       ),
   }),
-  list("part-rules", "part-rules.approved.json", {
-    rows: z
-      .looseObject({ files: z.record(word, z.array(word)) })
-      .transform(({ files }) =>
-        Object.entries(files).flatMap(([file, packages]) =>
-          packages.map((uses) => row(shownWords(`${file}: ${uses}`), manySchema.parse(1), null)),
-        ),
-      ),
-    rowOf: (count) => shownWords(`${count.in}: ${count.of}`),
-  }),
   list("code-smells", "code-smells.approved.json", {
     rows: z
       .looseObject({

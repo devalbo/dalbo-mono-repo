@@ -13,7 +13,7 @@ import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import { migrationSchema } from "dalbo-store-interface";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
-import { CLANKER, DEVALBO, workspace } from "#tests/helpers/sliceCommands.ts";
+import { CLANKER, workspace } from "#tests/helpers/sliceCommands.ts";
 import { type Text, sliceLine } from "#tests/unit/commands/store/importing/rowFiles.ts";
 
 /** A zip's files as the dalbo before slice-012c exported them, holding `rows` and `more`. */
@@ -77,9 +77,9 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
   });
 });
 
-/** A fake with no store in its folder, the zip given at `ZIP`, Evolu's authors as the zip's. */
+/** A fake with no store in its folder, the zip given at `ZIP`. */
 const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0]) => {
-  const fake = workspace({ seen: NOTHING, authors: [DEVALBO, CLANKER], ...options });
+  const fake = workspace({ seen: NOTHING, ...options });
   fake.bytes.set(ZIP, zip);
   return fake;
 };

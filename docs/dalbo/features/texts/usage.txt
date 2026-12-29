@@ -29,6 +29,7 @@ usage:
     dalbo view conflicts [--author AGENT] [--relay URL] [SLICE...]
     dalbo view questions [--for AGENT] [--author AGENT] [--relay URL] [ASK]
     dalbo view clankers [--author AGENT] [--relay URL]
+    dalbo view checks [--exit-code] [--author AGENT] [--relay URL] [SLICE_OR_FOLDER...]
     dalbo view [--author AGENT] [--relay URL]
   dalbo config [--author AGENT] [SETTING]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]

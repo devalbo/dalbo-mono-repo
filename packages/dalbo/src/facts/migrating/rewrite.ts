@@ -19,7 +19,6 @@ import {
   type Agent,
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { OldRowsRewriter } from "dalbo-store-json";
 import { z } from "zod";
 import type { MigrationName } from "dalbo-store-interface";
 
@@ -246,9 +245,3 @@ export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise
   while (await namingAnew(work, others));
   return { gone: work.gone, written: work.written, ids: work.ids };
 };
-
-/** `facts migrate`'s rewrite as the JSON store is given it, who runs it bound in (slice-031b). */
-export const oldRowsRewriter = (by: Rewriter): OldRowsRewriter => ({
-  whyNot: rowWhy,
-  rewrite: (rows) => rewriteOld(rows, by),
-});

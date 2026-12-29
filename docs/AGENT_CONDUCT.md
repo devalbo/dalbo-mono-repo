@@ -38,10 +38,9 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   (the maintainer, 2026-12-05: "i think clankers are OK to make commits to git for branches they
   are actively working on"). On that branch: `git add -A`, then `git commit -m "<kind>: <one line>"`,
   no slice id (the branch names it; AGENTS.md), and report the hash. Check the branch first (`git branch --show-current`).
-- **A commit in progress may fail `pnpm check`; a commit relied on passes** (the maintainer,
-  2026-12-06: "i am ok with WIP commits being broken"). Relied on: the commit a step's
-  verification row names, one named in a relay message for another clanker to merge or a branch
-  to start from, and anything merged into a parent or `main`. A branch whose content is docs only
+- **A commit in progress may fail `pnpm check`; a commit relied on has passed what's asked of it** (the maintainer,
+  2026-12-06: "i am ok with WIP commits being broken"): a hand-off, what the guide's merging 1 lists; one another slice is
+  built on, a whole `pnpm check`; `main`, the landing's check. A branch whose content is docs only
   needs `:format` alone (the user guide's practices, P6).
 - **The agent merges its slice's parent into its own slice branch, in its own worktree, when it
   sees fit** (the maintainer, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)"). The parent's branch, or `main` for a slice at the top, and nothing else; between

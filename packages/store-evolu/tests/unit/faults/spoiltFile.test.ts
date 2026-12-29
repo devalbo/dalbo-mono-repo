@@ -82,7 +82,7 @@ describe("an author's file that's no database", () => {
 
     // Assert
     const said = {
-      name: "EvoluUnreadableError",
+      name: "StoreUnreadableError",
       failed: { is: "database", author: AGENT_A, files: [file] },
       errcode: 26,
     };
@@ -99,7 +99,7 @@ describe("the open of a file that's no database", () => {
     const opening = openEvoluStore(DALBO_EVOLU, options);
 
     // Assert
-    await expect(opening).rejects.toMatchObject({ name: "EvoluUnreadableError", errcode: 26 });
+    await expect(opening).rejects.toMatchObject({ name: "StoreUnreadableError", errcode: 26 });
   });
 });
 
@@ -228,7 +228,7 @@ describe("a second reader of the author whose file is no database", () => {
 
     // Assert
     await expect(asking).rejects.toMatchObject({
-      name: "EvoluUnreadableError",
+      name: "StoreUnreadableError",
       failed: { is: "database", author: AGENT_A, files: [file] },
       errcode: 26,
     });
@@ -254,7 +254,7 @@ describe("an open store whose worker has stopped", () => {
     const asking = asked(store);
 
     // Assert
-    await expect(asking).rejects.toMatchObject({ name: "EvoluUnreadableError", errcode: 1544 });
+    await expect(asking).rejects.toMatchObject({ name: "StoreUnreadableError", errcode: 1544 });
   });
 
   it("closes, waiting for no sync, by a clock that never moves", async () => {
