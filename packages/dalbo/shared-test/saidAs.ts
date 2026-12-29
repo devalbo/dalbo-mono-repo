@@ -1,6 +1,7 @@
 import { type Agent, type DalboFacts, FACTS, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { heldOver, type HeldInMemory, memoryStore } from "dalbo-facts/shared-test";
 import { type SaysOfItself, saysOfOne } from "dalbo-store-interface";
+import { lockedInMemory } from "dalbo-store-interface/shared-test";
 import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
 import {
   type Combining,
@@ -32,11 +33,12 @@ export const saidTogether = (stores: readonly HeldStore[]): SaysOfItself =>
     "sqlite",
   );
 
-/** Stores put together by a test: said SQLite first, and whatever one throws its own fault. */
-export const COMBINING: Combining = {
+/** Stores put together by a test: said SQLite first, whatever one throws its own fault, and the folder's lock one that nobody else has. */
+export const combining = (): Combining => ({
   order: ["sqlite", "evolu", JSONL_FS],
   isNotTheStores: () => false,
-};
+  locked: lockedInMemory(),
+});
 
 /** Stores by their names, for a test. */
 interface ByName {

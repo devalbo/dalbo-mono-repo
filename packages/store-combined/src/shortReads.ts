@@ -168,12 +168,10 @@ export const shortReadsOver = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   exclusive: FactStore<S>["exclusive"],
   every: StoreParityError["compared"],
-): Readings<S> => {
+): Omit<Readings<S>, "writeUnderWayEnds"> => {
   const { first, others, underTheLock } = storesOf(parts);
   return {
     readTogether: togetherOver(first, others, goneOver([first, ...others], exclusive, every)),
     addedSince: addedOver(underTheLock, every),
-    // Every write takes its lock before the held one's (`writes.ts`).
-    writeUnderWayEnds: () => (parts.takenBack ?? first).writeUnderWayEnds(),
   };
 };

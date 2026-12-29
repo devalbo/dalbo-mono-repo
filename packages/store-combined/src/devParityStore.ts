@@ -4,6 +4,7 @@ import {
   factTypeNameSchema,
   type FactStore,
   type HeldStore,
+  type Locked,
   type Readings,
   type StoredOf,
 } from "dalbo-facts";
@@ -48,11 +49,27 @@ const saysInOrder = <S extends FactSchemas<S>>(
   );
 };
 
+/** One look at them all: the first's rows, and how the others differ. */
+const lookAt =
+  <S extends FactSchemas<S>>(each: readonly Listed<S>[]) =>
+  async <T extends FactType<S>>(type: T): Promise<Looked<S, T>> => {
+    const lists = await Promise.all(
+      each.map(({ from, ...of }) => from.list(type).then((rows) => ({ ...of, rows }))),
+    );
+    const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
+    return { rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])), gaps };
+  };
+
+/** For a lock taken only to know that it could be. */
+const ended = (): Promise<void> => Promise.resolve();
+
 /** What the stores together are told, beside the stores. */
 export interface Combining {
   /** How they're said: the config's order. */
   readonly order: readonly HeldStore[];
   readonly isNotTheStores: IsNotTheStores;
+  /** The store folder's lock, for a set with no store that takes it itself: every write of any set takes it first (slice-062f, Design 2). */
+  readonly locked: Locked;
 }
 
 /**
@@ -63,7 +80,7 @@ export interface Combining {
  * SQLite, held open while the JSON store writes and then the author's own Evolu database, and kept
  * once both have stored: either refusing undoes the rest, so nothing is written (slice-003a1,
  * Design 3). The one gap: SQLite's COMMIT failing after Evolu stored, thrown as a `StoreWriteError`
- * held by the others, which copying completes; so it's `completable`. Its lock is the JSON store's,
+ * held by the others, which copying completes; so it's `completable`. Its lock is the store folder's,
  * then SQLite's, always in that order (`writes.ts`), and the COMMIT every command makes is
  * the end of `exclusive`, after the body. A list reads each store, Evolu as every author's database
  * together, as its own open gives it ("c, compare every author's evolu db"; slice-030), and gives
@@ -74,20 +91,12 @@ export interface Combining {
  */
 export const devParityStore = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  { order, isNotTheStores }: Combining,
+  { order, isNotTheStores, locked }: Combining,
 ): FactStore<S> & Readings<S> & SaysOfItself => {
-  const { heldOpen, takenBack, last } = parts;
-  const each = eachOf(parts);
-  const { write, keep, exclusive } = writesOf(parts, isNotTheStores);
+  const outer = parts.takenBack ?? { ...locked, writeUnderWayEnds: () => locked.locking(ended) };
+  const { write, keep, exclusive } = writesOf(parts, isNotTheStores, outer);
   const says = saysInOrder(parts, order);
-  const look = async <T extends FactType<S>>(type: T): Promise<Looked<S, T>> => {
-    const lists = await Promise.all(
-      each.map(({ from, ...of }) => from.list(type).then((rows) => ({ ...of, rows }))),
-    );
-    const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
-    return { rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])), gaps };
-  };
-  const looks = looksOver<S>(look, exclusive, says.writesTo.stores);
+  const looks = looksOver<S>(lookAt(eachOf(parts)), exclusive, says.writesTo.stores);
   return {
     batches: "completable",
     ...says,
@@ -95,10 +104,11 @@ export const devParityStore = <S extends FactSchemas<S>>(
     keep,
     ...looks,
     ...shortReadsOver(parts, looks.exclusive, says.writesTo.stores),
+    writeUnderWayEnds: () => outer.writeUnderWayEnds(),
     [Symbol.asyncDispose]: async () => {
       // Each closed, though another's close fails.
       await using closing = new AsyncDisposableStack();
-      for (const store of [takenBack, heldOpen, last?.store]) closing.use(store);
+      for (const store of [parts.takenBack, parts.heldOpen, parts.last?.store]) closing.use(store);
     },
   };
 };

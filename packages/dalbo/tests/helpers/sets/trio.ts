@@ -2,7 +2,7 @@ import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { type DalboFacts, FACTS, agentSchema, type FactStore, JSONL_FS } from "dalbo-facts";
 import { memoryStore } from "dalbo-facts/shared-test";
 import type { JsonStorage } from "dalbo-store-json/shared-test";
-import { COMBINING, partsBy, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
+import { combining, partsBy, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
 import { devParityStore } from "dalbo-store-combined";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
@@ -32,5 +32,5 @@ export const trioOf = async (): Promise<Trio> => {
   const sqlite = sqliteInMemory(sqliteRows, AUTHOR);
   const evolu = saidAs("evolu", memoryStore(FACTS, evoluRows, AUTHOR, { ownRowsOnly: true }));
   const json = await storage.open(AUTHOR);
-  return { parity: devParityStore(partsBy({ sqlite, evolu, json }), COMBINING), sqlite, storage };
+  return { parity: devParityStore(partsBy({ sqlite, evolu, json }), combining()), sqlite, storage };
 };

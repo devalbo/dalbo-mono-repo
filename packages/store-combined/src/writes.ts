@@ -13,6 +13,7 @@ import {
   StoreWriteError,
   type HeldStore,
   heldStoreSchema,
+  type Locked,
 } from "dalbo-facts";
 import {
   isForEveryCommand,
@@ -150,7 +151,7 @@ type Through<S extends FactSchemas<S>> = (
 ) => Promise<Written>;
 
 /**
- * A write through every store, in order (slice-003a3, chosen 1): the lock taken of the store whose write can be taken back, so
+ * A write through every store, in order (slice-003a3, chosen 1): the store folder's lock taken, so
  * never after the held one's; the held store's write opened; the first's; the last's; the held store's COMMIT.
  * Its pages are written once its lock has been let go, by the store that keeps them (slice-033c, Design 13a).
  */
@@ -158,12 +159,12 @@ const takenBy =
   <S extends FactSchemas<S>>(
     { heldOpen, takenBack, last }: ParityParts<S>,
     isNotTheStores: IsNotTheStores,
+    { locking }: Locked,
   ): Through<S> =>
   (taking, stored) => {
     const through = async (first: Others["takenBack"]): Promise<Written> => {
       const others = async (): Promise<readonly FactId[]> => {
-        const inLast =
-          last === null ? null : { name: nameOf(last.store), take: () => taking.last(last.store) };
+        const inLast = last && { name: nameOf(last.store), take: () => taking.last(last.store) };
         const ids = await othersTake({ takenBack: first, last: inLast }, isNotTheStores);
         stored();
         return ids;
@@ -176,11 +177,11 @@ const takenBy =
       const ids = await others();
       return writtenOf(taking.given, ids);
     };
-    return takenBack === null
-      ? through(null)
-      : takenBack.locking((hold) =>
-          through({ name: nameOf(takenBack), take: () => taking.takenBack(takenBack, hold) }),
-        );
+    return locking((hold) =>
+      through(
+        takenBack && { name: nameOf(takenBack), take: () => taking.takenBack(takenBack, hold) },
+      ),
+    );
   };
 
 /** A write and a keep of the stores together, each through every one of them by `taken`. */
@@ -219,18 +220,18 @@ const outermostOf = <S extends FactSchemas<S>>(parts: ParityParts<S>): HeldStore
 };
 
 /**
- * The writes of the stores together, and `exclusive`: what a command's write goes through. Whether
+ * The writes of the stores together under `locked`, the store folder's lock, and `exclusive`: what a command's write goes through. Whether
  * one in the running exclusive body reached the others is kept, for that body's COMMIT to say: one
  * body at a time, a command opening one store.
  */
 export const writesOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   isNotTheStores: IsNotTheStores,
+  locked: Locked,
 ): Pick<FactStore<S>, "write" | "keep" | "exclusive"> => {
-  const { heldOpen, takenBack } = parts;
   const blame: Blame = { store: outermostOf(parts), isNotTheStores };
   const inBody = new Set<HeldStore>();
-  const through = takenBy(parts, isNotTheStores);
+  const through = takenBy(parts, isNotTheStores, locked);
   const taken = (taking: Taking<S>): Promise<Written> => {
     const storedIn = new Set<HeldStore>();
     const stored = (): void => {
@@ -242,13 +243,14 @@ export const writesOf = <S extends FactSchemas<S>>(
     ...writingBy(taken),
     exclusive: (body) => {
       inBody.clear();
-      const held = () => (heldOpen === null ? body() : heldOpen.exclusive(body));
-      const ran = takenBack === null ? held() : takenBack.exclusive(held);
-      return ran.catch(
-        refusedAs((error) =>
-          error instanceof CommitFailed ? heldError(error, inBody, blame) : error,
-        ),
-      );
+      const held = () => parts.heldOpen?.exclusive(body) ?? body();
+      return locked
+        .exclusive(held)
+        .catch(
+          refusedAs((error) =>
+            error instanceof CommitFailed ? heldError(error, inBody, blame) : error,
+          ),
+        );
     },
   };
 };

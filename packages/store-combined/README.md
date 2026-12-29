@@ -7,7 +7,7 @@ that opens them and puts them together.
 
 - **One store out of two or three** (`src/devParityStore.ts`): `devParityStore`, which keeps the same contract as each of them.
   A write goes into each. SQLite's is held open while the others write, and kept last.
-- **A write** (`src/writes.ts`): its order, what a refusal undoes, and which stores have the facts when one can't be undone.
+- **A write** (`src/writes.ts`): the store folder's lock first, then SQLite's, whichever stores there are; its order, what a refusal undoes, and which stores have the facts when one can't be undone.
 - **A read, and a gap** (`src/looks.ts`, `src/shortReads.ts`): a kind is listed from every store, and the lists compared; what's
   given back is the first store's. A row that isn't in all of them is looked for again by its id, first with no lock and then under
   it, since another command's write may have come between two of the lists. Only one still missing is `STORE_PARITY`.

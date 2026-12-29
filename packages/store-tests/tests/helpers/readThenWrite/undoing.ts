@@ -2,7 +2,7 @@ import { type DalboFacts, FACTS, type FactId, type FactStore } from "dalbo-facts
 import { memoryStore, type Row } from "dalbo-facts/shared-test";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { JSON_ROOT, type JsonStorage } from "dalbo-store-json/shared-test";
-import { COMBINING, partsBy, saidAs, sqliteInMemory } from "dalbo/shared-test";
+import { combining, partsBy, saidAs, sqliteInMemory } from "dalbo/shared-test";
 import { devParityStore } from "dalbo-store-combined";
 import { vi } from "vitest";
 import { pageless } from "#tests/helpers/readThenWrite/inMemory.ts";
@@ -35,6 +35,6 @@ export const undoing = async (): Promise<Undoing> => {
     },
     json,
   });
-  const parity = devParityStore(parts, COMBINING);
+  const parity = devParityStore(parts, combining());
   return { parity, storage, files: storage.last(), atEvolu };
 };

@@ -1,7 +1,7 @@
 import { type HeldStore, JSONL_FS } from "dalbo-facts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { COMBINING, togetherBy } from "#tests/helpers/together.ts";
+import { combining, togetherBy } from "#tests/helpers/together.ts";
 
 /** Two stores put together, whichever two: a write through them, and what a refusal leaves (slices 003a1 and 003a3). */
 
@@ -11,7 +11,7 @@ const fails = () => Promise.reject(new Error("disk full"));
 describe("parity over SQLite and Evolu", () => {
   it("undoes SQLite's write where Evolu refuses, in the refusal's own words (V10)", async () => {
     // Arrange
-    const { parity, holding } = togetherBy({ atEvolu: fails }, ["sqlite", "evolu"], COMBINING);
+    const { parity, holding } = togetherBy({ atEvolu: fails }, ["sqlite", "evolu"], combining());
 
     // Act
     const refused = parity.write([FACT]);
@@ -23,7 +23,7 @@ describe("parity over SQLite and Evolu", () => {
 
   it("gives what an exclusive body gave", async () => {
     // Arrange
-    const { parity } = togetherBy({}, ["sqlite", "evolu"], COMBINING);
+    const { parity } = togetherBy({}, ["sqlite", "evolu"], combining());
 
     // Act
     const ran = await parity.exclusive(() => Promise.resolve(7));
@@ -40,7 +40,7 @@ describe("parity over two of them (Design 5)", () => {
     { over: ["evolu", JSONL_FS] },
   ])("over $over writes to both and no other, the same again skipped", async ({ over }) => {
     // Arrange
-    const { parity, holding } = togetherBy({}, over, COMBINING);
+    const { parity, holding } = togetherBy({}, over, combining());
 
     // Act
     const once = await parity.write([FACT]);
@@ -57,7 +57,7 @@ describe("parity over two of them (Design 5)", () => {
 
   it("over SQLite and the JSON store, a COMMIT that fails is held by the JSON store alone", async () => {
     // Arrange
-    const { parity } = togetherBy({ failingCommit: () => true }, ["sqlite", JSONL_FS], COMBINING);
+    const { parity } = togetherBy({ failingCommit: () => true }, ["sqlite", JSONL_FS], combining());
 
     // Act
     const refused = parity.write([FACT]);

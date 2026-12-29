@@ -10,6 +10,7 @@ import type { MemoryLock, MemoryStore } from "dalbo-facts/shared-test";
 import type { SaysOfItself, WriteHoldingStore, WriteUndoingStore } from "dalbo-store-interface";
 import {
   holdsOpen,
+  lockedInMemory,
   ownRowsOnly,
   type RowsInMemory,
   takesBack,
@@ -96,11 +97,11 @@ export const lastOf = (store: LastStore<DalboFacts>["store"]): LastStore<DalboFa
 
 const emptyRows = (): RowsInMemory => new Map();
 
-/** `over`'s stores together, `steps` met on the way, and told what `combining` says. */
+/** `over`'s stores together, `steps` met on the way, and told what `told` says. */
 export const togetherBy = (
   steps: Partial<Steps>,
   over: readonly HeldStore[],
-  combining: Combining,
+  told: Combining,
 ): Together => {
   const each: Steps = { ...ALL_WELL, ...steps };
   const rows = { sqlite: emptyRows(), evolu: emptyRows(), [JSONL_FS]: emptyRows() };
@@ -114,7 +115,7 @@ export const togetherBy = (
   };
   return {
     parts,
-    parity: devParityStore(parts, combining),
+    parity: devParityStore(parts, told),
     alone: {
       sqlite: holdsOpen(rows.sqlite, ME, () => false),
       evolu,
@@ -125,8 +126,12 @@ export const togetherBy = (
   };
 };
 
-/** Put together as a test does it: said SQLite first, and whatever one throws its own fault. */
-export const COMBINING: Combining = { order: TRIO, isNotTheStores: () => false };
+/** Put together as a test does it: said SQLite first, whatever one throws its own fault, and the folder's lock one that nobody else has. */
+export const combining = (): Combining => ({
+  order: TRIO,
+  isNotTheStores: () => false,
+  locked: lockedInMemory(),
+});
 
 /** All three. */
-export const trio = (steps: Partial<Steps>): Together => togetherBy(steps, TRIO, COMBINING);
+export const trio = (steps: Partial<Steps>): Together => togetherBy(steps, TRIO, combining());

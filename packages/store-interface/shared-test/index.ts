@@ -2,6 +2,7 @@
 export { STORE_GUARANTEES } from "./storeGuarantees.ts";
 export {
   holdsOpen,
+  lockedInMemory,
   ownRowsOnly,
   type RowsInMemory,
   saidInMemory,

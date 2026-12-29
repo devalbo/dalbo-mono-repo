@@ -1,11 +1,16 @@
 import { type DalboFacts, type FactId, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
-import { devParityStore, type ParityParts } from "dalbo-store-combined";
-import { holdsOpen, ownRowsOnly, type RowsInMemory } from "dalbo-store-interface/shared-test";
+import { type Combining, devParityStore, type ParityParts } from "dalbo-store-combined";
+import {
+  holdsOpen,
+  lockedInMemory,
+  ownRowsOnly,
+  type RowsInMemory,
+} from "dalbo-store-interface/shared-test";
 import { StoreParityError } from "dalbo-store-interface";
 import { shortReadsOver } from "#src/shortReads.ts";
-import { COMBINING, lastOf, ME, togetherBy, trio } from "#tests/helpers/together.ts";
+import { combining, lastOf, ME, togetherBy, trio } from "#tests/helpers/together.ts";
 
 /** How the combined store reads for a command's two calls (slice-033c, Design 11; combinedStore.contract.ts). */
 
@@ -54,7 +59,7 @@ const pair = (during: (stores: Inside) => Promise<void>) => {
     takenBack: null,
     last: lastOf({ ...evolu, list }),
   };
-  return { ...inside, parity: devParityStore(parts, COMBINING) };
+  return { ...inside, parity: devParityStore(parts, combining()) };
 };
 
 describe("the combined store, its kinds read together", () => {
@@ -119,7 +124,7 @@ describe("the combined store's gap", () => {
     };
     const parity = devParityStore(
       { heldOpen: { ...sqlite, exclusive: late }, takenBack: null, last: lastOf(evolu) },
-      COMBINING,
+      combining(),
     );
 
     // Act
@@ -136,7 +141,7 @@ describe("the combined store's gap", () => {
     await sqlite.write([ONE]);
     const parity = devParityStore(
       { heldOpen: sqlite, takenBack: null, last: lastOf(evolu) },
-      COMBINING,
+      combining(),
     );
 
     // Act
@@ -148,11 +153,16 @@ describe("the combined store's gap", () => {
   });
 });
 
-/** The store whose lock is waited for, of `over`. */
+/** The store whose lock is waited for, of `over`, or the folder's where none of them takes it. */
 const waitedAt = async (over: readonly HeldStore[]) => {
-  const at = vi.fn<(store: HeldStore) => Promise<void>>(() => Promise.resolve());
+  const at = vi.fn<(lock: HeldStore | "folder") => Promise<void>>(() => Promise.resolve());
+  const { locking } = lockedInMemory();
+  const told: Combining = {
+    ...combining(),
+    locked: { ...lockedInMemory(), locking: (body) => at("folder").then(() => locking(body)) },
+  };
   const waits = (store: HeldStore) => ({ writeUnderWayEnds: () => at(store) });
-  const { parts } = togetherBy({}, over, COMBINING);
+  const { parts } = togetherBy({}, over, combining());
   const { heldOpen, takenBack } = parts;
   const parity = devParityStore(
     {
@@ -160,7 +170,7 @@ const waitedAt = async (over: readonly HeldStore[]) => {
       heldOpen: heldOpen === null ? null : { ...heldOpen, ...waits("sqlite") },
       takenBack: takenBack === null ? null : { ...takenBack, ...waits(JSONL_FS) },
     },
-    COMBINING,
+    told,
   );
   await parity.writeUnderWayEnds();
   return at.mock.calls.flat();
@@ -174,7 +184,7 @@ describe("a write under way, in the combined store", () => {
 
     // Assert
     expect(inTrio).toStrictEqual([JSONL_FS]);
-    expect(inPair).toStrictEqual(["sqlite"]);
+    expect(inPair).toStrictEqual(["folder"]);
   });
 });
 
@@ -210,7 +220,7 @@ describe("what's been added, in the combined store", () => {
     await sqlite.write([ONE]);
     const parity = devParityStore(
       { heldOpen: sqlite, takenBack: null, last: lastOf(evolu) },
-      COMBINING,
+      combining(),
     );
 
     // Act

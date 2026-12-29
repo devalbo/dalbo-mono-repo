@@ -2,7 +2,7 @@ import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
 import { AGENT_A, AGENT_B } from "#tests/helpers/readThenWrite/stage.ts";
 import { type DalboFacts, FACTS, type FactId } from "dalbo-facts";
 import { memoryStore, type Row } from "dalbo-facts/shared-test";
-import { COMBINING, partsBy, saidAs, sqliteInMemory } from "dalbo/shared-test";
+import { combining, partsBy, saidAs, sqliteInMemory } from "dalbo/shared-test";
 import { devParityStore } from "dalbo-store-combined";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import { pageless } from "#tests/helpers/readThenWrite/inMemory.ts";
@@ -43,13 +43,13 @@ export const refusingInMemory = async (): Promise<Refusing> => {
       },
       json: written,
     }),
-    COMBINING,
+    combining(),
   );
   const read = await storage.open(AGENT_B);
   const others = saidAs("evolu", memoryStore(FACTS, evolu, AGENT_B));
   const looks = devParityStore(
     partsBy({ sqlite: sqliteInMemory(sqlite, AGENT_B), evolu: others, json: read }),
-    COMBINING,
+    combining(),
   );
   return {
     refused: commanded(refused),

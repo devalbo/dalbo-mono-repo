@@ -1,4 +1,4 @@
-import { COMBINING, partsBy } from "#shared-test/saidAs.ts";
+import { combining, partsBy } from "#shared-test/saidAs.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { timedBy, steppedClock, wsAt, lockedBySomebody } from "dalbo-facts/shared-test";
@@ -132,7 +132,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
         const json = await storage.open(AUTHOR, { held });
         return endsWithin(
           TURNS,
-          devParityStore(partsBy({ ...parts, evolu, json }), COMBINING).list("sliceAdded"),
+          devParityStore(partsBy({ ...parts, evolu, json }), combining()).list("sliceAdded"),
         );
       },
       TEN_SECONDS,

@@ -1,7 +1,11 @@
-import { devParityStore, type LastStore, type ParityParts } from "dalbo-store-combined";
+import {
+  type Combining,
+  devParityStore,
+  type LastStore,
+  type ParityParts,
+} from "dalbo-store-combined";
 import type { Facts } from "#src/adapters/ports.ts";
 import { type DalboFacts, JSONL_FS } from "dalbo-facts";
-import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
@@ -12,11 +16,11 @@ interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
   readonly evolu: LastStore<DalboFacts>["store"] | null;
 }
 
-/** They as one, said in `order`. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
-const togetherOf = ({ evolu, ...first }: Opened, order: JudgedStore["holds"]) =>
+/** They as one, said in the order `told`. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
+const togetherOf = ({ evolu, ...first }: Opened, told: Pick<Combining, "order" | "locked">) =>
   devParityStore(
     { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
-    { order, isNotTheStores },
+    { ...told, isNotTheStores },
   );
 
 /**
@@ -57,6 +61,7 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, holds);
+    const locked = facts.lockedIn(judged.folder, choice.held);
+    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, { order: holds, locked });
   },
 });

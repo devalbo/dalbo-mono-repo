@@ -678,7 +678,8 @@ From the repo's root: `pnpm dalbo <command>`.
   left empty is an error naming its file.
 - **Evolu alone writes under the store folder's lock, and lists from its files** (slice-033): two commands by one author
   write one database, so each write, keep and `exclusive` waits for the lock (`packages/store-evolu/src/folderLocked.ts`); in a
-  pair or the trio parity's order holds instead, and Evolu takes none (`Facts.openEvolu`). A list never answers from
+  pair or the trio parity's order holds instead, and Evolu takes none (`Facts.openEvolu`). **Every set of stores takes that same
+  lock first, then SQLite's** (slice-062f): by the JSON store where there is one, and by `Facts.lockedIn` for SQLite with Evolu. A list never answers from
   Evolu's cache, and looks each time for the authors with a database there (`packages/store-evolu/src/otherAuthors.ts`), so
   what another command wrote while the store is open is read.
 - **A command reads first, and holds the store only to write** (slice-033c): `readThenWrite` reads the kinds it names with

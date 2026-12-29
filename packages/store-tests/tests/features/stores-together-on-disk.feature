@@ -64,7 +64,7 @@ Feature: What stores kept together owe on the disk
     And once it lets go, each of its stores lists the slice "one" alone
     And I can write the slice "two", and see it listed
 
-    Examples: each store of each set, but evolu beside sqlite, which slice-062f mends
+    Examples: each store of each set
       | id        | store                         | kept in          | held   |
       | STORE-37a | sqlite and evolu, sqlite held | sqlite and evolu | sqlite |
       | STORE-37b | sqlite and json, sqlite held  | sqlite and json  | sqlite |
@@ -74,6 +74,7 @@ Feature: What stores kept together owe on the disk
       | STORE-37f | all three, sqlite held        | all three        | sqlite |
       | STORE-37g | all three, evolu held         | all three        | evolu  |
       | STORE-37h | all three, json held          | all three        | json   |
+      | STORE-37i | sqlite and evolu, evolu held  | sqlite and evolu | evolu  |
 
   @slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store
   Scenario Outline: <store>: A store that can't be read or written says which store it is and why, and is unchanged

@@ -4,6 +4,7 @@ import {
   FACTS,
   type HeldStore,
   JSONL_FS,
+  type Locked,
   lockedOver,
   storeFolderSchema,
   type Written,
@@ -65,8 +66,13 @@ export interface TakesBack {
 /** The folder whose lock it takes. */
 export const TAKES_BACK_FOLDER = storeFolderSchema.parse("/stores/in-memory");
 
-/** The lock in memory, by the one rule for a store that takes its folder's lock itself. */
-const lockedInMemory = () => {
+/** A folder's lock in memory, and what's done under it: for one that takes it itself, or for stores put together. */
+export interface LockedInMemory extends Locked {
+  readonly lock: MemoryLock;
+}
+
+/** One nobody else has, by the one rule for whatever takes its folder's lock itself. */
+export const lockedInMemory = (): LockedInMemory => {
   const lock = memoryLock();
   const timing = timedBy(steppedClock());
   const by = { folder: TAKES_BACK_FOLDER, held: null, lock: lock.port, timing };

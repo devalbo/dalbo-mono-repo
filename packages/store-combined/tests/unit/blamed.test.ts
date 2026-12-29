@@ -2,18 +2,18 @@ import { type HeldStore, JSONL_FS } from "dalbo-facts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { devParityStore } from "dalbo-store-combined";
 import { describe, expect, it } from "vitest";
-import { COMBINING, togetherBy } from "#tests/helpers/together.ts";
+import { combining, togetherBy } from "#tests/helpers/together.ts";
 
 /** Which store a failure is said to be, where none of them has said so itself (slice-062f). */
 
 const failingAtTheLock = (over: readonly HeldStore[]) => {
-  const { parts } = togetherBy({}, over, COMBINING);
+  const { parts } = togetherBy({}, over, combining());
   const { takenBack } = parts;
   const failing = takenBack && {
     ...takenBack,
     locking: () => Promise.reject(new Error("disk full")),
   };
-  return devParityStore({ ...parts, takenBack: failing }, COMBINING);
+  return devParityStore({ ...parts, takenBack: failing }, combining());
 };
 
 describe("a failure as the first lock is taken", () => {

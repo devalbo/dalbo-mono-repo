@@ -28,7 +28,7 @@ export interface LastStore<S extends FactSchemas<S>> {
 export interface ParityParts<S extends FactSchemas<S>> {
   /** Holds its write open while the others write, and keeps it once they have (`writeHeld`). */
   readonly heldOpen: WriteHoldingStore<S> | null;
-  /** Takes its write back where a later store refuses. Every write takes its lock first (slice-003a3, chosen 1). */
+  /** Takes its write back where a later store refuses. It takes the store folder's lock itself, so its is the one every write takes first (slice-003a3, chosen 1). */
   readonly takenBack: WriteUndoingStore<S> | null;
   readonly last: LastStore<S> | null;
 }

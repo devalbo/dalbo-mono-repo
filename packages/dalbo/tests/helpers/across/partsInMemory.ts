@@ -1,7 +1,7 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { devParityStore, type LastStore } from "dalbo-store-combined";
-import { COMBINING, partsBy, saidAs } from "#shared-test/saidAs.ts";
+import { combining, partsBy, saidAs } from "#shared-test/saidAs.ts";
 import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 import {
@@ -148,7 +148,7 @@ export const partsInMemory = (
   };
   return {
     parts,
-    parity: devParityStore(partsBy(parts), COMBINING),
+    parity: devParityStore(partsBy(parts), combining()),
     taken: () => times.parse(lock.asked() - landings),
     listed,
     land: (fact, between = () => Promise.resolve()) => {

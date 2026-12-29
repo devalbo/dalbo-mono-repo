@@ -14,7 +14,7 @@ import { idOf, lockedBySomebody, sliceAddedFact, waitOf } from "dalbo-facts/shar
 import { LineUnreadableError, lineAtSchema, StoreUndoFailedError } from "dalbo-store-interface";
 import { TAKES_BACK_FOLDER } from "dalbo-store-interface/shared-test";
 import { describe, expect, it, vi } from "vitest";
-import { COMBINING, ME, togetherBy, TRIO, trio } from "#tests/helpers/together.ts";
+import { combining, ME, togetherBy, TRIO, trio } from "#tests/helpers/together.ts";
 
 /** A write through the stores together, in chosen 1's order: what each refusal undoes, and what's still held (slice-003a3). */
 
@@ -206,9 +206,9 @@ describe("what the trio passes on as it is, whichever store met it", () => {
   it("what whoever put them together says is no store's fault, and that alone", async () => {
     // Arrange
     const theirs = new Error("no config to read");
-    const combining = { ...COMBINING, isNotTheStores: (thrown: Error) => thrown === theirs };
-    const met = togetherBy({ atJson: () => Promise.reject(theirs) }, TRIO, combining);
-    const full = togetherBy({ atJson: fails }, TRIO, combining);
+    const told = { ...combining(), isNotTheStores: (thrown: Error) => thrown === theirs };
+    const met = togetherBy({ atJson: () => Promise.reject(theirs) }, TRIO, told);
+    const full = togetherBy({ atJson: fails }, TRIO, told);
 
     // Act
     const [passed, said] = await Promise.allSettled(
