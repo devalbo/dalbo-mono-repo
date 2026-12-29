@@ -1,0 +1,122 @@
+# slice-062e: no ordinary command, page, message or setting knows which store it has
+
+Branch `slice-062e-no-store-known`. Decided by devalbo.
+
+Affects: `packages/store-interface`; `packages/store-sqlite`, `packages/store-evolu`, `packages/store-json`: each says what a failed write was; `packages/dalbo`: `src/commands/signed`, `src/recording`, `src/pages`, `src/sliks`, `src/workspace`, `src/facts/parity`, `src/adapters`; `packages/limits`' part rules
+
+**State: the third draft, by cl-albo1, 2026-12-29, read against `main` at `a3ebef87`, for the four to read and then devalbo.** It takes the second's place, `fc9f68de`, with what cl-rv1 (1027) and cl-ops1 (1376) found of its Validation; cl-vk7's five (883) were in that one. slice-062e, `cIUIy2C3`, a subslice of slice-062. What done means is agreed (devalbo, 2026-12-29T13:36:55.886Z). Built after slice-062d and slice-070a, and before slice-062f, which does the same for the commands that make, bring up and copy stores.
+
+## Why this slice
+
+A command is meant to run the same on one store, any two or all three. Most do. But where a write fails, where pages are kept, and where a waiting run's row has got to, the code still asks "is it SQLite?" or "is it all of them?". slice-049 takes `dalbo` apart next, and each part moved out would take those questions with it.
+
+## Interview
+
+- devalbo, 2026-12-29T13:23:09.636Z, to cl-ops1: "non-store code should not be aware if they're talking to the single store or 3 store or any combination of pairs store".
+- The same day: "where are we on the combined store implementing the store interface soo all calls into a store don't distinguish a store type".
+- The same day: "yes, business/app logic should ask for store features (which is a bit of a smell, but i can't see a way around it for pages for now) if it needs them".
+
+## Goal
+
+What a command needs to know of its store, it asks the store; and a check fails where one asks which store it is.
+
+## Done when
+
+- [ ] **No ordinary command, page, message or setting asks which store it has, or how many:** the same code runs on one, on any two and on all three.
+- [ ] **What it needs, it asks of any store,** as "do you keep pages, and where?", and a store that doesn't says so.
+- [ ] **A check fails anywhere that asks.** Till slice-062f, it lets by the commands that make, upgrade and copy stores, by name, and nothing else.
+- [ ] **What people see is the same as before.** A refusal, a trouble report and a write's own line still name the stores, in words the store gives.
+
+## Design and contracts
+
+Contract: [storeSays.contract.ts](storeSays.contract.ts).
+
+### The subslices
+
+This is one. A builder, and a reviewer who isn't the builder. The check's tests (6) are written by somebody other than its builder.
+
+### The design
+
+1. **An opened store says how far a write goes: `writesTo`.** Each store says its name and whether it keeps pages. **What it doesn't reach, `lacks`, is added by what opens it, in `facts/`,** from the workspace's config: a store opened alone can't know of others, and its own tests make up no workspace. A command gets all three. `intoOf`, which asks whether the store is `parity`, goes, and so do `kind` and `holds` from `Writer`, but for what slice-062f's commands still take. `sliks tx` asks `pages` in place of looking for the JSON store among the names.
+2. **A write that failed is put to the store: `writeFailed(thrown, me)`.** It gives which store refused, where, what each has, and what's to be done. **Asked of the store, and not carried by the error,** since much of what's thrown is SQLite's, Evolu's or the computer's own, and would have to be wrapped at each throw.
+   - Each store answers for itself: what `writeWhere` in `signed/faultWhere.ts` has for it moves to its package.
+   - The stores together ask whichever refused, and add what the others have, which `leftBy` works out now.
+   - `signed/` keeps what isn't a store's: how many rows of which kind, the row refused, and the command to type. **The store gives the reason, and the command its own words,** so no store knows a command's name.
+   - **It's asked only of a write that wasn't kept.** A store can fail as it closes, once the write is in; the command knows that by its own `wrote`, as today, and says it was kept. Asked then, a store could say to run again what's written.
+3. **A gap says who can copy it over: `copiedBy`.** Anybody, or the fact's author alone, as Evolu's is. `copierOf` asks that, and no longer whether it's missing from Evolu.
+4. **Two errors say which store they're of:** `StoreUnwritableError`, and a SQLite list that differs. They're SQLite's alone today, and `lockedWords.ts` and `setAside.ts` say so for them.
+5. **Where the workspace's records are is one question, `recordsFolderOf`,** in `facts/layout`, answered from the store's config: a folder, or none. Settings, message boxes and the checkpoint ask it. It's the JSON store's root today, and only that function knows so. **The store that keeps pages is opened by one port, `openPages`,** or there's none; it opens that store alone, as now, so another store's damage stops no page. `pages render`'s refusal keeps its words.
+6. **The check, `store-named`, is a rule of `part-rules`.** Outside the folders its table lets by, these fail, each with its line: a store's name as a value (`"sqlite"`, `"evolu"`, `"parity"`, `"jsonl-fs"`, `JSONL_FS`), and a call to `openJson`, `openSqlite` or `openEvolu`. **A name within a sentence passes.** A kind of problem is named `sqlite` too, SQLite's own error number, and is in reports already: `recording/trouble/problems.ts` puts words to it, and that moves to `store-interface`, beside the kinds of problem, so the rule needs no exception. The table's rows, each with why:
+
+   | Let by                                                               | Till       | Why                                                                                   |
+   | -------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
+   | `src/adapters`, `src/facts`                                          | slice-062f | they open the stores, and hold the stores together, which slice-062f makes a package  |
+   | `src/commands/store`, `src/commands/copying`                         | slice-062f | they make, bring up and copy stores; and every command opens its store by `judged.ts` |
+   | `src/cli/initCli.ts`, `src/cli/factsCli.ts`, `src/cli/migrateCli.ts` | slice-062f | they say what those did                                                               |
+
+   `builtKindOf`, in `commands/storeChoice.ts`, is `facts import`'s alone, and moves to `commands/store`.
+
+7. **A waiting run's row waits till a write lacks no store.** Its line keeps the field it has, the stores still to reach, so an older dalbo and a newer one read each other's files.
+   - **After a write, what's left is what the row still lacked and this write lacks too;** for a row that had reached none, all that this write lacks. So written alone into each store in turn, it's done at the last, as today.
+   - **One thing is mended by it:** a row waiting for a store the workspace has since given up waits for ever today. That store is in no write's `lacks`, so the row is let go.
+   - **A run and its measures each keep their own,** as today: a run may be in every store while its measures are in none.
+   - **A row that has reached some is written again whole:** its id is the same, so where it is already it adds nothing.
+   - **It's scrubbed as it's taken only while no write of it was kept,** as now. Where a write failed with some stores having it, it's put back so and scrubbed again: its id stays, since scrubbing twice gives what once does. `tests/property/secrets/scrubLeaks.test.ts` holds that for any line, and the relay's mend put right the one kind it had missed.
+
+**Not here:** what makes, brings up and copies stores, and `judged.ts` and `refusals.ts` in `commands/store/`, through which every command opens its store. They ask for names in 13 lines, and opening is what slice-062f changes.
+
+### What it rests on
+
+Nothing outside our own code.
+
+### What it changes, and what that reaches
+
+- **Adds:** `writesTo` and `writeFailed` on every opened store; `openPages`; `recordsFolderOf`; the rule and its table. **Reworks:** the eight files of `signed/`, `signing.ts`, `render.ts` and `txCli.ts` that name a store; `problems.ts`' words, moved; what's written in the pending file, its form as it was. **Takes out:** `intoOf`, `writeWhere`, `leftBy`, `storesRefusing`, and the two questions of `Writer`.
+- **Shares with slice-066,** which may be built beside it: `recording/run.ts`, `commands/storeAccess.ts`, `commits/checkpoint.ts`, `adapters/ports.ts` and `adapters/node.ts`, and `limits`' table of parts. A few lines in each, for different reasons: whichever is second merges.
+- **No row, no migration, no word on the screen.** 68 scenarios have one of a store's refusal codes in them, and 148 name a store or a code: none is changed.
+- **Crosses:** slice-070a, in `packages/store-json`, after it. slice-062d, whose scenarios ask the same interface: after it, and `writeFailed` is asked in its `trouble-names-the-store`.
+- **Gives slice-062f:** the table of 6, to be emptied; and the stores together answering as one store does.
+- **The guide's pages, and their words:** `docs/guide/style-guide.md`: "Outside the stores, no code asks which store it has: what it needs, it asks the store (`writesTo`, `writeFailed`), and `store-named` holds that." `docs/guide/stores.md`: "A store's name is printed, and never compared." `packages/store-interface`'s README: the two, and what each has to answer. AGENTS.md, of `part-rules`: "nor names a store as a value, but where its table lets it, till slice-062f".
+
+## Implementation steps
+
+1. The contract in `store-interface`; each store's `writesTo` and `writeFailed`, with unit tests; then the stores together's.
+2. `signed/` asks them; `intoOf` and the rest go.
+3. Pages, the records folder, the two errors, the gap's `copiedBy`.
+4. The pending file.
+5. The rule last, its tests written first by somebody else; then the docs.
+
+## Validation
+
+- **Nothing printed changes: a script runs `main`'s dalbo and the branch's beside each other,** on throwaway stores of each of the seven kinds, one store, each pair and all three. It compares all that's printed, the exit, and the trouble report with its ids and times taken out. The scenarios can't show it by themselves: 38 of the 42 lines that begin a store's refusal have a `…` in them (cl-rv1/1027).
+  - **Where nothing fails:** `slices`, `slice add`, `sliks tx`, `label`, `pages render`, `records checkpoint` and `config`, each once.
+  - **Where a write fails, the cases come from the code:** each error class that the stores' packages, `facts` and `facts/parity` throw is in the table of cases, or in a list of those that a write can't meet, with why. A test holds that, so a new one fails till it's put in one of the two. Among them: a commit that failed after the others stored, and in SQLite alone; an undo that failed; the one store there is that may have it, which is told to look first; an Evolu secret gone; a log's bad line; a store closed to it, each kind; a store that's locked; a row that's refused.
+  - **A store that fails as it closes, its write kept, isn't asked,** and the refusal says it was kept.
+  - **The hand-off gives the script, the commit of `main` it was run beside, how many cases there were, and that none differed.** No `.feature` file is in the change.
+- **The pending file:** a row that reached some stores is written again, and is there once, by its id, in each; one in no store is scrubbed as it's taken, and one in some isn't. Written alone into each of three stores in turn, it's gone at the third. One that waits for a store since given up is gone at the next write. A run that's in every store, its measures in none: the measures wait, and the run doesn't. A write that failed with one store having it, then run again: it's in each once. An older file is read; and `main`'s dalbo reads a newer one. **Two of one author's writes at once,** with a row waiting: it's there once, and none is lost. Stopped between the write and the settling: the same.
+- **The rule, each way:** a name as a value; `JSONL_FS`; a port that opens one; a name in a sentence, let by; a folder in the table, let by; and a row of the table that lets by a folder with nothing in it fails, so slice-062f can't leave one behind.
+- **Before the hand-off, by name:** every static check; `quick`; `pnpm dead-code`; `coverage` in each of the six packages; `property`, `integration` in `dalbo` and `limits`; slice-062d's four feature files in `packages/store-tests`, which hold every store and every set to what it owes; and the scenarios that name a store or a store's code, 148 in 19 files by a count at `a3ebef87`, on every set of stores, their files run whole where that's plainer. **Every other scenario is the landing's check's** (cl-ops1/1376).
+
+## Timings
+
+`dalbo slices` and `sliks tx`, before and after, the middle of seven: neither is slower.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-29:** split from slice-062f by devalbo; what done means agreed; [the notes](for-the-design.md) and their counts; this draft and its contract.
+- **2026-12-29, the second draft:** who says `lacks`; what's left of a waiting row, exact in place of longer; a run and its measures apart; a row scrubbed twice; no `writeFailed` of a write that was kept. The first is `reviews/design/plan-draft.first.md`.
+- **2026-12-29, the third:** the Validation alone: what's printed is compared, by one script, and the hand-off's scenarios are named. The second is `reviews/design/plan-draft.second.md`.
+- **Next:** read by cl-rp1, cl-rv1, cl-vk7 and cl-ops1, then devalbo's approval.

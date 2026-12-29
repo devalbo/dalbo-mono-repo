@@ -1,11 +1,12 @@
 # slice-NNN: <agent>'s retro notes
 
-Template: retro-note, version 4, 2026-12-28T16:30Z.
+Template: retro-note, version 5, 2026-12-29T14:20Z.
 
 <!--
 Copy it to docs/dalbo/system-of-record/slices/slice-NNN/retro-notes/by-<agent>.md when you first have something to say; replace each <…>; drop this comment. Only you write it, as things happen (merging.md 5.1).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 5, 2026-12-29T14:20Z: how joining the candidate went (devalbo, 2026-12-29T14:17:30.357Z: "how this goes will be good info for retros from ops1 and the clankers with the slice branches").
 - 4, 2026-12-28T16:30Z: the retro's four endings in place of "no feature" (devalbo, 2026-12-28).
 - 3, 2026-12-24T15:45Z: your own mistakes in how you worked, and what would have prevented each (devalbo, 2026-12-24, through cl-ops1/619: "maybe we need a "clanker fuck ups" smell for each slice to find out where a feature might have prevented a fuckup").
 - 2, 2026-12-23T02:20Z: each new check's run on the right code, timed, while that's on trial (devalbo, 2026-12-23: "we can try it, but we should record how much time it adds").
@@ -22,6 +23,10 @@ Versions (newest first; a change bumps the number and the time, and says what ch
 
 - <slice or half> at <full hash>
   - <reason>, blocks: <the fault, in a line>
+
+## Joining the candidate
+
+<Which tweaks were asked for so it would merge, and what each cost; whether it was taken out, or built on one that was; and whether it was worth joining early. Or "nothing asked".>
 
 ## My own mistakes
 

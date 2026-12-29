@@ -2622,3 +2622,69 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
 
 - **Outcome: done,** 03:20:59 to 03:21:02 UTC: `slice-047h added vfA2Sm5B`, to all three stores.
 - **Would be:** as it is.
+
+## 140. 2026-12-29 (UTC), devalbo: add the spike on `dalbo slices`' speed
+
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T13:30:01.741Z: "yes". Asked for by them in cl-ops1's session (cl-ops1/1343). Every slice's name was looked through first: slice-036 was the last on its speed, and has landed.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-slices-spike"
+  pnpm dalbo slice add --name "a spike: where the time of dalbo slices goes, measured, and what would fix each part" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T13:23:09.636Z: can we create a spike to investigate the dalbo slices performance issue - that should be addressed immediately?"
+  echo "dalbo: end add-slices-spike"
+  date -u
+  ```
+
+- **Outcome: done,** 13:30:05 to 13:30:07 UTC: `slice-070 added lLNsgfgK`, to all three stores.
+- **Would be:** as it is.
+
+## 141. 2026-12-29 (UTC), devalbo: add the two slices of the combined store
+
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T13:37:42.796Z: "yes". Every slice's name was looked through first, and none does either.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-combined-store"
+  pnpm dalbo slice add --name "no ordinary command, page, message or setting knows which store it has, and a check holds it" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T13:35:10.052Z: i approve to the split, but both should be completed before we get back to 49 work"
+  pnpm dalbo slice add --name "the combined store is a package of its own, made, brought up and copied as any store, and finishes a write that was killed" --parent slice-062 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T13:35:10.052Z: i approve to the split, but both should be completed before we get back to 49 work"
+  echo "dalbo: end add-combined-store"
+  date -u
+  ```
+
+- **Outcome: done,** 13:37:48 to 13:37:51 UTC: `slice-062e added cIUIy2C3`, `slice-062f added 14a-evJl`, to all three stores.
+- **Would be:** as it is.
+
+## 142. 2026-12-29 (UTC), devalbo: add the first part of slice-070's fix
+
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T13:48:23.088Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-needed-logs"
+  pnpm dalbo slice add --name "a read of the JSON store reads only the logs it needs, so dalbo slices takes half a second and stops growing" --parent slice-070 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T13:46:02.948Z: yes"
+  echo "dalbo: end add-needed-logs"
+  date -u
+  ```
+
+- **Outcome: done,** 13:48:26 to 13:48:27 UTC: `slice-070a added Xdgb_iCY`, to all three stores.
+- **Would be:** as it is.
+
+## 143. 2026-12-29 (UTC), devalbo: add the slice of each clanker's own queue
+
+- **Asked:** devalbo, 2026-12-29T14:37:11.681Z: "i think clankers need to be able to maintain two things for themselves... this should probably be a slice".
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T14:56:15.231Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  date -u
+  echo "dalbo: run add-clanker-queues"
+  pnpm dalbo slice add --name "each clanker keeps what it has to do and in what order, fitting the petri net and changed by other clankers' requests" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T14:37:11.681Z: this should probably be a slice"
+  echo "dalbo: end add-clanker-queues"
+  date -u
+  ```
+
+- **Outcome: done,** 14:56:20 to 14:56:22 UTC: `slice-071 added kwGq9_A4`, to all three stores.
+- **Would be:** as it is.

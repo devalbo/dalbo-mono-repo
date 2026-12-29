@@ -53,3 +53,7 @@ devalbo, 2026-12-28, asked whether to cut it in two: "dalbo check could add its 
 - [ ] **The commands that use the rows need no migration:** each row is read by whoever designs its command, before this is approved.
 
 **What isn't part of it:** the commands and the views; slice-035's rows.
+
+## To settle before it's built
+
+**How many queues a clanker has.** The approved contract has one, `agent`. devalbo, 2026-12-29T14:54:50.842Z, left the shape to the design of the clankers' queues ([slice-071](../slice-071/idea.md)). So that shape is chosen first; if it's several, this contract is changed and approved again, and no second migration is needed.

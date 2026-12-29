@@ -34,7 +34,7 @@ The person the work is for. Today one person, for every slice.
   and answers a review's findings ([merging](merging.md) 2).
 - **Settles** what a slice owner brings to it.
 - **Says go** to every other dalbo write and git write, having seen its exact commands: the [design coordinator](#design-coordinator) runs a start and what else is asked for,
-  the [build coordinator](#build-coordinator) a candidate and a land ([merging](merging.md) 3, 4). Commits on a slice's branch, a clanker's own messages and the reconciler's merges need no go.
+  the [build coordinator](#build-coordinator) a candidate's opening and a land ([merging](merging.md) 3, 4). Commits on a slice's branch, a clanker's own messages, the reconciler's merges, and a signed-off slice joining the open candidate need no go (devalbo, 2026-12-29T14:17:30.357Z).
 - **Carries every message** between clankers ([messages](messages.md)).
 
 ## Slice owner

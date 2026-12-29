@@ -180,8 +180,15 @@ if runs is not None:
 # 3. Plain types: a listed file that's edited comes down to none, but where only its imports changed
 fetch(base, changed)
 fetch(head, changed)
-types_now = (json_at(head, "naked-types.approved.json") or {}).get("files", {})
-types_then = (json_at(base, "naked-types.approved.json") or {}).get("files", {})
+
+
+def types_at(commit):
+    # rows since slice-047d; `files` in a commit from before it
+    listed = json_at(commit, "naked-types.approved.json") or {}
+    return {r["file"]: r["most"] for r in listed["rows"]} if "rows" in listed else listed.get("files", {})
+
+
+types_now, types_then = types_at(head), types_at(base)
 left = [(types_now[f], f) for f in kept if types_now.get(f, 0) > 0]
 imports_only = [one for one in left if text_at(base, one[1]) is not None and no_imports(text_at(base, one[1])) == no_imports(text_at(head, one[1]))]
 cleaned = [one for one in left if one not in imports_only]

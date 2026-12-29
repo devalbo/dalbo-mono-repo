@@ -21,6 +21,9 @@ def listed(head, name):
 
 
 def rows(d):
+    # `rows` in every list since slice-047d; before it, the first list or map there was
+    if isinstance(d, dict) and 'rows' in d:
+        return d['rows']
     return d if isinstance(d, list) else next(v for v in d.values() if isinstance(v, (list, dict)))
 
 
@@ -29,11 +32,11 @@ def lists(head):
     got = {}
     naked = listed(head, 'naked-types')
     if naked:
-        got['plain types: files listed'], got['plain types: how many'] = len(rows(naked)), sum(rows(naked).values())
+        got['plain types: files listed'], got['plain types: how many'] = len(rows(naked)), sum(r['most'] for r in rows(naked)) if 'rows' in naked else sum(rows(naked).values())
     folders = listed(head, 'folder-sizes')
     if folders:
-        got['folders past 12: how many'] = len(folders['oversized'])
-        got['folders past 12: entries'] = sum(r['entries'] for r in folders['oversized'])
+        got['folders past 12: how many'] = len(rows(folders))
+        got['folders past 12: entries'] = sum(r['most'] if 'most' in r else r['entries'] for r in rows(folders))
     for name, says in (('coverage-exclusions', 'files left out of coverage'), ('limits', 'limits raised'),
                        ('secrets-scan-allowed', 'secrets scan: lines allowed'), ('switched-off-checks', 'switched off: rows allowed')):
         d = listed(head, name)

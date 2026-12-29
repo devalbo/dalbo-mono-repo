@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 34 35 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 34 35 (all, by default), and 24, then 31 and 39, asked for by number; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, in ../historic/dailies/<date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -275,17 +275,38 @@ parts['22'] = lambda: run('22', "what's not built yet", [f'{TOOL("check-waiting.
 
 
 def daily(text, codes):
-    # each half's own line, and stress-rows.py's first; a kind that fails is named in 24.txt by moon's summary
-    return {'halves': re.findall(r'^daily: (.+): (passed|failed)', text, re.M),
-            'stress': re.findall(r'^\d+ of \d+ cases had a try fail.*$|^no rows at .*$', text, re.M)}
+    # what failed is named in the part's own .txt by moon's summary
+    return {'passed': codes[0] == 0, 'tasks': re.findall(r'^Actions: .*$', text, re.M)}
 
 
-# Every kind of test, stress last (slice-031e), some 25 minutes: named by hand, once it's on `main`, in place of part 5,
-# since its property tests are in it. One seed for them all; a failure says its own.
-if '24' in wanted:
-    SEED = str(random.randrange(1, 100000))
-    parts['24'] = lambda: run('24', f'every kind of test, seed {SEED}',
-                              ['pnpm daily', f'{TOOL("stress-rows.py")} {date} {tree} {utc()}'], daily, env={'DALBO_SEED': SEED})
+def stress(text, codes):
+    return {'stress': re.findall(r'^\d+ of \d+ cases had a try fail.*$|^no rows at .*$', text, re.M)}
+
+
+# Every kind of test but stress, and stress as a part of its own (devalbo, 2026-12-29T13:44:35.806Z: "run them as part of the
+# dailies, as their own part of the run"). Each is named by hand, 39 after 24 and never beside it. 24 is what `pnpm daily` has moon do
+# (`packages/vitest-preset/bin/check/dailyRan.ts`) with stress left out, which `pnpm daily` can't be asked for yet; so dalbo keeps no run
+# of it, and runs.json does. One seed for them all; a failure says its own.
+SEED = str(random.randrange(1, 100000))
+TESTS = {'DALBO_SEED': SEED, 'DALBO_TEST_RUN': 'daily', 'DALBO_CHECK_FOR': f'the {date} daily'}
+# Each level is a part of its own, one after another, so each has its own result, time and output, and one that failed is run again
+# alone (devalbo, 2026-12-29: "maybe the dailies should run individual levels of checks bit by bit rather than try to do it all as a
+# single command"). `24` asks for all four.
+LEVELS = {'24-unit': 'coverage', '24-property': 'property', '24-integration': 'integration', '24-scenarios': 'scenarios-whole'}
+
+
+def level(part, check):
+    return lambda: run(part, f'{check}, afresh, seed {SEED}',
+                       [f'pnpm exec moon exec --on-failure continue --force --summary normal :{check}'], daily, env=TESTS)
+
+
+for part, check in LEVELS.items():
+    parts[part] = level(part, check)
+wanted = [each for p in wanted for each in (LEVELS if p == '24' else [p])]
+parts['39'] = lambda: run('39', f'the stress cases, seed {SEED}',
+                          ['pnpm stress', f'{TOOL("stress-rows.py")} {date} {tree} {utc()}'], stress, env=TESTS)
+
+
 def smells_kept(text, codes):
     # one JSON object (slice-023a); exit 2, the list or git not read, prints no JSON and is said as the measure's error
     d = json.loads(text)

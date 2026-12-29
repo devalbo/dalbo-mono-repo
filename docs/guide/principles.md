@@ -31,6 +31,7 @@ dalbo embodies it; the [practices](practices.md) that follow from them link here
 - [Harmony, not consensus: no one's identity destroyed](#harmony-not-consensus-no-ones-identity-destroyed)
 - [Knowledge grows by cases](#knowledge-grows-by-cases)
 - [Ad hoc with clankers, until the one obvious way emerges](#ad-hoc-with-clankers-until-the-one-obvious-way-emerges)
+- [Several short steps, each better asked, than one big one](#several-short-steps-each-better-asked-than-one-big-one)
 - [Public and read-only, ideally; personal information withheld, for now](#public-and-read-only-ideally-personal-information-withheld-for-now)
 - [Raw, then curated: organized for whoever comes later](#raw-then-curated-organized-for-whoever-comes-later)
 - [Diffuse what's found by running it, not by describing it](#diffuse-whats-found-by-running-it-not-by-describing-it)
@@ -430,6 +431,31 @@ _How dalbo embodies it:_ any command can be typed through `/dalbo`, built or not
 hand, from the guide ([bringing dalbo in](bringing-dalbo-in.md); the `dalbo-init` skill's "personal, then manual, then
 automated"); each is logged in `by-hand.md`, so the commands done most, and how, show what to build next (backlog item
 35); and a rule a clanker keeps by hand goes into AGENTS.md or the guide, and the tool holds it only once it's settled.
+
+## Several short steps, each better asked, than one big one
+
+devalbo, 2026-12-29T16:02:30.562Z: "i think one thing i have to keep educating the clankers about is that 3 short, better
+qualified searchers, though more steps, can be more productive than a bigger, broader single search step, but it's harder to come
+up with the process, which takes repetition and predictive capabilities"; and a minute after, "i think this is another devalbo
+principle".
+
+**Each step's answer makes the next question a better one.** One big step has to be asked before anything is known, so it's asked
+in the words one starts with, and what it doesn't find looks like nothing being there. A short step costs little when it's wrong,
+and says where to go next.
+
+**The hard part is the process, and not the steps:** which question first, how to tell a good answer from a poor one, and when to
+stop. That takes foresight, of what each answer could be and what would follow, and repetition, since it's found by doing it many
+times. So a process that worked is written down with the case it worked on, for the next one to start from
+([knowledge grows by cases](#knowledge-grows-by-cases), [until the one obvious way emerges](#ad-hoc-with-clankers-until-the-one-obvious-way-emerges)).
+
+**Not every step wants cutting up.** Where the question is known exactly, as a file by its name, one step is right.
+
+_The case it came from:_ cl-albo1 looked for "a records interface" by that phrase, in one search over everything, found nothing,
+and said so, wrongly. Three short steps, what it holds, then the likeliest one opened, then what that points to, found a slice and
+four items.
+
+_How dalbo embodies it:_ [is it there already](recipes.md#is-it-there-already-three-short-steps), the three steps written down; and,
+to come, each slice and item that's found linked to its documents, so the next step is there to take (backlog item 402).
 
 ## Public and read-only, ideally; personal information withheld, for now
 

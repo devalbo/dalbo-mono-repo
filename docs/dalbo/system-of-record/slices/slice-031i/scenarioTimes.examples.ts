@@ -28,6 +28,13 @@ const TIMED = {
   lookedAt: NONE,
   clearingAway: NONE,
 };
+const INIT = {
+  command: "init",
+  times: 2100,
+  ms: 1_900_000,
+  inSettingUp: { times: 2000, ms: 1_800_000 },
+};
+const STEP = { step: 'a slice named "…" is added', times: 40, ms: 31_000 };
 const COMMIT = "cf563f06b3f3b9f1eb57a8a4158e406c79df1981";
 export const EXAMPLES = {
   partMsSchema: { takes: [0, 1500], refuses: [-1, 0.5] },
@@ -36,11 +43,22 @@ export const EXAMPLES = {
   scenarioKnownBySchema: { takes: ["START-01 (no plan)"], refuses: [""] },
   ranInSchema: { takes: [WHERE.ranIn], refuses: [""] },
   atCommitSchema: { takes: [COMMIT], refuses: ["cf563f06", "main"] },
+  commandNamedSchema: { takes: ["init", "facts copy"], refuses: [""] },
+  stepWordsSchema: { takes: [STEP.step], refuses: [""] },
+  timesRunSchema: { takes: [0, 40], refuses: [-1, 0.5] },
+  commandTotalSchema: {
+    takes: [INIT],
+    refuses: [{ command: "init", times: 2100, ms: 1_900_000 }],
+  },
+  stepTotalSchema: { takes: [STEP], refuses: [{ ...STEP, ms: -1 }] },
   stretchSchema: { takes: [NONE, SET_UP], refuses: [{ ...NONE, notTold: -1 }, {}] },
   scenarioTimedSchema: { takes: [TIMED], refuses: [{ ...TIMED, took: 3 }, WHERE] },
   landingTimesSchema: {
-    takes: [{ commit: COMMIT, scenarios: [TIMED], loading: 4200 }],
-    refuses: [{ commit: COMMIT, scenarios: [TIMED] }],
+    takes: [{ commit: COMMIT, scenarios: [TIMED], loading: 4200, commands: [INIT], steps: [STEP] }],
+    refuses: [
+      { commit: COMMIT, scenarios: [TIMED], commands: [INIT], steps: [STEP] },
+      { commit: COMMIT, scenarios: [TIMED], loading: 4200 },
+    ],
   },
   toldOfScenarioSchema: {
     takes: [
@@ -50,7 +68,7 @@ export const EXAMPLES = {
       { is: "gone", ...WHERE },
     ],
     refuses: [
-      { is: "slower", ...WHERE, ms: 21000 },
+      { is: "slower", ...WHERE, ms: 21_000 },
       { is: "more-starts", ...WHERE, starts: 4 },
     ],
   },

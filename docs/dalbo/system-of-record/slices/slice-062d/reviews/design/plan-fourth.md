@@ -1,0 +1,193 @@
+# slice-062d: what every store owes is one scenario outline, run on each through the interface
+
+Branch `slice-062d-what-stores-owe`. Decided by devalbo.
+
+Affects: `packages/store-tests`; `packages/vitest-preset`'s tags; `packages/store-interface`: `shared-test/`, `README.md`; `packages/dalbo/tests/`: `tags`, `unit`; the guide's pages on tests
+
+**State: the fourth draft, by cl-albo1, 2026-12-29, for one reader and then devalbo: the stores together are held to it too (cl-ops1/1343), and it takes out what nothing uses (cl-ops1/1339).** The third was approved by devalbo, "yes", 2026-12-28 (UTC), with its contract and `quickpickle` 1.12.0, agreed by all three readers, read against `main` at `aad5fc58` and slice-062c as it was approved. slice-062d, `jknvnaEO`, a subslice of slice-062. What done means is agreed (devalbo, 2026-12-28: "yes"). Built after slice-062c, and before slice-049's build.
+
+## Why this slice
+
+A command never asks which store it has, so each has to behave the same. What they owe is in about 60 TypeScript cases and in each store's own tests, each in its own way, and nothing says which command leans on what. slice-049 takes `dalbo` apart next, and has to be able to take the stores as given.
+
+## Interview
+
+- devalbo, 2026-12-28: "once we have all the stores behind the single interface, we should be able to create a scenario outline that exercises all the stores to the same basic expectations which we require from our different command/storage/read requirements".
+- The same day: "we might be able to reorganize some test responsibilities if we can take stressed store behavior as a given".
+- 2026-12-29T13:23:09.636Z, to cl-ops1: "non-store code should not be aware if they're talking to the single store or 3 store or any combination of pairs store".
+- Of a guarantee: "it's basically a guarantee of some type of behavior"; "ideally, that behavior would be kept/maintained from a principle or "expectations from tool"".
+- Of tests that say a thing twice: "i'm not overly worried about having some duplication".
+
+## Goal
+
+Anyone can read, on one page, what dalbo's stores guarantee, and each store is held to it, a new one from its first day.
+
+## Done when
+
+- [ ] **Each guarantee of a store is listed, with its words in full and what it comes from,** a principle or what a tool promises.
+- [ ] **Each has a scenario,** run on each store by itself; what only some offer, on those.
+- [ ] **Two at once, and one killed partway, are among them.**
+- [ ] **Each scenario names the commands that need it,** and each command's needs of a store are there.
+- [ ] **The store in memory passes it too,** for all it offers.
+- [ ] **So do the stores together, all three and each pair,** which is what every command uses each day: a command can't tell which it has.
+- [ ] **It's run before a landing whenever a store or the interface has changed,** a short stress among it.
+- [ ] **The TypeScript cases there are now are mapped to the scenarios first:** each to the one that says the same, or to none.
+
+## Design and contracts
+
+### The subslices
+
+This is one. A builder, who writes the list, the steps and the tags; and whoever verifies, who writes the scenarios from the table in 2.
+
+### The design
+
+1. **A guarantee is a row of a list, as code,** by [guarantees.contract.ts](guarantees.contract.ts): its words in full, what it leaves out, where it comes from, and who needs it. **The stores' list is `packages/store-interface/shared-test/storeGuarantees.ts`,** given by that package's `./shared-test`: what a store owes is the interface's to say, only tests read it, and `dalbo`'s tests can reach it there. In `packages/store-tests`, which depends on `dalbo`, they couldn't without a ring (cl-vk7/798#1).
+2. **The stores' guarantees,** 26 of them. On **every store**, memory too:
+
+   | Name                      | In full                                                                                                             | Needed by                    |
+   | ------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+   | `as-it-was-written`       | A fact of any kind comes back with every field as it was written                                                    | every read                   |
+   | `written-once`            | The same fact written twice is there once                                                                           | every write                  |
+   | `same-id`                 | The same fact by the same author has the same id in whichever store                                                 | every write, `facts-copy`    |
+   | `kept-as-given`           | A fact brought from another store keeps its id, its author and its time, and one that's there already is left alone | `facts-copy`, `facts-import` |
+   | `one-each`                | The same words by two authors are two facts, each its author's                                                      | every write                  |
+   | `refused-changes-nothing` | A write that's refused leaves the store as it was                                                                   | every write                  |
+   | `one-moment`              | What's read together is as it was at one moment, never half of a write                                              | every read                   |
+   | `every-fact-once`         | Every fact the store holds is given once, whoever wrote it                                                          | `facts-export`               |
+
+   On **every store on disk:**
+
+   | Name                      | In full                                                                                          | Needed by               |
+   | ------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------- |
+   | `kept-whole`              | A write is kept whole or not at all, even if dalbo is killed partway                             | every write             |
+   | `kept-for-later`          | What was written is there when the store is opened again                                         | every read              |
+   | `others-seen`             | What one dalbo has written, another sees the next time it reads                                  | every read              |
+   | `one-writer-at-a-time`    | Two dalbos that each read and then write never decide by the same reading                        | every write             |
+   | `waits-then-says`         | A dalbo that can't have the store waits, and then says so and has written nothing                | every write             |
+   | `made-once`               | Two dalbos making the same store at once end with one, and neither fails                         | `init`                  |
+   | `made-after-a-stop`       | A store whose making was stopped partway is made whole by the next dalbo that asks               | `init`                  |
+   | `looking-makes-nothing`   | Asking whether a store is there makes and changes nothing                                        | every read              |
+   | `brought-up-keeps-all`    | A store brought up to a newer dalbo still has every fact it had                                  | `facts-migrate`         |
+   | `old-rows-as-they-were`   | An older dalbo's rows are given as they were written, before anything is changed                 | `facts-migrate`         |
+   | `rewritten-whole`         | Old rows are written again whole, and where that was stopped, the same asked again ends the same | `facts-migrate`         |
+   | `trouble-names-the-store` | A store that can't be read or written says which store it is and why, and is unchanged           | every read, every write |
+
+   On **those that offer it:**
+
+   | Name                | In full                                                                                                                     | Stores        | Needed by                   |
+   | ------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------- |
+   | `copied-whole`      | A copy made while others write opens, and has whole writes only                                                             | SQLite, Evolu | `facts-migrate`             |
+   | `knows-its-version` | A store that keeps a list of its migrations says which it has had                                                           | SQLite        | every read                  |
+   | `held-open`         | A write held open is undone if what's done meanwhile fails                                                                  | SQLite        | every write                 |
+   | `taken-back`        | A finished write can be taken back, and leaves the store as it was                                                          | JSON          | every write                 |
+   | `pages-follow`      | Once a write is done, each page it touches says what the facts say, or is said to be behind and put right by the next write | JSON          | `pages-render`, every write |
+
+   On **the stores together,** all three and each of the three pairs, the four sets that `devParityStore` makes:
+
+   - **From the first two tables, what a command asks of whatever store it has:** `as-it-was-written`, `written-once`, `same-id`, `kept-as-given`, `one-each`, `refused-changes-nothing`, `one-moment`, `kept-for-later`, `others-seen`, `one-writer-at-a-time`, `waits-then-says` and `trouble-names-the-store`. Twelve, each with four rows more.
+   - **`kept-whole` isn't one,** since a dalbo killed between two stores leaves the write in one of them. In its place, of these four alone:
+
+   | Name               | In full                                                                                                                                                       | Needed by   |
+   | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+   | `together-or-told` | If dalbo is killed partway through a write, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it | every write |
+
+   What it leaves out: it doesn't put them right, which `facts copy` does; and a reader of other kinds of fact isn't told.
+   - **The other seven aren't asked of them:** making a store, bringing it up and copying it are done to each store by itself, and `every-fact-once` is a store's own export.
+
+   **What three of them leave out, said beside them:** `rewritten-whole`, that it's all or none in each database, and Evolu has one an author; `refused-changes-nothing`, that a write that was done, in a command that then fails, is undone by SQLite alone, and the other two keep it; `one-moment`, that it's of what's read together, by `readTogether`, and two lists asked for one after the other promise nothing.
+
+   **A guarantee that a store turns out not to keep** is told to cl-albo1 as it's found: its words are put right, or the store is. None is left out quietly.
+
+3. **They're scenarios, in one feature file by the tests,** `packages/store-tests/tests/features/every-store.feature`; [six are drafted](every-store.feature). Each is a `Scenario Outline` with a row a store, **and its title is the store and then the guarantee's words,** `<store>: A write is kept whole…`, so a failure says what's broken and in which store, with no short name to look up, and the file is the page that lists them. Without the store in it, quickpickle gives every row one name (cl-rp1/883).
+4. **Which stores a scenario is on is held to what they offer.** One map in the tests says what each store offers; a test reads the feature's tables beside it, so a store that's added fails in every outline it isn't a row of.
+5. **They ask the interface, and run no command.** A store is made by its own `StoreKeeping`. Where there are two dalbos, or one is killed, the other is a process of its own, as `packages/store-tests` has already; Evolu's two in one process would learn of each other by themselves.
+6. **Two new tags.** `guarantee:store/kept-whole`, on each test that tries it, scenario or TypeScript. `also-in:<test-id>`, on a TypeScript case that says the same as a scenario. `test-tags` refuses a name that's in no list, a scenario whose title isn't its words, after `<store>: `, and an `also-in:` to a test there isn't. The preset has the form and the check, and is given the lists by `testTags.ts`, so it knows of no store.
+   - **A guarantee with no scenario is said by its name alone,** with no file or line, as a command with no `quick+` scenario is (798#3).
+   - **A TypeScript test may have several of either tag,** both being in `SEVERAL`: `reading` says the same as four. **A scenario has one `guarantee:`,** counting its Rule's and its Feature's, and two is a fault, since its title can be only one's words (798#5).
+   - **Its title has to be read first:** the tags' check reads a file, a line and tags today. `taggedSchema` gains `title`, null for what has none, and `GherkinNode` its `name` (798#2).
+7. **Who needs a guarantee is in the list, and not a `command:` tag on the scenario:** every read needs seven, so each scenario would carry some thirty tags, and `command:slices` would run them all. **Each command's needs are there** by a test in `packages/dalbo/tests/unit/`, beside the catalog. What a command opens is told by its `reads` and `writes`, so the test holds those to something else than themselves (798#4):
+   - **By its scenarios:** a command with a scenario tagged `store-setup:` anything but `none` has to say in the catalog that it reads or writes a store. `view conflicts` and `view roadmap` have no such scenario on `main` today: each gets the tag on one it has, or the two are held by their own words alone, and the test names them.
+   - **By which words count:** "the repo's stores" and "the repo's JSON store" are a store. "The JSON store's pages" and "the asks' files, under the JSON store's root" aren't. Any other line with "store" in it fails, till it's put in one of the two.
+   - **By name:** one in `neededBy` that's no command of the catalog, nor `every-read` or `every-write`, fails, so a renamed command leaves no row behind.
+8. **Killed partway: which places matters more than how many** (cl-rv1/965). A write is over in a few milliseconds, so places chosen by time nearly all miss it. **In a check there are three, each by what's seen:** before it begins, and nothing is there; once its journal or its `-wal` is seen to grow, and it's there whole or not at all; after it's answered, and all of it is there. **`pnpm check:all` adds 10 by time and the daily 30,** spread over how long the write takes, where only whole or none is asked. That's the short stress, and the two at once are tried as many times. **A computer that loses its power isn't covered:** `kept-whole` says so in what it leaves out.
+9. **When they're run:** in `packages/store-tests`' own `integration`, whose inputs are every store's package and the interface's. So it's in every check, taken from the cache unless one of them has changed.
+10. **The map comes first,** before a scenario is written: each TypeScript case gets a `test-id:`, and `also-in:` where one of 2 says the same. By file, as read now:
+
+    | Cases                                             | Say the same as                                                                      | Stay for                                             |
+    | ------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+    | `shared-test`'s `reading`, `authors`, `kinds/`    | `as-it-was-written`, `written-once`, `one-each`, `kept-for-later`                    | every field of 36 kinds, which a scenario can't list |
+    | its `writes`, `batches`, `keeping`                | `refused-changes-nothing`                                                            | each way to be refused                               |
+    | its `holding`                                     | `others-seen`, `one-writer-at-a-time`, `waits-then-says`                             | a list that begins during a write                    |
+    | `read-then-write/`: `meeting`, `holding`, `whole` | `one-writer-at-a-time`, `one-moment`                                                 | what comes between a read and its lock               |
+    | its `stopped`                                     | `kept-whole`                                                                         | a stop after each single file operation              |
+    | its `apart`, `undone`, `refused`                  | `together-or-told`, in part                                                          | what each store has after each way to fail           |
+    | each store's own keeping tests                    | `brought-up-keeps-all`, `rewritten-whole`, `copied-whole`, `trouble-names-the-store` | how that store does it                               |
+
+**Not here:** how the stores are kept in step, as what each has once one refuses, which stays in the TypeScript cases. Taking a test out. The commands' scenarios off the four sets of stores, a slice after this one.
+
+### What it rests on
+
+Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarantee comes from. The JSON store's journal is our own code, so its guarantees come from principles and are tried.
+
+| It relies on                    | The source says                                                                                                                                    | Where                                                          | So                                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| SQLite keeps a write whole      | "either all database changes within a single transaction occur or none of them occur"                                                              | [SQLite](https://sqlite.org/atomiccommit.html), 1              | `kept-whole`                                                                           |
+| a SQLite reader sees one moment | "that reader continues to see an unchanging "snapshot" of the database file as it existed at the moment in time when the read transaction started" | [SQLite](https://sqlite.org/isolation.html), of WAL mode       | `one-moment`, where our store is in that mode: the builder says so from its code       |
+| Evolu writes in one transaction | "the transaction is committed unless the callback throws"                                                                                          | `@evolu/common`, `src/Sqlite.ts`, `transaction`                | `kept-whole`, by SQLite's words above                                                  |
+| Evolu's queries read together   | "The queries share one read transaction"                                                                                                           | `@evolu/common`, `src/local-first/Db.ts`, its worker's `Query` | `one-moment`; the same comment says an I/O error ends it, so that's what it leaves out |
+
+### What it changes, and what that reaches
+
+- **Adds:** the list, with `packages/store-interface`'s `./shared-test`; the feature and its steps; two tags and four faults of `test-tags`, and what it says of a guarantee that nothing tries; the test of 7. **A dependency, for devalbo to approve: `quickpickle` 1.12.0 in `packages/store-tests`,** a dev one, as `dalbo` and `lint` have it, approved by cl-rp1 as a reviewer; and `dalbo-store-interface` there, our own. **Reworks:** the TypeScript cases' tags; `taggedSchema`, `GherkinNode` and what reads a feature, for its title. **Takes out:** the exports of step 6.
+- **Crosses:** slice-057k and slice-057l, which clean test helpers: whichever is second merges. slice-047d, in the tags' files.
+- **What it costs a check** is said at the hand-off: about 120 rows, some 40 with a second process. Over a minute with 9 workers is too slow, and is looked at before its landing.
+- **The guide's pages, and their words:** `docs/guide/test-design.md`: "A scenario is for a command's behaviour, not for finding a store that differs" goes, and in its place: "What every store owes is `every-store.feature`, a scenario for each guarantee, run on each store through the interface. A command that leans on something it hasn't adds it there first. A fault in a command that turns out to be a store's gives it a new one." Its tags' table: `guarantee` and `also-in`. `docs/guide/concepts.md`: "**Guarantee:** a behaviour that something promises to whoever uses it, so that they needn't check it themselves." `docs/guide/gherkin.md`: a guarantee's scenario has the store and its words as its title; **and it's the one kind whose steps nobody can run by hand,** as they ask a store through its interface and no command does just that. Its rows have their `id` column and its scenarios their `@test-id:`, as any. `packages/store-interface`'s README: "What a store has to do is in `packages/store-tests`' `every-store.feature`."
+
+## Implementation steps
+
+1. The map: a `test-id:` on each TypeScript case, and the table in 10 gone through, case by case.
+2. A scenario's title read; the form, the two tags and their faults, with their unit tests.
+3. The list, all 26, each with where it comes from: the docs first, then the source, then `only-tried`.
+4. The scenarios on every store, and their steps; then those with a second process; then what only some offer.
+5. `also-in:` written by the map, and the docs.
+6. **What nothing uses, taken out:** of the 21 names that slices 046f1, 062b and 062c left (`historic/dailies/2026-12-29/2.txt`), each that these scenarios don't use loses its export. A contract's type stays in its contract. `pnpm dead-code` then names none of them.
+
+## Validation
+
+- **Each scenario is seen to fail** on a fault put in one store for it, and passes with it out: the hand-off lists which fault, in which store. One that no fault can make fail says so.
+- **`test-tags`,** each fault on a planted case: a name in no list, a guarantee with no scenario, a title a word off, a scenario with two guarantees, one of them its Feature's, and an `also-in:` to nothing. A TypeScript test with four of each: let by.
+- **A store left out of one table,** and one added to the map alone: the test of 4 fails, naming the outline.
+- **The test of 7,** each way: a command with a `store-setup:each` scenario whose `reads` is taken out; a line with "store" in it that's in neither list; a name in `neededBy` that's no command. Each fails, naming it.
+- **A guarantee's words changed in the list alone:** `test-tags` runs again, and isn't taken from the cache.
+- **Killed partway:** the process is gone, by its id, before the store is opened again; and at least one try leaves the write there and one doesn't, or the places are wrong: the first and the last say so by themselves.
+- **Written meanwhile,** in `copied-whole` and `one-moment`: a write was done before the copy or the read and another after it, or it tried nothing.
+- **Two at once:** both have begun before either ends, seen by what they say, and not by a wait.
+- **From the cache:** the second `pnpm check` with nothing changed runs none of it; a line changed in one store's `src/` runs it all.
+- `pnpm check`.
+
+## Timings
+
+`packages/store-tests`' `integration`, before and after, three runs each, with 9 workers.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-28 (UTC):** what done means agreed, from [the idea](../slice-062/every-store-owes.idea.md); the first draft, its contract, and six of the scenarios.
+- **2026-12-28, the second draft:** cl-rv1/965's six, with three guarantees more; cl-rp1/883's seven.
+- **2026-12-28, the third draft:** cl-vk7/798's five. The second is `reviews/design/plan-second.md`.
+- **2026-12-28:** cl-vk7 signed it off (799), so all three have.
+- **2026-12-28:** approved by devalbo, shown it whole, and handed to cl-ops1's build queue.
+- **2026-12-29, the fourth draft:** the stores together, twelve guarantees and one of their own; and step 6. The third is `reviews/design/plan-third.md`.
+- **Next:** read by cl-rp1, then devalbo's approval, then its build.

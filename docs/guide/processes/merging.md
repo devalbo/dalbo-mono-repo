@@ -134,8 +134,17 @@ because the head no longer fits it is allowed, and what that decided by hand is 
 
    - every static check;
    - `pnpm quick`;
+   - `pnpm dead-code`, some 4 seconds: each name of the branch's that nothing uses, and that the last daily's list (`historic/dailies/<day>/2.txt`) hasn't, is taken out, or the hand-off says who will use it (cl-ops1/1339, after slices 046f1, 062b and 062c left 21);
    - every test of each package the slice changed, and the scenarios of each command it changed: in `dalbo`, its unit, property and integration tests, and the features of those commands, not every scenario;
    - the faults its reviewer plants, as ever.
+
+   **In what order, and what a join runs** (the retros of slices 062, 063, 046f1, 062b and 062c; cl-rp1/936):
+
+   - **The hand-off's own tool is run before the long checks,** since what it finds changes the head.
+   - **When a rule lands on `main` while a slice waits, that slice runs the rule over the two joined,** in a throwaway copy, before its hand-off; otherwise it's met only at the join.
+   - **A join of two slices runs the tests of whatever reads a list or a table that either changed,** and not only those of the packages it changed.
+
+   **What's run before the hand-off is agreed while the slice is designed, by each check's name** (devalbo, 2026-12-29T14:17:30.357Z: "what checks are done before handoff should have been negotiated during design or code reviews, and with the ability to refer to individual checks, maybe those checks should become part of the record there"). The plan's Validation names them, from the list above and by the names `dalbo check` lists, with any the slice needs besides or can do without, and why; whoever reads the plan agrees to them. A code review may add one, or take one out, with why, in its message. **The hand-off then has a `checked` line for each,** so what was agreed and what was run can be laid side by side. By hand till slice-068's checklist reads both (item 396). Plans approved before 2026-12-29 14:17 UTC use the list above.
 
    **One question says whether a whole `pnpm check` comes first: if this slice is broken, does anyone else lose work before the landing's check would find it?** Where so, it's run: where another slice is built on this one, or it changes what every scenario runs through. Slices joined to be built on have one between them, where they're joined, and not one each. The builder answers the question in the hand-off. The reviewer or the build coordinator may ask for the whole one, and says why.
 
@@ -279,12 +288,38 @@ and each review against each other in `slices/<slice>/reviews/<part>/reconciliat
 
 **A candidate has a branch** (devalbo, 2026-12-24, through cl-ops1/613: "presuming a candidate has a defined branch (which it should, not just fancy git commands/merge management)"): `candidate/main/<date>-<n>-attempt-<k>`, made in the landing's first block.
 
+**It's opened early, and slices join it as they're ready** (devalbo, 2026-12-29, after 14:07 UTC: "ops1 should create a candidate branch for a landing, and merge in slice branches as they're ready"). **It's optimistic** (devalbo, 2026-12-29T14:12:02.008Z: "when we look at candidate/landing, we're being optimistic about which slices/branches will make it into that candidate"):
+
+- **It opens with a list of the slices expected in it,** in the order they'd join, in the candidates' log. The list is a hope and no promise.
+- **The build coordinator keeps a log of what goes into each candidate, and in what order** (devalbo, 2026-12-29, after 14:17 UTC: "ops1 must maintain a log of what's going into candidate branches and in what order"): `docs/dalbo/system-of-record/candidates.md`, a line written as each thing happens, and none changed after:
+
+  | What happened | What its line has                                                                                                                 |
+  | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+  | opened        | the candidate, the commit of `main` it's from, and the slices expected, in order                                                  |
+  | joined        | its place in the order, the slice, its signed-off head, the commit it made on the candidate, what it's built on, how `quick` went |
+  | tweak asked   | the slice, whom, what didn't fit, and the head that mended it                                                                     |
+  | taken out     | the slice, why, what was built on it, and which candidate it's expected in next                                                   |
+  | made again    | the new attempt, and the order it was made in                                                                                     |
+  | closed        | the last commit, what was waiting for it, its check's run id and how it ended, and when it landed                                 |
+
+  Each with its time. Where the log and the branch differ, the branch is what's so, and the log gets a line saying it. dalbo has rows for a candidate already, which nothing writes yet; slice-003c's candidate commands will, and then the log is made from them.
+
+- **Only a slice that's signed off joins,** as one commit, with `pnpm quick` after it. **A mend that isn't a slice joins the same way,** a commit of its own on some slice's branch, once that slice's reviewer has signed it off by its hash, so it needn't wait for the rest (cl-ops1/1359). The log names it, and whose branch it's from.
+- **One that isn't ready holds nobody up:** it goes to the next candidate's list, with a line that says why. That's ordinary, and no fault of anyone's.
+- **Work goes on as if it will land:** a slice that needs one in the candidate may start from its branch, and conflicts are looked for against it, and not against `main` alone. If one is taken out, whoever started from it is told the same day.
+- **It closes when the slices somebody is waiting for are in,** and not when the list is. The one whole check is then run, on all of it.
+- **A slice found bad is taken out by making the branch again without it,** as the next attempt, never by a commit that undoes it.
+- **The build coordinator looks after the candidate's branch, and each slice's branch stays its own clanker's** (devalbo, 2026-12-29T14:17:30.357Z: "i am OK with ops1 managing the candidate branch when slices are ready for merge... the clanker that made the branch for the slice stays in charge of maintaining that branch and ops1 needs to request tweaks to make it mergeable with the candidate branch"). **A signed-off slice joins with no go of its own,** and devalbo is told; the land, the state and the push are still shown first, each time. A conflict is never settled on the candidate: the build coordinator says what doesn't fit, and the slice's clanker mends it on the slice's branch. What's low risk and what's read again is as for a conflict, below.
+- **How far a slice is fitted to a candidate is a balance** (the same: "there's a balance between a slice/branch not being ready for the candidate and being tailored to be in the candidate"): a tweak that leaves the slice right by itself on `main` is made. One that's right only with another slice beside it isn't: the slice says it needs that one first, or waits for the next candidate.
+- **The worst case is the first slice in needing rework, with others built on it.** Its clanker mends it on its own branch, and it's signed off again; the candidate is made again in the same order; and each slice built on it merges the mended one in and runs what a hand-off runs. So what others will be built on goes in first only when its review is whole.
+- **What it was like goes in the retros,** the build coordinator's and each slice's clanker's: which tweaks were asked for, what a slice taken out cost the others, and whether being optimistic paid. It's looked at again after five candidates.
+
 **A conflict that a change to `main` makes is resolved quickly** (devalbo, the same: "anytime a change to main causes a merge conflict, those should be resolved quickly (low risk fixes can wait for candidate checks, not have to be rechecked)"). After each land the build coordinator runs `dalbo view conflicts`, which tries each branch in flight on `main` and names the files, and tells its builder; those ahead of it are tried by hand till slice-048a; the builder resolves it before going on. How it's read:
 
 - **Low risk, so the candidate's check is enough:** imports, both sides adding beside each other, a file moved, an approved list written again by its own command. The builder runs the typecheck and the tests of the files that conflicted, and names them in the hand-off.
 - **Not low risk, so checked and read again:** both sides changed the same logic, a contract, a store's shape or its migration, or a check's own rules. Where a builder isn't sure, it's this one.
 
-When every review asked has approved, the build coordinator shows the user the commands, and runs them at their go. The candidate
+The build coordinator shows the user the commands that open a candidate and those that land it, and runs them at their go; a signed-off slice joins with none. The candidate
 is built in a worktree of its own, never in main's folder or a clanker's:
 
 ```sh
@@ -341,7 +376,9 @@ merger's, and the reviewers' where they give one.
 
 ## 4. Land (slice-003c: `dalbo candidate land`)
 
-**`code-smells.approved.json` is never merged by hand** (slice-023a): merge `main` in, then `node packages/lint/bin/codeSmells.ts --today`. Where a count rose, it changes nothing and names it: that's devalbo's to approve.
+**`code-smells.approved.json` is never merged by hand** (slice-023a): merge `main` in, then `pnpm lists:today`. Where a count rose, it changes nothing and names it: that's devalbo's to approve. **So it is for every approved list,** and a list where something rose is left as it is while the others come down.
+
+**Whoever reviews reads each row that went up** (slice-047d): `lists-held` prints each, with its words: read them, and ask devalbo where you doubt them.
 
 **Before a land, devalbo is shown each row an approved list gains or has raised** (devalbo, 2026-12-23, "ok", of a clanker being able to write a row
 and devalbo's name in it): the scribe reads `git --no-pager diff main <head> -- '*.approved.json'`, and says each in words: what's let by, where, and why.

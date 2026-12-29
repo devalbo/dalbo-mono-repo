@@ -496,6 +496,14 @@ as they were begun.
 
    **A slice about speed says two things with its times** (devalbo, 2026-12-24, slice-031g's retro, 1: "i don't think it can hurt"): what ran, beside what should have, and what the slice itself adds to a whole check.
 
+   **Three questions a design answers, where they come up** (the retros of slices 062, 063, 046f1, 062b and 062c; cl-rp1/936 and 937):
+
+   - **It mends something: what is that for, and is it needed at all?** Asked first. slice-063's plan took eight versions in a day, and the first two mended how a list was read before anybody asked whether the list had to be.
+   - **It adds a check with a list that the next slices will empty: should it wait for them?** slice-063's list took two approvals, and changed at each join.
+   - **Another slice, built beside it, changes the same interface: what does each hand the other?** Each plan says so, and one's contract examples are tried on the other's schemas. `facts migrate` would have failed on any store with old rows, once 062b and 062c were joined.
+
+   **The plan's Validation names each check that runs before the hand-off,** and whoever reads the plan agrees to them (devalbo, 2026-12-29T14:17:30.357Z; [merging](merging.md) 1 has the list they start from).
+
    **Where work can stop partway, or is left for later, the design has a test with two callers at once** (devalbo, 2026-12-28: "yes to "two-callers test required in every design where work can stop partway""): two commands arrive together, and the plan's Validation says what each is to find ([test design](../test-design.md)).
 
    **The plan of a new view says how slow is too slow, and who times it,** on a copy of the day's rows, before the hand-off (devalbo, 2026-12-26, slices 046b and 046c's retro, cl-rp1's ask 43, 2: "a", yes, held by reviews). It goes in the plan's Timings, with the number and the name of the role. `dalbo view clankers` landed taking 4 to 8 s, its plan having asked for a time with neither. No check holds it: reviews do.

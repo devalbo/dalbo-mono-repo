@@ -1548,12 +1548,13 @@
 - **Asked:** 2026-12-28 (UTC), in the session.
 - **Answered:** 2026-12-28 (UTC), devalbo: "yes", after "break #1 down for me more", of the setting's place.
 
-### cl-albo1 ask 202: slice-046i, what done means for `dalbo view queue`? - open
+### cl-albo1 ask 202: slice-046i, what done means for `dalbo view queue`? - done 2026-12-29
 
 - **Kind:** decide
 - **Framing:** put high in the order on 2026-12-28, and never given a definition of done. The proposal is six points, in `slices/slice-046i/idea.md`: every open slice once, by phase, with who acts next; one queue by its name; one agent's alone; an order that says who moved what; nothing guessed; and quick enough. With it, `build` is what's approved and waits for a builder, and `candidates` everything from a build's start till it lands. Against: the phases before a build can't all be filled till slices 067 and 035 are in, so the first version says so in places. Recommended: yes.
 - **Waits on it:** slice-046i's design.
 - **Asked:** 2026-12-28 (UTC), here; in the session once ask 201 is answered.
+- **Answered:** devalbo, 2026-12-29T13:51:11.189Z, to cl-ops1: "Yes, all six", picked (cl-ops1/1345).
 
 ### cl-albo1 ask 203: do a hand-off's checks run in a clean room? - done 2026-12-28
 
@@ -2007,6 +2008,133 @@
 - **Waits on it:** nothing is stopped; slice-062c lands without it, if (a).
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Answered:** devalbo, 2026-12-29T04:45:37.537Z: "ye", (a).
+
+### cl-albo1 ask 254: slice-031i, each landing keeps the scenarios' time by command and by step too? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-031i says where the scenarios' time goes, and keeps it at each landing. The plan you approved shows the time by dalbo's command and by step too, but its contract, mine, has no place for either (cl-rv1/1016). The list you're to get at its end begins with what every `init` costs in setting up, which needs the time by command.
+- **(a), recommended:** both are kept at each landing: a total for each command, with how much of it was in setting up, and one for each step. So "`facts copy` has been getting slower for a week" can be seen. Cost: about 50 KB more a landing, beside 0.5 MB.
+- **(b)** both are in the last run's own file alone, and no two landings can be compared by them.
+- **(c)** neither, and the list at the end goes without what `init` costs.
+- **Waits on it:** the last part of slice-031i's step 3, by cl-rv1, who is building the rest.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-29T13:31:29.663Z: "yes", (a).
+
+### cl-albo1 ask 255: slice-047d's contract says by its type that a raise let by has its approval? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-047d is built and with its reviewer. Its check sorts each raised row of an approved list into two: let by, or not. In the contract you approved, a row let by could, by its type, have no approval, though the check never lets one by. cl-rp1 gave those rows a type of their own, `Approved`, whose approval can't be missing (cl-rp1/931). What the check does is the same.
+- **(a), recommended:** the contract says it as built.
+- **(b)** the contract stays, and the code has a case for something that can't happen.
+- **Waits on it:** slice-047d's sign-off.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-29T13:33:59.092Z: "i approve slice 47d contract change", (a).
+
+### cl-albo1 ask 256: no code but the stores' knowing which store it has, in two slices? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** ordinary commands still ask which store they have in about 15 files; and the stores together can't be made, brought up or copied through the interface each store has, so `init`, `facts migrate` and `facts copy` go by each store's name.
+- **(a), recommended:** two slices, the first before slice-049's second step, the second beside slice-049.
+- **(b)** both before slice-049.
+- **Waits on it:** both slices' design, and slice-049.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-29T13:35:10.052Z: "i approve to the split, but both should be completed before we get back to 49 work". So two, and (b).
+
+### cl-albo1 ask 257: is slice-070a's design approved, with its contract? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** the first part of the fix for `dalbo slices`' speed: the JSON store reads only the logs a command needs. Its plan is `slices/slice-070a/plan-draft.md`, with `logsNeeded.contract.ts` beside it. cl-vk7, who'd build it, found five things to change; all five are in, and they ask for no other reading. One number moved from what was agreed at first: this part alone takes 495 to 524 ms, so it's held to 0.6 s, the middle one of seven, and half a second comes with the parts put off till after slice-049.
+  - (a), recommended: approve it as it is. It then goes to cl-ops1's build queue.
+  - (b): hold it till the whole fix, after slice-049. `slices` stays at about a second, and gets some 65 ms slower each day.
+- **Waits on it:** slice-070a's build.
+- **Asked:** 2026-12-29 (UTC), in my session.
+- **Answered:** devalbo, 2026-12-29T13:54:19.823Z: "yes"
+
+### cl-albo1 ask 258: seven backlog items whose need seems met another way: close them? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** closing the backlog's items that landed slices have done, by your "Yes, now" of 2026-12-29T13:51:11.189Z: 55 were clear. Eight weren't, each in the table of `backlog-to-close.md` with what there is now.
+  - (a), recommended: close 15, 141, 197, 215, 225, 246 and 272, and keep 4 for `dalbo log` alone. With 272, property tests stay in `pnpm check`.
+  - (b): name those to keep.
+- **Waits on it:** nothing but the list.
+- **Asked:** 2026-12-29 (UTC), in my session.
+- **Answered in part:** devalbo, 2026-12-29T14:07:50.827Z: "i'd want to review 15 before clearing it; for 272, do we describe/log the kinds of checks done in preparatino for the handoff". The five not named are closed. 15 and 272 are still open.
+- **Answered:** devalbo, 2026-12-29T14:17:30.357Z: of 272, the checks before a hand-off "should have been negotiated during design or code reviews"; of 15, "i think we will need to think through non-git stores in terms of how to record document type data". 272 closed; 15 stays open, with item 395.
+
+### cl-albo1 ask 259: what done means for running each kind of the daily's tests by itself? - open
+
+- **Kind:** decide
+- **Framing:** you said to cl-ops1 that the dailies might run "individual levels of checks bit by bit". The proposal is five points, in `slices/slice-047/daily-by-kind.idea.md`: each kind asked for alone; dalbo keeps a run of each; `pnpm daily` alone still runs all five; `pnpm stress` is the daily's stress; and one that's stopped leaves nothing running. cl-ops1's script does it by moon meanwhile, so it can wait till slice-049 is going. Recommended: yes.
+- **Waits on it:** its `slice add` and its design.
+- **Asked:** 2026-12-29 (UTC), here; in my session once ask 258 is answered.
+
+### cl-albo1 ask 260: may cl-ops1 merge signed-off slices into the open candidate without asking each time? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** a candidate now opens early, and slices join as they're ready. Today you're shown cl-ops1's commands before each merge. (a), recommended: a slice that's signed off joins the candidate's branch with no go of its own, and you're told; the commands that land it on `main`, set its state and push are still shown first, each time. (b): each join waits for your go, as now.
+- **Waits on it:** how soon a slice that's ready joins.
+- **Asked:** 2026-12-29 (UTC), in my session.
+- **Answered:** devalbo, 2026-12-29T14:17:30.357Z: "i am OK with ops1 managing the candidate branch when slices are ready for merge... the clanker that made the branch for the slice stays in charge of maintaining that branch".
+
+### cl-albo1 ask 261: what done means for slice-056, every small count brought down to none? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you asked for "a small slice to take any count that is 10 or less and get it down to zero" (2026-12-29). Six kinds of code smell have ten or fewer left, 26 places in all. The lint's design rules have 43 more such counts, 160 places in all. Done would be: each kind is at none, by the code being put right and no rule, cap or list changed; a new one fails `pnpm check`; nothing dalbo does changes, and every test is still there. The idea is `slices/slice-056/idea.md`.
+  - **(a), recommended:** the six kinds of smell in this slice, and the lint's 43 in one after it. This one stays small, and lands sooner.
+  - **(b)** all 49 in one slice: 186 places, across more of the code, so it's likelier to clash with what slice-049 waits for.
+- **Waits on it:** slice-056's design. It starts after slice-047d lands, and holds up nothing else.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T14:42:23.318Z: "i am ok with definition of done you proposed for slice 56". So (a).
+
+### cl-albo1 ask 262: what each clanker's two queues are, and what done means for them? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you said clankers need "a work queue and a priority queue" (2026-12-29). The idea, with what done would mean, is `slices/slice-071/idea.md`. No slice has the commands for it: slice-046i only shows queues, and slice-067 adds rows and no command.
+  - **(a), recommended:** the work queue is everything the clanker has to do, in its own order; the priority queue is the few things that go first. Next is the top of the priority queue, or of the work queue where that's empty. Requests and slices come in by themselves, and go when they're answered or landed.
+  - **(b)** one queue, each thing in it with a priority. Less to keep, but what jumped ahead, and why, is harder to see.
+- **Waits on it:** the slice, and a small change to slice-067's approved contract, which lets a clanker have one queue: cheap before it's built, another migration after.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T14:42:23.318Z: "each clanker should have a single queue with items with different work types... i'd like review work items for other clankers to have higher priority than normal coding work... i guess there could be a queue per work type and the priority says which queues should be emptied first". So neither: one queue, in groups by type of work. What done means is asked again, as ask 263.
+
+### cl-albo1 ask 263: what done means for each clanker's one queue, by type of work? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** by your answer to ask 262. The idea is `slices/slice-071/idea.md`, "Definition of done". A clanker has one queue, in groups by type of work, and the groups' order says which is emptied first. Proposed: answers somebody waits for, reviews, work sent back to it, its own building or designing, closeouts, and the rest.
+  - **(a), recommended:** as written there, and a review that comes in while a clanker is coding is taken at its next commit, so nothing is left half done.
+  - **(b)** the same, but the review is taken at once.
+- **Waits on it:** the slice, and its `slice add`. slice-067 no longer waits: one queue fits its contract as approved.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T14:54:50.842Z: "i think the "best type" of queue or queues should be a design point and not be figured out right now... but maintaining petrinet compatibility and being able to change based on requests from other clankers is imperative". So neither yet: the shape is the design's, and the two musts are in what done means.
+
+### cl-albo1 ask 264: slice-062d's plan, approved again? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** you approved its third draft on 2026-12-28. The plan is `slices/slice-062d/plan-draft.md`; its contract hasn't changed. It's changed since because of your word of 2026-12-29T13:23:09.636Z, that nothing outside the stores should know which it's talking to. So the stores together, all three and each pair, are held to what each is by itself: twelve of the guarantees, and one of their own, that a write stopped partway is told of. It also takes out what nothing uses. cl-rp1 has signed it off.
+  - **(a), recommended:** approve it as it is.
+  - **(b)** the third draft, each store by itself alone. Smaller, but nothing then checks what every command uses each day.
+- **Waits on it:** its build, by cl-rp1, before the rest of slice-031h6; then slices 062e and 062f.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T15:03:33.932Z: "yes". So (a).
+
+### cl-albo1 ask 265: what done means for a slice that starts with today's `main` in it (slice-059a)? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** by your words to cl-ops1, 2026-12-29: "alternatively, and maybe preferable, is to merge in main as first action". What done would be is in `slices/slice-059a/idea.md`: `slice start --in` merges `main` in before anything's installed; under a landed parent that's the same as a new cut from `main`; and where it conflicts it stops, names the files and leaves no half-done merge.
+  - **(a), recommended:** as written there.
+  - **(b)** a new cut from `main` where the parent has landed, and the merge left to the builder where it hasn't.
+- **Waits on it:** its design. Till then cl-ops1 has each builder merge `main` first, by hand.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T15:09:21.750Z: "yes". So (a).
+
+### cl-albo1 ask 266: one suite of tests may run real git, and AGENTS.md says so? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** AGENTS.md says "Tests never run real git, not even in a temporary repo". You told cl-rv1 today (15:32:55.930Z) to set up a suite of features that exercises the version control interfaces, as we did for the stores. That suite has to run real git, or it proves nothing about git. So the rule needs an exception, and it's your rule. It's in slice-066's plan, Design 11: 18 things that version control promises, each a scenario on a real repo made for it.
+- **(a), recommended:** the rule becomes "Tests never run real git, but for one suite, `packages/version-control-git/tests/`: in repos it makes in a throwaway folder, with settings of its own, no network and no credentials." Every other test stays as it is. cl-ops1 changes the line when slice-066 lands.
+- **(b)** the rule stays whole, and the real-git cases are a script that a person or a clanker runs by hand before each hand-off. Nothing then holds git to them between slices.
+- **Waits on it:** slice-066's plan, which slice-049's second step waits on. Its first three steps could start without it.
+- **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-29T15:41:24.687Z: "ok for one change to allow real git". So (a): the one suite, and no other test.
 
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - open
 

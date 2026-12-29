@@ -9,3 +9,10 @@ Kept beside while its three readers have the second, `d9c73ece` and `0ff90b1d`. 
 3. **Design 10's minute is measured by the tasks a change in `facts` runs that it doesn't today,** their times added up, and not by a whole check, whose time differs by more than that with others at work (cl-rp1/824#1). **Why a minute:** it's paid by everybody at every change in `facts`, where taking the four words down to `brands` is paid once.
 4. **From cl-rv1/905, of Design 8:** `.git` as a part of a longer path fails too, in one string or a template; a shell by its path fails, as `/bin/sh`; and what isn't TypeScript, the hook and moon's tasks, is named under what it doesn't see. And `bin/building/here.ts` reads `.git` at its line 38 to tell the main checkout from a worktree: Design 4's row says that this reading goes, `worktrees` telling it.
 5. **How long a program may take:** both start one with no end to it. Said at `StartsProgram`, or left as it is, as everywhere else today: to be settled.
+6. **"Which repo is this" is the interface's to answer, and to remember.** devalbo, 2026-12-29T13:43:07.097Z: "i feel like the version control interface should abstract away the "which repo this is", rather than raw git". The interface has it already, as the first commit there is. What's to change: it's named for what's asked, the repo's identity, and not for how git finds it; and it's worked out once a command, however many ask. Today `dalbo slices` asks git five times, 50 ms (slice-070's spike).
+
+# For the fifth version
+
+Kept beside while its readers have the fourth.
+
+1. **AGENTS.md's rule on real git is agreed,** devalbo, 2026-12-29T15:41:24.687Z: "ok for one change to allow real git" (ask 266). Design 11 says it's agreed, in place of "that's devalbo's".

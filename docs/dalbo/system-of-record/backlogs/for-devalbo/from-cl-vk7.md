@@ -409,3 +409,15 @@
 - **Waits on it:** slice-063's landing.
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Answer:** option 1: "yes" (devalbo, 2026-12-29 UTC, in the session, asked "Do you approve slice-063's list of 43 files and 44 uses, for me to record in that file in your words?"). And that it's to end: "we'll need to revoke this allow at some point" (devalbo, soon after). Slices 062b and 062c empty it; which slice then takes the list itself away is asked of cl-albo1.
+
+### cl-vk7 ask 20: may `dalbo slices` go on when a day log has a bad line in it? - answered
+
+- **Kind:** decide.
+- **Why:** `dalbo slices` takes about 1 s, and more each day, because the JSON store reads every log it has, 46 MB, for rows that are only in the slices' own logs, 1 MB. Reading only those takes it to 0.5 s, and it stops growing (slice-070's `spike.md`). But one bad line in any log refuses every read today (slice-003a3, Design 3), and a log that isn't read can't refuse anything.
+- **The options:**
+  1. **Yes: a read is refused only by a bad line in a log it needs** (recommended). Every write still reads all of them, so a bad line is still found at the next write. Cost: `dalbo slices` can answer while a message's log is damaged, and doesn't say so.
+  2. **No: every log is still read for every command.** Reading them once a command instead of four times, with two small fixes in git, takes `dalbo slices` to about 0.85 s. Cost: it goes on growing, by about 60 ms a day.
+- **Outcome:** the contract and design of the slice that makes the fix.
+- **Waits on it:** that slice's design, cl-albo1's.
+- **Asked:** 2026-12-29, in the session.
+- **Answered:** option 1: devalbo, 2026-12-29T13:46:02.948Z: "yes", to cl-albo1 (cl-albo1/2310). It's slice-070a's.

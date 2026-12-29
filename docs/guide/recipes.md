@@ -39,11 +39,26 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 ## What dalbo can't answer yet
 
-| You want to know                                            | Till then                                                  | What brings it                 |
-| ----------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------ |
-| which checks were run of a commit, and which failed         | the hand-off's message, and its plan's verification record | `dalbo runs`, slice-003a4      |
-| how long checks have waited, and how often each kind is run | the same record, by SQL; cl-ops1 reads it at each landing  | backlog item 377               |
-| what waits for review, for a candidate or for a landing     | ask cl-ops1                                                | `dalbo view queue`, slice-046i |
+| You want to know                                            | Till then                                                                                                      | What brings it                 |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| which checks were run of a commit, and which failed         | the hand-off's message, and its plan's verification record                                                     | `dalbo runs`, slice-003a4      |
+| how long checks have waited, and how often each kind is run | the same record, by SQL; cl-ops1 reads it at each landing                                                      | backlog item 377               |
+| whether an idea is on the backlog already                   | `pnpm dalbo slices`, and the items' titles, by the [three short steps](#is-it-there-already-three-short-steps) | items 63 and 402               |
+| what waits for review, for a candidate or for a landing     | ask cl-ops1                                                                                                    | `dalbo view queue`, slice-046i |
+
+## Is it there already: three short steps
+
+**Several short searches, each asking a better question than the last, find more than one big one** (devalbo, 2026-12-29T16:02:30.562Z: "3 short, better qualified searchers, though more steps, can be more productive than a bigger, broader single search step, but it's harder to come up with the process, which takes repetition and predictive capabilities"). Of an idea, before saying that it's new:
+
+1. **What is it about?** Not what it's called, which is new, but what it holds or does. One or two such words, among titles alone: `pnpm dalbo slices`, then the items' titles in `backlog-to-carry.md` and `docs/requirements.md`. Read what comes back for its meaning. Over some twenty, take a narrower word; none, another word for the same thing.
+2. **Open the one or two likeliest,** the item whole, or the slice's folder in `docs/dalbo/system-of-record/slices/`.
+3. **Follow what those point to:** the items and slices they name are the ones nobody would have searched for.
+
+The principle is [several short steps, each better asked](principles.md#several-short-steps-each-better-asked-than-one-big-one).
+
+**Say what was looked for with what was found:** "nothing for 'document' or 'page'", and never only "there's nothing".
+
+**Tried, 2026-12-29, for "a records interface".** By its name: nothing, and devalbo was told so, wrongly. By what it holds, "document" and "page": twelve titles, item 395 and slice-019 among them. By what item 395 points to: items 67, 68 and 151, which no search had found.
 
 ## Add to it
 

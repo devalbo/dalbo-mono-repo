@@ -4,7 +4,7 @@ Branch `slice-031i-scenario-times`. Decided by devalbo.
 
 Affects: `packages/dalbo`: what a command says of its own time, and the scenarios' helpers; `packages/vitest-preset`: the times put together, compared and kept; the root's `package.json`
 
-**State: approved by devalbo,** 2026-12-28 (UTC), "yes"; the third version, by cl-albo1; all four readers have said yes, cl-rv1 with one thing put in as cl-rv1 worded it; read against `main` at `8b206508`, which has slices 033d and 052a, the two it was to come after; both contracts pass there. All that they found is in it. Its definition of done is agreed. Built after slice-033d, whose way of timing a command's steps it uses.
+**State: approved by devalbo, 2026-12-29T13:31:29.663Z, "yes" (ask 254); the fourth version, by cl-albo1; being built by cl-rv1.** It changes Design 6 and `scenarioTimes.contract.ts` alone: the times by step and by command are kept too (cl-rv1/1016). The third was approved by devalbo, 2026-12-28 (UTC), "yes"; all four readers have said yes, cl-rv1 with one thing put in as cl-rv1 worded it; read against `main` at `8b206508`, which has slices 033d and 052a, the two it was to come after; both contracts pass there. All that they found is in it. Its definition of done is agreed. Built after slice-033d, whose way of timing a command's steps it uses.
 
 ## Why this slice
 
@@ -78,14 +78,14 @@ Contracts: [commandTimes.contract.ts](commandTimes.contract.ts), a command's; [s
 5. **It's on in the whole scenarios alone,** `check:all` and the daily, whose times are the ones kept. An ordinary check and `quick` are as they are.
 6. **`pnpm scenarios:times` puts them together:** by part; by feature, by step, by dalbo's command and by set of stores, the longest first; the twenty longest scenarios; and how much longer each takes on one set than another.
    - **`--keep <folder>` writes every scenario's times for the commit,** `scenario-times.json`, beside the counts in `historic/runs/<commit>/` (devalbo, 2026-12-28: "aren't we keeping this type of info on a per landing basis for historical comparison so we can compute the differences?"). As lists of numbers with their names once at the top: some 0.5 MB, 0.15 compressed. cl-ops1 runs it with `counts:keep`, at each landing and in the daily.
-   - **`--between <commit> <commit>`** compares any two, as `counts:trend` does: so what gets slower by a little at each landing is seen over a week.
-   - **It takes the last whole run at the commit it's at,** and refuses times from another commit, from files not committed, or, where the scenarios came from the cache, keeps those of the run they came from and says which. A run begins by putting the last one's times away, so two are never mixed.
+   - **`--between <commit> <commit>`** compares any two, as `counts:trend` does: so what gets slower by a little at each landing is seen over a week. **What's kept has each command's total and each step's too** (cl-rv1/1016), a command's with how much of it was in setting up: about 100 rows and 800, some 50 KB. They're shown beside the other landing's, and name nothing.
+   - **It takes the last whole run at the commit it's at,** and refuses times from another commit, or from files not committed. The whole scenarios are never taken from the cache (slice-031d), so there's no other run they could be of. A run begins by putting the last one's times away, so two are never mixed.
 7. **A scenario is named by what a busy computer moves least** (cl-rp1/830): dalbo started more times than it was, or more time with a core. It needs nothing of the others, so code that slows every scenario is told too. **The time by the clock is shown, by part and by feature, and names nothing,** with a line beside it: "every scenario took 1.3 times as long: a busier computer, or slower code". The first version's rule was tried on seven whole checks, and named 62 scenarios that weren't slower.
    - **How much more time with a core counts** isn't written yet: it's set so that a quiet run and a busy one of the same commit name none, since a busy day gives a dalbo a slower core, some 1.3 times as long (tried by cl-rp1). **If no number does that and still names a second of work put in a step,** it goes to devalbo before the hand-off, since a "Done when" would be unmet.
    - **What it misses:** time lost waiting, as a longer pause. Locks have a part of their own, shown.
    - **A scenario is known by its `@test-id`, its example's words and its stores,** never the example's number, which a row put in above it moves, and by its title where it has no id, 14 of 639. One that's new or gone is said; a renamed one with an id is the same one.
    - **To be looked at by the builder:** whether any step starts dalbo again and again till something is so, since a busy day would name it.
-8. **Two whole runs of the scenarios on a quiet computer, by cl-ops1, 13 workers and 9,** the number given the same way both times, by `--maxWorkers`. When nobody is working, the shared record looked at first for anybody's tests. They check the waiting of Design 3, and say why 9 were as fast as 13 (`idea.md`). About 15 minutes each; one may be the daily's own, where nobody else is testing. **And one more at 13, of the same commit, beside a computer kept busy,** for Design 7's number.
+8. **Two whole runs of the scenarios on a quiet computer, by cl-ops1, 13 workers and 9,** the number given the same way both times, by `--maxWorkers`. When nobody is working, the shared record looked at first for anybody's tests. They check the waiting of Design 3, and say why 9 were as fast as 13 (`idea.md`). **Once slice-031h4 has landed, a number typed over this computer's most for one suite is refused, 9 where it isn't set:** so cl-ops1 sets `maxWorkersPerSuite` to 13 in `~/.dalbo/settings.json` before the first run, for both, and puts the file back as it was after the second, or takes it away where there was none (cl-rv1/964, cl-albo1/2178). About 15 minutes each; one may be the daily's own, where nobody else is testing. **And one more at 13, of the same commit, beside a computer kept busy,** for Design 7's number.
 9. **The list for devalbo** is `slices/slice-031i/what-could-change.md`, by the builder with cl-albo1, a row a change: the minutes it would save, by these times; what it would risk; what it takes. **First on it, a store made once and copied:** the time of every `init` in a setting up, less a copy's. Then fewer starts of dalbo in a setting up; the scenarios that never differ by store, by what the times of the four sets show; the stand-in for git; and how large a chunk of slice-049's may be, by time.
 
 ### What it changes, and what that reaches
@@ -109,7 +109,7 @@ Contracts: [commandTimes.contract.ts](commandTimes.contract.ts), a command's; [s
 - **Slower on purpose:** a second of work put in one step of dalbo's names its scenarios and no other; dalbo started once more names it; that second put in every command names them all. Two runs of one commit name none, one of them with the computer kept busy.
 - **A scenario that's new, and one gone:** said as such, and never as slower. **One given another title or tag, its id the same:** the same scenario.
 - **`TEST_DALBO_TIMES_FILE` with no test's store:** nothing is written. **With a trouble limit as well:** the report and the times are each whole.
-- **What's kept:** times from another commit, or of files not committed, are each refused; from the cache, they're the run's they came from; two landings a week apart are compared, a scenario at a time.
+- **What's kept:** times from another commit, or of files not committed, are each refused; two landings a week apart are compared, a scenario at a time.
 - **Every scenario as it was,** by name and by how it ended, with the times on and off.
 - `pnpm check`, and `pnpm check:all`.
 
@@ -137,4 +137,5 @@ What the times themselves add to the whole scenarios: over one part in fifty is 
 - **2026-12-28, the second version:** all 21 taken; yes from all four, with what rides (cl-rv1/912, cl-vk7/743, cl-ops1/1137, cl-rp1/833).
 - **2026-12-28, the third version:** those taken.
 - **2026-12-28:** approved by devalbo, "yes".
-- **Next:** its build.
+- **2026-12-29, the fourth version:** the times by command and by step kept at each landing (cl-rv1/1016); approved by devalbo, 2026-12-29T13:31:29.663Z, "yes". The third is `reviews/design/plan-third.md`.
+- **Next:** the rest of its build.

@@ -42,4 +42,4 @@ In the plan's own section. The one that matters most: where there's a `-wal` bes
 
 ## What's left
 
-Those four tests, till slice-062b lands.
+Nothing: the four tests landed with slice-062b, on `main` at `a3ebef87e417929a5e494b573a1e6676ead67ef8`, 2026-12-29.

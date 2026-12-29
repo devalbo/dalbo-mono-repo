@@ -25,7 +25,9 @@ def git(repo, *args):
 repo, head = sys.argv[1:3]
 main = sys.argv[3] if len(sys.argv) > 3 else "main"
 listed_at = sys.argv[4] if len(sys.argv) > 4 else head
-rows = json.loads(git(repo, "show", f"{listed_at}:naked-types.approved.json"))["files"]
+listed = json.loads(git(repo, "show", f"{listed_at}:naked-types.approved.json"))
+# Rows since slice-047d; `files` in a commit from before it.
+rows = {r["file"]: r["most"] for r in listed["rows"]} if "rows" in listed else listed["files"]
 # Added, changed or renamed since the branch left main; a deleted file has none left.
 edited = [f for f in git(repo, "diff", "-z", "--name-only", "--diff-filter=d", f"{main}...{head}").split("\0") if f]
 left = [(rows[f], f) for f in edited if rows.get(f, 0) > 0]

@@ -131,7 +131,7 @@ others; that's not a test marked as expected to fail, which is refused. **Its ti
 only the review after it. By the same yes, so that none can be left in:
 
 1. **Everything is committed first.**
-2. **Faults are planted only in a throwaway copy** that nothing is ever committed from, and never in the slice's folder. The tests can't say that one was
+2. **Faults are planted only in a throwaway copy** that nothing is ever committed from, and never in the slice's folder. **What a reviewer does with tests found missing:** [the decision guide](decision-guides/missing-tests.md). The tests can't say that one was
    left, since a fault that got past them once does so again.
 3. **The hand-off names the commit it was copied from,** with nothing uncommitted in the slice's folder. The reviewer reads what the source has changed since.
 

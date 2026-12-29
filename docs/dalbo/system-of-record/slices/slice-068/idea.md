@@ -39,6 +39,8 @@ not ready: 2 missing, 1 to answer
 
 ## To be settled in the design
 
+- **The checks agreed for the slice are lines of it** (devalbo, 2026-12-29T14:17:30.357Z; item 396): each named in the plan or a review, and shown as run on this commit or not. `pnpm check passed` above is then one of them where it was agreed, and not always.
+
 - **Where an answer is kept,** with no migration: a row of its own would be one. A file beside the slice's others may do till slice-003b.
 - **How it knows that `pnpm check` passed on a commit:** slice-003a4's log says so, so it's after that one, or asks till then.
 - **The lines to start from:** the guide's `merging.md` 1 and `building.md`, and each retro's proposals that were taken.

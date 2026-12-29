@@ -1044,14 +1044,27 @@ the answers quoted.
 - **Blocks:** slice-046f1's landing.
 - **Asked:** 2026-12-29 (UTC), in my session.
 
-### cl-rp1 ask 59: when a review finds that tests are missing, should they be sent back together? - open
+### cl-rp1 ask 59: when a review finds that tests are missing, should they be sent back together? - answered 2026-12-29
 
 - **Kind:** decide.
-- **Turn:** devalbo
 - **Framing:** a reviewer plants faults one at a time, to see that a test catches each. In slice-062, 39 were planted and four got past, each showing a missing test and no wrong code. Each was sent as it was found, so the builder and the landing changed course three times in an hour. You ended it by letting the tests come with the next candidate.
   - a, together: missing tests go back in one message, once every fault has run. A fault that shows the code is wrong is still sent at once. The cost: the builder hears of the first missing test later, in slice-062 by up to about an hour.
   - b, as they're found, as now: the builder can start on the first one sooner, and may be interrupted several times.
 - **Mine:** a.
-- **Done when:** your answer, quoted here; then cl-albo1 puts it in the guide's `merging.md`.
+- **Answer:** devalbo, 2026-12-29T13:15:05.371Z: "i think this is the reviewers call... can you list the pros and cons of doing it either way?"; then, shown them, 2026-12-29T13:40:04.454Z: "create a "decision guide" for this scenario, since it's not a simple threshold... ask albo1 to find a place in the process docs for decision guides to put this doc, and add it as a reference when doing tests and reviews"
+- **Read as:** neither a nor b: the reviewer decides each time, helped by a decision guide. It's `docs/guide/processes/decision-guides/missing-tests.md`. Said again to cl-ops1, devalbo, 2026-12-29T13:51:11.189Z: "i think i am dealing with this by trying to get clankers to figure this out on their own based on what they're seeing and their assessment of the likelihood of back and forth" (cl-ops1/1346).
+- **Done when:** your answer, quoted here; then cl-albo1 finds the decision guide its place, and the pages on tests and reviews point to it.
 - **Blocks:** nothing.
+- **Asked:** 2026-12-29 (UTC), here; and in my session.
+
+### cl-rp1 ask 60: may one more call at the top of a test file be let by, the one that sets up a feature's scenarios? - open
+
+- **Turn:** devalbo
+- **Kind:** decide.
+- **Framing:** slice-062d writes what every store owes as scenarios, in `packages/store-tests`. The code behind a feature's steps has to begin with one line, `setWorldConstructor(…)`, which tells the test library what each scenario carries from step to step. It only works at the top of the file: I tried it inside a hook, and all 80 scenarios failed. A lint rule, `vitest/require-hook`, counts each call at the top of a test file, and that package is at its limit of 8, so this makes 9 and the check fails. On 2026-12-27 you let five such calls by for scenarios, `Given`, `When`, `Then`, `Before` and `After`; this one wasn't among them. The slice takes no test out, so nothing else makes up for it.
+  - a, let `setWorldConstructor` by, beside those five: one word in `lint-counts.approved.json`. It's counted for later as they are. The next package with scenarios won't have to ask. `dalbo` and `lint` each have the call too, and their limits come down with it.
+  - b, raise that package's limit from 8 to 9, once. The next package with scenarios asks again.
+- **Mine:** a.
+- **Done when:** your answer, quoted here, and the list changed in slice-062d.
+- **Blocks:** slice-062d's hand-off, not its building.
 - **Asked:** 2026-12-29 (UTC), here; and in my session.

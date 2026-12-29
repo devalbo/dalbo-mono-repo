@@ -29,8 +29,8 @@ none written
 
 ## Once it's landed
 
-- **Went well:** its builder used it all evening, before it was handed off.
+- **Went well:** its builder used it all evening, before it was handed off. Landed 2026-12-29, 05:25:43 UTC, and the daily after it passed.
 - **Didn't:** nothing I know of yet.
 - **Differently:** nothing yet.
 
-Done: not till it has landed.
+Done: 2026-12-29.

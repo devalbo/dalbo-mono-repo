@@ -13,3 +13,7 @@ Kept here so that the third's blob holds still. It's written once slices 062b to
   ```
 
   The path is whole, and the top's to put in: it lists the boxes, so the case has no need of it.
+
+- **Messages used from inside dalbo, and not by its command line alone.** devalbo, 2026-12-29, asked while slice-062e was being written: "do we have a "messages interface" so that other internal operations can leverage messages as well as the "dalbo commands" invocation via CLI?" The contract is that interface: `MessageReads`, `Messages` and `MessagesGiven`. **Two things to hold it to, in the fourth draft:**
+  - **Something other than a command sends one, in a test,** with no command line and no words printed. Today `poll` and `view clankers` read messages from inside, and nothing but `sliks tx` sends.
+  - **Can a message be sent in the same write as another part's rows?** A hand-off that sets a slice's state and tells its reviewer (slice-003b), or a request that goes into a clanker's queue (slice-071), wants both or neither. `send` hands over one write of its own. Whether two parts' handed writes can be made one is `HandedWrite`'s to answer.

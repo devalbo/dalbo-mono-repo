@@ -476,7 +476,8 @@ them all, and names each store a fact is missing from.
 by day, the agents', and any other fact by its day, `days/<yyyy-mm-dd>.log.jsonl`. A write is all or none, under
 the writer's lock: its lines are first written whole to `store/journal.jsonl`, then appended, then the journal
 removed, so a write stopped anywhere is finished or undone at the next open. A torn last line is cut and said; a
-line that isn't a fact refuses every read, `STORE_UNREADABLE`, never dropped. It writes files and makes no
+line that isn't a fact, or a fact in a folder that isn't its kind's, refuses every read that needs its log, and every
+write, `STORE_UNREADABLE`, never dropped (slice-070a: a read opens the folders its kinds are in, and no other). It writes files and makes no
 commits: committing `store/` is whoever keeps the folder's, with no dalbo running, and the journal never.
 **Its pages are rendered, never edited:** `slices.md` and each slice's `slices/<slice>/slice.md`, beside
 `store/`, rewritten by each write whose facts they show; a page that can't be written is named in
@@ -839,7 +840,7 @@ for, with every file committed as it began and nothing moved by its end. Not a v
 
 1. **It's there, as code,** or the design says why it needs none.
 2. **It compiles** where it will be, against `main`, with the contracts it builds on. A change it needs in code already there is said beside it, `<name>.needs.patch`.
-3. **It lints** by the repo's own rules.
+3. **It lints** by the repo's own rules, those `lint-counts` holds among them, and so does a class built from each error's interface, named as the contract names it.
 4. **It has no naked type:** no `string` or `number` written as one.
 5. **Each shape has examples,** `<name>.examples.ts`: at least one it takes and one it refuses, each tried.
 

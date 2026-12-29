@@ -1,0 +1,221 @@
+# slice-066: version control is asked through an interface, and git is behind it
+
+Branch `slice-066-version-control`. Decided by devalbo.
+
+Affects: `packages/version-control` and `packages/version-control-git`, both new, with the suite of 11; `packages/dalbo`, three programs in its `tests/` too; `packages/limits`; and, in its second part, `packages/brands`, `lint`, `vitest-preset` and `codemods`
+
+**State: the fifth version, 2026-12-29 (UTC), by cl-albo1, for its three readers to look at what changed, and then devalbo,** read against `main` at `a3ebef87`. It takes the fourth's place, with what cl-rv1 found in it (1030, 1031): eight guarantees more, and a suite that no setting of a person's reaches. Its definition of done is agreed. Built after slice-063, and before slice-049.
+
+## Why this slice
+
+devalbo, 2026-12-28: "the version control interface needs to become the "thing other code talks to" and we need to put git behind it so it can't be imported willy nilly". dalbo has the interface, `Code`, since slice-002. But on `main` today git is started in 22 files, 10 of them in the checks' packages and 3 in dalbo's `tests/`, each with its own way to say it failed: three more than at `cf563f06`, a day before. Three more read git's own files. slice-049 cuts dalbo into packages, and each would take its git calls along.
+
+## Interview
+
+- devalbo, 2026-12-28, of what done means: "yes".
+- 2026-12-29T13:43:07.097Z: "i feel like the version control interface should abstract away the "which repo this is", rather than raw git".
+- 2026-12-06: "there should be an interface at a higher level that maps to these commands, but the interface should be WAY more intent based, and git just happens to be the store where it resolves".
+
+## Goal
+
+Everything that wants to know what's committed asks in dalbo's words, and one package knows it's git.
+
+## Done when
+
+- [ ] **One package has the interface,** in dalbo's own words, and names no system.
+- [ ] **One package has git, and it's the only code that starts it,** but for a line a person typed in a block.
+- [ ] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together.
+- [ ] **The checks' packages use the same interface.**
+- [ ] **Nothing dalbo does changes:** the same git commands are run for each thing asked.
+- [ ] **Each thing the interface promises has a scenario that holds git to it,** in a real repo (devalbo, 2026-12-29T15:32:55.930Z).
+
+## Design and contracts
+
+### The subslices
+
+Two, each signed by itself. **slice-066,** the two packages, dalbo on them, and the check, with the checks' files on its list. **A second, to be added:** the checks' packages on them, and the list empty. Each has a builder, and a reviewer who isn't the builder.
+
+### The design
+
+Contract: `versionControl.contract.ts`, beside this.
+
+1. **`packages/version-control` has the interfaces,** over `brands` and `facts`, which have the words for a commit, a branch and a path. It starts nothing, and runs in a browser.
+2. **`packages/version-control-git` has git,** all that's in `adapters/git/`, `commits/gitCheckpoints.ts`, `gitStatus.ts`, `triedMerges.ts`, the git half of `committedFiles.ts`, `adapters/node/checkout.ts`, and the question `adapters/node/kept/checksLook.ts` asks. Its first entry is given what runs a program; `./node` runs it itself, for the checks.
+3. **Small interfaces, and each user takes what it needs.** `Checkpoints`, `TriedMerges`, `StartLooks` and what makes and finds a slice's branch move as they are. `WorkingFolder` and `History` are new, and take the rest of `Code`; `Conflicts` is new, for `pnpm imports:by-name` alone.
+   - **What's dalbo's own stays in dalbo,** made of what's asked: `landed`, which knows dalbo's folders, and asks `top` first; and `running`, which reads files.
+   - **The commit a run is at is asked with nothing started,** `atByFiles`, from git's own files, as `checkout.ts` does today: it's asked on every run, and a process would cost more than the row it's for. `running` is handed it.
+   - **`StartLooks` loses `onLine` and `changed`,** being `beenAt` and `WorkingFolder`'s `changed`. `Code.hasUncommitted` goes, being `changed` with nothing in it: `check/beforehand/whereRun.ts` asks that.
+   - **Which repo it is, is asked by that name, `whichRepo`,** and answered with a `RepoId`. Today three places take the first commit there is and cut it to twelve letters themselves. The answer is the same to the letter, since each store's folder is named by it. **So it's the same in every whole clone, and in each worktree whose branch began where `main` did, and not elsewhere:** `records`, whose branch has a beginning of its own, is another repo to it, and so is a clone cut short, and one that an older history was merged into (tried by cl-vk7 and cl-rv1). That's so today, and the contract says it; mending it is item 400. **That it's asked once a command,** and not five times, is the slice after slice-049's breaking apart (devalbo, 2026-12-29), and needs no change here.
+   - **`runSteps` and `printSteps` stay as well,** in `commands/starting/`: they take a list of steps, whoever made it. git's package makes the list.
+4. **What each place asks now, by its new name:**
+
+   | Where                                                     | What it asks                                                                                                                       |
+   | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+   | `bin/building/asked.ts`                                   | `changed`, within the lockfile                                                                                                     |
+   | `bin/building/here.ts`, which reads `.git` for it today   | `worktrees`, of `StartLooks`                                                                                                       |
+   | `adapters/node/kept/checksLook.ts`                        | `onBranch`, in words where the name isn't one of ours; its throw taken as null. It still asks nothing under `TEST_DALBO_STORE_DIR` |
+   | `lint`'s `listsHeld`, which slice-047d brings             | `isWhole`, `at`, `headOf`, `sharedHeadOf`, `leftAt`, `textsAt`, `everHeld`                                                         |
+   | `codemods/bin/codemod.ts`                                 | `changed`, within its files, `ignoredToo`                                                                                          |
+   | `lint/bin/importsByName.ts`                               | `Conflicts`, all three                                                                                                             |
+   | `bin/run/commitMsg.ts`                                    | `joining`                                                                                                                          |
+   | `bin/run/scrubCheck.ts`, `limits/bin/nodePorts.ts`        | `files`                                                                                                                            |
+   | `brands/bin/printReport.ts`, `vitest-preset`'s `checkRun` | `at`, `changed`, `top`, `onBranch`                                                                                                 |
+   | `limits`' `commitMessages`                                | `isWhole`, `headOf`, `sharedHeadOf`, `said`                                                                                        |
+   | `lint`'s `codeSmellsDaily` and `countsKeep`               | `at`, `steps`, `textsAt`                                                                                                           |
+   | `vitest-preset`'s `quick`                                 | `partedFrom`, `changedSince`                                                                                                       |
+   | `vitest-preset`'s `testsKept`                             | `at`, `changed`, `steps`                                                                                                           |
+   | dalbo's `tests/tags/testTags.ts`                          | `files`                                                                                                                            |
+   | dalbo's `tests/tags/testsKept.ts`                         | `partedFrom`, `changedSince`, `textsAt`                                                                                            |
+   | dalbo's `tests/stress/stress.ts`                          | `at`                                                                                                                               |
+
+5. **The checks' own reading of git's print goes with it,** as `changedIn` for `quick`, and the log's for the dailies: each is git's form, and its tests go too.
+6. **`brands` can't use the interface,** being under it. So `printReport` and `writeReport` are handed it by each of the 19 checkers that call them, in place of asking:
+   - **both things they ask,** the commit, and whether anything's changed;
+   - **as a function,** called only with `--json`, so a check in words still starts no git;
+   - **a throw is caught there, once:** it exits 2, says so, and prints nothing on stdout, as today.
+7. **A question that failed throws,** `VersionControlFailedError`, git's words in it. A commit that isn't there is `CommitUnknownError`, with the commit, from `filesAt` and `textsAt`, as today. What's no failure is said at each: a branch that isn't there, a folder in no checkout. A check that goes on without, as today where it had null, catches it where it asks.
+8. **The check, `starts-git`,** in `packages/limits`, as `naked-types` is built. **It looks at every TypeScript file of ours but git's own package and the tests:** each package's `src/`, `bin/` and `shared-test/`, its configs, the root's, and dalbo's `tests/tags/` and `tests/stress/`, which are programs and no tests. The other files under `tests/` are left out: they put a stand-in on the `PATH` by git's name, and make git's files for it. Each of these fails:
+   - **a string that is git's name, whole, or a path that ends in it,** in quotes or backticks. A sentence with the word in it doesn't: a refusal may say git.
+   - **a string that is a name of git's own files,** whole, or a part of a longer path, in a string or a template: `.git`, `commondir`, `packed-refs`.
+   - **a shell, whatever it's for,** since its line can start anything: `exec` and `execSync` of `node:child_process`, `shell` given as anything but `false`, and a shell's own name, `sh`, `bash` or `zsh`, or a path that ends in one, as a program. None is used today.
+   - **whatever leads to git's package,** by where it leads and not by its name: an import, `import()`, `require`, `export … from`, `import.meta.resolve`, what `createRequire` gives, or a `new URL(…, import.meta.url)`, by the package's name or by its files. It passes only in the files that put the two together: `dalbo`'s `adapters/node.ts` and `bin/building/asked.ts`, and one file in each of `limits`, `lint`, `vitest-preset` and `codemods`. **Those may import it, and never give it on:** what they export has the interface's types, and an `export … from` it fails there as well.
+   - **An exception is a row with why,** `starts-git.approved.json`, devalbo's to approve:
+
+     | Files                                                                                               | Why                                                                                 |
+     | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+     | `block.ts` and `runBlock.ts` in `commands/cmd/`; `scrub.ts`, `typed.ts`, `usage.ts` in `recording/` | a line somebody typed                                                               |
+     | `workspace/shipped/launcher/here.ts`                                                                | it finds the main checkout before any package is installed, so it can lean on none  |
+     | `commits/checkpoint.contract.ts`                                                                    | it only refuses a path that has `.git` in it                                        |
+     | the check's own file                                                                                | it has the names it looks for                                                       |
+     | `vitest-preset`'s `inTests/programLimit.ts`                                                         | `execSync` is in its list of the ways a test starts a program, each held to a limit |
+
+   - **Those still to be moved are a list that only goes down,** the checks' files, till the second part ends it.
+   - **Not seen by it:** a name put together from pieces, which is somebody who means to; and the dailies' scripts on `records`, in Python, which are no package's and run beside dalbo, not in it; what isn't TypeScript, the commit hook and moon's tasks; TypeScript under `docs/`, which is no package's, as the contract check on `records`; and a line cut into words, `"git log -1".split(" ")`, which can't be told from a command that's only printed.
+9. **Where two places ask one thing in two ways, one way is kept, and the hand-off says which.** Known now:
+   - **A look never holds git's lock.** `checkRun` and the checkpoint ask with `--no-optional-locks`, and the others don't. All that only read ask so from now on.
+   - **What's committed is read as it was committed,** with `--no-replace-objects`, as `lists-held` does: git can be told to show another object in one's place. **But for `whichRepo`, asked as today:** in a repo joined to an older history that way, the flag would give other letters, and its store's folder would be lost (tried by cl-rv1).
+   - **What's changed is asked one way.** Every new file is named, whatever a person's own `status.showUntrackedFiles` says, where `whereRun.ts`, `checkRun` and dalbo's own folders go by that today; a moved file is both its names, where `StartLooks.changed` gives one; and each path asked about is taken as it's written, since `[id].ts` is a pattern to git.
+   - **`main` is asked for in full,** `refs/heads/main`, so a tag of its name is never taken for it.
+   - **Files' texts at a commit are asked for all at once,** as dalbo's `testsKept` does, where the smells' daily has a process for each.
+   - **A step has all its commit says,** where the log's readers ask for the hash alone, or its subject too.
+10. **`limits` and `vitest-preset` come to lean on `facts`,** by the interface, which they don't today. So a change in `facts` runs all their checks again; and each of their tasks names `facts` and both new packages in its inputs, or it would pass from the cache on old code. `taskInputs.test.ts` holds that. **It's timed before the second part starts:** the tasks that a change in `facts` runs and doesn't run today, by moon's own word for what was cached, their times added up. If that's over a minute, since everybody pays it at every such change, where moving four words is paid once, `Commit`, `BranchName`, `FilePath` and `FileText` go down to `brands` first.
+11. **What version control owes is a list, and a suite of features holds git to it, on real repos** (devalbo, 2026-12-29T15:32:55.930Z, to cl-rv1: "if we need a way to do "real git trial", let's set up a suite of features to exercise the different VCS interfaces like we did for stores"). By slice-062d's form, its tags and its check, so it's built once that slice is on `main`; steps 1 to 3 wait for nothing.
+
+- **The list is `packages/version-control/shared-test/versionGuarantees.ts`,** each `versions/…`, its words in full the title of its scenario after the system's name. **Each row of a scenario is a system:** git alone today, so jujutsu would be held to it from its first day.
+- **Four feature files, in `packages/version-control-git/tests/features/`,** in that package's `integration`: run in every check, and taken from the cache unless it or the interface has changed.
+
+  | File             | Guarantee                 | In full                                                                                                                     |
+  | ---------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+  | `working-folder` | `files-once`              | Each file kept or new is given once, one in conflict too, and none that's ignored                                           |
+  |                  | `changed-in-full`         | Every file that isn't as committed is named, a new one and both names of a moved one too, whatever a person's settings      |
+  |                  | `lines-changed`           | Each line that's new, or beside one taken out, is named, and a file that's new or gone is said to be                        |
+  |                  | `where-it-is`             | A folder is said to be on its branch, on a branch whose name we don't take, on none, or in no checkout                      |
+  |                  | `stopped-is-known`        | A merge, a pick or a revert that's stopped is known to be                                                                   |
+  |                  | `at-by-files`             | The commit a folder is at is the same read from the system's files as asked of it                                           |
+  |                  | `path-as-written`         | A path is taken as it's written, whatever characters are in it                                                              |
+  | `history`        | `which-repo`              | A whole clone, and a worktree of the same beginning, are the same repo                                                      |
+  |                  | `short-is-said`           | A clone that hasn't all its history says so                                                                                 |
+  |                  | `no-branch-is-no-failure` | A branch that isn't there is said not to be, and a tag of its name is never taken for it                                    |
+  |                  | `own-line`                | A branch's own line has each merge as one step, with all it brought                                                         |
+  |                  | `parted-where`            | Where two lines parted is found, with what's being merged taken as merged, and none is said where they never met            |
+  |                  | `been-at`                 | A branch has been at its own commits, and never at one that only a merge brought                                            |
+  |                  | `all-that-was-said`       | Every commit that one has and another hasn't is given, with all it says, whatever a person's settings                       |
+  |                  | `as-committed`            | A file at a commit is as it was committed, whatever has been put in its place since                                         |
+  |                  | `texts-in-order`          | Files at a commit are given in the order asked, and one that wasn't there is said not to be                                 |
+  |                  | `ever-held`               | Words that a file ever had are found, those that only a merge brought too                                                   |
+  |                  | `not-there-is-said`       | A commit that isn't here is refused by its name                                                                             |
+  | `conflicts`      | `each-side-given`         | A file in conflict is given as it was and as each side has it, by the name each side has for it                             |
+  |                  | `settled-by-line`         | Changes to lines apart from each other are settled, and changes to one line, or to neighbours, are left in conflict, marked |
+  | `makes`          | `start-is-whole`          | A slice's branch and folder are made with its plan in them, or it's said how far that got                                   |
+  |                  | `only-what-was-named`     | A checkpoint commits the files it was given, and nothing else that's changed or not yet committed                           |
+  |                  | `trying-changes-nothing`  | Trying a merge changes no branch and no file, and nothing that's not yet committed                                          |
+  | all but `makes`  | `asks-without-a-lock`     | Every question is answered while something else holds the repo                                                              |
+  |                  | `asking-changes-nothing`  | Every question leaves the repo as it was                                                                                    |
+  | all              | `failed-is-never-empty`   | A question that can't be answered is a failure in the system's own words, and never an empty answer                         |
+
+- **It never reaches a person's git:** each scenario makes its repos in a throwaway folder, with a `HOME`, a global and a system config of its own, no prompt, and no way to fetch but from a folder. **Every `GIT_…` it was started with is dropped first:** git gives a hook `GIT_DIR`, which wins over the folder, and a commit made in a new folder went into another repo by it (tried by cl-rv1). A test of the suite itself, run with `GIT_DIR` set to a decoy: the decoy, the person's settings and the repo it's run in are as they were.
+- **`starts-git` knows it as the one place under `tests/` that may start git.** Any other test that starts real git isn't seen by it, since 115 of them have git's name for a stand-in: that's held by review, as now.
+- **AGENTS.md's rule changes with it,** agreed by devalbo, 2026-12-29T15:41:24.687Z, "ok for one change to allow real git": "**Tests never run real git, but for one suite,** `packages/version-control-git/tests/`: in repos it makes in a throwaway folder, with settings of its own, no network and no credentials."
+- **What has no guarantee of its own is asked in another's scenario:** `at` and `top` in `where-it-is`, `keeps` in `files-once`, `has` and `sharedHeadOf` in `no-branch-is-no-failure`, `hashOf` in `as-committed`.
+- The scenarios are written by somebody other than its builder.
+
+### Three things done means differently, for devalbo
+
+- **"The one place that puts the two together" is one file in a package,** six files in all, each named in Design 8. One for all of them would be a package that every checker leans on, and that leans on git.
+- **"The same git commands" is but for Design 9's six.**
+- **One file outside git's package still reads git's own files,** the launcher, `launcher/here.ts`: it runs before any package is installed. It starts nothing.
+
+### What it rests on
+
+git is 2.50.1. Each command is one we run today, or that slice-047d brings, but for the one that's not used.
+
+| It relies on                                       | The source says                                                                                        | Where                                                    | So                                                                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| what's changed can be read by a program            | "will remain stable across Git versions and regardless of user configuration"                          | `git help status`, `--porcelain`                         | `changed`                                                                                                                                  |
+| a look takes no lock                               | "Do not perform optional operations that require locks."                                               | `git help git`                                           | Design 9's first                                                                                                                           |
+| files' texts come in the order asked               | "print information about them in the same order as they have been read"                                | `git help cat-file`, `--batch`                           | `textsAt`, all by one question                                                                                                             |
+| a merge by line says how many conflicts are left   | "The exit value of this program is negative on error, and the number of conflicts otherwise"           | `git help merge-file`                                    | `mergedByLine`: 0 is settled, and over 127 a throw                                                                                         |
+| a clone that hasn't everything can be told         | "When the repository is shallow print \"true\", otherwise \"false\"."                                  | `git help rev-parse`                                     | `isWhole`                                                                                                                                  |
+| a repo can be made that reads no person's settings | "Take the configuration from the given files instead from global or system-level configuration files." | `git help git`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM` | the suite of 11                                                                                                                            |
+| not used: moon's `query changed-files`             | "Query for changed files between revisions."                                                           | moon 2.6.10, its own help                                | tried 2026-12-29, on `main`: it says which files changed, and has no word for a file in conflict, one that's ignored, or a repo's identity |
+
+### What it changes, and what that reaches
+
+- **Adds a dependency, for devalbo to approve: `quickpickle` 1.12.0 in `packages/version-control-git`,** a dev one, the version that `dalbo` and `lint` have; approved by cl-rv1 as a reviewer. The package has an `integration` task and its config with it.
+- **Adds:** the list of guarantees and its suite; two packages, their rows in `PACKAGE_RULES` and `PART_TABLE`; the check and its lists; its row in `CHECK_LIST`.
+- **Reworks:** `Code`, taken apart, and the fakes that stand for it; the 13 commands that list files, whose ports are now had by `await`; `printReport`'s callers.
+- **Takes out:** each place's own way to start git. **Tests:** they move with what they test, and none goes but where two tested the same thing, each named at the hand-off.
+- **Crosses:** slice-059a, which has `slice start` merge `main` in, a step more in what makes a branch: whichever is second takes the other in. slice-064b, whose moves would do much of this by command: if it's there, it's used. Item 399, `view conflicts` against the open candidate, which asks `TriedMerges` as it is. **slice-062d shares `tests/tags/testTags.ts` alone,** and slice-062e six files, a few lines in each: `recording/run.ts`, `commands/storeAccess.ts`, `commits/checkpoint.ts`, `adapters/ports.ts`, `adapters/node.ts`, and `limits`' table of parts. So it's built beside either, and whichever is second merges; **but its suite, step 4, needs slice-062d on `main`.** **slice-047d, which lands first, brings `lists-held`,** whose questions are in the contract, and gives `commitMessages` and it one starter of git, `limits/bin/gitAt.ts`: the second part takes that out.
+- **Not here:** jujutsu, slice-028's spike. A second package behind the same interface is how it would come.
+- **The guide's pages, and their words:** `packages.md`, the two packages' rows. `style-guide.md`: "Ask what's committed through `dalbo-version-control`. Only `packages/version-control-git` starts git; `starts-git` holds it." AGENTS.md, by cl-ops1 at the landing: the same, in a line.
+
+## Implementation steps
+
+1. The two packages, with what moves as it is.
+2. `WorkingFolder` and `History`; `Code` taken apart.
+3. `starts-git`, its rows and its list.
+4. The suite of 11, once slice-062d is on `main`, and AGENTS.md's rule with it, by cl-ops1 at the landing.
+5. The second part: `limits`, `lint`, with `Conflicts`, `vitest-preset` and `brands`, a commit each, the list down with each; then `codemods`.
+
+## Validation
+
+- **The commands given to git, before and after,** by the scripted git the tests have: the same words for each question, but for Design 9's, listed.
+- **The interface on real repos: the suite of 11,** a scenario for each guarantee, and each question of the interfaces in one at least. **Each is seen to fail once,** with a fault planted in git's package. Until slice-062d is on `main`, steps 1 to 3 lean on the scripted git alone.
+- **Every checker's `--json` on `main`,** before and after: the same but for the times.
+- **Planted, and each fails `starts-git`:** `spawn("git", …)`; the name in a `const`; in backticks; `/usr/bin/git`; `execSync("git status")`; `spawn` with `shell: true`; `spawn("sh", …)`; `.git` read; git's package by its name, by its files, by `import()`, by `require`, by `import.meta.resolve`, by a `new URL`, and given on by `adapters/node.ts`; one in `tests/tags/`, and one in a package's config. **And each passes:** a refusal that says "git failed"; a test's stand-in.
+- **A file in conflict:** `files` gives it once. **A branch that isn't there, a folder in no checkout, a commit that isn't there:** each answers as the contract says.
+- **`leftAt` with a merge stopped, and with none; `everHeld` of words that only a merge brought; an object replaced, never shown:** each as slice-047d's own tests have it, which move with them.
+- **`lists-held` where git can't say whether a row was approved before:** the raise is refused, as today. `everHeld` throws there, and a catch that took it as "no" would let it by.
+- **A checker where git can't say:** exit 2 with `--json`, nothing on stdout; in words, no git started.
+- **A change in `facts`, and one in each new package:** each task that leans on it runs, and none passes from the cache.
+- **No network and no lock:** `index.lock` there, every read answers.
+- **`whichRepo` gives today's twelve letters,** run beside `main`'s dalbo in six places, and the same in each: this repo, a worktree of it, `records`, a whole clone, a clone cut short, and a repo joined to an older history by `git replace --graft`. Or a store's folder would be lost.
+- **A merge that's stopped,** in the suite: a file both changed, one that one side moved, one that one side took out; and none stopped, null.
+- **Before each part's hand-off, by name:** every static check; `quick`; `pnpm dead-code`; `coverage` in each package changed; `property` and `integration` in `dalbo`; the suite, in `version-control-git`; and the scenarios of `slice start`, `slices`, `records checkpoint`, `view conflicts`, `dalbo check`, the commit hook and the secrets scan. **For the second part,** `integration` in `lint` and `codemods` too; and `countsKeep`, `codeSmellsDaily` and dalbo's `testsKept`, which only the dailies run, each run once on `main` before and after. **Another slice is built on it, slice-049's second step,** so its last head has a whole `pnpm check` too.
+
+## Timings
+
+The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and after, three times each. `pnpm check` after a change in `facts` (Design 10). None starts git more often than it did. The commit hook, since it's run at every commit: no more than 50 ms slower.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-28 (UTC):** added; what done means agreed; moon's interface looked at, in `idea.md`; drafted.
+- **2026-12-28 (UTC):** read by cl-vk7, cl-rv1 and cl-rp1. The second version: `has`, `hashOf`, `textsAt` and `atByFiles`; a step's words; three programs under `tests/`; what gets past the check; git's own files; `printReport` handed a function; the lean on `facts`.
+- **2026-12-28 and 29:** all three agreed to the second; what rode is in [for-the-next-version.md](for-the-next-version.md).
+- **2026-12-29, the third version:** the three files that start git since; `Conflicts`; `whichRepo`; what slice-047d's `lists-held` asks; the errors' names, which the lint wants to end in `Error`; what it rests on; how the minute is measured. The second is `reviews/design/plan-draft.second.md`.
+- **2026-12-29, the fourth:** the suite over real git (devalbo, by cl-rv1/1029), in place of an end-to-end test that isn't there; what `whichRepo` really promises; a branch's name that isn't one of ours; how `changed` asks; more ways to git's package. The third is `reviews/design/plan-draft.third.md`.
+- **2026-12-29, the fifth:** cl-rv1's finds in the fourth. That one is `reviews/design/plan-draft.fourth.md`.
+- **Next:** they look at what changed; then devalbo's approval, and its second part added.

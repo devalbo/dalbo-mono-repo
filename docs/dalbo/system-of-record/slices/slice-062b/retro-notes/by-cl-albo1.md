@@ -31,8 +31,8 @@ none written
 
 ## Once it's landed
 
-- **Went well:** not known yet.
+- **Went well:** the landing's check passed in one run, 36 m 55 s, and so did the daily after it, 1 h.
 - **Didn't:** the fault that only the join had, below in slice-062c's.
 - **Differently:** nothing yet.
 
-Done: not till it has landed.
+Done: 2026-12-29.

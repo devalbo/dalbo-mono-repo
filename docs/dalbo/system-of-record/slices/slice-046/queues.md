@@ -70,3 +70,16 @@ devalbo, 2026-12-27: "i am mostly trying to help the build organizer clanker be 
 ## One clanker's queue
 
 devalbo, 2026-12-28: "(each clanker should have its own internal queue ... we'd need to figure out how it gets organized/modified/updated)". It's these queues again, taken by who the next act is with, and not one more kept by hand. How it's ordered and who may change it: backlog item 354. `view clankers` (slice-046c) shows its first two, now and next.
+
+**An idea of its own since 2026-12-29,** a clanker keeping and changing its queue: [slice-071](../slice-071/idea.md). `view queue --for <agent>` reads what that works out.
+
+## The open candidate changes it
+
+devalbo, 2026-12-29T14:26:23.029Z, to cl-ops1, of a candidate that opens early and is joined as slices are ready: "this change may also impact how the view queue candidates command works". It does, and this is what the design starts from (cl-ops1/1360), for slices 046i and 046h:
+
+1. **`view queue candidates` begins with the open candidate, as a thing with its own state:** its branch and commit; what's in it, in order; what's expected; what it waits for before it closes. Below it, the slices that aren't in it yet.
+2. **A slice is in one of seven places:** building; in review; signed off, and not joined; asked for a tweak; in the candidate; moved to the next, with why; landed. In the candidate, the build coordinator alone has a next step.
+3. **`landing` begins at the candidate's close,** when its check starts. One that fails is in `candidates` again, as the next attempt. That settles where a failed one is shown.
+4. **A column for what each is built on,** since taking one out stops what's on top of it.
+5. **`view conflicts` tries the open candidate, and not `main` alone:** slice-047d merged into `main` cleanly, and clashed with slice-023l in four files. A change to a view that's built, so a small slice of its own: item 399.
+6. **It reads slice-003c's rows, once something writes them.** Not `candidates.md`: a view that reads prose would hold cl-ops1 to a form for a few weeks, and then be written again. Till then it's made by hand, in this shape.

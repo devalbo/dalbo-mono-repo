@@ -31,8 +31,8 @@ none written
 
 ## Once it's landed
 
-- **Went well:** not known yet.
+- **Went well:** the landing's check passed in one run, 36 m 55 s, and so did the daily after it, 1 h.
 - **Didn't:** two lines with one id and different fields are let by still, item 387, by devalbo's word.
 - **Differently:** nothing yet.
 
-Done: not till it has landed.
+Done: 2026-12-29.

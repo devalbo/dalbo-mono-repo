@@ -180,7 +180,7 @@ dalbo
 ├── asks                            an agent's backlog: its open asks, oldest first         by hand (backlogs/); wish: item 63; reviewed 2026-12-20
 │   └── [--of <agent>]  [--by <agent>]  [--kind <kind>]  [--open]
 ├── backlog                         the team's shared backlog: its items, oldest first; never one agent's     by hand (docs/requirements.md, backlog-to-carry.md); wish: item 63; reviewed 2026-12-20 (devalbo: "backlog should be team/shared concerns")
-├── tasks <agent>                   an agent's own work, its queue (devalbo, 2026-12-16: "i don't want to have agent specific backlog... maybe tasks")   wish: 2026-12-16
+├── tasks <agent>                   an agent's own work, its queue (devalbo, 2026-12-16: "i don't want to have agent specific backlog... maybe tasks")   wish: 2026-12-16; slice-071, its idea: slices/slice-071/idea.md
 │   └── [--all]  [--kind <kind>]  [--by <asker>]  [--closed]  [--json]
 ├── smell                           a smell recorded: friction to come, never refused       wish: item 62; reviewed 2026-12-16
 │   ├── "<what was seen>"  [--about <reference>]  [--type process|code|brittleness]: labelled smell at entry, its type a second label

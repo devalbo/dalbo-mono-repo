@@ -65,6 +65,27 @@ export const scenarioTimedSchema = z.strictObject({
 });
 export type ScenarioTimed = Inferred<typeof scenarioTimedSchema>;
 
+/** The command's name with no value it was given, as `init`, `facts copy`, or another program's of dalbo's, as `scrub-check`. The tests that start it say it. */
+export const commandNamedSchema = defaultBranded("TimedCommandName", z.string().min(1)).schema();
+/** A step's words as its feature has them, each value in quotes as `"…"` and each number as `N`: so one step given other values is the same one. */
+export const stepWordsSchema = defaultBranded("TimedStep", z.string().min(1)).schema();
+export const timesRunSchema = counted("times it ran", z.int().nonnegative());
+
+/** One command over every scenario of the run. **Each run's whole time, start to gone, so two at once are both in it:** these aren't parts, and don't come to the scenarios' time. */
+export const commandTotalSchema = z.strictObject({
+  command: commandNamedSchema,
+  times: timesRunSchema,
+  ms: partMsSchema,
+  /** Of those, the ones begun in a scenario's setting up. */
+  inSettingUp: z.strictObject({ times: timesRunSchema, ms: partMsSchema }),
+});
+/** One step over every scenario of the run, from its beginning to the next one's, or to the scenario's end. */
+export const stepTotalSchema = z.strictObject({
+  step: stepWordsSchema,
+  times: timesRunSchema,
+  ms: partMsSchema,
+});
+
 /**
  * `scenario-times.json`, in `historic/runs/<commit>/`: every scenario of a whole run, kept for each landing, so any two can be compared. In the file each scenario is a list, its names
  * once at the top; this is what it's read into.
@@ -74,6 +95,9 @@ export const landingTimesSchema = z.strictObject({
   scenarios: z.array(scenarioTimedSchema),
   /** Loading each feature's file and its steps, once a set of stores: in no scenario. */
   loading: partMsSchema,
+  /** Each once, the longest first. */
+  commands: z.array(commandTotalSchema),
+  steps: z.array(stepTotalSchema),
 });
 export type LandingTimes = Inferred<typeof landingTimesSchema>;
 

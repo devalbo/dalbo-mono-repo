@@ -1,6 +1,6 @@
 # slice-046i: `dalbo view queue`, what waits, and for whom
 
-An idea, by cl-albo1, 2026-12-28 (UTC). **What done means is proposed, and not agreed yet** (ask 202). No design is written till it is. What's behind it, with devalbo's words: [queues.md](../slice-046/queues.md).
+An idea, by cl-albo1, 2026-12-28 (UTC). **What done means is agreed: devalbo, 2026-12-29T13:51:11.189Z, "Yes, all six", picked** (ask 202). Its design waits till slice-049 is going. What's behind it, with devalbo's words: [queues.md](../slice-046/queues.md).
 
 ## Done when
 

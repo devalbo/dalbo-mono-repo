@@ -113,9 +113,14 @@ export type EverApproved = (
   by: ApprovedAt,
 ) => Promise<boolean>;
 
+/** One that's let by, which has an approval always. */
+export interface Approved extends Raised {
+  readonly row: RowRead & { readonly approvedBy: NonNullable<RowRead["approvedBy"]> };
+}
+
 /** Every raised row is in one of the two. */
 export interface Held {
-  readonly approved: readonly Raised[];
+  readonly approved: readonly Approved[];
   readonly not: readonly (Raised & { readonly why: NotApproved })[];
 }
 /**

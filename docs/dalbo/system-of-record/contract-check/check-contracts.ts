@@ -8,6 +8,7 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -23,7 +24,7 @@ import { pathToFileURL } from "node:url";
  * `--on <commit>` first, for a contract over what isn't on `main` yet: it's that commit's code in `main`'s place.
  *
  * It copies `main` as git has it into a scratch folder, puts each contract where its own words say it will be, and there:
- * compiles it, lints it, looks for a type written `string` or `number`, and tries its examples, `<file>.examples.ts`
+ * compiles it, lints it, each error's interface with a class built from it (item 398), looks for a type written `string` or `number`, and tries its examples, `<file>.examples.ts`
  * beside it. A contract that needs a change to code already there has it as `<file>.needs.patch` beside it, made in the
  * scratch folder first. It writes nothing in the repo. By cl-albo1, until dalbo has it (backlog item 240).
  */
@@ -48,6 +49,7 @@ execFileSync("tar", ["-x", "-C", scratch], {
     "packages",
     "tsconfig.base.json",
     "oxlint.config.ts",
+    "oxlint.dailies.config.ts",
     "package.json",
     "pnpm-workspace.yaml",
   ),
@@ -132,9 +134,72 @@ const placed = given.map((from) => {
   }
   return { from, at, examplesAt, package: folder.split("/").slice(0, 2).join("/") };
 });
-const files = placed.flatMap(({ at, examplesAt }) =>
-  examplesAt === null ? [at] : [at, examplesAt],
+
+const vite = createRequire(join(main, "packages/vitest-preset/package.json")).resolve("vite");
+const { parseSync } = (await import(pathToFileURL(vite).href)) as {
+  parseSync: (file: string, text: string) => { program: unknown; errors: unknown[] };
+};
+interface Member {
+  readonly key?: { readonly name?: string };
+  readonly typeAnnotation?: {
+    readonly typeAnnotation?: { readonly literal?: { readonly value?: unknown } };
+  };
+}
+interface ErrorShape {
+  readonly type: string;
+  readonly id: { readonly name: string };
+  readonly extends: readonly { readonly expression: { readonly name?: string } }[];
+  readonly body: { readonly body: readonly Member[] };
+}
+/** A class for each interface that extends `Error`, named by its `name`, or by the interface where it has none: what a builder would write. */
+const classOf = ({ id, body }: ErrorShape): string => {
+  const named = body.body.find(({ key }) => key?.name === "name")?.typeAnnotation?.typeAnnotation
+    ?.literal?.value;
+  const name = typeof named === "string" ? named : id.name;
+  const has = body.body.flatMap(({ key }) =>
+    key?.name === undefined || ["name", "message", "cause", "stack"].includes(key.name)
+      ? []
+      : [key.name],
+  );
+  return [
+    `export class ${name} extends Error implements Shape${id.name} {`,
+    `  override readonly name = "${name}";`,
+    ...has.map((each) => `  readonly ${each}: Shape${id.name}["${each}"];`),
+    `  constructor(${has.length === 0 ? "" : `given: Pick<Shape${id.name}, ${has.map((each) => `"${each}"`).join(" | ")}>`}) {`,
+    `    super("said by the contract check");`,
+    ...has.map((each) => `    this.${each} = given.${each};`),
+    "  }",
+    "}",
+  ].join("\n");
+};
+const errorsIn = (at: string): readonly ErrorShape[] => {
+  const { program } = parseSync(at, readFileSync(join(scratch, at), "utf8"));
+  return (program as { body: { type: string; declaration?: ErrorShape | null }[] }).body.flatMap(
+    ({ declaration }) =>
+      declaration?.type === "TSInterfaceDeclaration" &&
+      declaration.extends.some(({ expression }) => expression.name === "Error")
+        ? [declaration]
+        : [],
+  );
+};
+/** A file a class, since the lint has one class to a file. */
+const classes = placed.flatMap(({ at }) =>
+  errorsIn(at).map((shape) => {
+    const from = basename(at);
+    const file = join(dirname(at), `built${shape.id.name}.ts`);
+    writeFileSync(
+      join(scratch, file),
+      `import type { ${shape.id.name} as Shape${shape.id.name} } from "./${from}";\n\n${classOf(shape)}\n`,
+    );
+    return file;
+  }),
 );
+if (classes.length > 0)
+  console.log(`  with a class built from each error's interface: ${String(classes.length)}`);
+const files = [
+  ...placed.flatMap(({ at, examplesAt }) => (examplesAt === null ? [at] : [at, examplesAt])),
+  ...classes,
+];
 const run = (tool: string, words: readonly string[]) => {
   const { status, stdout, stderr } = spawnSync(join(main, "node_modules/.bin", tool), words, {
     cwd: scratch,
@@ -157,37 +222,44 @@ const compiled = [...new Set(placed.map((each) => each.package))].flatMap((folde
 });
 say("compiles", compiled, `${String(files.length)} files, with their packages`);
 
-const lint = run("oxlint", ["--deny-warnings", "--format", "json", ...files]);
-const read = (() => {
+interface Diagnostic {
+  readonly filename: string;
+  readonly code: string;
+  readonly message: string;
+  readonly labels: readonly { readonly span: { readonly line: number } }[];
+}
+/** What oxlint finds in the files, by one of the repo's two settings. */
+const lintedBy = (words: readonly string[]): readonly string[] => {
+  const { said } = run("oxlint", [...words, "--format", "json", ...files]);
   try {
-    return JSON.parse(lint.said) as {
-      diagnostics: {
-        filename: string;
-        code: string;
-        message: string;
-        labels: { span: { line: number } }[];
-      }[];
-      number_of_files: number;
-    };
-  } catch {
-    return null;
-  }
-})();
-const linted =
-  read === null
-    ? [`oxlint's output can't be read: ${lint.said.slice(0, 300)}`]
-    : read.number_of_files === files.length
+    const read = JSON.parse(said) as { diagnostics: Diagnostic[]; number_of_files: number };
+    return read.number_of_files === files.length
       ? read.diagnostics.map(
           (each) =>
             `${each.filename}:${String(each.labels[0]?.span.line ?? 0)}: ${each.code}: ${each.message}`,
         )
       : [`it read ${String(read.number_of_files)} files of ${String(files.length)}`];
-say("lint", linted, `${String(files.length)} files read, nothing found`);
-
-const vite = createRequire(join(main, "packages/vitest-preset/package.json")).resolve("vite");
-const { parseSync } = (await import(pathToFileURL(vite).href)) as {
-  parseSync: (file: string, text: string) => { program: unknown; errors: unknown[] };
+  } catch {
+    return [`oxlint's output can't be read: ${said.slice(0, 300)}`];
+  }
 };
+const linted = lintedBy(["--deny-warnings"]);
+say("lint", linted, `${String(files.length)} files read, nothing found`);
+/** The rules `lint-counts` holds, each package's count only going down, so a new one found here is one the builder can't write. */
+const { DAILY_RULES } = (await import(
+  pathToFileURL(join(scratch, "packages/lint/src/lintCounts/dailyRules.ts")).href
+)) as { DAILY_RULES: readonly { readonly rule: string; readonly mark: string }[] };
+/** `unicorn(custom-error-definition)`, as oxlint says it, is `unicorn/custom-error-definition` in the list. */
+const isLayout = (line: string) =>
+  DAILY_RULES.some(
+    ({ rule, mark }) => mark === "layout" && line.includes(`: ${rule.replace("/", "(")}): `),
+  );
+say(
+  "counted rules",
+  lintedBy(["--type-aware", "-c", "oxlint.dailies.config.ts"]).filter((line) => !isLayout(line)),
+  "nothing found that lint-counts would hold",
+);
+
 const nakedIn = (at: string): readonly string[] => {
   const text = readFileSync(join(scratch, at), "utf8");
   const { program, errors } = parseSync(at, text);

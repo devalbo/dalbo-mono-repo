@@ -1,0 +1,108 @@
+diff --git a/packages/dalbo/src/adapters/git/git.ts b/packages/dalbo/src/adapters/git/git.ts
+index b4dcd4d79..e833aa1bc 100644
+--- a/packages/dalbo/src/adapters/git/git.ts
++++ b/packages/dalbo/src/adapters/git/git.ts
+@@ -96,12 +96,25 @@ const parentOf = async ({ git }: Runner, cwd: FilePath, commit: Commit): Promise
+ };
+ 
+ /** What `branch` began with, against `onto`: its first commit of its own, by first parents. */
++let headsKept = null;
++const fewer = async (runner, cwd, branch, onto) => {
++  headsKept ??= runner.git(cwd, "for-each-ref", "--format=%(refname)", "refs/heads").then((said) => new Set(said.split("\n")));
++  const heads = await headsKept;
++  if (!heads.has(headOf(branch))) return { kind: "missing" };
++  if (!heads.has(headOf(onto))) return { kind: "onto-missing" };
++  const own = await runner.git(cwd, "rev-list", "--parents", "--reverse", "--first-parent", headOf(branch), `^${headOf(onto)}`);
++  if (own === "") return { kind: "empty" };
++  const [commit, parent] = own.split("\n")[0].split(" ");
++  const added = await runner.git(cwd, "diff-tree", "-r", "-z", "--no-abbrev", "--no-commit-id", "--diff-filter=A", parent, commit);
++  return { kind: "began", commit, parent, added: addedFrom(added) };
++};
+ const sliceStartIn = async (
+   runner: Runner,
+   cwd: FilePath,
+   branch: BranchName,
+   onto: BranchName,
+ ): Promise<BranchStart> => {
++  if ((process.env["TRIAL"] ?? "").split(",").includes("git")) return fewer(runner, cwd, branch, onto);
+   if ((await headCommit(runner, cwd, branch)) === null) {
+     return { kind: "missing" };
+   }
+@@ -138,7 +151,13 @@ const sliceStartIn = async (
+ };
+ 
+ /** The repo's first root commit, the oldest: what names it. */
+-const rootCommitIn = async ({ git }: Runner, cwd: FilePath): Promise<Commit> => {
++let rootKept = null;
++const rootCommitIn = (runner, cwd) => {
++  if (!(process.env["TRIAL"] ?? "").split(",").includes("id")) return rootCommitAsked(runner, cwd);
++  rootKept ??= rootCommitAsked(runner, cwd);
++  return rootKept;
++};
++const rootCommitAsked = async ({ git }: Runner, cwd: FilePath): Promise<Commit> => {
+   const roots = (await git(cwd, "rev-list", "--max-parents=0", "HEAD")).split("\n");
+   const first = roots.at(-1);
+   if (first === undefined || first === "") {
+diff --git a/packages/store-json/src/jsonLook.ts b/packages/store-json/src/jsonLook.ts
+index e11cc0d47..d0dd9c5c5 100644
+--- a/packages/store-json/src/jsonLook.ts
++++ b/packages/store-json/src/jsonLook.ts
+@@ -139,15 +139,21 @@ export const looksIn = <S extends FactSchemas<S>>(
+     const there = await halfWritten();
+     if (there) await replay();
+   };
+-  const looked = async () => {
++  let first = null;
++  const looking = async (type) => {
+     await replayed();
+-    const read = await readAll();
++    const read = await readAll(type);
+     return lookIn(schemas, read);
+   };
++  const looked = (type) => {
++    if (!(process.env["TRIAL"] ?? "").split(",").includes("once")) return looking(type);
++    first ??= looking(type);
++    return first;
++  };
+   return {
+     replayed,
+     list: async (type) => {
+-      const look = await looked();
++      const look = await looked(type);
+       return look.list(type);
+     },
+     everyRowOf: async (kind, ids) => {
+diff --git a/packages/store-json/src/jsonRead.ts b/packages/store-json/src/jsonRead.ts
+index cceba0e77..4e4e04940 100644
+--- a/packages/store-json/src/jsonRead.ts
++++ b/packages/store-json/src/jsonRead.ts
+@@ -192,7 +192,28 @@ export const readingAll = <S extends FactSchemas<S>>(
+     const lines = readLog(text);
+     return { text, lines, rows: checkedIn(files, schemas, log, lines) };
+   };
+-  return async () => {
++  const T = (process.env["TRIAL"] ?? "").split(",");
++  const SL = ["sliceAdded", "sliceStateSet", "sliceOwnerSet", "sliceStartedOnBranch"];
++  const texted = new Map();
++  return async (type) => {
++    if (type !== undefined && T.includes("logs") && SL.includes(type)) {
++      const some = { ...ops, list: (at) => ops.list(at + "/slices") };
++      const texts = await logTexts(some, files);
++      const read = new Map([...texts].map(([log, text]) => [log, readNow(log, text)]));
++      kept = new Map([...kept, ...read]);
++      return { logs: new Map(), rows: rowsOnce([...read.values()].flatMap(({ rows }) => rows)) };
++    }
++    if (type !== undefined && T.includes("lines")) {
++      if (T.includes("text") && !texted.has("all")) texted.set("all", logTexts(ops, files));
++      const texts = await (texted.get("all") ?? logTexts(ops, files));
++      const mark = `"type":"${type}"`;
++      const rows = [...texts].flatMap(([log, text]) => {
++        if (!text.includes(mark)) return [];
++        const few = text.split("\n").filter((line) => line.includes(mark)).map((line) => line + "\n").join("");
++        return checkedIn(files, schemas, log, readLog(few));
++      });
++      return { logs: new Map(), rows: rowsOnce(rows) };
++    }
+     const texts = await logTexts(ops, files);
+     const read = new Map([...texts].map(([log, text]) => [log, readNow(log, text)]));
+     kept = read;

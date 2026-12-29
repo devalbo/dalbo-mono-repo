@@ -42,6 +42,7 @@ Which of an act's steps it is comes from what the act names, a design, a contrac
 
 - **A clanker asking what waits on it** (devalbo, 2026-12-23: "do we have a way for a clanker to figure out what is waiting on it?"). Today `sliks owed --self` gives the requests it hasn't answered and `poll --self` its new messages, and no more: that day it said "nothing owed" to cl-albo1, who had a design to rewrite. From the net it's every place whose next step is that clanker's: messages, slices, designs and findings, in one list, the first to do at the top.
 
+- **Each clanker's queue** (devalbo, 2026-12-29: "maintaining petrinet compatibility... is imperative"): what can be done now is this table's, and only the order is the queue's. [The idea](../slice-071/idea.md).
 - `dalbo monitor` (slice-042): wakes a clanker when it becomes its turn.
 - `view polls`, `view clankers`, and the design queue: whom to poll, and who owes what.
 - The net itself, to show where each slice is.
