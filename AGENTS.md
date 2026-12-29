@@ -94,7 +94,8 @@ wanted next is in [the backlog](docs/requirements.md).
   working continuously"). Given the go-ahead, carry on into whatever is yours and not blocked, and
   say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
   that's devalbo's, someone else's step, or a message to send. **Builds first, the design queue only when they're
-  blocked** (devalbo, 2026-12-23).
+  blocked** (devalbo, 2026-12-23). **With room to spare, take what others wait on first, and new work last:** the
+  guide's `processes/roles.md`, What to pick up next (devalbo, 2026-12-29).
 - **From a slice's kickoff to `main`, cl-ops1 coordinates it:** who builds, checks and reviews, and what's next (devalbo,
   2026-12-23: "once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles"). The
   design and the order are cl-albo1's.
