@@ -17,7 +17,8 @@ const tried = async ({ scene }: Told, facts: SomeFacts): Promise<void> => {
     .mine()
     .then((mine) => written(mine, facts))
     .catch((error: Error) => error);
-  scene.took.set(durationMsSchema.parse(Math.ceil(performance.now() - began)));
+  const lasted = performance.now() - began;
+  scene.took.set(durationMsSchema.parse(Math.ceil(lasted)));
   scene.said.set(scene.disk.has()?.said().slice(before) ?? []);
   scene.came.set(came);
 };

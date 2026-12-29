@@ -95,14 +95,19 @@ export const spoilt = (top: FilePath, store: HeldStore): void => {
   for (const path of kept) writeFileSync(path, NO_STORES.repeat(200));
 };
 
-const READ_ONLY = { file: 0o444, folder: 0o555 };
-const AS_MADE = { file: 0o644, folder: 0o755 };
+type Mode = Parameters<typeof chmodSync>[1];
+interface Modes {
+  readonly file: Mode;
+  readonly folder: Mode;
+}
+const READ_ONLY: Modes = { file: 0o444, folder: 0o555 };
+const AS_MADE: Modes = { file: 0o644, folder: 0o755 };
 /** Its files to be read and not written, nor any added beside them; gives what puts that right. */
 export const shutToWriting = (top: FilePath, store: HeldStore): (() => void) => {
   const files = [...filesOf(top, store).keys()];
   const own = folderOf(top, store);
   const folders = [own, ...within(own).filter((path) => !filesWithin(own).includes(path))];
-  const set = ({ file, folder }: typeof READ_ONLY) => {
+  const set = ({ file, folder }: Modes) => {
     for (const path of files) chmodSync(path, file);
     // SQLite's is the store folder, whose locks every dalbo takes.
     if (store !== "sqlite") for (const path of folders) chmodSync(path, folder);

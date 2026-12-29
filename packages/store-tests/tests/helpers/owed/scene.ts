@@ -15,35 +15,12 @@ import type { RealStore, SharedStore } from "dalbo-facts/shared-test";
 import { QuickPickleWorld } from "quickpickle";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import type { Another, Begun } from "#tests/helpers/owed/running/another.ts";
-import type { Many } from "#tests/helpers/owed/running/told.ts";
-import type { ListFound, RowAsWritten } from "dalbo-store-interface";
-import type { Files } from "./files.ts";
+import { type LaterSlots, laterSlots } from "./laterSlots.ts";
+import { type Slot, slot } from "./slots.ts";
 import { type OnDisk, onDisk, type Storage, storageOf } from "./storage.ts";
 import { ME, type StepWord } from "./words.ts";
 
 /** A scenario of what every store owes: its store, who has it open, and what came of what was done (slice-062d). */
-
-/** One thing of a scenario's, put there by a step and read by a later one. */
-export interface Slot<T> {
-  readonly set: (it: T) => void;
-  readonly get: () => T;
-  /** Null where no step has given it. */
-  readonly has: () => T | null;
-}
-export const slot = <T>(what: Error["message"]): Slot<T> => {
-  const held = new Map<null, { readonly it: T }>();
-  return {
-    set: (it) => {
-      held.set(null, { it });
-    },
-    has: () => held.get(null)?.it ?? null,
-    get: () => {
-      const has = held.get(null);
-      if (has === undefined) throw new Error(`no step has given ${what} yet`);
-      return has.it;
-    },
-  };
-};
 
 export type Listed = readonly StoredOf<DalboFacts, FactType<DalboFacts>>[];
 /** What came of a write: what it says it wrote, or why it was refused. */
@@ -60,18 +37,6 @@ export interface Named {
   readonly fact: StepWord;
   readonly signed: Agent | null;
 }
-type Lasted = ReturnType<typeof performance.now>;
-/** A store, when its writer was killed, and what it lists since. */
-export interface Killed {
-  readonly disk: OnDisk;
-  readonly when: "before it began" | "once it was seen" | "once it was told" | "by time";
-  readonly lists: readonly StepWord[];
-}
-/** The rows of two readings, or of two stores, as they were written. */
-export interface AsWritten {
-  readonly first: readonly RowAsWritten[];
-  readonly second: readonly RowAsWritten[];
-}
 /** Two others on one store. */
 export interface Met {
   readonly storage: Storage;
@@ -79,7 +44,7 @@ export interface Met {
 }
 
 /** What a scenario has, a thing at a time as its steps give it. */
-export interface Scene {
+export interface Scene extends LaterSlots {
   readonly made: (kind: SharedStore) => Promise<Storage>;
   /** One on disk that isn't made yet. */
   readonly unmade: (kind: RealStore) => OnDisk;
@@ -94,30 +59,11 @@ export interface Scene {
   readonly letsGo: () => Promise<void>;
   /** The scenario's store where it's on disk, made or not. */
   readonly disk: Slot<OnDisk>;
-  /** Other folders there are, and whether a store was there in each of two. */
-  readonly other: Slot<OnDisk>;
-  readonly tried: Slot<readonly OnDisk[]>;
-  readonly there: Slot<Readonly<{ first: boolean; second: boolean }>>;
   /** What I was refused by, or null where I wasn't. */
   readonly refused: Slot<Error | null>;
   /** The store whose files were made wrong, and what lets them be written again. */
   readonly wrong: Slot<HeldStore>;
   readonly putRight: Slot<() => void>;
-  /** Stores whose writers were killed, by when. */
-  readonly killed: Slot<readonly Killed[]>;
-  /** So many writes another had done as something began, the names a store lists, and what I was told. */
-  readonly before: Slot<Many>;
-  readonly names: Slot<readonly StepWord[]>;
-  readonly said: Slot<readonly StepWord[]>;
-  readonly asWritten: Slot<AsWritten>;
-  /** Which migrations each of two stores has had. */
-  readonly lists: Slot<Readonly<{ first: ListFound; second: ListFound }>>;
-  /** What a step let begin, and another step ends. */
-  readonly letGo: Slot<() => Promise<void>>;
-  /** Each file of a store as it was at a step, by its path. */
-  readonly files: Slot<Files>;
-  /** How long a whole write took another, in ms. */
-  readonly lasted: Slot<Lasted>;
   /** As whom I open a store, and how long I wait for it. */
   readonly asMe: readonly [Agent, LockWait];
   /** How long what I asked for last took. */
@@ -156,21 +102,10 @@ const sceneOf = (): Scene => {
       await open?.[Symbol.asyncDispose]();
     },
     disk: slot<OnDisk>("a store on disk"),
-    other: slot<OnDisk>("another folder"),
-    tried: slot<readonly OnDisk[]>("stores made by two at once"),
-    there: slot<Readonly<{ first: boolean; second: boolean }>>("whether a store is there"),
     refused: slot<Error | null>("what I was told"),
     wrong: slot<HeldStore>("a store with its files wrong"),
     putRight: slot<() => void>("a store that's shut to writing"),
-    killed: slot<readonly Killed[]>("stores whose writers were killed"),
-    before: slot<Many>("how much was written before"),
-    names: slot<readonly StepWord[]>("names listed"),
-    said: slot<readonly StepWord[]>("what a write said"),
-    asWritten: slot<AsWritten>("rows as they were written"),
-    lists: slot<Readonly<{ first: ListFound; second: ListFound }>>("two lists of migrations"),
-    letGo: slot<() => Promise<void>>("something held open"),
-    files: slot<Files>("a store's files"),
-    lasted: slot<Lasted>("how long a write took"),
+    ...laterSlots(),
     asMe: [ME, TEN_SECONDS],
     took: slot<DurationMs>("how long it took"),
     another: slot<Another>("another dalbo"),

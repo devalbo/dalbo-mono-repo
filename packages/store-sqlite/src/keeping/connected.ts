@@ -20,8 +20,8 @@ const inWal = (
 ): void => {
   try {
     client.exec("PRAGMA journal_mode = WAL;");
-  } catch (refused) {
-    if (!isBusy(refused) || msSince(waited.timing.clock, from) >= waited.waitMs) throw refused;
+  } catch (error) {
+    if (!isBusy(error) || msSince(waited.timing.clock, from) >= waited.waitMs) throw error;
     client.exec("BEGIN EXCLUSIVE; ROLLBACK;");
     inWal(client, waited, from);
   }
@@ -37,9 +37,9 @@ export const connectedTo = (waited: Waited, opened: () => SqliteConnection): Sql
     try {
       inWal(client, waited, waited.timing.clock.now());
       client.exec("PRAGMA foreign_keys = ON;");
-    } catch (refused) {
+    } catch (error) {
       client.close();
-      throw refused;
+      throw error;
     }
     return client;
   });

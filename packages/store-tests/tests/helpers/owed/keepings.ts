@@ -43,14 +43,14 @@ export const copyingIn = offeredBy<CopiesItself>(
   "copy itself",
 );
 export const listingIn = offeredBy<KeepsItsList>(
-  new Map([["sqlite", sqliteIn]]),
+  new Map<Offered, (folder: StoreFolder) => KeepsItsList>([["sqlite", sqliteIn]]),
   "keep a list of its migrations",
 );
 interface HoldsWrites {
   readonly opened: (author: Agent) => Promise<WriteHoldingStore<DalboFacts>>;
 }
 export const holdingIn = offeredBy<HoldsWrites>(
-  new Map([["sqlite", sqliteIn]]),
+  new Map<Offered, (folder: StoreFolder) => HoldsWrites>([["sqlite", sqliteIn]]),
   "hold a write open",
 );
 

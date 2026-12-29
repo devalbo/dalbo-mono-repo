@@ -191,8 +191,8 @@ export const migrated = <S extends FactSchemas<S>>(
   lockedWhenBusy(file, waitMs, timing, () => {
     try {
       run();
-    } catch (failed) {
-      if (isBusy(failed)) throw failed;
+    } catch (error) {
+      if (isBusy(error)) throw error;
       run();
     }
   });

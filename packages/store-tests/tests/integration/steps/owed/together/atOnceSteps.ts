@@ -1,8 +1,8 @@
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { shownWords, type ShownWords } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import { listedIn, type Met, type Told } from "#tests/helpers/owed/scene.ts";
-import { MORE_TRIES } from "#tests/helpers/owed/tries.ts";
+import { inTurn, MORE_TRIES } from "#tests/helpers/owed/tries.ts";
 import { kindOf, type StepWord } from "#tests/helpers/owed/words.ts";
 
 /** Two other dalbos on one store at one moment (slice-062d): once in a check, and on as many stores more as the run tries. */
@@ -22,27 +22,23 @@ const metIn = async ({ scene }: Told, store: StepWord): Promise<Met> => {
 Given(
   /^an empty (?:store made of )?(?<store>[a-z ]+?)(?: store|,) that two other dalbos have open$/u,
   async (told: Told, store: StepWord) => {
-    const met: Met[] = [];
-    for (const each of Array.from({ length: 1 + MORE_TRIES }, () => store)) {
-      const one = await metIn(told, each);
-      met.push(one);
-    }
+    const met = await inTurn(Array.from({ length: 1 + MORE_TRIES }), () => metIn(told, store));
     told.scene.met.set(met);
   },
 );
 When(
   "both, at the same moment, count the slices and write one named by the next number, ten times each",
   async ({ scene }: Told) => {
-    const met: ShownWords[] = [];
-    for (const { both } of scene.met.get()) {
+    const met = await inTurn(scene.met.get(), async ({ both }) => {
       const going = await Promise.all(
         both.map((one) => one.begins({ does: "number", of: [String(TIMES)] })),
       );
       // Both have said they've begun: neither may have said it's done.
-      met.push(...going.map((one) => (one.isOver() ? ENDED : GOING)));
+      const asBegan = going.map((one) => (one.isOver() ? ENDED : GOING));
       await Promise.all(going.map(({ ended }) => ended()));
-    }
-    scene.asBothBegan.set(met);
+      return asBegan;
+    });
+    scene.asBothBegan.set(met.flat());
   },
 );
 Then("each had begun before the other ended", ({ scene }: Told) => {

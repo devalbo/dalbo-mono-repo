@@ -1,5 +1,5 @@
-import { type HeldStore } from "dalbo-facts";
-import { StoreParityError } from "dalbo/shared-test";
+import type { HeldStore } from "dalbo-facts";
+import { slicesLacking } from "dalbo/shared-test";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { factsOf, written } from "#tests/helpers/owed/running/doing.ts";
@@ -18,13 +18,14 @@ const BOTH = ["two", "three"];
 const isIn = async (disk: OnDisk, store: HeldStore): Promise<StepWord> => {
   await using opened = await disk.alone(store);
   const names = await namesIn(opened);
-  return names.join();
+  return names.join(",");
 };
 /** Killed as soon as `first` has its write, and looked at then: caught where it has the write, and `next` hasn't. */
 const isCaught = async (disk: OnDisk, first: HeldStore, next: HeldStore): Promise<boolean> => {
   const another = await disk.another();
   await another.killedOnce({ does: "write", of: BOTH }, hasItsWrite(disk.top, first));
-  const [has, lacks] = [await isIn(disk, first), await isIn(disk, next)];
+  const has = await isIn(disk, first);
+  const lacks = await isIn(disk, next);
   return has === "one,three,two" && lacks === "one";
 };
 
@@ -39,7 +40,8 @@ Given(
       const mine = await disk.opened(...scene.asMe);
       await written(mine, factsOf(["one"], "nothing"));
       await mine[Symbol.asyncDispose]();
-      if (await isCaught(disk, heldCalled(first), heldCalled(next))) {
+      const isIt = await isCaught(disk, heldCalled(first), heldCalled(next));
+      if (isIt) {
         scene.disk.set(disk);
         scene.storage.set(disk);
         return;
@@ -65,13 +67,8 @@ Then(
   /^I'm told that (?<lacks>[a-z ]+) lacks both, and that (?<has>[a-z ]+) has them$/u,
   ({ scene }: Told, lacks: StepWord, has: StepWord) => {
     const refused = scene.refused.get();
-    expect(refused).toBeInstanceOf(StoreParityError);
-    const gaps = refused instanceof StoreParityError ? refused.gaps : [];
-    const told = gaps.map(
-      ({ missingFrom, fact }) => `${String(fact["sliceName"])}: ${missingFrom}`,
-    );
     const lacking = holdsOf(lacks);
-    expect(new Set(told)).toStrictEqual(
+    expect(new Set(slicesLacking(refused))).toStrictEqual(
       new Set(BOTH.flatMap((name) => lacking.map((store) => `${name}: ${store}`))),
     );
     expect(holdsOf(has).filter((store) => lacking.includes(store))).toStrictEqual([]);

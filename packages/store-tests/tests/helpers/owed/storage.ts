@@ -7,7 +7,7 @@ import type { EveryRow } from "dalbo-store-interface";
 import { tempFolder } from "dalbo-vitest-preset";
 import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
-import { everyRowIn, madeIn, openIn } from "#tests/helpers/realStores.ts";
+import { everyRowIn, madeIn, openSaying } from "#tests/helpers/realStores.ts";
 import { type Another, anotherHere, anotherRunning } from "#tests/helpers/owed/running/another.ts";
 import { ANOTHER, ME } from "./words.ts";
 
@@ -45,6 +45,13 @@ export interface OnDisk extends Storage {
   readonly anotherOn: (store: HeldStore) => Promise<Another>;
 }
 
+/** The one store it's kept in: thrown where it's more. */
+export const onlyOf = ({ holds }: Pick<OnDisk, "holds">): HeldStore => {
+  const [only, ...more] = holds;
+  if (only === undefined || more.length > 0) throw new Error("it isn't one store alone");
+  return only;
+};
+
 const inMemory = (closing: AsyncDisposableStack): Storage => {
   const rows = new Map<FactId, Row<DalboFacts>>();
   const open = (author: Agent) => commanded(memoryStore(FACTS, rows, author));
@@ -67,12 +74,12 @@ const inMemory = (closing: AsyncDisposableStack): Storage => {
 /** A store of that kind in a folder of its own, not made yet. */
 export const onDisk = (kind: RealStore, closing: AsyncDisposableStack): OnDisk => {
   const top = filePathSchema.parse(tempFolder("dalbo-owed-"));
-  const said: ShownWords[] = [];
-  const says: Parameters<typeof openIn>[2] = (words) => {
-    said.push(shownWords(JSON.stringify(words)));
+  const said = new Set<{ readonly words: ShownWords }>();
+  const says: Parameters<typeof openSaying>[2] = (words) => {
+    said.add({ words: shownWords(JSON.stringify(words)) });
   };
   const openedAs = async (store: RealStore, author: Agent, lockWait: LockWait) => {
-    const opened = await openIn(top, store, says)(author, lockWait);
+    const opened = await openSaying(top, store, says)(author, lockWait);
     // Closed once, by a step or when the scenario ends.
     const own = closing.use(new AsyncDisposableStack());
     own.use(opened);
@@ -85,7 +92,7 @@ export const onDisk = (kind: RealStore, closing: AsyncDisposableStack): OnDisk =
   return {
     kind,
     top,
-    said: () => said,
+    said: () => [...said].map(({ words }) => words),
     holds: HOLDS[kind],
     alone: (store) => openedAs(store, ME, TEN_SECONDS),
     makes: () => madeIn(top, kind, ME),
@@ -95,10 +102,7 @@ export const onDisk = (kind: RealStore, closing: AsyncDisposableStack): OnDisk =
     rewriter: () => running("rewriting", kind),
     anotherOn: (store) => running("opened", store),
     everyRow: async () => {
-      const [only, ...more] = HOLDS[kind];
-      if (only === undefined || more.length > 0)
-        throw new Error("only one store is asked for all it holds");
-      const every = await everyRowIn(top, only);
+      const every = await everyRowIn(top, onlyOf({ holds: HOLDS[kind] }));
       return closing.use(every);
     },
     each: () => Promise.all(HOLDS[kind].map((one) => openedAs(one, ME, TEN_SECONDS))),

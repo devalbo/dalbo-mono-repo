@@ -30,21 +30,21 @@ When(
     const mine = await scene.mine();
     const going = scene.going.get();
     const enough = going.soFar() + WHILE_READING;
-    const readings: Reading[] = [];
+    const readings = new Set<Reading>();
     while (going.soFar() < enough) {
       const { rows } = await mine.readOnly({
         begins: "now",
         first: () => Promise.resolve(null),
         kinds: ["sliceAdded", "sliceStateSet"],
       });
-      readings.push({
+      readings.add({
         slices: rows.list("sliceAdded").map(({ sliceName }) => sliceName),
         states: rows.list("sliceStateSet").map(({ note }) => note),
       });
       // A word from the other has its turn.
       await setImmediate();
     }
-    scene.readings.set(readings);
+    scene.readings.set([...readings]);
     await scene.another.get().does({ does: "stop", of: [] });
     await going.ended();
   },

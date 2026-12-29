@@ -4,6 +4,7 @@ import {
   factIdSchema,
   FACTS,
   factTypeNameSchema,
+  type FilePath,
   type KeptOf,
 } from "dalbo-facts";
 import { factOf, fullRawOf, idOf } from "dalbo-facts/shared-test";
@@ -20,6 +21,8 @@ export const OLD_WRITTEN = FACTS.slikWritten.extend({ replacesSlikId: factIdSche
 const { slikRelatesTo: _since, ...HAD } = FACTS;
 export const OLDER = { ...HAD, slikWritten: OLD_WRITTEN };
 export type OlderRow = KeptOf<typeof OLDER>;
+/** The older dalbo's store in `top` made, and these rows in it. */
+export type Leaves = (top: FilePath, rows: readonly OlderRow[]) => Promise<void>;
 
 const slice = (name: StepWord, author: Agent): OlderRow & KeptOf<DalboFacts> => {
   const fact = sliceCalled(name);
@@ -56,8 +59,12 @@ export const isOld = ({ id }: Pick<RowAsWritten, "id">): boolean =>
   OLD_ROWS.some((row) => row.id === id);
 
 /** What a store is left with, by name, since a process of its own leaves it. */
-const LEFT = { "two-slices": TWO_SLICES, "one-old": [ONE_OLD], "all-old": OLD_ROWS } as const;
-export type Left = keyof typeof LEFT;
+export type Left = "two-slices" | "one-old" | "all-old";
+const LEFT: Readonly<Record<Left, readonly OlderRow[]>> = {
+  "two-slices": TWO_SLICES,
+  "one-old": [ONE_OLD],
+  "all-old": OLD_ROWS,
+};
 export const leftCalled = (name: StepWord | undefined): readonly OlderRow[] => {
   const found = Object.entries(LEFT).find(([each]) => each === name);
   if (found === undefined) throw new Error(`nothing is left by the name of ${String(name)}`);

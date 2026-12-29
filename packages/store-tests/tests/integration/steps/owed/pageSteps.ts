@@ -21,7 +21,8 @@ const writes = async ({ scene }: Told, slice: StepWord): Promise<void> => {
 };
 /** The slices `slices.md` lists, by the names in its lines. */
 const listedOn = ({ scene }: Told): readonly StepWord[] => {
-  const page = readFileSync(join(jsonRootIn(scene.disk.get().top), "slices.md"), "utf8");
+  const root = jsonRootIn(scene.disk.get().top);
+  const page = readFileSync(join(root, "slices.md"), "utf8");
   return ["one", "two", "three"].filter((name) => new RegExp(`\\b${name}\\b`, "u").test(page));
 };
 

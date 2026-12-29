@@ -1,14 +1,16 @@
-import { execFile } from "node:child_process";
+import { once } from "node:events";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import {
   FACTS,
   type FactSchema,
   type FactTypeName,
   factTypeNameSchema,
   type FilePath,
+  filePathSchema,
   type HeldStore,
+  TEN_SECONDS,
 } from "dalbo-facts";
+import { forked } from "dalbo-facts/shared-test";
 import { evoluKeeping, evoluTableOf, EVOLU_TABLES } from "dalbo-store-evolu";
 import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
 import { EVOLU_GIVEN, type Keeping, keptIn } from "#tests/helpers/owed/keepings.ts";
@@ -18,12 +20,19 @@ import { type Left, newOf, OLD_ROWS, OLD_WRITTEN, SLIK_WRITTEN } from "./rows.ts
 
 /** What this dalbo does with an older one's store (slice-062d). */
 
-const MAIN = join(import.meta.dirname, "olderMain.ts");
-const runs = promisify(execFile);
+const MAIN = filePathSchema.parse(join(import.meta.dirname, "olderMain.ts"));
 
 /** A store in `top` as the older dalbo left it, and named in the folder's config. */
 export const olderLeft = async (top: FilePath, store: HeldStore, left: Left): Promise<void> => {
-  await runs(process.execPath, [MAIN, top, store, left]);
+  const older = forked(MAIN, top, store)(ME, TEN_SECONDS);
+  const words = new Set<Buffer>();
+  older.stderr?.on("data", (chunk: Buffer) => {
+    words.add(chunk);
+  });
+  older.send(left);
+  await once(older, "close");
+  if (older.exitCode !== 0)
+    throw new Error(`the older dalbo failed: ${Buffer.concat([...words]).toString()}`);
   await configIn(top, store);
 };
 

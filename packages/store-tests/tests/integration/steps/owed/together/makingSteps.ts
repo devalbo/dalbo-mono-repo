@@ -1,11 +1,11 @@
 import { setImmediate } from "node:timers/promises";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { allIn, filesOf, isSeen } from "#tests/helpers/owed/files.ts";
 import { keptIn } from "#tests/helpers/owed/keepings.ts";
 import type { Told } from "#tests/helpers/owed/scene.ts";
-import { MORE_TRIES } from "#tests/helpers/owed/tries.ts";
+import { inTurn, MORE_TRIES } from "#tests/helpers/owed/tries.ts";
 import { heldCalled, realCalled, type StepWord } from "#tests/helpers/owed/words.ts";
 import { namesIn } from "#tests/helpers/readThenWrite/numbered.ts";
 
@@ -23,17 +23,17 @@ When(
     const first = scene.disk.get();
     const { kind } = first;
     const more = Array.from({ length: MORE_TRIES }, () => scene.unmade(kind));
-    const met: ShownWords[] = [];
-    for (const disk of [first, ...more]) {
+    const met = await inTurn([first, ...more], async (disk) => {
       const makers = await Promise.all([disk.maker(), disk.maker()]);
       const going = await Promise.all(
         makers.map((one, at) => one.begins({ does: "write", of: [at === 0 ? "one" : "two"] })),
       );
-      met.push(...going.map((one) => (one.isOver() ? ENDED : GOING)));
+      const asBegan = going.map((one) => (one.isOver() ? ENDED : GOING));
       // Thrown where either's refused, and why.
       await Promise.all(going.map(({ ended }) => ended()));
-    }
-    scene.asBothBegan.set(met);
+      return asBegan;
+    });
+    scene.asBothBegan.set(met.flat());
     scene.tried.set([first, ...more]);
   },
 );
@@ -42,8 +42,8 @@ Then("neither is refused", ({ scene }: Told) => {
 });
 Then("the store lists both slices", async ({ scene }: Told) => {
   for (const disk of scene.tried.get()) {
-    const [store] = await disk.each();
-    const names = store === undefined ? [] : await namesIn(store);
+    const store = await disk.opened(...scene.asMe);
+    const names = await namesIn(store);
     expect(names).toStrictEqual(["one", "two"]);
   }
 });

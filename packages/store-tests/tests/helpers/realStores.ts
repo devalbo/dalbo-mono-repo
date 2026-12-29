@@ -96,9 +96,11 @@ export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Pr
   const config = configFor(top, HOLDS[store], facts);
   await mkdir(folder, { recursive: true });
   for (const each of HOLDS[store]) {
-    await (each === JSONL_FS
-      ? facts.makeJson(judgedStoreOf(folder, { is: "current" }, config))
-      : facts.make(folder, each, author));
+    const making =
+      each === JSONL_FS
+        ? facts.makeJson(judgedStoreOf(folder, { is: "current" }, config))
+        : facts.make(folder, each, author);
+    await making;
   }
   await configIn(top, store);
 };
@@ -106,17 +108,32 @@ export const madeIn = async (top: FilePath, store: RealStore, author: Agent): Pr
 /** Where a store's words go: nowhere, but where a test looks at them. */
 type Says = Parameters<typeof factsOver>[0]["said"];
 
-/** `store` in `top` opened as a command opens it: `Facts.look`, judged, then `Facts.open`. */
+/** Which store, where, and as whom. */
+interface Opening {
+  readonly top: FilePath;
+  readonly store: RealStore;
+  readonly author: Agent;
+}
+/** `store` in `top` opened by `facts` as a command opens it: `Facts.look`, judged, then `Facts.open`. */
+const openedBy = async (
+  facts: Facts,
+  { top, store, author }: Opening,
+): ReturnType<Facts["open"]> => {
+  const judged = await judgedNow(top, store, facts);
+  const [first, second] = HOLDS[store];
+  if (first === undefined) throw new Error("a store holds one at least");
+  const kind = second === undefined ? first : "parity";
+  return facts.open(judged, { kind, author, relay: NO_RELAY, ...UNHELD });
+};
 export const openIn =
-  (top: FilePath, store: RealStore, said: Says = () => undefined) =>
-  async (author: Agent, lockWait: LockWait): ReturnType<Facts["open"]> => {
-    const facts = factsWith({ lockWait, said });
-    const judged = await judgedNow(top, store, facts);
-    const [first, second] = HOLDS[store];
-    if (first === undefined) throw new Error("a store holds one at least");
-    const kind = second === undefined ? first : "parity";
-    return facts.open(judged, { kind, author, relay: NO_RELAY, ...UNHELD });
-  };
+  (top: FilePath, store: RealStore) =>
+  (author: Agent, lockWait: LockWait): ReturnType<Facts["open"]> =>
+    openedBy(factsWaiting(lockWait), { top, store, author });
+/** The same, what it says heard. */
+export const openSaying =
+  (top: FilePath, store: RealStore, said: Says) =>
+  (author: Agent, lockWait: LockWait): ReturnType<Facts["open"]> =>
+    openedBy(factsWith({ lockWait, said }), { top, store, author });
 
 /** Every row of the one store in `top`, as an export reads it: opened as nobody's (slice-062d). */
 export const everyRowIn = async (

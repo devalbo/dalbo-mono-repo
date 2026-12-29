@@ -40,8 +40,8 @@ interface Listening {
   readonly until: (isSo: () => boolean) => Promise<void>;
 }
 const listening = (): Listening => {
-  const said: Said[] = [];
-  const over: Error[] = [];
+  const said = new Set<Said>();
+  const over = new Set<Error>();
   const waiting = new Set<() => void>();
   const wake = () => {
     const all = [...waiting];
@@ -49,13 +49,13 @@ const listening = (): Listening => {
     for (const each of all) each();
   };
   return {
-    said: () => said,
+    said: () => [...said],
     hears: (one) => {
-      said.push(one);
+      said.add(one);
       wake();
     },
     ends: (why) => {
-      over.push(why);
+      over.add(why);
       wake();
     },
     until: async (isSo) => {
@@ -107,7 +107,7 @@ const heardAs = (
   };
 };
 
-const NOT_HERE = () => Promise.reject(new Error("one in this process can't be killed by itself"));
+const notHere = () => Promise.reject(new Error("one in this process can't be killed by itself"));
 
 /** In this process, over a store opened for it. */
 export const anotherHere = (store: Opened): Another => {
@@ -123,8 +123,8 @@ export const anotherHere = (store: Opened): Another => {
     ...heardAs(heard, (told) => {
       void does(told);
     }),
-    killed: NOT_HERE,
-    killedOnce: NOT_HERE,
+    killed: notHere,
+    killedOnce: notHere,
     [Symbol.asyncDispose]: () => store[Symbol.asyncDispose](),
   };
 };
@@ -136,28 +136,33 @@ const MAINS = {
   making: filePathSchema.parse(join(import.meta.dirname, "makerMain.ts")),
 };
 
-/** A process of its own, on the store in `top`, ready. */
-export const anotherRunning = async (
-  has: keyof typeof MAINS,
-  top: FilePath,
-  kind: RealStore,
-  author: Agent,
-): Promise<Another> => {
+/** What a process is started with: its program, its store, and whose it is. */
+type Starts = readonly [keyof typeof MAINS, FilePath, RealStore, Agent];
+/** One started, and what it says over its channel, with its last words where it ended by itself. */
+const started = (...[has, top, kind, author]: Starts) => {
   const child = forked(MAINS[has], top, kind)(author, TEN_SECONDS);
   const heard = listening();
-  const words: Buffer[] = [];
+  const words = new Set<Buffer>();
   child.stderr?.on("data", (chunk: Buffer) => {
-    words.push(chunk);
+    words.add(chunk);
   });
   child.on("message", (raw) => {
     heard.hears(saidFrom(shownWordsSchema.parse(raw)));
   });
-  // Both: what it had said may still be on its way as it exits.
-  const gone = Promise.all([once(child, "exit"), once(child, "disconnect")]);
   child.once("exit", () => {
     if (heard.said().length === 0 || child.exitCode !== 0)
-      heard.ends(new Error(`the other dalbo ended by itself: ${Buffer.concat(words).toString()}`));
+      heard.ends(
+        new Error(`the other dalbo ended by itself: ${Buffer.concat([...words]).toString()}`),
+      );
   });
+  return { child, heard };
+};
+
+/** A process of its own, on the store in `top`, ready. */
+export const anotherRunning = async (...starts: Starts): Promise<Another> => {
+  const { child, heard } = started(...starts);
+  // Both: what it had said may still be on its way as it exits.
+  const gone = Promise.all([once(child, "exit"), once(child, "disconnect")]);
   await heard.until(() => heard.said().some(({ is }) => is === "ready"));
   const killed = async () => {
     child.kill("SIGKILL");

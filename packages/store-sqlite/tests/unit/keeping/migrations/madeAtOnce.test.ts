@@ -1,10 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { durationMsSchema, type LockWait, StoreLocked, TEN_SECONDS } from "dalbo-facts";
 import { NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
-import { DALBO_SQLITE, makeSqliteStore, type SqliteFile } from "dalbo-store-sqlite";
+import { DALBO_SQLITE, makeSqliteStore, openedSqlite, type SqliteFile } from "dalbo-store-sqlite";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { openedSqlite } from "#src/sqliteFile.ts";
 import { migrated } from "#src/transactions.ts";
 import { beginningStore } from "#tests/helpers/busyStores.ts";
 import { LISTS } from "#tests/helpers/listed.ts";
