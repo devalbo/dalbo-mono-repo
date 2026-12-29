@@ -77,6 +77,7 @@ const begun = (main: FilePath): State => {
 
 const typedIn = (env: NodeJS.ProcessEnv) => async (at: FilePath, line: FeatureCommand) => {
   const child = programTimed(
+    null,
     spawn("/bin/sh", ["-c", line], { cwd: at, env, stdio: ["ignore", "ignore", "pipe"] }),
   );
   const said: Buffer[] = [];

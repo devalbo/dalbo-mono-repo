@@ -1,4 +1,4 @@
-import { stretchesTold, type ScenarioWatched } from "dalbo-vitest-preset";
+import { type ScenarioWatched, stepWords, timesTold } from "dalbo-vitest-preset";
 import { After, Before } from "quickpickle";
 import { z } from "zod";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
@@ -28,7 +28,8 @@ Before({
 /** Called as each step begins, by the one hook there is for that: the step before has ended. */
 export const stepBegins = (world: Scenario): void => {
   stepEnds.get(world)?.();
-  const ends = watching.get(world)?.step(isWhen(world));
+  const step = stepWords(world.info.step ?? "a step with no words");
+  const ends = watching.get(world)?.step({ step, isWhen: isWhen(world) });
   if (ends !== undefined) stepEnds.set(world, ends);
 };
 
@@ -54,7 +55,7 @@ After({
   weight: 10,
   f: (world: Scenario) => {
     const watched = watching.get(world);
-    if (watched !== undefined) stretchesTold(world.context, watched.ends());
+    if (watched !== undefined) timesTold(world.context, watched.ends());
     return Promise.resolve();
   },
 });

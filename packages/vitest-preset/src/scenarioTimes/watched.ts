@@ -1,16 +1,25 @@
 import type { Inferred } from "dalbo-brands";
-import { type partMsSchema, scenarioTimedSchema } from "./scenarioTimes.contract.ts";
+import { z } from "zod";
+import { partMsSchema, scenarioTimedSchema } from "./scenarioTimes.contract.ts";
 import { type Between, type CommandSaid, type Started, stretchOf } from "./stretchOf.ts";
+import { type CommandRun, commandRunSchema, type StepTaken, stepTakenSchema } from "./totals.ts";
 
 /** A scenario watched as it runs, in its own process: its steps, and the programs they start (slice-031i, Design 4). */
 
 /** A scenario's times, before it's known which it is. */
-export const stretchesSchema = scenarioTimedSchema.omit({
+const stretchesSchema = scenarioTimedSchema.omit({
   feature: true,
   scenario: true,
   ranIn: true,
 });
-export type Stretches = Inferred<typeof stretchesSchema>;
+type Stretches = Inferred<typeof stretchesSchema>;
+/** All that a scenario says of its time as it ends: its stretches, and each command and step in them. */
+export const scenarioSaidSchema = z.strictObject({
+  stretches: stretchesSchema,
+  commands: z.array(commandRunSchema),
+  steps: z.array(stepTakenSchema),
+});
+export type ScenarioSaid = Inferred<typeof scenarioSaidSchema>;
 
 type Moment = Inferred<typeof partMsSchema>;
 /** A step or a program that has begun, and may not have ended. */
@@ -18,10 +27,15 @@ interface Going {
   readonly from: Moment;
   readonly to: Moment | null;
 }
-interface Step extends Going {
+/** A step, as it begins. */
+interface StepBegun {
+  readonly step: StepTaken["step"];
   readonly isWhen: boolean;
 }
+interface Step extends Going, StepBegun {}
 interface Program extends Going {
+  /** Null for one that's no command of dalbo's, as a shell with git in it. */
+  readonly command: CommandRun["command"] | null;
   readonly said: CommandSaid | null;
 }
 
@@ -29,12 +43,12 @@ interface Program extends Going {
 export type SaidOf = (its: Between) => CommandSaid | null;
 export interface ScenarioWatched {
   /** A step begins; what's given is called as it ends. */
-  readonly step: (isWhen: Step["isWhen"]) => () => void;
+  readonly step: (its: StepBegun) => () => void;
   /** A program is started; what's given is called as it's gone. */
-  readonly program: () => (said: SaidOf) => void;
+  readonly program: (command: Program["command"]) => (said: SaidOf) => void;
   /** Its clearing away is over, and what it left is looked at. */
   readonly looks: () => void;
-  readonly ends: () => Stretches;
+  readonly ends: () => ScenarioSaid;
 }
 
 /** One that hasn't ended, as a program killed with its scenario, goes on to `end`. */
@@ -49,14 +63,39 @@ interface Watched {
   readonly programs: readonly Program[];
 }
 
-const stretchesOf = ({ began, looks, ended, steps, programs }: Watched): Stretches => {
-  const done = steps.map((step) => ({ ...upTo(looks, step), isWhen: step.isWhen }));
+/** When what's tested begins and ends: at its first `When`, or at its end where it has none; and as its last step is over. */
+const testedIn = ({ began, looks, steps }: Watched): Between => {
+  const last = steps.at(-1);
+  const to = last === undefined ? began : upTo(looks, last).to;
+  return { from: steps.find(({ isWhen }) => isWhen)?.from ?? to, to };
+};
+
+const lasted = ({ from, to }: Between) => partMsSchema.parse(Math.max(0, to - from));
+const commandsRun = (watched: Watched): readonly CommandRun[] => {
+  const tested = testedIn(watched);
+  return watched.programs.flatMap(({ command, ...program }) =>
+    command === null
+      ? []
+      : [
+          {
+            command,
+            ms: lasted(upTo(watched.ended, program)),
+            isInSettingUp: program.from < tested.from,
+          },
+        ],
+  );
+};
+const stepsTaken = ({ looks, steps }: Watched): readonly StepTaken[] =>
+  steps.map((its) => ({ step: its.step, ms: lasted(upTo(looks, its)) }));
+
+const stretchesOf = (watched: Watched): Stretches => {
+  const { began, looks, ended, steps, programs } = watched;
+  const done = steps.map((step) => upTo(looks, step));
   const started: readonly Started[] = programs.map((program) => ({
     ...upTo(ended, program),
     said: program.said,
   }));
-  const last = done.at(-1)?.to ?? began;
-  const when = done.find(({ isWhen }) => isWhen)?.from ?? last;
+  const { from: when, to: last } = testedIn(watched);
   // What's done before the first step is the scenario's own too: its world made, and its hooks.
   const own = [{ from: began, to: done[0]?.from ?? began }, ...done];
   const of = (from: Moment, to: Moment, by: readonly Between[]) =>
@@ -88,12 +127,13 @@ const begunInOrder = <T extends Going>() => {
 const programBegun = (
   now: () => Moment,
   begins: (its: Program) => (ended: Program) => void,
+  command: Program["command"],
 ): ReturnType<ScenarioWatched["program"]> => {
   const from = now();
-  const ends = begins({ from, to: null, said: null });
+  const ends = begins({ command, from, to: null, said: null });
   return (said) => {
     const to = now();
-    ends({ from, to, said: said({ from, to }) });
+    ends({ command, from, to, said: said({ from, to }) });
   };
 };
 
@@ -103,21 +143,26 @@ export const scenarioWatched = (now: () => Moment): ScenarioWatched => {
   const programs = begunInOrder<Program>();
   const looked: Moment[] = [];
   return {
-    step: (isWhen) => {
+    step: (its) => {
       const from = now();
-      const ends = steps.begins({ from, to: null, isWhen });
+      const ends = steps.begins({ ...its, from, to: null });
       return () => {
-        ends({ from, to: now(), isWhen });
+        ends({ ...its, from, to: now() });
       };
     },
-    program: () => programBegun(now, programs.begins),
+    program: (command) => programBegun(now, programs.begins, command),
     looks: () => {
       looked.push(now());
     },
     ends: () => {
       const ended = now();
       const looks = looked[0] ?? ended;
-      return stretchesOf({ began, looks, ended, steps: steps.all(), programs: programs.all() });
+      const watched = { began, looks, ended, steps: steps.all(), programs: programs.all() };
+      return {
+        stretches: stretchesOf(watched),
+        commands: [...commandsRun(watched)],
+        steps: [...stepsTaken(watched)],
+      };
     },
   };
 };

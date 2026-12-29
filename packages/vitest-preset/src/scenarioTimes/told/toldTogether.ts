@@ -1,6 +1,11 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { overAll } from "./compared.ts";
-import type { LandingTimes, ScenarioTimed, Stretch } from "./scenarioTimes.contract.ts";
+import { overAll } from "#src/scenarioTimes/compared.ts";
+import { PARTS } from "./parts.ts";
+import type {
+  LandingTimes,
+  ScenarioTimed,
+  Stretch,
+} from "#src/scenarioTimes/scenarioTimes.contract.ts";
 
 /** What `pnpm scenarios:times` says of one run: where its time went, the longest first (slice-031i, Design 6). */
 
@@ -10,17 +15,6 @@ interface Row {
   readonly ms: Ms;
 }
 
-const PARTS: readonly (readonly [part: keyof Stretch, name: ShownWords])[] = [
-  ["starting", shownWords("starting: Node, and our code loaded")],
-  ["inStores", shownWords("in the stores")],
-  ["ownWork", shownWords("the commands' own work")],
-  ["inPrograms", shownWords("in programs, as git")],
-  ["waitingForLocks", shownWords("waiting for locks")],
-  ["ending", shownWords("ending")],
-  ["testsOwn", shownWords("the tests' own")],
-  ["notSaid", shownWords("not said, by a command killed or a program that isn't dalbo's")],
-  ["notTold", shownWords("not told")],
-];
 const LONGEST = 20;
 
 const added = (each: readonly Ms[]): Ms => each.reduce<Ms>((sum, ms) => sum + ms, 0);
@@ -84,10 +78,28 @@ const apartRows = (scenarios: readonly ScenarioTimed[]): readonly Row[] =>
 const under = (title: ShownWords, lines: readonly ShownWords[]): readonly ShownWords[] =>
   lines.length === 0 ? [] : [shownWords(""), title, ...lines];
 
-export const toldTogether = ({
-  scenarios,
-  loading,
-}: Pick<LandingTimes, "scenarios" | "loading">): readonly ShownWords[] => {
+/** A command's whole time, two at once in it twice, so with no share of the scenarios'. */
+const commandLine = ({ command, times, ms, inSettingUp }: LandingTimes["commands"][number]) =>
+  shownWords(
+    `${seconds(ms)}  ${command}, ${String(times)} times; ${seconds(inSettingUp.ms).trim()} of it setting up`,
+  );
+const stepLine = ({ step, times, ms }: LandingTimes["steps"][number]) =>
+  shownWords(`${seconds(ms)}  ${step}, ${String(times)} times`);
+
+/** The commands and the steps, over every scenario. */
+const ranLines = ({ commands, steps }: Omit<LandingTimes, "commit">) => [
+  ...under(
+    shownWords("by dalbo's command, each run whole:"),
+    commands.map((one) => commandLine(one)),
+  ),
+  ...under(
+    shownWords("by step, the longest:"),
+    steps.slice(0, LONGEST).map((one) => stepLine(one)),
+  ),
+];
+
+export const toldTogether = (run: Omit<LandingTimes, "commit">): readonly ShownWords[] => {
+  const { scenarios, loading } = run;
   const whole = tookIn(scenarios);
   const free = scenarios.filter(({ heldOnPurpose }) => !heldOnPurpose);
   const held = scenarios.length - free.length;
@@ -101,6 +113,7 @@ export const toldTogether = ({
     ...under(shownWords("by part:"), shared(partRows(scenarios), whole)),
     ...under(shownWords("by set of stores:"), shared(rowsBy(scenarios, "ranIn"), whole)),
     ...under(shownWords("by feature:"), shared(rowsBy(scenarios, "feature"), whole)),
+    ...ranLines(run),
     ...under(
       shownWords(`the longest, but ${String(held)} that hold a dalbo on purpose:`),
       byLength(free)

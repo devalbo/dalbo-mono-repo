@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import {
+  commandNamedSchema,
   partMsSchema,
   type SaidOf,
   scenarioWatched,
@@ -9,6 +10,8 @@ import {
   tempFolder,
   testRunOf,
 } from "dalbo-vitest-preset";
+import type { ToolArg } from "#src/adapters/ports.ts";
+import { CATALOG } from "#src/catalog/catalog.ts";
 import {
   type CommandTimes,
   commandTimesSchema,
@@ -78,10 +81,25 @@ const saidBy = (
   };
 };
 
-/** `child`, just started, timed till it's gone. */
-export const programTimed = <C extends Program>(child: C): C => {
+type CommandNamed = Parameters<ScenarioWatched["program"]>[0];
+/**
+ * What a bin started with these words is timed as: dalbo's command by its catalog entry, `facts copy`, the longest there is that they begin with, and
+ * `dalbo` where they begin with none; another bin by its own name, `scrub-check`.
+ */
+export const timedAs = (bin: FilePath, words: readonly ToolArg[]): CommandNamed => {
+  const name = basename(bin, ".ts");
+  const said = `${words.join(" ")} `;
+  const ids = CATALOG.commands.map(({ id }) => id).filter((id) => said.startsWith(`${id} `));
+  const command = ids.toSorted((a, b) => b.length - a.length)[0] ?? "dalbo";
+  return commandNamedSchema.parse(
+    name === "dalbo" ? command : name.replaceAll(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`),
+  );
+};
+
+/** `child`, just started, timed till it's gone, as `command`; null for one that's no program of dalbo's. */
+export const programTimed = <C extends Program>(command: CommandNamed, child: C): C => {
   for (const { watched, file } of now) {
-    const gone = watched.program();
+    const gone = watched.program(command);
     child.once("close", () => {
       const line = lineOf(file, child.pid);
       gone((its) => saidBy(line, its));

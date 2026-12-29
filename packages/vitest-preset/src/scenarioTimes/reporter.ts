@@ -1,23 +1,14 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, relative } from "node:path";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import type { TestContext } from "vitest";
-import type { TestCase, TestModule } from "vitest/node";
 import { z } from "zod";
-import { testFileTextSchema } from "#src/tags/tags.contract.ts";
-import { type ParseScenarios, scenariosIn } from "./knownBy.ts";
-import {
-  featurePathSchema,
-  landingTimesSchema,
-  partMsSchema,
-  ranInSchema,
-  type ScenarioTimed,
-} from "./scenarioTimes.contract.ts";
-import { type Stretches, stretchesSchema } from "./watched.ts";
+import { keptText } from "./keptText.ts";
+import type { LandingTimes } from "./scenarioTimes.contract.ts";
+import { type FeatureRan, type ReadBy, type TimesPath, timesOf } from "./timesOf.ts";
+import type { ScenarioSaid } from "./watched.ts";
 
 /** Every scenario's times, brought from the processes they ran in by Vitest, and written as the run ends (slice-031i, Design 6). */
-
-const metaSchema = z.object({ scenarioStretches: stretchesSchema });
 
 /** What a test's context gives, as far as this looks. */
 interface OfATest {
@@ -29,77 +20,49 @@ const notToldYetSchema = z.undefined({
 });
 
 /** Where a scenario's time went, put with its test as it ends: Vitest brings it to the reporter. */
-export const stretchesTold = ({ task }: OfATest, scenarioStretches: Stretches): void => {
-  notToldYetSchema.parse(Reflect.get(task.meta, "scenarioStretches"));
-  Reflect.set(task.meta, "scenarioStretches", scenarioStretches);
+export const timesTold = ({ task }: OfATest, scenarioTimes: ScenarioSaid): void => {
+  notToldYetSchema.parse(Reflect.get(task.meta, "scenarioTimes"));
+  Reflect.set(task.meta, "scenarioTimes", scenarioTimes);
 };
 
-/** A run's times, before it's known which commit they're kept for. */
-export const runTimesSchema = landingTimesSchema.omit({ commit: true });
-export type RunTimes = Inferred<typeof runTimesSchema>;
-
-/** Where the times go, and the repo's root, which the features' paths are from. */
-export const timesPathSchema = defaultBranded("ScenarioTimesPath", z.string().min(1)).schema();
-export type TimesPath = Inferred<typeof timesPathSchema>;
-
-/** What this looks at of a test file, and of each test in it. */
-interface FeatureRan extends Pick<TestModule, "moduleId"> {
-  readonly diagnostic: () => Pick<
-    ReturnType<TestModule["diagnostic"]>,
-    "collectDuration" | "setupDuration"
-  >;
-  readonly project: Pick<TestModule["project"], "name">;
-  readonly children: { readonly allTests: () => Iterable<Pick<TestCase, "meta">> };
+type Commit = LandingTimes["commit"];
+/** What a run's times are made by. */
+export interface TimesRun extends ReadBy {
+  readonly file: TimesPath;
+  /** The commit the files are, or null where any isn't committed, or git can't say. */
+  readonly commitNow: () => Promise<Commit | null>;
+  readonly say: (line: ShownWords) => void;
 }
-
-const timedIn = (
-  root: TimesPath,
-  parse: ParseScenarios,
-  { moduleId, project, children }: FeatureRan,
-): readonly ScenarioTimed[] => {
-  const known = scenariosIn(testFileTextSchema.parse(readFileSync(moduleId, "utf8")), parse);
-  const where = {
-    feature: featurePathSchema.parse(relative(root, moduleId)),
-    ranIn: ranInSchema.parse(project.name),
-  };
-  // Its tests are in the feature's own order, those left out of this set among them.
-  return [...children.allTests()].flatMap((test, at) => {
-    const { data } = metaSchema.safeParse(test.meta());
-    const scenario = known[at];
-    return data === undefined || scenario === undefined
-      ? []
-      : [{ ...where, scenario, ...data.scenarioStretches }];
-  });
-};
+const NOT_KEPT = shownWords(
+  "no scenario's times are kept: the files weren't one commit's from the run's beginning to its end",
+);
 
 /** What Vitest calls of a reporter, as far as this one hears it. */
 interface TimesReporter {
-  readonly onTestRunStart: () => void;
-  readonly onTestRunEnd: (features: Iterable<FeatureRan>) => void;
+  readonly onTestRunStart: () => Promise<void>;
+  readonly onTestRunEnd: (features: Iterable<FeatureRan>) => Promise<void>;
 }
 
-/** The last run's times are put away as one begins, so two are never mixed. A feature that a set leaves out whole is in no loading. */
-export const scenarioTimesReporter = (
-  root: TimesPath,
-  file: TimesPath,
-  parse: ParseScenarios,
-): TimesReporter => ({
-  onTestRunStart: () => {
-    rmSync(file, { force: true });
-  },
-  onTestRunEnd: (features) => {
-    const ran = [...features]
-      .map((feature) => ({ feature, scenarios: timedIn(root, parse, feature) }))
-      .filter(({ scenarios }) => scenarios.length > 0);
-    const loading = ran.reduce((sum, { feature }) => {
-      const { collectDuration, setupDuration } = feature.diagnostic();
-      return sum + collectDuration + setupDuration;
-    }, 0);
-    const times: RunTimes = {
-      scenarios: ran.flatMap(({ scenarios }) => scenarios),
-      loading: partMsSchema.parse(Math.round(loading)),
-    };
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${JSON.stringify(times)}\n`);
-  },
-});
+/**
+ * The last run's times are put away as one begins, so two are never mixed. They're the commit's alone: a run whose files weren't committed as
+ * it began, or weren't the same commit's as it ended, writes none, and says so.
+ */
+export const scenarioTimesReporter = (run: TimesRun): TimesReporter => {
+  const began: (Commit | null)[] = [];
+  return {
+    onTestRunStart: async () => {
+      rmSync(run.file, { force: true });
+      const commit = await run.commitNow();
+      began.splice(0, began.length, commit);
+    },
+    onTestRunEnd: async (features) => {
+      const commit = await run.commitNow();
+      if (commit === null || commit !== began[0]) {
+        run.say(NOT_KEPT);
+        return;
+      }
+      mkdirSync(dirname(run.file), { recursive: true });
+      writeFileSync(run.file, keptText(timesOf(run, commit, [...features])));
+    },
+  };
+};

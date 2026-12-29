@@ -12,6 +12,7 @@ import {
   timesPathSchema,
   withWorkers,
 } from "dalbo-vitest-preset";
+import { commitWholeAt } from "dalbo-vitest-preset/commit-whole";
 import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
 
@@ -123,7 +124,19 @@ const REPO = timesPathSchema.parse(join(ROOT, "..", ".."));
 const TIMES_FILE = timesPathSchema.parse(join(ROOT, ".check", "numbers", "scenario-times.json"));
 /** Where each scenario's time went, of a run of them whole alone (slice-031i, Design 5). */
 const TIMES =
-  RUN === "whole" || RUN === "daily" ? [scenarioTimesReporter(REPO, TIMES_FILE, parse)] : [];
+  RUN === "whole" || RUN === "daily"
+    ? [
+        scenarioTimesReporter({
+          root: REPO,
+          file: TIMES_FILE,
+          parse,
+          commitNow: commitWholeAt(REPO),
+          say: (line) => {
+            process.stderr.write(`${line}\n`);
+          },
+        }),
+      ]
+    : [];
 export default withWorkers(
   ROOT,
   REPORT[RUN],

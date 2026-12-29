@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toldTogether } from "#src/scenarioTimes/toldTogether.ts";
-import { landing, NONE, timed } from "./timedScene.ts";
+import { toldTogether } from "#src/scenarioTimes/told/toldTogether.ts";
+import { landing, landingWith, NONE, timed } from "#tests/unit/scenarioTimes/timedScene.ts";
 
 /** What's said of a run: where its time went, the longest first (slice-031i, Design 6). */
 
@@ -115,6 +115,34 @@ describe("a scenario on more than one set of stores", () => {
     expect(under(lines, "furthest apart by set of stores:")).toStrictEqual([
       "     3.0 s  docs/dalbo/features/start.feature: B: longer on scenarios-on-sqlite-store than on scenarios-on-evolu-store",
       "     0.5 s  docs/dalbo/features/start.feature: A: longer on scenarios-on-evolu-store than on scenarios-on-sqlite-store",
+    ]);
+  });
+});
+
+describe("each command and step of a run", () => {
+  it("are said the longest first, a command with how much of it was setting up", () => {
+    // Arrange
+    const times = landingWith({
+      commands: [
+        {
+          command: "init",
+          times: 2100,
+          ms: 1_900_000,
+          inSettingUp: { times: 2000, ms: 1_800_000 },
+        },
+      ],
+      steps: [{ step: 'a slice named "…"', times: 40, ms: 31_000 }],
+    });
+
+    // Act
+    const lines = toldTogether(times);
+
+    // Assert
+    expect(under(lines, "by dalbo's command, each run whole:")).toStrictEqual([
+      "  1900.0 s  init, 2100 times; 1800.0 s of it setting up",
+    ]);
+    expect(under(lines, "by step, the longest:")).toStrictEqual([
+      '    31.0 s  a slice named "…", 40 times',
     ]);
   });
 });

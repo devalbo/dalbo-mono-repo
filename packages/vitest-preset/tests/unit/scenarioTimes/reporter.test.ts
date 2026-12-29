@@ -1,16 +1,22 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  atCommitSchema,
+  commandNamedSchema,
   partMsSchema,
   scenarioTimesReporter,
   scenarioWatched,
-  stretchesTold,
+  stepWords,
   tempFolder,
+  testFileTextSchema,
   timesPathSchema,
+  timesTold,
 } from "dalbo-vitest-preset";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ParseScenarios } from "#src/scenarioTimes/knownBy.ts";
-import { runTimesSchema } from "#src/scenarioTimes/reporter.ts";
+import { keptTimes } from "#src/scenarioTimes/keptText.ts";
+import type { TimesRun } from "#src/scenarioTimes/reporter.ts";
+import { landing } from "./timedScene.ts";
 
 /** Every scenario's times, brought to one file as a run ends (slice-031i, Design 6). */
 
@@ -23,20 +29,29 @@ const parseTwo: ParseScenarios = () => ({
   },
 });
 
-/** A repo with one feature in it, and where a run's times go. */
-const repoWithOne = () => {
+const { commit: AT } = landing();
+/** A run in a repo with one feature in it, at one commit from its beginning to its end but where it's said. */
+const runOfOne = (...commits: readonly Awaited<ReturnType<TimesRun["commitNow"]>>[]) => {
   const root = timesPathSchema.parse(tempFolder("dalbo-times-"));
   mkdirSync(join(root, "features"));
   writeFileSync(join(root, "features", "a.feature"), "Feature: a");
-  return { root, file: timesPathSchema.parse(join(root, "numbers", "times.json")) };
+  const file = timesPathSchema.parse(join(root, "numbers", "times.json"));
+  const commitNow = vi.fn<TimesRun["commitNow"]>(() => Promise.resolve(AT));
+  for (const commit of commits) commitNow.mockResolvedValueOnce(commit);
+  const say = vi.fn<TimesRun["say"]>();
+  const reporter = scenarioTimesReporter({ root, file, parse: parseTwo, commitNow, say });
+  return { root, file, say, ...reporter };
 };
 type Reporter = ReturnType<typeof scenarioTimesReporter>;
 type Feature = Parameters<Reporter["onTestRunEnd"]>[0] extends Iterable<infer One> ? One : never;
 
-/** One that ran, with no time in it. */
+/** One that ran, with one step and one command in it and no time. */
 const timed = () => {
   const task = { meta: {} };
-  stretchesTold({ task }, scenarioWatched(() => partMsSchema.parse(0)).ends());
+  const watched = scenarioWatched(() => partMsSchema.parse(0));
+  watched.step({ step: stepWords("I run it"), isWhen: true });
+  watched.program(commandNamedSchema.parse("init"));
+  timesTold({ task }, watched.ends());
   return task;
 };
 const TIMED = timed();
@@ -52,49 +67,87 @@ const featureRan = (
   diagnostic: () => ({ collectDuration: 30.4, setupDuration: 400.2 }),
 });
 const timesIn = (file: Parameters<typeof readFileSync>[0]) =>
-  runTimesSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+  keptTimes(testFileTextSchema.parse(readFileSync(file, "utf8")));
 
 describe("a run of the scenarios, its times written as it ends", () => {
-  it("has each scenario that ran, by its feature, its set and its own place among them all", () => {
+  it("has each scenario that ran, by its feature, its set and its own place among them all", async () => {
     // Arrange
-    const { root, file } = repoWithOne();
-    const { onTestRunEnd } = scenarioTimesReporter(root, file, parseTwo);
+    const { root, file, onTestRunStart, onTestRunEnd } = runOfOne();
+    await onTestRunStart();
 
     // Act
-    onTestRunEnd([featureRan(root, [SKIPPED, TIMED]), featureRan(root, [SKIPPED, SKIPPED])]);
+    await onTestRunEnd([featureRan(root, [SKIPPED, TIMED]), featureRan(root, [SKIPPED, SKIPPED])]);
 
     // Assert
-    const { scenarios, loading } = timesIn(file);
+    const { scenarios, loading, commit } = timesIn(file);
     expect(scenarios).toHaveLength(1);
     expect(scenarios).toMatchObject([
       { feature: "features/a.feature", scenario: "two", ranIn: "scenarios-on-sqlite-store" },
     ]);
     expect(loading).toBe(431);
+    expect(commit).toBe(AT);
   });
 
-  it("leaves out a test that the feature has no scenario for", () => {
+  it("has each command and each step over them all", async () => {
     // Arrange
-    const { root, file } = repoWithOne();
-    const { onTestRunEnd } = scenarioTimesReporter(root, file, parseTwo);
+    const { root, file, onTestRunStart, onTestRunEnd } = runOfOne();
+    await onTestRunStart();
 
     // Act
-    onTestRunEnd([featureRan(root, [SKIPPED, SKIPPED, TIMED])]);
+    await onTestRunEnd([featureRan(root, [TIMED, TIMED])]);
 
     // Assert
-    expect(timesIn(file)).toStrictEqual({ scenarios: [], loading: 0 });
+    const { commands, steps } = timesIn(file);
+    expect(commands).toMatchObject([{ command: "init", times: 2 }]);
+    expect(steps).toStrictEqual([{ step: "I run it", times: 2, ms: 0 }]);
   });
 
-  it("puts the last run's away as it begins, so two are never mixed", () => {
+  it("leaves out a test that the feature has no scenario for", async () => {
     // Arrange
-    const { root, file } = repoWithOne();
-    const { onTestRunStart, onTestRunEnd } = scenarioTimesReporter(root, file, parseTwo);
-    onTestRunEnd([]);
+    const { root, file, onTestRunStart, onTestRunEnd } = runOfOne();
+    await onTestRunStart();
 
     // Act
-    onTestRunStart();
+    await onTestRunEnd([featureRan(root, [SKIPPED, SKIPPED, TIMED])]);
+
+    // Assert
+    expect(timesIn(file)).toMatchObject({ scenarios: [], loading: 0 });
+  });
+});
+
+describe("a run whose times are nobody's to keep", () => {
+  it("puts the last run's away as it begins, so two are never mixed", async () => {
+    // Arrange
+    const { file, onTestRunStart, onTestRunEnd } = runOfOne();
+    await onTestRunStart();
+    await onTestRunEnd([]);
+
+    // Act
+    await onTestRunStart();
 
     // Assert
     expect(existsSync(file)).toBe(false);
+  });
+
+  const OTHER = atCommitSchema.parse("a".repeat(40));
+  it.each([
+    ["files weren't committed as it began", [null, AT]],
+    ["files weren't committed as it ended", [AT, null]],
+    ["files weren't committed at all", [null, null]],
+    ["another commit was there by its end", [AT, OTHER]],
+  ])("writes none, and says so, where %s", async (_what, commits) => {
+    // Arrange
+    const { file, say, onTestRunStart, onTestRunEnd } = runOfOne(...commits);
+    await onTestRunStart();
+
+    // Act
+    await onTestRunEnd([]);
+
+    // Assert
+    expect(existsSync(file)).toBe(false);
+    expect(say).toHaveBeenCalledExactlyOnceWith(
+      "no scenario's times are kept: the files weren't one commit's from the run's beginning to its end",
+    );
   });
 });
 
@@ -105,7 +158,7 @@ describe("a scenario whose times are told twice", () => {
 
     // Act
     const again = () => {
-      stretchesTold({ task: TIMED }, ends());
+      timesTold({ task: TIMED }, ends());
     };
 
     // Assert

@@ -13,7 +13,7 @@ import {
 } from "#src/adapters/ports.ts";
 import { ownRelay } from "#tests/helpers/across/relay/served.ts";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
-import { programTimed, timesAsked } from "#tests/helpers/sets/programTimes.ts";
+import { programTimed, timedAs, timesAsked } from "#tests/helpers/sets/programTimes.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with
@@ -160,6 +160,7 @@ const runUntimed = async (
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const noted = noteCommand(basename(bin, ".ts"), raw, more);
   const child = programTimed(
+    timedAs(bin, args),
     spawn(process.execPath, [bin, ...args], { cwd: workspace, env: envIn(workspace, more) }),
   );
   if (input !== null) child.stdin.end(input);

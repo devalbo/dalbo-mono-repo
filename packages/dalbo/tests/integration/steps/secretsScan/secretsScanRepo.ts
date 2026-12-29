@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import type { FilePath, FileText } from "dalbo-facts";
+import { type FilePath, filePathSchema, type FileText } from "dalbo-facts";
 import { type ToolArg, toolOutputSchema } from "#src/adapters/ports.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { type RealRun, storeOf } from "#tests/helpers/realDalbo.ts";
-import { programTimed, timesAsked } from "#tests/helpers/sets/programTimes.ts";
+import { programTimed, timedAs, timesAsked } from "#tests/helpers/sets/programTimes.ts";
 import { type GitName, standInGit } from "./standInGit.ts";
 
 /**
@@ -48,6 +48,7 @@ export const writeList = async (world: Scenario): Promise<void> => {
 export const runCheck = async (world: Scenario, args: readonly ToolArg[]): Promise<RealRun> => {
   const gitIn = await standInGit(repoOf(world).git);
   const child = programTimed(
+    timedAs(filePathSchema.parse(CHECK), []),
     spawn(process.execPath, [CHECK, ...args], {
       cwd: world.folder,
       env: {

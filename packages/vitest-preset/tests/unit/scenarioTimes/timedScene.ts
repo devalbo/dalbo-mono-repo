@@ -28,6 +28,18 @@ export const NONE: StretchWritten = {
 };
 export const COMMIT = "cf563f06b3f3b9f1eb57a8a4158e406c79df1981";
 
+type Landing = z.input<typeof landingTimesSchema>;
+/** A landing with nothing in it but what's said. */
+export const landingWith = (more: Partial<Landing>): LandingTimes =>
+  landingTimesSchema.parse({
+    commit: COMMIT,
+    loading: 4200,
+    scenarios: [],
+    commands: [],
+    steps: [],
+    ...more,
+  });
+
 /** A scenario of `start.feature` with nothing in it but what's said. */
 export const timed = (scenario: Written["scenario"], more?: Partial<Written>): Written => ({
   feature: "docs/dalbo/features/start.feature",
@@ -42,4 +54,4 @@ export const timed = (scenario: Written["scenario"], more?: Partial<Written>): W
 });
 
 export const landing = (...scenarios: readonly Written[]): LandingTimes =>
-  landingTimesSchema.parse({ commit: COMMIT, loading: 4200, scenarios });
+  landingWith({ scenarios: [...scenarios] });

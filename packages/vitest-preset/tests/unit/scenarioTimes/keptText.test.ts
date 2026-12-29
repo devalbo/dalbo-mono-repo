@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { keptText, keptTimes } from "#src/scenarioTimes/keptText.ts";
 import { testFileTextSchema } from "dalbo-vitest-preset";
-import { landing, NONE, timed } from "./timedScene.ts";
+import { landing, landingWith, NONE, timed } from "./timedScene.ts";
 
 /** What's kept for a landing, written and read back (slice-031i, Design 6). */
 
@@ -14,10 +14,19 @@ const TIMES = landing(
   timed("START-05"),
 );
 
+const TOTALS = landingWith({
+  commands: [{ command: "init", times: 3, ms: 900, inSettingUp: { times: 2, ms: 600 } }],
+  steps: [
+    { step: 'a slice named "…"', times: 4, ms: 80 },
+    { step: "I run it", times: 1, ms: 7 },
+  ],
+});
+
 describe("a landing's times, kept", () => {
   it.each([
     ["with scenarios", TIMES],
     ["with none", landing()],
+    ["with commands and steps", TOTALS],
   ])("read back as they were: %s", (_what, times) => {
     // Act
     const read = keptTimes(keptText(times));
@@ -26,12 +35,12 @@ describe("a landing's times, kept", () => {
     expect(read).toStrictEqual(times);
   });
 
-  it("have a line a scenario, and each name once", () => {
+  it("have a line a scenario, and each name of a number once", () => {
     // Act
     const text = keptText(TIMES);
 
     // Assert
-    expect(text.trimEnd().split("\n")).toHaveLength(4);
+    expect(text.split("\n").filter((line) => line.includes("start.feature"))).toHaveLength(2);
     expect(text.split("waitingForLocks")).toHaveLength(2);
   });
 

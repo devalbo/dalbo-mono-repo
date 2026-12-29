@@ -28,10 +28,24 @@ const keptSchema = z.strictObject({
   stretches: z.array(scenarioTimedSchema.keyof()),
   numbers: z.array(stretchSchema.keyof()),
   scenarios: z.array(rowSchema),
+  commands: landingTimesSchema.shape.commands,
+  steps: landingTimesSchema.shape.steps,
 });
 
-/** A line a scenario, so git shows which one changed. */
-export const keptText = ({ commit, loading, scenarios }: LandingTimes): TestFileText => {
+/** A list with a line for each in it. */
+const lines = (
+  name: "scenarios" | "commands" | "steps",
+  rows: readonly ReturnType<typeof JSON.stringify>[],
+) => `"${name}":[\n${rows.join(",\n")}\n]`;
+
+/** A line a scenario, a command and a step, so git shows which one changed. */
+export const keptText = ({
+  commit,
+  loading,
+  scenarios,
+  commands,
+  steps,
+}: LandingTimes): TestFileText => {
   const rows = scenarios.map((one) =>
     JSON.stringify([
       one.feature,
@@ -42,15 +56,30 @@ export const keptText = ({ commit, loading, scenarios }: LandingTimes): TestFile
     ]),
   );
   const top = JSON.stringify({ commit, loading, stretches: STRETCHES, numbers: NUMBERS });
-  return testFileTextSchema.parse(`${top.slice(0, -1)},"scenarios":[\n${rows.join(",\n")}\n]}\n`);
+  const lists = [
+    lines("scenarios", rows),
+    lines(
+      "commands",
+      commands.map((one) => JSON.stringify(one)),
+    ),
+    lines(
+      "steps",
+      steps.map((one) => JSON.stringify(one)),
+    ),
+  ];
+  return testFileTextSchema.parse(`${top.slice(0, -1)},${lists.join(",")}}\n`);
 };
 
 /** What's kept, read; a throw where it isn't one, or has names there aren't. */
 export const keptTimes = (text: TestFileText): LandingTimes => {
-  const { commit, loading, stretches, numbers, scenarios } = keptSchema.parse(JSON.parse(text));
+  const { commit, loading, stretches, numbers, scenarios, commands, steps } = keptSchema.parse(
+    JSON.parse(text),
+  );
   return landingTimesSchema.parse({
     commit,
     loading,
+    commands,
+    steps,
     scenarios: scenarios.map(([feature, scenario, ranIn, heldOnPurpose, lists]) => ({
       feature,
       scenario,

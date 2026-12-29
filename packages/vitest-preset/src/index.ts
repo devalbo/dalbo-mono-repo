@@ -89,11 +89,13 @@ export {
 } from "#src/tags/tags.contract.ts";
 export type { ParseGherkin, TaggedInFile, TestFile, TestRun } from "#src/tags/tags.contract.ts";
 
-export {
-  scenarioTimesReporter,
-  stretchesTold,
-  timesPathSchema,
-} from "#src/scenarioTimes/reporter.ts";
+export { scenarioTimesReporter, timesTold } from "#src/scenarioTimes/reporter.ts";
+export { timesPathSchema } from "#src/scenarioTimes/timesOf.ts";
 export { scenarioWatched } from "#src/scenarioTimes/watched.ts";
 export type { SaidOf, ScenarioWatched } from "#src/scenarioTimes/watched.ts";
-export { partMsSchema } from "#src/scenarioTimes/scenarioTimes.contract.ts";
+export {
+  atCommitSchema,
+  commandNamedSchema,
+  partMsSchema,
+} from "#src/scenarioTimes/scenarioTimes.contract.ts";
+export { stepWords } from "#src/scenarioTimes/totals.ts";
