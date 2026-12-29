@@ -1,7 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type FileText, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
-import { type List, LISTS, type Row } from "#src/counts/approvedLists.ts";
+import { type List, LISTS } from "#src/counts/approvedLists.ts";
+import type { Row } from "#src/counts/listRows.ts";
 import { namedTwice } from "./heldTo.ts";
 import { type Cant, cant } from "./history.ts";
 import {
@@ -25,13 +26,18 @@ export const pathOf = (list: ListFile): RepoPath => repoPathSchema.parse(list);
 /** What's read, or why it can't be. */
 export type Read<Value> = { readonly is: "read"; readonly value: Value } | Cant;
 
-/** A text read by a schema, or what's wrong with it. */
-const readBy = <Value>(schema: z.ZodType<Value>, text: FileText): z.ZodSafeParseResult<Value> => {
+type Parsed<Value> =
+  | { readonly is: "read"; readonly value: Value }
+  | { readonly is: "wrong"; readonly why: ShownWords };
+/** A text read by a schema, or what's wrong with it: that it isn't JSON, first. */
+const readBy = <Value>(schema: z.ZodType<Value>, text: FileText): Parsed<Value> => {
   try {
-    return schema.safeParse(JSON.parse(text));
+    const read = schema.safeParse(JSON.parse(text));
+    return read.success
+      ? { is: "read", value: read.data }
+      : { is: "wrong", why: shownWords(z.prettifyError(read.error)) };
   } catch {
-    // It isn't JSON: read as its text, which no list is, so the schema says so.
-    return schema.safeParse(text);
+    return { is: "wrong", why: shownWords("it isn't JSON") };
   }
 };
 
@@ -40,8 +46,8 @@ const rowRead = ({ name, says, approvedBy, heldAs }: Row): RowRead => ({
   says,
   approvedBy,
 });
-const wrongIn = (file: RepoPath, where: ShownWords, error: z.ZodError) =>
-  cant("LIST_UNREADABLE", shownWords(`${file}, ${where}: ${z.prettifyError(error)}`));
+const wrongIn = (file: RepoPath, where: ShownWords, wrong: ShownWords) =>
+  cant("LIST_UNREADABLE", shownWords(`${file}, ${where}: ${wrong}`));
 
 /** A list with nothing beside its rows. */
 const NOTHING: z.ZodType<readonly Row[]> = z.json().transform(() => []);
@@ -53,11 +59,11 @@ export const rowsIn = (
 ): Read<readonly RowRead[]> => {
   const file = pathOf(list);
   const both = readBy(rows, text);
-  if (!both.success) return wrongIn(file, where, both.error);
+  if (both.is === "wrong") return wrongIn(file, where, both.why);
   const more = readBy(beside ?? NOTHING, text);
-  return more.success
-    ? { is: "read", value: [...both.data, ...more.data].map((row) => rowRead(row)) }
-    : wrongIn(file, where, more.error);
+  return more.is === "wrong"
+    ? wrongIn(file, where, more.why)
+    : { is: "read", value: [...both.value, ...more.value].map((row) => rowRead(row)) };
 };
 
 /** A list as it is now: none of its names on two rows. One that isn't there is gone, but where a repo may be without it, and then it allows nothing. */
@@ -77,9 +83,7 @@ export const rowsNow = (one: HeldList, text: FileText | null): Read<readonly Row
 /** Who may approve, in a text of `dalbo/approvers.json`. */
 export const approversIn = (text: FileText): Read<Approvers> => {
   const read = readBy(approversSchema, text);
-  return read.success
-    ? { is: "read", value: read.data }
-    : wrongIn(APPROVERS, shownWords("as it is now"), read.error);
+  return read.is === "wrong" ? wrongIn(APPROVERS, shownWords("as it is now"), read.why) : read;
 };
 
 /** An approved list at the root that none of ours reads: nobody would hold it. */

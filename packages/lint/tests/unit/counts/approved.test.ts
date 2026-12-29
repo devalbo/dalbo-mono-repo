@@ -108,7 +108,7 @@ const BY_THING = [
   },
   {
     checker: "secrets-scan",
-    list: [{ file: "a.md" }],
+    list: [{ file: "a.md", sha256: "a".repeat(64), approved: "devalbo: a test" }],
     // Two places alike, under one row.
     counts: [count("a login", "a.md", 2)],
     name: "a.md",

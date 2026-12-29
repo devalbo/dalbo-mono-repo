@@ -7,7 +7,7 @@ import { APPROVERS } from "./reading.ts";
 const WHY: Readonly<Record<NotApproved, ShownWords>> = {
   "no-approval": shownWords("it has no approval of its own"),
   "approved-before": shownWords(
-    "its approval has been in this list before, so it's of something else",
+    "its approval has been in this list before, or git couldn't look: each raise has a new one",
   ),
   "not-an-approver": shownWords(`who approved it isn't named in main's ${APPROVERS}`),
 };
@@ -17,12 +17,17 @@ const LONGEST = 160;
 const short = (name: ShownWords) =>
   name.length > LONGEST ? shownWords(`${name.slice(0, LONGEST)}…`) : name;
 
-const saysOf = (row: Raised["was"]) => {
-  if (row === null) return "none";
-  return row.says === null ? "with no count" : String(row.says);
+const saysOf = ({ says }: Raised["row"]) => (says === null ? "any number" : String(says));
+/** From what to what: a new row that lets by a thing, and no count, is only new. */
+const fromTo = ({ row, was }: Raised) => {
+  if (was !== null) return `${saysOf(was)} -> ${saysOf(row)}`;
+  return row.says === null ? "new" : `new, at ${saysOf(row)}`;
 };
-const rose = ({ list, row, was }: Raised) =>
-  `${list}: ${short(row.name)}: ${saysOf(was)} -> ${saysOf(row)}`;
+const rose = (raised: Raised) => `${raised.list}: ${short(raised.row.name)}: ${fromTo(raised)}`;
+const moved = ({ perhapsFrom }: Raised) =>
+  perhapsFrom === null
+    ? ""
+    : `. It may have moved from ${short(perhapsFrom)}: a move needs an approval too`;
 
 /** An approval as whoever reviews it needs it: who, when, what they were asked, and their words. */
 const wordsOf = ({ approvedBy }: Raised["row"]) =>
@@ -33,9 +38,7 @@ const wordsOf = ({ approvedBy }: Raised["row"]) =>
 export const approvedLine = (raised: Raised): ShownWords =>
   shownWords(`  ${rose(raised)}, approved by ${wordsOf(raised.row)}`);
 export const refusedLine = (raised: Held["not"][number]): ShownWords =>
-  shownWords(
-    `✗ ${rose(raised)}: ${WHY[raised.why]}${raised.perhapsFrom === null ? "" : `. Perhaps moved from ${short(raised.perhapsFrom)}, which a move needs too`}`,
-  );
+  shownWords(`✗ ${rose(raised)}: ${WHY[raised.why]}${moved(raised)}`);
 
 /** One a list, how many of its rows went up with no approval of their own. The check's own count: no list has a row for it. */
 export const countsRaised = (not: Held["not"]): readonly CheckCount[] =>

@@ -1,6 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
-  type Argv,
+  type AskGit,
   type CheckReport,
   failing,
   folderPathSchema,
@@ -54,12 +54,13 @@ const wrongAtRoot = ({ listPaths, readText }: Ports): readonly Cant[] => {
   ];
 };
 
+/** What's checked out: its files, and the commit they're held to. */
+interface Here {
+  readonly at: At;
+  readonly readText: Ports["readText"];
+}
 /** One list with itself as it was, or why it can't be compared. */
-const comparedOf = (
-  one: HeldList,
-  before: Before,
-  { at, readText }: { readonly at: At; readonly readText: Ports["readText"] },
-): Read<ListCompared> => {
+const comparedOf = (one: HeldList, before: Before, { at, readText }: Here): Read<ListCompared> => {
   const now = rowsNow(one, readText(pathOf(one.list)));
   if (now.is === "cant") return now;
   const was = before.rowsOf(one);
@@ -95,31 +96,52 @@ const besideLines = (
   ].map((line) => shownWords(line));
 };
 
-const reportOf = (
-  { of, commit }: At,
-  before: Before,
-  each: readonly ListCompared[],
-  held: readonly Held[],
-): CheckReport => {
-  const [approved, not] = [held.flatMap((one) => one.approved), held.flatMap((one) => one.not)];
+/** The lists compared, and what they're compared with. */
+interface Compared {
+  readonly is: "compared";
+  readonly at: At;
+  readonly before: Before;
+  readonly each: readonly ListCompared[];
+}
+
+const reportOf = ({ at, before, each }: Compared, held: readonly Held[]): CheckReport => {
+  const approved = held.flatMap((one) => one.approved);
+  const not = held.flatMap((one) => one.not);
   const rows = each.reduce((sum, { now }) => sum + now.length, 0);
-  const against = `${String(rows)} rows of ${String(each.length)} lists, held to ${of} at ${commit.slice(0, 9)}`;
+  const against = `${String(rows)} rows of ${String(each.length)} lists, held to ${at.of} at ${at.commit.slice(0, 9)}`;
   const more = [...approved.map((one) => approvedLine(one)), ...besideLines(before, each, not)];
-  if (not.length > 0)
-    return failing(
-      [
-        ...not.map((one) => refusedLine(one)),
-        ...more,
-        shownWords(
-          `lists-held ✗: ${String(not.length)} raised with no approval of its own, of ${against}`,
-        ),
-      ],
-      countsRaised(not),
-    );
-  const verdict = shownWords(
-    `lists-held ✓: ${approved.length === 0 ? "none raised" : `${String(approved.length)} raised, each approved`}, of ${against}`,
+  if (not.length === 0) {
+    const raised =
+      approved.length === 0 ? "none raised" : `${String(approved.length)} raised, each approved`;
+    const verdict = shownWords(`lists-held ✓: ${raised}, of ${against}`);
+    return { ...passing(verdict, []), lines: [...more, verdict] };
+  }
+  const verdict = `lists-held ✗: ${String(not.length)} raised with no approval of its own, of ${against}`;
+  return failing(
+    [...not.map((one) => refusedLine(one)), ...more, shownWords(verdict)],
+    countsRaised(not),
   );
-  return { ...passing(verdict, []), lines: [...more, verdict] };
+};
+
+interface NotCompared {
+  readonly is: "not-compared";
+  readonly cants: readonly Cant[];
+}
+const notCompared = (cants: readonly Cant[]): NotCompared => ({ is: "not-compared", cants });
+
+/** Each list as it is and as it was, or every reason it can't be said. */
+const comparedAt = (ports: Ports, git: AskGit): Compared | NotCompared => {
+  const wrong = wrongAtRoot(ports);
+  if (wrong.length > 0) return notCompared(wrong);
+  const at = baseOf(git);
+  if (at.is === "cant") return notCompared([at]);
+  const before = beforeAt(git, at.commit, ports.readText);
+  if (before.is === "cant") return notCompared([before]);
+  const read = HELD.map((one) => comparedOf(one, before, { at, readText: ports.readText }));
+  const cants = read.filter((one) => one.is === "cant");
+  if (cants.length > 0) return notCompared(cants);
+  const each = read.flatMap((one) => (one.is === "read" ? [one.value] : []));
+  return { is: "compared", at, before, each };
 };
 
 /** Why it can't say, which never passes. */
@@ -130,23 +152,15 @@ const cannot = (cants: readonly Cant[]) =>
   ]);
 
 export const listsHeldRun = async (
-  argv: Argv,
+  argv: Readonly<typeof process.argv>,
   { portsAt, gitAt }: HeldPorts,
 ): Promise<CheckReport> => {
   const [given = ".", ...rest] = argv;
   if (rest.length > 0 || given.startsWith("-")) return unable([USAGE]);
   const root = folderPathSchema.parse(given);
-  const [ports, git] = [portsAt(root), gitAt(root)];
-  const wrong = wrongAtRoot(ports);
-  if (wrong.length > 0) return cannot(wrong);
-  const at = baseOf(git);
-  if (at.is === "cant") return cannot([at]);
-  const before = beforeAt(git, at.commit, ports.readText);
-  if (before.is === "cant") return cannot([before]);
-  const each = HELD.map((one) => comparedOf(one, before, { at, readText: ports.readText }));
-  const cants = each.filter((one) => one.is === "cant");
-  if (cants.length > 0) return cannot(cants);
-  const lists = each.flatMap((one) => (one.is === "read" ? [one.value] : []));
-  const held = await Promise.all(lists.map((one) => heldTo(one, everApprovedBy(git))));
-  return reportOf(at, before, lists, held);
+  const git = gitAt(root);
+  const compared = comparedAt(portsAt(root), git);
+  if (compared.is === "not-compared") return cannot(compared.cants);
+  const held = await Promise.all(compared.each.map((one) => heldTo(one, everApprovedBy(git))));
+  return reportOf(compared, held);
 };

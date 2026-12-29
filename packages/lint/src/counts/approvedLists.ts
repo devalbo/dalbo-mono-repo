@@ -1,39 +1,16 @@
-import {
-  type CheckResult,
-  checkerNameSchema,
-  counted,
-  defaultBranded,
-  type Inferred,
-  type ShownWords,
-  shownWords,
-} from "dalbo-brands";
+import { type CheckResult, checkerNameSchema, type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { Checker } from "#src/checkers/checkers.ts";
 import { partOf } from "#src/codeSmells/rules/smells.ts";
 import { packageOf } from "#src/convention/packageOf.ts";
-import { approvalSchema, approvedInWordsSchema, type RowRead } from "./held/listsHeld.contract.ts";
+import { approvedInWordsSchema } from "#src/counts/held/listsHeld.contract.ts";
+import { approvedBy, manySchema, measuredRows, type Row, row, word } from "./listRows.ts";
 
 /**
  * Each checker's approved list, as its counts are held to it (slice-023h, Design 12). The checker has read its list whole and refused it
  * where it's wrong, so only what the comparing needs is read of it here.
  */
-
-const manySchema = counted("how many a row lets by", z.number().int().positive());
-/** A row, by what it's for; null where it lets by a thing, and says no count. */
-export interface Row {
-  readonly name: ShownWords;
-  readonly says: Inferred<typeof manySchema> | null;
-  /** The approval on the row itself, for lists-held (slice-047d). */
-  readonly approvedBy: RowRead["approvedBy"];
-  /** What lists-held knows it by, where its name isn't one row's alone. */
-  readonly heldAs?: ShownWords;
-}
-const row = (name: ShownWords, says: Row["says"], approvedBy: Row["approvedBy"]): Row => ({
-  name,
-  says,
-  approvedBy,
-});
 
 /** A package: its folder, and the name its package.json has. */
 export interface PackageKnown {
@@ -54,21 +31,6 @@ export interface List {
   readonly mayBeGone?: true;
 }
 
-const word = defaultBranded("ListWord", z.string()).schema();
-/** An approval in its parts; a sentence, as the lists had them before slice-047d, is nobody's in particular. */
-const approvedBy = z
-  .union([approvalSchema, word.transform(() => null)])
-  .nullable()
-  .default(null);
-/** Said in one way whatever order its parts are written in, so moving one is no change. */
-const inOneOrder = (value: z.core.util.JSONType): ShownWords =>
-  shownWords(
-    JSON.stringify(value, (_key, held: z.core.util.JSONType) =>
-      held !== null && typeof held === "object" && !Array.isArray(held)
-        ? Object.fromEntries(Object.entries(held).toSorted(([a], [b]) => (a < b ? -1 : 1)))
-        : held,
-    ),
-  );
 /** The package a path is in, or is; or the root's. */
 const folderOf = (count: Count, packages: readonly PackageKnown[]) =>
   packages.find(({ folder }) => folder === String(count.in))?.folder ??
@@ -89,28 +51,6 @@ const list = (
   ...more,
 });
 const approved = <Shape extends z.ZodType>(one: Shape) => z.looseObject({ approved: z.array(one) });
-
-/**
- * How lint-counts is measured: each rule with finds for later, by its name and the options that let them by, so letting more by is a new one;
- * and all the rest as one, its text the name.
- */
-const measuredRows = z
-  .looseObject({
-    measuredApprovedBy: approvedBy,
-    measured: z
-      .looseObject({
-        forLater: z
-          .array(z.looseObject({ rule: word, letBy: z.json().default(null), approvedBy }))
-          .default([]),
-      })
-      .catchall(z.json()),
-  })
-  .transform(({ measured: { forLater, ...measured }, measuredApprovedBy }) => [
-    ...forLater.map((one) =>
-      row(shownWords(`forLater: ${one.rule} ${inOneOrder(one.letBy)}`), null, one.approvedBy),
-    ),
-    row(shownWords(`measured: ${inOneOrder(measured)}`), null, measuredApprovedBy),
-  ]);
 
 /** Each checker that has a list, by its name. */
 export const LISTS: readonly List[] = [

@@ -5,7 +5,6 @@ import {
   commitAt,
   type FileText,
   fileTextSchema,
-  type GitAnswer,
   type RepoPath,
   repoPathSchema,
 } from "dalbo-limits";
@@ -29,6 +28,7 @@ export type Base =
   | { readonly is: "at"; readonly commit: ComparedWith; readonly of: ShownWords }
   | Cant;
 
+type GitAnswer = ReturnType<AskGit>;
 const whyOf = (answer: Exclude<GitAnswer, { readonly kind: "printed" }>, none: ShownWords) =>
   answer.kind === "none" ? none : answer.why;
 
@@ -38,11 +38,11 @@ const mainFor = (git: AskGit, head: Told): Base => {
   const main = commitAt(git, "refs/heads/main");
   if (main.kind !== "printed")
     return cant("NO_MAIN", whyOf(main, shownWords("there's no branch main here to compare with")));
-  const itself = {
+  const itself: Base = {
     is: "at",
     commit: comparedWithSchema.parse(main.text.trim()),
     of: shownWords("main"),
-  } as const;
+  };
   if (main.text !== head) return itself;
   const origin = commitAt(git, "refs/remotes/origin/main");
   if (origin.kind === "failed") return cant("NO_MAIN", origin.why);
@@ -145,8 +145,6 @@ export const everApprovedBy =
         list,
       ),
     );
-    // fails loudly: an approval that couldn't be looked for is never taken as new.
-    if (found.kind !== "printed")
-      throw new Error(`git couldn't look for an approval in ${list}'s history`);
-    return found.text.trim() !== "";
+    // One that couldn't be looked for is never taken as new.
+    return found.kind !== "printed" || found.text.trim() !== "";
   };

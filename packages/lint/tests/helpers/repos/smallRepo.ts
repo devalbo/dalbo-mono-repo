@@ -21,11 +21,11 @@ export const HEAD = "a".repeat(40);
 /** And in a folder that has a file named `another-repo`. */
 const ELSEWHERE = "c".repeat(40);
 /**
- * Lists the files there are, by their globs where it's given any; says one commit, whose message has a body; and nothing changed. By
+ * Has every file at each commit as it is now, but how the lint was measured, so lists-held has a change to find; and no merge under way. Lists the files there are, by their globs where it's given any; says one commit, whose message has a body; and nothing changed. By
  * `STAND_IN_GIT` it says a file is `changed`, or `can't list`.
  */
 const GIT = `#!/usr/bin/env node
-const { existsSync, readdirSync } = require("node:fs");
+const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join, matchesGlob, relative } = require("node:path");
 const args = process.argv.slice(2);
 const said = {
@@ -41,6 +41,10 @@ const files = () => under(".").filter((path) => globs.length === 0 || globs.some
 const how = process.env.STAND_IN_GIT;
 if (args[0] === "ls-files" && how === "can't list") process.exit(128);
 else if (args[0] === "ls-files") process.stdout.write(files().map((path) => path + "\\0").join(""));
+else if (args[0] === "merge-base") process.stdout.write("${"b".repeat(40)}\\n");
+else if (args.at(-1).startsWith("MERGE_HEAD")) process.exit(1);
+else if (args.includes("ls-tree")) process.stdout.write(args.slice(args.indexOf("--") + 1).filter((path) => existsSync(path)).map((path) => path + "\\0").join(""));
+else if (args.includes("cat-file")) process.stdout.write(readFileSync(args.at(-1).split(":")[1], "utf8").replace('"leftOut":[]', '"leftOut":["a"]'));
 else if (args[0] === "status") process.stdout.write(how === "changed" ? " M packages/one/src/one.ts\\n" : "");
 else if (args.includes("log")) process.stdout.write("${HEAD}\\na subject\\n\\nand a body\\0");
 else if (said[args.join(" ")] !== undefined) process.stdout.write(said[args.join(" ")]);
