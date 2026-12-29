@@ -52,7 +52,6 @@
     "packages/dalbo/tests/helpers/locks/ran.ts": 5,
     "packages/dalbo/tests/helpers/locks/storeBefore.ts": 2,
     "packages/dalbo/tests/helpers/older/oldMessages.ts": 5,
-    "packages/dalbo/tests/helpers/older/versionOne.ts": 3,
     "packages/dalbo/tests/helpers/rebuilt.ts": 26,
     "packages/dalbo/tests/helpers/scenarioOutput.ts": 12,
     "packages/dalbo/tests/helpers/sets/lookedAt.ts": 5,
