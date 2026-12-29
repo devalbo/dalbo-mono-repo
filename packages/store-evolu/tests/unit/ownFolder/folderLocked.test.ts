@@ -83,7 +83,7 @@ describe("Evolu alone, its folder's lock held", () => {
       // Act, Assert
       await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
       await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
-      await expect(store.list("sliceAdded")).resolves.toEqual([]);
+      await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
       // Arrange
       await release?.();

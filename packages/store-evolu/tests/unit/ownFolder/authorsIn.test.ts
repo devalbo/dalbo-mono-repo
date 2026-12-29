@@ -21,7 +21,7 @@ describe("whose databases a folder holds", () => {
       await mkdir(folder);
 
       // Act, Assert
-      await expect(evoluAuthorsIn(folder)).resolves.toEqual([]);
+      await expect(evoluAuthorsIn(folder)).resolves.toStrictEqual([]);
     },
   );
 
@@ -35,7 +35,7 @@ describe("whose databases a folder holds", () => {
 
       // Act, Assert
       await expect(evoluFileOf(folder, agentSchema.parse("cl-rv1"))).resolves.toBeNull();
-      await expect(evoluAuthorsIn(folder)).resolves.toEqual([VK7]);
+      await expect(evoluAuthorsIn(folder)).resolves.toStrictEqual([VK7]);
     },
   );
 });
@@ -54,7 +54,7 @@ describe("a database open to read", () => {
       await expect(reader.write([stateSetFact()])).rejects.toThrow(refused);
       await expect(reader.keep([])).rejects.toThrow(refused);
       await expect(reader.exclusive(() => reader.list("sliceAdded"))).resolves.toHaveLength(1);
-      await expect(reader.list("sliceStateSet")).resolves.toEqual([]);
+      await expect(reader.list("sliceStateSet")).resolves.toStrictEqual([]);
       await reader[Symbol.asyncDispose]();
     },
   );

@@ -54,7 +54,7 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
     // Act, Assert
     try {
       const store = await openedOn(hanging.relay);
-      await expect(store.list("sliceAdded")).resolves.toEqual([]);
+      await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
       await store[Symbol.asyncDispose]();
     } finally {
       hanging.close();

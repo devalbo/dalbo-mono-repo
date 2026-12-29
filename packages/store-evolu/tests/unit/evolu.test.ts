@@ -10,7 +10,7 @@ import { AGENT_A, AGENT_B, freshFolder } from "#tests/helpers/evoluFolder.ts";
 describe("the Node platform for Evolu", () => {
   it("never deletes a database's files", async () => {
     // Act, Assert
-    await expect(keepDatabaseFiles()()).resolves.toEqual({ ok: true, value: undefined });
+    await expect(keepDatabaseFiles()()).resolves.toStrictEqual({ ok: true, value: undefined });
   });
 
   it("has no page to reload", () => {
@@ -70,7 +70,7 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
     // Assert
     expect(asA).toHaveLength(2);
     expect(asA.map(({ author }) => String(author)).toSorted()).toStrictEqual(["cl-x", "devalbo"]);
-    expect(new Set(asB)).toEqual(new Set(asA));
+    expect(new Set(asB)).toStrictEqual(new Set(asA));
   });
 });
 
@@ -89,9 +89,9 @@ describe("a row with no author beside an author's own (cl-rv1's finding 1)", () 
     const signed = await theirs.list("sliceAdded");
 
     // Act, Assert
-    expect(together([unsigned, signed])).toEqual(signed);
-    expect(together([signed, unsigned])).toEqual(signed);
-    expect(together([unsigned, unsigned])).toEqual(unsigned);
+    expect(together([unsigned, signed])).toStrictEqual(signed);
+    expect(together([signed, unsigned])).toStrictEqual(signed);
+    expect(together([unsigned, unsigned])).toStrictEqual(unsigned);
   });
 });
 
@@ -150,6 +150,6 @@ describe("an Evolu store read with every author's database, as the runner's own"
     await store[Symbol.asyncDispose]();
 
     // Assert
-    expect(closed).toEqual(["second", "first", "own"]);
+    expect(closed).toStrictEqual(["second", "first", "own"]);
   });
 });

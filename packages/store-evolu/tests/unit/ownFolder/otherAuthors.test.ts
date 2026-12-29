@@ -55,7 +55,7 @@ describe("an author who first writes while a store is open", () => {
       const store = everyEvoluStore(databaseOf(VK7), others);
 
       // Act, Assert
-      await expect(store.list("sliceAdded")).resolves.toEqual([]);
+      await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
       // Arrange
       await theirs.write([sliceAddedFact()]);
@@ -65,16 +65,16 @@ describe("an author who first writes while a store is open", () => {
       const lists = await Promise.all([store.list("sliceAdded"), store.list("sliceAdded")]);
 
       // Assert
-      expect(lists.map((rows) => rows.length)).toEqual([1, 1]);
+      expect(lists.map((rows) => rows.length)).toStrictEqual([1, 1]);
 
       // Act, Assert
-      await expect(store.list("sliceStateSet")).resolves.toEqual([]);
+      await expect(store.list("sliceStateSet")).resolves.toStrictEqual([]);
 
       // Act
       await store[Symbol.asyncDispose]();
 
       // Assert
-      expect(log).toEqual(["opened cl-rv1", "closed cl-rv1"]);
+      expect(log).toStrictEqual(["opened cl-rv1", "closed cl-rv1"]);
     },
   );
 });
@@ -104,7 +104,7 @@ describe("an author whose database can't be opened", () => {
       await store[Symbol.asyncDispose]();
 
       // Assert
-      expect(log).toEqual(["opened cl-rv1", "opened cl-rv1", "closed cl-rv1"]);
+      expect(log).toStrictEqual(["opened cl-rv1", "opened cl-rv1", "closed cl-rv1"]);
     },
   );
 });
@@ -128,7 +128,7 @@ describe("the other authors in a real folder (C15)", () => {
       const others = otherAuthorsIn(DALBO_EVOLU, folder, VK7);
 
       // Act, Assert
-      await expect(others.now()).resolves.toEqual([]);
+      await expect(others.now()).resolves.toStrictEqual([]);
 
       // Arrange
       const store = everyEvoluStore(own, others);
@@ -137,9 +137,9 @@ describe("the other authors in a real folder (C15)", () => {
       await theirs[Symbol.asyncDispose]();
 
       // Act, Assert
-      await expect(others.now()).resolves.toEqual([RV1]);
+      await expect(others.now()).resolves.toStrictEqual([RV1]);
       const rows = await store.list("sliceAdded");
-      expect(rows.map(({ author }) => author)).toEqual([RV1]);
+      expect(rows.map(({ author }) => author)).toStrictEqual([RV1]);
       await store[Symbol.asyncDispose]();
     },
   );

@@ -57,7 +57,7 @@ describe("the evolu store's folder", () => {
     const files = await readdir(folder);
 
     // Assert
-    expect(files.filter((name) => name.endsWith(".db"))).toEqual([
+    expect(files.filter((name) => name.endsWith(".db"))).toStrictEqual([
       expect.stringMatching(/^dalbo-db-agent-a-[\w-]{22}\.db$/u),
     ]);
   });
