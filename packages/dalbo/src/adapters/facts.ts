@@ -136,7 +136,7 @@ const openEvoluOver =
       clock,
       ...waits,
     });
-    return everyEvoluStore(own, otherAuthorsIn(folder, author));
+    return everyEvoluStore(own, otherAuthorsIn(DALBO_EVOLU, folder, author));
   };
 
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */

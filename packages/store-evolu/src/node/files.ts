@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { access, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type { Name } from "@evolu/common";
@@ -10,6 +11,7 @@ import {
   filePathSchema,
   isNamed,
   STORE_FILES,
+  type StoreFolder,
 } from "dalbo-facts";
 import { EvoluUnreadableError } from "#src/faults/evoluUnreadableError.ts";
 
@@ -19,6 +21,13 @@ export const evoluFolderSchema = defaultBranded(
   z.string().refine(isNamed(STORE_FILES.evolu), `Evolu's folder is named ${STORE_FILES.evolu}`),
 ).schema();
 export type EvoluFolder = Inferred<typeof evoluFolderSchema>;
+
+/** Evolu's folder in a store's, there yet or not. */
+export const evoluFolderIn = (folder: StoreFolder): EvoluFolder =>
+  evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+
+/** Whether anything of Evolu's is there. */
+export const isFolderThere = (folder: EvoluFolder): boolean => existsSync(folder);
 
 /** What each author's Evolu app (and so their database file) is named after, with their name. */
 export const APP_PREFIX = "dalbo-db";

@@ -2,11 +2,13 @@ import type {
   AlarmClock,
   Running,
   DalboFacts,
+  FactSchemas,
   Agent,
   durationMsSchema,
   RelayAddress,
 } from "dalbo-facts";
 import type { z } from "zod";
+import type { StoreKeeping } from "dalbo-store-interface";
 import type { EvoluDatabase } from "./evoluLook.ts";
 import type { EvoluFolder } from "#src/node/files.ts";
 
@@ -30,10 +32,19 @@ export interface EvoluStoreGiven extends EvoluStoreOptions {
   readonly running: Running;
 }
 
+/** What an Evolu store is looked after with: the relay it syncs through, which processes run, and what times it. */
+export type EvoluLookedAfter = Omit<EvoluStoreGiven, "folder" | "author">;
+
+/** What's asked of any store, but its copy, which slice-062b's Design 8 adds: opened for an author, and never for nobody. */
+export type EvoluKeeping<S extends FactSchemas<S>> = Omit<
+  StoreKeeping<S, EvoluDatabase<S>, Agent>,
+  "copiedTo"
+>;
+
 /** The other authors' databases, looked for at each list; given to `everyEvoluStore` in place of `others`. */
-export interface OtherAuthors {
+export interface OtherAuthors<S extends FactSchemas<S> = DalboFacts> {
   /** Each author, but the runner, whose database is in the folder now. */
   readonly now: () => Promise<readonly Agent[]>;
   /** That author's database, opened to read: asked once an author, again only if it failed to open. */
-  readonly opened: (author: Agent) => Promise<EvoluDatabase<DalboFacts>>;
+  readonly opened: (author: Agent) => Promise<EvoluDatabase<S>>;
 }
