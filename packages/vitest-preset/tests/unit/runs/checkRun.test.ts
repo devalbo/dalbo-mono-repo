@@ -87,16 +87,16 @@ describe("a check's run", () => {
 
     // Assert
     expect(exit).toBe(3);
-    expect({ started: started.mock.calls, shared: shared.mock.calls }).toEqual({
+    expect({ started: started.mock.calls, shared: shared.mock.calls }).toStrictEqual({
       started: [
         [{ command: "check", purpose: "the candidate of slice-044", workspace: "dalbo-mono-repo" }],
       ],
       shared: [[{ folder: "/repo", branch: "slice-one", commit: HEAD, uncommitted: 0 }]],
     });
-    expect(run.mock.calls).toEqual([
+    expect(run.mock.calls).toStrictEqual([
       [["moon", "run", ":lint"], { ...needs.env, [CHECK_RUN_VARIABLE]: ID }],
     ]);
-    expect(ended.mock.calls).toEqual([[3]]);
+    expect(ended.mock.calls).toStrictEqual([[3]]);
     expect(say).not.toHaveBeenCalled();
   });
 });
@@ -112,7 +112,7 @@ describe("a check's run with a suite somebody else ended", () => {
     await checkRun(TYPED, needs);
 
     // Assert
-    expect(say.mock.calls).toEqual([
+    expect(say.mock.calls).toStrictEqual([
       [
         "check-run: dalbo:scenarios was ended as abandoned, after 12 of its parts: not a failed test. Run it again",
       ],
@@ -146,7 +146,7 @@ describe("what a check's run is of", () => {
     await checkRun(TYPED, needs);
 
     // Assert
-    expect(shared.mock.calls).toEqual([
+    expect(shared.mock.calls).toStrictEqual([
       [{ folder: "/repo", branch: null, commit: null, uncommitted: null }],
     ]);
   });
@@ -163,7 +163,7 @@ describe("a check's run that isn't one of its own", () => {
     // Assert
     expect(exit).toBe(3);
     expect(shared).not.toHaveBeenCalled();
-    expect(run.mock.calls).toEqual([[["moon", "run", ":lint"], needs.env]]);
+    expect(run.mock.calls).toStrictEqual([[["moon", "run", ":lint"], needs.env]]);
   });
 
   it.each([
@@ -183,7 +183,7 @@ describe("a check's run that isn't one of its own", () => {
     expect(exit).toBe(2);
     expect(shared).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
-    expect(say.mock.calls).toEqual([[expect.stringContaining(why)]]);
+    expect(say.mock.calls).toStrictEqual([[expect.stringContaining(why)]]);
   });
 });
 

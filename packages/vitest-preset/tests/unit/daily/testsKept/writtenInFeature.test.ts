@@ -46,7 +46,7 @@ describe("the scenarios written in a feature", () => {
     const tests = read(feature);
 
     // Assert
-    expect(tests.map(({ runs, setup, type }) => [runs, setup, type])).toEqual([
+    expect(tests.map(({ runs, setup, type }) => [runs, setup, type])).toStrictEqual([
       ["daily+", "any", "integration"],
       ["quick+", "none", "integration"],
       ["quick+", "none", "integration"],
@@ -65,7 +65,7 @@ describe("the scenarios written in a feature", () => {
     const tests = read(nothing);
 
     // Assert
-    expect(tests).toEqual([]);
+    expect(tests).toStrictEqual([]);
   });
 
   it("don't parse where the parser throws, and the file is named", () => {
@@ -78,6 +78,6 @@ describe("the scenarios written in a feature", () => {
     const said = reading(FILE, textOf("Scenario"));
 
     // Assert
-    expect(said).toEqual({ is: "does-not-parse", file: FILE });
+    expect(said).toStrictEqual({ is: "does-not-parse", file: FILE });
   });
 });

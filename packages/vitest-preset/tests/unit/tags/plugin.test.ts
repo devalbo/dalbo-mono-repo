@@ -41,7 +41,7 @@ describe("a feature's tests, for Vitest", () => {
       given()
         ?.code.split("\n")
         .filter((line) => line.includes("tags:")),
-    ).toEqual([
+    ).toStrictEqual([
       `  test('Scenario: one (@test-id:AB-01)', { tags: ["slice:012d","test-id:AB-01"] }, async (context) => {`,
       `      'Scenario Outline: two $_0', { tags: ["slice:012d","store-setup:none","command:label","test-id:AB-02"] },`,
       `    test.for([{"_0":"3"}])('Scenario Outline: two $_0', { tags: ["slice:012d","store-setup:none","command:label"] }, async () => {});`,
@@ -58,7 +58,7 @@ describe("a feature's tests, by their lines", () => {
     const map = given()?.map;
 
     // Assert
-    expect(map?.sources).toEqual([id]);
+    expect(map?.sources).toStrictEqual([id]);
     // The feature a line on from the first, the 2nd; its scenario 5 more, the 7th; the Rule 5 more, the 12th; and its
     // Outline 3 more, the 15th.
     expect(map?.mappings).toBe("AACA;AAKA;AAAA;AAAA;AAKA;AAGA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;;");
@@ -126,6 +126,6 @@ describe("a feature's tests, kept on disk", () => {
       ["a.feature", "b.feature", "a.test.ts"].map((id) => keyOf({ id })),
     );
     expect(keys[0]).toMatch(/^[0-9a-f]{64}$/u);
-    expect(keys).toEqual([keys[0], keys[0], undefined]);
+    expect(keys).toStrictEqual([keys[0], keys[0], undefined]);
   });
 });

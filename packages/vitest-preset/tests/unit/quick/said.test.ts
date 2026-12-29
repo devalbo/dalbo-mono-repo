@@ -52,7 +52,7 @@ const said = (over?: Over, before: readonly z.input<typeof secondsSchema>[] = []
 describe("a quick run, by what changed", () => {
   it("says what changed, what ran, and all it left out", () => {
     // Act, Assert
-    expect(said({ tasks: [task("facts:quick-unit")] }, [15, 20, 17.4])).toEqual({
+    expect(said({ tasks: [task("facts:quick-unit")] }, [15, 20, 17.4])).toStrictEqual({
       lines: [
         "quick: dalbo-facts, internals only since it last passed",
         "usually 15 to 20 s (last 3 runs)",
@@ -116,7 +116,7 @@ describe("a quick run, by how it went", () => {
     const { lines, exit } = said({ tasks: [task("facts:lint", "not-started")] });
 
     // Assert
-    expect([exit, lines[1]]).toEqual([2, "couldn't be run: facts:lint"]);
+    expect([exit, lines[1]]).toStrictEqual([2, "couldn't be run: facts:lint"]);
   });
 
   it("says what came from the cache, by name where they're few", () => {
@@ -164,7 +164,7 @@ describe("a quick run, by what it can't say more of", () => {
 
     // Assert
     expect(exit).toBe(0);
-    expect(lines.slice(0, 2)).toEqual([
+    expect(lines.slice(0, 2)).toStrictEqual([
       "nothing here to test: documents alone",
       "nothing failed in what ran, 17 s: 1 unit test, 1 scenario",
     ]);

@@ -54,7 +54,7 @@ describe("a task's inputs", () => {
     // Assert
     expect(
       all.flatMap(({ file, text }) => lacking(text).map((name) => `${file}: ${name}`)),
-    ).toEqual([]);
+    ).toStrictEqual([]);
 
     // Arrange
     const readers = all.flatMap(({ text }) =>
@@ -64,7 +64,7 @@ describe("a task's inputs", () => {
     );
 
     // Assert
-    expect(readers.toSorted()).toEqual([
+    expect(readers.toSorted()).toStrictEqual([
       "coverage",
       "integration",
       "integration",
@@ -93,7 +93,7 @@ describe("the folders of tests a unit run's inputs leave out", () => {
 
     // Assert
     const kinds = kindWithFolderSchema.exclude(["unit"]).options;
-    expect(new Set(left)).toEqual(new Set(kinds.map(String)));
+    expect(new Set(left)).toStrictEqual(new Set(kinds.map(String)));
   });
 });
 
@@ -110,7 +110,7 @@ describe("what moon is told of a file one task reads or writes by name", () => {
 
     // Assert
     expect(from.length).toBeGreaterThan(1);
-    expect(unnamed).toEqual([]);
+    expect(unnamed).toStrictEqual([]);
   });
 
   // One left out isn't there from the cache, so `quick` would say nothing of a contract that can't be told.
@@ -185,7 +185,7 @@ describe("a task's inputs, for what runs and where", () => {
 
     // Assert
     expect(running.length).toBeGreaterThan(5);
-    expect(running.filter(({ named }) => !named)).toEqual([]);
+    expect(running.filter(({ named }) => !named)).toStrictEqual([]);
   });
 
   // A whole path in what's run is in its hash, so no other worktree would ever take its pass (slice-031d).
@@ -196,16 +196,16 @@ describe("a task's inputs, for what runs and where", () => {
     );
 
     // Assert
-    expect(whole).toEqual([]);
+    expect(whole).toStrictEqual([]);
   });
 
   it("are found lacking when either is left out", () => {
     // Act, Assert
-    expect(lacking(task(shownWords('"@group(sources)", "/packages/*/package.json"')))).toEqual([
-      "built",
-    ]);
+    expect(
+      lacking(task(shownWords('"@group(sources)", "/packages/*/package.json"'))),
+    ).toStrictEqual(["built"]);
     expect(
       lacking(task(shownWords('"@group(sources)", { project: "^", group: "sources" }'))),
-    ).toEqual(["built"]);
+    ).toStrictEqual(["built"]);
   });
 });

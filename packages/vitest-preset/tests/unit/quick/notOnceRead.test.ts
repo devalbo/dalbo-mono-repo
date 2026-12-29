@@ -12,7 +12,7 @@ describe("a feature that doesn't parse", () => {
     const file = testFileSchema.parse("docs/dalbo/features/slices.feature");
 
     // Act, Assert
-    expect(notOnceQuick(new Map([[file, broken]]), new Set([slices]))).toEqual([
+    expect(notOnceQuick(new Map([[file, broken]]), new Set([slices]))).toStrictEqual([
       { command: slices, at: [] },
     ]);
   });

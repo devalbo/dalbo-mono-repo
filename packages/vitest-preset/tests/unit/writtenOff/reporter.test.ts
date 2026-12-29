@@ -59,15 +59,15 @@ describe("the refusal at a run's end", () => {
     const [words, ...more] = saidOf(NO_FILTER, [file]);
 
     // Assert
-    expect(more).toEqual([]);
-    expect(String(words).split("\n").slice(1, -1)).toEqual([
+    expect(more).toStrictEqual([]);
+    expect(String(words).split("\n").slice(1, -1)).toStrictEqual([
       "  tests/unit/a.test.ts > skipped: skipped with no tag that says why. Give it one (blocked-by:<slice>, …), or take the skip off",
     ]);
   });
 
   it("isn't given in a run with none, or one asked for some", () => {
     // Act, Assert
-    expect(saidOf(NO_FILTER, [])).toEqual([]);
-    expect(saidOf({ ...NO_FILTER, tagsFilter: ["slice:040"] }, [file])).toEqual([]);
+    expect(saidOf(NO_FILTER, [])).toStrictEqual([]);
+    expect(saidOf({ ...NO_FILTER, tagsFilter: ["slice:040"] }, [file])).toStrictEqual([]);
   });
 });

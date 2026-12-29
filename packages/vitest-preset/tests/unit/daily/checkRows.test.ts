@@ -39,7 +39,7 @@ describe("a row", () => {
     const noDaily = checkRowsSchema.safeParse([{ ...ROW, runs: ["check", { kind: "unit" }] }]);
 
     // Assert
-    expect([noKind.success, noDaily.success]).toEqual([false, false]);
+    expect([noKind.success, noDaily.success]).toStrictEqual([false, false]);
     expectTypeOf<With<readonly [{ readonly daily: "unit" }]>>().toExtend<CheckRow>();
     expectTypeOf<With<readonly ["daily"]>>().not.toExtend<CheckRow>();
     expectTypeOf<With<readonly ["check", { readonly kind: "unit" }]>>().not.toExtend<CheckRow>();
@@ -50,7 +50,7 @@ describe("a row", () => {
     const said = saidOf(OURS, checkRowsSchema.parse([...CHECK_LIST, ROW]));
 
     // Assert
-    expect(said).toEqual(["no-task planted"]);
+    expect(said).toStrictEqual(["no-task planted"]);
   });
 
   it("is found by its name where another has it too", () => {
@@ -58,7 +58,7 @@ describe("a row", () => {
     const said = saidOf(OURS, checkRowsSchema.parse([...CHECK_LIST, CHECK_LIST[0]]));
 
     // Assert
-    expect(said).toEqual(["named-twice typecheck"]);
+    expect(said).toStrictEqual(["named-twice typecheck"]);
   });
 });
 
@@ -71,7 +71,7 @@ describe("the daily's kinds", () => {
     );
 
     // Assert
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       "kind-not-in-one integration integration,property",
       "kind-not-in-one property ",
     ]);
@@ -86,7 +86,7 @@ describe("DEVCHECK-04: what `check` and `check:all` run", () => {
       const said = saidOf(OURS, rowsWith("sizes", { runs: [command, "quick"] }));
 
       // Assert
-      expect(said).toEqual([`in-one-alone ${command} sizes`]);
+      expect(said).toStrictEqual([`in-one-alone ${command} sizes`]);
     },
   );
 });
@@ -107,7 +107,7 @@ describe("DEVCHECK-04: the scenarios' two", () => {
     const said = saidOf(OURS, withScenariosOf(whole, few));
 
     // Assert
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       "wrong-scenarios check scenarios-whole",
       "wrong-scenarios check:all scenarios",
     ]);
@@ -121,7 +121,7 @@ describe("DEVCHECK-04: the scenarios' two", () => {
     const said = saidOf(OURS, rowsWith("scenarios", { runs }));
 
     // Assert
-    expect(said).toEqual(wrong);
+    expect(said).toStrictEqual(wrong);
   });
 
   it("are wrong with the whole ones in no `check:all`, or in both", () => {
@@ -133,8 +133,8 @@ describe("DEVCHECK-04: the scenarios' two", () => {
     );
 
     // Assert
-    expect(none).toEqual(["wrong-scenarios check:all null"]);
-    expect(both).toEqual(["wrong-scenarios check scenarios-whole"]);
+    expect(none).toStrictEqual(["wrong-scenarios check:all null"]);
+    expect(both).toStrictEqual(["wrong-scenarios check scenarios-whole"]);
   });
 });
 
@@ -159,6 +159,6 @@ describe("what a check is held to", () => {
       CHECK_ROWS.filter(({ heldTo }) => String(heldTo) === "approved-list")
         .map(({ name }) => String(name))
         .toSorted(),
-    ).toEqual([...named].toSorted());
+    ).toStrictEqual([...named].toSorted());
   });
 });

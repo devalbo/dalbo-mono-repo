@@ -24,7 +24,7 @@ describe("a run about to run its tests", () => {
       plugins: [{ name: "dalbo:progress" }],
       test: { name: "unit", maxWorkers: 13 },
     });
-    expect(suiteStarting.mock.calls).toEqual([
+    expect(suiteStarting.mock.calls).toStrictEqual([
       [
         {
           package: "dalbo",
@@ -41,7 +41,9 @@ describe("a run about to run its tests", () => {
         },
       ],
     ]);
-    expect(say.mock.calls).toEqual([["vitest-preset: 13 of 13 workers for a-repo dalbo:unit"]]);
+    expect(say.mock.calls).toStrictEqual([
+      ["vitest-preset: 13 of 13 workers for a-repo dalbo:unit"],
+    ]);
   });
 
   it("asks once, however many configs it loads", () => {
@@ -55,7 +57,7 @@ describe("a run about to run its tests", () => {
 
     // Assert
     expect(again.test?.maxWorkers).toBe(13);
-    expect([suiteStarting.mock.calls.length, say.mock.calls.length]).toEqual([1, 1]);
+    expect([suiteStarting.mock.calls.length, say.mock.calls.length]).toStrictEqual([1, 1]);
   });
 });
 
@@ -152,7 +154,7 @@ describe("a run's time, kept for the next", () => {
     ];
 
     // Assert
-    expect(each).toEqual([13, 4, 4, 7]);
+    expect(each).toStrictEqual([13, 4, 4, 7]);
   });
 
   it("ends well with no report left, and keeps no time", () => {
@@ -184,6 +186,6 @@ describe("a config loaded for anything else", () => {
 
     // Assert
     expect(config.test?.maxWorkers).toBe(many);
-    expect([shared.mock.calls, say.mock.calls]).toEqual([[], []]);
+    expect([shared.mock.calls, say.mock.calls]).toStrictEqual([[], []]);
   });
 });

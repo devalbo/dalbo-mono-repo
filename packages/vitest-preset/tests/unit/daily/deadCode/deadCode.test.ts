@@ -11,7 +11,7 @@ const words = { file: "src/words.ts", exports: [{ name: "plural", line: 3 }], ty
 describe("what knip found, as the daily keeps it", () => {
   it("is nothing, with knip's version, where neither run found any", () => {
     // Act, Assert
-    expect(deadCodeOf({ knipPackage, everything: NONE, production: NONE })).toEqual({
+    expect(deadCodeOf({ knipPackage, everything: NONE, production: NONE })).toStrictEqual({
       knipVersion: "6.57.0",
       found: [],
     });
@@ -29,7 +29,7 @@ describe("what knip found, as the daily keeps it", () => {
     });
 
     // Assert
-    expect(found).toEqual([
+    expect(found).toStrictEqual([
       { kind: "export", file: "src/words.ts", name: "only", foundBy: "production" },
       { kind: "export", file: "src/words.ts", name: "plural", foundBy: "everything" },
     ]);
@@ -47,7 +47,7 @@ describe("what knip found, as the daily keeps it", () => {
     const { found } = deadCodeOf({ knipPackage, everything, production: NONE });
 
     // Assert
-    expect(found.map(({ kind, file, name }) => [kind, file, name])).toEqual([
+    expect(found.map(({ kind, file, name }) => [kind, file, name])).toStrictEqual([
       ["dependency", "package.json", "w"],
       ["dependency", "package.json", "x"],
       ["type", "src/a.ts", "Shape"],
@@ -69,7 +69,7 @@ describe("the list's order", () => {
     const { found } = deadCodeOf({ knipPackage, everything, production: NONE });
 
     // Assert
-    expect(found.map(({ file, kind, name }) => `${file} ${kind} ${name}`)).toEqual([
+    expect(found.map(({ file, kind, name }) => `${file} ${kind} ${name}`)).toStrictEqual([
       "B.ts export a",
       "b.ts export Z",
       "b.ts export z",

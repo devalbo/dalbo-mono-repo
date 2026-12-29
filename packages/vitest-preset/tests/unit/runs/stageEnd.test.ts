@@ -42,7 +42,7 @@ describe("a stage's end", () => {
     });
 
     // Assert
-    expect(end).toEqual({ is: "passed" });
+    expect(end).toStrictEqual({ is: "passed" });
   });
 
   it.each([true, false])("names each that failed, whether moon's exit was right: %s", (right) => {
@@ -54,7 +54,11 @@ describe("a stage's end", () => {
     });
 
     // Assert
-    expect(end).toEqual({ is: "failed", tasks: ["root:format", "dalbo:unit"], theRest: "ran" });
+    expect(end).toStrictEqual({
+      is: "failed",
+      tasks: ["root:format", "dalbo:unit"],
+      theRest: "ran",
+    });
   });
 
   it.each<[Parameters<typeof reportOf>[0], boolean]>([
@@ -70,7 +74,7 @@ describe("a stage's end", () => {
     });
 
     // Assert
-    expect(end).toEqual({ is: "failed", tasks: ["root:format"], theRest: "stopped" });
+    expect(end).toStrictEqual({ is: "failed", tasks: ["root:format"], theRest: "stopped" });
   });
 });
 
@@ -89,7 +93,7 @@ describe("a stage's end that names no check", () => {
     const end = stageEndOf({ right: true, report, stopsAtFirst: false });
 
     // Assert
-    expect(end).toEqual({ is: "failed-unread" });
+    expect(end).toStrictEqual({ is: "failed-unread" });
   });
 
   it("hasn't passed where moon failed and no check did, as in setting up", () => {
@@ -105,6 +109,6 @@ describe("a stage's end that names no check", () => {
     const end = stageEndOf({ right: false, report, stopsAtFirst: false });
 
     // Assert
-    expect(end).toEqual({ is: "failed-unread" });
+    expect(end).toStrictEqual({ is: "failed-unread" });
   });
 });
