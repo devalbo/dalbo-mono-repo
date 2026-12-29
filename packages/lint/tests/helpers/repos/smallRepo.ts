@@ -72,7 +72,6 @@ const FILES = {
   "oxlint.config.ts": `export default { categories: { correctness: "error", suspicious: "error" } };\n`,
   "folder-sizes.approved.json": { approval: "nobody: a test", oversized: [] },
   "limits.approved.json": APPROVED,
-  "part-rules.approved.json": { approval: "nobody: a test", files: {} },
   "naked-types.approved.json": { approval: "nobody: a test", files: {}, forGood: {} },
   "switched-off-checks.approved.json": APPROVED,
   "code-smells.approved.json": { approvedBy: "nobody: a test", rows: [] },

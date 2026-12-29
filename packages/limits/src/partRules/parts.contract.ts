@@ -5,7 +5,7 @@ import type { CheckReport } from "#src/report.ts";
 import { repoPathSchema } from "#src/report.ts";
 
 /**
- * slice-063: which packages each part of `dalbo` may use, in one table, and the files that go against it today. By cl-albo1, 2026-12-28.
+ * slice-063: which packages each part of `dalbo` may use, in one table. By cl-albo1, 2026-12-28. The list of files that went against it is gone since slice-062c.
  * In `packages/limits/src/partRules/`, beside PACKAGE_RULES, which says the same of a whole package.
  */
 
@@ -15,7 +15,7 @@ const notHereSchema = z.strictObject({
   instead: nonEmptyFreeText("what to use in place of a package a part may not"),
 });
 
-/** One file, by its whole path, and why nothing else would do. One with no such import fails, as a row of the list's does. */
+/** One file, by its whole path, and why nothing else would do. One with no such import fails. */
 export const workedOutSchema = z.strictObject({
   file: repoPathSchema,
   why: nonEmptyFreeText("why its path can only be worked out"),
@@ -42,7 +42,7 @@ export const partTableSchema = z.strictObject({
       "a folder has one row",
     ),
   kept: z.array(notHereSchema),
-  /** The files that may import by a path they work out, as one that loads whichever build is in use. It's no use of a package, so it's not on the list of what's to go. */
+  /** The files that may import by a path they work out, as one that loads whichever build is in use. */
   mayWorkOut: z.array(workedOutSchema),
 });
 export type PartTable = Inferred<typeof partTableSchema>;
@@ -55,7 +55,7 @@ const placeInSource = { file: repoPathSchema, line: placeSchema };
 export const packageUseSchema = z.discriminatedUnion("is", [
   /** An import, a type's and `import()`'s too; or, for a package that's `kept`, any string that names it or a path into it. */
   z.strictObject({ is: z.literal("used"), ...placeInSource, uses: packageNameSchema }),
-  /** `export … from` it. No list lets this by: the file that takes from this one would go unseen. */
+  /** `export … from` it: the file that takes from this one would go unseen. */
   z.strictObject({ is: z.literal("passed-on"), ...placeInSource, uses: packageNameSchema }),
   /** An import by a name that's worked out, `createRequire` had at all among them (cl-vk7/814), or by a path that leaves its own package: refused, but the first in a file of `mayWorkOut`. */
   z.strictObject({
@@ -66,13 +66,6 @@ export const packageUseSchema = z.discriminatedUnion("is", [
 ]);
 export type PackageUse = Inferred<typeof packageUseSchema>;
 
-/** `part-rules.approved.json`: each file that goes against the table, and the packages it does so with. By name, so one can't take another's place. */
-export const partListSchema = z.strictObject({
-  approval: nonEmptyFreeText("devalbo's words for the list, and what it was made from"),
-  files: z.record(repoPathSchema, z.array(packageNameSchema).min(1)),
-});
-export type PartList = Inferred<typeof partListSchema>;
-
 /** What the lint found, and every file it was asked of. */
 export interface LookedAt {
   readonly found: readonly PackageUse[];
@@ -80,7 +73,7 @@ export interface LookedAt {
 }
 
 /** What was looked at, judged. */
-export type PartRulesReport = (looked: LookedAt, table: PartTable, list: PartList) => CheckReport;
+export type PartRulesReport = (looked: LookedAt, table: PartTable) => CheckReport;
 
 const STORES = ["dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"];
 /** What's asked of a store is `dalbo-store-interface`'s since slice-062a, so every part may use it (cl-vk7/813). */
