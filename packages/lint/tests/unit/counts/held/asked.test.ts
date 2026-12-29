@@ -80,6 +80,34 @@ describe("what lists-held says of a raise", () => {
   });
 });
 
+const SECRETS = "secrets-scan-allowed.approved.json";
+const secret = { file: "notes.md", sha256: "one", approved: 'devalbo, 2026-12-29: "yes"' };
+const BY_HAND = `  ${SECRETS} is written by hand: take the row out, or begin its \`approved\` with who approved it and when, the time given`;
+
+describe("what lists-held says to do of a new secret", () => {
+  it("is by hand, and never by a command that doesn't raise that list", async () => {
+    // Act
+    const { lines } = await heldOver({ now: { [SECRETS]: [secret] } });
+
+    // Assert
+    expect(lines.slice(1, -1)).toStrictEqual([BY_HAND]);
+  });
+
+  it("is said beside what's to be done of the other lists", async () => {
+    // Arrange
+    const rows = [{ folder: "packages/one", most: 13 }];
+
+    // Act
+    const { lines } = await heldOver({
+      now: { [SECRETS]: [secret], "folder-sizes.approved.json": { rows } },
+    });
+
+    // Assert
+    expect(lines).toContain(BY_HAND);
+    expect(lines.join("\n")).toContain("pnpm lists:today --raise <list>");
+  });
+});
+
 describe("what lists-held ends with where it refuses", () => {
   it("says what to do next, once, above how it all came out", async () => {
     // Arrange

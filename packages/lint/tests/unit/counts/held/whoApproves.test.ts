@@ -135,13 +135,27 @@ const SENTENCE: Words = "devalbo, 2026-12-24: yes";
 
 describe("what isn't an approval", () => {
   it.each([
-    ["with a day and no time", approvedAt("2026-12-24")],
-    ["in a sentence, which is nobody's in particular", SENTENCE],
-  ])("is one %s", async (_what, approvedBy) => {
+    ["there's none", null],
+    ["it's in a sentence, which is nobody's in particular", SENTENCE],
+  ])("leaves the row with none where %s", async (_what, approvedBy) => {
     // Act
-    const { exit } = await heldOver({ now: smells(approvedBy) });
+    const { exit, lines } = await heldOver({ now: smells(approvedBy) });
 
     // Assert
-    expect(exit).toBeGreaterThan(0);
+    expect(exit).toBe(1);
+    expect(lines[0]).toContain("it has no approval of its own");
+  });
+
+  it.each([
+    ["one that's raised", {}],
+    ["one that's as it was", smells(null)],
+  ])("is a day with no time, and its list isn't read, on %s", async (_what, was) => {
+    // Act
+    const { exit, lines } = await heldOver({ was, now: smells(approvedAt("2026-12-24")) });
+
+    // Assert
+    expect(exit).toBe(2);
+    expect(lines[0]).toContain(`✗ LIST_UNREADABLE: ${LIST}, as it is now: `);
+    expect(lines[0]).toContain("approvedBy");
   });
 });

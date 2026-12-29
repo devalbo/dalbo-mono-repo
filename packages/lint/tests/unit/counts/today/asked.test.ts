@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { todayAsked } from "#src/counts/today/asked.ts";
 import { APPROVAL } from "#tests/helpers/lists/approval.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** What `pnpm lists:today` is asked (src/counts/today/asked.ts; slice-047d, Design 7). */
 
 const { approver, at, asked, words } = APPROVAL;
 const WHO = ["--approver", approver, "--at", at];
 const WHOLE = [...WHO, "--asked", asked, "--words", words];
+/** The whole of it but one option, with what that's given. */
+const without = (option: Words) => WHOLE.toSpliced(WHOLE.indexOf(option), 2);
 
 describe("what lists:today is asked", () => {
   it("is every list lowered, here, where nothing's said", () => {
@@ -37,7 +40,10 @@ describe("what lists:today is asked", () => {
     ["a list nobody has", ["--raise", "no-such", ...WHOLE]],
     ["a list and no approval", ["--raise", "naked-types"]],
     ["an approval of no list", WHOLE],
-    ["an approval in part", ["--raise", "naked-types", ...WHO]],
+    ["an approval without who", ["--raise", "naked-types", ...without("--approver")]],
+    ["an approval without when", ["--raise", "naked-types", ...without("--at")]],
+    ["an approval without what was asked", ["--raise", "naked-types", ...without("--asked")]],
+    ["an approval without their words", ["--raise", "naked-types", ...without("--words")]],
     [
       "a day with no time",
       ["--raise", "naked-types", ...WHOLE.with(WHOLE.indexOf(at), "2026-12-24")],

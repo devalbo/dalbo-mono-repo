@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inTheOneForm } from "#src/counts/held/oldForms.ts";
+import { type Files, heldOver } from "./heldScene.ts";
 
 /** A list as `main` had it before slice-047d, in the one form (src/counts/held/oldForms.ts). Gone with what it tests, item 384. */
 
@@ -48,5 +49,42 @@ describe("a list in an old form", () => {
 
     // Assert
     expect(read).toStrictEqual([now, secrets]);
+  });
+});
+
+/** Each old key put beside the rows a list has now, one of which is raised. */
+const OLD_KEYS: readonly Files[] = [
+  { oversized: [] },
+  { approved: [] },
+  { files: {}, forGood: {} },
+];
+
+describe("a list as it is now, with an old form's key beside its rows", () => {
+  it.each(OLD_KEYS)("is read by its rows, so one that's raised is seen: %o", async (old) => {
+    // Arrange
+    const list = "folder-sizes.approved.json";
+    const row = { folder: "src", most: 13 };
+
+    // Act
+    const { exit, lines } = await heldOver({
+      was: { [list]: { rows: [row] } },
+      now: { [list]: { ...old, rows: [{ ...row, most: 14 }] } },
+    });
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(lines[0]).toContain(`✗ ${list}: src: 13 -> 14: it has no approval of its own`);
+  });
+
+  it("isn't read where it's in the old form alone, which is for main's side", async () => {
+    // Arrange
+    const list = "folder-sizes.approved.json";
+
+    // Act
+    const { exit, lines } = await heldOver({ now: { [list]: { oversized: [] } } });
+
+    // Assert
+    expect(exit).toBe(2);
+    expect(lines[0]).toContain(`✗ LIST_UNREADABLE: ${list}, as it is now: `);
   });
 });

@@ -35,11 +35,7 @@ const fellBy = (was: RowRead, now: RowRead | undefined) => {
 /** A row that fell by as much as `row` rose, so whoever reads it can judge a move quickly. */
 const movedFrom = (row: RowRead, before: ByName, now: ByName): ShownWords | null => {
   const rose = row.says === null ? null : row.says - (before.get(row.name)?.says ?? 0);
-  return (
-    [...before.values()].find(
-      (was) => was.name !== row.name && fellBy(was, now.get(was.name)) === rose,
-    )?.name ?? null
-  );
+  return [...before.values()].find((was) => fellBy(was, now.get(was.name)) === rose)?.name ?? null;
 };
 
 /** Each row of `now` that's raised, in its order. */

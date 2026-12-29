@@ -1,7 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { CheckReport, FileText, RepoPath } from "dalbo-limits";
 import type { Argv } from "#src/codeSmells/asked.ts";
-import { pathOf } from "#src/counts/held/reading.ts";
+import { BY_HAND, pathOf } from "#src/counts/held/reading.ts";
+import { AS_ONE_TEXT } from "#src/counts/held/said.ts";
 import type { Answer } from "#src/counts/trendCommand.ts";
 import { type Asked, TODAY_USAGE, todayAsked } from "./asked.ts";
 import type { Bring } from "./brought.ts";
@@ -56,6 +57,17 @@ const worstOf = (each: readonly Became[]): Answer["exit"] => {
   return each.some(({ exit }) => exit === 1) ? 1 : 0;
 };
 
+/** Why the list that's to be raised can't be: nothing's brought then, so it's never said to be as it was. Null where it can, or none is. */
+const notRaised = ({ values, root }: Asked, here: readonly Listed[]): ShownWords | null => {
+  if (values === null || here.some(({ one }) => one.list === values.list)) return null;
+  if (values.list === BY_HAND)
+    return shownWords(
+      `✗ ${BY_HAND} is written by hand: its new row's \`approved\` begins with ${AS_ONE_TEXT}`,
+    );
+  const counts = LISTED.find(({ one }) => one.list === values.list)?.one.checker;
+  return shownWords(`✗ ${values.list} isn't raised: ${root} has no ${counts} to count for it`);
+};
+
 export const listsTodayRun = async (argv: Argv, ports: TodayPorts): Promise<Answer> => {
   const asked = todayAsked(argv);
   if (asked === null) return { exit: 2, lines: [TODAY_USAGE] };
@@ -66,6 +78,8 @@ export const listsTodayRun = async (argv: Argv, ports: TodayPorts): Promise<Answ
       exit: 2,
       lines: [shownWords(`✗ ${asked.root} has none of the checks that have a list`)],
     };
+  const cant = notRaised(asked, here);
+  if (cant !== null) return { exit: 2, lines: [cant] };
   const each = await Promise.all(here.map((listed) => broughtOne(listed, asked, ports)));
   // Written once every check has looked, so none reads a list half brought.
   for (const { file, text } of each) if (text !== null) ports.write(file, text);

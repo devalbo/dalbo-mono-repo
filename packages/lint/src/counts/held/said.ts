@@ -1,17 +1,20 @@
 import { type CheckCount, countsOf, type ShownWords, shownWords } from "dalbo-brands";
 import type { Approved, Held, NotApproved, Raised } from "./listsHeld.contract.ts";
-import { APPROVERS } from "./reading.ts";
+import { APPROVERS, BY_HAND } from "./reading.ts";
 
 /** What lists-held says of each raised row, and what it counts (slice-047d). */
+
+/** How a row whose approval is one text begins it. */
+export const AS_ONE_TEXT = shownWords(
+  'who and when, the time given: `devalbo, 2026-12-29T04:36:55.685Z: "yes"`',
+);
 
 const WHY: Readonly<Record<NotApproved, ShownWords>> = {
   "no-approval": shownWords("it has no approval of its own"),
   "approved-before": shownWords(
     "its approval has been in this list before, or git couldn't look: each raise has a new one",
   ),
-  "no-time": shownWords(
-    'its approval has to begin with who and when, the time given: `devalbo, 2026-12-29T04:36:55.685Z: "yes"`',
-  ),
+  "no-time": shownWords(`its approval has to begin with ${AS_ONE_TEXT}`),
   "not-an-approver": shownWords(`who approved it isn't named in main's ${APPROVERS}`),
 };
 
@@ -40,10 +43,17 @@ const wordsOf = ({ approvedBy }: Approved["row"]) =>
 
 export const approvedLine = (raised: Approved): ShownWords =>
   shownWords(`  ${rose(raised)}, approved by ${wordsOf(raised.row)}`);
-/** What to do of what's refused, once for them all. */
-export const TO_DO = shownWords(
+const BY_COMMAND = shownWords(
   "  put each right, then `pnpm lists:today`; or, once it's approved, `pnpm lists:today --raise <list>`, with the approval",
 );
+const BY_WRITING = shownWords(
+  `  ${BY_HAND} is written by hand: take the row out, or begin its \`approved\` with who approved it and when, the time given`,
+);
+/** What to do of what's refused, once for them all. */
+export const toDo = (not: Held["not"]): readonly ShownWords[] => [
+  ...(not.some(({ list }) => list !== BY_HAND) ? [BY_COMMAND] : []),
+  ...(not.some(({ list }) => list === BY_HAND) ? [BY_WRITING] : []),
+];
 export const refusedLine = (raised: Held["not"][number]): ShownWords =>
   shownWords(`✗ ${rose(raised)}: ${WHY[raised.why]}${moved(raised)}`);
 

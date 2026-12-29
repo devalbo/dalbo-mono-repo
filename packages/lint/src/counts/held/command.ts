@@ -24,7 +24,7 @@ import {
   rowsNow,
   unnamedIn,
 } from "./reading.ts";
-import { approvedLine, countsRaised, refusedLine, TO_DO } from "./said.ts";
+import { approvedLine, countsRaised, refusedLine, toDo } from "./said.ts";
 
 /**
  * lists-held, `node packages/lint/bin/listsHeld.ts [<root>] [--json]` (slice-047d): no row of an approved list goes up without an approval of its
@@ -118,7 +118,7 @@ const reportOf = ({ at, before, each }: Compared, held: readonly Held[]): CheckR
   }
   const verdict = `lists-held ✗: ${String(not.length)} raised with no approval of its own, of ${against}`;
   return failing(
-    [...not.map((one) => refusedLine(one)), ...more, TO_DO, shownWords(verdict)],
+    [...not.map((one) => refusedLine(one)), ...more, ...toDo(not), shownWords(verdict)],
     countsRaised(not),
   );
 };

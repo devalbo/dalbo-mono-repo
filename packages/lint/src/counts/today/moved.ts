@@ -2,14 +2,15 @@ import { isDeepStrictEqual } from "node:util";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FileText } from "dalbo-limits";
 import type { ListFile, RowRead } from "#src/counts/held/listsHeld.contract.ts";
-import { type HeldList, rowsIn } from "#src/counts/held/reading.ts";
+import { asItIs, type HeldList, rowsIn } from "#src/counts/held/reading.ts";
 
 /** What moved in a list, from the text it had to the one it's to have (slice-047d, Design 7). */
 
 const listName = (list: ListFile): ShownWords => shownWords(list.replace(".approved.json", ""));
 
 const rowsOf = (one: HeldList, text: FileText | null): readonly RowRead[] => {
-  const read = text === null ? null : rowsIn(one, text, shownWords("as it was"));
+  const read =
+    text === null ? null : rowsIn(one, text, { where: shownWords("as it was"), form: asItIs });
   return read?.is === "read" ? read.value : [];
 };
 

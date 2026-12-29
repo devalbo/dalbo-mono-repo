@@ -107,6 +107,24 @@ const plainRow = (most: Most) => ({
   approvedBy: APPROVAL,
 });
 
+describe("limitsApprovedRun, a row with no approval", () => {
+  it("refuses the list whole, naming the row", () => {
+    // Arrange
+    const { approvedBy: _, ...row } = plainRow(400);
+    const list = JSON.stringify({ approvedBy: [], rows: [row] });
+
+    // Act
+    const { exit, lines } = limitsApprovedRun(
+      [],
+      fakePortsAt(fakePorts({ ...REPO, "limits.approved.json": list })),
+    );
+
+    // Assert
+    expect(exit).toBe(2);
+    expect(lines[0]).toContain("✗ limits.approved.json: not as it should be: rows.0.approvedBy ");
+  });
+});
+
 describe("limitsApprovedRun, a list naming one package's limit twice (amended)", () => {
   it("refuses the list whole, naming the package, the limit and both rows' most", () => {
     // Arrange

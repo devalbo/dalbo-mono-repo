@@ -57,6 +57,7 @@ describe("one more secret with no time at the start of its text", () => {
     ["one with a time that there isn't", 'devalbo, 2026-13-41T04:36:55.685Z: "yes"'],
     ["one whose time has no milliseconds", 'devalbo, 2026-12-29T04:36:55Z: "yes"'],
     ["one whose time runs on into more", `devalbo, ${AT}ulu: "yes"`],
+    ["one with no comma after who", `devalbo ${AT}: "yes"`],
     ["one that begins with other words", `as devalbo, ${AT}: "yes"`],
   ])("is refused, and shown how it's written: %s", async (_what, approved) => {
     // Act

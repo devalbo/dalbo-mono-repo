@@ -12,7 +12,7 @@ import {
 import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
 import type { PackageKnown } from "#src/counts/approvedLists.ts";
 import type { ListFile } from "#src/counts/held/listsHeld.contract.ts";
-import { HELD, type HeldList, pathOf } from "#src/counts/held/reading.ts";
+import { BY_HAND, HELD, type HeldList, pathOf } from "#src/counts/held/reading.ts";
 import type { Ran } from "#src/counts/keepCommand.ts";
 import { resultIn } from "#src/counts/kept.ts";
 import { type Bring, notBrought } from "./brought.ts";
@@ -35,11 +35,9 @@ export interface Listed {
   readonly one: HeldList;
   readonly checker: Checker;
 }
-/** The secrets scan's rows are by a match's hash, which no count says, and its form is other repos' too: a row there is taken out by hand. */
-export const LISTED: readonly Listed[] = HELD.filter(
-  ({ checker }) => checker !== "secrets-scan",
-).flatMap((one) =>
-  CHECKERS.filter(({ checker }) => checker === one.checker).map((checker) => ({ one, checker })),
+export const LISTED: readonly Listed[] = HELD.filter(({ list }) => list !== BY_HAND).flatMap(
+  (one) =>
+    CHECKERS.filter(({ checker }) => checker === one.checker).map((checker) => ({ one, checker })),
 );
 
 const NO_ROWS = fileTextSchema.parse('{ "approvedBy": [], "rows": [] }');

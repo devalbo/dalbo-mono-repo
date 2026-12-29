@@ -131,6 +131,43 @@ describe("lists:today --raise", () => {
   });
 });
 
+describe("lists:today --raise, a list it can't raise", () => {
+  it("refuses the secrets scan's, says it's written by hand and how, and looks at nothing", async () => {
+    // Arrange
+    const { answer, written } = repoWith({ files: { [NAKED]: nakedOf(3), [SIZES]: SIZED } });
+
+    // Act
+    const said = await answer("--raise", "secrets-scan-allowed", ...BY);
+
+    // Assert
+    expect(said).toStrictEqual({
+      exit: 2,
+      lines: [
+        '✗ secrets-scan-allowed.approved.json is written by hand: its new row\'s `approved` begins with who and when, the time given: `devalbo, 2026-12-29T04:36:55.685Z: "yes"`',
+      ],
+    });
+    expect(written).toStrictEqual([]);
+  });
+
+  it("refuses one whose check isn't here, and never says it's as it was", async () => {
+    // Arrange
+    const { answer, written } = repoWith({
+      files: { [SIZES]: SIZED },
+      ran: { "folder-sizes": RAN["folder-sizes"] },
+    });
+
+    // Act
+    const said = await answer(...RAISE, ...BY);
+
+    // Assert
+    expect(said).toStrictEqual({
+      exit: 2,
+      lines: [`✗ ${NAKED} isn't raised: . has no naked-types to count for it`],
+    });
+    expect(written).toStrictEqual([]);
+  });
+});
+
 describe("lists:today, a list that isn't there", () => {
   it("makes a list there's none of", async () => {
     // Arrange
@@ -190,6 +227,23 @@ describe("lists:today, a check that couldn't look, or broke", () => {
     expect(exit).toBe(2);
     expect(lines.join("\n")).toContain(says);
     expect(written).toStrictEqual([]);
+  });
+});
+
+describe("lists:today, one check that couldn't look beside others that could", () => {
+  it("ends 2, and still lowers the others", async () => {
+    // Arrange
+    const { answer, written } = repoWith({
+      files: { [NAKED]: nakedOf(3), [SIZES]: SIZED.replace("14", "20") },
+      ran: { ...RAN, "naked-types": { exit: 2, stdout: NOTHING, stderr: NOTHING } },
+    });
+
+    // Act
+    const { exit } = await answer();
+
+    // Assert
+    expect(exit).toBe(2);
+    expect(written.map(([file]) => file)).toStrictEqual([SIZES]);
   });
 });
 
