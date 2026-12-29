@@ -24,10 +24,10 @@ What a command needs to know of its store, it asks the store; and a check fails 
 
 ## Done when
 
-- [ ] **No ordinary command, page, message or setting asks which store it has, or how many:** the same code runs on one, on any two and on all three.
-- [ ] **What it needs, it asks of any store,** as "do you keep pages, and where?", and a store that doesn't says so.
-- [ ] **A check fails anywhere that asks.** Till slice-062f, it lets by the commands that make, upgrade and copy stores, by name, and nothing else; `pnpm dalbo:dev`, which makes one, among them.
-- [ ] **What people see is the same as before.** A refusal, a trouble report and a write's own line still name the stores, in words the store gives.
+- [x] **No ordinary command, page, message or setting asks which store it has, or how many:** the same code runs on one, on any two and on all three.
+- [x] **What it needs, it asks of any store,** as "do you keep pages, and where?", and a store that doesn't says so.
+- [x] **A check fails anywhere that asks.** Till slice-062f, it lets by the commands that make, upgrade and copy stores, by name, and nothing else; `pnpm dalbo:dev`, which makes one, among them.
+- [x] **What people see is the same as before.** A refusal, a trouble report and a write's own line still name the stores, in words the store gives.
 
 ## Design and contracts
 
@@ -99,6 +99,8 @@ Nothing outside our own code.
 - **Nothing printed changes: a script runs `main`'s dalbo and the branch's beside each other,** on throwaway stores of each of the seven kinds, one store, each pair and all three. It compares all that's printed, the exit, and the trouble report with its ids and times taken out. The scenarios can't show it by themselves: 38 of the 42 lines that begin a store's refusal have a `…` in them (cl-rv1/1027).
   - **Where nothing fails:** `slices`, `slice add`, `sliks tx`, `label`, `pages render`, `records checkpoint` and `config`, each once. The checkpoint is given the scenarios' stand-in for git.
   - **Where a write fails, the cases come from the code:** each error class that the stores' packages, `facts` and `facts/parity` throw is in the table of cases, or in a list of those that a write can't meet, with why. A test holds that, so a new one fails till it's put in one of the two. Among them: a commit that failed after the others stored, and in SQLite alone; an undo that failed; the one store there is that may have it, which is told to look first; an Evolu secret gone; a log's bad line; a store closed to it, each kind; a store that's locked; a row that's refused; a word off the repo's list; a refused label; and the two that are never put to a store, `ConfigInvalid` and what's no `Error`.
+  - **One difference is meant:** for a word off the repo's list and a refused label, on one store alone, a trouble report's `where` is null, where it was the database (cl-rv1/1066, cl-albo1/2462).
+  - The branch is compared with its base, `935c4dc8`, and not with `main`, which hadn't slice-062d yet.
   - **A store that fails as it closes, its write kept, isn't asked,** and the refusal says it was kept.
   - **The hand-off gives the script, the commit of `main` it was run beside, how many cases there were, and that none differed.** No `.feature` file is in the change.
 - **A row scrubbed twice by `scrubbedRow`, read afresh each time, is the same,** for the leak test's own lines, some with arguments left out, by seeds. **It's seen to fail at `4b79a59d4d69f758e48a243e57c41e69d0adef5f`,** before the relay's mend: a trial by `scrubLine` found 8 in 6,000 there and none after it, and with every argument given it found none in either (cl-vk7/888).
@@ -113,10 +115,28 @@ Nothing outside our own code.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step             | Commit                 | Verified by                                                                                                                             | Came back   |
+| ---------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1 to 4           | `7502b383`, `492c7251` | cl-rv1: the units of each package, whole coverage; the comparisons of the old dalbo and the new                                         | nothing yet |
+| 5                | `de9afa10`, `e6cc823a` | cl-vk7's 27 tests, written before the code was read; cl-rv1's 18 planted faults, 17 caught, and the 18th showed a line that did nothing | nothing yet |
+| `main` merged in | `c12a4c7b`             | cl-rv1: every static check, and the hand-off's list                                                                                     | nothing yet |
+
+**The comparison:** its scripts, and what came of each, are in `slices/slice-062e/comparison/` on `records`. On real stores, `935c4dc8` beside `de9afa10`: 1,370 commands, none different. In memory, every error at every store: 4,800 cases, 24 different, all of them the one that's meant.
+
+**Times,** the middle of seven by turns, on a busy machine: `slices` 1.12 s before and 0.83 s after; `sliks tx` 1.44 s and 1.12 s.
 
 ## What went differently from the plan, and why
+
+- **Deciding by a name is held by `expectTypeOf`,** in `named.test.ts`, and not by a file of `@ts-expect-error`: each of those is a code smell, and that package has none.
+- **The checkpoint and `pages render` ask `openPages`,** whose store has its folder, and not `recordsFolderOf`: they open the store anyway. Settings and message boxes ask `recordsFolderOf`.
+- **The check found a place the plan hadn't named,** `commands/signed/setAside.ts`, which made SQLite's path itself. Its caller, in `commands/store`, gives it the path now.
+- **`ruleOutput.ts` reads two rules in one run of the lint.** It took one rule alone before; each reader names the rules beside its own, so one switched off is still refused.
+- **`ProblemSaid` is out of `trouble.contract.ts`:** nothing used it once its words moved to `store-interface`.
+- **Split or moved for their size:** the parser's nodes to `partRules/nodes.ts`; `builtKindOf` to `commands/store/init/builtKind.ts`; `leakLines.ts` out of `scrubLeaks.test.ts`; the three parts of `storeNamed/rule.ts`.
+- **20 titles of tests went, in four groups,** each to where its code went:
+  - `where Evolu's fault was`, and `where a write was refused`, in `dalbo`'s `faultWhere.test.ts`: each store's own now, in `says.test.ts` of `store-evolu` and `store-sqlite`, and `failedWhere.test.ts` of `store-json`. That a path of the computer's is never given is in `store-interface`'s `where.test.ts`.
+  - `what each store has of a write that failed`: `dalbo`'s `facts/parity/says.test.ts`, and `store-interface`'s `oneStore.test.ts`.
+  - `stores and rows as a refusal names them`: the stores, in `facts/storesSaid.test.ts`. The row's test is as it was, under `rows as a refusal names them`.
 
 ## Closeout
 
@@ -133,4 +153,6 @@ Nothing outside our own code.
 - **2026-12-29, the sixth:** `StoreNamed`, and a name as a key, by devalbo's word on ask 267.
 - **2026-12-29:** signed off by cl-rp1 (950), and what it asked is in: `namedInBoth`. The fifth is `reviews/design/plan-draft.fifth.md`.
 - **2026-12-29T16:48:35.088Z:** approved by devalbo, with its contract. In cl-ops1's build queue.
-- **Next:** its build, once slice-062d is on `main`.
+- **2026-12-29T20:27:42.663Z:** started by devalbo's word, built by cl-rv1 on slice-062d's head, `main` merged in once that had landed.
+- **2026-12-29T20:55:13.730Z:** the check's contract approved by devalbo.
+- **Next:** cl-rp1's code review.

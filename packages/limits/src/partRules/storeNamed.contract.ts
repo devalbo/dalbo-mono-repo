@@ -37,7 +37,7 @@ const named = nonEmptyFreeText("the word, as it's written");
  * One place a store is named, by the lint. A name within a longer text is none.
  * - `value`: one of `storeWordSchema` as a whole text, in code or in a type, since a value of that type is there to be compared; and `JSONL_FS`, where it's used or imported, by whatever name it's then given.
  * - `key`: one of those as a key, written, `{ sqlite: … }`, or read, `seen.sqlite`, since a table made where it's let by could be looked up by it anywhere.
- * - `opens`: `openJson`, `openSqlite` or `openEvolu`, called or handed on.
+ * - `opens`: `openJson`, `openSqlite` or `openEvolu`, imported, called or handed on.
  * - `json-root`: `jsonRootOf`, `jsonRootIn` or `jsonRoot`, used, read or imported: each asks for the JSON store with no name written.
  */
 export const storeNamingSchema = z.strictObject({
