@@ -2,7 +2,8 @@ import { type DalboFacts, FACTS, type FactId, type FactStore } from "dalbo-facts
 import { memoryStore, type Row } from "dalbo-facts/shared-test";
 import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { JSON_ROOT, type JsonStorage } from "dalbo-store-json/shared-test";
-import { COMBINING, devParityStore, saidAs, sqliteInMemory } from "dalbo/shared-test";
+import { COMBINING, saidAs, sqliteInMemory } from "dalbo/shared-test";
+import { devParityStore } from "dalbo-store-combined";
 import { vi } from "vitest";
 import { pageless } from "#tests/helpers/readThenWrite/inMemory.ts";
 import { AGENT_A } from "#tests/helpers/readThenWrite/stage.ts";

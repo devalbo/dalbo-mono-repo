@@ -1,0 +1,23 @@
+{
+  "name": "dalbo-store-combined",
+  "private": true,
+  "description": "The stores together, as one store: a write goes into each or the refusal says which has it, and a gap between them is found. It's given its stores, and knows none of their packages.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
+    "dalbo-store-interface": "workspace:*"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*"
+  },
+  "coverageMinimum": 100
+}

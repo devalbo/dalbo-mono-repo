@@ -1,6 +1,7 @@
 import { NODE_TIMING, kindsContract, wsAt } from "dalbo-facts/shared-test";
 import { join } from "node:path";
-import { COMBINING, devParityStore, nodeProcesses } from "dalbo/shared-test";
+import { COMBINING, nodeProcesses } from "dalbo/shared-test";
+import { devParityStore } from "dalbo-store-combined";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { relayAddressSchema, TEN_SECONDS, realClock } from "dalbo-facts";
 import {

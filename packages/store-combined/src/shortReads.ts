@@ -17,9 +17,9 @@ import {
   type StoredOf,
 } from "dalbo-facts";
 import type { ParityGap, StoreParityError } from "dalbo-store-interface";
-import { gapsIn } from "#src/facts/parity/gaps.ts";
-import { refuseGaps } from "./looks.ts";
-import type { ParityParts } from "./writes.ts";
+import { gapsIn } from "#src/gaps.ts";
+import { refuseGaps } from "#src/looks.ts";
+import type { ParityParts } from "#src/writes.ts";
 
 /**
  * How the combined store reads for a command's two calls (slice-033c, Design 11): by its first store, the others compared with that. A gap is

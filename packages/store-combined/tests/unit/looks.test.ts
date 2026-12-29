@@ -2,9 +2,8 @@ import { type DalboFacts, type FactStore, storeFolderSchema } from "dalbo-facts"
 import { lockedBySomebody, sliceAddedFact, waitOf } from "dalbo-facts/shared-test";
 import { holdsOpen, ownRowsOnly, type RowsInMemory } from "dalbo-store-interface/shared-test";
 import { describe, expect, it, vi } from "vitest";
-import { COMBINING } from "#shared-test/saidAs.ts";
-import { devParityStore } from "#src/facts/devParityStore.ts";
-import { ME } from "./together.ts";
+import { devParityStore } from "dalbo-store-combined";
+import { COMBINING, ME } from "#tests/helpers/together.ts";
 
 /** Parity's two looks (slice-033, Design 5; bug 2; cases 6 to 9 and 13). */
 

@@ -14,8 +14,7 @@ import { idOf, lockedBySomebody, sliceAddedFact, waitOf } from "dalbo-facts/shar
 import { LineUnreadableError, lineAtSchema, StoreUndoFailedError } from "dalbo-store-interface";
 import { TAKES_BACK_FOLDER } from "dalbo-store-interface/shared-test";
 import { describe, expect, it, vi } from "vitest";
-import { COMBINING } from "#shared-test/saidAs.ts";
-import { ME, togetherBy, TRIO, trio } from "./together.ts";
+import { COMBINING, ME, togetherBy, TRIO, trio } from "#tests/helpers/together.ts";
 
 /** A write through the stores together, in chosen 1's order: what each refusal undoes, and what's still held (slice-003a3). */
 

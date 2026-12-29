@@ -8,7 +8,7 @@ import {
   writeFailedSchema,
 } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { saysTogether } from "#src/facts/parity/says.ts";
+import { saysTogether } from "dalbo-store-combined";
 
 /** What the stores together say of themselves (slice-062e, Designs 1 and 2). */
 

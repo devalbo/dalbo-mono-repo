@@ -2,8 +2,8 @@ import { type Agent, type DalboFacts, FACTS, type HeldStore, JSONL_FS } from "da
 import { heldOver, type HeldInMemory, memoryStore } from "dalbo-facts/shared-test";
 import { type SaysOfItself, saysOfOne } from "dalbo-store-interface";
 import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
-import type { Combining } from "#src/facts/devParityStore.ts";
-import { saysTogether } from "#src/facts/parity/says.ts";
+import type { Combining } from "dalbo-store-combined";
+import { saysTogether } from "dalbo-store-combined";
 
 /** A store in memory, saying of itself what the real one does, by the same words (slice-062e). */
 export const saidAs = <T>(store: HeldStore, inMemory: T): T & SaysOfItself => ({

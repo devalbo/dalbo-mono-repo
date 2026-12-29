@@ -70,6 +70,13 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
     uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
     node: true,
   },
+  // The stores together, as one: given its stores, and knowing none of their packages (slice-062f).
+  {
+    name: "dalbo-store-combined",
+    folder: "packages/store-combined",
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
+    node: false,
+  },
   // What's asked of version control, and no system: git's package answers it, and only what puts the two together names that (slice-066).
   {
     name: "dalbo-version-control",
@@ -90,6 +97,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
       "dalbo-brands",
       "dalbo-facts",
       "dalbo-shared-dalbo-folder",
+      "dalbo-store-combined",
       "dalbo-store-evolu",
       "dalbo-store-interface",
       "dalbo-store-json",
@@ -107,6 +115,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
       "dalbo",
       "dalbo-brands",
       "dalbo-facts",
+      "dalbo-store-combined",
       "dalbo-store-evolu",
       "dalbo-store-interface",
       "dalbo-store-json",

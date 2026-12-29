@@ -102,10 +102,9 @@ const FENCES = {
     message: "what tests share is for tests alone, never for src/ or bin/ (slice-031b)",
   },
   storesTests: {
-    // What the interface shares is for whoever keeps to it, and it's no store (slice-062f).
     group: ["dalbo-store-*/shared-test", "!dalbo-store-interface/shared-test"],
     message:
-      "a store's shared-test is for its own tests, by path, dalbo's, and the stores' together: never another package's (slice-031b)",
+      "a store's shared-test is for its own tests, by path, dalbo's, and the stores' together: never another package's (slice-031b); the interface is no store (slice-062f)",
   },
   dalbosTests: {
     group: ["dalbo/shared-test"],
@@ -233,7 +232,7 @@ export default defineConfig({
       rules: refusing("node", "parser"),
     },
     {
-      files: ["packages/facts/src/**/*.ts", "packages/store-json/src/**/*.ts"],
+      files: ["packages/{facts,store-combined,store-json}/src/**/*.ts"],
       rules: { ...refusing("node", "evolu", "v1"), ...NO_EVOLU_TIMES },
     },
     {

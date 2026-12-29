@@ -38,24 +38,28 @@ const made = async () => {
   return stores;
 };
 
-describe("SQLite and Evolu on disk: the write held open", () => {
-  it("keeps none in SQLite when Evolu refuses under the hold", async () => {
-    // Arrange
-    const { folder, evoluFolder, sqliteFile } = await made();
-    const writable = await readOnly(evoluFolder);
-    const parity = await openAs(folder, AGENT_A);
+describe(
+  "SQLite and Evolu on disk: the write held open",
+  { tags: ["joins:its-stores+parity"] },
+  () => {
+    it("keeps none in SQLite when Evolu refuses under the hold", async () => {
+      // Arrange
+      const { folder, evoluFolder, sqliteFile } = await made();
+      const writable = await readOnly(evoluFolder);
+      const parity = await openAs(folder, AGENT_A);
 
-    // Act
-    const writing = parity.write([FACT]);
+      // Act
+      const writing = parity.write([FACT]);
 
-    // Assert
-    await expect(writing).rejects.toMatchObject({ store: "evolu", heldBy: [] });
-    await parity[Symbol.asyncDispose]();
-    await writable();
-    await using sqlite = sqliteAs(sqliteFile, AGENT_A);
-    await expect(sqlite.list("sliceAdded")).resolves.toStrictEqual([]);
-  });
-});
+      // Assert
+      await expect(writing).rejects.toMatchObject({ store: "evolu", heldBy: [] });
+      await parity[Symbol.asyncDispose]();
+      await writable();
+      await using sqlite = sqliteAs(sqliteFile, AGENT_A);
+      await expect(sqlite.list("sliceAdded")).resolves.toStrictEqual([]);
+    });
+  },
+);
 
 /** A way a command writes. */
 interface Way {

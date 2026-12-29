@@ -296,6 +296,9 @@ importers:
       dalbo-shared-dalbo-folder:
         specifier: workspace:*
         version: link:../shared-dalbo-folder
+      dalbo-store-combined:
+        specifier: workspace:*
+        version: link:../store-combined
       dalbo-store-evolu:
         specifier: workspace:*
         version: link:../store-evolu
@@ -407,6 +410,22 @@ importers:
         specifier: workspace:*
         version: link:../vitest-preset
 
+  packages/store-combined:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      dalbo-store-interface:
+        specifier: workspace:*
+        version: link:../store-interface
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
   packages/store-evolu:
     dependencies:
       '@evolu/common':
@@ -506,6 +525,9 @@ importers:
       dalbo-facts:
         specifier: workspace:*
         version: link:../facts
+      dalbo-store-combined:
+        specifier: workspace:*
+        version: link:../store-combined
       dalbo-store-evolu:
         specifier: workspace:*
         version: link:../store-evolu

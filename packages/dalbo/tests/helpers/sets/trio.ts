@@ -3,7 +3,7 @@ import { type DalboFacts, FACTS, agentSchema, type FactStore, JSONL_FS } from "d
 import { memoryStore } from "dalbo-facts/shared-test";
 import type { JsonStorage } from "dalbo-store-json/shared-test";
 import { COMBINING, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
-import { devParityStore } from "#src/facts/devParityStore.ts";
+import { devParityStore } from "dalbo-store-combined";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 

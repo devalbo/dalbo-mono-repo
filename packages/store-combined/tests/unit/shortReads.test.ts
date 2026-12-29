@@ -1,13 +1,11 @@
 import { type DalboFacts, type FactId, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
-import { devParityStore } from "#src/facts/devParityStore.ts";
-import { COMBINING } from "#shared-test/saidAs.ts";
+import { devParityStore, type ParityParts } from "dalbo-store-combined";
 import { holdsOpen, ownRowsOnly, type RowsInMemory } from "dalbo-store-interface/shared-test";
 import { StoreParityError } from "dalbo-store-interface";
-import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
-import type { ParityParts } from "#src/facts/parity/writes.ts";
-import { ME, togetherBy, trio } from "./together.ts";
+import { shortReadsOver } from "#src/shortReads.ts";
+import { COMBINING, ME, togetherBy, trio } from "#tests/helpers/together.ts";
 
 /** How the combined store reads for a command's two calls (slice-033c, Design 11; combinedStore.contract.ts). */
 
@@ -33,8 +31,17 @@ const stored = () => {
   };
 };
 
+type Writes = Pick<ReturnType<typeof ownRowsOnly>, "write">;
+
+/** What the two hold, and how each is written, from beside the store that puts them together. */
+interface Inside {
+  readonly sqlite: Writes;
+  readonly evolu: Writes;
+  readonly inSqlite: RowsInMemory;
+}
+
 /** SQLite and Evolu in memory; `during` done once, as Evolu's rows are listed: after SQLite's have been read. */
-const pair = (during: (stores: ReturnType<typeof stored>) => Promise<void>) => {
+const pair = (during: (stores: Inside) => Promise<void>) => {
   const inside = stored();
   const { sqlite, evolu } = inside;
   const once = vi.fn<typeof during>().mockResolvedValue().mockImplementationOnce(during);

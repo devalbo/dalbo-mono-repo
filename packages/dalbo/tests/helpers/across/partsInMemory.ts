@@ -1,10 +1,10 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { devParityStore } from "#src/facts/devParityStore.ts";
+import { devParityStore } from "dalbo-store-combined";
 import { COMBINING, saidAs } from "#shared-test/saidAs.ts";
 import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
-import type { ParityParts } from "#src/facts/parity/writes.ts";
+import type { ParityParts } from "dalbo-store-combined";
 import {
   type DalboFacts,
   FACTS,

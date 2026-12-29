@@ -6,7 +6,7 @@ import { KIND_ROWS } from "./kindRows.ts";
  * cl-rp1's and cl-rv1's lists, from slice-031b's reviews.
  */
 
-const STORES_FREE = ["facts", "store-json", "store-sqlite", "store-evolu"];
+const STORES_FREE = ["facts", "store-combined", "store-json", "store-sqlite", "store-evolu"];
 const WITH_SRC = [...STORES_FREE, "brands", "limits", "lint", "dalbo", "vitest-preset"];
 const FACTS = "facts/src/planted.ts";
 const COMMANDS = "dalbo/src/commands/planted.ts";
@@ -98,7 +98,7 @@ const STORE_ROWS = [
   ),
   ...rows(
     [
-      ...inEach(["facts", "store-json", "store-sqlite"], "src/planted.ts"),
+      ...inEach(["facts", "store-combined", "store-json", "store-sqlite"], "src/planted.ts"),
       COMMANDS,
       BIN,
       "dalbo/src/facts/planted.ts",

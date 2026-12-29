@@ -5,7 +5,7 @@ import { timedBy, steppedClock, wsAt, lockedBySomebody } from "dalbo-facts/share
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/opening/parity.ts";
 import type { Facts } from "#src/adapters/ports.ts";
-import { devParityStore } from "#src/facts/devParityStore.ts";
+import { devParityStore } from "dalbo-store-combined";
 import {
   holdLock,
   lockWaitMsSchema,

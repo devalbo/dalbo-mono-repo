@@ -14,9 +14,7 @@ import {
   type RowsInMemory,
   takesBack,
 } from "dalbo-store-interface/shared-test";
-import { COMBINING } from "#shared-test/saidAs.ts";
-import { type Combining, devParityStore } from "#src/facts/devParityStore.ts";
-import type { ParityParts } from "#src/facts/parity/writes.ts";
+import { type Combining, devParityStore, type ParityParts } from "dalbo-store-combined";
 
 /** Two stores or three in memory, put together, and what goes wrong in each as a write goes by. */
 
@@ -115,6 +113,9 @@ export const togetherBy = (
     lock,
   };
 };
+
+/** Put together as a test does it: said SQLite first, and whatever one throws its own fault. */
+export const COMBINING: Combining = { order: TRIO, isNotTheStores: () => false };
 
 /** All three. */
 export const trio = (steps: Partial<Steps>): Together => togetherBy(steps, TRIO, COMBINING);

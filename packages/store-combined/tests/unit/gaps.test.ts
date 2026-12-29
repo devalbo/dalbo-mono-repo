@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gapsIn, type ListedIn } from "#src/facts/parity/gaps.ts";
+import { gapsIn, type ListedIn } from "#src/gaps.ts";
 import {
   type FactId,
   factIdSchema,

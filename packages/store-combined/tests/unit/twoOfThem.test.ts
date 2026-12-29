@@ -1,8 +1,7 @@
 import { type HeldStore, JSONL_FS } from "dalbo-facts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { COMBINING } from "#shared-test/saidAs.ts";
-import { togetherBy } from "./together.ts";
+import { COMBINING, togetherBy } from "#tests/helpers/together.ts";
 
 /** Two stores put together, whichever two: a write through them, and what a refusal leaves (slices 003a1 and 003a3). */
 

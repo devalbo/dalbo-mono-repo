@@ -2,8 +2,8 @@ import { type DalboFacts, FACTS, type FactStore } from "dalbo-facts";
 import { memoryStore } from "dalbo-facts/shared-test";
 import type { WriteHoldingStore, WriteUndoingStore } from "dalbo-store-interface";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type { ParityParts } from "#src/facts/parity/writes.ts";
-import { ME } from "./together.ts";
+import type { ParityParts } from "dalbo-store-combined";
+import { ME } from "#tests/helpers/together.ts";
 
 /** What the trio asks of the store written to before the others: that its write can be undone (slice-062c, Design 7). */
 

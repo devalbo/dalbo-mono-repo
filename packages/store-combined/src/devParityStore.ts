@@ -8,11 +8,11 @@ import {
   type Readings,
   type StoredOf,
 } from "dalbo-facts";
-import { gapsIn, type ListedIn } from "#src/facts/parity/gaps.ts";
-import { type Looked, looksOver } from "#src/facts/parity/looks.ts";
-import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
-import { saysTogether } from "#src/facts/parity/says.ts";
-import { type IsNotTheStores, type ParityParts, writesOf } from "#src/facts/parity/writes.ts";
+import { gapsIn, type ListedIn } from "#src/gaps.ts";
+import { type Looked, looksOver } from "#src/looks.ts";
+import { shortReadsOver } from "#src/shortReads.ts";
+import { saysTogether } from "#src/says.ts";
+import { type IsNotTheStores, type ParityParts, writesOf } from "#src/writes.ts";
 import type { SaysOfItself } from "dalbo-store-interface";
 
 /** One store's facts of a type, with its name. */

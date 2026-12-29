@@ -429,7 +429,7 @@ pnpm --filter dalbo-store-sqlite db:generate                                 # a
 ```
 
 What is asked of a store is `packages/store-interface` (slice-062a). Each store is a package of its own, `packages/store-sqlite`, `store-json` and `store-evolu`, over `packages/facts`, what a fact and a store
-are; `packages/store-tests` has the tests of the stores together (slice-031b). Each package's unit tests cover its own `src/`. What each may
+are; `packages/store-combined` puts them together as one, given its stores and knowing none of their packages (slice-062f), and `packages/store-tests` has the tests of them together (slice-031b). Each package's unit tests cover its own `src/`. What each may
 import is `PACKAGE_RULES` in `packages/limits` and the fences in `oxlint.config.ts`.
 **What's asked of version control is `packages/version-control`, and git is behind it in `packages/version-control-git`** (slice-066).
 Ask what's committed through `dalbo-version-control`. Only `packages/version-control-git` starts git; `starts-git` holds it, and lets by
