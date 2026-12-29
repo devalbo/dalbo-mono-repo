@@ -1,10 +1,10 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
-import { folderPathSchema } from "#src/report.ts";
-import type { Argv, CheckReport, FolderPath } from "#src/report.ts";
+import { filePathSchema } from "dalbo-facts";
+import type { Argv, CheckReport } from "#src/report.ts";
+import type { AsksCommits } from "./commitMessages.contract.ts";
 import { messagesJudged } from "./judge.ts";
 import { commitsOnBranch } from "./onBranch.ts";
-import type { AskGit } from "./onBranch.ts";
 
 /**
  * commit-messages, `node packages/limits/bin/commitMessages.ts [<root>]` (slice-023g): every commit's message on this
@@ -15,17 +15,14 @@ export const USAGE = shownWords(
   "usage: node packages/limits/bin/commitMessages.ts [<root>] [--json]",
 );
 
-/** Judged, or git couldn't say, which never passes. */
+/** Judged, or version control couldn't say, which never passes. */
 export type MessagesRun =
   | { readonly kind: "judged"; readonly report: CheckReport }
   | { readonly kind: "unable"; readonly why: ShownWords };
 
-/** git, asked in a folder. */
-export type GitAt = (root: FolderPath) => AskGit;
-
-export const commitMessagesRun = (argv: Argv, gitAt: GitAt): MessagesRun => {
+export const commitMessagesRun = async (argv: Argv, asks: AsksCommits): Promise<MessagesRun> => {
   if (argv.length > 1) return { kind: "unable", why: USAGE };
-  const found = commitsOnBranch(gitAt(folderPathSchema.parse(argv[0] ?? ".")))();
+  const found = await commitsOnBranch(asks, filePathSchema.parse(argv[0] ?? "."));
   return found.kind === "unreadable"
     ? { kind: "unable", why: shownWords(`commit-messages: couldn't look: ${found.why}`) }
     : { kind: "judged", report: messagesJudged(found.commits) };

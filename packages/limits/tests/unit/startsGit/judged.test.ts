@@ -9,6 +9,7 @@ import { listOf, together, uses } from "./asked.ts";
 const A = "packages/a/bin/a.ts";
 const [GIT_TS = ""] = PUTS_TOGETHER;
 const HELD = [...PUTS_TOGETHER, ...pathsOf(A)];
+const MANY = String(HELD.length);
 const judged = (found: ReturnType<typeof uses>, list: ReturnType<typeof listOf>) =>
   startsGitReport([...together(), ...found], HELD, list);
 
@@ -27,7 +28,7 @@ describe("what leads to git, in a file that isn't listed", () => {
     // Assert
     expect(exit).toBe(1);
     expect(lines[0]).toContain(`✗ ${A}:1:5: ${said}`);
-    expect(lines.at(-1)).toBe("starts-git ✗: 1 refused, of 3 files");
+    expect(lines.at(-1)).toBe(`starts-git ✗: 1 refused, of ${MANY} files`);
   });
 
   it("is counted, each as needing an approval", () => {
@@ -48,7 +49,7 @@ describe("the files that put the two together", () => {
     expect(report).toStrictEqual({
       exit: 0,
       counts: [],
-      lines: ["starts-git ✓: 3 files, and none leads to git but the 0 listed, 0 in all"],
+      lines: [`starts-git ✓: ${MANY} files, and none leads to git but the 0 listed, 0 in all`],
     });
   });
 
@@ -85,7 +86,7 @@ describe("a file that's listed", () => {
     // Assert
     expect(exit).toBe(0);
     expect(lines).toStrictEqual([
-      "starts-git ✓: 3 files, and none leads to git but the 1 listed, 2 in all",
+      `starts-git ✓: ${MANY} files, and none leads to git but the 1 listed, 2 in all`,
     ]);
   });
 

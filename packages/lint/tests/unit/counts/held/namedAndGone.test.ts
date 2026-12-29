@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Json, Words } from "#tests/helpers/written.ts";
 import {
-  APPROVERS,
+  BROKE,
   EMPTY,
-  FAILED,
+  fails,
   type Files,
   heldOver,
   LEFT,
@@ -71,10 +71,7 @@ const REFUSED: readonly (readonly [what: Words, now: Files, line: Words])[] = [
   ],
 ];
 
-const [LISTED, SHOWN] = [
-  `--no-replace-objects ls-tree -z --name-only ${LEFT} --`,
-  "limits.approved.json",
-];
+const SHOWN = "limits.approved.json";
 const CANT_SAY: readonly (readonly [what: Words, scene: Scene, line: Words])[] = [
   [
     "a list that main has in a form nobody reads",
@@ -92,14 +89,9 @@ const CANT_SAY: readonly (readonly [what: Words, scene: Scene, line: Words])[] =
     "✗ LIST_UNREADABLE: lint-counts.approved.json, as it is now: ",
   ],
   [
-    "git not showing a list as it was",
-    { answers: { [`--no-replace-objects cat-file blob ${LEFT}:${SHOWN}`]: FAILED } },
-    `✗ LIST_UNREADABLE: git couldn't show ${SHOWN} at ${LEFT}`,
-  ],
-  [
-    "git not listing the files there were",
-    { answers: { [[LISTED, ...NAMED, APPROVERS].join(" ")]: FAILED } },
-    `✗ LIST_UNREADABLE: git couldn't list the files at ${LEFT}`,
+    "the lists as they were not told",
+    { answers: { textsAt: fails } },
+    `✗ LIST_UNREADABLE: ${BROKE}`,
   ],
 ];
 

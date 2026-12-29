@@ -1,18 +1,17 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
-  type AskGit,
   type CheckReport,
   failing,
   folderPathSchema,
-  type GitAt,
   passing,
   type Ports,
   type PortsAt,
   unable,
 } from "dalbo-limits";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { type Before, beforeAt } from "./before.ts";
 import { heldTo } from "./heldTo.ts";
-import { type Base, baseOf, type Cant, cant, everApprovedBy } from "./history.ts";
+import { type AsksLists, type Base, baseOf, type Cant, cant, everApprovedBy } from "./history.ts";
 import type { Approval, Held, ListCompared } from "./listsHeld.contract.ts";
 import {
   APPROVERS,
@@ -47,7 +46,7 @@ export const USAGE = shownWords("usage: node packages/lint/bin/listsHeld.ts [<ro
 
 export interface HeldPorts {
   readonly portsAt: PortsAt;
-  readonly gitAt: GitAt;
+  readonly asks: AsksLists;
 }
 type At = Extract<Base, { readonly is: "at" }>;
 
@@ -160,12 +159,16 @@ interface NotCompared {
 const notCompared = (cants: readonly Cant[]): NotCompared => ({ is: "not-compared", cants });
 
 /** Each list as it is and as it was, or every reason it can't be said. */
-const comparedAt = (ports: Ports, git: AskGit): Compared | NotCompared => {
+const comparedAt = async (
+  ports: Ports,
+  asks: AsksLists,
+  root: FilePath,
+): Promise<Compared | NotCompared> => {
   const wrong = wrongAtRoot(ports);
   if (wrong.length > 0) return notCompared(wrong);
-  const at = baseOf(git);
+  const at = await baseOf(asks, root);
   if (at.is === "cant") return notCompared([at]);
-  const before = beforeAt(git, at.commit, ports.readText);
+  const before = await beforeAt(asks, { root, commit: at.commit }, ports.readText);
   if (before.is === "cant") return notCompared([before]);
   const read = HELD.map((one) => comparedOf(one, before, { at, readText: ports.readText }));
   const cants = read.filter((one) => one.is === "cant");
@@ -183,14 +186,14 @@ const cannot = (cants: readonly Cant[]) =>
 
 export const listsHeldRun = async (
   argv: Readonly<typeof process.argv>,
-  { portsAt, gitAt }: HeldPorts,
+  { portsAt, asks }: HeldPorts,
 ): Promise<CheckReport> => {
   const [given = ".", ...rest] = argv;
   if (rest.length > 0 || given.startsWith("-")) return unable([USAGE]);
   const root = folderPathSchema.parse(given);
-  const git = gitAt(root);
-  const compared = comparedAt(portsAt(root), git);
+  const at = filePathSchema.parse(given);
+  const compared = await comparedAt(portsAt(root), asks, at);
   if (compared.is === "not-compared") return cannot(compared.cants);
-  const held = await Promise.all(compared.each.map((one) => heldTo(one, everApprovedBy(git))));
+  const held = await Promise.all(compared.each.map((one) => heldTo(one, everApprovedBy(asks, at))));
   return reportOf(compared, held);
 };

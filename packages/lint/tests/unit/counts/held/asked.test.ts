@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { type HeldPorts, listsHeldRun, USAGE } from "#src/counts/held/command.ts";
 import type { Words } from "#tests/helpers/written.ts";
-import { approvedAt, FAILED, filesOver, heldOver } from "./heldScene.ts";
+import { approvedAt, asksOver, filesOver, heldOver } from "./heldScene.ts";
 
 /** How lists-held is run, and how it says what it found (slice-047d). */
 
@@ -11,7 +11,7 @@ describe("lists-held, as it's run", () => {
   it.each(WRONG)("gives its usage for %s", async (...argv) => {
     // Act
     const report = await listsHeldRun(argv.filter(Boolean), {
-      gitAt: () => () => FAILED,
+      asks: asksOver({}),
       portsAt: () => filesOver({}),
     });
 
@@ -19,21 +19,24 @@ describe("lists-held, as it's run", () => {
     expect(report).toMatchObject({ exit: 2, lines: [USAGE] });
   });
 
-  it("is run at the root it's given, asked of its files and its git", async () => {
+  it("is run at the root it's given, asked of its files and its history", async () => {
     // Arrange
     const portsAt = vi.fn<HeldPorts["portsAt"]>(() => filesOver({}));
+    const asks = asksOver({});
+    const texts = vi.spyOn(asks, "textsAt");
 
     // Act
-    await listsHeldRun(["packages/one"], { gitAt: () => () => FAILED, portsAt });
+    await listsHeldRun(["packages/one"], { asks, portsAt });
 
     // Assert
     expect(portsAt).toHaveBeenCalledExactlyOnceWith("packages/one");
+    expect(texts.mock.calls.map(([root]) => root)).toStrictEqual(["packages/one"]);
   });
 
   it("refuses where git can't list the root's files", async () => {
     // Act
     const { exit, lines } = await listsHeldRun([], {
-      gitAt: () => () => FAILED,
+      asks: asksOver({}),
       portsAt: () => ({ ...filesOver({}), listPaths: () => null }),
     });
 

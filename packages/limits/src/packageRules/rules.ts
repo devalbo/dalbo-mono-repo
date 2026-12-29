@@ -17,9 +17,17 @@ const ruleSchema = z.strictObject({
 });
 export type PackageRule = Inferred<typeof ruleSchema>;
 
+/** Git's package, named here once. */
+const GIT = "dalbo-version-control-git";
+
 export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
   { name: "dalbo-brands", folder: "packages/brands", uses: [], node: false },
-  { name: "dalbo-limits", folder: "packages/limits", uses: ["dalbo-brands"], node: false },
+  {
+    name: "dalbo-limits",
+    folder: "packages/limits",
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-version-control", GIT],
+    node: false,
+  },
   {
     name: "dalbo-codemods",
     folder: "packages/codemods",
@@ -42,7 +50,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
   {
     name: "dalbo-lint",
     folder: "packages/lint",
-    uses: ["dalbo-brands", "dalbo-facts", "dalbo-limits"],
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-limits", "dalbo-version-control", GIT],
     node: true,
   },
   {
@@ -78,7 +86,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
     node: false,
   },
   {
-    name: "dalbo-version-control-git",
+    name: GIT,
     folder: "packages/version-control-git",
     uses: ["dalbo-brands", "dalbo-facts", "dalbo-version-control"],
     node: true,
@@ -95,7 +103,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
       "dalbo-store-json",
       "dalbo-store-sqlite",
       "dalbo-version-control",
-      "dalbo-version-control-git",
+      GIT,
     ],
     node: true,
   },

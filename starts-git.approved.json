@@ -53,16 +53,12 @@
       "most": 1
     },
     {
-      "file": "packages/limits/bin/gitAt.ts",
-      "most": 1
-    },
-    {
       "file": "packages/limits/bin/nodePorts.ts",
       "most": 1
     },
     {
       "file": "packages/limits/src/packageRules/rules.ts",
-      "most": 3
+      "most": 2
     },
     {
       "file": "packages/limits/src/partRules/parts.contract.ts",
