@@ -39,72 +39,86 @@ const slicesIn = async (stage: Stage, { one, another }: Together) => {
 };
 
 describe.each(TOGETHER)("$kind, a row in $one alone", (together) => {
-  it("there before the read: it's said, to a command that only reads too, and nothing is written", async () => {
-    // Arrange
-    await using stage = await staged(together.kind);
-    const only = await stage.alone(together.one, AGENT_A);
-    await only.write([STRANDED]);
+  it(
+    "there before the read: it's said, to a command that only reads too, and nothing is written",
+    { tags: ["test-id:I-APART-01", "guarantee:store/together-or-told"] },
+    async () => {
+      // Arrange
+      await using stage = await staged(together.kind);
+      const only = await stage.alone(together.one, AGENT_A);
+      await only.write([STRANDED]);
 
-    // Act
-    const writing = addNumbered(stage.store, ALONE);
-    await expect(writing).rejects.toMatchObject(APART);
-    const reading = stage.store.readOnly({
-      begins: "now",
-      first: () => Promise.resolve(null),
-      kinds: ["sliceAdded"],
-    });
-    await expect(reading).rejects.toMatchObject(APART);
-    const slices = await slicesIn(stage, together);
+      // Act
+      const writing = addNumbered(stage.store, ALONE);
+      await expect(writing).rejects.toMatchObject(APART);
+      const reading = stage.store.readOnly({
+        begins: "now",
+        first: () => Promise.resolve(null),
+        kinds: ["sliceAdded"],
+      });
+      await expect(reading).rejects.toMatchObject(APART);
+      const slices = await slicesIn(stage, together);
 
-    // Assert
-    expect(slices).toStrictEqual([ONE, NONE]);
-  });
+      // Assert
+      expect(slices).toStrictEqual([ONE, NONE]);
+    },
+  );
+});
 
-  it("come between the read and the lock: it's said, and nothing is written", async () => {
-    // Arrange
-    await using stage = await staged(together.kind);
-    const only = await stage.alone(together.one, AGENT_A);
+describe.each(TOGETHER)("$kind, a row in $one alone by the time it has the lock", (together) => {
+  it(
+    "come between the read and the lock: it's said, and nothing is written",
+    { tags: ["test-id:I-APART-02", "guarantee:store/together-or-told"] },
+    async () => {
+      // Arrange
+      await using stage = await staged(together.kind);
+      const only = await stage.alone(together.one, AGENT_A);
 
-    // Act
-    const writing = addNumbered(stage.store, {
-      ...ALONE,
-      beforeTheLock: async () => {
-        await only.write([STRANDED]);
-      },
-    });
-    await expect(writing).rejects.toMatchObject(APART);
-    const slices = await slicesIn(stage, together);
+      // Act
+      const writing = addNumbered(stage.store, {
+        ...ALONE,
+        beforeTheLock: async () => {
+          await only.write([STRANDED]);
+        },
+      });
+      await expect(writing).rejects.toMatchObject(APART);
+      const slices = await slicesIn(stage, together);
 
-    // Assert
-    expect(slices).toStrictEqual([ONE, NONE]);
-  });
+      // Assert
+      expect(slices).toStrictEqual([ONE, NONE]);
+    },
+  );
 });
 
 describe.each(TOGETHER)("$kind, one row under two names, in $one and in $another", (together) => {
-  it("come between the read and the lock: it's a gap still, and nothing is written", async () => {
-    // Arrange
-    await using stage = await staged(together.kind);
-    const id = idOf(STRANDED, AGENT_A);
-    const ones = await stage.alone(together.one, AGENT_A);
-    const others = await stage.alone(together.another, AGENT_B);
-    const rest = await Promise.all(together.rest.map((store) => stage.alone(store, AGENT_A)));
+  it(
+    "come between the read and the lock: it's a gap still, and nothing is written",
+    { tags: ["test-id:I-APART-03", "guarantee:store/together-or-told"] },
+    async () => {
+      // Arrange
+      await using stage = await staged(together.kind);
+      const id = idOf(STRANDED, AGENT_A);
+      const ones = await stage.alone(together.one, AGENT_A);
+      const others = await stage.alone(together.another, AGENT_B);
+      const rest = await Promise.all(together.rest.map((store) => stage.alone(store, AGENT_A)));
 
-    // Act
-    const writing = addNumbered(stage.store, {
-      ...ALONE,
-      beforeTheLock: async () => {
-        await ones.keep([{ id, author: AGENT_A, fact: STRANDED }]);
-        await others.keep([{ id, author: AGENT_B, fact: STRANDED }]);
-        // There too, so its two names are all that's apart.
-        await Promise.all(
-          rest.map((store) => store.keep([{ id, author: AGENT_A, fact: STRANDED }])),
-        );
-      },
-    });
-    await expect(writing).rejects.toMatchObject(APART);
-    const slices = await ones.list("sliceAdded");
+      // Act
+      const writing = addNumbered(stage.store, {
+        ...ALONE,
+        beforeTheLock: async () => {
+          await ones.keep([{ id, author: AGENT_A, fact: STRANDED }]);
+          await others.keep([{ id, author: AGENT_B, fact: STRANDED }]);
+          // There too, so its two names are all that's apart.
+          await Promise.all(
+            rest.map((store) => store.keep([{ id, author: AGENT_A, fact: STRANDED }])),
+          );
+        },
+      });
+      await expect(writing).rejects.toMatchObject(APART);
+      const slices = await ones.list("sliceAdded");
 
-    // Assert
-    expect(slices).toHaveLength(1);
-  });
+      // Assert
+      expect(slices).toHaveLength(1);
+    },
+  );
 });

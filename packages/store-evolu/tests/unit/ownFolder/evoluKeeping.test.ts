@@ -10,7 +10,13 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { NO_RELAY, sliceAddedFact, stateSetFact, steppedClock } from "dalbo-facts/shared-test";
+import {
+  factOf,
+  NO_RELAY,
+  sliceAddedFact,
+  stateSetFact,
+  steppedClock,
+} from "dalbo-facts/shared-test";
 import { DALBO_EVOLU, evoluKeeping } from "dalbo-store-evolu";
 import type { KindsAsWritten, Rewriting } from "dalbo-store-interface";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -32,6 +38,7 @@ const KINDS: KindsAsWritten = new Map<FactTypeName, FactSchema>([
   [SLICE_ADDED, FACTS.sliceAdded],
   [factTypeNameSchema.parse("sliceStateSet"), FACTS.sliceStateSet],
 ]);
+const RUN_STARTED = factTypeNameSchema.parse("runStarted");
 const OTHER = factIdSchema.parse(`${"C".repeat(21)}A`);
 
 /** One slice written by each of `authors`, in their own database. */
@@ -47,68 +54,111 @@ const heldIn = async (folder: StoreFolder) => {
 };
 
 describe("Evolu's store in a folder with nothing in it", () => {
-  it("isn't there, has no row and nobody to bring up, and nothing is made by asking", async () => {
-    // Arrange
-    const kept = keptIn(emptyFolder());
+  it(
+    "isn't there, has no row and nobody to bring up, and nothing is made by asking",
+    {
+      tags: [
+        "test-id:U-EVOLU-KEEPING-01",
+        "guarantee:store/looking-makes-nothing",
+        "also-in:STORE-17",
+      ],
+    },
+    async () => {
+      // Arrange
+      const kept = keptIn(emptyFolder());
 
-    // Act
-    const authors = await kept.broughtUp();
-    const rows = await kept.rowsAsWritten(KINDS);
+      // Act
+      const authors = await kept.broughtUp();
+      const rows = await kept.rowsAsWritten(KINDS);
 
-    // Assert
-    expect(authors).toStrictEqual([]);
-    expect(rows).toStrictEqual([]);
-    expect(kept.isThere()).toBe(false);
-  });
+      // Assert
+      expect(authors).toStrictEqual([]);
+      expect(rows).toStrictEqual([]);
+      expect(kept.isThere()).toBe(false);
+    },
+  );
 
-  it("is there once it's made for somebody, who's then brought up", async () => {
-    // Arrange
-    const kept = keptIn(emptyFolder());
+  it(
+    "is there once it's made for somebody, who's then brought up",
+    { tags: ["test-id:U-EVOLU-KEEPING-02"] },
+    async () => {
+      // Arrange
+      const kept = keptIn(emptyFolder());
 
-    // Act
-    await kept.madeFor(AGENT_A);
-    const authors = await kept.broughtUp();
+      // Act
+      await kept.madeFor(AGENT_A);
+      const authors = await kept.broughtUp();
 
-    // Assert
-    expect(authors).toStrictEqual([AGENT_A]);
-    expect(kept.isThere()).toBe(true);
-  });
+      // Assert
+      expect(authors).toStrictEqual([AGENT_A]);
+      expect(kept.isThere()).toBe(true);
+    },
+  );
 });
 
 describe("Evolu's rows, each author's in their own database", () => {
-  it("are all read as they were written, whoever wrote them, each field with its value", async () => {
-    // Arrange
-    const folder = emptyFolder();
-    await writtenBy(folder, [AGENT_A, AGENT_B]);
-    const { type, ...fields } = sliceAddedFact();
+  it(
+    "are all read as they were written, whoever wrote them, each field with its value",
+    { tags: ["test-id:U-EVOLU-KEEPING-03", "guarantee:store/old-rows-as-they-were"] },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      await writtenBy(folder, [AGENT_A, AGENT_B]);
+      const { type, ...fields } = sliceAddedFact();
 
-    // Act
-    const rows = await keptIn(folder).rowsAsWritten(KINDS);
+      // Act
+      const rows = await keptIn(folder).rowsAsWritten(KINDS);
 
-    // Assert
-    const authors = new Set(rows.map(({ author }) => author));
-    expect(authors).toStrictEqual(new Set([AGENT_A, AGENT_B]));
-    expect(rows.map((row) => row.fields)).toStrictEqual([fields, fields]);
-    expect(new Set(rows.map((row) => row.type))).toStrictEqual(new Set([type]));
-  });
+      // Assert
+      const authors = new Set(rows.map(({ author }) => author));
+      expect(authors).toStrictEqual(new Set([AGENT_A, AGENT_B]));
+      expect(rows.map((row) => row.fields)).toStrictEqual([fields, fields]);
+      expect(new Set(rows.map((row) => row.type))).toStrictEqual(new Set([type]));
+    },
+  );
+});
 
-  it("are all in what an export reads, and in what one author has open", async () => {
-    // Arrange
-    const folder = emptyFolder();
-    await writtenBy(folder, [AGENT_A, AGENT_B]);
+describe("Evolu's rows as they were written, and as an export has them", () => {
+  it(
+    "have a yes or no as one, and not as the number it's kept as",
+    { tags: ["test-id:U-EVOLU-KEEPING-08", "guarantee:store/old-rows-as-they-were"] },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      const { type: _type, ...fields } = factOf("runStarted");
+      await using store = await keptIn(folder).opened(AGENT_A);
+      await store.write([factOf("runStarted")]);
 
-    // Act
-    await using every = await keptIn(folder).everyRow();
-    const exported = await every.list("sliceAdded");
-    await using own = await keptIn(folder).opened(AGENT_A);
-    const read = await own.list("sliceAdded");
+      // Act
+      const rows = await keptIn(folder).rowsAsWritten(new Map([[RUN_STARTED, FACTS.runStarted]]));
 
-    // Assert
-    expect(new Set(exported.map(({ author }) => author))).toStrictEqual(
-      new Set([AGENT_A, AGENT_B]),
-    );
-    expect(read).toHaveLength(2);
-  });
+      // Assert
+      expect(rows.map((row) => row.fields)).toStrictEqual([fields]);
+      expect(Object.values(fields)).toContain(false);
+    },
+  );
+
+  it(
+    "are all in what an export reads, and in what one author has open",
+    { tags: ["test-id:U-EVOLU-KEEPING-04", "guarantee:store/every-fact-once"] },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      await writtenBy(folder, [AGENT_A, AGENT_B]);
+
+      // Act
+      await using every = await keptIn(folder).everyRow();
+      const exported = await every.list("sliceAdded");
+      await using own = await keptIn(folder).opened(AGENT_A);
+      const read = await own.list("sliceAdded");
+
+      // Assert
+      expect(new Set(exported.map(({ author }) => author))).toStrictEqual(
+        new Set([AGENT_A, AGENT_B]),
+      );
+      expect(read).toHaveLength(2);
+    },
+  );
 });
 
 /** Both authors' slices, gone, and a state of `author`'s in their place. */
@@ -125,53 +175,65 @@ const rewriting = async (folder: StoreFolder, author: Agent): Promise<Rewriting<
 };
 
 describe("Evolu's old rows written again", () => {
-  it("are gone from each database that held them, the new ones in their author's, and the runner's made", async () => {
-    // Arrange
-    const folder = emptyFolder();
-    await writtenBy(folder, [AGENT_A, AGENT_B]);
-    const asked = await rewriting(folder, AGENT_A);
+  it(
+    "are gone from each database that held them, the new ones in their author's, and the runner's made",
+    { tags: ["test-id:U-EVOLU-KEEPING-05", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      await writtenBy(folder, [AGENT_A, AGENT_B]);
+      const asked = await rewriting(folder, AGENT_A);
 
-    // Act
-    const made = await keptIn(folder).rewritten(asked);
+      // Act
+      const made = await keptIn(folder).rewritten(asked);
 
-    // Assert
-    const held = await heldIn(folder);
-    expect(made).toStrictEqual([VK7]);
-    expect(held).toStrictEqual(["sliceStateSet agent-a", "sliceStateSet cl-vk7"]);
-  });
+      // Assert
+      const held = await heldIn(folder);
+      expect(made).toStrictEqual([VK7]);
+      expect(held).toStrictEqual(["sliceStateSet agent-a", "sliceStateSet cl-vk7"]);
+    },
+  );
 
-  it("end the same asked again, and nobody's database is made then", async () => {
-    // Arrange
-    const folder = emptyFolder();
-    await writtenBy(folder, [AGENT_A]);
-    const asked = await rewriting(folder, AGENT_A);
-    await keptIn(folder).rewritten(asked);
+  it(
+    "end the same asked again, and nobody's database is made then",
+    { tags: ["test-id:U-EVOLU-KEEPING-06", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      await writtenBy(folder, [AGENT_A]);
+      const asked = await rewriting(folder, AGENT_A);
+      await keptIn(folder).rewritten(asked);
 
-    // Act
-    const made = await keptIn(folder).rewritten(asked);
+      // Act
+      const made = await keptIn(folder).rewritten(asked);
 
-    // Assert
-    const held = await heldIn(folder);
-    expect(made).toStrictEqual([]);
-    expect(held).toStrictEqual(["sliceStateSet agent-a", "sliceStateSet cl-vk7"]);
-  });
+      // Assert
+      const held = await heldIn(folder);
+      expect(made).toStrictEqual([]);
+      expect(held).toStrictEqual(["sliceStateSet agent-a", "sliceStateSet cl-vk7"]);
+    },
+  );
 });
 
 describe("Evolu's old rows that can't all be written again", () => {
-  it("are refused, none changed, where one's author has no database here", async () => {
-    // Arrange
-    const folder = emptyFolder();
-    await writtenBy(folder, [AGENT_A]);
-    const asked = await rewriting(folder, AGENT_B);
+  it(
+    "are refused, none changed, where one's author has no database here",
+    { tags: ["test-id:U-EVOLU-KEEPING-07", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const folder = emptyFolder();
+      await writtenBy(folder, [AGENT_A]);
+      const asked = await rewriting(folder, AGENT_B);
 
-    // Act
-    const refused = keptIn(folder).rewritten(asked);
+      // Act
+      const refused = keptIn(folder).rewritten(asked);
 
-    // Assert
-    await expect(refused).rejects.toThrow(
-      `sliceStateSet ${NEW} is agent-b's, whose Evolu database isn't here to write it in`,
-    );
-    const held = await heldIn(folder);
-    expect(held).toStrictEqual(["sliceAdded agent-a"]);
-  });
+      // Assert
+      await expect(refused).rejects.toThrow(
+        `sliceStateSet ${NEW} is agent-b's, whose Evolu database isn't here to write it in`,
+      );
+      const held = await heldIn(folder);
+      expect(held).toStrictEqual(["sliceAdded agent-a"]);
+    },
+  );
 });

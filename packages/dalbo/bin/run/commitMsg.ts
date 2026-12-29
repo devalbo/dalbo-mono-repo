@@ -8,8 +8,10 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileTextSchema } from "dalbo-facts";
+import { programSync, tellsItsTimes } from "#src/adapters/timings/ownTimes.ts";
 import { mergeBodyRefusal } from "#src/commits/mergeMessage.ts";
 
+tellsItsTimes(process.env);
 const file = process.argv[2];
 if (file === undefined) {
   process.stderr.write("usage: node packages/dalbo/bin/commitMsg.ts <message file>\n");
@@ -17,9 +19,11 @@ if (file === undefined) {
 }
 // A cherry-pick's and a revert's conflicts are kept as a merge's are (cl-rp1's review, finding 1).
 const HEADS = ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"];
-const asked = spawnSync("git", ["rev-parse", ...HEADS.flatMap((head) => ["--git-path", head])], {
-  encoding: "utf8",
-});
+const asked = programSync(() =>
+  spawnSync("git", ["rev-parse", ...HEADS.flatMap((head) => ["--git-path", head])], {
+    encoding: "utf8",
+  }),
+);
 if (asked.status !== 0) {
   process.stderr.write(
     "dalbo: GIT_FAILED: git couldn't say whether a merge, cherry-pick or revert is in progress\n",

@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import type { FilePath, FileText } from "dalbo-facts";
+import { type FilePath, filePathSchema, type FileText } from "dalbo-facts";
 import { type ToolArg, toolOutputSchema } from "#src/adapters/ports.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
-import type { RealRun } from "#tests/helpers/realDalbo.ts";
+import { type RealRun, storeOf } from "#tests/helpers/realDalbo.ts";
+import { programTimed, timedAs, timesAsked } from "#tests/helpers/sets/programTimes.ts";
 import { type GitName, standInGit } from "./standInGit.ts";
 
 /**
@@ -46,14 +47,20 @@ export const writeList = async (world: Scenario): Promise<void> => {
 /** `node bin/scrubCheck.ts <args>` in the scenario's folder: how it exited, and what it said. */
 export const runCheck = async (world: Scenario, args: readonly ToolArg[]): Promise<RealRun> => {
   const gitIn = await standInGit(repoOf(world).git);
-  const child = spawn(process.execPath, [CHECK, ...args], {
-    cwd: world.folder,
-    env: {
-      ...process.env,
-      NO_COLOR: "1",
-      PATH: `${gitIn}${delimiter}${process.env["PATH"] ?? ""}`,
-    },
-  });
+  const child = programTimed(
+    timedAs(filePathSchema.parse(CHECK), []),
+    spawn(process.execPath, [CHECK, ...args], {
+      cwd: world.folder,
+      env: {
+        ...process.env,
+        NO_COLOR: "1",
+        PATH: `${gitIn}${delimiter}${process.env["PATH"] ?? ""}`,
+        // It opens no store: a test's is named so that it says its times, where they're asked for.
+        TEST_DALBO_STORE_DIR: storeOf(world.folder),
+        ...timesAsked(),
+      },
+    }),
+  );
   let stdout = "";
   let stderr = "";
   child.stdout.on("data", (chunk: Buffer) => {

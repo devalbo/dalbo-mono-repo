@@ -31,13 +31,10 @@ export type Read<Value> = { readonly is: "read"; readonly value: Value } | Cant;
 type Parsed<Value> =
   | { readonly is: "read"; readonly value: Value }
   | { readonly is: "wrong"; readonly why: ShownWords };
-/** A list's JSON as its rows are read from it. */
-type Form = (list: z.core.util.JSONType) => z.core.util.JSONType;
-export const asItIs: Form = (list) => list;
 /** A text read by a schema, or what's wrong with it: that it isn't JSON, first. */
-const readBy = <Value>(schema: z.ZodType<Value>, text: FileText, form: Form): Parsed<Value> => {
+const readBy = <Value>(schema: z.ZodType<Value>, text: FileText): Parsed<Value> => {
   try {
-    const read = schema.safeParse(form(z.json().parse(JSON.parse(text))));
+    const read = schema.safeParse(z.json().parse(JSON.parse(text)));
     return read.success
       ? { is: "read", value: read.data }
       : { is: "wrong", why: shownWords(z.prettifyError(read.error)) };
@@ -56,21 +53,16 @@ const wrongIn = (file: RepoPath, where: ShownWords, wrong: ShownWords) =>
 
 /** A list with nothing beside its rows. */
 const NOTHING: z.ZodType<readonly Row[]> = z.json().transform(() => []);
-/** Which text of a list it is, for what's said of it; and the form it's read in: only `main`'s may be an old one. */
-interface Which {
-  readonly where: ShownWords;
-  readonly form: Form;
-}
-/** A list's rows, and what's beside them. */
+/** A list's rows, and what's beside them. `where` is which text of it this is, for what's said of it. */
 export const rowsIn = (
   { list, rows, beside }: Pick<List, "rows" | "beside"> & Pick<HeldList, "list">,
   text: FileText,
-  { where, form }: Which,
+  where: ShownWords,
 ): Read<readonly RowRead[]> => {
   const file = pathOf(list);
-  const both = readBy(rows, text, form);
+  const both = readBy(rows, text);
   if (both.is === "wrong") return wrongIn(file, where, both.why);
-  const more = readBy(beside ?? NOTHING, text, form);
+  const more = readBy(beside ?? NOTHING, text);
   return more.is === "wrong"
     ? wrongIn(file, where, more.why)
     : { is: "read", value: [...both.value, ...more.value].map((row) => rowRead(row)) };
@@ -82,7 +74,7 @@ export const rowsNow = (one: HeldList, text: FileText | null): Read<readonly Row
     return one.mayBeGone === true
       ? { is: "read", value: [] }
       : cant("LIST_GONE", shownWords(`${one.list} isn't at the root`));
-  const read = rowsIn(one, text, { where: shownWords("as it is now"), form: asItIs });
+  const read = rowsIn(one, text, shownWords("as it is now"));
   if (read.is === "cant") return read;
   const twice = namedTwice(read.value);
   return twice.length === 0
@@ -92,7 +84,7 @@ export const rowsNow = (one: HeldList, text: FileText | null): Read<readonly Row
 
 /** Who may approve, in a text of `dalbo/approvers.json`. */
 export const approversIn = (text: FileText): Read<Approvers> => {
-  const read = readBy(approversSchema, text, asItIs);
+  const read = readBy(approversSchema, text);
   return read.is === "wrong" ? wrongIn(APPROVERS, shownWords("as it is now"), read.why) : read;
 };
 

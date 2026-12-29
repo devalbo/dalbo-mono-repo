@@ -59,17 +59,21 @@ const leftIn = (files: MemoryFileOps["files"]) => [
 const EVERY_PAGE = [fileTextSchema.parse('{"rows":"every"}\n')];
 
 describe("a store's old rows rewritten", () => {
-  it("takes the old row out and puts the new ones in, each in its log, the rest as they were", async () => {
-    // Arrange
-    const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
+  it(
+    "takes the old row out and puts the new ones in, each in its log, the rest as they were",
+    { tags: ["test-id:U-JSON-REWRITE-01", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
 
-    // Act, Assert
-    const gone = [{ type: "sliceAdded", id: OLD.id }];
-    await expect(migratedBy(memory, becoming)).resolves.toStrictEqual(gone);
-    expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
-  });
+      // Act, Assert
+      const gone = [{ type: "sliceAdded", id: OLD.id }];
+      await expect(migratedBy(memory, becoming)).resolves.toStrictEqual(gone);
+      expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
+    },
+  );
 
-  it("writes nothing when no row is old", async () => {
+  it("writes nothing when no row is old", { tags: ["test-id:U-JSON-REWRITE-02"] }, async () => {
     // Arrange
     const memory = memoryFileOps(holding(KEPT));
 
@@ -77,46 +81,60 @@ describe("a store's old rows rewritten", () => {
     await expect(migratedBy(memory, becoming)).resolves.toStrictEqual([]);
     expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toEqual([]);
   });
+});
 
-  it("puts no row in twice: one there already is left", async () => {
-    // Arrange
-    const memory = memoryFileOps(holding(OLD, KEPT, OTHER, ...NEW));
+describe("a store's old rows rewritten, some of it done already", () => {
+  it(
+    "puts no row in twice: one there already is left",
+    { tags: ["test-id:U-JSON-REWRITE-03", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const memory = memoryFileOps(holding(OLD, KEPT, OTHER, ...NEW));
 
-    // Act
-    await migratedBy(memory, becoming);
+      // Act
+      await migratedBy(memory, becoming);
 
-    // Assert
-    expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
-  });
+      // Assert
+      expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
+    },
+  );
 
-  it("is finished by the next, wherever it was stopped", async () => {
-    // Arrange
-    const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
-    await migratedBy(whole, becoming);
+  it(
+    "is finished by the next, wherever it was stopped",
+    { tags: ["test-id:U-JSON-REWRITE-04", "guarantee:store/rewritten-whole", "also-in:STORE-20"] },
+    async () => {
+      // Arrange
+      const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
+      await migratedBy(whole, becoming);
 
-    // Act, Assert
-    for (const count of whole.done.keys()) {
-      const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
-      stopped.stopAfter(count);
-      await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
-      const next = memoryFileOps(stopped.files);
-      await migratedBy(next, becoming);
-      expect(logsIn(next.files)).toStrictEqual(REWRITTEN);
-    }
-  });
+      // Act, Assert
+      for (const count of whole.done.keys()) {
+        const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
+        stopped.stopAfter(count);
+        await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
+        const next = memoryFileOps(stopped.files);
+        await migratedBy(next, becoming);
+        expect(logsIn(next.files)).toStrictEqual(REWRITTEN);
+      }
+    },
+  );
 });
 
 describe("an old row whose line is in its log twice", () => {
-  it("is taken out by both its lines", async () => {
-    // Arrange
-    const memory = memoryFileOps(holding(OLD, OLD, KEPT, OTHER));
+  it(
+    "is taken out by both its lines",
+    { tags: ["test-id:U-JSON-REWRITE-05", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const memory = memoryFileOps(holding(OLD, OLD, KEPT, OTHER));
 
-    // Act
-    await migratedBy(memory, becoming);
+      // Act
+      await migratedBy(memory, becoming);
 
-    // Assert
-    expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
-  });
+      // Assert
+      expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
+    },
+  );
 });
 
 /** What was done to the journal and the logs, in order. */
@@ -124,65 +142,77 @@ const changesOf = ({ done }: Pick<MemoryFileOps, "done">) =>
   done.filter((op) => !/^(?:read|list) /u.test(op) && !LEFT.test(op));
 
 describe("a rewrite's steps, each on the disk before the next", () => {
-  it("are its journal, each log it changes, and its journal taken away", async () => {
-    // Arrange
-    const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
+  it(
+    "are its journal, each log it changes, and its journal taken away",
+    { tags: ["test-id:U-JSON-REWRITE-06", "guarantee:store/rewritten-whole"] },
+    async () => {
+      // Arrange
+      const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
 
-    // Act
-    await migratedBy(memory, becoming);
+      // Act
+      await migratedBy(memory, becoming);
 
-    // Assert
-    const logs = NEW.flatMap((row) => [`writeWhole ${logFor(row)}`, `sync ${logFor(row)}`]);
-    expect(changesOf(memory)).toStrictEqual([
-      `writeWhole ${FILES.journal}`,
-      `sync ${FILES.journal}`,
-      ...logs,
-      `remove ${FILES.journal}`,
-      `sync ${FILES.journal}`,
-    ]);
-  });
+      // Assert
+      const logs = NEW.flatMap((row) => [`writeWhole ${logFor(row)}`, `sync ${logFor(row)}`]);
+      expect(changesOf(memory)).toStrictEqual([
+        `writeWhole ${FILES.journal}`,
+        `sync ${FILES.journal}`,
+        ...logs,
+        `remove ${FILES.journal}`,
+        `sync ${FILES.journal}`,
+      ]);
+    },
+  );
 });
 
 describe("every page, where a rewrite may have changed what's on it", () => {
-  it("is left to be written before any row is, wherever the rewrite was stopped", async () => {
-    // Arrange
-    const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
-    await migratedBy(whole, becoming);
-    const before = [...holding(OLD, KEPT, OTHER)];
+  it(
+    "is left to be written before any row is, wherever the rewrite was stopped",
+    { tags: ["test-id:U-JSON-REWRITE-07", "guarantee:store/pages-follow"] },
+    async () => {
+      // Arrange
+      const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
+      await migratedBy(whole, becoming);
+      const before = [...holding(OLD, KEPT, OTHER)];
 
-    // Act
-    const stops = [...whole.done.keys()].map(async (count) => {
-      const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
-      stopped.stopAfter(count);
-      await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
-      return stopped.files;
-    });
-    const files = await Promise.all(stops);
+      // Act
+      const stops = [...whole.done.keys()].map(async (count) => {
+        const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
+        stopped.stopAfter(count);
+        await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
+        return stopped.files;
+      });
+      const files = await Promise.all(stops);
 
-    // Assert
-    const changed = files.filter((each) => !isDeepStrictEqual([...logsIn(each)], before));
-    expect(changed.length).toBeGreaterThan(0);
-    expect(changed.map((each) => leftIn(each))).toStrictEqual(changed.map(() => EVERY_PAGE));
-    expect(leftIn(whole.files)).toStrictEqual(EVERY_PAGE);
-  });
+      // Assert
+      const changed = files.filter((each) => !isDeepStrictEqual([...logsIn(each)], before));
+      expect(changed.length).toBeGreaterThan(0);
+      expect(changed.map((each) => leftIn(each))).toStrictEqual(changed.map(() => EVERY_PAGE));
+      expect(leftIn(whole.files)).toStrictEqual(EVERY_PAGE);
+    },
+  );
 });
 
 describe("a store with a line that can't be rewritten", () => {
   it.each([
     ["a line that isn't JSON", "{torn\n", "JSON"],
     ["a row with no id", `${JSON.stringify({ type: "sliceAdded" })}\n`, "not a stored fact"],
-  ])("is refused for %s, its line named and nothing written", async (_what, line, why) => {
-    // Arrange
-    const files = holding(OLD);
-    files.set(logFor(OLD), fileTextSchema.parse(`${line}${lineFor(OLD)}`));
-    const memory = memoryFileOps(new Map(files));
+  ])(
+    "is refused for %s, its line named and nothing written",
+    { tags: ["test-id:U-JSON-REWRITE-08", "guarantee:store/trouble-names-the-store"] },
+    async (_what, line, why) => {
+      // Arrange
+      const files = holding(OLD);
+      files.set(logFor(OLD), fileTextSchema.parse(`${line}${lineFor(OLD)}`));
+      const memory = memoryFileOps(new Map(files));
 
-    // Act
-    const refused = migratedBy(memory, becoming);
+      // Act
+      const refused = migratedBy(memory, becoming);
 
-    // Assert
-    await expect(refused).rejects.toBeInstanceOf(LineUnreadableError);
-    await expect(refused).rejects.toThrow(why);
-    expect(memory.files).toEqual(files);
-  });
+      // Assert
+      await expect(refused).rejects.toBeInstanceOf(LineUnreadableError);
+      await expect(refused).rejects.toThrow(why);
+      expect(memory.files).toEqual(files);
+    },
+  );
 });

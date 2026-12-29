@@ -3,7 +3,7 @@ import type { Rewriting, RowAsWritten } from "dalbo-store-interface";
 import type { FileOps } from "#src/fileOps.ts";
 import { rewriteJournalOf } from "#src/journal.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
-import { replayJournal } from "#src/jsonWrite.ts";
+import { replayJournal } from "#src/writing/jsonWrite.ts";
 import { lineOf, type LogPath, logOf, placedSchema } from "#src/logs.ts";
 import { leave } from "#src/pages/leftToPage.ts";
 import { type LogRows, logsAsWritten } from "./rowsAsWritten.ts";

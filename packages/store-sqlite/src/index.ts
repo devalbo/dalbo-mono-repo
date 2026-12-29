@@ -11,17 +11,8 @@ export { knownMigrations } from "#src/keeping/known.ts";
 export { makeSqliteStore, VersionOneRowsHeld } from "#src/keeping/made.ts";
 export { sqliteKeeping } from "#src/keeping/sqliteKeeping.ts";
 export { nodeLock, nodePagesLock } from "./nodeLock.ts";
-export { type MigrationsUrl, migrationsUrlSchema } from "./openableSqlite.ts";
-export { errcodeOf, isBusy, primary } from "./reason.ts";
-export {
-  backedUpInOneStep,
-  holdingSqlite,
-  lockedWhenBusy,
-  openedSqlite,
-  type SqliteConnection,
-  sqliteLocked,
-  unseenWait,
-} from "./sqliteFile.ts";
+export { migrationsUrlSchema } from "./openableSqlite.ts";
+export { backedUpInOneStep, holdingSqlite, openedSqlite } from "./sqliteFile.ts";
 export {
   DALBO_SQLITE,
   type MigrationsFolder,

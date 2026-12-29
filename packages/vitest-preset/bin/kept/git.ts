@@ -65,3 +65,14 @@ export const landingsSince = async (
   const log = await git(root, args);
   return landingsIn(landingsLogSchema.parse(log));
 };
+
+/** The commit that a repo's files are, all of them; null where any isn't committed, or git couldn't say. */
+export const commitWhole = async (root: RepoRoot): Promise<ListedCommit | null> => {
+  try {
+    const changed = await git(root, argumentsOf("status", "--porcelain", "--untracked-files=all"));
+    const commit = await commitNow(root);
+    return changed === "" ? commit : null;
+  } catch {
+    return null;
+  }
+};

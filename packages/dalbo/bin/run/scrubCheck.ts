@@ -16,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
+import { programSync, tellsItsTimes } from "#src/adapters/timings/ownTimes.ts";
 import { cliWordSchema } from "#src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "#src/secrets/check.ts";
 import { pendingGiven } from "#src/secrets/pendingBeside.ts";
@@ -25,12 +26,15 @@ import { type GitList, gitListSchema } from "#src/secrets/scan/ports.ts";
 import { repoScan } from "#src/secrets/scan/repo.ts";
 import { rowsAt } from "#src/secrets/scan/row.ts";
 
+tellsItsTimes(process.env);
+
 /** Git's list, whole: a repo's names pass spawnSync's 1 MB unless it's told otherwise. */
 const gitList = (): Promise<GitList | null> => {
-  const listed = spawnSync(
-    "git",
-    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."],
-    { encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
+  const listed = programSync(() =>
+    spawnSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."], {
+      encoding: "utf8",
+      maxBuffer: Number.POSITIVE_INFINITY,
+    }),
   );
   return Promise.resolve(listed.status === 0 ? gitListSchema.parse(listed.stdout) : null);
 };

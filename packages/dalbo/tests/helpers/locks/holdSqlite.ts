@@ -18,7 +18,6 @@ if (how === "killed") {
   process.kill(process.pid, "SIGKILL");
 }
 process.stdout.write("ready\n");
-process.stdin.on("end", () => {
+process.stdin.resume().on("end", () => {
   db.close();
 });
-process.stdin.resume();

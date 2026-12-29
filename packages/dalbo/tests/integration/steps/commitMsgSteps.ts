@@ -1,12 +1,10 @@
-import { spawn } from "node:child_process";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { Given, type DocString, When } from "quickpickle";
-import { toolOutputSchema } from "#src/adapters/ports.ts";
-import type { FilePath } from "dalbo-facts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
-import { freshFolder, type RealRun } from "#tests/helpers/realDalbo.ts";
+import { dalboAt, freshFolder } from "#tests/helpers/realDalbo.ts";
 import { reading, wordsOf } from "./reading.ts";
 
 /**
@@ -16,7 +14,7 @@ import { reading, wordsOf } from "./reading.ts";
  * first on its PATH, never real git.
  */
 
-const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "commitMsg.ts");
+const BIN = filePathSchema.parse(join(import.meta.dirname, "../../../bin/commitMsg.ts"));
 const MESSAGE = "COMMIT_EDITMSG";
 
 /** What the stand-in answers: a merge, cherry-pick or revert in progress, none, or git failing. */
@@ -82,28 +80,7 @@ Given("the commit's message is:", async (world: Scenario, message: DocString) =>
 
 When("commitMsg runs on the message", async (world: Scenario) => {
   const gitIn = await standIn(says.get(world) ?? "not merging");
-  const child = spawn(process.execPath, [BIN, MESSAGE], {
-    cwd: world.folder,
-    env: {
-      ...process.env,
-      NO_COLOR: "1",
-      PATH: `${gitIn}${delimiter}${process.env["PATH"] ?? ""}`,
-    },
-  });
-  let stdout = "";
-  let stderr = "";
-  child.stdout.on("data", (chunk: Buffer) => {
-    stdout += chunk.toString();
-  });
-  child.stderr.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString();
-  });
-  const code = await new Promise<RealRun["code"]>((resolve) => {
-    child.on("close", resolve);
-  });
-  world.ranAlready({
-    code,
-    stdout: toolOutputSchema.parse(stdout),
-    stderr: toolOutputSchema.parse(stderr),
-  });
+  const path = `${gitIn}${delimiter}${process.env["PATH"] ?? ""}`;
+  const run = await dalboAt(BIN, world.folder, [MESSAGE], { PATH: path });
+  world.ranAlready(run);
 });

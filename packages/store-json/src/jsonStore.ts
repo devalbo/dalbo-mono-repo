@@ -4,6 +4,7 @@ import {
   withIds,
   DEFAULT_LISTS,
   type RepoLists,
+  type FactId,
   type FactOf,
   type FactSchemas,
   type Readings,
@@ -25,7 +26,8 @@ import {
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
 import { looksIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
-import { appendRows, journalFinished, type Undo } from "./jsonWrite.ts";
+import { appendRows, journalFinished, type Undo } from "#src/writing/jsonWrite.ts";
+import { refusedWith } from "#src/writing/refusedWrite.ts";
 import type { LogsRead } from "#src/reading/logsNeeded.contract.ts";
 import { logsReadOver } from "#src/reading/logsRead.ts";
 import { leave, type LeftFile } from "#src/pages/leftToPage.ts";
@@ -118,6 +120,16 @@ interface ToKeep<S extends FactSchemas<S>> {
   readonly hold: LockHold;
 }
 
+/** Rows that are on some page, left to be put on them once the store's let go. */
+const leftToPages = async <S extends FactSchemas<S>>(
+  { ports, files, left }: Opened<S>,
+  paged: readonly FactId[],
+): Promise<void> => {
+  if (paged.length === 0) return;
+  const file = await leave(ports.ops, files, paged).catch(refusedWith);
+  left.add(file);
+};
+
 /** The rows a log hasn't got, each id once, appended all or none (under the lock). */
 const keptIn = async <S extends FactSchemas<S>>(
   opened: Opened<S>,
@@ -134,11 +146,10 @@ const keptIn = async <S extends FactSchemas<S>>(
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
   // Read before the facts are, so a config that can't be read refuses the write, and none of it is kept.
   if (lines.some((line) => pages.mayTouchFlagged(line))) await featureFlags();
-  const paged = lines.filter((line) => pages.mayTouch(line)).map(({ id }) => id);
-  if (paged.length > 0) {
-    const file = await leave(ops, opened.files, paged);
-    opened.left.add(file);
-  }
+  await leftToPages(
+    opened,
+    lines.filter((line) => pages.mayTouch(line)).map(({ id }) => id),
+  );
   const undone = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   return {
     ...writtenOf(

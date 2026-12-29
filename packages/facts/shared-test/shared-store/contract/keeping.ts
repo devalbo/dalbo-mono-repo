@@ -31,96 +31,122 @@ const keepsAnyAuthors = (store: SharedStore): boolean =>
   store === "memory" || !HOLDS[store].includes("evolu");
 
 const keepingTheirs = (fresh: Fresh): void => {
-  test("keeps another author's row", async () => {
-    // Arrange
-    const { open } = await fresh();
-    await using store = await open(AGENT_A, TEN_SECONDS);
+  test(
+    "keeps another author's row",
+    { tags: ["test-id:C-KEEPING-01", "guarantee:store/kept-as-given"] },
+    async () => {
+      // Arrange
+      const { open } = await fresh();
+      await using store = await open(AGENT_A, TEN_SECONDS);
 
-    // Act
-    const kept = await store.keep([THEIRS]);
-    const listed = await store.list("sliceAdded");
+      // Act
+      const kept = await store.keep([THEIRS]);
+      const listed = await store.list("sliceAdded");
 
-    // Assert
-    expect(kept).toMatchObject({ written: 1 });
-    expect(listed.map((row) => row.author)).toStrictEqual([AGENT_B]);
-  });
+      // Assert
+      expect(kept).toMatchObject({ written: 1 });
+      expect(listed.map((row) => row.author)).toStrictEqual([AGENT_B]);
+    },
+  );
 };
 
 const refusingTheirs = (fresh: Fresh): void => {
-  test("refuses another author's row", async () => {
-    // Arrange
-    const { open } = await fresh();
-    await using store = await open(AGENT_A, TEN_SECONDS);
+  test(
+    "refuses another author's row",
+    { tags: ["test-id:C-KEEPING-02", "guarantee:store/refused-changes-nothing"] },
+    async () => {
+      // Arrange
+      const { open } = await fresh();
+      await using store = await open(AGENT_A, TEN_SECONDS);
 
-    // Act
-    const kept = store.keep([THEIRS]);
+      // Act
+      const kept = store.keep([THEIRS]);
 
-    // Assert
-    await expect(kept).rejects.toThrow(Error);
-    const listed = await store.list("sliceAdded");
-    expect(listed).toStrictEqual([]);
-  });
+      // Assert
+      await expect(kept).rejects.toThrow(Error);
+      const listed = await store.list("sliceAdded");
+      expect(listed).toStrictEqual([]);
+    },
+  );
 };
 
 export const keepingRows = (kind: SharedStore, fresh: Fresh): void => {
-  test("keeps rows with the ids and authors given, and a row whose id is held is left alone", async () => {
-    // Arrange
-    const { open } = await fresh();
-    await using store = await open(AGENT_A, TEN_SECONDS);
-    const { type: _type, ...fields } = sliceAddedFact();
-    const row = { id: GIVEN, author: AGENT_A, fact: sliceAddedFact() };
-    const other = { ...row, fact: sliceAddedFact({ sliceName: "another, under the same id" }) };
+  test(
+    "keeps rows with the ids and authors given, and a row whose id is held is left alone",
+    { tags: ["test-id:C-KEEPING-03", "guarantee:store/kept-as-given", "also-in:STORE-10"] },
+    async () => {
+      // Arrange
+      const { open } = await fresh();
+      await using store = await open(AGENT_A, TEN_SECONDS);
+      const { type: _type, ...fields } = sliceAddedFact();
+      const row = { id: GIVEN, author: AGENT_A, fact: sliceAddedFact() };
+      const other = { ...row, fact: sliceAddedFact({ sliceName: "another, under the same id" }) };
 
-    // Act
-    const first = await store.keep([row]);
-    const again = await store.keep([row, other]);
-    const listed = await store.list("sliceAdded");
+      // Act
+      const first = await store.keep([row]);
+      const again = await store.keep([row, other]);
+      const listed = await store.list("sliceAdded");
 
-    // Assert
-    expect(first).toStrictEqual({ written: 1, skipped: 0, ids: new Set([GIVEN]) });
-    expect(again).toStrictEqual({ written: 0, skipped: 2, ids: new Set() });
-    expect(listed).toStrictEqual([{ ...fields, id: GIVEN, author: AGENT_A }]);
-  });
+      // Assert
+      expect(first).toStrictEqual({ written: 1, skipped: 0, ids: new Set([GIVEN]) });
+      expect(again).toStrictEqual({ written: 0, skipped: 2, ids: new Set() });
+      expect(listed).toStrictEqual([{ ...fields, id: GIVEN, author: AGENT_A }]);
+    },
+  );
 
   const theirs = keepsAnyAuthors(kind) ? keepingTheirs : refusingTheirs;
   theirs(fresh);
 };
 
 /** What a store refuses to keep, keeping none. */
+const refusedByItsKind = (fresh: Fresh): void => {
+  test(
+    "refuses a row its kind's schema refuses, keeping none",
+    { tags: ["test-id:C-KEEPING-04", "guarantee:store/refused-changes-nothing"] },
+    async () => {
+      // Arrange
+      const { open } = await fresh();
+      await using store = await open(AGENT_A, TEN_SECONDS);
+      const bad = brokenBy(sliceAddedFact({ sliceName: "bad" }), {
+        sliceId: "not a slice id",
+      });
+
+      // Act
+      const kept = store.keep([
+        ofAgentA(sliceAddedFact()),
+        { id: GIVEN, author: AGENT_A, fact: bad },
+      ]);
+
+      // Assert
+      await expect(kept).rejects.toThrow(Error);
+      const listed = await store.list("sliceAdded");
+      expect(listed).toStrictEqual([]);
+    },
+  );
+};
+
+const refusedPartway = (fresh: Fresh): void => {
+  test(
+    "keeps none of a keep refused partway",
+    { tags: ["test-id:C-KEEPING-05", "guarantee:store/refused-changes-nothing"] },
+    async () => {
+      // Arrange
+      const { open, refusing } = await fresh();
+      await using store = await open(AGENT_A, TEN_SECONDS);
+      const lift = await refusing("sliceStateSet");
+
+      // Act
+      const kept = store.keep([ofAgentA(sliceAddedFact()), ofAgentA(stateSetFact())]);
+
+      // Assert
+      await expect(kept).rejects.toThrow(Error);
+      const listed = await store.list("sliceAdded");
+      expect(listed).toStrictEqual([]);
+      await lift();
+    },
+  );
+};
 export const keepingRefused = (fresh: Fresh): void => {
-  test("refuses a row its kind's schema refuses, keeping none", async () => {
-    // Arrange
-    const { open } = await fresh();
-    await using store = await open(AGENT_A, TEN_SECONDS);
-    const bad = brokenBy(sliceAddedFact({ sliceName: "bad" }), {
-      sliceId: "not a slice id",
-    });
-
-    // Act
-    const kept = store.keep([
-      ofAgentA(sliceAddedFact()),
-      { id: GIVEN, author: AGENT_A, fact: bad },
-    ]);
-
-    // Assert
-    await expect(kept).rejects.toThrow(Error);
-    const listed = await store.list("sliceAdded");
-    expect(listed).toStrictEqual([]);
-  });
-
-  test("keeps none of a keep refused partway", async () => {
-    // Arrange
-    const { open, refusing } = await fresh();
-    await using store = await open(AGENT_A, TEN_SECONDS);
-    const lift = await refusing("sliceStateSet");
-
-    // Act
-    const kept = store.keep([ofAgentA(sliceAddedFact()), ofAgentA(stateSetFact())]);
-
-    // Assert
-    await expect(kept).rejects.toThrow(Error);
-    const listed = await store.list("sliceAdded");
-    expect(listed).toStrictEqual([]);
-    await lift();
-  });
+  refusedByItsKind(fresh);
+  refusedPartway(fresh);
 };

@@ -10,7 +10,8 @@
     "#bin/*.ts": "./bin/*.ts"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./commit-whole": "./bin/kept/commitWhole.ts"
   },
   "dependencies": {
     "dalbo-brands": "workspace:*",

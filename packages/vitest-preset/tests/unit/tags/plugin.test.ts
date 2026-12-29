@@ -66,9 +66,9 @@ describe("a feature's tests, by their lines", () => {
 
   it("are at their lines in a long feature too", () => {
     // Arrange
-    const far = { location: { line: 1235 }, tags: [], examples: [] };
+    const far = { location: { line: 1235 }, name: "far", tags: [], examples: [] };
     const { given } = pluginOn(
-      { location: { line: 1 }, tags: [], children: [{ scenario: far }] },
+      { location: { line: 1 }, name: "", tags: [], children: [{ scenario: far }] },
       "test('Scenario: far', a);",
     );
 

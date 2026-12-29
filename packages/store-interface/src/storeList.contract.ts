@@ -1,4 +1,4 @@
-import type { FactSchemas } from "dalbo-facts";
+import type { FactSchemas, HeldStore } from "dalbo-facts";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
@@ -40,6 +40,8 @@ export type ListHeldTo = (found: ListFound, own: readonly Migration[]) => ListDi
  */
 export interface StoreListDiffers extends Error {
   readonly name: "StoreListDiffersError";
+  /** Which store it is (slice-062d): said in its message too. */
+  readonly store: HeldStore;
   readonly differs: ListDiffers;
 }
 

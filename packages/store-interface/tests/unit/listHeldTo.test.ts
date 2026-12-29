@@ -81,14 +81,19 @@ describe("a store that isn't this dalbo's to use", () => {
   it.each([
     {
       differs: missing("none"),
-      says: "the store's list of migrations isn't this dalbo's: missing",
+      says: "sqlite's list of migrations isn't this dalbo's: missing",
     },
-    { differs: UNREADABLE, says: "the store can't be read: malformed" },
+    { differs: UNREADABLE, says: "sqlite can't be read: malformed" },
   ])("is thrown with why, and says $says", ({ differs, says }) => {
     // Act
-    const thrown = new StoreListDiffersError(listDiffersSchema.parse(differs));
+    const thrown = new StoreListDiffersError("sqlite", listDiffersSchema.parse(differs));
 
     // Assert
-    expect(thrown).toMatchObject({ name: "StoreListDiffersError", message: says, differs });
+    expect(thrown).toMatchObject({
+      name: "StoreListDiffersError",
+      message: says,
+      store: "sqlite",
+      differs,
+    });
   });
 });

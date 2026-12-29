@@ -11,6 +11,7 @@ import {
 import type { z } from "zod";
 import type { Context } from "#src/adapters/ports.ts";
 import {
+  type StepDone,
   type Kept,
   longestSchema,
   type Moment,
@@ -91,7 +92,11 @@ const goingBench = (moment: () => Moment) => {
   const begun = new Map<ShownWords, Moment>();
   const going: TroublePorts["going"] = () => {
     const now = { to: moment(), ended: false };
-    const nowhere = { inside: null, through: null };
+    const nowhere: Pick<StepDone, "inside" | "kind" | "through"> = {
+      inside: null,
+      kind: "store",
+      through: null,
+    };
     return {
       holds: [...had].map(([lock, from]) => ({ lock, from, since: SINCE, ...now })),
       steps: [...begun].map(([step, from]) => ({ step, from, ...nowhere, ...now })),

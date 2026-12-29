@@ -53,8 +53,14 @@ export { COVERAGE_FOLDER, testReportSchema, testReportOf } from "./reports.ts";
 export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
 export { checksOf } from "#src/daily/checksOf.ts";
 
-export { keepTimings, stepNameSchema, stopwatch, timingsFileOf, timingsSchema } from "./timings.ts";
-export type { Timing } from "./timings.ts";
+export {
+  keepTimings,
+  stepNameSchema,
+  stopwatch,
+  timingsFileOf,
+  timingsSchema,
+} from "#src/inTests/timings.ts";
+export type { Timing } from "#src/inTests/timings.ts";
 export { atTheRunsEnd } from "#src/expected/atTheRunsEnd.ts";
 export { endOf, letBy, NothingBuiltError } from "#src/expected/letBy.ts";
 export { broughtBySchema } from "#src/expected/letBy.contract.ts";
@@ -71,9 +77,16 @@ export type { ChangedTests } from "#src/daily/testsKept/changedTests.ts";
 export { notOnceQuick } from "#src/quick/notOnceQuick.ts";
 export { spansIn } from "#src/quick/spans.ts";
 export { tagFaults } from "#src/tags/faults.ts";
+export {
+  type Guarantees,
+  comesFromSchema,
+  guaranteeNameSchema,
+  guaranteeSchema,
+} from "#src/tags/guarantees.contract.ts";
+export { guaranteeFaults, guaranteesNotTried, guaranteesTried } from "#src/tags/guarantees.ts";
 export { testRunOf } from "#src/tags/forVitest.ts";
-export { taggedInFeature } from "#src/tags/inFeature.ts";
-export { taggedInTypeScript } from "#src/tags/inTypeScript.ts";
+export { taggedInFeature } from "#src/tags/read/inFeature.ts";
+export { taggedInTypeScript } from "#src/tags/read/inTypeScript.ts";
 export { featureTagsBeside, tagsOfFeatures } from "#src/tags/ofRun.ts";
 export { featureTags } from "#src/tags/plugin.ts";
 export { tagsReport } from "#src/tags/report.ts";
@@ -85,4 +98,17 @@ export {
   testFileSchema,
   testFileTextSchema,
 } from "#src/tags/tags.contract.ts";
-export type { ParseGherkin, TaggedInFile, TestFile, TestRun } from "#src/tags/tags.contract.ts";
+export type { ParseGherkin } from "#src/tags/read/gherkin.contract.ts";
+export type { TaggedInFile, TestFile, TestRun } from "#src/tags/tags.contract.ts";
+
+export { scenarioTimesReporter } from "#src/scenarioTimes/reporter.ts";
+export { timesPathSchema } from "#src/scenarioTimes/timesOf.ts";
+export { scenarioWatched, timesTold } from "#src/scenarioTimes/watched.ts";
+export type { SaidOf, ScenarioWatched } from "#src/scenarioTimes/watched.ts";
+export {
+  atCommitSchema,
+  commandNamedSchema,
+  loadSchema,
+  partMsSchema,
+} from "#src/scenarioTimes/scenarioTimes.contract.ts";
+export { stepWords } from "#src/scenarioTimes/totals.ts";

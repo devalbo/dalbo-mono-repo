@@ -1,6 +1,7 @@
 import type { FilePath } from "dalbo-facts";
 import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
-import { freshWorkspace, NO_RELAY } from "#tests/helpers/realDalbo.ts";
+import { freshWorkspace } from "#tests/helpers/realDalbo.ts";
+import { NO_RELAY } from "dalbo-facts/shared-test";
 import type { StressRow } from "#tests/stress/judging/daily.contract.ts";
 import { done, type Typed } from "#tests/stress/trying/oneTry.ts";
 import { atTheGate } from "./setBy.ts";

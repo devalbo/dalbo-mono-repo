@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, utimesSync } from "node:fs";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Living, SharedFolderNeeds, Wait } from "#src/sharedDalboFolder.contract.ts";
 import {
@@ -32,11 +32,12 @@ const namedSchema = z.object({
   pid: z.preprocess(Number, checkRunSchema.shape.pid),
 });
 
-interface LifeFile extends Omit<Living, "keptAt"> {
+export interface LifeFile extends Omit<Living, "keptAt"> {
   readonly file: FolderPath;
 }
 
-const filesIn = (running: FolderPath): readonly LifeFile[] =>
+/** Each file of who's there, held or not. */
+export const filesIn = (running: FolderPath): readonly LifeFile[] =>
   readdirSync(running).flatMap((name) => {
     const named = namedSchema.safeParse(NAME.exec(name)?.groups);
     const file = folderPathSchema.parse(join(running, name));
@@ -66,7 +67,8 @@ const touched = (file: FolderPath) => {
   }
 };
 
-const locked = (connection: Connection) =>
+/** Whether this connection has its file's lock now, and keeps it till it's closed. */
+export const locked = (connection: Connection): boolean =>
   !isBusy(() => {
     connection.exec(shownWords("begin exclusive"));
   });
@@ -92,7 +94,7 @@ const isHeld = (file: FolderPath) => {
 };
 
 /** Whether `pid` is a process now; one we may not signal is one. */
-const isProcess = (pid: Living["pid"]) => {
+export const isProcess = (pid: Living["pid"]): boolean => {
   try {
     process.kill(pid, 0);
     return true;
@@ -110,13 +112,13 @@ const killed = (pid: Living["pid"]) => {
   }
 };
 
-/** Tried till it's so, for 10 seconds; false where it never was. */
-const comesTrue = (pause: (wait: Wait) => void, isSo: () => boolean) => {
+/** Tried till it's so, for 10 seconds; where it never was, a throw that says `ifNot`. */
+const comesTrue = (pause: (wait: Wait) => void, isSo: () => boolean, ifNot: ShownWords) => {
   for (const wait of Array.from({ length: TRIES }, () => A_MOMENT_MS)) {
-    if (isSo()) return true;
+    if (isSo()) return;
     pause(wait);
   }
-  return false;
+  throw new Error(ifNot);
 };
 
 /** Kept by the module, for as long as the process is: a connection nobody keeps is collected, and its lock goes with it. */
@@ -149,8 +151,7 @@ export const lifeInFiles = (
   return {
     hold: (id) => {
       const connection = openedToChange(fileOf(id));
-      if (!comesTrue(pause, () => locked(connection)))
-        throw new Error(`${fileOf(id)} can't be held`);
+      comesTrue(pause, () => locked(connection), shownWords(`${fileOf(id)} can't be held`));
       HELD.add(connection);
     },
     keep: (id) => {
@@ -163,8 +164,7 @@ export const lifeInFiles = (
     end: ({ id, pid: its }) => {
       killed(its);
       const isEnded = () => !filesIn(running).some((each) => each.id === id && isHeld(each.file));
-      if (!comesTrue(pause, isEnded))
-        throw new Error(`process ${its} was killed, and is still there`);
+      comesTrue(pause, isEnded, shownWords(`process ${its} was killed, and is still there`));
     },
   };
 };
