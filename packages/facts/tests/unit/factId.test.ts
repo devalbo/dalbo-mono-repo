@@ -69,8 +69,11 @@ describe("withIds", () => {
     const ids = await withIds([sliceAddedFact(), stateSetFact(), sliceAddedFact()], AUTHOR);
 
     // Assert
-    expect([...ids.values()]).toEqual([sliceAddedFact(), stateSetFact()]);
-    expect([...ids.keys()]).toEqual([idOf(sliceAddedFact(), AUTHOR), idOf(stateSetFact(), AUTHOR)]);
+    expect([...ids.values()]).toStrictEqual([sliceAddedFact(), stateSetFact()]);
+    expect([...ids.keys()]).toStrictEqual([
+      idOf(sliceAddedFact(), AUTHOR),
+      idOf(stateSetFact(), AUTHOR),
+    ]);
   });
 
   it("makes them version 1's way when given it", async () => {
@@ -78,6 +81,6 @@ describe("withIds", () => {
     const ids = await withIds([sliceAddedFact()], AUTHOR, versionOneIdOf);
 
     // Assert
-    expect([...ids.keys()]).toEqual([v1IdOf(sliceAddedFact())]);
+    expect([...ids.keys()]).toStrictEqual([v1IdOf(sliceAddedFact())]);
   });
 });
