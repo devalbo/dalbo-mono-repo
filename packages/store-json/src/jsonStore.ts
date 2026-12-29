@@ -25,8 +25,9 @@ import {
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, jsonFilesAt } from "./jsonFiles.ts";
 import { looksIn, readingsIn, type UnderHold, underHoldOf } from "./jsonLook.ts";
-import { type ReadAll, readingAll } from "./jsonRead.ts";
 import { appendRows, journalFinished, type Undo } from "./jsonWrite.ts";
+import type { LogsRead } from "#src/reading/logsNeeded.contract.ts";
+import { logsReadOver } from "#src/reading/logsRead.ts";
 import { leave, type LeftFile } from "#src/pages/leftToPage.ts";
 import { bothLocks, thenPages } from "#src/pages/letGo.ts";
 import { type LeftWords, type ReadForPages, writesPages } from "#src/pages/pagesAfter.ts";
@@ -97,15 +98,13 @@ const plain = async (write: Promise<JsonWritten>): Promise<Written> => {
 };
 
 /** The store as opened: where, with what, as whom. */
-interface Opened<S extends FactSchemas<S>> {
+interface Opened<S extends FactSchemas<S>> extends LogsRead {
   readonly schemas: S;
   readonly place: JsonPlace;
   readonly ports: JsonPorts;
   readonly files: JsonFiles;
   readonly author: Agent;
   readonly lists: RepoLists;
-  /** Every log read now, one unchanged since this store last read it not checked again (slice-036). */
-  readonly readAll: ReadAll;
   /** Every log as a hold's first need of it found it, a stopped write's journal replayed before (slice-033c, Design 4). */
   readonly underHold: UnderHold;
   /** What its writes have left to be put on pages, till it lets the store go (slice-033c, Design 13a). */
@@ -184,12 +183,12 @@ const openedOf = <S extends FactSchemas<S>>(
 ): Opened<S> => {
   const { schemas, place, ports } = given;
   const files = jsonFilesAt(place.root);
-  const readAll = readingAll(ports.ops, files, schemas, ports.said);
-  const underHold = underHoldOf(readAll, {
+  const logs = logsReadOver({ ...ports, files }, schemas);
+  const underHold = underHoldOf(logs.whole, {
     replayed: () => journalFinished(ports.ops, files),
     stillCurrent: ports.stillCurrent,
   });
-  return { ...given, files, readAll, underHold, left: new Set() };
+  return { ...given, ...logs, files, underHold, left: new Set() };
 };
 
 /** Its rows as pages are made from them, under the lock. */
@@ -197,7 +196,7 @@ const rowsNow = async <S extends FactSchemas<S>>(
   opened: Opened<S>,
 ): Promise<ReadForPages["rows"]> => {
   await journalFinished(opened.ports.ops, opened.files);
-  const { rows } = await opened.readAll();
+  const { rows } = await opened.whole();
   return rows.map(({ type, stored }) => ({ type, ...stored }));
 };
 
