@@ -19,7 +19,7 @@ clanker handles it?").
 
    ```sh
    cd <the main checkout>
-   pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+   pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo, <when, to the time>: <their words>"
    ```
 
 2. **A write, never run, but your own messaging writes** (slice-012d, Design 8; devalbo: "(a) Yes, messaging
@@ -36,7 +36,7 @@ clanker handles it?").
    and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
    2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
    run them once i say go"); anything else, cl-albo1. Whoever runs it signs it as itself, always; `--asked-by devalbo
-   --because "devalbo: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
+   --because "devalbo, <when, to the time>: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
    "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"); an
    approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes").
 3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.

@@ -4,7 +4,7 @@ import { workersFor } from "#src/decide/workersFor.ts";
 import { poolWorkspaceSchema, type Workers } from "#src/machine.contract.ts";
 import type { WorkersFor } from "#src/sharedDalboFolder.contract.ts";
 import type { RunAndSuites, Suite } from "#src/sharedRecord.contract.ts";
-import { runOf, suiteOf } from "#tests/helpers/rows.ts";
+import { runOf, suiteOf } from "#shared-test/rows.ts";
 
 /**
  * Made-up orders of suites starting and ending (slice-031h2, cl-rp1's cases 9 to 12), over the decision alone: short ones,

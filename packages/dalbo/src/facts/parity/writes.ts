@@ -15,12 +15,13 @@ import {
   JSONL_FS,
 } from "dalbo-facts";
 import {
-  StoreUnreadable,
-  type JsonStore,
-  type JsonWritten,
-  JournalLeftError,
-} from "dalbo-store-json";
-import { isForEveryCommand, type WriteHoldingStore } from "dalbo-store-interface";
+  isForEveryCommand,
+  type UndoableWrite,
+  type WriteHoldingStore,
+  type WriteUndoingStore,
+  LineUnreadableError,
+  StoreUndoFailedError,
+} from "dalbo-store-interface";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /**
@@ -38,7 +39,7 @@ export interface ParityParts<S extends FactSchemas<S>> {
   readonly sqlite: WriteHoldingStore<S> | null;
   readonly evolu: (FactStore<S> & Look<S> & AskedById<S>) | null;
   /** The JSON store, whose lock every write takes first (slice-003a3, chosen 1). */
-  readonly json: JsonStore<S> | null;
+  readonly json: WriteUndoingStore<S> | null;
 }
 
 /**
@@ -48,7 +49,7 @@ export interface ParityParts<S extends FactSchemas<S>> {
 const saidAsItIs = (thrown: unknown): boolean =>
   thrown instanceof ValueUnknown ||
   thrown instanceof LabelRefused ||
-  thrown instanceof StoreUnreadable ||
+  thrown instanceof LineUnreadableError ||
   isForEveryCommand(thrown) ||
   thrown instanceof ConfigInvalid;
 
@@ -56,21 +57,25 @@ const saidAsItIs = (thrown: unknown): boolean =>
 const jsonRefusal = (thrown: unknown): unknown =>
   saidAsItIs(thrown)
     ? thrown
-    : new StoreWriteError(JSONL_FS, thrown, thrown instanceof JournalLeftError ? [JSONL_FS] : []);
+    : new StoreWriteError(
+        JSONL_FS,
+        thrown,
+        thrown instanceof StoreUndoFailedError ? [thrown.store] : [],
+      );
 
 /**
  * What was thrown under SQLite's hold, as the stores say it: a word off the repo's list as it is,
  * the writer's to put right, before any store was asked (slice-003a2a, V3); another store's refusal
- * as it is (SQLite's write undone); SQLite's COMMIT failing after the others stored, held by them,
- * so copying completes it; anything else SQLite's, nothing held (slice-003a1, implementation,
- * chosen 3).
+ * as it is (SQLite's write undone); anything else SQLite's, held by those that had stored: at its
+ * COMMIT, or at a step before it, the others have it, so copying completes it (slice-003a1,
+ * implementation, chosen 3; slice-033d2).
  */
 const heldError = (thrown: unknown, storedIn: readonly HeldStore[]): unknown => {
   if (saidAsItIs(thrown)) return thrown;
-  if (thrown instanceof CommitFailed) {
-    return new StoreWriteError("sqlite", thrown.cause, storedIn);
-  }
-  return thrown instanceof StoreWriteError ? thrown : new StoreWriteError("sqlite", thrown);
+  if (thrown instanceof CommitFailed) return new StoreWriteError("sqlite", thrown.cause, storedIn);
+  return thrown instanceof StoreWriteError
+    ? thrown
+    : new StoreWriteError("sqlite", thrown, storedIn);
 };
 
 /** A write or a keep, as each store takes it. */
@@ -78,12 +83,12 @@ interface Taking<S extends FactSchemas<S>> {
   /** What's given, to count what was held already. */
   readonly given: readonly unknown[];
   readonly sqlite: (store: WriteHoldingStore<S>, then: () => Promise<void>) => Promise<Written>;
-  readonly json: (store: JsonStore<S>, hold: LockHold) => Promise<JsonWritten>;
+  readonly json: (store: WriteUndoingStore<S>, hold: LockHold) => Promise<UndoableWrite>;
   readonly evolu: (store: FactStore<S>) => Promise<Written>;
 }
 
 /** The JSON store's write undone, if it made one: the stores left holding it, none unless that fails. */
-const leftIn = async (inJson: JsonWritten | null): Promise<readonly HeldStore[]> => {
+const leftIn = async (inJson: UndoableWrite | null): Promise<readonly HeldStore[]> => {
   try {
     await inJson?.undo();
     return [];
@@ -98,9 +103,9 @@ const leftIn = async (inJson: JsonWritten | null): Promise<readonly HeldStore[]>
  * holding them (slice-003a3, chosen 1).
  */
 const othersTake = async (
-  json: (() => Promise<JsonWritten>) | null,
+  json: (() => Promise<UndoableWrite>) | null,
   evolu: (() => Promise<Written>) | null,
-): Promise<{ readonly ids: readonly FactId[]; readonly inJson: JsonWritten | null }> => {
+): Promise<{ readonly ids: readonly FactId[]; readonly inJson: UndoableWrite | null }> => {
   const inJson =
     (await json?.().catch((thrown: unknown) => {
       throw jsonRefusal(thrown);
@@ -120,7 +125,7 @@ const othersTake = async (
 const takenBy =
   <S extends FactSchemas<S>>({ sqlite, evolu, json }: ParityParts<S>) =>
   (taking: Taking<S>, stored: () => void): Promise<Written> => {
-    const through = async (inJson: (() => Promise<JsonWritten>) | null): Promise<Written> => {
+    const through = async (inJson: (() => Promise<UndoableWrite>) | null): Promise<Written> => {
       let ids: readonly FactId[] = [];
       const others = async (): Promise<void> => {
         const took = await othersTake(inJson, evolu === null ? null : () => taking.evolu(evolu));

@@ -28,8 +28,11 @@ are developed").
 | `dalbo label`              | [label.feature](label.feature): its messages by `facts import`                                                            | built (slice-012c)                                  |
 | `dalbo config`             | [config.feature](config.feature): and what every command says of a wrong `config.json`                                    | built (slice-043)                                   |
 | `dalbo records checkpoint` | [records-checkpoint.feature](records-checkpoint.feature)                                                                  | built (slice-033b)                                  |
+| `dalbo check`              | [check.feature](check.feature): what it keeps of a run of the checks, and that it never changes their answer              | slice-003a4's                                       |
+| `dalbo runs`               | [runs.feature](runs.feature): the runs kept, and which is its commit's pass                                               | slice-003a4's                                       |
 | `dalbo relay`              | [relay.feature](relay.feature)                                                                                            | built (slice-001); its port's refusals slice-012b's |
 | `dalbo view`               | [view.feature](view.feature): the views, and `view roadmap`                                                               | built (slice-039)                                   |
+| `dalbo view checks`        | [view-checks.feature](view-checks.feature)                                                                                | built (slice-046f1)                                 |
 | `dalbo view clankers`      | [view-clankers.feature](view-clankers.feature)                                                                            | built (slice-046c)                                  |
 | `dalbo view conflicts`     | [view-conflicts.feature](view-conflicts.feature)                                                                          | built (slice-048)                                   |
 | `dalbo view questions`     | [view-questions.feature](view-questions.feature)                                                                          | built (slice-046b)                                  |

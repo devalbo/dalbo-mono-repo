@@ -2,7 +2,7 @@ import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import { JournalLeftError } from "#src/jsonWrite.ts";
+import { StoreUndoFailedError } from "dalbo-store-interface";
 import { everyPageOver, jsonStorage } from "#tests/helpers/madeUp.ts";
 import { memoryFileOps, JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
 import type { JsonStore } from "#src/jsonStore.ts";
@@ -184,7 +184,7 @@ describe("a write failing at a step, nothing stopped (chosen 1)", () => {
     const refused = writing.write(WRITE);
 
     // Assert
-    await expect(refused).rejects.toThrow(JournalLeftError);
+    await expect(refused).rejects.toThrow(StoreUndoFailedError);
     await expect(refused).rejects.toThrow("it may hold them after its next open");
     expect(await heldOf(await again.open(AUTHOR))).toBe(WRITE.length);
   });

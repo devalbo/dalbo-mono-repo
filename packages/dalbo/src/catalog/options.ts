@@ -1,3 +1,4 @@
+import { CHECK_OPTIONS } from "#src/catalog/commands/checkOptions.ts";
 import { SLIKS_OPTIONS } from "./sliksOptions.ts";
 
 /**
@@ -274,5 +275,6 @@ export const OPTIONS = [
     line: "the commit's one line",
     mark: "safe",
   },
+  ...CHECK_OPTIONS,
   ...SLIKS_OPTIONS,
 ] as const;

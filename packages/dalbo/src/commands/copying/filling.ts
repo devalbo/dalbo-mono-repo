@@ -1,0 +1,116 @@
+import { JSONL_FS, type JsonRoot } from "dalbo-facts";
+import type { Context } from "#src/adapters/ports.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { type JudgedWhere, judgedToCopy, stillCurrentBy } from "#src/commands/store/judged.ts";
+import type { Place } from "#src/commands/storeAccess.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { pagesLeft } from "#src/pages/pagesLeft.ts";
+import { type CopiedOver, copyBetween, type Copying } from "./between.ts";
+import { type CopyReached, stoppingAt } from "./stopped.ts";
+
+/** A store that's lost, made again and filled from the others (slice-003a2c, choice 9). */
+
+/** The lost stores made, filled from the others: SQLite's file, the JSON store under its root. */
+export interface MadeAgain {
+  readonly sqlite: boolean;
+  readonly json: JsonRoot | null;
+}
+
+/**
+ * What `facts copy` did: each fact copied, and each it left: another author's for them to copy,
+ * and one with no author, which no store takes as anyone's.
+ */
+export interface CopyDone extends CopiedOver {
+  readonly made: MadeAgain;
+  /** With one store there's nothing to copy between, and nothing is looked at (choice 9). */
+  readonly one: boolean;
+}
+
+const NONE_MADE: MadeAgain = { sqlite: false, json: null };
+const NOTHING_BETWEEN: CopyDone = { copied: [], left: [], made: NONE_MADE, one: true };
+
+/** What's copied into, and which of its stores aren't there. */
+interface Lost extends Pick<Copying, "place" | "judged" | "hold" | "stillCurrent" | "reached"> {
+  readonly missing: JudgedStore["holds"];
+}
+
+/** SQLite's file filled apart, with what the other stores lack, and put in its place once whole. */
+const copiedApart = async (ctx: Context, { missing, ...lost }: Lost): Promise<CopiedOver> => {
+  const { place, judged, reached } = lost;
+  if (!missing.includes("sqlite"))
+    return copyBetween(ctx, { ...lost, sqliteAt: judged, sqliteApart: false });
+  const fill = await stoppingAt("sqlite", reached, () =>
+    ctx.facts.fillSqlite(judged.folder, place.me),
+  );
+  const done = await copyBetween(ctx, { ...lost, sqliteAt: fill.store, sqliteApart: true });
+  await stoppingAt("sqlite", reached, () => fill.done());
+  reached.add({ is: "in-place" });
+  return done;
+};
+
+/** A copy asked for: who by, of which folder, and how far it has got. */
+export interface CopyAsked {
+  readonly place: Place;
+  readonly where: JudgedWhere;
+  readonly reached: CopyReached;
+}
+
+/** Each store that's lost made again, and what was copied. */
+const madeAgain = async (ctx: Context, lost: Lost): Promise<CopyDone> => {
+  const { judged, missing, reached } = lost;
+  const done = await copiedApart(ctx, lost);
+  const makeJson = () => ctx.facts.makeJson(judged);
+  const json = missing.includes(JSONL_FS) ? await stoppingAt(JSONL_FS, reached, makeJson) : null;
+  const made = { sqlite: missing.includes("sqlite"), json: json?.root ?? null };
+  return { ...done, made, one: false };
+};
+
+/**
+ * A store lost, filled under the lock (choice 9), the folder looked at again once it's held, as
+ * another copy may have filled it: SQLite's file filled apart and put in its place once whole;
+ * Evolu's folder made again as its author's database opens; the JSON store filled by one `keep`,
+ * whole by its journal, under the hold (slice-003a3, Design 6), its folder there even with no fact
+ * to fill it with.
+ */
+const filling = async (
+  ctx: Context,
+  { place, where, reached }: CopyAsked,
+): Promise<CommandResult<CopyDone>> => {
+  const stillCurrent = stillCurrentBy(() => judgedToCopy(ctx, where));
+  const filled = await ctx.facts.holdingLock(where.folder, async (hold) => {
+    const again = await judgedToCopy(ctx, where);
+    if (!again.success) return again;
+    if (again.data.is === "one") return succeeded({ done: NOTHING_BETWEEN, judged: null });
+    const { judged, missing } = again.data;
+    const done = await madeAgain(ctx, { place, judged, missing, hold, stillCurrent, reached });
+    return succeeded({ done, judged });
+  });
+  if (!filled.success) return filled;
+  const { done, judged } = filled.data;
+  if (judged?.holds.includes(JSONL_FS) === true)
+    await pagesLeft(ctx, judged, { author: place.me, held: null, stillCurrent });
+  return succeeded(done);
+};
+
+/** The copy made, as the folder is found: one store, every store there, or one lost. */
+export const copiedIn = async (
+  ctx: Context,
+  asked: CopyAsked,
+): Promise<CommandResult<CopyDone>> => {
+  const { place, where, reached } = asked;
+  const judging = await judgedToCopy(ctx, where);
+  if (!judging.success) return judging;
+  if (judging.data.is === "one") return succeeded(NOTHING_BETWEEN);
+  const { judged, missing } = judging.data;
+  if (missing.length > 0) return filling(ctx, asked);
+  const done = await copyBetween(ctx, {
+    place,
+    judged,
+    sqliteAt: judged,
+    hold: null,
+    stillCurrent: stillCurrentBy(() => judgedToCopy(ctx, where)),
+    sqliteApart: false,
+    reached,
+  });
+  return succeeded({ ...done, made: NONE_MADE, one: false });
+};

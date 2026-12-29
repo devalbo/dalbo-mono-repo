@@ -17,6 +17,7 @@ import { fileIn } from "#tests/helpers/madeFile.ts";
 
 const BUILDER = agentSchema.parse("cl-rv1");
 const keptIn = sqliteKeeping(DALBO_SQLITE, { lockWait: TEN_SECONDS, timing: NODE_TIMING });
+const SLICE_ADDED = factTypeNameSchema.parse("sliceAdded");
 const emptyFolder = () => storeFolderSchema.parse(tempFolder("dalbo-kept-"));
 
 describe("what a folder's store is found to be", () => {
@@ -51,12 +52,12 @@ describe("what a folder's store is found to be", () => {
     });
   });
 
-  it("is this dalbo's list, and there, once it's brought up from nothing", async () => {
+  it("is this dalbo's list, and there, once it's made for somebody to write", async () => {
     // Arrange
     const kept = keptIn(emptyFolder());
 
     // Act
-    await kept.broughtUp();
+    await kept.madeFor(BUILDER);
 
     // Assert
     await expect(kept.listFound()).resolves.toStrictEqual({ is: "list", migrations: LISTS.own });
@@ -68,7 +69,7 @@ describe("a folder's store, written, copied and written again", () => {
   it("gives a copy what it held, as it was written, and keeps the copy apart", async () => {
     // Arrange
     const [kept, copy] = [keptIn(emptyFolder()), emptyFolder()];
-    await kept.broughtUp();
+    await kept.madeFor(BUILDER);
     const fact = sliceAddedFact();
     await using store = await kept.opened(BUILDER);
     const { ids } = await store.write([fact]);
@@ -79,16 +80,16 @@ describe("a folder's store, written, copied and written again", () => {
     await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
 
     // Assert
-    const kinds = new Map([[factTypeNameSchema.parse("sliceAdded"), FACTS.sliceAdded]]);
+    const kinds = new Map([[SLICE_ADDED, FACTS.sliceAdded]]);
     const { type, ...fields } = fact;
     const rows = await keptIn(copy).rowsAsWritten(kinds);
-    expect(rows).toStrictEqual([{ type, id, author: BUILDER, fields }]);
+    expect(rows).toStrictEqual([{ type, id, author: BUILDER, fields, at: null }]);
   });
 
   it("takes out the rows that are gone and keeps those given, whoever wrote them", async () => {
     // Arrange
     const kept = keptIn(emptyFolder());
-    await kept.broughtUp();
+    await kept.madeFor(BUILDER);
     await using store = await kept.opened(BUILDER);
     const { ids } = await store.write([sliceAddedFact()]);
     const gone = [...ids];
@@ -96,10 +97,11 @@ describe("a folder's store, written, copied and written again", () => {
     const author = agentSchema.parse("cl-vk7");
 
     // Act
-    await kept.rewritten(
-      gone,
-      gone.map((id) => ({ id, author, fact: label })),
-    );
+    await kept.rewritten({
+      runner: BUILDER,
+      gone: gone.map((id) => ({ type: SLICE_ADDED, id })),
+      rows: gone.map((id) => ({ id, author, fact: label })),
+    });
 
     // Assert
     await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);

@@ -1,4 +1,6 @@
 import type { Usage } from "@optique/core/usage";
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { CliWord } from "#src/cli/words.ts";
 import { leavesOf, markOf, type TermWord, termWordSchema } from "./marks.ts";
 
@@ -25,13 +27,15 @@ export interface ReadWord {
 
 export type ReadWords = readonly ReadWord[];
 
+const wordsNamedSchema = counted("how many words name a command", z.int().nonnegative());
+
 /**
  * What the reader is given: how many words name the command; the options of the command they name,
  * or null when they name none; and whether Optique read it, where it takes a word that begins with a
  * dash as an option's value, as Optique did.
  */
 export interface Reading {
-  readonly named: number;
+  readonly named: Inferred<typeof wordsNamedSchema>;
   readonly options: Usage | null;
   readonly read: boolean;
 }
@@ -51,11 +55,9 @@ export const optionIn = (word: CliWord): TermWord | null => {
 /** Each option a usage takes, by each of its names, and whether it takes a value. */
 export const takesValueIn = (usage: Usage | null): ReadonlyMap<TermWord, boolean> =>
   new Map(
-    leavesOf(usage ?? []).flatMap((leaf) =>
+    leavesOf(usage ?? []).flatMap((leaf): readonly (readonly [TermWord, boolean])[] =>
       leaf.type === "option"
-        ? leaf.names.map(
-            (name) => [termWordSchema.parse(name), leaf.metavar !== undefined] as const,
-          )
+        ? leaf.names.map((name) => [termWordSchema.parse(name), leaf.metavar !== undefined])
         : [],
     ),
   );

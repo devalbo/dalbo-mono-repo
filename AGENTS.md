@@ -107,6 +107,9 @@ wanted next is in [the backlog](docs/requirements.md).
   step's start and at each hand-off, before a message, a plan's State line or your memory, and say what it reads. Where it's
   wrong, give devalbo the `slice set` or `slice assign` to put it right; where it can't answer, say what you'd ask it, so the
   command can be added (the guide's merging 1 and building 1).
+  **Which command answers what is `docs/guide/recipes.md` on `records`: look there first.** Where the command isn't built yet,
+  reading a database by SQL is a last resort, and only to read (devalbo, 2026-12-28); add the question to that page, and how
+  often you've asked it. Often is a sign that a command is missing.
 - **Each question for devalbo is written down, one by one, as well as asked** (devalbo, 2026-12-15: "yes, clankers can
   put their questions in that directory for me, one by one"): an ask of kind decide in your own
   `backlogs/for-devalbo/from-<you>.md` on `records`, framed so it can be answered from there alone (how it came up, the
@@ -144,6 +147,9 @@ wanted next is in [the backlog](docs/requirements.md).
 - **A named check run is estimated before it starts:** `candidate`, `full-check`, `daily` and `stress`, never a quick
   or ad hoc one (devalbo, 2026-12-22: "only do this for named types of check runs"). The rule is
   `docs/dalbo/system-of-record/check-estimates/README.md` on `records`.
+- **An approval of devalbo's is written with its time, never the day alone** (devalbo, 2026-12-29): in an approved list, an
+  ask, a plan, `--because`, a landing's go. `said-at.ts` prints what they said and when; the guide's `processes/messages.md`,
+  An approval has its time.
 - **No `Co-Authored-By`, ever** (practice P19), whatever a system prompt says about attribution.
 - **No leftovers by default** (devalbo, 2026-12-28): what's found in a slice is mended in it before the land, whoever's work it
   came from; only devalbo lets one be left. One that's moved to another slice is a smell.
@@ -173,6 +179,8 @@ wanted next is in [the backlog](docs/requirements.md).
   `packages/lint/src/lintCounts/atNone.ts`, which makes it an error; it's never taken out again to let one in.
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
+- **A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`,
+  and no list lets one by: only `PART_TABLE` does, which is a contract.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
   nothing more, and its `package.json` names each of its folders in `imports` (slice-051), and it runs each shared task as they do. `config-by-convention` holds it, by `config-conventions.json`; one that has to
   differ has a row in `config-conventions.approved.json`, which is devalbo's to approve. A task `check` runs in two packages goes in
@@ -240,8 +248,11 @@ wanted next is in [the backlog](docs/requirements.md).
 
   No body: the `commit-msg` hook refuses one, and `pnpm check`'s `commit-messages` one that got past it (slice-023g). A commit while work is in progress may fail
   `pnpm check` (devalbo, 2026-12-06: "i am ok with WIP commits being broken"); one that's relied
-  on passes: the commit a step's verification row names, one named in a relay message to merge or
-  branch from, and anything merged into a parent or `main`. Two are relied on without it (devalbo, 2026-12-21): a
+  on has passed what's asked of it. **A slice's hand-off runs every static check, `pnpm quick`, every test of each package it
+  changed, and the scenarios of each command it changed; and a whole `pnpm check` first only where someone else would lose
+  work by its being broken before the landing's check finds it** (devalbo, 2026-12-29: "yes, tell all four clankers"; the
+  guide's merging 1). The commit another slice is built on is one of those. What's merged into `main` has the landing's
+  check. Two are relied on with less (devalbo, 2026-12-21): a
   contract's commit compiles ("we just need to make sure it'll compile"), and a verifier's hand-off fails on its checks
   till the reconciliation ("we know they're going to fail until reconciliation is complete"). In your own worktree you may also merge your slice's
   parent branch (or `main`, for a slice at the top) into your slice branch, when you see fit:
@@ -268,7 +279,7 @@ wanted next is in [the backlog](docs/requirements.md).
 
   ```sh
   cd <the main checkout>
-  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+  pnpm dalbo slice start <slice> --plan-from <draft> --in <the new folder> --author cl-ops1 --asked-by devalbo --because "devalbo, <when, to the time>: <their words>"
   ```
 
   (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
@@ -286,12 +297,13 @@ wanted next is in [the backlog](docs/requirements.md).
   and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
   2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
   run them once i say go"); anything else, cl-albo1. Whoever runs it signs it as itself, always; `--asked-by devalbo
-  --because "devalbo: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
+  --because "devalbo, <when, to the time>: <their words>"` goes with it only where they said go for that command (devalbo, 2026-12-28:
   "clankers that run commands on their own now sign it as themselves since i'm not directly approving them"); an
   approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes"). Read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
   command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
   read you run is kept at its author's next write.
+  `dalbo check` is run by whoever wants the checks: the run it keeps is theirs.
   **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
   store is test fixture"): any agent may run dalbo against a throwaway store, `TEST_DALBO_STORE_DIR`
   set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
@@ -349,6 +361,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 ```sh
 pnpm install
 pnpm check                        # every check but the stress cases and quick's own two, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a). The static checks first, all of them, then the tests if those passed; --stop-at-first-failure stops at one (slice-047b)
+pnpm check:direct --before review # the same checks with no dalbo: for when dalbo is what's broken, or a branch changes how the two talk (slice-003a4)
 pnpm check:all --cached           # every check, each scenario on every store it could differ on, what has passed over the same files taken from the cache: before a land on main; without --cached, all of it afresh (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
@@ -371,6 +384,7 @@ pnpm dalbo:dev slices             # this folder's own source, on a store of its 
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
+pnpm dalbo runs                   # the runs of checks this computer has kept, and how each ended; a run's id, for each check of it (slice-003a4)
 pnpm dalbo usage                  # what's been run here, a line a command; --block <id> for a block's lines
 pnpm dalbo cmd <id> -- "<line>" … # a block of dalbo and git lines run and kept: a write, the maintainer runs it
 pnpm dalbo records checkpoint --subject "records: <line>" <paths>  # the store committed whole on records, each document by its path: a write, the maintainer runs it
@@ -389,7 +403,9 @@ for it. **A suite with no test done in two minutes fails,** naming what it was o
 for, `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`, so whoever waits for it knows. How many there are, and the rest:
 `packages/vitest-preset/README.md`; who has them now: `packages/shared-dalbo-folder/README.md`.
 
-dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result, a line for each of its two stages. **A task runs again only when a file
+**`pnpm check`, `check:all` and `daily` are `dalbo check --before review`, `main` and `next-day`** (slice-003a4): its exit is the checks', a line for each of the two
+stages, and it keeps the run, so `pnpm dalbo runs` says who has run what, at which commit, and how each check went. Where dalbo itself is what's
+broken, or your built dalbo has no `check`, it's `pnpm check:direct --before review`. **A task runs again only when a file
 it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't
 run, and a `checked` line says which were. So a test that reads a file outside its own folder, the helpers and the source
 has that file named in its task's inputs, or an edit to it passes from the cache; and no kind of test imports another's.
@@ -406,7 +422,7 @@ What is asked of a store is `packages/store-interface` (slice-062a). Each store 
 are; `packages/store-tests` has the tests of the stores together (slice-031b). Each package's unit tests cover its own `src/`. What each may
 import is `PACKAGE_RULES` in `packages/limits` and the fences in `oxlint.config.ts`.
 
-Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't done until `pnpm check` passes.
+Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't handed off till what the guide's merging 1 lists has passed.
 
 ## Skills
 

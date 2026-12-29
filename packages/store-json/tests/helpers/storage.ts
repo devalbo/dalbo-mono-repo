@@ -38,6 +38,7 @@ export const freshStorage: FreshStorage = () => {
       said: () => {},
       featureFlags: given.flags(ops, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, () => {}),
       pages: given.pages,
+      leftWords: given.leftWords,
       stillCurrent: STILL_CURRENT,
     };
     return openJsonStore(FACTS, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, ports, author, null);

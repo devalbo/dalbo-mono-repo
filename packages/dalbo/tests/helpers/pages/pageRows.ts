@@ -1,4 +1,4 @@
-import type { PageRow } from "dalbo-store-json";
+import type { PageRow } from "dalbo-store-interface";
 import {
   idOf,
   ownerSetFact,
@@ -15,7 +15,7 @@ import {
 
 const AUTHOR = "cl-vk7";
 
-const logged = (fact: Readonly<Record<string, unknown>>): PageRow => ({
+const logged = (fact: PageRow): PageRow => ({
   ...fact,
   id: idOf(fact, AUTHOR),
   author: AUTHOR,

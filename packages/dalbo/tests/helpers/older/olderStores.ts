@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { counted, type Inferred } from "dalbo-brands";
-import { type FilePath, relayAddressSchema } from "dalbo-facts";
+import { agentSchema, type FilePath, relayAddressSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { ErrorCode } from "#src/commands/result.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "#tests/helpers/realDalbo.ts";
@@ -14,16 +14,19 @@ import { wsAt } from "dalbo-facts/shared-test";
 /** Never reached: Evolu writes to its own files, with no relay. */
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
+const DEVALBO = agentSchema.parse("devalbo");
+const CL_X = agentSchema.parse("cl-x");
+
 /**
  * Version 1's rows by two authors, a `sliceUpdate` with a state, one with an owner, one with both. No
  * `sliceStarted`: `slices` asks git of a started slice, and these tests never run git. Its rows are
  * the classifier's unit tests' (V18) and E1's.
  */
 export const ROWS: readonly Authored[] = [
-  { author: "devalbo", fact: v1SliceFact({ slice: "slice-001", name: "first", plan: null }) },
-  { author: "cl-x", fact: v1SliceFact({ slice: "slice-002", name: "second", plan: null }) },
+  { author: DEVALBO, fact: v1SliceFact({ slice: "slice-001", name: "first", plan: null }) },
+  { author: CL_X, fact: v1SliceFact({ slice: "slice-002", name: "second", plan: null }) },
   {
-    author: "devalbo",
+    author: DEVALBO,
     fact: v1SliceUpdateFact({
       slice: "slice-001",
       state: "building",
@@ -32,7 +35,7 @@ export const ROWS: readonly Authored[] = [
     }),
   },
   {
-    author: "devalbo",
+    author: DEVALBO,
     fact: v1SliceUpdateFact({
       slice: "slice-002",
       state: null,
@@ -42,7 +45,7 @@ export const ROWS: readonly Authored[] = [
     }),
   },
   {
-    author: "cl-x",
+    author: CL_X,
     fact: v1SliceUpdateFact({
       slice: "slice-002",
       state: "building",
@@ -52,7 +55,7 @@ export const ROWS: readonly Authored[] = [
     }),
   },
 ];
-export const AUTHORS = ["devalbo", "cl-x"];
+export const AUTHORS = [DEVALBO, CL_X];
 export const KINDS = ["sqlite", "evolu", "parity"] as const;
 
 /** Each spawn of dalbo is a second or two; a case runs a dozen. */

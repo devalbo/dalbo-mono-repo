@@ -16,7 +16,7 @@ import {
 } from "#shared-test/index.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import { MADE_UP, madeUp, pagesMade } from "#tests/helpers/madeUp.ts";
-import { type PagePath, pagePathSchema, type PagesOfRows } from "#src/pages/pagesOfRows.ts";
+import { type PagePath, pagePathSchema, type PagesOfRows } from "dalbo-store-interface";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import type { JsonStore } from "#src/jsonStore.ts";
 import { readingAll } from "#src/jsonRead.ts";

@@ -3,10 +3,18 @@ import type { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { migrationSchema } from "dalbo-store-interface";
 import { readConfig } from "#src/facts/layout/configRead.ts";
-import { type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { changed, configOf, rawConfigOf, NOTHING, SET_UP } from "#tests/helpers/storeConfigs.ts";
+import {
+  changed,
+  configOf,
+  type FolderSeen,
+  listOf,
+  rawConfigOf,
+  NOTHING,
+  SET_UP,
+  UNREADABLE,
+} from "#tests/helpers/storeConfigs.ts";
 import {
   FOLDER,
   REPO,
@@ -25,7 +33,7 @@ const sixth = () => migrationSchema.parse({ name: "20261213000000_facts", hash: 
 
 const configRead = (
   data: ReturnType<typeof rawConfigOf> | ReturnType<typeof configOf>,
-): StoreSeen["config"] => readConfig(JSON.stringify(data));
+): FolderSeen["config"] => readConfig(JSON.stringify(data));
 
 describe("dalbo init on a folder set up (V46; S16; V9)", () => {
   it("says what the config holds and changes nothing, --store naming another too", async () => {
@@ -130,10 +138,10 @@ describe("dalbo init while another dalbo holds the lock", () => {
   });
 });
 
-const REFUSED: readonly (readonly [Parameters<typeof shownWords>[0], StoreSeen, RegExp])[] = [
+const REFUSED: readonly (readonly [Parameters<typeof shownWords>[0], FolderSeen, RegExp])[] = [
   [
     "a SQLite file a newer dalbo migrated",
-    { ...NOTHING, sqlite: { migrations: [...VERSION_1, sixth()] } },
+    { ...NOTHING, sqlite: "there", list: listOf([...VERSION_1, sixth()]) },
     /STORE_DIVERGED: .*its migration 20261213000000_facts/u,
   ],
   [
@@ -168,10 +176,8 @@ const REFUSED: readonly (readonly [Parameters<typeof shownWords>[0], StoreSeen, 
     "a SQLite file it can't read",
     {
       ...NOTHING,
-      sqlite: {
-        unreadable: sqliteWordsSchema.parse("file is not a database"),
-        problem: { is: "sqlite", number: 26 },
-      },
+      sqlite: "there",
+      list: UNREADABLE,
     },
     /STORE_UNREADABLE: .*dalbo-db.sqlite isn't a SQLite database: file is not a database/u,
   ],
@@ -179,12 +185,11 @@ const REFUSED: readonly (readonly [Parameters<typeof shownWords>[0], StoreSeen, 
     "a SQLite file with a migration this dalbo doesn't know",
     {
       ...NOTHING,
-      sqlite: {
-        migrations: [
-          ...VERSION_1.slice(0, 2),
-          migrationSchema.parse({ ...VERSION_1[3], name: "20261213000000_draft" }),
-        ],
-      },
+      sqlite: "there",
+      list: listOf([
+        ...VERSION_1.slice(0, 2),
+        migrationSchema.parse({ ...VERSION_1[3], name: "20261213000000_draft" }),
+      ]),
     },
     /STORE_DIVERGED: .*its migration 20261213000000_draft/u,
   ],

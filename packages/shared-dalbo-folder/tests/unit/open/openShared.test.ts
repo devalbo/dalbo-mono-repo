@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
 import { checkRunStartingSchema, type SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
-import { runOf } from "#tests/helpers/rows.ts";
+import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
+import { runOf } from "#shared-test/rows.ts";
 
 /** Runs, the view and the ends of both, through the interface (slice-031h2), after cl-rp1's cases 33, 36 to 39 and 51. */
 

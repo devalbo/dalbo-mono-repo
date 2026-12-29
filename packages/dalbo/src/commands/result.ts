@@ -24,6 +24,10 @@ export const ERROR_CODES = [
   "CHECKPOINT_MERGING",
   "CHECKPOINT_NOTHING",
   "CHECKPOINT_STAGED",
+  "CHECKS_NEED_NEWER",
+  "CHECKS_NOT_STARTED",
+  "CHECKS_UNREADABLE",
+  "CHECK_NOT_KNOWN",
   "CLANKER_REQUIRED",
   "CMD_LINE_REFUSED",
   "CONFIG_INVALID",
@@ -64,8 +68,12 @@ export const ERROR_CODES = [
   "REASON_NOT_TAKEN",
   "REFERENCE_NOT_YET",
   "RELAY_SLOW",
+  "NO_CHECKS_SET",
+  "NOT_OFFERED",
   "ROOT_NOT_FOUND",
   "ROOT_REQUIRED",
+  "RUNS_UNREADABLE",
+  "RUN_NOT_FOUND",
   "SETTING_NOT_FOUND",
   "SLICE_INVALID",
   "SLICE_MOVE_INVALID",
@@ -121,7 +129,7 @@ interface Said {
 }
 
 /** A store's fault, which always says which stores, and what was wrong: for a report (slice-033d, Design 3). */
-interface StoreFaulted extends Said {
+export interface StoreFaulted extends Said {
   readonly code: FaultCode;
   readonly fault: FaultFound;
 }
@@ -142,11 +150,11 @@ export type CommandResult<T> = { readonly success: true; readonly data: T } | Re
 export const succeeded = <T>(data: T): CommandResult<T> => ({ success: true, data });
 
 /** A failure, its words a message or (not moved over yet) plain words, and any output it gives. */
-export const failed = <T>(
+export const failed = (
   code: OtherError["code"],
   why: Message | ShownWords,
   output?: ShownWords,
-): CommandResult<T> => ({
+): Refused => ({
   success: false,
   error: {
     code,
@@ -155,9 +163,13 @@ export const failed = <T>(
   },
 });
 
+/** A refusal that's a store's own fault. */
+export interface Faulted extends Refused {
+  readonly error: StoreFaulted;
+}
+
 /** A failure that's a store's own fault. */
-export const faulted = <T>(
-  code: FaultCode,
-  words: Message,
-  fault: FaultFound,
-): CommandResult<T> => ({ success: false, error: { code, message: words, fault } });
+export const faulted = (code: FaultCode, words: Message, fault: FaultFound): Faulted => ({
+  success: false,
+  error: { code, message: words, fault },
+});

@@ -11,7 +11,7 @@ import {
   timestampSchema,
 } from "dalbo-facts";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import type { PageRow } from "dalbo-store-json";
+import type { PageRow } from "dalbo-store-interface";
 import { vi } from "vitest";
 import { z } from "zod";
 import { lookedUp, type SlikRows, slikRowsOf } from "#src/pages/sliks.ts";

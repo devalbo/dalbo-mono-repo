@@ -1,17 +1,7 @@
 import { appIn } from "#src/node/app.ts";
 import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
 import type { EvoluSchema } from "./evoluStore.ts";
-import type {
-  DalboFacts,
-  FactSchemas,
-  FactType,
-  StoredOf,
-  Agent,
-  FactId,
-  AskedById,
-  Look,
-  StoredHead,
-} from "dalbo-facts";
+import type { FactSchemas, Agent, FactId, AskedById, Look, StoredHead } from "dalbo-facts";
 import type { Whose } from "#src/faults/thrownFrom.ts";
 import type { OtherAuthors } from "./given.ts";
 
@@ -62,10 +52,8 @@ const byAuthor = (a: Pick<StoredHead, "author">, b: Pick<StoredHead, "author">) 
  * held twice, as rows kept with their ids can be, is kept under an author before none, then under
  * the author first by their characters' codes, so whoever reads, it's the same row.
  */
-export const together = <T extends FactType<DalboFacts>>(
-  lists: readonly (readonly StoredOf<DalboFacts, T>[])[],
-): readonly StoredOf<DalboFacts, T>[] => {
-  const byId = new Map<FactId, StoredOf<DalboFacts, T>>();
+export const together = <R extends StoredHead>(lists: readonly (readonly R[])[]): readonly R[] => {
+  const byId = new Map<FactId, R>();
   for (const row of lists.flat().toSorted(byAuthor)) {
     if (!byId.has(row.id)) byId.set(row.id, row);
   }
@@ -74,14 +62,13 @@ export const together = <T extends FactType<DalboFacts>>(
 
 /**
  * The other authors' databases, each opened once, when a list first finds it, and kept till the store
- * closes: one after another, since each changes the working folder and puts back the one it found. One
- * that fails to open isn't kept, so the next list tries it again (slice-033, case 15).
+ * closes: one after another. One that fails to open isn't kept, so the next list tries it again (slice-033, case 15).
  */
-const openedOnce = (others: OtherAuthors) => {
+const openedOnce = <S extends FactSchemas<S>>(others: OtherAuthors<S>) => {
   const opened = new AsyncDisposableStack();
-  const kept = new Map<Agent, ReturnType<OtherAuthors["opened"]>>();
+  const kept = new Map<Agent, ReturnType<OtherAuthors<S>["opened"]>>();
   let last: Promise<unknown> = Promise.resolve();
-  const opening = (author: Agent): ReturnType<OtherAuthors["opened"]> => {
+  const opening = (author: Agent): ReturnType<OtherAuthors<S>["opened"]> => {
     const already = kept.get(author);
     if (already !== undefined) return already;
     const store = last.then(async () => opened.use(await others.opened(author)));
@@ -99,13 +86,11 @@ const openedOnce = (others: OtherAuthors) => {
 };
 
 /** What each author's database there is now gives, put together. */
-const lookingAtEach = (
-  own: EvoluDatabase<DalboFacts>,
-  others: () => Promise<readonly Look<DalboFacts>[]>,
-): Look<DalboFacts> & AskedById<DalboFacts> => {
-  const eachOf = async <R>(
-    asked: (store: Look<DalboFacts>) => Promise<R>,
-  ): Promise<readonly R[]> => {
+const lookingAtEach = <S extends FactSchemas<S>>(
+  own: EvoluDatabase<S>,
+  others: () => Promise<readonly Look<S>[]>,
+): Look<S> & AskedById<S> => {
+  const eachOf = async <R>(asked: (store: Look<S>) => Promise<R>): Promise<readonly R[]> => {
     const theirs = await others();
     return Promise.all([own, ...theirs].map((store) => asked(store)));
   };
@@ -137,10 +122,10 @@ const lookingAtEach = (
  * authors there then, so one who first writes while the store is open is read too (slice-033, Design
  * 4). It writes, holds and closes as `own` does, closing the others first, the reverse of opening.
  */
-export const everyEvoluStore = (
-  own: EvoluDatabase<DalboFacts>,
-  others: OtherAuthors,
-): EvoluDatabase<DalboFacts> => {
+export const everyEvoluStore = <S extends FactSchemas<S>>(
+  own: EvoluDatabase<S>,
+  others: OtherAuthors<S>,
+): EvoluDatabase<S> => {
   const theirs = openedOnce(others);
   return {
     batches: own.batches,

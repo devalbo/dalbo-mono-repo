@@ -3,8 +3,8 @@ import type { Inferred } from "dalbo-brands";
 import { type Clock, type DurationMs, durationMsSchema, type MeasureValue } from "dalbo-facts";
 import type { FileOps } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
-import type { PagePath } from "./pagesOfRows.ts";
-import type { PagesFound, PagesHold, RenderPorts } from "./pagesWritten.ts";
+import type { PagePath, PagesFound, StillCurrent } from "dalbo-store-interface";
+import type { PagesHold, RenderPorts } from "./pagesWritten.ts";
 
 /** How a render of every page shares the folder's lock: slice-033b's contract, the render's part. */
 
@@ -18,12 +18,6 @@ export const renderSharingSchema = z.strictObject({
 export type RenderSharing = Inferred<typeof renderSharingSchema>;
 /** What dalbo runs with. */
 export const SHARED_LOCK = renderSharingSchema.parse({ holdAtMost: 200, pause: 30 });
-
-/**
- * Asked first under each hold, before a journal is replayed, at each turn and as the staging begins: it looks and judges as an open does, a rebuild stopped
- * partway first. It throws when an open would be refused now, and what asked lets that through.
- */
-export type StillCurrent = () => Promise<void>;
 
 /** What a render that lets go is given: the lock to take as often as it needs, and the time. */
 export interface SharedRenderPorts extends RenderPorts {

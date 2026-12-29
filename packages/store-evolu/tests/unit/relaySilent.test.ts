@@ -1,35 +1,14 @@
 import { AGENT_A, freshFolder, running } from "#tests/helpers/evoluFolder.ts";
 import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
 import { type IncomingMessage, createServer as createHttpServer } from "node:http";
-import { type RelayAddress, realClock, relayAddressSchema } from "dalbo-facts";
-import { type Server, createServer } from "node:net";
+import { type RelayAddress, realClock } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { Duplex } from "node:stream";
-import { RelaySlow } from "#src/syncing/waitFor.ts";
+import { RelaySyncSlowError } from "dalbo-store-interface";
 import { createHash } from "node:crypto";
-import { wsAt } from "dalbo-facts/shared-test";
+import { hangingRelay, listening } from "#tests/helpers/listening.ts";
 
 /** A relay reached that says nothing, and one not reached: what an Evolu store does as it opens. */
-
-/** Listens on a free port of this machine; its address as a relay's, and how to close it. */
-const listening = async (server: Server) => {
-  const sockets = new Set<Duplex>();
-  server.on("connection", (socket) => {
-    sockets.add(socket);
-  });
-  await new Promise<void>((resolve) => {
-    server.listen(0, "127.0.0.1", resolve);
-  });
-  const address = server.address();
-  if (address === null || typeof address === "string") throw new Error("no port");
-  return {
-    relay: relayAddressSchema.parse(wsAt(`127.0.0.1:${String(address.port)}/`)),
-    close: () => {
-      for (const socket of sockets) socket.destroy();
-      server.close();
-    },
-  };
-};
 
 /** A relay that opens the WebSocket, then answers nothing: reached, and silent (cl-rp1 msg 97). */
 const silentRelay = () => {
@@ -62,7 +41,7 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
 
     // Act, Assert
     try {
-      await expect(openedOn(silent.relay)).rejects.toThrow(RelaySlow);
+      await expect(openedOn(silent.relay)).rejects.toThrow(RelaySyncSlowError);
     } finally {
       silent.close();
     }
@@ -70,8 +49,7 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
 
   it("goes on when the connection is still being made: a relay not reached", async () => {
     // Arrange
-    // A server that takes the connection and never opens the WebSocket: as packets dropped are.
-    const hanging = await listening(createServer());
+    const hanging = await hangingRelay();
 
     // Act, Assert
     try {

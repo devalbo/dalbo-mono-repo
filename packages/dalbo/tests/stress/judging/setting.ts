@@ -6,7 +6,7 @@ import { z } from "zod";
  * How hard the stress cases press (slice-031e): how many real dalbos are at one store together, in `stress.json`, or
  * `DALBO_STRESS_AT_ONCE` for one run. Neither there, or either wrong, is refused: no number is assumed here.
  */
-const countSchema = counted("dalbos at once, or messages", z.int().nonnegative());
+export const countSchema = counted("dalbos at once, or messages", z.int().nonnegative());
 export type Count = Inferred<typeof countSchema>;
 export const dalbosAtOnceSchema = defaultBranded("DalbosAtOnce", z.int().min(2)).schema();
 export type DalbosAtOnce = Inferred<typeof dalbosAtOnceSchema>;
@@ -21,9 +21,11 @@ const fileSchema = z.strictObject({
   dalbosAtOnce: dalbosAtOnceSchema,
   fullStore: fullStoreSchema.optional(),
 });
-const typedSchema = z
-  .string()
-  .regex(/^[1-9]\d*$/u, "a whole number, in digits")
+const typedSchema = defaultBranded(
+  "TypedAtOnce",
+  z.string().regex(/^[1-9]\d*$/u, "a whole number, in digits"),
+)
+  .schema()
   .transform(Number)
   .pipe(dalbosAtOnceSchema);
 

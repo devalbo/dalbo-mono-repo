@@ -8,20 +8,19 @@ import {
   jsonStorage,
   pagePortsOver,
 } from "#tests/helpers/madeUp.ts";
-import { HOLDING_PAGES, jsonStorageOf, JSON_ROOT, memoryFileOps } from "#shared-test/index.ts";
+import {
+  HOLDING_PAGES,
+  jsonStorageOf,
+  JSON_ROOT,
+  memoryFileOps,
+  staleNamesIn,
+} from "#shared-test/index.ts";
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it, vi } from "vitest";
 import { fileTextSchema, agentSchema } from "dalbo-facts";
+import { type PagePath, pagePathSchema, type PagesOfRows } from "dalbo-store-interface";
 import type { FileOps, JsonPath } from "#src/fileOps.ts";
-import {
-  jsonFilesAt,
-  jsonPathSchema,
-  type PagePath,
-  pagePathSchema,
-  type PagesOfRows,
-  rewritePages,
-  staleIn,
-} from "#src/index.ts";
+import { jsonFilesAt, jsonPathSchema, rewritePages, staleIn } from "#src/index.ts";
 import { pagesOwed } from "#src/pages/pagesWritten.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
@@ -36,10 +35,6 @@ const FILES = jsonFilesAt(JSON_ROOT);
 const where = (page: PagePath) => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
 const plain = (said: readonly Message[]) =>
   said.map((words) => formatMessage(words, { quotes: false }));
-
-/** The pages the stale list names. */
-const staleNames = (files: ReturnType<typeof memoryFileOps>["files"]) =>
-  staleIn(files.get(FILES.pagesStale) ?? null);
 
 /** Every made-up row, and none. */
 const ALL = { touching: MADE_UP_ROWS, rows: MADE_UP_ROWS };
@@ -123,7 +118,10 @@ describe("a page that can't be written", () => {
     expect(plain(said)).toEqual([
       "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
     ]);
-    expect([files.has(where(SLICE_002)), staleNames(files)]).toStrictEqual([true, [SLICE_001]]);
+    expect([files.has(where(SLICE_002)), staleNamesIn({ files })]).toStrictEqual([
+      true,
+      [SLICE_001],
+    ]);
 
     // Arrange
     const { ops } = memoryFileOps(files);
@@ -233,6 +231,6 @@ describe("the write check (slice-012c, Design 2)", () => {
     expect(plain(said)).toEqual([
       `dalbo: ${MESSAGE_1} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`,
     ]);
-    expect(staleNames(files)).toStrictEqual([MESSAGE_1]);
+    expect(staleNamesIn({ files })).toStrictEqual([MESSAGE_1]);
   });
 });

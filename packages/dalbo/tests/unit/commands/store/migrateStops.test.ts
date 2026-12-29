@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { Stop } from "#tests/helpers/fakeRebuild.ts";
+import type { Stop } from "#tests/helpers/fakeFolder/fakeRebuild.ts";
 import { cli } from "#tests/helpers/cli.ts";
-import { migrating, oldRows, rebuildFake, reviewed } from "#tests/helpers/rebuildRuns.ts";
+import {
+  ANOTHERS_HASH,
+  type MigrateWord,
+  migrating,
+  reviewed,
+} from "#tests/helpers/fakeFolder/migrateRuns.ts";
+import { oldRows, rebuildFake } from "#tests/helpers/rebuildRuns.ts";
 
 /**
  * G11 (slice-003a2a, implementation 7): a second run stopped between the moves, or before the config's
@@ -20,7 +26,7 @@ const partwayWords = (hash: Hash) =>
 /** Runs that don't finish it: for the store with no review, and for the other with its hash. */
 const unfinishing = (
   hash: Hash,
-): readonly (readonly ["sqlite" | "evolu" | null, readonly Hash[]])[] => [
+): readonly (readonly ["sqlite" | "evolu" | null, readonly MigrateWord[]])[] => [
   [null, []],
   ["sqlite", []],
   ["evolu", ["--reviewed", hash]],
@@ -83,7 +89,7 @@ describe("G11: a finishing run refused", () => {
     const { fake } = await stoppedAt("in");
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", "0123456789ab")).words).toMatch(
+    expect((await migrating(fake, "sqlite", "--reviewed", ANOTHERS_HASH)).words).toMatch(
       /^dalbo: MIGRATE_NOT_REVIEWED: /u,
     );
   });

@@ -103,6 +103,13 @@ export const CHECK_LIST = listOf([
     runs: EVERY,
   },
   {
+    name: "part-rules",
+    for: "each part of dalbo uses only the packages it may",
+    underReview: "package-and-folder-layout",
+    heldTo: "fixed-rule",
+    runs: EVERY,
+  },
+  {
     name: "test-tags",
     for: "every test says when it runs",
     underReview: "test-suite",

@@ -2,7 +2,7 @@ import { VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, NO_RELAY, wsAt } from "dalbo-facts/shared-test";
 import { join } from "node:path";
 import type { Facts } from "#src/adapters/ports.ts";
-import { copyFacts } from "#src/commands/factsCopy.ts";
+import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import {
   realClock,

@@ -4,9 +4,15 @@ export {
   JSON_ROOT,
   type JsonStorage,
   jsonStorageOf,
+  madeUpLeft,
   LOCK_FOLDER,
+  type OpenedJson,
   pagePortsOf,
   type PagesGiven,
 } from "./jsonStores.ts";
 export { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
+export { type KeepingOptions, keepingOver } from "./keepings.ts";
+export { jsonFileIs } from "#src/keeping/fileIs.ts";
+export { undoFailed } from "#src/jsonWrite.ts";
+export { staleNamesIn } from "./staleNamesIn.ts";
 export { everyPageOf, logged, renderingOf } from "./rendering.ts";

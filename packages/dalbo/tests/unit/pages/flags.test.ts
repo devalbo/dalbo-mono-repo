@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  jsonPathSchema,
-  jsonFilesAt,
-  pagesOwed,
-  staleIn,
-  type PagePath,
-  pagePathSchema,
-} from "dalbo-store-json";
+import { jsonPathSchema, jsonFilesAt, pagesOwed } from "dalbo-store-json";
 import { CONFIG_FILE } from "#src/workspace/config.contract.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import { pagePortsOver } from "#tests/helpers/jsonStores.ts";
-import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
+import { JSON_ROOT, memoryFileOps, logged, staleNamesIn } from "dalbo-store-json/shared-test";
 import { everyPageOver } from "#tests/helpers/pages/rendering.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
-import { SLIK_ROWS } from "./slikFixture.ts";
+import { MSG_6, SLIK_ROWS } from "./slikFixture.ts";
 import { mayTouchPages } from "#src/pages/touched.ts";
 
 /**
@@ -23,8 +16,7 @@ import { mayTouchPages } from "#src/pages/touched.ts";
 
 const FILE = jsonPathSchema.parse(`${JSON_ROOT}/${CONFIG_FILE}`);
 const FILES = jsonFilesAt(JSON_ROOT);
-const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
-const slik = (page: PagePath) => page.startsWith("sliks/");
+const slik = (page: typeof MSG_6) => page.startsWith("sliks/");
 
 /** The config's texts these cases are over: the flag on, off, and a file that isn't right. */
 const TEXTS = {
@@ -38,10 +30,6 @@ const WITH_IT_ON: readonly Flags[] = ["none", "on"];
 
 /** These rows' pages owed, by whoever wrote them alone. */
 const touchedBy = (rows: typeof SLIK_ROWS) => ({ touching: rows, rows });
-
-/** The pages named stale in these files. */
-const staleNow = (files: ReturnType<typeof memoryFileOps>["files"]) =>
-  staleIn(files.get(FILES.pagesStale) ?? null);
 
 /** Memory files holding the config's text of that name, or no file. */
 const holding = (flags: Flags) => {
@@ -71,7 +59,7 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
     // Assert
     expect(pages.filter((page) => slik(page))).toEqual([]);
     expect(pages).toContain("slices.md");
-    expect(staleNow(files)).toEqual([MSG_6]);
+    expect(staleNamesIn({ files })).toEqual([MSG_6]);
   });
 
   it("never read the flags when no slik page is touched, so a slice's write is taken over a bad file", async () => {

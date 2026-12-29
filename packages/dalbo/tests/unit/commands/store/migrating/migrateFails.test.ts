@@ -1,5 +1,5 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { THREE_THERE } from "#tests/helpers/fakeRebuild.ts";
+import { THREE_THERE } from "#tests/helpers/fakeFolder/fakeRebuild.ts";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
@@ -185,7 +185,7 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
     // Arrange
     const sqliteOnly: StoreSeen = {
       config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
-      sqlite: { migrations: VERSION_1.slice(0, 4) },
+      sqlite: "there",
       evolu: "absent",
       [JSONL_FS]: "absent",
     };

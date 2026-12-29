@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { StoreListDiffersError } from "dalbo-store-interface";
 import { NODE_TIMING, sliceAddedFact, waitOf } from "dalbo-facts/shared-test";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -18,7 +20,7 @@ import {
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "#src/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { columnNameOf, type SqlName, tableNameOf } from "#src/tables/sqliteTables.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
@@ -37,19 +39,16 @@ const OF_A_SLICE: readonly FactType<DalboFacts>[] = [
 const MEMORY = sqliteFileSchema.parse(":memory:");
 
 describe("the sqlite store's migrations", () => {
-  it("are run by makeSqliteStore alone: a file is opened as it is (slice-003a2c, choice 3)", async () => {
+  it("are run by makeSqliteStore alone: a file that isn't there is refused, and none is made (slice-062)", () => {
     // Arrange
-    const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
+    const folder = tempFolder("dalbo-sqlite-");
+    const file = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
 
-    // Act
-    await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING)[
-      Symbol.asyncDispose
-    ]();
-
-    // Assert
-    const raw = new DatabaseSync(file);
-    expect(raw.prepare("SELECT name FROM sqlite_master").all()).toEqual([]);
-    raw.close();
+    // Act, Assert
+    expect(() => openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING)).toThrow(
+      StoreListDiffersError,
+    );
+    expect(existsSync(file)).toBe(false);
   });
 
   it("make every fact type's table, with exactly its columns", async () => {

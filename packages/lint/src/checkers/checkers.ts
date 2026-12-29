@@ -34,6 +34,7 @@ export const CHECKERS: readonly Checker[] = z.array(checkerSchema).parse([
     program: "packages/limits/bin/packageRules.ts",
     task: "package-rules",
   },
+  { checker: "part-rules", program: "packages/limits/bin/partRules.ts", task: "part-rules" },
   { checker: "naked-types", program: "packages/limits/bin/nakedTypes.ts", task: "naked-types" },
   {
     checker: "switched-off-checks",

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
 import { started } from "#tests/unit/runs/standInMoon.ts";
-import { isThere } from "#tests/unit/runs/standInSaid.ts";
 
 /** `check.ts` as a process, with a moon that stands in (slice-047a, Design 2 and 11; slice-047b). */
 
@@ -127,16 +126,16 @@ describe("check.ts, told to stop", () => {
   ])("by %s in static, ends all of a moon that %s, and starts no test", async (signal, does) => {
     // Arrange
     const check = started({ static: does, tests: "passes" }, "check");
-    const pid = await check.real();
+    await check.real();
 
     // Act
     check.child.kill(signal);
     await check.exited;
-    const left = isThere(pid);
+    const ended = check.realEnded();
     await check.ended;
 
     // Assert
-    expect([check.told(), left]).toEqual([signal, false]);
+    expect([check.told(), ended]).toEqual([signal, true]);
     expect(check.lines().at(-1)).toBe(NOT_RUN);
     expect([check.starts().length, check.child.exitCode]).toEqual([1, 1]);
   });
@@ -149,16 +148,16 @@ describe("check.ts, told to stop", () => {
   ])("by %s in the tests, ends all of a moon that %s, and hasn't passed", async (signal, does) => {
     // Arrange
     const check = started({ static: "passes", tests: does }, "check");
-    const pid = await check.real();
+    await check.real();
 
     // Act
     check.child.kill(signal);
     await check.exited;
-    const left = isThere(pid);
+    const ended = check.realEnded();
     await check.ended;
 
     // Assert
-    expect([check.told(), left]).toEqual([signal, false]);
+    expect([check.told(), ended]).toEqual([signal, true]);
     expect(check.lines()[0]).toBe("check: static: passed");
     expect(check.lines()[1]).toMatch(/^check: tests: didn't pass, /u);
     expect(check.child.exitCode).toBe(1);

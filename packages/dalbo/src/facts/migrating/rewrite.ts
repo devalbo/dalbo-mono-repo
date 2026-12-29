@@ -19,7 +19,6 @@ import {
   type Agent,
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { OldRowsRewriter } from "dalbo-store-json";
 import { z } from "zod";
 import type { MigrationName } from "dalbo-store-interface";
 
@@ -69,7 +68,8 @@ export const OLD_WRITTEN = z.strictObject({
 export const OLD_FACTS = { ...FACTS, slikWritten: OLD_WRITTEN, slikAnswers: OLD_ANSWERS };
 const factSchema = factOfSchema(FACTS);
 
-type KindAndFields = Pick<OldRow, "type" | "fields">;
+/** What says a row's kind, and what it holds. */
+export type KindAndFields = Pick<OldRow, "type" | "fields">;
 
 /** A row of a kind this dalbo no longer writes: a `slikAnswers`, or a `slikWritten` with `replacesSlikId`. */
 export const isOld = ({ type, fields }: KindAndFields): boolean =>
@@ -245,9 +245,3 @@ export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise
   while (await namingAnew(work, others));
   return { gone: work.gone, written: work.written, ids: work.ids };
 };
-
-/** `facts migrate`'s rewrite as the JSON store is given it, who runs it bound in (slice-031b). */
-export const oldRowsRewriter = (by: Rewriter): OldRowsRewriter => ({
-  whyNot: rowWhy,
-  rewrite: (rows) => rewriteOld(rows, by),
-});

@@ -21,6 +21,11 @@ import { IN_REPO, workspace, WRITE } from "#tests/helpers/sliceCommands.ts";
 const THEM = agentSchema.parse("cl-rp1");
 const AS_ME = asMeOf(agentSchema.parse("cl-vk7"));
 const FACT = sliceAddedFact();
+const INTO_SQLITE: Parameters<typeof refusalOf>[2] = {
+  me: agentSchema.parse("cl-vk7"),
+  into: ["sqlite"],
+  types: [factTypeNameSchema.parse("sliceAdded")],
+};
 const ROW: RowAt = {
   type: shownWords("sliceAdded"),
   author: THEM,
@@ -66,7 +71,12 @@ describe("the stores that differ, and by how many facts (slice-033d)", () => {
 
     // Assert
     expect(fault).toStrictEqual(
-      succeeded({ stores: ["sqlite", "evolu"], problem: { is: "differ", facts: 1 } }),
+      succeeded({
+        stores: ["sqlite", "evolu"],
+        problem: { is: "differ", facts: 1 },
+        where: null,
+        writing: null,
+      }),
     );
   });
 });
@@ -86,7 +96,7 @@ describe("the row a store's fault was over (slice-033d)", () => {
     const refused = new RowRefusedError("it isn't one", ROW);
 
     // Act
-    const { error } = refusalOf(new StoreWriteError("sqlite", refused), AS_ME, ["sqlite"]);
+    const { error } = refusalOf(new StoreWriteError("sqlite", refused), AS_ME, INTO_SQLITE);
 
     // Assert
     expect(error).toMatchObject({ code: "STORE_WRITE_FAILED", row: ROW });
@@ -95,7 +105,7 @@ describe("the row a store's fault was over (slice-033d)", () => {
   it("is none where what was thrown was over none, or is no error", () => {
     // Act
     const rows = [new Error("disk full"), "stopped"].map(
-      (thrown) => refusalOf(thrown, AS_ME, ["sqlite"]).error.row,
+      (thrown) => refusalOf(thrown, AS_ME, INTO_SQLITE).error.row,
     );
 
     // Assert

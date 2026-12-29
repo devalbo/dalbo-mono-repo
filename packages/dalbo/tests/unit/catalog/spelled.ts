@@ -13,7 +13,7 @@ import type { Catalog } from "#src/catalog/schema.ts";
  */
 
 /** The files that may spell the catalog's words: its data, and the marks' own. */
-const DATA = /^catalog\/(?:\w*[Oo]ptions|commands\/\w+Commands)\.ts$/u;
+const DATA = /^catalog\/(?:\w*[Oo]ptions|commands\/\w+(?:Commands|Options))\.ts$/u;
 
 /** Where `safe(` and `withheld(` may be called: the parsers built from the catalog, and their definitions. */
 const MARKING = new Set(["catalog/parsers.ts", "recording/marks.ts"]);

@@ -3,7 +3,7 @@ import { PAGES } from "#src/pages/pagesMade.ts";
 import { pagesTouched } from "#src/pages/kinds.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
 import { SLIK_ROWS } from "#tests/unit/pages/slikFixture.ts";
-import type { PageMade } from "dalbo-store-json";
+import type { PageMade } from "dalbo-store-interface";
 
 /** slice-033b, Design 1: every page made from the rows read once, each as it's made alone. */
 

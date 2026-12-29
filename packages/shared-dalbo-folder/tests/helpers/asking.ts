@@ -1,8 +1,8 @@
 import { type SuiteStarting, suiteStartingSchema, type Workers } from "dalbo-shared-dalbo-folder";
 import type { Living } from "#src/sharedDalboFolder.contract.ts";
 import type { RunAndSuites, Suite, SuiteId } from "#src/sharedRecord.contract.ts";
-import type { MachineInMemory } from "./machineInMemory.ts";
-import { having, runOf, upTo } from "./rows.ts";
+import type { MachineInMemory } from "#tests/helpers/inMemory/machine.ts";
+import { having, runOf, upTo } from "#shared-test/rows.ts";
 
 /** A suite asking on a computer in memory, and those there already (slice-031h2). */
 

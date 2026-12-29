@@ -1,9 +1,8 @@
-import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { scratchFolder, snapshot } from "dalbo-facts/shared-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { lookAt } from "#src/facts/layout/look.ts";
+import { besideSqlite, lookAt } from "#src/facts/layout/look.ts";
 import {
   type StoreFolder,
   JSON_STORE_FILES,
@@ -38,7 +37,7 @@ describe("a store folder, looked at (Design 1)", () => {
     const folder = storeFolder();
 
     // Act, Assert
-    expect(await lookAt(folder, keptIn)).toEqual({
+    expect(await lookAt(folder)).toEqual({
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
@@ -50,7 +49,7 @@ describe("a store folder, looked at (Design 1)", () => {
     writeFileSync(at(folder, STORE_FILES.lock), "");
 
     // Act, Assert
-    expect(await lookAt(folder, keptIn)).toEqual({
+    expect(await lookAt(folder)).toEqual({
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
@@ -58,7 +57,7 @@ describe("a store folder, looked at (Design 1)", () => {
     });
   });
 
-  it("reads the config, SQLite's own list and Evolu's folder, changing nothing", async () => {
+  it("reads the config, and that SQLite's file and Evolu's folder are there, changing nothing", async () => {
     // Arrange
     const folder = storeFolder();
     writeFileSync(at(folder, STORE_FILES.config), JSON.stringify(configOf("parity")));
@@ -67,9 +66,9 @@ describe("a store folder, looked at (Design 1)", () => {
     const before = snapshot(folder);
 
     // Act, Assert
-    expect(await lookAt(folder, keptIn)).toEqual({
+    expect(await lookAt(folder)).toEqual({
       config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
-      sqlite: { migrations: VERSION_1.slice(0, 3) },
+      sqlite: "there",
       evolu: "there",
       [JSONL_FS]: "absent",
     });
@@ -78,28 +77,16 @@ describe("a store folder, looked at (Design 1)", () => {
 });
 
 describe("a store folder that can't be read, looked at (Design 1)", () => {
-  it("takes a SQLite file with no list in it as one that lacks every migration (slice-062a)", async () => {
-    // Arrange
-    const folder = storeFolder();
-    writeFileSync(sqliteIn(folder), "");
-
-    // Act
-    const seen = await lookAt(folder, keptIn);
-
-    // Assert
-    expect(seen.sqlite).toStrictEqual({ migrations: [] });
-  });
-
-  it("says SQLite's words for a file it can't read, and a config that's a mistake", async () => {
+  it("opens no file: one that isn't SQLite's is there as any is, and a config that's a mistake is said (slice-062)", async () => {
     // Arrange
     const folder = storeFolder();
     writeFileSync(at(folder, STORE_FILES.config), "{");
     writeFileSync(sqliteIn(folder), "x".repeat(200));
 
     // Act, Assert
-    expect(await lookAt(folder, keptIn)).toEqual({
+    expect(await lookAt(folder)).toEqual({
       config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
-      sqlite: { unreadable: "file is not a database", problem: { is: "sqlite", number: 26 } },
+      sqlite: "there",
       evolu: "absent",
       [JSONL_FS]: "absent",
     });
@@ -111,7 +98,7 @@ describe("a store folder that can't be read, looked at (Design 1)", () => {
     mkdirSync(at(folder, STORE_FILES.config));
 
     // Act, Assert
-    await expect(lookAt(folder, keptIn)).rejects.toThrow(/EISDIR/u);
+    await expect(lookAt(folder)).rejects.toThrow(/EISDIR/u);
   });
 });
 
@@ -123,12 +110,26 @@ describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
     writeFileSync(at(folder, STORE_FILES.config), JSON.stringify(trioAt(root)));
 
     // Act, Assert
-    expect((await lookAt(folder, keptIn))[JSONL_FS]).toBe("absent");
+    expect((await lookAt(folder))[JSONL_FS]).toBe("absent");
 
     // Arrange
     mkdirSync(join(root, JSON_STORE_FILES.store), { recursive: true });
 
     // Act, Assert
-    expect((await lookAt(folder, keptIn))[JSONL_FS]).toBe("there");
+    expect((await lookAt(folder))[JSONL_FS]).toBe("there");
+  });
+});
+
+describe("what SQLite keeps beside its file", () => {
+  it("is each that's there, the -shm by itself too", () => {
+    // Arrange
+    const [both, one] = [storeFolder(), storeFolder()];
+    const [wal, shm] = [`${sqliteIn(both)}-wal`, `${sqliteIn(both)}-shm`];
+    for (const file of [wal, shm, `${sqliteIn(one)}-shm`]) writeFileSync(file, "");
+
+    // Act, Assert
+    expect(besideSqlite(both)).toStrictEqual([wal, shm]);
+    expect(besideSqlite(one)).toStrictEqual([`${sqliteIn(one)}-shm`]);
+    expect(besideSqlite(storeFolder())).toStrictEqual([]);
   });
 });

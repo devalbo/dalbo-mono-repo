@@ -7,9 +7,9 @@ import {
   configIn,
   type JudgedWhere,
   notSetUp,
-  refused,
   stillCurrentBy,
 } from "#src/commands/store/judged.ts";
+import { refused } from "#src/commands/store/refusing/verdictRefused.ts";
 
 /** Every page rendered from rows it has rewritten, once it has let the store go: they may have new ids, so it left all of them (slice-033c, Design 13a). */
 export const pagesOfRewritten = async (

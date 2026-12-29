@@ -106,7 +106,7 @@ Feature: What goes wrong leaves a report
         """
       And it exits 2
       And its last line on stderr names a report of slices, store-fault
-      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "jsonl-fs: line 1 of store/slices/slice-001/slice.log.jsonl is no fact"
+      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "jsonl-fs: line 1 of store/slices/slice-001/slice.log.jsonl is no fact; nothing was written"
       And no report has "half a row" in it
 
     @slice:033d @test-id:TROUBLE-14 @store-setup:sqlite-and-evolu
@@ -121,7 +121,7 @@ Feature: What goes wrong leaves a report
         """
       And it exits 2
       And its last line on stderr names a report of slices, store-fault
-      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "sqlite: SQLite error 26: it isn't a SQLite database"
+      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "sqlite: SQLite error 26: it isn't a SQLite database; nothing was written"
 
     @slice:033d @test-id:TROUBLE-15 @store-setup:sqlite-only
     Scenario: a row SQLite won't take, left by an earlier run
@@ -131,7 +131,7 @@ Feature: What goes wrong leaves a report
       When I run "pnpm dalbo slice add --name second --author devalbo"
       Then it exits 2
       And its last line on stderr names a report of slice add, store-fault
-      And that report's fault is STORE_WRITE_FAILED, over a commandRan, said on that line too as "sqlite: SQLite error 1811: a trigger refused the row"
+      And that report's fault is STORE_WRITE_FAILED, over a commandRan, said on that line too as "sqlite: SQLite error 1811: a trigger refused the row; nothing was kept"
       And no report has "a secret in the error" in it
 
     @slice:033d @test-id:TROUBLE-16 @store-setup:json-only
@@ -141,7 +141,7 @@ Feature: What goes wrong leaves a report
       When I run "pnpm dalbo slice add --name second --author devalbo"
       Then it exits 2
       And its last line on stderr names a report of slice add, store-fault
-      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "jsonl-fs: file error EACCES: it isn't allowed"
+      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "jsonl-fs: file error EACCES: it isn't allowed, in store/slices/slice-002; nothing was kept"
 
     @slice:033d @test-id:TROUBLE-17 @store-setup:with-evolu
     Scenario: Evolu's store, not to be written
@@ -150,7 +150,7 @@ Feature: What goes wrong leaves a report
       When I run "pnpm dalbo slice add --name second --author devalbo"
       Then it exits 2
       And its last line on stderr names a report of slice add, store-fault
-      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "evolu: SQLite error 8: it can't be written"
+      And that report's fault is STORE_WRITE_FAILED, over no row, said on that line too as "evolu: SQLite error 8: it can't be written, in devalbo's database; nothing was kept"
 
     @slice:033d @test-id:TROUBLE-18 @store-setup:with-evolu
     Scenario: Evolu's file, not a database
@@ -159,7 +159,7 @@ Feature: What goes wrong leaves a report
       When I run "pnpm dalbo slices --author devalbo"
       Then it exits 2
       And its last line on stderr names a report of slices, store-fault
-      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "evolu: SQLite error 26: it isn't a SQLite database"
+      And that report's fault is STORE_UNREADABLE, over no row, said on that line too as "evolu: SQLite error 26: it isn't a SQLite database, in devalbo's database; nothing was written"
 
     @slice:033d @test-id:TROUBLE-19 @store-setup:all-together
     Scenario: three stores, one of them without a fact the others have
@@ -168,7 +168,7 @@ Feature: What goes wrong leaves a report
       When I run "pnpm dalbo slices --author devalbo"
       Then it exits 2
       And its last line on stderr names a report of slices, store-fault
-      And that report's fault is STORE_PARITY, over a sliceAdded, said on that line too as "jsonl-fs: 1 fact differs"
+      And that report's fault is STORE_PARITY, over a sliceAdded, said on that line too as "jsonl-fs: 1 fact differs; nothing was written"
 
     @slice:033d @test-id:TROUBLE-08 @store-setup:sqlite-only
     Scenario: a command that waits for what never comes

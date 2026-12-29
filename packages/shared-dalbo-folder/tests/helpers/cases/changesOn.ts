@@ -1,6 +1,6 @@
 import type { SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import { suiteSchema } from "#src/sharedRecord.contract.ts";
-import { having, runOf, upTo } from "#tests/helpers/rows.ts";
+import { having, runOf, upTo } from "#shared-test/rows.ts";
 
 const FINISHED = suiteSchema.shape.ended.unwrap().parse("finished");
 

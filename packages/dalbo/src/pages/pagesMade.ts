@@ -1,4 +1,4 @@
-import type { PageMade, PageRow, PagesOfRows } from "dalbo-store-json";
+import type { PageMade, PageRow, PagesOfRows } from "dalbo-store-interface";
 import {
   isSlikPage,
   mayWrite,

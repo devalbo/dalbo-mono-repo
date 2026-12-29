@@ -5,8 +5,8 @@ import type { Living } from "#src/sharedDalboFolder.contract.ts";
 import { suiteStarted } from "#src/open/suiteStarting.ts";
 import { another, asking, ME } from "#tests/helpers/asking.ts";
 import { CHECK } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/machineInMemory.ts";
-import { having, runOf, upTo } from "#tests/helpers/rows.ts";
+import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
+import { having, runOf, upTo } from "#shared-test/rows.ts";
 
 /** What slice-057d's review found that no test held, by faults put in on purpose: who gets workers, and who's alive. */
 

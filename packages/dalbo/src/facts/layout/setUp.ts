@@ -8,11 +8,11 @@ import {
   STORE_FILES,
   type StoreType,
   type DatabaseStore,
+  type JsonRoot,
 } from "dalbo-facts";
-import { type Migration, migrationSchema } from "dalbo-store-interface";
+import { type ListFound, type Migration, migrationSchema } from "dalbo-store-interface";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { StoreSeen } from "./version.ts";
-import type { JsonRoot } from "dalbo-store-json";
 
 /**
  * What `dalbo init` finds, offers and writes (slice-003a2c, Design 1; implementation, choices 3 and
@@ -61,12 +61,9 @@ export interface FoundStore {
  * The stores found: SQLite by the newest of its own list, Evolu at `EVOLU_FOUND_AT`. A SQLite file
  * with no list is one whose making was stopped, so it's made again, not found.
  */
-export const foundIn = (seen: StoreSeen): readonly FoundStore[] => {
+export const foundIn = (seen: StoreSeen, sqlite: ListFound): readonly FoundStore[] => {
   const found: FoundStore[] = [];
-  const newest =
-    typeof seen.sqlite === "object" && "migrations" in seen.sqlite
-      ? seen.sqlite.migrations.at(-1)
-      : undefined;
+  const newest = sqlite.is === "list" ? sqlite.migrations.at(-1) : undefined;
   if (newest !== undefined) found.push({ store: "sqlite", at: newest });
   if (seen.evolu === "there") found.push({ store: "evolu", at: EVOLU_FOUND_AT });
   return found;

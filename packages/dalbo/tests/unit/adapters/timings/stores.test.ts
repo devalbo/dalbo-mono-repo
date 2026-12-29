@@ -78,7 +78,8 @@ describe("dalbo's own timings, by store", () => {
     expect(started.mock.calls).toEqual([[wsAt("localhost:4398/")]]);
 
     // Act, Assert
-    expect(await facts.authorsIn(JUDGED)).toEqual([]);
+    const every = await facts.everyRow(JUDGED, "evolu");
+    await expect(every.list("sliceAdded")).resolves.toEqual([]);
 
     // Assert
     expect(timing.timings.report()).toBe(

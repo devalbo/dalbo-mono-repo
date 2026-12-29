@@ -1,6 +1,9 @@
 import { spawn } from "node:child_process";
 import { exitCodeSchema, type Pid, pidSchema } from "dalbo-facts";
+import type { StopSignal } from "#src/adapters/facts.ts";
 import { type ProcessOutput, type Processes, toolOutputSchema } from "#src/adapters/ports.ts";
+import type { StartsChecks } from "#src/commands/check/checkPorts.ts";
+import { exitedSchema } from "#src/commands/check/dalboCheck.contract.ts";
 
 /** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
 const alive = (pid: Pid): boolean => {
@@ -43,3 +46,41 @@ export const nodeProcesses: Processes = {
       });
     }),
 };
+
+/** What hears that it's to stop: the process. */
+export interface Stoppable {
+  readonly on: (signal: StopSignal, heard: () => void) => void;
+  readonly off: (signal: StopSignal, heard: () => void) => void;
+}
+
+const onlyWaits = (): void => {};
+
+/**
+ * A repo's checks started (slice-003a4, Design 2). dalbo outlasts the program however it's stopped, so how the run ended is still kept: Ctrl-C reaches both by
+ * the terminal, so dalbo only waits; a SIGTERM comes to dalbo alone, and is passed on. One that
+ * couldn't be started closes as well, by a number that's no exit: it's said to be an error, and its close isn't listened for.
+ */
+export const startsChecksOf =
+  (stoppable: Stoppable): StartsChecks =>
+  (tool, args, cwd) =>
+    new Promise((resolve, reject) => {
+      const child = spawn(tool, args, { cwd, stdio: "inherit" });
+      const passesOn = (): void => {
+        child.kill("SIGTERM");
+      };
+      stoppable.on("SIGINT", onlyWaits);
+      stoppable.on("SIGTERM", passesOn);
+      const over = (): void => {
+        stoppable.off("SIGINT", onlyWaits);
+        stoppable.off("SIGTERM", passesOn);
+      };
+      child.on("error", (error) => {
+        child.removeAllListeners("close");
+        over();
+        reject(error);
+      });
+      child.on("close", (code) => {
+        over();
+        resolve(exitedSchema.parse(code));
+      });
+    });

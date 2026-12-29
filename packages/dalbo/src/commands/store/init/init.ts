@@ -1,10 +1,16 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "#src/adapters/ports.ts";
-import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
-import { jsonFilesAt } from "dalbo-store-json";
+import {
+  type FilePath,
+  whyOf,
+  type RepoId,
+  type StoreFolder,
+  repoNameSchema,
+  jsonLogsAt,
+} from "dalbo-facts";
 import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
 import type { JsonMade } from "#src/facts/layout/make.ts";
-import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
+import { madeStoreOf } from "#src/facts/layout/version.ts";
 import {
   type FoundStore,
   type SetUp,
@@ -13,21 +19,16 @@ import {
   type InitStore,
   setUpFor,
 } from "#src/facts/layout/setUp.ts";
-import {
-  type CommandError,
-  type CommandResult,
-  failed,
-  faulted,
-  succeeded,
-} from "#src/commands/result.ts";
+import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { configIn } from "#src/commands/store/judged.ts";
-import { partwayIn } from "#src/commands/store/rebuildRefusals.ts";
+import { partwayIn } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
 import type { Signed } from "#src/commands/signing.ts";
 import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "./asked.ts";
+import { fileRefused } from "./fileRefused.ts";
 
 /**
  * `dalbo init`: sets a store folder up, the store's part of backlog item 42 (slice-003a2c, Design 1;
@@ -70,33 +71,6 @@ export interface InitArgs extends WriteArgs {
   readonly root: FilePath | null;
 }
 
-/** A SQLite file found that can't be read, or holds a migration this dalbo doesn't know. */
-const storeRefusal = (
-  ctx: Context,
-  seen: StoreSeen,
-  folder: StoreFolder,
-): CommandResult<never> | null => {
-  if (typeof seen.sqlite !== "object") return null;
-  if ("unreadable" in seen.sqlite) {
-    return faulted(
-      "STORE_UNREADABLE",
-      message`${value(`${folder}/dalbo-db.sqlite`)} isn't a SQLite database: ${seen.sqlite.unreadable}${lineBreak()}move it aside, then run this again`,
-      { stores: ["sqlite"], problem: seen.sqlite.problem },
-    );
-  }
-  const { known } = ctx.facts;
-  const unknown = seen.sqlite.migrations.find((m, at) => {
-    const ours = known.at(at);
-    return ours === undefined || ours.name !== m.name || ours.hash !== m.hash;
-  });
-  return unknown === undefined
-    ? null
-    : failed(
-        "STORE_DIVERGED",
-        message`the store at ${value(folder)} is from a dalbo this one doesn't know: its migration ${unknown.name}${lineBreak()}a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside`,
-      );
-};
-
 /** The JSON store's folder made, before any other store, so a root that can't be leaves nothing made. */
 const jsonMade = async (
   ctx: Context,
@@ -110,7 +84,7 @@ const jsonMade = async (
   } catch (error) {
     return failed(
       "VALUE_INVALID",
-      message`${optionNamed("root")}: ${value(jsonFilesAt(root).store)} can't be made: ${whyOf(error)}${lineBreak()}give a folder you can write in`,
+      message`${optionNamed("root")}: ${value(jsonLogsAt(root))} can't be made: ${whyOf(error)}${lineBreak()}give a folder you can write in`,
     );
   }
 };
@@ -124,7 +98,9 @@ const setUpUnderLock = async (
 ): Promise<CommandResult<InitDone>> => {
   const seen = await ctx.facts.look(place.folder);
   if (seen.config.is === "read") return succeeded({ is: "had", config: seen.config.config });
-  const setUp = setUpFor(foundIn(seen), asked, ctx.facts.known, repo);
+  const list = await ctx.facts.sqliteList(place.folder);
+  const found = foundIn(seen, list);
+  const setUp = setUpFor(found, asked, ctx.facts.known, repo);
   const json = await jsonMade(ctx, place.folder, setUp.config);
   if (!json.success) return json;
   for (const store of setUp.make) await ctx.facts.make(place.folder, store, place.me);
@@ -195,12 +171,13 @@ export const init = async (
   const seen = await ctx.facts.look(folder);
   const config = configIn(seen.config, folder, repoId);
   if (!config.success) return config;
-  const found = foundIn(seen);
+  const sqlite = await ctx.facts.sqliteList(folder);
+  const found = foundIn(seen, sqlite);
   if (config.data !== null) {
     const had = succeeded({ folder, found, done: { is: "had", config: config.data } } as const);
     return namedUnderLock(ctx, folder, from, args, () => Promise.resolve(had));
   }
-  const refused = storeRefusal(ctx, seen, folder);
+  const refused = await fileRefused(ctx, sqlite, folder);
   if (refused !== null) return refused;
   const asked = await askedFor(ctx, from, args, found);
   if (!asked.success) return asked;

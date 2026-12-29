@@ -1,10 +1,8 @@
-import { formatMessage } from "@optique/core/message";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import { type AlarmClock, whyOf } from "dalbo-facts";
+import type { AlarmClock } from "dalbo-facts";
 import { factOf, sliceAddedFact, steppedClock } from "dalbo-facts/shared-test";
 import { type JsonStorage, jsonStorageOf, LOCK_FOLDER } from "#shared-test/index.ts";
-import { leftWords } from "#src/pages/pagesAfter.ts";
 import {
   at,
   AUTHOR,
@@ -121,8 +119,7 @@ describe("a write's pages, and others' at once", () => {
 });
 
 /** The words a write ends with that has left its pages. */
-const NOT_WRITTEN =
-  /^dalbo: kept; its pages weren't written, and the next write that has a page does them\. Don't run it again \(/u;
+const NOT_WRITTEN = /^made up: its pages are left \(/u;
 
 /** What can stop all of a write's pages, once its facts are kept. */
 const STOPS = {
@@ -162,19 +159,6 @@ describe("a write whose pages are stopped, its facts kept", () => {
       expect(notRight).toStrictEqual([]);
     },
   );
-
-  it("says it in these words", () => {
-    // Arrange
-    const why = whyOf(new Error("moved on"));
-
-    // Act
-    const words = formatMessage(leftWords(why), { quotes: false });
-
-    // Assert
-    expect(words).toBe(
-      "dalbo: kept; its pages weren't written, and the next write that has a page does them. Don't run it again (moved on)",
-    );
-  });
 });
 
 describe("a write whose flags can't be read", () => {

@@ -2,7 +2,7 @@
  * dalbo-facts: what a fact is and what a store of facts is, whichever store it's in (slice-031b). No `node:*`: it's to run
  * in browsers. For its tests, and every store's, `dalbo-facts/shared-test`.
  */
-export { type AlarmClock, type Clock, realClock } from "#src/basics/clock.ts";
+export { type AlarmClock, type Clock, type Moment, realClock } from "#src/basics/clock.ts";
 export type { EnumLiteral, FieldValue } from "#src/basics/fieldValue.ts";
 export {
   type HeldLock,
@@ -28,6 +28,7 @@ export {
   parentOf,
   purposeChild,
   purposeSubsliceOf,
+  sliceFolderOf,
 } from "#src/basics/sliceIds.ts";
 export { canonicalJson, factId, type IdOf, versionOneIdOf, withIds } from "./factId.ts";
 export { type FieldKind, fieldKindOf, fieldKindsOf, valueAs } from "./fieldKinds.ts";
@@ -230,6 +231,9 @@ export {
   heldStoreSchema,
   isNamed,
   JSON_STORE_FILES,
+  jsonLogsAt,
+  type JsonRoot,
+  jsonRootSchema,
   JSONL_FS,
   type RepoId,
   repoIdSchema,

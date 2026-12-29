@@ -28,7 +28,7 @@ Feature: Any number of dalbos, one store
     @slice:033 @test-id:HELD-01 @store-setup:with-sqlite
     Scenario: SQLite's file held as a command opens it, and let go
       Given another dalbo holds SQLite's file
-      When I run "pnpm dalbo slices --author devalbo" and the other dalbo lets go 2 s later
+      When I run "pnpm dalbo slices --author devalbo" and the other dalbo lets go 2 s after it opened SQLite's file
       Then it prints:
         """
         slice-001  -  -  first
@@ -38,7 +38,7 @@ Feature: Any number of dalbos, one store
     @slice:033 @test-id:HELD-02 @store-setup:with-sqlite
     Scenario: SQLite being written as a command writes, and let go
       Given another dalbo is writing to SQLite
-      When I run "pnpm dalbo slice add --name second --author devalbo" and the other dalbo lets go 2 s later
+      When I run "pnpm dalbo slice add --name second --author devalbo" and the other dalbo lets go 2 s after it began to wait
       Then it exits 0
       And slices lists:
         """

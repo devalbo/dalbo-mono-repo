@@ -1,18 +1,11 @@
 import type { SharedRenderPorts } from "./sharing.ts";
-import type { PagePath } from "./pagesOfRows.ts";
+import type { PagePath, PagesStaged } from "dalbo-store-interface";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { sameTexts } from "#src/jsonRead.ts";
 import { type RenderDone, rowsOf, textsHeld } from "./pagesShared.ts";
 import { pageAt, pagesOwed } from "./pagesWritten.ts";
 import { leftThere } from "./leftToPage.ts";
 import { pagesOf } from "./pagesAfter.ts";
-
-/** What a checkpoint stages by: every page the rows make now, the slik ones only with `messagePages` on. */
-export interface PagesStaged {
-  readonly pages: readonly PagePath[];
-  /** Those of `pages` with a file there kept by hand, which dalbo never writes, so never stages of itself. */
-  readonly keptAmong: (pages: readonly PagePath[]) => Promise<readonly PagePath[]>;
-}
 
 /** The last render, if there's been one, and what's staged under the locks. */
 interface StagedFrom<R> {

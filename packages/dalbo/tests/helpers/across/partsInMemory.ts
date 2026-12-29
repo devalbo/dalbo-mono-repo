@@ -1,7 +1,8 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import type { JsonStore, JsonWritten } from "dalbo-store-json";
+import type { UndoableWrite } from "dalbo-store-interface";
+import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
 import {
@@ -15,7 +16,6 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
-import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { idOf, heldOver, memoryStore, type MemoryStore, type Row } from "dalbo-facts/shared-test";
 import { type Gate, gate } from "./turns.ts";
 
@@ -44,6 +44,7 @@ export interface PartsOptions {
 /** SQLite's part is its own store whole, as `Facts` opens it, with its `rewrite`. */
 interface Parts extends ParityParts<DalboFacts> {
   readonly sqlite: SqliteStore<DalboFacts> | null;
+  readonly json: PagesStore | null;
 }
 
 export interface PartsInMemory {
@@ -59,13 +60,13 @@ export interface PartsInMemory {
   readonly strand: (fact: Fact) => Promise<FactId>;
 }
 
-const heldWrite = async (written: Promise<Written>): Promise<JsonWritten> => ({
+const heldWrite = async (written: Promise<Written>): Promise<UndoableWrite> => ({
   ...(await written),
   undo: () => Promise.resolve(),
 });
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
-const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): JsonStore<DalboFacts> => ({
+const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => ({
   ...store,
   exclusive: lock,
   writeHeld: (facts) => heldWrite(store.write(facts)),
@@ -74,7 +75,7 @@ const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): JsonStore<
   everyPage: never,
   staging: never,
   pagesLeft: never,
-  root: JSON_ROOT,
+  fileIs: () => "neither",
 });
 
 /**
@@ -105,6 +106,7 @@ const partsOf = (
 ): Parts => ({
   sqlite: {
     ...heldOver(storeOf("sqlite"), sqliteRows),
+    stillItsList: () => Promise.resolve(),
     exclusive: over === "trio" ? (body) => body() : asked,
   },
   evolu: storeOf("evolu"),

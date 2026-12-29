@@ -1,5 +1,5 @@
 import { agentSchema, type CommandName, commandNameSchema, type HolderNaming } from "dalbo-facts";
-import { type KnownProcesses, nodeHolderNotes } from "#src/adapters/node/holderNotes.ts";
+import { type KnownProcesses, nodeHolderNotes } from "#src/adapters/node/kept/holderNotes.ts";
 import type { Environment } from "#src/adapters/ports.ts";
 import { timeOf } from "#src/recording/row.ts";
 import type { ContextAsCommand } from "#src/recording/usage/lockTimings.contract.ts";

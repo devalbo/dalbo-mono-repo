@@ -1,12 +1,11 @@
-import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { storeEntrySchema } from "#src/facts/layout/config.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING } from "#tests/helpers/fakeLayout.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { JSONL_FS } from "dalbo-facts";
-import { jsonPathSchema, type JsonRoot } from "dalbo-store-json";
+import { JSONL_FS, type JsonRoot } from "dalbo-facts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { CLANKER } from "#tests/helpers/sliceCommands.ts";
@@ -93,7 +92,7 @@ describe("dalbo init --store jsonl-fs, a store there already (Done when 6)", () 
 
   it("leaves a store it found and wasn't told to keep", async () => {
     // Arrange
-    const fake = fakeOn({ seen: { ...NOTHING, sqlite: { migrations: VERSION_1 } } });
+    const fake = fakeOn({ seen: { ...NOTHING, sqlite: "there" } });
 
     // Act
     const { printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
@@ -186,7 +185,7 @@ describe("dalbo init's root, one it can't be, nothing made", () => {
 
 /** A fake with no store, the zip of a slice's row at `facts.zip`, and what the import is over. */
 const importOn = async (more: FakeOptions) => {
-  const fake = fakeOn({ authors: [CLANKER], ...more });
+  const fake = fakeOn({ ...more });
   fake.bytes.set(ZIP, await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
   return fake;
 };

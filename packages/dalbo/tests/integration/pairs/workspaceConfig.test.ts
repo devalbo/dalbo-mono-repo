@@ -1,6 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { fileTextSchema, storeFolderSchema } from "dalbo-facts";
-import { type FileOps, jsonPathSchema, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
+import { fileTextSchema, storeFolderSchema, type JsonRoot, jsonRootSchema } from "dalbo-facts";
+import { type FileOps, jsonPathSchema } from "dalbo-store-json";
 import { memoryFileOps } from "dalbo-store-json/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";

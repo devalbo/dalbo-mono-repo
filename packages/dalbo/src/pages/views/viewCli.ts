@@ -21,6 +21,7 @@ import { recorded } from "#src/recording/recorded.ts";
 import { WHY } from "#src/recording/why.ts";
 import { VIEW_CONFLICTS } from "./conflictsCli.ts";
 import { VIEW_QUESTIONS } from "#src/pages/views/asks/questionsCli.ts";
+import { VIEW_CHECKS } from "#src/pages/views/checks/checksCli.ts";
 import { VIEW_CLANKERS } from "#src/pages/views/clankers/clankersCli.ts";
 import { NOT_BUILT_YET, PLAN_BROUGHT_BY } from "./roadmapHoles.ts";
 import { broughtSaid, roadmapPrinted } from "./roadmapPrinted.ts";
@@ -44,6 +45,7 @@ const VIEWS = z.array(viewListedSchema).parse([
   { view: "conflicts", answers: "which slices' branches conflict with main, as it is now" },
   { view: "questions", answers: "what's asked of a person or a clanker, and not answered yet" },
   { view: "clankers", answers: "every clanker, and whom to poll" },
+  { view: "checks", answers: "who has this computer's workers now, and who's waiting" },
 ]);
 
 /** `dalbo view`: each view there is, and what it answers. No store's opened, so it needs no author. */
@@ -126,5 +128,6 @@ export const VIEW_GROUP = longestMatch(
   commandOf("view conflicts", VIEW_CONFLICTS.parser),
   commandOf("view questions", VIEW_QUESTIONS.parser),
   commandOf("view clankers", VIEW_CLANKERS.parser),
+  commandOf("view checks", VIEW_CHECKS.parser),
   VIEW.parser,
 );

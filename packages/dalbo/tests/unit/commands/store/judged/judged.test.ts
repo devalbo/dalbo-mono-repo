@@ -5,20 +5,15 @@ import type { Facts } from "#src/adapters/ports.ts";
 import { refusalFor } from "#src/commands/store/refusals.ts";
 import { readConfig, configLineSchema } from "#src/facts/layout/configRead.ts";
 import { migrationSchema } from "dalbo-store-interface";
-import {
-  type JudgedStore,
-  type StoreSeen,
-  judgedStoreOf,
-  sqliteWordsSchema,
-} from "#src/facts/layout/version.ts";
+import { type JudgedStore, type StoreSeen, judgedStoreOf } from "#src/facts/layout/version.ts";
 import { type StoreFolder, repoIdSchema, storeFolderSchema, repoSchema } from "dalbo-facts";
 import { shownWords } from "dalbo-brands";
 import { cli } from "#tests/helpers/cli.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
 import { FOLDER, fakeOn, setUpAs, saidWith, said } from "#tests/unit/commands/store/judged/said.ts";
 
-const OLDER = { migrations: VERSION_1.slice(0, 4) };
+const OLDER = listOf(VERSION_1.slice(0, 4));
 
 const DRAFT = migrationSchema.parse({ name: "20261213000000_draft", hash: "b".repeat(64) });
 
@@ -37,7 +32,7 @@ describe("a folder with no config (STORE_NOT_SET_UP; V19)", () => {
 
   it("says what an older dalbo made there", async () => {
     // Act
-    const { words } = await said({ ...NOTHING, sqlite: OLDER, evolu: "there" });
+    const { words } = await said({ ...NOTHING, sqlite: "there", list: OLDER, evolu: "there" });
 
     // Assert
     expect(words).toMatch(/and it holds sqlite and evolu, made by an older dalbo/u);
@@ -47,7 +42,7 @@ describe("a folder with no config (STORE_NOT_SET_UP; V19)", () => {
 describe("each store judged, and only those opened (V3, V44; Done when 9)", () => {
   it("is older one store a run, the pair's each named", async () => {
     // Act
-    const { words } = await said({ ...SET_UP, sqlite: OLDER });
+    const { words } = await said({ ...SET_UP, list: OLDER });
 
     // Assert
     expect(words).toMatch(
@@ -70,9 +65,9 @@ describe("each store judged, and only those opened (V3, V44; Done when 9)", () =
 describe("a store judged past use", () => {
   it("refuses a store diverged, unlisted or unreadable", async () => {
     // Act, Assert
-    expect(
-      (await said({ ...SET_UP, sqlite: { migrations: [...VERSION_1, DRAFT] } })).words,
-    ).toMatch(/STORE_DIVERGED: .*its migration 20261213000000_draft/u);
+    expect((await said({ ...SET_UP, list: listOf([...VERSION_1, DRAFT]) })).words).toMatch(
+      /STORE_DIVERGED: .*its migration 20261213000000_draft/u,
+    );
     expect((await said({ ...SET_UP, config: setUpAs("sqlite") })).words).toMatch(
       /STORE_UNLISTED: dalbo-db-evolu is in .*, and dalbo-store.json doesn't name it/u,
     );
@@ -80,10 +75,7 @@ describe("a store judged past use", () => {
       (
         await said({
           ...SET_UP,
-          sqlite: {
-            unreadable: sqliteWordsSchema.parse("file is not a database"),
-            problem: { is: "sqlite", number: 26 },
-          },
+          list: UNREADABLE,
         })
       ).words,
     ).toMatch(
@@ -163,10 +155,8 @@ describe("the verdicts said that the config's read leaves out", () => {
     now: () => 0,
   };
   const config = configOf("parity", FAKE_REPO);
-  const codeOf = (version: Parameters<typeof refusalFor>[0]) => {
-    const refused = refusalFor(version, config, where);
-    return refused.success ? null : refused.error.code;
-  };
+  const codeOf = (version: Parameters<typeof refusalFor>[0]) =>
+    refusalFor(version, config, where).error.code;
 
   it("are refused as the config's read refuses them", () => {
     // Act, Assert
@@ -194,7 +184,7 @@ describe("the verdicts said that the config's read leaves out", () => {
 describe("the opens take a judged store, and nothing else (choice 5)", () => {
   it("doesn't take a folder, or an object shaped like a judged store", async () => {
     // Arrange
-    type Takes = Parameters<Facts["authorsIn"]>[0];
+    type Takes = Parameters<Facts["everyRow"]>[0];
 
     // Assert
     expectTypeOf<StoreFolder>().not.toExtend<Takes>();
@@ -210,6 +200,7 @@ describe("the opens take a judged store, and nothing else (choice 5)", () => {
     );
 
     // Act, Assert
-    await expect(ctx.facts.authorsIn(judged)).resolves.toEqual([]);
+    const every = await ctx.facts.everyRow(judged, "evolu");
+    await expect(every.list("sliceAdded")).resolves.toEqual([]);
   });
 });

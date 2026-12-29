@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { waitingLine } from "#src/say/waiting.ts";
 import { checkRunSchema, suiteSchema } from "#src/sharedRecord.contract.ts";
-import { having, runOf, suiteOf } from "#tests/helpers/rows.ts";
+import { having, runOf, suiteOf } from "#shared-test/rows.ts";
 
 /** What a suite that waits says each minute (slice-031h2, Design 2). */
 

@@ -6,7 +6,7 @@ import {
   memoryFileOps,
   type renderingOf,
 } from "#shared-test/index.ts";
-import type { PagePath, PageRow } from "#src/pages/pagesOfRows.ts";
+import type { PagePath, PageRow } from "dalbo-store-interface";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { manyPages } from "#tests/helpers/manyPages.ts";
 import { measureValueSchema } from "dalbo-facts";

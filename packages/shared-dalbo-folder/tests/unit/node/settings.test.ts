@@ -1,18 +1,14 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 import { settingsIn } from "#src/node/settings.ts";
 import { aHome } from "#tests/helpers/recordOnDisk.ts";
+import { settingsAre, settingsTextSchema } from "#tests/helpers/underHome.ts";
 
 /** What the computer's owner has set (slice-031h2, Design 8). */
 
-const textSchema = defaultBranded("SettingsText", z.string()).schema();
-const homeSetTo = (text: Inferred<typeof textSchema>) => {
+const homeSetTo = (text: Inferred<typeof settingsTextSchema>) => {
   const places = aHome();
-  mkdirSync(dirname(places.settings), { recursive: true });
-  writeFileSync(places.settings, text);
+  settingsAre(places, text);
   return places;
 };
 const read = (places: ReturnType<typeof aHome>) => {
@@ -35,8 +31,8 @@ describe("the computer's settings", () => {
   it("are the file's, one this dalbo doesn't know said and passed over", () => {
     // Arrange
     const places = homeSetTo(
-      textSchema.parse(
-        '{"pool": {"coresPercent": 50, "maxCoresAllowed": 8, "light": 2}, "log": 1}',
+      settingsTextSchema.parse(
+        '{"pool": {"coresPercent": 50, "maxCoresAllowed": 8, "maxWorkersPerSuite": 5, "light": 2}, "log": 1}',
       ),
     );
 
@@ -44,7 +40,9 @@ describe("the computer's settings", () => {
     const { settings, said } = read(places);
 
     // Assert
-    expect(settings).toEqual({ pool: { coresPercent: 50, maxCoresAllowed: 8 } });
+    expect(settings).toEqual({
+      pool: { coresPercent: 50, maxCoresAllowed: 8, maxWorkersPerSuite: 5 },
+    });
     expect(said).toEqual([
       `${places.settings}: passed over in settings.pool: Unrecognized key: "light"`,
       `${places.settings}: passed over in settings: Unrecognized key: "log"`,
@@ -53,7 +51,7 @@ describe("the computer's settings", () => {
 
   it.each(['{"pool": {"coresPercent": 0}}', "{"])("are refused by the whole path at %s", (text) => {
     // Arrange
-    const places = homeSetTo(textSchema.parse(text));
+    const places = homeSetTo(settingsTextSchema.parse(text));
 
     // Act
     const reading = () => read(places);

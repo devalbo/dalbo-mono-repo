@@ -9,7 +9,7 @@ import {
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
-} from "#src/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 
 /** The 36 kinds in SQLite (slice-003a2a, part 4). */
 

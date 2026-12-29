@@ -25,7 +25,11 @@ import {
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { type Place, storeWhereOf } from "#src/commands/storeAccess.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";
-import { halfDone, rowInvalid, storesDiffer } from "#src/commands/store/rebuildRefusals.ts";
+import {
+  halfDone,
+  rowInvalid,
+  storesDiffer,
+} from "#src/commands/store/refusing/rebuildRefusals.ts";
 import { differingOf, newZipOf, oldZipOf, type ZipRepo } from "#src/commands/store/rebuildZips.ts";
 import { unreleasedRefusal } from "#src/commands/store/refusals.ts";
 import { unreleasedOn } from "#src/commands/store/migrating/released.ts";

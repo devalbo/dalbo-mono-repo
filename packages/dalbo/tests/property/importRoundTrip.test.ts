@@ -102,7 +102,7 @@ describe("facts import, then facts export, gives back the zip (done-when 2)", ()
     // Act, Assert
     for (const seed of Array.from({ length: SEEDS }, (_, before) => before + 1)) {
       const zip = await exportedOf(generated(seed));
-      const fake = workspace({ seen: NOTHING, authors: AUTHORS, store });
+      const fake = workspace({ seen: NOTHING, store });
       fake.bytes.set(ZIP, zip);
       const imported = await importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP));
       expect(imported, `seed ${String(seed)}`).toMatchObject({ success: true });

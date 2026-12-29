@@ -164,3 +164,7 @@ export const nextChildId = (parent: SliceId, known: ReadonlySet<SliceId>): Slice
     null
   );
 };
+
+/** The folder a slice's rows are in: a purpose subslice's are its slice's (slice-003a3, Design 2, chosen 4). */
+export const sliceFolderOf = (slice: SliceId): SliceId =>
+  (purposeSubsliceOf(slice) === null ? null : parentOf(slice)) ?? slice;

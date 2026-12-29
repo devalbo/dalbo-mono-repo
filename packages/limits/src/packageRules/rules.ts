@@ -48,16 +48,16 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
   {
     name: "dalbo-store-evolu",
     folder: "packages/store-evolu",
-    uses: ["dalbo-brands", "dalbo-facts"],
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
     node: true,
   },
   {
     name: "dalbo-store-json",
     folder: "packages/store-json",
-    uses: ["dalbo-brands", "dalbo-facts"],
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
     node: false,
   },
-  // What's asked of a store, and no store: the JSON store and Evolu's name it once they give it (slice-062a).
+  // What's asked of a store, and no store: each of the three names it, to give it (slice-062a).
   {
     name: "dalbo-store-interface",
     folder: "packages/store-interface",
@@ -76,6 +76,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
     uses: [
       "dalbo-brands",
       "dalbo-facts",
+      "dalbo-shared-dalbo-folder",
       "dalbo-store-evolu",
       "dalbo-store-interface",
       "dalbo-store-json",

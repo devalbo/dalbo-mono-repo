@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
@@ -9,17 +17,20 @@ import {
   agentSchema,
   JSONL_FS,
   STORE_FILES,
+  type StoreFolder,
   storeFolderSchema,
   defaultLabelsBlob,
   repoSchema,
+  type JsonRoot,
+  jsonRootSchema,
 } from "dalbo-facts";
-import { judgedStoreOf, madeStoreOf } from "#src/facts/layout/version.ts";
+import { madeStoreOf } from "#src/facts/layout/version.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
-import { sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
+import { listOnceIn, sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
-import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
+import { evoluAuthorsIn, evoluFolderSchema } from "dalbo-store-evolu";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import type { BackupOf } from "#src/facts/layout/backup.ts";
@@ -53,7 +64,7 @@ describe("a store made whole (choice 3)", () => {
 
     // Assert
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
+    expect(listOnceIn(sqliteIn(folder))).toStrictEqual({ is: "list", migrations: VERSION_4 });
     expect(facts.known).toEqual(VERSION_4);
   });
 
@@ -65,9 +76,8 @@ describe("a store made whole (choice 3)", () => {
     await facts.make(folder, "evolu", AUTHOR);
 
     // Assert
-    expect(
-      await facts.authorsIn(judgedStoreOf(folder, { is: "current" }, configOf("parity"))),
-    ).toEqual([AUTHOR]);
+    const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+    await expect(evoluAuthorsIn(evolu)).resolves.toEqual([AUTHOR]);
     expect(existsSync(join(folder, STORE_FILES.sqlite))).toBe(false);
   });
 });
@@ -153,7 +163,9 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     };
 
     // Act, Assert
-    await expect(short.bringUp(folder, "sqlite", by)).rejects.toThrow(StoreLocked);
+    await expect(
+      short.bringUp(folder, "sqlite", { by, kept: null, rowsFrom: null }),
+    ).rejects.toThrow(StoreLocked);
   });
 });
 
@@ -166,11 +178,12 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     writeFileSync(join(left, STORE_FILES.sqlite), "part of a store");
 
     // Act
-    const filling = await facts.fillSqlite(folder);
+    const filling = await facts.fillSqlite(folder, AUTHOR);
 
     // Assert
     expect(filling.store.folder).toBe(left);
-    expect((await facts.look(storeFolderSchema.parse(left))).sqlite).toEqual({
+    expect(listOnceIn(sqliteIn(storeFolderSchema.parse(left)))).toStrictEqual({
+      is: "list",
       migrations: VERSION_4,
     });
 
@@ -179,7 +192,63 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
 
     // Assert
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
+    expect(listOnceIn(sqliteIn(folder))).toStrictEqual({ is: "list", migrations: VERSION_4 });
+  });
+});
+
+/** The -wal of a file with one row in it, as a dalbo that's killed leaves it. */
+const walIn = (folder: Parameters<typeof sqliteIn>[0]) => {
+  mkdirSync(folder);
+  const old = join(scratchFolder().folder, "old.sqlite");
+  using held = new DatabaseSync(old);
+  held.exec("PRAGMA journal_mode = WAL; CREATE TABLE old (x); INSERT INTO old VALUES (1);");
+  copyFileSync(`${old}-wal`, `${sqliteIn(folder)}-wal`);
+};
+
+describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
+  it.each([
+    { what: "facts copy", built: (folder: StoreFolder) => facts.fillSqlite(folder, AUTHOR) },
+    {
+      what: "facts import",
+      built: async (folder: StoreFolder) => {
+        const importing = await facts.importing(folder, null);
+        await facts.make(importing.store.folder, "sqlite", AUTHOR);
+        return importing;
+      },
+    },
+  ])("is set aside and kept, and isn't written over the new one of $what", async ({ built }) => {
+    // Arrange
+    const folder = storeFolder();
+    walIn(folder);
+    const wal = readFileSync(`${sqliteIn(folder)}-wal`);
+    const placing = await built(folder);
+
+    // Act
+    await placing.done();
+
+    // Assert
+    const list = listOnceIn(sqliteIn(folder));
+    expect(list).toStrictEqual({ is: "list", migrations: VERSION_4 });
+    const aside = readdirSync(folder).filter((name) => /-aside-.+-wal$/u.test(name));
+    expect(aside.map((name) => readFileSync(join(folder, name)))).toStrictEqual([wal]);
+  });
+
+  it("leaves the new one whole after a dalbo that has the old one open closes it", async () => {
+    // Arrange
+    const folder = storeFolder();
+    mkdirSync(folder, { recursive: true });
+    const held = new DatabaseSync(sqliteIn(folder));
+    held.exec("PRAGMA journal_mode = WAL; CREATE TABLE old (x); INSERT INTO old VALUES (1);");
+    renameSync(sqliteIn(folder), `${sqliteIn(folder)}-aside`);
+    const filling = await facts.fillSqlite(folder, AUTHOR);
+
+    // Act
+    await filling.done();
+    held.close();
+
+    // Assert
+    const list = listOnceIn(sqliteIn(folder));
+    expect(list).toStrictEqual({ is: "list", migrations: VERSION_4 });
   });
 });
 

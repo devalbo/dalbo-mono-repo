@@ -83,15 +83,21 @@ export const wordsOf = (usage: Usage): readonly TermWord[] =>
 /** Each safe option's parser, by its name: what its value is read with, so a value not read is judged by it (A5). */
 const READ_WITH = new Map<TermWord, Parser[]>();
 
+/** Why `word` can't have `mark`; null where it can. */
+const wrongWith = (word: TermWord, mark: Mark) => {
+  if (mark === "withheld" && !word.startsWith("--")) return positionalWords(word);
+  const had = MARKS.get(word);
+  return had !== undefined && had !== mark ? conflictWords(word) : null;
+};
+
 const marking =
   (mark: Mark) =>
   <P extends Parser>(parser: P): P => {
     for (const word of wordsOf(parser.usage)) {
       if (mark === "safe" && word.startsWith("-"))
         READ_WITH.set(word, [...(READ_WITH.get(word) ?? []), parser]);
-      if (mark === "withheld" && !word.startsWith("--")) throw new Error(positionalWords(word));
-      const had = MARKS.get(word);
-      if (had !== undefined && had !== mark) throw new Error(conflictWords(word));
+      const wrong = wrongWith(word, mark);
+      if (wrong !== null) throw new Error(wrong);
       MARKS.set(word, mark);
     }
     return parser;

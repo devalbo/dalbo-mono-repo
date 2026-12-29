@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { counted, type Inferred } from "dalbo-brands";
-import { relayAddressSchema } from "dalbo-facts";
+import { agentSchema, relayAddressSchema } from "dalbo-facts";
 import { z } from "zod";
 import { dalbo, freshWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
 import { migrateEach, readsExpected, readsOf } from "#tests/helpers/rebuilt.ts";
@@ -18,7 +18,7 @@ import { wsAt } from "dalbo-facts/shared-test";
  */
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
-const AUTHORS = ["devalbo", "cl-albo1", "cl-vk7"];
+const AUTHORS = ["devalbo", "cl-albo1", "cl-vk7"].map((name) => agentSchema.parse(name));
 const KINDS: readonly Parameters<typeof makeVersionOne>[1][] = ["sqlite", "evolu", "parity"];
 const STATES = ["planned", "backlog", "building", "dropped"];
 

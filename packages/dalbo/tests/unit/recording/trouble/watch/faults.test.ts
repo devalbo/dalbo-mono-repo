@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { message } from "@optique/core/message";
-import { type RowAt, timestampSchema } from "dalbo-facts";
-import { jsonRootSchema, StoreUnreadable } from "dalbo-store-json";
+import { type RowAt, timestampSchema, filePathSchema } from "dalbo-facts";
+import { LineUnreadableError } from "dalbo-store-interface";
 import { describe, expect, it, vi } from "vitest";
 import type { Refused } from "#src/commands/result.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
@@ -17,15 +17,16 @@ const ROW: RowAt = {
   at: timestampSchema.parse("2026-12-27T04:00:00.000Z"),
   dalbo: null,
 };
-const UNREADABLE = new StoreUnreadable(
-  jsonRootSchema.parse("/records"),
-  "store/days/d.log.jsonl",
-  3,
-  "it's no JSON",
+const UNREADABLE = new LineUnreadableError(
+  filePathSchema.parse("/records"),
+  { log: shownWords("store/days/d.log.jsonl"), line: 3 },
+  shownWords("it's no JSON"),
 );
 const FAULT: NonNullable<Refused["error"]["fault"]> = {
   stores: ["jsonl-fs"],
   problem: { is: "differ", facts: 1 },
+  where: null,
+  writing: null,
 };
 const faultOver = (row: RowAt | undefined): Refused => ({
   success: false,
@@ -97,6 +98,8 @@ describe("a store that can't be read (slice-033d)", () => {
           code: "STORE_UNREADABLE",
           stores: ["jsonl-fs"],
           problem: { is: "log-line", log: "store/days/d.log.jsonl", line: 3 },
+          where: { is: "file", file: "store/days/d.log.jsonl" },
+          writing: null,
           row: null,
         },
       ],

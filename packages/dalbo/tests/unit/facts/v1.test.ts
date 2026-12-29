@@ -1,5 +1,5 @@
 import { V1_SQLITE_TABLES } from "#tests/helpers/older/v1SqliteTables.ts";
-import { VERSION_1, VERSION_4, readMigrations } from "dalbo-store-sqlite/shared-test";
+import { VERSION_1, VERSION_4, listOnceIn } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, v1IdOf, NO_RELAY } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { realClock, STORE_FILES, agentSchema, TEN_SECONDS } from "dalbo-facts";
 import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
-import { V1_EVOLU } from "#src/facts/v1/stores.ts";
+import { V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -17,7 +17,6 @@ import {
   sqliteFileSchema,
   VersionOneRowsHeld,
 } from "dalbo-store-sqlite";
-import { V1_EVOLU_TABLES } from "#src/facts/v1/evoluTables.ts";
 import { V1_FACTS } from "#src/facts/v1/schemas.ts";
 import { sqliteUpTo } from "#tests/helpers/invented.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
@@ -75,7 +74,7 @@ describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
   it("keeps its facts in Evolu with the same fields, the id and the author", () => {
     // Assert
     for (const type of V1_KINDS) {
-      expect(Object.keys(V1_EVOLU_TABLES[type]).toSorted()).toEqual(
+      expect(Object.keys(V1_EVOLU.tables[type]).toSorted()).toEqual(
         [...Object.keys(V1_FACTS[type].shape), "id", "author"].toSorted(),
       );
     }
@@ -110,7 +109,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(/holds 2 rows of version 1/u);
-    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_1 });
+    expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_1 });
   });
 
   it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
@@ -123,7 +122,8 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     makeSqliteStore(DALBO_SQLITE, empty, TEN_SECONDS, NODE_TIMING);
 
     // Assert
-    expect(await readMigrations(empty, TEN_SECONDS, NODE_TIMING)).toEqual({
+    expect(listOnceIn(empty)).toEqual({
+      is: "list",
       migrations: VERSION_4,
     });
     const raw = new DatabaseSync(empty);

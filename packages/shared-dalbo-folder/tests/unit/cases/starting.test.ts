@@ -16,7 +16,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
-} from "#tests/helpers/machineInMemory.ts";
+} from "#tests/helpers/inMemory/machine.ts";
 
 /** cl-rp1's cases 13 to 16 and 18 of slice-031h2, starting, those marked M: on a computer in memory of 14 cores, so 13 workers. */
 

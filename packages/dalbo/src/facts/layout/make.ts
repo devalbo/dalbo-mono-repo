@@ -1,29 +1,34 @@
 import { existsSync } from "node:fs";
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { madeWhole, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
-import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import {
   type FilePath,
   filePathSchema,
   type FileText,
   fileTextSchema,
   type Agent,
-  type DalboFacts,
   type StoreFolder,
   STORE_FILES,
   storeFolderSchema,
   JSONL_FS,
+  type JsonRoot,
+  jsonRootSchema,
+  jsonLogsAt,
 } from "dalbo-facts";
-import type { KeepingIn, Migration } from "dalbo-store-interface";
+import type { Migration } from "dalbo-store-interface";
+import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "./keeping.ts";
 import { type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
-import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
+import { timeOf } from "./backup.ts";
+import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
+import { besideSqlite } from "./look.ts";
 
-/** What making, or bringing up, a store is given: SQLite's, in whichever folder, and which processes run. */
-export interface Making extends Pick<FactsTimed, "running"> {
-  readonly sqliteIn: KeepingIn<DalboFacts>;
+/** What making, or bringing up, a store is given: SQLite's and Evolu's, in whichever folder, where a rewrite of old rows is kept, and how the relay's folder is copied. */
+export interface Making extends EvoluKeepings {
+  readonly sqliteIn: ListKeepingIn;
+  readonly rewriteFiles: RewriteFiles;
+  readonly relayCopied: CopiesInto;
 }
 
 /**
@@ -37,12 +42,8 @@ export const makeStore = async (
   given: Making,
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
-  if (store === "sqlite") {
-    await given.sqliteIn(folder).broughtUp();
-    return;
-  }
-  const at = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-  await madeWhole(DALBO_EVOLU.tables, { folder: at, author }, given.running);
+  const keeping = store === "sqlite" ? given.sqliteIn(folder) : given.evoluIn(folder);
+  await keeping.madeFor(author);
 };
 
 /** The config as a person would want to read it: two spaces, the schema's order, a line end last. */
@@ -60,6 +61,25 @@ export const writeConfig = async (folder: StoreFolder, config: StoreConfig): Pro
   await rename(`${file}.new`, file);
 };
 
+/**
+ * What a lost SQLite file left beside it, set aside by a name that says when, never deleted: SQLite
+ * writes a `-wal` it finds over whatever file has the name, so the new one would silently be the old
+ * one again, and `integrity_check` say `ok` (tried, slice-033d2; sqlite.org/howtocorrupt.html, 1.4).
+ */
+const leftAside = async (folder: StoreFolder): Promise<void> => {
+  const file = join(folder, STORE_FILES.sqlite);
+  const aside = `${file}-aside-${timeOf(Date.now())}`;
+  await Promise.all(
+    besideSqlite(folder).map((left) => rename(left, `${aside}${left.slice(file.length)}`)),
+  );
+};
+
+/** SQLite's file, built whole in `at`, put in its place in `folder`. */
+const sqlitePlaced = async (at: StoreFolder, folder: StoreFolder): Promise<void> => {
+  await leftAside(folder);
+  await rename(join(at, STORE_FILES.sqlite), join(folder, STORE_FILES.sqlite));
+};
+
 /** A lost SQLite file being filled, and how it's put in its place once it's closed. */
 export interface Filling {
   readonly store: JudgedStore;
@@ -69,20 +89,21 @@ export interface Filling {
 /**
  * A lost SQLite file filled in a folder of its own, `dalbo-store-filling/` (implementation, choice
  * 9): one a stopped copy left is deleted first, and a store made there. Once it's filled and closed,
- * `done` renames it into place, so one stopped partway is still missing, never a part-filled store.
+ * `done` renames it into place, what the lost one left beside it set aside, so one stopped partway is still missing, never a part-filled store.
  */
 export const fillingSqlite = async (
   folder: StoreFolder,
-  sqliteIn: KeepingIn<DalboFacts>,
+  runner: Agent,
+  sqliteIn: ListKeepingIn,
 ): Promise<Filling> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
   await rm(at, { recursive: true, force: true });
   await mkdir(at, { recursive: true });
-  await sqliteIn(at).broughtUp();
+  await sqliteIn(at).madeFor(runner);
   return {
     store: madeStoreOf(at, null),
     done: async () => {
-      await rename(join(at, STORE_FILES.sqlite), join(folder, STORE_FILES.sqlite));
+      await sqlitePlaced(at, folder);
       await rm(at, { recursive: true, force: true });
     },
   };
@@ -101,7 +122,7 @@ export interface JsonMade {
  */
 export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => {
   if (jsonRoot === null) throw new Error("the JSON store is made only at a root a config names");
-  const made = await mkdir(jsonFilesAt(jsonRoot).store, { recursive: true });
+  const made = await mkdir(jsonLogsAt(jsonRoot), { recursive: true });
   return { root: jsonRoot, made: made !== undefined };
 };
 
@@ -157,11 +178,11 @@ export const importingInto = async (
   return {
     store: madeStoreOf(at, json === null ? null : jsonBuiltAt(built, json.version)),
     done: async () => {
-      for (const name of [STORE_FILES.sqlite, STORE_FILES.evolu]) {
-        if (existsSync(join(at, name))) await rename(join(at, name), join(folder, name));
-      }
+      if (existsSync(join(at, STORE_FILES.sqlite))) await sqlitePlaced(at, folder);
+      if (existsSync(join(at, STORE_FILES.evolu)))
+        await rename(join(at, STORE_FILES.evolu), join(folder, STORE_FILES.evolu));
       if (json !== null) {
-        const [from, to] = [jsonFilesAt(built).store, jsonFilesAt(json.root).store];
+        const [from, to] = [jsonLogsAt(built), jsonLogsAt(json.root)];
         await moved(filePathSchema.parse(from), filePathSchema.parse(to));
       }
       await drop();

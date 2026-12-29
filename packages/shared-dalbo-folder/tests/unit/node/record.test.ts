@@ -14,7 +14,7 @@ import {
   opened,
   RUN,
 } from "#tests/helpers/recordOnDisk.ts";
-import { having } from "#tests/helpers/rows.ts";
+import { having } from "#shared-test/rows.ts";
 
 /** The record in a real SQLite file (slice-031h2), after cl-rp1's cases 26 to 34. */
 

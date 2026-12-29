@@ -47,7 +47,7 @@ Feature: dalbo facts migrate
       Then it prints:
         """
         dalbo: STORE_DIVERGED: the store at … is from a dalbo this one doesn't know: …
-          a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside
+          a newer dalbo's, or a draft's: run dalbo from main's head
         """
       And it exits 2
       And nothing was written
@@ -120,6 +120,120 @@ Feature: dalbo facts migrate
         """
       And it exits 0
       And nothing was written
+
+  Rule: SQLite's store, a run that stopped finished from its backup (slice-062, Designs 5 and 6)
+
+    SQLite's migrations are kept before its old rows are rewritten, and one of them drops a table. So a file that's past its
+    config was left by a run that stopped between the two, and its old rows are taken from the backup that run made.
+
+    @slice:062 @test-id:MIGRATE-15 @store-setup:with-sqlite
+    Scenario: a run that stopped partway, finished
+      Given a facts migrate of an older dalbo's SQLite file stopped partway
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names its migrations all there already and the older rows were taken from its backup of
+      And it exits 0
+      And SQLite's file holds 2 slikWritten
+      And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: sqlite: already current
+        """
+      And it exits 0
+      And SQLite's file holds 2 slikRelatesTo
+
+    @slice:062 @test-id:MIGRATE-16 @store-setup:with-sqlite
+    Scenario: a run that stopped partway, its backup gone
+      Given a facts migrate of an older dalbo's SQLite file stopped partway
+      And its backup is gone
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names MIGRATE_FAILED and no backup of that run's is there and nothing was changed
+      And it exits 2
+      And SQLite's file holds 0 slikRelatesTo
+
+    @slice:062 @test-id:MIGRATE-17 @store-setup:with-sqlite
+    Scenario: an old file put back under a config ahead of it
+      Given SQLite's file is an older dalbo's, put back
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names backed up sqlite to and sqlite: current
+      And it exits 0
+      And SQLite's file holds 2 slikRelatesTo
+
+    @slice:062 @test-id:MIGRATE-20 @store-setup:with-sqlite
+    Scenario: a run that stopped partway, finished by three at once
+      Given a facts migrate of an older dalbo's SQLite file stopped partway
+      When these are run at once:
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-rv1  |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-vk7  |
+      Then each of them exits 0
+      And SQLite's file holds 2 slikWritten
+      And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
+
+    @slice:062 @test-id:MIGRATE-21 @store-setup:with-sqlite
+    Scenario: an old file put back, brought up by three at once
+      Given SQLite's file is an older dalbo's, put back
+      When these are run at once:
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-rv1  |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-vk7  |
+      Then each of them exits 0
+      And SQLite's file holds 2 slikWritten
+      And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
+
+    @slice:062b @test-id:MIGRATE-22 @store-setup:with-sqlite
+    Scenario: a run that stopped partway, finished from what it kept by three at once
+      Given a facts migrate by cl-b of an older dalbo's SQLite file stopped partway, what it kept there
+      When these are run at once:
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-rv1  |
+        | DALBO_STORE=sqlite pnpm dalbo facts migrate --author cl-vk7  |
+      Then each of them exits 0
+      And SQLite's file holds 2 slikWritten
+      And SQLite's file holds 2 slikRelatesTo
+      And SQLite's file holds 7 rowLabelled
+      And each migrated label in SQLite's file is cl-b's
+      And nothing a stopped run kept is there
+
+    @slice:062b @test-id:MIGRATE-23 @store-setup:with-sqlite
+    Scenario: what a stopped run kept, cut short
+      Given a facts migrate by cl-b of an older dalbo's SQLite file stopped partway, what it kept there
+      And what it kept is cut short
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names MIGRATE_FAILED, what a stopped migrate left, dalbo-store-rewriting-sqlite.json and nothing was changed
+      And it exits 2
+      And SQLite's file holds 0 slikRelatesTo
+      And what a stopped run kept is still there
+
+    @slice:062 @test-id:MIGRATE-19 @store-setup:all-together
+    Scenario: an old file put back beside two others, to the end
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file is an older dalbo's with no row in it, put back
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names sqlite: current
+      And it exits 0
+      When I run "pnpm dalbo slices --author devalbo"
+      Then what it prints names STORE_PARITY and facts copy
+      And it exits 2
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it exits 0
+      And slices lists:
+        """
+        slice-001  -  -  first
+        """
+
+    @slice:062 @test-id:MIGRATE-18 @store-setup:with-sqlite
+    Scenario: an empty file, never made an empty store
+      Given SQLite's file is empty
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names STORE_MISSING and nothing of dalbo's in it
+      And it exits 2
+      And SQLite's file is byte for byte as it was
 
   Rule: The JSON store brought up, every row read, the old ones rewritten
 

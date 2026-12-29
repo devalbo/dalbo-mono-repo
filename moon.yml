@@ -61,6 +61,20 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each part of dalbo uses only the packages its row of PART_TABLE has (slice-063).
+  # A lint of its own, judged by limits; it reads every manifest for this repo's packages' names.
+  part-rules:
+    command: "node"
+    args: ["packages/limits/bin/partRules.ts"]
+    inputs:
+      [
+        "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/packages/limits/src/partRules/oxlint.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # Each package's code smells, counted in its source and its tests, each count as code-smells.approved.json has it
   # (slice-023a). A lint of its own, judged by packages/lint, over the files git lists, tracked or not.
   code-smells:

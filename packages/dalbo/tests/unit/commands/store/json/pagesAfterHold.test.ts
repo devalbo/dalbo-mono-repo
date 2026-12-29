@@ -2,18 +2,19 @@ import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import {
   agentSchema,
+  factIdSchema,
   JSON_STORE_FILES,
   JSONL_FS,
   type LockHold,
   storeFolderSchema,
 } from "dalbo-facts";
-import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { idOf, rawRowOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { readConfig } from "#src/facts/layout/configRead.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
 import { type Fake, fakeContext, seedBoth, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { configOf, FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/storeConfigs.ts";
+import { storeOf } from "#tests/helpers/older/oldInLogs.ts";
+import { configOf, FAKE_REPO, NOTHING, readBack, SET_UP } from "#tests/helpers/storeConfigs.ts";
 
 /** The commands that write under the store's hold have its pages written once they've let it go (slice-033c, Design 13a). */
 
@@ -25,6 +26,10 @@ const EVERY = `${JSON_ROOT}/slices.md`;
 const LEFT = `${JSON_ROOT}/store/${JSON_STORE_FILES.pagesToWrite}/`;
 
 const leftIn = ({ json }: Fake) => [...json.files.keys()].filter((path) => path.startsWith(LEFT));
+
+/** What each file left says is to be put on pages: every page, or some rows'. */
+const saysLeft = ({ json }: Fake) =>
+  [...json.files].flatMap(([path, text]) => (path.startsWith(LEFT) ? [text] : [])).toSorted();
 
 const hasPage = ({ json }: Fake) => [...json.files.keys()].some((path) => path === PAGE);
 /** `slices.md`, as it is. */
@@ -42,33 +47,36 @@ const addedAndStopped = async ({ json }: Fake): Promise<void> => {
 
 /** The three stores, as set up and there. */
 const trio = (): Fake => {
-  const config = JSON.stringify(configOf("trio", FAKE_REPO));
+  const config = readBack(configOf("trio", FAKE_REPO));
   return fakeContext({
     files: workspaceFiles(),
     author: ME,
     seen: {
       ...SET_UP,
-      config: readConfig(config),
+      config,
       [JSONL_FS]: "there",
     },
   });
 };
 
-/** The JSON store alone, at an older version, one row of it to be rewritten. */
-const older = (): Fake => {
+/** The JSON store alone, at an older version: a slice in it whose page was never written, then one row of an older dalbo's. */
+const older = async (): Promise<Fake> => {
   const config = configOf(JSONL_FS, FAKE_REPO);
   const stores = config.stores.map((entry) => ({ ...entry, version: VERSION_1.at(3) }));
-  const id = idOf(ADDED, ME);
-  return fakeContext({
+  const fake = fakeContext({
     files: workspaceFiles(),
     author: ME,
-    rewritten: new Map([[id, id]]),
     seen: {
       ...NOTHING,
-      config: readConfig(JSON.stringify({ ...config, stores })),
+      config: readBack({ ...config, stores }),
       [JSONL_FS]: "there",
     },
   });
+  await addedAndStopped(fake);
+  const fields = rawRowOf("slikWritten", { replacesSlikId: null });
+  const old = { type: "slikWritten", id: factIdSchema.parse("A".repeat(22)), author: ME, fields };
+  for (const [path, text] of storeOf([old])) fake.json.files.set(path, text);
+  return fake;
 };
 
 describe("facts copy's pages", () => {
@@ -110,8 +118,7 @@ describe("facts copy's pages", () => {
 describe("facts migrate's pages", () => {
   it("are there at its end, what was left before it with them", async () => {
     // Arrange
-    const fake = older();
-    await addedAndStopped(fake);
+    const fake = await older();
 
     // Act
     const { code, printed } = await cli(fake, "facts", "migrate");
@@ -153,33 +160,36 @@ const jsonBy = (config: StoreSeen["config"]): StoreSeen => ({
 describe("facts migrate's pages, the store changed by another since it let go", () => {
   const { stores, ...config } = configOf(JSONL_FS, FAKE_REPO);
   const atThree = stores.map((entry) => ({ ...entry, version: VERSION_1.at(3) }));
-  const newer = JSON.stringify({ ...config, stores, format: 2 });
-  const another = JSON.stringify(configOf("sqlite", FAKE_REPO));
-  const olderAgain = JSON.stringify({ ...config, stores: atThree });
+  const newer = readBack({ ...config, stores, format: 2 });
+  const another = readBack(configOf("sqlite", FAKE_REPO));
+  const olderAgain = readBack({ ...config, stores: atThree });
   it.each([
     {
       says: "a newer dalbo's config",
-      seen: jsonBy(readConfig(newer)),
+      seen: jsonBy(newer),
     },
     { says: "no config", seen: NOTHING },
     {
       says: "no JSON store",
-      seen: jsonBy(readConfig(another)),
+      seen: jsonBy(another),
     },
     {
       says: "an older version again",
-      seen: jsonBy(readConfig(olderAgain)),
+      seen: jsonBy(olderAgain),
     },
   ])("are left for the next write: $says", async ({ seen }) => {
     // Arrange
-    const fake = older();
-    await addedAndStopped(fake);
+    const fake = await older();
 
     // Act
     const { code } = await cli(thenSeen(fake, seen), "facts", "migrate");
 
     // Assert
-    expect([code, hasPage(fake), leftIn(fake).length]).toStrictEqual([0, false, 1]);
+    expect([code, hasPage(fake)]).toStrictEqual([0, false]);
+    expect(saysLeft(fake)).toStrictEqual([
+      `{"rows":"every"}\n`,
+      `{"rows":["${idOf(ADDED, ME)}"]}\n`,
+    ]);
   });
 });
 

@@ -1,5 +1,5 @@
 import { countsInOrder, type ShownWords, shownWords } from "dalbo-brands";
-import { type PortsAt, readJson } from "#src/ports.ts";
+import { type PortsAt, readJson } from "#src/reading/ports.ts";
 import {
   type Argv,
   type CheckReport,

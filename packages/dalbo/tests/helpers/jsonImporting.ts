@@ -1,19 +1,21 @@
+import { jsonRootSchema } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
-import { jsonPathSchema, jsonRootSchema } from "dalbo-store-json";
+import { jsonPathSchema } from "dalbo-store-json";
 import { jsonBuiltAt } from "#src/facts/layout/make.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import type { JsonStorage } from "dalbo-store-json/shared-test";
+import { fakeJsonIn } from "#tests/helpers/fakeFolder/fakeJson.ts";
+import type { fakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
 
 /**
  * The fake importing port given the JSON store's part (slice-012c, item 166): the store built apart
  * holds a JSON store at a root of its own in `storage`, its `store/` moved to the root given once
  * done, as `importingInto` does on disk.
  */
-export const importingIn = <F extends Pick<Facts, "importing">>(
-  facts: F,
+const importingIn = (
+  facts: Pick<Facts, "importing">,
   storage: JsonStorage,
-): F => ({
-  ...facts,
+): Pick<Facts, "importing"> => ({
   importing: async (folder, json) => {
     const importing = await facts.importing(folder, null);
     if (json === null) return importing;
@@ -31,4 +33,15 @@ export const importingIn = <F extends Pick<Facts, "importing">>(
       },
     };
   },
+});
+
+/** The fake folder's ports, with the JSON store's among them, over `storage`. */
+export const withJson = (
+  { facts, layout }: Pick<ReturnType<typeof fakeLayout>, "facts" | "layout">,
+  options: FakeLayoutOptions,
+  storage: JsonStorage,
+): Pick<Facts, LayoutPorts> => ({
+  ...facts,
+  ...importingIn(facts, storage),
+  jsonIn: fakeJsonIn(storage, options, layout),
 });

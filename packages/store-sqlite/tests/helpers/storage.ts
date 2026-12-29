@@ -9,7 +9,7 @@ import {
 import { tempFolder } from "dalbo-vitest-preset";
 import { refusingIn } from "#shared-test/sqliteFaults.ts";
 import { sqliteIn } from "#shared-test/sqliteIn.ts";
-import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "#src/sqliteStore.ts";
+import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "dalbo-store-sqlite";
 
 /** A SQLite store's storage for the shared test, opened by its own maker (slice-031b). */
 
