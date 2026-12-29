@@ -13,11 +13,11 @@ export const WRITES: Told = { does: "write", of: THREE };
 const MOST = 20;
 /** Tried till one is cut short, which is given back; thrown where none was, since a scenario would pass having tried nothing. */
 export const tillCutShort = async <T>(
-  tries: () => Promise<{ readonly over: Over; readonly it: T }>,
+  tries: () => Promise<{ readonly over: Over; readonly tried: T }>,
 ): Promise<T> => {
   for (const next of Array.from({ length: MOST }, () => tries)) {
-    const { over, it } = await next();
-    if (over === "cut short") return it;
+    const { over, tried } = await next();
+    if (over === "cut short") return tried;
   }
   throw new Error(`of ${String(MOST)} tried, none was killed before it ended`);
 };
@@ -36,12 +36,12 @@ export const stoppedBy = async (
 /** One killed with some of its write on the disk and no word yet that it's done. */
 export const caught = async (unmade: () => OnDisk, store: HeldStore): Promise<Killed> => {
   const disk = await tillCutShort(async () => {
-    const it = unmade();
-    await it.makes();
-    const another = await it.another();
-    const before = lengthsOf(it.top, store);
-    const over = await another.killedOnce(WRITES, () => lengthsOf(it.top, store) !== before);
-    return { over, it };
+    const tried = unmade();
+    await tried.makes();
+    const another = await tried.another();
+    const before = lengthsOf(tried.top, store);
+    const over = await another.killedOnce(WRITES, () => lengthsOf(tried.top, store) !== before);
+    return { over, tried };
   });
   return { disk, when: "once it was seen", lists: [] };
 };

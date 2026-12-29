@@ -53,11 +53,11 @@ Given(
   async ({ scene }: Told) => {
     const { kind } = scene.disk.get();
     const partway = await tillCutShort(async () => {
-      const it = scene.unmade(kind);
-      const another = await it.maker();
-      const isBegun = () => it.holds.some((store) => isSeen(it.top, store));
+      const tried = scene.unmade(kind);
+      const another = await tried.maker();
+      const isBegun = () => tried.holds.some((store) => isSeen(tried.top, store));
       const over = await another.killedOnce({ does: "write", of: ["two"] }, isBegun);
-      return { over, it };
+      return { over, tried };
     });
     scene.disk.set(partway);
   },

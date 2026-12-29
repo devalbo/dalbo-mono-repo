@@ -32,9 +32,9 @@ const rowsOf = ({ callee }: Pick<DeclaringCall, "callee">) => {
     : 1;
 };
 
-/** A title as it's written: a string's own words, or the code that gives it. */
+/** A title as it's written: a string's own words, or the code that gives it; one with none is still listed, by its file. */
 const titleOf = ({ args: [title] }: DeclaringCall, text: TestFileText) => {
-  if (title === undefined) return "";
+  if (title === undefined) return "(no title)";
   return wordOf(title) ?? text.slice(title.start, title.end);
 };
 

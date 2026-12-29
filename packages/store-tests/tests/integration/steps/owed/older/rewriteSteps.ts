@@ -42,11 +42,11 @@ Given(
   async ({ scene }: Told) => {
     const { kind } = scene.other.get();
     const second = await tillCutShort(async () => {
-      const it = scene.unmade(kind);
-      await olderLeft(it.top, onlyOf(it), "all-old");
-      const another = await it.rewriter();
-      const over = await another.killedOnce({ does: "rewrite", of: [] }, newRowSeen(it));
-      return { over, it };
+      const tried = scene.unmade(kind);
+      await olderLeft(tried.top, onlyOf(tried), "all-old");
+      const another = await tried.rewriter();
+      const over = await another.killedOnce({ does: "rewrite", of: [] }, newRowSeen(tried));
+      return { over, tried };
     });
     scene.other.set(second);
   },
