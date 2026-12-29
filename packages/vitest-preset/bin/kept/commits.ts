@@ -1,6 +1,6 @@
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { commitSchema, filePathSchema } from "dalbo-facts";
-import { readAtOf, VersionControlFailedError } from "dalbo-version-control";
+import { EVERYWHERE, readAtOf, VersionControlFailedError } from "dalbo-version-control";
 import { landingsIn } from "#src/daily/testsKept/atLanding.ts";
 import {
   type ListedCommit,
@@ -55,8 +55,7 @@ export const landingsSince = async (
 /** The commit that a repo's files are, all of them; null where any isn't committed, or that can't be told. */
 export const commitWhole = async (root: RepoRoot): Promise<ListedCommit | null> => {
   try {
-    const everywhere = { within: [], but: [], ignoredToo: false };
-    const changed = await working.changed(filePathSchema.parse(root), everywhere);
+    const changed = await working.changed(filePathSchema.parse(root), EVERYWHERE);
     const commit = await commitNow(root);
     return changed.length === 0 ? commit : null;
   } catch (error) {

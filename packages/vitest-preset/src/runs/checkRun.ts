@@ -11,7 +11,7 @@ import {
 } from "dalbo-shared-dalbo-folder";
 import type { FilePath } from "dalbo-facts";
 import {
-  type ChangedAsked,
+  EVERYWHERE,
   type OnBranch,
   VersionControlFailedError,
   type WorkingFolder,
@@ -34,7 +34,6 @@ export const CHECK_RUN_USAGE = shownWords(
   "usage: node packages/vitest-preset/bin/checkRun.ts <name> -- <command> [<word>…]",
 );
 const NOT_STARTED = exitSchema.parse(2);
-const EVERYWHERE: ChangedAsked = { within: [], but: [], ignoredToo: false };
 const { branch, commit, folder, uncommitted } = checkRunSchema.shape;
 
 /** A suite of the run's that somebody else ended, as much of it as is said. */
