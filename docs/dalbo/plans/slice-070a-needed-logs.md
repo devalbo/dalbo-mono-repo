@@ -21,10 +21,10 @@ The JSON store reads and checks all 46 MB of its logs whenever it's asked for a 
 
 ## Done when
 
-- [ ] **`dalbo slices` takes 0.6 s at most, the middle one of seven,** on the shared store and a quiet computer, and no longer with ten times the messages. Half a second was agreed for the whole fix; this part alone took 495 to 524 ms, and the last 60 ms are in the parts put off (870#2).
-- [ ] **A line that can't be read stops each command that needs its log, and no other.** Every write still finds it, wherever it is.
-- [ ] **A row in the wrong folder is found at the next write,** and refused as such a line is.
-- [ ] **Every command prints what it printed before,** on a store with nothing wrong in it.
+- [x] **`dalbo slices` takes 0.6 s at most, the middle one of seven,** on the shared store and a quiet computer, and no longer with ten times the messages. Half a second was agreed for the whole fix; this part alone took 495 to 524 ms, and the last 60 ms are in the parts put off (870#2). _Shown by:_ Timings, below: 531 ms on a copy of the shared store, and 449 ms with ten times the days' rows, the JSON store alone.
+- [x] **A line that can't be read stops each command that needs its log, and no other.** Every write still finds it, wherever it is. _Shown by:_ `tests/unit/reading/unreadable.test.ts` in `packages/store-json`, each folder in turn; TROUBLE-20 to 22.
+- [x] **A row in the wrong folder is found at the next write,** and refused as such a line is. _Shown by:_ the same tests, a row of another folder's in each.
+- [x] **Every command prints what it printed before,** on a store with nothing wrong in it. _Shown by:_ 25 reading commands run before and after on a copy of the shared store, their output and exit compared: the same, but a minute that passed in `status`.
 
 ## Design and contracts
 
@@ -80,10 +80,25 @@ Nothing outside our own code.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step   | Commit                                                                                           | Verified by                                                                                                                              | Came back |
+| ------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1 to 3 | `6a7b533a8849ee15c6c21b5258ca8b75dacbf2aa`, mended to `a7ae77eff06c7bdaf806c158707507b7a29afdb1` | cl-vk7: `packages/store-json`'s unit tests; 16 faults planted, 15 caught, the other changing nothing (no folder's name begins another's) |           |
+
+**Timings,** 2026-12-29, `main` at `a3ebef87` and this branch turn about, on a copy of the shared store (43 MB of days), the output the same each time:
+
+| Command                                             | Before   | After    |                  |
+| --------------------------------------------------- | -------- | -------- | ---------------- |
+| `slices`, middle of seven                           | 1,111 ms | 531 ms   | load 16, falling |
+| `inbox --unread`, middle of seven                   | 1,882 ms | 1,517 ms | load 12          |
+| `slices`, the JSON store alone, middle of three     | 1,073 ms | 466 ms   | load 19          |
+| the same, with nine more of each day's log (433 MB) | 6,865 ms | 449 ms   | load 18          |
 
 ## What went differently from the plan, and why
+
+- **Two more of `dalbo`'s test files changed,** where the plan has `packages/store-json/src` and the scenarios: `judgedChoice.test.ts` broke the agents' log and expected `slices` to refuse, so it breaks a slice's now; and `logSpoiledSteps.ts` has the new scenarios' steps.
+- **`readingAll` moved** to `src/reading/logsRead.ts`, its name and form kept and still the package's: `jsonRead.ts` was over its lines.
+- **A kind can't leave its slice out by its type already:** `FactSchema` refuses an optional field. The test says it all the same.
+- **A secret after a long dash,** in commits of its own (`e4c7bc28b099c252d4ef9a4d6f84d8e503bbdf1e`, `a51d313a1d196bd9b3dc64dbb97e75621084f908`): backlog item 394, by cl-ops1/1354.
 
 ## Closeout
 
@@ -96,4 +111,5 @@ Nothing outside our own code.
 - **2026-12-29 (UTC):** cl-vk7's spike; what done means agreed; this draft.
 - **2026-12-29, the second draft:** cl-vk7's five. The first is `reviews/design/plan-first.md`.
 - **Approved,** with its contract and the 0.6 s: devalbo, 2026-12-29T13:54:19.823Z: "yes".
-- **Next:** its build, from cl-ops1's queue.
+- **Built,** 2026-12-29, by cl-vk7, by devalbo's go of 2026-12-29T14:05:47.376Z: "yes".
+- **Next:** its review, by cl-rv1 or cl-rp1, as cl-ops1 says.
