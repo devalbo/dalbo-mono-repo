@@ -9,7 +9,7 @@ What dalbo asks of a store, and no store (slice-062a).
 - **A store that can't be written** (`src/unwritable.ts`): `StoreUnwritableError`, and which refusals every command meets the
   same way.
 - **What a store throws of its own, for `dalbo` to say:** `StoreUnreadableError`, which of its files or folders failed and
-  whose; `SyncSlowError`, a relay that was reached and never answered; `StoreNeverStillError`, a copy that would have been of
+  whose; `RelaySyncSlowError`, a relay that was reached and never answered; `StoreNeverStillError`, a copy that would have been of
   no one moment, and whose database it was (slice-062b).
 - **What was wrong with a store** (`src/problemIn.ts`): `problemIn`, an error as a store and a number or a name, never its
   text.

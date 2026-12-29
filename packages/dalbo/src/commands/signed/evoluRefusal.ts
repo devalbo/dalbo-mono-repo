@@ -2,7 +2,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Clock } from "dalbo-facts";
 import { evoluWhere } from "./faultWhere.ts";
 import { setAside } from "./setAside.ts";
-import { problemIn, StoreUnreadableError, SyncSlowError } from "dalbo-store-interface";
+import { problemIn, StoreUnreadableError, RelaySyncSlowError } from "dalbo-store-interface";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { suggested } from "#src/catalog/said.ts";
 import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
@@ -14,7 +14,7 @@ import { problemSaid } from "#src/recording/trouble/problems.ts";
  * An Evolu store's relay reached but silent past the wait as it opened to be read: refused, as its
  * facts may lack other authors' (slice-022a, A17; devalbo: "Refuse, with a code").
  */
-const relaySlowRefusal = (error: SyncSlowError): CommandResult<never> =>
+const relaySlowRefusal = (error: RelaySyncSlowError): CommandResult<never> =>
   failed(
     "RELAY_SLOW",
     message`the relay at ${value(error.at)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
@@ -57,6 +57,6 @@ const evoluUnreadable = (error: StoreUnreadableError, now: Clock["now"]): Comman
 
 /** What Evolu's store threw, refused; null for anything else. `now` is read only for a file to set aside. */
 export const evoluRefusal = (thrown: Error, now: Clock["now"]): CommandResult<never> | null => {
-  if (thrown instanceof SyncSlowError) return relaySlowRefusal(thrown);
+  if (thrown instanceof RelaySyncSlowError) return relaySlowRefusal(thrown);
   return thrown instanceof StoreUnreadableError ? evoluUnreadable(thrown, now) : null;
 };

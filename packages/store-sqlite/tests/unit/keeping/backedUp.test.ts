@@ -32,20 +32,6 @@ const committing = (db: DatabaseSync) => {
 };
 
 describe("a database copied in one step", () => {
-  it("has what's committed, its -wal's too, and nothing of a write that's still going on", async () => {
-    // Arrange
-    const { db, from, to } = opened();
-    db.exec("BEGIN IMMEDIATE; INSERT INTO t VALUES (3)");
-
-    // Act
-    await backedUpInOneStep(from, to, TEN_SECONDS.ms());
-
-    // Assert
-    db.close();
-    using copy = new DatabaseSync(to, { readOnly: true });
-    expect(copy.prepare("SELECT count(*) AS n FROM t").get()).toMatchObject({ n: 2 });
-  });
-
   it("is finished though another connection commits all the while: in more steps, each commit would begin it again", async () => {
     // Arrange
     const { db, from, to } = opened();

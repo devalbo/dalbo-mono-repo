@@ -2,7 +2,7 @@ import type { DatabaseStore } from "dalbo-facts";
 import type { StoreNeverStill } from "./storeKeeping.contract.ts";
 
 /** A copy that would have been of no one moment, refused (slice-062b, Design 8): one kept anyway couldn't always be opened. */
-export class StoreNeverStillError extends Error implements Omit<StoreNeverStill, "name"> {
+export class StoreNeverStillError extends Error implements StoreNeverStill {
   override readonly name = "StoreNeverStillError";
   readonly store: DatabaseStore;
   readonly of: StoreNeverStill["of"];

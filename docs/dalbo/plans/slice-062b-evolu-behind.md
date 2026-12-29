@@ -137,8 +137,8 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 - **A stopped run's row wins** over the store's own of the same id: a migration takes a column out and leaves the row its id. Found as the kept rewrite was built.
 - **Where a rewrite is kept is an adapter's,** `rewriteFilesFor`, given to `dalbo`'s core.
 - **A backup reads each database twice and writes what both reads found,** where the plan writes a copy and reads the database again: the same check, and no copy that's wrong is ever written.
-- **Evolu's own export was tried,** after devalbo asked what Evolu gives (cl-rv1/1000): whole each time, but put back by moving files it doesn't open. The design stays unless cl-albo1 says otherwise.
-- **Two errors' names end in `Error`,** `SyncSlowError` and `StoreNeverStillError`, as the lint asks; the contract's words for them are asked of cl-albo1 (cl-rv1/998).
+- **Why Evolu's own export isn't used, Design 8's real reason:** the plan says it's "plain text", but the secrets are beside the copy, so its encryption keeps little from whoever has the folder. Tried after devalbo asked what Evolu gives (cl-rv1/1000): each export was whole, but **put back by moving files it doesn't open, and there's no command to put one back;** and to export opens the database first, which makes the tables this dalbo has, so it wouldn't be the store as it was. The design stays as built (cl-albo1/2289); the export is looked at again with `facts restore`, backlog item 386.
+- **Two errors by other names than the plan's,** by devalbo, 2026-12-29: `RelaySyncSlowError` and `StoreNeverStillError`; the contract has them.
 - **`EvoluBringUpFailed` is gone:** what it said is `StoreUnreadableError`'s, with whose it was.
 - **One dependency more, between our own packages:** `dalbo-store-evolu` on `dalbo-store-interface`. **And one file more may use Node,** `src/node/evoluCopied.ts`.
 - **Tests reworded, moved or gone:**

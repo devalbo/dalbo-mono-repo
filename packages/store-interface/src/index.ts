@@ -22,7 +22,7 @@ export {
   type StoreSaid,
   storeSaidSchema,
   syncsAtSchema,
-  type SyncSlow,
+  type RelaySyncSlow,
   type WriteHoldingStore,
 } from "./storeKeeping.contract.ts";
 export {
@@ -43,5 +43,5 @@ export {
   type StoreListDiffers,
 } from "./storeList.contract.ts";
 export { type StoreFailed, StoreUnreadableError, type Unreadable } from "./storeUnreadable.ts";
-export { SyncSlowError } from "./syncSlow.ts";
+export { RelaySyncSlowError } from "./relaySyncSlow.ts";
 export { StoreNeverStillError } from "./neverStill.ts";

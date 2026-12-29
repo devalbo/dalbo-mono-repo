@@ -1,4 +1,4 @@
-import { syncsAtSchema, SyncSlowError } from "dalbo-store-interface";
+import { syncsAtSchema, RelaySyncSlowError } from "dalbo-store-interface";
 import { message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -84,7 +84,7 @@ describe("a spoilt SQLite file, and what's beside it (slice-033d2)", () => {
 
 const now: Clock["now"] = () => 0;
 
-const SLOW = new SyncSlowError({
+const SLOW = new RelaySyncSlowError({
   store: "evolu",
   at: syncsAtSchema.parse(wsAt("localhost:4398/")),
   waitMs: lockWaitMsSchema.parse(5000),
