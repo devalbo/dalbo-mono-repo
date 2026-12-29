@@ -142,7 +142,8 @@ Feature: What goes wrong leaves a report
           or move …/store aside and fill it from the others: pnpm dalbo facts copy --author devalbo
         """
       And it exits 2
-      And the stores hold 1 sliceAdded facts
+      When "half a row" is taken out of the last day's log in the JSON store
+      Then the stores hold 1 sliceAdded facts
 
     @slice:033d @test-id:TROUBLE-14 @store-setup:sqlite-and-evolu
     Scenario: SQLite's file, not a database

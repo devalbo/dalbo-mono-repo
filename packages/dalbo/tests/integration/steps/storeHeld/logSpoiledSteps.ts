@@ -2,7 +2,8 @@ import { readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ShownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema, type SliceId } from "dalbo-facts";
-import { Given } from "quickpickle";
+import { Given, When } from "quickpickle";
+import { expect } from "vitest";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { logsOf } from "#tests/helpers/jsonStoreHeld.ts";
 
@@ -23,15 +24,29 @@ Given(
   },
 );
 
-// The last, as a scenario that runs across midnight has two.
+/** The last day's log: a scenario that runs across midnight has two. */
+const lastDay = async (world: Scenario): Promise<FilePath> => {
+  const days = join(logsOf(world.folder), "days");
+  const found = await readdir(days);
+  return filePathSchema.parse(join(days, found.toSorted().at(-1) ?? "no day has a log"));
+};
+
 Given(
   /^the last day's log in the JSON store has "(?<words>.+)" before its last line$/u,
   async (world: Scenario, words: ShownWords) => {
-    const days = join(logsOf(world.folder), "days");
-    const found = await readdir(days);
-    const last = found.toSorted().at(-1) ?? "no day has a log";
-    await spoiltBy(filePathSchema.parse(join(days, last)), words);
+    const log = await lastDay(world);
+    await spoiltBy(log, words);
     world.brokenByHand();
+  },
+);
+
+When(
+  /^"(?<words>.+)" is taken out of the last day's log in the JSON store$/u,
+  async (world: Scenario, words: ShownWords) => {
+    const log = await lastDay(world);
+    const text = await readFile(log, "utf8");
+    expect(text).toContain(`${words}\n`);
+    await writeFile(log, text.replace(`${words}\n`, ""));
   },
 );
 
