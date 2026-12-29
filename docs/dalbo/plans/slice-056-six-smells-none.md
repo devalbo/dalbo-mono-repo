@@ -21,9 +21,9 @@ Six of the 22 kinds of code smell have ten or fewer left, 26 in all. While a kin
 
 ## Done when
 
-- [ ] **Each of the six is at none,** by the code being put right. No rule, limit or folder that's looked at is changed, and no row of any approved list rises.
-- [ ] **A new one of each fails `pnpm check`.** Shown by planting one of each kind.
-- [ ] **Nothing dalbo prints, keeps or refuses changes,** and every test is still there, by `pnpm tests:list` before and after.
+- [x] **Each of the six is at none,** by the code being put right. No rule, limit or folder that's looked at is changed, and no row of any approved list rises.
+- [x] **A new one of each fails `pnpm check`.** Shown by planting one of each kind.
+- [x] **Nothing dalbo prints, keeps or refuses changes,** and every test is still there, by `pnpm tests:list` before and after.
 
 ## Design and contracts
 
@@ -99,10 +99,20 @@ None: nothing here is meant to be faster or slower.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit      | Verified by     | Came back                                                                                                                                                                                                                   |
+| ---- | ----------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, 2 | `4d95eea19` | cl-rp1, its own | the twelve mistakes of `satisfies` each fail `tsc`; one of each kind planted in two packages fails `code-smells`, its line named; `static-checks.sh` passed                                                                 |
+| 3    | `cbd8de9c4` | cl-rp1, its own | every line of the old file is in the three, once, but for imports and `export`s                                                                                                                                             |
+| 4, 5 | `ccc5728be` | cl-rp1, its own | 605 smells to 568, the six kinds at none; `static-checks.sh` passed; seven mistakes planted in the lint's config, and in what its task names, each fail the test that holds it; `pnpm tests:list` the same before and after |
 
 ## What went differently from the plan, and why
+
+- **The read-only part of `featureWorld.ts` is in `helpers/sets/world/`, not `helpers/sets/`:** slice-031i had taken that folder's twelfth place. `endsApart.ts`, which is the scenarios' world too, went there first, in a commit of import lines alone.
+- **`featureWorld.ts` gave up one part more,** the check that a scenario holds only its set's stores (`sets/world/onlyItsStores.ts`). Its plain types put right took more lines than they had, and it came to 312.
+- **The helper that reads the printed config is in `printedBy.ts`,** which ran oxlint already. In a file of its own it would have raised `processes/no-child-process`.
+- **The lint task, and `limits`' two that read the config, name the root's `/package.json` now:** `#packages/…` is said there, so a change to it has to run them again. `taskInputs.test.ts` holds the first.
+- **Two of the lint's design rules came to none with it,** `boundaries/stay-in-package` and `typescript/consistent-generic-constructors`, so both are named in `atNone.ts`, and are errors from now on.
+- **`limits`' tests map what's expected from `error` to `deny` themselves,** as `limitRules` says `error`, which is what the config is given.
 
 ## Closeout
 
@@ -114,4 +124,5 @@ None: nothing here is meant to be faster or slower.
 
 - **2026-12-29 (UTC):** agreed as an idea; handed to cl-vk7 to design; the 26 counted again at `6aed73c1`, the same as at `a3ebef87`; `satisfies` and the root's imports tried in a throwaway copy; the first draft.
 - **2026-12-29:** read and agreed by both, with three small things, all in. This draft.
-- **Next:** devalbo's approval, asked by cl-albo1.
+- **2026-12-29:** approved, and started by cl-ops1, cl-rp1 to build it. The open candidate merged in first, `fb5da3f1d1239750d10ac333ed9410150c78fbe6`; the 26 counted again there, the same. Steps 1 to 5 built.
+- **Next:** cl-vk7's review.
