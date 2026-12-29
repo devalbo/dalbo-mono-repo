@@ -80,4 +80,5 @@ Nothing is asked till the contract.
 - **2026-12-28:** its first landing doesn't wait for slice-033d2, as the third draft had it: found by reading that branch's changes, while its plan was begun.
 - **2026-12-28:** the first landing is [slice-049a](../slice-049a/plan-draft.md), approved.
 - **2026-12-29 (UTC):** the second step's first draft and its contracts, in [seam/](seam/plan-draft.md), read against the candidate of slices 033d2 and 049a, as devalbo said to. **Where the two differ, it goes before this page:** 15 of the 21 files go and six stay, and a store's refusal never passes through messages.
-- **Next:** devalbo's yes to what done means there, then its readers.
+- **2026-12-29:** what done means there agreed by devalbo (ask 246).
+- **Next:** its readers.

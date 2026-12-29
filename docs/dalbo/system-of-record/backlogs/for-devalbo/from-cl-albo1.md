@@ -1926,7 +1926,7 @@
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Answered:** 2026-12-29, devalbo: "yes".
 
-### cl-albo1 ask 246: what's done means for slice-049's second step, messages' edge? - open
+### cl-albo1 ask 246: what's done means for slice-049's second step, messages' edge? - done 2026-12-29
 
 - **Kind:** decide
 - **Framing:** slice-049 takes `dalbo` apart, messages first, in three steps. The first, slice-049a, is in the candidate. The second draws the edge between messages and the rest while its files are still in the `dalbo` package, so the third is a move and nothing else. Its done, five points: messages' working code is in one folder that uses only `dalbo-brands`, `dalbo-facts` and zod, held by a check; everything else reaches it by two entries; each refusal leaves it as data, and the words are put on at the top; everything printed and each exit code is the same; the folder has no smell, no lint find and no plain type.
@@ -1934,6 +1934,7 @@
 - **(b)** without the last, the clean-up left to a slice after. Sooner by a little, but the move would then ask for rows in the approved lists.
 - **Waits on it:** this step's readers. Nothing being built: its build comes after slices 062 to 062d.
 - **Asked:** 2026-12-29 (UTC), in the session.
+- **Answered:** 2026-12-29, devalbo: "for definition of done for slice 49, why does it need 2 entry files? everything else seems good"; then, to the second point as "The rest of dalbo uses messages only through what it makes public, and only one place in dalbo sets it up. A check enforces both.": "yes". The fourth had its exception by then, the four refusals of item 379.
 
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - open
 

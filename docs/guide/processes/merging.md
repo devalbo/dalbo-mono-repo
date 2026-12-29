@@ -127,12 +127,22 @@ because the head no longer fits it is allowed, and what that decided by hand is 
    covers", planning.md 1.4).
 
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
-   2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` passes at the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
-   run recorded at that commit). **The one full check, `pnpm check:all`, is the reconciler's, on the candidate,** a slice with no halves too (devalbo, 2026-12-24: "we had been at a point where the reconciler would run the heavier checks, but maybe we're regressing?"; that it goes back is cl-rp1's reading, msg 492, told to devalbo); each half's hand-off before it has the quick run ([building](building.md) 1; devalbo, 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 4: "All but joined"). **Every Done when line ticked against its proof here,** at the hand-off, not left
+   2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and **what a hand-off runs has passed at the head it hands off,** nothing uncommitted (below). **The one full check, `pnpm check:all`, is the reconciler's, on the candidate,** a slice with no halves too (devalbo, 2026-12-24: "we had been at a point where the reconciler would run the heavier checks, but maybe we're regressing?"; that it goes back is cl-rp1's reading, msg 492, told to devalbo); each half's hand-off before it has the quick run ([building](building.md) 1; devalbo, 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 4: "All but joined"). **Every Done when line ticked against its proof here,** at the hand-off, not left
    for the closeout (devalbo, 2026-12-14, of the retros' proposal 2: "yes, but claims are hopefully automated (or included in some other check) that integrity remains in case of error introduced in subsequent work"): a line's proof is a test or check where it can be, so later work that
    breaks it fails `pnpm check`, not a reader.
+   **What a hand-off runs** (devalbo, 2026-12-29: "if we're trying to combine slices for landing a candidate, do we need to do full checks on each slice, or can we do quick checks and wait for the landing check and save some full checks time?"; then, to this list, "yes, tell all four clankers"):
+
+   - every static check;
+   - `pnpm quick`;
+   - every test of each package the slice changed, and the scenarios of each command it changed: in `dalbo`, its unit, property and integration tests, and the features of those commands, not every scenario;
+   - the faults its reviewer plants, as ever.
+
+   **One question says whether a whole `pnpm check` comes first: if this slice is broken, does anyone else lose work before the landing's check would find it?** Where so, it's run: where another slice is built on this one, or it changes what every scenario runs through. Slices joined to be built on have one between them, where they're joined, and not one each. The builder answers the question in the hand-off. The reviewer or the build coordinator may ask for the whole one, and says why.
+
+   **What it risks:** a fault found at the landing holds up every slice in the candidate. If landings' checks start to fail more often, cl-ops1 tells devalbo, and each slice has a whole check again.
+
 2. Sends, with the entries `handed off` and `checked` ([messages](messages.md#sending) 3), through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
-   at <full head>; pnpm check passed there (<its summary line>); risk <low|medium|high>; <what it
+   at <full head>; passed there: <what ran, each with its summary line>; <whether anyone else would lose work were it broken>; risk <low|medium|high>; <what it
    changes, the tests searched and run>; <what's left undone, and where it went>.`
    ([P14](../practices.md), what a hand-off says).
    **It names each test the branch took out, and why:** what it tested went too, or which test has it now. The reviewer reads that against the plan's Takes out and Reworks (devalbo,
@@ -174,19 +184,19 @@ heads. The plan reviewer alone: the scribe still reads a head only at its hand-o
 2026-12-20, slice-024's retro proposal 3, cl-rp1's): a case the list holds isn't tried again by hand; a new one is named
 in the review, and handed over to become a test (building.md 2, 4).
 
-**`pnpm check:all --cached` is run once, by the reconciler, on the candidate, and `pnpm check` by whoever hands off, who attests it** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof of `pnpm check` (1), and `landing.md`'s of the full one. A reviewer reads it and needn't
+**`pnpm check:all --cached` is run once, by the reconciler, on the candidate, and what a hand-off runs (1) by whoever hands off, who attests it** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary lines, at the full head, are the proof of what it ran (1), and `landing.md`'s of the full one. A reviewer reads it and needn't
 run it again; it runs it where it doubts the proof, and says why. It has the slice's new tests in it: the candidate runs the canned tests; a reviewer explores,
 and runs only the cases it writes ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
-2026-12-20). **A hand-off names its run,** from `dalbo runs --commit <full hash>`,
-once slice-003a4 has landed; till then the attestation is the hand-off's words.
+2026-12-20). **A hand-off names its runs,** from `dalbo runs --commit <full hash>`; what `dalbo check` didn't run, as one
+package's tests, is by the hand-off's words.
 
 **Nobody holds off for another's check, or asks another to** (devalbo, 2026-12-24, told by cl-rp1, msg 492: "as for heavy runs, yeah, let's leave that alone for the time being and clankers have to accept they can't have perfectly clean runs and build in fault tolerance"). A run that fails on a time limit is run again, and the test that couldn't stand a busy machine is mended.
 
 **There's no pause for a candidate's check any more** (slice-031h4, landed 2026-12-28): no suite has more than 9 of the 13 workers, and one that waits asks for fewer. Nobody looks for a file before starting a check. cl-ops1 keeps the first three landings' waits, workers and times, and if they're slower the pause is put back.
 
-**After a fix that touches only tests, what changed is run again, not everything** (devalbo, 2026-12-23, agreeing to cl-rv1's words; the line drawn by cl-rp1, msg 420): `pnpm check` at the new head, and the `pnpm check:all` passed at the head before it stands. The hand-off and `landing.md` name both heads.
+**After a fix that touches only tests, what changed is run again, not everything** (devalbo, 2026-12-23, agreeing to cl-rv1's words; the line drawn by cl-rp1, msg 420): what a hand-off runs (1) at the new head, and the `pnpm check:all` passed at the head before it stands. The hand-off and `landing.md` name both heads.
 
-- **Where the fix can reach a scenario** (a feature file outside `stress/`, a step file, `tests/helpers/`, the scenarios' config), `DALBO_TEST_RUN=whole pnpm moon run dalbo:scenarios-whole` is run too, as `pnpm check` leaves it out.
+- **Where the fix can reach a scenario** (a feature file outside `stress/`, a step file, `tests/helpers/`, the scenarios' config), `DALBO_TEST_RUN=whole pnpm moon run dalbo:scenarios-whole` is run too, as a hand-off leaves it out.
 - **It's everything again** for a change in `src/`, `shared-test/` or `bin/`, a dependency, or a migration.
 - **A fix to a file no task names** passes from the cache, so it's a doubt, and said (backlog item 244).
 

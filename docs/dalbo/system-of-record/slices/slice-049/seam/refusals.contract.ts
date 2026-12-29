@@ -4,8 +4,8 @@ import { z } from "zod";
 import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";
 
 /**
- * slice-049, messages' seam: every refusal of messages, as data. By cl-albo1, 2026-12-29, the first version. In
- * `packages/dalbo/src/messages/`, till the move. **The case is what's told, and not a code:** three codes have two sentences each. No
+ * slice-049, messages' seam: every refusal of messages, as data. By cl-albo1, 2026-12-29, the second version. In
+ * `packages/dalbo/src/sliks/messages/`, till the move. **The case is what's told, and not a code:** three codes have two sentences each. No
  * case names a flag, a command or a code: the top knows those (`saying.contract.ts`).
  */
 
@@ -62,7 +62,7 @@ export const refusalSchema = z.discriminatedUnion("is", [
     words: refusalWordsSchema,
   }),
   // reading
-  z.strictObject({ is: z.literal("box-not-held"), file: slikNamedSchema }),
+  z.strictObject({ is: z.literal("box-file-with-no-row"), file: slikNamedSchema }),
   z.strictObject({ is: z.literal("not-who-runs-it"), agent: agentSchema, runs: agentSchema }),
 ]);
 

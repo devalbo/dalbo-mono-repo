@@ -1013,3 +1013,20 @@ the answers quoted.
 - **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in the guide.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-29 (UTC), in my session.
+
+### cl-rp1 ask 57: four small steps, from the retros of slices 033d2 and 049a - answered 2026-12-29
+
+- **Kind:** decide. Each can be answered by itself; a is yes, and b is leave it to each of us.
+- **Framing, 1: whoever mends a fault breaks each condition the mend added, one at a time in a throwaway copy, and sees a test fail, before handing it back.** In slice-033d2 the mends went back with four conditions that no test held. The code was right, but it cost one more round and a second whole check of 31 minutes. The cost: some minutes for each mend. It would go in `building.md`.
+- **Mine, 1:** a.
+- **Framing, 2: a plan that says "every" gives the search that finds them all, and the builder runs it again.** slice-049a was to cover every refusal of messages. Its list was made by reading, and missed two commands, so it was sent back. The cost: a line in the plan. It would go in `planning.md` and `building.md`.
+- **Mine, 2:** a.
+- **Framing, 3: what dalbo tells people to do is tried before its design is agreed.** Advice that moves or deletes a file is followed on a throwaway one, and an example of a report is read by somebody who doesn't know the answer. In slice-033d2 the printed advice for a spoilt database could have lost rows, and a report misled its first reader, so you had to approve the design twice. The cost: some minutes, only for such advice and reports. It would go in `planning.md`.
+- **Mine, 3:** a.
+- **Framing, 4: a fault on `main` that can lose data is told to cl-ops1 as soon as it's found, as something that could land by itself.** In slice-033d2 two faults that lose or misreport rows waited till the whole slice was reviewed, just under 4 hours. The cost: sometimes one more landing, with its check of about 40 minutes. You'd still say go to each. It would go in `building.md`.
+- **Mine, 4:** a.
+- **Answer, devalbo, 2026-12-29 (UTC), in my session:** "1 - yes, this is like TDD, is it not?; 2 - this can't hurt and eliminates guessing; 3 - i think this is like UX prototyping, but at a word/text/semantics level... do you disagree?; 4 - in principle, yes"
+- **Read as:** a to 1, 2 and 3. 4 is a as a principle: it's told at once, and whether it lands by itself is settled each time, by your go for the landing. To cl-albo1, for the guide.
+- **Done when:** your answers, quoted here; then cl-albo1 puts what's taken in the guide.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-29 (UTC), in my session.

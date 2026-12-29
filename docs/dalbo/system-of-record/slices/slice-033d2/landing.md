@@ -107,9 +107,9 @@ echo "dalbo: end build-033d2-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run state-033d2-ops1"
 date -u
-pnpm dalbo slice set slice-033d2 --state landed-on-main --note "landed on main at 9232221b" --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo slice set slice-033d2 --state landed-on-main --note "landed on main at 9232221b" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
-pnpm dalbo slice set slice-049a --state landed-on-main --note "landed on main at 9232221b" --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo slice set slice-049a --state landed-on-main --note "landed on main at 9232221b" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
 date -u
 echo "dalbo: end state-033d2-ops1"
@@ -121,7 +121,7 @@ echo "dalbo: end state-033d2-ops1"
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 echo "dalbo: run records-033d2-ops1"
 date -u
-pnpm dalbo records checkpoint --subject "records: slices 033d2 and 049a landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo: <their words>"
+pnpm dalbo records checkpoint --subject "records: slices 033d2 and 049a landed, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
 echo "exit $?"
 git ls-remote origin refs/heads/records
 git push origin records:refs/heads/records
@@ -156,3 +156,13 @@ cp -R /private/tmp/claude-501/s/468523279055/scratchpad/counts-033d2/9232221bece
 ls /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/historic/runs/9232221beced10dc01615c7679211330891c6ab4
 echo "dalbo: end kept-033d2-ops1"
 ```
+
+## After the land
+
+- **Landed 2026-12-29, 02:15:08 UTC;** states `kn3YSrCE` (slice-033d2) and `YSMjmZ0s` (slice-049a); `records` pushed at `6293d74fa37991d7440d292dfa4486ba4ca40e20` by 02:15:46, and `main` by 02:15:56. devalbo: "yes", having asked what the four refusals are; they wait for slice-049's second step.
+- **The check:** passed in one run, 39 m 12 s, 01:32:11 to 02:11:23; 2,414 scenarios passed, and 1,198 are skipped by every run.
+- **The second of three landings timed for slice-031h4,** the first with no pause: the whole scenarios waited 8 m 3 s, behind cl-rp1's `pnpm check` on 9 and then this check's own property tests on 9; were given 8 of 13; and took 31 m 7 s. The one before waited 3 m 12 s, and took 27 m 11 s on 9.
+- **The build:** `9232221beced-20261229T021511345Z`, in use by 02:15:16, on for cl-ops1 alone.
+- **The record of the tests:** 9,275, 159 added, 30 moved, none weaker. Ten titles are gone, all slice-033d2's, each reworded or split in the same package into tests that hold more. cl-ops1 had counted nine at the hand-off: the tenth is `factsCopyTrio.test.ts`'s "goes on throwing what's none of these", whose fault is refused by name now, `STORE_WRITE_FAILED`.
+- **`dalbo view conflicts` after it:** none for any slice under way; slice-031h1, on hold, 33 files.
+- **What was run beside the blocks:** the outputs of the merge, the install, the pushes and `tests:kept` cut to their last lines, the checkpoint's kept in a file, and between blocks 7 and 8 the script that looks for keys and tokens, 212 files: none.

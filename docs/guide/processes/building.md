@@ -111,6 +111,10 @@ against moves. A finding that asks for a test gives the fault to try. Both halve
 substring match would have failed with no feature there and still passed a longer, wrong line; and the catalog's test
 was sound until the catalog became the only source of the scrubber's marks, then compared it with itself.
 
+**A mend has its test first, seen to fail before the mend is made** (devalbo, 2026-12-29, of slice-033d2's retro, cl-rp1's ask 57, 1: "yes, this is like TDD, is it not?"), wherever one can be written first. **Then whoever made it breaks each condition the mend added,** one at a time in a throwaway copy, and sees a test fail, before handing it back: that's for what the first test didn't cover. In slice-033d2 the mends went back with four conditions that no test held, which cost another round and a second whole check of 31 minutes.
+
+**A fault on `main` that can lose data is told to the build coordinator as soon as it's found,** as something that could land by itself, and not only with the slice it was found in (devalbo, the same day, ask 57, 4: "in principle, yes"). Whether it does land by itself is settled each time, by devalbo's go. In slice-033d2 two such faults waited just under 4 hours for the whole slice.
+
 **Whoever builds a new check switches it off once, and something has to fail** ([test design](../test-design.md)).
 **On trial: a new check is run on the right code first, where it must pass, then on its fault, where it must fail** (devalbo, 2026-12-23,
 slice-036's retro, cl-rp1's ask 24, 1: "we can try it, but we should record how much time it adds"). slice-036's first test of the rows' order
@@ -184,9 +188,10 @@ the first time.
 
 **What each half runs before it's handed off is the quick run,** and it has every static check in it: types, lint, format, sizes and the rest (devalbo,
 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 4: "static checks should be part of the quick run, which is really what should be run at
-non-candidate handoffs by default"; asked which, "All but joined"). A small fix, the same. **The joined branch has one full check,** which serves
-for the candidate too where the code is identical ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1). **Till `pnpm quick` is built,**
-every static check is run by hand before a hand-off, with the tests of what changed, and the message says which ran. **Go by the exit code, not by a word in the output:** a message's text can have `STORE_LOCKED` in it (slice-033d1).
+non-candidate handoffs by default"; asked which, "All but joined"). A small fix, the same. **A slice with no halves, and a joined one, runs what [merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1 lists,** with a whole `pnpm check` only where someone else would lose work by its being broken (devalbo, 2026-12-29). **Two halves joined for a landing have one full check,** which serves
+for the candidate too where the code is identical ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1). **The message says which ran. Go by the exit code, not by a word in the output:** a message's text can have `STORE_LOCKED` in it (slice-033d1).
+
+**Where the plan says "every", the builder runs its search again,** before the hand-off, and goes down what it finds ([planning](planning.md#1-the-design); devalbo, 2026-12-29, ask 57, 2).
 
 **The tests a plan says its change reaches are run before the hand-off, by name, and not the slice's own scenarios alone** (cl-albo1, 2026-12-24, from slice-048: its first two candidates failed on `view.feature`'s ROAD-06, which the plan named and nobody opened, and on `commandsRecorded.test.ts`). A plan's Validation lists them by file.
 
@@ -218,7 +223,7 @@ news". Where order matters, sort by a key of the rows' own; where it doesn't, co
 **A full check, `pnpm daily` and `pnpm stress` each need their worktree left alone till they end, and no other whole check or stress run beside the last two, as it could fail a case** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
 worktree while `pnpm check:all` or `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
 
-**A hand-off names its run, from `dalbo runs --commit`** (slice-003a4, once it's on `main`).
+**A hand-off names its runs, from `dalbo runs --commit`** (slice-003a4). One that was stopped by hand shows there as failed, so the hand-off says that too.
 
 **A slice that changes the stress tests makes a short run of them before its hand-off,** every case, a try or two each; the next daily makes the whole one, and is set beside the last (devalbo, 2026-12-28: "can't we take advantage of the next time the stress tests are run rather than monopolize workers in the normal course of development"). One that mends a fault only a stress case shows still runs that case.
 

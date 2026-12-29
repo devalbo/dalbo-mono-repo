@@ -26,7 +26,7 @@ export const EXAMPLES = {
         rule: "REASON_NEEDED",
         words: "declined: it needs a reason: say why",
       },
-      { is: "box-not-held", file: on },
+      { is: "box-file-with-no-row", file: on },
       { is: "not-who-runs-it", agent: "cl-vk7", runs: "cl-rv1" },
     ],
     refuses: [

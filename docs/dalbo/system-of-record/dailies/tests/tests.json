@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "16cc9668692d829687ae41aa367126b02eb7e9ed",
+  "commit": "9232221beced10dc01615c7679211330891c6ab4",
   "kinds": [
     {
       "kind": "unit",
@@ -6608,16 +6608,22 @@
           ]
         },
         {
-          "file": "packages/dalbo/tests/unit/commands/factRows.test.ts",
+          "file": "packages/dalbo/tests/unit/commands/copying/closingBadly.test.ts",
           "tests": [
             {
-              "name": "newestFirst orders by time, then by id for facts of the same millisecond",
+              "name": "facts copy, a store failing only as it closes says sqlite has them, and which others",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "ofRepo keeps one repo's rows, by its id",
+              "name": "facts copy, a store failing only as it closes says jsonl-fs has them, and which others",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, Evolu failing only as it closes says every store has them, Evolu's closing last",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -6625,7 +6631,78 @@
           ]
         },
         {
-          "file": "packages/dalbo/tests/unit/commands/factsCopyFill.test.ts",
+          "file": "packages/dalbo/tests/unit/commands/copying/copyStops.test.ts",
+          "tests": [
+            {
+              "name": "facts copy, one store refusing what it lacks says which had theirs, sqlite refusing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, one store refusing what it lacks says which had theirs, evolu refusing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, one store refusing what it lacks says which had theirs, jsonl-fs refusing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, one store refusing what it lacks is ended by running it again, sqlite mended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, one store refusing what it lacks is ended by running it again, evolu mended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, one store refusing what it lacks is ended by running it again, jsonl-fs mended",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, a lost SQLite file that can't be put in its place is refused, naming the others alone as having theirs",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, a lost SQLite file still where it's filled, and the JSON store refusing says SQLite has nothing yet, though its file had them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, a lost SQLite file in its place, and the JSON store's folder that can't be made says SQLite has its rows, now it's in its place",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, a lost SQLite file that can't be begun again is refused before anything's compared, nothing written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what's no store's failure goes on as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/copying/factsCopyFill.test.ts",
           "tests": [
             {
               "name": "facts copy with one store (choice 9) says there's nothing to copy between, exit 0, opening nothing",
@@ -6720,7 +6797,7 @@
           ]
         },
         {
-          "file": "packages/dalbo/tests/unit/commands/factsCopyTrio.test.ts",
+          "file": "packages/dalbo/tests/unit/commands/copying/factsCopyTrio.test.ts",
           "tests": [
             {
               "name": "facts copy over the trio: what each store takes fills sqlite from [\"evolu\",\"jsonl-fs\"], the trio current after",
@@ -6813,7 +6890,70 @@
               "setup": "any"
             },
             {
-              "name": "facts copy and a JSON store it can't use goes on throwing what's none of these",
+              "name": "facts copy and a JSON store it can't use says a store that won't take them, as a write is, and not as a bare error",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/copying/stopped.test.ts",
+          "tests": [
+            {
+              "name": "facts copy, a log gone bad since it was read is refused as the log's, with what the stores before it had",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, SQLite's COMMIT failing says once whose refusal it is, and what's under it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a lost SQLite file being filled, apart has nothing till it's in its place, where another store fails",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a lost SQLite file being filled, apart can't be told of a JSON store whose undo failed too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/copying/undoFailed.test.ts",
+          "tests": [
+            {
+              "name": "facts copy, the JSON store failing and its undo too says it may have them, in its words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "facts copy, the JSON store failing and its undo too gives that back too, and not that the store hasn't them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/factRows.test.ts",
+          "tests": [
+            {
+              "name": "newestFirst orders by time, then by id for facts of the same millisecond",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "ofRepo keeps one repo's rows, by its id",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -6908,6 +7048,77 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/commands/signed/faultWhere.test.ts",
+          "tests": [
+            {
+              "name": "where Evolu's fault was is whose, never which file, for a database",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where Evolu's fault was is whose, never which file, for a making",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where Evolu's fault was is whose, never which file, for a folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is SQLite's, nobody's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is the writer's own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is Evolu's own word for it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is the log that's none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is the log the computer named, by its place in the store",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is a file elsewhere",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is one with no file named",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a write was refused is never a path of the computer's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/commands/signed/metAtTheLock.test.ts",
           "tests": [
             {
@@ -6936,6 +7147,29 @@
             },
             {
               "name": "two starts that meet at the lock two `slice start` of one purpose subslice: the same",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/signed/reached.test.ts",
+          "tests": [
+            {
+              "name": "a store refused as it closed, what was written there already says it was kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store refused as it closed, what was written there already is as the write itself said it, where it did",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store refused as it closed, what was written there already is as it was, where no row had been decided",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -7122,6 +7356,12 @@
               "setup": "any"
             },
             {
+              "name": "a write that carries an earlier run's rows, refused counts them among what was being written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a write the trio refuses is written in none when Evolu refuses: run it again",
               "type": "unit",
               "runs": "check+",
@@ -7152,6 +7392,12 @@
               "setup": "any"
             },
             {
+              "name": "a write whose undo failed too (slice-003a3, chosen 1) says where nowhere, when what failed names none of the stores it was for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "stores and rows as a refusal names them says [\"sqlite\"] as sqlite",
               "type": "unit",
               "runs": "check+",
@@ -7171,6 +7417,53 @@
             },
             {
               "name": "stores and rows as a refusal names them names a row by its kind, its slice where it has one, and its id's start; never undefined (slice-003a2a, V22)",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/commands/signed/writingOf.test.ts",
+          "tests": [
+            {
+              "name": "what each store has of a write that failed is told, where what failed is Evolu, the JSON store's undone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what each store has of a write that failed is told, where what failed is Evolu, and the JSON store's undo too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what each store has of a write that failed is told, where what failed is SQLite's last step",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what each store has of a write that failed is told, where what failed is the JSON store's undo alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what each store has of a write that failed is told, where what failed is what no store said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was being written is the rows by kind, and each store once, with how many it was to be given",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was being written is none where there's no row",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -8899,6 +9192,17 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/commands/store/init/initSpoilt.test.ts",
+          "tests": [
+            {
+              "name": "dalbo init on a spoilt SQLite file with a log beside it (slice-033d2) moves the log with it, and says why, so the new store is never written over by it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/commands/store/json/init.test.ts",
           "tests": [
             {
@@ -9622,6 +9926,12 @@
               "setup": "any"
             },
             {
+              "name": "a spoilt SQLite file, and what's beside it (slice-033d2) moves what SQLite keeps beside a spoilt file with it, by names that still belong together",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17) refuses a read, and facts copy, naming the relay and the wait",
               "type": "unit",
               "runs": "check+",
@@ -9634,7 +9944,31 @@
               "setup": "any"
             },
             {
-              "name": "an Evolu database that can't be read, refused STORE_UNREADABLE (slice-033d) refuses a read, and facts copy, naming the file, and what's wrong by SQLite's number",
+              "name": "what of Evolu's can't be read or made, refused STORE_UNREADABLE (slices 033d and 033d2) says of a database: moved with what SQLite keep…, by a read and by facts copy",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what of Evolu's can't be read or made, refused STORE_UNREADABLE (slices 033d and 033d2) says of an author's secret: never moved, by a read and by facts copy",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what of Evolu's can't be read or made, refused STORE_UNREADABLE (slices 033d and 033d2) says of the group's secret: every author's, by a read and by facts copy",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what of Evolu's can't be read or made, refused STORE_UNREADABLE (slices 033d and 033d2) says of the folder, by a read and by facts copy",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what of Evolu's can't be read or made, refused STORE_UNREADABLE (slices 033d and 033d2) says of a database that couldn't be made, by a read and by facts copy",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -13437,6 +13771,12 @@
               "type": "unit",
               "runs": "check+",
               "setup": "any"
+            },
+            {
+              "name": "what SQLite keeps beside its file is each that's there, the -shm by itself too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
             }
           ]
         },
@@ -13481,6 +13821,24 @@
             },
             {
               "name": "a lost SQLite file filled apart (choice 9) deletes one a stopped copy left, makes it current, and puts it in place once done",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a lost SQLite file's own -wal, still beside it (slice-033d2) is set aside and kept, and isn't written over the new one of facts copy",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a lost SQLite file's own -wal, still beside it (slice-033d2) is set aside and kept, and isn't written over the new one of facts import",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a lost SQLite file's own -wal, still beside it (slice-033d2) leaves the new one whole after a dalbo that has the old one open closes it",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -14253,6 +14611,23 @@
             },
             {
               "name": "gapsIn names the two stores that hold a fact under different authors, and whose each says it is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/facts/parity/lastSteps.test.ts",
+          "tests": [
+            {
+              "name": "SQLite failing once the others have stored, before its COMMIT says the others hold it, and they do: a write",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "SQLite failing once the others have stored, before its COMMIT says the others hold it, and they do: a write in exclusive",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -15593,6 +15968,12 @@
               "setup": "any"
             },
             {
+              "name": "a SQLite file that can't be written (slice-031a, item 54) is told of as SQLite's own database, no author's",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a SQLite file that can't be written (slice-031a, item 54) at the look, is refused, exit 2, no stack",
               "type": "unit",
               "runs": "check+",
@@ -16155,6 +16536,143 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/recording/trouble/inWords.test.ts",
+          "tests": [
+            {
+              "name": "where a store's fault was, in words for {\"is\":\"database\",\"of\":\"cl-a\",\"making\":false}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words for {\"is\":\"database\",\"of\":\"cl-a\",\"making\":true}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words for {\"is\":\"database\",\"of\":null,\"making\":false}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words for {\"is\":\"secret\",\"of\":\"cl-a\"}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words for {\"is\":\"secret\",\"of\":null}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words for {\"is\":\"evolu-folder\"}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words for {\"is\":\"file\",\"file\":\"store/a.jsonl\"}",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words for null",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "where a store's fault was, in words isn't said again of a log's line, whose words have it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of the write, in words nothing was written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of the write, in words nothing was kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of the write, in words kept in sqlite and evolu, and not in jsonl-fs",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of the write, in words jsonl-fs may have it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of the write, in words kept in sqlite, and jsonl-fs may have it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of the write, in words kept in sqlite",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of a copy, in words kept in sqlite, and not in jsonl-fs, which lacked 1 of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of a copy, in words kept in sqlite and evolu, and not in jsonl-fs",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what came of a copy, in words kept in evolu, and not in sqlite, and jsonl-fs, which lacked 1 of them",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report in a sentence or two refused the folder lock. label took 10.1 s, 10.0 s of it waiting for locks, and is allowed 5.0 s of its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report in a sentence or two refused the folder lock. label took 10.1 s, 3.5 s of it waiting for locks",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report in a sentence or two label took 10.1 s",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a report in a sentence or two label took 10.1 s. it held the folder lock for 2.0 s, the pages lock for 0.1 s. it hadn't ended when this was written",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/recording/trouble/looksAgainIn.test.ts",
           "tests": [
             {
@@ -16510,6 +17028,101 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/recording/trouble/storeFault.test.ts",
+          "tests": [
+            {
+              "name": "a file, by its place in the store's folder is store/slices.jsonl",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is dalbo-db.sqlite",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is store/a..b.jsonl",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never /Users/someone/x.db",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never ~/x",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never C:\\x",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never \\\\there\\x",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never ../x",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never store/../../x",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never store\\..\\x",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file, by its place in the store's folder is never dalbo-db-evolu/dalbo-db-devalbo-mGM-VvyUlLUAt6uIUfmajw.db",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was being written is some rows, and each store once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was being written is refused where a store says it was to be given 2 of the one row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was being written is refused where a store says it was to be given 0 of the one row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what was being written is refused where a store says it was to be given undefined of the one row",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/recording/trouble/watch/faults.test.ts",
           "tests": [
             {
@@ -16655,6 +17268,17 @@
             },
             {
               "name": "a process that ends before its command does (slice-033d, Design 3) is told by what was thrown outside any call, and once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/toldOver.test.ts",
+          "tests": [
+            {
+              "name": "a report written over, nothing more wrong with the whole has what it was told of early in its words, as it has it in its troubles",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -16856,6 +17480,17 @@
             },
             {
               "name": "a store's fault (slice-033d, Design 3) is told with the row it was over, or none where that isn't known",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/dalbo/tests/unit/recording/trouble/watch/whole.test.ts",
+          "tests": [
+            {
+              "name": "a report of a store's fault (slice-033d2) has where it was, what came of the write, what's allowed and the whole in words, always",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -36387,7 +37022,7 @@
               "setup": "any"
             },
             {
-              "name": "the Node platform for Evolu is one platform for the whole process",
+              "name": "the Node platform for Evolu is one platform for all the stores of an author's database, and another for any other's",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -36561,6 +37196,57 @@
           ]
         },
         {
+          "file": "packages/store-evolu/tests/unit/faults/drivenIn.test.ts",
+          "tests": [
+            {
+              "name": "a driver that throws as it's asked, before it waits for anything leaves the working folder as it was",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/notTold.test.ts",
+          "tests": [
+            {
+              "name": "a file that can't be opened, with no store of its database open is thrown outside any call where none was ever told anything",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that can't be opened, with no store of its database open is thrown outside any call where one was told of something else",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a file that can't be opened, with no store of its database open is thrown outside any call where another database's was told so of its o…",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/platformStops.test.ts",
+          "tests": [
+            {
+              "name": "a platform apart, that a database is being made by tells its stop to whoever waits on the author's own database",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a platform that has stopped lets go what it's asked after, and throws nothing outside any call",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-evolu/tests/unit/faults/settles.test.ts",
           "tests": [
             {
@@ -36599,13 +37285,150 @@
               "setup": "any"
             },
             {
-              "name": "the stores beside an author's file that's no database ends the calls of a store that was open beside it, naming the file that's spoilt",
+              "name": "the open of a file that's no database is refused itself, and no store given",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "the stores beside an author's file that's no database stops no store opened after it",
+              "name": "another author's store, open beside a file that's no database answers as if nothing had happened: list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, open beside a file that's no database answers as if nothing had happened: idsOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, open beside a file that's no database answers as if nothing had happened: rowsOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, open beside a file that's no database answers as if nothing had happened: everyRowOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, open beside a file that's no database answers as if nothing had happened: write",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, open beside a file that's no database answers as if nothing had happened: keep",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, open beside a file that's no database has its rows when it's opened again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, opened after a file that's no database, or with it opens after it, and is read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "another author's store, opened after a file that's no database, or with it opens, reads and closes when both are opened at once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "two authors' stores opened at once, neither there yet have each its own file, with its own rows when they're opened again",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second reader of the author whose file is no database has each call ended, naming the file: list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second reader of the author whose file is no database has each call ended, naming the file: idsOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second reader of the author whose file is no database has each call ended, naming the file: rowsOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a second reader of the author whose file is no database has each call ended, naming the file: everyRowOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an open store whose worker has stopped has each call ended, with SQLite's number: list",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an open store whose worker has stopped has each call ended, with SQLite's number: idsOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an open store whose worker has stopped has each call ended, with SQLite's number: rowsOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an open store whose worker has stopped has each call ended, with SQLite's number: everyRowOf",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an open store whose worker has stopped has each call ended, with SQLite's number: write",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an open store whose worker has stopped has each call ended, with SQLite's number: keep",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an open store whose worker has stopped closes, waiting for no sync, by a clock that never moves",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the working folder is as it was while a store is open, and once an open has thrown",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/stoppedWaits.test.ts",
+          "tests": [
+            {
+              "name": "a store whose worker has stopped, its relay never reached closes without waiting for it",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -36640,25 +37463,137 @@
               "setup": "any"
             },
             {
-              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, an abort's",
+              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, an abort's",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, a body's under a close that failed",
+              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, a body's under a close that failed",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, none",
+              "name": "thrownFrom gives Evolu's as EvoluUnreadableError, of the folder where that can't be listed: number, none",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
               "name": "thrownFrom throws on an error of dalbo's own, and a refused write, as they are",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "thrownFrom, in a folder with no database of theirs says the database couldn't be made, where there's none of the author's in the folder",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error with a code of the computer's own is given, by its call and with no path, under a close that failed too",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an error with a code and no call isn't the computer's, and is thrown on as it is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/untilStopped.test.ts",
+          "tests": [
+            {
+              "name": "a platform's worker hears and answers, till it's stopped",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a platform's worker isn't given what was sent before it stopped, and comes after",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what stands in for the worker's own gives back what's listening, and disposes of each part",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-evolu/tests/unit/faults/whichFailed.test.ts",
+          "tests": [
+            {
+              "name": "a secret that may not be read is said as itself, and the one beside it is read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a secret cut short is said as itself, and the one beside it is read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a secret that's gone is said as itself, and the one beside it is read",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a secret of the group's is nobody's, and is said to whoever opens a database",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the folder that can't be listed is said, never read as one with fewer authors",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the folder whose secrets can't be looked for is said, and never a well database in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the folder that can't be looked in at all is said, and never a well database in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the folder with nobody in it yet has no authors",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a new author's database that can't be made says so, and leaves nothing of it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a secret that's gone, in a folder that can't be written is the making's failure, and never the database's that's there",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a database spoilt, with what SQLite keeps beside it is named with them, and is made again by its author once they're set aside",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -36669,13 +37604,31 @@
           "file": "packages/store-evolu/tests/unit/faults/workerFaults.test.ts",
           "tests": [
             {
-              "name": "a worker of Evolu's that stops ends every open database's calls, naming the one it couldn't open",
+              "name": "a worker of Evolu's that stops ends the calls of every open store of its database, naming the one it couldn't open",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
               "name": "a worker of Evolu's that stops names none when it stops of something else, whatever one before it couldn't open",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worker that stops, and what isn't its own isn't told to another database's store",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worker that stops, and what isn't its own is told the once, so a store opened since isn't ended by the platform before",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a worker that stops with no database open is let go where its file can't be opened, and its stores were told so by a platform before",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -48462,7 +49415,7 @@
               "setup": "any"
             },
             {
-              "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) fills an unreadable SQLite file once it's set aside by the mv its refusal prints",
+              "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) fills an unreadable SQLite file once it's set aside, its -wal too, by each mv its refusal prints",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -55093,6 +56046,24 @@
               "setup": "any"
             },
             {
+              "name": "Feature: dalbo poll Rule: Who it's for: --self, or the runner's own name Scenario Outline: --self with DALBO_CLANKER empty, of sliks rx: CLANKER_REQUIRED, its advice naming both variables",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: dalbo poll Rule: Who it's for: --self, or the runner's own name Scenario Outline: --self with DALBO_CLANKER empty, of sliks owed: CLANKER_REQUIRED, its advice naming both variables",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: dalbo poll Rule: Who it's for: --self, or the runner's own name Scenario Outline: --self with DALBO_CLANKER empty, of sliks receipts: CLANKER_REQUIRED, its advice naming both variables",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "Feature: dalbo poll Rule: Who it's for: --self, or the runner's own name Scenario: --self with DALBO_CLANKER not an agent's name: AGENT_INVALID, the same advice (answer 10)",
               "type": "integration",
               "runs": "check+",
@@ -55262,6 +56233,12 @@
             },
             {
               "name": "Feature: dalbo poll Rule: What it reads keeps nobody out, and the lock is only for what it marks (slice-033c) Scenario: shown, and then the lock can't be had: it says so, and marks nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "all-together"
+            },
+            {
+              "name": "Feature: dalbo poll Rule: What it reads keeps nobody out, and the lock is only for what it marks (slice-033c) Scenario: one shown, and then the lock can't be had: said of the one",
               "type": "integration",
               "runs": "check+",
               "setup": "all-together"
@@ -57361,6 +58338,12 @@
               "type": "integration",
               "runs": "check+",
               "setup": "any"
+            },
+            {
+              "name": "Feature: dalbo sliks owed Rule: Whose it is, is always said: by name, or --self Scenario: neither a name nor --self: AGENT_REQUIRED",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
             }
           ]
         },
@@ -57456,6 +58439,12 @@
               "type": "integration",
               "runs": "check+",
               "setup": "folder-lock"
+            },
+            {
+              "name": "Feature: dalbo sliks receipts Rule: Whose it is, is always said: by name, or --self Scenario: neither a name nor --self: AGENT_REQUIRED",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
             }
           ]
         },

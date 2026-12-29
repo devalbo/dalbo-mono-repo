@@ -97,6 +97,9 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
 | Evolu                            | a folder per machine, outside the repo            | a relay to sync through (`dalbo relay`); without one, it waits 5 s, then goes on unsynced | any command, signed                                                    | its other replicas, through the relay                                                       | the machines it syncs with                        |
 | JSON (built; the shared store's) | `store/` on the `records` branch, in one worktree | git, and the `records` worktree checked out                                               | any command, signed, under a lock, serialized; the commit is devalbo's | git: every version, pushed where devalbo pushes                                             | everyone with the repo, once archived into `main` |
 
+What only some stores can do, a list of migrations, a copy of itself, pages, a write undone, is an interface of its own, and a
+store gives the ones it has (from slice-062c).
+
 ## The relay: what Evolu needs
 
 Evolu syncs its replicas through a relay; nothing else needs one. `dalbo relay` serves it:
@@ -120,7 +123,7 @@ The same for every command (slice-033):
 - **Opened one way.** Every SQLite file is opened by `openedSqlite`, its wait for another's lock set before its first
   statement. The wait is 10 seconds, given to whatever waits, never a default.
 - **A store's version is its config's before it's opened,** and SQLite's own list is asked as it's opened, before the other
-  stores are, and at each read and write (slice-062, on its way): a dalbo that doesn't know it is refused before it writes to
+  stores are, and at each read and write (from slice-062): a dalbo that doesn't know it is refused before it writes to
   any store. A SQLite file that's past its config was left by a `facts migrate` that stopped, and the next one takes its old
   rows from the backup that run made.
 - **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.

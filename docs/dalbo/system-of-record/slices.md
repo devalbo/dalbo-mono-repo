@@ -251,12 +251,12 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-059e](slices/slice-059e/slice.md): a command shows where a slice has got to, and how that was decided, as a diagram; no state; no owner
 - [slice-060](slices/slice-060/slice.md): public reads: a command that only reads needs no name; building; no owner
 - [slice-061](slices/slice-061/slice.md): a message is looked up, never searched for; landed-on-main; no owner
-- [slice-062](slices/slice-062/slice.md): a good store is never called broken because it was being written; building; no owner
+- [slice-062](slices/slice-062/slice.md): a good store is never called broken because it was being written; landed-on-main; no owner
   - [slice-062a](slices/slice-062a/slice.md): all of SQLite's code is behind an interface to a store; landed-on-main; no owner
   - [slice-062b](slices/slice-062b/slice.md): all of Evolu's code is behind an interface to a store; building; no owner
   - [slice-062c](slices/slice-062c/slice.md): all of the JSON store's code is behind an interface to a store; building; no owner
   - [slice-062d](slices/slice-062d/slice.md): what every store owes is one scenario outline, run on each through the interface; no state; no owner
-- [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; building; no owner
+- [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; landed-on-main; no owner
 - [slice-064](slices/slice-064/slice.md): renames, moves and clean-ups across the code are made by a command; no state; no owner
   - [slice-064a](slices/slice-064a/slice.md): clean-ups across the code are made by a command; landed-on-main; no owner
   - [slice-064b](slices/slice-064b/slice.md): renames and moves across the code are made by a command; no state; no owner

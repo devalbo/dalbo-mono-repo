@@ -1018,3 +1018,9 @@ echo "dalbo: end branch-031h-ops1"
 - **Asked:** the command shown, without its reason, and cl-vk7 named; devalbo: "yes".
 - **The command,** its output cut to its last lines: `pnpm dalbo slice start slice-062c --short json-behind --in …/dalbo-mono-repo-062c --plan-from …/slices/slice-062c/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes"`. No `--onto`, as slice-062b's.
 - **Outcome: done,** 01:48:18 to 01:48:29. State row `qPWra655`; from slice-062's head, `350fe3af`, its plan at blob `006f5e3c`.
+
+## 83. 2026-12-29 (UTC), slices 033d2 and 049a together: the candidate, check, counts, land, install, build, states, the records' checkpoint and both pushes, by cl-ops1
+
+- **Asked:** the commands of blocks 4 to 9 shown once the check had passed, cl-albo1 having read the page (2244). devalbo asked what the four refusals are, and then: "yes".
+- **The commands:** `slices/slice-033d2/landing.md`, blocks 1 to 10.
+- **Outcome: done,** at the first candidate, `9232221b`, on `candidate/main/2026-12-29-1-attempt-1`. Landed 02:15:08; `records` at `6293d74f`, 212 files, every clanker's documents with it, and pushed; `main` pushed by 02:15:56. None forced.

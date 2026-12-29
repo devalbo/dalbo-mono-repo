@@ -129,7 +129,7 @@ not repeated here; earlier decisions keep their quotes.
   a big deal to incrementally improve them or change their implementation"). A slice is for landing, not
   for perfecting: what makes a later change safe is the process around it, so that's where the care
   goes. What follows is cl-albo1's reading of it, devalbo's to correct.
-  - **Good enough is:** every "Done when" line holds, `pnpm check` passes, the verifier has signed off,
+  - **Good enough is:** every "Done when" line holds, the landing's check passes, the verifier has signed off,
     and nothing in it is a [one-way door](principles.md#two-way-doors) left unsettled.
   - **Settled before landing, however long it takes,** since it's dear to change after: a fact's fields
     and its id, what's written to disk, a step that could lose someone's facts.
@@ -324,6 +324,8 @@ not repeated here; earlier decisions keep their quotes.
   reported, never killed.
   _How dalbo embodies it:_ `dalbo check` takes the lock in lanes from the repo's config, and records the wait in its check run (slice-003a).
 - **P6. Quick checks by the sender, the full check at the candidate: adopted** ("Adopt fully now").
+  **What the sender runs now is [merging](processes/merging.md#1-hand-off-slice-003b-dalbo-handoff) 1's list** (devalbo, 2026-12-29, "yes, tell all four clankers"),
+  since `pnpm check` has grown past what this called quick. What follows is as it was adopted.
   The split is by what a check touches, not a trimmed check:
   - **Quick,** by the sender, on every commit that's relied on: `pnpm check` as it is (typecheck,
     lint, format, the unit and integration tests at 100% coverage), cached by moon. About 5 s

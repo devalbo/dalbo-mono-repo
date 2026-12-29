@@ -1,13 +1,18 @@
 --- a/packages/facts/src/index.ts
 +++ b/packages/facts/src/index.ts
-@@ -220,6 +220,14 @@
+@@ -220,6 +220,19 @@
    type ShortHolds,
    shortHoldsOver,
  } from "#src/stores/shortHolds.ts";
 +export type {
 +  Answered,
++  CheckedHanding,
++  CheckedWriteOf,
++  HandedCheck,
 +  HandedDeciding,
++  HandedFacts,
 +  HandedMade,
++  HandedMaybe,
 +  HandedRead,
 +  HandedWrite,
 +  Handing,

@@ -276,3 +276,14 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Asked:** 2026-12-29, in the session.
 - **Answered,** 2026-12-29, in the session: "yes". Option 1.
 - **Put right,** 2026-12-29 (cl-vk7/836): not every one of the nine uses is a use moved. `signed/faultWhere.ts`'s of Evolu's package is new, slice-033d2's; `signed/evoluRefusal.ts` still has its own. The numbers are as asked; devalbo told in the session.
+
+### cl-ops1 ask 15: what a slice runs before its hand-off, when slices land together - done 2026-12-29
+
+- **Kind:** decide.
+- **How it came up:** devalbo, 2026-12-29: "if we're trying to combine slices for landing a candidate, do we need to do full checks on each slice, or can we do quick checks and wait for the landing check and save some full checks time?" slice-062b's `pnpm check` had taken 40 minutes, and the landing check runs all of it again.
+- **The options:**
+  1. **A shorter list** (recommended): the static checks, `pnpm quick`, every test of the packages changed and the scenarios of the commands changed; a full check first only where a broken slice would cost someone else work before the landing check. A fault may then be found at the landing, and hold up all that's in the candidate.
+  2. **As it was:** a full `pnpm check` by each slice.
+- **Waits on it:** slice-046f1's hand-off.
+- **Asked:** 2026-12-29, in the session, first with three cases for a full check; devalbo: "why those 3 cases?", and they became the one question.
+- **Answered,** 2026-12-29, in the session: "yes, tell all four clankers". Option 1. Sent to all four.

@@ -25,3 +25,13 @@ I was asked about Design 6. Its forms were run, by a script, over every entry in
 ## What was read and has no finding
 
 `NEEDS`, `--ready`, the checks added up over runs, `scenarios-whole` from the cache, and the validation. Others were asked about those, and I haven't tried them.
+
+# The second draft
+
+Plan `19636b0d6b7015238f65c8850b3e7ea6b131bfcd`, contract `e1b9b0dadd64d00c001a26b4308ae0f9aba315c5`. 2026-12-29 (UTC). **Signed off for my own finds, once #8 and #9 are in.**
+
+- **Its forms, run over every entry again:** each of the ten slices shows as handed off and as signed off at its head.
+- **#1 to #5 and #7 are answered. #6 is withdrawn:** with every check asked of the candidate, a hand-off with no run costs time and lets nothing through, and the line shows the newest run and its commit.
+- **#8, contract, blocks: `withdrawn:` is one of the forms' first words, so each we've sent till now is unread.** 17 of them, as "withdrawn: slice-057j's two whole stress runs". None takes back an entry. Read it only where one of the forms follows, and pass over the rest.
+- **#9, docs, blocks: Design 3's table is broken after its first row,** so the other fourteen show as text. The formatter did it, by the look of it.
+- **#10, contract, question:** 106 of the 464 entries since the 28th are unread, and many are the planner's, "handed off: slice-063, approved by devalbo, to cl-ops1's build queue". One with no hash is what `unread` is for, so passing them over would be wrong. Would another first word do, as `queued:`?

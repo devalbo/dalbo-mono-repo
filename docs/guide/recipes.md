@@ -37,12 +37,12 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 ## What dalbo can't answer yet
 
-| You want to know                                                       | Till then                                                                                                                              | What brings it                   |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| which checks are running now, how far each is, and who has the workers | `who_has_what`, by the line in `packages/shared-dalbo-folder/README.md`. **Asked by SQL most:** 80 times in three days by cl-rp1 alone | `dalbo view checks`, slice-046f1 |
-| which checks were run of a commit, and which failed                    | the hand-off's message, and its plan's verification record                                                                             | `dalbo runs`, slice-003a4        |
-| how long checks have waited, and how often each kind is run            | the same record, by SQL; cl-ops1 reads it at each landing                                                                              | backlog item 377                 |
-| what waits for review, for a candidate or for a landing                | ask cl-ops1                                                                                                                            | `dalbo view queue`, slice-046i   |
+| You want to know                                                                                   | Till then                                                                                                                              | What brings it                                                                                        |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| which checks are running now, who has the workers and who waits; whether a slice's check has ended | `who_has_what`, by the line in `packages/shared-dalbo-folder/README.md`. **Asked by SQL most:** 80 times in three days by cl-rp1 alone | `pnpm dalbo view checks`, with `--exit-code <slice>` for a script: slice-046f1, built, being reviewed |
+| which checks were run of a commit, and which failed                                                | the hand-off's message, and its plan's verification record                                                                             | `dalbo runs`, slice-003a4                                                                             |
+| how long checks have waited, and how often each kind is run                                        | the same record, by SQL; cl-ops1 reads it at each landing                                                                              | backlog item 377                                                                                      |
+| what waits for review, for a candidate or for a landing                                            | ask cl-ops1                                                                                                                            | `dalbo view queue`, slice-046i                                                                        |
 
 ## Add to it
 

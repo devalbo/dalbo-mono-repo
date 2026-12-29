@@ -319,6 +319,15 @@ asked and answered as a contract question, never made at the build.
 
 **A plan that changes how something is written looks for every check that reads it as text,** and says what each will see after (slice-051's retro, cl-vk7, 2026-12-28).
 
+**A plan that says "every" gives the search that finds them all,** the command itself, and what it found (devalbo, 2026-12-29, of slice-049a's retro, cl-rp1's ask 57, 2: "this can't hurt and eliminates guessing"). slice-049a's list of every refusal was made by reading, and missed two commands.
+
+**What dalbo tells people is prototyped before its design is agreed** (devalbo, the same day, ask 57, 3: "i think this is like UX prototyping, but at a word/text/semantics level"). Two ways, since they find different faults:
+
+- **An example of a report or a refusal is read by somebody who doesn't know the answer,** who says what they take it to mean and what they'd do. In slice-033d2 a report misled its first reader, after the design was agreed.
+- **Advice that moves, changes or deletes a file is followed on a throwaway one,** and what's left is looked at. In slice-033d2 the advice for a spoilt database could have lost rows.
+
+The plan says who read it or what was tried, and what came of it.
+
 **What a library promises is looked up before a trial of it is written** (devalbo, 2026-12-28: "do you check the documentation/expected behavior before you write
 trial code?"), in its own docs at our version, and then in its code where they're silent. A trial shows what one version did once.
 

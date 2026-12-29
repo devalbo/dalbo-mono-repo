@@ -60,6 +60,7 @@ concern this way.
    - `flake`: it passed when run again with nothing changed.
 
    **A design to be read is `for reading`, never `handed off`** (cl-ops1/854, 2026-12-27, after devalbo asked which designs had been handed off and the words meant two things): `- for reading: <slice>'s design, <version>, <file> at <blob>`. `handed off` is for what's started, or ready to be, and for a finished half.
+   **A plan for the build queue is `queued`, never `handed off`** (cl-rp1/910, 2026-12-29: many of the hand-offs with no hash were these): `- queued: <slice>, approved by devalbo, plan-draft.md at <blob>`.
    **`handed off` waits for the commit** (cl-vk7's msg 303): a plan that's ready, its branch not made yet, is said to be ready in plain words, and handed off once it's committed.
    **A finding's number is never used again:** `#1`, `#2` in the message, and `cl-rv1/257#1` anywhere else.
    **That is the finding's name for everyone** (devalbo, 2026-12-22: "a message ID itself can become a shared reference"): in messages, reviews, commits' plans and retros, whoever is discussing it.

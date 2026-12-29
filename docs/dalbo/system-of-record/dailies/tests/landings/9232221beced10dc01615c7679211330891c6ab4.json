@@ -1,0 +1,242 @@
+{
+  "format": 1,
+  "commit": "9232221beced10dc01615c7679211330891c6ab4",
+  "before": "16cc9668692d829687ae41aa367126b02eb7e9ed",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 35
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 840
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 77
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 236
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 89
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 3117
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 101
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 336
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 267
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 444
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1269
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 98
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 291
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 46
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 159
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 18
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 334
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 221
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 357
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 904
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/dalbo/tests/integration/factsCopyFill.test.ts",
+        "tests": [
+          {
+            "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) fills an unreadable SQLite file once it's set aside by the mv its refusal prints",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/factsCopyTrio.test.ts",
+        "tests": [
+          {
+            "name": "facts copy and a JSON store it can't use goes on throwing what's none of these",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/refusals.test.ts",
+        "tests": [
+          {
+            "name": "an Evolu database that can't be read, refused STORE_UNREADABLE (slice-033d) refuses a read, and facts copy, naming the file, and what's wrong by SQLite's number",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/evolu.test.ts",
+        "tests": [
+          {
+            "name": "the Node platform for Evolu is one platform for the whole process",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/faults/spoiltFile.test.ts",
+        "tests": [
+          {
+            "name": "the stores beside an author's file that's no database ends the calls of a store that was open beside it, naming the file that's spoilt",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the stores beside an author's file that's no database stops no store opened after it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/faults/thrownFrom.test.ts",
+        "tests": [
+          {
+            "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, an abort's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, a body's under a close that failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "thrownFrom gives Evolu's as EvoluUnreadableError, naming the folder where it has no file: number, none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/faults/workerFaults.test.ts",
+        "tests": [
+          {
+            "name": "a worker of Evolu's that stops ends every open database's calls, naming the one it couldn't open",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 30,
+    "added": 159,
+    "weaker": [],
+    "fewer": []
+  }
+}

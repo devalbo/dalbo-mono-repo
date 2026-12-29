@@ -25,3 +25,29 @@
 **6. Likely, Design 6: between the two landings nothing holds the seam.** After the first, the 22 files are clean and still sit in `dalbo`, where anybody may import `result.ts` into them again. The move is then no longer only a move. **Mend:** the first landing brings a fence for the 22, naming what they may import; the second swaps it for the package's row.
 
 **7. A question, Design 3: whose are the slices' rows that messages reads?** `tx` reads `sliceAdded`, for what a message is about, and `inbox` and `poll` take `SLICE_KINDS`. For `tx` it's enough to be given "is there such a thing, and its id". Then messages knows nothing of slices, and slices can be the second part with nothing to undo.
+
+## The second step: messages gets its own edge, 2026-12-29 (UTC) (cl-albo1 msg 2259)
+
+`seam/plan-draft.md` at `392e163515e8a9438fc3dc53d84b5bc3db3a7425`, with its contracts as msg 2259 names them, each blob hashed as read. My part: Design 1, Design 4 and the names. Read against `main` at `9232221beced10dc01615c7679211330891c6ab4`. A script listed every name that crosses between the files that go and the rest, both ways; no test was run.
+
+**The edge is in the right place, and four things are to be mended first.** The six that stay should stay: each reads the command line, the config, files or slices, by its own imports. `about`, asked under the same reading, and the slices' owners given as agents, settle my #7 of the first draft.
+
+**1. Certain, blocks. `src/messages/` would be a 13th entry, and the most is 12.** `packages/dalbo/src` has 12 today, and on slices 062, 062b, 062c and 063's branches; `tests/unit` has 12 too, so a folder there for messages' tests is one too many as well. `folder-sizes` counts folders as well as files, and neither is on its list, so it fails at the first commit. **Mend:** `src/sliks/messages/`, and `tests/unit/sliks/messages/`. Design 2's reason against `src/sliks/` is that it's full, and it isn't once five of its files go in that same commit. A fence can name that folder as well as the other.
+
+**2. Certain, blocks. `queries/since.ts` isn't messages'.** It says when an agent last looked, from the rows of commands run, and has no word of a message. `lastLook` is used by `reads/looks.ts` and `view clankers`, and by nothing that goes. `tells` and `Told` are used by messages, for receipts, and by `slices --changed`. By Design 7's own rule, what both use goes to `facts`. Left as it is, slices would have to import messages once it's a package, to ask when somebody last looked at slices (principle 7, layered and composable). **Mend:** `Told` and `tells` to `facts`; `Ran`, `LookedFor` and `sinceOf` stay at the top, beside `looks.ts`; `lastLook` and `tells` come off `MessageReads`.
+
+**3. Certain, blocks. Three schemas the top reads values with are in neither entry.** `typedTextSchema` (`txCli.ts`), `namedSchema` (`txCli.ts`, `listCli.ts`, `statusCli.ts`) and `slikNamedSchema` (`boxes.ts`; the contract takes its type alone). Values are parsed at the edge, so the top needs them (principle 5), and by Design 8 only `messagesMade.ts` may import `made.ts`. **Mend:** the first entry gives them, and Design 8 says "shapes and their schemas".
+
+**4. Certain, blocks. Messages still has a word for a slice.** The contract takes today's `Sent`, whose `about` is `About`, and its kind is `"sliceAdded" | "slikWritten"` (`txRefusals.ts`). Design 4 says it has none. **Mend:** its kind is a `RowKind`, as in `AboutRead`. Nothing at the top reads `Sent.about`, so it could come off `Sent` instead.
+
+**5. Certain, wording. The count.** Design 1 says 16 files go in, and Design 7 sends one of them, `once.ts`, to `facts`: 15, and 14 by #2. With the contracts that's still more than 12, so the plan has to say what folders are inside. The third step is a move alone only if they're settled here.
+
+**6. The names.**
+
+- **Certain, wording: two files called `marks.ts` go into one folder,** `sliks/marks.ts`, what's been seen, and `pages/marks.ts`, an agent's icon and colour. The contract's `Marks` is the first. I'd call them `seenMarks.ts` with `SeenMarks`, and `agentMark.ts`.
+- **Likely, wording: `MessageReads.held`.** "Held" is the lock's word all through this design: `heldOff`, `heldBy`, `shortHolds`. This one is "the rows, if every file in a box has its own". I'd call it `rowsIfBoxesRead`, and the case `box-not-held` `box-file-with-no-row`.
+- **A question: one word or two for a message?** The contract has `MessageKind` and `MessagePage` beside `SlikRows`, `SlikReference`, `NewSliks` and `SliksFilter`. The rows' kinds are stored as `slik…` and can't change. What the part makes public could all say "message", and this is the cheapest time, since every importer's path changes anyway. I'd do it in a commit of its own, and only for the names in the entry.
+
+**7. Certain, wording. The style guide's new sentence says more than is done.** "A part answers with data, and the top puts it in words", but messages keeps its pages' text and `linesOf`, which are words. That's right: a page is what messages makes. **Mend:** "A part **refuses** with data, and the top puts it in words: …".
+
+**Looked at, nothing to change:** `HandedWrite`'s name, and `SignedCommand` becoming a name for it; `about`'s three answers; `P`, who runs it, passed through unread; `label-rule` as the one case with a sentence. `MessageReads` is long, and it's all functions of rows, so one object is fine.
