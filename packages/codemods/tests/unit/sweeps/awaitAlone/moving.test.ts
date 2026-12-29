@@ -34,6 +34,12 @@ const MOVED: readonly Row[] = [
     "const loaded = await load(); loaded + 1;",
   ],
   ["from a let", "let a = await load();", "const loaded = await load(); let a = loaded;"],
+  ["from a var", "var a = await load();", "const loaded = await load(); var a = loaded;"],
+  [
+    "from what a loop begins with",
+    "for (const i = await load(); ok; ) {}",
+    "const loaded = await load(); for (const i = loaded; ok; ) {}",
+  ],
   [
     "from what's thrown",
     "throw new Error(await load());",

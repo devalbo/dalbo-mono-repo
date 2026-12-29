@@ -28,6 +28,11 @@ const LEFT: readonly Row[] = [
     'const seen = [1];\n  f("x" + seen, await load());',
     "seen",
   ],
+  [
+    "an object is put into words before it, by a sum it begins",
+    'const seen = [1];\n  f(seen + "x", await load());',
+    "seen",
+  ],
   ["an assignment is before it", "f((i = 2), await load());", "i = 2"],
   ["a list is spread before it", "f(...[1], await load());", "...[1]"],
   ["it's what a missing field is given", "const { m = await load() } = box;", "box"],
@@ -99,6 +104,7 @@ const REWRITTEN: readonly (readonly [what: Text, given: Text])[] = [
   ["given an object's", "({ a: n } = box);"],
   ["given an object's of its name", "({ n } = box);"],
   ["given the rest of a list", "[...n] = box;"],
+  ["given the rest of an object", "({ ...n } = box);"],
   ["given each of a loop's", "for (n of box) {}"],
   ["given each name of a loop's", "for (n in box) {}"],
   ["given another by a function in it", "const add = () => { n += 1; };"],
@@ -115,6 +121,14 @@ describe("an await after a parameter", () => {
     // Assert
     expect(flat).toContain("use(n, await load());");
     expect(report).toMatchObject({ left: [{ line: 3, left: { why: "order", before: "n" } }] });
+  });
+
+  it("is left where the parameter's taken out of what's given, and given another", async () => {
+    // Arrange, Act
+    const { flat } = await sweptWith(givenN("n = 2;").replace("n: number", "{ n }: Box"), NOTHING);
+
+    // Assert
+    expect(flat).toContain("use(n, await load());");
   });
 
   it.each([
@@ -137,6 +151,7 @@ describe("an await that moves past what comes before it", () => {
     ["the choice it makes", "f((await load()) ? 1 : 2);"],
     ["a const", "const i = 1; f(-i, await load());"],
     ["a sum of words and a number", 'const i = 1; f("x" + i, await load());'],
+    ["an object that's only compared", "const seen = [1]; f(seen !== null, await load());"],
     ["a function not called yet", "f(() => g(), function () { g(); }, await load());"],
   ])("as it's %s", async (_what, body) => {
     // Arrange, Act
