@@ -43,8 +43,6 @@ export const freshStores = () => {
   });
 };
 
-export type FreshStores = Awaited<ReturnType<typeof freshStores>>;
-
 /**
  * Facts copied as `dalbo facts copy` copies them, as agent-a with no relay, over the real stores in
  * `folder`, set up as `init` sets version 1's pair up (slice-003a2c).

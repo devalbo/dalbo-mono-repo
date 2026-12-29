@@ -1,57 +1,55 @@
-import { type DalboFacts, FACTS, type FactId, type Written } from "dalbo-facts";
-import { memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
+import { type DalboFacts, type FactId, type HeldStore, JSONL_FS } from "dalbo-facts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import { COMBINING, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
+import { COMBINING } from "#shared-test/saidAs.ts";
+import { holdsOpen, ownRowsOnly, type RowsInMemory } from "dalbo-store-interface/shared-test";
 import { StoreParityError } from "dalbo-store-interface";
 import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
-import { AUTHOR, partsInMemory } from "#tests/helpers/across/partsInMemory.ts";
+import { ME, togetherBy, trio } from "./together.ts";
 
 /** How the combined store reads for a command's two calls (slice-033c, Design 11; combinedStore.contract.ts). */
 
 const [ONE, TWO] = [sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })];
 const NONE = new Set<FactId>();
 
-/** SQLite and Evolu in memory; `during` done once, as Evolu's rows are listed: after SQLite's have been read. */
-const pair = (during: (stores: ReturnType<typeof stored>) => Promise<Written | null>) => {
-  const inside = stored();
-  const { sqlite, evolu } = inside;
-  const waiting = [during];
-  const once: typeof evolu.list = async (kind) => {
-    await waiting.pop()?.(inside);
-    return evolu.list(kind);
-  };
-  const parts: ParityParts<DalboFacts> = { sqlite, evolu: { ...evolu, list: once }, json: null };
-  return { ...inside, parity: devParityStore(parts, COMBINING) };
-};
+const emptyRows = (): RowsInMemory => new Map();
+
 const stored = () => {
-  const [inSqlite, inEvolu] = [
-    new Map<FactId, Row<DalboFacts>>(),
-    new Map<FactId, Row<DalboFacts>>(),
-  ];
+  const [inSqlite, inEvolu] = [emptyRows(), emptyRows()];
   const locks = vi.fn<() => null>(() => null);
-  const held = sqliteInMemory(inSqlite, AUTHOR);
-  const sqlite: typeof held = {
-    ...held,
-    exclusive: (body) => {
-      locks();
-      return held.exclusive(body);
-    },
+  const held = holdsOpen(inSqlite, ME, () => false);
+  const exclusive: typeof held.exclusive = (body) => {
+    locks();
+    return held.exclusive(body);
   };
   return {
-    sqlite,
-    evolu: saidAs("evolu", memoryStore(FACTS, inEvolu, AUTHOR)),
+    sqlite: { ...held, exclusive },
+    evolu: ownRowsOnly(inEvolu, ME),
     inSqlite,
     inEvolu,
     locks,
   };
 };
 
+/** SQLite and Evolu in memory; `during` done once, as Evolu's rows are listed: after SQLite's have been read. */
+const pair = (during: (stores: ReturnType<typeof stored>) => Promise<void>) => {
+  const inside = stored();
+  const { sqlite, evolu } = inside;
+  const once = vi.fn<typeof during>().mockResolvedValue().mockImplementationOnce(during);
+  const list: typeof evolu.list = async (kind) => {
+    await once(inside);
+    return evolu.list(kind);
+  };
+  const parts: ParityParts<DalboFacts> = { sqlite, evolu: { ...evolu, list }, json: null };
+  return { ...inside, parity: devParityStore(parts, COMBINING) };
+};
+
 describe("the combined store, its kinds read together", () => {
   it("are its first store's, with no lock, where the others agree", async () => {
     // Arrange
-    const { parity, locks } = pair(() => Promise.resolve(null));
+    const { parity, locks } = pair(() => Promise.resolve());
     await parity.write([ONE]);
 
     // Act
@@ -68,7 +66,7 @@ describe("the combined store, its kinds read together", () => {
     // Arrange
     const { parity, locks } = pair(async ({ sqlite, evolu }) => {
       await sqlite.write([ONE]);
-      return evolu.write([ONE]);
+      await evolu.write([ONE]);
     });
 
     // Act
@@ -84,9 +82,8 @@ describe("the combined store's kinds, a write undone as they're read", () => {
   it("haven't a row the first gave and no store has any more", async () => {
     // Arrange
     const { parity, inSqlite, sqlite, evolu } = pair(({ inSqlite: rows }) => {
-      const undone = [...rows].filter(([, { fact }]) => fact === TWO);
-      for (const [id] of undone) rows.delete(id);
-      return Promise.resolve(null);
+      rows.delete(idOf(TWO, ME));
+      return Promise.resolve();
     });
     await sqlite.write([ONE, TWO]);
     await evolu.write([ONE]);
@@ -137,33 +134,32 @@ describe("the combined store's gap", () => {
   });
 });
 
+/** The store whose lock is waited for, of `over`. */
+const waitedAt = async (over: readonly HeldStore[]) => {
+  const at = vi.fn<(store: HeldStore) => Promise<void>>(() => Promise.resolve());
+  const waits = (store: HeldStore) => ({ writeUnderWayEnds: () => at(store) });
+  const { parts } = togetherBy({}, over, COMBINING);
+  const { sqlite, evolu, json } = parts;
+  const parity = devParityStore(
+    {
+      sqlite: sqlite === null ? null : { ...sqlite, ...waits("sqlite") },
+      evolu,
+      json: json === null ? null : { ...json, ...waits(JSONL_FS) },
+    },
+    COMBINING,
+  );
+  await parity.writeUnderWayEnds();
+  return at.mock.calls.flat();
+};
+
 describe("a write under way, in the combined store", () => {
-  type Waited = "folder" | "sqlite";
-  const waitedAt = async ({ sqlite, evolu, json }: ParityParts<DalboFacts>) => {
-    const at = vi.fn<(lock: Waited) => Promise<void>>(() => Promise.resolve());
-    const waits = (lock: Waited) => ({ writeUnderWayEnds: () => at(lock) });
-    const parity = devParityStore(
-      {
-        sqlite: sqlite === null ? null : { ...sqlite, ...waits("sqlite") },
-        evolu,
-        json: json === null ? null : { ...json, ...waits("folder") },
-      },
-      COMBINING,
-    );
-    await parity.writeUnderWayEnds();
-    return at.mock.calls.flat();
-  };
-
   it("is waited for at the first lock its writes take, and at no other", async () => {
-    // Arrange
-    const [trio, pairOf] = [partsInMemory("trio").parts, partsInMemory("pair").parts];
-
     // Act
-    const inTrio = await waitedAt(trio);
-    const inPair = await waitedAt(pairOf);
+    const inTrio = await waitedAt(["sqlite", "evolu", JSONL_FS]);
+    const inPair = await waitedAt(["sqlite", "evolu"]);
 
     // Assert
-    expect(inTrio).toStrictEqual(["folder"]);
+    expect(inTrio).toStrictEqual([JSONL_FS]);
     expect(inPair).toStrictEqual(["sqlite"]);
   });
 });
@@ -171,9 +167,9 @@ describe("a write under way, in the combined store", () => {
 describe("what's been added, in the combined store", () => {
   it("is SQLite's and the JSON store's, Evolu not asked where both are there", async () => {
     // Arrange
-    const { parts, parity } = partsInMemory("trio");
-    await parts.sqlite?.write([ONE]);
-    await parts.json?.write([ONE]);
+    const { alone, parity } = trio({});
+    await alone.sqlite.write([ONE]);
+    await alone[JSONL_FS].write([ONE]);
 
     // Act
     const added = await parity.addedSince("sliceAdded", NONE);
@@ -182,20 +178,17 @@ describe("what's been added, in the combined store", () => {
     expect(added).toMatchObject({ is: "added", rows: [{ sliceId: "slice-001" }] });
   });
 
-  it.each<"sqlite" | "json">(["sqlite", "json"])(
-    "is refused where %s alone has a row",
-    async (name) => {
-      // Arrange
-      const { parts, parity } = partsInMemory("trio");
-      await parts[name]?.write([ONE]);
+  it.each<HeldStore>(["sqlite", JSONL_FS])("is refused where %s alone has a row", async (name) => {
+    // Arrange
+    const { alone, parity } = trio({});
+    await alone[name].write([ONE]);
 
-      // Act
-      const added = parity.addedSince("sliceAdded", NONE);
+    // Act
+    const added = parity.addedSince("sliceAdded", NONE);
 
-      // Assert
-      await expect(added).rejects.toThrow(StoreParityError);
-    },
-  );
+    // Assert
+    await expect(added).rejects.toThrow(StoreParityError);
+  });
 
   it("asks Evolu where it's one of two", async () => {
     // Arrange
@@ -211,15 +204,11 @@ describe("what's been added, in the combined store", () => {
   });
 });
 
-/** Both of what's asked under the lock hold a slice, and the ids of a row that isn't there. */
+/** The three hold a slice, and the ids that were read have another's too, which none has. */
 const gone = async () => {
-  const { parts, parity, land } = partsInMemory("trio");
-  await land(ONE);
-  const rows = await parity.list("sliceAdded");
-  const other = memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), AUTHOR);
-  await other.write([TWO]);
-  const missing = await other.list("sliceAdded");
-  return { parts, parity, known: new Set([...rows, ...missing].map(({ id }) => id)) };
+  const { alone, parity } = trio({});
+  await parity.write([ONE]);
+  return { alone, parity, known: new Set([ONE, TWO].map((fact) => idOf(fact, ME))) };
 };
 
 describe("a row that was read and is gone, in the combined store", () => {
@@ -236,8 +225,8 @@ describe("a row that was read and is gone, in the combined store", () => {
 
   it("from one alone is a gap, the kind read whole from each", async () => {
     // Arrange
-    const { parts, parity, known } = await gone();
-    await parts.sqlite?.write([TWO]);
+    const { alone, parity, known } = await gone();
+    await alone.sqlite.write([TWO]);
 
     // Act
     const since = parity.addedSince("sliceAdded", known);

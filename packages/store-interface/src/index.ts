@@ -62,7 +62,7 @@ export {
   type PagesOfRows,
   type PagesRead,
 } from "./pagesOfRows.contract.ts";
-export { type HeldAs, type ParityGap, StoreParityError } from "#src/errors/storeParity.ts";
+export { type ParityGap, StoreParityError } from "#src/errors/storeParity.ts";
 export {
   type StoreFailed,
   StoreUnreadableError,

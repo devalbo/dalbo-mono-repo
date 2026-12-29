@@ -5,7 +5,7 @@ import type { copiedBySchema, OwnWrites } from "#src/storeSays.contract.ts";
 /** What's thrown where stores that should hold the same facts don't, and each fact that one lacks (slice-003a3, Design 11). */
 
 /** A fact as one of the stores holds it: which, and under whose name. */
-export interface HeldAs {
+interface HeldAs {
   readonly store: HeldStore;
   readonly author: Agent | null;
 }

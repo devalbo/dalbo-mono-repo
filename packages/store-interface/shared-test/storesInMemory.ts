@@ -1,0 +1,101 @@
+import {
+  type Agent,
+  type DalboFacts,
+  FACTS,
+  type HeldStore,
+  JSONL_FS,
+  lockedOver,
+  storeFolderSchema,
+  type Written,
+} from "dalbo-facts";
+import {
+  heldOver,
+  type MemoryLock,
+  memoryLock,
+  memoryStore,
+  type MemoryStore,
+  steppedClock,
+  timedBy,
+  waitOf,
+} from "dalbo-facts/shared-test";
+import {
+  ONE_DATABASE,
+  type SaysOfItself,
+  saysOfOne,
+  type UndoableWrite,
+  type WriteHoldingStore,
+  type WriteUndoingStore,
+} from "dalbo-store-interface";
+
+/**
+ * Stores in memory that keep the interface, for whoever puts stores together (slice-062f): one that holds its write open, one whose write can
+ * be taken back, and one that takes its author's rows alone and is written last. Each has a real store's name, since that's what it says of itself.
+ */
+
+/** The rows a store in memory has, which others opened on them share. */
+export type RowsInMemory = Parameters<typeof memoryStore<DalboFacts>>[1];
+
+/** A store in memory, saying of itself what one alone does. */
+export const saidInMemory = <T>(store: HeldStore, inMemory: T): SaysOfItself & T => ({
+  ...inMemory,
+  ...saysOfOne({ store, pages: store === JSONL_FS, failedWhere: () => ONE_DATABASE }),
+});
+
+/** Holds its write open while others are written, as SQLite does; `failing` is asked at each COMMIT. */
+export const holdsOpen = (
+  rows: RowsInMemory,
+  author: Agent,
+  failing: () => boolean,
+): MemoryStore<DalboFacts> & WriteHoldingStore<DalboFacts> =>
+  saidInMemory("sqlite", heldOver(memoryStore(FACTS, rows, author), rows, failing));
+
+/** Takes its author's rows alone, as Evolu does. */
+export const ownRowsOnly = (
+  rows: RowsInMemory,
+  author: Agent,
+): MemoryStore<DalboFacts> & SaysOfItself =>
+  saidInMemory("evolu", memoryStore(FACTS, rows, author, { ownRowsOnly: true }));
+
+/** One whose write can be taken back, and its lock. */
+export interface TakesBack {
+  readonly store: WriteUndoingStore<DalboFacts>;
+  readonly lock: MemoryLock;
+}
+
+/** The folder whose lock it takes. */
+export const TAKES_BACK_FOLDER = storeFolderSchema.parse("/stores/in-memory");
+
+/** The lock in memory, by the one rule for a store that takes its folder's lock itself. */
+const lockedInMemory = () => {
+  const lock = memoryLock();
+  const timing = timedBy(steppedClock());
+  const by = { folder: TAKES_BACK_FOLDER, held: null, lock: lock.port, timing };
+  return { lock, ...lockedOver({ ...by, lockWait: waitOf(40) }) };
+};
+
+/** Its write can be taken back once it's done, as the JSON store's can, under its folder's lock; `undoing` is waited for first, and stops the undo where it fails. */
+export const takesBack = (
+  rows: RowsInMemory,
+  author: Agent,
+  undoing: () => Promise<void>,
+): TakesBack => {
+  const inner = memoryStore(FACTS, rows, author);
+  const { lock, locking, exclusive } = lockedInMemory();
+  const undoable = (written: Written): UndoableWrite => ({
+    ...written,
+    undo: async () => {
+      await undoing();
+      for (const id of written.ids) rows.delete(id);
+    },
+  });
+  const store: WriteUndoingStore<DalboFacts> = {
+    ...saidInMemory(JSONL_FS, inner),
+    locking,
+    exclusive,
+    write: (facts) => locking(() => inner.write(facts)),
+    keep: (kept) => locking(() => inner.keep(kept)),
+    writeHeld: (facts) => inner.write(facts).then(undoable),
+    keepHeld: (kept) => inner.keep(kept).then(undoable),
+  };
+  return { store, lock };
+};

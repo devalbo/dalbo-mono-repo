@@ -40,6 +40,27 @@ describe("whose databases a folder holds", () => {
   );
 });
 
+describe("an author's database, found by its name", () => {
+  it(
+    "is the author's own, not one whose name only begins with theirs",
+    { tags: ["test-id:U-EVOLU-AUTHORS-05"] },
+    async () => {
+      // Arrange
+      const folder = await oneSlice();
+
+      // Act
+      const [shorter, own] = await Promise.all([
+        evoluFileOf(folder, agentSchema.parse("cl")),
+        evoluFileOf(folder, VK7),
+      ]);
+
+      // Assert
+      expect(shorter).toBeNull();
+      expect(own).toMatch(/\/dalbo-db-cl-vk7-[\w-]{22}\.db$/u);
+    },
+  );
+});
+
 describe("a database open to read", () => {
   it(
     "refuses a write and a keep, naming whose it is, and gives what it holds",

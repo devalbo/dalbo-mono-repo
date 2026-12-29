@@ -1,16 +1,14 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
+import { agentSchema, type HeldStore, JSONL_FS, StoreWriteError, ValueUnknown } from "dalbo-facts";
 import {
-  agentSchema,
-  filePathSchema,
-  type HeldStore,
-  JSONL_FS,
-  StoreWriteError,
-  ValueUnknown,
-} from "dalbo-facts";
-import { LineUnreadableError, type WriteFailed, writeFailedSchema } from "dalbo-store-interface";
-import { JSON_ROOT, undoFailed } from "dalbo-store-json/shared-test";
+  saysOfOne,
+  StoreUndoFailedError,
+  type Where,
+  type WriteFailed,
+  writeFailedSchema,
+} from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { saidTogether } from "#shared-test/saidAs.ts";
+import { saysTogether } from "#src/facts/parity/says.ts";
 
 /** What the stores together say of themselves (slice-062e, Designs 1 and 2). */
 
@@ -21,7 +19,18 @@ const FULL = new Error("disk full");
 const TRIO: readonly HeldStore[] = ["sqlite", "evolu", JSONL_FS];
 const NONE: readonly Has[] = ["not-kept", "not-kept", "not-kept"];
 const AGAIN: After = { is: "run-again" };
-const LOG = shownWords("store/slices/slice-001/slice.log.jsonl");
+/** Where each says it failed, made up so that one is told from another. */
+const WHERE: Readonly<Record<HeldStore, Where>> = {
+  sqlite: { is: "database", of: null, making: false },
+  evolu: { is: "database", of: ME, making: false },
+  [JSONL_FS]: { is: "secret", of: ME },
+};
+const saidTogether = (stores: readonly HeldStore[]) =>
+  saysTogether(
+    stores.map((store) =>
+      saysOfOne({ store, pages: store === JSONL_FS, failedWhere: () => WHERE[store] }),
+    ),
+  );
 const failed = (thrown: Error) => saidTogether(TRIO).writeFailed(thrown, ME);
 const since = (words: ShownWords): After => ({ is: "copy-over", since: words });
 
@@ -62,7 +71,7 @@ const FAILS: readonly (readonly [
   ],
   [
     shownWords("the JSON store's undo alone"),
-    undoFailed(FULL),
+    new StoreUndoFailedError(JSONL_FS, shownWords("it may hold them"), { cause: FULL }),
     [JSONL_FS],
     ["not-kept", "not-kept", "perhaps"],
     { is: "look-first" },
@@ -82,21 +91,12 @@ describe("a write through the stores together that failed", () => {
     expect(writeFailedSchema.safeParse(said).success).toBe(true);
   });
 
-  it("is where the store that refused says it was", () => {
-    // Arrange
-    const bad = { log: LOG, line: 1 };
-    const gone = new LineUnreadableError(filePathSchema.parse(JSON_ROOT), bad, shownWords("no"));
+  it.each(TRIO)("is where the store that refused says it was: %s", (store) => {
+    // Act
+    const { where } = failed(new StoreWriteError(store, FULL));
 
-    // Act, Assert
-    expect(failed(new StoreWriteError(JSONL_FS, gone)).where).toStrictEqual({
-      is: "file",
-      file: LOG,
-    });
-    expect(failed(new StoreWriteError("evolu", FULL)).where).toStrictEqual({
-      is: "database",
-      of: ME,
-      making: false,
-    });
+    // Assert
+    expect(where).toStrictEqual(WHERE[store]);
   });
 
   it("is every store's, and nowhere, for a word off the repo's list", () => {
@@ -112,16 +112,24 @@ describe("a write through the stores together that failed", () => {
   });
 });
 
+interface Over {
+  readonly over: readonly HeldStore[];
+  readonly pages: boolean;
+}
+const BOTH: readonly Over[] = [
+  { over: ["sqlite", "evolu"], pages: false },
+  { over: ["evolu", JSONL_FS], pages: true },
+];
+
 describe("how far a write through them goes", () => {
-  it("is each store, pages kept where one of them keeps any", () => {
-    // Act, Assert
-    expect(saidTogether(["sqlite", "evolu"]).writesTo).toStrictEqual({
-      stores: [{ shown: "sqlite" }, { shown: "evolu" }],
-      pages: false,
-    });
-    expect(saidTogether(["evolu", JSONL_FS]).writesTo).toStrictEqual({
-      stores: [{ shown: "evolu" }, { shown: JSONL_FS }],
-      pages: true,
-    });
-  });
+  it.each(BOTH)(
+    "is each store, pages kept where one of them keeps any: $over",
+    ({ over, pages }) => {
+      // Act
+      const { writesTo } = saidTogether(over);
+
+      // Assert
+      expect(writesTo).toStrictEqual({ stores: over.map((shown) => ({ shown })), pages });
+    },
+  );
 });

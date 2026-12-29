@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { evoluFileSchema, evoluFolderSchema } from "dalbo-store-evolu";
 import { relayFolderSchema, STORE_TYPES, storeTypeSchema } from "dalbo-facts";
+import { evoluFileSchema, evoluFolderSchema } from "dalbo-store-evolu";
 import { sqliteFileSchema } from "dalbo-store-sqlite";
+import { describe, expect, it } from "vitest";
 
 // Evolu's databases are SQLite files too, so each path's brand takes its own store's name alone.
 describe("dalbo's SQLite file and Evolu's, told apart by name (slice-003a1)", () => {
@@ -21,25 +21,36 @@ describe("dalbo's SQLite file and Evolu's, told apart by name (slice-003a1)", ()
     ["EvoluFile", evoluFileSchema, paths.evoluFile],
     ["RelayFolder", relayFolderSchema, paths.relayFolder],
   ])("a %s is its own path, and none of the others", (_brand, schema, own) => {
-    // Act, Assert
-    expect(Object.values(paths).filter((path) => schema.safeParse(path).success)).toEqual([own]);
+    // Act
+    const taken = Object.values(paths).filter((path) => schema.safeParse(path).success);
+
+    // Assert
+    expect(taken).toStrictEqual([own]);
   });
 
   it("takes SQLite's :memory: as a SqliteFile, for tests", () => {
-    // Act, Assert
-    expect(sqliteFileSchema.safeParse(":memory:").success).toBe(true);
+    // Act
+    const { success } = sqliteFileSchema.safeParse(":memory:");
+
+    // Assert
+    expect(success).toBe(true);
   });
 });
 
 describe("the store types (slice-022b, B2)", () => {
   it("are the four, the JSON store's named jsonl-fs", () => {
     // Assert
-    expect(STORE_TYPES).toEqual(["sqlite", "evolu", "jsonl-fs", "parity"]);
+    expect(STORE_TYPES).toStrictEqual(["sqlite", "evolu", "jsonl-fs", "parity"]);
   });
 
-  it("refuse json, the JSON store's old name", () => {
-    // Act, Assert
-    expect(storeTypeSchema.safeParse("jsonl-fs").success).toBe(true);
-    expect(storeTypeSchema.safeParse("json").success).toBe(false);
+  it.each([
+    ["jsonl-fs", true],
+    ["json", false],
+  ])("take %s: %s, json being the JSON store's old name", (name, taken) => {
+    // Act
+    const { success } = storeTypeSchema.safeParse(name);
+
+    // Assert
+    expect(success).toBe(taken);
   });
 });

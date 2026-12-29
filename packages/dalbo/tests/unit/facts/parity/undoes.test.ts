@@ -3,7 +3,7 @@ import { memoryStore } from "dalbo-facts/shared-test";
 import type { WriteHoldingStore, WriteUndoingStore } from "dalbo-store-interface";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
-import { AUTHOR } from "#tests/helpers/across/partsInMemory.ts";
+import { ME } from "./together.ts";
 
 /** What the trio asks of the store written to before the others: that its write can be undone (slice-062c, Design 7). */
 
@@ -12,7 +12,7 @@ type Undone = NonNullable<ParityParts<DalboFacts>["json"]>;
 describe("the trio's store written first", () => {
   it("is one whose write can be undone: another doesn't compile there", () => {
     // Arrange
-    const plain = memoryStore(FACTS, new Map(), AUTHOR);
+    const plain = memoryStore(FACTS, new Map(), ME);
 
     // Act, Assert
     expect(plain).not.toHaveProperty("locking");

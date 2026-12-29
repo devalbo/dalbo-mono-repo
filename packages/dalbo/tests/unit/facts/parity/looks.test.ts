@@ -1,129 +1,157 @@
-import { describe, expect, it } from "vitest";
+import { type DalboFacts, type FactStore, storeFolderSchema } from "dalbo-facts";
+import { lockedBySomebody, sliceAddedFact, waitOf } from "dalbo-facts/shared-test";
+import { holdsOpen, ownRowsOnly, type RowsInMemory } from "dalbo-store-interface/shared-test";
+import { describe, expect, it, vi } from "vitest";
+import { COMBINING } from "#shared-test/saidAs.ts";
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import { COMBINING, saidAs } from "#shared-test/saidAs.ts";
-import {
-  type DalboFacts,
-  type FactId,
-  FACTS,
-  agentSchema,
-  type FactStore,
-  storeFolderSchema,
-} from "dalbo-facts";
-import { StoreParityError } from "dalbo-store-interface";
-import {
-  lockedBySomebody,
-  waitOf,
-  heldOver,
-  memoryStore,
-  type Row,
-  sliceAddedFact,
-} from "dalbo-facts/shared-test";
+import { ME } from "./together.ts";
 
 /** Parity's two looks (slice-033, Design 5; bug 2; cases 6 to 9 and 13). */
 
-const AUTHOR = agentSchema.parse("agent-a");
 const ONE = sliceAddedFact();
 const TWO = sliceAddedFact({ sliceId: "slice-002" });
 
 const LOCKED = lockedBySomebody(storeFolderSchema.parse("/stores/a"), waitOf(40).ms(), "sqlite");
 
-/**
- * A pair in memory, and what happened in it, in order. Evolu is listed once SQLite's list is read, and
- * `between` runs between the two, as another command's write does, unless the lock is held: no write
- * lands then (C14). A `gate` holds Evolu's list back until the test opens it.
- */
-const pair = (
-  given: { between?: () => Promise<unknown>; locked?: boolean; gate?: Promise<unknown> } = {},
-) => {
-  const rows = {
-    sqlite: new Map<FactId, Row<DalboFacts>>(),
-    evolu: new Map<FactId, Row<DalboFacts>>(),
+/** How many bodies hold the lock, now and at most. */
+class AtOnce {
+  #now = 0;
+  #most = 0;
+
+  get now() {
+    return this.#now;
+  }
+
+  get most() {
+    return this.#most;
+  }
+
+  async during<R>(body: () => Promise<R>): Promise<R> {
+    this.#now += 1;
+    this.#most = Math.max(this.#most, this.#now);
+    try {
+      return await body();
+    } finally {
+      this.#now -= 1;
+    }
+  }
+}
+
+/** What's done in the pair. */
+interface Meanwhile {
+  /** Between SQLite's list and Evolu's, as another command's write is, unless the lock is held: no write lands then (C14). */
+  readonly between: () => Promise<void>;
+  /** Evolu's list is held back till this comes. */
+  readonly gate: Promise<null>;
+  /** As the lock is asked for: refused where it rejects. */
+  readonly locking: () => Promise<void>;
+}
+const NOTHING: Meanwhile = {
+  between: () => Promise.resolve(),
+  gate: Promise.resolve(null),
+  locking: () => Promise.resolve(),
+};
+
+const emptyRows = (): RowsInMemory => new Map();
+
+/** A pair in memory, and what happened in it, in order. Evolu is listed once SQLite's list is read. */
+const pair = (given: Partial<Meanwhile>) => {
+  const { between, gate, locking } = { ...NOTHING, ...given };
+  const sqlite = holdsOpen(emptyRows(), ME, () => false);
+  const evolu = ownRowsOnly(emptyRows(), ME);
+  const log = vi.fn<(done: "list" | "exclusive") => void>();
+  const read = vi.fn<(listing: Promise<null>) => void>();
+  const held = new AtOnce();
+  const listed: typeof sqlite.list = (type) => {
+    log("list");
+    const rows = sqlite.list(type);
+    read(rows.then(() => null));
+    return rows;
   };
-  const sqlite = memoryStore(FACTS, rows.sqlite, AUTHOR);
-  const evolu = memoryStore(FACTS, rows.evolu, AUTHOR);
-  const log: ("list" | "exclusive")[] = [];
-  const now = { held: 0, most: 0 };
-  let read: Promise<unknown> = Promise.resolve();
+  const exclusive: typeof sqlite.exclusive = async (body) => {
+    await locking();
+    log("exclusive");
+    return held.during(body);
+  };
+  const after: typeof evolu.list = async (type) => {
+    await Promise.all([read.mock.lastCall?.[0], gate]);
+    if (held.now === 0) await between();
+    return evolu.list(type);
+  };
   const store = devParityStore<DalboFacts>(
     {
-      sqlite: {
-        ...saidAs("sqlite", heldOver(sqlite, rows.sqlite)),
-        list: (type) => {
-          log.push("list");
-          const listed = sqlite.list(type);
-          read = listed;
-          return listed;
-        },
-        exclusive: async (body) => {
-          if (given.locked === true) throw LOCKED;
-          log.push("exclusive");
-          now.held += 1;
-          now.most = Math.max(now.most, now.held);
-          try {
-            return await body();
-          } finally {
-            now.held -= 1;
-          }
-        },
-      },
-      evolu: {
-        ...saidAs("evolu", evolu),
-        list: async (type) => {
-          await Promise.all([read, given.gate]);
-          if (now.held === 0) await given.between?.();
-          return evolu.list(type);
-        },
-      },
+      sqlite: { ...sqlite, list: listed, exclusive },
+      evolu: { ...evolu, list: after },
       json: null,
     },
     COMBINING,
   );
-  return { store, sqlite, evolu, log, now };
+  return { store, sqlite, evolu, held, done: () => log.mock.calls.flat() };
 };
 
 /** Another command's whole write, through both stores. */
-const writtenBy = (stores: readonly FactStore<DalboFacts>[]) =>
-  Promise.all(stores.map((store) => store.write([ONE])));
+const writtenBy = async (stores: readonly FactStore<DalboFacts>[]): Promise<void> => {
+  await Promise.all(stores.map((store) => store.write([ONE])));
+};
 
-/** The slices a `StoreParityError` names; anything else is thrown on. */
-const gapsOf = async (listing: Promise<unknown>) => {
-  const thrown = await listing.then(
-    () => null,
-    (error: unknown) => error,
-  );
-  if (thrown instanceof StoreParityError) {
-    return thrown.gaps.map(
-      ({ fact, missingFrom }) => `${String(fact["sliceId"])} not in ${missingFrom}`,
-    );
-  }
-  throw new Error("no gap thrown", { cause: thrown });
+/** The gap where Evolu alone has the second slice. */
+const TWO_ALONE = {
+  name: "StoreParityError",
+  gaps: [{ missingFrom: "sqlite", fact: { sliceId: "slice-002" } }],
 };
 
 describe("a gap found by a read", () => {
   it("that's another command's write landing between two lists isn't one: the second look agrees", async () => {
+    // Arrange
     const made = pair({ between: () => writtenBy([made.sqlite, made.evolu]) });
-    expect(await made.store.list("sliceAdded")).toHaveLength(1);
-    expect(made.log).toEqual(["list", "exclusive", "list"]);
+    const { store, done } = made;
+
+    // Act
+    const listed = await store.list("sliceAdded");
+
+    // Assert
+    expect(listed).toHaveLength(1);
+    expect(done()).toStrictEqual(["list", "exclusive", "list"]);
   });
 
   it("that's truly there is thrown, named, after two looks", async () => {
-    const { store, evolu, log } = pair();
+    // Arrange
+    const { store, evolu, done } = pair({});
     await evolu.write([TWO]);
-    expect(await gapsOf(store.list("sliceAdded"))).toEqual(["slice-002 not in sqlite"]);
-    expect(log).toEqual(["list", "exclusive", "list"]);
+
+    // Act
+    const listing = store.list("sliceAdded");
+
+    // Assert
+    await expect(listing).rejects.toMatchObject(TWO_ALONE);
+    expect(done()).toStrictEqual(["list", "exclusive", "list"]);
+  });
+});
+
+describe("a read's lock", () => {
+  it("held past the wait is `StoreLocked`, and no gap", async () => {
+    // Arrange
+    const { store, evolu } = pair({ locking: () => Promise.reject(LOCKED) });
+    await evolu.write([TWO]);
+
+    // Act
+    const listing = store.list("sliceAdded");
+
+    // Assert
+    await expect(listing).rejects.toBe(LOCKED);
   });
 
-  it("is `StoreLocked`, not a gap, when the lock is held past the wait", async () => {
-    const { store, evolu } = pair({ locked: true });
-    await evolu.write([TWO]);
-    await expect(store.list("sliceAdded")).rejects.toBe(LOCKED);
-  });
-
-  it("is none when the stores agree, and no lock is taken", async () => {
-    const { store, sqlite, evolu, log } = pair();
+  it("isn't taken when the stores agree", async () => {
+    // Arrange
+    const { store, sqlite, evolu, done } = pair({});
     await writtenBy([sqlite, evolu]);
-    expect(await store.list("sliceAdded")).toHaveLength(1);
-    expect(log).toEqual(["list"]);
+
+    // Act
+    const listed = await store.list("sliceAdded");
+
+    // Assert
+    expect(listed).toHaveLength(1);
+    expect(done()).toStrictEqual(["list"]);
   });
 });
 
@@ -143,51 +171,81 @@ const begunInABody = async () => {
   };
 };
 
+/** Fifty turns of promises alone, no time. */
+const turns = (): Promise<null> =>
+  Array.from({ length: 50 }, () => null).reduce(
+    (before) => before.then(() => null),
+    Promise.resolve(null),
+  );
+
 describe("a list begun by something else while a command's body runs (C21; case 20)", () => {
   it("looks again when the body has ended by the time its look does", async () => {
-    const { listing, open, sqlite, evolu, log } = await begunInABody();
+    // Arrange
+    const { listing, open, sqlite, evolu, done } = await begunInABody();
     await writtenBy([sqlite, evolu]);
+
+    // Act
     open();
-    expect(await listing).toHaveLength(1);
-    expect(log).toEqual(["exclusive", "list", "exclusive", "list"]);
+    const listed = await listing;
+
+    // Assert
+    expect(listed).toHaveLength(1);
+    expect(done()).toStrictEqual(["exclusive", "list", "exclusive", "list"]);
   });
 
   it("looks again when it's another body that runs by then", async () => {
+    // Arrange
     const { store, listing, open, sqlite, evolu } = await begunInABody();
+
+    // Act
     await store.exclusive(async () => {
       await writtenBy([sqlite, evolu]);
       open();
-      // The first look ends in here: turns of promises alone, no time.
-      for (let turn = 0; turn < 50; turn += 1) await Promise.resolve();
+      // The first look ends in here.
+      await turns();
     });
-    expect(await listing).toHaveLength(1);
+    const listed = await listing;
+
+    // Assert
+    expect(listed).toHaveLength(1);
   });
 });
 
 describe("several at once in one store", () => {
   it("take their second looks one at a time, each its own", async () => {
-    const { store, evolu, log, now } = pair();
+    // Arrange
+    const { store, evolu, held, done } = pair({});
     await evolu.write([TWO]);
-    const lists = [store.list("sliceAdded"), store.list("sliceAdded"), store.list("sliceStateSet")];
-    const [one, two, three] = await Promise.allSettled(lists);
-    expect([one?.status, two?.status, three?.status]).toEqual([
-      "rejected",
-      "rejected",
-      "fulfilled",
+
+    // Act
+    const lists = await Promise.allSettled([
+      store.list("sliceAdded"),
+      store.list("sliceAdded"),
+      store.list("sliceStateSet"),
     ]);
-    expect(now.most).toBe(1);
-    expect(log.filter((each) => each === "exclusive")).toHaveLength(2);
+
+    // Assert
+    expect(lists.map(({ status }) => status)).toStrictEqual(["rejected", "rejected", "fulfilled"]);
+    expect(held.most).toBe(1);
+    expect(done().filter((each) => each === "exclusive")).toHaveLength(2);
   });
 
   it("wait for a command's exclusive, which waits for them, a refused one stopping none", async () => {
-    const { store, evolu, now } = pair();
+    // Arrange
+    const { store, evolu, held } = pair({});
     await evolu.write([TWO]);
-    const refused = gapsOf(store.list("sliceAdded"));
-    const failed = store.exclusive(() => Promise.reject(new Error("the body's own")));
-    const kept = store.exclusive(() => Promise.resolve("kept"));
-    expect(await refused).toHaveLength(1);
-    await expect(failed).rejects.toThrow("the body's own");
-    expect(await kept).toBe("kept");
-    expect(now.most).toBe(1);
+
+    // Act
+    const [refused, failed, kept] = await Promise.allSettled([
+      store.list("sliceAdded"),
+      store.exclusive(() => Promise.reject(new Error("the body's own"))),
+      store.exclusive(() => Promise.resolve("kept")),
+    ]);
+
+    // Assert
+    expect(refused).toMatchObject({ status: "rejected", reason: TWO_ALONE });
+    expect(failed).toMatchObject({ status: "rejected", reason: { message: "the body's own" } });
+    expect(kept).toStrictEqual({ status: "fulfilled", value: "kept" });
+    expect(held.most).toBe(1);
   });
 });
