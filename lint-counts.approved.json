@@ -620,13 +620,13 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 17
+      "most": 16
     },
     {
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 9
+      "most": 8
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -710,7 +710,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 24
+      "most": 23
     },
     {
       "rule": "complexity/complexity",
@@ -728,7 +728,7 @@
       "rule": "eslint/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 34
+      "most": 33
     },
     {
       "rule": "eslint/guard-for-in",

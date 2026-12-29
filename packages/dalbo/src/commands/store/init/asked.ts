@@ -1,5 +1,5 @@
 import { lineBreak, message, text, value } from "@optique/core/message";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Answer, type Choice, type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
@@ -18,12 +18,14 @@ import type { InitArgs } from "./init.ts";
  * store's root with it. Out of `init.ts` when it passed 300 lines (backlog item 138).
  */
 
-const STORE_WORDS: Readonly<Record<InitStore, string>> = {
-  [JSONL_FS]: `${JSONL_FS}: files of JSON lines in the repo's system of record, kept in git (recommended)`,
-  sqlite: "sqlite: one SQLite file",
-  evolu: "evolu: Evolu's databases, one an author",
-  parity: "parity: sqlite and evolu, kept equal, for developing dalbo",
-  trio: "trio: all three, kept equal, for developing dalbo",
+const STORE_WORDS: Readonly<Record<InitStore, ShownWords>> = {
+  [JSONL_FS]: shownWords(
+    `${JSONL_FS}: files of JSON lines in the repo's system of record, kept in git (recommended)`,
+  ),
+  sqlite: shownWords("sqlite: one SQLite file"),
+  evolu: shownWords("evolu: Evolu's databases, one an author"),
+  parity: shownWords("parity: sqlite and evolu, kept equal, for developing dalbo"),
+  trio: shownWords("trio: all three, kept equal, for developing dalbo"),
 };
 
 /** The store to keep: `--store`, or asked in a terminal; neither, refused, saying the flag. */
@@ -41,7 +43,7 @@ const storeAsked = async (
   }
   const choices: Choice<InitStore>[] = offersFor(found).map((store) => ({
     value: store,
-    words: shownWords(STORE_WORDS[store]),
+    words: STORE_WORDS[store],
   }));
   return succeeded(await ctx.ask.choose(shownWords("which store should this repo keep?"), choices));
 };
