@@ -2,6 +2,9 @@ import type { Count, Words } from "#tests/helpers/written.ts";
 
 /** Each way code can ask which store it has, and what's no asking (slice-062e, Design 6). By cl-vk7, who doesn't build the check. */
 
+/** Where a template puts a value in. */
+const PUT = "${";
+
 /** What's written on a file's one line, and how many times it asks there. */
 export type Asking = readonly [text: Words, times: Count];
 
@@ -32,7 +35,7 @@ export const BY_VALUE: readonly Asking[] = [
 export const BY_JSONL_FS: readonly Asking[] = [
   ["if (store === JSONL_FS) a();", 1],
   ["stores.includes(JSONL_FS);", 1],
-  ["const a = `${JSONL_FS}`;", 1],
+  [`const a = \`${PUT}JSONL_FS}\`;`, 1],
   ["const a = facts.JSONL_FS;", 1],
   ["const a = { JSONL_FS };", 1],
   ["const a = { [JSONL_FS]: 1 };", 1],
@@ -88,7 +91,7 @@ export const BY_ITS_ROOT: readonly Asking[] = [
 /** What asks for no store. */
 export const NO_ASKING: readonly Asking[] = [
   ['const a = "sqlite and evolu took them";', 0],
-  ["const a = `copied to sqlite, ${b}`;", 0],
+  [`const a = \`copied to sqlite, ${PUT}b}\`;`, 0],
   ['const a = "SQLite";', 0],
   ['const a = "sqlite-wal";', 0],
   ['const a = "the JSON store";', 0],

@@ -1,13 +1,14 @@
+import type { CheckReport, FolderPath, RepoPath } from "dalbo-limits";
 import { partRulesRun } from "#src/partRules/command.ts";
 import { partTableSchema } from "#src/partRules/parts.contract.ts";
 import {
+  type StoreNamedTable,
   type StoreNaming,
   storeNamedTableSchema,
   storeNamingSchema,
 } from "#src/partRules/storeNamed.contract.ts";
 import { storesNamedIn } from "#src/partRules/storeNamed/found.ts";
 import { storeNamedReport } from "#src/partRules/storeNamed/report.ts";
-import type { CheckReport, FolderPath, RepoPath } from "#src/report.ts";
 import { type FakeFiles, fakePorts, fakePortsAt, pathsOf } from "#tests/helpers/fakePorts.ts";
 import { printedBy } from "#tests/helpers/printedBy.ts";
 import type { Count, Words } from "#tests/helpers/written.ts";
@@ -24,7 +25,7 @@ export const B = `${SOURCE}/pages/b.ts`;
 export const FOLDER = `${SOURCE}/commands/store`;
 export const FILE = `${SOURCE}/cli/initCli.ts`;
 
-export const tableOf = (...places: readonly Words[]) =>
+export const tableOf = (...places: readonly Words[]): StoreNamedTable =>
   storeNamedTableSchema.parse(
     places.map((at, turn) => ({
       at,
@@ -33,7 +34,7 @@ export const tableOf = (...places: readonly Words[]) =>
     })),
   );
 
-export const naming = (file: Words, line: Count, is: StoreNaming["is"] = "value"): StoreNaming =>
+export const naming = (file: Words, line: Count, is: StoreNaming["is"]): StoreNaming =>
   storeNamingSchema.parse({ is, file, line, named: "sqlite" });
 
 /** `found` judged, by a table with a row for each of `places`. */
@@ -52,17 +53,18 @@ export const namedIn = (files: FakeFiles): readonly StoreNaming[] => {
 
 const fileAt = (at: Count): Words => `${SOURCE}/pages/way${String(at)}.ts`;
 
+/** One way, with what each naming in it is. */
+type Told = readonly [text: Words, is: readonly StoreNaming["is"][]];
+
 /** Each of `ways` in a file of its own, with what each naming found there is. */
-export const foundOnEach = (ways: readonly Asking[]) => {
-  const byFile = Map.groupBy(
-    namedIn(Object.fromEntries(ways.map(([text], at) => [fileAt(at), text]))),
-    ({ file }) => String(file),
-  );
+export const foundOnEach = (ways: readonly Asking[]): readonly Told[] => {
+  const files = Object.fromEntries(ways.map(([text], at) => [fileAt(at), text]));
+  const byFile = Map.groupBy(namedIn(files), ({ file }) => String(file));
   return ways.map(([text], at) => [text, (byFile.get(fileAt(at)) ?? []).map(({ is }) => is)]);
 };
 
 /** The same of what each should have: `is`, as many times as it asks. */
-export const asWritten = (ways: readonly Asking[], is: StoreNaming["is"]) =>
+export const asWritten = (ways: readonly Asking[], is: StoreNaming["is"]): readonly Told[] =>
   ways.map(([text, length]) => [text, Array.from({ length }, () => is)]);
 
 const PARTS = partTableSchema.parse({

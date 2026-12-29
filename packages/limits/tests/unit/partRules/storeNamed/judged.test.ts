@@ -6,7 +6,7 @@ import { A, B, FILE, FOLDER, judged, naming, SOURCE } from "./given.ts";
 
 const IN_FOLDER = `${FOLDER}/init/asked.ts`;
 const HELD = [A, B, FILE, IN_FOLDER];
-const LET_BY = [naming(FILE, 1), naming(IN_FOLDER, 2)];
+const LET_BY = [naming(FILE, 1, "value"), naming(IN_FOLDER, 2, "value")];
 const PLACES = [FOLDER, FILE];
 
 describe("a naming that a row lets by", () => {
@@ -35,7 +35,7 @@ describe("a naming that no row lets by", () => {
 
   it("has a line for each place, and is counted by its file", () => {
     // Act
-    const found = [...LET_BY, naming(A, 7), naming(A, 9), naming(B, 1)];
+    const found = [...LET_BY, naming(A, 7, "value"), naming(A, 9, "value"), naming(B, 1, "value")];
     const report = judged(found, HELD, PLACES);
 
     // Assert
@@ -55,7 +55,7 @@ describe("a naming that no row lets by", () => {
     "is refused in %s, whose path only begins as a row's does",
     (file) => {
       // Act
-      const report = judged([...LET_BY, naming(file, 4)], [...HELD, file], PLACES);
+      const report = judged([...LET_BY, naming(file, 4, "value")], [...HELD, file], PLACES);
 
       // Assert
       expect(report.exit).toBe(1);
@@ -66,10 +66,15 @@ describe("a naming that no row lets by", () => {
 
 describe("a row that lets by nothing", () => {
   it.each([
-    ["its folder has no naming", [naming(FILE, 1)], HELD, FOLDER],
-    ["its folder is gone", [naming(FILE, 1)], [A, B, FILE], FOLDER],
-    ["its file has no naming, though the row's to stay", [naming(IN_FOLDER, 2)], HELD, FILE],
-    ["its file is gone", [naming(IN_FOLDER, 2)], [A, B, IN_FOLDER], FILE],
+    ["its folder has no naming", [naming(FILE, 1, "value")], HELD, FOLDER],
+    ["its folder is gone", [naming(FILE, 1, "value")], [A, B, FILE], FOLDER],
+    [
+      "its file has no naming, though the row's to stay",
+      [naming(IN_FOLDER, 2, "value")],
+      HELD,
+      FILE,
+    ],
+    ["its file is gone", [naming(IN_FOLDER, 2, "value")], [A, B, IN_FOLDER], FILE],
   ])("is refused by its place where %s", (_why, found, held, at) => {
     // Act
     const report = judged(found, held, PLACES);

@@ -49,6 +49,6 @@ describe("where it's found", () => {
     const text = ["// the first", "const a = 1;", 'if (store === "sqlite") a();', ""].join("\n");
 
     // Act, Assert
-    expect(namedIn({ [A]: text })).toStrictEqual([naming(A, 3)]);
+    expect(namedIn({ [A]: text })).toStrictEqual([naming(A, 3, "value")]);
   });
 });
