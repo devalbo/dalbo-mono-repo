@@ -1,4 +1,6 @@
 import {
+  ABOVE_ROWS,
+  approvalGivenSchema,
   counted,
   defaultBranded,
   type Inferred,
@@ -74,9 +76,9 @@ export type SwitchedOffFound = Inferred<typeof switchedOffFoundSchema>;
 
 const APPROVED = {
   file: repoPathSchema,
-  count: counted("how many of it the file has", z.int().positive()),
+  most: counted("how many of it the file may have", z.int().positive()),
   why: nonEmptyFreeText("why a check is switched off here"),
-  approvedBy: nonEmptyFreeText("devalbo's words approving it, and when"),
+  approvedBy: approvalGivenSchema,
 };
 /** One approved row. */
 export const switchedOffRowSchema = z.discriminatedUnion("kind", [
@@ -109,13 +111,14 @@ const listedOnce = (rows: readonly SwitchedOffRow[], context: z.RefinementCtx): 
       context.addIssue({
         code: "custom",
         path: [at],
-        message: `${key} is listed twice, at ${String(was.count)} and at ${String(row.count)}: each once`,
+        message: `${key} is listed twice, at ${String(was.most)} and at ${String(row.most)}: each once`,
       });
   }
 };
 /** The list. */
 export const switchedOffListSchema = z.strictObject({
-  approved: z.array(switchedOffRowSchema).superRefine(listedOnce),
+  ...ABOVE_ROWS,
+  rows: z.array(switchedOffRowSchema).superRefine(listedOnce),
 });
 export type SwitchedOffList = Inferred<typeof switchedOffListSchema>;
 

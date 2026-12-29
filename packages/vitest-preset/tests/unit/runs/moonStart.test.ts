@@ -81,8 +81,8 @@ describe("pnpm check, narrowed to what's under review", () => {
 
     // Assert
     expect(start).toMatchObject({
-      runs: { static: ["commit-messages"], tests: [] },
-      words: { static: [...GOES_ON, ":commit-messages"] },
+      runs: { static: ["lists-held", "commit-messages"], tests: [] },
+      words: { static: [...GOES_ON, ":lists-held", ":commit-messages"] },
     });
   });
 });

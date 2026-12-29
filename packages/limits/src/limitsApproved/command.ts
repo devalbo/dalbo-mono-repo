@@ -39,5 +39,5 @@ export const limitsApprovedRun = (argv: Argv, portsAt: PortsAt): CheckReport => 
     folder,
     overrides: manifest.limits ?? {},
   }));
-  return limitsReport(own, list.value.approved);
+  return limitsReport(own, list.value.rows);
 };

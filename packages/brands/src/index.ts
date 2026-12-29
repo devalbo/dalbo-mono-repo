@@ -35,6 +35,7 @@ export type {
   CountsTrend,
   CountTrend,
 } from "#src/checks/checkResult.contract.ts";
+export { ABOVE_ROWS, approvalGivenSchema } from "#src/checks/approvedList.ts";
 export { isNfcText, typedText } from "./nfcText.ts";
 export type { DeepReadonly, Inferred } from "./inferred.ts";
 export { NotBuilt, notBuilt } from "./notBuilt.ts";

@@ -2,7 +2,7 @@ import { freeText, type ShownWords, shownWords } from "dalbo-brands";
 import { agentSchema, canonicalJson, factIdSchema } from "dalbo-facts";
 import type { RowAsWritten } from "dalbo-store-interface";
 import { z } from "zod";
-import { eachOnce } from "#src/eachOnce.ts";
+import { eachOnce } from "#src/reading/eachOnce.ts";
 import type { FileOps } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { badLine, readLogs } from "#src/jsonRead.ts";

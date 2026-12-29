@@ -18,7 +18,7 @@ A package may set its own value for a limit in its `package.json`, with why:
 ```
 
 Every check then judges that package by its own value (`limitsWith(overridesOf(packageJson))`). A stricter value needs
-nothing; a looser one must be in `limits.approved.json` at the root, with devalbo's words, or the `limits` task refuses
+nothing; a looser one must be in `limits.approved.json` at the root, with devalbo's approval, or the `limits` task refuses
 it (`node packages/limits/bin/limitsApproved.ts`). Each package's limit is listed once there: two rows for one are
 refused, naming both.
 
@@ -27,7 +27,7 @@ under a package's `src/` and `tests/`, from the files git lists (tracked, or unt
 fixtures' packages and `archive/` aren't counted. `folder-sizes.approved.json` lists each folder past 12 when the check
 came in, at its count then: a listed folder may shrink, never grow, and a shrink is kept, since one below its row fails
 until the row is lowered to it; a folder not listed may never pass its limit; and a listed one back within it fails until
-its row is taken off. The check never writes the list: the commit that shrinks a folder lowers its row. Each folder
+its row is taken off. The check never writes the list: the commit that shrinks a folder lowers its row, by `pnpm lists:today`. Each folder
 is listed once: a list with two rows for one folder is refused whole, naming it and both counts.
 
 **package-rules** (`node packages/limits/bin/packageRules.ts`, slice-031b) holds each package.json to its package's row in
@@ -57,7 +57,7 @@ of it loads by a name nobody can follow; one more is let by in `LOADS_NOTHING`, 
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
 `naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file
-that has to have them is in `forGood` too, with why. A file that's moved has its row's path changed in the same commit. The
+that has to have them is in `forGood` too, with why. A file that's moved is a new row, which needs an approval as any does (`lists-held`). The
 finding is a lint plugin of our own, `src/nakedTypes/nakedTypesPlugin.ts`, run by itself with the `oxlint.json` beside it, and what it
 prints is judged in `src/nakedTypes/`. A file that doesn't parse, or fewer files read than git lists, each fails; a comment
 that turns the lint off is switched-off-checks'. **What it doesn't see:**

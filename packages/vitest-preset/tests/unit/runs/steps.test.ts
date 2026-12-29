@@ -8,7 +8,11 @@ import { OFFERS } from "#src/runs/steps.ts";
 
 /** What the repo's checks can be asked for, and what's started for it (slice-003a4, Designs 1 and 6). */
 
-const COMMIT_MESSAGES = devCheckTypeSchema.parse("commit-messages");
+/** The checks of the change itself. */
+const OF_THE_CHANGE = [
+  devCheckTypeSchema.parse("lists-held"),
+  devCheckTypeSchema.parse("commit-messages"),
+];
 const wordSchema = z.array(runWordSchema);
 type Typed = z.input<typeof wordSchema>;
 const asked = (...typed: Typed) => askedIn(wordSchema.parse(typed));
@@ -90,10 +94,10 @@ describe("a step's checks, in part", () => {
 
     // Assert
     const others = checksOf(checkCommandSchema.parse("check")).filter(
-      (check) => check !== COMMIT_MESSAGES,
+      (check) => !OF_THE_CHANGE.includes(check),
     );
     expect(read).toMatchObject({ run: { leavesOut: [] } });
-    expect(part).toMatchObject({ run: { runs: [COMMIT_MESSAGES], leavesOut: others } });
+    expect(part).toMatchObject({ run: { runs: OF_THE_CHANGE, leavesOut: others } });
   });
 
   it("are no pass of main's where it takes what passed from the cache", () => {

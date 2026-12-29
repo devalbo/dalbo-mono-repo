@@ -1,4 +1,4 @@
-import { counted, countsInOrder, freeText, shownWords } from "dalbo-brands";
+import { ABOVE_ROWS, approvalGivenSchema, counted, countsInOrder, shownWords } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { LIMITS } from "#src/limits.ts";
@@ -24,7 +24,8 @@ const RULE = "the style guide's 12 entries a folder";
 
 const rowSchema = z.strictObject({
   folder: repoPathSchema,
-  entries: counted("the entries the folder held when listed", z.number().int().positive()),
+  most: counted("the most entries the folder may hold", z.number().int().positive()),
+  approvedBy: approvalGivenSchema.optional(),
 });
 export type OversizedRow = Inferred<typeof rowSchema>;
 
@@ -43,15 +44,15 @@ const listedOnce = (rows: readonly OversizedRow[], context: z.RefinementCtx): vo
       context.addIssue({
         code: "custom",
         path: [at],
-        message: `${row.folder} is listed twice, at ${String(was.entries)} and at ${String(row.entries)}: each folder once`,
+        message: `${row.folder} is listed twice, at ${String(was.most)} and at ${String(row.most)}: each folder once`,
       });
     }
   }
 };
 
 export const listSchema = z.strictObject({
-  approval: freeText("who approved the list, and when"),
-  oversized: z.array(rowSchema).superRefine(listedOnce),
+  ...ABOVE_ROWS,
+  rows: z.array(rowSchema).superRefine(listedOnce),
 });
 
 /** Each folder past the limit, measured against its row, and the rows left over. */
@@ -65,7 +66,7 @@ interface Measured {
 /** The folders past the limit against `rows`. */
 const measured = (sizes: readonly FolderSize[], rows: readonly OversizedRow[]): Measured => {
   const now = new Map<RepoPath, FolderSize>(sizes.map((size) => [size.folder, size]));
-  const listed = new Map<RepoPath, Entries>(rows.map(({ folder, entries }) => [folder, entries]));
+  const listed = new Map<RepoPath, Entries>(rows.map(({ folder, most }) => [folder, most]));
   const over = sizes.filter(({ entries, limit }) => entries > limit);
   return {
     unlisted: over.filter(({ folder }) => !listed.has(folder)),
@@ -101,8 +102,8 @@ const refusalLines = ({ unlisted, grown, shrunk, stale }: Measured): readonly Sh
         `✗ ${folder}: ${String(entries)} entries, below the ${String(listed)} ${LIST_FILE} lists: lower its row to ${String(entries)}, so the shrink is kept`,
     ),
     ...stale.map(
-      ({ folder, entries, now, limit }) =>
-        `✗ ${LIST_FILE} lists ${folder} at ${String(entries)}, now ${String(now)}: within ${String(limit)}, so remove its row`,
+      ({ folder, most, now, limit }) =>
+        `✗ ${LIST_FILE} lists ${folder} at ${String(most)}, now ${String(now)}: within ${String(limit)}, so remove its row`,
     ),
   ].map((line) => shownWords(line));
 

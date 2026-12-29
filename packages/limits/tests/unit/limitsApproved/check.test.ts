@@ -5,6 +5,7 @@ import { overridesOf } from "#src/limits.ts";
 import type { Most, overridesSchema } from "#src/limits.ts";
 import { repoPathSchema } from "#src/report.ts";
 import type { Words } from "#tests/helpers/written.ts";
+import { APPROVAL } from "#tests/helpers/approval.ts";
 
 /** limits-approved's judging (src/limitsApproved/check.ts; slice-017, Design 4). */
 
@@ -16,10 +17,9 @@ const own = (name: Words, limits?: z.input<typeof overridesSchema>) => ({
 /** limits.approved.json's rows: one approving long's fileLines at `most`. */
 const rows = (most: Most) =>
   listSchema.parse({
-    approved: [
-      { package: "long", limit: "fileLines", most, approvedBy: "devalbo, 2026-12-15: yes" },
-    ],
-  }).approved;
+    approvedBy: [],
+    rows: [{ package: "long", limit: "fileLines", most, approvedBy: APPROVAL }],
+  }).rows;
 const looser = { fileLines: { most: 400, why: "a generated table" } };
 
 describe("limits-approved, passing", () => {

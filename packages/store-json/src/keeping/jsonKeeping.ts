@@ -9,7 +9,7 @@ import {
 import type { KeepsPages, StoreKeeping, WriteUndoingStore } from "dalbo-store-interface";
 import { type JsonFiles, jsonFilesAt } from "#src/jsonFiles.ts";
 import { looksIn } from "#src/jsonLook.ts";
-import { readingAll } from "#src/jsonRead.ts";
+import { readingAll } from "#src/reading/logsRead.ts";
 import { journalFinished } from "#src/jsonWrite.ts";
 import { type JsonPorts, openJsonStore } from "#src/jsonStore.ts";
 import { jsonFileIs } from "./fileIs.ts";
@@ -85,7 +85,7 @@ const rewritingOf =
     return NOBODYS;
   };
 
-/** Every row, opened for nobody: a stopped write's journal is finished under the lock before any's read. */
+/** Every row, opened for nobody, from every log, so a bad line in any refuses it (slice-070a): a stopped write's journal is finished under the lock before any's read. */
 const everyRowOf = <S extends FactSchemas<S>>({
   schemas,
   ports,
@@ -105,7 +105,11 @@ const everyRowOf = <S extends FactSchemas<S>>({
   };
   const readAll = readingAll(ops, files, schemas, ports.said);
   const looks = { halfWritten, replay: () => locking(finished) };
-  const { list } = looksIn({ schemas, readAll }, looks);
+  const everyLog = async () => {
+    const { rows } = await readAll();
+    return rows;
+  };
+  const { list } = looksIn({ schemas, holding: everyLog }, looks);
   return Promise.resolve({ list, [Symbol.asyncDispose]: () => Promise.resolve() });
 };
 

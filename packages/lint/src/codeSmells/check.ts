@@ -5,11 +5,13 @@ import { type CheckReport, repoPathSchema } from "dalbo-limits";
 import { smellRowSchema } from "./codeSmells.contract.ts";
 import type {
   CodeSmellsList,
+  KeptRow,
   ListToday,
   SmellRow,
   SmellSite,
   SmellsJudged,
 } from "./codeSmells.contract.ts";
+import type { Approval } from "#src/counts/held/listsHeld.contract.ts";
 import {
   type ListKept,
   type ListMoved,
@@ -29,8 +31,8 @@ import {
 
 export const LIST_FILE = repoPathSchema.parse("code-smells.approved.json");
 
-/** What a count is kept by: a package, its part and a smell. */
-type Counted = Pick<SmellSite, "package" | "part" | "smell">;
+/** What a count is kept by: a package, its part and a smell, one that's gone among them. */
+type Counted = Pick<KeptRow, "package" | "part" | "smell">;
 
 const SMELLS: ListKept<Counted, SmellSite, SmellRow> = {
   file: LIST_FILE,
@@ -93,20 +95,20 @@ export const listToday: ListToday = (sites, list) => {
   };
 };
 
-/** The list at today's counts, each row that rose with the words that approve it; or one made, approved by them. */
+/** The list at today's counts, each row that rose with the approval of it; or one made, approved by it. */
 export const listRaised = (
   sites: readonly SmellSite[],
   list: CodeSmellsList | null,
-  approvedBy: CodeSmellsList["approvedBy"],
+  approval: Approval,
 ): CodeSmellsList => {
   const today = rowsAt(sites);
-  if (list === null) return { approvedBy, forLater: [], rows: today };
+  if (list === null) return { approvedBy: [approval], forLater: [], rows: today };
   return {
     ...list,
-    rows: rowsToday(SMELLS, { today, rows: list.rows }, approvedBy),
+    rows: rowsToday(SMELLS, { today, rows: list.rows }, approval),
   };
 };
 
 /** Each row that rose from `was` to `is`, and each that fell, one that's gone as it was. */
-export const movedRows = (was: readonly SmellRow[], is: readonly SmellRow[]): ListMoved<SmellRow> =>
+export const movedRows = (was: readonly KeptRow[], is: readonly KeptRow[]): ListMoved<KeptRow> =>
   rowsMoved(SMELLS, was, is);

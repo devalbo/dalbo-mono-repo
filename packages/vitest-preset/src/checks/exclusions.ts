@@ -1,6 +1,8 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+  ABOVE_ROWS,
+  approvalGivenSchema,
   type CheckExit,
   countsOf,
   type FoundIn,
@@ -41,11 +43,11 @@ const approvalSchema = z.strictObject({
     kind: z.enum(["starts-programs", "stand-in"]),
     tested: z.array(nonEmptyFreeText("a test that tests it for real, from the repo's root")).min(1),
   }),
-  approvedBy: nonEmptyFreeText("who approved it, when, in their words"),
+  approvedBy: approvalGivenSchema,
 });
 type Approval = Inferred<typeof approvalSchema>;
 
-const approvalsSchema = z.strictObject({ approved: z.array(approvalSchema) });
+const approvalsSchema = z.strictObject({ ...ABOVE_ROWS, rows: z.array(approvalSchema) });
 
 /** A package: where it is from the root, what it says of itself, and which of its files are there. */
 interface PackageRead extends Pick<PackageManifest, "name" | "coverageExclusions"> {
@@ -127,7 +129,7 @@ const packagesAt = (root: ReturnType<typeof join>): readonly PackageRead[] =>
 /** The approvals, none where the list isn't there. */
 const approvalsAt = (root: ReturnType<typeof join>): readonly Approval[] => {
   const path = join(root, APPROVALS_FILE);
-  return existsSync(path) ? readAs(approvalsSchema, path).approved : [];
+  return existsSync(path) ? readAs(approvalsSchema, path).rows : [];
 };
 
 const unable = (why: ShownWords): JudgedReport => {

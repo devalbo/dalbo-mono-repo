@@ -1,29 +1,37 @@
 {
-  "approval": "devalbo, 2026-12-15: \"Ratchet, as bfg (Recommended)\": each folder past 12 entries when folder-sizes came in (slice-017), at its count then, from main at e0763d2 and counted again at the build; a listed folder may only shrink, and its row comes off once it's within 12",
-  "oversized": [
+  "note": "Approvals before 2026-12-29 are at noon UTC because their times weren't kept: the day is right, the hour is a stand-in. slice-047d.",
+  "approvedBy": [
+    {
+      "approver": "devalbo",
+      "at": "2026-12-15T12:00:00.000Z",
+      "asked": "each folder past 12 entries when folder-sizes came in (slice-017), at its count then, from main at e0763d2 and counted again at the build; a listed folder may only shrink, and its row comes off once it's within 12",
+      "words": "Ratchet, as bfg (Recommended)"
+    }
+  ],
+  "rows": [
     {
       "folder": "packages/dalbo/src/commands",
-      "entries": 22
+      "most": 22
     },
     {
       "folder": "packages/facts/src/kinds",
-      "entries": 14
+      "most": 14
     },
     {
       "folder": "packages/dalbo/tests/helpers",
-      "entries": 34
+      "most": 34
     },
     {
       "folder": "packages/dalbo/tests/integration",
-      "entries": 20
+      "most": 20
     },
     {
       "folder": "packages/dalbo/tests/unit/commands",
-      "entries": 19
+      "most": 19
     },
     {
       "folder": "packages/dalbo/tests/unit/commands/store",
-      "entries": 13
+      "most": 13
     }
   ]
 }

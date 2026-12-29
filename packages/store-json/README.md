@@ -4,8 +4,13 @@ dalbo's facts kept as JSON lines in git, with the pages rendered from them besid
 
 - **The store** (`src/jsonStore.ts`): `openJsonStore`, over the file operations and the lock it's given.
 - **Its logs,** under `store/`, a line a row: which log a row goes in, a line's form, and a torn last line cut
-  (`logs.ts`); where the files are, from the root (`jsonFiles.ts`); every log read at each list and write, and checked
-  again only when its text has changed since this store last read it (`jsonRead.ts`, `LineUnreadableError`; slice-036).
+  (`logs.ts`); where the files are, from the root (`jsonFiles.ts`); and a line that can't be read (`jsonRead.ts`,
+  `LineUnreadableError`).
+- **Which logs a read opens** (`src/reading/`; slice-070a): each kind's rows are all in one folder of logs, which `folderOf`
+  alone says. A list, a row asked for by its id and a `readTogether` open their kinds' folders and no other; a write, what a
+  hold is told was added, every page and `everyRow` open every log. So a line that can't be read, or a row in a folder that
+  isn't its kind's, stops what needs its log, and every write. A log is checked again only when its text has changed since
+  this store last read it, by either reading (slice-036).
 - **A write** (`jsonWrite.ts`) is all or none, undone at any failure; one that stopped partway is put right at the next,
   from its journal (`journal.ts`).
 - **Looked after as every store is** (`src/keeping/`, `jsonKeeping`; slice-062c): whether it's there, made, its rows read as they

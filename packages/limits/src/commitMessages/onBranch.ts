@@ -20,10 +20,10 @@ export type GitAnswer =
   | { readonly kind: "failed"; readonly why: ShownWords };
 export type AskGit = (words: readonly Inferred<typeof gitWordSchema>[]) => GitAnswer;
 
-const asked = (git: AskGit, ...words: readonly WordGiven[]): GitAnswer =>
+export const asked = (git: AskGit, ...words: readonly WordGiven[]): GitAnswer =>
   git(words.map((word) => gitWordSchema.parse(word)));
 /** The commit a ref names. A ref's whole name, since a tag named `main` would be taken first. */
-const commitAt = (git: AskGit, ref: WordGiven): GitAnswer =>
+export const commitAt = (git: AskGit, ref: WordGiven): GitAnswer =>
   asked(git, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`);
 
 const unreadable = (why: ShownWords): ReturnType<CommitsOnBranch> => ({ kind: "unreadable", why });

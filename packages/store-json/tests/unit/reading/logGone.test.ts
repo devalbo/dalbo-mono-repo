@@ -3,7 +3,7 @@ import { JSON_ROOT, memoryFileOps } from "#shared-test/index.ts";
 import { FACTS } from "dalbo-facts";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { jsonPathSchema } from "#src/fileOps.ts";
-import { readingAll } from "#src/jsonRead.ts";
+import { readingAll } from "#src/reading/logsRead.ts";
 
 /** Design 3: a log there as the store lists its logs, and gone as it reads it. */
 

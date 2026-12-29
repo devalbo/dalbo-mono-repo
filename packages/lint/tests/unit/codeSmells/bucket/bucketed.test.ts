@@ -3,6 +3,7 @@ import { type LintBucketed, letBySchema } from "#src/codeSmells/bucket/bucket.co
 import { BUCKETED, withLetBy } from "#src/codeSmells/bucket/bucketed.ts";
 import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { configPrintedSchema, errorsIn } from "#src/codeSmells/lintRatchet/measured.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 
 /** What lets some of a rule's finds by, beside the rule's own options; and a smell for later named once (slice-023k). By cl-rv1, for three faults that got by. */
 
@@ -45,9 +46,14 @@ describe("a rule some of whose finds are for later, as an error of the check's",
 describe("the smells for later", () => {
   it("are refused where one is named twice", () => {
     // Arrange
-    const once = { smell: "let", laterFor: { is: "scenario-style" }, why: "a", approvedBy: "b" };
+    const once = {
+      smell: "let",
+      laterFor: { is: "scenario-style" },
+      why: "a",
+      approvedBy: APPROVAL,
+    };
     const lists = [[once], [once, once]].map((forLater) => ({
-      approvedBy: "b",
+      approvedBy: [APPROVAL],
       forLater,
       rows: [],
     }));

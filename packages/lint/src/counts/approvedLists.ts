@@ -1,30 +1,16 @@
-import {
-  type CheckResult,
-  checkerNameSchema,
-  counted,
-  defaultBranded,
-  type Inferred,
-  type ShownWords,
-  shownWords,
-} from "dalbo-brands";
+import { type CheckResult, checkerNameSchema, type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { Checker } from "#src/checkers/checkers.ts";
 import { partOf } from "#src/codeSmells/rules/smells.ts";
 import { packageOf } from "#src/convention/packageOf.ts";
+import { approvedInWordsSchema } from "#src/counts/held/listsHeld.contract.ts";
+import { approvedBy, manySchema, measuredRows, type Row, row, word } from "./listRows.ts";
 
 /**
  * Each checker's approved list, as its counts are held to it (slice-023h, Design 12). The checker has read its list whole and refused it
  * where it's wrong, so only what the comparing needs is read of it here.
  */
-
-const manySchema = counted("how many a row lets by", z.number().int().positive());
-/** A row, by what it's for; null where it lets by a thing, and says no count. */
-export interface Row {
-  readonly name: ShownWords;
-  readonly says: Inferred<typeof manySchema> | null;
-}
-const row = (name: ShownWords, says: Row["says"]): Row => ({ name, says });
 
 /** A package: its folder, and the name its package.json has. */
 export interface PackageKnown {
@@ -33,15 +19,23 @@ export interface PackageKnown {
 }
 export type Count = CheckResult["counts"][number];
 
-interface List {
+/** What a count's new row would have beside its count. */
+export type Fields = Readonly<Record<ReturnType<typeof word.parse>, ShownWords>>;
+
+export interface List {
   readonly checker: Checker["checker"];
   readonly file: FilePath;
   readonly rows: z.ZodType<readonly Row[]>;
   /** What the row for a count would be for. */
   readonly rowOf: (count: Count, packages: readonly PackageKnown[]) => ShownWords;
+  /** What a new row for a count would say it's for; left out where a row says why too, which only a person can. */
+  readonly newRow?: (count: Count, packages: readonly PackageKnown[]) => Fields;
+  /** What the list has beside its rows that lets things by too, each a row; left out where it has nothing. */
+  readonly beside?: z.ZodType<readonly Row[]>;
+  /** Whether a repo may be without it, and allows nothing then. */
+  readonly mayBeGone?: true;
 }
 
-const word = defaultBranded("ListWord", z.string()).schema();
 /** The package a path is in, or is; or the root's. */
 const folderOf = (count: Count, packages: readonly PackageKnown[]) =>
   packages.find(({ folder }) => folder === String(count.in))?.folder ??
@@ -55,65 +49,77 @@ const nameOf = (folder: ReturnType<typeof folderOf>, packages: readonly PackageK
 const list = (
   checker: z.input<typeof checkerNameSchema>,
   file: z.input<typeof filePathSchema>,
-  { rows, rowOf }: Pick<List, "rows" | "rowOf">,
+  more: Omit<List, "checker" | "file">,
 ): List => ({
   checker: checkerNameSchema.parse(checker),
   file: filePathSchema.parse(file),
-  rows,
-  rowOf,
+  ...more,
 });
-const approved = <Shape extends z.ZodType>(one: Shape) => z.looseObject({ approved: z.array(one) });
+/** A list's rows, each as what's read of it here. */
+const rowsAs = <Shape extends z.ZodType>(
+  shape: Shape,
+  read: (one: z.output<Shape>) => Row,
+): List["rows"] =>
+  z.looseObject({ rows: z.array(shape) }).transform(({ rows }) => rows.map((one) => read(one)));
 
 /** Each checker that has a list, by its name. */
 export const LISTS: readonly List[] = [
   list("naked-types", "naked-types.approved.json", {
-    rows: z
-      .looseObject({ files: z.record(word, manySchema) })
-      .transform(({ files }) =>
-        Object.entries(files).map(([file, says]) => row(shownWords(file), says)),
-      ),
+    rows: rowsAs(z.looseObject({ file: word, most: manySchema, approvedBy }), (one) =>
+      row(shownWords(one.file), one.most, one.approvedBy),
+    ),
     rowOf: (count) => shownWords(count.in),
+    newRow: (count) => ({ file: shownWords(count.in) }),
+    beside: z
+      .looseObject({ forGood: z.array(z.looseObject({ file: word, approvedBy })).default([]) })
+      .transform(({ forGood }) =>
+        forGood.map((one) => row(shownWords(`forGood: ${one.file}`), null, one.approvedBy)),
+      ),
   }),
   list("code-smells", "code-smells.approved.json", {
-    rows: z
-      .looseObject({
-        rows: z.array(z.looseObject({ package: word, part: word, smell: word, most: manySchema })),
-      })
-      .transform(({ rows }) =>
-        rows.map((one) => row(shownWords(`${one.package} ${one.part}: ${one.smell}`), one.most)),
-      ),
+    rows: rowsAs(
+      z.looseObject({ package: word, part: word, smell: word, most: manySchema, approvedBy }),
+      (one) =>
+        row(shownWords(`${one.package} ${one.part}: ${one.smell}`), one.most, one.approvedBy),
+    ),
     rowOf: (count, packages) =>
       shownWords(`${folderOf(count, packages)} ${partOf(count.in)}: ${count.of}`),
+    beside: z
+      .looseObject({ forLater: z.array(z.looseObject({ smell: word, approvedBy })).default([]) })
+      .transform(({ forLater }) =>
+        forLater.map((one) => row(shownWords(`forLater: ${one.smell}`), null, one.approvedBy)),
+      ),
   }),
   list("lint-counts", "lint-counts.approved.json", {
-    rows: z
-      .looseObject({
-        rows: z.array(z.looseObject({ package: word, part: word, rule: word, most: manySchema })),
-      })
-      .transform(({ rows }) =>
-        rows.map((one) => row(shownWords(`${one.package} ${one.part}: ${one.rule}`), one.most)),
-      ),
+    rows: rowsAs(
+      z.looseObject({ package: word, part: word, rule: word, most: manySchema, approvedBy }),
+      (one) => row(shownWords(`${one.package} ${one.part}: ${one.rule}`), one.most, one.approvedBy),
+    ),
     rowOf: (count, packages) =>
       shownWords(`${folderOf(count, packages)} ${partOf(count.in)}: ${count.of}`),
+    beside: measuredRows,
   }),
   list("folder-sizes", "folder-sizes.approved.json", {
-    rows: z
-      .looseObject({ oversized: z.array(z.looseObject({ folder: word, entries: manySchema })) })
-      .transform(({ oversized }) =>
-        oversized.map((one) => row(shownWords(one.folder), one.entries)),
-      ),
+    rows: rowsAs(z.looseObject({ folder: word, most: manySchema, approvedBy }), (one) =>
+      row(shownWords(one.folder), one.most, one.approvedBy),
+    ),
     rowOf: (count) => shownWords(count.in),
+    newRow: (count) => ({ folder: shownWords(count.in) }),
   }),
   list("limits-approved", "limits.approved.json", {
-    rows: approved(z.looseObject({ package: word, limit: word, most: manySchema })).transform(
-      (read) =>
-        read.approved.map((one) => row(shownWords(`${one.package}'s ${one.limit}`), one.most)),
+    rows: rowsAs(
+      z.looseObject({ package: word, limit: word, most: manySchema, approvedBy }),
+      (one) => row(shownWords(`${one.package}'s ${one.limit}`), one.most, one.approvedBy),
     ),
+    newRow: (count, packages) => ({
+      package: shownWords(nameOf(folderOf(count, packages), packages)),
+      limit: shownWords(count.of),
+    }),
     rowOf: (count, packages) =>
       shownWords(`${nameOf(folderOf(count, packages), packages)}'s ${count.of}`),
   }),
   list("switched-off-checks", "switched-off-checks.approved.json", {
-    rows: approved(
+    rows: rowsAs(
       z.looseObject({
         file: word,
         kind: word,
@@ -121,57 +127,59 @@ export const LISTS: readonly List[] = [
         comment: word.optional(),
         hides: word.optional(),
         tool: word.optional(),
-        count: manySchema,
+        most: manySchema,
+        approvedBy,
       }),
-    ).transform((read) =>
-      read.approved.map(({ file, kind, rule, comment, hides, tool, count }) =>
+      ({ file, kind, rule, comment, hides, tool, most, approvedBy: by }) =>
         row(
           shownWords(
             `${file}: ${[kind, rule, comment, hides, tool].filter((said) => said !== undefined).join(" ")}`,
           ),
-          count,
+          most,
+          by,
         ),
-      ),
     ),
     rowOf: (count) => shownWords(`${count.in}: ${count.of}`),
   }),
   list("coverage-exclusions-approved", "coverage-exclusions.approved.json", {
-    rows: approved(z.looseObject({ package: word, file: word })).transform((read) =>
-      read.approved.map((one) => row(shownWords(`${one.package}'s ${one.file}`), null)),
+    rows: rowsAs(z.looseObject({ package: word, file: word, approvedBy }), (one) =>
+      row(shownWords(`${one.package}'s ${one.file}`), null, one.approvedBy),
     ),
     rowOf: (count, packages) => {
       const folder = folderOf(count, packages);
       return shownWords(`${nameOf(folder, packages)}'s ${count.in.slice(folder.length + 1)}`);
     },
+    mayBeGone: true,
   }),
   list("config-by-convention", "config-conventions.approved.json", {
-    rows: z
-      .looseObject({
-        rows: z.array(
-          z.discriminatedUnion("kind", [
-            z.looseObject({ kind: z.literal("tsconfig"), folder: word, part: word }),
-            z.looseObject({ kind: z.literal("task"), folder: word, task: word }),
-          ]),
-        ),
-      })
-      .transform(({ rows }) =>
-        rows.map((one) =>
-          row(
-            shownWords(
-              one.kind === "task"
-                ? `${one.folder}: task/${one.task}`
-                : `${one.folder}: tsconfig/${one.part}`,
-            ),
-            null,
+    rows: rowsAs(
+      z.discriminatedUnion("kind", [
+        z.looseObject({ kind: z.literal("tsconfig"), folder: word, part: word, approvedBy }),
+        z.looseObject({ kind: z.literal("task"), folder: word, task: word, approvedBy }),
+      ]),
+      (one) =>
+        row(
+          shownWords(
+            one.kind === "task"
+              ? `${one.folder}: task/${one.task}`
+              : `${one.folder}: tsconfig/${one.part}`,
           ),
+          null,
+          one.approvedBy,
         ),
-      ),
+    ),
     rowOf: (count) => shownWords(`${count.in}: ${count.of}`),
+    mayBeGone: true,
   }),
   list("secrets-scan", "secrets-scan-allowed.approved.json", {
     rows: z
-      .array(z.looseObject({ file: word }))
-      .transform((rows) => rows.map((one) => row(shownWords(one.file), null))),
+      .array(z.looseObject({ file: word, sha256: word, approved: approvedInWordsSchema }))
+      .transform((rows) =>
+        rows.map((one) => ({
+          ...row(shownWords(one.file), null, one.approved),
+          heldAs: shownWords(`${one.file} ${one.sha256}`),
+        })),
+      ),
     rowOf: (count) => shownWords(count.in),
   }),
 ];
