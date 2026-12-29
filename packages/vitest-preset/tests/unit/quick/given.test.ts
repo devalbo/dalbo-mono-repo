@@ -13,35 +13,35 @@ type Words = z.input<typeof fileTextSchema>;
 const text = (words: Words) => fileTextSchema.parse(words);
 const zeros = (...words: readonly Words[]) => text(words.map((word) => `${word}\0`).join(""));
 
-describe("what git says changed", () => {
-  const DIFF = text(
-    [
-      "diff --git a/a.ts b/a.ts",
-      "--- a/a.ts",
-      "+++ b/a.ts",
-      "@@ -3 +3 @@ words",
-      "-old",
-      "+++ b/not-a-heading.ts",
-      "@@ -9,0 +10,2 @@",
-      "+x",
-      "+y",
-      "@@ -20,2 +22,0 @@",
-      "-x",
-      "-y",
-      "diff --git a/b.ts b/b.ts",
-      "--- a/b.ts",
-      "+++ b/b.ts",
-      "@@ -1,1 +0,0 @@",
-      "-x",
-      "diff --git a/c.ts b/c.ts",
-      "--- a/c.ts",
-      "+++ /dev/null",
-      "@@ -1,2 +0,0 @@",
-      "-x",
-      "-y",
-    ].join("\n"),
-  );
+const DIFF = text(
+  [
+    "diff --git a/a.ts b/a.ts",
+    "--- a/a.ts",
+    "+++ b/a.ts",
+    "@@ -3 +3 @@ words",
+    "-old",
+    "+++ b/not-a-heading.ts",
+    "@@ -9,0 +10,2 @@",
+    "+x",
+    "+y",
+    "@@ -20,2 +22,0 @@",
+    "-x",
+    "-y",
+    "diff --git a/b.ts b/b.ts",
+    "--- a/b.ts",
+    "+++ b/b.ts",
+    "@@ -1,1 +0,0 @@",
+    "-x",
+    "diff --git a/c.ts b/c.ts",
+    "--- a/c.ts",
+    "+++ /dev/null",
+    "@@ -1,2 +0,0 @@",
+    "-x",
+    "-y",
+  ].join("\n"),
+);
 
+describe("what git says changed", () => {
   it("is each file and its lines, those beside a hunk that only takes away", () => {
     // Act, Assert
     expect(changedIn(zeros("M", "a.ts", "M", "b.ts"), text(""), DIFF)).toStrictEqual([

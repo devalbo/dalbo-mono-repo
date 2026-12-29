@@ -45,7 +45,9 @@ describe("check.ts", () => {
     expect(check.kept("check-static.json")).toContain("RunTask(root:static)");
     expect(check.kept("check-tests.json")).toContain("RunTask(root:tests)");
   });
+});
 
+describe("check.ts, typed as it can't be", () => {
   it("starts nothing where what's typed is refused", async () => {
     // Arrange
     const check = started({ static: "passes", tests: "passes" }, "check", "--cached");

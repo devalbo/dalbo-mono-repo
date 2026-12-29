@@ -85,7 +85,9 @@ describe("a sentence's slots, and a row", () => {
     expect(cells.say(cells.read("slice add   12   3 ms"))).toBe("slice add  12  3 ms");
     expect(() => cells.read("slice add  12")).toThrow("has 2 cells");
   });
+});
 
+describe("a sentence, or a row, that couldn't be read back", () => {
   it("never says what it couldn't read back", () => {
     // Arrange
     const text = branded("Text", z.string(), registry).schema();

@@ -193,8 +193,13 @@ const writtenInTurns = async (render: Rendering): Promise<RenderDone> => {
     if (!turn.again && toDo.left.length > 0 && sharing !== null) await clock.sleep(sharing.pause);
   }
   await seenTo(ports.ops, files, left);
-  const pages = toDo.pages.map((page) => ({ page, found: settled.get(page) ?? "current" }));
-  return { found: { pages, messagePages }, made: toDo };
+  return {
+    found: {
+      pages: toDo.pages.map((page) => ({ page, found: settled.get(page) ?? "current" })),
+      messagePages,
+    },
+    made: toDo,
+  };
 };
 
 /** Each page looked at and none written: the rows and the files read under one hold, compared after it. */

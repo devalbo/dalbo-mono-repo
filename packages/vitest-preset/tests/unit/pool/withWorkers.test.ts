@@ -45,7 +45,9 @@ describe("a run about to run its tests", () => {
       ["vitest-preset: 13 of 13 workers for a-repo dalbo:unit"],
     ]);
   });
+});
 
+describe("a run that loads several configs", () => {
   it("asks once, however many configs it loads", () => {
     // Arrange
     const { host, suiteStarting, say } = hostWith();

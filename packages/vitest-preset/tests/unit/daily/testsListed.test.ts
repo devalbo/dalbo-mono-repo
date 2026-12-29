@@ -77,7 +77,9 @@ describe("the list of every test", () => {
     );
     expect(lines.filter((line) => line === "a: 2")).toHaveLength(2);
   });
+});
 
+describe("the list of every test, its files given in any order", () => {
   it("keeps the files in order, whichever came first", () => {
     // Act
     const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] })], FROM);
