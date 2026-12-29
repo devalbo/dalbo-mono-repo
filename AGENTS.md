@@ -331,7 +331,8 @@ wanted next is in [the backlog](docs/requirements.md).
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.
 - **A plan isn't rewritten to match what happened.** Amendments agreed with the maintainer go into
   it; other differences go into its "What went differently from the plan, and why".
-- **Tests never run real git**, not even in a temporary repo. Unit tests use the fake context
+- **Tests never run real git, but for one suite,** `packages/version-control-git/tests/`: in repos it makes in a throwaway folder,
+  with settings of its own, no network and no credentials (slice-066). Unit tests use the fake context
   (`tests/helpers/fakeContext.ts`); integration tests (`tests/integration/`) run the real binary
   with `TEST_DALBO_STORE_DIR` set, so dalbo never asks git for anything.
 - **Each command's scenarios are its integration tests** (`docs/dalbo/features/*.feature`), run by
@@ -430,6 +431,9 @@ pnpm --filter dalbo-store-sqlite db:generate                                 # a
 What is asked of a store is `packages/store-interface` (slice-062a). Each store is a package of its own, `packages/store-sqlite`, `store-json` and `store-evolu`, over `packages/facts`, what a fact and a store
 are; `packages/store-tests` has the tests of the stores together (slice-031b). Each package's unit tests cover its own `src/`. What each may
 import is `PACKAGE_RULES` in `packages/limits` and the fences in `oxlint.config.ts`.
+**What's asked of version control is `packages/version-control`, and git is behind it in `packages/version-control-git`** (slice-066).
+Ask what's committed through `dalbo-version-control`. Only `packages/version-control-git` starts git; `starts-git` holds it, and lets by
+the files in `starts-git.approved.json`: some for good, each with why, and the rest till slice-066a.
 
 Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't handed off till what the guide's merging 1 lists has passed.
 
