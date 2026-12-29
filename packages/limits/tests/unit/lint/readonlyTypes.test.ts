@@ -13,7 +13,7 @@ import { plantedTypesSchema, typesLinted } from "#tests/helpers/fences/typesLint
 /** Its tests start oxlint (slice-031h). */
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
-const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
+const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 /** A section that was cleared first, and has no block. */
 const CLEAR = "packages/limits/src/planted.ts";
 

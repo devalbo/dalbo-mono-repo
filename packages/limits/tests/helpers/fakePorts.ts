@@ -1,5 +1,5 @@
-import { fileTextSchema } from "#src/ports.ts";
-import type { Ports, PortsAt } from "#src/ports.ts";
+import { fileTextSchema } from "#src/reading/ports.ts";
+import type { Ports, PortsAt } from "#src/reading/ports.ts";
 import { repoPathSchema } from "#src/report.ts";
 import type { FolderPath, RepoPath } from "#src/report.ts";
 import type { Keeps, Words } from "#tests/helpers/written.ts";
