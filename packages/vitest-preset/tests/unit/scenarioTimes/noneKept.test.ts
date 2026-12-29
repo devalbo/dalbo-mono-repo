@@ -80,6 +80,20 @@ describe("a run of some of the scenarios", () => {
     expect(readFileSync(file, "utf8")).toBe(LAST);
     expect(say).toHaveBeenCalledExactlyOnceWith(`${NONE}only some of the scenarios were asked for`);
   });
+
+  it("writes none after a whole one in the same Vitest, as one that watches begins again", async () => {
+    // Arrange
+    const { file, say, onTestRunStart, onTestRunEnd } = runWith({}, {});
+    await onTestRunStart(ALL);
+
+    // Act
+    await onTestRunStart([{}]);
+    await onTestRunEnd([], [], "passed");
+
+    // Assert
+    expect(existsSync(file)).toBe(false);
+    expect(say).toHaveBeenCalledExactlyOnceWith(`${NONE}only some of the scenarios were asked for`);
+  });
 });
 
 describe("a run that was stopped", () => {
