@@ -102,7 +102,8 @@ pnpm lists:today --raise naked-types --approver devalbo --at 2026-12-29T14:05:00
 - **Where something would rise, that list is as it was,** what rises is named, and it exits 1; the other lists are lowered all the same. 2 is a check that couldn't look.
 - **The time is when they said it.** None is implied.
 - **Three rows are written by hand,** since each says why too, which only a person can: a new one of `switched-off-checks`, of `config-conventions` where there's a list, and of `coverage-exclusions`.
-- **The secrets scan's rows are taken out by hand too:** each is by a match's hash, which its count doesn't say.
+- **The secrets scan's rows are written and taken out by hand too:** each is by a match's hash, which its count doesn't say. `--raise` refuses that
+  list, exit 2, and says how a new row's `approved` begins; and it refuses one whose check isn't at that root.
 - `bin/ownLists.ts` has the three brought down by their own code; every other is brought by what its check prints with `--json` (`src/counts/today/`).
 
 ## Imports by name
