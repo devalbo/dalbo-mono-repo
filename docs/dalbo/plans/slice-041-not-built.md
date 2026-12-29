@@ -26,9 +26,9 @@ not built yet, and failing for that: 34 for item-404, 34 for item-405
 
 ## Done when
 
-- [ ] **A row tagged `not-built:` is run, and let by only while it fails because what the tag names isn't built.**
-- [ ] **Any other failure of it fails the check, and so does its passing,** which says to take the tag off.
-- [ ] **The run ends with how many are let by, for each slice or backlog item.**
+- [x] **A row tagged `not-built:` is run, and let by only while it fails because what the tag names isn't built.**
+- [x] **Any other failure of it fails the check, and so does its passing,** which says to take the tag off.
+- [x] **The run ends with how many are let by, for each slice or backlog item.**
 
 ## Design and contracts
 
@@ -90,10 +90,21 @@ None: a tagged row stops at its first step.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit      | Verified by                                                            | Came back                                                                       |
+| ---- | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 1, 2 | `d8a583981` | cl-rv1's checks, merged in: all passed on it as it was. cl-rp1 read it | the counts raised by four, and nothing trying what the run's end says by itself |
+| 2    | `d24c75e61` | cl-rp1, by faults planted in throwaway copies of it                    | nothing                                                                         |
+
+- **24 faults, one at a time, each caught,** and with none planted all pass: 8 in what the run's end does with what it's given, 5 in `endOf` and `letBy`, 5 in which tests it looks at and its mark, 6 in the tag and `test-tags`, the preset's reporter among them.
+- **By the units alone:** a second error beside the one that's let by, a tag's place, a `blocked-by:` beside it, and the order of the counts. **By the real run alone:** the reporter left out of the preset.
 
 ## What went differently from the plan, and why
+
+- **Two built it:** cl-vk7 wrote both steps' source before the slice was given to cl-rp1, who read it, wrote the tests that were missing, and mended the counts (cl-vk7/915, cl-ops1/1427). **cl-vk7's lines still there** are most of `src/expected/letBy.ts` and `atTheRunsEnd.ts`, and the rules in `src/tags/faults.ts`; cl-rp1 has read each.
+- **The contract has one type changed:** `nothingBuilt` of `ErrorKept` is what `nothingBuiltSchema` takes, and not `unknown`, which `code-smells` counts.
+- **`blocked-by:` and `not-built:` are one schema,** `waitedForSchema`, in `kinds.contract.ts`, since the tags' own contract would have passed its length.
+- **cl-rv1's checks have two changes of form:** a limit written in each test, since `test-tags` can't read one given by a name; and a field that isn't one of ours put on by `Reflect.set`, since no type lets it be written now.
+- **"By another system's name" and "for another item" are one row** (cl-albo1/2395).
 
 ## Closeout
 
@@ -107,4 +118,5 @@ None: a tagged row stops at its first step.
 - **2026-12-29:** cut in two, and a whole system taken as a thing not built, by devalbo's words of 2026-12-29T16:54:47.858Z and 2026-12-29T16:56:19.954Z; the three it rests on tried.
 - **2026-12-29:** the second draft. Both tried it on quickpickle, and what they found is in. The first is `reviews/design/tag-first-draft.md`. The lint's refusal of `task.fails` is in the second part: it's so today, with no tag.
 - **2026-12-29T17:06:19.873Z:** approved by devalbo. In cl-ops1's build queue.
-- **Next:** its checks, written from the contract by somebody other than its builder; and its build.
+- **2026-12-29:** its checks, by cl-rv1; built, by cl-vk7 and then cl-rp1; faults planted.
+- **Next:** its hand-off, to cl-vk7 for review, and cl-ops1 for the candidate.
