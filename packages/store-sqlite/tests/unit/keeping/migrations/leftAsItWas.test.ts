@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
 import { StoreListDiffersError } from "dalbo-store-interface";
@@ -67,5 +67,37 @@ describe("a store that's refused as it's opened", () => {
       StoreListDiffersError,
     );
     expect(bothOf(file)).toStrictEqual(before);
+  });
+});
+
+/** An old store closed as it should be: its file alone. */
+const oldOne = () => {
+  const { folder, file } = emptyPlace();
+  putBack(file);
+  return { folder, file, before: readdirSync(folder) };
+};
+
+describe("an old store that was closed as it should be, no -wal beside it", () => {
+  it("has no file more after a look", async () => {
+    // Arrange
+    const { folder, before } = oldOne();
+    const kept = sqliteKeeping(DALBO_SQLITE, { lockWait: waitOf(200), timing: NODE_TIMING });
+
+    // Act
+    await kept(folder).listFound();
+
+    // Assert
+    expect(readdirSync(folder)).toStrictEqual(before);
+  });
+
+  it("has no file more after it's refused as it's opened", () => {
+    // Arrange
+    const { folder, file, before } = oldOne();
+
+    // Act, Assert
+    expect(() => openSqliteStore(DALBO_SQLITE, file, null, waitOf(200), NODE_TIMING)).toThrow(
+      StoreListDiffersError,
+    );
+    expect(readdirSync(folder)).toStrictEqual(before);
   });
 });

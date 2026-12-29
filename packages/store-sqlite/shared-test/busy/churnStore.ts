@@ -8,7 +8,9 @@ import { sqliteFileSchema } from "#src/sqliteStore.ts";
 
 const [given, ...rows] = process.argv.slice(2);
 const file = sqliteFileSchema.parse(given);
-const made = new DatabaseSync(file);
+// another may have it as it's come to: waited for as long as dalbo waits
+const timeout = 10_000;
+const made = new DatabaseSync(file, { timeout });
 made.exec("PRAGMA journal_mode = WAL;");
 made.exec(
   "CREATE TABLE IF NOT EXISTS __drizzle_migrations (id INTEGER PRIMARY KEY, hash text NOT NULL, created_at numeric, name text, applied_at TEXT); CREATE TABLE IF NOT EXISTS churn (n INTEGER);",
@@ -26,7 +28,7 @@ process.stdin.on("end", () => {
 process.stdin.resume();
 process.stdout.write("ready\n");
 const once = (): void => {
-  const db = new DatabaseSync(file, { timeout: 1000 });
+  const db = new DatabaseSync(file, { timeout });
   db.exec("PRAGMA journal_mode = WAL;");
   const { lastInsertRowid } = db.prepare("INSERT INTO churn DEFAULT VALUES").run();
   if (Number(lastInsertRowid) % 3 === 1) db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
