@@ -7,7 +7,7 @@ import {
   STORE_FILES,
   type StoreFolder,
 } from "dalbo-facts";
-import type { KeepsItsList, ListFound, StoreKeeping } from "dalbo-store-interface";
+import type { CopiesItself, KeepsItsList, ListFound, StoreKeeping } from "dalbo-store-interface";
 import type { SqliteWaiting } from "#src/given.ts";
 import {
   openSqliteStore,
@@ -23,9 +23,9 @@ import { sqliteRowsAsWritten } from "./rowsAsWritten.ts";
 
 /** SQLite's store in one folder, looked after as `StoreKeeping` asks (slice-062a): what `adapters` gives the rest of dalbo. */
 
-/** What's asked of any store, and its list: opened for nobody too, as itself, with its `rewrite`. */
+/** What's asked of any store, its list, and a copy of itself: opened for nobody too, as itself, with its `rewrite`. */
 export interface SqliteKeeping<S extends FactSchemas<S>>
-  extends StoreKeeping<S, SqliteStore<S>, Agent | null>, KeepsItsList {}
+  extends StoreKeeping<S, SqliteStore<S>, Agent | null>, KeepsItsList, CopiesItself {}
 
 /** Whose databases a step opened, or made: nobody's, all of them having the one file. */
 const NOBODYS: readonly Agent[] = [];

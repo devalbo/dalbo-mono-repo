@@ -113,6 +113,9 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices` and on a write, 
 
 ## What went differently from the plan, and why
 
+- **The two errors' names end in `Error`,** `LineUnreadableError` and `StoreUndoFailedError`, where the contract had `LineUnreadable` and `StoreUndoFailed`: the lint asks that an error's `name` is its class's, and that a class of one ends so. slice-062's `StoreListDiffersError` did the same. For the contracts on `records`.
+- **A page row's values are `FieldValue`, a field's,** where the contract had JSON's type: that one's lists and objects can be changed, which the lint refuses, and no fact has either, as `fieldKindOf` throws on a field that isn't text, a number, or yes or no.
+
 ## Closeout
 
 ## Retro

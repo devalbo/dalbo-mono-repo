@@ -1,4 +1,10 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import {
+  counted,
+  defaultBranded,
+  type Inferred,
+  type ShownWords,
+  shownWordsSchema,
+} from "dalbo-brands";
 import {
   type Agent,
   type AskedById,
@@ -10,6 +16,7 @@ import {
   type FactSchemas,
   type FactStore,
   type FactTypeName,
+  type FilePath,
   type KeptOf,
   type LockWaitMs,
   type OldRow,
@@ -21,8 +28,8 @@ import { z } from "zod";
 import { storeProblemSchema } from "./storeProblem.ts";
 
 /**
- * A store looked after, with nothing said of what it's kept in. By cl-albo1, 2026-12-28, for slice-062b: slice-062a's as it was built, so that Evolu's store fits it too. In
- * `packages/store-interface/src/`, a package that has what's asked of a store, and no store. `store-sqlite` and `store-evolu` give it; `adapters` alone
+ * A store looked after, with nothing said of what it's kept in. By cl-albo1, 2026-12-28, for slice-062c: slice-062b's, so that the JSON store fits it too. In
+ * `packages/store-interface/src/`, a package that has what's asked of a store, and no store. `store-sqlite`, `store-evolu` and `store-json` give it; `adapters` alone
  * puts them together, and everything else in `dalbo` is given it, and never asks how a store is kept.
  */
 
@@ -65,6 +72,16 @@ export type ListFound = Inferred<typeof listFoundSchema>;
 /** The tables to read, each with every field any dalbo gave it. A field a row was written without comes back null: one kind may have had two shapes. */
 export type KindsAsWritten = ReadonlyMap<FactTypeName, FactSchema>;
 
+/** Where a line is, in a store kept in files: its log, from the store's root, and which line. */
+export const lineAtSchema = z.strictObject({
+  log: shownWordsSchema,
+  line: counted("a line of a log", z.number().int().positive()),
+});
+/** A row as it was written, and where: what a refusal names beside its id. Null for a store that's a database. */
+export interface RowAsWritten extends OldRow {
+  readonly at: Inferred<typeof lineAtSchema> | null;
+}
+
 /** Where a store syncs, as it's said to a person. */
 export const syncsAtSchema = defaultBranded("SyncsAt", z.string().min(1)).schema();
 
@@ -99,15 +116,10 @@ export interface StoreKeeping<
   /** What's there brought up to this dalbo's version. It makes nothing where there's nothing, and writes no old row again. Whose were opened, where each author has their own. */
   readonly broughtUp: () => Promise<readonly Agent[]>;
   /**
-   * Copied whole into `to`, a folder that's there, with others writing or not. **Each database is as of one moment,** and where there's more than one they may
-   * be of moments apart. All that opening the copy needs goes with it, the authors' secrets too, and not one that's being made. One that never holds still within the lock's wait is `StoreNeverStill`, thrown: never the last try kept.
-   */
-  readonly copiedTo: (to: StoreFolder) => Promise<void>;
-  /**
    * Each row of these tables, once, whoever wrote it, before anything is brought up, and none of them checked: whoever asks checks each by its own kinds. A table
-   * that isn't there has none. **It changes no row,** and may make a table that's lacking or leave the store's working files, so who may change nothing asks it of a copy.
+   * that isn't there has none. **A row of a kind that wasn't asked for is given too, where it's met,** as a log holds every kind, for whoever asks to refuse. **A write that was stopped partway is finished first,** where the store does that as it opens, or its rows would be lost. A line that's no row at all is `LineUnreadable`, thrown. **Else it changes no row,** and may make a table that's lacking or leave the store's working files, so who may change nothing asks it of a copy.
    */
-  readonly rowsAsWritten: (tables: KindsAsWritten) => Promise<readonly OldRow[]>;
+  readonly rowsAsWritten: (tables: KindsAsWritten) => Promise<readonly RowAsWritten[]>;
   /**
    * `gone` deleted, in each database that holds the row, and `rows` kept, **all or none in each database.** Asked after `rowsAsWritten` and `broughtUp`. A row
    * that's there already, or gone already, is passed over, so the same asked again after a stop between two databases ends the same. A row whose author, the
@@ -120,15 +132,31 @@ export interface StoreKeeping<
   readonly opened: (author: For) => Promise<Opens>;
 }
 
-/** A store whose version is a list of migrations it keeps. SQLite's does, and Evolu's doesn't. */
+/** A store that can be copied while it's in use, for a backup. SQLite's and Evolu's can. The JSON store's history is git's, and nobody asks it for one. */
+export interface CopiesItself {
+  /**
+   * Copied whole into `to`, a folder that's there, with others writing or not. **Each database is as of one moment,** and where there's more than one they may
+   * be of moments apart. All that opening the copy needs goes with it, the authors' secrets too, and not one that's being made. One that never holds still within the lock's wait is `StoreNeverStill`, thrown: never the last try kept.
+   */
+  readonly copiedTo: (to: StoreFolder) => Promise<void>;
+}
+
+/** A store whose version is a list of migrations it keeps. SQLite's does, and the others don't. */
 export interface KeepsItsList {
   readonly listFound: () => Promise<ListFound>;
 }
 
 /**
- * The three errors that are a store's own to throw. Each says which store. The first, `StoreUnreadableError`, is slice-033d2's `EvoluUnreadableError` as it's
- * built, moved here with `store` added.
+ * A line of a log that's no fact, in a store kept in files: the JSON store's `StoreUnreadable`, with what it has now. **Apart from `StoreUnreadableError`,** since whoever catches
+ * this says to put the line back from git, which a database hasn't (cl-vk7/789).
  */
+export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
+  readonly name: "LineUnreadableError";
+  /** Where the store keeps its files. */
+  readonly root: FilePath;
+  /** Why it's no fact. */
+  readonly why: ShownWords;
+}
 /** A database that was being written each time it was copied, till the wait was over: `of` is whose, null for everybody's. */
 export interface StoreNeverStill extends Error {
   readonly name: "StoreNeverStill";
