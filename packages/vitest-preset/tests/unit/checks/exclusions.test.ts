@@ -12,7 +12,12 @@ const ROW = {
   package: "dalbo",
   file: "src/spawn.ts",
   reason: { kind: "starts-programs", tested: ["packages/dalbo/tests/integration/bin.test.ts"] },
-  approvedBy: 'devalbo, 2026-12-13: "yes"',
+  approvedBy: {
+    approver: "devalbo",
+    at: "2026-12-13T12:00:00.000Z",
+    asked: "whether a test may",
+    words: "yes",
+  },
 };
 const BRANDS = "packages/brands/package.json";
 const ONE_LEFT_OUT = { of: "left-out", in: "packages/dalbo/src/spawn.ts", many: 1 };
@@ -24,7 +29,8 @@ type Over = Readonly<
   Partial<
     Record<
       typeof BRANDS | typeof APPROVALS_FILE,
-      z.input<typeof fileTextSchema> | { readonly approved: readonly Partial<Row>[] }
+      | z.input<typeof fileTextSchema>
+      | { readonly approvedBy: readonly never[]; readonly rows: readonly Partial<Row>[] }
     >
   >
 >;
@@ -40,7 +46,7 @@ const repoWith = (leftOut: Readonly<LeftOut>, rows: readonly Row[], more: Over =
       coverageExclusions: leftOut,
     },
     "packages/dalbo/src/spawn.ts": "",
-    [APPROVALS_FILE]: { approved: rows },
+    [APPROVALS_FILE]: { approvedBy: [], rows },
     ...more,
   };
   for (const [path, text] of Object.entries(files)) {
@@ -148,7 +154,7 @@ describe("coverage-exclusions-approved, refusing to judge", () => {
     { what: "a list that isn't JSON", more: { [APPROVALS_FILE]: "{" }, says: APPROVALS_FILE },
     {
       what: "a row with nobody's words",
-      more: { [APPROVALS_FILE]: { approved: [{}] } },
+      more: { [APPROVALS_FILE]: { approvedBy: [], rows: [{}] } },
       says: "approvedBy",
     },
     {

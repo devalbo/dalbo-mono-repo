@@ -1,14 +1,14 @@
 /** From bfg-mono-repo's tooling/scripts/tests/packages/conventionCommand.test.ts at 7ce6e0de0. */
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { USAGE } from "#src/convention/conventionCommand.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 import {
   ALIKE,
   conventionsOver,
   GIVEN,
   LIST,
   listed,
-  listText,
+  listWritten,
   LOOSE,
   OTHERWISE,
   runnerOf,
@@ -17,20 +17,18 @@ import {
 
 /** The list made, and brought down to what's there (src/convention/conventionCommand.ts). */
 
-const WORDS = ["--today", "--approved-by", "a maintainer, today"];
-
 /** What there is of each, counted whatever the list says. */
 const TYPES = { of: "task/types", in: "tools/saw", many: 1, needsApproval: true };
 const STRICT = { of: "tsconfig/strict", in: "tools/saw", many: 1, needsApproval: true };
 
-describe("config-by-convention --today", () => {
-  it("makes a list of what's there, by the words given, where there's none", () => {
+describe("conventionsToday", () => {
+  it("makes a list of what's there, by the approval given, where there's none", () => {
     // Arrange
-    const { run, written } = conventionsOver(LOOSE, OTHERWISE);
-    const words = { why: "there as the list was made", approvedBy: "a maintainer, today" };
+    const { brought, written } = conventionsOver(LOOSE, OTHERWISE);
+    const words = { why: "there as the list was made", approvedBy: APPROVAL };
 
     // Act
-    const answer = run(...WORDS);
+    const answer = brought(APPROVAL);
 
     // Assert
     expect(answer).toStrictEqual({
@@ -39,7 +37,8 @@ describe("config-by-convention --today", () => {
       lines: [`${LIST}: 2 rows`],
     });
     expect(written).toStrictEqual([
-      listText(
+      listWritten(
+        [APPROVAL],
         { kind: "tsconfig", folder: "tools/saw", part: "strict", ...words },
         { kind: "task", folder: "tools/saw", task: "types", runs: "check src", ...words },
       ),
@@ -47,32 +46,45 @@ describe("config-by-convention --today", () => {
   });
 });
 
-describe("config-by-convention --today, a list made or lowered", () => {
+describe("conventionsToday, a list made or lowered", () => {
   it("lists a task that isn't there as running nothing", () => {
     // Arrange
-    const { run, written } = conventionsOver(ALIKE, runnerOf(TASKS.slice(1)));
+    const { brought, written } = conventionsOver(ALIKE, runnerOf(TASKS.slice(1)));
 
     // Act
-    run(...WORDS);
+    brought(APPROVAL);
 
     // Assert
-    expect(written.join("")).toContain('"runs": null');
+    expect(JSON.stringify(written)).toContain('"runs":null');
   });
 
   it("takes out the rows nothing needs, and keeps the rest as they are", () => {
     // Arrange
     const kept = { kind: "tsconfig", folder: "tools/saw", part: "strict" };
-    const { run, written } = conventionsOver({
+    const { brought, written } = conventionsOver({
       ...LOOSE,
       ...listed(kept, { kind: "tsconfig", folder: "tools/file", part: "strict" }),
     });
 
     // Act
-    const answer = run("--today");
+    const answer = brought(null);
 
     // Assert
     expect(answer).toStrictEqual({ exit: 0, counts: [STRICT], lines: [`${LIST}: 1 rows`] });
-    expect(written).toStrictEqual([listText({ ...kept, ...GIVEN })]);
+    expect(written).toStrictEqual([listWritten([], { ...kept, ...GIVEN })]);
+  });
+});
+
+describe("conventionsToday, what it can't ask", () => {
+  it("exits 2 and writes nothing where the runner can't be asked", () => {
+    // Arrange
+    const { brought, written } = conventionsOver(ALIKE, runnerOf(null));
+
+    // Act
+    const { exit } = brought(null);
+
+    // Assert
+    expect({ exit, written }).toStrictEqual({ exit: 2, written: [] });
   });
 });
 
@@ -80,40 +92,47 @@ const NOTHING_WRITTEN = [
   {
     what: "a difference that isn't on it",
     files: { ...LOOSE, ...listed() },
-    argv: ["--today"],
-    last: `✗ ${LIST} is as it was: put each right, or add its row, with why and the words approving it`,
+    approval: null,
+    last: `✗ ${LIST} is as it was: put each right, or add its row, with why and an approval of it`,
     exit: 1,
   },
   {
     what: "tests nothing runs, which no row lets by",
     files: { ...ALIKE, "tools/saw/tests/a.spec.ts": shownWords("") },
-    argv: WORDS,
-    last: `✗ ${LIST} is as it was: put each right, or add its row, with why and the words approving it`,
+    approval: APPROVAL,
+    last: `✗ ${LIST} is as it was: put each right, or add its row, with why and an approval of it`,
     exit: 1,
   },
   {
-    what: "no list and no words",
+    what: "no list and no approval",
     files: LOOSE,
-    argv: ["--today"],
-    last: `✗ ${LIST} isn't there: --today --approved-by "<words>" makes it`,
+    approval: null,
+    last: `✗ ${LIST} isn't there: --raise makes it, with who approved it, when, what they were asked and their words`,
     exit: 1,
   },
   {
-    what: "words for a list that's there",
+    what: "an approval for a list that's there, whose rows say why",
     files: { ...LOOSE, ...listed() },
-    argv: WORDS,
-    last: USAGE,
-    exit: 2,
+    approval: APPROVAL,
+    last: `✗ ${LIST} is as it was: put each right, or add its row, with why and an approval of it`,
+    exit: 1,
+  },
+  {
+    what: "no list, and nothing to list",
+    files: ALIKE,
+    approval: null,
+    last: `${LIST}: not there, and nothing to list`,
+    exit: 0,
   },
 ];
 
-describe("config-by-convention --today, with nothing to write", () => {
-  it.each(NOTHING_WRITTEN)("writes nothing for $what", ({ files, argv, last, exit }) => {
+describe("conventionsToday, with nothing to write", () => {
+  it.each(NOTHING_WRITTEN)("writes nothing for $what", ({ files, approval, last, exit }) => {
     // Arrange
-    const { run, written } = conventionsOver(files);
+    const { brought, written } = conventionsOver(files);
 
     // Act
-    const answer = run(...argv);
+    const answer = brought(approval);
 
     // Assert
     expect([answer.exit, answer.lines.at(-1), written]).toStrictEqual([exit, last, []]);

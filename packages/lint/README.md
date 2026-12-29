@@ -26,14 +26,7 @@ Its exits: 0 as the list has it, 1 not, 2 when oxlint or git couldn't run.
 
 A plain `string` or `number` is `naked-types`', in `packages/limits`.
 
-**The smells' list is never edited by hand, nor merged by hand:** merge `main` in, then run it again.
-
-```sh
-node packages/lint/bin/codeSmells.ts --today                                      # rows lowered, and those at none taken out, in this list and in lint-counts' both
-node packages/lint/bin/codeSmells.ts --today --raise --approved-by "<their words>" # rows raised too, each with devalbo's words
-```
-
-`--today` by itself never raises a row: where one would rise it changes nothing, names it, and exits 1.
+**The smells' list is never edited by hand, nor merged by hand:** merge `main` in, then `pnpm lists:today` (below, "The approved lists").
 
 **The dailies' part** (`node packages/lint/bin/codeSmellsDaily.ts [--since <commit>]`) prints one JSON object: where the
 smells stand, what each land on `main` since did to them, each row raised, and where a small change would help. Its
@@ -60,16 +53,11 @@ already, and the list says which. One with none of these fails, saying to name i
 and all, as oxlint reads them. So a rule loosened or a folder left out fails, though each count is its row's. Each file is named to oxlint, as given a
 folder it obeys a `.eslintignore` and says nothing. **What it can't see:** one find taken out and another put in, in the same row.
 
-```sh
-node packages/lint/bin/codeSmells.ts --today                                       # lowers both lists, never raises one
-node packages/lint/bin/lintRatchet.ts --today --raise --approved-by "<their words>" # this list alone: rows raised, or what's measured changed
-```
-
-Neither list is edited or merged by hand. Its exits: 0 as the list has it; 1 not, or where a row would rise unasked; 2 where oxlint or git
+Neither list is edited or merged by hand: `pnpm lists:today`. Its exits: 0 as the list has it; 1 not; 2 where oxlint or git
 couldn't run, or oxlint ran another number of rules than the list has.
 
 **Some finds are for later: counted, and failing nothing** (slice-023k). A rule whose finds in scenario code nobody has judged yet is at
-`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's words. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios; or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
+`measured.forLater` in the list, with the option of its own that lets those by (`letBy`), what it's for later for (`laterFor`), why, and devalbo's approval. That's one of a closed set: `scenario-style`, till there's a style settled for scenarios; or `junk-drawer`, which has to say what's to be looked at. oxlint is run once more for each,
 with that option, over the files the rule found something in: what it finds even so is held to its row, and the rest is for later. A smell can be put
 there whole, at `forLater` in `code-smells.approved.json`: none is now.
 
@@ -81,7 +69,7 @@ pnpm counts:for-later --of eslint/new-cap # one rule's, with each line
 - **In `--json`** they're beside the rule's own, as `for-later/eslint/new-cap`, so the history has them by name. `lint-dailies` goes on counting every find.
 - **The option goes by a function's name:** one of ours called `Then` is let by too.
 - **The same four are in `src/codeSmells/bucket/bucketed.ts`,** and the list is compared with it. So a rule put in, or an option that lets more by, fails till
-  `lintRatchet.ts --today --raise --approved-by "<their words>"`.
+  `pnpm lists:today --raise lint-counts` with their approval.
 - **A rule comes out** by taking it from `bucketed.ts`. Its finds go back over their rows, which then rise, by devalbo's words.
 
 **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count by the same config, by folder: each rule bfg-mono-repo has on
@@ -89,6 +77,34 @@ that `pnpm check` didn't hold, its own eleven plugins' too, and the seven smells
 `--json` the shape every checker has, and exits 0 whatever it counted; 2, with nothing on stdout, where oxlint couldn't run, or ran another number of
 rules than the list has. A rule joins by its name in `src/lintCounts/dailyRules.ts`, under `DESIGN` or `LAYOUT`; its settings, if it has any, are in `bfgBase.ts` beside it.
 An upgrade of oxlint with a new rule of bfg's categories fails a test until it's there, or left out with why.
+
+## The approved lists
+
+Nine `*.approved.json` at the root each let by what a check would refuse: `{ "note"?, "approvedBy": [approval, …], "rows": [{ …what it's for, "most"?, "approvedBy"? }] }`
+(slice-047d). A row that lets by a thing, and no count, has no `most`. What a list has besides stays beside its rows: `forLater`, `measured`, `forGood`.
+**The secrets scan's alone has another form,** since `dalbo secrets-scan` reads it in any repo: a new row's `approved` begins with who and when, the time given, as
+`devalbo, 2026-12-29T04:36:55.685Z: "yes"`, and is held by those two as any other. With a day alone it's refused.
+
+An approval is `{ "approver", "at", "asked", "words" }`: who, when in UTC, what they were asked or shown, and what they said. **One at noon exactly, from before
+slice-047d, is one whose time wasn't kept:** the day is right, the hour is a stand-in, and the list's `note` says so.
+
+**lists-held** (`node packages/lint/bin/listsHeld.ts [<root>]`, `pnpm check`'s `lists-held` task) holds each list to itself where the branch left `main`; on `main`, to
+`origin/main`. A row that's new, or higher, fails without an approval of its own: one that list has never had, by its `at`, on any row or over the whole. A file that's
+moved is a new row. So is an entry new in `forLater` or `forGood`, and what's `measured` changed, whose approval is `measuredApprovedBy`. **Each approved raise is printed with its words,** for whoever
+reviews. Who may approve is in `dalbo/approvers.json`, read as it was at that commit, so no branch approves its own. It never says a list is good when it can't
+compare: no `main`, a clone with part of its history, a list that's gone, one of no name it knows, or two rows of one name, each exits 2. **What it can't see:** whether the words are theirs.
+
+```sh
+pnpm lists:today                    # each list brought to what its check counts: rows lowered, those at none taken out, none raised
+pnpm lists:today --raise naked-types --approver devalbo --at 2026-12-29T14:05:00.000Z --asked "<what>" --words "<theirs>" # that list's rows raised too, each with the approval
+```
+
+- **Where something would rise, that list is as it was,** what rises is named, and it exits 1; the other lists are lowered all the same. 2 is a check that couldn't look.
+- **The time is when they said it.** None is implied.
+- **Three rows are written by hand,** since each says why too, which only a person can: a new one of `switched-off-checks`, of `config-conventions` where there's a list, and of `coverage-exclusions`.
+- **The secrets scan's rows are written and taken out by hand too:** each is by a match's hash, which its count doesn't say. `--raise` refuses that
+  list, exit 2, and says how a new row's `approved` begins; and it refuses one whose check isn't at that root.
+- `bin/ownLists.ts` has the three brought down by their own code; every other is brought by what its check prints with `--json` (`src/counts/today/`).
 
 ## Imports by name
 
@@ -145,9 +161,9 @@ repo's own is in its `config-conventions.json`, whose shape is `src/convention/c
 
 A package left out by `notJudged` has why, and the words that approve it, as a row of the list does.
 
-Each but the names, the tests and the file itself can be let by, by a row of `config-conventions.approved.json` with why and the words that
-approve it. A row nothing needs any more is refused, so the list only goes down; `--today` takes such rows out, and
-`--today --approved-by "<their words>"` makes the first list of a repo that has none. Its exits: 0 as it should be, 1 not, 2
+Each but the names, the tests and the file itself can be let by, by a row of `config-conventions.approved.json` with why and an approval of
+it. A row nothing needs any more is refused, so the list only goes down; `pnpm lists:today` takes such rows out, and
+with `--raise config-conventions` and an approval makes the first list of a repo that has none. Its exits: 0 as it should be, 1 not, 2
 when git or moon couldn't be asked.
 
 - **With no `config-conventions.json`** packages are held to the `tsconfig.base.json` at the root, and the run says that tasks and

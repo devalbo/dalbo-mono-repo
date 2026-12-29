@@ -7,9 +7,9 @@ import type { Count, Json, Words } from "#tests/helpers/written.ts";
 
 /** `main`'s history as the dailies' part reads it, git stood in: each land with the list it left, and what else it changed. */
 
-/** A list as it was written at some commit, by whichever schema there was then: its smells any words. */
+/** A list as it was written at some commit, by whichever schema there was then: its smells any words, its approval a sentence or in parts. */
 interface ListWritten {
-  readonly approvedBy: Words;
+  readonly approvedBy: Json;
   readonly rows: readonly Readonly<Record<"smell", Words>>[];
 }
 /** One land: its list (null for none, `{` for one that isn't JSON), the files it changed, and its oxlint, null where package.json can't be read. */

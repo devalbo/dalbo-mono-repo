@@ -1,7 +1,8 @@
 import { type CheckResult, type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, type FileText, fileTextSchema } from "dalbo-facts";
 import { z } from "zod";
-import { type Count, LISTS, type PackageKnown, type Row } from "./approvedLists.ts";
+import { type Count, LISTS, type PackageKnown } from "./approvedLists.ts";
+import type { Row } from "./listRows.ts";
 
 /**
  * A result held to its checker's approved list (slice-023h, Design 12): what needs approval adds up to each row, or, where a row has no

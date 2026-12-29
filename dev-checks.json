@@ -60,6 +60,7 @@
   "naked-types": ["root"],
   "code-smells": ["root"],
   "lint-counts": ["root"],
+  "lists-held": ["root"],
   "doc-links": ["root"],
   "closed-sets-spelled-once": ["root"],
   "config-by-convention": ["root"],

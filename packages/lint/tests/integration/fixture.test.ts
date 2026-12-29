@@ -25,9 +25,6 @@ describe("code-smells over its fixture", () => {
         "packages/p/src/twice.ts",
       ),
       lintAt,
-      writeList: () => {
-        throw new Error("the check writes no list");
-      },
     });
 
     // Assert

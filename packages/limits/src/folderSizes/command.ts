@@ -30,5 +30,5 @@ export const folderSizesRun = (argv: Argv, portsAt: PortsAt): CheckReport => {
     folder,
     limit: limitsWith(overridesOf(manifest)).folderEntries,
   }));
-  return sizesReport(folderSizesOf(paths, held), list.value.oversized);
+  return sizesReport(folderSizesOf(paths, held), list.value.rows);
 };

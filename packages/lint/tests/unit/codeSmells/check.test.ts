@@ -8,13 +8,13 @@ import {
   smellCounts,
   smellsJudged,
 } from "#src/codeSmells/check.ts";
-import { siteFileSchema } from "#src/codeSmells/codeSmells.contract.ts";
-import { listOf, site } from "#tests/helpers/smells.ts";
+import { siteFileSchema, keptListSchema } from "#src/codeSmells/codeSmells.contract.ts";
+import { listOf, site } from "#tests/helpers/lists/smells.ts";
+import { APPROVAL, BEFORE } from "#tests/helpers/lists/approval.ts";
 
 /** code-smells' counts against its list, and the list brought to them (src/codeSmells/check.ts). */
 
 const LIST = "code-smells.approved.json";
-const WORDS = listOf().approvedBy;
 
 describe("smellsJudged, passing", () => {
   it("passes counts at their rows", () => {
@@ -150,12 +150,12 @@ describe("listToday", () => {
     // Act
     const { lowered, wouldRise } = listToday(
       [site("let", 1)],
-      listOf(["any", 1], ["let", 3, "devalbo: yes"]),
+      listOf(["any", 1], ["let", 3, APPROVAL]),
     );
 
     // Assert
     expect(wouldRise).toStrictEqual([]);
-    expect(lowered).toStrictEqual(listOf(["let", 1, "devalbo: yes"]));
+    expect(lowered).toStrictEqual(listOf(["let", 1, APPROVAL]));
   });
 
   it("changes nothing where a row would rise, another lower or not, and names it", () => {
@@ -175,24 +175,41 @@ describe("listToday", () => {
   });
 });
 
+describe("a list as an old commit has it", () => {
+  it("is read for its counts, whether its approvals were sentences or are in parts", () => {
+    // Arrange
+    const row = { package: "packages/p", part: "src", smell: "let", most: 1 };
+    const rows = [
+      { ...row, approvedBy: "devalbo, that day: yes" },
+      { ...row, approvedBy: APPROVAL },
+    ];
+
+    // Act
+    const read = keptListSchema.parse({ approvedBy: "devalbo, that day: yes", rows });
+
+    // Assert
+    expect(read.rows).toStrictEqual([row, { ...row, approvedBy: APPROVAL }]);
+  });
+});
+
 describe("listRaised", () => {
-  it("puts the words on each row that rose, and on no other", () => {
+  it("puts the approval on each row that rose, and on no other", () => {
     // Act
     const raised = listRaised(
       [site("any", 1), site("cast", 2), site("let", 3), site("let", 4)],
-      listOf(["any", 2, "devalbo: before"], ["let", 1]),
-      WORDS,
+      listOf(["any", 2, BEFORE], ["let", 1]),
+      APPROVAL,
     );
 
     // Assert
     expect(raised).toStrictEqual(
-      listOf(["any", 1, "devalbo: before"], ["cast", 1, WORDS], ["let", 2, WORDS]),
+      listOf(["any", 1, BEFORE], ["cast", 1, APPROVAL], ["let", 2, APPROVAL]),
     );
   });
 
-  it("makes a list approved by the words, with none on a row", () => {
+  it("makes a list approved by it, with none on a row", () => {
     // Act
-    const made = listRaised([site("let", 1)], null, WORDS);
+    const made = listRaised([site("let", 1)], null, APPROVAL);
 
     // Assert
     expect(made).toStrictEqual(listOf(["let", 1]));

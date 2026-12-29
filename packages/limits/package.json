@@ -11,6 +11,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./git-at": "./bin/gitAt.ts",
     "./node-ports": "./bin/nodePorts.ts"
   },
   "dependencies": {

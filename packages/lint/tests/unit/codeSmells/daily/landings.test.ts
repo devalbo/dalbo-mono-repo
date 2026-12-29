@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { commitAt, dailyOver } from "#tests/helpers/repos/history.ts";
-import { listOf } from "#tests/helpers/smells.ts";
+import { listOf } from "#tests/helpers/lists/smells.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 
 /** What each landing did to the counts (src/codeSmells/daily/landing.ts; bfg's slice-424's criteria 3, 4 and 5). */
 
@@ -65,11 +66,11 @@ describe("what a landing did", () => {
 
   it("names each row raised, with what it was, its commit and who approved it", () => {
     // Act
-    const { raised } = dailyOver([START, { list: listOf(["any", 2], ["let", 6, "devalbo: yes"]) }]);
+    const { raised } = dailyOver([START, { list: listOf(["any", 2], ["let", 6, APPROVAL]) }]);
 
     // Assert
     expect(raised).toStrictEqual([
-      { row: listOf(["let", 6, "devalbo: yes"]).rows[0], from: 5, commit: commitAt(1) },
+      { row: listOf(["let", 6, APPROVAL]).rows[0], from: 5, commit: commitAt(1) },
     ]);
   });
 });

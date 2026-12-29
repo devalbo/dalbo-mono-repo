@@ -1,20 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { listTextSchema } from "#src/nakedTypes/naked.contract.ts";
 import { nakedListIn } from "#src/nakedTypes/list.ts";
+import { listText } from "./asked.ts";
 
 /** What a planted fault got past slice-040a's tests by (cl-rv1's review). In `limits/tests/unit/nakedTypes/`. */
 
 describe("the approved list", () => {
-  it("a list with its own files twice, each whole, is refused by that name", () => {
+  it("a file for good twice is refused by its name", () => {
     // Arrange
-    const text = listTextSchema.parse(
-      '{ "approval": "devalbo", "files": { "a.ts": 1 }, "forGood": {}, "files": {} }',
+    const text = listText(
+      [["a.ts", 1]],
+      [
+        ["a.ts", "one"],
+        ["a.ts", "two"],
+      ],
     );
 
     // Act
     const read = () => nakedListIn(text);
 
     // Assert
-    expect(read).toThrow("listed twice, where each is once: files");
+    expect(read).toThrow("listed twice, where each is once: a.ts");
   });
 });

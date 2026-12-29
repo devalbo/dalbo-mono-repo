@@ -2,12 +2,13 @@
 import type { DeepReadonly } from "dalbo-brands";
 import { fileTextSchema, repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 import type { Argv } from "#src/codeSmells/asked.ts";
-import { codeSmellsRun, USAGE } from "#src/codeSmells/command.ts";
+import { codeSmellsRun, codeSmellsToday, USAGE } from "#src/codeSmells/command.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 import { found, printed } from "#tests/helpers/lintOutput.ts";
-import { listOf } from "#tests/helpers/smells.ts";
-import type { Json, Words } from "#tests/helpers/written.ts";
+import { broughtBy } from "#tests/helpers/lists/broughtBy.ts";
+import { listOf } from "#tests/helpers/lists/smells.ts";
+import type { Words } from "#tests/helpers/written.ts";
 
 /** code-smells over a repo, git and oxlint stood in (src/codeSmells/command.ts). */
 
@@ -31,23 +32,19 @@ const repoWith = (
   ]);
   if (list !== null) files.set(LIST, typeof list === "string" ? list : JSON.stringify(list));
   const linted: { readonly root: Linted[0]; readonly paths: Linted[1] }[] = [];
-  const written: Json[] = [];
-  const run = (...argv: Argv) =>
-    codeSmellsRun(argv, {
-      portsAt: () => ({
-        readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),
-        listPaths: () =>
-          git === "can't" ? null : [...files.keys()].map((path) => repoPathSchema.parse(path)),
-      }),
-      lintAt: (root, paths) => {
-        linted.push({ root, paths });
-        return output;
-      },
-      writeList: (_root, text) => {
-        written.push(z.json().parse(JSON.parse(text)));
-      },
-    });
-  return { run, linted, written };
+  const ports: Parameters<typeof codeSmellsRun>[1] = {
+    portsAt: () => ({
+      readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),
+      listPaths: () =>
+        git === "can't" ? null : [...files.keys()].map((path) => repoPathSchema.parse(path)),
+    }),
+    lintAt: (root, paths) => {
+      linted.push({ root, paths });
+      return output;
+    },
+  };
+  const run = (...argv: Argv) => codeSmellsRun(argv, ports);
+  return { run, linted, ...broughtBy(codeSmellsToday, ports) };
 };
 
 describe("codeSmellsRun, judging", () => {
@@ -63,15 +60,15 @@ describe("codeSmellsRun, judging", () => {
     expect(linted).toStrictEqual([{ root: "/repo", paths: ["packages/p/src/a.ts", "root.ts"] }]);
   });
 
-  it("exits 1 for a count past its row, writing nothing", () => {
+  it("exits 1 for a count past its row", () => {
     // Arrange
-    const { run, written } = repoWith(listOf());
+    const { run } = repoWith(listOf());
 
     // Act
     const { exit } = run();
 
     // Assert
-    expect({ exit, written }).toStrictEqual({ exit: 1, written: [] });
+    expect(exit).toBe(1);
   });
 
   it.each([
@@ -100,7 +97,7 @@ const later = (row: "a row for let" | "a row for any" | "no rows") => {
         smell: "let",
         laterFor: { is: "scenario-style" },
         why: "a step's own",
-        approvedBy: "devalbo: yes",
+        approvedBy: APPROVAL,
       },
     ],
   };
@@ -127,12 +124,12 @@ describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
     expect(lines.filter((line) => line.includes("for later"))).toStrictEqual(lines.slice(-1));
   });
 
-  it("takes its row off by --today, and leaves it for later", () => {
+  it("has its row taken off by codeSmellsToday, and leaves it for later", () => {
     // Arrange
-    const { run, written } = repoWith(later("a row for let"));
+    const { brought, written } = repoWith(later("a row for let"));
 
     // Act
-    const { exit, lines } = run("--today");
+    const { exit, lines } = brought(null);
 
     // Assert
     expect({ exit, lines }).toStrictEqual({
@@ -170,14 +167,7 @@ describe("codeSmellsRun, where it can't", () => {
     ]);
   });
 
-  it.each([
-    [["a", "b"]],
-    [["--write"]],
-    [["--raise"]],
-    [["--approved-by", "devalbo: yes"]],
-    [["--today", "--raise"]],
-    [["--today", "--approved-by", ""]],
-  ])("says how it's run, given %j", (argv) => {
+  it.each([[["a", "b"]], [["--write"]], [["--today"]]])("says how it's run, given %j", (argv) => {
     // Act
     const answer = repoWith(listOf()).run(...argv);
 
@@ -186,13 +176,13 @@ describe("codeSmellsRun, where it can't", () => {
   });
 });
 
-describe("codeSmellsRun --today", () => {
+describe("codeSmellsToday", () => {
   it("lowers the list, unasked", () => {
     // Arrange
-    const { run, written } = repoWith(listOf(["any", 1], ["let", 3]));
+    const { brought, written } = repoWith(listOf(["any", 1], ["let", 3]));
 
     // Act
-    const answer = run("--today");
+    const answer = brought(null);
 
     // Assert
     expect(answer).toStrictEqual({
@@ -205,54 +195,42 @@ describe("codeSmellsRun --today", () => {
 
   it("raises no row unasked: it names it, writes nothing, and exits 1", () => {
     // Arrange
-    const { run, written } = repoWith(listOf(["any", 1]));
+    const { brought, written } = repoWith(listOf(["any", 1]));
 
     // Act
-    const { exit, counts, lines } = run("--today");
+    const { exit, counts, lines } = brought(null);
 
     // Assert
     expect({ exit, counts, written }).toStrictEqual({ exit: 1, counts: [LET], written: [] });
     expect(lines).toStrictEqual([
       "✗ packages/p src: let would rise to 1",
-      `✗ ${LIST} is as it was: a row rises only by --raise --approved-by "<words>"`,
+      expect.stringContaining(`✗ ${LIST} is as it was: something of it rises only by --raise`),
     ]);
   });
 
-  it("raises one by --raise, with the words on it", () => {
+  it("raises one with an approval, and puts it on the row", () => {
     // Arrange
-    const { run, written } = repoWith(listOf());
+    const { brought, written } = repoWith(listOf());
 
     // Act
-    const { exit } = run("--today", "--raise", "--approved-by", "devalbo: yes");
+    const { exit } = brought(APPROVAL);
 
     // Assert
     expect({ exit, written }).toStrictEqual({
       exit: 0,
-      written: [listOf(["let", 1, "devalbo: yes"])],
+      written: [listOf(["let", 1, APPROVAL])],
     });
   });
 });
 
-describe("codeSmellsRun --today, making the list and refusing one", () => {
-  it("takes the words only with --raise, where there's a list", () => {
+describe("codeSmellsToday, making the list and refusing one", () => {
+  it("makes the list where there's none, by an approval alone", () => {
     // Arrange
-    const { run, written } = repoWith(listOf(["let", 1]));
+    const { brought, written } = repoWith(null);
 
     // Act
-    const answer = run("--today", "--approved-by", "devalbo: yes");
-
-    // Assert
-    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
-    expect(written).toStrictEqual([]);
-  });
-
-  it("makes the list where there's none, by the words alone", () => {
-    // Arrange
-    const { run, written } = repoWith(null);
-
-    // Act
-    const without = run("--today");
-    const made = run("--today", "--approved-by", listOf().approvedBy);
+    const without = brought(null);
+    const made = brought(APPROVAL);
 
     // Assert
     expect([without.exit, made.exit]).toStrictEqual([1, 0]);
@@ -266,7 +244,7 @@ describe("codeSmellsRun --today, making the list and refusing one", () => {
     const unread = repoWith("{");
 
     // Act
-    const exits = [twice.run("--today").exit, unread.run("--today").exit];
+    const exits = [twice.brought(null).exit, unread.brought(null).exit];
 
     // Assert
     expect([exits, twice.written, unread.written]).toStrictEqual([[1, 2], [], []]);

@@ -8,7 +8,9 @@ import type { Argv } from "#src/report.ts";
 export type Words = Argv[number];
 export type Count = z.input<typeof mostSchema>;
 /** An object's fields. */
-export type Fields = Readonly<Record<PropertyKey, Words | Count | undefined>>;
+export type Fields = Readonly<
+  Record<PropertyKey, Words | Count | Readonly<Record<Words, Words>> | undefined>
+>;
 /** Anything a JSON file could hold. */
 export type Json = z.core.util.JSONType;
 

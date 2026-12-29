@@ -3,6 +3,8 @@ import { commitSchema } from "dalbo-facts";
 import { type CheckReport, packageFolderSchema } from "dalbo-limits";
 import { z } from "zod";
 import { laterForSchema } from "#src/codeSmells/bucket/bucket.contract.ts";
+import { approvalSchema, approvedListSchema } from "#src/counts/held/listsHeld.contract.ts";
+import { approvedBy } from "#src/counts/listRows.ts";
 
 /**
  * slice-023a: code smells, counted in a list that only goes down, and their trend. By cl-albo1, 2026-12-24, from the
@@ -52,8 +54,8 @@ export const smellRowSchema = z.strictObject({
   smell: smellSchema,
   /** At none, the row goes. */
   most: some,
-  /** On a row raised since the list was made: devalbo's words, the day, and the slice where it was being built as this landed. */
-  approvedBy: nonEmptyFreeText("who approved it, when, in their words").optional(),
+  /** On a row raised since the list was made. */
+  approvedBy: approvalSchema.optional(),
 });
 export type SmellRow = Inferred<typeof smellRowSchema>;
 /** A smell all of whose finds are for later (slice-023k). None is there now. */
@@ -61,11 +63,12 @@ export const smellBucketedSchema = z.strictObject({
   smell: smellSchema,
   laterFor: laterForSchema,
   why: nonEmptyFreeText("why what it finds is for later"),
-  approvedBy: nonEmptyFreeText("who approved it, when, in their words"),
+  approvedBy: approvalSchema,
 });
 /** `code-smells.approved.json`, at the root. Rows by package, then part, then smell, in byte order. */
 export const codeSmellsListSchema = z.strictObject({
-  approvedBy: nonEmptyFreeText("who approved the list, when, in their words"),
+  note: approvedListSchema.shape.note,
+  approvedBy: approvedListSchema.shape.approvedBy,
   /** None in a list kept before slice-023k. */
   forLater: z
     .array(smellBucketedSchema)
@@ -77,7 +80,6 @@ export const codeSmellsListSchema = z.strictObject({
   rows: z.array(smellRowSchema),
 });
 export type CodeSmellsList = Inferred<typeof codeSmellsListSchema>;
-
 /** The smells there were, and aren't now: only a list kept before they went names one (slice-023l). */
 const goneSmellSchema = z.enum(["folder-reach"]);
 /** A row of the list as it was at an earlier commit. */
@@ -85,10 +87,16 @@ export const keptRowSchema = smellRowSchema.extend({
   smell: z.union([smellSchema, goneSmellSchema]),
 });
 export type KeptRow = Inferred<typeof keptRowSchema>;
-/** The list as it was at an earlier commit: a smell that's gone is read, and what was for later is passed over, as its kinds change too. */
-export const keptListSchema = codeSmellsListSchema.extend({
-  forLater: z.array(z.object({})).default([]),
-  rows: z.array(keptRowSchema),
+/**
+ * The list as any commit has it, for its counts alone. A smell that's gone is read (slice-023l), and so is a row whose approval was a sentence, as
+ * each was before slice-047d: it's nobody's in particular, so the row is given with none. What's beside the rows is passed over, as its forms change too.
+ */
+export const keptListSchema = z.object({
+  rows: z
+    .array(keptRowSchema.extend({ approvedBy }))
+    .transform((rows) =>
+      rows.map(({ approvedBy: by, ...row }) => (by === null ? row : { ...row, approvedBy: by })),
+    ),
 });
 export type KeptList = Inferred<typeof keptListSchema>;
 
@@ -110,9 +118,9 @@ export type SmellsJudged = (sites: readonly SmellSite[], list: CodeSmellsList) =
 /**
  * The list brought to today's counts, and each row that would have to rise, which is never done unasked (cl-ops1/391#1).
  *
- * - **`--today`** lowers rows and takes out those at none. Where any would rise it changes nothing, names each, and exits 1.
- * - **`--today --raise --approved-by "<words>"`** raises those too, each with the words as its `approvedBy`.
- * - **No list there yet:** `--today --approved-by "<words>"` makes it, every row at today's count.
+ * - **`pnpm lists:today`** lowers rows and takes out those at none. Where any would rise it changes nothing of this list, names each, and exits 1.
+ * - **With `--raise code-smells`** and an approval it raises those too, each with the approval as its `approvedBy`.
+ * - **No list there yet:** the same makes it, every row at today's count.
  */
 export type ListToday = (
   sites: readonly SmellSite[],

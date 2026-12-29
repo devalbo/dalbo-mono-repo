@@ -1,4 +1,11 @@
-import { counted, countsInOrder, defaultBranded, nonEmptyFreeText, shownWords } from "dalbo-brands";
+import {
+  ABOVE_ROWS,
+  approvalGivenSchema,
+  counted,
+  countsInOrder,
+  defaultBranded,
+  shownWords,
+} from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { LIMIT_NAMES, LIMITS, limitNameSchema } from "#src/limits.ts";
@@ -28,7 +35,7 @@ const rowSchema = z.strictObject({
     "the most an approved row lets a package loosen a limit to",
     z.number().int().positive(),
   ),
-  approvedBy: nonEmptyFreeText("devalbo's words approving a looser limit, and when"),
+  approvedBy: approvalGivenSchema,
 });
 export type LimitRow = Inferred<typeof rowSchema>;
 
@@ -54,7 +61,10 @@ const listedOnce = (rows: readonly LimitRow[], context: z.RefinementCtx): void =
   }
 };
 
-export const listSchema = z.strictObject({ approved: z.array(rowSchema).superRefine(listedOnce) });
+export const listSchema = z.strictObject({
+  ...ABOVE_ROWS,
+  rows: z.array(rowSchema).superRefine(listedOnce),
+});
 
 /** A package's own limits, as its package.json gives them. */
 export interface OwnLimits {

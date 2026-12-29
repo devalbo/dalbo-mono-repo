@@ -42,7 +42,7 @@ describe("a config in JSON with comments", () => {
     // Arrange
     const at = "packages/a/.oxlintrc.jsonc";
     const files = {
-      "switched-off-checks.approved.json": '{ "approved": [] }',
+      "switched-off-checks.approved.json": '{ "approvedBy": [], "rows": [] }',
       [CONFIG]: "export default {};\n",
       [at]: '{ "rules": { "no-eval": "off" } }\n',
     };

@@ -7,7 +7,6 @@ import {
 } from "dalbo-brands";
 import type { CheckReport } from "dalbo-limits";
 import { z } from "zod";
-import type { Asked } from "#src/codeSmells/asked.ts";
 import { smellSchema, type SmellSite } from "#src/codeSmells/codeSmells.contract.ts";
 import type { LintSite } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
 import { lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
@@ -55,14 +54,10 @@ const sayingLater = (
           : line,
       );
 
-/** A check's answer with those for later in it: its counts, and its last line where it judged. */
-export const alsoLater = (
-  { today }: Pick<Asked, "today">,
-  report: CheckReport,
-  later: readonly Later[],
-): CheckReport => ({
+/** A check's answer with those for later in it: its counts, and its last line. */
+export const alsoLater = (report: CheckReport, later: readonly Later[]): CheckReport => ({
   ...report,
-  lines: today ? report.lines : sayingLater(report.lines, later),
+  lines: sayingLater(report.lines, later),
   counts: withLater(report.counts, later),
 });
 

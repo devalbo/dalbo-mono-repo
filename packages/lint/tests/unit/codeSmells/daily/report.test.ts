@@ -7,8 +7,9 @@ import {
   LOG_ARGS,
 } from "#src/codeSmells/daily/command.ts";
 import { commitAt, dailyOver, reportOver } from "#tests/helpers/repos/history.ts";
-import { listOf } from "#tests/helpers/smells.ts";
+import { listOf } from "#tests/helpers/lists/smells.ts";
 import type { Count } from "#tests/helpers/written.ts";
+import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 
 /** What the dailies' part says (src/codeSmells/daily/; bfg's slice-424's criteria 1, 2, 6 and 7). */
 
@@ -41,7 +42,7 @@ describe("where the smells stand", () => {
 
     // Act
     const { opportunities } = dailyOver([
-      { list: codeSmellsListSchema.parse({ approvedBy: "devalbo: yes", rows }) },
+      { list: codeSmellsListSchema.parse({ approvedBy: [APPROVAL], rows }) },
     ]);
 
     // Assert

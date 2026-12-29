@@ -3,7 +3,14 @@ import { join } from "node:path";
 import { type CheckCount, checkResultSchema, shownWords } from "dalbo-brands";
 import { repoPathSchema } from "dalbo-limits";
 import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
-import { ranOver, REPO, smallRepo, type SmallRepo, write } from "#tests/helpers/repos/smallRepo.ts";
+import {
+  listsToday,
+  ranOver,
+  REPO,
+  smallRepo,
+  type SmallRepo,
+  write,
+} from "#tests/helpers/repos/smallRepo.ts";
 
 /** A small repo with a list that has rules for later, and the programs run over it (slice-023k). By cl-rv1, from the plan. */
 
@@ -13,13 +20,18 @@ export const LIST = "lint-counts.approved.json";
 export const SMELLS_LIST = "code-smells.approved.json";
 export const STEPS = "packages/one/tests/features/one.steps.ts";
 export const HELD = "packages/one/tests/unit/held.test.ts";
-export const WORDS = "nobody: a test";
+export const APPROVAL = {
+  approver: "nobody",
+  at: "2026-12-24T12:00:00.000Z",
+  asked: "whether a test may",
+  words: "yes",
+};
 export const STEP_NAMES = ["Given", "When", "Then", "Before", "After"];
 
 const signed = {
   laterFor: { is: "scenario-style" },
   why: "it's how a step is written",
-  approvedBy: WORDS,
+  approvedBy: APPROVAL,
 };
 /** What's to be looked at of a thing that's of no kind there is. */
 export const TO_LOOK_AT = "whether it's our style in every test";
@@ -76,7 +88,7 @@ export default { jsPlugins: DAILY_LINT_PLUGINS, overrides: heldAtNone(DAILY_RULE
 
 /** A list with no rows, and these rules for later, as JSON. */
 export const listWith = (forLater: Text): Text =>
-  `{ "approvedBy": "${WORDS}", "measured": { "designRules": {}, "countedBySmell": {}, "leftOut": [], "forLater": ${forLater} }, "rows": [] }`;
+  `{ "approvedBy": [], "measured": { "designRules": {}, "countedBySmell": {}, "leftOut": [], "forLater": ${forLater} }, "rows": [] }`;
 
 export const put = ({ root }: SmallRepo, path: Text, text: Text): void => {
   write(join(root, path), shownWords(text));
@@ -159,7 +171,7 @@ export const dailyIn = async (repo: SmallRepo): Promise<Many> => {
 const made = new Map<typeof LIST, Promise<Text>>();
 const makingList = async (): Promise<Text> => {
   const small = repoWith(listWith(JSON.stringify(BUCKETED)));
-  await lintCounts(small, "--today", "--raise", "--approved-by", WORDS);
+  await listsToday(small, "lint-counts");
   return textIn(small, LIST);
 };
 export const listed = async (): Promise<SmallRepo> => {

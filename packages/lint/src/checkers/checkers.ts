@@ -53,6 +53,7 @@ export const CHECKERS: readonly Checker[] = z.array(checkerSchema).parse([
   },
   { checker: "code-smells", program: "packages/lint/bin/codeSmells.ts", task: "code-smells" },
   { checker: "lint-counts", program: "packages/lint/bin/lintRatchet.ts", task: "lint-counts" },
+  { checker: "lists-held", program: "packages/lint/bin/listsHeld.ts", task: "lists-held" },
   {
     checker: "closed-sets-spelled-once",
     program: "packages/lint/bin/closedSetsOnce.ts",

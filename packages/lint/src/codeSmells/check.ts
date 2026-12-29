@@ -11,6 +11,7 @@ import type {
   SmellSite,
   SmellsJudged,
 } from "./codeSmells.contract.ts";
+import type { Approval } from "#src/counts/held/listsHeld.contract.ts";
 import {
   type ListKept,
   type ListMoved,
@@ -94,17 +95,17 @@ export const listToday: ListToday = (sites, list) => {
   };
 };
 
-/** The list at today's counts, each row that rose with the words that approve it; or one made, approved by them. */
+/** The list at today's counts, each row that rose with the approval of it; or one made, approved by it. */
 export const listRaised = (
   sites: readonly SmellSite[],
   list: CodeSmellsList | null,
-  approvedBy: CodeSmellsList["approvedBy"],
+  approval: Approval,
 ): CodeSmellsList => {
   const today = rowsAt(sites);
-  if (list === null) return { approvedBy, forLater: [], rows: today };
+  if (list === null) return { approvedBy: [approval], forLater: [], rows: today };
   return {
     ...list,
-    rows: rowsToday(SMELLS, { today, rows: list.rows }, approvedBy),
+    rows: rowsToday(SMELLS, { today, rows: list.rows }, approval),
   };
 };
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { codeSmellsListSchema, keptListSchema } from "#src/codeSmells/codeSmells.contract.ts";
+import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { commitAt, dailyOver } from "#tests/helpers/repos/history.ts";
-import { listOf } from "#tests/helpers/smells.ts";
+import { listOf } from "#tests/helpers/lists/smells.ts";
 import type { Count } from "#tests/helpers/written.ts";
 
 /** A list kept before a smell went, read still (slice-023l): `folder-reach`, in its rows and for later, as slice-051 had it. */
@@ -17,15 +17,17 @@ const FOR_LATER = [
   },
 ];
 const goneAt = (most: Count) => ({ ...ANY, smell: "folder-reach", most });
-const keptWith = (most: Count) =>
-  keptListSchema.parse({ approvedBy, forLater: FOR_LATER, rows: [...rows, goneAt(most)] });
-const NINE = keptWith(9);
+const keptWith = (most: Count) => ({
+  approvedBy,
+  forLater: FOR_LATER,
+  rows: [...rows, goneAt(most)],
+});
 const TODAY = listOf(["any", 2], ["let", 4]);
 
 describe("the landings of a list that had a smell since gone", () => {
   it("are counted on both sides of the one it went at, its rows among what rose and fell", () => {
     // Arrange
-    const lands = [keptWith(7), NINE, TODAY, TODAY].map((list) => ({ list }));
+    const lands = [keptWith(7), keptWith(9), TODAY, TODAY].map((list) => ({ list }));
 
     // Act
     const { landings, raised } = dailyOver(lands);
@@ -36,7 +38,7 @@ describe("the landings of a list that had a smell since gone", () => {
       { commit: commitAt(2), kind: "code", added: 0, removed: 10 },
       { commit: commitAt(3), kind: "code", added: 0, removed: 0 },
     ]);
-    expect(raised).toStrictEqual([{ row: NINE.rows.at(-1), from: 7, commit: commitAt(1) }]);
+    expect(raised).toStrictEqual([{ row: goneAt(9), from: 7, commit: commitAt(1) }]);
   });
 });
 
@@ -50,6 +52,24 @@ describe("a list kept at an earlier commit", () => {
 
     // Assert
     expect(landings).toStrictEqual([{ commit: commitAt(1), kind: "code", added: 0, removed: 0 }]);
+  });
+
+  it("is read where a smell that's gone has a sentence for its approval, as slice-051's had", () => {
+    // Arrange
+    const sentence = "devalbo, that day: yes";
+    const kept = (most: Count) => ({
+      list: { approvedBy: sentence, rows: [{ ...goneAt(most), approvedBy: sentence }] },
+    });
+
+    // Act
+    const { landings, raised } = dailyOver([kept(7), kept(9), { list: listOf() }]);
+
+    // Assert
+    expect(landings).toStrictEqual([
+      { commit: commitAt(1), kind: "code", added: 2, removed: 0 },
+      { commit: commitAt(2), kind: "code", added: 0, removed: 9 },
+    ]);
+    expect(raised).toStrictEqual([{ row: goneAt(9), from: 7, commit: commitAt(1) }]);
   });
 
   it("is unreadable where it names a smell that never was", () => {

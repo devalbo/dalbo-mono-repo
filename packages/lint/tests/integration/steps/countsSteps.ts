@@ -96,7 +96,7 @@ Given(
 const project = ({ scene }: Told) => {
   const program = "packages/limits/bin/nakedTypes.ts";
   const file = "packages/limits/src/one.ts";
-  const list = { approval: "nobody: a test", files: { [file]: 1 }, forGood: {} };
+  const list = { approvedBy: [], rows: [{ file, most: 1 }], forGood: [] };
   scene.write(program, `import ${JSON.stringify(join(REPO, program))};\n`);
   scene.write("package.json", '{ "name": "small", "type": "module" }');
   scene.write("packages/limits/package.json", '{ "name": "limits" }');

@@ -4,7 +4,6 @@ import {
   counted,
   defaultBranded,
   type Inferred,
-  nonEmptyFreeText,
   type ShownWords,
 } from "dalbo-brands";
 import { z } from "zod";
@@ -14,6 +13,7 @@ import {
   smellPartSchema,
   smellSchema,
 } from "#src/codeSmells/codeSmells.contract.ts";
+import { approvalSchema, approvedListSchema } from "#src/counts/held/listsHeld.contract.ts";
 import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
 
 /**
@@ -28,8 +28,8 @@ export const lintRowSchema = z.strictObject({
   part: smellPartSchema,
   /** At none, the row goes. */
   most: counted("how many a rule flags there, one or more", z.number().int().positive()),
-  /** On a row raised since the list was made: devalbo's words, and the day. */
-  approvedBy: nonEmptyFreeText("who approved it, when, in their words").optional(),
+  /** On a row raised since the list was made. */
+  approvedBy: approvalSchema.optional(),
 });
 export type LintRow = Inferred<typeof lintRowSchema>;
 
@@ -62,7 +62,10 @@ export interface LintMeasured extends Omit<Inferred<typeof lintMeasuredSchema>, 
 
 /** `lint-counts.approved.json`, at the root. Rows by rule, then package, then part, in byte order. */
 export const lintListSchema = z.strictObject({
-  approvedBy: nonEmptyFreeText("who approved the list, when, in their words"),
+  note: approvedListSchema.shape.note,
+  approvedBy: approvedListSchema.shape.approvedBy,
+  /** On what's measured, changed since the list was made: the last change's. */
+  measuredApprovedBy: approvalSchema.optional(),
   measured: lintMeasuredSchema,
   rows: z.array(lintRowSchema),
 });
@@ -106,9 +109,9 @@ export type LintJudged = (
 };
 
 /**
- * The list brought to today's counts: `--today`, `--raise` and `--approved-by`, each as slice-023a's `ListToday` has it. A
+ * The list brought to today's counts: `pnpm lists:today`, and `--raise lint-counts` with an approval, each as slice-023a's `ListToday` has it. A
  * row is never raised unasked, nor `measured` changed: each that would is in `wouldRise` or `measuredOtherwise`, and nothing is
- * written without `--raise --approved-by`.
+ * written without an approval.
  */
 export type LintListToday = (
   sites: readonly LintSite[],
