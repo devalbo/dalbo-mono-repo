@@ -1,4 +1,3 @@
-import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { storeEntrySchema } from "#src/facts/layout/config.ts";
 import { cli } from "#tests/helpers/cli.ts";
@@ -93,7 +92,7 @@ describe("dalbo init --store jsonl-fs, a store there already (Done when 6)", () 
 
   it("leaves a store it found and wasn't told to keep", async () => {
     // Arrange
-    const fake = fakeOn({ seen: { ...NOTHING, sqlite: { migrations: VERSION_1 } } });
+    const fake = fakeOn({ seen: { ...NOTHING, sqlite: "there" } });
 
     // Act
     const { printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);

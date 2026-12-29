@@ -62,17 +62,16 @@ describe("facts copy fills a lost store, on real files (choice 9)", () => {
 
 describe("facts copy on real files: a file set aside, Evolu lost, one store (choice 9)", () => {
   it(
-    "fills an unreadable SQLite file once it's set aside, its -wal too, by each mv its refusal prints",
+    "fills an unreadable SQLite file once it's set aside, its -wal and -shm too, by each mv its refusal prints",
     async () => {
       const workspace = await withASlice();
       await writeFile(sqliteOf(workspace), "x".repeat(200));
       await writeFile(`${sqliteOf(workspace)}-wal`, "y".repeat(200));
       const refused = await slices(workspace);
       const moves = [...refused.stdout.matchAll(/mv "([^"]+)" "([^"]+)"/gu)];
-      expect(moves.map((move) => move[1])).toStrictEqual([
-        sqliteOf(workspace),
-        `${sqliteOf(workspace)}-wal`,
-      ]);
+      expect(moves.map((move) => move[1])).toStrictEqual(
+        ["", "-wal", "-shm"].map((beside) => `${sqliteOf(workspace)}${beside}`),
+      );
       await Promise.all(moves.map((move) => rename(move[1] ?? "", move[2] ?? "")));
       expect(await copy(workspace)).toMatchObject({ code: 0 });
       expect((await slices(workspace)).stdout).toMatch(/slice-001/u);

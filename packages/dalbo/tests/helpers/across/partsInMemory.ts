@@ -105,6 +105,7 @@ const partsOf = (
 ): Parts => ({
   sqlite: {
     ...heldOver(storeOf("sqlite"), sqliteRows),
+    stillItsList: () => Promise.resolve(),
     exclusive: over === "trio" ? (body) => body() : asked,
   },
   evolu: storeOf("evolu"),

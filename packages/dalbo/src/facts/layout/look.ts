@@ -1,17 +1,16 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  type DalboFacts,
   type FilePath,
   filePathSchema,
   type StoreFolder,
   JSON_STORE_FILES,
+  type StoreFile,
   JSONL_FS,
   STORE_FILES,
 } from "dalbo-facts";
-import type { KeepingIn, ListFound } from "dalbo-store-interface";
 import { type ConfigRead, jsonRootIn, readConfig } from "./configRead.ts";
-import { sqliteWordsSchema, type StoreSeen } from "./version.ts";
+import type { StoreSeen } from "./version.ts";
 
 /** The config's text, or null when there's none. */
 const configText = (folder: StoreFolder) => {
@@ -33,41 +32,24 @@ export const besideSqlite = (folder: StoreFolder): readonly FilePath[] =>
     .map((end) => filePathSchema.parse(join(folder, `${STORE_FILES.sqlite}${end}`)))
     .filter((file) => existsSync(file));
 
-/** SQLite's list as `judge` takes it: a file with none of dalbo's is one that lacks them all. */
-const sqliteSeen = (found: ListFound, folder: StoreFolder): StoreSeen["sqlite"] => {
-  switch (found.is) {
-    case "no-file":
-      return "absent";
-    case "none":
-      return { migrations: [] };
-    case "unreadable":
-      return {
-        unreadable: sqliteWordsSchema.parse(found.why),
-        problem: found.problem,
-        beside: besideSqlite(folder),
-      };
-    case "list":
-      return { migrations: found.migrations };
-  }
-};
+/** Whether a store's file or folder is there. */
+const presenceOf = (path: FilePath): StoreSeen["evolu"] => (existsSync(path) ? "there" : "absent");
 
 /**
- * What's in a store folder, for `judge`: its config read, SQLite's own list, whether Evolu's folder
- * is there; changing nothing in it (slice-003a2c, Design 1). The relay's folder and the lock aren't
- * looked at: neither says what the folder holds.
+ * What's in a store folder, for `judge`: its config read, and whether each store's files are there. It opens no store, so it
+ * changes nothing (slice-062, Design 1). The relay's folder and the lock aren't looked at: neither says what the folder holds.
  */
-export const lookAt = async (
-  folder: StoreFolder,
-  sqliteIn: KeepingIn<DalboFacts>,
-): Promise<StoreSeen> => {
-  const config = readConfig(configText(folder));
-  const root = jsonRootIn(config);
-  const found = await sqliteIn(folder).listFound();
-  return {
-    config,
-    sqlite: sqliteSeen(found, folder),
-    evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
-    [JSONL_FS]:
-      root !== null && existsSync(join(root, JSON_STORE_FILES.store)) ? "there" : "absent",
-  };
-};
+export const lookAt = (folder: StoreFolder): Promise<StoreSeen> =>
+  configOf(folder).then((config) => {
+    const root = jsonRootIn(config);
+    const at = (name: StoreFile) => presenceOf(filePathSchema.parse(join(folder, name)));
+    return {
+      config,
+      sqlite: at(STORE_FILES.sqlite),
+      evolu: at(STORE_FILES.evolu),
+      [JSONL_FS]:
+        root === null
+          ? "absent"
+          : presenceOf(filePathSchema.parse(join(root, JSON_STORE_FILES.store))),
+    };
+  });

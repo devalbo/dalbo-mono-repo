@@ -2,5 +2,5 @@
 export { failingCommitsIn, refusingIn } from "./sqliteFaults.ts";
 export { sqliteIn } from "./sqliteIn.ts";
 export { storeWithList } from "./sqliteFiles.ts";
-export { readMigrations } from "#src/keeping/migrations.ts";
+export { listOnceIn } from "./listOnceIn.ts";
 export { VERSION_1, VERSION_2, VERSION_3, VERSION_4 } from "./versions.ts";

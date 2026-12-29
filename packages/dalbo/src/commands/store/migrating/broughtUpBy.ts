@@ -1,0 +1,94 @@
+import { shownWords } from "dalbo-brands";
+import {
+  type Backup,
+  type BackupOf,
+  type BackupPath,
+  type Backups,
+} from "#src/facts/layout/backup.ts";
+import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
+import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
+import type { OneStore } from "#src/commands/store/rebuilding.ts";
+import type { BringUp } from "./standing.ts";
+import { broughtUp, type MigrateSaid, type Under } from "./under.ts";
+
+/** A store backed up, brought up and its version written in the config, each step's failure named (slice-003a2c, Design 2). */
+
+type Step = Parameters<typeof migrateFailed>[0];
+
+/** What `run` gives, or `step` refused as failed, naming the author whose Evolu database it was; `backup` holds the store as it was. */
+export const tried = async <T>(
+  step: Step,
+  backup: BackupPath | null,
+  run: () => Promise<T>,
+): Promise<CommandResult<T>> => {
+  try {
+    const done = await run();
+    return succeeded(done);
+  } catch (error) {
+    const failed =
+      error instanceof EvoluBringUpFailed ? shownWords(`evolu, for ${error.author}`) : step;
+    return migrateFailed(failed, error, backup);
+  }
+};
+
+/**
+ * The newest whole backup a stopped run left, but this run's own: one at the version the store
+ * still has, made by a run that never wrote the config (Design 2: "names any whole one the stopped
+ * run left: that's the store as it was before, the one to keep"). A finished run's is older.
+ */
+const stoppedRun = (backups: Backups, own: BackupPath, entry: OneStore): BackupPath | null =>
+  backups.whole
+    .filter(
+      ({ path, version }) =>
+        path !== own && version?.name === entry.version.name && version.hash === entry.version.hash,
+    )
+    .at(-1)?.path ?? null;
+
+/** What a run is given of its store: whose backups, what's to do, who does it, and the backup its old rows are in. */
+interface Bringing {
+  readonly of: BackupOf;
+  readonly todo: BringUp;
+  readonly by: Rewriter;
+  readonly rowsFrom: Backup | null;
+}
+
+/** Backed up, brought up and the config written, each step's failure named (Design 2, 2 to 6). */
+export const bringingUp = async (
+  under: Under,
+  entry: OneStore,
+  { of, todo, by, rowsFrom }: Bringing,
+): Promise<CommandResult<MigrateSaid>> => {
+  const { ctx, set } = under;
+  const { folder } = under.where;
+  const backedUp = await tried("backing up", null, () => ctx.facts.backUp(folder, of, ctx.now()));
+  if (!backedUp.success) return backedUp;
+  const { data: backup } = backedUp;
+  const bringing = await tried(shownWords("sqlite's migrations"), backup, () =>
+    ctx.facts.bringUp(folder, entry.type, { by, rowsFrom: rowsFrom?.path ?? null }),
+  );
+  if (!bringing.success) return bringing;
+  const { data: up } = bringing;
+  const written = await tried("the config", backup, () =>
+    ctx.facts.writeConfig(folder, broughtUp(set, entry, under)),
+  );
+  if (!written.success) return written;
+  const backups = await ctx.facts.backups(folder, of);
+  const before = rowsFrom === null ? stoppedRun(backups, backup, entry) : null;
+  return succeeded({
+    folder,
+    store: entry.type,
+    done: {
+      is: "brought-up",
+      backup,
+      added: todo.missing,
+      authors: up.authors,
+      ids: up.ids,
+      backups,
+      before,
+      rowsFrom,
+      repo: of.repo,
+    },
+  });
+};

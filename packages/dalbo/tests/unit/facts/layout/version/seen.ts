@@ -30,13 +30,13 @@ export const versionOnes = (which: "second" | "fourth" | "last"): Migration => {
 /** A pair set up at version 1, both there; each test changes what it's about. */
 export const seenWith = (over: Partial<StoreSeen>): StoreSeen => ({
   config: configAs("parity"),
-  sqlite: { migrations: VERSION_1 },
+  sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "absent",
   ...over,
 });
 
-/** A pair's config with Evolu's version (and SQLite's, which its list overrules) set to `claim`. */
+/** A pair's config with each store's version set to `claim`. */
 export const claiming = (claim: Migration): ConfigRead => {
   const text = JSON.stringify(configOf("parity"));
   const last = JSON.stringify(versionOnes("last"));

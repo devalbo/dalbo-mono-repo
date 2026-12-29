@@ -1,4 +1,3 @@
-import { keptIn } from "#tests/helpers/sqlite/kept.ts";
 import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
@@ -34,7 +33,7 @@ const KNOWN = knownMigrations(DALBO_SQLITE.migrations);
 export const configuredIn = async (
   store: FilePath,
 ): Promise<{ readonly types: readonly StoreType[]; readonly current: boolean }> => {
-  const seen = await lookAt(storeFolderSchema.parse(store), keptIn);
+  const seen = await lookAt(storeFolderSchema.parse(store));
   if (seen.config.is !== "read") return { types: [], current: false };
   const entries = seen.config.config.stores.filter(({ type }) => type !== "parity");
   const ids = entries.map(({ id }) => id);

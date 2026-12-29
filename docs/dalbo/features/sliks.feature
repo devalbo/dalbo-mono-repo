@@ -185,13 +185,17 @@ Feature: dalbo sliks, the list
     Scenario Outline: <option> without --to: refused
       When devalbo runs "pnpm dalbo sliks <option>"
       Then it refuses, AGENT_REQUIRED, naming --to
+      And it prints:
+        """
+        dalbo: AGENT_REQUIRED: <why>
+        """
       And nothing is marked seen
 
       Examples:
-        | option            |
-        | --unseen          |
-        | --owed            |
-        | --from cl-vk7 --owed |
+        | option               | why                                                    |
+        | --unseen             | --unseen needs --to: the agent whose messages it means |
+        | --owed               | --owed needs --to: the agent whose messages it means   |
+        | --from cl-vk7 --owed | --owed needs --to: the agent whose messages it means   |
 
   Rule: None found, and names only
 
@@ -216,6 +220,11 @@ Feature: dalbo sliks, the list
       Given cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
       When devalbo runs "pnpm dalbo sliks <option> nobody"
       Then it refuses, VALUE_INVALID, naming <option>
+      And it prints:
+        """
+        dalbo: VALUE_INVALID: <option>: nobody can't be read as AGENT
+          nobody isn't an agent: name one
+        """
       And it doesn't say "no messages"
 
       Examples:

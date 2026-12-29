@@ -1,19 +1,34 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { JSONL_FS } from "dalbo-facts";
-import { type Migration, migrationSchema } from "dalbo-store-interface";
+import {
+  listDiffersSchema,
+  listHeldTo,
+  type Migration,
+  migrationSchema,
+} from "dalbo-store-interface";
+import { storeIdSchema } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
-import { judge, type StoreSeen, type StoreVersion } from "#src/facts/layout/version.ts";
-import { configOf, rawConfigOf } from "#tests/helpers/storeConfigs.ts";
+import {
+  judge,
+  type StoreSeen,
+  type StoreVersion,
+  versionFound,
+} from "#src/facts/layout/version.ts";
+import { configOf, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
 import { claiming, idsOf, namesOf, PAIR, REPO, seenWith, SIXTH, versionOnes } from "./seen.ts";
 
+const SQLITE = storeIdSchema.parse("sqlite");
 const changedHash = (m: Migration): Migration =>
   migrationSchema.parse({ ...m, hash: m.hash.replace(/^./u, (c) => (c === "0" ? "1" : "0")) });
 const changedName = (m: Migration): Migration =>
   migrationSchema.parse({ ...m, name: m.name.replace("_facts", "_other") });
 
-const judged = (list: readonly Migration[]): StoreVersion =>
-  judge(seenWith({ sqlite: { migrations: list } }), VERSION_1, REPO, idsOf("sqlite"));
+/** What a file with `list` in it is said to be, once it's open. */
+const judged = (list: readonly Migration[]): StoreVersion => {
+  const differs = listHeldTo(listOf(list), VERSION_1);
+  return differs === null ? { is: "current" } : versionFound(SQLITE, differs);
+};
 
 /** What a list is judged where `migration` is the first in it that isn't dalbo's. */
 const divergedBy = ({ name }: Migration): StoreVersion => ({
@@ -24,13 +39,14 @@ const divergedBy = ({ name }: Migration): StoreVersion => ({
 describe("a list of migrations against dalbo's (V2)", () => {
   it("is older by each prefix, naming the rest in order, and current when whole", () => {
     // Act, Assert
-    for (const at of VERSION_1.keys()) {
+    for (const at of [...VERSION_1.keys()].slice(1)) {
       expect(judged(VERSION_1.slice(0, at))).toEqual({
         is: "older",
         why: [{ why: "migrations", store: "sqlite", missing: namesOf(VERSION_1.slice(at)) }],
       });
     }
     expect(judged(VERSION_1)).toEqual({ is: "current" });
+    expect(judged([])).toStrictEqual({ is: "not-dalbos", store: "sqlite" });
   });
 
   it("is diverged by any one changed, left out or swapped, naming it, and by a sixth", () => {
@@ -49,21 +65,33 @@ describe("a list of migrations against dalbo's (V2)", () => {
   });
 });
 
-describe("Evolu by the config, SQLite by its own list (V4)", () => {
-  it("takes SQLite's list over what the config says of it", () => {
+describe("a SQLite file that's no store of dalbo's, found as it's opened (slice-062, Design 4)", () => {
+  it("is missing where it's gone, and unreadable in SQLite's words", () => {
+    // Act, Assert
+    expect(versionFound(SQLITE, { is: "missing", found: "no-file" })).toStrictEqual({
+      is: "missing",
+      stores: ["sqlite"],
+    });
+    expect(listHeldTo(UNREADABLE, VERSION_1)).toStrictEqual(UNREADABLE);
+    expect(
+      versionFound(SQLITE, listDiffersSchema.parse(listHeldTo(UNREADABLE, VERSION_1))),
+    ).toStrictEqual({ ...UNREADABLE, store: "sqlite" });
+  });
+});
+
+describe("each store's version is the config's claim (V4; slice-062, Design 1)", () => {
+  it("takes the config's word for SQLite, as for the others: its file isn't opened to look", () => {
     // Arrange
-    const raw = rawConfigOf("parity");
-    const config = readConfig(
-      JSON.stringify(raw).replace(
-        /"8551454e[0-9a-f]+"(?=\}\},\{"id":"evolu")/u,
-        JSON.stringify("b".repeat(64)),
-      ),
-    );
-    expect(config.is).toBe("read");
+    const config = claiming(versionOnes("second"));
 
     // Act, Assert
-    expect(judge(seenWith({ config }), VERSION_1, REPO, idsOf("sqlite"))).toEqual({
-      is: "current",
+    expect(judge(seenWith({ config }), VERSION_1, REPO, idsOf("sqlite"))).toStrictEqual({
+      is: "older",
+      why: [{ why: "migrations", store: "sqlite", missing: namesOf(VERSION_1.slice(2)) }],
+    });
+    expect(judge(seenWith({ config: claiming(SIXTH) }), VERSION_1, REPO, idsOf("sqlite"))).toEqual({
+      is: "diverged",
+      unknown: { migration: SIXTH.name },
     });
   });
 
