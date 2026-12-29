@@ -3,7 +3,7 @@ import type { HeldRow, PageMade, PagePath, PagesFound, PagesOfRows } from "dalbo
 import { type MeasureValue, measureValueSchema, msSince, FACTS } from "dalbo-facts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { type LogTexts, logTexts, readIn, sameTexts } from "#src/jsonRead.ts";
-import { journalFinished } from "#src/jsonWrite.ts";
+import { journalFinished } from "#src/writing/jsonWrite.ts";
 import { nextOfTurn } from "./nextOfTurn.ts";
 import { pageAt, type PageFound, type PagesHold, written } from "./pagesWritten.ts";
 import { leftNames, seenTo } from "./leftToPage.ts";
