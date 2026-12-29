@@ -1,6 +1,6 @@
 import { lockWaitMsSchema } from "dalbo-facts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
-import { SyncSlowError, syncsAtSchema } from "dalbo-store-interface";
+import { RelaySyncSlowError, syncsAtSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 
 describe("a relay silent past the wait (slice-022a, A17)", () => {
@@ -9,12 +9,16 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
     const at = syncsAtSchema.parse(wsAt("localhost:4398/"));
 
     // Act
-    const slow = new SyncSlowError({ store: "evolu", at, waitMs: lockWaitMsSchema.parse(5000) });
+    const slow = new RelaySyncSlowError({
+      store: "evolu",
+      at,
+      waitMs: lockWaitMsSchema.parse(5000),
+    });
 
     // Assert
     expect(slow.message).toBe(
       joined("the relay at w", "s://localhost:4398/ didn't answer within 5000 ms"),
     );
-    expect(slow).toMatchObject({ name: "SyncSlowError", store: "evolu", at, waitMs: 5000 });
+    expect(slow).toMatchObject({ name: "RelaySyncSlowError", store: "evolu", at, waitMs: 5000 });
   });
 });

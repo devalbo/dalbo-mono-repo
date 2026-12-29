@@ -12,7 +12,6 @@
     "packages/dalbo/src/commands/cmd/blockView.ts": 2,
     "packages/dalbo/src/commands/factRows.ts": 1,
     "packages/dalbo/src/commands/nodeVersion.ts": 4,
-    "packages/dalbo/src/commands/store/export.ts": 6,
     "packages/dalbo/src/commands/store/importRows.ts": 9,
     "packages/dalbo/src/commands/store/init/asked.ts": 1,
     "packages/dalbo/src/commands/store/rebuildZips.ts": 5,

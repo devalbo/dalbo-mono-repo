@@ -48,11 +48,21 @@ export const evoluFileSchema = defaultBranded(
 ).schema();
 export type EvoluFile = Inferred<typeof evoluFileSchema>;
 
+/** What a file or folder in Evolu's folder is called there. */
+const evoluEntrySchema = defaultBranded("EvoluEntry", z.string()).schema();
+export type EvoluEntry = Inferred<typeof evoluEntrySchema>;
+
+/** The names of all that's in Evolu's folder. */
+export const entriesIn = async (folder: EvoluFolder): Promise<readonly EvoluEntry[]> => {
+  const names = await readdir(folder);
+  return names.map((name) => evoluEntrySchema.parse(name));
+};
+
 const FILE_NAME = /^dalbo-db-(?<author>.+)-[\w-]{22}\.db$/u;
 const namedSchema = z.object({ author: agentSchema });
 
 /** Whose database a file is, by its name; null for a file that's none. */
-export const authorNamedIn = (name: Parameters<typeof basename>[0]): Agent | null =>
+export const authorNamedIn = (name: EvoluEntry): Agent | null =>
   namedSchema.safeParse(FILE_NAME.exec(name)?.groups).data?.author ?? null;
 
 /** The file of a database, by Evolu's name for it. */

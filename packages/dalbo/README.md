@@ -479,9 +479,10 @@ From the repo's root: `pnpm dalbo <command>`.
   for each), under the folder's lock, judged again there; a current one it says is, and leaves.
   First a backup, beside the store folder in `backups/<repo>-<repo id>-<store>-<time>`, called
   `-partial` until it's whole: SQLite copied through SQLite (`VACUUM INTO`, while a first
-  connection holds `BEGIN IMMEDIATE`, so no other process writes until the copy is whole), Evolu's
-  folders copied as files with the secrets, each with the store's permissions, and the config
-  beside it. Then SQLite's missing migrations, all or none; or each author's Evolu database opened
+  connection holds `BEGIN IMMEDIATE`, so no other process writes until the copy is whole), each author's
+  Evolu database as of one moment, with what SQLite keeps beside it, copied again till it's held still, then the secrets, and the
+  relay's database by SQLite's own backup (slice-062b), each with the store's permissions, and the config beside it. One that never
+  holds still within the lock's wait is refused, naming whose, and nothing is migrated. Then SQLite's missing migrations, all or none; or each author's Evolu database opened
   and asked one thing, which makes the tables a new fact needs. **An older dalbo's rows are
   rewritten in place, behind that backup** (slice-012c, R8): on SQLite every row is read from its
   tables before its migrations run (`checkedRowsIn`, in `readOld.ts`), then each old row deleted and

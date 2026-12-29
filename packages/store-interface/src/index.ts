@@ -26,7 +26,7 @@ export {
   type StoreSaid,
   storeSaidSchema,
   syncsAtSchema,
-  type SyncSlow,
+  type RelaySyncSlow,
   type WriteHoldingStore,
 } from "./storeKeeping.contract.ts";
 export {
@@ -79,5 +79,5 @@ export {
   StoreUnreadableError,
   type Unreadable,
 } from "#src/errors/storeUnreadable.ts";
-export { SyncSlowError } from "#src/errors/syncSlow.ts";
+export { RelaySyncSlowError } from "#src/errors/relaySyncSlow.ts";
 export { StoreNeverStillError } from "#src/errors/neverStill.ts";

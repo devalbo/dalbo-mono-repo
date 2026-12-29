@@ -13,11 +13,14 @@ What dalbo asks of a store, and no store (slice-062a).
   failed with its undo.
 - **A store that can't be written** (`src/unwritable.ts`): `StoreUnwritableError`, and which refusals every command meets the
   same way.
+- **What a store throws of its own, for `dalbo` to say:** `StoreUnreadableError`, which of its files or folders failed and
+  whose; `RelaySyncSlowError`, a relay that was reached and never answered; `StoreNeverStillError`, a copy that would have been of
+  no one moment, and whose database it was (slice-062b).
 - **What was wrong with a store** (`src/problemIn.ts`): `problemIn`, an error as a store and a number or a name, never its
   text.
 
-A store's own package gives it, and `packages/dalbo/src/adapters` alone puts the two together. `dalbo-store-sqlite` is the
-first to.
+A store's own package gives it, and `packages/dalbo/src/adapters` alone puts the two together. `dalbo-store-sqlite` and
+`dalbo-store-evolu` give it.
 
 It imports `dalbo-facts` and `dalbo-brands`, never a store or `dalbo` (`package-rules`, in `pnpm check`), and has no
 `node:*`.

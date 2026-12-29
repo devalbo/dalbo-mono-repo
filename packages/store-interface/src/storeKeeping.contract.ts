@@ -159,14 +159,14 @@ export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
 }
 /** A database that was being written each time it was copied, till the wait was over: `of` is whose, null for everybody's. */
 export interface StoreNeverStill extends Error {
-  readonly name: "StoreNeverStill";
+  readonly name: "StoreNeverStillError";
   readonly store: DatabaseStore;
   readonly of: Agent | null;
   readonly waitMs: LockWaitMs;
 }
-/** What it syncs with was reached, and didn't answer in time: `RelaySlow`, by a name that any store that syncs can have. */
-export interface SyncSlow extends Error {
-  readonly name: "SyncSlow";
+/** The relay a store syncs with was reached, and didn't answer in time (named by devalbo, 2026-12-29). */
+export interface RelaySyncSlow extends Error {
+  readonly name: "RelaySyncSlowError";
   readonly store: DatabaseStore;
   readonly at: Inferred<typeof syncsAtSchema>;
   readonly waitMs: LockWaitMs;

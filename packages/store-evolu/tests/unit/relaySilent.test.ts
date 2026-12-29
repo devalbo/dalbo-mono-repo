@@ -4,7 +4,7 @@ import { type IncomingMessage, createServer as createHttpServer } from "node:htt
 import { type RelayAddress, realClock } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { Duplex } from "node:stream";
-import { SyncSlowError } from "dalbo-store-interface";
+import { RelaySyncSlowError } from "dalbo-store-interface";
 import { createHash } from "node:crypto";
 import { hangingRelay, listening } from "#tests/helpers/listening.ts";
 
@@ -41,7 +41,7 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
 
     // Act, Assert
     try {
-      await expect(openedOn(silent.relay)).rejects.toThrow(SyncSlowError);
+      await expect(openedOn(silent.relay)).rejects.toThrow(RelaySyncSlowError);
     } finally {
       silent.close();
     }
