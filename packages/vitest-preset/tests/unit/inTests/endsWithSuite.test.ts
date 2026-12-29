@@ -65,7 +65,8 @@ describe("a real suite that's killed", () => {
     const suite = spawn(process.execPath, ["--input-type=module-typescript", "-e", A_SUITE], {
       stdio: ["ignore", "pipe", "inherit"],
     });
-    const pid = Number(String(await once(suite.stdout, "data")));
+    const said = await once(suite.stdout, "data");
+    const pid = Number(String(said));
     onTestFinished(() => {
       endIfThere(pid);
     });

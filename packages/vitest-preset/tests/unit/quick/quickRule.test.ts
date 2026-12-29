@@ -104,7 +104,7 @@ describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
     const wrong = await wrongUnder(slipped(from, shownWords(to)));
 
     // Assert
-    expect(wrong).not.toEqual([]);
+    expect(wrong.length).toBeGreaterThan(0);
     // Wrong by the slip, and not for moon having run nothing at all.
     expect(wrong.join("\n")).not.toContain("first:");
   });

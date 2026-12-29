@@ -57,7 +57,8 @@ describe("the lint's fences", () => {
 
   it("refuse each import the table refuses, by its own fence, and let the rest by", async () => {
     // Act, Assert
-    expect(wrongIn(await lint(null))).toStrictEqual([]);
+    const found = await lint(null);
+    expect(wrongIn(found)).toStrictEqual([]);
   });
 
   it("are each in the table", () => {
@@ -73,7 +74,8 @@ describe("the lint's fences", () => {
 
   it.each(fenceSchema.options)("fail the rows they held, once taken out: %s", async (fence) => {
     // Act
-    const wrong = wrongIn(await lint(fence));
+    const found = await lint(fence);
+    const wrong = wrongIn(found);
 
     // Assert
     const held = FENCE_ROWS.filter(({ refusedBy }) => refusedBy === fence);

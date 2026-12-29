@@ -15,7 +15,7 @@ describe("a seeded generator (slice-022c, Design 3)", () => {
   it("gives the same numbers for a seed, each below its bound", () => {
     // Act, Assert
     expect(draws(42)).toStrictEqual(draws(42));
-    expect(draws(42)).not.toEqual(draws(43));
+    expect(draws(42).join(" ")).not.toBe(draws(43).join(" "));
     expect(Math.min(...draws(42))).toBeGreaterThanOrEqual(0);
     expect(Math.max(...draws(42))).toBeLessThan(7);
   });

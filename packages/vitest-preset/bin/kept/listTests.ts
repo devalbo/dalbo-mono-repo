@@ -64,7 +64,10 @@ export const listTests = async (
     const left = configs.values();
     const working = async (): Promise<readonly Listed[]> => {
       const done: Listed[] = [];
-      for (const config of left) done.push(await listed(root, config, reports));
+      for (const config of left) {
+        const its = await listed(root, config, reports);
+        done.push(its);
+      }
       return done;
     };
     const all = await Promise.all(Array.from({ length: AT_ONCE }, working));
