@@ -25,11 +25,11 @@ Everything that wants to know what's committed asks in dalbo's words, and one pa
 
 ## Done when
 
-- [ ] **One package has the interface,** in dalbo's own words, and names no system.
+- [x] **One package has the interface,** in dalbo's own words, and names no system. _Shown by:_ `packages/version-control/src/`, where `starts-git` finds only the refusal of a path with `.git` in it (`checkpoints.contract.ts`), listed for good.
 - [ ] **One package has git, and it's the only code that starts it,** but for a line a person typed in a block.
 - [ ] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together.
 - [ ] **The checks' packages use the same interface.**
-- [ ] **Nothing dalbo does changes:** the same git commands are run for each thing asked.
+- [x] **Nothing dalbo does changes:** the same git commands are run for each thing asked. _Shown by:_ dalbo's unit tests over the scripted git, but for what Design 9 lists and the differences below; and a repo's twelve letters, the same as `main`'s in the six places Validation names.
 - [ ] **Each thing the interface promises has a scenario that holds git to it,** in a real repo (devalbo, 2026-12-29T15:32:55.930Z).
 
 ## Design and contracts
@@ -222,10 +222,25 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                             | Verified by          | Came back |
+| ---- | ---------------------------------- | -------------------- | --------- |
+| 1    | `d6a79737`                         | cl-vk7, by its tests |           |
+| 2    | `db8c58ec`                         | cl-vk7, by its tests |           |
+| 3    | `741d68e8`, `5b7155ac`, `fcfc5c72` | cl-vk7, by its tests |           |
+
+- **Decided by the system, tried by hand:** `=== "git"`, a lookup by it and a `switch` are each refused by the compiler (TS2367, TS2538, TS2678), and showing it compiles. The other ways are `starts-git`'s own tests, `packages/limits/tests/unit/startsGit/ways.ts`.
+- **`whichRepo`, beside `main`'s dalbo at `6aed73c1`:** the same twelve letters in this repo, a worktree of it, `records`, a whole clone, one cut short at 5 commits, and one joined to an older root by `git replace --graft`.
+- **Not done in this part:** the suite over real git (step 4), so what `leftAt`, a stopped merge and a replaced object do in a real repo rests on the scripted git and on what I tried by hand. Each `--json` before and after, and the timings, go with step 5, where the checkers move. No run was made for its times alone.
 
 ## What went differently from the plan, and why
+
+- **The place that puts git together is `adapters/git/git.ts` with `adapters/node.ts`,** and not `adapters/node.ts` with `bin/building/asked.ts` as Design 8 has it. All that names git's package is in the first, and the second hands it what runs programs.
+- **`starts-git`'s list has four rows for good that the plan's table doesn't:** `programLimitHeld.ts`, `ownFolders.ts`, `rules.ts` and `parts.contract.ts`. Each names git, or its package, in a table or a list, and starts nothing. devalbo approved the whole list, 26 files and 43 uses, 2026-12-29T18:29:24.388Z: "yes".
+- **`lint-counts` has a row of 6 throws for git's package,** approved in the same answer. Two of its eight can't happen, and say so.
+- **In the contract:** `ChangedAsked` and `EverHeldAsked` have names; a line's brand is `ChangedLineNumber`, since `LineNumber` is another's; `StartLooks` has no `onLine` or `changed`.
+- **Some words differ where git fails:** what `filesAt` says, and a checkpoint whose root's top can't be asked, which now has git's own words.
+- **A build tells the main checkout from a worktree by asking for the worktrees,** and not by reading git's files.
+- **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
 
 ## Closeout
 
