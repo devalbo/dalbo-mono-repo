@@ -1,4 +1,5 @@
 import { HOLDS, type RealStore, wsAt } from "dalbo-facts/shared-test";
+import type { EveryRow } from "dalbo-store-interface";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -17,6 +18,7 @@ import {
   type LockWait,
   TEN_SECONDS,
   relayAddressSchema,
+  type DalboFacts,
   type Agent,
   type HeldStore,
   JSONL_FS,
@@ -103,3 +105,18 @@ export const openIn =
     const kind = second === undefined ? first : "parity";
     return facts.open(judged, { kind, author, relay: NO_RELAY, ...UNHELD });
   };
+
+/** Every row of the one store in `top`, as an export reads it: opened as nobody's (slice-062d). */
+export const everyRowIn = async (
+  top: FilePath,
+  store: HeldStore,
+): Promise<EveryRow<DalboFacts>> => {
+  const facts = factsWaiting(TEN_SECONDS);
+  const folder = storeFolderIn(top);
+  if (store === JSONL_FS)
+    return facts.holdingLock(folder, (hold) =>
+      facts.jsonIn(folder, jsonRootIn(top), hold).everyRow(),
+    );
+  const judged = await judgedNow(top, store, facts);
+  return facts.everyRow(judged, store);
+};
