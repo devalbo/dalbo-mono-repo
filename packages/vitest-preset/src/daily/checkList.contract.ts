@@ -138,6 +138,13 @@ export const CHECK_LIST = listOf([
     runs: EVERY,
   },
   {
+    name: "lists-held",
+    for: "no approved count goes up without its approval",
+    underReview: "change-itself",
+    heldTo: "fixed-rule",
+    runs: EVERY,
+  },
+  {
     name: "doc-links",
     for: "each link in the docs goes somewhere",
     underReview: "whole-repo",

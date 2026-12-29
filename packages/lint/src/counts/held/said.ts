@@ -1,0 +1,45 @@
+import { type CheckCount, countsOf, type ShownWords, shownWords } from "dalbo-brands";
+import type { Held, NotApproved, Raised } from "./listsHeld.contract.ts";
+import { APPROVERS } from "./reading.ts";
+
+/** What lists-held says of each raised row, and what it counts (slice-047d). */
+
+const WHY: Readonly<Record<NotApproved, ShownWords>> = {
+  "no-approval": shownWords("it has no approval of its own"),
+  "approved-before": shownWords(
+    "its approval has been in this list before, so it's of something else",
+  ),
+  "not-an-approver": shownWords(`who approved it isn't named in main's ${APPROVERS}`),
+};
+
+const LONGEST = 160;
+/** A name, cut where it's how the whole lint is measured, which runs to pages. */
+const short = (name: ShownWords) =>
+  name.length > LONGEST ? shownWords(`${name.slice(0, LONGEST)}…`) : name;
+
+const saysOf = (row: Raised["was"]) => {
+  if (row === null) return "none";
+  return row.says === null ? "with no count" : String(row.says);
+};
+const rose = ({ list, row, was }: Raised) =>
+  `${list}: ${short(row.name)}: ${saysOf(was)} -> ${saysOf(row)}`;
+
+/** An approval as whoever reviews it needs it: who, when, what they were asked, and their words. */
+const wordsOf = ({ approvedBy }: Raised["row"]) =>
+  approvedBy === null || typeof approvedBy === "string"
+    ? (approvedBy ?? "")
+    : `${approvedBy.approver}, ${approvedBy.at}, asked "${approvedBy.asked}": "${approvedBy.words}"`;
+
+export const approvedLine = (raised: Raised): ShownWords =>
+  shownWords(`  ${rose(raised)}, approved by ${wordsOf(raised.row)}`);
+export const refusedLine = (raised: Held["not"][number]): ShownWords =>
+  shownWords(
+    `✗ ${rose(raised)}: ${WHY[raised.why]}${raised.perhapsFrom === null ? "" : `. Perhaps moved from ${short(raised.perhapsFrom)}, which a move needs too`}`,
+  );
+
+/** One a list, how many of its rows went up with no approval of their own. The check's own count: no list has a row for it. */
+export const countsRaised = (not: Held["not"]): readonly CheckCount[] =>
+  countsOf(
+    not.map(({ list }) => ({ of: "raised-with-no-approval", in: list })),
+    false,
+  );

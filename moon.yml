@@ -112,6 +112,13 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each approved list beside itself where the branch left main, by git: a row that's new or higher has an approval of its own
+  # (slice-047d). Never cached: what it reads isn't in the files alone.
+  lists-held:
+    command: "node"
+    args: ["packages/lint/bin/listsHeld.ts"]
+    options:
+      cache: false
   # Each link in main's docs to a file or a heading that's there (slice-023e). Never cached: a link breaks as what it goes
   # to is moved, and any file may be linked to.
   doc-links:
