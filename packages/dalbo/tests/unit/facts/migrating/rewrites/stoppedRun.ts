@@ -4,6 +4,7 @@ import {
   type FactId,
   type OldRow,
   repoSchema,
+  type Rewrite,
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
@@ -76,3 +77,7 @@ export const idsIn = async (folder: StoreFolder): Promise<readonly FactId[]> => 
   const rows = await sqliteRowsIn(keptIn(folder));
   return rows.map(({ id }) => id).toSorted();
 };
+
+/** Whether a row that's written is a label, and none of the rewrite's own. */
+export const isOtherLabel = ({ fact }: Rewrite["written"][number]): boolean =>
+  fact.type === "rowLabelled" && fact.label !== "migrated";
