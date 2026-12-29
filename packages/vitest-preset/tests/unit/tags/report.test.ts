@@ -68,7 +68,7 @@ describe("the check's report of faults", () => {
 
     // Assert
     const groups =
-      "slice, test-id, command, test-type, test-phase, blocked-by, flaky, store-setup or joins";
+      "slice, test-id, command, test-type, test-phase, blocked-by, flaky, store-setup, joins, guarantee or also-in";
     expect(lines.slice(0, -2)).toEqual([
       "test tags: 11 to put right",
       `  ${file}:1  TAG_NOT_KNOWN  test-phase:chek+: quick+, check+, daily+ or by-hand`,

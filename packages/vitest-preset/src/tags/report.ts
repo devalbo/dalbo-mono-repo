@@ -52,6 +52,16 @@ const SAYS: Readonly<Record<TagFault["code"], ShownWords>> = {
   PAIR_NOT_NAMED: shownWords(
     "a test in pairs/ says which two it joins, as joins:dalbo+store-sqlite",
   ),
+  GUARANTEE_NOT_KNOWN: shownWords(
+    ": in no list of guarantees, as storeGuarantees.ts is the stores'",
+  ),
+  GUARANTEE_NOT_IN_FULL: shownWords(
+    ": its scenario's title is <store>: and its words in full, as its list has them",
+  ),
+  GUARANTEE_NOT_ALONE: shownWords(
+    ": a scenario tries one, its Rule's and its Feature's counted, since its title is that one's words",
+  ),
+  ALSO_IN_NOT_KNOWN: shownWords(": no test has that ID"),
   PAIR_OUT_OF_PLACE: shownWords(": a test that joins two is in tests/integration/pairs/"),
 };
 const saysOf = ({ code, tag }: TagFault, retired: readonly RetiredTag[]): ShownWords => {

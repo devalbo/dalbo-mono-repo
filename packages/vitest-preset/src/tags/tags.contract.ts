@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
 import type { InlineConfig } from "vitest/node";
 import { z } from "zod";
+import { guaranteeFaultSchema, guaranteeNameSchema } from "./guarantees.contract.ts";
 import {
   joinsFaultSchema,
   joinsValueSchema,
@@ -49,21 +50,23 @@ export const storeSetupSchema = z.enum([
   "none",
 ]);
 
+const testIdSchema = defaultBranded(
+  "TestId",
+  z
+    .string()
+    .regex(
+      new RegExp(ANY_TEST_ID, "u"),
+      shownWords("capitals and a number, as TX-02, or U-, P-, I-, E-, T- or C- and words"),
+    ),
+).schema();
+
 /** Every group, and its values: the one table. A script in the dailies holds the guide's to it. */
 export const TAG_GROUPS = {
   slice: defaultBranded(
     "SliceTagValue",
     z.string().regex(new RegExp(`^${SLICE}$`, "u"), shownWords("a slice, as 012d")),
   ).schema(),
-  "test-id": defaultBranded(
-    "TestId",
-    z
-      .string()
-      .regex(
-        new RegExp(ANY_TEST_ID, "u"),
-        shownWords("capitals and a number, as TX-02, or U-, P-, I-, E-, T- or C- and words"),
-      ),
-  ).schema(),
+  "test-id": testIdSchema,
   command: defaultBranded(
     "CommandTagValue",
     z.string().regex(/^[a-z]+(?:-[a-z]+)*$/u, shownWords("a command, as sliks-tx")),
@@ -82,6 +85,10 @@ export const TAG_GROUPS = {
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
   joins: joinsValueSchema,
+  /** What it tries, of what something promises whoever uses it (slice-062d). */
+  guarantee: guaranteeNameSchema,
+  /** The scenario that says the same as this TypeScript test, by its ID. */
+  "also-in": testIdSchema,
 };
 export const tagGroupSchema = z.enum([
   "slice",
@@ -93,10 +100,19 @@ export const tagGroupSchema = z.enum([
   "flaky",
   "store-setup",
   "joins",
+  "guarantee",
+  "also-in",
 ]);
 export type TagGroup = Inferred<typeof tagGroupSchema>;
 /** Those a test may have several of; of every other, one, counting its describe's, its Rule's and its Feature's. */
-export const SEVERAL: readonly TagGroup[] = ["slice", "command", "blocked-by", "flaky"];
+export const SEVERAL: readonly TagGroup[] = [
+  "slice",
+  "command",
+  "blocked-by",
+  "flaky",
+  "guarantee",
+  "also-in",
+];
 /** Tags that have ended, by what's written before the value, and what took the place of each. None yet. */
 export const retiredTagSchema = z.strictObject({
   was: defaultBranded("RetiredTag", z.string().min(1)).schema(),
@@ -125,11 +141,14 @@ export const testFileTextSchema = defaultBranded("TestFileText", z.string()).sch
 export type TestFileText = Inferred<typeof testFileTextSchema>;
 export const writtenTagSchema = defaultBranded("WrittenTag", z.string().min(1)).schema();
 export const lineNumberSchema = defaultBranded("LineNumber", z.int().positive()).schema();
+export const testTitleSchema = defaultBranded("TestTitle", z.string().min(1)).schema();
 /** What carries tags, and what it's under, outermost first. */
 export const taggedSchema = z.strictObject({
   file: testFileSchema,
   line: lineNumberSchema,
   on: z.enum(["feature", "rule", "scenario", "examples", "describe", "test"]),
+  /** A feature's, a Rule's or a scenario's words after its keyword. Null where there's none, and in TypeScript, where nothing asks for it. */
+  title: testTitleSchema.nullable(),
   /** As written, right or wrong, the `@` off. */
   tags: z.array(z.strictObject({ tag: writtenTagSchema, line: lineNumberSchema })),
   /** The lines of what it's under, in its file. */
@@ -150,36 +169,6 @@ export const taggedInSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("does-not-parse"), line: lineNumberSchema.nullable() }),
 ]);
 export type TaggedInFile = Inferred<typeof taggedInSchema>;
-interface GherkinLocation {
-  readonly line: z.input<typeof lineNumberSchema>;
-}
-/** A node of a feature, as far as this looks: what quickpickle's `parseGherkin` gives fits it. Each name and line is read by its schema. */
-export interface GherkinNode {
-  readonly location: GherkinLocation;
-  readonly tags: readonly {
-    readonly name: z.input<typeof writtenTagSchema>;
-    readonly location: GherkinLocation;
-  }[];
-}
-export interface GherkinScenario extends GherkinNode {
-  readonly examples: readonly GherkinNode[];
-}
-export interface GherkinRule extends GherkinNode {
-  readonly children: readonly { readonly scenario?: GherkinScenario }[];
-}
-export interface GherkinFeature extends GherkinNode {
-  readonly children: readonly {
-    readonly scenario?: GherkinScenario;
-    readonly rule?: GherkinRule;
-  }[];
-}
-/** quickpickle's, handed in by `dalbo`, since the preset hasn't it; it throws where a feature doesn't parse. */
-export type ParseGherkin = (text: TestFileText) => { readonly feature?: GherkinFeature };
-export type TaggedInFeature = (
-  file: TestFile,
-  text: TestFileText,
-  parse: ParseGherkin,
-) => TaggedInFile;
 /** By Vite's `parseSync`, given `{ lang: "ts" }`. */
 export type TaggedInTypeScript = (file: TestFile, text: TestFileText) => TaggedInFile;
 
@@ -197,6 +186,7 @@ export const tagFaultCodeSchema = z.enum([
   "TYPE_IN_SHARED_TEST",
   "COMMAND_NOT_KNOWN",
   ...joinsFaultSchema.options,
+  ...guaranteeFaultSchema.options,
 ]);
 export const tagFaultSchema = z.strictObject({
   code: tagFaultCodeSchema,

@@ -5,8 +5,8 @@ import { z } from "zod";
 import { tagsForVitest, testRunOf } from "./forVitest.ts";
 import { taggedInFeature } from "#src/tags/read/inFeature.ts";
 import { taggedInTypeScript } from "#src/tags/read/inTypeScript.ts";
+import type { ParseGherkin } from "#src/tags/read/gherkin.contract.ts";
 import {
-  type ParseGherkin,
   type TaggedInFile,
   type TagsForVitest,
   type TestFile,

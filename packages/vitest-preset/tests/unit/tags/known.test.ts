@@ -17,6 +17,8 @@ const TAKEN: Table = {
   flaky: ["unknown", "load", "timing", "order", "relay"],
   "store-setup": storeSetupSchema.options,
   joins: ["checkpoints+its-fake", "dalbo+store-sqlite"],
+  guarantee: ["store/kept-whole", "worker-pool/one-worker-each"],
+  "also-in": ["STORE-01", "I-STORE"],
 };
 const REFUSED: Table = {
   slice: ["12", "slice-012", "012D", ""],
@@ -28,6 +30,8 @@ const REFUSED: Table = {
   flaky: ["yes", "network"],
   "store-setup": ["sqlite", "trio", "with-sqlite:only"],
   joins: ["git", "git+git", "its-fake+checkpoints", "a+b+c"],
+  guarantee: ["kept-whole", "store/", "Store/kept", "store/kept/whole"],
+  "also-in": ["store-01", ""],
 };
 
 const pairs = (table: Table) =>

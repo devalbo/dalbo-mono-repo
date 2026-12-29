@@ -8,13 +8,15 @@ import { type Feature, type Transformed, transformed } from "./featureMap.ts";
 import { taggedInFeature } from "#src/tags/read/inFeature.ts";
 import { linesOf } from "#src/tags/read/inTypeScript.ts";
 import {
-  type ParseGherkin,
   type Tagged,
   type TaggedInFile,
   testFileSchema,
   type TestFileText,
   testFileTextSchema,
 } from "./tags.contract.ts";
+
+/** What reads a feature's text: quickpickle's. */
+type ParseGherkin = Parameters<typeof taggedInFeature>[2];
 
 /**
  * A feature's tests given to Vitest with their tags, and at their scenarios' own lines (slice-031f, TAG-06). quickpickle
