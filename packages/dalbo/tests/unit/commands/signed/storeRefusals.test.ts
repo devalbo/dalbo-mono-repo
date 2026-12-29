@@ -174,14 +174,15 @@ describe("a write the trio refuses", () => {
   });
 });
 
+const asMe = asMeOf(ME);
+const together = saidTogether(["sqlite", "evolu", JSONL_FS]);
+const TRIO: Parameters<typeof refusalOf>[2] = {
+  me: ME,
+  writeFailed: together.writeFailed,
+  types: [factTypeNameSchema.parse("sliceAdded")],
+};
+
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
-  const asMe = asMeOf(ME);
-  const together = saidTogether(["sqlite", "evolu", JSONL_FS]);
-  const TRIO: Parameters<typeof refusalOf>[2] = {
-    me: ME,
-    writeFailed: together.writeFailed,
-    types: [factTypeNameSchema.parse("sliceAdded")],
-  };
   it("says the JSON store may hold them, and to make the stores the same first", () => {
     // Act
     const refused = refusalOf(
@@ -202,9 +203,13 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
     expect(refused).toMatchObject({ error: { partly: true } });
   });
 
-  it("in the JSON store alone, says to look for them first, with nothing to copy between", () => {
-    // Act, Assert
-    expect(plainResult(refusalOf(undoFailed(new Error("gone")), asMe, TRIO))).toMatchObject({
+  it("in the JSON store alone, says to look for them first, with nothing to copy between, and that it may be written in part", () => {
+    // Act
+    const refused = refusalOf(undoFailed(new Error("gone")), asMe, TRIO);
+
+    // Assert
+    expect(refused).toMatchObject({ error: { partly: true } });
+    expect(plainResult(refused)).toMatchObject({
       error: {
         message:
           "the JSON store's write failed, and so did its undo: it may hold them after its next open\nlook for them before running it again: pnpm dalbo slices --author cl-vk7",
