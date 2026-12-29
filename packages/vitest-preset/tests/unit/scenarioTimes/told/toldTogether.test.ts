@@ -34,7 +34,7 @@ describe("a run's time", () => {
     expect(lines.slice(0, 12)).toStrictEqual([
       "scenarios: 1, 4.0 s in all",
       "hold a dalbo on purpose: 0; more than a tenth not told: 0",
-      "programs started: 3; the commands had a core for 1.5 s, and wanted one for 0.3 s",
+      "programs started: 3; once started, they had a core for 1.5 s, and wanted one for 0.3 s",
       "and loading the features and their steps, 4.2 s, in none of them",
       "",
       "by stretch:",

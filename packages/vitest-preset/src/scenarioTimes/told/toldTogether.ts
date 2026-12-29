@@ -75,11 +75,11 @@ const aboutLine = (scenarios: readonly ScenarioTimed[]): ShownWords => {
   );
 };
 
-/** Beside the parts: how often a program was started, and how long the commands had a core for and wanted one. */
+/** Beside the parts: how often a program was started, and how long each had a core for and wanted one from when it began, Node's loading before that not in it. */
 const coreLine = (scenarios: readonly ScenarioTimed[]): ShownWords => {
   const over = (of: keyof Stretch) => added(scenarios.map((one) => overAll(one, of)));
   return shownWords(
-    `programs started: ${String(over("starts"))}; the commands had a core for ${seconds(over("hadCore")).trim()}, and wanted one for ${seconds(over("wantedCore")).trim()}`,
+    `programs started: ${String(over("starts"))}; once started, they had a core for ${seconds(over("hadCore")).trim()}, and wanted one for ${seconds(over("wantedCore")).trim()}`,
   );
 };
 
