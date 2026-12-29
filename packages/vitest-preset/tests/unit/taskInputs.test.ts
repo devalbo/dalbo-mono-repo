@@ -110,8 +110,6 @@ describe("what moon is told of a file one task reads or writes by name", () => {
     // Assert
     expect(from.length).toBeGreaterThan(1);
     expect(unnamed).toEqual([]);
-    // Where `#packages/` is.
-    expect(lint).toContain('"/package.json"');
   });
 
   // One left out isn't there from the cache, so `quick` would say nothing of a contract that can't be told.
@@ -147,6 +145,27 @@ const passedByOld = (text: ShownWords): readonly ShownWords[] =>
       .filter((path) => !globs.some((glob) => matchesGlob(path, glob)))
       .map((path) => shownWords(`${name}: ${path}`));
   });
+
+/** The tasks of a file that rerun for the root's lint config, and not for where its `#packages/…` are. */
+const withoutImports = (text: ShownWords): readonly ShownWords[] =>
+  tasksIn(text).flatMap(([name, body]) => {
+    const globs = filesNamed(body, /(?<="\/)[^"]+(?=")/gu);
+    const names = (file: (typeof FILES)[number]) => globs.some((glob) => matchesGlob(file, glob));
+    return names("oxlint.config.ts") && !names("package.json") ? [name] : [];
+  });
+/** Those that only read its text, as any file's, and never load what it imports. */
+const READ_IT_AS_TEXT = ["code-smells", "naked-types", "one-way-to-home"];
+
+describe("the inputs of a task that loads the lint's config, or compiles it", () => {
+  // One left out would pass from the cache with `#packages/…` broken (slice-056).
+  it("name the root's manifest, whose `imports` say where the config's own are", () => {
+    // Act
+    const lacks = [...FILES, "moon.yml"].flatMap((file) => withoutImports(read(file)));
+
+    // Assert
+    expect(lacks.toSorted()).toStrictEqual(READ_IT_AS_TEXT);
+  });
+});
 
 describe("a checker's inputs", () => {
   it("name its own code, and what prints for it", () => {
