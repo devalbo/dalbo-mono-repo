@@ -36,8 +36,8 @@ Every scenario took 1.3 times as long: a busier computer, or slower code
 
 ## Done when
 
-- [ ] **After a full check, anyone can see where each scenario's time went:** how many times it started dalbo; how long went on starting it, in the stores, in what stands in for git, and on waiting for the computer; and its setting up, beside what it tests.
-- [ ] **The parts add up to the scenario's whole time,** to within a tenth.
+- [x] **After a full check, anyone can see where each scenario's time went:** how many times it started dalbo; how long went on starting it, in the stores, in what stands in for git, and on waiting for the computer; and its setting up, beside what it tests.
+- [x] **The parts add up to the scenario's whole time,** to within a tenth.
 - [ ] **The numbers are kept at every full check,** and a scenario made slower on purpose is named at the next.
 - [ ] **It ends with a list for devalbo:** what could be changed, how many minutes each would save, and what each would risk.
 
@@ -119,8 +119,10 @@ What the times themselves add to the whole scenarios: over one part in fifty is 
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                       | Commit         | Verified by                                                                                                                                                           | Came back               |
+| ------------------------------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| 1 and 2, a command's time and a scenario's | a3ebef87       | cl-rv1, the builder: units with coverage, `ownTimes.test.ts`, a real run                                                                                              | right; cl-vk7 to review |
+| 3, put together, kept and compared         | the hand-off's | cl-rv1, the builder: units with coverage; `slices.feature` whole on all four sets, 24 scenarios, none with more than a tenth not told; kept, and compared with itself | right; cl-vk7 to review |
 
 ## What went differently from the plan, and why
 
@@ -129,6 +131,8 @@ What the times themselves add to the whole scenarios: over one part in fifty is 
   - Design 6's longest first, the twenty longest scenarios and how far apart the sets of stores are. What's shown is by name. How many scenarios have more than a tenth of their time not told is one line, where it was on each of the longest.
   - Step 4: its three runs, and `what-could-change.md` (16:22:25.083Z: "i'd rather not reserve machine for pristine timings... getting rough measurements as they happen is fine for now").
 - **So "Done when" 3's second half and 4 aren't met,** and are for cl-albo1's next version of this plan. What's kept has all it had, each scenario's time with a core too, so nothing that's looked for later is lost.
+- **"Done when" 1, a scenario at a time, is in the file kept,** `scenario-times.json`, and not in what's printed, which is over them all.
+- **"Done when" 2 is seen on 24 scenarios so far.** The first whole run says how many have more than a tenth not told, in its second line.
 - **Not measured: what the times add to a whole run.** It was to come from two runs of one commit.
 - **Tests that went:** a scenario named past so much more of a core, with its line; the twenty longest, and the furthest apart; the twenty that moved most; "a busier computer, or slower code". Each was of something taken out. A time that isn't told is tested still, with nine times as long and ninety times the core.
 

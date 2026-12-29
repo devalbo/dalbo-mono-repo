@@ -75,12 +75,21 @@ const aboutLine = (scenarios: readonly ScenarioTimed[]): ShownWords => {
   );
 };
 
+/** Beside the parts: how often a program was started, and how long the commands had a core for and wanted one. */
+const coreLine = (scenarios: readonly ScenarioTimed[]): ShownWords => {
+  const over = (of: keyof Stretch) => added(scenarios.map((one) => overAll(one, of)));
+  return shownWords(
+    `programs started: ${String(over("starts"))}; the commands had a core for ${seconds(over("hadCore")).trim()}, and wanted one for ${seconds(over("wantedCore")).trim()}`,
+  );
+};
+
 export const toldTogether = (run: Omit<LandingTimes, "commit">): readonly ShownWords[] => {
   const { scenarios, loading } = run;
   const whole = tookIn(scenarios);
   return [
     shownWords(`scenarios: ${String(scenarios.length)}, ${seconds(whole).trim()} in all`),
     aboutLine(scenarios),
+    coreLine(scenarios),
     shownWords(
       `and loading the features and their steps, ${seconds(loading).trim()}, in none of them`,
     ),

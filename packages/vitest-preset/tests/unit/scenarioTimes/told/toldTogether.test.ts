@@ -17,16 +17,24 @@ const under = (lines: ReturnType<typeof toldTogether>, title: Words) => {
 describe("a run's time", () => {
   it("is shared out by stretch and by part, what took none left out", () => {
     // Arrange
-    const settingUp = { ...NONE, ms: 3000, starting: 2000, inStores: 1000, starts: 2 };
-    const tested = { ...NONE, ms: 1000, starting: 1000, starts: 1 };
+    const settingUp = {
+      ...NONE,
+      ms: 3000,
+      starting: 2000,
+      inStores: 1000,
+      starts: 2,
+      hadCore: 1500,
+    };
+    const tested = { ...NONE, ms: 1000, starting: 1000, starts: 1, wantedCore: 300 };
 
     // Act
     const lines = toldTogether(landing(timed("A", { settingUp, tested })));
 
     // Assert
-    expect(lines.slice(0, 11)).toStrictEqual([
+    expect(lines.slice(0, 12)).toStrictEqual([
       "scenarios: 1, 4.0 s in all",
       "hold a dalbo on purpose: 0; more than a tenth not told: 0",
+      "programs started: 3; the commands had a core for 1.5 s, and wanted one for 0.3 s",
       "and loading the features and their steps, 4.2 s, in none of them",
       "",
       "by stretch:",
@@ -39,12 +47,12 @@ describe("a run's time", () => {
     ]);
   });
 
-  it("is no more than its first three lines where nothing ran", () => {
+  it("is no more than its first four lines where nothing ran", () => {
     // Act
     const lines = toldTogether(landing());
 
     // Assert
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(4);
   });
 });
 

@@ -32,7 +32,7 @@ const together = (each: readonly Timed[]) => ({
 
 export const commandTotals = (runs: readonly CommandRun[]): LandingTimes["commands"] =>
   [...Map.groupBy(runs, ({ command }) => command)]
-    .toSorted(([one], [other]) => (one < other ? -1 : 1))
+    .toSorted(([one], [other]) => one.localeCompare(other, "en"))
     .map(([command, each]) =>
       commandTotalSchema.parse({
         command,
@@ -43,7 +43,7 @@ export const commandTotals = (runs: readonly CommandRun[]): LandingTimes["comman
 
 export const stepTotals = (taken: readonly StepTaken[]): LandingTimes["steps"] =>
   [...Map.groupBy(taken, ({ step }) => step)]
-    .toSorted(([one], [other]) => (one < other ? -1 : 1))
+    .toSorted(([one], [other]) => one.localeCompare(other, "en"))
     .map(([step, each]) => stepTotalSchema.parse({ step, ...together(each) }));
 
 /**

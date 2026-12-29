@@ -44,8 +44,8 @@ describe("each step over a run", () => {
 
     // Assert
     expect(totals).toStrictEqual([
-      { step: "I run it", times: 2, ms: 11 },
       { step: "a store", times: 1, ms: 20 },
+      { step: "I run it", times: 2, ms: 11 },
     ]);
   });
 });
