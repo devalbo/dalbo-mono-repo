@@ -101,7 +101,7 @@ None: a tagged row stops at its first step.
 ## What went differently from the plan, and why
 
 - **Two built it:** cl-vk7 wrote both steps' source before the slice was given to cl-rp1, who read it, wrote the tests that were missing, and mended the counts (cl-vk7/915, cl-ops1/1427). **cl-vk7's lines still there** are most of `src/expected/letBy.ts` and `atTheRunsEnd.ts`, and the rules in `src/tags/faults.ts`; cl-rp1 has read each.
-- **The contract has one type changed:** `nothingBuilt` of `ErrorKept` is what `nothingBuiltSchema` takes, and not `unknown`, which `code-smells` counts.
+- **The contract has a type taken out,** `NothingBuiltErrorMade`, which nothing uses: the class says it. **And one changed:** `nothingBuilt` of `ErrorKept` is what `nothingBuiltSchema` takes, and not `unknown`, which `code-smells` counts.
 - **`blocked-by:` and `not-built:` are one schema,** `waitedForSchema`, in `kinds.contract.ts`, since the tags' own contract would have passed its length.
 - **cl-rv1's checks have two changes of form:** a limit written in each test, since `test-tags` can't read one given by a name; and a field that isn't one of ours put on by `Reflect.set`, since no type lets it be written now.
 - **"By another system's name" and "for another item" are one row** (cl-albo1/2395).

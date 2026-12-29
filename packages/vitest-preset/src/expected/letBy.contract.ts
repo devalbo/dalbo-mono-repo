@@ -28,8 +28,6 @@ export interface NothingBuiltError extends Error {
   readonly name: "NothingBuiltError";
   readonly nothingBuilt: NothingBuilt;
 }
-/** Makes one: `new NothingBuiltError(…)`. */
-export type NothingBuiltErrorMade = new (nothingBuilt: NothingBuilt) => NothingBuiltError;
 
 /** How a tagged test ended, as its last `After` finds it. */
 export const taggedEndSchema = z.discriminatedUnion("is", [
