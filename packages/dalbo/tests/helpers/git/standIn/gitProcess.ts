@@ -8,6 +8,8 @@ import {
 } from "node:fs";
 import { join, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import type { z } from "zod";
+import type { toolArgSchema } from "#src/adapters/ports.ts";
 import {
   byBytes,
   differing,
@@ -31,10 +33,13 @@ import {
  * `node gitProcess.ts <its folder> <git's arguments>`
  */
 
+/** A word git is given, or prints. */
+type Word = z.input<typeof toolArgSchema>;
+
 interface Answer {
-  readonly code: number;
-  readonly stdout?: string;
-  readonly stderr?: string;
+  readonly code: NonNullable<typeof process.exitCode>;
+  readonly stdout?: Word;
+  readonly stderr?: Word;
   /** What it leaves; the state as it was, when it isn't there. */
   readonly state?: State;
 }
@@ -42,7 +47,7 @@ interface Answer {
 const HOW_LONG_MS = 30_000;
 const SUBJECT = "--message=";
 
-const fatal = (words: string): Answer => ({ code: 128, stderr: `fatal: ${words}\n` });
+const fatal = (words: Word): Answer => ({ code: 128, stderr: `fatal: ${words}\n` });
 
 const locked = ({ top }: State): Answer =>
   fatal(
@@ -50,21 +55,21 @@ const locked = ({ top }: State): Answer =>
   );
 
 /** Every file under the top, by its name from there. */
-const filesIn = (top: string): readonly string[] =>
+const filesIn = (top: Word): readonly Word[] =>
   readdirSync(top, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(top, join(entry.parentPath, entry.name)));
 
 /** How one side differs from the one before it: `A`, `D`, `M`, or `.` for the same. */
-const letter = (before: string | null, now: string | null): string => {
+const letter = (before: Word | null, now: Word | null): Word => {
   if (before === now) return ".";
   if (before === null) return "A";
   return now === null ? "D" : "M";
 };
 
 const NONE = "0".repeat(40);
-const blob = (text: string | null): string => (text === null ? NONE : hashOf(text));
-const mode = (text: string | null): string => (text === null ? "000000" : "100644");
+const blob = (text: Word | null): Word => (text === null ? NONE : hashOf(text));
+const mode = (text: Word | null): Word => (text === null ? "000000" : "100644");
 
 /** `status --porcelain=v2 --branch -z`: what's tracked and differs, by name, then what's new. */
 const status = (state: State): Answer => {
@@ -96,7 +101,7 @@ const status = (state: State): Answer => {
 };
 
 /** The last commit's hash. */
-const commitOf = (state: State): string =>
+const commitOf = (state: State): Word =>
   hashOf(state.commits.map(({ subject, files }) => `${treeOf(files)} ${subject}`).join("\n"));
 
 /** `add` of the names on stdin: a folder's are all in it, a removed file goes, one that never was stops it all. */
@@ -105,7 +110,7 @@ const add = (state: State): Answer => {
   const names = readFileSync(0, "utf8").split("\0").slice(0, -1);
   const index = { ...state.index };
   for (const name of names) {
-    const under = (file: string): boolean => file === name || file.startsWith(`${name}/`);
+    const under = (file: Word): boolean => file === name || file.startsWith(`${name}/`);
     const isFolder =
       existsSync(join(state.top, name)) && statSync(join(state.top, name)).isDirectory();
     const there = isFolder ? filesIn(state.top).filter((file) => under(file)) : [name];
@@ -123,7 +128,7 @@ const add = (state: State): Answer => {
 };
 
 /** Waits for the test to do what it does between the staging and the commit; then the state as that left it. */
-const afterPause = async (folder: string, state: State): Promise<State> => {
+const afterPause = async (folder: Word, state: State): Promise<State> => {
   if (!state.pausing || state.last === "add") return state;
   writeState(folder, { ...state, pausing: false });
   writeFileSync(pausedAt(folder), "");
@@ -138,7 +143,7 @@ const afterPause = async (folder: string, state: State): Promise<State> => {
 const writeTree = (state: State): Answer =>
   state.busy ? locked(state) : { code: 0, stdout: `${treeOf(state.index)}\n`, state };
 
-const commit = (state: State, subject: string): Answer => {
+const commit = (state: State, subject: Word): Answer => {
   if (state.busy) return locked(state);
   if (differing(headOf(state), state.index).length === 0 && !state.merging) {
     return { code: 1, stdout: "nothing to commit, working tree clean\n" };
@@ -148,7 +153,7 @@ const commit = (state: State, subject: string): Answer => {
   return { code: 0, state: { ...state, commits, merging: false } };
 };
 
-const revParse = (state: State, words: string): Answer | null => {
+const revParse = (state: State, words: Word): Answer | null => {
   if (words === "--show-toplevel") return { code: 0, stdout: `${state.top}\n` };
   if (words === "--quiet --verify MERGE_HEAD") {
     return state.merging ? { code: 0, stdout: `${hashOf("merging")}\n` } : { code: 1 };
@@ -160,11 +165,11 @@ const revParse = (state: State, words: string): Answer | null => {
 };
 
 const STATUS =
-  "--no-optional-locks status --porcelain=v2 --branch -z --no-renames --untracked-files=all";
+  "--no-optional-locks status --porcelain=v2 --branch -z --no-renames --untracked-files=all --ignore-submodules=none";
 const ADD = "--literal-pathspecs add --pathspec-from-file=- --pathspec-file-nul";
 
 /** What git is asked, answered; null for words the contract's table hasn't. */
-const answered = async (folder: string, args: readonly string[]): Promise<Answer | null> => {
+const answered = async (folder: Word, args: readonly Word[]): Promise<Answer | null> => {
   const state = readState(folder);
   const words = args.join(" ");
   if (words === STATUS) return status(state);

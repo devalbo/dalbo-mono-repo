@@ -30,6 +30,8 @@
     "dalbo-store-interface": "workspace:*",
     "dalbo-store-json": "workspace:*",
     "dalbo-store-sqlite": "workspace:*",
+    "dalbo-version-control": "workspace:*",
+    "dalbo-version-control-git": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "zod": "4.6.7"
   },

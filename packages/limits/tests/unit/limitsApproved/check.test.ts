@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { limitsReport, listSchema, packageNameSchema } from "#src/limitsApproved/check.ts";
-import { overridesOf } from "#src/limits.ts";
-import type { Most, overridesSchema } from "#src/limits.ts";
+import { overridesOf } from "#src/limitsApproved/limits.ts";
+import type { Most, overridesSchema } from "#src/limitsApproved/limits.ts";
 import { repoPathSchema } from "#src/report.ts";
 import type { Words } from "#tests/helpers/written.ts";
 import { APPROVAL } from "#tests/helpers/approval.ts";

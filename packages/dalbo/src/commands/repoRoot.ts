@@ -33,7 +33,7 @@ const jsonOf = (text: FileText): unknown => {
 /**
  * The repo's moniker, which every fact about the repo carries: the root package.json's `name`, the
  * same in every clone and worktree. A repo without one (or with a name that isn't a moniker) is
- * named by the start of its first commit, as its store's folder is.
+ * named by its id, as its store's folder is.
  */
 export const repoOf = async (ctx: Context, root: FilePath): Promise<Repo> => {
   const path = filePathSchema.parse(join(root, "package.json"));
@@ -43,5 +43,6 @@ export const repoOf = async (ctx: Context, root: FilePath): Promise<Repo> => {
       return manifest.data.name;
     }
   }
-  return repoSchema.parse((await ctx.code.repoIdentity(root)).slice(0, 12));
+  const { own } = await ctx.history.whichRepo(root);
+  return repoSchema.parse(own);
 };

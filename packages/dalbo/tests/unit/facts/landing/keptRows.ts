@@ -12,7 +12,8 @@ import {
 import { rawRowOf } from "dalbo-facts/shared-test";
 import type { z } from "zod";
 import type { SliceFacts } from "#src/commands/sliceView.ts";
-import type { BranchAt, LandingAsks } from "#src/facts/landing/landing.contract.ts";
+import type { LandingAsks } from "#src/facts/landing/landing.contract.ts";
+import type { BranchAt } from "dalbo-version-control";
 
 /** Slices as their rows keep them, and a git that has what each test says of their branches (slice-059). */
 

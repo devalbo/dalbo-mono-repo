@@ -1,13 +1,12 @@
-import { rmSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { rmSync } from "node:fs";
 import type { FilePath } from "dalbo-facts";
 import type { CameOf } from "#src/workspace/shipped/builtHere.contract.ts";
 import { landedEnough } from "#src/workspace/shipped/builds/judged.ts";
 import { nameOf } from "#src/workspace/shipped/builds/kept.ts";
 import { notUsed, putNameInUse } from "./list.ts";
 import { ownLibrariesIn } from "./ownLibraries.ts";
-import { begun } from "./asked.ts";
-import { type Begun, DIST, inside, ROOT } from "./places.ts";
+import { begun, isMainCheckout } from "./asked.ts";
+import { type Begun, DIST, inside } from "./places.ts";
 import { tried } from "./trial.ts";
 import { madeWhole } from "./whole.ts";
 
@@ -33,13 +32,10 @@ const madeOrGone = async (folder: FilePath, from: Begun): Promise<CameOf> => {
   }
 };
 
-/** A worktree's `.git` is a file; the main checkout's, a folder. */
-const where = (): Parameters<typeof landedEnough>[0] =>
-  statSync(join(ROOT, ".git")).isDirectory() ? "main checkout" : "worktree";
-
 export const builtHere = async (): Promise<CameOf> => {
   const from = await begun();
-  const early = landedEnough(where(), from.from);
+  const isMain = await isMainCheckout();
+  const early = landedEnough(isMain ? "main checkout" : "worktree", from.from);
   if (early !== null) return notUsed(early);
   const name = nameOf(from);
   const folder = inside(DIST, name);

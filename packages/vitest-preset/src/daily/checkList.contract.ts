@@ -110,6 +110,13 @@ export const CHECK_LIST = listOf([
     runs: EVERY,
   },
   {
+    name: "starts-git",
+    for: "only git's own package starts git",
+    underReview: "package-and-folder-layout",
+    heldTo: "approved-list",
+    runs: EVERY,
+  },
+  {
     name: "test-tags",
     for: "every test says when it runs",
     underReview: "test-suite",

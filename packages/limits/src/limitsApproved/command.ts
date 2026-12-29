@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { packagesIn } from "#src/folderSizes/sizes.ts";
-import { overridesSchema } from "#src/limits.ts";
+import { overridesSchema } from "#src/limitsApproved/limits.ts";
 import { manifestsIn, readJson } from "#src/reading/ports.ts";
 import type { PortsAt } from "#src/reading/ports.ts";
 import { unable, folderPathSchema } from "#src/report.ts";

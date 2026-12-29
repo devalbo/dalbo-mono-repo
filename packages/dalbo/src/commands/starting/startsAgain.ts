@@ -32,7 +32,7 @@ export const printStartsAgain = async (
       (kind === "not-made" || kind === "no-commit")
     ) {
       const { branch, onto, plan } = view.started;
-      const ontoCommit = await ctx.code.whereWorkStarts(root, onto);
+      const ontoCommit = await ctx.history.headOf(root, onto);
       if (ontoCommit === null) {
         // Said in words, as onto-missing is, not thrown (cl-rp1's finding 4 on slice-002a).
         const gone = message`${value(view.slice)}'s branch ${value(branch)} can't be made: there's no branch ${value(onto)} now, which it starts on${lineBreak()}bring ${value(onto)} back, then ${commandLine(suggested("slices"))} gives the git commands`;
@@ -43,7 +43,7 @@ export const printStartsAgain = async (
         const missing = message`${value(view.slice)}'s plan isn't at ${value(plan.path)} in the working copy${lineBreak()}git add needs it there`;
         ctx.print(told(ctx.say, missing, { lead: "dalbo: ", base: "", within: "trouble" }));
       }
-      await ctx.code.startSlice(root, {
+      await ctx.branches.startSlice(root, {
         slice: view.slice,
         branch,
         onto: ontoCommit,

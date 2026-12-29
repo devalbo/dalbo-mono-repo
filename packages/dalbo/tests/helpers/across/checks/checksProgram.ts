@@ -3,7 +3,6 @@ import { delimiter, join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { z } from "zod";
-import { stepVariableSchema, stepWordSchema } from "#src/adapters/git/startSteps.contract.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import {
@@ -12,6 +11,7 @@ import {
   exitedSchema,
 } from "#src/commands/check/dalboCheck.contract.ts";
 import type { Exited } from "#src/commands/check/followed.ts";
+import { stepVariableSchema, stepWordSchema } from "dalbo-version-control";
 
 /** This repo's own program for its checks, run with a moon and a git that stand in (slice-003a4, Design 2). */
 

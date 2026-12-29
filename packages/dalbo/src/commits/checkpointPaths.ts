@@ -14,7 +14,7 @@ import {
   type CheckpointPath,
   checkpointPathSchema,
   type MayStage,
-} from "./checkpoint.contract.ts";
+} from "dalbo-version-control";
 
 /**
  * A checkpoint's paths (slice-033b): the files of the store that keeps its pages, named from the top of the repo that holds

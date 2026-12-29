@@ -2,11 +2,16 @@ import type { Inferred, ShownWords } from "dalbo-brands";
 import {
   branchNameSchema,
   type FilePath,
-  planPathSchema,
   type SliceId,
   sliceIdSchema,
   type SliceState,
 } from "dalbo-facts";
+import {
+  type BranchAsked,
+  type BranchAt,
+  branchAtSchema,
+  type BranchesAt,
+} from "dalbo-version-control";
 import { z } from "zod";
 import type { SliceFacts } from "#src/commands/sliceView.ts";
 
@@ -58,7 +63,7 @@ export const landingSchema = z.discriminatedUnion("is", [
 export type Landing = Inferred<typeof landingSchema>;
 
 /** What git can have of a branch, as `BranchAt` says it, and `not-asked` where no start is kept. */
-const work = z.enum(["not-asked", "gone", "nothing-yet", "own-work", "on-main", "on-started-on"]);
+const work = z.enum(["not-asked", ...branchAtSchema.options]);
 const yesNo = z.enum(["yes", "no"]);
 /**
  * One question the rule asks, with one thing it can get: a pair that can't be is refused. In the order they're asked. Where landed work is, is two questions, one for
@@ -96,41 +101,6 @@ export interface LandingFound {
  * - **`docs/dalbo/slice-lifecycle.md` has `landingDrawn(null)` whole,** in a `mermaid` block, and a test compares the two as they are.
  */
 export type LandingDrawn = (found: LandingFound | null) => ShownWords;
-
-/** A started slice's branch, to be looked for: `onto`, the one it started on, `main` for most; `plan`, where its first commit put its plan. */
-export const branchAskedSchema = z.strictObject({
-  branch: branchNameSchema,
-  onto: branchNameSchema,
-  plan: planPathSchema,
-});
-export type BranchAsked = Inferred<typeof branchAskedSchema>;
-
-/**
- * What git has of it. `on-main` and `on-started-on`: every commit it has is there, and so is its plan; `on-main` where it's both, and always where it started on
- * `main`. `nothing-yet`: every commit is on one of them, and its plan is on neither, so none is its own.
- */
-export const branchAtSchema = work.exclude(["not-asked"]);
-export type BranchAt = Inferred<typeof branchAtSchema>;
-
-/**
- * Behind `ctx.code`, and all it asks of git. An answer for each asked, in the order asked. **As few git commands as there are branches started on, never one a
- * slice:** every branch on `main` is one command, and `main` isn't asked twice for a slice that started there.
- *
- * **A branch started on that isn't there has nothing on it:** `main` alone answers for that slice, `own-work` where it's not all there, and every other slice asked
- * has its answer. It reads, and changes nothing. Git failing in any other way is thrown, never taken for an answer.
- *
- * `branchesAt`, in `src/adapters/git/branchesAt.ts`, given a `Runner`, and on `ctx.code` in `ports.ts`. **It runs these three, word for word, and no other git command** (cl-vk7/683#4, cl-rv1/795):
- *
- * - which branches there are, once: `git for-each-ref --format=%(refname:lstrip=2) refs/heads`
- * - which are all on a line, once a line: `git for-each-ref --merged=refs/heads/<line> --format=%(refname:lstrip=2) refs/heads`
- * - which plans are on it, once a line: `git ls-tree -r --full-tree --name-only refs/heads/<line> -- <plan> …`, since without `--full-tree` it answers by the folder it's run in (cl-vk7/684)
- *
- * `refs/heads/` whole and `lstrip=2`, since git takes a tag of the same name first. A line that isn't there is known from the first, so the other two are never asked of it.
- */
-export type BranchesAt = (
-  cwd: FilePath,
-  asked: readonly BranchAsked[],
-) => Promise<readonly BranchAt[]>;
 
 /** What's kept of a slice. */
 export interface KeptOfSlice {

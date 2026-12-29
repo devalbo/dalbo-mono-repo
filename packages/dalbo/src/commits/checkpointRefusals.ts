@@ -1,13 +1,13 @@
 import { lineBreak, type Message, message, text } from "@optique/core/message";
 import { type CommandResult, failed } from "#src/commands/result.ts";
 import type { BranchName } from "dalbo-facts";
-import {
-  type ChangedFile,
-  type CheckpointPath,
-  type CheckpointState,
-  type GitWords,
-  RECORDS,
-} from "./checkpoint.contract.ts";
+import { RECORDS } from "./checkpoint.contract.ts";
+import type {
+  ChangedFile,
+  CheckpointPath,
+  CheckpointState,
+  SystemWords,
+} from "dalbo-version-control";
 
 /** What each of `records checkpoint`'s refusals says (slice-033b; its contract's table). */
 
@@ -15,7 +15,7 @@ import {
 const NAMED = 10;
 
 /** A name on one line: each control character, U+2028 and U+2029 as `\\u` and its four hex digits. */
-const onOneLine = (name: string): string =>
+const onOneLine = (name: ChangedFile | CheckpointPath) =>
   name.replaceAll(
     /[\p{Cc}\u2028\u2029]/gu,
     (letter) => String.raw`\u${Number(letter.codePointAt(0)).toString(16).padStart(4, "0")}`,
@@ -84,7 +84,7 @@ export const gitBusy = (stillStaged: readonly ChangedFile[]): CommandResult<neve
   );
 };
 
-export const commitRefused = (words: GitWords): CommandResult<never> => {
+export const commitRefused = (words: SystemWords): CommandResult<never> => {
   const lines = words.split("\n").flatMap((line) => [lineBreak(), text(line)]);
   return failed("COMMIT_REFUSED", [
     ...message`git refused the commit, and nothing is staged:`,
