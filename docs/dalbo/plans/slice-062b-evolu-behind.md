@@ -21,9 +21,9 @@ SQLite went behind `StoreKeeping` in slice-062a. This does the same for Evolu, w
 
 ## Done when
 
-- [ ] **No file of `src/` or `bin/` outside `adapters` uses Evolu's package.**
-- [ ] **It's asked through `StoreKeeping`,** as SQLite is. What doesn't fit is put right in the interface, for both, and never by a way round it.
-- [ ] **Its rows in `part-rules.approved.json` are gone.**
+- [x] **No file of `src/` or `bin/` outside `adapters` uses Evolu's package.**
+- [x] **It's asked through `StoreKeeping`,** as SQLite is. What doesn't fit is put right in the interface, for both, and never by a way round it.
+- [x] **Its rows in `part-rules.approved.json` are gone.**
 - [ ] **Nothing dalbo does is changed:** what it prints, writes and refuses is as it was, but for two faults mended: a backup of Evolu's is whole or refused (8), and a `facts migrate` that was stopped loses nothing when it's run again (6).
 
 ## Design and contracts
@@ -124,10 +124,30 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                   | Verified by         | Came back                                                                                                                    |
+| ---- | ------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `d3da599a8`, `af1cee44b` | cl-rv1, its builder | static checks and units; slice-062's four late tests with it                                                                 |
+| 2    | `ac8d0858b`, `2be0a1cc8` | cl-rv1              | 13 faults planted: 9 caught, 4 got past, a test for each                                                                     |
+| 3    | `6ec57d582`              | cl-rv1              | units, coverage at 100%                                                                                                      |
+| 4    | `ad2028d5f`, `2ecf83a34` | cl-rv1              | 25 faults planted in the backup: 5 got past; 3 have a test, one was a line that did nothing and is gone, one changes nothing |
 
 ## What went differently from the plan, and why
+
+- **One order for every store:** bringing up is `storeUp` for SQLite and Evolu alike, where the plan kept one for each.
+- **A stopped run's row wins** over the store's own of the same id: a migration takes a column out and leaves the row its id. Found as the kept rewrite was built.
+- **Where a rewrite is kept is an adapter's,** `rewriteFilesFor`, given to `dalbo`'s core.
+- **A backup reads each database twice and writes what both reads found,** where the plan writes a copy and reads the database again: the same check, and no copy that's wrong is ever written.
+- **Evolu's own export was tried,** after devalbo asked what Evolu gives (cl-rv1/1000): whole each time, but put back by moving files it doesn't open. The design stays unless cl-albo1 says otherwise.
+- **Two errors' names end in `Error`,** `SyncSlowError` and `StoreNeverStillError`, as the lint asks; the contract's words for them are asked of cl-albo1 (cl-rv1/998).
+- **`EvoluBringUpFailed` is gone:** what it said is `StoreUnreadableError`'s, with whose it was.
+- **One dependency more, between our own packages:** `dalbo-store-evolu` on `dalbo-store-interface`. **And one file more may use Node,** `src/node/evoluCopied.ts`.
+- **Tests reworded, moved or gone:**
+  - "is this dalbo's list, and there, once it's brought up from nothing": now "once it's made for somebody to write", as making is a step of its own;
+  - "gives Evolu's as EvoluUnreadableError…": the same, by the error's new name;
+  - "names the author whose database couldn't be opened": moved to `store-evolu`'s `keepingFails.test.ts`;
+  - "is none, with no author's database": moved to `evoluKeeping.test.ts`;
+  - "names the relay and the wait": moved to `store-interface`;
+  - "passes a lock held past its wait on, no author's database failing": gone with what it injected, as bringing up takes no lock; `thrownFrom.test.ts` holds that dalbo's own errors pass.
 
 ## Closeout
 
@@ -143,4 +163,5 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 - **2026-12-28, the fourth version:** cl-rv1/957's one, cl-vk7/784's and 786's.
 - **2026-12-28, the fifth version:** cl-vk7/787's one, cl-rv1/958's and cl-rp1/877's three. Each had given their yes with these in.
 - **2026-12-28:** approved by devalbo, "yes".
-- **Next:** its build, after slice-062.
+- **2026-12-29:** built, steps 1 to 5.
+- **Next:** its hand-off to cl-vk7, once what it runs has passed.
