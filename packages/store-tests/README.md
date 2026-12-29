@@ -7,7 +7,7 @@ The tests of dalbo's stores together. It has no code of its own, and coverage ho
   together, the other dalbo beside it a process of its own.
 - **What every store owes** (`tests/features/`, slice-062d): a scenario for each guarantee in `dalbo-store-interface/shared-test`'s list, a row
   for each store that offers it. `every-store` is memory too, `stores-on-disk` those with files, `what-some-offer` the rest of what one or two
-  do, and `stores-together` the three pairs and all three. A scenario's title is its store and the guarantee's words, so a failure says both.
+  do, and `stores-together` and `stores-together-on-disk` the first two again on the three pairs and all three. A scenario's title is its store and the guarantee's words, so a failure says both.
   - **A guarantee a command needs and that isn't there** is added to the list first, then its scenario.
   - **A store added, or one that offers more,** is said in `tests/helpers/offers/offers.ts`; `tests/integration/offers.test.ts` then names each
     outline that has no row for it.

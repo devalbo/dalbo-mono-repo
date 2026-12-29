@@ -62,7 +62,8 @@ export interface Outline {
 
 const FEATURES = join(import.meta.dirname, "..", "..", "features");
 const TAG = "@guarantee:store/";
-const SETS = "stores-together.feature";
+/** What the features of several stores together begin with. */
+const SETS = "stores-together";
 
 interface Cells {
   readonly cells: readonly { readonly value: StepWord }[];
@@ -100,7 +101,7 @@ export const amissIn = (outlines: readonly Outline[], offers: Offers): readonly 
   const offering = (guarantee: StepWord) =>
     stores.filter((store) => offers[store].includes(guarantee));
   const inRows = outlines.flatMap(({ feature, guarantee, on }) => {
-    const here = offering(guarantee).filter((store) => isSet(store) === (feature === SETS));
+    const here = offering(guarantee).filter((store) => isSet(store) === feature.startsWith(SETS));
     return [
       ...here
         .filter((store) => !on.has(store))
@@ -115,7 +116,7 @@ export const amissIn = (outlines: readonly Outline[], offers: Offers): readonly 
       .filter(
         (guarantee) =>
           !outlines.some(
-            (one) => one.guarantee === guarantee && (one.feature === SETS) === isSet(store),
+            (one) => one.guarantee === guarantee && one.feature.startsWith(SETS) === isSet(store),
           ),
       )
       .map((guarantee) => `${store} offers ${guarantee}, and no outline tries it`),
