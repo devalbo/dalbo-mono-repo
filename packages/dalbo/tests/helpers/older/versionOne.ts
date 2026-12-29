@@ -4,7 +4,16 @@ import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
-import { type RelayAddress, agentSchema, STORE_FILES, TEN_SECONDS, realClock } from "dalbo-facts";
+import {
+  type Agent,
+  type FilePath,
+  type RelayAddress,
+  type StoreFolder,
+  agentSchema,
+  STORE_FILES,
+  TEN_SECONDS,
+  realClock,
+} from "dalbo-facts";
 import {
   DALBO_SQLITE,
   migrationsFolderSchema,
@@ -27,14 +36,20 @@ import { nodeProcesses } from "#src/adapters/node.ts";
 
 /** Version 1's facts, each with its author: what a scenario lists after the store is brought up. */
 export const VERSION_1_FACTS = [
-  { author: "devalbo", fact: v1SliceFact({ slice: "slice-001", name: "first", plan: null }) },
-  { author: "cl-x", fact: v1SliceFact({ slice: "slice-002", name: "second", plan: null }) },
+  {
+    author: agentSchema.parse("devalbo"),
+    fact: v1SliceFact({ slice: "slice-001", name: "first", plan: null }),
+  },
+  {
+    author: agentSchema.parse("cl-x"),
+    fact: v1SliceFact({ slice: "slice-002", name: "second", plan: null }),
+  },
 ] as const;
 
-/** A migrations folder holding version 1's first `count` alone, copied from dalbo's own. */
-const versionOneMigrations = async (count: number) => {
+/** A migrations folder holding those of version 1's alone, copied from dalbo's own. */
+const versionOneMigrations = async (migrations: Pick<typeof VERSION_1, typeof Symbol.iterator>) => {
   const folder = tempFolder("dalbo-version-1-migrations-");
-  for (const { name } of VERSION_1.slice(0, count)) {
+  for (const { name } of migrations) {
     await cp(join(DALBO_SQLITE.migrations, name), join(folder, name), { recursive: true });
   }
   return migrationsFolderSchema.parse(folder);
@@ -42,7 +57,7 @@ const versionOneMigrations = async (count: number) => {
 
 /** A fact and who wrote it, as a store holds it. */
 export interface Authored {
-  readonly author: string;
+  readonly author: Agent;
   readonly fact:
     | ReturnType<typeof v1SliceFact>
     | ReturnType<typeof v1SliceUpdateFact>
@@ -57,7 +72,7 @@ const authorsOf = (facts: readonly Authored[]) => [...new Set(facts.map((each) =
  * `facts`, those in place of version 1's two (P2's).
  */
 export const makeVersionOne = async (
-  store: string,
+  store: StoreFolder | FilePath,
   kind: "sqlite" | "evolu" | "parity",
   relay: RelayAddress,
   migrations = VERSION_1.length,
@@ -65,17 +80,11 @@ export const makeVersionOne = async (
 ): Promise<void> => {
   await mkdir(store, { recursive: true });
   if (kind !== "evolu") {
-    const schema = v1SqliteOf(await versionOneMigrations(migrations));
+    const schema = v1SqliteOf(await versionOneMigrations(VERSION_1.slice(0, migrations)));
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
     makeSqliteStore(schema, file, TEN_SECONDS, NODE_TIMING);
     for (const author of authorsOf(facts)) {
-      const sqlite = openSqliteStore(
-        schema,
-        file,
-        agentSchema.parse(author),
-        TEN_SECONDS,
-        NODE_TIMING,
-      );
+      const sqlite = openSqliteStore(schema, file, author, TEN_SECONDS, NODE_TIMING);
       await sqlite.write(facts.filter((each) => each.author === author).map((each) => each.fact));
       await sqlite[Symbol.asyncDispose]();
     }
@@ -84,7 +93,7 @@ export const makeVersionOne = async (
     for (const author of authorsOf(facts)) {
       const evolu = await openEvoluStore(V1_EVOLU, {
         folder: evoluFolderSchema.parse(join(store, STORE_FILES.evolu)),
-        author: agentSchema.parse(author),
+        author,
         relay,
         clock: realClock,
         running: nodeProcesses.running,

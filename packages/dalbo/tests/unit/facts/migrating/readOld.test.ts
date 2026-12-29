@@ -23,7 +23,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */
 
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
-const storeFolder = () => tempFolder("dalbo-v1-read-");
+const storeFolder = () => storeFolderSchema.parse(tempFolder("dalbo-v1-read-"));
 
 /** Each row's slice, by author, as a test compares them. */
 const slicesOf = (rows: readonly Pick<OldRows["slice"][number], "slice" | "author">[]) =>
@@ -31,7 +31,10 @@ const slicesOf = (rows: readonly Pick<OldRows["slice"][number], "slice" | "autho
 
 const FACTS = [
   ...VERSION_1_FACTS,
-  { author: "cl-x", fact: v1SliceUpdateFact({ slice: "slice-002", owner: null }) },
+  {
+    author: agentSchema.parse("cl-x"),
+    fact: v1SliceUpdateFact({ slice: "slice-002", owner: null }),
+  },
 ];
 
 describe("a version-1 SQLite store read for its rebuild", () => {
@@ -42,7 +45,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     const before = await snapshotOf(store);
 
     // Act
-    const old = await readOldSqlite(storeFolderSchema.parse(store), keptIn);
+    const old = await readOldSqlite(store, keptIn);
 
     // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
@@ -70,7 +73,7 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     try {
       await writer.write([v1SliceFact({ slice: "slice-003", name: "third" })]);
       expect(existsSync(`${file}-wal`)).toBe(true);
-      expect((await readOldSqlite(storeFolderSchema.parse(store), keptIn)).slice).toHaveLength(3);
+      expect((await readOldSqlite(store, keptIn)).slice).toHaveLength(3);
     } finally {
       await writer[Symbol.asyncDispose]();
     }
@@ -82,7 +85,7 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     await makeVersionOne(store, "sqlite", NO_RELAY, VERSION_1.length - 4, VERSION_1_FACTS);
 
     // Act
-    const old = await readOldSqlite(storeFolderSchema.parse(store), keptIn);
+    const old = await readOldSqlite(store, keptIn);
 
     // Assert
     expect([old.slice.length, old.sliceUpdate, old.sliceStarted]).toEqual([2, [], []]);
@@ -97,7 +100,7 @@ describe("a version-1 Evolu store read for its rebuild", () => {
     const before = await snapshotOf(store);
 
     // Act
-    const old = await readOldEvolu(MAKING.versionOneIn(storeFolderSchema.parse(store)));
+    const old = await readOldEvolu(MAKING.versionOneIn(store));
 
     // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
@@ -110,12 +113,12 @@ describe("a version-1 Evolu store read for its rebuild", () => {
     const store = storeFolder();
     const fact = v1SliceFact({ slice: "slice-001", name: "first", plan: null });
     await makeVersionOne(store, "evolu", NO_RELAY, undefined, [
-      { author: "devalbo", fact },
-      { author: "cl-x", fact },
+      { author: agentSchema.parse("devalbo"), fact },
+      { author: agentSchema.parse("cl-x"), fact },
     ]);
 
     // Act
-    const old = await readOldEvolu(MAKING.versionOneIn(storeFolderSchema.parse(store)));
+    const old = await readOldEvolu(MAKING.versionOneIn(store));
 
     // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 cl-x"]);
