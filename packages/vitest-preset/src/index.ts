@@ -64,7 +64,6 @@ export type { Timing } from "#src/inTests/timings.ts";
 export { atTheRunsEnd } from "#src/expected/atTheRunsEnd.ts";
 export { endOf, letBy, NothingBuiltError } from "#src/expected/letBy.ts";
 export { broughtBySchema } from "#src/expected/letBy.contract.ts";
-export type { LetByMark } from "#src/expected/letBy.contract.ts";
 export { tempFolder } from "#src/inTests/tempFolders.ts";
 
 export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";

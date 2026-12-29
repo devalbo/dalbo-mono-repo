@@ -113,6 +113,7 @@ None: nothing here is meant to be faster or slower.
 - **The lint task, and `limits`' two that read the config, name the root's `/package.json` now:** `#packages/…` is said there, so a change to it has to run them again. `taskInputs.test.ts` holds the first.
 - **Two of the lint's design rules came to none with it,** `boundaries/stay-in-package` and `typescript/consistent-generic-constructors`, so both are named in `atNone.ts`, and are errors from now on.
 - **`limits`' tests map what's expected from `error` to `deny` themselves,** as `limitRules` says `error`, which is what the config is given.
+- **`LetByMark` is taken out,** a type of slice-041's contract that nothing uses, and that its hand-off didn't name (devalbo, 2026-12-29T21:46:16.687Z: "why not include it as a bit in current work").
 
 ## Closeout
 
