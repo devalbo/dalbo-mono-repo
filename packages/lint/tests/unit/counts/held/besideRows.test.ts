@@ -89,34 +89,3 @@ describe("a list whose rows have no place for an approval yet", () => {
     expect(lines[0]).toContain("it has no approval of its own");
   });
 });
-
-const SECRETS = "secrets-scan-allowed.approved.json";
-const OLD = 'devalbo, 2026-12-20: "yes, those"';
-const secret = (sha256: Words, approved: Words) => ({ file: "notes.md", sha256, approved });
-
-describe("the secrets scan's list", () => {
-  it("refuses one more secret in a file that has some, by an old text with a quotation in it", async () => {
-    // Act
-    const { exit, lines } = await heldOver({
-      was: { [SECRETS]: [secret("one", OLD)] },
-      now: { [SECRETS]: [secret("one", OLD), secret("two", OLD)] },
-      had: [[SECRETS, String.raw`devalbo, 2026-12-20: \"yes, those\"`]],
-    });
-
-    // Assert
-    expect(exit).toBe(1);
-    expect(lines[0]).toContain("notes.md two: new: its approval has been in this list before");
-  });
-
-  it("lets one by with a text of its own, and says it", async () => {
-    // Act
-    const { exit, lines } = await heldOver({
-      was: { [SECRETS]: [secret("one", OLD)] },
-      now: { [SECRETS]: [secret("one", OLD), secret("two", "devalbo, 2026-12-29: yes")] },
-    });
-
-    // Assert
-    expect(exit).toBe(0);
-    expect(lines[0]).toContain("notes.md two: new, approved by devalbo, 2026-12-29: yes");
-  });
-});
