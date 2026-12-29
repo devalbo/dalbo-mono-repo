@@ -1,25 +1,14 @@
-import { type CommandName, type DurationMs, durationMsSchema } from "dalbo-facts";
-import { CATALOG } from "#src/catalog/catalog.ts";
-import { USUAL } from "#src/catalog/commands/longest.ts";
+import { type DurationMs, durationMsSchema } from "dalbo-facts";
 import { looksAgainIn } from "#src/recording/trouble/looksAgainIn.ts";
-import {
-  type Longest,
-  longestSchema,
-  type Moment,
-  type Stretch,
-} from "#src/recording/trouble/trouble.contract.ts";
+import type { Longest, Moment, Stretch } from "#src/recording/trouble/trouble.contract.ts";
 import { ownTime, type WentThrough, wentThrough } from "./cameTo.ts";
 import type { Watched } from "./ending.ts";
 import { gathering } from "./gathering.ts";
+import { longestOf } from "./longestOf.ts";
 import type { CameTo, TroublePorts } from "./troublePorts.ts";
 import { type AsItEnds, toldEarly, toldLast } from "./telling.ts";
 
 /** One run's watch: what's seen of it, its timer, and what's told as it ends (slice-033d, Design 7). */
-
-const usual = longestSchema.parse(USUAL);
-
-const longestOf = (command: CommandName): Longest =>
-  CATALOG.commands.find(({ id }) => id === command)?.longest ?? usual;
 
 /** While a lock's waited for, none of its own time goes by, so there's no use in looking sooner: whoever waits looks at who has it four times as seldom. */
 const WHILE_WAITING_MS = durationMsSchema.parse(50);

@@ -1,12 +1,13 @@
 import { type Running, pidSchema, type FilePath, filePathSchema, type Agent } from "dalbo-facts";
 import { randomBytes } from "node:crypto";
-import { access, link, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { createQueryBuilder } from "@evolu/common";
 import { appAt, ownersIn, secretFilesOf } from "./app.ts";
 import { platformApart } from "./evoluNode.ts";
 import type { AnyTables } from "#src/evoluTables.ts";
-import { type EvoluFolder, evoluFileOf } from "./files.ts";
+import { databaseOf, type EvoluFolder, evoluFileOf, isThere } from "./files.ts";
+import { thrownMaking, type Whose } from "#src/faults/thrownFrom.ts";
 
 /**
  * An author's Evolu database, and the secrets it's opened with, appear in the store's folder whole
@@ -22,7 +23,7 @@ export const MAKING = "making-";
  * The author and the process a making folder is named for, read from its end, so an author's `-`
  * never misleads it: `making-<author>-<pid>-<unique>`, `<unique>` letters and digits alone.
  */
-const madeBy = (name: string) => {
+const madeBy = (name: FilePath) => {
   const [, author, pid] = /^making-(.+)-([1-9]\d*)-[a-z0-9]+$/u.exec(name) ?? [];
   return pid === undefined ? null : { author, pid: pidSchema.parse(Number(pid)) };
 };
@@ -30,29 +31,23 @@ const madeBy = (name: string) => {
 /** This author's making folders whose process is gone, removed: killed before it could, it left them. */
 const clearLeft = async (folder: EvoluFolder, author: Agent, running: Running): Promise<void> => {
   for (const name of await readdir(folder)) {
-    const by = madeBy(name);
+    const by = madeBy(filePathSchema.parse(name));
     if (by?.author === author && !(await running(by.pid))) {
       await rm(join(folder, name), { recursive: true, force: true, maxRetries: 3 });
     }
   }
 };
 
-const isThere = (file: FilePath): Promise<boolean> =>
-  access(file).then(
-    () => true,
-    () => false,
-  );
-
 /** `made` given the name `as`, unless another command's is there by then: theirs is the one. */
-export const linkedAs = async (made: string, as: string): Promise<void> => {
-  await link(made, as).catch((error: unknown) => {
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+export const linkedAs = async (made: FilePath, as: FilePath): Promise<void> => {
+  await link(made, as).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "EEXIST") throw error;
   });
 };
 
 /** A secret of its own, readable by this user alone, written whole in `making`, then linked to `file`. */
 const secretMade = async (making: FilePath, file: FilePath): Promise<void> => {
-  const made = join(making, basename(file));
+  const made = filePathSchema.parse(join(making, basename(file)));
   await writeFile(made, randomBytes(32).toString("base64url"), { mode: 0o600, flag: "wx" });
   await linkedAs(made, file);
 };
@@ -69,9 +64,9 @@ const databaseMade = async (
 ): Promise<void> => {
   {
     // Both ended here, before the linking: the app, then its platform.
-    await using platform = platformApart(making);
+    await using platform = platformApart(databaseOf(folder, author), making);
     const owners = await ownersIn(folder, author);
-    await using app = await appAt(tables, making, author, owners, platform.deps);
+    await using app = await appAt(tables, author, owners, platform.deps);
     for (const type of Object.keys(tables).slice(0, 1)) {
       await app.evolu.loadQuery(
         createQueryBuilder(tables)((db) => db.selectFrom(type).select("id").limit(1)),
@@ -79,7 +74,32 @@ const databaseMade = async (
     }
   }
   for (const name of (await readdir(making)).filter((each) => each.endsWith(".db"))) {
-    await linkedAs(join(making, name), join(folder, name));
+    const made = filePathSchema.parse(join(making, name));
+    await linkedAs(made, filePathSchema.parse(join(folder, name)));
+  }
+};
+
+/** What `madeWhole` does, whatever fails thrown as it is. */
+const madeIn = async (
+  tables: AnyTables,
+  { folder, author }: Whose,
+  running: Running,
+): Promise<void> => {
+  await mkdir(join(folder, "authors"), { recursive: true });
+  await clearLeft(folder, author, running);
+  const files = Object.values(secretFilesOf(folder, author));
+  const there = await Promise.all(files.map((file) => isThere(folder, file)));
+  if (there.every(Boolean) && (await evoluFileOf(folder, author)) !== null) return;
+  const unique = randomBytes(6).toString("hex");
+  const making = filePathSchema.parse(
+    join(folder, `${MAKING}${author}-${String(process.pid)}-${unique}`),
+  );
+  await mkdir(making);
+  try {
+    for (const file of files) if (!(await isThere(folder, file))) await secretMade(making, file);
+    await databaseMade(tables, making, folder, author);
+  } finally {
+    await rm(making, { recursive: true, force: true });
   }
 };
 
@@ -88,25 +108,5 @@ const databaseMade = async (
  * Run by whatever opens a database as its own author; a dead maker's folder of theirs is cleared
  * first, whether or not they've a database by now.
  */
-export const madeWhole = async (
-  tables: AnyTables,
-  { folder, author }: { readonly folder: EvoluFolder; readonly author: Agent },
-  running: Running,
-): Promise<void> => {
-  await mkdir(join(folder, "authors"), { recursive: true });
-  await clearLeft(folder, author, running);
-  const files = Object.values(secretFilesOf(folder, author));
-  const there = await Promise.all(files.map((file) => isThere(file)));
-  if (there.every(Boolean) && (await evoluFileOf(folder, author)) !== null) return;
-  const unique = randomBytes(6).toString("hex");
-  const making = filePathSchema.parse(
-    join(folder, `${MAKING}${author}-${String(process.pid)}-${unique}`),
-  );
-  await mkdir(making);
-  try {
-    for (const file of files) if (!(await isThere(file))) await secretMade(making, file);
-    await databaseMade(tables, making, folder, author);
-  } finally {
-    await rm(making, { recursive: true, force: true });
-  }
-};
+export const madeWhole = (tables: AnyTables, whose: Whose, running: Running): Promise<void> =>
+  madeIn(tables, whose, running).catch(thrownMaking(whose));

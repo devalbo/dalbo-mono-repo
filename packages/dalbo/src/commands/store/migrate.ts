@@ -185,7 +185,7 @@ export const migrate = async (
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
   const done = await ctx.facts.holdingLock(where.folder, () =>
-    slowRefused(() => underLock(ctx, place.data, where, hash)),
+    slowRefused(where.now, () => underLock(ctx, place.data, where, hash)),
   );
   if (done.success && done.data.done.is === "read" && done.data.done.ids.size > 0)
     await pagesOfRewritten(ctx, where, place.data.me);

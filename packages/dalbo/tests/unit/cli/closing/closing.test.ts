@@ -56,7 +56,7 @@ describe("a close that fails after a command's refusal (C8)", () => {
   it("is thrown with the body's when that's no refusal", async () => {
     // Arrange
     const broken = new Error("broke");
-    const running = slowRefused(async () => {
+    const running = slowRefused(Date.now, async () => {
       await using opened = new AsyncDisposableStack();
       opened.defer(() => Promise.reject(new Error("closing")));
       throw broken;
@@ -64,7 +64,7 @@ describe("a close that fails after a command's refusal (C8)", () => {
 
     // Act, Assert
     await expect(running).rejects.toBeInstanceOf(SuppressedError);
-    expect(slowOrConfig(broken)).toBeNull();
+    expect(slowOrConfig(broken, Date.now)).toBeNull();
   });
 });
 
@@ -74,7 +74,7 @@ describe("what's thrown and is no error", () => {
     const plain = { type: "AbortError" };
 
     // Act
-    const refusal = slowOrConfig(plain);
+    const refusal = slowOrConfig(plain, Date.now);
 
     // Assert
     expect(refusal).toBeNull();

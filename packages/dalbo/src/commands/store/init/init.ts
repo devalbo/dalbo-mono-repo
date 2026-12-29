@@ -1,6 +1,14 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "#src/adapters/ports.ts";
-import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
+import {
+  type FilePath,
+  filePathSchema,
+  whyOf,
+  type RepoId,
+  STORE_FILES,
+  type StoreFolder,
+  repoNameSchema,
+} from "dalbo-facts";
 import { jsonFilesAt } from "dalbo-store-json";
 import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
 import type { JsonMade } from "#src/facts/layout/make.ts";
@@ -25,6 +33,8 @@ import { partwayIn } from "#src/commands/store/rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
 import type { Signed } from "#src/commands/signing.ts";
+import { SQLITES } from "#src/commands/signed/faultWhere.ts";
+import { movedAside } from "#src/commands/signed/setAside.ts";
 import { settleAndWrite } from "#src/commands/signed/checkedWrites.ts";
 import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "./asked.ts";
@@ -78,10 +88,12 @@ const storeRefusal = (
 ): CommandResult<never> | null => {
   if (typeof seen.sqlite !== "object") return null;
   if ("unreadable" in seen.sqlite) {
+    const file = filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}`);
+    const aside = movedAside([file, ...seen.sqlite.beside], ctx.now());
     return faulted(
       "STORE_UNREADABLE",
-      message`${value(`${folder}/dalbo-db.sqlite`)} isn't a SQLite database: ${seen.sqlite.unreadable}${lineBreak()}move it aside, then run this again`,
-      { stores: ["sqlite"], problem: seen.sqlite.problem },
+      message`${value(file)} isn't a SQLite database: ${seen.sqlite.unreadable}${lineBreak()}${aside}`,
+      { stores: ["sqlite"], problem: seen.sqlite.problem, where: SQLITES, writing: null },
     );
   }
   const { known } = ctx.facts;

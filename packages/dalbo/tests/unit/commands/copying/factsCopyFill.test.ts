@@ -180,6 +180,7 @@ describe("STORE_UNREADABLE's words (Design 1)", () => {
   const unreadable: StoreSeen["sqlite"] = {
     unreadable: sqliteWordsSchema.parse("file is not a database"),
     problem: { is: "sqlite", number: 26 },
+    beside: [],
   };
 
   it("with the pair: set it aside by the printed mv, named by its time, then facts copy", async () => {

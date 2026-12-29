@@ -14,6 +14,7 @@ import {
 } from "dalbo-facts";
 import type { EvoluSchema } from "#src/evoluStore.ts";
 import { thrownFrom, type Whose } from "#src/faults/thrownFrom.ts";
+import { databaseOf } from "#src/node/files.ts";
 import { watchingWorkers, type WorkerWatch } from "#src/faults/workerFaults.ts";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
 
@@ -112,7 +113,7 @@ export const openedAs = async <S extends FactSchemas<S>>(
 ): Promise<EvoluDatabase<S>> => {
   const thrown = thrownFrom(whose);
   await using opening = new AsyncDisposableStack();
-  const watch = opening.use(watchingWorkers());
+  const watch = opening.use(watchingWorkers(databaseOf(whose.folder, whose.author)));
   const told = <R>(asked: Promise<R>): Promise<R> =>
     Promise.race([watch.stopped, asked]).catch(thrown);
   const database = await told(open(watch));

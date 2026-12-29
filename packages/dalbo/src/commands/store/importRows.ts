@@ -18,7 +18,7 @@ import {
   agentSchema,
 } from "dalbo-facts";
 import { OLD_FACTS, type Rewriter, rewriteOld, rowWhy } from "#src/facts/migrating/rewrite.ts";
-import { ANY_FACT } from "#src/commands/factsCopy.ts";
+import { ANY_FACT } from "#src/commands/copying/held.ts";
 
 /**
  * The rows of a zip `facts import` takes (slice-003a2d, Design 3): each kind's CSV read back as

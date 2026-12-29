@@ -77,13 +77,13 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 67
+      "most": 66
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 30
+      "most": 29
     },
     {
       "package": "packages/dalbo",
@@ -218,12 +218,6 @@
     {
       "package": "packages/store-evolu",
       "part": "src",
-      "smell": "hand-narrowing",
-      "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
       "smell": "let",
       "most": 1
     },
@@ -249,13 +243,7 @@
       "package": "packages/store-evolu",
       "part": "src",
       "smell": "unknown",
-      "most": 4
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
-      "smell": "untyped-argument",
-      "most": 1
+      "most": 3
     },
     {
       "package": "packages/store-json",

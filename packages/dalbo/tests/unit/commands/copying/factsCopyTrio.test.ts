@@ -267,12 +267,18 @@ describe("facts copy and a JSON store it can't use", () => {
     expect(fake.json.files.size).toBe(0);
   });
 
-  it("goes on throwing what's none of these", async () => {
+  it("says a store that won't take them, as a write is, and not as a bare error", async () => {
     // Arrange
     const fake = trioWith(TRIO, { failing: "sqlite" });
     await putIn(fake, [JSONL_FS], FIRST, ME);
 
-    // Act, Assert
-    await expect(copy(fake)).rejects.toThrow("disk full");
+    // Act
+    const { code, printed } = await copy(fake);
+
+    // Assert
+    expect(code).toBe(2);
+    expect(printed.join("\n")).toMatch(
+      /^dalbo: STORE_WRITE_FAILED: sqlite didn't take them \(disk full\)\n {2}nothing was kept: /u,
+    );
   });
 });
