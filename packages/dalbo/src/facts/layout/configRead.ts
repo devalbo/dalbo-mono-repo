@@ -2,7 +2,7 @@ import { counted, defaultBranded, type Inferred, type ShownWords, shownWords } f
 import { z } from "zod";
 import { type StoreConfig, jsonRootOf, storeConfigSchema } from "./config.ts";
 import {
-  type fileTextSchema,
+  fileTextSchema,
   JSONL_FS,
   type RepoId,
   STORE_TYPES,
@@ -58,11 +58,11 @@ const looseTypesSchema = z.array(z.looseObject({ type: z.unknown() }));
 /** A `format` or a store `type` that's well formed and unknown: a newer dalbo wrote it. */
 const newerIn = (loose: Loose): Newer | null => {
   if (typeof loose.format === "number" && loose.format !== 1) return { format: loose.format };
-  const known: readonly unknown[] = STORE_TYPES;
   const stores = looseTypesSchema.safeParse(loose.stores);
   for (const entry of stores.success ? stores.data : []) {
     const type = newerStoreTypeSchema.safeParse(entry.type);
-    if (type.success && !known.includes(type.data)) return { storeType: type.data };
+    if (type.success && !STORE_TYPES.some((known) => known === type.data))
+      return { storeType: type.data };
   }
   return null;
 };
@@ -141,8 +141,11 @@ const fileLine = (words: ConfigGiven): ConfigRead => ({
   repoId: null,
 });
 
+const configTextSchema = fileTextSchema.nullable();
+
 /** Reads a config's text, or its absence (null), into one of the four. */
-export const readConfig = (text: z.input<typeof fileTextSchema> | null): ConfigRead => {
+export const readConfig = (given: unknown): ConfigRead => {
+  const text = configTextSchema.parse(given);
   if (text === null) return { is: "none" };
   if (text.trim() === "") return fileLine("empty");
   let data: unknown;

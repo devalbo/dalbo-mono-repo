@@ -106,6 +106,19 @@ describe("a store's old rows rewritten", () => {
   });
 });
 
+describe("an old row whose line is in its log twice", () => {
+  it("is taken out by both its lines", async () => {
+    // Arrange
+    const memory = memoryFileOps(holding(OLD, OLD, KEPT, OTHER));
+
+    // Act
+    await migratedBy(memory, becoming);
+
+    // Assert
+    expect(logsIn(memory.files)).toStrictEqual(REWRITTEN);
+  });
+});
+
 /** What was done to the journal and the logs, in order. */
 const changesOf = ({ done }: Pick<MemoryFileOps, "done">) =>
   done.filter((op) => !/^(?:read|list) /u.test(op) && !LEFT.test(op));

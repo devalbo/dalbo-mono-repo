@@ -3,27 +3,29 @@ import {
   ANSWERS_1,
   MESSAGE_1,
   MADE_UP,
-  MADE_UP_ROWS,
+  MADE_UP_ROWS as ROWS,
   SLICE_001,
   pagesMade,
   jsonStorage,
   jsonStorageWith,
 } from "#tests/helpers/madeUp.ts";
 import { describe, expect, it } from "vitest";
-import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import { jsonFilesAt } from "#src/jsonFiles.ts";
-import { staleIn } from "#src/pages/staleNames.ts";
+import { jsonFilesAt, type JsonPath, jsonPathSchema, logOf, placedSchema } from "dalbo-store-json";
 import { agentSchema } from "dalbo-facts";
 import { type PagePath, pagePathSchema } from "dalbo-store-interface";
-import { logOf, placedSchema } from "#src/logs.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT, type JsonStorage, LOCK_FOLDER, logged } from "#shared-test/index.ts";
+import {
+  JSON_ROOT,
+  type JsonStorage,
+  LOCK_FOLDER,
+  logged,
+  staleNamesIn,
+} from "#shared-test/index.ts";
 
 /** slice-033b: the JSON store's own pages, rendered and staged from, and its journal, never replayed on a store moved on. */
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const FILES = jsonFilesAt(JSON_ROOT);
-const ROWS = MADE_UP_ROWS;
 const at = (page: PagePath): JsonPath => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
 const MADE = pagesMade(ROWS);
 const PATHS = MADE.map(({ page }) => page);
@@ -43,8 +45,6 @@ const holding = () => withRows(jsonStorage());
 /** The same, its messages' pages off. */
 const holdingNoMessagePages = () => withRows(jsonStorageWith(false));
 
-/** The pages the stale list names. */
-const staleNames = ({ files }: JsonStorage) => staleIn(files.get(FILES.pagesStale) ?? null);
 const nameStale = (storage: JsonStorage, page: PagePath): void => {
   storage.files.set(FILES.pagesStale, `{"page":"${page}"}\n`);
 };
@@ -278,7 +278,7 @@ describe("a page kept by hand", () => {
     // Assert
     expect(storage.said).toHaveLength(1);
     expect(storage.files.get(at(FIRST))).toBe("kept by hand\n");
-    expect(staleNames(storage)).toStrictEqual([FIRST]);
+    expect(staleNamesIn(storage)).toStrictEqual([FIRST]);
   });
 
   it("is told of those staged, and no other", async () => {

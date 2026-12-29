@@ -657,7 +657,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 53,
+      "most": 43,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-28T12:00:00.000Z",
@@ -1137,7 +1137,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 65
+      "most": 64
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1767,7 +1767,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 23
+      "most": 22
     },
     {
       "rule": "unicorn/no-await-expression-member",

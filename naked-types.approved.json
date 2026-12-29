@@ -214,10 +214,6 @@
       "most": 5
     },
     {
-      "file": "packages/dalbo/tests/helpers/older/versionOne.ts",
-      "most": 3
-    },
-    {
       "file": "packages/dalbo/tests/helpers/rebuilt.ts",
       "most": 26
     },

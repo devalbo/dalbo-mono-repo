@@ -8,9 +8,14 @@ import {
   agentSchema,
   type KeptOf,
 } from "dalbo-facts";
-import { type JsonPath, jsonPathSchema, jsonFilesAt, readingAll, staleIn } from "dalbo-store-json";
+import { type JsonPath, jsonPathSchema, jsonFilesAt, readingAll } from "dalbo-store-json";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
-import { JSON_ROOT, type JsonStorage, memoryFileOps } from "dalbo-store-json/shared-test";
+import {
+  JSON_ROOT,
+  type JsonStorage,
+  memoryFileOps,
+  staleNamesIn,
+} from "dalbo-store-json/shared-test";
 import { madeAlone } from "#tests/helpers/pages/madeAlone.ts";
 
 /** The records a render finds (slice-033b, P-RENDER): the logs, and each page right, out of date, gone, by hand or not writable. */
@@ -116,7 +121,7 @@ export const recordsBySeed = async (
     namedRight,
     rows,
     made,
-    stale: () => staleIn(files.get(FILES.pagesStale) ?? null),
+    stale: () => staleNamesIn({ files }),
   };
 };
 

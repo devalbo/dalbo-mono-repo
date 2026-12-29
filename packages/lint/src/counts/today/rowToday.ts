@@ -2,12 +2,12 @@ import { type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Count, List, PackageKnown } from "#src/counts/approvedLists.ts";
 import type { Approval } from "#src/counts/held/listsHeld.contract.ts";
-import { manySchema, type Row, word } from "#src/counts/listRows.ts";
+import type { Row } from "#src/counts/listRows.ts";
 
 /** One row of a list, at what's counted by it today (slice-047d, Design 7). */
 
-/** What a row says, whatever list it's in, with the two parts looked at here. */
-export const partsSchema = z.looseObject({ most: manySchema.optional(), file: word.optional() });
+/** What a row says, whatever list it's in, **its fields in the order they're in:** a shape that names one would put it first, and the diff would be of every row. */
+export const partsSchema = z.looseObject({});
 type Parts = Inferred<typeof partsSchema>;
 
 /** A row as it's in the file, and as it's read. */

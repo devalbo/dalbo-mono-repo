@@ -1,4 +1,4 @@
-import { JSON_ROOT, logged, type MemoryFileOps, memoryFileOps } from "#shared-test/index.ts";
+import { logged, memoryFileOps, staleNamesIn } from "#shared-test/index.ts";
 import {
   MADE_UP_LINE,
   MADE_UP_ROWS,
@@ -9,16 +9,12 @@ import {
 import { at, plain } from "#tests/helpers/afterWrite.ts";
 import { describe, expect, it } from "vitest";
 import type { Message } from "@optique/core/message";
-import { jsonFilesAt } from "#src/jsonFiles.ts";
-import { staleIn } from "#src/pages/staleNames.ts";
 
 /** Design 7, by `pages render`: every page made again from the rows, or looked at. */
 
-const FILES = jsonFilesAt(JSON_ROOT);
 const HAND_KEPT = "🐠 cl-vk7 → cl-rv1 @ Dec 20 10:00:00 UTC [msg 1]: kept by hand\n";
 
 /** The pages the stale list names. */
-const staleNames = (files: MemoryFileOps["files"]) => staleIn(files.get(FILES.pagesStale) ?? null);
 
 describe("every page rendered again (slice-012c, part 8: pages render)", () => {
   it("writes each page the rows put there, then finds each current", async () => {
@@ -82,6 +78,6 @@ describe("every page looked at, or one of them kept by hand (slice-012c, part 8:
       { page: MESSAGE_1, found: "stale" },
     ]);
     expect([files.get(at(MESSAGE_1)), plain({ said }).length]).toStrictEqual([HAND_KEPT, 1]);
-    expect(staleNames(files)).toStrictEqual([MESSAGE_1]);
+    expect(staleNamesIn({ files })).toStrictEqual([MESSAGE_1]);
   });
 });

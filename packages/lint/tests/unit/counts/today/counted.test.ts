@@ -75,6 +75,24 @@ describe("a list brought to its counts", () => {
   });
 });
 
+describe("a row brought down", () => {
+  it("has its fields in the order they were in, so only what's changed is in the diff", () => {
+    // Arrange
+    const row = { note: "first", file: A, most: 5, approvedBy: { ...BEFORE } };
+
+    // Act
+    const { written } = brought({
+      file: NAKED,
+      list: nakedOf(row),
+      counts: [count("string", A, 2)],
+      approval: null,
+    });
+
+    // Assert: as text, since the same fields in another order are equal.
+    expect(JSON.stringify(written)).toBe(JSON.stringify([nakedOf({ ...row, most: 2 })]));
+  });
+});
+
 describe("a list with more than rows of counts", () => {
   it("takes a file out of those for good with its row, and leaves the rest there", () => {
     // Arrange

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
-import { staleIn, staleSettled } from "#src/pages/staleNames.ts";
+import { staleSettled } from "#src/pages/staleNames.ts";
 import { pagePathSchema } from "dalbo-store-interface";
 import { HOLDING_PAGES, JSON_ROOT } from "#shared-test/jsonStores.ts";
 import { memoryFileOps } from "#shared-test/memoryFileOps.ts";
+import { staleNamesIn } from "#shared-test/staleNamesIn.ts";
 
 /** slice-033b: the stale list settled by a render that let writes in, so a name it didn't see stays. */
 
@@ -25,7 +26,7 @@ const settled = async (
   }
   await staleSettled(ops, FILES, { holding: HOLDING_PAGES, written, refused });
   return {
-    names: staleIn(files.get(FILES.pagesStale) ?? null),
+    names: staleNamesIn({ files }),
     writes: done.filter((each) => !each.startsWith("read")).length,
   };
 };

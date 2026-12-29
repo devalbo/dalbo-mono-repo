@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema, jsonFilesAt, pagesOwed, staleIn } from "dalbo-store-json";
+import { jsonPathSchema, jsonFilesAt, pagesOwed } from "dalbo-store-json";
 import { CONFIG_FILE } from "#src/workspace/config.contract.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import { pagePortsOver } from "#tests/helpers/jsonStores.ts";
-import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
+import { JSON_ROOT, memoryFileOps, logged, staleNamesIn } from "dalbo-store-json/shared-test";
 import { everyPageOver } from "#tests/helpers/pages/rendering.ts";
 import { PAGE_ROWS } from "#tests/helpers/pages/pageRows.ts";
 import { MSG_6, SLIK_ROWS } from "./slikFixture.ts";
@@ -30,10 +30,6 @@ const WITH_IT_ON: readonly Flags[] = ["none", "on"];
 
 /** These rows' pages owed, by whoever wrote them alone. */
 const touchedBy = (rows: typeof SLIK_ROWS) => ({ touching: rows, rows });
-
-/** The pages named stale in these files. */
-const staleNow = (files: ReturnType<typeof memoryFileOps>["files"]) =>
-  staleIn(files.get(FILES.pagesStale) ?? null);
 
 /** Memory files holding the config's text of that name, or no file. */
 const holding = (flags: Flags) => {
@@ -63,7 +59,7 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
     // Assert
     expect(pages.filter((page) => slik(page))).toEqual([]);
     expect(pages).toContain("slices.md");
-    expect(staleNow(files)).toEqual([MSG_6]);
+    expect(staleNamesIn({ files })).toEqual([MSG_6]);
   });
 
   it("never read the flags when no slik page is touched, so a slice's write is taken over a bad file", async () => {

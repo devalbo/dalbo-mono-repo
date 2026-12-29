@@ -47,12 +47,12 @@ const rowsToday = (
 };
 
 /** What's beside the rows, a file for good gone with its row. */
-const besideOf = (text: FileText, files: readonly ReturnType<typeof word.parse>[]) => {
+const besideOf = (text: FileText, rows: readonly RowToday["parts"][number][]) => {
   const json = aboveSchema.parse(JSON.parse(text));
   const forGood = forGoodSchema.safeParse(json).data?.forGood;
   return forGood === undefined
     ? json
-    : { ...json, forGood: forGood.filter(({ file }) => files.includes(file)) };
+    : { ...json, forGood: forGood.filter(({ file }) => rows.some((row) => row.file === file)) };
 };
 
 export const countedToday = (
@@ -65,7 +65,6 @@ export const countedToday = (
   if (wouldRise.length > 0)
     return failing([...wouldRise, notBrought(repoPathSchema.parse(list.file), true)], counts);
   const rows = today.flatMap(({ parts }) => parts);
-  const files = rows.flatMap(({ file }) => file ?? []);
-  write(jsonText({ ...besideOf(text, files), rows }));
+  write(jsonText({ ...besideOf(text, rows), rows }));
   return passing(shownWords(`${list.file}: ${String(rows.length)} rows`), counts);
 };
