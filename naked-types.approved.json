@@ -35,7 +35,6 @@
     "packages/dalbo/src/pages/slices.ts": 2,
     "packages/dalbo/src/pages/templates/slices.ts": 7,
     "packages/dalbo/src/poll/hook.ts": 11,
-    "packages/dalbo/src/recording/reader.ts": 1,
     "packages/dalbo/src/recording/usage/pendingFiles.ts": 1,
     "packages/dalbo/src/recording/usage/table.ts": 3,
     "packages/dalbo/src/sliks/agentAsked.ts": 2,

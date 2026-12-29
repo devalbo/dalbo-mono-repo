@@ -106,6 +106,7 @@ Measured on 2026-12-29 (UTC), on a busy computer (load 34 of 14 cores), 50 looks
 - **A suite gone of a check that's there has a line of its own,** "1 suite has gone without a word", which the scenarios don't have.
 - **CHECKS-NOW-09 and 10 write the record's path with `…`,** the form these files have for a path that differs each time; 10 has all of what's printed.
 - **"This computer lets 13 workers run" is by the settings' own limit,** so on a computer with fewer than 13 cores those scenarios would say fewer.
+- **`recording/reader.ts` has no plain type now, and its row is off the list:** one of its lines was edited to bring a count down, and an edited file comes down to none.
 - **`rows.ts` of the package's test helpers is in its new `shared-test/`,** with `checksOnDisk`, for dalbo's tests to make a record by.
 
 ## Closeout

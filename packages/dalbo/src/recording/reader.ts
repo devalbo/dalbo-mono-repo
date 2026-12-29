@@ -1,4 +1,6 @@
 import type { Usage } from "@optique/core/usage";
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { CliWord } from "#src/cli/words.ts";
 import { leavesOf, markOf, type TermWord, termWordSchema } from "./marks.ts";
 
@@ -25,13 +27,15 @@ export interface ReadWord {
 
 export type ReadWords = readonly ReadWord[];
 
+const wordsNamedSchema = counted("how many words name a command", z.int().nonnegative());
+
 /**
  * What the reader is given: how many words name the command; the options of the command they name,
  * or null when they name none; and whether Optique read it, where it takes a word that begins with a
  * dash as an option's value, as Optique did.
  */
 export interface Reading {
-  readonly named: number;
+  readonly named: Inferred<typeof wordsNamedSchema>;
   readonly options: Usage | null;
   readonly read: boolean;
 }
