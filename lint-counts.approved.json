@@ -645,7 +645,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 47,
+      "most": 44,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-28T12:00:00.000Z",
@@ -1125,7 +1125,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 45
+      "most": 44
     },
     {
       "rule": "flow/await-stands-alone",
@@ -2037,7 +2037,7 @@
       "rule": "vitest/prefer-expect-resolves",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 38
+      "most": 37
     },
     {
       "rule": "vitest/prefer-expect-resolves",
@@ -2103,7 +2103,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/store-evolu",
       "part": "tests",
-      "most": 40
+      "most": 39
     },
     {
       "rule": "vitest/prefer-strict-equal",

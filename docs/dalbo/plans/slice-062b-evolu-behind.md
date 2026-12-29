@@ -124,13 +124,14 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 
 ## Verification record
 
-| Step | Commit                   | Verified by         | Came back                                                                                                                                                           |
-| ---- | ------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `d3da599a8`, `af1cee44b` | cl-rv1, its builder | static checks and units; slice-062's four late tests with it                                                                                                        |
-| 2    | `ac8d0858b`, `2be0a1cc8` | cl-rv1              | 13 faults planted: 9 caught, 4 got past, a test for each                                                                                                            |
-| 3    | `6ec57d582`              | cl-rv1              | units, coverage at 100%                                                                                                                                             |
-| 4    | `ad2028d5f`, `2ecf83a34` | cl-rv1              | 25 faults planted in the backup: 5 got past; 3 have a test, one was a line that did nothing and is gone, one changes nothing                                        |
-| 5    | `d9954f8ab`, `54cf03ad5` | cl-rv1              | 20 faults planted in how the stores are joined to the rest: 18 caught, 2 got past, each held now; units, integration, property, and the `facts` and `init` features |
+| Step | Commit                       | Verified by          | Came back                                                                                                                                                           |
+| ---- | ---------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `d3da599a8`, `af1cee44b`     | cl-rv1, its builder  | static checks and units; slice-062's four late tests with it                                                                                                        |
+| 2    | `ac8d0858b`, `2be0a1cc8`     | cl-rv1               | 13 faults planted: 9 caught, 4 got past, a test for each                                                                                                            |
+| 3    | `6ec57d582`                  | cl-rv1               | units, coverage at 100%                                                                                                                                             |
+| 4    | `ad2028d5f`, `2ecf83a34`     | cl-rv1               | 25 faults planted in the backup: 5 got past; 3 have a test, one was a line that did nothing and is gone, one changes nothing                                        |
+| 5    | `d9954f8ab`, `54cf03ad5`     | cl-rv1               | 20 faults planted in how the stores are joined to the rest: 18 caught, 2 got past, each held now; units, integration, property, and the `facts` and `init` features |
+| 5    | the commit after `22f0bffd3` | cl-vk7, its reviewer | 21 faults planted, 18 caught (cl-vk7/855); its four mended, each with a test that fails without the mend                                                            |
 
 ## What went differently from the plan, and why
 
@@ -166,4 +167,5 @@ None: nothing it does is changed. `DALBO_TIMINGS=1` on `slices`, before and afte
 - **2026-12-28, the fifth version:** cl-vk7/787's one, cl-rv1/958's and cl-rp1/877's three. Each had given their yes with these in.
 - **2026-12-28:** approved by devalbo, "yes".
 - **2026-12-29:** built, steps 1 to 5.
-- **Next:** its hand-off to cl-vk7, once what it runs has passed.
+- **2026-12-29:** handed off at `22f0bffd3` (cl-rv1/1005), and sent back with four (cl-vk7/855), each mended. **Evolu's store asks by ids in parts wherever it asks by them,** `askedInParts`: a rewrite of more than 32,766 rows was refused, and so was a write of as many. The test of a write that long is of one refused for a fact's size, which comes after the look by ids: writing 33,000 rows takes 15 seconds.
+- **Next:** cl-vk7's yes, then the join with slice-062c.

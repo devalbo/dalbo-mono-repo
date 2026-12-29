@@ -1,6 +1,12 @@
 import type { GoneRow } from "dalbo-store-interface";
 import { createQueryBuilder, maxMutationSize, type SharedOwner, sqliteTrue } from "@evolu/common";
-import { type AnyTables, FACT_ROW_ID, type FactsEvolu, toEvolu } from "./evoluTables.ts";
+import {
+  type AnyTables,
+  askedInParts,
+  FACT_ROW_ID,
+  type FactsEvolu,
+  toEvolu,
+} from "./evoluTables.ts";
 import {
   type Agent,
   type FactId,
@@ -26,20 +32,22 @@ const heldIds = async <S extends FactSchemas<S>>(
   group: SharedOwner,
   ids: ReadonlyMap<FactId, FactOf<S>>,
 ): Promise<ReadonlySet<FactId>> => {
-  const wanted = [...ids.keys()].map((raw) => FACT_ROW_ID.orThrow(raw));
+  const wanted = [...ids.keys()];
   const kinds = new Set([...ids.values()].map(({ type }) => factTypeNameSchema.parse(type)));
   const held = await Promise.all(
     Object.keys(tables)
       .map((raw) => factTypeNameSchema.parse(raw))
       .filter((type) => kinds.has(type))
       .map((type) =>
-        evolu.loadQuery(
-          createQueryBuilder(tables)((db) =>
-            db
-              .selectFrom(type)
-              .select("id")
-              .where("ownerId", "=", group.id)
-              .where("id", "in", wanted),
+        askedInParts(wanted, (part) =>
+          evolu.loadQuery(
+            createQueryBuilder(tables)((db) =>
+              db
+                .selectFrom(type)
+                .select("id")
+                .where("ownerId", "=", group.id)
+                .where("id", "in", part),
+            ),
           ),
         ),
       ),

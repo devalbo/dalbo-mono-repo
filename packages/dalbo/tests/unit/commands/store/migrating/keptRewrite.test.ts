@@ -64,13 +64,16 @@ describe("facts migrate, a stopped run's rewrite kept", () => {
 });
 
 describe("facts migrate, what a stopped run kept spoilt", () => {
-  it("is refused by its path where it can't be gone by, before anything is changed", async () => {
+  it.each([
+    { where: "is behind", store: SQLITE_OLDER },
+    { where: "is current", store: seenWith([]) },
+  ])("is refused by its path, nothing changed, where the store $where", async ({ store }) => {
     // Arrange
     const file = filePathSchema.parse("/store/dalbo-store-rewriting-sqlite.json");
     const rewriteLeft: RewriteLeft = { is: "unusable", file, why: shownWords("cut short") };
 
     // Act
-    const { fake, code, words } = await migrated(SQLITE_OLDER, { store: "sqlite", rewriteLeft });
+    const { fake, code, words } = await migrated(store, { store: "sqlite", rewriteLeft });
 
     // Assert
     expect([code, fake.layout.migrated]).toStrictEqual([2, []]);
