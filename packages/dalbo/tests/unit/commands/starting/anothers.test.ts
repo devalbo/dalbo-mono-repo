@@ -26,7 +26,7 @@ import {
   type World,
 } from "#tests/helpers/git/startGit/bothWays.ts";
 import { asked, id, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
-import { planTitleSchema } from "#src/commands/planFile.ts";
+import { planTitleSchema } from "#src/commands/planning/planFile.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 

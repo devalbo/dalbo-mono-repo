@@ -21,7 +21,7 @@ import {
   readPlan,
   type ShortName,
   shortFromTitle,
-} from "./planFile.ts";
+} from "#src/commands/planning/planFile.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
 import { optionNamed } from "#src/catalog/said.ts";

@@ -1,6 +1,6 @@
 import type { BranchName, Commit } from "dalbo-facts";
 import type { AddedFile, Context } from "#src/adapters/ports.ts";
-import type { PlanText } from "#src/commands/planFile.ts";
+import type { PlanText } from "#src/commands/planning/planFile.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { purposeOnto, purposeBranch, type PurposeStartAsked } from "#src/commands/slicePurpose.ts";
 import { ontoFor, plannedStart, type StartAsked } from "#src/commands/sliceStart.ts";

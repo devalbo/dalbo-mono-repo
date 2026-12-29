@@ -14,7 +14,7 @@ import { argumentOf, optionOf, valuedOf } from "#src/catalog/parsers.ts";
 import { PASSED, refuse, settle, UNABLE } from "#src/cli/args.ts";
 import { printStarted, printStartedIn } from "#src/cli/slicePrint.ts";
 import type { Usage } from "#src/cli/words.ts";
-import { planTitleSchema, shortNameSchema } from "#src/commands/planFile.ts";
+import { planTitleSchema, shortNameSchema } from "#src/commands/planning/planFile.ts";
 import { noPlanGiven, type PurposeStartAsked, startPurpose } from "#src/commands/slicePurpose.ts";
 import { type PlanGiven, type StartAsked, startSlice } from "#src/commands/sliceStart.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";

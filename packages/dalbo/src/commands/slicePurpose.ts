@@ -11,7 +11,7 @@ import {
   sliceIdSchema,
   parentOf,
 } from "dalbo-facts";
-import type { PlanTitle, ShortName } from "./planFile.ts";
+import type { PlanTitle, ShortName } from "#src/commands/planning/planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { runWritten, type SignedCommand, type Signer } from "#src/commands/signed/signedCommand.ts";
 import type { Made } from "#src/commands/signing.ts";

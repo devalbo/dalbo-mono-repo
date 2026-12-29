@@ -2,7 +2,7 @@ import { lineBreak, type Message, message, value } from "@optique/core/message";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type BranchName, type SliceId, sliceIdSchema } from "dalbo-facts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { optionNamed } from "#src/catalog/said.ts";
 
 /**

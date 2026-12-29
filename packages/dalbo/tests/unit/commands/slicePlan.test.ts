@@ -2,7 +2,7 @@ import { dataOf } from "#tests/helpers/plainError.ts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { fileTextSchema } from "dalbo-facts";
-import { planTitleSchema } from "#src/commands/planFile.ts";
+import { planTitleSchema } from "#src/commands/planning/planFile.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 import { gitBlobOf } from "#tests/helpers/fakeContext.ts";
