@@ -186,7 +186,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **No check is switched off in the code** (slice-040): a lint, type, coverage or format comment, or a rule turned off in a
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`,
-  and no list lets one by: only `PART_TABLE` does, which is a contract; nor names a store as a value, but where its table lets it, till slice-062f.
+  and no list lets one by: only `PART_TABLE` does, which is a contract; nor names a store as a value, but where its table lets it, till slice-062h.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
   nothing more, and its `package.json` names each of its folders in `imports` (slice-051), and it runs each shared task as they do. `config-by-convention` holds it, by `config-conventions.json`; one that has to
   differ has a row in `config-conventions.approved.json`, which is devalbo's to approve. A task `check` runs in two packages goes in

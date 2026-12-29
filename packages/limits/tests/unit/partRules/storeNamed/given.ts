@@ -29,7 +29,7 @@ export const tableOf = (...places: readonly Words[]): StoreNamedTable =>
   storeNamedTableSchema.parse(
     places.map((at, turn) => ({
       at,
-      till: turn === 0 ? "slice-062f" : "it-stays",
+      till: turn === 0 ? "slice-062h" : "it-stays",
       why: "a test's",
     })),
   );

@@ -10,5 +10,5 @@ const EACH_STORES: Readonly<Record<HeldStore, FailedWhere>> = {
   [JSONL_FS]: jsonFailedWhere,
 };
 
-/** Where a store refused, by its own package, for one that isn't open to be asked: `facts copy` can fail at a store it's still making (slice-062e, till slice-062f). */
+/** Where a store refused, by its own package, for one that isn't open to be asked: `facts copy` can fail at a store it's still making (slice-062e, till slice-062h). */
 export const failedWhereOf = (store: HeldStore): FailedWhere => EACH_STORES[store];
