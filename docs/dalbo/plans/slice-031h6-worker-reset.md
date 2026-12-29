@@ -34,11 +34,11 @@ workers:reset: not while these are running
 
 ## Done when
 
-- [ ] **One command puts the record right when it's broken,** and says what it did.
-- [ ] **It works where the record can't be read at all,** and without dalbo's store.
-- [ ] **While any suite is running it refuses,** and names each.
-- [ ] **The old record is kept, never deleted,** so the bug can be found. _Suggested to us as "moved aside"; it's copied, since moving it isn't safe: Design 1._
-- [ ] **A suite that fails because the record can't be read names this command.**
+- [x] **One command puts the record right when it's broken,** and says what it did. _Proof: `integration/reset/command.test.ts`, the real command on 14 broken records; `unit/reset/said.test.ts`._
+- [x] **It works where the record can't be read at all,** and without dalbo's store. _Proof: the same, for a file that isn't SQLite's, one of no bytes and none at all, in homes with no store in them._
+- [x] **While any suite is running it refuses,** and names each. _Proof: `integration/reset/command.test.ts`, beside a real suite; `unit/reset/stopped.test.ts`, for each broken record._
+- [x] **The old record is kept, never deleted,** so the bug can be found. _Proof: `unit/reset/reset.test.ts`, to the byte; `integration/reset/killed.test.ts`, killed at 20 moments._ _Suggested to us as "moved aside"; it's copied, since moving it isn't safe: Design 1._
+- [x] **A suite that fails because the record can't be read names this command.** _Proof: `unit/say/broken.test.ts`._
 
 ## Design and contracts
 
