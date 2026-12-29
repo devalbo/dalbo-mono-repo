@@ -88,3 +88,12 @@ export {
   testFileTextSchema,
 } from "#src/tags/tags.contract.ts";
 export type { ParseGherkin, TaggedInFile, TestFile, TestRun } from "#src/tags/tags.contract.ts";
+
+export {
+  scenarioTimesReporter,
+  stretchesTold,
+  timesPathSchema,
+} from "#src/scenarioTimes/reporter.ts";
+export { scenarioWatched } from "#src/scenarioTimes/watched.ts";
+export type { SaidOf, ScenarioWatched } from "#src/scenarioTimes/watched.ts";
+export { partMsSchema } from "#src/scenarioTimes/scenarioTimes.contract.ts";

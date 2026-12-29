@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { partMsSchema, type Stretch } from "#src/scenarioTimes/scenarioTimes.contract.ts";
+import { partMsSchema } from "dalbo-vitest-preset";
+import type { Stretch } from "#src/scenarioTimes/scenarioTimes.contract.ts";
 import {
   type Between,
   type CommandSaid,
