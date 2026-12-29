@@ -51,10 +51,10 @@ const spelledOnceReport = (lists: readonly ClosedSetList[]): CheckReport => {
   };
 };
 
-export const spelledOnceRun = (argv: Argv, portsAt: PortsAt): CheckReport => {
+export const spelledOnceRun = async (argv: Argv, portsAt: PortsAt): Promise<CheckReport> => {
   if (argv.length > 1) return unable([SPELLED_ONCE_USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const read = paths
     .filter((path) => SOURCE.test(path))

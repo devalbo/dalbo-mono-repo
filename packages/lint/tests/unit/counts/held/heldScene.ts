@@ -106,7 +106,7 @@ export const filesOver = (scene: Scene): Ports => {
   const today: Files = { ...EMPTY, ...scene.now };
   const there = Object.keys(today).filter((path) => textOf(today[path]) !== null);
   return {
-    listPaths: () => there.map((path) => repoPathSchema.parse(path)),
+    listPaths: () => Promise.resolve(there.map((path) => repoPathSchema.parse(path))),
     readText: (path) => fileTextSchema.nullable().parse(textOf(today[path])),
   };
 };

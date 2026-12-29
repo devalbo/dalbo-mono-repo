@@ -628,7 +628,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/limits",
       "part": "tests",
-      "most": 31,
+      "most": 29,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-28T12:00:00.000Z",

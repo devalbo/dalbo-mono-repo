@@ -42,12 +42,12 @@ export type Looked =
   | { readonly is: "read"; readonly looked: LookedAt }
   | { readonly is: "not-read"; readonly report: CheckReport };
 
-export const lookedAt = (
+export const lookedAt = async (
   { readText, listPaths }: Ports,
   lint: (files: readonly RepoPath[]) => ReturnType<LintAt>,
   table: PartTable,
-): Looked => {
-  const paths = listPaths();
+): Promise<Looked> => {
+  const paths = await listPaths();
   if (paths === null)
     return {
       is: "not-read",

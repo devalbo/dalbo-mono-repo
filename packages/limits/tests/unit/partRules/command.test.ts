@@ -50,19 +50,20 @@ const lintSaying =
 const USES: readonly Words[] = ["used: dalbo-store-json"];
 /** One that `A`'s row has. */
 const ALLOWED: readonly Words[] = ["used: dalbo-facts"];
-const ran = (argv: readonly Words[], files: FakeFiles, said: readonly Words[]) => {
+const ran = async (argv: readonly Words[], files: FakeFiles, said: readonly Words[]) => {
   const asked: (readonly RepoPath[])[] = [];
   const ports: PartPorts = {
     portsAt: fakePortsAt(fakePorts(files)),
     lintAt: lintSaying(said, asked),
   };
-  return { report: partRulesRun(argv, ports, TABLE), asked };
+  const report = await partRulesRun(argv, ports, TABLE);
+  return { report, asked };
 };
 
 describe("part-rules, over a repo", () => {
-  it("asks the lint of the source of each package with a row", () => {
+  it("asks the lint of the source of each package with a row", async () => {
     // Act
-    const { report, asked } = ran([], REPO, ALLOWED);
+    const { report, asked } = await ran([], REPO, ALLOWED);
 
     // Assert
     expect(asked).toStrictEqual([LOOKED_AT]);
@@ -73,20 +74,23 @@ describe("part-rules, over a repo", () => {
     });
   });
 
-  it("tells a store's package by the table, where no manifest has its name", () => {
+  it("tells a store's package by the table, where no manifest has its name", async () => {
     // Arrange
     const { "packages/store-json/package.json": _none, ...others } = REPO;
 
-    // Act, Assert
-    expect(ran([], others, USES).report.exit).toBe(1);
+    // Act
+    const { report } = await ran([], others, USES);
+
+    // Assert
+    expect(report.exit).toBe(1);
   });
 
-  it("fails a use the table doesn't allow, counted, though the list there was is put back with it", () => {
+  it("fails a use the table doesn't allow, counted, though the list there was is put back with it", async () => {
     // Arrange
     const list = JSON.stringify({ approval: "devalbo", files: { [A]: [JSON_STORE] } });
 
     // Act
-    const { report } = ran(["/a/repo"], { ...REPO, [LIST]: list }, USES);
+    const { report } = await ran(["/a/repo"], { ...REPO, [LIST]: list }, USES);
 
     // Assert
     expect(report.exit).toBe(1);
@@ -95,12 +99,12 @@ describe("part-rules, over a repo", () => {
 });
 
 describe("part-rules, a file beside the package's folders", () => {
-  it("is in no row, so it fails, as a config of any name but vitest's does", () => {
+  it("is in no row, so it fails, as a config of any name but vitest's does", async () => {
     // Arrange
     const beside = ["packages/dalbo/stores.ts", "packages/dalbo/other.config.ts"];
 
     // Act
-    const { report, asked } = ran(
+    const { report, asked } = await ran(
       [],
       { ...REPO, ...Object.fromEntries(beside.map((file) => [file, ""])) },
       ALLOWED,
@@ -124,23 +128,26 @@ describe("part-rules, where it can't look", () => {
       { ...REPO, "packages/store-json/package.json": "{" },
       "✗ packages/store-json/package.json: not JSON",
     ],
-  ])("says %s, and asks no lint", (_name, files, line) => {
+  ])("says %s, and asks no lint", async (_name, files, line) => {
     // Act
-    const { report, asked } = ran([], files, USES);
+    const { report, asked } = await ran([], files, USES);
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [line] });
     expect(asked).toStrictEqual([]);
   });
 
-  it.each([[["a", "b"]], [["--today"]]])("says its usage for %s", (argv) => {
-    // Act, Assert
-    expect(ran(argv, REPO, USES).report).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
+  it.each([[["a", "b"]], [["--today"]]])("says its usage for %s", async (argv) => {
+    // Act
+    const { report } = await ran(argv, REPO, USES);
+
+    // Assert
+    expect(report).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
 });
 
 describe("part-rules, where git or the lint can't be asked", () => {
-  it("says when git can't list the files", () => {
+  it("says when git can't list the files", async () => {
     // Arrange
     const ports: PartPorts = {
       portsAt: fakePortsAt(fakePorts(REPO, "git can't")),
@@ -148,16 +155,16 @@ describe("part-rules, where git or the lint can't be asked", () => {
     };
 
     // Act
-    const report = partRulesRun([], ports, TABLE);
+    const report = await partRulesRun([], ports, TABLE);
 
     // Assert
     expect(report.lines).toStrictEqual(["✗ git couldn't list the root's files"]);
     expect(ports.lintAt).not.toHaveBeenCalled();
   });
 
-  it("can't judge where the lint can't be believed", () => {
+  it("can't judge where the lint can't be believed", async () => {
     // Act
-    const { report } = ran([], REPO, ["something else"]);
+    const { report } = await ran([], REPO, ["something else"]);
 
     // Assert
     expect(report.exit).toBe(2);

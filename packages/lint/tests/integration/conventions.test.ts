@@ -30,9 +30,9 @@ const COUNTED = [
 ];
 
 describe("config-by-convention over its fixture", () => {
-  it("names each kind of difference, and the row nothing needs, and lets by the one approved", () => {
+  it("names each kind of difference, and the row nothing needs, and lets by the one approved", async () => {
     // Act
-    const answer = configConventionsRun([ROOT], {
+    const answer = await configConventionsRun([ROOT], {
       portsAt: listing(...filesOf("config-conventions")),
       runners: [
         {

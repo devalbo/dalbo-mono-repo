@@ -30,9 +30,13 @@ const rootOf = (argv: Argv): FolderPath | null => {
   return more.length > 0 || given.startsWith("-") ? null : folderPathSchema.parse(given);
 };
 
-export const partRulesRun = (argv: Argv, ports: PartPorts, table: PartTable): CheckReport => {
+export const partRulesRun = async (
+  argv: Argv,
+  ports: PartPorts,
+  table: PartTable,
+): Promise<CheckReport> => {
   const root = rootOf(argv);
   if (root === null) return unable([USAGE]);
-  const read = lookedAt(ports.portsAt(root), (files) => ports.lintAt(root, files), table);
+  const read = await lookedAt(ports.portsAt(root), (files) => ports.lintAt(root, files), table);
   return read.is === "read" ? partRulesReport(read.looked, table) : read.report;
 };

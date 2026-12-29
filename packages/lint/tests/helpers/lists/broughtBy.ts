@@ -6,7 +6,7 @@ import type { Json } from "#tests/helpers/written.ts";
 /** A list brought to today by its own code, as `lists:today` has it done, and what was written of it (slice-047d). */
 
 interface Brought {
-  readonly brought: (approval: Bring["approval"]) => CheckReport;
+  readonly brought: (approval: Bring["approval"]) => Promise<CheckReport>;
   readonly written: readonly Json[];
 }
 export const broughtBy = <Ports>(today: ListBrought<Ports>, ports: Ports): Brought => {

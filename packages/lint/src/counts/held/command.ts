@@ -51,8 +51,8 @@ export interface HeldPorts {
 type At = Extract<Base, { readonly is: "at" }>;
 
 /** What's wrong at the root itself, before any list is compared: a list nobody holds, or who may approve said wrongly. */
-const wrongAtRoot = ({ listPaths, readText }: Ports): readonly Cant[] => {
-  const paths = listPaths();
+const wrongAtRoot = async ({ listPaths, readText }: Ports): Promise<readonly Cant[]> => {
+  const paths = await listPaths();
   if (paths === null)
     return [cant("LIST_UNREADABLE", shownWords("git couldn't list the root's files"))];
   const approvers = readText(APPROVERS);
@@ -164,7 +164,7 @@ const comparedAt = async (
   asks: AsksLists,
   root: FilePath,
 ): Promise<Compared | NotCompared> => {
-  const wrong = wrongAtRoot(ports);
+  const wrong = await wrongAtRoot(ports);
   if (wrong.length > 0) return notCompared(wrong);
   const at = await baseOf(asks, root);
   if (at.is === "cant") return notCompared([at]);

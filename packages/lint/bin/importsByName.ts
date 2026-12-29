@@ -93,7 +93,7 @@ const mergeFile: ByNamePorts["mergeFile"] = (ours, base, theirs) => {
   return status === 0 ? { is: "settled", text } : { is: "still-in-conflict", text };
 };
 
-const { exit, lines } = byNameRun(process.argv.slice(2), {
+const { exit, lines } = await byNameRun(process.argv.slice(2), {
   listPaths,
   readText,
   writeText: (file, text) => {

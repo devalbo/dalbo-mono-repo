@@ -1,5 +1,5 @@
 import { checkExitSchema, type CheckExit, shownWords, type ShownWords } from "dalbo-brands";
-import type { FileText, ReadText, RepoPath } from "dalbo-limits";
+import type { FileText, Ports, ReadText, RepoPath } from "dalbo-limits";
 import type { Argv } from "#src/repo/syntaxCheck.ts";
 import { byName } from "./byName.ts";
 import type {
@@ -22,8 +22,8 @@ export interface Conflict {
 }
 
 export interface ByNamePorts {
-  /** Every file git lists; null where it couldn't. */
-  readonly listPaths: () => readonly RepoPath[] | null;
+  /** Every file version control has or would; null where it can't say. */
+  readonly listPaths: Ports["listPaths"];
   readonly readText: ReadText;
   readonly writeText: (file: RepoPath, text: FileText) => void;
   /** The formatter over `files`, and why it couldn't. */
@@ -67,8 +67,8 @@ const saidOf = ({ imports, files, left }: Written): readonly ShownWords[] => [
 ];
 
 /** Nothing is written where one can't be read: a file in conflict is such a one. */
-const everyImport = (ports: ByNamePorts): ByNameRun => {
-  const paths = ports.listPaths();
+const everyImport = async (ports: ByNamePorts): Promise<ByNameRun> => {
+  const paths = await ports.listPaths();
   if (paths === null) return ended(2, shownWords("✗ git couldn't list the root's files"));
   const all = paths.filter((path) => isRead(path)).flatMap(namedAt(ports));
   const read = all.flatMap(({ file, named }) => (named === null ? [] : [{ file, ...named }]));
@@ -158,8 +158,9 @@ const settled = (ports: ByNamePorts): ByNameRun => {
   );
 };
 
-export const byNameRun = (argv: Argv, ports: ByNamePorts): ByNameRun => {
+export const byNameRun = (argv: Argv, ports: ByNamePorts): Promise<ByNameRun> => {
   const [asked, ...more] = argv;
   if (asked === undefined) return everyImport(ports);
-  return asked === "--settle" && more.length === 0 ? settled(ports) : ended(2, BY_NAME_USAGE);
+  const isSettle = asked === "--settle" && more.length === 0;
+  return Promise.resolve(isSettle ? settled(ports) : ended(2, BY_NAME_USAGE));
 };

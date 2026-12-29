@@ -37,7 +37,7 @@ describe("lists-held, as it's run", () => {
     // Act
     const { exit, lines } = await listsHeldRun([], {
       asks: asksOver({}),
-      portsAt: () => ({ ...filesOver({}), listPaths: () => null }),
+      portsAt: () => ({ ...filesOver({}), listPaths: () => Promise.resolve(null) }),
     });
 
     // Assert

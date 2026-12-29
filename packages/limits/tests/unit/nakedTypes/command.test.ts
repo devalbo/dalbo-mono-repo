@@ -58,13 +58,13 @@ const never: LintAt = () => {
 };
 
 describe("naked-types, over a repo", () => {
-  it("asks the lint of every package's TypeScript and the root's, at the root given, and no other's", () => {
+  it("asks the lint of every package's TypeScript and the root's, at the root given, and no other's", async () => {
     // Arrange
     const roots: FolderPath[] = [];
     const asked: Asked[] = [];
 
     // Act
-    const report = nakedTypesRun(
+    const report = await nakedTypesRun(
       ["/a/repo"],
       fakePortsAt(fakePorts(REPO), roots),
       lintFinding([A], asked),
@@ -83,9 +83,9 @@ describe("naked-types, over a repo", () => {
     });
   });
 
-  it("fails a file that isn't listed, the working folder's where no root is given", () => {
+  it("fails a file that isn't listed, the working folder's where no root is given", async () => {
     // Act
-    const report = run(REPO, lintFinding([A, "packages/a/src/c.mts"]));
+    const report = await run(REPO, lintFinding([A, "packages/a/src/c.mts"]));
 
     // Assert
     expect(report.exit).toBe(1);
@@ -97,21 +97,21 @@ describe("naked-types, over a repo", () => {
 });
 
 describe("naked-types, where the lint didn't look", () => {
-  it("fails where the lint can't be believed, whatever the list says", () => {
+  it("fails where the lint can't be believed, whatever the list says", async () => {
     // Act, Assert
-    expect(run(REPO, silent)).toMatchObject({ exit: 2 });
+    await expect(run(REPO, silent)).resolves.toMatchObject({ exit: 2 });
   });
 
-  it("fails a repo with no file to read", () => {
+  it("fails a repo with no file to read", async () => {
     // Act
-    const report = run({ [LIST]: listText([]) }, lintFinding([]));
+    const report = await run({ [LIST]: listText([]) }, lintFinding([]));
 
     // Assert
     expect(report.exit).toBe(2);
     expect(report.lines[0]).toBe("✗ there's no file to read");
   });
 
-  it("names no file where the lint named none", () => {
+  it("names no file where the lint named none", async () => {
     // Arrange
     const { filename: _none, ...nameless } = finding(A);
     const lint: LintAt = (_root, { length }) =>
@@ -119,8 +119,11 @@ describe("naked-types, where the lint didn't look", () => {
         JSON.stringify({ diagnostics: [nameless], number_of_files: length, number_of_rules: 1 }),
       );
 
-    // Act, Assert
-    expect(run(REPO, lint).lines[0]).toMatch(/^✗ no file named: the lint said something else/u);
+    // Act
+    const { lines } = await run(REPO, lint);
+
+    // Assert
+    expect(lines[0]).toMatch(/^✗ no file named: the lint said something else/u);
   });
 });
 
@@ -155,24 +158,24 @@ describe("naked-types, refused before it asks the lint", () => {
       },
       `✗ ${LIST}: listed twice, where each is once: ${A}`,
     ],
-  ])("says %s", (_name, files, line) => {
+  ])("says %s", async (_name, files, line) => {
     // Act, Assert
-    expect(run(files, never)).toEqual({ exit: 2, counts: [], lines: [line] });
+    await expect(run(files, never)).resolves.toEqual({ exit: 2, counts: [], lines: [line] });
   });
 });
 
 describe("naked-types, asked of what it can't look at", () => {
-  it("says its usage when given more than a root", () => {
+  it("says its usage when given more than a root", async () => {
     // Act
-    const report = nakedTypesRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
+    const report = await nakedTypesRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
 
     // Assert
     expect(report).toEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
 
-  it("says when git can't list the files", () => {
+  it("says when git can't list the files", async () => {
     // Act
-    const report = nakedTypesRun([], fakePortsAt(fakePorts(REPO, "git can't")), never);
+    const report = await nakedTypesRun([], fakePortsAt(fakePorts(REPO, "git can't")), never);
 
     // Assert
     expect(report).toEqual({

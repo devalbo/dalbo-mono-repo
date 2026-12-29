@@ -53,10 +53,6 @@
       "most": 1
     },
     {
-      "file": "packages/limits/bin/nodePorts.ts",
-      "most": 1
-    },
-    {
       "file": "packages/limits/src/packageRules/rules.ts",
       "most": 2
     },

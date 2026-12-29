@@ -28,24 +28,29 @@ const ELSEWHERE = "c".repeat(40);
 const GIT = `#!/usr/bin/env node
 const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join, matchesGlob, relative } = require("node:path");
-const args = process.argv.slice(2);
+const args = process.argv.slice(2).filter((word) => word !== "--no-replace-objects");
 const said = {
   "rev-parse HEAD": (existsSync("another-repo") ? "${ELSEWHERE}" : "${HEAD}") + "\\n",
   "rev-parse --is-shallow-repository": "false\\n",
-  "rev-parse --verify --quiet HEAD^{commit}": "${HEAD}\\n",
-  "rev-parse --verify --quiet refs/heads/main^{commit}": "${"b".repeat(40)}\\n",
+  "rev-parse --verify --quiet ${"b".repeat(40)}^{commit}": "${"b".repeat(40)}\\n",
+  "rev-parse --verify --quiet refs/heads/main": "${"b".repeat(40)}\\n",
 };
 const globs = args.filter((word) => word.startsWith(":(glob)")).map((word) => word.slice(7));
 const under = (folder) => readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
   entry.isDirectory() ? under(join(folder, entry.name)) : entry.isFile() ? [relative(".", join(folder, entry.name))] : []);
 const files = () => under(".").filter((path) => globs.length === 0 || globs.some((glob) => matchesGlob(path, glob)));
+const textThen = (asked) => {
+  const path = asked.slice(asked.indexOf(":") + 1);
+  if (!existsSync(path)) return asked + " missing\\n";
+  const text = readFileSync(path, "utf8").replace('"leftOut":[]', '"leftOut":["a"]');
+  return "${HEAD} blob " + Buffer.byteLength(text) + "\\n" + text + "\\n";
+};
 const how = process.env.STAND_IN_GIT;
 if (args[0] === "ls-files" && how === "can't list") process.exit(128);
 else if (args[0] === "ls-files") process.stdout.write(files().map((path) => path + "\\0").join(""));
 else if (args[0] === "merge-base") process.stdout.write("${"b".repeat(40)}\\n");
 else if (args.at(-1).startsWith("MERGE_HEAD")) process.exit(1);
-else if (args.includes("ls-tree")) process.stdout.write(args.slice(args.indexOf("--") + 1).filter((path) => existsSync(path)).map((path) => path + "\\0").join(""));
-else if (args.includes("cat-file")) process.stdout.write(readFileSync(args.at(-1).split(":")[1], "utf8").replace('"leftOut":[]', '"leftOut":["a"]'));
+else if (args[0] === "cat-file") process.stdout.write(readFileSync(0, "utf8").split("\\0").filter(Boolean).map((asked) => textThen(asked)).join(""));
 else if (args[0] === "status") process.stdout.write(how === "changed" ? " M packages/one/src/one.ts\\n" : "");
 else if (args.includes("log")) process.stdout.write("${HEAD}\\na subject\\n\\nand a body\\0");
 else if (said[args.join(" ")] !== undefined) process.stdout.write(said[args.join(" ")]);

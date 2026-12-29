@@ -22,7 +22,7 @@ c;
 >>>>>>> theirs`;
 
 describe("pnpm imports:by-name", () => {
-  it("writes each file that has one, formats those together, and names what's left", () => {
+  it("writes each file that has one, formats those together, and names what's left", async () => {
     // Arrange
     const files = {
       [A]: 'import "../x.ts";\nimport "../y.ts";\n',
@@ -34,7 +34,7 @@ describe("pnpm imports:by-name", () => {
     const ports = portsOver(files, {});
 
     // Act
-    const { exit, lines } = byNameRun([], ports);
+    const { exit, lines } = await byNameRun([], ports);
 
     // Assert
     expect(exit).toBe(0);
@@ -49,12 +49,12 @@ describe("pnpm imports:by-name", () => {
     expect(ports.format).toHaveBeenCalledExactlyOnceWith([A]);
   });
 
-  it("writes none and formats none where there's none to write", () => {
+  it("writes none and formats none where there's none to write", async () => {
     // Arrange
     const ports = portsOver({ [A]: 'import "#src/x.ts";' }, {});
 
     // Act
-    const { exit, lines } = byNameRun([], ports);
+    const { exit, lines } = await byNameRun([], ports);
 
     // Assert
     expect(exit).toBe(0);
@@ -64,12 +64,12 @@ describe("pnpm imports:by-name", () => {
 });
 
 describe("pnpm imports:by-name, where it can't", () => {
-  it("writes nothing with a file it can't read, naming it", () => {
+  it("writes nothing with a file it can't read, naming it", async () => {
     // Arrange
     const ports = portsOver({ [A]: 'import "../x.ts";', [B]: "<<<<<<< HEAD" }, {});
 
     // Act
-    const { exit, lines } = byNameRun([], ports);
+    const { exit, lines } = await byNameRun([], ports);
 
     // Assert
     expect(exit).toBe(2);
@@ -77,29 +77,29 @@ describe("pnpm imports:by-name, where it can't", () => {
     expect(ports.writeText).not.toHaveBeenCalled();
   });
 
-  it("says that the formatter couldn't", () => {
+  it("says that the formatter couldn't", async () => {
     // Arrange
     const ports = portsOver({ [A]: 'import "../x.ts";' }, { format: () => shownWords("no oxfmt") });
 
     // Act
-    const { exit, lines } = byNameRun([], ports);
+    const { exit, lines } = await byNameRun([], ports);
 
     // Assert
     expect(exit).toBe(2);
     expect(lines.at(-1)).toBe("✗ written, and not formatted: no oxfmt");
   });
 
-  it("says that git couldn't list", () => {
+  it("says that git couldn't list", async () => {
     // Act
-    const { exit } = byNameRun([], portsOver({}, { listPaths: () => null }));
+    const { exit } = await byNameRun([], portsOver({}, { listPaths: () => Promise.resolve(null) }));
 
     // Assert
     expect(exit).toBe(2);
   });
 
-  it.each([[["--write"]], [["--settle", "a"]]])("has its usage for %j", (argv) => {
+  it.each([[["--write"]], [["--settle", "a"]]])("has its usage for %j", async (argv) => {
     // Act
-    const run = byNameRun(argv, portsOver({}, {}));
+    const run = await byNameRun(argv, portsOver({}, {}));
 
     // Assert
     expect(run).toStrictEqual({ exit: 2, lines: [BY_NAME_USAGE] });
@@ -107,7 +107,7 @@ describe("pnpm imports:by-name, where it can't", () => {
 });
 
 describe("pnpm imports:by-name --settle", () => {
-  it("settles one that only the names kept apart, and tells git", () => {
+  it("settles one that only the names kept apart, and tells git", async () => {
     // Arrange
     const versions = {
       base: 'import "../x.ts";',
@@ -118,7 +118,7 @@ describe("pnpm imports:by-name --settle", () => {
     const ports = portsOver(files, { conflicts: () => [inConflict(A, versions)] });
 
     // Act
-    const { exit, lines } = byNameRun(["--settle"], ports);
+    const { exit, lines } = await byNameRun(["--settle"], ports);
 
     // Assert
     expect(exit).toBe(0);
@@ -127,12 +127,12 @@ describe("pnpm imports:by-name --settle", () => {
     expect(ports.add).toHaveBeenCalledExactlyOnceWith(A);
   });
 
-  it("marks a real one in its file, and leaves it to be added by hand", () => {
+  it("marks a real one in its file, and leaves it to be added by hand", async () => {
     // Arrange
     const ports = portsOver({ [A]: leftByGit(REAL) }, { conflicts: () => [inConflict(A, REAL)] });
 
     // Act
-    const { exit, lines } = byNameRun(["--settle"], ports);
+    const { exit, lines } = await byNameRun(["--settle"], ports);
 
     // Assert
     expect(exit).toBe(1);
@@ -154,12 +154,12 @@ describe("pnpm imports:by-name --settle, a file it lets be", () => {
       { ...inConflict(A, { base: "a;", ours: "b;", theirs: "c;" }), versions: null },
       "no such file",
     ],
-  ])("is as git left it, and named: %s", (_what, conflict, said) => {
+  ])("is as git left it, and named: %s", async (_what, conflict, said) => {
     // Arrange
     const ports = portsOver({}, { conflicts: () => [conflict] });
 
     // Act
-    const { exit, lines } = byNameRun(["--settle"], ports);
+    const { exit, lines } = await byNameRun(["--settle"], ports);
 
     // Assert
     expect(exit).toBe(1);
@@ -167,9 +167,9 @@ describe("pnpm imports:by-name --settle, a file it lets be", () => {
     expect(ports.writeText).not.toHaveBeenCalled();
   });
 
-  it("is none, with no merge stopped", () => {
+  it("is none, with no merge stopped", async () => {
     // Act
-    const { exit, lines } = byNameRun(["--settle"], portsOver({}, {}));
+    const { exit, lines } = await byNameRun(["--settle"], portsOver({}, {}));
 
     // Assert
     expect(exit).toBe(2);
@@ -182,12 +182,12 @@ describe("pnpm imports:by-name --settle, a file it's been run on or somebody has
     ["settled by hand, whole", 'import "../x.ts";\nboth;'],
     ["settled by hand in part", [leftByGit(REAL), "one more;"].join("\n")],
     ["taken away by hand", null],
-  ])("is as somebody has it, and named: %s", (_what, now) => {
+  ])("is as somebody has it, and named: %s", async (_what, now) => {
     // Arrange
     const ports = portsOver({ [A]: now }, { conflicts: () => [inConflict(A, REAL)] });
 
     // Act
-    const { exit, lines } = byNameRun(["--settle"], ports);
+    const { exit, lines } = await byNameRun(["--settle"], ports);
 
     // Assert
     expect(exit).toBe(1);
@@ -198,7 +198,7 @@ describe("pnpm imports:by-name --settle, a file it's been run on or somebody has
 });
 
 describe("pnpm imports:by-name --settle, what it calls one it had settled or marked", () => {
-  it("is no real one where it's by hand just what the script would make of it", () => {
+  it("is no real one where it's by hand just what the script would make of it", async () => {
     // Arrange
     const named = {
       base: 'import "../x.ts";',
@@ -209,19 +209,19 @@ describe("pnpm imports:by-name --settle, what it calls one it had settled or mar
     const ports = portsOver({ [A]: now }, { conflicts: () => [inConflict(A, named)] });
 
     // Act
-    const { lines } = byNameRun(["--settle"], ports);
+    const { lines } = await byNameRun(["--settle"], ports);
 
     // Assert
     expect(lines.at(-1)).toContain("changed since the merge stopped, so it's let be");
     expect(ports.writeText).not.toHaveBeenCalled();
   });
 
-  it("is one it marked before, a second time", () => {
+  it("is one it marked before, a second time", async () => {
     // Arrange
     const ports = portsOver({ [A]: MARKED }, { conflicts: () => [inConflict(A, REAL)] });
 
     // Act
-    const { lines } = byNameRun(["--settle"], ports);
+    const { lines } = await byNameRun(["--settle"], ports);
 
     // Assert
     expect(lines.at(-1)).toBe(`  ${A}: a real one, marked in it already`);

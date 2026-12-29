@@ -49,9 +49,12 @@ const smellsLater = (
     : notGathered(...read.lines);
 };
 
-export const gathered = ({ smells, lint }: GatherPorts, root: FolderPath): Gathered => {
+export const gathered = async (
+  { smells, lint }: GatherPorts,
+  root: FolderPath,
+): Promise<Gathered> => {
   const { readText, listPaths } = smells.portsAt(root);
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return notGathered(shownWords("git couldn't list the root's files"));
   const ofSmells = smellsLater(smells, root, { readText, paths });
   if (ofSmells.is === "not-gathered") return ofSmells;

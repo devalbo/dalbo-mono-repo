@@ -16,9 +16,9 @@ import { lintAt } from "#bin/oxlintAt.ts";
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 describe("code-smells over its fixture", () => {
-  it("counts what's there, and refuses each count that isn't its row's", () => {
+  it("counts what's there, and refuses each count that isn't its row's", async () => {
     // Act
-    const answer = codeSmellsRun([fixtureAt("code-smells")], {
+    const answer = await codeSmellsRun([fixtureAt("code-smells")], {
       portsAt: listing(
         "code-smells.approved.json",
         "packages/p/package.json",
@@ -48,9 +48,9 @@ describe("code-smells over its fixture", () => {
 });
 
 describe("doc-links over its fixture", () => {
-  it("names the file and the heading that aren't there", () => {
+  it("names the file and the heading that aren't there", async () => {
     // Act
-    const { exit, lines } = docLinksRun([fixtureAt("doc-links")], {
+    const { exit, lines } = await docLinksRun([fixtureAt("doc-links")], {
       portsAt: listing("README.md"),
       linksAt,
     });
@@ -68,9 +68,9 @@ describe("doc-links over its fixture", () => {
 });
 
 describe("closed-sets-spelled-once over its fixture", () => {
-  it("names the set, and both packages that spell it out", () => {
+  it("names the set, and both packages that spell it out", async () => {
     // Act
-    const { exit, lines } = spelledOnceRun(
+    const { exit, lines } = await spelledOnceRun(
       [fixtureAt("closed-sets-twice")],
       listing("packages/ids/src/sides.ts", "packages/room/src/seats.ts"),
     );
