@@ -68,7 +68,7 @@ describe("dalbo's own timings of processes", () => {
     // Assert
     expect(timing.timings.report()).toBe("dalbo: timings, in ms, 6.0 in all:\n  git  2.0");
     expect(timing.takeSteps()).toStrictEqual([
-      { step: "git", inside: null, ended: true, through: null, from: 4, to: 6 },
+      { step: "git", kind: "program", inside: null, ended: true, through: null, from: 4, to: 6 },
     ]);
   });
 });

@@ -42,6 +42,7 @@ const locks = (): Locks => {
 const waitOf = (lock: HeldLock, waited: Ms) => ({ lock, waitedMs: ms(waited), seen: [] });
 const step = (name: Parameters<typeof shownWords>[0], from: Ms, to: Ms): StepDone => ({
   step: shownWords(name),
+  kind: "store",
   inside: null,
   through: null,
   ended: true,

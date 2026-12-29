@@ -2,7 +2,6 @@ import { availableParallelism, loadavg } from "node:os";
 import type { DurationMs, HolderNaming, LockTimes } from "dalbo-facts";
 import { nodeReports } from "#src/adapters/node/kept/troubleReports.ts";
 import { timeOf } from "#src/recording/row.ts";
-import { type LocksTold, locksTold } from "#src/recording/trouble/held.ts";
 import {
   computerSchema,
   LONG_WAIT_MS,
@@ -16,6 +15,7 @@ import type {
   Limits,
   TroublePorts,
 } from "#src/recording/trouble/watch/troublePorts.ts";
+import { locksWatched } from "./locksWatched.ts";
 import { crashed, drained } from "./processEnds.ts";
 import type { Timing } from "./timings.ts";
 
@@ -67,31 +67,12 @@ const sayLast: TroublePorts["sayLast"] = (words) => {
 
 const moment = (): Moment => momentSchema.parse(performance.now());
 
-/** The locks' notes, which tell `locks` too, as one's had and as who has one is looked at. */
-const namingTold = (naming: HolderNaming, locks: LocksTold): HolderNaming => ({
-  ...naming,
-  notesIn: (folder) => {
-    const notes = naming.notesIn(folder);
-    return {
-      ...notes,
-      had: (lock, holder) => {
-        locks.had(lock, holder);
-        return notes.had(lock, holder);
-      },
-      who: (lock) => {
-        locks.looked();
-        return notes.who(lock);
-      },
-    };
-  },
-});
-
 export const watchedBy = (
   { takeSteps, stepsGoing }: Pick<Timing, "takeSteps" | "stepsGoing">,
   naming: HolderNaming,
   { inTest, limitMs }: Watching,
 ): WatchedBy => {
-  const locks = locksTold({ moment, now: () => Date.now() });
+  const { locks, times, told } = locksWatched(moment, stepsGoing);
   const { process: pid, clanker } = naming.me();
   const { since, holds } = keptSince(() => ({ ...locks.take(), steps: takeSteps() }));
   const trouble: TroublePorts = {
@@ -110,8 +91,8 @@ export const watchedBy = (
     sayLast,
   };
   return {
-    times: locks.times,
-    naming: namingTold(naming, locks),
+    times,
+    naming: told(naming),
     trouble: { troubleReports: nodeReports, ...(inTest && limitMs === null ? {} : { trouble }) },
     seen: { holds, computer },
   };

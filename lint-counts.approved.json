@@ -880,7 +880,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 50
+      "most": 49
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -1084,7 +1084,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 1421
+      "most": 1420
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1486,7 +1486,7 @@
       "rule": "processes/no-child-process",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 19
+      "most": 18
     },
     {
       "rule": "processes/no-child-process",
@@ -2134,7 +2134,7 @@
       "rule": "vitest/require-hook",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 26
+      "most": 24
     },
     {
       "rule": "vitest/require-hook",

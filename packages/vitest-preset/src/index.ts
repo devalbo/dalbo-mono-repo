@@ -53,8 +53,14 @@ export { COVERAGE_FOLDER, testReportSchema, testReportOf } from "./reports.ts";
 export { checkCommandSchema } from "#src/daily/checkWords.contract.ts";
 export { checksOf } from "#src/daily/checksOf.ts";
 
-export { keepTimings, stepNameSchema, stopwatch, timingsFileOf, timingsSchema } from "./timings.ts";
-export type { Timing } from "./timings.ts";
+export {
+  keepTimings,
+  stepNameSchema,
+  stopwatch,
+  timingsFileOf,
+  timingsSchema,
+} from "#src/inTests/timings.ts";
+export type { Timing } from "#src/inTests/timings.ts";
 export { tempFolder } from "#src/inTests/tempFolders.ts";
 
 export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";
@@ -90,3 +96,15 @@ export {
 } from "#src/tags/tags.contract.ts";
 export type { ParseGherkin } from "#src/tags/read/gherkin.contract.ts";
 export type { TaggedInFile, TestFile, TestRun } from "#src/tags/tags.contract.ts";
+
+export { scenarioTimesReporter } from "#src/scenarioTimes/reporter.ts";
+export { timesPathSchema } from "#src/scenarioTimes/timesOf.ts";
+export { scenarioWatched, timesTold } from "#src/scenarioTimes/watched.ts";
+export type { SaidOf, ScenarioWatched } from "#src/scenarioTimes/watched.ts";
+export {
+  atCommitSchema,
+  commandNamedSchema,
+  loadSchema,
+  partMsSchema,
+} from "#src/scenarioTimes/scenarioTimes.contract.ts";
+export { stepWords } from "#src/scenarioTimes/totals.ts";

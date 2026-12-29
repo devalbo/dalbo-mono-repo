@@ -154,6 +154,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **No leftovers by default** (devalbo, 2026-12-28): what's found in a slice is mended in it before the land, whoever's work it
   came from; only devalbo lets one be left. One that's moved to another slice is a smell.
 - **A design where work can stop partway has a test with two callers at once** (devalbo, 2026-12-28).
+- **Times are kept and shown, never a gate, and nobody goes looking for slow ones** (devalbo, 2026-12-29: "stop being so interested in timings as gates"); **a plan sets no timing limit unless the work is about time** (the same day: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work").
 - **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
   trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,
   and written in the slice's `landing.md`.
@@ -372,6 +373,7 @@ pnpm tests:list                   # every test of every kind, none run
 pnpm tests:kept <folder>          # every test beside the last landing's, what's gone and since which landing, and both records written there: cl-ops1's, at each landing and in the daily, never a failure (slice-047f)
 pnpm counts:keep <folder>         # what every checker counted at this commit, a file each, for the history: cl-ops1's, at each landing (slice-023h)
 pnpm counts:trend <folder>        # each count over the commits kept; --between <commit> <commit>, what moved and in which file
+pnpm scenarios:times              # after check:all, where each scenario's time went, by dalbo's command and by step too; --keep <folder>, for the history: cl-ops1's, at each landing; <folder> --between <commit> <commit>, two landings compared (slice-031i)
 pnpm counts:for-later             # what the lint finds and nobody has judged yet: a scenario's steps, and a message given to `expect`. Counted, and failing nothing; --of <rule> for each line (slice-023k)
 pnpm lists:today                  # every approved list brought to what its check counts today: rows lowered, none raised; --raise <list>, with an approval in its four parts, that one's too (slice-047d)
 pnpm imports:by-name              # each import out of its folder, by its package's name for it; --settle, in a merge that's stopped, before any conflict is settled by hand (slice-051)
@@ -379,6 +381,7 @@ pnpm lint-dailies                 # how many times the code goes against each of
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
 pnpm codemod <name> --under <dir> # one change made all across the code by a program: says what it would do, and does it with --write; packages/codemods/README.md (slice-064a)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
+pnpm workers:reset                # the shared worker record made new when it's broken; refuses while any suite runs, and keeps the old one (slice-031h6)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
 pnpm dalbo help                   # every command
 pnpm dalbo:build                  # dalbo built, tried and put in use, in packages/dalbo/dist/; a folder named, built there alone; --back, the one before (slices 045b, 045d)

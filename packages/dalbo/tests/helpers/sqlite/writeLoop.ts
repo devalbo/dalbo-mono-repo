@@ -21,9 +21,8 @@ const write = (): void => {
 };
 process.stdout.write("ready\n");
 write();
-process.stdin.on("end", () => {
+process.stdin.resume().on("end", () => {
   running = false;
   db.close();
   writeFileSync(counts, JSON.stringify({ kept, refused }));
 });
-process.stdin.resume();
