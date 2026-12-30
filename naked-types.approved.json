@@ -130,10 +130,6 @@
       "most": 5
     },
     {
-      "file": "packages/dalbo/tests/helpers/featureWords.ts",
-      "most": 6
-    },
-    {
       "file": "packages/dalbo/tests/helpers/git/standIn/state.ts",
       "most": 17
     },
@@ -184,10 +180,6 @@
     {
       "file": "packages/dalbo/tests/helpers/sets/setStore.ts",
       "most": 1
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/sets/shown.ts",
-      "most": 2
     },
     {
       "file": "packages/dalbo/tests/helpers/sliceCommands.ts",

@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 
 /**
@@ -20,7 +20,7 @@ type FeatureLine = Inferred<typeof lineSchema>;
 
 /** A scenario's command, read: the variables set for it, and dalbo's words. */
 export interface DalboCommand {
-  readonly vars: Readonly<Record<string, FeatureWord>>;
+  readonly vars: Readonly<Record<FeatureWord, FeatureWord>>;
   readonly args: readonly FeatureWord[];
 }
 
@@ -30,7 +30,7 @@ const WORD = /(?:[^\s"']|"[^"]*"|'[^']*')+/gu;
 const ASSIGNMENT = /^(?<name>[A-Z_]+)=(?<value>.*)$/u;
 
 /** A word's quotes taken off. */
-const unquoted = (word: string): FeatureWord =>
+const unquoted = (word: FeatureWord): FeatureWord =>
   wordSchema.parse(
     word.replaceAll(/"(?<double>[^"]*)"|'(?<single>[^']*)'/gu, (quoted) => quoted.slice(1, -1)),
   );
@@ -41,10 +41,10 @@ const needsShell = (command: FeatureCommand): boolean =>
 
 /**
  * `NAME=value … pnpm dalbo <args>`, read; anything else throws, git above all: a scenario that
- * needs git is tagged `@blocked-by:slice-002e`, and the integration tests never run it.
+ * needs git is tagged `@blocked-by:item-436`, and the integration tests never run it.
  */
 export const readCommand = (command: FeatureCommand): DalboCommand => {
-  const words = command.match(WORD) ?? [];
+  const words = (command.match(WORD) ?? []).map((word) => wordSchema.parse(word));
   const at = words.findIndex((word) => !ASSIGNMENT.test(word));
   if (needsShell(command) || words[at] !== "pnpm" || words[at + 1] !== "dalbo") {
     throw new Error(`a scenario here runs only pnpm dalbo, with no shell: ${command}`);
@@ -52,13 +52,13 @@ export const readCommand = (command: FeatureCommand): DalboCommand => {
   const vars = Object.fromEntries(
     words.slice(0, at).map((word) => {
       const split = word.indexOf("=");
-      return [word.slice(0, split), unquoted(word.slice(split + 1))];
+      return [word.slice(0, split), unquoted(wordSchema.parse(word.slice(split + 1)))];
     }),
   );
   return { vars, args: words.slice(at + 2).map((word) => unquoted(word)) };
 };
 
-const linesOf = (text: string): readonly FeatureLine[] =>
+const linesOf = (text: ShownWords): readonly FeatureLine[] =>
   text.split("\n").map((line) => lineSchema.parse(line));
 
 /** Characters a pattern reads as more than themselves. */
@@ -73,12 +73,11 @@ const patternOf = (line: FeatureLine): RegExp =>
  * are equal where every line matches, and their difference is the lines that don't. `…` matches
  * one character or more within its line, never a line's end and never nothing.
  */
-export const asShown = (said: string, shown: string): string => {
+export const asShown = (said: ShownWords, shown: ShownWords): ShownWords => {
   const lines = linesOf(shown);
-  return linesOf(said)
-    .map((line, index) => {
-      const actual = lines[index];
-      return actual !== undefined && patternOf(line).test(actual) ? actual : line;
-    })
-    .join("\n");
+  const matched = linesOf(said).map((line, index) => {
+    const actual = lines[index];
+    return actual !== undefined && patternOf(line).test(actual) ? actual : line;
+  });
+  return shownWords(matched.join("\n"));
 };
