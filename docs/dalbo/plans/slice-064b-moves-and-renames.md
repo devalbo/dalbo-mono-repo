@@ -132,8 +132,11 @@ No limit is set.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step            | Commit      | Verified by           | Came back                                                                                                                        |
+| --------------- | ----------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| built           | `ad61b7900` | cl-rp1, its own       | every static check, `pnpm quick`, `codemods`' 262 unit and 90 integration tests; a run killed on a clone, put back and run again |
+| built           | `ad61b7900` | cl-vk7, an early read | three found (987), each by a trial, and mended                                                                                   |
+| the three mends | `2996ad35f` | cl-rp1, its own       | cl-vk7's trials and four more, compiled before and after; the same checks and tests                                              |
 
 ## What went differently from the plan, and why
 
