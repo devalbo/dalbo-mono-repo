@@ -19,7 +19,7 @@ type WorkedOut =
 
 const reachingBack = (decided: readonly Decided[]): MovingRefused | null => {
   const imports = decided.flatMap(({ import: { file, line }, reaches }) =>
-    reaches === null ? [] : [{ file, line, reaches }],
+    reaches.map((each) => ({ file, line, reaches: each })),
   );
   return imports.length === 0 ? null : { refused: "reaches-back", imports };
 };

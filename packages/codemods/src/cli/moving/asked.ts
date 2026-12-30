@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import { parseArgs } from "node:util";
 import type { Saving } from "#src/codemod.contract.ts";
 import { moveAskedSchema, type MovingAsked, renameAskedSchema } from "#src/moving.contract.ts";
@@ -23,6 +24,10 @@ export const RENAME_USAGE =
 
 type Words = readonly Text[];
 
+/** A path as it's kept, whichever way it's typed: a shell's tab key writes a `/` at the end of a folder (cl-vk7/987). */
+const straight = (path: Text): Text =>
+  path === "" ? path : posix.join(path).replace(/(?<=.)\/$/u, "");
+
 const moveRead = (args: Words): MovingRead => {
   const { values } = parseArgs({
     args: [...args],
@@ -32,8 +37,8 @@ const moveRead = (args: Words): MovingRead => {
       write: { type: "boolean" },
     },
   });
-  const from = values.from ?? [];
-  const to = values.to ?? [];
+  const from = (values.from ?? []).map((each) => straight(each));
+  const to = (values.to ?? []).map((each) => straight(each));
   const read = moveAskedSchema.safeParse({
     codemod: "move",
     moves: from.map((each, at) => ({ from: each, to: to[at] })),
@@ -62,7 +67,7 @@ const renameRead = (args: Words): MovingRead => {
   const { of, name } = NAMED.exec(values.name ?? "")?.groups ?? {};
   const read = renameAskedSchema.safeParse({
     codemod: "rename",
-    file: values.file,
+    file: straight(values.file ?? ""),
     of: of ?? null,
     name,
     to: values.to,

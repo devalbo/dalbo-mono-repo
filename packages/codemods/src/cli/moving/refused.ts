@@ -24,9 +24,10 @@ const WHY_NOT: Readonly<Record<Of<"cant-be-given">["places"][number]["why"], Tex
 
 const reachesBack = ({ imports }: Of<"reaches-back">): readonly ShownWords[] => {
   const files = new Set(imports.map(({ file }) => file));
+  const each = new Set(imports.map(({ file, line }) => `${file}:${String(line)}`));
   return [
     shownWords(
-      `codemod: move can't do this yet: ${timesOf(imports.length, "import")} in ${timesOf(files.size, "file")} reach back into the package they'd leave, and a package can't import the one it came from`,
+      `codemod: move can't do this yet: ${timesOf(each.size, "import")} in ${timesOf(files.size, "file")} reach back into the package they'd leave, and a package can't import the one it came from`,
     ),
     ...imports.map(({ file, line, reaches }) => shownWords(`  ${file}:${line}  ${reaches}`)),
     shownWords("nothing was changed: move those files too, or take these imports out first"),
