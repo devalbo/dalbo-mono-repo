@@ -188,3 +188,35 @@ describe("a write's note, as it's begun", () => {
     await expect(notes.begin(GOING)).rejects.toThrow("the disk is full");
   });
 });
+
+describe("a note half written by a command that was killed", () => {
+  it("goes as the next note's begun, and somebody else's file stays", async () => {
+    // Arrange
+    const { notes, put, unfinished } = inFolder({});
+    put(`${SECOND}.json.writing`, '{"format":1,');
+    put("mine.json.writing", "{}");
+
+    // Act
+    await notes.begin(GOING);
+
+    // Assert
+    expect(readdirSync(unfinished).toSorted()).toStrictEqual([
+      `${FIRST}.json`,
+      "mine.json.writing",
+    ]);
+  });
+
+  it("stays where it can't be taken away, and the next note's begun all the same", async () => {
+    // Arrange
+    const { notes, put, unfinished } = inFolder({
+      remove: () => Promise.reject(new Error("not permitted")),
+    });
+    put(`${SECOND}.json.writing`, "");
+
+    // Act
+    await notes.begin(GOING);
+
+    // Assert
+    expect(readdirSync(unfinished)).toContain(`${FIRST}.json`);
+  });
+});
