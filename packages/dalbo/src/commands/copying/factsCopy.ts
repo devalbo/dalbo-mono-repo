@@ -5,7 +5,6 @@ import type { CommandResult } from "#src/commands/result.ts";
 import { placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { copyRefused } from "./copyRefused.ts";
 import { type CopyDone, copiedIn } from "./filling.ts";
-import { copyReached } from "./stopped.ts";
 
 /**
  * `dalbo facts copy` (slice-002a2, Design 5; slice-003a3, Designs 5 and 6): writes every fact one
@@ -27,7 +26,7 @@ export const copyFacts = async (
     return place;
   }
   const where = await whereOf(ctx, place.data);
-  const asked = { place: place.data, where, reached: copyReached() };
+  const asked = { place: place.data, where };
   try {
     return await listRefused(ctx, where, () => copiedIn(ctx, asked));
   } catch (thrown) {

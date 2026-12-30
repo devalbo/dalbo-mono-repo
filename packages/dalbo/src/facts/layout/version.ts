@@ -6,19 +6,21 @@ import type {
   StoreSaid,
 } from "dalbo-store-interface";
 import {
-  jsonRootOf,
+  type HeldEntry,
+  heldEntriesOf,
+  recordsFolderOf,
   type StoreConfig,
-  type StoreEntry,
   type StoreId,
   storesHeldBy,
 } from "./config.ts";
 import type { ConfigLine, ConfigRead, Newer } from "./configRead.ts";
+import { FIRST_BROUGHT_UP } from "#src/facts/migrating/steps.ts";
 import {
   type HeldStore,
+  heldStoreSchema,
   type RepoId,
   type StoreFolder,
   type StoreType,
-  JSONL_FS,
   type JsonRoot,
 } from "dalbo-facts";
 
@@ -31,12 +33,8 @@ import {
 type Presence = "absent" | "there";
 
 /** What was read of a folder: the config, and whether each store is there. No store's opened to say so (slice-062, Design 1). */
-export interface StoreSeen {
+export interface StoreSeen extends Readonly<Record<HeldStore, Presence>> {
   readonly config: ConfigRead;
-  readonly sqlite: Presence;
-  readonly evolu: Presence;
-  /** The JSON store's `<root>/store/`, at the root the config's `jsonl-fs` entry names (slice-003a3, part 4). */
-  readonly [JSONL_FS]: Presence;
 }
 
 export type OlderWhy = {
@@ -68,8 +66,6 @@ export type StoreVersion =
   | { readonly is: "missing"; readonly stores: readonly StoreId[] }
   // there, and not in the config
   | { readonly is: "unlisted"; readonly stores: readonly StoreType[] };
-
-type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" | typeof JSONL_FS }>;
 
 const same = (a: Migration, b: Migration): boolean => a.name === b.name && a.hash === b.hash;
 
@@ -111,10 +107,17 @@ export const versionFound = (store: StoreId, differs: ListDiffers): NotCurrent =
   }
 };
 
-const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion =>
-  seen[entry.type] === "absent"
+/** Whether one of its stores is from before the first migration that this dalbo brings a store up from: only an older dalbo can (slice-062h, Design 7). */
+export const isTooOld = (version: StoreVersion): boolean =>
+  version.is === "older" && version.why.some(({ missing }) => missing.includes(FIRST_BROUGHT_UP));
+
+/** One that isn't there is missing; but for one that's too old, which an older dalbo may have been stopped as it moved, and only that one can finish. */
+const judgeOne = (entry: HeldEntry, seen: StoreSeen, known: readonly Migration[]): StoreVersion => {
+  const version = claimAgainst(entry.id, entry.version, known);
+  return seen[entry.type] === "absent" && !isTooOld(version)
     ? { is: "missing", stores: [entry.id] }
-    : claimAgainst(entry.id, entry.version, known);
+    : version;
+};
 
 /** The worst first: what's said is the first of these a judged store is (Design 1). */
 const WORST: readonly StoreVersion["is"][] = [
@@ -140,11 +143,7 @@ const together = (a: StoreVersion, b: StoreVersion): StoreVersion => {
  * store is looked for only where a config names its root, so it's never found unlisted.
  */
 export const storesIn = (seen: StoreSeen): readonly StoreType[] => {
-  const found: StoreType[] = [];
-  if (seen.sqlite !== "absent") found.push("sqlite");
-  if (seen.evolu !== "absent") found.push("evolu");
-  if (seen[JSONL_FS] !== "absent") found.push(JSONL_FS);
-  return found;
+  return heldStoreSchema.options.filter((store) => seen[store] === "there");
 };
 
 /**
@@ -167,7 +166,7 @@ export const judge = (
   }
   if (config.is === "newer") return { is: "diverged", unknown: config.what };
   if (config.is === "invalid") return { is: "config-invalid", lines: config.lines };
-  const entries = config.config.stores.filter((entry): entry is Opened => entry.type !== "parity");
+  const entries = heldEntriesOf(config.config);
   const listed: readonly StoreType[] = entries.map((entry) => entry.type);
   const unlisted = storesIn(seen).filter((type) => !listed.includes(type));
   const judged = entries
@@ -185,13 +184,13 @@ export const judge = (
  */
 class Judged {
   readonly #folder: StoreFolder;
-  readonly #jsonRoot: JsonRoot | null;
+  readonly #recordsFolder: JsonRoot | null;
   readonly #holds: readonly HeldStore[];
 
   constructor(folder: StoreFolder, config: StoreConfig | null) {
     this.#folder = folder;
     this.#holds = config === null ? [] : storesHeldBy(config);
-    this.#jsonRoot = config === null ? null : jsonRootOf(config);
+    this.#recordsFolder = recordsFolderOf(config);
   }
 
   get folder(): StoreFolder {
@@ -202,8 +201,8 @@ class Judged {
    * The JSON store's root, as the config judged names it, or null with no `jsonl-fs` entry: so the JSON
    * store is never opened at a root that wasn't judged (slice-003a3, chosen 9).
    */
-  get jsonRoot(): JsonRoot | null {
-    return this.#jsonRoot;
+  get recordsFolder(): JsonRoot | null {
+    return this.#recordsFolder;
   }
 
   /** The stores the config judged holds, one, or the two or three `parity` is over; none with no config. */

@@ -2,22 +2,15 @@
 Feature: dalbo facts migrate
 
   ```text
-  usage: dalbo facts migrate [--author AGENT] [--reviewed HASH]
-         DALBO_STORE=<store> dalbo facts migrate --reviewed HASH [--author AGENT]
+  usage: dalbo facts migrate [--author AGENT]
 
-  Brings this repo's stores to this dalbo's format, with no other dalbo command running. A store
-  that's to be rebuilt: the first run reads every store and writes a review beside them, changing
-  none; the second, once a store, builds it new from what was reviewed and moves the old one aside.
-  A migration that only adds is run in place, a store a run: backed up, then what's missing added.
-  Writes no fact.
+  Brings this repo's whole store to this dalbo's format, however many stores it's kept in, and
+  leaves them the same as each other. What they're all to hold is worked out once and kept in a
+  file while it's done, so a run that's stopped is only run again. Writes no fact.
   ```
 
-  **On `main`:** built by slice-003a2c, the in-place way: brings one store, the one `DALBO_STORE`
-  names, up to this dalbo's format (Design 2): backs it up into `backups/`, then applies what's
-  missing, and writes the store's version. The pair is migrated a store at a time, and refused as a
-  pair. **On slice-003a2a's branch:** a version-1 store is rebuilt in two runs (implementation 5);
-  cl-rv1's V12 to V15, V28 and V29 hold them through the real binary, and the unit tests each
-  refusal and each stop. cl-rv1's checks, written before the code that keeps them.
+  **Several stores together are in `facts-migrate-whole.feature`** (slice-062h). Here is one store at a time, by itself or named by
+  `DALBO_STORE` (slice-003a2c, Design 2; slice-062): backed up into `backups/`, then what's missing added, and its version written.
 
   Background:
     Given the store is the set's
@@ -52,22 +45,6 @@ Feature: dalbo facts migrate
       And it exits 2
       And nothing was written
 
-    # slice-030, Design 1 (item 174): the trio refused as the pair is, its advice a run for every
-    # store the config holds, the JSON store's included, in the config's order.
-    @slice:030 @test-id:MIGRATE-13 @store-setup:all-together
-    Scenario: the trio, refused, naming a run for each of its three stores
-      Given the store hasn't been set up
-      And the trio has been set up
-      And the JSON store claims the version before slice-012c's
-      When I run "pnpm dalbo facts migrate --author devalbo"
-      Then it prints:
-        """
-        dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store
-          run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=evolu pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo
-        """
-      And it exits 2
-      And the JSON store claims the version before slice-012c's
-
     # S10: as every command, the author first.
     @test-id:MIGRATE-04
     Scenario: no author
@@ -81,10 +58,20 @@ Feature: dalbo facts migrate
 
   Rule: Brought up, a store at a time
 
-    # slice-030, Design 1 (devalbo: "we're making sure all 3 migrations work, right?"): each run the
-    # advice names, run in its order, works, and the trio reads as before.
+    # slice-030, Design 1 (devalbo: "we're making sure all 3 migrations work, right?"): each store named
+    # in turn works, and the trio reads as before.
+    @slice:062h @test-id:MIGRATE-13 @store-setup:all-together
+    Scenario: the trio, its JSON store alone behind, in one run
+      Given the store hasn't been set up
+      And the trio has been set up
+      And the JSON store claims the version before slice-012c's
+      When I run "pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names jsonl-fs: current, added 20261220162356_facts
+      And it exits 0
+      And the JSON store claims a version newer than the one before slice-012c's
+
     @slice:030 @test-id:MIGRATE-14 @store-setup:all-together
-    Scenario: the trio's three runs, as the advice names them, each run in turn
+    Scenario: the trio's three stores, each named in turn
       Given the store hasn't been set up
       And the trio has been set up
       And these slices have been added:
@@ -98,6 +85,9 @@ Feature: dalbo facts migrate
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
+        dalbo: jsonl-fs is the last to be brought up, so every store is made whole with it
+        dalbo: sqlite: already current
+        dalbo: evolu: already current
         dalbo: jsonl-fs: current, added 20261220162356_facts, 20261222200353_facts: every row read, no backup, its history being git's
         """
       And it exits 0
@@ -215,13 +205,8 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And SQLite's file is an older dalbo's with no row in it, put back
       When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
-      Then what it prints names sqlite: current
+      Then what it prints names sqlite: current and sqlite lacked
       And it exits 0
-      When I run "pnpm dalbo slices --author devalbo"
-      Then what it prints names STORE_PARITY and facts copy
-      And it exits 2
-      When I run "pnpm dalbo facts copy --author devalbo"
-      Then it exits 0
       And slices lists:
         """
         slice-001  -  -  first
@@ -236,6 +221,9 @@ Feature: dalbo facts migrate
       And SQLite's file is byte for byte as it was
 
   Rule: The JSON store brought up, every row read, the old ones rewritten
+
+    An old row's author has added a slice first, so that Evolu has a database of theirs for it to go in: named last, the JSON
+    store is brought up with every store made whole (slice-062h, Design 5).
 
     slice-012c, Design 7, A and R8: on a JSON store a migration behind, `facts migrate` reads every
     row in its logs, rewrites the rows an older dalbo wrote into this dalbo's kinds through its
@@ -255,6 +243,9 @@ Feature: dalbo facts migrate
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
+        dalbo: jsonl-fs is the last to be brought up, so every store is made whole with it
+        dalbo: sqlite: already current
+        dalbo: evolu: already current
         dalbo: jsonl-fs: current, added 20261220162356_facts, 20261222200353_facts: every row read, no backup, its history being git's
         """
       And it exits 0
@@ -264,6 +255,8 @@ Feature: dalbo facts migrate
     Scenario Outline: an old row rewritten: <case>
       Given the store hasn't been set up
       And the trio has been set up
+      And cl-vk7 has run "pnpm dalbo slice add --name first"
+      And cl-albo1 has run "pnpm dalbo slice add --name second"
       And the JSON store holds old messages: one replaced, addressed, seen, answered and accepted
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
@@ -312,7 +305,7 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
-      Then it prints:
+      Then it prints these lines together:
         """
         dalbo: jsonl-fs: current, added …: every row read, no backup, its history being git's
         """
@@ -328,6 +321,7 @@ Feature: dalbo facts migrate
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
+      And cl-rv1 has run "pnpm dalbo slice add --name second"
       And the JSON store's log holds a slikAnswers, written before slice-012c
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
@@ -343,6 +337,7 @@ Feature: dalbo facts migrate
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
+      And cl-vk7 has run "pnpm dalbo slice add --name second"
       And the JSON store's log holds a slikWritten replacing another, written before slice-012c
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
@@ -396,6 +391,7 @@ Feature: dalbo facts migrate
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
+      And cl-rv1 has run "pnpm dalbo slice add --name second"
       And the JSON store's log holds a slikAnswers, written before slice-012c
       And the JSON store claims the version before slice-012c's
       And facts migrate has been run

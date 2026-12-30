@@ -305,6 +305,30 @@ Feature: A write that was stopped between two stores
       Then it says once on stderr "dalbo: your slice assign of … is in every store: sliceOwnerSet slice-001"
       And it exits 0
 
+    # A `sliks tx` writes rowLabelled and slikAddressedTo too, and asks for neither before its turn at the store: cl-rp1/1035, 1.
+    @slice:062g @test-id:STOPPED-43 @store-setup:all-together
+    Scenario Outline: sliks tx, typed again, where <kind> facts have gone from one store and no note says so
+      Given cl-b has run "pnpm dalbo sliks tx "one" --to cl-c"
+      And cl-c has run "pnpm dalbo label cl-b/1 accepted"
+      And cl-b's "pnpm dalbo sliks tx "on it" --to cl-c --label nit" was killed once every store but SQLite had it
+      And SQLite alone has lost its <kind> facts
+      And a command still going after 30 s is ended
+      When cl-b runs "pnpm dalbo sliks tx "on it" --to cl-c --label nit"
+      Then it says WRITE_FINISHED, naming "slikWritten"
+      And it exits 2
+      And no note of a write is left
+      When cl-b runs "pnpm dalbo facts copy"
+      Then it exits 0
+      And the stores hold 2 slikWritten facts
+      When cl-b runs "pnpm dalbo sliks tx "on it" --to cl-c --label nit"
+      Then it exits 0
+      And the stores hold 3 slikWritten facts
+
+      Examples:
+        | id          | kind            |
+        | STOPPED-43a | rowLabelled     |
+        | STOPPED-43b | slikAddressedTo |
+
   Rule: What a note doesn't explain is a person's to look at, as before
 
     @slice:062g @test-id:STOPPED-40 @store-setup:all-together

@@ -16,7 +16,7 @@ export interface SaidTo {
 }
 
 /** The hour and minute it was, of its time in UTC. */
-const hourOf = ({ at }: Pick<Note, "at">): ShownWords => shownWords(at.slice(11, 16));
+export const hourOf = ({ at }: Pick<Note, "at">): ShownWords => shownWords(at.slice(11, 16));
 
 const rowsSaid = (note: Note, rows: SaidTo["rows"]): ShownWords => {
   const { own, runs } = notedIn(note);

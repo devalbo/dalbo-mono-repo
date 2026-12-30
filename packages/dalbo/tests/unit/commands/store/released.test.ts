@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { ownFolderSchema } from "#src/workspace/shipped/ownFolders.ts";
 import { describe, expect, it } from "vitest";
@@ -62,6 +63,7 @@ const ranWith = async (
 const ran = (...given: readonly [StoreSeen, Landed | "fails", Parameters<typeof ranWith>[2]]) =>
   ranWith(...given, {});
 const MIGRATE = ["facts", "migrate"];
+const UP = shownWords("brought up sqlite");
 
 describe("an unreleased dalbo never migrates the shared store (V36)", () => {
   it("refuses facts migrate DALBO_UNRELEASED, by its commit or by its changes, asking of dalbo's own folder", async () => {
@@ -116,7 +118,7 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
     const other = await ranWith(OLDER, BY_COMMIT, MIGRATE, { storeDir: "/elsewhere" });
 
     // Assert
-    expect([other.migrated.at(-1), other.landedAsked]).toStrictEqual(["brought up sqlite", []]);
+    expect([other.migrated.includes(UP), other.landedAsked]).toStrictEqual([true, []]);
 
     // Act
     const read = await ranWith(OLDER, BY_COMMIT, ["slices"], { storeDir: "/elsewhere" });
@@ -130,13 +132,13 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
     const test = await ranWith(OLDER, BY_COMMIT, MIGRATE, { testStoreDir: SHARED });
 
     // Assert
-    expect([test.migrated.at(-1), test.landedAsked]).toStrictEqual(["brought up sqlite", []]);
+    expect([test.migrated.includes(UP), test.landedAsked]).toStrictEqual([true, []]);
   });
 
   it("migrates the shared store released, and not from a source in no checkout (slice-045b)", async () => {
     // Act, Assert
     const outcome = await ran(OLDER, { is: "landed" }, MIGRATE);
-    expect(outcome.migrated.at(-1)).toBe("brought up sqlite");
+    expect(outcome.migrated).toContain(UP);
 
     // Act
     const nowhere = await ran(OLDER, { is: "not-a-checkout" }, MIGRATE);

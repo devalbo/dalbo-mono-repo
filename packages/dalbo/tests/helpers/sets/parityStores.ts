@@ -20,7 +20,7 @@ import {
   evoluFolderSchema,
   openEvoluStore,
 } from "dalbo-store-evolu";
-import { writeConfig } from "#src/facts/layout/make.ts";
+import { writeConfig } from "#src/adapters/opening/make.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,

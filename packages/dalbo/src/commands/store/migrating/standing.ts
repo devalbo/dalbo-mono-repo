@@ -1,6 +1,5 @@
-import type { StoreId } from "#src/facts/layout/config.ts";
+import type { HeldEntry, StoreId } from "#src/facts/layout/config.ts";
 import { judge, type StoreVersion, versionFound } from "#src/facts/layout/version.ts";
-import type { OneStore } from "#src/commands/store/rebuilding.ts";
 import type { MigrateTodo } from "./migrateTodo.contract.ts";
 import { migrateTodoOf } from "./migrateTodo.ts";
 import type { Under } from "./under.ts";
@@ -42,13 +41,15 @@ const inTheFile = (version: StoreVersion): BringUp | null =>
 /** The config is judged first, so one this dalbo doesn't know, or a file that isn't there, is refused and no file asked. */
 export const standingOf = async (
   { ctx, where, seen }: Pick<Under, "ctx" | "where" | "seen">,
-  one: OneStore,
+  one: HeldEntry,
 ): Promise<Standing> => {
   const { known } = ctx.facts;
   const version = judge(seen, known, where.repo, [one.id]);
   const isKnown = version.is === "current" || version.is === "older";
-  if (one.type === "evolu" || !isKnown) return { version, bringUp: inTheFile(version) };
-  const found = await ctx.facts.sqliteList(where.folder);
+  const kept = ctx.facts.inFolder(where.folder).find(({ store }) => store === one.type);
+  const list = kept?.list ?? null;
+  if (list === null || !isKnown) return { version, bringUp: inTheFile(version) };
+  const found = await list.listFound();
   const todo = migrateTodoOf(found, one.version, known);
   return { version: versionToDo(one.id, todo), bringUp: todo.is === "bring-up" ? todo : null };
 };

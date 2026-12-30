@@ -41,3 +41,9 @@ Then(/^one of them says once on stderr "(?<words>.+)"$/u, (world: Scenario, word
   );
   expect(said).toHaveLength(1);
 });
+
+// The others may each go either way, by which had the lock first.
+Then("the first of these exits 0", (world: Scenario) => {
+  const [first] = together.get(world) ?? [];
+  expect(first?.code, `${first?.stdout ?? ""}${first?.stderr ?? ""}`).toBe(0);
+});

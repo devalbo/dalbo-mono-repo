@@ -38,6 +38,7 @@ const lackedIn = (...stores: readonly ReturnType<typeof String.raw>[]): Note =>
 const nothing = () => {
   // none of it's asked for here
 };
+const WAITING: Met = { is: "waits-for-its-author", note: lackedIn("evolu") };
 const ROWS = new Map<FactId, typeof FACT>([[ID, FACT]]);
 const NO_ROWS = new Map<FactId, typeof FACT>();
 
@@ -130,8 +131,7 @@ const printedBy = async (command: ReturnType<typeof String.raw>, me: Agent) => {
     placed: nothing,
     joining: () => Promise.reject(new Error("nothing is written here")),
   };
-  const met: Met = { is: "waits-for-its-author", note: lackedIn("evolu") };
-  await metSaid({ ...fake.ctx, recording }, { everyRowOf: cannotBeRead }, { all: [met], me });
+  await metSaid({ ...fake.ctx, recording }, { everyRowOf: cannotBeRead }, { all: [WAITING], me });
   return fake.printedError;
 };
 
@@ -147,6 +147,17 @@ describe("one that waits for its author", () => {
   it("is said by any command of its author's", async () => {
     // Act, Assert
     await expect(printedBy("slices", THEM)).resolves.toHaveLength(1);
+  });
+
+  it("isn't said to somebody else by a command that keeps no run of itself", async () => {
+    // Arrange
+    const fake = fakeContext();
+
+    // Act
+    await metSaid(fake.ctx, { everyRowOf: cannotBeRead }, { all: [WAITING], me: ME });
+
+    // Assert
+    expect(fake.printedError).toStrictEqual([]);
   });
 
   it("isn't said by another command to somebody else", async () => {

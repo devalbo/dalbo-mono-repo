@@ -16,7 +16,6 @@ export const fenceSchema = z.enum([
   "opens SQLite one way",
   "only its src/adapters",
   "Evolu stays behind its fence",
-  "version 1's schemas",
   "never by its folder",
   "never for its own src/",
   "for tests alone",

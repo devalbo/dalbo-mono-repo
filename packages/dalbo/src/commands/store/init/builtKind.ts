@@ -1,7 +1,12 @@
 import { envVar, lineBreak, message, metavar, valueSet } from "@optique/core/message";
 import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import { INIT_STORES, type InitStore, initStoreSchema } from "#src/facts/layout/setUp.ts";
+import {
+  BUILT_UNLESS_SAID,
+  INIT_STORES,
+  type InitStore,
+  initStoreSchema,
+} from "#src/facts/layout/config.ts";
 
 /**
  * Which store `facts import` builds, in a folder with no config to name one by its id: `DALBO_STORE`
@@ -12,13 +17,13 @@ import { INIT_STORES, type InitStore, initStoreSchema } from "#src/facts/layout/
 export const builtKindOf = (ctx: Context): CommandResult<InitStore> => {
   const set = ctx.env.store;
   if (set === null) {
-    return succeeded("parity");
+    return succeeded(BUILT_UNLESS_SAID);
   }
   const read = initStoreSchema.safeParse(set);
   return read.success
     ? succeeded(read.data)
     : failed(
         "VALUE_INVALID",
-        message`${envVar("DALBO_STORE")}: ${set} can't be read as ${metavar("STORE")}${lineBreak()}give ${valueSet([...INIT_STORES], { fallback: "", locale: "en", type: "disjunction" })}, or leave it unset for parity`,
+        message`${envVar("DALBO_STORE")}: ${set} can't be read as ${metavar("STORE")}${lineBreak()}give ${valueSet([...INIT_STORES], { fallback: "", locale: "en", type: "disjunction" })}, or leave it unset for ${BUILT_UNLESS_SAID}`,
       );
 };

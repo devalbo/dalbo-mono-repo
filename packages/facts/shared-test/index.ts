@@ -26,7 +26,7 @@ export {
 export { memoryStore, type MemoryStore, type Row } from "./memoryStore.ts";
 export { READING_CASES } from "./readingCases.ts";
 export { brokenBy } from "#shared-test/rows/broken.ts";
-export { idOf, v1IdOf } from "#shared-test/rows/idOf.ts";
+export { idOf, v1IdOf, versionOneIdOf } from "#shared-test/rows/idOf.ts";
 export { factOf } from "#shared-test/rows/kindFacts.ts";
 export { fieldsOf, type JsonField, KIND_NAMES } from "#shared-test/rows/kindFields.ts";
 export { rawRowOf, rowOf } from "#shared-test/rows/kindRows.ts";

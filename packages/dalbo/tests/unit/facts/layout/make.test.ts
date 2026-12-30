@@ -12,14 +12,13 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { factsOver } from "#src/adapters/facts.ts";
-import { configText } from "#src/facts/layout/make.ts";
+import { configText } from "#src/adapters/opening/make.ts";
 import {
   agentSchema,
   JSONL_FS,
   STORE_FILES,
   type StoreFolder,
   storeFolderSchema,
-  defaultLabelsBlob,
   repoSchema,
   type JsonRoot,
   jsonRootSchema,
@@ -31,7 +30,6 @@ import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { listOnceIn, sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { evoluAuthorsIn, evoluFolderSchema } from "dalbo-store-evolu";
-import { migrationNameSchema } from "dalbo-store-interface";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import type { BackupOf } from "#src/facts/layout/backup.ts";
 import { StoreLocked } from "dalbo-facts";
@@ -157,18 +155,15 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     const backups = await short.backups(folder, of);
     expect(backups.whole).toStrictEqual([]);
 
-    // Arrange
-    const labelsBlob = await defaultLabelsBlob();
-    const by = {
-      runner: AUTHOR,
-      migration: migrationNameSchema.parse("20261220162356_facts"),
-      labelsBlob,
-    };
-
     // Act, Assert
-    await expect(
-      short.bringUp(folder, "sqlite", { by, kept: null, rowsFrom: null }),
-    ).rejects.toThrow(StoreLocked);
+    const up = short.holdingLock(folder, (held) =>
+      Promise.all(
+        short
+          .storesToMigrate({ folder, holds: ["sqlite"], recordsFolder: null, held })
+          .map(({ keeping }) => keeping.broughtUp()),
+      ),
+    );
+    await expect(up).rejects.toThrow(StoreLocked);
   });
 });
 
@@ -214,7 +209,7 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     {
       what: "facts import",
       built: async (folder: StoreFolder) => {
-        const importing = await facts.importing(folder, null);
+        const importing = await facts.importing(folder, configOf("parity", null));
         await facts.make(importing.store.folder, "sqlite", AUTHOR);
         return importing;
       },

@@ -6,7 +6,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { type EnvValue, envValueSchema } from "#src/adapters/ports.ts";
 import { cliWordSchema } from "#src/cli/words.ts";
-import type { InitStore } from "#src/facts/layout/setUp.ts";
+import type { InitStore } from "#src/facts/layout/config.ts";
 import { type FilePath, filePathSchema, JSONL_FS, type RelayAddress } from "dalbo-facts";
 import { commandSchema, type FeatureCommand, readCommand } from "./featureWords.ts";
 import {
@@ -22,7 +22,6 @@ import { jsonCounts, rootOf } from "./jsonStoreHeld.ts";
 import { type Counts, storeCounts } from "./storeCounts.ts";
 import { EndsApart } from "#tests/helpers/sets/world/endsApart.ts";
 import { ReadOnly } from "#tests/helpers/sets/world/readOnly.ts";
-import type { RowCount, StoreSet } from "#tests/helpers/sets/sets.contract.ts";
 import { setStore, setStoreId } from "#tests/helpers/sets/setStore.ts";
 import { NO_RELAY, RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
 
@@ -129,11 +128,6 @@ export class Scenario extends QuickPickleWorld {
   /** The scenario is about the pair, or, set up as the trio by its own step, not: see `pairOnly`. */
   aboutThePair(pair = true): void {
     this.pairOnly = pair;
-  }
-
-  /** Rows were written to `store` alone, by hand: how many it alone holds as the scenario ends. */
-  rowsPutIn(store: Exclude<StoreSet, "all-together">, left: RowCount): void {
-    this.apart.putIn = { store, left };
   }
 
   /** A store was broken by hand: its rows aren't looked at. */

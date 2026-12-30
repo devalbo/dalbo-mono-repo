@@ -10,7 +10,7 @@ import {
 import { wsAt } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { factsOver } from "#src/adapters/facts.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts, FactsApart } from "#src/adapters/ports.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
@@ -45,7 +45,7 @@ const freshFolder = (): StoreFolder =>
   storeFolderSchema.parse(join(tempFolder("dalbo-facts-"), "store"));
 
 /** The facts a real dalbo opens, over a process nobody signals. */
-const realFacts = (): Facts => factsOver(factsGiven({ stopper: stopper() }));
+const realFacts = (): FactsApart => factsOver(factsGiven({ stopper: stopper() }));
 
 /** How the JSON store is opened, by an author; with another kind, how that one is. */
 const JSON_CHOICE: Parameters<Facts["open"]>[1] = {

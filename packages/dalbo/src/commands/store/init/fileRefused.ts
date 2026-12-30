@@ -1,26 +1,27 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import { filePathSchema, STORE_FILES, type StoreFolder } from "dalbo-facts";
-import { type ListFound, listHeldTo, ONE_DATABASE } from "dalbo-store-interface";
+import type { StoreFolder } from "dalbo-facts";
+import { listHeldTo, ONE_DATABASE } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
 import { movedAside } from "#src/commands/signed/setAside.ts";
 import { NEWER_ADVICE } from "#src/commands/store/refusals.ts";
-import { besideIn } from "#src/commands/store/refusing/verdictRefused.ts";
+import { filesOf, inFolderOf } from "#src/commands/store/refusing/keptWhere.ts";
+import type { Listed } from "#src/facts/layout/setUp.ts";
 
-/** A SQLite file `init` found, with no config, that can't be read, or holds a migration this dalbo doesn't know; null where it can be kept. */
+/** A store `init` found, with no config, whose own list can't be read, or holds a migration this dalbo doesn't know; null where it can be kept. */
 export const fileRefused = async (
   ctx: Context,
-  found: ListFound,
+  { store, found }: Listed,
   folder: StoreFolder,
 ): Promise<CommandResult<never> | null> => {
-  const differs = listHeldTo(found, ctx.facts.known);
+  const differs = found === null ? null : listHeldTo(found, ctx.facts.known);
   if (differs?.is === "unreadable") {
-    const file = filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}`);
-    const beside = await besideIn(ctx, folder);
+    const kept = await inFolderOf(ctx, folder, store);
+    const { file, beside } = await filesOf(ctx, folder, kept);
     return faulted(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${differs.why}${lineBreak()}${movedAside([file, ...beside], ctx.now())}`,
-      { stores: ["sqlite"], problem: differs.problem, where: ONE_DATABASE, writing: null },
+      { stores: [store], problem: differs.problem, where: ONE_DATABASE, writing: null },
     );
   }
   return differs?.is === "diverged"

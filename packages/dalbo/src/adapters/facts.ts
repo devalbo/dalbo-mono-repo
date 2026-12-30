@@ -26,10 +26,9 @@ import {
   sqliteKeeping,
 } from "dalbo-store-sqlite";
 import { holdingLockBy } from "#src/facts/layout/lock.ts";
-import { configOf, lookAt } from "#src/facts/layout/look.ts";
-import { importingInto, makeJson, writeConfig } from "#src/facts/layout/make.ts";
+import { configOf, isThereIn, lookAt } from "#src/adapters/opening/look.ts";
+import { importingInto, makeJson, writeConfig } from "#src/adapters/opening/make.ts";
 import { backupsOf } from "#src/facts/layout/backup.ts";
-import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import { jsonKeeping, saidOnce } from "dalbo-store-json";
 import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import { configOver } from "#src/workspace/workspaceConfig.ts";
@@ -37,16 +36,18 @@ import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
 import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
 import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
-import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
+import { wholeRunBy } from "#src/adapters/node/migrating/storesToMigrate.ts";
+import { rewriteFilesFor } from "#src/adapters/node/migrating/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
+import { inFolderBy } from "#src/adapters/opening/inFolder.ts";
 import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
 import { writeNotesBy } from "#src/adapters/opening/writeNotes.ts";
-import type { Facts, JsonChoice } from "./ports.ts";
+import type { Facts, FactsApart, JsonChoice } from "./ports.ts";
 
 /** What a person, or a computer, stops a program with. */
 export type StopSignal = "SIGINT" | "SIGTERM";
@@ -107,9 +108,15 @@ const jsonAt = (
   )(folder);
 };
 
+/** The JSON store looked after under a hold: nothing else can have moved it on. */
+const jsonInBy =
+  (given: JsonGiven): Facts["jsonIn"] =>
+  (folder, root, held) =>
+    jsonAt({ folder, root }, { held, stillCurrent: () => Promise.resolve() }, given);
+
 /** The JSON store opened at the root the judged config names. */
 const openJson = (
-  { folder, jsonRoot: root }: JudgedStore,
+  { folder, recordsFolder: root }: JudgedStore,
   choice: JsonChoice,
   given: JsonGiven,
 ): Promise<PagesStore> =>
@@ -175,7 +182,7 @@ const openerOver =
  * its relay, is given for tests alone (slice-022a, A17). `lockWait` goes to everything that waits
  * for a lock (slice-033, Design 1), and `lockTimes` is told what each came to (slice-033a).
  */
-export const factsOver = (asGiven: FactsTimed): Facts => {
+export const factsOver = (asGiven: FactsTimed): FactsApart => {
   const given: FactsTimed = { ...asGiven, said: saidOnce(asGiven.said) };
   const { stopper, lockWait } = given;
   const timing = timingOf(given);
@@ -191,16 +198,15 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     configOf,
     configAt: configOver(nodeConfigFiles, given.said),
     look: lookAt,
-    sqliteList: (folder) => sqliteIn(folder).listFound(),
+    inFolder: inFolderBy(sqliteIn),
     holdingLock: holdingOver(lockWait, timing),
     lockedIn: (folder, held) => lockedOver(lockingBy(given)(folder, held)),
     writeNotesIn: writeNotesBy(given, nodeFileOps),
     makeJson,
+    isThere: isThereIn,
     importing: importingInto,
     backups: backupsOf,
-    jsonIn: (folder, root, held) =>
-      jsonAt({ folder, root }, { held, stillCurrent: () => Promise.resolve() }, given),
-    rebuilding: (folder) => rebuildingIn(folder),
+    ...wholeRunBy({ ...making, timing, jsonIn: jsonInBy(given) }, known),
     writeConfig,
     openSqlite: openSqliteOver(lockWait, timing),
     openJson: openTheJson,

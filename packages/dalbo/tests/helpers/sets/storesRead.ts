@@ -19,7 +19,7 @@ import {
   sqliteFileSchema,
   knownMigrations,
 } from "dalbo-store-sqlite";
-import { lookAt } from "#src/facts/layout/look.ts";
+import { lookAt } from "#src/adapters/opening/look.ts";
 import { judge } from "#src/facts/layout/version.ts";
 
 /**

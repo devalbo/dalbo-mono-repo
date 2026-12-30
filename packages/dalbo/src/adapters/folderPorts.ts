@@ -1,3 +1,5 @@
+import type { FilledWith } from "dalbo-store-combined";
+import type { SeveralKeptWhole, StoreOfFolder } from "dalbo-store-interface";
 import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type {
@@ -16,25 +18,22 @@ import type {
   RelayPort,
   DatabaseStore,
   JsonRoot,
+  FactId,
 } from "dalbo-facts";
-import type { BringingUp } from "#src/facts/layout/bringUp.ts";
-import type { BroughtUp } from "#src/facts/migrating/storeUp.ts";
 import type {
   EveryRow,
   FailedWhere,
-  ListFound,
   Met,
   Migration,
   SaysOfItself,
   StillCurrent,
 } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
-import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
+import type { PagesKeeping, PagesStore, StoreToMigrate } from "#src/facts/layout/keeping.ts";
+import type { MigrateFile } from "#src/facts/migrating/migrateKept.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
-import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
-import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
-import type { OldRows } from "#src/facts/migrating/classify.ts";
+import type { Filling, Importing, JsonMade } from "#src/facts/layout/made.ts";
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
 import type { ConfigAt } from "#src/workspace/configPorts.ts";
 import type { StoreSeen, JudgedStore } from "#src/facts/layout/version.ts";
@@ -52,8 +51,8 @@ export interface FolderPorts {
   readonly known: readonly Migration[];
   /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
   readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
-  /** SQLite's own list of migrations: `init`'s and `facts migrate`'s, which put it and the config right (slice-062, Design 5). */
-  readonly sqliteList: (folder: StoreFolder) => Promise<ListFound>;
+  /** Each store that the folder may keep in itself, whatever its config says, or with none: where, and its own list, which `init` and `facts migrate` put right with the config (slice-062, Design 5; slice-062h, Design 8). */
+  readonly inFolder: (folder: StoreFolder) => readonly InFolder[];
   /** The folder's config alone, with no store looked at: where the workspace's own config is (slice-043). */
   readonly configOf: (folder: StoreFolder) => Promise<ConfigRead>;
   /**
@@ -67,6 +66,8 @@ export interface FolderPorts {
   readonly lockedIn: (folder: StoreFolder, held: LockHold | null) => Locked;
   /** The notes of the folder's writes, for the stores put together: a store opened alone makes none (slice-062g, Design 1). */
   readonly writeNotesIn: (folder: StoreFolder) => WriteNotes;
+  /** Whether one store's files are there: it opens nothing. */
+  readonly isThere: (judged: JudgedStore, store: HeldStore) => boolean;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: DatabaseStore, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
@@ -74,11 +75,10 @@ export interface FolderPorts {
   /** The JSON store's folder, `<root>/store`, made where the judged config says, or left as it is. */
   readonly makeJson: (store: JudgedStore) => Promise<JsonMade>;
   /**
-   * A store built apart by `facts import`, then put in place, or dropped (slice-003a2d); with
-   * `json`, a JSON store too, built at a root of its own there, at `json.version`, and its `store/`
-   * moved to `<json.root>/store/` once done (slice-012c, item 166; cl-albo1 msg 504).
+   * The stores `config` names built apart by `facts import`, then put in place, or dropped (slice-003a2d): the JSON
+   * store's at a root of its own there, and its `store/` moved to the config's root once done (slice-012c, item 166; cl-albo1 msg 504).
    */
-  readonly importing: (folder: StoreFolder, json: ImportingJson | null) => Promise<Importing>;
+  readonly importing: (folder: StoreFolder, config: StoreConfig) => Promise<Importing>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** One store backed up under `backups/` beside the folder, `-partial` until whole (choice 8). */
@@ -89,15 +89,6 @@ export interface FolderPorts {
   ) => Promise<BackupPath>;
   /** This repo's backups of one store: whole ones oldest first, and any left partway. */
   readonly backups: (folder: StoreFolder, of: BackupOf) => Promise<Backups>;
-  /**
-   * One store brought up to this dalbo's version (Design 2, its 4 and 5): SQLite's migrations run;
-   * each author's Evolu database opened. Whose those were, SQLite's none.
-   */
-  readonly bringUp: (
-    folder: StoreFolder,
-    store: DatabaseStore,
-    how: BringingUp,
-  ) => Promise<BroughtUp>;
   /**
    * The backup made by the `facts migrate` that left SQLite's file past its config, at `at`: the old rows are in it (slice-062, Design 6). Null
    * where there's none, or the newest isn't that run's.
@@ -110,13 +101,15 @@ export interface FolderPorts {
    * rows rewritten before its config's claim is moved (slice-012c, Design 7, A and R8).
    */
   readonly jsonIn: (folder: StoreFolder, root: JsonRoot, held: LockHold) => PagesKeeping;
-  /**
-   * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
-   * its bytes: SQLite's from a copy; Evolu's, every author's database together.
-   */
-  readonly readOld: (folder: StoreFolder, store: DatabaseStore) => Promise<OldRows>;
-  /** The folder's rebuild: its files beside the stores, and the moves (implementation 5). */
-  readonly rebuilding: (folder: StoreFolder) => Rebuilding;
+  /** Each store the folder holds as `facts migrate` goes over it, whatever its version (slice-062h, Design 3). */
+  readonly storesToMigrate: (asked: MigrateAsked) => readonly StoreToMigrate[];
+  /** What a run of `facts migrate` brings them all to, kept while it's done (slice-062h, Design 3). */
+  readonly migrateFile: MigrateFile;
+}
+
+/** The stores a folder holds, in the config's order, where the JSON store's files are, and the hold of the folder's lock. */
+export interface MigrateAsked extends Pick<JudgedStore, "folder" | "holds" | "recordsFolder"> {
+  readonly held: LockHold;
 }
 
 /**
@@ -153,6 +146,44 @@ export type OpenedStore = FactStore<DalboFacts> &
   AskedById<DalboFacts> &
   SaysOfItself;
 
+/** The folder's stores, each to be made, filled or read: who asks, and how each is opened. */
+export interface StoresAsked extends Omit<StoreChoice, "kind" | "author"> {
+  readonly judged: JudgedStore;
+  readonly me: Agent;
+}
+type OfFolder = StoreOfFolder<DalboFacts, FactStore<DalboFacts>, Agent>;
+/** One store of a folder by itself, with what it can do: what `init` and `facts import` ask of it (slice-062h, Design 8). */
+export interface FolderStore extends Pick<OfFolder, "store" | "keptAt" | "copiedBy"> {
+  readonly keeping: Pick<OfFolder["keeping"], "isThere" | "madeFor" | "opened" | "everyRow">;
+}
+
+/** A store that a folder keeps in itself, asked of before it's opened, and where there may be no config (slice-062h, Design 8). */
+export interface InFolder {
+  /** To be shown, and to ask for its backups. */
+  readonly store: DatabaseStore;
+  readonly keptAt: Extract<OfFolder["keptAt"], { readonly is: "in-the-folder" }>;
+  readonly backup: Pick<NonNullable<OfFolder["backup"]>, "holds">;
+  /** Null for one that keeps no list of its migrations: its version is the config's word alone. */
+  readonly list: Pick<NonNullable<OfFolder["list"]>, "listFound"> | null;
+}
+
+/** A row that a store never takes, being over its size. */
+export interface TooBig {
+  readonly store: HeldStore;
+  readonly id: FactId;
+}
+
+/** The folder's stores to be made whole, and by whom: asked under its lock, so its hold is given. */
+export interface WholeAsked extends Omit<StoreChoice, "kind" | "held"> {
+  readonly judged: JudgedStore;
+  readonly missing: readonly HeldStore[];
+  /** Rows found over a store's size, whoever copies them: it isn't given them (slice-062h, Design 3). */
+  readonly tooBig: readonly TooBig[];
+  readonly held: LockHold;
+  /** Whether what's thrown is no store's fault, so it's thrown on as it is. */
+  readonly isNotTheStores: FilledWith<DalboFacts>["isNotTheStores"];
+}
+
 /** The store that keeps pages, and the folder it keeps them in. */
 export interface PagesStoreAt extends PagesStore {
   readonly root: JsonRoot;
@@ -185,6 +216,10 @@ export interface Facts extends FolderPorts {
   readonly openEvolu: (store: JudgedStore, as: EvoluChoice) => Promise<EvoluDatabase<DalboFacts>>;
   /** Every row SQLite or Evolu has, whoever wrote it, to be read and closed: what a store built is checked by (slice-062b, Design 5). */
   readonly everyRow: (store: JudgedStore, of: DatabaseStore) => Promise<EveryRow<DalboFacts>>;
+  /** The stores a folder holds, two or three, made whole together: each given what it lacks (slice-062h, Design 2). */
+  readonly wholeOf: (asked: WholeAsked) => SeveralKeptWhole;
+  /** Each store the judged config holds, by itself (slice-062h, Design 8). */
+  readonly storesOf: (asked: StoresAsked) => readonly FolderStore[];
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -192,3 +227,5 @@ export interface Facts extends FolderPorts {
     started: (address: RelayAddress) => void,
   ) => Promise<void>;
 }
+/** The same, before its stores are put together: `parityOver` gives what's asked of them all, or of each. */
+export type FactsApart = Omit<Facts, "wholeOf" | "storesOf">;

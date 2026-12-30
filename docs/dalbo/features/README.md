@@ -97,8 +97,7 @@ times over, by `pnpm stress` and each daily.
   (`:test-tags`), naming the file and line. Tags add up from the Feature down, so a group that takes one value is said once.
 - **After each scenario on all the stores together, every row is compared whole across the three** (slice-031d), since a list
   there gives SQLite's rows and holds the others to them by id and author alone. A difference fails the scenario, whatever its
-  steps said. A step that puts rows in one store by hand says how many, `world.rowsPutIn`; one that breaks a store,
-  `world.brokenByHand`. A scenario that ends with no three current stores has a row in
+  steps said. A step that breaks a store by hand says so, `world.brokenByHand`. A scenario that ends with no three current stores has a row in
   [`lookedAt.ts`](../../../packages/dalbo/tests/helpers/sets/lookedAt.ts), or it fails.
 - **A scenario is expected to pass, and a skip is written beside it** (slice-040b). It's one of three things, by its tags: with none that
   says otherwise, it's done, and one that skips itself fails its run; `@blocked-by:` and `@test-phase:by-hand` skip it on purpose, and

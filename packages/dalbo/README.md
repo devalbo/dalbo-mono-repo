@@ -32,7 +32,7 @@ dalbo slice: a piece of work
 dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]
 dalbo facts: the facts themselves
   dalbo facts copy [--author AGENT] [--relay URL]
-  dalbo facts migrate [--author AGENT] [--reviewed HASH]
+  dalbo facts migrate [--author AGENT]
   dalbo facts export [--author AGENT] [--relay URL] ZIP
   dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
 dalbo pages: the pages rendered from the rows
@@ -372,9 +372,7 @@ From the repo's root: `pnpm dalbo <command>`.
   `repoNamed` when the store has no name for the repo's id, or another; a store not brought up yet
   refuses it, and `init` says so and finishes. A row with no slice is named by its kind and id, in
   the parity words and `facts copy`'s; `facts export` and `facts import` name the kinds with rows,
-  or say "no rows". Version 1's three kinds are kept in `src/facts/v1/`, to read only: only the
-  migration imports them, held by the lint, and dalbo refuses to bring a store holding version 1's
-  rows up in place, `facts migrate` rebuilding it instead.
+  or say "no rows". dalbo refuses to bring a store holding version 1's rows up in place.
 - **Every store checks what it's given to write** (slice-003a2a, V2, V3): each fact by its kind's
   schema, every field and no other, before anything is written, so a store keeps only rows its
   schema takes (`checkFacts`, as `keep` has `checkKept`); and each word from one of the repo's lists
@@ -462,8 +460,7 @@ From the repo's root: `pnpm dalbo <command>`.
   among them rewritten as `facts migrate` rewrites a store's, each written row labelled `migrated` by
   whoever imports, each old id's new one said, and the store checked against those rows, not the zip
   (slice-012c, R8; round 7, 24: "Rewrite on import"). An older dalbo's zip still is refused
-  `IMPORT_OLDER`, naming its migration, to be imported by a dalbo at it and brought up with `facts
-  migrate`. Each author's rows are kept
+  `IMPORT_OLDER`, naming its migration, to be imported by a dalbo at it and brought up as the guide's page says. Each author's rows are kept
   as theirs, with the ids the zip gives (`keep`, slice-003a2a, Design 2), Evolu's in each author's own database, its secret made new: a rebuild only, into a new
   folder (Design 4's amendment; `facts copy` still writes only its runner's). It's built apart, in
   `dalbo-store-importing/`, exported again and compared with the zip, file by file, then moved into
@@ -477,57 +474,37 @@ From the repo's root: `pnpm dalbo <command>`.
   by `pages render`'s function, through the write check (cl-albo1 msgs 499 and 504).
   A zip from slice-012c's version or later is read as it is, since no migration after it changes a row, only what one
   may say (slice-033a).
-- **`facts migrate` brings an older store up to this dalbo's version** (slice-003a2c, Design 2),
-  one store a run, the one `DALBO_STORE` names (the pair refused, `STORE_REQUIRED`, saying the run
-  for each), under the folder's lock, judged again there; a current one it says is, and leaves.
-  First a backup, beside the store folder in `backups/<repo>-<repo id>-<store>-<time>`, called
-  `-partial` until it's whole: SQLite copied through SQLite (`VACUUM INTO`, while a first
+- **`facts migrate` brings every store of the folder up to this dalbo's version, in one run** (slice-062h, Design 3), under one hold
+  of the folder's lock (`src/commands/store/migrating/whole/`). It reads every row of every store that's there, as it was written,
+  and works out once what they're all to hold, the old rows written anew (`src/facts/migrating/workedOut/`). Each store then says which
+  of those it can't take, before any is changed: one it lacks is left, and said, with who copies it; one it holds in its old form is
+  refused, `MIGRATE_FAILED`, and nothing is changed. All of it is kept in a file, `migrateKept.contract.ts`'s, and the stores are
+  brought to it in turn, the current ones first: each given what it lacks and rid of what's gone, all or none in each database, an
+  older one backed up before that, and a lost one made again from the others. **The last store's version is written last of all,** so
+  a run that's stopped leaves the folder refused to every other command, and is only run again, by anybody: it goes on from the file.
+- **`DALBO_STORE` brings up the one it names,** and the kept file stays; the run that would write the last version brings every
+  store to the whole, and says so (slice-062h, Design 5). A store that's current, with every row it can have, it says is, and leaves.
+- **A backup is made of each older store kept in the store folder,** beside that folder in `backups/<repo>-<repo id>-<store>-<time>`,
+  called `-partial` until it's whole: SQLite copied through SQLite (`VACUUM INTO`, while a first
   connection holds `BEGIN IMMEDIATE`, so no other process writes until the copy is whole), each author's
   Evolu database as of one moment, with what SQLite keeps beside it, copied again till it's held still, then the secrets, and the
   relay's database by SQLite's own backup (slice-062b), each with the store's permissions, and the config beside it. One that never
-  holds still within the lock's wait is refused, naming whose, and nothing is migrated. Then SQLite's missing migrations, all or none; or each author's Evolu database opened
-  and asked one thing, which makes the tables a new fact needs. **An older dalbo's rows are
-  rewritten in place, behind that backup** (slice-012c, R8): on SQLite every row is read from its
-  tables before its migrations run (`checkedRowsIn`, in `readOld.ts`), then each old row deleted and
-  the rewritten kept in one transaction; on Evolu every author's
-  database read with the older kinds beside these (`adapters/node/kept/evoluIn.ts`, Evolu dropping no table or column),
-  then in each, the old rows it holds marked deleted and its author's rewritten rows written in one
-  batch, the `migrated` labels in the runner's, and a row whose author's database isn't here
-  refused, nothing written. Each old id's new one said, as the JSON store's are; so a migration may
-  now delete rows inside a store. Last, the config's version for the store. Stopped at any step, `MIGRATE_FAILED` says what was changed: nothing, or nothing lost,
-  naming the backup. Over 3 of a store's backups, it lists them, oldest first with sizes, for the
+  holds still within the lock's wait is refused, naming whose, and nothing is migrated. The JSON store has none, its history being git's.
+  Over 3 of a store's backups, it lists them, oldest first with sizes, for the
   person to delete once the store's checked; one left `-partial` it says to delete, and doesn't
-  count. A whole one a stopped run left, at the version the store still has (read from the config
-  copied with it), it names as the store as it was before, the one to keep. A refusal for a lost or unreadable store with none left to fill from names the newest
+  count. A refusal for a lost or unreadable store with none left to fill from names the newest
   backup, and the `mv` a refusal prints quotes its paths.
-- **The JSON store is brought up by reading it, its old rows rewritten** (slice-012c, Design 7, A
-  and R8): `DALBO_STORE=jsonl-fs facts migrate` reads every row in its logs, rewrites the rows an
-  older dalbo wrote into this dalbo's kinds (`src/facts/migrating/logsUp.ts`, over `rewrite.ts`,
-  and written by the store's own `rewritten`), each written row labelled `migrated` by the runner, every row naming a changed id
-  rewritten with it, and says each old id's new one; then moves its config's claim to the newest; no
-  backup, its history being git's. The rewrite goes through the store's journal, each log it touches
-  written whole, so a run stopped partway is finished by the next open's replay and a rerun writes
-  the same. A row of no kind any dalbo had is refused, `MIGRATE_ROW_INVALID`, naming its log and
+- **An older dalbo's rows are rewritten in place, behind that backup** (slice-012c, R8), each written row labelled `migrated` by the
+  runner, or by whoever began the run where another finishes it, every row naming a changed id rewritten with it, and each old id's
+  new one said. On SQLite every row is read from its tables before its migrations run; on Evolu every author's
+  database is read with the older kinds beside these (`adapters/node/kept/evoluIn.ts`, Evolu dropping no table or column), and each
+  author's rows are written in their own; in the JSON store the rewrite goes through its journal, each log it touches
+  written whole. A row of no kind any dalbo had is refused, `MIGRATE_ROW_INVALID`, naming its log and
   line, and nothing is changed.
-- **A store missing the migration that rebuilds is rebuilt, in two runs a person stands between**
-  (slice-003a2a, implementation 5). The first, `facts migrate`, under the folder's lock, reads every
-  store in the config as version 1 wrote it, SQLite from a copy, Evolu with every author's database,
-  a version-1 table a store hasn't got as no rows; a pair whose stores differ is refused
-  `MIGRATE_STORES_DIFFER`, and a row the classifier can't make `MIGRATE_ROW_INVALID`. It writes
-  `old.zip`, `new.zip`, `review.md` and `steps.json` to `dalbo-store-migrating/` in the store
-  folder, changing no store, and prints each store's second run, the hash the first 12 of
-  `new.zip`'s SHA-256. Run again, it makes them again, saying the review before is replaced; once a
-  store is rebuilt, it's refused `MIGRATE_HALF_DONE`. The second, `DALBO_STORE=<store> facts migrate
-  --reviewed <hash>`, once a store, under the lock throughout: refused with no review
-  (`MIGRATE_NOT_STARTED`), a hash not `new.zip`'s (`MIGRATE_NOT_REVIEWED`), or a store not
-  `old.zip`'s any more, looked at before the build and again before the moves
-  (`MIGRATE_STORE_CHANGED`). The new store is built from `new.zip` in `dalbo-store-importing/` and
-  must export as it, byte for byte; then `steps.json` names the store moving, the old one is moved
-  whole into `backups/`, with a copy of the config and both zips, the new one moved in, and the
-  config's version written last. Between those, every command that opens the stores, `init`, `facts
-  copy` and any other `facts migrate` is refused `STORE_PARTWAY`, and the next second run makes the
-  moves that are left. The folder is removed when the last store is done. Evolu's secrets are new;
-  the old go aside with the old store. `STORE_OLDER`, for such a store, names the first run alone.
+- **A store of version 1's is refused, `STORE_TOO_OLD`** (slice-062h, Design 7): one from before 2026-12-14, whose version is before
+  the migration that rebuilt its rows (`FIRST_BROUGHT_UP`, `src/facts/migrating/steps.ts`), whether or not its file is there. It names the last
+  commit whose dalbo brings one up, and the guide's page with the steps, `docs/guide/stores.md`. SQLite's own guard on the file stays: no
+  migration drops version 1's tables while they hold a row.
 - **Until the release, only `main`'s dalbo on the shared store** (slice-003a2c, Design 4). The
   shared store is known by its folder, the one dalbo uses with no variable set, each link followed,
   whatever variable named it. A dalbo that isn't released finds it older `STORE_OLDER` with its
@@ -552,7 +529,7 @@ From the repo's root: `pnpm dalbo <command>`.
   one put back, an empty one or somebody else's is refused before anything is written to any store (`store/refusing/`). A folder with no `dalbo-store.json` is
   `STORE_NOT_SET_UP`, saying what's in it and to run `dalbo init`; then, the first trouble said,
   `STORE_WRONG_REPO`, `STORE_CONFIG_INVALID`, `STORE_DIVERGED`, `STORE_UNREADABLE`,
-  `STORE_UNLISTED`, `STORE_OLDER` (one store a run, by `facts migrate`) and `STORE_MISSING` (filled
+  `STORE_UNLISTED`, `STORE_OLDER` (every store in one run, by `facts migrate`) and `STORE_MISSING` (filled
   by `facts copy`). Only the stores the command opens are judged, so one of the pair isn't stopped
   by the other's trouble. Judging takes no lock, so a command beside `init` is never kept waiting.
   SQLite is opened as it is, never migrated: `makeSqliteStore` makes one.
@@ -816,9 +793,8 @@ From the repo's root: `pnpm dalbo <command>`.
 | `src/pages/`                                           | The JSON store's pages (slice-012c, Design 2), each kind a query function from the rows to a structure under its zod schema (`slices.ts`), and a template, a TypeScript function from that structure to the page's text (`templates/`, R7); `sliks.ts`, the sliks' three; `paths.ts`, a page's path from its row and back, a message's taken only as its own page's (`msg-007.md` isn't); `touched.ts`, the pages each fact type's rows touch; `kinds.ts`, a page's text from its path; `marks.ts`, each agent's mark, an icon and a colour from its name's hash (FNV-1a), so a page shows a message's source at a glance; `render.ts` and `renderCli.ts`, `pages render`; `views/`, `dalbo view`'s: which slices and in what order (`roadmapRows.ts`), what isn't built and where what brings it stands (`roadmapHoles.ts`), the words (`roadmapPrinted.ts`), the commands (`viewCli.ts`), over `view.contract.ts`; `view conflicts`, which slices it tries (`conflictsCli.ts`) and its words (`conflictsPrinted.ts`), the tries themselves in `src/commits/`; `views/asks/`, `view questions`, over `questions.contract.ts`; `views/clankers/`, `view clankers`, over `clankers.contract.ts`; `views/checks/`, `view checks`, over `checks.contract.ts`             |
 | `src/sliks/`                                           | Messages as facts (slice-012c): `label.ts` and `labelCli.ts`, `label`, held to a label's rules (`packages/facts/src/labelRules.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `src/facts/landing/`                                   | Where a slice's work has got to, worked out in one place (slice-059): one of nine answers, as being built, landed on `main` or dropped, with the questions it went through. The rule (`landing.ts`), pure, and which slice another is on; the table it goes by (`landingTable.ts`); that table drawn, whole or with one slice's way marked, for the page in `docs/dalbo/slice-lifecycle.md` (`landingDrawn.ts`); and many slices asked at once, git asked one time for them all (`landingsOf.ts`, by `dalbo-version-control`'s `BranchesAt`). Nothing asks it yet: slice-059a is the first                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `src/facts/layout/`                                    | What's in a store's folder, read, judged, set up, backed up and brought up (slice-003a2c): `dalbo-store.json`'s schema (`config.ts`), reading it in dalbo's words (`configRead.ts`), the folder looked at, no store opened (`look.ts`), a folder's version by its config against this dalbo's, and a SQLite file's by its own list once it's opened (`version.ts`), dalbo's one writer's lock, `dalbo-store.lock`, held for a command (`lock.ts`; the lock itself is `nodeLock`, `packages/store-sqlite`'s), and what `init` finds, offers and writes (`setUp.ts`), a store made whole and the config written (`make.ts`), a store's backups made and listed (`backup.ts`) and a store brought up (`bringUp.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `src/facts/migrating/`                                 | A version-1 store rebuilt (slice-003a2a, implementation 5 and 6): its rows read from a copy (`readOld.ts`, a store's Node code), written as `old.zip` holds them (`oldFiles.ts`), each classified into the kinds (`classify.ts`), a note read into a label (`notes.ts`), the review a person reads (`review.ts`) and `steps.json` (`steps.ts`); a run that stopped between SQLite's migrations and its rewrite, finished from what it kept, or the backup an older dalbo made (`storeUp.ts`, one order for every store, slice-062b; `stoppedBackup.ts`, slice-062); the two runs themselves are `src/commands/store/`'s `reviewing.ts` and `rebuilding.ts`; and old rows rewritten into this dalbo's schema, one code path for `facts migrate` on every store and `facts import` of an older export (`rewrite.ts`, slice-012c, R8): each `slikWritten` without `replacesSlikId`, so under a new id, the relations from `slikAnswers` and `replacesSlikId`, every row naming a changed id rewritten in turn, each written row labelled `migrated`                                                                                                                                                                                                                      |
-| `src/facts/v1/`                                        | Version 1's three kinds (`slice`, `sliceUpdate`, `sliceStarted`), kept to read only (slice-003a2a, chosen 11): a version-1 Evolu store (`stores.ts`, its ids worked out without the author, `versionOneIdOf`), for the migration that rebuilds one and the tests that make one. SQLite's rows are read as they were written, by its package, so its old tables are the tests' alone. Only the migration imports them, held by the lint                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `src/facts/layout/`                                    | What's in a store's folder, read, judged, set up, backed up and brought up (slice-003a2c): `dalbo-store.json`'s schema (`config.ts`), reading it in dalbo's words (`configRead.ts`), a folder's version by its config against this dalbo's, and a SQLite file's by its own list once it's opened (`version.ts`), dalbo's one writer's lock, `dalbo-store.lock`, held for a command (`lock.ts`; the lock itself is `nodeLock`, `packages/store-sqlite`'s), and what `init` finds and offers (`setUp.ts`), and a store's backups made and listed (`backup.ts`). The folder looked at, a store made whole and the config written are in `src/adapters/opening/` (`look.ts`, `make.ts`), and no file here but `config.ts` names a store (slice-062h)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `src/facts/migrating/`                                 | An older dalbo's store brought up: its rows read as their writers had them (`readOld.ts`); what a run of `facts migrate` keeps before it changes any store (`migrateKept.ts`, slice-062h), and what an older dalbo's stopped run left, its kept file (`rewriteKept.ts`) or its backup (`stoppedBackup.ts`); what every store is to hold, worked out once, and the order they're brought to it in (`workedOut/`); and old rows rewritten into this dalbo's schema, one code path for `facts migrate` on every store and `facts import` of an older export (`rewrite.ts`, slice-012c, R8): each `slikWritten` without `replacesSlikId`, so under a new id, the relations from `slikAnswers` and `replacesSlikId`, every row naming a changed id rewritten in turn, each written row labelled `migrated`                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `schemas/`                                             | `dalbo-store.schema.json`, the config's JSON Schema for an editor, and `facts/`, a JSON Schema a kind of row: made from their zod sources by `pnpm --filter dalbo schemas:generate`, never edited, and held equal to them by a test, which names a file that differs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `defaults/`                                            | `labels.json`, the labels dalbo ships, each with what it means, whether it expects an answer, whether it blocks at entry, and its rules (`on`, `by`, `because`, `stands`): written by `schemas:generate` from the table in `packages/facts/src/repoLists/labels.ts`, an array of words on one line as the formatter leaves it, held equal to it byte for byte; its git blob, worked out by Web Crypto as `git hash-object` gives it, is what a `rowLabelled` under them names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `tests/unit/`, `tests/integration/`, `tests/property/` | Unit tests on the fake context, the only ones counted toward coverage; the real binary on a store of its own, and generated cases, each run apart (slice-014, `vitest.*.config.ts`), and `tests/integration/steps/`, the steps of [the commands' contracts](../../docs/dalbo/features/README.md), each scenario a test on all the stores together (`scenarios-on-paired-stores`), every row compared across them after it, and on one store alone where it could differ there: always for a few, for the rest in `pnpm check:all` (slice-031d, `tests/helpers/sets/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
