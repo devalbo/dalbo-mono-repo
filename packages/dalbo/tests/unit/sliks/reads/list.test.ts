@@ -30,7 +30,7 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
     // Act, Assert
     const at = await world();
     const told = await sliks(at);
-    expect(told).toEqual({
+    expect(told).toStrictEqual({
       code: 0,
       printed: [
         [
@@ -72,7 +72,7 @@ describe("sliks with none to list (SLIKS-01)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    await expect(sliks(fake)).resolves.toEqual({ code: 0, printed: ["no messages"] });
+    await expect(sliks(fake)).resolves.toStrictEqual({ code: 0, printed: ["no messages"] });
     expect(countOf(fake)).toBe(before);
   });
 });
@@ -90,23 +90,23 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
     };
 
     // Act, Assert
-    await expect(firsts("--from", "cl-albo1")).resolves.toEqual(["cl-albo1/1"]);
-    await expect(firsts("--to", "devalbo")).resolves.toEqual(["cl-vk7/2"]);
-    await expect(firsts("--to", "cl-rv1", "--unseen")).resolves.toEqual(["cl-vk7/3"]);
+    await expect(firsts("--from", "cl-albo1")).resolves.toStrictEqual(["cl-albo1/1"]);
+    await expect(firsts("--to", "devalbo")).resolves.toStrictEqual(["cl-vk7/2"]);
+    await expect(firsts("--to", "cl-rv1", "--unseen")).resolves.toStrictEqual(["cl-vk7/3"]);
     const told = await sliks(fake, "--to", "cl-rv1", "--owed");
-    expect(told.printed).toEqual(["no messages"]);
+    expect(told.printed).toStrictEqual(["no messages"]);
 
     // Arrange
     await rx(fake, "cl-rv1", "--author", "cl-rv1");
 
     // Act, Assert
-    await expect(firsts("--to", "cl-rv1", "--owed")).resolves.toEqual(["cl-vk7/3"]);
+    await expect(firsts("--to", "cl-rv1", "--owed")).resolves.toStrictEqual(["cl-vk7/3"]);
   });
 
   it.each(["--unseen", "--owed"])("%s without --to: AGENT_REQUIRED, naming --to", async (word) => {
     // Act, Assert
     const fake = await txWorld();
-    await expect(sliks(fake, word)).resolves.toEqual({
+    await expect(sliks(fake, word)).resolves.toStrictEqual({
       code: 2,
       printed: [`dalbo: AGENT_REQUIRED: ${word} needs --to: the agent whose messages it means`],
     });
@@ -116,6 +116,6 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
     // Act, Assert
     const at = await world();
     const told = await sliks(at, "owed", "cl-rv1");
-    expect(told.printed).toEqual(["nothing owed"]);
+    expect(told.printed).toStrictEqual(["nothing owed"]);
   });
 });

@@ -53,7 +53,7 @@ describe("poll --exit-code's 1 (POLL-07)", () => {
     const polls = rowsOf(fake, "commandRan").filter((row) => row["commandName"] === "poll");
 
     // Assert
-    expect(polls.map((row) => [row["commandOutcome"], row["refusalCode"]])).toEqual([
+    expect(polls.map((row) => [row["commandOutcome"], row["refusalCode"]])).toStrictEqual([
       ["done", null],
       ["done", null],
     ]);

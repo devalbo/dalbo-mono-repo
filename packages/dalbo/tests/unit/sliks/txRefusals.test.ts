@@ -83,7 +83,7 @@ describe("each refusal alone, nothing written (TX-04)", () => {
     fake.files.set("/long.md", "😀".repeat(64_001));
 
     // Act, Assert
-    await expect(refusedWith(fake, "--file", "/long.md", "--to", "cl-rv1")).resolves.toEqual({
+    await expect(refusedWith(fake, "--file", "/long.md", "--to", "cl-rv1")).resolves.toStrictEqual({
       code: 2,
       printed: ["dalbo: TEXT_TOO_LONG: the text is 64,001 characters, over 64,000"],
     });
@@ -108,7 +108,7 @@ describe("the writer's box imported (TX-07)", () => {
     fake.files.set(`${BOX}/inbox.md`, "not a message");
 
     // Act, Assert
-    await expect(refusedWith(fake, "hi", "--to", "cl-rv1")).resolves.toEqual({
+    await expect(refusedWith(fake, "hi", "--to", "cl-rv1")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-3.md, and the store has no row for it\n  its messages are imported first (slice-012f)",

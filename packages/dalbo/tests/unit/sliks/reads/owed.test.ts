@@ -23,7 +23,7 @@ const owed = async (...words: Words) => {
 describe("sliks owed", () => {
   it("a line a request still owed, oldest first, its response; one declined, none", async () => {
     // Act, Assert
-    await expect(owed("cl-vk7")).resolves.toEqual({
+    await expect(owed("cl-vk7")).resolves.toStrictEqual({
       code: 0,
       printed: [
         "  cl-rv1/1 @ Jan 1 00:00:00 UTC: please look; questioned: why so\n  cl-rv1/2 @ Jan 1 00:00:00 UTC: and this; accepted",
@@ -42,7 +42,7 @@ describe("sliks owed", () => {
 
   it("another's view: nothing owed", async () => {
     // Act, Assert
-    await expect(owed("cl-albo1")).resolves.toEqual({ code: 0, printed: ["nothing owed"] });
+    await expect(owed("cl-albo1")).resolves.toStrictEqual({ code: 0, printed: ["nothing owed"] });
   });
 
   it.each(["owed", "receipts"])("%s refuses no author, as every store read does", async (word) => {

@@ -80,7 +80,7 @@ const saidOf = (result: Awaited<ReturnType<typeof labelSlik>>) => {
 describe("a message's reference (slice-012c, Design 1)", () => {
   it("reads a writer and number, and refuses any other reference, REFERENCE_NOT_YET", () => {
     // Act, Assert
-    expect(read("cl-vk7/181")).toEqual({ success: true, data: { writer: VK7, number: 181 } });
+    expect(read("cl-vk7/181")).toStrictEqual({ success: true, data: { writer: VK7, number: 181 } });
     expect(plainResult(read("slice-001"))).toMatchObject({
       success: false,
       error: {
@@ -245,7 +245,7 @@ describe("dalbo label's command line (slice-012c, R10)", () => {
     );
 
     // Assert
-    expect([code, printed]).toEqual([
+    expect([code, printed]).toStrictEqual([
       0,
       [expect.stringMatching(/^dalbo: cl-vk7\/181 labelled declined \S{8} to sqlite and evolu$/u)],
     ]);
@@ -269,7 +269,7 @@ describe("dalbo label's command line (slice-012c, R10)", () => {
     const { code, printed } = await cli(withMessage(), "label", "slice-001", "accepted");
 
     // Assert
-    expect([code, printed[0]]).toEqual([
+    expect([code, printed[0]]).toStrictEqual([
       2,
       "dalbo: REFERENCE_NOT_YET: slice-001 isn't a message's reference, its writer and number, as cl-vk7/181\n  a label on any other row waits on item 27: label a message",
     ]);

@@ -13,7 +13,7 @@ describe("--self naming another than the author (answer 27)", () => {
     const fake = await txWorld("sqlite", "cl-rv1");
 
     // Act, Assert
-    await expect(cli(fake, "sliks", word, "--self")).resolves.toEqual({
+    await expect(cli(fake, "sliks", word, "--self")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "--self is cl-rv1, from DALBO_CLANKER",

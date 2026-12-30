@@ -49,7 +49,7 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
 
     // Act, Assert
     const told = await cli(fake, ...words);
-    expect(told).toEqual({ code: 2, printed: [refusal("cl-albo1", 4)] });
+    expect(told).toStrictEqual({ code: 2, printed: [refusal("cl-albo1", 4)] });
     expect(countOf(fake)).toBe(before);
   });
 
@@ -63,7 +63,7 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
 
     // Act, Assert
     const told = await cli(fake, "sliks", "owed", "cl-vk7");
-    expect(told.printed).toEqual([refusal("cl-albo1", 3)]);
+    expect(told.printed).toStrictEqual([refusal("cl-albo1", 3)]);
   });
 
   it("a box of the writer's, past its rows, counts as another's does", async () => {
@@ -73,7 +73,7 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
 
     // Act, Assert
     const told = await cli(fake, "sliks", "owed", "cl-vk7");
-    expect(told.printed).toEqual([refusal("cl-rv1", 2)]);
+    expect(told.printed).toStrictEqual([refusal("cl-rv1", 2)]);
   });
 });
 

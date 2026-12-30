@@ -39,7 +39,7 @@ describe("slices --changed", () => {
   it("each fact of the agent's slices, oldest first, in answer 2's words", async () => {
     // Act, Assert
     const fake = await given();
-    await expect(cli(fake, "slices", "--changed", "cl-vk7")).resolves.toEqual({
+    await expect(cli(fake, "slices", "--changed", "cl-vk7")).resolves.toStrictEqual({
       code: 0,
       printed: [CHANGES],
     });
@@ -51,8 +51,8 @@ describe("slices --changed", () => {
 
     // Act, Assert
     const told = await cli(fake, "slices", "--changed", "--self");
-    expect(told.printed).toEqual(["--self is cl-vk7, from DALBO_CLANKER", `\n${CHANGES}`]);
-    expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toEqual([
+    expect(told.printed).toStrictEqual(["--self is cl-vk7, from DALBO_CLANKER", `\n${CHANGES}`]);
+    expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toStrictEqual([
       "no change to your slices",
     ]);
   });
@@ -66,7 +66,7 @@ describe("slices --changed", () => {
 
     // Act, Assert
     const told = await cli(at(fake, 4000), "slices", "--changed", "cl-vk7");
-    expect(told.printed).toEqual([CHANGES]);
+    expect(told.printed).toStrictEqual([CHANGES]);
   });
 
   it("another agent's slices aren't the agent's", async () => {
@@ -75,7 +75,7 @@ describe("slices --changed", () => {
     const ran = await cli(fake, "slices", "--changed", "cl-rv1");
 
     // Assert
-    expect(ran.printed).toEqual(["no change to your slices"]);
+    expect(ran.printed).toStrictEqual(["no change to your slices"]);
   });
 });
 
@@ -157,7 +157,7 @@ describe("slices --changed refused for its agent (answer 26)", () => {
   it("--changed with neither: AGENT_REQUIRED, said as slices --changed", async () => {
     // Act, Assert
     const fake = await given();
-    await expect(cli(fake, "slices", "--changed")).resolves.toEqual({
+    await expect(cli(fake, "slices", "--changed")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: AGENT_REQUIRED: slices --changed needs an agent: name one, or --self\n  did you mean: dalbo slices --changed --self",

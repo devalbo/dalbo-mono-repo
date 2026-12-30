@@ -27,7 +27,7 @@ describe("view clankers, and status", () => {
     const status = await cli(fake, "status");
 
     // Assert
-    expect(status).toEqual(view);
+    expect(status).toStrictEqual(view);
     expect(view.code).toBe(0);
     expect(view.printed.join("\n").replaceAll(/ +$/gmu, "")).toMatch(
       /^CLANKER .*\ncl-rv1 +never +1 +- +-\ncl-vk7 +never +0 +0 min +slice-001, planned$/u,
@@ -44,7 +44,7 @@ describe("view clankers, and status", () => {
     const ran = await cli({ ...fake, ctx: later }, "status");
 
     // Assert
-    expect(ran).toEqual({ code: 0, printed: ["no agents yet"] });
+    expect(ran).toStrictEqual({ code: 0, printed: ["no agents yet"] });
   });
 });
 
@@ -72,7 +72,7 @@ describe("status --agent", () => {
     const said = [told.printed, (await cli(fake, "status", "--agent", "cl-zz9")).printed];
 
     // Assert
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       [`${HEADINGS}\ndevalbo  never        1       -                   -`],
       [`${HEADINGS}\ncl-zz9   never        0       -                   -`],
     ]);

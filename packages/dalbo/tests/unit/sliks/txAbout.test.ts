@@ -31,7 +31,7 @@ describe("--about a slice or a message (TX-11)", () => {
 
     // Assert
     expect(ran.code).toBe(0);
-    expect(rowsOf(fake, "slikHighlighted")).toEqual([
+    expect(rowsOf(fake, "slikHighlighted")).toStrictEqual([
       expect.objectContaining({
         highlightedText: null,
         aboutKind: "sliceAdded",
@@ -51,7 +51,7 @@ describe("--about a slice or a message (TX-11)", () => {
     // Assert
     const about = rowsOf(fake, "slikHighlighted").map((row) => [row["aboutKind"], row["aboutId"]]);
     const theirs = idsOfKind(fake, "slikWritten").at(0);
-    expect(about).toEqual([
+    expect(about).toStrictEqual([
       ["slikWritten", theirs],
       ["slikWritten", theirs],
     ]);
@@ -81,7 +81,7 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    await expect(tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).resolves.toEqual({
+    await expect(tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).resolves.toStrictEqual({
       code: 2,
       printed: [said],
     });

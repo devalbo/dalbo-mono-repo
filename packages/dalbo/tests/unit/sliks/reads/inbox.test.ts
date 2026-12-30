@@ -18,7 +18,7 @@ describe("inbox --unread (INBOX-01)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    await expect(cli(fake, "inbox", "--unread")).resolves.toEqual({
+    await expect(cli(fake, "inbox", "--unread")).resolves.toStrictEqual({
       code: 0,
       printed: [
         "  cl-rv1: 2 unseen, the oldest cl-vk7/1 @ Jan 1 00:00:00 UTC\n  devalbo: 1 unseen, the oldest cl-vk7/1 @ Jan 1 00:00:00 UTC",
@@ -30,7 +30,7 @@ describe("inbox --unread (INBOX-01)", () => {
   it("none unseen: nothing unseen", async () => {
     // Act, Assert
     const fake = await txWorld();
-    await expect(cli(fake, "inbox", "--unread")).resolves.toEqual({
+    await expect(cli(fake, "inbox", "--unread")).resolves.toStrictEqual({
       code: 0,
       printed: ["nothing unseen"],
     });
