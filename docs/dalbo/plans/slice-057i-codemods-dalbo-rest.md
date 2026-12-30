@@ -37,7 +37,10 @@ What a command can clean here is clean, and each place it left was read by someb
 
   _Shown by:_ `pnpm tests:kept`, in `quick`: 0 weaker. 24 are called gone: 23 are under a `describe` that was split or renamed, with their own titles, and one was taken out by slice-062h's words, `a88aebec2`, and not here. Ten tests had what they expect changed, and each failed.
 
-- [ ] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
+- [x] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
+
+  _Shown by:_ cl-vk7 made all 26 again, of both runs, each the same to the byte (cl-vk7/1040).
+
 - [x] No count of any list has risen, and none is loosened.
 
   _Shown by:_ the three lists beside the candidate's, row by row: none risen. The lint's finds went from 3,491 to 2,119, plain types from 219 to 154, and smells from 423 to 422.
@@ -105,9 +108,9 @@ No whole `pnpm check` was timed before and after: its parts were run apart, and 
 
 ## Verification record
 
-| Step                                      | Commit                                     | Verified by     | Came back |
-| ----------------------------------------- | ------------------------------------------ | --------------- | --------- |
-| 0 to 2, by hand after, and the second run | `3b26e731fefd93b62312d402e8a4c16f43e3a7a6` | not yet: cl-vk7 |           |
+| Step                                      | Commit                                     | Verified by                                               | Came back          |
+| ----------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | ------------------ |
+| 0 to 2, by hand after, and the second run | `3b26e731fefd93b62312d402e8a4c16f43e3a7a6` | cl-vk7, `2244c76b982b0b17fda5cec97e5b8b98226e7946` (1040) | once, for one test |
 
 ## What went differently from the plan, and why
 
@@ -117,7 +120,7 @@ No whole `pnpm check` was timed before and after: its parts were run apart, and 
 - **`commands/store/ranOn.ts` is new,** what `storeAccess.ts` did on a store once it's opened: that file was at its limit. It has its row in `HOLDS`.
 - **Some functions are two now,** where a default stood for another way to call it: `dalboFed` and `dalboAt`, `sharedDalboFolderFor` and `sharedDalboFolder`, `toldOf` and `endsWithSuite`, `withWorkersOf` and `withWorkers`, `testRunNamed` and `testRunOf`, `fakeScanOf` and `fakeScan`, `byHandUnheld` and `byHand`, `aboutTheTrio` and `aboutThePair`, `changedIn` and `changed`, `saidByRows` and `saidOf`, `onSo` and `on`.
 - **`codemods.json` has no `pure` row,** so no place rests on one, and Design 5's reading has nothing to read.
-- **One test more, for a planted fault that got by:** where a `slice start` stopped once its plan was committed, going on with it says the commit its branch was cut from, and not the plan's. The code was right.
+- **Two tests more, for planted faults that got by.** One is cl-vk7's: a start leaves its folder alone once somebody has put it on another branch. The other: where a `slice start` stopped once its plan was committed, going on with it says the commit its branch was cut from, and not the plan's. The code was right.
 - **No `pnpm check` as one command:** every static check, unit, integration and property test, and every one of dalbo's scenarios was run, each by itself.
 
 ## Closeout
@@ -133,4 +136,5 @@ No whole `pnpm check` was timed before and after: its parts were run apart, and 
 - **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
 - **2026-12-30T04:18:27.730Z:** its build begun, by devalbo's word through cl-ops1 (1543), before slice-062h is in; and `required-parameter` mended in it, found by cl-rp1 (1025) by writing the whole on a clone. The plan as it was approved is `reviews/plan.approved.md`.
 - **2026-12-30 (UTC):** built in two runs, the second on the candidate with slice-057f in it, and joined last.
-- **Next:** cl-vk7's review.
+- **2026-12-30 (UTC):** reviewed by cl-vk7, and back for one test, which cl-vk7 wrote.
+- **Next:** cl-vk7's look at that commit, and the landing.

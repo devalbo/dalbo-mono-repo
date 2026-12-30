@@ -71,6 +71,15 @@ const ANOTHERS: readonly (readonly [
       if (tree !== undefined) at.git.checkouts.set(FOLDER, { ...tree, head });
     },
   ],
+  [
+    "its folder, put on another branch since",
+    "FOLDER_TAKEN",
+    async (at) => {
+      await marked(at);
+      const tree = at.git.checkouts.get(FOLDER);
+      if (tree !== undefined) at.git.checkouts.set(FOLDER, { ...tree, branch: MAIN });
+    },
+  ],
   ["a folder that's no worktree", "FOLDER_TAKEN", (at) => void at.files.set(inFolder("a.md"), "a")],
   [
     "another plan where its own goes",
