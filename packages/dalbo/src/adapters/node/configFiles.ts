@@ -13,7 +13,8 @@ export const nodeConfigFiles: ConfigFiles = {
   found: async (path) => {
     try {
       const text = await readFile(path, "utf8");
-      const writtenAt = (await stat(path)).mtime.toISOString();
+      const stats = await stat(path);
+      const writtenAt = stats.mtime.toISOString();
       return configFileFoundSchema.parse({ is: "text", text, writtenAt });
     } catch (thrown) {
       return missingSchema.safeParse(thrown).success
