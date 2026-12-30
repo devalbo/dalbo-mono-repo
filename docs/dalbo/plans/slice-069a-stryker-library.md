@@ -97,6 +97,7 @@ None is taken.
 
 - **`knip.jsonc` isn't changed** (Design 8). knip knows StrykerJS and reads `stryker.config.json`, so it counts both packages as used: `pnpm dead-code` names neither.
 - **`secrets-scan-allowed.approved.json` has a new row.** The scan took the version of `@inquirer/password`, a package StrykerJS brings, for a password. devalbo, 2026-12-30T15:41:36.469Z: "yes" (cl-vk7's ask 23). When that version changes, the row has to be asked for again.
+- **Six of the packages it brings are each a release older than the newest,** so that none is under a week old (cl-rp1/1058#1): `chardet` 2.2.1, `electron-to-chromium` 1.5.514, `get-intrinsic` 1.3.1, `iconv-lite` 0.7.3, `node-releases` 2.0.70 and `update-browserslist-db` 1.4.0. The rule was in slice-069's plan and hadn't come over to this one. Both runs were with the newer six; since then its program has only been loaded, by the pause.
 - **How many processes one comes to was counted in `limits` only.** In `brands` the count followed the wrong thing and saw pnpm alone; its one run was used, so there's no number for it.
 
 ## Closeout
@@ -111,3 +112,4 @@ None is taken.
 - 2026-12-30, cl-albo1: what cl-vk7 ran, and its numbers, by cl-vk7/1004 and 1006. What's to be done is as it was.
 - 2026-12-30T15:29:00.784Z, devalbo: approved.
 - 2026-12-30T15:43Z, cl-vk7: built. The eight faults left by the two runs aren't sorted: they're slice-069b's.
+- 2026-12-30T15:56Z, cl-vk7: the lock file made again for cl-rp1/1058#1, by its own steps; `pnpm-workspace.yaml` is as it was.
