@@ -48,9 +48,8 @@ const STOPPED: readonly Stopped[] = [
 describe("a checkpoint refused, nothing committed", () => {
   it("for a store with no JSON store", async () => {
     // Act, Assert
-    expect(await refusing(await recordsOver("sqlite", () => ({})))).toMatch(
-      refused("JSON_STORE_REQUIRED"),
-    );
+    const refusal = await refusing(await recordsOver("sqlite", () => ({})));
+    expect(refusal).toMatch(refused("JSON_STORE_REQUIRED"));
   });
 
   it.each(STOPPED)("for %s", async (_what, change, code, words) => {
@@ -84,7 +83,8 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
     await cli(at.fake, ...LINE);
 
     // Act, Assert
-    expect(await refusing(at)).toMatch(refused("CHECKPOINT_NOTHING"));
+    const refusal = await refusing(at);
+    expect(refusal).toMatch(refused("CHECKPOINT_NOTHING"));
   });
 
   it("in the hook's own words, a line each, nothing staged", async () => {
@@ -107,7 +107,8 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
     await at.git.beforeCommit(() => at.git.stage(other));
 
     // Act, Assert
-    expect(await refusing(at)).toMatch(refused("CHECKPOINT_CHANGED"));
+    const refusal = await refusing(at);
+    expect(refusal).toMatch(refused("CHECKPOINT_CHANGED"));
     await expect(at.git.staged()).resolves.toContain(other);
   });
 });

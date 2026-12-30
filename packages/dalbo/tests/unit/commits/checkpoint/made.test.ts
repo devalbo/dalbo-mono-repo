@@ -71,7 +71,8 @@ describe("a checkpoint", () => {
 
     // Assert
     expect(printed[0]).toBe("dalbo: pages rendered again: 1");
-    expect((await held(at))?.get(name(PAGE))).toBe(right);
+    const ids = await held(at);
+    expect(ids?.get(name(PAGE))).toBe(right);
   });
 });
 
@@ -90,7 +91,8 @@ describe("a checkpoint whose root is written through a link", () => {
 
     // Assert
     expect(code).toBe(0);
-    expect((await held(at))?.has(name(PAGE))).toBe(true);
+    const ids = await held(at);
+    expect(ids?.has(name(PAGE))).toBe(true);
   });
 });
 
@@ -129,7 +131,8 @@ describe("what a checkpoint leaves out", () => {
     await cli(at.fake, ...LINE, `${ROOT}/slices`);
 
     // Assert
-    expect((await held(at))?.has(name(PAGE))).toBe(false);
+    const ids = await held(at);
+    expect(ids?.has(name(PAGE))).toBe(false);
 
     // Act
     await cli(at.fake, ...LINE, PAGE);
