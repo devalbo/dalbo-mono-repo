@@ -113,6 +113,27 @@ const partsOf = (
   json: over === "trio" ? jsonOver(storeOf(JSONL_FS), asked) : null,
 });
 
+/** Which store is listed, where its count is, and what's run round each. */
+interface Listing extends Required<Pick<PartsOptions, "pause">> {
+  readonly name: HeldStore;
+  readonly listed: Record<HeldStore, Times>;
+}
+
+/** `store`, each list asked of it counted, and paused round: before its rows are read, and after. */
+const listingCounted = (
+  store: MemoryStore<DalboFacts>,
+  { name, listed, pause }: Listing,
+): MemoryStore<DalboFacts> => ({
+  ...store,
+  list: async (type) => {
+    listed[name] = times.parse(listed[name] + 1);
+    await pause(name, type);
+    const found = await store.list(type);
+    await pause(name, type);
+    return found;
+  },
+});
+
 export const partsInMemory = (
   over: "pair" | "trio",
   { pause = () => Promise.resolve(), refusing = () => null }: PartsOptions = {},
@@ -125,19 +146,8 @@ export const partsInMemory = (
   const listed: Record<HeldStore, Times> = { sqlite: NONE, evolu: NONE, [JSONL_FS]: NONE };
   const lock = gate();
   let landings = 0;
-  const countedOf = (name: HeldStore): MemoryStore<DalboFacts> => {
-    const store = memoryStore(FACTS, rows[name], AUTHOR);
-    return {
-      ...store,
-      list: async (type) => {
-        listed[name] = times.parse(listed[name] + 1);
-        await pause(name, type);
-        const found = await store.list(type);
-        await pause(name, type);
-        return found;
-      },
-    };
-  };
+  const countedOf = (name: HeldStore): MemoryStore<DalboFacts> =>
+    listingCounted(memoryStore(FACTS, rows[name], AUTHOR), { name, listed, pause });
   const names: readonly HeldStore[] =
     over === "trio" ? ["sqlite", "evolu", JSONL_FS] : ["sqlite", "evolu"];
   const parts = partsOf(over, countedOf, rows.sqlite, askedOnce(lock, refusing));

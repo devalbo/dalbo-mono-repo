@@ -1,6 +1,7 @@
 import type { Random } from "dalbo-vitest-preset";
 import type { Files } from "#src/adapters/filesPort.ts";
 import { type FilePath, type FileText, fileTextSchema, type Pid, pidSchema } from "dalbo-facts";
+import type { Asked as RunAsked } from "#tests/helpers/locks/pending/pendingRuns.ts";
 
 /**
  * Several runs of dalbo at once in one process, one going at a time (slice-033a, case 14). Each asks before every
@@ -34,8 +35,8 @@ export interface Turns {
    */
   readonly add: (
     run: (turn: Turn) => Promise<void>,
-    stopAfter: number | null,
-    sameProcessAs?: number | null,
+    stopAfter: RunAsked["stopAfter"],
+    sameProcessAs?: RunAsked["sameProcessAs"],
   ) => void;
   /** Every run added let go on till each has ended or stopped. */
   readonly all: () => Promise<void>;
@@ -75,7 +76,7 @@ interface Going {
   begun: boolean;
   over: boolean;
   /** Operations on files left before it's stopped; null, never stopped. */
-  left: number | null;
+  left: RunAsked["stopAfter"];
 }
 
 /** One operation waited for and done. */
@@ -99,7 +100,7 @@ const looksOver = (
 const changesOver = (
   under: Files,
   about: About,
-  { operation, torn }: { operation: Operation; torn: (text: string) => FileText },
+  { operation, torn }: { operation: Operation; torn: (text: FileText) => FileText },
 ): Pick<Files, "remove" | "rename" | "writeText"> => ({
   remove: (path) => (about(path) ? operation(() => under.remove(path)) : under.remove(path)),
   rename: (from, to) =>
@@ -137,7 +138,7 @@ const turnOf = (going: Going, random: Random): Turn => {
       return NEVER_BACK();
     });
   /** A text's beginning: short of its last line's end, so that line is torn. */
-  const torn = (text: string) =>
+  const torn = (text: FileText) =>
     fileTextSchema.parse(text.slice(0, random.below(Math.max(text.length - 2, 1))));
   const files: Turn["files"] = (under, about) => ({
     ...under,
@@ -147,8 +148,19 @@ const turnOf = (going: Going, random: Random): Turn => {
   return { pid: going.pid, when, files, stopped: stop.promise };
 };
 
+/** The next of the runs still `going` let go on, the seed's choice of those that can, once each has asked or ended. */
+const nextGoesOn = async (going: () => readonly Going[], random: Random): Promise<void> => {
+  for (const each of going()) {
+    while (each.asks.length === 0 && !each.over) await each.bell.heard();
+  }
+  const ready = going().filter(({ asks }) => asks[0]?.free() === true);
+  const next = ready[random.below(Math.max(ready.length, 1))];
+  if (next === undefined && going().length > 0) throw new Error("every run waits on another");
+  next?.asks.shift()?.go();
+};
+
 /** `firstPid`: numbers no other `byTurns` on the same files gives, or a gone run's file would look like a live one's. */
-export const byTurns = (random: Random, firstPid: number): Turns => {
+export const byTurns = (random: Random, firstPid: Pid): Turns => {
   const runs: Going[] = [];
   const failed: unknown[] = [];
   const going = () => runs.filter(({ over }) => !over);
@@ -183,15 +195,7 @@ export const byTurns = (random: Random, firstPid: number): Turns => {
         });
     },
     all: async () => {
-      while (going().length > 0) {
-        for (const each of going()) {
-          while (each.asks.length === 0 && !each.over) await each.bell.heard();
-        }
-        const ready = going().filter(({ asks }) => asks[0]?.free() === true);
-        const next = ready[random.below(Math.max(ready.length, 1))];
-        if (next === undefined && going().length > 0) throw new Error("every run waits on another");
-        next?.asks.shift()?.go();
-      }
+      while (going().length > 0) await nextGoesOn(going, random);
       if (failed.length > 0) throw new AggregateError(failed, "a run threw");
     },
     running: (pid) => going().some((each) => each.begun && each.pid === pid),

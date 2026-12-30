@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { planTextSchema, readPlan, templateHeadings } from "#src/commands/planFile.ts";
+import { readPlan } from "#src/commands/planning/planFile.ts";
+import { planTextSchema, templateHeadings } from "#src/commands/planning/planText.ts";
 import {
   TEMPLATE,
   written,

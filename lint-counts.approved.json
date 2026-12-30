@@ -697,12 +697,6 @@
       }
     },
     {
-      "rule": "boundaries/stay-in-package",
-      "package": "packages/limits",
-      "part": "tests",
-      "most": 2
-    },
-    {
       "rule": "closed-sets/no-bare-brand",
       "package": "packages/dalbo",
       "part": "src",
@@ -724,7 +718,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 8
+      "most": 5
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -814,7 +808,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 15
+      "most": 14
     },
     {
       "rule": "complexity/complexity",
@@ -850,7 +844,7 @@
       "rule": "eslint/max-lines",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 10
+      "most": 9
     },
     {
       "rule": "eslint/max-lines",
@@ -1537,12 +1531,6 @@
       "most": 2
     },
     {
-      "rule": "typescript/consistent-generic-constructors",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "typescript/consistent-indexed-object-style",
       "package": "packages/dalbo",
       "part": "src",
@@ -2008,7 +1996,7 @@
       "rule": "vitest/no-standalone-expect",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "vitest/prefer-comparison-matcher",

@@ -1,7 +1,8 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { fillPlan, planTitleSchema, readPlan, shortFromTitle } from "#src/commands/planFile.ts";
+import { fillPlan, readPlan } from "#src/commands/planning/planFile.ts";
+import { planTitleSchema, shortFromTitle } from "#src/commands/planning/planLines.ts";
 import { branchNameSchema, sliceIdSchema } from "dalbo-facts";
 import {
   TEMPLATE,
