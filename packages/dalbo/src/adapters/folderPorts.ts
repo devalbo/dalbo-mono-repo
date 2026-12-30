@@ -1,3 +1,5 @@
+import type { FilledWith } from "dalbo-store-combined";
+import type { SeveralKeptWhole } from "dalbo-store-interface";
 import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type {
@@ -128,6 +130,15 @@ export type EvoluChoice = Pick<StoreChoice, "author" | "relay">;
 /** A store as it's opened: what a command's two calls are made of, with it (slice-033c). */
 export type OpenedStore = FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself;
 
+/** The folder's stores to be made whole, and by whom: asked under its lock, so its hold is given. */
+export interface WholeAsked extends Omit<StoreChoice, "kind" | "held"> {
+  readonly judged: JudgedStore;
+  readonly missing: readonly HeldStore[];
+  readonly held: LockHold;
+  /** Whether what's thrown is no store's fault, so it's thrown on as it is. */
+  readonly isNotTheStores: FilledWith<DalboFacts>["isNotTheStores"];
+}
+
 /** The store that keeps pages, and the folder it keeps them in. */
 export interface PagesStoreAt extends PagesStore {
   readonly root: JsonRoot;
@@ -160,6 +171,8 @@ export interface Facts extends FolderPorts {
   readonly openEvolu: (store: JudgedStore, as: EvoluChoice) => Promise<EvoluDatabase<DalboFacts>>;
   /** Every row SQLite or Evolu has, whoever wrote it, to be read and closed: what a store built is checked by (slice-062b, Design 5). */
   readonly everyRow: (store: JudgedStore, of: DatabaseStore) => Promise<EveryRow<DalboFacts>>;
+  /** The stores a folder holds, two or three, made whole together: each given what it lacks (slice-062h, Design 2). */
+  readonly wholeOf: (asked: WholeAsked) => SeveralKeptWhole;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -167,3 +180,5 @@ export interface Facts extends FolderPorts {
     started: (address: RelayAddress) => void,
   ) => Promise<void>;
 }
+/** The same, before its stores are put together: `parityOver` gives what's asked of them all. */
+export type FactsApart = Omit<Facts, "wholeOf">;

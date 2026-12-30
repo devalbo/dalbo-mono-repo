@@ -7,30 +7,21 @@ import {
 } from "dalbo-store-combined";
 import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { factIn, wholeBy } from "#src/adapters/opening/whole.ts";
 import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
-import type { Facts } from "#src/adapters/ports.ts";
-import {
-  type Agent,
-  type DalboFacts,
-  FACT_TYPES,
-  factOfSchema,
-  FACTS,
-  JSONL_FS,
-} from "dalbo-facts";
+import type { Facts, FactsApart } from "#src/adapters/ports.ts";
+import { type Agent, type DalboFacts, FACT_TYPES, JSONL_FS } from "dalbo-facts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
 const isNotTheStores = (thrown: Error): boolean => thrown instanceof ConfigInvalid;
-
-const ANY_FACT = factOfSchema(FACTS);
 
 /** How each write through them is noted, of dalbo's own kinds (slice-062g). */
 const notingOf = (notes: WriteNotes, by: Agent): Noting<DalboFacts> => ({
   ...notes,
   by,
   kinds: FACT_TYPES,
-  factIn: ({ type, fact: { id: _id, author: _author, ...fields } }) =>
-    ANY_FACT.parse({ type, ...fields }),
+  factIn,
   met: () => {
     // said by the command, from slice-062g's step 4 on
   },
@@ -43,7 +34,7 @@ interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
 
 /** What they were opened by. */
 interface OpenedBy extends Pick<Combining<DalboFacts>, "stillCurrent"> {
-  readonly facts: Facts;
+  readonly facts: FactsApart;
   readonly judged: JudgedStore;
   readonly choice: StoreChoice;
 }
@@ -72,8 +63,9 @@ const togetherOf = (
  * the order here is the lock's (slice-033, C1). Opened over `facts` rather than inside it, so `DALBO_TIMINGS` times each store apart,
  * and the tests' stores in memory make parity the same way.
  */
-export const parityOver = (facts: Facts): Facts => ({
+export const parityOver = (facts: FactsApart): Facts => ({
   ...facts,
+  wholeOf: wholeBy(facts),
   open: async (judged, choice) => {
     if (choice.kind !== "parity") {
       return facts.open(judged, choice);

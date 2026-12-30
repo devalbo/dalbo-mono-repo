@@ -17,6 +17,7 @@ import type {
   ParityGap,
 } from "dalbo-store-interface";
 import { gapsIn } from "#src/gaps.ts";
+import { headOf } from "#src/stopped/headOf.ts";
 import type { Noting } from "#src/stopped/noted.ts";
 import { ANYBODY, type ParityParts } from "#src/parts.ts";
 import { type Side, sidesOf } from "#src/stopped/sides.ts";
@@ -43,19 +44,6 @@ const lackedIn = ({ missingFrom, ...gap }: ParityGap): readonly Lacked[] =>
 const nothing = (): void => {
   // what it's a note of is as it is: the next to have the lock finds it the same
 };
-
-/** What a note says of its write, whatever came of it. */
-const headOf = ({ format, name, command, by, at, process, dalbo, rows, into }: Note) => ({
-  format,
-  name,
-  command,
-  by,
-  at,
-  process,
-  dalbo,
-  rows,
-  into,
-});
 
 class Finishing<S extends FactSchemas<S>> {
   readonly #sides: readonly Side<S>[];

@@ -1,6 +1,6 @@
 import { type FactId, type HeldStore, StoreWriteError, type Written } from "dalbo-facts";
 import type { UndoableWrite } from "dalbo-store-interface";
-import { firstRefusal, type IsNotTheStores, refusedAs } from "#src/blamed.ts";
+import { firstRefusal, type IsNotTheStores, refusedAs } from "#src/writing/blamed.ts";
 
 /** A write through the stores but the one held open, and the first's taken back where the last refuses it (slice-003a3, chosen 1). */
 

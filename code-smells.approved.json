@@ -68,7 +68,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 25
+      "most": 24
     },
     {
       "package": "packages/dalbo",

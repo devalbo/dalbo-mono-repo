@@ -820,7 +820,7 @@
       "rule": "eslint/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 29
+      "most": 28
     },
     {
       "rule": "eslint/guard-for-in",
@@ -1072,7 +1072,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 182
+      "most": 176
     },
     {
       "rule": "flow/await-stands-alone",
@@ -1192,7 +1192,7 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 49
+      "most": 46
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1318,7 +1318,7 @@
       "rule": "named-shapes/no-unnamed-return-shape",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 17
+      "most": 16
     },
     {
       "rule": "named-shapes/no-unnamed-return-shape",
@@ -1702,7 +1702,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 28
+      "most": 27
     },
     {
       "rule": "unicorn/no-await-expression-member",
@@ -1882,7 +1882,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 33
+      "most": 32
     },
     {
       "rule": "unwritable/no-throw",

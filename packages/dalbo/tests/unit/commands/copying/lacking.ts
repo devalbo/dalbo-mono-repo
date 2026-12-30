@@ -2,7 +2,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { agentSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { vi } from "vitest";
-import { type CopyReached, copyReached, type SoFar } from "#src/commands/copying/stopped.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import { type Writing, writingSchema } from "#src/recording/trouble/storeFault.contract.ts";
 import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
 import { cli } from "#tests/helpers/cli.ts";
@@ -31,13 +31,11 @@ export const eachLacking = async (options: FakeOptions): Promise<Fake> => {
   return fake;
 };
 
-/** A copy that has got as far as `soFar`, SQLite's file in its place where it isn't apart. */
-export const reachedAt = ({ copied, filled, sqliteApart }: SoFar): CopyReached => {
-  const reached = copyReached();
-  reached.add({ is: "compared", copied, sqliteApart });
-  for (const store of filled) reached.add({ is: "filled", store });
-  return reached;
-};
+/** The stores with one of their ports changed, put together again so that what's asked of them all meets the change. */
+export const factsWith = (
+  facts: Parameters<typeof parityOver>[0],
+  changed: Partial<Parameters<typeof parityOver>[0]>,
+): Fake["ctx"]["facts"] => parityOver({ ...facts, ...changed });
 
 interface CopyTold {
   readonly code: Awaited<ReturnType<typeof cli>>["code"];

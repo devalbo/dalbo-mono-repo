@@ -20,12 +20,12 @@ import {
   type WriteHoldingStore,
   type WriteUndoingStore,
 } from "dalbo-store-interface";
-import { type Blame, heldError, type IsNotTheStores, refusedAs } from "#src/blamed.ts";
+import { type Blame, heldError, type IsNotTheStores, refusedAs } from "#src/writing/blamed.ts";
 import { finishingBy } from "#src/stopped/finishing.ts";
 import { refuseNeverTaken } from "#src/stopped/neverTaken.ts";
 import { notedBy, type Noting, type NotesWrites, UNNOTED } from "#src/stopped/noted.ts";
 import type { UnderTheLock } from "#src/looks.ts";
-import { type Others, othersTake } from "#src/others.ts";
+import { type Others, othersTake } from "#src/writing/others.ts";
 import { nameOf, type ParityParts } from "#src/parts.ts";
 
 /**
