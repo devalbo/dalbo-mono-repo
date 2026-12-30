@@ -1,6 +1,7 @@
 import {
   CommitFailed,
   type LockHold,
+  type Agent,
   type FactId,
   type FactOf,
   type KeptOf,
@@ -20,7 +21,9 @@ import {
   type WriteUndoingStore,
 } from "dalbo-store-interface";
 import { type Blame, heldError, type IsNotTheStores, refusedAs } from "#src/blamed.ts";
-import { notedBy, type Noting, type NotesWrites } from "#src/noted.ts";
+import { finishingBy } from "#src/stopped/finishing.ts";
+import { notedBy, type Noting, type NotesWrites } from "#src/stopped/noted.ts";
+import type { UnderTheLock } from "#src/looks.ts";
 import { type Others, othersTake } from "#src/others.ts";
 import { nameOf, type ParityParts } from "#src/parts.ts";
 
@@ -91,14 +94,14 @@ const takenBy =
         name: nameOf(takenBack),
         take: () => taking.takenBack(takenBack, hold),
       };
-      return noted.write({ rows, put: () => through(first), isInOthers: inOthers.has });
+      return noted.write({ hold, rows, put: () => through(first), isInOthers: inOthers.has });
     });
   };
 
 /** A write and a keep of the stores together, each through every one of them by `taken`. */
 const writingBy = <S extends FactSchemas<S>>(
   taken: (taking: Taking<S>) => Promise<Written>,
-  by: Noting["by"] | null,
+  by: Agent | null,
 ): Pick<FactStore<S>, "write" | "keep"> => ({
   write: (facts) =>
     taken({
@@ -139,12 +142,13 @@ const outermostOf = <S extends FactSchemas<S>>(parts: ParityParts<S>): HeldStore
 /** Their writes noted, for each of them; what the store held open has of a body is kept at its end. */
 const notedOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  noting: Noting | null,
+  noting: Noting<S> | null,
 ): NotesWrites<S> => {
   const { heldOpen } = parts;
   return notedBy(noting, {
     into: [...othersOf(parts), ...(heldOpen === null ? [] : [nameOf(heldOpen)])],
     keptAtTheEnd: heldOpen !== null,
+    finish: noting === null ? () => Promise.resolve() : finishingBy(parts, noting),
   });
 };
 
@@ -175,11 +179,29 @@ const refusedBy =
   };
 
 /** What the writes are told, beside the stores and their lock. */
-export interface Told {
+export interface Told<S extends FactSchemas<S>> {
   readonly isNotTheStores: IsNotTheStores;
   /** How each write's noted; null where none is. */
-  readonly noting: Noting | null;
+  readonly noting: Noting<S> | null;
 }
+
+/** What's done under the folder's lock and the held store's: a command's body, each stopped write finished first; and a look. */
+const underTheLock = <S extends FactSchemas<S>>(
+  { heldOpen }: ParityParts<S>,
+  locked: Locked,
+  noted: NotesWrites<S>,
+): UnderTheLock<S> => {
+  const held: FactStore<S>["exclusive"] = (body) => heldOpen?.exclusive(body) ?? body();
+  return {
+    looking: (body) => locked.exclusive(() => held(body)),
+    exclusive: (body) =>
+      locked.exclusive(() => locked.locking((hold) => noted.body(hold, () => held(body)))),
+  };
+};
+
+/** Their writes, and what's done under their lock. */
+export interface Writes<S extends FactSchemas<S>>
+  extends UnderTheLock<S>, Pick<FactStore<S>, "write" | "keep"> {}
 
 /**
  * The writes of the stores together under `locked`, the store folder's lock, and `exclusive`: what a command's write goes through. Whether
@@ -188,9 +210,9 @@ export interface Told {
  */
 export const writesOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  { isNotTheStores, noting }: Told,
+  { isNotTheStores, noting }: Told<S>,
   locked: Locked,
-): Pick<FactStore<S>, "write" | "keep" | "exclusive"> => {
+): Writes<S> => {
   const blame: Blame = { store: outermostOf(parts), isNotTheStores };
   const inBody = new Set<HeldStore>();
   const noted = notedOf(parts, noting);
@@ -201,18 +223,17 @@ export const writesOf = <S extends FactSchemas<S>>(
       inBody.add(store);
     },
   });
+  const { looking, exclusive } = underTheLock(parts, locked, noted);
   return {
     ...writingBy(taken, noting?.by ?? null),
+    looking,
     exclusive: (body) => {
       inBody.clear();
-      const held = () => parts.heldOpen?.exclusive(body) ?? body();
-      return locked
-        .exclusive(() => noted.body(held))
-        .catch(
-          refusedAs((error) =>
-            error instanceof CommitFailed ? heldError(error, inBody, blame) : error,
-          ),
-        );
+      return exclusive(body).catch(
+        refusedAs((error) =>
+          error instanceof CommitFailed ? heldError(error, inBody, blame) : error,
+        ),
+      );
     },
   };
 };

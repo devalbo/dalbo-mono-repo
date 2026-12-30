@@ -1,11 +1,21 @@
 import {
   type Agent,
+  type FactOf,
   type FactSchemas,
+  type FactType,
   factTypeNameSchema,
   type HeldStore,
+  type LockHold,
   StoreWriteError,
 } from "dalbo-facts";
-import type { GoingNote, NoteName, NotesUnderTheLock, RowToTake } from "dalbo-store-interface";
+import type {
+  GoingNote,
+  Met,
+  NoteName,
+  NotesUnderTheLock,
+  ParityGap,
+  RowToTake,
+} from "dalbo-store-interface";
 
 /**
  * Each write noted before the first store has any of it, so that one stopped between two stores can be finished by the next (slice-062g,
@@ -13,15 +23,21 @@ import type { GoingNote, NoteName, NotesUnderTheLock, RowToTake } from "dalbo-st
  */
 
 /** Where the notes are kept, and what a new one says of the command that writes. */
-export interface Noting {
+export interface Noting<S extends FactSchemas<S>> {
   readonly notes: NotesUnderTheLock;
   /** Whose the rows of a write are. */
   readonly by: Agent;
   readonly begun: () => Omit<GoingNote, "is" | "by" | "rows" | "into">;
+  /** The fact again that a gap is of, by its kind's own schema. */
+  readonly factIn: (gap: ParityGap) => FactOf<S>;
+  readonly kinds: readonly FactType<S>[];
+  /** Told of each stopped write that's met. */
+  readonly met: (met: Met) => void;
 }
 
 /** A write to be noted, asked once the folder's lock is had. */
 export interface ToNote<S extends FactSchemas<S>, R> {
+  readonly hold: LockHold;
   readonly rows: readonly RowToTake<S>[];
   readonly put: () => Promise<R>;
   /** Whether the stores written before the one held open have it. */
@@ -31,13 +47,15 @@ export interface ToNote<S extends FactSchemas<S>, R> {
 export interface NotesWrites<S extends FactSchemas<S>> {
   readonly write: <R>(write: ToNote<S, R>) => Promise<R>;
   /** A command's body: what's written in it is in every store only once `body` has ended well. */
-  readonly body: <R>(body: () => Promise<R>) => Promise<R>;
+  readonly body: <R>(hold: LockHold, body: () => Promise<R>) => Promise<R>;
 }
 
 /** The stores a write is for, and whether what's written in a command's body is kept only at its end. */
 export interface NotedFor {
   readonly into: readonly HeldStore[];
   readonly keptAtTheEnd: boolean;
+  /** Each write that was stopped, finished: done before anything is read or written under the lock. */
+  readonly finish: (hold: LockHold) => Promise<void>;
 }
 
 const nothing = (): void => {
@@ -49,17 +67,19 @@ const mayBeHeld = (thrown: Error, isInOthers: () => boolean): boolean =>
   isInOthers() || (thrown instanceof StoreWriteError && thrown.heldBy.length > 0);
 
 class Noted<S extends FactSchemas<S>> implements NotesWrites<S> {
-  readonly #noting: Noting;
+  readonly #noting: Noting<S>;
   readonly #for: NotedFor;
   /** The notes of the running body's writes; null with none running. */
   #ofBody: readonly NoteName[] | null = null;
 
-  constructor(noting: Noting, notedFor: NotedFor) {
+  constructor(noting: Noting<S>, notedFor: NotedFor) {
     this.#noting = noting;
     this.#for = notedFor;
   }
 
-  readonly write = async <R>({ rows, put, isInOthers }: ToNote<S, R>): Promise<R> => {
+  readonly write = async <R>({ hold, rows, put, isInOthers }: ToNote<S, R>): Promise<R> => {
+    // A body's were finished before it began, and its own notes aren't of stopped writes.
+    if (this.#ofBody === null) await this.#for.finish(hold);
     // Nothing to write is nothing to finish.
     if (rows.length === 0) return put();
     const name = await this.#begin(rows);
@@ -73,7 +93,8 @@ class Noted<S extends FactSchemas<S>> implements NotesWrites<S> {
     }
   };
 
-  readonly body = async <R>(body: () => Promise<R>): Promise<R> => {
+  readonly body = async <R>(hold: LockHold, body: () => Promise<R>): Promise<R> => {
+    await this.#for.finish(hold);
     this.#ofBody = [];
     try {
       const ended = await body();
@@ -116,9 +137,9 @@ class Noted<S extends FactSchemas<S>> implements NotesWrites<S> {
 
 /** Writes noted by `noting`; with none, as a store opened alone has, each just made. */
 export const notedBy = <S extends FactSchemas<S>>(
-  noting: Noting | null,
+  noting: Noting<S> | null,
   notedFor: NotedFor,
 ): NotesWrites<S> =>
   noting === null
-    ? { write: ({ put }) => put(), body: (body) => body() }
+    ? { write: ({ put }) => put(), body: (_hold, body) => body() }
     : new Noted<S>(noting, notedFor);

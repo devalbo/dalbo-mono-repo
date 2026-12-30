@@ -17,7 +17,10 @@ interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
 }
 
 /** They as one, said in the order `told`. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
-const togetherOf = ({ evolu, ...first }: Opened, told: Pick<Combining, "order" | "locked">) =>
+const togetherOf = (
+  { evolu, ...first }: Opened,
+  told: Pick<Combining<DalboFacts>, "order" | "locked">,
+) =>
   devParityStore(
     { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
     { ...told, isNotTheStores, noting: null },

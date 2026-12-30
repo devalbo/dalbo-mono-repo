@@ -38,7 +38,7 @@ export const saidTogether = (stores: readonly HeldStore[]): SaysOfItself =>
   );
 
 /** Stores put together by a test: said SQLite first, whatever one throws its own fault, and the folder's lock one that nobody else has. */
-export const combining = (): Combining => ({
+export const combining = (): Combining<DalboFacts> => ({
   order: ["sqlite", "evolu", JSONL_FS],
   isNotTheStores: () => false,
   noting: null,

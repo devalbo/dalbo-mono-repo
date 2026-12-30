@@ -64,7 +64,7 @@ const lookAt =
 const ended = (): Promise<void> => Promise.resolve();
 
 /** What the stores together are told, beside the stores. */
-export interface Combining extends Told {
+export interface Combining<S extends FactSchemas<S>> extends Told<S> {
   /** How they're said: the config's order. */
   readonly order: readonly HeldStore[];
   /** The store folder's lock, for a set with no store that takes it itself: every write of any set takes it first (slice-062f, Design 2). */
@@ -90,19 +90,20 @@ export interface Combining extends Told {
  */
 export const devParityStore = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  { order, locked, ...told }: Combining,
+  { order, locked, ...told }: Combining<S>,
 ): FactStore<S> & Readings<S> & SaysOfItself => {
   const outer = parts.takenBack ?? { ...locked, writeUnderWayEnds: () => locked.locking(ended) };
-  const { write, keep, exclusive } = writesOf(parts, told, outer);
+  const { write, keep, exclusive, looking } = writesOf(parts, told, outer);
   const says = saysInOrder(parts, order);
-  const looks = looksOver<S>(lookAt(eachOf(parts)), exclusive, says.writesTo.stores);
+  const looks = looksOver<S>(lookAt(eachOf(parts)), { exclusive, looking }, says.writesTo.stores);
   return {
     batches: "completable",
     ...says,
     write,
     keep,
-    ...looks,
-    ...shortReadsOver(parts, looks.exclusive, says.writesTo.stores),
+    list: looks.list,
+    exclusive: looks.exclusive,
+    ...shortReadsOver(parts, looks.looking, says.writesTo.stores),
     writeUnderWayEnds: () => outer.writeUnderWayEnds(),
     [Symbol.asyncDispose]: async () => {
       // Each closed, though another's close fails.

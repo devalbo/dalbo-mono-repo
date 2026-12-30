@@ -101,7 +101,7 @@ const emptyRows = (): RowsInMemory => new Map();
 export const togetherBy = (
   steps: Partial<Steps>,
   over: readonly HeldStore[],
-  told: Combining,
+  told: Combining<DalboFacts>,
 ): Together => {
   const each: Steps = { ...ALL_WELL, ...steps };
   const rows = { sqlite: emptyRows(), evolu: emptyRows(), [JSONL_FS]: emptyRows() };
@@ -127,7 +127,7 @@ export const togetherBy = (
 };
 
 /** Put together as a test does it: said SQLite first, whatever one throws its own fault, and the folder's lock one that nobody else has. */
-export const combining = (): Combining => ({
+export const combining = (): Combining<DalboFacts> => ({
   order: TRIO,
   isNotTheStores: () => false,
   noting: null,

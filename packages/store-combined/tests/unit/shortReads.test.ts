@@ -157,7 +157,7 @@ describe("the combined store's gap", () => {
 const waitedAt = async (over: readonly HeldStore[]) => {
   const at = vi.fn<(lock: HeldStore | "folder") => Promise<void>>(() => Promise.resolve());
   const { locking } = lockedInMemory();
-  const told: Combining = {
+  const told: Combining<DalboFacts> = {
     ...combining(),
     locked: { ...lockedInMemory(), locking: (body) => at("folder").then(() => locking(body)) },
   };

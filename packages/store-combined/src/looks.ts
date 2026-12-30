@@ -16,8 +16,15 @@ export interface Looked<S extends FactSchemas<S>, T extends FactType<S>> {
 /** A look at the stores: each one's facts of a type, compared. */
 type Look<S extends FactSchemas<S>> = <T extends FactType<S>>(type: T) => Promise<Looked<S, T>>;
 
-/** `look` and the stores' own `exclusive`, made the parity store's list and `exclusive`. */
-export type Looks<S extends FactSchemas<S>> = Pick<FactStore<S>, "list" | "exclusive">;
+/** What's done under their lock: a command's body, and a read's second look, which finishes no stopped write. */
+export interface UnderTheLock<S extends FactSchemas<S>> {
+  readonly exclusive: FactStore<S>["exclusive"];
+  readonly looking: FactStore<S>["exclusive"];
+}
+
+/** `look` and what's done under their lock, made the parity store's own, each in its turn. */
+export interface Looks<S extends FactSchemas<S>>
+  extends UnderTheLock<S>, Pick<FactStore<S>, "list"> {}
 
 /** Whatever gaps there are, refused: one place for every look that finds them. */
 export const refuseGaps = (
@@ -47,7 +54,7 @@ class Turns {
  */
 export const looksOver = <S extends FactSchemas<S>>(
   look: Look<S>,
-  exclusive: FactStore<S>["exclusive"],
+  { exclusive, looking }: UnderTheLock<S>,
   compared: StoreParityError["compared"],
 ): Looks<S> => {
   const turns = new Turns();
@@ -56,7 +63,7 @@ export const looksOver = <S extends FactSchemas<S>>(
       const first = await look(type);
       if (first.gaps.length === 0) return first.rows;
       return turns.take(() =>
-        exclusive(async () => {
+        looking(async () => {
           const { rows, gaps } = await look(type);
           await refuseGaps(gaps, compared);
           return rows;
@@ -64,5 +71,6 @@ export const looksOver = <S extends FactSchemas<S>>(
       );
     },
     exclusive: (body) => turns.take(() => exclusive(body)),
+    looking: (body) => turns.take(() => looking(body)),
   };
 };

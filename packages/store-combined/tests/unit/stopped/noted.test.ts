@@ -22,7 +22,7 @@ const noted = (steps: Partial<Steps>, over: readonly HeldStore[], at: Partial<No
 /** What was there to be seen at one step of a write. */
 const seenAt = (notes: NotesInMemory) => ({
   begun: notes.begun.length,
-  there: notes.there().length,
+  there: notes.found().length,
 });
 
 describe("a write's note", () => {
@@ -43,7 +43,7 @@ describe("a write's note", () => {
     expect(notes.begun).toMatchObject([
       { is: "going", by: ME, rows: [NOTED], into: [JSONL_FS, "evolu", "sqlite"] },
     ]);
-    expect(notes.there()).toStrictEqual([]);
+    expect(notes.found()).toStrictEqual([]);
   });
 
   it("says whose each row is, where they're kept for another", async () => {
@@ -88,7 +88,7 @@ describe("a note that fails", () => {
 
     // Assert
     expect(holding()).toStrictEqual(TRIO);
-    expect(notes.there()).toHaveLength(1);
+    expect(notes.found()).toHaveLength(1);
   });
 });
 
@@ -116,7 +116,7 @@ describe("the note of a write that was refused", () => {
     // Act, Assert
     await expect(parity.write([FACT])).rejects.toMatchObject({ name: "StoreWriteError" });
     expect(holding()).toStrictEqual(left);
-    expect(notes.there()).toHaveLength(1);
+    expect(notes.found()).toHaveLength(1);
   });
 });
 
@@ -133,7 +133,7 @@ describe("the notes of what a command writes in its body", () => {
 
     // Assert
     expect(inside).toStrictEqual({ begun: 1, there: 1 });
-    expect(notes.there()).toStrictEqual([]);
+    expect(notes.found()).toStrictEqual([]);
   });
 
   it("stay where the body fails after, since only SQLite undoes it", async () => {
@@ -147,7 +147,7 @@ describe("the notes of what a command writes in its body", () => {
         return fails();
       }),
     ).rejects.toThrow("disk full");
-    expect(notes.there()).toHaveLength(1);
+    expect(notes.found()).toHaveLength(1);
   });
 
   it("go at once with no SQLite, where nothing's undone with the body", async () => {
