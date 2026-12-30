@@ -1,4 +1,5 @@
 import { type Agent, factTypeNameSchema, JSONL_FS } from "dalbo-facts";
+import { idOf } from "dalbo-facts/shared-test";
 import type { Note, NoteFound } from "dalbo-store-interface";
 import { noteNameSchema, noteSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
@@ -77,6 +78,26 @@ describe("a row left that's another write's", () => {
     // Assert
     expect(left).toHaveLength(1);
     expect(made.notes.found()).toStrictEqual([]);
+  });
+});
+
+describe("a note with a row that every store had from before", () => {
+  it("says the other alone is lacking", async () => {
+    // Arrange
+    const before = { fact: STOPPED, author: OTHER };
+    const stopped = { fact: NEXT, author: OTHER };
+    const made = filling({ evolu: [before], [JSONL_FS]: [before, stopped] }, [], isAlwaysTheStores);
+    const other = { ...notedAs(rowBy(OTHER)), id: idOf(NEXT, OTHER) };
+    const note = goingBy(OTHER);
+    made.notes.leave({ is: "note", note: { ...note, rows: [...note.rows, other] } });
+
+    // Act
+    await made.whole.madeWhole(ME);
+
+    // Assert
+    expect(made.notes.found()).toMatchObject([
+      { note: { is: "ended", lacking: [{ row: { id: other.id }, notIn: "evolu" }] } },
+    ]);
   });
 });
 
