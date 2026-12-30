@@ -20,7 +20,7 @@ const changed = (id: CommandId, change: (command: CatalogCommand) => CatalogComm
 describe("the catalog held to the code's commands (slice-016a, Done when 2)", () => {
   it("is valid, and every built command, option and argument is the code's, and no other", () => {
     // Act, Assert
-    expect(differences(CATALOG, COMMANDS)).toEqual([]);
+    expect(differences(CATALOG, COMMANDS)).toStrictEqual([]);
   });
 
   it("fails when the code has a command, an option or a mark the catalog hasn't", () => {
@@ -31,13 +31,15 @@ describe("the catalog held to the code's commands (slice-016a, Done when 2)", ()
     });
 
     // Act, Assert
-    expect(differences(fewer, COMMANDS)).toEqual(["cmd is declared, and not built in the catalog"]);
+    expect(differences(fewer, COMMANDS)).toStrictEqual([
+      "cmd is declared, and not built in the catalog",
+    ]);
 
     // Arrange
     const noPort = changed("relay", (command) => ({ ...command, options: [] }));
 
     // Act, Assert
-    expect(differences(noPort, COMMANDS)).toEqual([
+    expect(differences(noPort, COMMANDS)).toStrictEqual([
       "relay: its parser's --port isn't in the catalog",
     ]);
 
@@ -48,7 +50,7 @@ describe("the catalog held to the code's commands (slice-016a, Done when 2)", ()
     });
 
     // Act, Assert
-    expect(differences(safeRelay, COMMANDS)).toEqual([
+    expect(differences(safeRelay, COMMANDS)).toStrictEqual([
       "--relay is withheld a relay address in the code, safe in the catalog",
     ]);
   });
@@ -62,7 +64,7 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
         CATALOG,
         COMMANDS.filter(({ name }) => name !== "help"),
       ),
-    ).toEqual(["help is built in the catalog, and not declared"]);
+    ).toStrictEqual(["help is built in the catalog, and not declared"]);
 
     // Arrange
     const more = changed("relay", (command) => ({
@@ -71,7 +73,7 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
     }));
 
     // Act, Assert
-    expect(differences(more, COMMANDS)).toEqual([
+    expect(differences(more, COMMANDS)).toStrictEqual([
       "relay: the catalog's --note isn't in its parser",
     ]);
 
@@ -82,7 +84,9 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
     }));
 
     // Act, Assert
-    expect(differences(needed, COMMANDS)).toEqual(["relay: --port is not needed in its parser"]);
+    expect(differences(needed, COMMANDS)).toStrictEqual([
+      "relay: --port is not needed in its parser",
+    ]);
 
     // Arrange
     const many = changed("cmd", (command) => ({
@@ -91,7 +95,7 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
     }));
 
     // Act, Assert
-    expect(differences(many, COMMANDS)).toEqual([
+    expect(differences(many, COMMANDS)).toStrictEqual([
       "cmd: its arguments, their words, needed and many, aren't the catalog's",
     ]);
   });

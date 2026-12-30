@@ -34,10 +34,11 @@ describe("poll stopped while showing (POLL-03)", () => {
 
     // Assert
     await expect(stopped).rejects.toThrow("stopped");
-    expect(rowsOf(fake, "slikSeen")).toEqual([]);
+    expect(rowsOf(fake, "slikSeen")).toStrictEqual([]);
 
     // Act, Assert
-    expect((await cli(fake, "poll", "cl-vk7")).printed[0]).toMatch(/^## new\npong: 2 new\n/u);
+    const told = await cli(fake, "poll", "cl-vk7");
+    expect(told.printed[0]).toMatch(/^## new\npong: 2 new\n/u);
   });
 });
 
@@ -90,7 +91,7 @@ describe("poll for an agent not the runner's", () => {
     // Assert
     expect(result).toMatchObject({ success: false, error: { code: "AGENT_NOT_YOU" } });
     expect(shown).not.toHaveBeenCalled();
-    expect(rowsOf(fake, "slikSeen")).toEqual([]);
+    expect(rowsOf(fake, "slikSeen")).toStrictEqual([]);
   });
 });
 
@@ -111,6 +112,6 @@ describe("the rows waiting, as a write sees them", () => {
     const drain = filePathSchema.parse(`${file}.draining-123-a`);
     await fake.ctx.files.rename(filePathSchema.parse(kept), drain);
     fake.files.set(`${file}.other`, String(fake.files.get(drain)));
-    expect(await rowsWaiting(fake.ctx, file)).toEqual(rows);
+    await expect(rowsWaiting(fake.ctx, file)).resolves.toStrictEqual(rows);
   });
 });

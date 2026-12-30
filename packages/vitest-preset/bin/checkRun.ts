@@ -7,7 +7,7 @@ import { checkRun } from "#src/runs/checkRun.ts";
 
 /** `node packages/vitest-preset/bin/checkRun.ts <name> -- <command>…` (src/runs/checkRun.ts): from the repo's root, as its scripts run it. */
 
-process.exitCode = await checkRun(process.argv.slice(2), {
+const ended = await checkRun(process.argv.slice(2), {
   env: process.env,
   workspace: () => checkWorkersIn(process.cwd()).workspace,
   cwd: filePathSchema.parse(process.cwd()),
@@ -18,3 +18,4 @@ process.exitCode = await checkRun(process.argv.slice(2), {
     process.stderr.write(`${line}\n`);
   },
 });
+process.exitCode = ended;

@@ -34,7 +34,12 @@ import type { Counted, RanStored, UsageAsked } from "./usage.ts";
  */
 
 /** What a command's locks came to: each lock's waits added up, its longest single hold, and the times it was refused. */
-export const LOCK_MEASURES = {
+export const LOCK_MEASURES: Readonly<
+  Record<
+    HeldLock,
+    Readonly<Record<"waited" | "longestHold" | "refused", z.input<typeof measureNameSchema>>>
+  >
+> = {
   folder: {
     waited: "folder-lock-waited",
     longestHold: "folder-lock-longest-hold",
@@ -51,10 +56,7 @@ export const LOCK_MEASURES = {
     longestHold: "pages-lock-longest-hold",
     refused: "pages-lock-refused",
   },
-} as const satisfies Record<
-  HeldLock,
-  Readonly<Record<"waited" | "longestHold" | "refused", z.input<typeof measureNameSchema>>>
->;
+};
 
 /** One of a run's numbers, three a lock, before it's a row: a time in `ms`, or refusals, a `count`. */
 export const lockMeasureSchema = z.strictObject({

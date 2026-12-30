@@ -161,7 +161,7 @@ describe("old rows rewritten into this dalbo's schema (slice-012c, R8)", () => {
 
     // Assert
     const facts = rows.filter((one) => !isMigrated(one));
-    expect(facts.map((one) => saidOf(one))).toEqual(expectedFrom((id) => ids.get(id)));
+    expect(facts.map((one) => saidOf(one))).toStrictEqual(expectedFrom((id) => ids.get(id)));
     expect(facts.filter(({ fact }) => Object.hasOwn(fact, "replacesSlikId"))).toStrictEqual([]);
     expect(new Set(ids.values()).size).toBe(8);
   });
@@ -229,7 +229,7 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
     const again = await rewriteOld(ROWS.toReversed(), BY);
 
     // Assert
-    expect(sorted(again.written.map(({ id }) => id))).toEqual(
+    expect(sorted(again.written.map(({ id }) => id))).toStrictEqual(
       sorted(first.written.map(({ id }) => id)),
     );
   });
@@ -239,7 +239,8 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
     const current = ROWS.filter((one) => isCurrent(one));
 
     // Act, Assert
-    expect(await rewriteOld(current, BY)).toEqual({ gone: [], written: [], ids: new Map() });
+    const nothing = await rewriteOld(current, BY);
+    expect(nothing).toStrictEqual({ gone: [], written: [], ids: new Map() });
 
     // Arrange
     const odd = row("slikDreamt", A, VK7, {});
@@ -272,7 +273,7 @@ describe("the fields that name a row (slice-012c, round 7's 21)", () => {
 
   it("names a row by the same fields in every kind: each a SlikId or a RowId wherever it's a field", () => {
     // Assert
-    expect([...NAMING].toSorted()).toEqual([
+    expect([...NAMING].toSorted()).toStrictEqual([
       "aboutId",
       "answeringSlikId",
       "blockedById",

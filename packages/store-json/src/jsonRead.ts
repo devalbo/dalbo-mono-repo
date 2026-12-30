@@ -147,14 +147,13 @@ export const textsUnder = async (
 ): Promise<LogTexts> => {
   const found = await Promise.all(folders.map((folder) => ops.list(folder)));
   const paths = found.flat().filter((path) => files.isLog(path));
-  return new Map(
-    await Promise.all(
-      paths.map(async (path): Promise<[LogPath, FileText]> => [
-        files.logOf(path),
-        (await ops.read(path)) ?? files.empty,
-      ]),
-    ),
+  const all = await Promise.all(
+    paths.map(async (path): Promise<[LogPath, FileText]> => {
+      const text = await ops.read(path);
+      return [files.logOf(path), text ?? files.empty];
+    }),
   );
+  return new Map(all);
 };
 
 /** Every log under `store/`, its text. */
@@ -200,4 +199,7 @@ export type ReadAll = () => Promise<StoreRead>;
 export const readLogs = async (
   ops: FileOps,
   files: JsonFiles,
-): Promise<ReadonlyMap<LogPath, LogRead>> => linesOf(await logTexts(ops, files));
+): Promise<ReadonlyMap<LogPath, LogRead>> => {
+  const texts = await logTexts(ops, files);
+  return linesOf(texts);
+};

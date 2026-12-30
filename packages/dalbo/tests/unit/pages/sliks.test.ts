@@ -31,7 +31,7 @@ const SLIKS = slikRowsOf(SLIK_ROWS);
 describe("the sliks' query functions (slice-012c, Design 2)", () => {
   it("gives a message's header, body, and each agent it's to: seen, its response, what answered it", () => {
     // Act, Assert
-    expect(messagePageQuery(SLIKS, VK7, n(1))).toEqual({
+    expect(messagePageQuery(SLIKS, VK7, n(1))).toStrictEqual({
       writer: marked("cl-vk7"),
       number: 1,
       at: "2026-12-20T10:00:00.000Z",
@@ -62,7 +62,7 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
 
   it("names a message's relations to messages held, leaving out one that names none", () => {
     // Act, Assert
-    expect(messagePageQuery(SLIKS, VK7, n(2))?.relations).toEqual([
+    expect(messagePageQuery(SLIKS, VK7, n(2))?.relations).toStrictEqual([
       { relation: "adds", writer: "cl-vk7", number: 1 },
     ]);
   });
@@ -78,10 +78,10 @@ describe("a message superseded (slice-012c, R12)", () => {
     ];
 
     // Act, Assert
-    expect(messagePageQuery(slikRowsOf(rows), VK7, n(1))?.supersededBy).toEqual([
+    expect(messagePageQuery(slikRowsOf(rows), VK7, n(1))?.supersededBy).toStrictEqual([
       { writer: "cl-vk7", number: 2 },
     ]);
-    expect(messagePageQuery(slikRowsOf(rows), VK7, n(2))?.supersededBy).toEqual([]);
+    expect(messagePageQuery(slikRowsOf(rows), VK7, n(2))?.supersededBy).toStrictEqual([]);
 
     // Act
     const page = PAGES.of(rows).textOf(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"));
@@ -94,7 +94,7 @@ describe("a message superseded (slice-012c, R12)", () => {
 describe("the sliks' inbox and index queries (slice-012c, Design 2)", () => {
   it("gives an inbox's lines, a message once, when first seen, and where it's read up to", () => {
     // Act, Assert
-    expect(inboxPageQuery(SLIKS, RV1)).toEqual({
+    expect(inboxPageQuery(SLIKS, RV1)).toStrictEqual({
       agent: marked("cl-rv1"),
       readUpTo: [{ writer: "cl-vk7", number: 1 }],
       lines: [
@@ -114,19 +114,19 @@ describe("the sliks' inbox and index queries (slice-012c, Design 2)", () => {
 
   it("reads up to no writer whose first message to the agent is unseen", () => {
     // Act, Assert
-    expect(inboxPageQuery(SLIKS, VK7)?.readUpTo).toEqual([{ writer: "cl-rv1", number: 5 }]);
+    expect(inboxPageQuery(SLIKS, VK7)?.readUpTo).toStrictEqual([{ writer: "cl-rv1", number: 5 }]);
   });
 
   it("reads up to none for an agent who's seen only messages not to it", () => {
     // Act, Assert
-    expect(inboxPageQuery(SLIKS, OPS1)?.readUpTo).toEqual([]);
+    expect(inboxPageQuery(SLIKS, OPS1)?.readUpTo).toStrictEqual([]);
   });
 });
 
 describe("the sliks' index query, and none (slice-012c, Design 2)", () => {
   it("gives a writer's messages to an agent, by number, each with every agent it's to", () => {
     // Act, Assert
-    expect(indexPageQuery(SLIKS, VK7, RV1)?.lines).toEqual([
+    expect(indexPageQuery(SLIKS, VK7, RV1)?.lines).toStrictEqual([
       {
         number: 1,
         at: "2026-12-20T10:00:00.000Z",
@@ -149,7 +149,7 @@ describe("the sliks' index query, and none (slice-012c, Design 2)", () => {
       inboxPageQuery(SLIKS, ALBO1),
       inboxPageQuery(SLIKS, RP1),
       indexPageQuery(SLIKS, RV1, ALBO1),
-    ]).toEqual([null, null, null, null]);
+    ]).toStrictEqual([null, null, null, null]);
   });
 });
 
@@ -185,6 +185,6 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
     expect([
       timeSaid(timestampSchema.parse("2026-01-05T03:04:05.000Z")),
       timeSaid(timestampSchema.parse("2026-01-05T03:04:05.000Z"), false),
-    ]).toEqual(["Jan 5 03:04:05", "Jan 5 03:04"]);
+    ]).toStrictEqual(["Jan 5 03:04:05", "Jan 5 03:04"]);
   });
 });

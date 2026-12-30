@@ -27,7 +27,7 @@ describe("a record made by another in the same moment", () => {
     putInPlace(made, places.record);
 
     // Assert
-    expect(opened(places).record.running()).toEqual([ONE]);
+    expect(opened(places).record.running()).toStrictEqual([ONE]);
   });
 
   it("isn't taken for a folder that can't be written", () => {
@@ -59,9 +59,9 @@ describe("the record, with other dalbos", () => {
     change(places, { run: { ...RUN, exitCode: 3 }, ended: [] });
 
     // Assert
-    expect(byHand(places, NOTHING, shownWords("select mood, exitCode from check_runs"))).toEqual([
-      { mood: "calm", exitCode: 3 },
-    ]);
+    expect(
+      byHand(places, NOTHING, shownWords("select mood, exitCode from check_runs")),
+    ).toStrictEqual([{ mood: "calm", exitCode: 3 }]);
   });
 });
 

@@ -18,7 +18,7 @@ describe("agentsOf: the agents the rows name (answers 8 and 13)", () => {
     const slices = sliceRowsOf(owner("slice-007", "cl-albo1", 1), owner("slice-008", "cl-vk7", 2));
 
     // Act, Assert
-    expect(agentsOf(rows, slices)).toEqual([ALBO1, RV1, VK7, "devalbo"]);
+    expect(agentsOf(rows, slices)).toStrictEqual([ALBO1, RV1, VK7, "devalbo"]);
   });
 
   it("a slice's owner now, never one before it; nobody never (F5)", () => {
@@ -26,7 +26,7 @@ describe("agentsOf: the agents the rows name (answers 8 and 13)", () => {
     const slices = sliceRowsOf(owner("slice-007", "cl-rp1", 1), owner("slice-007", "nobody", 2));
 
     // Act, Assert
-    expect(agentsOf(rowsOf(message("A", "cl-vk7", 1, 0, [])), slices)).toEqual([VK7]);
+    expect(agentsOf(rowsOf(message("A", "cl-vk7", 1, 0, [])), slices)).toStrictEqual([VK7]);
   });
 });
 
@@ -40,7 +40,7 @@ describe("unread: each agent with messages unseen, its count and oldest (answer 
     );
 
     // Act, Assert
-    expect(unread(rows, NONE)).toEqual([
+    expect(unread(rows, NONE)).toStrictEqual([
       {
         agent: RV1,
         count: 2,
@@ -59,7 +59,7 @@ describe("unread: each agent with messages unseen, its count and oldest (answer 
     );
 
     // Act, Assert
-    expect(unread(rows, NONE)[0]?.oldest).toEqual({
+    expect(unread(rows, NONE)[0]?.oldest).toStrictEqual({
       writer: ALBO1,
       number: 9,
       at: "2026-12-21T10:01:00.000Z",
@@ -82,7 +82,7 @@ describe("unread: nothing to count", () => {
     // Act, Assert
     expect(
       unread(rowsOf(message("A", "cl-vk7", 1, 0, ["cl-rv1"]), seen("A", "cl-rv1", 1)), NONE),
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(unseenCountSchema.safeParse(0).success).toBe(false);
   });
 });

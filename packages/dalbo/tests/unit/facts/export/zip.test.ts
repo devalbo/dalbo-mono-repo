@@ -41,12 +41,12 @@ describe("crc32", () => {
 describe("a zip", () => {
   it("reads back as the files written, in their order", () => {
     // Act, Assert
-    expect(filesOf(zipOf(TWO))).toEqual({ is: "read", files: TWO });
+    expect(filesOf(zipOf(TWO))).toStrictEqual({ is: "read", files: TWO });
   });
 
   it("is the same bytes for the same files, every time", () => {
     // Act, Assert
-    expect(zipOf(TWO)).toEqual(zipOf(TWO.map((each) => ({ ...each }))));
+    expect(zipOf(TWO)).toStrictEqual(zipOf(TWO.map((each) => ({ ...each }))));
   });
 
   it("dates every file 1980-01-01 00:00, so no time of writing is in it", () => {
@@ -54,13 +54,13 @@ describe("a zip", () => {
     const view = new DataView(zipOf(TWO).buffer);
 
     // Assert
-    expect([view.getUint16(10, true), view.getUint16(12, true)]).toEqual([0, 0x21]);
+    expect([view.getUint16(10, true), view.getUint16(12, true)]).toStrictEqual([0, 0x21]);
   });
 
   it("holds no file when given none, and reads back empty", () => {
     // Act, Assert
     expect(zipOf([])).toHaveLength(22);
-    expect(filesOf(zipOf([]))).toEqual({ is: "read", files: [] });
+    expect(filesOf(zipOf([]))).toStrictEqual({ is: "read", files: [] });
   });
 });
 
@@ -69,7 +69,7 @@ const zip = zipOf(TWO);
 describe("a zip refused as a whole", () => {
   it("too short to be one", () => {
     // Act, Assert
-    expect(filesOf(text("PK"))).toEqual({
+    expect(filesOf(text("PK"))).toStrictEqual({
       is: "refused",
       why: "it isn't a zip, or it has a comment",
     });
@@ -82,7 +82,7 @@ describe("a zip refused as a whole", () => {
 
   it("listing more files than it holds", () => {
     // Act, Assert
-    expect(filesOf(patched(zip, zip.length - 22 + 10, 3))).toEqual({
+    expect(filesOf(patched(zip, zip.length - 22 + 10, 3))).toStrictEqual({
       is: "refused",
       why: "its list of files is broken",
     });
@@ -99,7 +99,7 @@ describe("a zip refused as a whole", () => {
 describe("a zip refused for a file in it", () => {
   it("with a file compressed", () => {
     // Act, Assert
-    expect(filesOf(patched(zip, centralAt(zip) + 10, 8))).toEqual({
+    expect(filesOf(patched(zip, centralAt(zip) + 10, 8))).toStrictEqual({
       is: "refused",
       why: "a file in it is compressed, or named as dalbo never names one",
     });
@@ -123,7 +123,7 @@ describe("a zip refused for a file in it", () => {
 describe("a zip refused for a file in it that isn't whole", () => {
   it("with a file's bytes changed", () => {
     // Act, Assert
-    expect(filesOf(patched(zip, 30 + "slice.csv".length, LETTER_X))).toEqual({
+    expect(filesOf(patched(zip, 30 + "slice.csv".length, LETTER_X))).toStrictEqual({
       is: "refused",
       why: "slice.csv isn't whole",
     });

@@ -158,6 +158,6 @@ describe("made-up orders of suites", () => {
     const wrong = wrongWith(decide);
 
     // Assert
-    expect(wrong).toEqual({ over: 0, stuck: 0 });
+    expect(wrong).toStrictEqual({ over: 0, stuck: 0 });
   });
 });

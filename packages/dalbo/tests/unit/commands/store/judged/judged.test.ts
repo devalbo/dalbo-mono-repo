@@ -27,7 +27,7 @@ describe("a folder with no config (STORE_NOT_SET_UP; V19)", () => {
     expect(words).toBe(
       `dalbo: STORE_NOT_SET_UP: ${FOLDER} has no dalbo-store.json, and no store\n  set it up: pnpm dalbo init`,
     );
-    expect(fake.opened).toEqual([]);
+    expect(fake.opened).toStrictEqual([]);
   });
 
   it("says what an older dalbo made there", async () => {
@@ -55,8 +55,10 @@ describe("each store judged, and only those opened (V3, V44; Done when 9)", () =
     const seen: StoreSeen = { ...SET_UP, evolu: "absent" };
 
     // Act, Assert
-    expect((await saidWith(seen, { store: "sqlite" })).code).toBe(0);
-    expect((await said(seen)).words).toMatch(
+    const alone = await saidWith(seen, { store: "sqlite" });
+    expect(alone.code).toBe(0);
+    const outcome = await said(seen);
+    expect(outcome.words).toMatch(
       /STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made\n {2}its secrets went with it, and no backup has them\n {2}or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy/u,
     );
   });
@@ -65,20 +67,17 @@ describe("each store judged, and only those opened (V3, V44; Done when 9)", () =
 describe("a store judged past use", () => {
   it("refuses a store diverged, unlisted or unreadable", async () => {
     // Act, Assert
-    expect((await said({ ...SET_UP, list: listOf([...VERSION_1, DRAFT]) })).words).toMatch(
-      /STORE_DIVERGED: .*its migration 20261213000000_draft/u,
-    );
-    expect((await said({ ...SET_UP, config: setUpAs("sqlite") })).words).toMatch(
+    const outcome = await said({ ...SET_UP, list: listOf([...VERSION_1, DRAFT]) });
+    expect(outcome.words).toMatch(/STORE_DIVERGED: .*its migration 20261213000000_draft/u);
+    const unlisted = await said({ ...SET_UP, config: setUpAs("sqlite") });
+    expect(unlisted.words).toMatch(
       /STORE_UNLISTED: dalbo-db-evolu is in .*, and dalbo-store.json doesn't name it/u,
     );
-    expect(
-      (
-        await said({
-          ...SET_UP,
-          list: UNREADABLE,
-        })
-      ).words,
-    ).toMatch(
+    const unreadable = await said({
+      ...SET_UP,
+      list: UNREADABLE,
+    });
+    expect(unreadable.words).toMatch(
       /STORE_UNREADABLE: .*dalbo-db.sqlite isn't a SQLite database: file is not a database/u,
     );
   });
@@ -90,20 +89,19 @@ describe("a config that isn't this dalbo's to read (Design 1)", () => {
     const other = readConfig(JSON.stringify(configOf("parity")));
 
     // Act, Assert
-    expect((await said({ ...SET_UP, config: other })).words).toMatch(
+    const outcome = await said({ ...SET_UP, config: other });
+    expect(outcome.words).toMatch(
       /STORE_WRONG_REPO: .*is dalbo-mono-repo's \(a5e9d7879587\), and this repo's id is 0123456789ab/u,
     );
-    expect((await said({ ...SET_UP, config: readConfig("{") })).words).toMatch(
-      /STORE_CONFIG_INVALID: .*\n.*the file: isn't JSON/u,
-    );
+    const invalid = await said({ ...SET_UP, config: readConfig("{") });
+    expect(invalid.words).toMatch(/STORE_CONFIG_INVALID: .*\n.*the file: isn't JSON/u);
 
     // Arrange
     const format2 = JSON.stringify({ ...configOf("parity", FAKE_REPO), format: 2 });
 
     // Act, Assert
-    expect((await said({ ...SET_UP, config: readConfig(format2) })).words).toMatch(
-      /STORE_DIVERGED: .*its config says format 2/u,
-    );
+    const later = await said({ ...SET_UP, config: readConfig(format2) });
+    expect(later.words).toMatch(/STORE_DIVERGED: .*its config says format 2/u);
 
     // Arrange
     const newerType = {
@@ -112,9 +110,8 @@ describe("a config that isn't this dalbo's to read (Design 1)", () => {
     };
 
     // Act, Assert
-    expect(
-      (await said({ ...SET_UP, config: readConfig(JSON.stringify(newerType)) })).words,
-    ).toMatch(/STORE_DIVERGED: .*a store of type postgres/u);
+    const newer = await said({ ...SET_UP, config: readConfig(JSON.stringify(newerType)) });
+    expect(newer.words).toMatch(/STORE_DIVERGED: .*a store of type postgres/u);
   });
 });
 
@@ -124,7 +121,8 @@ describe("a config and the stores beside it, judged (Design 1)", () => {
     const evolu = { ...SET_UP, config: setUpAs("evolu") };
 
     // Act, Assert
-    expect((await said(evolu)).words).toMatch(
+    const outcome = await said(evolu);
+    expect(outcome.words).toMatch(
       /STORE_UNLISTED: dalbo-db.sqlite is in .*, and dalbo-store.json doesn't name it/u,
     );
   });
@@ -201,6 +199,6 @@ describe("the opens take a judged store, and nothing else (choice 5)", () => {
 
     // Act, Assert
     const every = await ctx.facts.everyRow(judged, "evolu");
-    await expect(every.list("sliceAdded")).resolves.toEqual([]);
+    await expect(every.list("sliceAdded")).resolves.toStrictEqual([]);
   });
 });

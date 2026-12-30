@@ -38,7 +38,8 @@ try {
   const oxlintPackage = fileTextSchema.parse(
     readFileSync(join(ROOT, "node_modules", "oxlint", "package.json"), "utf8"),
   );
-  const counts = lintCountsOf({ oxlintPackage, report: await reported() });
+  const report = await reported();
+  const counts = lintCountsOf({ oxlintPackage, report });
   if (json) {
     const found = lintDailiesCounts(counts);
     const line = shownWords(

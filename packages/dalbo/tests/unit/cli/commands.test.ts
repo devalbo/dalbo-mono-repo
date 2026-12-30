@@ -19,7 +19,7 @@ describe("every command, declared once (slice-013a, Design 1)", () => {
 
     // Assert
     expect(new Set(declared).size).toBe(declared.length);
-    expect(declared.toSorted()).toEqual(namedInUsage().toSorted());
+    expect(declared.toSorted()).toStrictEqual(namedInUsage().toSorted());
   });
 
   it("reads each declared command through the one parser, and no other (slice-016a, step 5)", () => {
@@ -30,7 +30,7 @@ describe("every command, declared once (slice-013a, Design 1)", () => {
     );
 
     // Assert
-    expect(read.map(String).toSorted((one, other) => one.localeCompare(other))).toEqual(
+    expect(read.map(String).toSorted((one, other) => one.localeCompare(other))).toStrictEqual(
       COMMANDS.map((each) => String(each.name)).toSorted((one, other) => one.localeCompare(other)),
     );
   });

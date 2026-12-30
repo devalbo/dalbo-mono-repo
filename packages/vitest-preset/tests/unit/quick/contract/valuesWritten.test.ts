@@ -61,10 +61,10 @@ describe("what an entry exports by value", () => {
       const was = valuesWritten({ it: put(before()) }, NONE);
 
       // Assert
-      expect(was.refused).toEqual([]);
+      expect(was.refused).toStrictEqual([]);
 
       // Act, Assert
-      expect(valuesWritten({ it: put(before()) }, NONE)).toEqual(was);
+      expect(valuesWritten({ it: put(before()) }, NONE)).toStrictEqual(was);
       expect(valuesWritten({ it: put(after()) }, NONE).text).not.toBe(was.text);
     });
   });
@@ -91,7 +91,7 @@ describe("what an entry exports, by its keys, its order and what can't be writte
     expect(valuesWritten({ it: new Map<"a", 1>([["a", 1]]) }, NONE).text).not.toBe(
       valuesWritten({ it: new Map<"b", 1>([["b", 1]]) }, NONE).text,
     );
-    expect(valuesWritten({ a: 1, b: 2 }, NONE)).toEqual(valuesWritten({ b: 2, a: 1 }, NONE));
+    expect(valuesWritten({ a: 1, b: 2 }, NONE)).toStrictEqual(valuesWritten({ b: 2, a: 1 }, NONE));
   });
 
   it("refuses what it can't write, by where it is, but for what's named", () => {
@@ -108,8 +108,8 @@ describe("what an entry exports, by its keys, its order and what can't be writte
     const paths = ["drawn.facts", "round.again"].map((path) => exportPathSchema.parse(path));
 
     // Act, Assert
-    expect(valuesWritten(entry, NONE).refused).toEqual(paths);
-    expect(valuesWritten(entry, new Set(paths)).refused).toEqual([]);
-    expect(valuesWritten(entry, new Set(paths.slice(0, 1))).refused).toEqual(paths.slice(1));
+    expect(valuesWritten(entry, NONE).refused).toStrictEqual(paths);
+    expect(valuesWritten(entry, new Set(paths)).refused).toStrictEqual([]);
+    expect(valuesWritten(entry, new Set(paths.slice(0, 1))).refused).toStrictEqual(paths.slice(1));
   });
 });

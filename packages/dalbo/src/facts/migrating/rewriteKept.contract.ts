@@ -19,11 +19,11 @@ import { z } from "zod";
  * What a rewrite makes comes of these alone, ids and times too, so the same file gives the same rows, whichever have been deleted since.
  */
 /** Its name in the store's folder: one a store, since SQLite's and Evolu's are in one folder and each is migrated by itself. */
-export const REWRITE_KEPT_FILES = {
+export const REWRITE_KEPT_FILES: {
+  readonly [S in DatabaseStore]: `dalbo-store-rewriting-${S}.json`;
+} = {
   sqlite: "dalbo-store-rewriting-sqlite.json",
   evolu: "dalbo-store-rewriting-evolu.json",
-} as const satisfies {
-  readonly [S in DatabaseStore]: `dalbo-store-rewriting-${S}.json`;
 };
 
 export const oldRowKeptSchema = z.strictObject({

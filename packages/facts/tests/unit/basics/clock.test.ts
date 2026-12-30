@@ -50,7 +50,7 @@ describe("the real clock", () => {
 describe("a process's id", () => {
   it("is a whole number, 1 or more", () => {
     // Act, Assert
-    expect([1, 0, -1, 1.5].map((pid) => pidSchema.safeParse(pid).success)).toEqual([
+    expect([1, 0, -1, 1.5].map((pid) => pidSchema.safeParse(pid).success)).toStrictEqual([
       true,
       false,
       false,

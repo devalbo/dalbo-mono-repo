@@ -55,7 +55,7 @@ describe("moon's report", () => {
     const asked = ["a", "b", "c", "d", "e"].map((name) => taskSchema.parse(`${name}:lint`));
 
     // Act, Assert
-    expect(tasksRan({ actions }, asked).map(({ how, took }) => [how, took])).toEqual([
+    expect(tasksRan({ actions }, asked).map(({ how, took }) => [how, took])).toStrictEqual([
       ["passed", 1.5],
       ["cached", 1.5],
       ["failed", 1.5],
@@ -79,7 +79,7 @@ describe("the tasks", () => {
   it("run are check's own that aren't tests, wherever each is, and the quick ones", () => {
     // Act, Assert
     const checks = checksOf(checkCommandSchema.parse("quick"));
-    expect(tasksToRun(places, [checkedPackageSchema.parse("brands")], checks)).toEqual([
+    expect(tasksToRun(places, [checkedPackageSchema.parse("brands")], checks)).toStrictEqual([
       "brands:contract",
       "brands:lint",
       "dalbo:lint",
@@ -92,7 +92,7 @@ describe("the tasks", () => {
 
   it("left out are check's tests, so a kind added to it is said (QUICK-05)", () => {
     // Act, Assert
-    expect(testsLeftOut(places)).toEqual(["dalbo:property", "dalbo:scenarios"]);
+    expect(testsLeftOut(places)).toStrictEqual(["dalbo:property", "dalbo:scenarios"]);
   });
 });
 
@@ -121,11 +121,11 @@ describe("what the unit tests that ran cover", () => {
     };
 
     // Act, Assert
-    expect(seen(facts, json)).toEqual({
+    expect(seen(facts, json)).toStrictEqual({
       percent: 99.9,
       shortIn: ["packages/store-json/src/b.ts"],
     });
-    expect(seen(facts)).toEqual({ percent: 100, shortIn: [] });
+    expect(seen(facts)).toStrictEqual({ percent: 100, shortIn: [] });
   });
 
   it("is nothing where none ran to its end", () => {

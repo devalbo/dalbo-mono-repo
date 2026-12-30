@@ -21,13 +21,16 @@ describe("check.ts", () => {
 
     // Assert
     const starts = check.starts();
-    expect(starts.map(({ words }) => words[3])).toEqual([":typecheck", ":coverage"]);
-    expect(starts.map(({ words }) => words.slice(-2).join(" "))).toEqual([
+    expect(starts.map(({ words }) => words[3])).toStrictEqual([":typecheck", ":coverage"]);
+    expect(starts.map(({ words }) => words.slice(-2).join(" "))).toStrictEqual([
       "--summary none",
       "--summary none",
     ]);
-    expect(starts.map((start) => start.run)).toEqual([run, run]);
-    expect(check.lines()).toEqual([`${command}: static: passed`, `${command}: tests: passed`]);
+    expect(starts.map((start) => start.run)).toStrictEqual([run, run]);
+    expect(check.lines()).toStrictEqual([
+      `${command}: static: passed`,
+      `${command}: tests: passed`,
+    ]);
     expect(check.child.exitCode).toBe(0);
   });
 
@@ -42,7 +45,9 @@ describe("check.ts", () => {
     expect(check.kept("check-static.json")).toContain("RunTask(root:static)");
     expect(check.kept("check-tests.json")).toContain("RunTask(root:tests)");
   });
+});
 
+describe("check.ts, typed as it can't be", () => {
   it("starts nothing where what's typed is refused", async () => {
     // Arrange
     const check = started({ static: "passes", tests: "passes" }, "check", "--cached");
@@ -51,7 +56,7 @@ describe("check.ts", () => {
     await check.ended;
 
     // Assert
-    expect([check.child.exitCode, check.starts()]).toEqual([2, []]);
+    expect([check.child.exitCode, check.starts()]).toStrictEqual([2, []]);
   });
 });
 
@@ -64,11 +69,11 @@ describe("check.ts, where a stage doesn't pass", () => {
     await check.ended;
 
     // Assert
-    expect(check.lines()).toEqual([
+    expect(check.lines()).toStrictEqual([
       "check: static: failed: root:static",
       "check: tests: not run, since static failed",
     ]);
-    expect([check.starts().length, check.child.exitCode]).toEqual([1, 1]);
+    expect([check.starts().length, check.child.exitCode]).toStrictEqual([1, 1]);
     expect(check.kept("check-tests.json")).toBeNull();
   });
 
@@ -80,7 +85,7 @@ describe("check.ts, where a stage doesn't pass", () => {
     await check.ended;
 
     // Assert
-    expect(check.lines()).toEqual([
+    expect(check.lines()).toStrictEqual([
       "check: static: passed",
       "check: tests: failed: root:tests; stopped there, so more may fail",
     ]);
@@ -96,7 +101,7 @@ describe("check.ts, where a stage doesn't pass", () => {
 
     // Assert
     expect(check.lines().at(-1)).toBe(NOT_RUN);
-    expect([check.starts().length, check.child.exitCode]).toEqual([1, 1]);
+    expect([check.starts().length, check.child.exitCode]).toStrictEqual([1, 1]);
     expect(check.kept("check-static.json")).toBeNull();
   });
 });
@@ -135,9 +140,9 @@ describe("check.ts, told to stop", () => {
     await check.ended;
 
     // Assert
-    expect([check.told(), ended]).toEqual([signal, true]);
+    expect([check.told(), ended]).toStrictEqual([signal, true]);
     expect(check.lines().at(-1)).toBe(NOT_RUN);
-    expect([check.starts().length, check.child.exitCode]).toEqual([1, 1]);
+    expect([check.starts().length, check.child.exitCode]).toStrictEqual([1, 1]);
   });
 
   it.each<[NodeJS.Signals, "waits" | "shrugs"]>([
@@ -157,7 +162,7 @@ describe("check.ts, told to stop", () => {
     await check.ended;
 
     // Assert
-    expect([check.told(), ended]).toEqual([signal, true]);
+    expect([check.told(), ended]).toStrictEqual([signal, true]);
     expect(check.lines()[0]).toBe("check: static: passed");
     expect(check.lines()[1]).toMatch(/^check: tests: didn't pass, /u);
     expect(check.child.exitCode).toBe(1);

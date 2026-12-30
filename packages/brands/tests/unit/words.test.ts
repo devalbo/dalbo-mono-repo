@@ -47,7 +47,7 @@ describe("words", () => {
       expect(line.say(line.read(words))).toBe(words);
       expect(line.captured(slotsIn(line.pattern, words))).toStrictEqual(line.read(words));
     }
-    expect(line.read("poll's (a+b) folder took 0 ms, -")).toEqual({
+    expect(line.read("poll's (a+b) folder took 0 ms, -")).toStrictEqual({
       who: "poll",
       lock: "folder",
       wait: 0,
@@ -67,7 +67,9 @@ describe("a sentence's slots, and a row", () => {
     // Act, Assert
     expect(still.say(still.read("nothing is staged"))).toBe("nothing is staged");
     expect(() => sentence("{a} b", {})).toThrow("has slots a");
-    expect(sentence("{who} is on", { who: name }).read("poll is on")).toEqual({ who: "poll" });
+    expect(sentence("{who} is on", { who: name }).read("poll is on")).toStrictEqual({
+      who: "poll",
+    });
   });
 
   it("a row, however it's lined up", () => {
@@ -75,7 +77,7 @@ describe("a sentence's slots, and a row", () => {
     const cells = tableRow({ who: name, runs: wordOf(whole), hold: orNone(ms, "-") });
 
     // Act, Assert
-    expect(cells.read("  slice add     12       -")).toEqual({
+    expect(cells.read("  slice add     12       -")).toStrictEqual({
       who: "slice add",
       runs: 12,
       hold: null,
@@ -83,7 +85,9 @@ describe("a sentence's slots, and a row", () => {
     expect(cells.say(cells.read("slice add   12   3 ms"))).toBe("slice add  12  3 ms");
     expect(() => cells.read("slice add  12")).toThrow("has 2 cells");
   });
+});
 
+describe("a sentence, or a row, that couldn't be read back", () => {
   it("never says what it couldn't read back", () => {
     // Arrange
     const text = branded("Text", z.string(), registry).schema();

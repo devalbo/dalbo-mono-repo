@@ -33,7 +33,7 @@ const touched = (...rows: readonly PageRow[]) => pagesTouched(rows, SLIK_ROWS);
 describe("the pages a write's rows touch (slice-012c, Design 2)", () => {
   it("names every fact type, and no other", () => {
     // Assert
-    expect(Object.keys(PAGES_OF).toSorted()).toEqual([...FACT_TYPES].toSorted());
+    expect(Object.keys(PAGES_OF).toSorted()).toStrictEqual([...FACT_TYPES].toSorted());
   });
 
   it.each([
@@ -59,7 +59,7 @@ describe("the pages a write's rows touch (slice-012c, Design 2)", () => {
     ["q", ["inbox.md"], "a seen of a message not held: the inbox"],
   ])("touches, for row %s, %o: %s", (letter, pages) => {
     // Act, Assert
-    expect(touched(rowOf(letter))).toEqual(
+    expect(touched(rowOf(letter))).toStrictEqual(
       pages.map((page) =>
         pagePathSchema.parse(`sliks/messages/by-cl-vk7/${page}`.replace(/by-cl-vk7\/\.\.\//u, "")),
       ),
@@ -75,7 +75,7 @@ describe("the pages a write's rows touch, or don't (slice-012c, Design 2)", () =
     const odd = { ...rowOf("A"), id: idOf("Y") };
 
     // Act, Assert
-    expect([touched(strange), touched(odd), touched(unnamed)]).toEqual([
+    expect([touched(strange), touched(odd), touched(unnamed)]).toStrictEqual([
       [],
       [],
       [pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md")],
@@ -97,7 +97,7 @@ describe("the pages a write's rows touch, or don't (slice-012c, Design 2)", () =
     const label = { ...rowOf("h"), aboutKind: "sliceAdded" };
 
     // Act, Assert
-    expect(touched(label, { type: "slikHighlighted" }, { type: "slikAsked" })).toEqual([]);
+    expect(touched(label, { type: "slikHighlighted" }, { type: "slikAsked" })).toStrictEqual([]);
   });
 
   it("touches a slice's page and slices.md, last, for a slice's row; none for one with no slice", () => {
@@ -105,7 +105,7 @@ describe("the pages a write's rows touch, or don't (slice-012c, Design 2)", () =
     const slice = { type: "sliceAdded", sliceId: "slice-007" };
 
     // Act, Assert
-    expect(pagesTouched([slice, rowOf("a"), { type: "sliceStateSet" }])).toEqual([
+    expect(pagesTouched([slice, rowOf("a"), { type: "sliceStateSet" }])).toStrictEqual([
       pagePathSchema.parse("slices/slice-007/slice.md"),
       pagePathSchema.parse("slices.md"),
     ]);
@@ -136,7 +136,7 @@ describe("the sliks' pages' paths, both ways (cl-rp1's round 3, 7)", () => {
       messageOfPage(messagePageOf(VK7, n)),
       inboxOfPage(inboxPageOf(RV1)),
       indexOfPage(indexPageOf(VK7, RV1)),
-    ]).toEqual([{ writer: VK7, n }, RV1, { writer: VK7, to: RV1 }]);
+    ]).toStrictEqual([{ writer: VK7, n }, RV1, { writer: VK7, to: RV1 }]);
   });
 
   it.each([
@@ -154,7 +154,7 @@ describe("the sliks' pages' paths, both ways (cl-rp1's round 3, 7)", () => {
     const page = pagePathSchema.parse(path);
 
     // Act, Assert
-    expect([messageOfPage(page), inboxOfPage(page), indexOfPage(page)]).toEqual([
+    expect([messageOfPage(page), inboxOfPage(page), indexOfPage(page)]).toStrictEqual([
       undefined,
       undefined,
       undefined,

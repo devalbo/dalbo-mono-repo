@@ -199,12 +199,32 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   clanker: envValueOrNull(options.clanker),
 });
 
+/** What's printed, kept in a list for each stream, and the two ports that keep it. */
+interface Printing extends Pick<Fake, "printed" | "printedError"> {
+  readonly ports: Pick<Context, "print" | "printError">;
+}
+const printing = (): Printing => {
+  const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
+  return {
+    printed,
+    printedError,
+    ports: {
+      print: (words) => {
+        printed.push(words);
+      },
+      printError: (words) => {
+        printedError.push(words);
+      },
+    },
+  };
+};
+
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
   const say = sayOver(options);
   const files = heldFrom(options.files);
   const bytes: BytesHeld = new Map();
-  const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
+  const { printed, printedError, ports } = printing();
   const opened: Opened[] = [];
   const rows = { sqlite: inMemory(), evolu: inMemory() };
   const json = jsonStorage();
@@ -221,12 +241,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: envOf(options),
-    print: (words) => {
-      printed.push(words);
-    },
-    printError: (words) => {
-      printedError.push(words);
-    },
+    ...ports,
     paint: (style, words) =>
       options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
     say,

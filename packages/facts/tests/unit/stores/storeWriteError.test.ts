@@ -7,7 +7,7 @@ import { StoreWriteError, whyOf } from "#src/stores/storeWriteError.ts";
 describe("why something failed", () => {
   it("is an error's message, or what was thrown", () => {
     // Act, Assert
-    expect([whyOf(new Error("disk full")), whyOf("stopped"), whyOf(7)]).toEqual([
+    expect([whyOf(new Error("disk full")), whyOf("stopped"), whyOf(7)]).toStrictEqual([
       "disk full",
       "stopped",
       "7",
@@ -33,7 +33,7 @@ describe("a write a store didn't take", () => {
     });
 
     // Act, Assert
-    expect(new StoreWriteError("evolu", thrown).heldBy).toEqual([]);
+    expect(new StoreWriteError("evolu", thrown).heldBy).toStrictEqual([]);
   });
 
   it("is SQLite's own when its COMMIT failed, held by none", () => {

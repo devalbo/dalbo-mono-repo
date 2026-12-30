@@ -18,9 +18,9 @@ describe("a render's turns", () => {
     const { pages } = await everyPageShared(ports, FILES, false);
 
     // Assert
-    expect(pages.map(({ found }) => found)).toEqual(pages.map(() => "written"));
-    expect([taken(), clock.slept, held()]).toEqual([4, [30, 30], false]);
-    expect(wrongIn(files, rows)).toEqual([]);
+    expect(pages.map(({ found }) => found)).toStrictEqual(pages.map(() => "written"));
+    expect([taken(), clock.slept, held()]).toStrictEqual([4, [30, 30], false]);
+    expect(wrongIn(files, rows)).toStrictEqual([]);
   });
 
   it("let go within a folder once the most it holds has passed, every page whole (case 3)", async () => {
@@ -34,8 +34,8 @@ describe("a render's turns", () => {
     await everyPageShared(ports, FILES, false);
 
     // Assert
-    expect([taken(), clock.slept.filter((ms) => ms === 30).length]).toEqual([4, 2]);
-    expect(wrongIn(files, rows)).toEqual([]);
+    expect([taken(), clock.slept.filter((ms) => ms === 30).length]).toStrictEqual([4, 2]);
+    expect(wrongIn(files, rows)).toStrictEqual([]);
   });
 
   it("are one under a hold given, no pause, whatever the folders and however long (case 26)", async () => {
@@ -48,7 +48,7 @@ describe("a render's turns", () => {
     await everyPageShared(ports, FILES, false);
 
     // Assert
-    expect([taken(), clock.slept.filter((ms) => ms !== 500)]).toEqual([2, []]);
+    expect([taken(), clock.slept.filter((ms) => ms !== 500)]).toStrictEqual([2, []]);
   });
 });
 
@@ -64,8 +64,8 @@ describe("a render's turns, its pages right already", () => {
 
     // Assert
     expect([...new Set(pages.map(({ found }) => found))]).toStrictEqual(["current"]);
-    expect([taken(), clock.slept]).toEqual([1, []]);
-    expect(done.filter((each) => !/^(?:read|list) /u.test(each))).toEqual([]);
+    expect([taken(), clock.slept]).toStrictEqual([1, []]);
+    expect(done.filter((each) => !/^(?:read|list) /u.test(each))).toStrictEqual([]);
   });
 
   it("take out the name of a page stale and right already, the page not written (case 7)", async () => {
@@ -80,6 +80,6 @@ describe("a render's turns, its pages right already", () => {
 
     // Assert
     expect(files.has(FILES.pagesStale)).toBe(false);
-    expect(done.filter((each) => each.startsWith("writeWhole"))).toEqual([]);
+    expect(done.filter((each) => each.startsWith("writeWhole"))).toStrictEqual([]);
   });
 });

@@ -1,7 +1,8 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { fillPlan, planTitleSchema, readPlan, shortFromTitle } from "#src/commands/planFile.ts";
+import { fillPlan, readPlan } from "#src/commands/planning/planFile.ts";
+import { planTitleSchema, shortFromTitle } from "#src/commands/planning/planLines.ts";
 import { branchNameSchema, sliceIdSchema } from "dalbo-facts";
 import {
   TEMPLATE,
@@ -97,7 +98,7 @@ describe("a plan filled in by slice start", () => {
     const filled = fillPlan(written(TITLED), SLICE, BRANCH);
 
     // Assert
-    expect(filled.split("\n").slice(0, 3)).toEqual([
+    expect(filled.split("\n").slice(0, 3)).toStrictEqual([
       "# slice-003: a plan read against the template",
       "",
       expect.stringMatching(/^Branch `slice-003-a-plan-read`\. Built by/u),
@@ -105,7 +106,7 @@ describe("a plan filled in by slice start", () => {
     expect(filled).toContain("Leave `slice-NNN` and `<short>` as they are");
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, filled)).toEqual({
+    expect(readPlan(TEMPLATE, filled)).toStrictEqual({
       success: true,
       data: { title: "a plan read against the template", slice: SLICE, short: "a-plan-read" },
     });

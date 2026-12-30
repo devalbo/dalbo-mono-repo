@@ -24,11 +24,12 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     const fact = sliceAddedFact();
 
     // Act, Assert
-    expect(await store.write([fact])).toMatchObject({ written: 1 });
+    await expect(store.write([fact])).resolves.toMatchObject({ written: 1 });
 
     // Assert
     const log = join(root, "store", "slices", fact.sliceId, "slice.log.jsonl");
-    expect(await readFile(log, "utf8")).toContain(`"sliceId":"${fact.sliceId}"`);
+    const file = await readFile(log, "utf8");
+    expect(file).toContain(`"sliceId":"${fact.sliceId}"`);
     await store[Symbol.asyncDispose]();
   });
 });
@@ -53,13 +54,13 @@ describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
     const store = await facts.open(judged, JSON_CHOICE);
 
     // Act, Assert
-    expect(await store.list("agentAdded")).toEqual([]);
-    expect(await store.list("agentAdded")).toEqual([]);
+    await expect(store.list("agentAdded")).resolves.toStrictEqual([]);
+    await expect(store.list("agentAdded")).resolves.toStrictEqual([]);
     const again = await facts.openJson(judged, JSON_CHOICE);
-    expect(await again.list("agentAdded")).toEqual([]);
+    await expect(again.list("agentAdded")).resolves.toStrictEqual([]);
 
     // Assert
-    expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
+    expect(said.map((words) => formatMessage(words, { quotes: false }))).toStrictEqual([
       "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (13 bytes)",
     ]);
   });
@@ -82,10 +83,11 @@ describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, 
     // Arrange
     const folder = freshFolder();
     const root = jsonRootSchema.parse(join(folder, "records"));
+    const labelsBlob = await defaultLabelsBlob();
     const by = {
       runner: agentSchema.parse("cl-vk7"),
       migration: migrationNameSchema.parse("20261220162356_facts"),
-      labelsBlob: await defaultLabelsBlob(),
+      labelsBlob,
     };
 
     const rewritten = () => {

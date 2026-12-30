@@ -10,7 +10,7 @@ describe("the kinds no check runs", () => {
     const kinds = kindsNoCheckRuns();
 
     // Assert
-    expect(kinds).toEqual(["stress"]);
+    expect(kinds).toStrictEqual(["stress"]);
   });
 
   it("have each kind a check leaves out, the scenarios told by what the daily runs", () => {
@@ -21,6 +21,6 @@ describe("the kinds no check runs", () => {
     const kinds = kindsNoCheckRuns(rows);
 
     // Assert
-    expect(kinds).toEqual(["integration", "stress"]);
+    expect(kinds).toStrictEqual(["integration", "stress"]);
   });
 });

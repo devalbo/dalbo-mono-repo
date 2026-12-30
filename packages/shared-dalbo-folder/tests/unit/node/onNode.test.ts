@@ -56,7 +56,9 @@ describe("the interface on this process", () => {
     // Assert
     expect(many).toBe(1);
     expect(shared.runningChecks()).toMatchObject([{ run: { who }, suites: [{}] }]);
-    expect(write.mock.calls).toEqual([[expect.stringContaining('Unrecognized key: "light"')]]);
+    expect(write.mock.calls).toStrictEqual([
+      [expect.stringContaining('Unrecognized key: "light"')],
+    ]);
   });
 });
 
@@ -102,7 +104,7 @@ describe("another process's suite", () => {
     const shared = opened(home);
 
     // Assert
-    expect(shared.runningChecks()).toEqual([]);
+    expect(shared.runningChecks()).toStrictEqual([]);
     expect(shared.viewBesideRecord().inSync).toBe(true);
   }, 60_000);
 });

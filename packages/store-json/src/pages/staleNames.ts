@@ -48,7 +48,8 @@ export const named = async (
  * between its turns, so a write may have named a page since, and that name stays. Nothing written when nothing changes.
  */
 export const staleSettled: StaleSettled = async (ops, files, { written, refused }) => {
-  const now = staleIn(await ops.read(files.pagesStale));
+  const text = await ops.read(files.pagesStale);
+  const now = staleIn(text);
   const done = new Set(written);
   const kept = now.filter((page) => !done.has(page));
   const added = refused.filter((page) => !kept.includes(page));

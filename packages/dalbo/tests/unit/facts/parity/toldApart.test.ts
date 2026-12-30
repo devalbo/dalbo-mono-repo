@@ -22,7 +22,9 @@ describe("dalbo's SQLite file and Evolu's, told apart by name (slice-003a1)", ()
     ["RelayFolder", relayFolderSchema, paths.relayFolder],
   ])("a %s is its own path, and none of the others", (_brand, schema, own) => {
     // Act, Assert
-    expect(Object.values(paths).filter((path) => schema.safeParse(path).success)).toEqual([own]);
+    expect(Object.values(paths).filter((path) => schema.safeParse(path).success)).toStrictEqual([
+      own,
+    ]);
   });
 
   it("takes SQLite's :memory: as a SqliteFile, for tests", () => {
@@ -34,7 +36,7 @@ describe("dalbo's SQLite file and Evolu's, told apart by name (slice-003a1)", ()
 describe("the store types (slice-022b, B2)", () => {
   it("are the four, the JSON store's named jsonl-fs", () => {
     // Assert
-    expect(STORE_TYPES).toEqual(["sqlite", "evolu", "jsonl-fs", "parity"]);
+    expect(STORE_TYPES).toStrictEqual(["sqlite", "evolu", "jsonl-fs", "parity"]);
   });
 
   it("refuse json, the JSON store's old name", () => {

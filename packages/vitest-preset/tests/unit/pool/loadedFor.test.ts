@@ -37,6 +37,6 @@ describe("what a run round this one has", () => {
     ["no run's", undefined],
   ])("is read from %s", (said, had) => {
     // Act, Assert
-    expect(hadBy({ env: { [RUN_HAS]: said } })).toEqual(had);
+    expect(hadBy({ env: { [RUN_HAS]: said } })).toStrictEqual(had);
   });
 });

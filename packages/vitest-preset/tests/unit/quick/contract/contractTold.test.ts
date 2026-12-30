@@ -43,8 +43,8 @@ describe("a contract that can be told", () => {
     });
 
     // Assert
-    expect(told).toEqual({ is: "written", text: "a = 1\nexport declare const a = 1;" });
-    expect([hashedOf(told), whyOf(told)]).toEqual(["a = 1\nexport declare const a = 1;", ""]);
+    expect(told).toStrictEqual({ is: "written", text: "a = 1\nexport declare const a = 1;" });
+    expect([hashedOf(told), whyOf(told)]).toStrictEqual(["a = 1\nexport declare const a = 1;", ""]);
   });
 });
 
@@ -71,7 +71,7 @@ describe("a contract that can't", () => {
     const told = contractTold({ types, entry, source: SOURCE, used: [used("one")] });
 
     // Assert
-    expect(told).toEqual({ is: "cannot-tell", source: SOURCE, usedSums: ["one"], why });
+    expect(told).toStrictEqual({ is: "cannot-tell", source: SOURCE, usedSums: ["one"], why });
     expect(whyOf(told)).toBe(why);
   });
 

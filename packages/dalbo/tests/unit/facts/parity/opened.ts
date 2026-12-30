@@ -14,13 +14,15 @@ export const AGENT_A = agentSchema.parse("agent-a");
 /** `stores` opened as a command does, by `author`: nothing listens at the relay, so each database keeps its own writes. */
 export const openAs =
   (stores: FreshStores) =>
-  async (author: Agent): Promise<FactStore<DalboFacts>> =>
-    parityOver(factsOver(factsGiven())).open(await judgedAt(stores.folder), {
+  async (author: Agent): Promise<FactStore<DalboFacts>> => {
+    const judged = await judgedAt(stores.folder);
+    return parityOver(factsOver(factsGiven())).open(judged, {
       kind: "parity",
       author,
       relay: NO_RELAY,
       ...UNHELD,
     });
+  };
 
 /** The gaps a list throws, as type, slice, id and where each is missing. */
 export const gapsOf = async (

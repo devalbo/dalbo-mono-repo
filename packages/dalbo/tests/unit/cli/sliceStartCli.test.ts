@@ -55,7 +55,7 @@ describe("dalbo's command line: slice start", () => {
 
     // Assert
     expect(started.code).toBe(0);
-    expect(started.printed).toEqual([
+    expect(started.printed).toStrictEqual([
       expect.stringMatching(
         /^dalbo: slice-001 sliceStartedOnBranch [\w-]{8} to sqlite and evolu$/u,
       ),
@@ -63,7 +63,7 @@ describe("dalbo's command line: slice start", () => {
       "dalbo: slice-001 starts on slice-001-start-it, from main, with docs/dalbo/plans/slice-001-start-it.md",
       `dalbo: it's in /repo, on branch slice-001-start-it, from main at ${"a".repeat(40)}\n  before the first line of code: git merge main`,
     ]);
-    expect(fake.startsAsked.map((each) => each.branch)).toEqual(["slice-001-start-it"]);
+    expect(fake.startsAsked.map((each) => each.branch)).toStrictEqual(["slice-001-start-it"]);
 
     // Act
     const again = await cli(
@@ -90,17 +90,20 @@ describe("dalbo's command line: slices, after a start", () => {
     const { fake } = await startedOne();
 
     // Act, Assert
-    expect((await cli(fake, "slices")).printed).toEqual([
+    const told = await cli(fake, "slices");
+    expect(told.printed).toStrictEqual([
       "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md\n  started, but branch slice-001-start-it isn't made\n    run the git commands below",
     ]);
-    expect(fake.startsAsked.map((each) => each.branch)).toEqual([
+    expect(fake.startsAsked.map((each) => each.branch)).toStrictEqual([
       "slice-001-start-it",
       "slice-001-start-it",
     ]);
     // --store is gone: DALBO_STORE picks the store, for tests (slice-002a2, Design 1).
-    expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(2);
+    const stores = await cli(fake, "slices", "--store", "evolu");
+    expect(stores.code).toBe(2);
     // A read has an author too: with neither, slices is refused (Design 2).
-    expect((await cli(workspace({ author: undefined }), "slices")).printed).toEqual([
+    const nobody = await cli(workspace({ author: undefined }), "slices");
+    expect(nobody.printed).toStrictEqual([
       "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
     ]);
   });

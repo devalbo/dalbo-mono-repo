@@ -43,7 +43,7 @@ describe("a run of every package's tests, from the root", () => {
     const { host } = hostWith({ env: { [ONLY_LISTS]: "1" } });
 
     // Act, Assert
-    expect(everyPackageWithWorkers(rootOf(packageIn()), host)).toEqual({
+    expect(everyPackageWithWorkers(rootOf(packageIn()), host)).toStrictEqual({
       test: { projects: [] },
     });
   });
@@ -52,7 +52,7 @@ describe("a run of every package's tests, from the root", () => {
 describe("the root's own config", () => {
   it("is a run of every package, with this run's one worker inside a test", () => {
     // Act, Assert
-    expect(everyPackageConfig(rootOf(packageIn()))).toEqual({
+    expect(everyPackageConfig(rootOf(packageIn()))).toStrictEqual({
       test: { projects: [], maxWorkers: 1 },
     });
   });
@@ -72,7 +72,7 @@ describe("this process, as a run has it", () => {
     vi.restoreAllMocks();
 
     // Assert
-    expect(said).toEqual([[["4 of 13 workers\n"]], [["exit", last]]]);
+    expect(said).toStrictEqual([[["4 of 13 workers\n"]], [["exit", last]]]);
   });
 
   it("tells what it starts, and its own next config, what it has", () => {
@@ -85,7 +85,7 @@ describe("this process, as a run has it", () => {
     vi.unstubAllEnvs();
 
     // Assert
-    expect(told).toEqual(["412 4", "412 4"]);
+    expect(told).toStrictEqual(["412 4", "412 4"]);
   });
 
   it("is inside a run already, here, so it asks for nothing", () => {
@@ -93,6 +93,6 @@ describe("this process, as a run has it", () => {
     const config = withWorkers(packageIn(), "unit", CONFIG);
 
     // Assert
-    expect([loadedFor(THIS_HOST), config.test?.maxWorkers]).toEqual(["inside", 1]);
+    expect([loadedFor(THIS_HOST), config.test?.maxWorkers]).toStrictEqual(["inside", 1]);
   });
 });

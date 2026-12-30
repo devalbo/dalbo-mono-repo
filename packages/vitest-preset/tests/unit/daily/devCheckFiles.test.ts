@@ -41,7 +41,7 @@ const runs = (own: Text, shared: Text = SHARED) => {
 describe("dev-checks.json", () => {
   it("is what moon's files say", () => {
     // Act, Assert
-    expect(KEPT, "to write it again, and then read its diff: pnpm dev-checks:write").toEqual(
+    expect(KEPT, "to write it again, and then read its diff: pnpm dev-checks:write").toStrictEqual(
       placesIn(OURS),
     );
   });
@@ -52,12 +52,12 @@ describe("dev-checks.json", () => {
     const { "test-tags": _tags, ...kept } = KEPT;
 
     // Act, Assert
-    expect(saidOf({ ...OURS, "dev-checks.json": JSON.stringify(kept) })).toEqual([
+    expect(saidOf({ ...OURS, "dev-checks.json": JSON.stringify(kept) })).toStrictEqual([
       "runs-elsewhere test-tags dalbo new",
     ]);
     expect(
       saidOf(changed("packages/dalbo/moon.yml", "\n  test-tags:\n", "\n  test-tag:\n")),
-    ).toEqual([
+    ).toStrictEqual([
       "no-task test-tags",
       "runs-elsewhere test-tags dalbo gone",
       "task-not-listed test-tag",
@@ -75,7 +75,7 @@ describe("a step `quick` takes that's no check (slice-047g)", () => {
     // Assert
     expect(OURS[".moon/tasks/quick.yml"]).toMatch(/^ {2}contract:$/mu);
     expect(OURS["dev-checks.json"]).not.toContain("contract");
-    expect(said).toEqual([]);
+    expect(said).toStrictEqual([]);
   });
 
   // dev-checks.json has it no longer, so a package that leaves it out is found here: its users' tests would wait for nothing.
@@ -85,7 +85,7 @@ describe("a step `quick` takes that's no check (slice-047g)", () => {
 
     // Assert
     const without = packagesOf().filter((name) => !names.some((one) => String(one) === name));
-    expect(without.toSorted()).toEqual(["dalbo", "store-tests", "vitest-preset"]);
+    expect(without.toSorted()).toStrictEqual(["dalbo", "store-tests", "vitest-preset"]);
     expect(names.length).toBeGreaterThan(5);
   });
 });
@@ -97,7 +97,7 @@ describe("a name dev-checks.json has and the list hasn't", () => {
     const files = changed("moon.yml", "\n  sizes:\n", "\n  size:\n");
 
     // Act, Assert
-    expect(saidOf(changed("dev-checks.json", '"sizes"', '"size"', files))).toEqual([
+    expect(saidOf(changed("dev-checks.json", '"sizes"', '"size"', files))).toStrictEqual([
       "no-task sizes",
       "task-not-listed size",
     ]);
@@ -131,7 +131,7 @@ describe("the checks a package runs", () => {
     ],
   ])("%s", (_, own, expected) => {
     // Act, Assert
-    expect(runs(own)).toEqual(expected);
+    expect(runs(own)).toStrictEqual(expected);
   });
 
   // Moon makes such a task `noop` and passes it, so `pnpm check` would be green with nothing run.
@@ -140,8 +140,8 @@ describe("the checks a package runs", () => {
     const own = 'tasks:\n  coverage:\n    inputs: ["/a"]\n';
 
     // Act, Assert
-    expect(runs(`tags: ["library"]\n${own}`)).toEqual(["lint", "coverage"]);
-    expect(runs(own)).toEqual([]);
+    expect(runs(`tags: ["library"]\n${own}`)).toStrictEqual(["lint", "coverage"]);
+    expect(runs(own)).toStrictEqual([]);
   });
 });
 
@@ -159,14 +159,16 @@ describe("the checks a package runs, where a command is none or noop", () => {
       "",
     ]) {
       const shared = SHARED.replace('    command: "oxlint"\n', off);
-      expect(runs('tags: ["library"]\n', shared)).toEqual(["coverage"]);
-      expect(runs(SIZES, shared)).toEqual(["lint", "coverage"]);
+      expect(runs('tags: ["library"]\n', shared)).toStrictEqual(["coverage"]);
+      expect(runs(SIZES, shared)).toStrictEqual(["lint", "coverage"]);
     }
   });
 
   it("aren't one it turns to noop", () => {
     // Act, Assert
-    expect(runs('tags: ["library"]\ntasks:\n  lint:\n    command: "noop"\n')).toEqual(["coverage"]);
+    expect(runs('tags: ["library"]\ntasks:\n  lint:\n    command: "noop"\n')).toStrictEqual([
+      "coverage",
+    ]);
   });
 });
 
@@ -220,7 +222,7 @@ describe("a form that isn't read is refused", () => {
       '# why\ntags: ["library"]\n\ntasks:\n  # one\n  sizes:\n    # two\n    command: "node"\n    options:\n      cache: false\n';
 
     // Act, Assert
-    expect(runs(own)).toEqual(["lint", "coverage", "sizes"]);
+    expect(runs(own)).toStrictEqual(["lint", "coverage", "sizes"]);
   });
 });
 
@@ -242,6 +244,6 @@ describe("moon's projects", () => {
     const last = 'projects:\n  globs:\n    # all\n    - "packages/*"\n  sources:\n    root: "."\n';
 
     // Act, Assert
-    expect(saidOf({ ...OURS, [WORKSPACE]: last })).toEqual([]);
+    expect(saidOf({ ...OURS, [WORKSPACE]: last })).toStrictEqual([]);
   });
 });

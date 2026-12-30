@@ -22,8 +22,8 @@ describe("the slice facts", () => {
 
   it("reads a slice and a change to one, field for field, as the archive's dalbo wrote them", () => {
     // Act, Assert
-    expect(V1_FACTS.slice.parse(slice)).toEqual(slice);
-    expect(V1_FACTS.sliceUpdate.parse(update)).toEqual(update);
+    expect(V1_FACTS.slice.parse(slice)).toStrictEqual(slice);
+    expect(V1_FACTS.sliceUpdate.parse(update)).toStrictEqual(update);
   });
 
   it("refuses a field it doesn't know, and a state that isn't one", () => {
@@ -48,7 +48,7 @@ describe("a slice's start", () => {
     };
 
     // Act, Assert
-    expect(V1_FACTS.sliceStarted.parse(started)).toEqual(started);
+    expect(V1_FACTS.sliceStarted.parse(started)).toStrictEqual(started);
     expect(planSourceSchema.safeParse("").success).toBe(false);
     for (const bad of [
       { branch: "-x" },

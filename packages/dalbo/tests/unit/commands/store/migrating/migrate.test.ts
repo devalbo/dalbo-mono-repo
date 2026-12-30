@@ -27,7 +27,7 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
       expect(words).toBe(
         "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate",
       );
-      expect(fake.layout.migrated).toEqual([]);
+      expect(fake.layout.migrated).toStrictEqual([]);
     }
   });
 
@@ -36,21 +36,21 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
     const { fake, code, words } = await migrated(SET_UP, { store: "sqlite" });
 
     // Assert
-    expect({ code, words }).toEqual({ code: 0, words: "dalbo: sqlite: already current" });
-    expect([fake.layout.migrated, fake.layout.written]).toEqual([[], []]);
+    expect({ code, words }).toStrictEqual({ code: 0, words: "dalbo: sqlite: already current" });
+    expect([fake.layout.migrated, fake.layout.written]).toStrictEqual([[], []]);
   });
 
   it("refuses a folder not set up, saying init, and one diverged or missing as any command is", async () => {
     // Act, Assert
-    expect((await migrated(NOTHING, { store: "sqlite" })).words).toMatch(
-      /^dalbo: STORE_NOT_SET_UP/u,
-    );
+    const outcome = await migrated(NOTHING, { store: "sqlite" });
+    expect(outcome.words).toMatch(/^dalbo: STORE_NOT_SET_UP/u);
 
     // Arrange
     const missing: StoreSeen = { ...SQLITE_OLDER, sqlite: "absent" };
 
     // Act, Assert
-    expect((await migrated(missing, { store: "sqlite" })).words).toMatch(/^dalbo: STORE_MISSING/u);
+    const stopped = await migrated(missing, { store: "sqlite" });
+    expect(stopped.words).toMatch(/^dalbo: STORE_MISSING/u);
   });
 });
 
@@ -73,7 +73,7 @@ describe("facts migrate on the trio, one store a run (slice-030, Design 1: item 
     expect(words).toBe(
       "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate",
     );
-    expect(fake.layout.migrated).toEqual([]);
+    expect(fake.layout.migrated).toStrictEqual([]);
   });
 });
 
@@ -91,8 +91,8 @@ describe("facts migrate brings an older store up (Design 2, its 1 to 6)", () => 
         "dalbo: sqlite: current, added 20261206171733_facts",
       ].join("\n"),
     );
-    expect(fake.layout.migrated).toEqual(["backed up sqlite", "brought up sqlite"]);
-    expect(fake.layout.written).toEqual([pairWith([])]);
+    expect(fake.layout.migrated).toStrictEqual(["backed up sqlite", "brought up sqlite"]);
+    expect(fake.layout.written).toStrictEqual([pairWith([])]);
   });
 
   it("backs Evolu up, opens each author's database, and leaves SQLite's version as it was", async () => {
@@ -105,8 +105,8 @@ describe("facts migrate brings an older store up (Design 2, its 1 to 6)", () => 
     // Assert
     expect(words).toMatch(/^ {2}it holds the store's secrets, as the store does/mu);
     expect(words).toMatch(/^dalbo: evolu: current, for devalbo$/mu);
-    expect(fake.layout.written).toEqual([pairWith(["sqlite"])]);
-    expect(fake.layout.migrated).toEqual(["backed up evolu", "brought up evolu"]);
+    expect(fake.layout.written).toStrictEqual([pairWith(["sqlite"])]);
+    expect(fake.layout.migrated).toStrictEqual(["backed up evolu", "brought up evolu"]);
   });
 });
 
@@ -126,9 +126,8 @@ describe("facts migrate, another dalbo at the store (Design 2)", () => {
 
   it("is refused, STORE_LOCKED, with the lock held past the wait", async () => {
     // Act, Assert
-    expect((await migrated(EVOLU_OLDER, { store: "evolu", locked: true })).words).toMatch(
-      /^dalbo: STORE_LOCKED/u,
-    );
+    const outcome = await migrated(EVOLU_OLDER, { store: "evolu", locked: true });
+    expect(outcome.words).toMatch(/^dalbo: STORE_LOCKED/u);
   });
 });
 

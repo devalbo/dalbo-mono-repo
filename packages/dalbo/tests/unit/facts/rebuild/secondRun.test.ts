@@ -27,9 +27,13 @@ const fresh = async (store: Store) => {
   onTestFinished(() => {
     tree.mount.unmount();
   });
-  const fake = onTree(rebuildFake(await oldRows()), tree);
+  const old = await oldRows();
+  const fake = onTree(rebuildFake(old), tree);
   const hash = await reviewed(fake);
-  if (store === "evolu") expect((await migrating(fake, "sqlite", "--reviewed", hash)).code).toBe(0);
+  if (store === "evolu") {
+    const sqlite = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(sqlite.code).toBe(0);
+  }
   return { tree, fake, hash, run: () => migrating(fake, store, "--reviewed", hash) };
 };
 
@@ -68,7 +72,8 @@ const heldWhole = (places: ReturnType<typeof placesOf>, store: Store): void => {
 const callsOf = async (store: Store) => {
   const { tree, run } = await fresh(store);
   tree.provider.stopAt(null);
-  expect((await run()).code).toBe(0);
+  const ran = await run();
+  expect(ran.code).toBe(0);
   return tree.provider.writes.map((_call, at) => callNumberSchema.parse(at + 1));
 };
 
@@ -83,9 +88,11 @@ describe.each(STORES)("slice-022a, Design 2: %s's second run on the tree", (stor
     const { tree, run } = await fresh(store);
 
     // Act, Assert
-    expect((await run()).words).toMatch(DONE[store]);
+    const ran = await run();
+    expect(ran.words).toMatch(DONE[store]);
     expect(placesOf(tree, store)).toMatchObject({ folder: FILES[store].map(() => "new") });
-    expect((await run()).words).toBe(`dalbo: ${store}: already current`);
+    const again = await run();
+    expect(again.words).toBe(`dalbo: ${store}: already current`);
   });
 
   it("stopped at each writing call, holds a store whole, and the next run finishes it", async () => {
@@ -101,14 +108,14 @@ describe.each(STORES)("slice-022a, Design 2: %s's second run on the tree", (stor
         `stopped at writing call ${String(stop)}`,
       );
       heldWhole(placesOf(tree, store), store);
-      expect((await run()).code, `stop ${String(stop)}, run again`).toBe(0);
+      const ran = await run();
+      expect(ran.code, `stop ${String(stop)}, run again`).toBe(0);
       expect(placesOf(tree, store), `stop ${String(stop)}, done`).toMatchObject({
         folder: FILES[store].map(() => "new"),
         aside: FILES[store].map(() => "old"),
       });
-      expect((await run()).words, `stop ${String(stop)}, current`).toBe(
-        `dalbo: ${store}: already current`,
-      );
+      const again = await run();
+      expect(again.words, `stop ${String(stop)}, current`).toBe(`dalbo: ${store}: already current`);
     }
   });
 });

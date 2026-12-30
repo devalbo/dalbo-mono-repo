@@ -111,9 +111,10 @@ tasks:
   lint-counts:
     command: "node"
     args: ["packages/lint/bin/lintRatchet.ts"]
-    inputs:
-      [
+    inputs: [
         "/oxlint*.config.ts",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/packages/**/*.{ts,tsx,mts,cts}",
         "!/packages/*/coverage/**/*",
         "/packages/*/package.json",
@@ -227,9 +228,10 @@ tasks:
   typecheck:
     command: "tsc"
     args: ["--noEmit", "-p", "tsconfig.json"]
-    inputs:
-      [
+    inputs: [
         "/*.ts",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/tsconfig.json",
         "/tsconfig.base.json",
         "/packages/*/{bin,shared-test,src}/**/*.ts",
@@ -248,9 +250,10 @@ tasks:
         "oxlint.dailies.config.ts",
         "vitest.config.ts",
       ]
-    inputs:
-      [
+    inputs: [
         "/*.ts",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/tsconfig.json",
         "/tsconfig.base.json",
         "/packages/*/{bin,shared-test,src}/**/*.ts",
@@ -265,9 +268,10 @@ tasks:
   switched-off-checks:
     command: "node"
     args: ["packages/limits/bin/switchedOff.ts"]
-    inputs:
-      [
+    inputs: [
         "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
         "!/packages/*/coverage/**/*",
         "/.oxlintrc*",

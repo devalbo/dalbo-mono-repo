@@ -73,13 +73,19 @@ const openedOnce = <S extends FactSchemas<S>>(others: OtherAuthors<S>) => {
   const opening = (author: Agent): ReturnType<OtherAuthors<S>["opened"]> => {
     const already = kept.get(author);
     if (already !== undefined) return already;
-    const store = last.then(async () => opened.use(await others.opened(author)));
+    const store = last.then(async () => {
+      const theirs = await others.opened(author);
+      return opened.use(theirs);
+    });
     kept.set(author, store);
     last = store.catch(() => kept.delete(author));
     return store;
   };
   return {
-    now: async () => Promise.all((await others.now()).map((author) => opening(author))),
+    now: async () => {
+      const authors = await others.now();
+      return Promise.all(authors.map((author) => opening(author)));
+    },
     [Symbol.asyncDispose]: async () => {
       await last;
       await opened.disposeAsync();

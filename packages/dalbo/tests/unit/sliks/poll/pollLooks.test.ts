@@ -53,7 +53,7 @@ describe("poll --exit-code's 1 (POLL-07)", () => {
     const polls = rowsOf(fake, "commandRan").filter((row) => row["commandName"] === "poll");
 
     // Assert
-    expect(polls.map((row) => [row["commandOutcome"], row["refusalCode"]])).toEqual([
+    expect(polls.map((row) => [row["commandOutcome"], row["refusalCode"]])).toStrictEqual([
       ["done", null],
       ["done", null],
     ]);
@@ -66,8 +66,10 @@ describe("poll --check (POLL-09)", () => {
     const fake = await seenByRv1();
 
     // Act, Assert
-    expect((await poll(fake, "cl-vk7", "--check")).printed.join("\n")).toContain(SAW);
-    expect((await poll(at(fake, 3000), "cl-vk7")).printed.join("\n")).toContain(SAW);
+    const told = await poll(fake, "cl-vk7", "--check");
+    expect(told.printed.join("\n")).toContain(SAW);
+    const later = await poll(at(fake, 3000), "cl-vk7");
+    expect(later.printed.join("\n")).toContain(SAW);
   });
 });
 

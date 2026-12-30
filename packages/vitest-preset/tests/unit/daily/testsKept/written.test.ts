@@ -30,7 +30,7 @@ describe("the tests written in a file", () => {
     const names = namesIn(...lines);
 
     // Assert
-    expect(names.toSorted()).toEqual(["a > b > two", "a > one", "alone"]);
+    expect(names.toSorted()).toStrictEqual(["a > b > two", "a > one", "alone"]);
   });
 
   it.each([
@@ -73,7 +73,7 @@ describe("the tests under a table, and in a file with none", () => {
     const said = writtenInTypeScript(file, textOf(`it("one", () => {`));
 
     // Assert
-    expect(said).toEqual({ is: "does-not-parse", file });
+    expect(said).toStrictEqual({ is: "does-not-parse", file });
   });
 
   it.each<[word: "it" | "describe", many: 6 | 3]>([
@@ -105,7 +105,7 @@ describe("the names and the parse of what's written", () => {
     const names = namesIn(line);
 
     // Assert
-    expect(names).toEqual(["a > (no title)", "a > c"]);
+    expect(names).toStrictEqual(["a > (no title)", "a > c"]);
   });
 
   it("are said to have no title where one alone has none, as any call of something named `it` has", () => {
@@ -127,7 +127,7 @@ describe("the names and the parse of what's written", () => {
     const names = namesIn(line);
 
     // Assert
-    expect(names).toEqual(["titleOf(1)"]);
+    expect(names).toStrictEqual(["titleOf(1)"]);
   });
 
   it("are none in a file that has none", () => {
@@ -138,7 +138,7 @@ describe("the names and the parse of what's written", () => {
     const names = namesIn(line);
 
     // Assert
-    expect(names).toEqual([]);
+    expect(names).toStrictEqual([]);
   });
 });
 
@@ -158,7 +158,7 @@ describe("a test's level, first run and stores", () => {
     const tests = read(file, line);
 
     // Assert
-    expect(tests).toEqual([{ name: "one", type, runs, setup: "any" }]);
+    expect(tests).toStrictEqual([{ name: "one", type, runs, setup: "any" }]);
   });
 
   it.each([
@@ -175,7 +175,9 @@ describe("a test's level, first run and stores", () => {
     const tests = read(UNIT, line);
 
     // Assert
-    expect(tests).toEqual([{ name: "one", type: "unit", runs: "check+", setup: "any", ...level }]);
+    expect(tests).toStrictEqual([
+      { name: "one", type: "unit", runs: "check+", setup: "any", ...level },
+    ]);
   });
 });
 
@@ -191,7 +193,7 @@ describe("a test under one with tags", () => {
     const tests = read(UNIT, ...lines);
 
     // Assert
-    expect(tests.map(({ name, runs }) => `${name}: ${runs}`).toSorted()).toEqual([
+    expect(tests.map(({ name, runs }) => `${name}: ${runs}`).toSorted()).toStrictEqual([
       "a > one: daily+",
       "a > two: by-hand",
     ]);

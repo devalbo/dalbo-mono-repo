@@ -129,7 +129,7 @@ export const fromEvolu = (schema: FactSchema, row: unknown): Inferred<typeof row
 };
 
 /** dalbo's facts, as Evolu keeps them: a kind without a table doesn't compile. */
-export const EVOLU_TABLES = {
+export const EVOLU_TABLES: EvoluTables<DalboFacts> = {
   sliceAdded: evoluTableOf(FACTS.sliceAdded),
   sliceStateSet: evoluTableOf(FACTS.sliceStateSet),
   sliceOwnerSet: evoluTableOf(FACTS.sliceOwnerSet),
@@ -166,7 +166,7 @@ export const EVOLU_TABLES = {
   measured: evoluTableOf(FACTS.measured),
   repoNamed: evoluTableOf(FACTS.repoNamed),
   agentAdded: evoluTableOf(FACTS.agentAdded),
-} as const satisfies EvoluTables<DalboFacts>;
+};
 
 /**
  * Evolu's view of any store's tables: each a fact type's columns, and the id. A store is

@@ -17,7 +17,10 @@ describe("factsOver, for facts migrate's rebuild (slice-003a2a)", () => {
     // Act, Assert
     for (const store of PAIR) {
       const old = await facts.readOld(folder, store);
-      expect(old.slice.map(({ slice }) => slice).toSorted()).toEqual(["slice-001", "slice-002"]);
+      expect(old.slice.map(({ slice }) => slice).toSorted()).toStrictEqual([
+        "slice-001",
+        "slice-002",
+      ]);
     }
     expect(facts.rebuilding(folder).at).toBe(join(folder, "dalbo-store-migrating"));
   });

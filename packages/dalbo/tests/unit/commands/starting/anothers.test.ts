@@ -26,7 +26,7 @@ import {
   type World,
 } from "#tests/helpers/git/startGit/bothWays.ts";
 import { asked, id, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
-import { planTitleSchema } from "#src/commands/planFile.ts";
+import { planTitleSchema } from "#src/commands/planning/planLines.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 
@@ -108,20 +108,25 @@ const ANOTHERS: readonly (readonly [
     "BRANCH_EXISTS",
     async (at) => {
       const changed = fileTextSchema.parse("{}");
-      at.git.grow(BRANCH, new Map([...(await planOf()), [path("package.json"), changed]]));
+      const plan = await planOf();
+      at.git.grow(BRANCH, new Map([...plan, [path("package.json"), changed]]));
     },
   ],
   [
     "its branch, its plan's commit adding another file",
     "BRANCH_EXISTS",
-    async (at) => void at.git.grow(BRANCH, new Map([...(await planOf()), ...more])),
+    async (at) => {
+      const plan = await planOf();
+      at.git.grow(BRANCH, new Map([...plan, ...more]));
+    },
   ],
   [
     "its branch, its plan put right by a second commit",
     "BRANCH_EXISTS",
     async (at) => {
       at.git.grow(BRANCH, new Map([[PLAN_PATH, fileTextSchema.parse("earlier")]]));
-      at.git.grow(BRANCH, await planOf());
+      const plan = await planOf();
+      at.git.grow(BRANCH, plan);
     },
   ],
   [
@@ -151,22 +156,25 @@ describe("a start by --in, with something of another's in its way", () => {
 
     // Assert
     expect(refusal(result)?.code).toBe(code);
-    expect(allOf(at)).toEqual(was);
+    expect(allOf(at)).toStrictEqual(was);
   });
 
   it("never takes the main checkout, on this start's own branch too", async () => {
     // Arrange
-    const [clean, own] = [await world(), await world()];
+    const clean = await world();
+    const own = await world();
     mainOnItsBranch(own);
 
     // Act
-    const results = [
-      await byIn(clean, START, { folder: TOP }),
-      await byIn(own, START, { folder: TOP }),
-    ];
+    const by = await byIn(clean, START, { folder: TOP });
+    const mine = await byIn(own, START, { folder: TOP });
+    const results = [by, mine];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual(["FOLDER_TAKEN", "FOLDER_TAKEN"]);
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
+      "FOLDER_TAKEN",
+      "FOLDER_TAKEN",
+    ]);
   });
 });
 
@@ -187,7 +195,8 @@ describe("a start by --in, not as an earlier try was", () => {
 
   it("refuses a plan mended between the two, its file written or committed", async () => {
     // Arrange
-    const [written, committed] = [await world(), await world()];
+    const written = await world();
+    const committed = await world();
     written.git.failAt("git", "switch");
     committed.git.failAt("git", "worktree", "unlock");
     for (const at of [written, committed]) {
@@ -199,10 +208,15 @@ describe("a start by --in, not as an earlier try was", () => {
     }
 
     // Act
-    const results = [await byIn(written), await byIn(committed)];
+    const by = await byIn(written);
+    const second = await byIn(committed);
+    const results = [by, second];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual(["PLAN_EXISTS", "BRANCH_EXISTS"]);
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
+      "PLAN_EXISTS",
+      "BRANCH_EXISTS",
+    ]);
   });
 });
 
@@ -227,15 +241,14 @@ describe("a start by --in, refused as one by hand is", () => {
     const part = id("slice-001a");
 
     // Act
-    const results = [
-      await byIn(at, { ...START, slice: id("slice-009") }),
-      await byIn(at, { ...START, planFrom: path("/drafts/none.md"), title: null }),
-      await byIn(at, { ...START, slice: part }),
-      await byIn(at, { ...START, slice: part, onto }),
-    ];
+    const by = await byIn(at, { ...START, slice: id("slice-009") });
+    const none = await byIn(at, { ...START, planFrom: path("/drafts/none.md"), title: null });
+    const inPart = await byIn(at, { ...START, slice: part });
+    const ontoPart = await byIn(at, { ...START, slice: part, onto });
+    const results = [by, none, inPart, ontoPart];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual([
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
       "SLICE_NOT_FOUND",
       "PLAN_INVALID",
       "ONTO_INVALID",
@@ -247,7 +260,8 @@ describe("a start by --in, refused as one by hand is", () => {
 describe("a part's start by --in", () => {
   it("is refused for a part whose parent isn't started, and one with work on its branch", async () => {
     // Arrange
-    const [early, worked] = [await world(), await world()];
+    const early = await world();
+    const worked = await world();
     const purpose = purposeSchema.parse("verification");
     for (const at of [early, worked]) {
       await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001"), purpose }));
@@ -256,9 +270,14 @@ describe("a part's start by --in", () => {
     worked.git.grow(branchNameSchema.parse(PART), more);
 
     // Act
-    const results = [await purposeIn(early, PART), await purposeIn(worked, PART, path("/w/part"))];
+    const first = await purposeIn(early, PART);
+    const next = await purposeIn(worked, PART, path("/w/part"));
+    const results = [first, next];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual(["ONTO_INVALID", "BRANCH_EXISTS"]);
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
+      "ONTO_INVALID",
+      "BRANCH_EXISTS",
+    ]);
   });
 });

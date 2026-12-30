@@ -22,7 +22,7 @@ describe("the kinds a daily runs", () => {
     expect(configs).toContain(join("dalbo", "vitest.scenarios.config.ts"));
 
     // Act, Assert
-    expect(notDaily(configs)).toEqual([]);
+    expect(notDaily(configs)).toStrictEqual([]);
   });
 
   it("hasn't one made up, so its config fails the test above", () => {
@@ -30,7 +30,7 @@ describe("the kinds a daily runs", () => {
     const made = join("dalbo", "vitest.fuzz.config.ts");
 
     // Act, Assert
-    expect(notDaily([join("dalbo", "vitest.config.ts"), made])).toEqual([made]);
+    expect(notDaily([join("dalbo", "vitest.config.ts"), made])).toStrictEqual([made]);
   });
 
   it("each has a package that has it, so none is a name left behind", () => {
@@ -40,7 +40,9 @@ describe("the kinds a daily runs", () => {
     );
 
     // Act, Assert
-    expect(DAILY_RUNS.filter((kind) => !has.has(kindOf(`vitest.${kind}.config.ts`)))).toEqual([]);
+    expect(DAILY_RUNS.filter((kind) => !has.has(kindOf(`vitest.${kind}.config.ts`)))).toStrictEqual(
+      [],
+    );
   });
 });
 

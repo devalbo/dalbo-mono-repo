@@ -17,7 +17,7 @@ const spelled = (path: z.input<typeof filePathSchema>, code: z.input<typeof file
 describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", () => {
   it.each(OWN_FOLDERS)("is spelled only in the catalog's data, in %s", (folder) => {
     // Act, Assert
-    expect(spelledUnder(CATALOG, filePathSchema.parse(join(TOP, folder, "src")))).toEqual([]);
+    expect(spelledUnder(CATALOG, filePathSchema.parse(join(TOP, folder, "src")))).toStrictEqual([]);
   });
 
   it("finds an option, a dalbo command and a mark set by hand, each a line", () => {
@@ -25,7 +25,7 @@ describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", (
     const code = 'const s = `pnpm dalbo slice set x --owner y`;\nconst p = safe(flag("--x"));';
 
     // Act, Assert
-    expect(spelled("commands/x.ts", code)).toEqual([
+    expect(spelled("commands/x.ts", code)).toStrictEqual([
       "commands/x.ts spells --owner",
       "commands/x.ts spells dalbo slice set",
       "commands/x.ts marks a parser itself",
@@ -41,9 +41,9 @@ describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", (
     ].join("\n");
 
     // Act, Assert
-    expect(spelled("commands/x.ts", code)).toEqual([]);
-    expect(spelled("catalog/options.ts", 'word: "--owner"')).toEqual([]);
-    expect(spelled("catalog/parsers.ts", "safe(parser)")).toEqual([]);
+    expect(spelled("commands/x.ts", code)).toStrictEqual([]);
+    expect(spelled("catalog/options.ts", 'word: "--owner"')).toStrictEqual([]);
+    expect(spelled("catalog/parsers.ts", "safe(parser)")).toStrictEqual([]);
   });
 });
 

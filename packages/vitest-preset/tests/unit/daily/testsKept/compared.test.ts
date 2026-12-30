@@ -20,7 +20,7 @@ describe("two lists compared", () => {
     const compared = compare(was, now);
 
     // Assert
-    expect(compared).toEqual(NOTHING);
+    expect(compared).toStrictEqual(NOTHING);
   });
 
   it("find five property tests gone beside ten unit tests more, and one place with fewer", () => {
@@ -33,7 +33,7 @@ describe("two lists compared", () => {
     const compared = compare([inFile(PROPERTY, ...five)], [inFile(A, ...ten)]);
 
     // Assert
-    expect(compared).toEqual({
+    expect(compared).toStrictEqual({
       ...NOTHING,
       gone: [inFile(PROPERTY, ...five)],
       added: 10,
@@ -52,7 +52,7 @@ describe("a place with fewer", () => {
     const compared = compare(was, now);
 
     // Assert
-    expect(compared.fewer).toEqual([{ ...UNIT, by: 1 }]);
+    expect(compared.fewer).toStrictEqual([{ ...UNIT, by: 1 }]);
     expect(compared.added).toBe(2);
   });
 
@@ -65,7 +65,7 @@ describe("a place with fewer", () => {
     const compared = compare(was, now);
 
     // Assert
-    expect(compared).toEqual({ ...NOTHING, gone: [inFile(A, kept("two"))], added: 1 });
+    expect(compared).toStrictEqual({ ...NOTHING, gone: [inFile(A, kept("two"))], added: 1 });
   });
 });
 
@@ -78,7 +78,7 @@ describe("a test gone from a file", () => {
     const compared = compare(was, [inFile(A, kept("one"))]);
 
     // Assert
-    expect(compared).toEqual({
+    expect(compared).toStrictEqual({
       ...NOTHING,
       gone: [inFile(A, kept("one"))],
       fewer: [{ ...UNIT, by: 1 }],
@@ -93,7 +93,7 @@ describe("a test gone from a file", () => {
     const compared = compare([file], []);
 
     // Assert
-    expect(compared).toEqual({ ...NOTHING, gone: [file], fewer: [{ ...UNIT, by: 2 }] });
+    expect(compared).toStrictEqual({ ...NOTHING, gone: [file], fewer: [{ ...UNIT, by: 2 }] });
   });
 });
 
@@ -110,7 +110,7 @@ describe("a test in another file", () => {
     const compared = compare(was, now);
 
     // Assert
-    expect(compared).toEqual({ ...NOTHING, moved: 1 });
+    expect(compared).toStrictEqual({ ...NOTHING, moved: 1 });
   });
 
   it("that had one of its name already hasn't taken it in: it's gone", () => {
@@ -121,7 +121,7 @@ describe("a test in another file", () => {
     const compared = compare(was, [inFile(B, kept("one"))]);
 
     // Assert
-    expect(compared).toEqual({
+    expect(compared).toStrictEqual({
       ...NOTHING,
       gone: [inFile(A, kept("one"))],
       fewer: [{ ...UNIT, by: 1 }],
@@ -136,7 +136,7 @@ describe("a test in another file", () => {
     const compared = compare(was, [inFile(B, kept("one"), kept("one"))]);
 
     // Assert
-    expect(compared).toEqual({ ...NOTHING, moved: 1 });
+    expect(compared).toStrictEqual({ ...NOTHING, moved: 1 });
   });
 });
 
@@ -176,6 +176,6 @@ describe("made-up lists of one place and type", () => {
 
     // Assert
     expect(pairs).toHaveLength(500);
-    expect(pairs.filter(([was = [], now = []]) => !wholeOf(was, now))).toEqual([]);
+    expect(pairs.filter(([was = [], now = []]) => !wholeOf(was, now))).toStrictEqual([]);
   });
 });
