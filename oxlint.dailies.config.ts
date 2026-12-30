@@ -4,7 +4,7 @@ import {
   DAILY_LINT_OVERRIDES,
   DAILY_LINT_PLUGINS,
   DAILY_LINT_RULES,
-} from "./packages/lint/src/lintCounts/dailyLint.ts";
+} from "#packages/lint/src/lintCounts/dailyLint.ts";
 
 /**
  * The dailies' lint (slice-023b), beside `oxlint.config.ts`, which `pnpm check` runs: bfg-mono-repo's rules that the check

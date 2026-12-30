@@ -31,6 +31,7 @@ import { reading, saidSchema, textSchema, wordsOf } from "./reading.ts";
 import { storeWords } from "#tests/helpers/sets/setStore.ts";
 import { expanded } from "#tests/helpers/featureTexts.ts";
 import { expectShown } from "#tests/helpers/sets/shown.ts";
+import { expectSetStores } from "#tests/helpers/sets/world/onlyItsStores.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
 import { logsOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
@@ -46,7 +47,7 @@ import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
 setWorldConstructor(Scenario);
 After(async (world: Scenario) => {
   try {
-    world.expectSetStores();
+    expectSetStores(world.folder);
   } finally {
     await world.remove();
   }

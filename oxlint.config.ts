@@ -14,9 +14,9 @@ import {
   READONLY_PARAMETERS,
   SECTIONS_TO_CLEAR,
   sharedLimitRules,
-} from "./packages/limits/src/index.ts";
-import { AT_NONE_OVERRIDES, AT_NONE_PLUGINS } from "./packages/lint/src/lintCounts/dailyLint.ts";
-import { kindWithFolderSchema } from "./packages/vitest-preset/src/tags/kinds.contract.ts";
+} from "#packages/limits/src/index.ts";
+import { AT_NONE_OVERRIDES, AT_NONE_PLUGINS } from "#packages/lint/src/lintCounts/dailyLint.ts";
+import { kindWithFolderSchema } from "#packages/vitest-preset/src/tags/kinds.contract.ts";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
 /**

@@ -56,4 +56,4 @@ export const suggested = <C extends CommandId>(
 export const optionNamed = (id: OptionId): MessageTerm => optionName(wordOf(id));
 
 /** A slice's name, asked for in a suggestion: `--name "<name>"`. */
-export const NAME_ASKED = ["name", '"<name>"'] as const satisfies Part<"slice add">;
+export const NAME_ASKED: Part<"slice add"> = ["name", '"<name>"'];

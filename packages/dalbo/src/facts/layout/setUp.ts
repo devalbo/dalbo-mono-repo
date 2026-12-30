@@ -6,7 +6,7 @@ import {
   JSONL_FS,
   type RepoId,
   STORE_FILES,
-  type StoreType,
+  storeTypeSchema,
   type DatabaseStore,
   type JsonRoot,
 } from "dalbo-facts";
@@ -23,8 +23,7 @@ import type { StoreSeen } from "./version.ts";
 export type Kept = DatabaseStore;
 
 /** What `import` is asked to build: one of those, or the pair. */
-export const BUILT_KINDS = ["sqlite", "evolu", "parity"] as const satisfies readonly StoreType[];
-export const builtKindSchema = z.enum(BUILT_KINDS);
+export const builtKindSchema = storeTypeSchema.extract(["sqlite", "evolu", "parity"]);
 export type Built = Inferred<typeof builtKindSchema>;
 
 /**
@@ -98,10 +97,15 @@ const KEPT: Readonly<Record<InitStore, readonly Kept[]>> = {
 /** The stores `asked` keeps in the store folder: the pair's both, and the trio's. */
 export const keptBy = (asked: InitStore): readonly Kept[] => KEPT[asked];
 
-const ENTRY_CONFIG = {
+/** Where each is, in its entry. */
+interface EntryConfigs {
+  readonly sqlite: Readonly<Record<"file", typeof STORE_FILES.sqlite>>;
+  readonly evolu: Readonly<Record<"folder", typeof STORE_FILES.evolu>>;
+}
+const ENTRY_CONFIG: EntryConfigs = {
   sqlite: { file: STORE_FILES.sqlite },
   evolu: { folder: STORE_FILES.evolu },
-} as const satisfies Record<Kept, unknown>;
+};
 
 /**
  * The set-up: each store kept at the version found, or made whole at the newest this dalbo knows; a

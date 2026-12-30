@@ -115,11 +115,13 @@ Nothing outside our own code.
 
 ## Verification record
 
-| Step             | Commit                 | Verified by                                                                                                                             | Came back   |
-| ---------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1 to 4           | `7502b383`, `492c7251` | cl-rv1: the units of each package, whole coverage; the comparisons of the old dalbo and the new                                         | nothing yet |
-| 5                | `de9afa10`, `e6cc823a` | cl-vk7's 27 tests, written before the code was read; cl-rv1's 18 planted faults, 17 caught, and the 18th showed a line that did nothing | nothing yet |
-| `main` merged in | `c12a4c7b`             | cl-rv1: every static check, and the hand-off's list                                                                                     | nothing yet |
+| Step                    | Commit                 | Verified by                                                                                                                             | Came back   |
+| ----------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1 to 4                  | `7502b383`, `492c7251` | cl-rv1: the units of each package, whole coverage; the comparisons of the old dalbo and the new                                         | nothing yet |
+| 5                       | `de9afa10`, `e6cc823a` | cl-vk7's 27 tests, written before the code was read; cl-rv1's 18 planted faults, 17 caught, and the 18th showed a line that did nothing | nothing yet |
+| `main` merged in        | `c12a4c7b`             | cl-rv1: every static check, and the hand-off's list                                                                                     | nothing yet |
+| Review's mends          | `1eef1084`             | cl-rv1: cl-rp1's four faults (990) planted again, all four caught by a test for each                                                    | four tests  |
+| The candidate merged in | `e7306d82`             | cl-rv1: every static check, `quick`, units with coverage of `dalbo` and `limits`, `property` and `integration` of `dalbo`               | nothing yet |
 
 **The comparison:** its scripts, and what came of each, are in `slices/slice-062e/comparison/` on `records`. On real stores, `935c4dc8` beside `de9afa10`: 1,370 commands, none different. In memory, every error at every store: 4,800 cases, 24 different, all of them the one that's meant.
 
@@ -133,6 +135,7 @@ Nothing outside our own code.
 - **`ruleOutput.ts` reads two rules in one run of the lint.** It took one rule alone before; each reader names the rules beside its own, so one switched off is still refused.
 - **`ProblemSaid` is out of `trouble.contract.ts`:** nothing used it once its words moved to `store-interface`.
 - **Split or moved for their size:** the parser's nodes to `partRules/nodes.ts`; `builtKindOf` to `commands/store/init/builtKind.ts`; `leakLines.ts` out of `scrubLeaks.test.ts`; the three parts of `storeNamed/rule.ts`.
+- **slice-066's `starts-git` names the rules beside its own too,** none, since `ruleOutput.ts` asks it of each reader: found by the typecheck as the candidate was merged in, and not by git.
 - **20 titles of tests went, in four groups,** each to where its code went:
   - `where Evolu's fault was`, and `where a write was refused`, in `dalbo`'s `faultWhere.test.ts`: each store's own now, in `says.test.ts` of `store-evolu` and `store-sqlite`, and `failedWhere.test.ts` of `store-json`. That a path of the computer's is never given is in `store-interface`'s `where.test.ts`.
   - `what each store has of a write that failed`: `dalbo`'s `facts/parity/says.test.ts`, and `store-interface`'s `oneStore.test.ts`.
@@ -155,4 +158,5 @@ Nothing outside our own code.
 - **2026-12-29T16:48:35.088Z:** approved by devalbo, with its contract. In cl-ops1's build queue.
 - **2026-12-29T20:27:42.663Z:** started by devalbo's word, built by cl-rv1 on slice-062d's head, `main` merged in once that had landed.
 - **2026-12-29T20:55:13.730Z:** the check's contract approved by devalbo.
-- **Next:** cl-rp1's code review.
+- **2026-12-29T22:39:36Z:** read by cl-rp1 (990): the code right, four tests wanted; written, and the candidate merged in with slice-066's steps 1 to 4.
+- **Next:** cl-rp1's second look, at those four and the merge.

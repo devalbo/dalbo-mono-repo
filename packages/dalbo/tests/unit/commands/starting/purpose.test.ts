@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { branchNameSchema, filePathSchema } from "dalbo-facts";
 import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
-import { planTitleSchema, shortNameSchema } from "#src/commands/planFile.ts";
+import { planTitleSchema, shortNameSchema } from "#src/commands/planning/planLines.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { type PurposeStartAsked, startPurpose } from "#src/commands/slicePurpose.ts";
 import { type Fake, seedBoth } from "#tests/helpers/fakeContext.ts";

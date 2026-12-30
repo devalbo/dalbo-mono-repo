@@ -215,7 +215,7 @@ export const repoNamed = sqliteTableOf(factTypeNameSchema.parse("repoNamed"), FA
 export const agentAdded = sqliteTableOf(factTypeNameSchema.parse("agentAdded"), FACTS.agentAdded);
 
 /** dalbo's tables, each kind's: a kind without one doesn't compile. */
-export const SQLITE_TABLES = {
+export const SQLITE_TABLES: SqliteTables<DalboFacts> = {
   sliceAdded,
   sliceStateSet,
   sliceOwnerSet,
@@ -252,4 +252,4 @@ export const SQLITE_TABLES = {
   measured,
   repoNamed,
   agentAdded,
-} as const satisfies SqliteTables<DalboFacts>;
+};

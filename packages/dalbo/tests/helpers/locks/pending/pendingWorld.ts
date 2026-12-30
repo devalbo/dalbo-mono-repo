@@ -14,6 +14,7 @@ import {
   filePathSchema,
   type FileText,
   fileTextSchema,
+  pidSchema,
 } from "dalbo-facts";
 import {
   type ContextLockTimes,
@@ -221,6 +222,23 @@ const namingIn = (fake: Fake, named: Set<NameEnd>): Fake => {
   return { ...fake, ctx: { ...fake.ctx, files: noting } };
 };
 
+/** What's read back of a world: who waits in the files, their names, and what the store has `settled`. */
+const readBack = (
+  fake: Fake,
+  settled: ReturnType<typeof storeOver>["settled"],
+): Pick<PendingWorld, "waiting" | "files" | "ran" | "measured"> => {
+  const pendingFiles = () => [...fake.files].filter(([path]) => path.startsWith(PENDING));
+  return {
+    waiting: () => pendingFiles().flatMap(([, text]) => waitingInAll(fileTextSchema.parse(text))),
+    files: () => pendingFiles().map(([path]) => filePathSchema.parse(path)),
+    ran: () =>
+      settled().flatMap(([id, { fact }]) =>
+        fact.type === "commandRan" ? [[id, fact] as const] : [],
+      ),
+    measured: () => settled().flatMap(([, { fact }]) => (fact.type === "measured" ? [fact] : [])),
+  };
+};
+
 export const pendingWorld = (
   random: Random,
   store: OneStore,
@@ -230,10 +248,9 @@ export const pendingWorld = (
   const fake = namingIn(fakeWith(store, from), named);
   const { settled, leftBy, factsFor } = storeOver(fake, store);
   const went: Went[] = [];
-  const pendingFiles = () => [...fake.files].filter(([path]) => path.startsWith(PENDING));
   return {
     run: async (asked, begun = () => null) => {
-      const turns = byTurns(random, 5000 + went.length);
+      const turns = byTurns(random, pidSchema.parse(5000 + went.length));
       for (const each of asked) {
         const at = runPlaceSchema.parse(went.length);
         const mine = wentOf(each, store, at);
@@ -260,13 +277,7 @@ export const pendingWorld = (
       await turns.all();
     },
     went,
-    waiting: () => pendingFiles().flatMap(([, text]) => waitingInAll(fileTextSchema.parse(text))),
-    files: () => pendingFiles().map(([path]) => filePathSchema.parse(path)),
     named: () => [...named],
-    ran: () =>
-      settled().flatMap(([id, { fact }]) =>
-        fact.type === "commandRan" ? [[id, fact] as const] : [],
-      ),
-    measured: () => settled().flatMap(([, { fact }]) => (fact.type === "measured" ? [fact] : [])),
+    ...readBack(fake, settled),
   };
 };
