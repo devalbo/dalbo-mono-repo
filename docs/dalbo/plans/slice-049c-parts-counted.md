@@ -21,11 +21,11 @@ Anybody can see how tangled dalbo's parts are, as a number that only goes down, 
 
 ## Done when
 
-- [ ] **Each file of dalbo's source is one part's, and a new one that's nobody's is refused.**
-- [ ] **Each use of a part that isn't allowed is counted, by pair,** and a count can only go down.
-- [ ] **Whoever raises one is told which import did it,** by file and line.
-- [ ] **How it goes over time can be seen,** at each landing, beside the other counts.
-- [ ] **Nothing that runs of dalbo's is changed,** and nothing it prints: only where 21 files take two types from (devalbo, 2026-12-30T13:24:40.448Z: "yes", and of the first eight, 2026-12-30T05:00:09.804Z: "yes").
+- [x] **Each file of dalbo's source is one part's, and a new one that's nobody's is refused.** _Shown by:_ `pnpm subject-uses`, all 433; `refused.test.ts`, "is refused by name where nobody holds it"; and one planted in dalbo's own source.
+- [x] **Each use of a part that isn't allowed is counted, by pair,** and a count can only go down. _Shown by:_ `pairs.test.ts`, every pair of parts and every way to write an import; `raisedIn.test.ts`, a row of this list raised.
+- [x] **Whoever raises one is told which import did it,** by file and line. _Shown by:_ `run.test.ts`, "fails over it, naming each import by file and line".
+- [x] **How it goes over time can be seen,** at each landing, beside the other counts. _Shown by:_ it's one of `CHECKERS`, whose results `counts:keep` keeps; `checkers.test.ts` runs it so.
+- [x] **Nothing that runs of dalbo's is changed,** and nothing it prints: only where 21 files take two types from (devalbo, 2026-12-30T13:24:40.448Z: "yes", and of the first eight, 2026-12-30T05:00:09.804Z: "yes"). _Shown by:_ `bab24e447`, whose every line is an `import type` or an `export type`.
 
 ## Design and contracts
 
@@ -99,12 +99,33 @@ No limit is set.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                 | Verified by    | Came back                                                                                                    |
+| ---- | ---------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1    | `bab24e44`, `dbe98f79` | cl-vk7's tests | nothing                                                                                                      |
+| 2, 3 | `dbe98f79`, `abac8ca2` | the same       | its tests were short of full coverage, and the checkers' made-up repo had nothing for it to find: `8038d4ec` |
 
 ## What went differently from the plan, and why
 
+- **A file that's nobody's, or that gives on what it may not use, ends it 2, with no counts:** `lists:today` would lower a row by what it couldn't see, and putting it back would need an approval. Agreed by cl-albo1 (2583), and in the contract's words.
+- **The contract is in `partRules/subjects/`, with the check:** `partRules/` has 11 of its 12 entries.
+- **A name imported and then exported is given on too,** as a re-export is. The lint's shared rule says it, so `part-rules` has it as well.
+- **`facts/noteFile.ts` is in no draft of the plan:** it came with slice-062g's mend, and two parts use it, so it's the ground's.
+- **`HOLDS` names `adapters/git`'s two files, and not the folder:** `starts-git` takes a path that ends in `git` for git's name.
+- **109 imports, and 107 in the plan,** of the same 78 files: the two more came with slice-062g's mend.
+- **Four types of slice-062e's `storeNamed/rule.ts` are exported:** without them the package's types couldn't be written out, so `pnpm quick` couldn't tell whether its contract had changed.
+
 ## Closeout
+
+At `e4e5690bc82ddaffd4354bbff3697a55012cc0be`, the last commit that changes code; what's after it is this plan alone.
+
+- **The count:** 78 files used by a part that may not, in 23 pairs, each as [between.output.txt](https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/dalbo/system-of-record/slices/slice-049/between/between.output.txt) has it. It takes under a second.
+- **Passed, every test of the two packages it's in:** `limits` 858 and `lint` 1,441, each with its coverage, and `lint`'s `integration` 117.
+- **Passed at `abac8ca2`, whose code outside those two is the same:** `vitest-preset` 1,083 and `dalbo` 3,241, each with its coverage; `dalbo`'s `property` 104 and `integration` 367.
+- **Not run: the scenarios, but for `pnpm quick`'s.** No command is changed: what's changed of dalbo is where 21 files take a type from.
+- **29 planted, one at a time, from `abac8ca2`:** 28 caught. The other is no fault: files left out by the lint's own config are read all the same, since each is named to it. That was tried with a real use in the folder left out.
+- **By hand, in a throwaway copy:** `pnpm lists:today` lowered a row whose use was gone, and left the list as it was where a file had moved; `lists-held` refused a raised row.
+- **`pnpm quick`:** passed at `8038d4ec`, 9,078 unit tests and 36 scenarios; the 14 tests it says are gone went with slices 062g and before, and each is explained in cl-vk7/986. Every one is run again at the head.
+- **`pnpm dead-code`:** nothing new.
 
 ## Retro
 
@@ -119,4 +140,5 @@ No limit is set.
 - **2026-12-30T04:57:14.013Z:** approved by devalbo (ask 312), and in cl-ops1's build queue.
 - **2026-12-30T05:00:09.804Z:** the re-export in `ports.ts` goes, found by cl-albo1 after the approval, and approved by devalbo (ask 313).
 - **2026-12-30T13:24:40.448Z:** it's 21 files and not eight, found by cl-rp1 (1031), and approved by devalbo (ask 314).
-- **Next:** its build.
+- **2026-12-30T13:26:48Z:** begun, at devalbo's word (cl-ops1/1553), and built by cl-vk7 on slice-062g's `03329a0a`.
+- **Next:** cl-rv1's tests, on `slice-049c.verification`, then cl-rp1's review.
