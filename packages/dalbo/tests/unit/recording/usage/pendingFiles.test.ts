@@ -212,17 +212,17 @@ describe("what a view sees", () => {
     const { ctx } = withFiles(fake, { list, readText: goneAt(fake, "-b") });
 
     // Act, Assert
-    expect(await runsWaiting(ctx, PENDING)).toHaveLength(1);
+    await expect(runsWaiting(ctx, PENDING)).resolves.toHaveLength(1);
     expect(list).toHaveBeenCalledTimes(5);
     expect(fake.printedError).toEqual([SAID]);
     // `poll` and `receipts` count no runs, so they say nothing of it
-    expect(await rowsWaiting(ctx, PENDING)).toHaveLength(1);
+    await expect(rowsWaiting(ctx, PENDING)).resolves.toHaveLength(1);
     expect(fake.printedError).toEqual([SAID]);
   });
 
   it("not a line still being written; and a file it can't read is thrown", async () => {
     // Act, Assert
-    expect(await rowsWaiting((await leftIn(".writing-1-a", {})).ctx, PENDING)).toEqual([]);
+    await expect(rowsWaiting((await leftIn(".writing-1-a", {})).ctx, PENDING)).resolves.toEqual([]);
 
     // Arrange
     const fake = await leftIn(".waiting-1-a", {});

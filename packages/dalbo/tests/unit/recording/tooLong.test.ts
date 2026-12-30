@@ -99,9 +99,11 @@ describe("a command a scrub takes past the most (A4)", () => {
 
     // Act, Assert
     expect((await cli(fake, "slices", ...relays)).code).toBe(2);
-    expect(await ranOf(fake, "slices")).toMatchObject({ commandTyped: "dalbo slices <withheld>" });
+    await expect(ranOf(fake, "slices")).resolves.toMatchObject({
+      commandTyped: "dalbo slices <withheld>",
+    });
     expect((await cli(fake, "nosuch", ...relays)).code).toBe(2);
-    expect(await ranOf(fake, null)).toMatchObject({ commandTyped: "dalbo <withheld>" });
+    await expect(ranOf(fake, null)).resolves.toMatchObject({ commandTyped: "dalbo <withheld>" });
   });
 });
 
@@ -121,8 +123,8 @@ describe("a block's lines past the most (A4)", () => {
 
     // Assert
     expect(ran.code).toBe(2);
-    expect(await rowsOf(fake, "sliceAdded")).toEqual([]);
-    expect(await rowsOf(fake, "runStarted")).toEqual([]);
+    await expect(rowsOf(fake, "sliceAdded")).resolves.toEqual([]);
+    await expect(rowsOf(fake, "runStarted")).resolves.toEqual([]);
   });
 
   it("keeps lines a scrub took past it as one <withheld>, never cut", async () => {

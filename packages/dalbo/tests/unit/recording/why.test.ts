@@ -126,6 +126,8 @@ describe("--keep-output: where the file is", () => {
 
   it("gives git's blob of the bytes, by Web Crypto", async () => {
     // Act, Assert
-    expect(await gitBlobOf(new Uint8Array())).toBe("e69de29bb2d1d6434b8b29ae775ad8c2e48c5391");
+    await expect(gitBlobOf(new Uint8Array())).resolves.toBe(
+      "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    );
   });
 });
