@@ -38,6 +38,9 @@ Feature: A write that was stopped between two stores
         slice-002  -  -  second
         slice-003  -  -  third
         """
+      # The note stays for its author, who's told at their next write.
+      When cl-b runs "pnpm dalbo slice assign slice-001 cl-d"
+      Then it says once on stderr "dalbo: your slice add of … is in every store: sliceAdded slice-002"
       And no note of a write is left
 
     @slice:062g @test-id:STOPPED-02 @store-setup:sqlite-and-evolu
@@ -67,16 +70,19 @@ Feature: A write that was stopped between two stores
       And no note of a write is left
 
     @slice:062g @test-id:STOPPED-05 @store-setup:all-together
-    Scenario: a command that's refused leaves finished what it finished
+    Scenario: a command that's refused as it reads finishes nothing, and says that the next write does
       Given cl-b's "pnpm dalbo slice add --name second" was killed once every store but SQLite had it
       When cl-c runs "pnpm dalbo slice add --name third --parent slice-009"
-      Then it says once on stderr "dalbo: cl-b's slice add, stopped at …, is finished: sliceAdded slice-002"
+      Then it says once on stderr "dalbo: cl-b's slice add, stopped at …, isn't in every store yet: the next write finishes it"
       And it exits 2
+      When cl-c runs "pnpm dalbo slice add --name third"
+      Then it says once on stderr "dalbo: cl-b's slice add, stopped at …, is finished: sliceAdded slice-002"
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  -  -  first
         slice-002  -  -  second
+        slice-003  -  -  third
         """
       And it says nothing on stderr
       And it exits 0
@@ -286,8 +292,10 @@ Feature: A write that was stopped between two stores
       Given cl-b's "pnpm dalbo slice add --parent slice-001 --purpose verification" was killed once every store but SQLite had it
       When cl-b runs "pnpm dalbo slice add --parent slice-001 --purpose verification"
       Then it doesn't say "WRITE_FINISHED"
-      And it says once on stderr "dalbo: your slice add of … is in every store: sliceAdded slice-001.verification"
+      And it says once on stderr "dalbo: cl-b's slice add, stopped at …, isn't in every store yet: the next write finishes it"
       And it exits 2
+      When cl-b runs "pnpm dalbo slice assign slice-001 cl-d"
+      Then it says once on stderr "dalbo: your slice add of … is in every store: sliceAdded slice-001.verification"
       And the stores hold 2 sliceAdded facts
 
     @slice:062g @test-id:STOPPED-37 @store-setup:all-together

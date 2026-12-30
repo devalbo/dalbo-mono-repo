@@ -4,7 +4,8 @@
  * Each place is told by what a store does itself, and none by the notes, so these hold however the notes are made:
  * - `before-any-store-had-it`: the JSON store is about to write its journal, the first file of a write;
  * - `once-the-JSON-store-alone-had-it`: its journal is gone, so its logs have the write whole, and Evolu and SQLite have none of it;
- * - `once-every-store-but-SQLite-had-it`, or `before-SQLite-kept-it` where it's alone: SQLite is about to commit, the last store to have it;
+ * - `once-every-store-but-SQLite-had-it`: SQLite is about to commit, the last store to have it;
+ * - `before-SQLite-kept-it`, where it's alone: its rows are written and not committed, and its lock's note is still there, which goes just before the COMMIT;
  * - `once-every-store-had-it`: it has committed, so every store has it;
  * - `as-it-wrote-its-pages`: it has the folder's lock while it has the pages'.
  */
@@ -37,7 +38,6 @@ const stopHere = (): void => {
 const pathIn = (path: Parameters<typeof fsp.writeFile>[0]) =>
   typeof path === "string" ? path : "";
 
-const BEFORE_COMMIT = /^(?:once-every-store-but-SQLite-had-it|before-SQLite-kept-it)$/u;
 const JOURNAL = "journal.jsonl";
 const HAS_FOLDER = "dalbo-store.lock.holder.json";
 const HAS_PAGES = "dalbo-pages.lock.holder.json";
@@ -62,7 +62,8 @@ const execSchema = z.custom<DatabaseSync["exec"]>((given) => typeof given === "f
 const stoppedExec = new Proxy(execSchema.parse(Reflect.get(DatabaseSync.prototype, "exec")), {
   apply: (exec, self, args: Parameters<DatabaseSync["exec"]>) => {
     const [sql] = args;
-    if (BEFORE_COMMIT.test(where) && sql === "COMMIT") stopHere();
+    if (where === "once-every-store-but-SQLite-had-it" && sql === "COMMIT") stopHere();
+    if (where === "before-SQLite-kept-it" && sql.startsWith("RELEASE")) stopHere();
     Reflect.apply(exec, self, args);
     if (where === "once-every-store-had-it" && sql === "COMMIT") stopHere();
   },

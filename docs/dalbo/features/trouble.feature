@@ -271,10 +271,10 @@ Feature: What goes wrong leaves a report
       When cl-c runs "pnpm dalbo slice add --name third"
       Then cl-b's slice add is reported as killed, once, found by cl-c's slice add
       And the report says:
-        | locks        | folder            |
-        | was writing  | sliceAdded        |
-        | had it       | evolu, jsonl-fs   |
-        | found out by | cl-c              |
+        | locks        | folder                 |
+        | was writing  | commandRan, sliceAdded |
+        | had it       | evolu, jsonl-fs        |
+        | found out by | cl-c                   |
       And it doesn't say "trouble" on stderr
       And the report hasn't "second" in it
 
