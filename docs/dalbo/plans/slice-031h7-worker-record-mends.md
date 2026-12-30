@@ -62,8 +62,9 @@ None asked.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                             | Commit      | Verified by         | Came back                                                                                                                                                  |
+| -------------------------------- | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 and 2, the tests and the mends | `944b148e1` | cl-rv1, its builder | Static checks, `quick`, the package's 418 unit and 79 integration tests, and `view-checks.feature`'s 14 on an ordinary run pass. Six planted faults caught |
 
 ## What went differently from the plan, and why
 
