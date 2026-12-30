@@ -38,6 +38,7 @@ export const combining = (): Combining => ({
   order: ["sqlite", "evolu", JSONL_FS],
   isNotTheStores: () => false,
   locked: lockedInMemory(),
+  stillCurrent: () => Promise.resolve(),
 });
 
 /** Stores by their names, for a test. */

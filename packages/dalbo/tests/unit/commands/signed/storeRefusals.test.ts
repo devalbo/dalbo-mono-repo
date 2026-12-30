@@ -197,7 +197,7 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
       error: {
         code: "STORE_WRITE_FAILED",
         message:
-          "evolu didn't take them (gone)\nthe JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: pnpm dalbo facts copy --author cl-vk7",
+          "evolu didn't take them (gone)\njsonl-fs couldn't take them back, so it may hold them after its next open: make the stores the same before running it again: pnpm dalbo facts copy --author cl-vk7",
       },
     });
     expect(refused).toMatchObject({ error: { partly: true } });

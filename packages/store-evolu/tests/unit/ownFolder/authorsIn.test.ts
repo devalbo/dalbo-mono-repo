@@ -32,6 +32,7 @@ describe("whose databases a folder holds", () => {
       // Arrange
       const folder = await oneSlice();
       await writeFile(join(folder, "authors", "cl-rv1.secret"), "a secret");
+      await writeFile(join(folder, "authors", ".DS_Store"), "a Mac's own");
 
       // Act, Assert
       expect(await evoluFileOf(folder, agentSchema.parse("cl-rv1"))).toBeNull();

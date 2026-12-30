@@ -14,7 +14,8 @@ import { shortReadsOver } from "#src/shortReads.ts";
 import { saysTogether } from "#src/says.ts";
 import { ANYBODY, nameOf, type ParityParts } from "#src/parts.ts";
 import { type IsNotTheStores, writesOf } from "#src/writes.ts";
-import type { SaysOfItself } from "dalbo-store-interface";
+import { onceCurrent } from "#src/stillCurrent.ts";
+import type { SaysOfItself, StillCurrent } from "dalbo-store-interface";
 
 /** One of them as it's listed: its name, and who may copy into it. */
 interface Listed<S extends FactSchemas<S>> extends Omit<
@@ -70,6 +71,8 @@ export interface Combining {
   readonly isNotTheStores: IsNotTheStores;
   /** The store folder's lock, for a set with no store that takes it itself: every write of any set takes it first (slice-062f, Design 2). */
   readonly locked: Locked;
+  /** Asked once the lock is had, before a write or a look under it: whether the stores are still those that were opened (`stillCurrent.ts`). */
+  readonly stillCurrent: StillCurrent;
 }
 
 /**
@@ -91,10 +94,12 @@ export interface Combining {
  */
 export const devParityStore = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  { order, isNotTheStores, locked }: Combining,
+  { order, isNotTheStores, locked, stillCurrent }: Combining,
 ): FactStore<S> & Readings<S> & SaysOfItself => {
   const outer = parts.takenBack ?? { ...locked, writeUnderWayEnds: () => locked.locking(ended) };
-  const { write, keep, exclusive } = writesOf(parts, isNotTheStores, outer);
+  const { hasMovedOn, ...current } = onceCurrent(outer, stillCurrent);
+  const isNobodys = (thrown: Error) => hasMovedOn(thrown) || isNotTheStores(thrown);
+  const { write, keep, exclusive } = writesOf(parts, isNobodys, current);
   const says = saysInOrder(parts, order);
   const looks = looksOver<S>(lookAt(eachOf(parts)), exclusive, says.writesTo.stores);
   return {

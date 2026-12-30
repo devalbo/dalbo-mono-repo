@@ -131,6 +131,7 @@ export const combining = (): Combining => ({
   order: TRIO,
   isNotTheStores: () => false,
   locked: lockedInMemory(),
+  stillCurrent: () => Promise.resolve(),
 });
 
 /** All three. */
