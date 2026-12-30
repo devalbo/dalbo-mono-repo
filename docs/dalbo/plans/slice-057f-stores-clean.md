@@ -88,8 +88,13 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step              | Commit                                    | Verified by                 | Came back                              |
+| ----------------- | ----------------------------------------- | --------------------------- | -------------------------------------- |
+| 1, `store-json`   | `4ce12c1eb`, `f39bc57ae`                  | cl-rp1, before the hand-off | none                                   |
+| 2, `store-evolu`  | `ec1eba967`, `d65392b8e`                  | cl-rp1, before the hand-off | two planted faults got by: tests added |
+| 3, `store-sqlite` | `6d01b906e`, `03a7bb50c`                  | cl-rp1, before the hand-off | three got by: tests added              |
+| 5, `facts`' six   | `29a671e07`, and the lock's test after it | cl-rp1, before the hand-off | one got by: a test added               |
+| sets said once    | `d198bc3d9`                               | cl-rp1, before the hand-off | found by the static checks             |
 
 ## What went differently from the plan, and why
 
