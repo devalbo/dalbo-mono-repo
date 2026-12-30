@@ -148,9 +148,8 @@ export const SLICE_SET = recorded(
       owner: asked.owner ?? null,
       note: asked.note ?? null,
     };
-    return settle(ctx, await updateSlice(ctx, cwd, writeOf(asked), given), (done) =>
-      printSet(ctx, slice, done),
-    );
+    const moved = await updateSlice(ctx, cwd, writeOf(asked), given);
+    return settle(ctx, moved, (done) => printSet(ctx, slice, done));
   },
 );
 

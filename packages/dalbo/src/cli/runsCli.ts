@@ -67,13 +67,15 @@ const usageWords = merge(
 /** `dalbo usage`: the table, or that nothing's been run; with `--block`, the block's lines, with `--locks`, the locks', with `--trouble`, the troubles reported. */
 export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, asked, cwd) => {
   if (asked.block !== null) {
-    return settle(ctx, await readBlock(ctx, cwd, writeOf(asked), asked.block), (ran) => {
+    const block = await readBlock(ctx, cwd, writeOf(asked), asked.block);
+    return settle(ctx, block, (ran) => {
       ctx.print(renderBlock(ran));
       return PASSED;
     });
   }
   if (asked.locks) {
-    return settle(ctx, await readLocksUsage(ctx, cwd, writeOf(asked), asked), (lines) => {
+    const locksUsage = await readLocksUsage(ctx, cwd, writeOf(asked), asked);
+    return settle(ctx, locksUsage, (lines) => {
       ctx.print(renderLocks(lines));
       return PASSED;
     });
@@ -86,7 +88,8 @@ export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, a
       return PASSED;
     });
   }
-  return settle(ctx, await readUsage(ctx, cwd, writeOf(asked), asked), (lines) => {
+  const usage = await readUsage(ctx, cwd, writeOf(asked), asked);
+  return settle(ctx, usage, (lines) => {
     ctx.print(renderUsage(lines));
     return PASSED;
   });
