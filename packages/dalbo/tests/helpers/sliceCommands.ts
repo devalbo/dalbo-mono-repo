@@ -1,4 +1,5 @@
 import { agentSchema, noteSchema, sliceIdSchema, sliceNameSchema } from "dalbo-facts";
+import type { z } from "zod";
 import type { SliceAsked } from "#src/commands/sliceAdd.ts";
 import type { SetAsked } from "#src/commands/sliceSet.ts";
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
@@ -16,8 +17,8 @@ export const IMPORT_ARGS = { ...WRITE, root: null } as const;
 export const READ = { author: null, relay: null } as const;
 export const ALL = { state: null, owner: null } as const;
 
-export const id = (raw: string) => sliceIdSchema.parse(raw);
-export const note = (raw: string) => noteSchema.parse(raw);
+export const id = (raw: z.input<typeof sliceIdSchema>) => sliceIdSchema.parse(raw);
+export const note = (raw: z.input<typeof noteSchema>) => noteSchema.parse(raw);
 
 /** A fake workspace whose clock ticks a second a call, from 2026-12-05T23:00:00Z. */
 export const workspace = (options: Parameters<typeof fakeContext>[0]) =>

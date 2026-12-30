@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { BranchStart } from "dalbo-version-control";
-import { type FilePath, type Commit, commitSchema } from "dalbo-facts";
+import type { z } from "zod";
+import { type FilePath, type Commit, commitSchema, type fileTextSchema } from "dalbo-facts";
 import type { PlanTitle } from "#src/commands/planning/planLines.ts";
 import { type StartAsked, startSlice } from "#src/commands/sliceStart.ts";
-import { path, workspaceFiles } from "./fakeContext.ts";
+import { type FakeOptions, path, workspaceFiles } from "./fakeContext.ts";
+import type { FakeCode } from "./fakeCode.ts";
 import { id, IN_REPO, WRITE, workspace } from "./sliceCommands.ts";
 import { plainError } from "./plainError.ts";
 
@@ -20,24 +21,21 @@ export const TEMPLATE = readFileSync(
 export const PLAN = TEMPLATE.replace("<title>", "Plan the start of things");
 export const MAIN_HEAD: Commit = commitSchema.parse("a".repeat(40));
 
-interface Setup {
-  readonly plan?: string;
-  readonly branches?: Readonly<Record<string, Commit>>;
-  readonly starts?: Readonly<Record<string, BranchStart>>;
+/** What the fake is given of it as it is. */
+type GivenOn = Pick<
+  FakeOptions,
+  "failAtFact" | "failTimes" | "failing" | "failingCommit" | "readOnly" | "store"
+>;
+
+/**
+ * What a start's workspace is given: `failing` is the store that refuses at `failAtFact`, SQLite unless
+ * said; `failTimes`, how many writes it refuses before it takes them again; `store`, `DALBO_STORE`.
+ */
+interface Setup extends GivenOn, Pick<FakeCode, "branches" | "starts"> {
+  /** The plan's text, at /repo/plans/new.md. */
+  readonly plan?: z.input<typeof fileTextSchema>;
   /** Other files in the working copy, by path. */
-  readonly more?: Readonly<Record<string, string>>;
-  /** The fact of a write the failing store refuses, keeping none of it (the fake's `failAtFact`). */
-  readonly failAtFact?: number;
-  /** SQLite's COMMIT failing after the body, what it wrote undone (the fake's `failingCommit`). */
-  readonly failingCommit?: true;
-  /** How many writes it refuses, then takes them again; always unless said. */
-  readonly failTimes?: number;
-  /** The store that refuses at `failAtFact`: SQLite unless said. */
-  readonly failing?: "sqlite" | "evolu";
-  /** `DALBO_STORE`: parity unless said. */
-  readonly store?: string;
-  /** Folders whose files can't be written. */
-  readonly readOnly?: readonly string[];
+  readonly more?: NonNullable<FakeOptions["files"]>;
 }
 
 /** A workspace with the template, a plan at /repo/plans/new.md, and `main`. */
