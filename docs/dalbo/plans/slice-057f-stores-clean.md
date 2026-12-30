@@ -21,7 +21,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
 
 ## Done when
 
-- [ ] **None of these is left,** in `store-combined` either, but one named at the hand-off with why it stays:
+- [x] **None of these is left,** in `store-combined` either, but one named at the hand-off with why it stays:
 
   | What                                              | Here now                                                                             |
   | ------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -29,9 +29,14 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   | what the lint's design rules flag, but Design 4's | 184: too many parameters 29, `no-throw` 19, `no-await-in-condition` 11, the rest 125 |
   | plain types                                       | 58, in 15 files                                                                      |
 
-- [ ] **A store reads, writes and locks as it did,** and what it leaves on disk is the same.
-- [ ] **No test says anything else than it did:** no expected value or title is changed, and `same-tests.mjs`, slice-055a's, finds each the same.
-- [ ] No count of any list has risen, and none is loosened.
+  _Shown by:_ the three lists, and "What's left" below, each with why. Of the smells there are 2, from 46 the day it began. No file of the stores has a plain type.
+
+- [x] **A store reads, writes and locks as it did,** and what it leaves on disk is the same.
+      _Shown by:_ a program a store kind, run on the code before (`a2977a384`) and on `d198bc3d9`: SQLite's 209 lines, JSON's 1,778 with every byte of its files, Evolu's 1,103. All are the same but for the names of three errors, which now end in `Error`. The stress cases are in the hand-off's message
+- [x] **No test says anything else than it did:** no expected value or title is changed, and `same-tests.mjs`, slice-055a's, finds each the same.
+      _Shown by:_ `slices/slice-057f/expected.mjs` on `records`, in place of `same-tests.mjs` (below): of 2,664 titles and values held to in the seven packages, 2,660 are the same, and the other four are names that were changed.
+- [x] No count of any list has risen, and none is loosened.
+      _Shown by:_ `lists-held`, `code-smells`, `lint-counts` and `naked-types`, in the static checks.
 
 ## Design and contracts
 
@@ -88,6 +93,25 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 ## What went differently from the plan, and why
 
+- **The branch was cut from slice-062h's, not `main`,** and before slice-062h was signed off, by devalbo's word (2026-12-30T15:58:35.110Z, to cl-ops1: "can we start a clanker on those smell reduction slices being optimistic about 62h"). It's on `main` now, and `main` is merged in.
+- **`expected.mjs` in place of `same-tests.mjs`.** That one stops at a file that's new, and calls a test changed when the way it calls something is. This compares what each test says: its title, and every value it's held to.
+- **Names other packages import did change, beyond Design 9's six:** three errors now end in `Error`, as the lint has it (`VersionOneRowsHeldError`, `StoppedError` and `PagesAfterStoreError`). dalbo's list of the errors it meets follows. What a person is told is the same.
+- **`facts` exports one type more,** `WritesOnly`, the two ways a row is written: two stores had spelled it out.
+- **Seven tests more,** for planted faults that got by: when Evolu is asked to sync, that a sync from before doesn't count, a table's CHECKs beside those its migrations made, a lock of its own for a write after an `exclusive` body, and that a lock's hold is told once it's let go.
+
+### What's left, and why
+
+| Where                                 | What                                          | Why                                                                                                   |
+| ------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| the three stores, and one test helper | `no-throw`: 5, 6 and 5 in source, 2 in a test | Each needs another way to say that something failed: Design 2                                         |
+| `store-sqlite`                        | `max-params` 6                                | `OpenSqliteStoreTimed` and the like, which dalbo's tests call all over: a change to another package's |
+| `store-sqlite`, `src/given.ts`        | `unknown` 1                                   | `IsBusy` is given whatever was thrown                                                                 |
+| `store-json`                          | `max-params` 2                                | `openJsonStore` and `readingAll`, which dalbo's tests call                                            |
+| `store-json`                          | `nullable-said-in-docblock` 2                 | A `null` that means something has its meaning said there: another shape is a design                   |
+| `store-evolu`                         | `loose-shape` 1                               | An error of the computer's, known by its code and call: what else it holds is kept                    |
+| the four packages' tests              | `require-hook` 14                             | Calls at a test file's top that set up what `it.each` is given                                        |
+| all                                   | Design 4's, and `entry-exported-in-tests`     | The codemods', over the whole repo at once                                                            |
+
 ## Closeout
 
 ## Retro
@@ -101,4 +125,6 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 - **2026-12-30 (UTC):** brought forward, to straight after slice-062h (devalbo, 2026-12-30T03:00:41.883Z: "send 57f to ops 1"), and `facts`' six added, Design 9, as cl-albo1 had told devalbo just before. What was approved is `reviews/plan.approved-2026-12-28.md`.
 - **2026-12-30 (UTC):** `store-combined` added, by devalbo's word through cl-ops1 (1519), and slice-057i before it. cl-rp1 builds it and cl-rv1 reviews it.
 - **2026-12-30T03:32:32.153Z:** into the open candidate, before slice-057i, by devalbo's word through cl-ops1 (1535), and not after it as the line above has it.
-- **Next:** its build.
+- **2026-12-30 (UTC):** built on slice-062h, in its order: `store-json`, `store-evolu`, `store-sqlite`, then `facts`' six. `store-combined` had nothing of the three lists to clean.
+- **2026-12-30 (UTC):** out of candidate 7 and first in the next, by devalbo's word (2026-12-30T16:37:00.924Z, to cl-ops1), and `main` merged in once that candidate was on it.
+- **Next:** cl-vk7's review, in cl-rv1's place (cl-ops1/1624).

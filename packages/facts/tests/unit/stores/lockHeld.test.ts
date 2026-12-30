@@ -5,7 +5,6 @@ import { StoreLocked } from "#src/stores/storeLocked.ts";
 import { storeFolderSchema } from "#src/stores/storeWhere.ts";
 import { memoryLock, steppedClock, waitOf } from "#shared-test/locks/memoryLock.ts";
 import { TEN_SECONDS } from "#src/stores/lockWait.ts";
-import type { LockTiming } from "#src/basics/lockTiming.ts";
 
 const folder = storeFolderSchema.parse("/stores/a");
 
@@ -170,22 +169,20 @@ describe("the folder's lock, as its hold is told (slice-033a)", () => {
   it("is told once nobody has the lock any more", async () => {
     // Arrange
     const lock = memoryLock();
-    const heldAsTold = new Set<number>();
-    const timing: LockTiming = {
-      ...timedBy(steppedClock()),
-      times: {
-        ...UNTOLD,
-        held: () => {
-          heldAsTold.add(lock.held.size);
-        },
+    const heldAsTold = new Set<readonly (typeof folder)[]>();
+    const times = {
+      ...UNTOLD,
+      held: () => {
+        heldAsTold.add([...lock.held]);
       },
     };
+    const timing = { ...timedBy(steppedClock()), times };
 
     // Act
     await holdLock({ lock: lock.port, timing, folder, lockWait: TEN_SECONDS }, ran);
 
     // Assert
-    expect([...heldAsTold]).toStrictEqual([0]);
+    expect([...heldAsTold]).toStrictEqual([[]]);
   });
 });
 
