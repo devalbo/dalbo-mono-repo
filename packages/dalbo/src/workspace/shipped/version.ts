@@ -28,5 +28,7 @@ export const versionLine: VersionLine = (running) => {
 export const versionOf = async ({
   itself,
   env,
-}: Pick<Context, "itself" | "env">): Promise<ShownWords> =>
-  versionLine(await itself.running(env.dalboFolder));
+}: Pick<Context, "itself" | "env">): Promise<ShownWords> => {
+  const running = await itself.running(env.dalboFolder);
+  return versionLine(running);
+};

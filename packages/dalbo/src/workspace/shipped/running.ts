@@ -29,7 +29,8 @@ export const runningOver =
     if (!built) return { kind: "source", commit: await sourceCommit(folder) };
     const file = filePathSchema.parse(join(folder, BUILD_FILE));
     try {
-      const read = buildSchema.safeParse(JSON.parse(await readText(file)));
+      const text = await readText(file);
+      const read = buildSchema.safeParse(JSON.parse(text));
       return read.success
         ? { kind: "built", build: read.data }
         : { kind: "built-unknown", why: shownWords(`${file} isn't what a build writes`) };
