@@ -27,9 +27,9 @@ Moving code, or giving it a better name, is a command and a review, and never an
 - [x] **One command renames something everywhere it's used.**
       _Shown by:_ `StoreKeeping`, 17 places in 8 files, and `rowsAsWritten`, 33 in 15, as cl-albo1's trial found them; ten small cases that each compile after.
 - [x] **Each shows what it would do first, and changes nothing until told to.**
-      _Shown by:_ a run without `--write` returns before `savedMove` or `saved`, the only two that write; cl-rv1's tests hold it.
+      _Shown by:_ a run without `--write` returns before `savedMove` or `saved`, the only two that write; a dry run of `move` in the small cases left every file as it was.
 - [x] **Anything it can't do safely, it leaves alone and lists for a person.**
-      _Shown by:_ each refusal met in the small cases, with nothing changed after; the 124 imports of `src/sliks` that reach back, counted the same as cl-albo1's; a half-moved folder, refused. `slices/slice-064b/trials/`.
+      _Shown by:_ each of `move`'s seven refusals met in the small cases, every file as it was after; the 124 imports of `src/sliks` that reach back, counted the same as cl-albo1's; a half-moved folder, refused. `slices/slice-064b/trials/`.
 - [x] **The approved lists follow the moved files, and no count goes up.**
       _Shown by:_ `naked-types.approved.json`'s row for `csv.ts` and for `bodyError.ts`, each at its new path and the same count. `lint-counts` and `code-smells` are by package, so what comes to one is counted there, and whoever moves it mends that.
 
@@ -139,7 +139,7 @@ No limit is set.
 - **git is asked of what's gone from the folder that moves, too:** run again on a folder half moved, it had moved the rest and said all was well.
 - **A report names a file by where it is as it's read** (cl-rp1/1022, cl-albo1/2534): the new path only with `--write`.
 - **An import of a file in no package, as the root's own configs, is written by the way there:** the design didn't say.
-- **Two at the very same moment aren't both told why:** one ends 2 with the file system's own words, `ENOENT`, and nothing else of it is saved. One begun once files have moved is refused, `not-committed`, as designed.
+- **Two at the very same moment aren't both told why:** one ends 2 with the file system's own words, `ENOENT`. It may have moved a file first; in the trial, the tree was one run's all the same. One begun once files have moved is refused, `not-committed`, as designed.
 - **The trials were on clones of this branch,** which has the open candidate in it, not of `main`.
 
 ## Closeout
