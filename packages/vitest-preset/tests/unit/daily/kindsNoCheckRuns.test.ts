@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kindsNoCheckRuns } from "#src/daily/checksOf.ts";
+import { kindsNoCheckRuns, CHECK_ROWS } from "#src/daily/checksOf.ts";
 import { rowsWith } from "./asked.ts";
 
 /** Which kinds of test `pnpm check` has to load by itself, since no suite in it does (slice-047c, Design 3). */
@@ -7,7 +7,7 @@ import { rowsWith } from "./asked.ts";
 describe("the kinds no check runs", () => {
   it("are the stress cases, in this repo", () => {
     // Act
-    const kinds = kindsNoCheckRuns();
+    const kinds = kindsNoCheckRuns(CHECK_ROWS);
 
     // Assert
     expect(kinds).toStrictEqual(["stress"]);

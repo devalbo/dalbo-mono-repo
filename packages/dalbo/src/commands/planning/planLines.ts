@@ -4,7 +4,12 @@ import { type SliceId, sliceIdSchema } from "dalbo-facts";
 import { z } from "zod";
 import { optionNamed } from "#src/catalog/said.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
-import { invalid, matchedSchema, type PlanText } from "#src/commands/planning/planText.ts";
+import {
+  invalid,
+  matchedSchema,
+  type PlanText,
+  FROM_TEMPLATE,
+} from "#src/commands/planning/planText.ts";
 
 /** A plan's first two lines: its title, and its branch, each naming the plan's slice (`planFile.ts`). */
 
@@ -74,7 +79,10 @@ export const readTitle = (
 ): CommandResult<{ readonly slice: SliceId | null; readonly title: PlanTitle }> => {
   const matched = TITLE_LINE.exec(plan);
   if (matched === null) {
-    return invalid(message`its first line isn't "${value(`# ${SLICE_UNFILLED}: <title>`)}"`);
+    return invalid(
+      message`its first line isn't "${value(`# ${SLICE_UNFILLED}: <title>`)}"`,
+      FROM_TEMPLATE,
+    );
   }
   const parts = titleMatchSchema.parse(matched.groups);
   const slice = sliceNamed(parts.slice, "title line");
@@ -90,6 +98,13 @@ export const readTitle = (
       );
 };
 
+/** Half filled in (slice-002a1's plan, Design 11): the slice named, its short name not. */
+const halfFilled = (slice: SliceId): ReturnType<typeof readBranch> =>
+  invalid(
+    message`its branch line names ${value(slice)} but still says ${value(SHORT_UNFILLED)}: it's half filled in`,
+    message`leave it ${value(`${SLICE_UNFILLED}-${SHORT_UNFILLED}`)}, for slice start to fill in, or fill in both`,
+  );
+
 /** The branch line, the first after the title that isn't blank: the slice and short name it names. */
 export const readBranch = (
   plan: PlanText,
@@ -98,6 +113,7 @@ export const readBranch = (
   if (matched === null) {
     return invalid(
       message`the line after its title doesn't begin "${value(`Branch \`${SLICE_UNFILLED}-${SHORT_UNFILLED}\``)}"`,
+      FROM_TEMPLATE,
     );
   }
   const parts = branchMatchSchema.parse(matched.groups);
@@ -106,13 +122,7 @@ export const readBranch = (
     return slice;
   }
   if (parts.short === SHORT_UNFILLED) {
-    // Half filled in (slice-002a1's plan, Design 11): the slice named, its short name not.
-    return slice.data === null
-      ? succeeded({ slice: null, short: null })
-      : invalid(
-          message`its branch line names ${value(slice.data)} but still says ${value(SHORT_UNFILLED)}: it's half filled in`,
-          message`leave it ${value(`${SLICE_UNFILLED}-${SHORT_UNFILLED}`)}, for slice start to fill in, or fill in both`,
-        );
+    return slice.data === null ? succeeded({ slice: null, short: null }) : halfFilled(slice.data);
   }
   const short = shortNameSchema.safeParse(parts.short);
   return short.success

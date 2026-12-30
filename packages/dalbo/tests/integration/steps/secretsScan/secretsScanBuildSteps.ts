@@ -56,10 +56,9 @@ Given(
   /^devalbo has accepted (nothing|.+ in \S+)$/u,
   reading(wordsOf([saidSchema]), async (world, accepted) => {
     const [what = "", file = ""] = accepted.split(" in ");
-    const matches =
-      accepted === "nothing"
-        ? []
-        : await matchesIn(filePathSchema.parse(file), valuesOf(saidSchema.parse(what)));
+    const matches = await (accepted === "nothing"
+      ? []
+      : matchesIn(filePathSchema.parse(file), valuesOf(saidSchema.parse(what))));
     const rows = matches.map(({ file: at, sha256 }) => ({
       file: at,
       sha256,

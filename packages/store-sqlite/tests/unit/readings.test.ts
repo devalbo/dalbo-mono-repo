@@ -39,7 +39,7 @@ describe("SQLite, another connection changing it between two kinds", () => {
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
     makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     await using store = opened(file);
-    await store.write([factOf("repoNamed"), factOf("agentAdded")]);
+    await store.write([factOf("repoNamed", {}), factOf("agentAdded", {})]);
     using other = new DatabaseSync(file);
     const parse = FACTS.repoNamed.parse.bind(FACTS.repoNamed);
     vi.spyOn(FACTS.repoNamed, "parse").mockImplementation((row) => {
@@ -61,7 +61,7 @@ describe("SQLite's rows looked at again by id", () => {
   it("are those it has of the ids asked, and no other", async () => {
     // Arrange
     await using store = await freshlyOpened();
-    await store.write([factOf("repoNamed"), factOf("agentAdded")]);
+    await store.write([factOf("repoNamed", {}), factOf("agentAdded", {})]);
     const names = await store.list("repoNamed");
     const ids = new Set(names.map(({ id }) => id));
 

@@ -9,7 +9,7 @@ import { factsOver } from "#src/adapters/facts.ts";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { logsBroughtUp } from "#tests/helpers/older/bringing/logsUp.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
 
@@ -21,7 +21,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     const root = filePathSchema.parse(join(folder, "..", "records"));
     const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
     const store = await realFacts().open(judged, JSON_CHOICE);
-    const fact = sliceAddedFact();
+    const fact = sliceAddedFact({});
 
     // Act, Assert
     await expect(store.write([fact])).resolves.toMatchObject({ written: 1 });
@@ -69,7 +69,11 @@ describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
 describe("factsOver, the JSON store, where the config names none (slice-003a3, chosen 9)", () => {
   it("refuses it where the judged config names no JSON store", async () => {
     // Arrange
-    const judged = judgedStoreOf(freshFolder(), { is: "current" }, configOf("parity"));
+    const judged = judgedStoreOf(
+      freshFolder(),
+      { is: "current" },
+      configOf("parity", THIS_REPO, newest),
+    );
 
     // Act, Assert
     await expect(realFacts().open(judged, JSON_CHOICE)).rejects.toThrow(
@@ -140,7 +144,7 @@ describe("factsOver, the JSON store looked after (slice-062c)", () => {
     const facts = realFacts();
     const root = jsonRootSchema.parse(join(folder, "records"));
     const author = agentSchema.parse("cl-vk7");
-    const fact = sliceAddedFact();
+    const fact = sliceAddedFact({});
     const id = idOf(fact, author);
     await mkdir(join(root, "store"), { recursive: true });
     await writeFile(jsonFilesAt(root).journal, journalOf([{ ...fact, id, author }]));

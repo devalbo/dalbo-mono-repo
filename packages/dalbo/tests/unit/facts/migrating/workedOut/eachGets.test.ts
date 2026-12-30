@@ -20,7 +20,7 @@ const SLICE: OldRow = {
   type: "sliceAdded",
   id: oldIdOf("S"),
   author: VK7,
-  fields: rawRowOf("sliceAdded"),
+  fields: rawRowOf("sliceAdded", {}),
 };
 const NOBODYS: OldRow = { ...SLICE, id: oldIdOf("N"), author: null };
 

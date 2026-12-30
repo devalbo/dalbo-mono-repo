@@ -78,7 +78,7 @@ export const laterOf = (
             git === undefined ? [...files.keys()].map((path) => repoPathSchema.parse(path)) : null,
           ),
       }),
-      lintAt: () => smellsSaid ?? printed([found("let", STEPS, 2)], 2),
+      lintAt: () => smellsSaid ?? printed([found("let", STEPS, 2)], 2, 22),
     },
     lint: {
       lintAt: () => lintSaid ?? printed(FINDS, 2, DAILY_RULES.length),

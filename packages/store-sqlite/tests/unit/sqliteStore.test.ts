@@ -112,7 +112,7 @@ describe("the sqlite store's checks", () => {
     const store = openSqliteStore(DALBO_SQLITE, MEMORY, null, TEN_SECONDS, NODE_TIMING);
 
     // Act
-    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact({})]);
 
     // Assert
     const rows = await store.list("sliceAdded");
@@ -142,7 +142,7 @@ describe("the sqlite store's exclusive section", () => {
 
     // Act, Assert
     await holder.exclusive(async () => {
-      await holder.write([sliceAddedFact()]);
+      await holder.write([sliceAddedFact({})]);
       await expect(other.write([sliceAddedFact({ sliceId: "slice-002" })])).rejects.toThrow(
         StoreLocked,
       );
@@ -165,7 +165,7 @@ describe("the sqlite store's exclusive section, its body throwing", () => {
     // Act, Assert
     await expect(
       store.exclusive(async () => {
-        await store.write([sliceAddedFact()]);
+        await store.write([sliceAddedFact({})]);
         throw new Error("changed its mind");
       }),
     ).rejects.toThrow("changed its mind");

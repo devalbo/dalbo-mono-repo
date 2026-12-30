@@ -112,9 +112,10 @@ export const VIEW_ROADMAP = recorded(
     }
     const given = { flavor, owner: asked.owner ?? null, state: asked.state ?? null, all };
     const across = asked.showGrid ? (ctx.terminalAcross ?? NO_TERMINAL) : null;
-    const read = await withStore(ctx, cwd, writeOf(asked), async (store, { repoId }) =>
-      succeeded(roadmapAnswer(await sliceFactsOf(store.list, repoId), given, NOT_BUILT_YET)),
-    );
+    const read = await withStore(ctx, cwd, writeOf(asked), async (store, { repoId }) => {
+      const sliceFacts = await sliceFactsOf(store.list, repoId);
+      return succeeded(roadmapAnswer(sliceFacts, given, NOT_BUILT_YET));
+    });
     return settle(ctx, read, (answer) => {
       ctx.print(roadmapPrinted(answer, flavor, format, across));
       return PASSED;

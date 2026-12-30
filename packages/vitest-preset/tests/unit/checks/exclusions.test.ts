@@ -36,7 +36,7 @@ type Over = Readonly<
 >;
 
 /** A repo of two packages, `dalbo` leaving `leftOut` out, with those files, its list `rows`, and `more` written over it. */
-const repoWith = (leftOut: Readonly<LeftOut>, rows: readonly Row[], more: Over = {}) => {
+const repoWith = (leftOut: Readonly<LeftOut>, rows: readonly Row[], more: Over) => {
   const root = tempFolder("exclusions-");
   const files = {
     [BRANDS]: { name: "dalbo-brands", coverageMinimum: 100 },
@@ -67,7 +67,7 @@ describe("coverage-exclusions-approved, passing", () => {
     );
 
     // Act
-    const reports = [none, repoWith([], [])].map((root) => exclusionsRun([root]));
+    const reports = [none, repoWith([], [], {})].map((root) => exclusionsRun([root]));
 
     // Assert
     expect(reports).toStrictEqual(
@@ -81,7 +81,7 @@ describe("coverage-exclusions-approved, passing", () => {
 
   it("passes one whose every exclusion has its row, and counts it all the same", () => {
     // Act
-    const report = exclusionsRun([repoWith([ROW.file], [ROW])]);
+    const report = exclusionsRun([repoWith([ROW.file], [ROW], {})]);
 
     // Assert
     expect(report).toStrictEqual({
@@ -104,28 +104,28 @@ const STALE = `✗ dalbo: src/spawn.ts is approved, and isn't there or isn't lef
 const REFUSED = [
   {
     what: "a row that's there twice",
-    root: () => repoWith([ROW.file], [ROW, ROW]),
+    root: () => repoWith([ROW.file], [ROW, ROW], {}),
     line: "✗ dalbo: src/spawn.ts is approved twice: take one of its rows out",
   },
   {
     what: "one left out with no row",
-    root: () => repoWith([ROW.file], []),
+    root: () => repoWith([ROW.file], [], {}),
     line: `✗ dalbo: src/spawn.ts is left out of coverage with no approval in ${APPROVALS_FILE}`,
   },
   {
     what: "one with a row for another file",
-    root: () => repoWith([ROW.file], [ROW, { ...ROW, file: "src/other.ts" }]),
+    root: () => repoWith([ROW.file], [ROW, { ...ROW, file: "src/other.ts" }], {}),
     line: STALE.replace("spawn", "other"),
   },
-  { what: "a row for a file no longer left out", root: () => repoWith([], [ROW]), line: STALE },
+  { what: "a row for a file no longer left out", root: () => repoWith([], [ROW], {}), line: STALE },
   {
     what: "a row for a file that's gone",
-    root: () => repoWith(["src/gone.ts"], [{ ...ROW, file: "src/gone.ts" }]),
+    root: () => repoWith(["src/gone.ts"], [{ ...ROW, file: "src/gone.ts" }], {}),
     line: STALE.replace("spawn", "gone"),
   },
   {
     what: "a row for a package that isn't there",
-    root: () => repoWith([], [{ ...ROW, package: "dalbo-gone" }]),
+    root: () => repoWith([], [{ ...ROW, package: "dalbo-gone" }], {}),
     line: `✗ ${APPROVALS_FILE} approves src/spawn.ts of dalbo-gone, and no package has that name: take its row out`,
   },
 ];
@@ -142,7 +142,9 @@ describe("coverage-exclusions-approved, refusing", () => {
 
   it("takes no row of another package's for one left out", () => {
     // Act
-    const { lines } = exclusionsRun([repoWith([ROW.file], [{ ...ROW, package: "dalbo-brands" }])]);
+    const { lines } = exclusionsRun([
+      repoWith([ROW.file], [{ ...ROW, package: "dalbo-brands" }], {}),
+    ]);
 
     // Assert
     expect(lines).toHaveLength(3);

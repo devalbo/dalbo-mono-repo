@@ -5,13 +5,14 @@ import { type JudgedStore, judgedStoreOf } from "#src/facts/layout/version.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import type { EvoluFolder } from "dalbo-store-evolu";
 import { startedIn, NODE_TIMING } from "dalbo-facts/shared-test";
-import { configOf } from "./storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "./storeConfigs.ts";
 
 /** A store as `Facts` opens one: judged (slice-031b: SQLite's files are `dalbo-store-sqlite/shared-test`'s). */
 
 /** An author's Evolu database made by a second process, one slice in it, as an older dalbo made it. */
 export const evoluAuthorMade = async (folder: EvoluFolder, author: Agent): Promise<void> => {
-  await (await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [folder, author])).release();
+  const started = await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [folder, author]);
+  await started.release();
 };
 
 /**
@@ -21,11 +22,14 @@ export const evoluAuthorMade = async (folder: EvoluFolder, author: Agent): Promi
 export const evoluOldAuthorMade = async (
   folder: EvoluFolder,
   author: Agent,
-  holds: "old" | "synced" = "old",
+  holds: "old" | "synced",
 ): Promise<void> => {
-  await (
-    await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [folder, author, holds])
-  ).release();
+  const started = await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [
+    folder,
+    author,
+    holds,
+  ]);
+  await started.release();
 };
 
 /**
@@ -40,5 +44,5 @@ export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
     TEN_SECONDS,
     NODE_TIMING,
   );
-  return judgedStoreOf(folder, { is: "current" }, configOf("parity"));
+  return judgedStoreOf(folder, { is: "current" }, configOf("parity", THIS_REPO, newest));
 };

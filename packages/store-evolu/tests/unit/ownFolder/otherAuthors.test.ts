@@ -51,7 +51,7 @@ describe("an author who first writes while a store is open", () => {
       await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
       // Arrange
-      await theirs.write([sliceAddedFact()]);
+      await theirs.write([sliceAddedFact({})]);
       is.there = true;
 
       // Act
@@ -79,7 +79,7 @@ describe("an author whose database can't be opened", () => {
     async () => {
       // Arrange
       const { theirs, log, is, others } = arriving();
-      await theirs.write([sliceAddedFact()]);
+      await theirs.write([sliceAddedFact({})]);
       is.there = true;
       is.fails = true;
       const store = everyEvoluStore(databaseInMemory(VK7), others);
@@ -126,7 +126,7 @@ describe("the other authors in a real folder (C15)", () => {
       // Arrange
       const store = everyEvoluStore(own, others);
       const theirs = await as(RV1);
-      await theirs.write([sliceAddedFact()]);
+      await theirs.write([sliceAddedFact({})]);
       await theirs[Symbol.asyncDispose]();
 
       // Act, Assert

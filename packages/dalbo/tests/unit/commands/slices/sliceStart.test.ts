@@ -51,11 +51,11 @@ const STARTED = [
 describe("slice start", () => {
   it("records the start and planned, writes the plan filled in, and asks Code for the branch", async () => {
     // Arrange
-    const fake = starting();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = starting({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
-    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(dataOf(result).signed.map((each) => each.fact)).toStrictEqual(STARTED);
@@ -83,10 +83,10 @@ describe("slice start: the plan in the working copy", () => {
     // Arrange
     const there = "/repo/docs/dalbo/plans/slice-001-plan-the-start.md";
     const fake = starting({ more: { [there]: "someone's own\n" } });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toStrictEqual({
+    await expect(refused(fake, {})).resolves.toStrictEqual({
       code: "PLAN_EXISTS",
       message:
         "docs/dalbo/plans/slice-001-plan-the-start.md is in the working copy already, where slice start writes the plan\nmove it aside, or give --short for another branch and plan",
@@ -98,10 +98,10 @@ describe("slice start: the plan in the working copy", () => {
   it("writes no plan and asks for no branch when a store refuses the facts", async () => {
     // Arrange
     const fake = starting({ failAtFact: 2 });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toMatchObject({ code: "STORE_WRITE_FAILED" });
+    await expect(refused(fake, {})).resolves.toMatchObject({ code: "STORE_WRITE_FAILED" });
     expect(fake.files.has("/repo/docs/dalbo/plans/slice-001-plan-the-start.md")).toBe(false);
     expect(fake.startsAsked).toStrictEqual([]);
   });
@@ -111,10 +111,10 @@ describe("slice start: a plan that can't be written", () => {
   it("refuses, the start recorded, when the plan can't be written, asking for no branch", async () => {
     // Arrange
     const fake = starting({ readOnly: ["/repo/docs/dalbo/plans"] });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
-    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(plainError(errorOf(result))).toStrictEqual({
@@ -139,8 +139,8 @@ describe("slice start: a plan that can't be written", () => {
 describe("slice start: a slice planned already", () => {
   it("writes only the start for a slice planned already, its plan from where it runs", async () => {
     // Arrange
-    const fake = starting();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = starting({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-001"), state: "planned" }));
 
     // Act
@@ -162,7 +162,7 @@ describe("slice start: where its plan came from, kept (slice-003a3, Design 8)", 
   it("keeps a plan in the repo by its path from the root, and one outside it by its name alone", async () => {
     // Arrange
     const fake = starting({ more: { "/home/someone/drafts/outside.md": PLAN } });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
     const result = await startSlice(

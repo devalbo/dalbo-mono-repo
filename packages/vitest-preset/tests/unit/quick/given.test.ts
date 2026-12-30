@@ -96,8 +96,11 @@ describe("the tasks", () => {
   });
 });
 
+/** How many lines ran, as a coverage summary has it. */
+type Covered = Parameters<typeof coverageSeen>[0][number]["total"]["lines"]["covered"];
+
 /** A file's four measures, `short` of them covered less than all. */
-const measured = (total: 0 | 1000, short = 0) => {
+const measured = (total: 0 | 1000, short: Covered) => {
   const whole = { total, covered: total };
   return {
     lines: whole,
@@ -113,11 +116,11 @@ const seen = (...summaries: Parameters<typeof coverageSeen>[0]) =>
 describe("what the unit tests that ran cover", () => {
   it("is the lowest of the four measures over every package, never rounded up, each short file named", () => {
     // Arrange
-    const facts = { total: measured(0), "/repo/packages/facts/src/a.ts": measured(1000) };
+    const facts = { total: measured(0, 0), "/repo/packages/facts/src/a.ts": measured(1000, 0) };
     const json = {
-      total: measured(0),
+      total: measured(0, 0),
       "/repo/packages/store-json/src/b.ts": measured(1000, 1),
-      "/repo/packages/store-json/src/c.ts": measured(0),
+      "/repo/packages/store-json/src/c.ts": measured(0, 0),
     };
 
     // Act, Assert

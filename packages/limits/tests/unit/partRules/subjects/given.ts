@@ -10,7 +10,7 @@ import {
 import { APPROVAL } from "#tests/helpers/approval.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { printedBy } from "#tests/helpers/printedBy.ts";
-import type { Count, Words } from "#tests/helpers/written.ts";
+import { type Count, keptNowhere, type Words } from "#tests/helpers/written.ts";
 
 /** A made-up dalbo for subject-uses' tests, its files given to the real lint (slice-049c): a folder a part, and the program's own paths. */
 
@@ -59,7 +59,7 @@ export const ranOver = (
 ): Promise<CheckReport> => {
   const repo = { ...REPO, ...files };
   return subjectUsesRun(argv, {
-    portsAt: fakePortsAt(fakePorts(repo)),
+    portsAt: fakePortsAt(fakePorts(repo, "git lists them"), keptNowhere()),
     lintAt: (_root, asked) => printedBy("partRules", lintable(repo, asked.map(String))),
     holds,
   });

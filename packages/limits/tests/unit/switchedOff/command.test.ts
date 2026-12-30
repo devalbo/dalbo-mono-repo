@@ -3,7 +3,13 @@ import { type ConfigAt, switchedOffRun, USAGE } from "#src/switchedOff/command.t
 import { lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
 import type { Argv, FolderPath } from "#src/report.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
-import type { Fields, Json, Keeps, Words } from "#tests/helpers/written.ts";
+import {
+  type Fields,
+  type Json,
+  type Keeps,
+  keptNowhere,
+  type Words,
+} from "#tests/helpers/written.ts";
 import { APPROVAL } from "#tests/helpers/approval.ts";
 
 /** switched-off-checks over a repo, git, the files and the configs' loading stood in (src/switchedOff/command.ts; slice-040). */
@@ -32,7 +38,7 @@ const CONFIGS = { [CONFIG]: { categories: HELD, rules: { "no-eval": "off" } } };
 type Configs = Readonly<Record<PropertyKey, Json>>;
 type Asked = Parameters<ConfigAt>;
 const configsOf =
-  (configs: Configs, asked: Keeps<Asked> = Array.of<Asked>()): ConfigAt =>
+  (configs: Configs, asked: Keeps<Asked>): ConfigAt =>
   (root, file) => {
     asked.push([root, file]);
     const loaded = new Map(Object.entries(configs)).get(file);
@@ -40,11 +46,19 @@ const configsOf =
       ? Promise.reject(new Error("no such config"))
       : Promise.resolve(lintConfigSchema.safeParse(loaded));
   };
-const run = (files: FakeFiles, configs: Configs = CONFIGS) =>
-  switchedOffRun([], fakePortsAt(fakePorts(files)), configsOf(configs));
+const run = (files: FakeFiles, configs: Configs) =>
+  switchedOffRun(
+    [],
+    fakePortsAt(fakePorts(files, "git lists them"), keptNowhere()),
+    configsOf(configs, keptNowhere()),
+  );
 
 const runWithNoGit = (argv: Argv) =>
-  switchedOffRun(argv, fakePortsAt(fakePorts(REPO, "git can't")), configsOf(CONFIGS));
+  switchedOffRun(
+    argv,
+    fakePortsAt(fakePorts(REPO, "git can't"), keptNowhere()),
+    configsOf(CONFIGS, keptNowhere()),
+  );
 
 describe("switched-off-checks, over a repo", () => {
   it("reads each package's code and the root's, and each oxlint config of ours, at the root given", async () => {
@@ -69,7 +83,7 @@ describe("switched-off-checks, over a repo", () => {
     // Act
     const report = await switchedOffRun(
       ["/a/repo"],
-      fakePortsAt(fakePorts(files), roots),
+      fakePortsAt(fakePorts(files, "git lists them"), roots),
       configsOf(configs, asked),
     );
 
@@ -85,7 +99,7 @@ describe("switched-off-checks, over a repo", () => {
 
   it("passes what's listed, a rule turned off in a config with it", async () => {
     // Act, Assert
-    await expect(run(REPO)).resolves.toStrictEqual({
+    await expect(run(REPO, CONFIGS)).resolves.toStrictEqual({
       exit: 0,
       counts: [{ of: "lint-rule-off no-eval", in: CONFIG, many: 1, needsApproval: true }],
       lines: [
@@ -106,7 +120,7 @@ describe("what switched-off-checks counts", () => {
     };
 
     // Act
-    const { exit, counts } = await run(files);
+    const { exit, counts } = await run(files, CONFIGS);
 
     // Assert
     expect(exit).toBe(1);
@@ -124,7 +138,7 @@ describe("a row with nothing to match", () => {
 
   it("says its file isn't there, or that it is and has none, a JSON config's too", async () => {
     // Act, Assert
-    const ran = await run(files);
+    const ran = await run(files, CONFIGS);
     expect(ran.lines[0]).toContain(`${JSON_CONFIG}: lint-rule-off no-eval: not there now`);
 
     // Act
@@ -239,7 +253,11 @@ describe("switched-off-checks, refused before it reads the code", () => {
     ["no config at the root", noConfig, `✗ ${CONFIG}: not there, and its categories are held`],
   ])("says %s", async (_name, files, line) => {
     // Act, Assert
-    await expect(run(files)).resolves.toStrictEqual({ exit: 2, counts: [], lines: [line] });
+    await expect(run(files, CONFIGS)).resolves.toStrictEqual({
+      exit: 2,
+      counts: [],
+      lines: [line],
+    });
   });
 
   it("says its usage when given more than a root, and when git can't list the files", async () => {

@@ -14,7 +14,7 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 /** Killed `ms` into changes that go on and on; what the record then is, read by nothing of the package's, and by it. */
 const killedAfter = async (ms: (typeof MOMENTS)[number]) => {
   const home = aHome();
-  const its = acting(home, [{ does: "changes-on" }]);
+  const its = acting(home, [{ does: "changes-on" }], null, 14);
   await its.begun("changes-on");
   await vi.waitFor(() => {
     expect(rowsOf(home, "select number from changes").length).toBeGreaterThan(4);

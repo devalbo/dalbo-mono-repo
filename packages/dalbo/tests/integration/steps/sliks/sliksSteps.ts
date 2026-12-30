@@ -52,7 +52,7 @@ const placeSchema = counted("a message's place in its table, from 0", z.int().no
 type Place = Inferred<typeof placeSchema>;
 
 /** The row id of a scenario's message, or of the one to its `to`-th agent: 16 bytes as base64url, as Evolu's ids are, its last digit `A`. */
-const idOf = (at: Place, to: Place | null = null): FactId => {
+const idOf = (at: Place, to: Place | null): FactId => {
   const kind = to === null ? `slik${String(at)}` : `to${String(at)}n${String(to)}`;
   return factIdSchema.parse(`${kind.padEnd(21, "A").slice(0, 21)}A`);
 };
@@ -86,7 +86,7 @@ const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[]
   for (const [at, { message = "", to = "", text = "", at: given }] of table.hashes().entries()) {
     const time = given === undefined || given === "" ? timeOf(at) : given;
     const [, writer = "", number = "0"] = MESSAGE.exec(message) ?? [];
-    const slikId = idOf(at);
+    const slikId = idOf(at, null);
     written.push(
       cells({
         id: slikId,
@@ -137,7 +137,8 @@ const imported = async (
   addressed: readonly CsvRow[],
 ): Promise<void> => {
   await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
-  const read = filesOf(await readFile(world.path("base.zip")));
+  const contents = await readFile(world.path("base.zip"));
+  const read = filesOf(contents);
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
   const base = manifestSchema.parse(
     JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),
@@ -195,7 +196,7 @@ Then(
   /^it refuses, ([A-Z_]+)(?:, naming (\S+))?$/u,
   reading(wordsOf([errorCodeSchema, saidSchema.nullable()]), (world, code, thing) => {
     const [first = ""] = withoutCommandsRan(world.ran.stdout).split("\n");
-    expect({ code: world.ran.code, first: first.startsWith(`dalbo: ${code}: `) }).toEqual({
+    expect({ code: world.ran.code, first: first.startsWith(`dalbo: ${code}: `) }).toStrictEqual({
       code: 2,
       first: true,
     });

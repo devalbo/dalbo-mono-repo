@@ -33,7 +33,8 @@ export const storeBefore = async (
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
   await cp(DALBO_SQLITE.migrations, migrations, { recursive: true });
-  for (const name of await readdir(migrations)) {
+  const names = await readdir(migrations);
+  for (const name of names) {
     if (/^\d{14}_/u.test(name) && name > LAST_BEFORE) {
       await rm(join(migrations, name), { recursive: true });
     }

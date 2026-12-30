@@ -27,7 +27,7 @@ export const NOTHING = shownWords("select 1");
 export const byHand = (
   { record }: Places,
   sql: ShownWords,
-  asked: ShownWords = NOTHING,
+  asked: ShownWords,
 ): readonly RawRow[] => {
   const connection = openedToChange(record);
   connection.exec(sql);
@@ -37,9 +37,9 @@ export const byHand = (
   return rows;
 };
 
-export const RUN = runOf();
+export const RUN = runOf({});
 /** A run with one suite, which has two workers. */
-export const ONE = having(RUN, [1, 2]);
+export const ONE = having(RUN, [1, 2], {});
 /** A home whose record has that run going. */
 export const homeWithOne = (): Places => {
   const places = aHome();

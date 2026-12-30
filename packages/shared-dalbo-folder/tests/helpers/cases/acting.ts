@@ -37,8 +37,8 @@ const ACTS = join(import.meta.dirname, "acts.ts");
 export const acting = (
   home: FolderPath,
   acts: DeepReadonly<z.input<typeof actingSchema>["acts"]>,
-  looksEveryMs: z.input<typeof actingSchema>["looksEveryMs"] = null,
-  cores: z.input<typeof actingSchema>["cores"] = 14,
+  looksEveryMs: z.input<typeof actingSchema>["looksEveryMs"],
+  cores: z.input<typeof actingSchema>["cores"],
 ): Acting => {
   const given = JSON.stringify({ home, acts, looksEveryMs, cores });
   const child = endsWithSuite(

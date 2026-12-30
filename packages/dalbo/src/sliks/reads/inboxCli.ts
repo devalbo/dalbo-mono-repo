@@ -28,7 +28,7 @@ export const unreadShown = (lines: Unread): ShownWords =>
       : lines
           .map(
             ({ agent, count, oldest }) =>
-              `  ${agent}: ${String(count)} unseen, the oldest ${oldest.writer}/${String(oldest.number)} @ ${timeSaid(oldest.at)} UTC`,
+              `  ${agent}: ${String(count)} unseen, the oldest ${oldest.writer}/${String(oldest.number)} @ ${timeSaid(oldest.at, true)} UTC`,
           )
           .join("\n"),
   );

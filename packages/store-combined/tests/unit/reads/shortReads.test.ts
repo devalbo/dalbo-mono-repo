@@ -15,7 +15,7 @@ import { combining, lastOf, ME, togetherBy } from "#tests/helpers/together.ts";
 
 /** How the combined store reads for a command's two calls (slice-033c, Design 11; combinedStore.contract.ts). */
 
-const [ONE, TWO] = [sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })];
+const [ONE, TWO] = [sliceAddedFact({}), sliceAddedFact({ sliceId: "slice-002" })];
 
 const emptyRows = (): RowsInMemory => new Map();
 

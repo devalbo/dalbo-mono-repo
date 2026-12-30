@@ -24,7 +24,7 @@ const ofAgentA = (fact: KeptOf<DalboFacts>["fact"]): KeptOf<DalboFacts> => ({
 });
 
 /** B's row, given to a store A opened. */
-const THEIRS: KeptOf<DalboFacts> = { id: GIVEN, author: AGENT_B, fact: sliceAddedFact() };
+const THEIRS: KeptOf<DalboFacts> = { id: GIVEN, author: AGENT_B, fact: sliceAddedFact({}) };
 
 /** Whether a store keeps another author's rows: SQLite's and the JSON store do. Evolu, alone or with others, only its own. */
 const keepsAnyAuthors = (store: SharedStore): boolean =>
@@ -78,8 +78,8 @@ export const keepingRows = (kind: SharedStore, fresh: Fresh): void => {
       // Arrange
       const { open } = await fresh();
       await using store = await open(AGENT_A, TEN_SECONDS);
-      const { type: _type, ...fields } = sliceAddedFact();
-      const row = { id: GIVEN, author: AGENT_A, fact: sliceAddedFact() };
+      const { type: _type, ...fields } = sliceAddedFact({});
+      const row = { id: GIVEN, author: AGENT_A, fact: sliceAddedFact({}) };
       const other = { ...row, fact: sliceAddedFact({ sliceName: "another, under the same id" }) };
 
       // Act
@@ -113,7 +113,7 @@ const refusedByItsKind = (fresh: Fresh): void => {
 
       // Act
       const kept = store.keep([
-        ofAgentA(sliceAddedFact()),
+        ofAgentA(sliceAddedFact({})),
         { id: GIVEN, author: AGENT_A, fact: bad },
       ]);
 
@@ -136,7 +136,7 @@ const refusedPartway = (fresh: Fresh): void => {
       const lift = await refusing("sliceStateSet");
 
       // Act
-      const kept = store.keep([ofAgentA(sliceAddedFact()), ofAgentA(stateSetFact())]);
+      const kept = store.keep([ofAgentA(sliceAddedFact({})), ofAgentA(stateSetFact({}))]);
 
       // Assert
       await expect(kept).rejects.toThrow(Error);

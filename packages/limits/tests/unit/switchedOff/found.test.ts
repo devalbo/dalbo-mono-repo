@@ -63,7 +63,7 @@ const FOUND = [
 describe("a comment that switches a check off", () => {
   it.each(FOUND)("is found by its line: %s", (comment, what) => {
     // Act, Assert
-    expect(foundIn(`${CODE}\n${comment}\n${CODE}\n`)).toStrictEqual([`2 ${what}`]);
+    expect(foundIn(`${CODE}\n${comment}\n${CODE}\n`, SRC)).toStrictEqual([`2 ${what}`]);
   });
 
   it("is found in a test as in `src/`", () => {
@@ -77,7 +77,7 @@ describe("a comment that switches a check off", () => {
 
   it("is found at the top of a file, where the whole of it is left unchecked", () => {
     // Act, Assert
-    expect(foundIn(`// @ts-nocheck\n${CODE}\n`)).toStrictEqual(["1 @ts-nocheck"]);
+    expect(foundIn(`// @ts-nocheck\n${CODE}\n`, SRC)).toStrictEqual(["1 @ts-nocheck"]);
   });
 
   it("is two where it names two rules, the why no part of a name", () => {
@@ -85,7 +85,7 @@ describe("a comment that switches a check off", () => {
     const comment = "// oxlint-disable-next-line no-eval, typescript/no-explicit-any -- a, b";
 
     // Act, Assert
-    expect(new Set(foundIn(`${comment}\n${CODE}\n`))).toStrictEqual(
+    expect(new Set(foundIn(`${comment}\n${CODE}\n`, SRC))).toStrictEqual(
       new Set<Words>([
         "1 lint-rule-hidden no-eval",
         "1 lint-rule-hidden typescript/no-explicit-any",
@@ -98,7 +98,7 @@ describe("a comment that switches a check off", () => {
     const text = `/* oxlint-disable no-eval */\n${CODE}\n// @ts-ignore\n${CODE}\n// oxfmt-ignore\n`;
 
     // Act, Assert
-    expect(foundIn(text)).toStrictEqual([
+    expect(foundIn(text, SRC)).toStrictEqual([
       "1 lint-rule-hidden no-eval",
       "3 @ts-ignore",
       "5 format-hidden oxfmt",
@@ -127,7 +127,7 @@ describe("what switches nothing off", () => {
     ["a longer word, the formatter's other name", "/* prettier-ignored */"],
   ])("isn't found: %s", (_name, text) => {
     // Act, Assert
-    expect(foundIn(`${text}\n${CODE}\n`)).toStrictEqual([]);
+    expect(foundIn(`${text}\n${CODE}\n`, SRC)).toStrictEqual([]);
   });
 });
 
@@ -147,7 +147,9 @@ describe("coverage's `start`", () => {
     const line = text.split("\n").length;
 
     // Act, Assert
-    expect(foundIn(`${text}\n${CODE}\n`)).toStrictEqual([`${String(line)} coverage-hidden start`]);
+    expect(foundIn(`${text}\n${CODE}\n`, SRC)).toStrictEqual([
+      `${String(line)} coverage-hidden start`,
+    ]);
   });
 
   it.each(["c8", "istanbul", "node:coverage"])("is found by %s's name too", (tool) => {
@@ -155,13 +157,15 @@ describe("coverage's `start`", () => {
     expect(START).toContain("v8");
 
     // Act, Assert
-    expect(foundIn(`${START.replace("v8", tool)}\n`)).toStrictEqual(["1 coverage-hidden start"]);
+    expect(foundIn(`${START.replace("v8", tool)}\n`, SRC)).toStrictEqual([
+      "1 coverage-hidden start",
+    ]);
   });
 
   it("is one with its `stop`, and a `stop` alone is none", () => {
     // Act, Assert
-    expect(foundIn(`${START}\n${CODE}\n${STOP}\n`)).toStrictEqual(["1 coverage-hidden start"]);
-    expect(foundIn(`${STOP}\n${CODE}\n`)).toStrictEqual([]);
+    expect(foundIn(`${START}\n${CODE}\n${STOP}\n`, SRC)).toStrictEqual(["1 coverage-hidden start"]);
+    expect(foundIn(`${STOP}\n${CODE}\n`, SRC)).toStrictEqual([]);
   });
 });
 
@@ -174,6 +178,6 @@ describe("a file that doesn't parse", () => {
     ["with none", "export const = 1;\n"],
   ])("is said to be, and never to have none: %s", (_name, text) => {
     // Act, Assert
-    expect(foundIn(text)).toBe("not-parsed");
+    expect(foundIn(text, SRC)).toBe("not-parsed");
   });
 });

@@ -28,7 +28,7 @@ describe("a thing had as it was at one moment", () => {
       const { looks } = finding(["a", "b", "b", "c", "c"]);
 
       // Act
-      const held = await heldStill(looks, untilAfter(steppedClock(), WAIT));
+      const held = await heldStill(looks, untilAfter(steppedClock(0), WAIT));
 
       // Assert
       expect(held).toBe("c");
@@ -43,7 +43,7 @@ describe("a thing had as it was at one moment", () => {
       const { looks, found } = finding(["a", "b", "a", "b", "a", "b", "a", "b", "c", "c"]);
 
       // Act
-      const held = await heldStill(looks, untilAfter(steppedClock(), WAIT));
+      const held = await heldStill(looks, untilAfter(steppedClock(0), WAIT));
 
       // Assert
       expect(held).toBeNull();

@@ -4,7 +4,7 @@ import type { Files } from "#tests/helpers/written.ts";
 
 /** A repo stood in: its files, each path with its text, or null for one listed and then gone; or a git that can't list. */
 export const repoOf =
-  (files: Files, git: "lists" | "can't" = "lists"): PortsAt =>
+  (files: Files, git: "lists" | "can't"): PortsAt =>
   () => {
     const texts = new Map(Object.entries(files));
     return {

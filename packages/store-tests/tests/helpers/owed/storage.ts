@@ -54,7 +54,7 @@ export const onlyOf = ({ holds }: Pick<OnDisk, "holds">): HeldStore => {
 
 const inMemory = (closing: AsyncDisposableStack): Storage => {
   const rows = new Map<FactId, Row<DalboFacts>>();
-  const open = (author: Agent) => commanded(memoryStore({ facts: FACTS, rows }, author));
+  const open = (author: Agent) => commanded(memoryStore({ facts: FACTS, rows }, author, {}));
   const opened = (author: Agent) => Promise.resolve(open(author));
   return {
     kind: "memory",
@@ -63,7 +63,7 @@ const inMemory = (closing: AsyncDisposableStack): Storage => {
       const another = anotherHere(open(ANOTHER));
       return Promise.resolve(closing.use(another));
     },
-    everyRow: () => Promise.resolve(memoryStore({ facts: FACTS, rows }, null)),
+    everyRow: () => Promise.resolve(memoryStore({ facts: FACTS, rows }, null, {})),
     each: async () => {
       const only = await opened(ME);
       return [only];

@@ -22,7 +22,7 @@ import { madeFile, unmadeFile } from "#tests/helpers/madeFile.ts";
 
 /** Each reading 5 ms after the one before, so a time is how many readings it spans. */
 const ticking = () => {
-  const clock = steppedClock();
+  const clock = steppedClock(0);
   const now: Mock<typeof clock.now> = vi.fn<typeof clock.now>(() => 5 * now.mock.calls.length);
   return { ...clock, now };
 };
@@ -52,7 +52,7 @@ describe("SQLite's lock, told of a write", () => {
     const told = await written(async (file, timing) => {
       await using store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, timing);
       await store.exclusive(async () => {
-        await store.write([sliceAddedFact()]);
+        await store.write([sliceAddedFact({})]);
         await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
       });
       await store.list("sliceAdded");
@@ -79,7 +79,7 @@ describe("SQLite's lock, told of a write", () => {
       using other = new DatabaseSync(file);
       other.exec("BEGIN IMMEDIATE");
       await using store = openSqliteStore(DALBO_SQLITE, file, null, waitOf(20), timing);
-      await store.write([sliceAddedFact()]);
+      await store.write([sliceAddedFact({})]);
     });
 
     // Assert
@@ -93,7 +93,7 @@ describe("SQLite's lock, told of a write after an exclusive body", () => {
     const told = await written(async (file, timing) => {
       await using store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, timing);
       await store.exclusive(() => Promise.resolve());
-      await store.write([sliceAddedFact()]);
+      await store.write([sliceAddedFact({})]);
       await store.exclusive(() => Promise.reject(new Error("a full disk"))).catch(() => null);
       await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
     });

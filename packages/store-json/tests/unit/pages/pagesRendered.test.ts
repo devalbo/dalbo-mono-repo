@@ -19,7 +19,7 @@ const HAND_KEPT = "🐠 cl-vk7 → cl-rv1 @ Dec 20 10:00:00 UTC [msg 1]: kept by
 describe("every page rendered again (slice-012c, part 8: pages render)", () => {
   it("writes each page the rows put there, then finds each current", async () => {
     // Arrange
-    const { ops, files } = memoryFileOps();
+    const { ops, files } = memoryFileOps(new Map(), new Set());
     logged(files, MADE_UP_ROWS);
 
     // Act
@@ -42,7 +42,7 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
 describe("every page looked at, or one of them kept by hand (slice-012c, part 8: pages render)", () => {
   it("checked, writes nothing, naming each page missing or stale", async () => {
     // Arrange
-    const { ops, files } = memoryFileOps();
+    const { ops, files } = memoryFileOps(new Map(), new Set());
     logged(files, MADE_UP_ROWS);
     await everyPageOver(ops, false);
     files.delete(at(MESSAGE_6));
@@ -63,7 +63,7 @@ describe("every page looked at, or one of them kept by hand (slice-012c, part 8:
 
   it("leaves a page kept by hand, says so, finds it stale and names it so", async () => {
     // Arrange
-    const { ops, files } = memoryFileOps();
+    const { ops, files } = memoryFileOps(new Map(), new Set());
     logged(files, MADE_UP_ROWS);
     files.set(at(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];

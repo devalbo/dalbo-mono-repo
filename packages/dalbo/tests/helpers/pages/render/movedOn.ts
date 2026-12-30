@@ -17,7 +17,7 @@ import { renderPages } from "#src/pages/render.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
 import { DEVALBO, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
-import { configOf, FAKE_REPO, NOTHING } from "#tests/helpers/storeConfigs.ts";
+import { configOf, FAKE_REPO, NOTHING, newest } from "#tests/helpers/storeConfigs.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import {
   type ChangedFile,
@@ -45,8 +45,8 @@ const seenAt = (config: unknown): StoreSeen => ({
 });
 
 /** The JSON store alone, for the fake repo, its root under the top; `version` over its own. */
-const configWith = (version: object = {}) => {
-  const { stores, ...rest } = configOf("jsonl-fs", FAKE_REPO);
+const configWith = (version: object) => {
+  const { stores, ...rest } = configOf("jsonl-fs", FAKE_REPO, newest);
   return {
     ...rest,
     stores: stores.map((store) => ({ ...store, config: { root: ROOT }, ...version })),
@@ -58,7 +58,10 @@ const NEWER = {
 
 /** What an open of the newer store is refused with. */
 const openRefused = async (): Promise<ErrorCode | null> => {
-  const { ctx } = fakeContext({ files: workspaceFiles(), seen: seenAt(configWith(NEWER)) });
+  const { ctx } = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    seen: seenAt(configWith(NEWER)),
+  });
   const opened = await renderPages(ctx, IN_REPO, WRITE, true);
   return opened.success ? null : opened.error.code;
 };
@@ -99,8 +102,8 @@ export interface MovedOnRun {
 /** One checkpoint, the store made newer as the lock's let go the `at`th time; null when it never was. */
 const checkpointMovedOn = async (at: Count): Promise<MovedOnRun | null> => {
   const fake = fakeContext({
-    files: workspaceFiles(),
-    seen: seenAt(configWith()),
+    files: workspaceFiles("dalbo-mono-repo"),
+    seen: seenAt(configWith({})),
     author: "devalbo",
   });
   const { files } = fake.json;
@@ -113,7 +116,7 @@ const checkpointMovedOn = async (at: Count): Promise<MovedOnRun | null> => {
     jsonPathSchema.parse(`${ROOT}/slices.md`),
     "Rendered by dalbo from x: never edited by hand.\n",
   );
-  const { checkpoints, git } = memoryCheckpoints();
+  const { checkpoints, git } = memoryCheckpoints(() => new Map());
   for (const [path, text] of files) {
     await git.file(changedFileSchema.parse(path.slice(TOP.length)), fileTextSchema.parse(text));
   }
@@ -129,14 +132,17 @@ const checkpointMovedOn = async (at: Count): Promise<MovedOnRun | null> => {
     paths: [],
   });
   if (times() < at) return null;
+  const asAnOpen = await openRefused();
+  const staged = await git.staged();
+  const commits = await git.commits();
   return {
     refused: made.success ? null : made.error.code,
-    asAnOpen: await openRefused(),
+    asAnOpen,
     changed: [...new Set([...files.keys(), ...were.keys()])].filter(
       (path) => files.get(path) !== were.get(path),
     ),
-    staged: await git.staged(),
-    commits: (await git.commits()).length,
+    staged,
+    commits: commits.length,
   };
 };
 

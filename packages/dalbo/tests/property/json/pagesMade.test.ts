@@ -40,17 +40,17 @@ describe("P-PAGES: the pages made at once are each as it's made alone (property)
     generated(300, (random) => {
       const rows = rowsBySeed(random);
       const alone = madeAlone(rows);
-      expect(PAGES.of(rows).made()).toEqual(alone);
+      expect(PAGES.of(rows).made()).toStrictEqual(alone);
       without.push(alone.length < pagesTouched(rows, rows).length);
       for (const kind of kindsOf(alone)) met.add(kind);
     });
     // Its seeds met each kind of page, and a page touched that nothing is put on.
-    expect([...met].toSorted()).toEqual([...EVERY_KIND].toSorted());
+    expect([...met].toSorted()).toStrictEqual([...EVERY_KIND].toSorted());
     expect(without).toContain(true);
   });
 
   it("no rows, no pages", () => {
     // Act, Assert
-    expect(PAGES.of([]).made()).toEqual([]);
+    expect(PAGES.of([]).made()).toStrictEqual([]);
   });
 });

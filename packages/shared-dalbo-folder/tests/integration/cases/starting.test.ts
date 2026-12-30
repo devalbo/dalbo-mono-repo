@@ -18,10 +18,12 @@ describe("13: the package loaded twice in one process, as Vitest does for two pr
   it("has one answer, and its workers taken once", async () => {
     // Arrange
     const home = aHome();
-    const its = acting(home, [
-      { does: "asks-twice", asked: { most: 1, least: 1 } },
-      { does: "stays" },
-    ]);
+    const its = acting(
+      home,
+      [{ does: "asks-twice", asked: { most: 1, least: 1 } }, { does: "stays" }],
+      null,
+      14,
+    );
 
     // Act
     const had = await its.had("asks-twice");
@@ -41,11 +43,16 @@ describe("26: twenty suites at once, with no folder there", () => {
     const home = aHome();
     const at = Date.now() + 3000;
     const all = TWENTY.map(() =>
-      acting(home, [
-        { does: "opens-at", at },
-        { does: "asks", asked: ONE },
-        { does: "waits", ms: 200 },
-      ]),
+      acting(
+        home,
+        [
+          { does: "opens-at", at },
+          { does: "asks", asked: ONE },
+          { does: "waits", ms: 200 },
+        ],
+        null,
+        14,
+      ),
     );
 
     // Act
@@ -82,6 +89,7 @@ describe("11: ten suites that want four each, of thirteen", () => {
           { does: "waits", ms: 200 },
         ],
         20,
+        14,
       ),
     );
 
@@ -102,14 +110,19 @@ describe("53: a file that's held", () => {
   it("is held still, by another process's look, once every method was called and what's left was collected", async () => {
     // Arrange
     const home = aHome();
-    const its = acting(home, [
-      { does: "asks", asked: ONE },
-      { does: "every-method" },
-      { does: "collects" },
-      { does: "waits", ms: 50 },
-      { does: "collects" },
-      { does: "stays" },
-    ]);
+    const its = acting(
+      home,
+      [
+        { does: "asks", asked: ONE },
+        { does: "every-method" },
+        { does: "collects" },
+        { does: "waits", ms: 50 },
+        { does: "collects" },
+        { does: "stays" },
+      ],
+      null,
+      14,
+    );
 
     // Act
     await its.had("stays");
@@ -124,11 +137,11 @@ describe("54: somebody who looks whether files are held, all the time", () => {
   it("stops nobody from locking its own", async () => {
     // Arrange
     const home = aHome();
-    const looks = [1, 2, 3].map(() => acting(home, [{ does: "looks-on" }]));
+    const looks = [1, 2, 3].map(() => acting(home, [{ does: "looks-on" }], null, 14));
     await Promise.all(looks.map((each) => each.begun("looks-on")));
 
     // Act
-    const all = [1, 2].map(() => acting(home, [{ does: "holds", many: 300 }]));
+    const all = [1, 2].map(() => acting(home, [{ does: "holds", many: 300 }], null, 14));
     const had = await Promise.all(all.map((each) => each.had("holds")));
 
     // Assert

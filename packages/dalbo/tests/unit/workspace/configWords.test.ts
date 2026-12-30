@@ -35,7 +35,7 @@ const COPY = {
   at: filePathSchema.parse("/s/dalbo-config.backup.json"),
   writtenAt: timestampSchema.parse("2026-12-23T18:20:00.000Z"),
 };
-const refusalOf = (file: ConfigFileFound, copy: ConfigJudged["copy"] = COPY) =>
+const refusalOf = (file: ConfigFileFound, copy: ConfigJudged["copy"]) =>
   formatMessage(configInvalidError({ ...judged(file, holding("{}")), copy }).message, {
     quotes: false,
   }).split("\n");
@@ -82,7 +82,7 @@ describe("what a command refused by the file says", () => {
     ],
   ])("%s", (_case, file, lines) => {
     // Act, Assert
-    expect(refusalOf(file)).toStrictEqual([...lines, AT]);
+    expect(refusalOf(file, COPY)).toStrictEqual([...lines, AT]);
   });
 
   it("says so where there's no copy to put back", () => {

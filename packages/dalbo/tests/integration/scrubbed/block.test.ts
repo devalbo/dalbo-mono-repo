@@ -62,8 +62,8 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       const workspace = await setUpWorkspace("sqlite");
       await dalbo(workspace, ["cmd", "verify-3", "--author", "devalbo", "--", ...RUN_LINES], AS);
       const refused = ["cmd", "verify-4", "--author", "devalbo", "--", ...REFUSED_LINES];
-      expect(await dalbo(workspace, refused, AS)).toMatchObject({ code: 2 });
-      const rows = await ranIn(workspace);
+      await expect(dalbo(workspace, refused, AS)).resolves.toMatchObject({ code: 2 });
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
 
       const ran = cmdRow(rows, "verify-3 ");
       expectClean(ran);
@@ -72,7 +72,8 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       expect(ran?.["commandTyped"]).toMatch(/echo deploy with \\?"?<withheld: a token>\\?"? now/u);
       expect(ran?.["commandTyped"]).toContain("--rely <withheld>");
       for (const row of rowsOf(rows, "slices")) expectClean(row);
-      for (const run of await exportedRows(workspace, "runStarted")) {
+      const started = await exportedRows(workspace, "runStarted");
+      for (const run of started) {
         expectClean(run);
       }
 
@@ -97,13 +98,13 @@ describe("slice-012a, V7: only the command's record is scrubbed (Design 2)", () 
       await dalbo(workspace, ["slice", "add", "--name", "one"], AS);
       const note = `rotate ${NAMED.words.join(" ")} soon`;
       const set = ["slice", "set", "slice-001", "--state", "building", "--note", note];
-      expect(await dalbo(workspace, set, AS)).toMatchObject({ code: 0 });
+      await expect(dalbo(workspace, set, AS)).resolves.toMatchObject({ code: 0 });
 
-      const [stateSet] = (await exportedRows(workspace, "sliceStateSet")).filter(
-        (row) => row["sliceState"] === "building",
-      );
+      const states = await exportedRows(workspace, "sliceStateSet");
+      const [stateSet] = states.filter((row) => row["sliceState"] === "building");
       expect(stateSet?.["note"]).toBe(note);
-      const [ran] = rowsOf(await ranIn(workspace), "slice set");
+      const runs = await ranIn(workspace, {}, ["devalbo"]);
+      const [ran] = rowsOf(runs, "slice set");
       expect(leaked(JSON.stringify(ran), [NAMED])).toBeNull();
       expect(ran?.["commandTyped"]).toContain("<withheld: a named secret>");
     },

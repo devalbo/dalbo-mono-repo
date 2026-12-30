@@ -25,6 +25,14 @@
       "gives": "told"
     },
     {
+      "called": "dalbo",
+      "gives": "ran"
+    },
+    {
+      "called": "dalboAt",
+      "gives": "ran"
+    },
+    {
       "called": "defineSlice",
       "gives": "added"
     },
@@ -53,8 +61,16 @@
       "gives": "id"
     },
     {
+      "called": "filesUnder",
+      "gives": "files"
+    },
+    {
       "called": "freePort",
       "gives": "port"
+    },
+    {
+      "called": "freshFolder",
+      "gives": "folder"
     },
     {
       "called": "gapsSeen",
@@ -133,8 +149,16 @@
       "gives": "text"
     },
     {
+      "called": "readFile",
+      "gives": "contents"
+    },
+    {
       "called": "readdir",
       "gives": "names"
+    },
+    {
+      "called": "realpath",
+      "gives": "real"
     },
     {
       "called": "receipts",
@@ -195,6 +219,10 @@
     {
       "called": "sha256Of",
       "gives": "hash"
+    },
+    {
+      "called": "slices",
+      "gives": "listed"
     },
     {
       "called": "sliks",

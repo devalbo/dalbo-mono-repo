@@ -24,7 +24,7 @@ import {
   jsonRootSchema,
 } from "dalbo-facts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { lockHolder } from "#tests/helpers/locks/lockHolder.ts";
 import { listOnceIn, sqliteIn, VERSION_4 } from "dalbo-store-sqlite/shared-test";
@@ -38,14 +38,14 @@ import { StoreLocked } from "dalbo-facts";
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver(factsGiven());
+const facts = factsOver(factsGiven({}));
 
 /** A store folder of a test's own, not made yet. */
 const storeFolder = () => storeFolderSchema.parse(join(scratchFolder().folder, "made"));
 
 /** The JSON store's config, at `root`. */
 const jsonConfigAt = (root: JsonRoot) => {
-  const config = configOf(JSONL_FS);
+  const config = configOf(JSONL_FS, THIS_REPO, newest);
   const stores = config.stores.map((entry) =>
     entry.type === JSONL_FS ? { ...entry, config: { root } } : entry,
   );
@@ -86,19 +86,19 @@ describe("the config written (choice 10)", () => {
     const folder = storeFolder();
 
     // Act
-    await facts.writeConfig(folder, configOf("sqlite"));
-    await facts.writeConfig(folder, configOf("parity"));
+    await facts.writeConfig(folder, configOf("sqlite", THIS_REPO, newest));
+    await facts.writeConfig(folder, configOf("parity", THIS_REPO, newest));
 
     // Assert
     const text = readFileSync(join(folder, STORE_FILES.config), "utf8");
-    expect(text).toBe(configText(configOf("parity")));
+    expect(text).toBe(configText(configOf("parity", THIS_REPO, newest)));
     expect(text).toMatch(/^\{\n {2}"format": 1,\n {2}"repo": \{/u);
     expect(text.endsWith("}\n")).toBe(true);
     expect(readdirSync(folder)).toStrictEqual([STORE_FILES.config]);
     const look = await facts.look(folder);
     expect(look.config).toMatchObject({
       is: "read",
-      config: configOf("parity"),
+      config: configOf("parity", THIS_REPO, newest),
     });
   });
 });
@@ -209,7 +209,7 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     {
       what: "facts import",
       built: async (folder: StoreFolder) => {
-        const importing = await facts.importing(folder, configOf("parity", null));
+        const importing = await facts.importing(folder, configOf("parity", null, newest));
         await facts.make(importing.store.folder, "sqlite", AUTHOR);
         return importing;
       },

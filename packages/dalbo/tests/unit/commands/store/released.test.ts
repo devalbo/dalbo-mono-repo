@@ -12,13 +12,13 @@ import type { cliWordSchema } from "#src/cli/words.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 
 /** V36: an unreleased dalbo and the shared store, known by its folder (Design 4). */
 
 const SHARED = "/home/me/.local/share/dalbo/0123456789ab";
 const pairSqliteOlder = (): StoreConfig => {
-  const config = configOf("parity", FAKE_REPO);
+  const config = configOf("parity", FAKE_REPO, newest);
   return {
     ...config,
     stores: config.stores.map((entry) =>
@@ -50,7 +50,7 @@ const ranWith = async (
 ) => {
   const landedAsked: FilePath[] = [];
   const fake = fakeContext({
-    files: workspaceFiles(),
+    files: workspaceFiles("dalbo-mono-repo"),
     author: "cl-vk7",
     seen,
     store: args[0] === "facts" ? "sqlite" : undefined,

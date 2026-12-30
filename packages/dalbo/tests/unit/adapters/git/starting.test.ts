@@ -20,7 +20,7 @@ const SLICE = branchNameSchema.parse("slice-003-some-short-name");
 describe("Code in git: starting a slice, by hand", () => {
   it("prints the maintainer's three commands to make the branch, the plan written already", async () => {
     // Arrange
-    const { branches, printed, seen } = scripted({});
+    const { branches, printed, seen } = scripted({}, (_style, words) => words);
 
     // Act
     const done = await branches.startSlice(HERE, {
@@ -76,7 +76,7 @@ describe("Code in git: how the commands to start a slice are shown", () => {
 describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, Design 6)", () => {
   it("prints the command for its branch alone, with no commit", async () => {
     // Arrange
-    const { branches, printed } = scripted({});
+    const { branches, printed } = scripted({}, (_style, words) => words);
 
     // Act
     await branches.startSlice(HERE, {
@@ -101,7 +101,7 @@ describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, D
 describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slice-002a)", () => {
   it("switches to a branch there already, rather than make it again (cl-rp1's finding 2)", async () => {
     // Arrange
-    const { branches, printed } = scripted({});
+    const { branches, printed } = scripted({}, (_style, words) => words);
 
     // Act
     await branches.startSlice(HERE, {

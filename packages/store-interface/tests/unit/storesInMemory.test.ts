@@ -11,7 +11,7 @@ import {
 /** The stores in memory keep the interface as the real ones do, or what's put together of them would show nothing (slice-062f). */
 
 const ME = agentSchema.parse("cl-vk7");
-const [ONE, TWO] = [sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })];
+const [ONE, TWO] = [sliceAddedFact({}), sliceAddedFact({ sliceId: "slice-002" })];
 const FULL = new Error("disk full");
 const inMemory = (): RowsInMemory => new Map();
 const undone = () => Promise.resolve();

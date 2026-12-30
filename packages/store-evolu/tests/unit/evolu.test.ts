@@ -62,8 +62,8 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
   it("keeps the same words by two authors as two rows, each its author's, whoever reads (Design 3)", async () => {
     // Arrange
     const [a, b] = [databaseOf("devalbo"), databaseOf("cl-x")];
-    await a.write([sliceAddedFact()]);
-    await b.write([sliceAddedFact()]);
+    await a.write([sliceAddedFact({})]);
+    await b.write([sliceAddedFact({})]);
 
     // Act
     const asA = await everyEvoluStore(a, othersOf([b])).list("sliceAdded");
@@ -79,12 +79,12 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
 describe("a row with no author beside an author's own (cl-rv1's finding 1)", () => {
   it("keeps an author's row over one with no author under the same id, either way round", async () => {
     // Arrange
-    const fact = sliceAddedFact();
+    const fact = sliceAddedFact({});
     // A row with no author under an author's id, as an older store's kept row can be.
     const unsignedRows = new Map<FactId, Row<DalboFacts>>([
       [idOf(fact, "cl-x"), { fact, author: null }],
     ]);
-    const none = { ...memoryStore({ facts: FACTS, rows: unsignedRows }, null), ...EVOLU_SAYS };
+    const none = { ...memoryStore({ facts: FACTS, rows: unsignedRows }, null, {}), ...EVOLU_SAYS };
     const theirs = databaseOf("cl-x");
     await theirs.write([fact]);
     const unsigned = await none.list("sliceAdded");
@@ -130,7 +130,7 @@ describe("an Evolu store read with every author's database, as the runner's own"
     expect(store.batches).toBe(own.batches);
 
     // Act
-    const wrote = await store.exclusive(() => store.write([sliceAddedFact()]));
+    const wrote = await store.exclusive(() => store.write([sliceAddedFact({})]));
     const ownRows = await own.list("sliceAdded");
     const otherRows = await other.list("sliceAdded");
 

@@ -6,7 +6,7 @@ import type { Count } from "#tests/helpers/written.ts";
 
 /** Sites and lists of one package, `packages/p`, for the tests. */
 
-export const site = (smell: Smell, line: Count, part: SmellSite["part"] = "src"): SmellSite =>
+export const site = (smell: Smell, line: Count, part: SmellSite["part"]): SmellSite =>
   smellSiteSchema.parse({ package: "packages/p", part, smell, file: "packages/p/src/a.ts", line });
 
 /** A row as a test writes it: its smell, its count, and who approved it where it rose. */

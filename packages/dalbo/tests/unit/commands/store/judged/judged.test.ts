@@ -10,7 +10,7 @@ import { type StoreFolder, repoIdSchema, storeFolderSchema, repoSchema } from "d
 import { shownWords } from "dalbo-brands";
 import { cli } from "#tests/helpers/cli.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
+import { configOf, listOf, UNREADABLE, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { FOLDER, fakeOn, setUpAs, saidWith, said } from "#tests/unit/commands/store/judged/said.ts";
 
 const OLDER = listOf(VERSION_1.slice(0, 4));
@@ -86,7 +86,7 @@ describe("a store judged past use", () => {
 describe("a config that isn't this dalbo's to read (Design 1)", () => {
   it("refuses another repo's, a mistake and a newer dalbo's config before anything", async () => {
     // Arrange
-    const other = readConfig(JSON.stringify(configOf("parity")));
+    const other = readConfig(JSON.stringify(configOf("parity", THIS_REPO, newest)));
 
     // Act, Assert
     const outcome = await said({ ...SET_UP, config: other });
@@ -97,7 +97,7 @@ describe("a config that isn't this dalbo's to read (Design 1)", () => {
     expect(invalid.words).toMatch(/STORE_CONFIG_INVALID: .*\n.*the file: isn't JSON/u);
 
     // Arrange
-    const format2 = JSON.stringify({ ...configOf("parity", FAKE_REPO), format: 2 });
+    const format2 = JSON.stringify({ ...configOf("parity", FAKE_REPO, newest), format: 2 });
 
     // Act, Assert
     const later = await said({ ...SET_UP, config: readConfig(format2) });
@@ -105,7 +105,7 @@ describe("a config that isn't this dalbo's to read (Design 1)", () => {
 
     // Arrange
     const newerType = {
-      ...configOf("parity", FAKE_REPO),
+      ...configOf("parity", FAKE_REPO, newest),
       stores: [{ id: "pg", type: "postgres" }],
     };
 
@@ -154,7 +154,7 @@ describe("the verdicts said that the config's read leaves out", () => {
     kept: [],
     newest: null,
   };
-  const config = configOf("parity", FAKE_REPO);
+  const config = configOf("parity", FAKE_REPO, newest);
   const codeOf = (version: Parameters<typeof refusalFor>[0]) =>
     refusalFor(version, config, where).error.code;
 
@@ -196,7 +196,7 @@ describe("the opens take a judged store, and nothing else (choice 5)", () => {
     const judged = judgedStoreOf(
       storeFolderSchema.parse("/store"),
       { is: "current" },
-      configOf("parity"),
+      configOf("parity", THIS_REPO, newest),
     );
 
     // Act, Assert

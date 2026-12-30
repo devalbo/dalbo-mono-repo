@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { endLeft, endsWithSuite } from "#src/inTests/endsWithSuite.ts";
+import { endLeft, endsWithSuite, toldOf } from "#src/inTests/endsWithSuite.ts";
 import { PROGRAM_LIMIT_MS } from "#src/inTests/programLimit.ts";
 
 /** What a suite started, ended once the suite is gone (slice-031h2, Design 7). */
@@ -101,11 +101,11 @@ describe("a program given to it", () => {
 
   it("is told of as it starts, and again as it ends", { timeout: PROGRAM_LIMIT_MS }, async () => {
     // Arrange
-    const tell = vi.fn<NonNullable<Parameters<typeof endsWithSuite>[1]>>();
+    const tell = vi.fn<NonNullable<Parameters<typeof toldOf>[1]>>();
     const child = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
 
     // Act
-    endsWithSuite(child, tell);
+    toldOf(child, tell);
     const asItStarts = tell.mock.calls.length;
     await once(child, "exit");
 

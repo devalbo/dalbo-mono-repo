@@ -121,7 +121,7 @@ const holds = (command: Declared, given: readonly CliWord[]): boolean => {
   const asked = parseSync(command.options, given);
   expect(traced.is === "traced" && asked.success, given.join(" ")).toBe(asked.success);
   if (traced.is === "refused" || !asked.success) return false;
-  expect(readParts(command, given).toSorted(), given.join(" ")).toEqual(
+  expect(readParts(command, given).toSorted(), given.join(" ")).toStrictEqual(
     tracedParts(traced.entries).toSorted(),
   );
   const named = command.name.split(" ");
@@ -139,9 +139,11 @@ const holds = (command: Declared, given: readonly CliWord[]): boolean => {
     expect(typed).not.toContain(wsAt(""));
     return true;
   }
-  expect(splitWords(typed)?.slice(1 + named.length), given.join(" ")).toEqual(given);
+  expect(splitWords(typed)?.slice(1 + named.length), given.join(" ")).toStrictEqual(given);
   const back = splitWords(resolved)?.slice(1 + named.length) ?? [];
-  expect(parseSync(command.options, back), `${given.join(" ")} => ${resolved}`).toEqual(asked);
+  expect(parseSync(command.options, back), `${given.join(" ")} => ${resolved}`).toStrictEqual(
+    asked,
+  );
   return true;
 };
 

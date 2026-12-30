@@ -126,7 +126,7 @@ const answered = (args: readonly ToolArg[], input: ToolInput | null): ProcessOut
  * resolved, a tree listed, and `cat-file --batch` over its stdin. Anything else fails, as an unscripted command does.
  */
 const gitStandIn = (): Processes => ({
-  ...noProcesses(),
+  ...noProcesses([]),
   run: (_tool, args, _cwd, input) => Promise.resolve(answered(args, input ?? null)),
 });
 
@@ -174,20 +174,23 @@ const WAYS: readonly (readonly [Way, () => Promise<FilesAt>])[] = [
 describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_way, make) => {
   it("gives every file under the folder at the commit, by its repo path in byte order, its text whole", async () => {
     // Act
-    const files = await (await make())(KNOWN, BOXES);
+    const made = await make();
+    const files = await made(KNOWN, BOXES);
 
     // Assert
     const inFolder = byteOrdered([...TREE.keys()].filter((path) => path.startsWith(`${BOXES}/`)));
-    expect(files).toEqual(inFolder.map((path) => ({ path, text: TREE.get(path) })));
+    expect(files).toStrictEqual(inFolder.map((path) => ({ path, text: TREE.get(path) })));
   });
 
   it("gives a folder with no files none", async () => {
     // Act, Assert
-    expect(await (await make())(KNOWN, filePathSchema.parse("docs/none-here"))).toEqual([]);
+    const made = await make();
+    await expect(made(KNOWN, filePathSchema.parse("docs/none-here"))).resolves.toStrictEqual([]);
   });
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
     // Act, Assert
-    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
+    const made = await make();
+    await expect(made(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 });

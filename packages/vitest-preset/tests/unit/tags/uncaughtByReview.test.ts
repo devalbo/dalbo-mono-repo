@@ -4,6 +4,7 @@ import {
   tagFaults,
   taggedInTypeScript,
   tagsReport,
+  RETIRED,
 } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { writtenInTypeScript } from "#src/daily/testsKept/written.ts";
@@ -24,8 +25,8 @@ describe("a TypeScript file's tests, where a fault got by", () => {
 
     // Assert
     const tagged = [
-      carrying("describe", 1, []),
-      carrying("test", 1, []),
+      carrying("describe", 1, [], []),
+      carrying("test", 1, [], []),
       carrying("test", 1, [], [1]),
     ];
     expect(read).toStrictEqual({
@@ -42,7 +43,7 @@ describe("a TypeScript file's tests, where a fault got by", () => {
     // Act, Assert
     expect(taggedInTypeScript(FILE, text)).toStrictEqual({
       is: "read",
-      tagged: [{ file: FILE, ...carrying("test", 1, SAID) }],
+      tagged: [{ file: FILE, ...carrying("test", 1, SAID, []) }],
       notRead: [],
     });
   });
@@ -75,7 +76,7 @@ describe("what's said of a tag, where a fault got by", () => {
     const files = filesOf({ [FILE]: `it("a", { tags: ["slice:one:012d"] }, f);` });
 
     // Act
-    const { lines } = tagsReport(files, tagFaults(files, commandsOf("slices"), []));
+    const { lines } = tagsReport(files, tagFaults(files, commandsOf("slices"), []), RETIRED);
 
     // Assert
     expect(lines.join("\n")).toContain("a slice, as 012d");

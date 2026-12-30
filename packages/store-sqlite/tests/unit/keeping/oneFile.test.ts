@@ -78,7 +78,7 @@ describe("SQLite's store, made for one author", () => {
       await store.madeFor(ME);
       await using mine = await store.opened(ME);
       await using theirs = await store.opened(ANOTHER);
-      await mine.write([sliceAddedFact()]);
+      await mine.write([sliceAddedFact({})]);
       await theirs.write([sliceAddedFact({ sliceId: "slice-002" })]);
 
       // Act
@@ -100,11 +100,11 @@ describe("SQLite's store, the same rewrite asked for twice, as after a stop", ()
       const store = kept();
       await store.madeFor(ME);
       await using open = await store.opened(ME);
-      const { ids } = await open.write([sliceAddedFact()]);
+      const { ids } = await open.write([sliceAddedFact({})]);
       const rewriting = {
         runner: ME,
         gone: [...ids].map((id) => ({ type: factTypeNameSchema.parse("sliceAdded"), id })),
-        rows: [...ids].map((id) => ({ id, author: ANOTHER, fact: factOf("rowLabelled") })),
+        rows: [...ids].map((id) => ({ id, author: ANOTHER, fact: factOf("rowLabelled", {}) })),
       };
       await store.rewritten(rewriting);
       const once = await open.list("rowLabelled");

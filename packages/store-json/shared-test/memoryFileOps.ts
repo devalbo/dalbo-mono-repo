@@ -105,10 +105,7 @@ const changingOver = (
  * File operations over `files`, the same map a reopened store is given; an append of a line of a
  * type in `refusing` fails, a fault the store meets at its append.
  */
-export const memoryFileOps = (
-  files: FilesHeld = new Map(),
-  refusing: Refusing = new Set(),
-): MemoryFileOps => {
+export const memoryFileOps = (files: FilesHeld, refusing: Refusing): MemoryFileOps => {
   const done: Operation[] = [];
   // How many are done by then, where one's been asked for.
   const asked = new Map<"stop" | "fail", Count>();

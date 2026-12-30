@@ -109,27 +109,30 @@ const factsOf = async (
     slikText: asked.text,
   });
   const slikId = await factId(written, me);
-  const labelled = async (label: Label) =>
-    FACT.parse({
+  const labelled = async (label: Label) => {
+    const labelsBlob = await defaultLabelsBlob();
+    return FACT.parse({
       type: "rowLabelled",
       atTime: at,
       aboutKind: "slikWritten",
       aboutId: slikId,
       label,
-      labelsBlob: await defaultLabelsBlob(),
+      labelsBlob,
       labelledAtEntry: true,
       labelledBecause: null,
     });
+  };
   const labels = [
     ...(isRequest(asked, sent.to) ? [REQUEST] : []),
     ...(asked.label === null ? [] : [asked.label]),
   ];
+  const labelledRows = await Promise.all(labels.map((label) => labelled(label)));
   return [
     written,
     ...sent.to.map((toAgent) =>
       FACT.parse({ type: "slikAddressedTo", atTime: at, slikId, toAgent }),
     ),
-    ...(await Promise.all(labels.map((label) => labelled(label)))),
+    ...labelledRows,
     ...sent.relations.map(({ relation, of }) =>
       FACT.parse({ type: "slikRelatesTo", atTime: at, slikId, toSlikId: of.id, relation }),
     ),

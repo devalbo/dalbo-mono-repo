@@ -10,13 +10,13 @@ const VK7 = agentSchema.parse("cl-vk7");
 const NEW = factIdSchema.parse(`${"B".repeat(21)}A`);
 
 /** What a store of cl-vk7's is opened with, but its folder. */
-const as = { author: VK7, relay: NO_RELAY, clock: steppedClock(), running };
+const as = { author: VK7, relay: NO_RELAY, clock: steppedClock(0), running };
 
 /** The author's database made, with one slice in it, and closed; the folder it's in. */
 const oneSlice = async (): Promise<EvoluFolder> => {
   const folder = freshFolder();
   const store = await openEvoluStore(DALBO_EVOLU, { ...as, folder });
-  await store.write([sliceAddedFact()]);
+  await store.write([sliceAddedFact({})]);
   await store[Symbol.asyncDispose]();
   return folder;
 };

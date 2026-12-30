@@ -23,7 +23,8 @@ const LOOKS = 5;
 const besideNow = async (ports: BesidePorts, file: FilePath): Promise<readonly FilePath[]> => {
   const folder = file.slice(0, file.lastIndexOf("/") + 1);
   const name = file.slice(folder.length);
-  return (await ports.names(filePathSchema.parse(folder === "" ? "." : folder)))
+  const names = await ports.names(filePathSchema.parse(folder === "" ? "." : folder));
+  return names
     .filter((each) => each === name || each.startsWith(`${name}.`))
     .map((each) => filePathSchema.parse(`${folder}${each}`));
 };
@@ -34,7 +35,10 @@ const readAll = async (
   files: readonly FilePath[],
 ): Promise<readonly Given[] | null> => {
   const read = await Promise.all(
-    files.map(async (file) => ({ file, found: await ports.text(file) })),
+    files.map(async (file) => {
+      const found = await ports.text(file);
+      return { file, found };
+    }),
   );
   return read.some(({ found }) => found.is === "gone")
     ? null

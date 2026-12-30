@@ -18,8 +18,9 @@ const alive = (pid: Pid): boolean => {
 export const nodeProcesses: Processes = {
   pid: pidSchema.parse(process.pid),
   running: (pid) => Promise.resolve(alive(pid)),
-  run: (tool, args, cwd, input = null, given = {}) =>
+  run: (tool, args, cwd, asked, given) =>
     new Promise<ProcessOutput>((resolve, reject) => {
+      const input = asked ?? null;
       const env = { ...process.env, ...given };
       // stdin is a pipe only when there's input for it: a process that never reads stdin would
       // otherwise fail the write (EPIPE) when it exits first.

@@ -77,7 +77,7 @@ const filesAsked = (words: readonly CliWord[]): Asked => {
 };
 
 /** `json` is whether a result was asked for, which the repo's scan alone has. */
-export const askedOf = (words: readonly CliWord[], json = false): Asked => {
+export const askedOf = (words: readonly CliWord[], json: boolean): Asked => {
   const [first, ...rest] = words;
   if (first === "--repo") return repoAsked(rest);
   if (json) return WRONG;

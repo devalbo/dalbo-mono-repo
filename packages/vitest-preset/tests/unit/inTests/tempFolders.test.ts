@@ -8,6 +8,7 @@ import {
   type TempFolder,
   tempFolder,
   tempPrefixSchema,
+  removeWhole,
 } from "#src/inTests/tempFolders.ts";
 
 describe("a test's temp folders (slice-022a, A13)", () => {
@@ -29,7 +30,7 @@ describe("a test's temp folders (slice-022a, A13)", () => {
     writeFileSync(join(folder, "kept"), "a file");
 
     // Act
-    removeTempFolders();
+    removeTempFolders(removeWhole);
 
     // Assert
     expect(existsSync(folder)).toBe(false);
@@ -57,7 +58,7 @@ describe("a test's temp folders that are hard to remove", () => {
     chmodSync(folder, 0o500);
 
     // Act
-    removeTempFolders();
+    removeTempFolders(removeWhole);
 
     // Assert
     expect(existsSync(folder)).toBe(false);
@@ -82,7 +83,7 @@ describe("a test's temp folders that are hard to remove", () => {
     expect(tried).toStrictEqual([first, second]);
 
     // Act
-    removeTempFolders();
+    removeTempFolders(removeWhole);
 
     // Assert
     expect([existsSync(first), existsSync(second)]).toStrictEqual([false, false]);

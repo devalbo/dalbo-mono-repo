@@ -1,5 +1,12 @@
+import type { DalboFacts } from "dalbo-facts";
+import type { Row } from "dalbo-facts/shared-test";
 import { cli } from "#tests/helpers/cli.ts";
-import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import {
+  type Fake,
+  fakeContext,
+  type FakeOptions,
+  workspaceFiles,
+} from "#tests/helpers/fakeContext.ts";
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 
 /**
@@ -14,11 +21,11 @@ export const ROOT = "/records/docs/dalbo/system-of-record";
  * the session started as `clanker` (`DALBO_CLANKER`), unset when left out.
  */
 export const txWorld = async (
-  store: "sqlite" | "trio" = "sqlite",
-  clanker?: string,
+  store: "sqlite" | "trio",
+  clanker?: FakeOptions["clanker"],
 ): Promise<Fake> => {
   const fake = fakeContext({
-    files: workspaceFiles(),
+    files: workspaceFiles("dalbo-mono-repo"),
     author: "cl-vk7",
     seen: NOTHING,
     ...(clanker === undefined ? {} : { clanker }),
@@ -27,18 +34,24 @@ export const txWorld = async (
   return fake;
 };
 
+type Words = Readonly<Parameters<typeof cli>> extends readonly [Fake, ...infer Rest] ? Rest : never;
 /** `sliks tx` run with these words, as cl-vk7 unless `--author` is among them. */
-export const tx = (fake: Fake, ...words: readonly string[]) => cli(fake, "sliks", "tx", ...words);
+export const tx = (fake: Fake, ...words: Words) => cli(fake, "sliks", "tx", ...words);
 
 /** `sliks rx` run with these words, as cl-vk7 unless `--author` is among them. */
-export const rx = (fake: Fake, ...words: readonly string[]) => cli(fake, "sliks", "rx", ...words);
+export const rx = (fake: Fake, ...words: Words) => cli(fake, "sliks", "rx", ...words);
 
+type Kept = Row<DalboFacts>["fact"];
+type KeptOf<Kind extends Kept["type"]> = Extract<Kept, { readonly type: Kind }>;
 /** Each row of `kind` SQLite holds, its fields, oldest first: the trio's too. */
-export const rowsOf = (fake: Fake, kind: string): readonly Record<string, unknown>[] => {
-  return [...fake.rows.sqlite.values()]
-    .filter(({ fact }) => fact.type === kind)
-    .map(({ fact }) => ({ ...fact }));
-};
+export const rowsOf = <Kind extends Kept["type"]>(
+  fake: Fake,
+  kind: Kind,
+): readonly KeptOf<Kind>[] =>
+  [...fake.rows.sqlite.values()]
+    .map(({ fact }) => fact)
+    .filter((fact): fact is KeptOf<Kind> => fact.type === kind)
+    .map((fact) => ({ ...fact }));
 
 /** How many rows a store holds: what a refusal leaves as it was. */
-export const countOf = (fake: Fake): number => fake.rows.sqlite.size;
+export const countOf = (fake: Fake): Fake["rows"]["sqlite"]["size"] => fake.rows.sqlite.size;

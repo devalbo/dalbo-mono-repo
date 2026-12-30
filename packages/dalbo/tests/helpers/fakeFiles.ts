@@ -103,9 +103,9 @@ const writesOver = (
  */
 export const filesOver = (
   files: TextsHeld,
-  readOnly: readonly PathGiven[] = [],
-  links: Links = {},
-  bytes: BytesHeld = new Map(),
+  readOnly: readonly PathGiven[],
+  links: Links,
+  bytes: BytesHeld,
 ): Files => ({
   realPath: (at) => Promise.resolve(followed(at, links)),
   ...readsOver(files, bytes),

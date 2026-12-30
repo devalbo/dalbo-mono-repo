@@ -58,7 +58,7 @@ export const factsOf = (...given: readonly Given[]): SliceFacts => ({
 });
 
 /** `view roadmap full` with no filter, but for what's given. */
-export const askedOf = (given: Partial<Record<keyof RoadmapAsked, unknown>> = {}): RoadmapAsked =>
+export const askedOf = (given: Partial<Record<keyof RoadmapAsked, unknown>>): RoadmapAsked =>
   roadmapAskedSchema.parse({ flavor: "full", owner: null, state: null, all: false, ...given });
 
 /** Each row's slice, set in as it's shown. */

@@ -16,15 +16,18 @@ describe("dalbo init --store jsonl-fs, the real binary (slice-003a3, Design 6)",
       const set = ["init", "--store", "jsonl-fs", "--root", "records"] as const;
       const made = await run(...set);
       expect(made).toMatchObject({ code: 0 });
-      const store = join(await realpath(workspace), "records", "store");
+      const real = await realpath(workspace);
+      const store = join(real, "records", "store");
       expect(made.stdout).toContain(`dalbo: made jsonl-fs, whole, at ${store}\n`);
-      expect((await run("slice", "add", "--name", "first")).stdout).toMatch(
-        /slice-001 .* to jsonl-fs/u,
-      );
-      expect((await readdir(storeOf(workspace))).toSorted()).not.toContain("dalbo-db.sqlite");
+      const ran = await run("slice", "add", "--name", "first");
+      expect(ran.stdout).toMatch(/slice-001 .* to jsonl-fs/u);
+      const names = await readdir(storeOf(workspace));
+      expect(names.toSorted()).not.toContain("dalbo-db.sqlite");
       await rm(storeOf(workspace), { recursive: true });
-      expect((await run(...set)).stdout).toContain(`dalbo: kept jsonl-fs as it is, at ${store}\n`);
-      expect((await run("slices")).stdout).toMatch(/^slice-001 .*first$/mu);
+      const again = await run(...set);
+      expect(again.stdout).toContain(`dalbo: kept jsonl-fs as it is, at ${store}\n`);
+      const listed = await run("slices");
+      expect(listed.stdout).toMatch(/^slice-001 .*first$/mu);
       const log = await readFile(join(store, "slices/slice-001/slice.log.jsonl"), "utf8");
       expect(log.trimEnd().split("\n")).toHaveLength(1);
     },

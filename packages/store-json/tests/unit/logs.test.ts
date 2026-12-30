@@ -28,7 +28,8 @@ const lined = (kind: keyof Kinds) => linedWith(kind, {});
 
 /** Where each kind's row of kindRows.ts goes (Design 2, amended): its slice, or its day. */
 const expectedLog = (kind: keyof Kinds) => {
-  if (Object.keys(rowOf(kind)).includes("sliceId")) return "slices/slice-003a2a/slice.log.jsonl";
+  if (Object.keys(rowOf(kind, {})).includes("sliceId"))
+    return "slices/slice-003a2a/slice.log.jsonl";
   if (kind === "agentAdded") return "agents/agents.log.jsonl";
   if (kind.startsWith("run")) return "runs/2026-12-14.log.jsonl";
   if (kind.startsWith("candidate")) return "candidates/2026-12-14.log.jsonl";

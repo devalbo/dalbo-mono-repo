@@ -22,7 +22,7 @@ describe("dalbo's facts, made again from a stored row", () => {
   it("covers every fact type in the schema, each parsed back as it was", () => {
     // Act, Assert
     expect(FACT_TYPES).toStrictEqual(Object.keys(FACTS));
-    for (const fact of [sliceAddedFact(), stateSetFact(), sliceStartedOnBranchFact()]) {
+    for (const fact of [sliceAddedFact({}), stateSetFact({}), sliceStartedOnBranchFact({})]) {
       expect(ANY_FACT.parse(fact)).toStrictEqual(fact);
     }
   });
@@ -31,7 +31,7 @@ describe("dalbo's facts, made again from a stored row", () => {
 describe("dalbo facts copy", () => {
   it("says there's nothing to copy when the stores agree", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, "slice", "add", "--name", "agreed");
 
     // Act, Assert
@@ -43,8 +43,8 @@ describe("dalbo facts copy", () => {
 
   it("copies Evolu's fact to SQLite as its own author, and the author's own fact to Evolu", async () => {
     // Arrange
-    const fake = workspace();
-    const theirs = sliceAddedFact();
+    const fake = workspace({});
+    const theirs = sliceAddedFact({});
     const mine = sliceAddedFact({ sliceId: "slice-002" });
     fake.rows.evolu.set(idOf(theirs, OTHER), { fact: theirs, author: OTHER });
     fake.rows.sqlite.set(idOf(mine, DEVALBO), { fact: mine, author: DEVALBO });
@@ -70,8 +70,8 @@ describe("dalbo facts copy", () => {
 describe("dalbo facts copy: what it leaves, and whose databases it reads", () => {
   it("leaves another author's fact for them to copy, and says so; and one with no author", async () => {
     // Arrange
-    const fake = workspace();
-    const theirs = stateSetFact();
+    const fake = workspace({});
+    const theirs = stateSetFact({});
     const nobodys = sliceAddedFact({ sliceId: "slice-009" });
     fake.rows.sqlite.set(idOf(theirs, OTHER), { fact: theirs, author: OTHER });
     fake.rows.sqlite.set(idOf(nobodys, null), { fact: nobodys, author: null });
@@ -90,8 +90,8 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
 
   it("reads Evolu once, as its open gives it, and never copies a fact with no author as the runner (cl-rp1's finding 8; slice-030)", async () => {
     // Arrange
-    const fake = workspace();
-    const nobodys = sliceAddedFact();
+    const fake = workspace({});
+    const nobodys = sliceAddedFact({});
     fake.rows.evolu.set(idOf(nobodys, null), { fact: nobodys, author: null });
 
     // Act, Assert
@@ -108,7 +108,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
 
   it("refuses with no author, as every command that touches the stores does", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
 
     // Act, Assert
     const told = await cli(fake, ...COPY);

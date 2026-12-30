@@ -1,4 +1,5 @@
 import {
+  factId,
   checkFacts,
   checkKept,
   type FactId,
@@ -100,7 +101,7 @@ export const heldWritesOf = <S extends FactSchemas<S>>(
   writeHeld: async (facts, hold) => {
     heldHere(opened, hold);
     checkFacts(opened.schemas, facts, opened.lists);
-    const ids = await withIds(facts, opened.author);
+    const ids = await withIds(facts, opened.author, factId);
     const rows = [...ids].map(([id, fact]) => ({ id, author: opened.author, fact }));
     return keptIn(opened, { rows, given: facts, hold });
   },

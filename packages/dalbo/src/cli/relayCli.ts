@@ -23,12 +23,9 @@ export const portSchema = z
 const relayWords = object({ port: valuedOf("port", portSchema, "PORT", RELAY_PORT) });
 
 /** `dalbo relay`: a relay the stores sync through, until stopped. */
-export const RELAY = recorded(nameOf("relay"), merge(relayWords, WHY), async (ctx, asked, cwd) =>
-  settle(
-    ctx,
-    await serveRelay(ctx, cwd, asked.port ?? RELAY_PORT, (address) => {
-      ctx.print(shownWords(`dalbo: relay at ${address}, until stopped`));
-    }),
-    () => PASSED,
-  ),
-);
+export const RELAY = recorded(nameOf("relay"), merge(relayWords, WHY), async (ctx, asked, cwd) => {
+  const served = await serveRelay(ctx, cwd, asked.port ?? RELAY_PORT, (address) => {
+    ctx.print(shownWords(`dalbo: relay at ${address}, until stopped`));
+  });
+  return settle(ctx, served, () => PASSED);
+});

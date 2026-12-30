@@ -15,7 +15,7 @@ export const LOGGED: OldRow = {
   type: "sliceAdded",
   id: oldIdOf("G"),
   author: VK7,
-  fields: rawRowOf("sliceAdded"),
+  fields: rawRowOf("sliceAdded", {}),
 };
 /** The first two messages and that slice: neither store has every row. */
 const IN_LOGS: readonly OldRow[] = [...OLD_MESSAGES.slice(0, 2), LOGGED];
@@ -27,7 +27,7 @@ const jsonAt = (): never => {
 
 /** The store in `folder`, and the logs beside it. */
 export const bothIn = (folder: StoreFolder, store: DatabaseStore): readonly StoreToMigrate[] => {
-  const memory = memoryFileOps(new Map(storeOf(IN_LOGS)));
+  const memory = memoryFileOps(new Map(storeOf(IN_LOGS)), new Set());
   const logs = keepingOver(memory, DALBOS, {});
   return [
     ...storesToMigrate({ folder, holds: [store], recordsFolder: null }, { ...MAKING, jsonAt }),

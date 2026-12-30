@@ -35,11 +35,12 @@ export const printStartsAgain = async (
       const ontoCommit = await ctx.history.headOf(root, onto);
       if (ontoCommit === null) {
         // Said in words, as onto-missing is, not thrown (cl-rp1's finding 4 on slice-002a).
-        const gone = message`${value(view.slice)}'s branch ${value(branch)} can't be made: there's no branch ${value(onto)} now, which it starts on${lineBreak()}bring ${value(onto)} back, then ${commandLine(suggested("slices"))} gives the git commands`;
+        const gone = message`${value(view.slice)}'s branch ${value(branch)} can't be made: there's no branch ${value(onto)} now, which it starts on${lineBreak()}bring ${value(onto)} back, then ${commandLine(suggested("slices", [], ""))} gives the git commands`;
         ctx.print(told(ctx.say, gone, { lead: "dalbo: ", base: "", within: "trouble" }));
         continue;
       }
-      if (!(await ctx.files.exists(filePathSchema.parse(join(root, plan.path))))) {
+      const exists = await ctx.files.exists(filePathSchema.parse(join(root, plan.path)));
+      if (!exists) {
         const missing = message`${value(view.slice)}'s plan isn't at ${value(plan.path)} in the working copy${lineBreak()}git add needs it there`;
         ctx.print(told(ctx.say, missing, { lead: "dalbo: ", base: "", within: "trouble" }));
       }

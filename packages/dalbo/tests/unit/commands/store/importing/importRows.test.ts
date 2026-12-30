@@ -38,7 +38,7 @@ describe("a zip's rows read back (slice-003a2d)", () => {
         byAuthor: new Map([
           [
             CLANKER,
-            [{ id: idOf(sliceAddedFact(), CLANKER), author: CLANKER, fact: sliceAddedFact() }],
+            [{ id: idOf(sliceAddedFact({}), CLANKER), author: CLANKER, fact: sliceAddedFact({}) }],
           ],
         ]),
         counts: ONE_SLICE,

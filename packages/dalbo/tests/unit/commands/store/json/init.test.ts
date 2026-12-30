@@ -3,7 +3,7 @@ import { storeEntrySchema } from "#src/facts/layout/config.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS, type JsonRoot } from "dalbo-facts";
 import { jsonPathSchema } from "dalbo-store-json";
 import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
@@ -20,7 +20,12 @@ const ROOT = "/records/docs/dalbo/system-of-record";
 const AT_NEWEST = "at 20261206171733_facts";
 
 const fakeOn = (more: FakeOptions) =>
-  fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING, ...more });
+  fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-vk7",
+    seen: NOTHING,
+    ...more,
+  });
 
 const ROOT_REFUSED: FakeOptions = { rootRefused: true };
 
@@ -47,7 +52,7 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
     expect(fake.layout).toMatchObject({
       made: [],
       jsonMade: [ROOT],
-      written: [configOf(JSONL_FS, FAKE_REPO)],
+      written: [configOf(JSONL_FS, FAKE_REPO, newest)],
     });
     expect(printed.slice(0, 3)).toStrictEqual([
       `dalbo: ${FOLDER} holds no store yet`,
@@ -72,7 +77,7 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
     expect(fake.layout).toMatchObject({
       made: ["sqlite", "evolu"],
       jsonMade: [ROOT],
-      written: [configOf("trio", FAKE_REPO)],
+      written: [configOf("trio", FAKE_REPO, newest)],
     });
     expect(printed.join("\n")).toContain("; parity, the trio of sqlite, evolu and jsonl-fs");
     expect(printed.at(-1)).toMatch(/to sqlite, evolu and jsonl-fs$/u);
@@ -188,7 +193,7 @@ describe("dalbo init's root, one it can't be, nothing made", () => {
 /** A fake with no store, the zip of a slice's row at `facts.zip`, and what the import is over. */
 const importOn = async (more: FakeOptions) => {
   const fake = fakeOn({ ...more });
-  const exported = await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]);
+  const exported = await exportedOf([{ fact: sliceAddedFact({}), author: CLANKER }]);
   fake.bytes.set(ZIP, exported);
   return fake;
 };
@@ -235,7 +240,7 @@ describe("facts import into a JSON store, refused before anything's built", () =
     // Arrange
     const fake = await importOn({
       store: "jsonl-fs",
-      files: { ...workspaceFiles(), [`${ROOT}/store/x`]: "" },
+      files: { ...workspaceFiles("dalbo-mono-repo"), [`${ROOT}/store/x`]: "" },
     });
 
     // Act

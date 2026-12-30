@@ -58,11 +58,11 @@ export const factId = (fact: RowGiven, author: Agent | null): Promise<FactId> =>
 /** How a store's version makes a fact's id: this version's `factId`, or version 1's. */
 export type IdOf = (fact: RowGiven, author: Agent | null) => Promise<FactId>;
 
-/** Facts with their ids, by their author, each id once, in the order given; `factId` unless said. */
+/** Facts with their ids, by their author, each id once, in the order given, made by `idOf`. */
 export const withIds = async <F extends RowGiven>(
   facts: readonly F[],
   author: Agent | null,
-  idOf: IdOf = factId,
+  idOf: IdOf,
 ): Promise<ReadonlyMap<FactId, F>> => {
   const all = await Promise.all(
     facts.map(async (fact): Promise<readonly [FactId, F]> => {

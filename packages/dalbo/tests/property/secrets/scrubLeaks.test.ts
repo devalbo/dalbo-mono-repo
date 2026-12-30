@@ -56,7 +56,7 @@ describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
       // Assert
       expect(leaked(kept(once), placed.secrets), `${given.join(" ")} => ${kept(once)}`).toBeNull();
       expect(kept(once), given.join(" ")).toContain("<withheld");
-      expect(scrubWords(once, partsOf(once, reading)), kept(once)).toEqual(once);
+      expect(scrubWords(once, partsOf(once, reading)), kept(once)).toStrictEqual(once);
     });
   });
 
@@ -74,7 +74,7 @@ describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
 
       // Assert
       expect(leaked(kept(once), [secret]), `${given.join(" ")} => ${kept(once)}`).toBeNull();
-      expect(scrubWords(once, partsOf(once, reading)), kept(once)).toEqual(once);
+      expect(scrubWords(once, partsOf(once, reading)), kept(once)).toStrictEqual(once);
     });
   });
 });

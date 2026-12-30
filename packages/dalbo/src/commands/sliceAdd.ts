@@ -102,13 +102,13 @@ const purposePlaced = (
   if (child === null) {
     return failed(
       "SLICE_INVALID",
-      message`${value(parent)} is under a purpose already, and its parts are that purpose's too${lineBreak()}leave out ${optionNamed("purpose")}: ${commandLine(suggested("slice add", [NAME_ASKED, ["parent", parent]]))}`,
+      message`${value(parent)} is under a purpose already, and its parts are that purpose's too${lineBreak()}leave out ${optionNamed("purpose")}: ${commandLine(suggested("slice add", [NAME_ASKED, ["parent", parent]], ""))}`,
     );
   }
   return knownIds(facts).has(child)
     ? failed(
         "SLICE_INVALID",
-        message`${value(parent)} has its ${value(purpose)} subslice already, ${value(child)}${lineBreak()}split its work into parts under it: ${commandLine(suggested("slice add", [NAME_ASKED, ["parent", child]]))}`,
+        message`${value(parent)} has its ${value(purpose)} subslice already, ${value(child)}${lineBreak()}split its work into parts under it: ${commandLine(suggested("slice add", [NAME_ASKED, ["parent", child]], ""))}`,
       )
     : succeeded({ id: child, name: name ?? purposeNameOf(facts, parent, purpose) });
 };
@@ -156,7 +156,7 @@ const placedFor = (facts: SliceFacts, asked: SliceAsked): CommandResult<Placed> 
 const planTakenOut = (plan: PlanPath): CommandResult<never> =>
   failed(
     "VALUE_INVALID",
-    message`${optionNamed("plan")} is taken out: a slice's plan, ${value(plan)}, is recorded by its start${lineBreak()}add it without ${optionNamed("plan")}, then start it: ${commandLine(suggested("slice start", ["<slice>", ["plan-from", plan]]))}`,
+    message`${optionNamed("plan")} is taken out: a slice's plan, ${value(plan)}, is recorded by its start${lineBreak()}add it without ${optionNamed("plan")}, then start it: ${commandLine(suggested("slice start", ["<slice>", ["plan-from", plan]], ""))}`,
   );
 
 /** What `dalbo slice add` wrote: the fact, the slice's new id, and its owner's fact with `--owner`. */

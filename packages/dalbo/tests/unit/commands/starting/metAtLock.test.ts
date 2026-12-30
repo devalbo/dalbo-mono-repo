@@ -23,7 +23,7 @@ const CLOCK = Array.from({ length: 200 }, (_, tick) => Date.UTC(2026, 11, 5, 23,
 /** A workspace with a plan to start from, `before` run in it. */
 const world = async (before: readonly Typed[]): Promise<Fake> => {
   const files = {
-    ...workspaceFiles(),
+    ...workspaceFiles("dalbo-mono-repo"),
     "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
     "/repo/plans/new.md": PLAN,
   };

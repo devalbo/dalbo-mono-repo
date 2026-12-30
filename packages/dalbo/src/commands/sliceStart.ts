@@ -150,11 +150,12 @@ export const plannedStart = async (
   if (!plan.success) return plan;
   const branch = branchNameSchema.parse(`${asked.slice}-${plan.data.short}`);
   const text = fillPlan(plan.data.text, asked.slice, branch);
+  const planBlob = await ctx.depths.hashOf(place.root, fileTextSchema.parse(text));
   return succeeded({
     branch,
     onto,
     plan: planPathSchema.parse(`${PLANS}/${branch}.md`),
-    planBlob: await ctx.depths.hashOf(place.root, fileTextSchema.parse(text)),
+    planBlob,
     from: plan.data.source,
     text,
   });
@@ -179,10 +180,9 @@ const prepare = async (
   const planned = await plannedStart(ctx, { root, from, folder: root, at: null }, onto.data, asked);
   if (!planned.success) return planned;
   const { text, ...given } = planned.data;
-  const again =
-    can.data === null
-      ? await firstStart(ctx, root, given.branch, given.plan)
-      : await againOf(ctx, root, { facts, held: can.data, me }, given);
+  const again = await (can.data === null
+    ? firstStart(ctx, root, given.branch, given.plan)
+    : againOf(ctx, root, { facts, held: can.data, me }, given));
   if (!again.success) return again;
   const ontoCommit = await ontoCommitOf(ctx, root, onto.data);
   return ontoCommit.success

@@ -14,7 +14,7 @@ import {
   type World,
 } from "#tests/helpers/git/startGit/bothWays.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
-import { id } from "#tests/helpers/sliceCommands.ts";
+import { id, WRITE } from "#tests/helpers/sliceCommands.ts";
 
 /** What a start by `--in` says (slice-044): how far it got, and what its builder does first. */
 
@@ -22,8 +22,8 @@ import { id } from "#tests/helpers/sliceCommands.ts";
 const said = (
   at: World,
   result: Awaited<ReturnType<typeof byIn>>,
-  slice = id("slice-001"),
-  { install, purpose }: Partial<Parameters<typeof printStartedIn>[3]> = {},
+  slice: ReturnType<typeof id>,
+  { install, purpose }: Partial<Parameters<typeof printStartedIn>[3]>,
 ) => {
   const before = at.printed.length;
   const given = {
@@ -43,12 +43,12 @@ const mergeFirst = (from: Commit | undefined) =>
 describe("what a start by --in says", () => {
   it("gives each row, where the slice starts, and what comes first, last", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const main = at.git.branches.get(MAIN);
 
     // Act
-    const by = await byIn(at);
-    const { code, printed } = said(at, by);
+    const by = await byIn(at, START, {});
+    const { code, printed } = said(at, by, id("slice-001"), {});
 
     // Assert
     expect(code).toBe(0);
@@ -66,7 +66,7 @@ describe("what a start by --in says", () => {
     const at = await withPart();
 
     // Act
-    const purpose = await purposeIn(at, PART, path(`${FOLDER}-part`));
+    const purpose = await purposeIn(at, PART, path(`${FOLDER}-part`), WRITE);
     const { printed } = said(at, purpose, PART, {
       purpose: "verification",
     });
@@ -80,7 +80,7 @@ describe("what a start by --in says", () => {
 describe("what a start by --in says of the install", () => {
   it("says none was run, where the workspace has none set", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
 
     // Act
     const by = await byIn(at, START, { install: null });
@@ -99,16 +99,16 @@ describe("what a start by --in says of the install", () => {
 describe("what a start by --in says, stopped", () => {
   it("gives the step, the program's words and how to go on; then what was kept, and the commit it began at", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const began = at.git.branches.get(MAIN);
     at.git.failAt("git", "add");
 
     // Act
-    const by = await byIn(at);
-    const stopped = said(at, by);
+    const by = await byIn(at, START, {});
+    const stopped = said(at, by, id("slice-001"), {});
     at.git.grow(MAIN, new Map());
-    const next = await byIn(at);
-    const again = said(at, next);
+    const next = await byIn(at, START, {});
+    const again = said(at, next, id("slice-001"), {});
 
     // Assert
     expect(stopped.code).toBe(2);

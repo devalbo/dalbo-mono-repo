@@ -65,9 +65,9 @@ const readsBack = (command: Declared, words: readonly CliWord[]): void => {
   expect(asked.success, words.join(" ")).toBe(true);
   const back = splitWords(resolvedOf(command.name, words, command.options));
   const named = ["dalbo", ...command.name.split(" ")];
-  expect(back?.slice(0, named.length)).toEqual(named);
+  expect(back?.slice(0, named.length)).toStrictEqual(named);
   const again = parseSync(command.options, back?.slice(named.length) ?? []);
-  expect(again).toEqual(asked);
+  expect(again).toStrictEqual(asked);
 };
 
 describe("resolvedToCommand reads back (slice-013a, chosen 4)", () => {

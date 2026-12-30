@@ -17,7 +17,7 @@ const NAMED: readonly (readonly [Word, Word, Word])[] = [
 describe("nobody refused as a name in the reads (answer 19)", () => {
   it.each(NAMED)("%s %s %s: VALUE_INVALID, exit 2, nothing written", async (...words) => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await tx(fake, "a note", "--to", "nobody", "--author", "cl-albo1");
     const before = countOf(fake);
 
@@ -43,7 +43,7 @@ const LISTED = ["nobody,cl-rv1", "cl-rv1,nobody", "cl-rv1,nobody,devalbo"];
 describe("nobody refused with another addressee in sliks tx (item 189)", () => {
   it.each(LISTED)("--to %s: VALUE_INVALID, exit 2, nothing written", async (to) => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     const before = countOf(fake);
 
     // Act
@@ -68,7 +68,7 @@ describe("nobody refused with another addressee in sliks tx (item 189)", () => {
 
   it("--to nobody alone is still taken", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     const { code } = await cli(fake, "sliks", "tx", "hi", "--to", "nobody", "--author", "cl-vk7");

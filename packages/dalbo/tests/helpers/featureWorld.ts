@@ -79,9 +79,10 @@ export class Scenario extends QuickPickleWorld {
 
   override async init(): Promise<void> {
     await super.init();
-    this.at = await freshWorkspace();
-    await mkdir(join(this.at, PLANS), { recursive: true });
-    await copyFile(TEMPLATE, join(this.at, PLANS, "TEMPLATE.md"));
+    const at = await freshWorkspace();
+    this.at = at;
+    await mkdir(join(at, PLANS), { recursive: true });
+    await copyFile(TEMPLATE, join(at, PLANS, "TEMPLATE.md"));
   }
 
   get folder(): FilePath {
@@ -113,7 +114,8 @@ export class Scenario extends QuickPickleWorld {
 
   async leaveTheRepo(): Promise<void> {
     await this.remove();
-    this.at = await freshFolder();
+    const folder = await freshFolder();
+    this.at = folder;
   }
 
   path(within: z.input<typeof filePathSchema>): FilePath {
@@ -125,9 +127,14 @@ export class Scenario extends QuickPickleWorld {
     return viaRelay()[1];
   }
 
-  /** The scenario is about the pair, or, set up as the trio by its own step, not: see `pairOnly`. */
-  aboutThePair(pair = true): void {
-    this.pairOnly = pair;
+  /** The scenario is about the pair: see `pairOnly`. */
+  aboutThePair(): void {
+    this.pairOnly = true;
+  }
+
+  /** It's set up as the trio by its own step, so it isn't. */
+  aboutTheTrio(): void {
+    this.pairOnly = false;
   }
 
   /** A store was broken by hand: its rows aren't looked at. */
@@ -230,26 +237,28 @@ export class Scenario extends QuickPickleWorld {
   /** Runs the scenario's command, the stores counted first when it says nothing's written. */
   async runAsAsked(command: CommandGiven): Promise<void> {
     if (this.info.steps.includes(NOTHING_WRITTEN)) {
-      this.before = await this.storeCounts();
+      const counts = await this.storeCounts();
+      this.before = counts;
     }
     for (const read of beforeCommands) await read(this);
-    this.last = await this.run(command);
+    const ran = await this.run(command);
+    this.last = ran;
   }
 
   /** Runs the scenario's `scrubCheck` in its folder (slice-024, Design 5). */
   async runCheck(args: readonly z.input<typeof cliWordSchema>[]): Promise<void> {
-    this.last = await scrubCheckIn(
+    const scrubCheck = await scrubCheckIn(
       this.folder,
       args.map((word) => cliWordSchema.parse(word)),
     );
+    this.last = scrubCheck;
   }
 
   /** Every fact type's count in each store, as `storeCounts` reads them, and the JSON store's root. */
   async storeCounts(): Promise<Counts> {
-    return {
-      ...(await storeCounts(storeOf(this.folder))),
-      ...(await jsonCounts(this.folder)),
-    };
+    const inStores = await storeCounts(storeOf(this.folder));
+    const inJson = await jsonCounts(this.folder);
+    return { ...inStores, ...inJson };
   }
 
   /** Makes a folder and all in it read-only, until the scenario ends. */

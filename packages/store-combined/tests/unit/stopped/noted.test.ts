@@ -6,7 +6,7 @@ import { combining, ME, type Steps, togetherBy, TRIO } from "#tests/helpers/toge
 
 /** Each write noted before the first store has any of it, and its note gone once every store has it, or none (slice-062g, Design 1 and 4). */
 
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const ROW = { id: idOf(FACT, ME), author: ME, fact: FACT };
 const NOTED = { type: "sliceAdded", id: ROW.id, author: ME };
 const FULL = new Error("disk full");

@@ -23,8 +23,8 @@ import {
   relayForTests,
   storeOf,
 } from "#tests/helpers/realDalbo.ts";
-import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
+import { sqliteIn, VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { makeVersionOne, VERSION_1_FACTS } from "#tests/helpers/older/versionOne.ts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 /**
@@ -35,7 +35,7 @@ import { wsAt } from "dalbo-facts/shared-test";
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
-const slices = (workspace: FilePath, store = "") =>
+const slices = (workspace: FilePath, store: "" | "main" | "sqlite") =>
   dalbo(workspace, ["slices", ...viaRelay()], { ...AS, DALBO_STORE: store });
 
 /** The backups beside the store: any that a refusal would make. */
@@ -98,15 +98,15 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       await trouble(workspace);
       const before = held(storeOf(workspace));
       const backups = await backupsIn(workspace);
-      const read = await slices(workspace);
+      const read = await slices(workspace, "");
       const write = await dalbo(workspace, ["slice", "add", "--name", "x", ...viaRelay()], AS);
       const migrated = await migrates(workspace, code);
       const runs = [read, write, ...migrated];
       expect(new Set(runs.map((run) => run.code))).toStrictEqual(new Set([2]));
       for (const run of runs) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
       for (const run of runs) expect(run.stderr).not.toMatch(/\n\s+at /u);
-      expect(held(storeOf(workspace))).toEqual(before);
-      expect(await backupsIn(workspace)).toEqual(backups);
+      expect(held(storeOf(workspace))).toStrictEqual(before);
+      await expect(backupsIn(workspace)).resolves.toStrictEqual(backups);
     },
     SPAWNS_MS,
   );
@@ -121,8 +121,9 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       await writeFile(join(store, "facts.sqlite"), "the archive's");
       await writeFile(join(store, "aside-1", "dalbo-db.sqlite"), "aside");
       const before = held(store);
-      expect((await slices(workspace)).stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
-      expect(held(store)).toEqual(before);
+      const listed = await slices(workspace, "");
+      expect(listed.stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
+      expect(held(store)).toStrictEqual(before);
     },
     SPAWNS_MS,
   );
@@ -133,17 +134,25 @@ describe("init, on real files (V6, V14, V20)", () => {
     "finishes a pair whose init was stopped with only its SQLite made, changing no fact",
     async () => {
       const workspace = await freshWorkspace();
-      await makeVersionOne(storeOf(workspace), "sqlite", NO_RELAY);
-      expect((await slices(workspace)).stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
+      await makeVersionOne(
+        storeOf(workspace),
+        "sqlite",
+        NO_RELAY,
+        VERSION_1.length,
+        VERSION_1_FACTS,
+      );
+      const listed = await slices(workspace, "");
+      expect(listed.stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
       const facts = await sqliteFacts(storeOf(workspace));
       expect(facts).toHaveLength(2);
-      expect(await init(workspace, "parity")).toMatchObject({ code: 0 });
-      expect((await configOf(workspace)).stores.map((entry) => entry.type).toSorted()).toEqual([
+      await expect(init(workspace, "parity")).resolves.toMatchObject({ code: 0 });
+      const config = await configOf(workspace);
+      expect(config.stores.map((entry) => entry.type).toSorted()).toStrictEqual([
         "evolu",
         "parity",
         "sqlite",
       ]);
-      expect(await sqliteFacts(storeOf(workspace))).toEqual(facts);
+      await expect(sqliteFacts(storeOf(workspace))).resolves.toStrictEqual(facts);
     },
     SPAWNS_MS,
   );
@@ -153,8 +162,10 @@ describe("init, on real files (V6, V14, V20)", () => {
     async () => {
       const workspace = await freshWorkspace();
       const made = await init(workspace, "parity");
-      const text = `${await readFile(configAt(workspace), "utf8")}${made.stdout}${made.stderr}`;
-      for (const secret of await secretsIn(storeOf(workspace))) expect(text).not.toContain(secret);
+      const contents = await readFile(configAt(workspace), "utf8");
+      const text = `${contents}${made.stdout}${made.stderr}`;
+      const secrets = await secretsIn(storeOf(workspace));
+      for (const secret of secrets) expect(text).not.toContain(secret);
     },
     SPAWNS_MS,
   );
@@ -179,7 +190,9 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "unset, opens the pair, whatever its id",
     async () => {
-      expect((await slices(await otherIds())).stdout).toMatch(/slice-001/u);
+      const workspace = await otherIds();
+      const listed = await slices(workspace, "");
+      expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
   );
@@ -188,7 +201,9 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "opens the store DALBO_STORE names by its id",
     async () => {
-      expect((await slices(await otherIds(), "main")).stdout).toMatch(/slice-001/u);
+      const workspace = await otherIds();
+      const listed = await slices(workspace, "main");
+      expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
   );
@@ -196,7 +211,8 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "refuses a type that's no id here, naming the config's ids",
     async () => {
-      const refused = await slices(await otherIds(), "sqlite");
+      const workspace = await otherIds();
+      const refused = await slices(workspace, "sqlite");
       expect(refused.code).toBe(2);
       expect(refused.stdout).toMatch(/VALUE_INVALID: .*main.*evolu.*both/su);
     },

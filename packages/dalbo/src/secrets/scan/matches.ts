@@ -48,10 +48,10 @@ const spansIn = (file: FilePath, text: FileText): readonly Span[] =>
 /** Each match in `text`, hashed. */
 export const matchesIn = (file: FilePath, text: FileText): Promise<readonly Match[]> =>
   Promise.all(
-    spansIn(file, text).map(async ({ matched, ...match }) => ({
-      ...match,
-      sha256: await sha256Of(new TextEncoder().encode(matched)),
-    })),
+    spansIn(file, text).map(async ({ matched, ...match }) => {
+      const sha256 = await sha256Of(new TextEncoder().encode(matched));
+      return { ...match, sha256 };
+    }),
   );
 
 /** The matches as lines, `  <file>:<line>: <kind>`: each kind on a line said once (A2, 5). */

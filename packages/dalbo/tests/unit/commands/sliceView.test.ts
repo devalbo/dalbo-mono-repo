@@ -27,7 +27,7 @@ import {
 describe("slices", () => {
   it("is empty before any slice is added", async () => {
     // Act, Assert
-    await expect(listSlices(workspace().ctx, IN_REPO, READ, ALL)).resolves.toStrictEqual({
+    await expect(listSlices(workspace({}).ctx, IN_REPO, READ, ALL)).resolves.toStrictEqual({
       success: true,
       data: [],
     });
@@ -37,8 +37,8 @@ describe("slices", () => {
 describe("slices, each as its newest facts make it", () => {
   it("shows each slice as its newest facts make it, by id", async () => {
     // Arrange
-    const fake = workspace();
-    for (const each of Array.from({ length: 10 }, () => asked())) {
+    const fake = workspace({});
+    for (const each of Array.from({ length: 10 }, () => asked({}))) {
       await defineSlice(fake.ctx, IN_REPO, WRITE, each);
     }
     await assignSlice(fake.ctx, IN_REPO, WRITE, {
@@ -83,7 +83,7 @@ describe("slices, each as its newest facts make it", () => {
 describe("slices: what's shown", () => {
   it("shows a slice that was only set, never added, with no name", async () => {
     // Arrange
-    const withSets = workspace();
+    const withSets = workspace({});
     seedBoth(withSets.rows, stateSetFact({ sliceId: "slice-005" }), DEVALBO);
     seedBoth(withSets.rows, ownerSetFact({ sliceId: "slice-005", note: "taken" }), DEVALBO);
 
@@ -110,8 +110,8 @@ describe("slices: what's shown", () => {
 
   it("shows the newest note of its state and owner sets, and another repo's rows not at all", async () => {
     // Arrange
-    const fake = workspace();
-    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    const fake = workspace({});
+    seedBoth(fake.rows, sliceAddedFact({}), DEVALBO);
     seedBoth(fake.rows, stateSetFact({ note: "older" }), DEVALBO);
     const newer = ownerSetFact({ note: "newer", atTime: "2026-12-06T00:00:00.000Z" });
     seedBoth(fake.rows, newer, DEVALBO);
@@ -130,8 +130,8 @@ describe("slices: what's shown", () => {
 describe("slices: what's shown of a row the commands don't write", () => {
   it("shows no state for a word off version 1's six, which the moves don't know", async () => {
     // Arrange
-    const fake = workspace();
-    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    const fake = workspace({});
+    seedBoth(fake.rows, sliceAddedFact({}), DEVALBO);
     seedBoth(fake.rows, stateSetFact({ sliceState: "parked" }), DEVALBO);
 
     // Act
@@ -143,8 +143,8 @@ describe("slices: what's shown of a row the commands don't write", () => {
 
   it("shows a start with no plan as started with none", async () => {
     // Arrange
-    const fake = workspace();
-    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    const fake = workspace({});
+    seedBoth(fake.rows, sliceAddedFact({}), DEVALBO);
     seedBoth(fake.rows, sliceStartedOnBranchFact({ docLocation: null, docBlob: null }), DEVALBO);
 
     // Act
@@ -158,8 +158,8 @@ describe("slices: what's shown of a row the commands don't write", () => {
 describe("slices: a slice started", () => {
   it("shows how it started, and its started plan in place of slice add's", async () => {
     // Arrange
-    const fake = workspace();
-    const facts = [sliceAddedFact(), sliceStartedOnBranchFact()];
+    const fake = workspace({});
+    const facts = [sliceAddedFact({}), sliceStartedOnBranchFact({})];
     for (const fact of facts) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
@@ -188,13 +188,13 @@ describe("slices: a slice started", () => {
 describe("slices: a slice started twice", () => {
   it("holds to its first start, should a second be written anyway", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const later = sliceStartedOnBranchFact({
       sliceBranchName: "slice-001-again",
       docLocation: "docs/dalbo/plans/slice-001-again.md",
       atTime: "2026-12-06T09:00:00.000Z",
     });
-    for (const fact of [later, sliceStartedOnBranchFact()]) {
+    for (const fact of [later, sliceStartedOnBranchFact({})]) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
 
@@ -210,9 +210,9 @@ describe("slices: a slice started twice", () => {
 describe("slices: filters and stores", () => {
   it("shows only those in a state, with an owner, or both", async () => {
     // Arrange
-    const fake = workspace();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = workspace({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-001"), state: "building" }));
     await assignSlice(fake.ctx, IN_REPO, WRITE, {
       slice: id("slice-002"),
@@ -233,7 +233,7 @@ describe("slices: filters and stores", () => {
   it("reads the store DALBO_STORE picks, and says why it can't", async () => {
     // Arrange
     const fake = workspace({ store: "evolu" });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
     const fromEvolu = await listSlices(fake.ctx, IN_REPO, { ...READ, author: DEVALBO }, ALL);
@@ -243,7 +243,7 @@ describe("slices: filters and stores", () => {
     expect(fake.rows.sqlite.size).toBe(0);
 
     // Arrange
-    const unnamed = fakeContext({ files: workspaceFiles() });
+    const unnamed = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
 
     // Act, Assert
     await expect(listSlices(unnamed.ctx, IN_REPO, READ, ALL)).resolves.toMatchObject({

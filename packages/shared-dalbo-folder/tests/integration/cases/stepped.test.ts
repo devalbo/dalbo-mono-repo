@@ -22,7 +22,7 @@ describe("58: started with --inspect-brk, and paused, with another waiting", () 
       const [home, { made }] = [aHome(), madeUpRepo()];
       const port = await freePort();
       const inspect = `--inspect-brk=127.0.0.1:${port}`;
-      const paused = suiteIn(home, made, ["run", "one", inspect, "--no-file-parallelism"]);
+      const paused = suiteIn(home, made, ["run", "one", inspect, "--no-file-parallelism"], {});
       await vi.waitFor(
         () => {
           expect(paused.wrote()).toContain("Debugger listening");

@@ -46,7 +46,7 @@ const USAGE = usageSchema.parse("usage");
 /** The repo's files at its first commit, by their names in it. */
 const FIRST = new Map(
   Object.entries({
-    ...workspaceFiles(),
+    ...workspaceFiles("dalbo-mono-repo"),
     "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
   }).map(([at, text]) => [
     filePathSchema.parse(at.slice("/repo/".length)),
@@ -55,7 +55,7 @@ const FIRST = new Map(
 );
 
 /** A repo with its main checkout at /repo, a plan drafted outside it, and slice-001 added. */
-export const world = async (more: Parameters<typeof workspace>[0] = {}) => {
+export const world = async (more: NonNullable<Parameters<typeof workspace>[0]>) => {
   const { files = {}, ...options } = more;
   const fake = workspace({
     clock: Array.from({ length: 900 }, (_, tick) => Date.UTC(2026, 11, 24, 12, 0, tick)),
@@ -70,7 +70,7 @@ export const world = async (more: Parameters<typeof workspace>[0] = {}) => {
   const { processes } = git;
   const branches = gitBranchesBy(processes, printSteps(fake.ctx.print, fake.ctx.paint));
   const ctx: Context = { ...fake.ctx, processes, ...gitAsked(processes), branches };
-  await defineSlice(ctx, IN_REPO, WRITE, asked());
+  await defineSlice(ctx, IN_REPO, WRITE, asked({}));
   return { ...fake, ctx, git };
 };
 export type World = Awaited<ReturnType<typeof world>>;
@@ -96,15 +96,15 @@ export const refusal = (result: Awaited<ReturnType<typeof byIn>>) =>
   result.success ? null : plainError(result.error);
 
 /** A folder gone from the disk, git not told. */
-export const goneFrom = ({ files }: World, folder = FOLDER): void => {
+export const goneFrom = ({ files }: World, folder: typeof FOLDER): void => {
   for (const file of files.keys()) if (file.startsWith(`${folder}/`)) files.delete(file);
 };
 
 /** By `--in`: one call. */
 export const byIn = (
   at: World,
-  given: StartAsked = START,
-  { folder = FOLDER, install = INSTALL }: Partial<typeof INTO> = {},
+  given: StartAsked,
+  { folder = FOLDER, install = INSTALL }: Partial<typeof INTO>,
 ) =>
   startIn(
     at.ctx,
@@ -114,7 +114,7 @@ export const byIn = (
     planPreparing(at.ctx, IN_REPO, given),
   );
 
-export const purposeIn = (at: World, slice: SliceId, folder = FOLDER, args = WRITE) =>
+export const purposeIn = (at: World, slice: SliceId, folder: typeof FOLDER, args: typeof WRITE) =>
   startIn(
     at.ctx,
     IN_REPO,
@@ -137,24 +137,25 @@ const around = async (
   onto: Word,
   starting: () => Promise<CommandResult<Started>>,
 ) => {
-  const run = (tool: Word, args: readonly Word[], cwd = FOLDER) =>
+  const run = (tool: Word, args: readonly Word[], cwd: typeof FOLDER) =>
     ctx.processes.run(
       toolSchema.parse(tool),
       args.map((word) => toolArgSchema.parse(word)),
       cwd,
     );
   await run("git", ["worktree", "add", "--detach", FOLDER, onto], path("/repo"));
-  await run(installing.program, installing.args);
+  await run(installing.program, installing.args, FOLDER);
   const before = printed.length;
   const started = await starting();
   if (!started.success) return started;
-  for (const [program, ...words] of linesOf(printed.slice(before))) await run(program ?? "", words);
+  for (const [program, ...words] of linesOf(printed.slice(before)))
+    await run(program ?? "", words, FOLDER);
   return updateSlice(ctx, FOLDER, WRITE, set({ slice, state: "building" }));
 };
 
-const BRANCH_MAIN = branchNameSchema.parse("main");
+export const BRANCH_MAIN = branchNameSchema.parse("main");
 
-export const byHand = (at: World, given: StartAsked = START, onto = BRANCH_MAIN) =>
+export const byHand = (at: World, given: StartAsked, onto: typeof BRANCH_MAIN) =>
   around(at, given.slice, `refs/heads/${onto}`, () => startSlice(at.ctx, FOLDER, WRITE, given));
 
 export const purposeByHand = (at: World, slice: SliceId, onto: typeof BRANCH) =>
@@ -196,8 +197,8 @@ export const PART = id("slice-001.verification");
 
 /** slice-001 started by `--in`, and a part of it added, not started. */
 export const withPart = async (): Promise<World> => {
-  const at = await world();
-  await byIn(at);
+  const at = await world({});
+  await byIn(at, START, {});
   const purpose = purposeSchema.parse("verification");
   await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001"), purpose }));
   return at;

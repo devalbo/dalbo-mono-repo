@@ -22,7 +22,7 @@ describe("a kind's folder", () => {
     const store = await storage.open(ME, { lists: LISTS });
 
     // Act
-    await store.write([factOf(kind)]);
+    await store.write([factOf(kind, {})]);
     const logs = [...storage.files.keys()].filter((path) => FILES.isLog(path));
 
     // Assert

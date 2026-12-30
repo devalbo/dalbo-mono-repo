@@ -29,7 +29,7 @@ describe("holdLock, held and let go (chosen 2)", () => {
     // Act, Assert
     await expect(
       holdLock(
-        { lock: lock.port, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+        { lock: lock.port, timing: timedBy(steppedClock(0)), folder, lockWait: TEN_SECONDS },
         ran,
       ),
     ).resolves.toBe("ran under /stores/a");
@@ -42,7 +42,7 @@ describe("holdLock, held and let go (chosen 2)", () => {
 
     // Act
     const failing = holdLock(
-      { lock: lock.port, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+      { lock: lock.port, timing: timedBy(steppedClock(0)), folder, lockWait: TEN_SECONDS },
       () => Promise.reject(new Error("refused")),
     );
 
@@ -57,7 +57,7 @@ describe("holdLock, held and let go (chosen 2)", () => {
 
     // Act
     const seen = await holdLock(
-      { lock: lock.port, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+      { lock: lock.port, timing: timedBy(steppedClock(0)), folder, lockWait: TEN_SECONDS },
       () => Promise.resolve([...lock.held]),
     );
 
@@ -108,7 +108,7 @@ describe("holdLock, waiting under its own hold (Design 11)", () => {
   it("waits, under its own hold, as any other take does: never had by counting", async () => {
     // Arrange
     const lock = memoryLock();
-    const clock = steppedClock();
+    const clock = steppedClock(0);
 
     // Act
     const nested = holdLock(
@@ -152,7 +152,7 @@ describe("the folder's lock, told (slice-033a)", () => {
     // Arrange
     const lock = memoryLock();
     await lock.port.tryTake(folder);
-    const { timing, told } = toldBy(steppedClock());
+    const { timing, told } = toldBy(steppedClock(0));
 
     // Act, Assert
     await expect(
@@ -176,7 +176,7 @@ describe("the folder's lock, as its hold is told (slice-033a)", () => {
         heldAsTold.add([...lock.held]);
       },
     };
-    const timing = { ...timedBy(steppedClock()), times };
+    const timing = { ...timedBy(steppedClock(0)), times };
 
     // Act
     await holdLock({ lock: lock.port, timing, folder, lockWait: TEN_SECONDS }, ran);
@@ -196,7 +196,7 @@ describe("a hold, made by holdLock alone (chosen 2)", () => {
 /** A store's locking over a lock whose takes are counted, opened under `held`. */
 const over = (held: LockHold | null) => {
   const lock = memoryLock();
-  const timing = timedBy(steppedClock());
+  const timing = timedBy(steppedClock(0));
   return { lock, ...lockedOver({ folder, held, lock: lock.port, timing, lockWait: waitOf(0) }) };
 };
 
@@ -242,7 +242,7 @@ describe("a store that takes its folder's lock itself, after a failure or under 
 
     // Act
     const tries = await holdLock(
-      { lock: given.port, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+      { lock: given.port, timing: timedBy(steppedClock(0)), folder, lockWait: TEN_SECONDS },
       async (hold) => {
         const { lock, locking, exclusive } = over(hold);
         await exclusive(() => locking(ran));

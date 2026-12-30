@@ -13,7 +13,7 @@ import {
 } from "#tests/helpers/git/builtDalbo.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
 import { AS, type initJson, passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
-import { dalboAt, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
+import { dalboAt, dalboFed, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
 
 /**
  * dalbo built for real, by `bin/build.ts`, put in a folder outside the repo, and run there (slice-045b): each test takes a copy of
@@ -28,7 +28,8 @@ const viaRelay = relayForTests();
 const DIST = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
 
 beforeAll(async () => {
-  passed(await buildInto(DIST));
+  const into = await buildInto(DIST, "committed");
+  passed(into);
 }, SPAWNS_MS);
 
 /** The build as another repo would have it: `node_modules/dalbo/dist`, its libraries beside it. */
@@ -48,12 +49,15 @@ const installed = async () => {
   return { dist, dalbo: bin("dalbo"), pollHook: bin("pollHook") };
 };
 
-const filesIn = async (folder: FilePath) => (await readdir(folder, { recursive: true })).toSorted();
+const filesIn = async (folder: FilePath) => {
+  const names = await readdir(folder, { recursive: true });
+  return names.toSorted();
+};
 
-const onlyFilesIn = async (folder: FilePath) =>
-  (await readdir(folder, { recursive: true, withFileTypes: true })).filter((entry) =>
-    entry.isFile(),
-  );
+const onlyFilesIn = async (folder: FilePath) => {
+  const names = await readdir(folder, { recursive: true, withFileTypes: true });
+  return names.filter((entry) => entry.isFile());
+};
 
 describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
   it("holds the same, built again in another folder, and says so", async () => {
@@ -61,16 +65,19 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     const again = filePathSchema.parse(join(tempFolder("dalbo-built-"), "elsewhere"));
 
     // Act
-    const { stdout } = passed(await buildInto(again));
+    const into = await buildInto(again, "committed");
+    const { stdout } = passed(into);
 
     // Assert
-    const [one, two] = [await buildIn(DIST), await buildIn(again)];
-    expect(two).toEqual({ ...one, builtAt: two.builtAt });
+    const one = await buildIn(DIST);
+    const two = await buildIn(again);
+    expect(two).toStrictEqual({ ...one, builtAt: two.builtAt });
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
-    expect(await filesIn(again)).toEqual(await filesIn(DIST));
-    expect(one.files, "every file but build.json is hashed").toBe(
-      (await onlyFilesIn(DIST)).length - 1,
-    );
+    const files = await filesIn(again);
+    const first = await filesIn(DIST);
+    expect(files).toStrictEqual(first);
+    const only = await onlyFilesIn(DIST);
+    expect(one.files, "every file but build.json is hashed").toBe(only.length - 1);
     expect(stdout).toContain(`from ${COMMIT}, which landed on main; content ${one.content}`);
   });
 
@@ -79,10 +86,11 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     const folder = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
 
     // Act
-    passed(await buildInto(folder, "changed"));
+    const into = await buildInto(folder, "changed");
+    passed(into);
 
     // Assert
-    expect(await buildIn(folder)).toMatchObject({ commit: COMMIT, from: "uncommitted" });
+    await expect(buildIn(folder)).resolves.toMatchObject({ commit: COMMIT, from: "uncommitted" });
   });
 
   it("is never made in a folder that holds something, which is left as it was", async () => {
@@ -91,12 +99,12 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     await writeFile(join(folder, "mine.txt"), "mine");
 
     // Act
-    const { code, stderr } = await buildInto(folder);
+    const { code, stderr } = await buildInto(folder, "committed");
 
     // Assert
     expect(code).toBe(1);
     expect(stderr).toContain("isn't empty");
-    expect(await readdir(folder)).toEqual(["mine.txt"]);
+    await expect(readdir(folder)).resolves.toStrictEqual(["mine.txt"]);
   });
 });
 
@@ -114,26 +122,26 @@ describe(
       "sets up a store, writes and reads it, and changes nothing of its own: %s",
       async (store) => {
         // Arrange
-        const [{ dist, dalbo }, workspace, git] = [
-          await installed(),
-          await freshWorkspace(),
-          await noGit(),
-        ];
+        const { dist, dalbo } = await installed();
+        const workspace = await freshWorkspace();
+        const git = await noGit();
         const before = await filesIn(dist);
         const env = { ...AS, ...git.on };
         const root = store === JSONL_FS || store === "trio" ? ["--root", rootOf(workspace)] : [];
 
         // Act
-        passed(await dalboAt(dalbo, workspace, ["init", "--store", store, ...root], env));
-        passed(
-          await dalboAt(dalbo, workspace, ["slice", "add", "--name", "one", ...viaRelay()], env),
-        );
-        const slices = passed(await dalboAt(dalbo, workspace, ["slices", ...viaRelay()], env));
+        const ran = await dalboAt(dalbo, workspace, ["init", "--store", store, ...root], env);
+        passed(ran);
+        const add = ["slice", "add", "--name", "one", ...viaRelay()];
+        const added = await dalboAt(dalbo, workspace, add, env);
+        passed(added);
+        const slices = await dalboAt(dalbo, workspace, ["slices", ...viaRelay()], env);
+        passed(slices);
 
         // Assert
         expect(slices.stdout).toBe("slice-001  -  -  one\n");
-        expect(await filesIn(dist)).toEqual(before);
-        expect(await git.asked(), "git was run").toEqual([]);
+        await expect(filesIn(dist)).resolves.toStrictEqual(before);
+        await expect(git.asked(), "git was run").resolves.toStrictEqual([]);
       },
     );
   },
@@ -145,39 +153,39 @@ describe(
   () => {
     it("says which it is, and keeps its commit with what it runs", async () => {
       // Arrange
-      const [{ dist, dalbo }, workspace] = [await installed(), await freshWorkspace()];
+      const { dist, dalbo } = await installed();
+      const workspace = await freshWorkspace();
       const { builtAt, content } = await buildIn(dist);
 
       // Act
-      const version = await dalboAt(dalbo, workspace, ["--version"]);
-      passed(
-        await dalboAt(
-          dalbo,
-          workspace,
-          ["init", "--store", JSONL_FS, "--root", rootOf(workspace)],
-          AS,
-        ),
+      const version = await dalboAt(dalbo, workspace, ["--version"], {});
+      const ran = await dalboAt(
+        dalbo,
+        workspace,
+        ["init", "--store", JSONL_FS, "--root", rootOf(workspace)],
+        AS,
       );
+      passed(ran);
 
       // Assert
       expect(version).toMatchObject({ code: 0, stderr: "" });
       expect(version.stdout).toContain(`built ${builtAt} from ${COMMIT}, which landed on main`);
       expect(version.stdout).toContain(content);
       const store = join(rootOf(workspace), "store");
-      const logs = (await readdir(store, { recursive: true })).filter((name) =>
-        name.endsWith("jsonl"),
-      );
+      const names = await readdir(store, { recursive: true });
+      const logs = names.filter((name) => name.endsWith("jsonl"));
       const kept = await Promise.all(logs.map((name) => readFile(join(store, name), "utf8")));
       expect(kept.join("\n")).toContain(`"dalboVersion":"${COMMIT}"`);
     });
 
     it("knows it's a build with its build.json gone, and that it can't say which", async () => {
       // Arrange
-      const [{ dist, dalbo }, workspace] = [await installed(), await freshWorkspace()];
+      const { dist, dalbo } = await installed();
+      const workspace = await freshWorkspace();
       await rm(join(dist, "build.json"));
 
       // Act
-      const { stdout } = await dalboAt(dalbo, workspace, ["--version"]);
+      const { stdout } = await dalboAt(dalbo, workspace, ["--version"], {});
 
       // Assert
       expect(stdout).toMatch(
@@ -190,13 +198,14 @@ describe(
 describe("a build's poll hook", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
   it("starts the dalbo beside it from its poll hook", async () => {
     // Arrange
-    const [{ dalbo, pollHook }, workspace] = [await installed(), await freshWorkspace()];
+    const { dalbo, pollHook } = await installed();
+    const workspace = await freshWorkspace();
     const input = toolInputSchema.parse(JSON.stringify({ prompt: "/dalbo poll --self" }));
     await rename(dalbo, `${dalbo}.gone`);
     await writeFile(dalbo, 'process.stdout.write("the one beside it\\n");\n');
 
     // Act
-    const { stdout } = await dalboAt(
+    const { stdout } = await dalboFed(
       pollHook,
       workspace,
       [],

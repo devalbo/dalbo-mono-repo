@@ -33,7 +33,7 @@ export const changedShown = (lines: Changed): ShownWords =>
       : lines
           .map(
             (line) =>
-              `  ${line.slice}: ${changeSaid(line.change)} by ${line.by ?? "no one signed"} at ${timeSaid(line.at)} UTC`,
+              `  ${line.slice}: ${changeSaid(line.change)} by ${line.by ?? "no one signed"} at ${timeSaid(line.at, true)} UTC`,
           )
           .join("\n"),
   );

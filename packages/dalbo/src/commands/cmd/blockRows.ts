@@ -54,21 +54,24 @@ interface RunBegun extends Pick<Conditions, "machineName"> {
 export const startedRow = async (
   ctx: Context,
   { place, cwd, startedAt, targets, machineName }: RunBegun,
-): Promise<FactOf<DalboFacts, "runStarted">> => ({
-  type: "runStarted",
-  repoId: place.repoId,
-  atTime: timeOf(startedAt),
-  runKind: "command-block",
-  aboutKind: null,
-  aboutId: null,
-  atCommit: ctx.env.testStoreDir === null ? await ctx.workingFolder.at(cwd) : NO_COMMIT,
-  stagesLocation: null,
-  stagesBlob: null,
-  targetsTyped: targets,
-  cacheIgnored: cacheIgnoredSchema.parse(false),
-  machineName,
-  worktreeName: worktreeNameSchema.parse(place.root.slice(place.root.lastIndexOf("/") + 1)),
-});
+): Promise<FactOf<DalboFacts, "runStarted">> => {
+  const atCommit = await (ctx.env.testStoreDir === null ? ctx.workingFolder.at(cwd) : NO_COMMIT);
+  return {
+    type: "runStarted",
+    repoId: place.repoId,
+    atTime: timeOf(startedAt),
+    runKind: "command-block",
+    aboutKind: null,
+    aboutId: null,
+    atCommit,
+    stagesLocation: null,
+    stagesBlob: null,
+    targetsTyped: targets,
+    cacheIgnored: cacheIgnoredSchema.parse(false),
+    machineName,
+    worktreeName: worktreeNameSchema.parse(place.root.slice(place.root.lastIndexOf("/") + 1)),
+  };
+};
 
 /** A line's stage reached. */
 export const stageRow = (

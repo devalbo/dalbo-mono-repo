@@ -132,7 +132,7 @@ describe("slice-012a, V1: every field a command fills, scrubbed (Done when 1)", 
     async () => {
       const workspace = await setUpWorkspace("sqlite");
       for (const words of RUNS) await dalbo(workspace, words, AS);
-      const rows = await ranIn(workspace);
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
       expectRelay(rows);
       expectBecause(rows);
       expectMistyped(rows);
@@ -161,9 +161,10 @@ describe("slice-012a, V1: a command over its most refused, never cut (Design 1, 
       expect(refused.stdout + refused.stderr).toContain("COMMAND_TOO_LONG");
       const block = ["cmd", "verify-5", "--author", "devalbo", "--", `echo ${long}`];
       const after = "pnpm dalbo slice add --name after --author devalbo";
-      expect((await dalbo(workspace, [...block, after], AS)).code).toBe(2);
+      const ran = await dalbo(workspace, [...block, after], AS);
+      expect(ran.code).toBe(2);
 
-      const rows = await ranIn(workspace);
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
       const kept = rowsOf(rows, "slices").find((row) => row["refusalCode"] === "COMMAND_TOO_LONG");
       expectClean(kept, [secretOf("a token")]);
       expect(typed(kept)).toContain("slices --author devalbo <withheld>");
@@ -187,10 +188,14 @@ describe("slice-012a, V1: a scrub's growth (Design 1, A4, 5)", () => {
       const after = joined(" w", 's://a"');
       const filler = "a".repeat(MOST - 10 - before.length - after.length);
       const line = `echo ${filler} ${wsAt("a")}`;
-      expect(
-        (await dalbo(workspace, ["cmd", "verify-6", "--author", "devalbo", "--", line], AS)).code,
-      ).toBe(0);
-      const grown = rowWith(await ranIn(workspace), "cmd", "--author devalbo");
+      const ran = await dalbo(
+        workspace,
+        ["cmd", "verify-6", "--author", "devalbo", "--", line],
+        AS,
+      );
+      expect(ran.code).toBe(0);
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
+      const grown = rowWith(rows, "cmd", "--author devalbo");
       expect(grown, "the block's row").toBeDefined();
       expect(typed(grown)).not.toContain(wsAt("a"));
       expect(typed(grown)).toContain("<withheld>");
@@ -210,7 +215,8 @@ describe("slice-012a, V1: --because near its most (Design 1)", () => {
       const long = `${"b".repeat(3990 - tail.length)}${tail}`;
       expect(long).toHaveLength(3990);
       await dalbo(workspace, ["slices", "--because", long], AS);
-      const because = rowsOf(await ranIn(workspace), "slices").find((row) =>
+      const ran = await ranIn(workspace, {}, ["devalbo"]);
+      const because = rowsOf(ran, "slices").find((row) =>
         (row["invokedBecause"] ?? "").startsWith("bbb"),
       );
       expectClean(because, [relay]);
@@ -235,7 +241,7 @@ describe("slice-012a, V1: a safe value kept only as its brand takes it (A5); a g
       );
       const glued = joined("PGP", "ASSWORD=a6Hunter2 and MYTOKEN=keptTok123");
       await dalbo(workspace, ["slices", "--author", "devalbo", "--because", glued], AS);
-      const rows = await ranIn(workspace);
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
 
       const owner = rowWith(rows, "slices", "--owner");
       expect(typed(owner)).not.toContain("a5Secret");
@@ -266,7 +272,7 @@ describe("slice-012a, V1: A5's place, a token, a brand that takes one, a good va
         AS,
       );
       await dalbo(workspace, ["slices", "--owner", "cl-vk7", "--rely", "x"], AS);
-      const rows = await ranIn(workspace);
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
 
       const token = rowsOf(rows, "slices").find((row) => typed(row).includes("--owner <withheld>"));
       expectClean(token, [secretOf("a token")]);

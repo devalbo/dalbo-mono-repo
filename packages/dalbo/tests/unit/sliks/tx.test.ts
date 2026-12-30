@@ -15,7 +15,7 @@ const labelsOf = (fake: Awaited<ReturnType<typeof txWorld>>) =>
 describe("a message to one agent (TX-01)", () => {
   it("is numbered next, its header and a poll line printed; no page line with no JSON store", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act, Assert
     await expect(tx(fake, "hello\n\nthe body", "--to", "cl-rv1")).resolves.toStrictEqual({
@@ -34,7 +34,7 @@ describe("a message to one agent (TX-01)", () => {
 
   it("is numbered after its own writer's messages alone", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await tx(fake, "theirs", "--to", "cl-vk7", "--author", "cl-rv1");
     await tx(fake, "theirs again", "--to", "cl-vk7", "--author", "cl-rv1");
 
@@ -60,7 +60,7 @@ describe("a message's page, and its text from a file (TX-01)", () => {
 
   it("reads its text from a file, the folder it's run in first", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     fake.files.set("/repo/packages/p/words.md", "from a file\nits body");
 
     // Act, Assert
@@ -79,7 +79,7 @@ describe("a message's page, and its text from a file (TX-01)", () => {
 describe("whom it's to (TX-02, TX-09)", () => {
   it("to two, a group: a poll line each, a row each, never a request", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     const ran = await tx(fake, "news", "--to", "cl-rv1,cl-albo1");
@@ -97,7 +97,7 @@ describe("whom it's to (TX-02, TX-09)", () => {
 
   it("to nobody, no poll line and no row", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act, Assert
     const told = await tx(fake, "a note", "--to", "nobody");
@@ -109,7 +109,7 @@ describe("whom it's to (TX-02, TX-09)", () => {
 describe("a request to two (TX-02, TX-09)", () => {
   it("--asks to two: a direct request to each, numbered in turn, each naming the other", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act, Assert
     const told = await tx(fake, "please", "--to", "cl-rv1,cl-albo1", "--asks");
@@ -131,7 +131,7 @@ describe("a request to two (TX-02, TX-09)", () => {
 describe("a request (TX-03, TX-08)", () => {
   it("a direct message answering nothing is one, labelled as it's written", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     await tx(fake, "do this", "--to", "cl-rv1");
@@ -142,7 +142,7 @@ describe("a request (TX-03, TX-08)", () => {
 
   it("--for-the-record is none; --re is none unless --asks", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     await tx(fake, "fyi", "--to", "cl-rv1", "--for-the-record");
@@ -160,7 +160,7 @@ describe("a request (TX-03, TX-08)", () => {
 
   it("--label one of the four goes on as written; to one agent, a request too", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     await tx(fake, "a nit", "--to", "cl-rv1", "--label", "nit");
@@ -178,7 +178,7 @@ describe("a request (TX-03, TX-08)", () => {
 describe("--re and --supersedes (TX-06)", () => {
   it("each a relation row, by <writer>/<n> or by id; the old message stays", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     await tx(fake, "first", "--to", "cl-rv1");

@@ -15,7 +15,7 @@ const sliks = (fake: Fake, ...words: Words) => cli(fake, "sliks", ...words);
 
 /** Three messages: a request answered, a group message superseded, and a note to nobody. */
 const world = async (): Promise<Fake> => {
-  const fake = await txWorld();
+  const fake = await txWorld("sqlite");
   await tx(fake, "please look", "--to", "cl-rv1");
   await tx(fake, "for you both", "--to", "cl-rv1,devalbo");
   await tx(fake, "a note", "--to", "nobody", "--author", "cl-albo1");
@@ -49,7 +49,7 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
 
   it("answered unseen, by two answers, each named (answers 4 and 17)", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await tx(fake, "please look", "--to", "cl-rv1");
     await tx(fake, "one", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
     await tx(fake, "two", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
@@ -68,7 +68,7 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
 describe("sliks with none to list (SLIKS-01)", () => {
   it("none: no messages; nothing written", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     const before = countOf(fake);
 
     // Act, Assert
@@ -105,7 +105,7 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
 
   it.each(["--unseen", "--owed"])("%s without --to: AGENT_REQUIRED, naming --to", async (word) => {
     // Act, Assert
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await expect(sliks(fake, word)).resolves.toStrictEqual({
       code: 2,
       printed: [`dalbo: AGENT_REQUIRED: ${word} needs --to: the agent whose messages it means`],

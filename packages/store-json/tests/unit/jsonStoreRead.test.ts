@@ -13,7 +13,7 @@ import { JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const LOG = jsonPathSchema.parse(`${JSON_ROOT}/store/slices/slice-001/slice.log.jsonl`);
-const ROW = { ...sliceAddedFact(), id: "AAAAAAAAAAAAAAAAAAAAAA", author: "cl-vk7" };
+const ROW = { ...sliceAddedFact({}), id: "AAAAAAAAAAAAAAAAAAAAAA", author: "cl-vk7" };
 
 /** Storage whose slice log holds a good line, then `rest`. */
 const logged = (rest: Parameters<JsonStorage["files"]["set"]>[1]) => {
@@ -44,7 +44,7 @@ describe("a log's torn last line (Design 3)", () => {
 
     // Act
     const opened = await storage.open(AUTHOR);
-    await opened.write([stateSetFact()]);
+    await opened.write([stateSetFact({})]);
     const lines = linesOf(storage);
 
     // Assert
@@ -76,7 +76,7 @@ describe("a command's words (Design 3, amended 2026-12-15)", () => {
 describe("a journal left beside a torn log (Design 3)", () => {
   it("is replayed as the store opens: the torn line cut, the journal's rows appended once", async () => {
     // Arrange
-    const second = { ...stateSetFact(), id: "BBBBBBBBBBBBBBBBBBBBBB", author: "cl-vk7" };
+    const second = { ...stateSetFact({}), id: "BBBBBBBBBBBBBBBBBBBBBB", author: "cl-vk7" };
     const storage = logged('{"type":"sliceSt');
     storage.files.set(
       jsonPathSchema.parse(`${JSON_ROOT}/store/journal.jsonl`),
@@ -122,7 +122,7 @@ describe("a bad line before the last (Design 3, amended)", () => {
         "store/slices/slice-001/slice.log.jsonl, line 2: ",
       );
       await expect(store.list("sliceAdded")).rejects.toThrow(why);
-      await expect(store.write([stateSetFact()])).rejects.toThrow(LineUnreadableError);
+      await expect(store.write([stateSetFact({})])).rejects.toThrow(LineUnreadableError);
       expect(storage.files.get(LOG)).toBe(before);
     },
   );

@@ -124,7 +124,10 @@ const reallyRun = async (root: FilePath, config: Path) => {
 /** Every test a real run of `configs` has, one config after another. */
 const allRun = async (root: FilePath, configs: readonly Path[]) => {
   const runs: Awaited<ReturnType<typeof reallyRun>>[] = [];
-  for (const config of configs) runs.push(await reallyRun(root, config));
+  for (const config of configs) {
+    const ran = await reallyRun(root, config);
+    runs.push(ran);
+  }
   return runs.flat();
 };
 
@@ -146,9 +149,9 @@ describe("pnpm tests:list", { timeout: 60_000 }, () => {
 
     // Assert
     expect(readFileSync(join(root, "ran.txt"), "utf8").split("\n")).toHaveLength(12 + 1);
-    expect(list.slice(0, unit.length + 1)).toEqual(["## unit: 9", ...unit]);
+    expect(list.slice(0, unit.length + 1)).toStrictEqual(["## unit: 9", ...unit]);
     const from = list.indexOf("## scenarios: 4");
-    expect(list.slice(from + 1, from + 1 + scenarios.length)).toEqual(scenarios);
+    expect(list.slice(from + 1, from + 1 + scenarios.length)).toStrictEqual(scenarios);
     expect(scenarios).toHaveLength(1 + 4);
   });
 

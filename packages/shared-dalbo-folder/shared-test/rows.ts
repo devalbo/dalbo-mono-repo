@@ -22,7 +22,7 @@ const AT = "2026-12-24T14:57:00.000Z";
 const AT_START = momentSchema.parse(AT);
 
 /** A run started by `check`, in `workspace`. */
-export const runOf = (given: RunGiven = {}): RunAndSuites["run"] =>
+export const runOf = (given: RunGiven): RunAndSuites["run"] =>
   checkRunSchema.parse({
     id: checkRunIdSchema.parse(randomUUID()),
     who: "cl-rv1",
@@ -42,7 +42,7 @@ export const runOf = (given: RunGiven = {}): RunAndSuites["run"] =>
   });
 
 /** A suite that waits: it could use 13, and starts with 4 at the least. */
-export const suiteOf = (run: Pick<RunAndSuites["run"], "id">, given: SuiteGiven = {}): Suite =>
+export const suiteOf = (run: Pick<RunAndSuites["run"], "id">, given: SuiteGiven): Suite =>
   suiteSchema.parse({
     id: suiteIdSchema.parse(randomUUID()),
     run: run.id,
@@ -71,7 +71,7 @@ export const suiteOf = (run: Pick<RunAndSuites["run"], "id">, given: SuiteGiven 
 export const having = (
   run: RunAndSuites["run"],
   numbers: readonly TakenWorker["worker"][],
-  given: SuiteGiven = {},
+  given: SuiteGiven,
 ): RunAndSuites => {
   const suite = suiteOf(run, { startedAt: AT_START, had: numbers.length, ...given });
   const workers = numbers.map((worker) =>

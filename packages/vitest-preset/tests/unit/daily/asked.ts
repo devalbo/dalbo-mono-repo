@@ -35,17 +35,21 @@ export const OURS: DevCheckFiles = Object.fromEntries(
 /** The text of one of our files, nothing where it isn't there. */
 export const ourText = (file: Written): Written => OURS[file] ?? "";
 
-/** Our files with every `from` in one of them made `to`; a change that changes nothing is a fault of the case. */
-export const changed = (
+/** `files` with every `from` in one of them made `to`; a change that changes nothing is a fault of the case. */
+export const changedIn = (
+  files: DevCheckFiles,
   file: Written,
   from: Written,
   to: Written,
-  files: DevCheckFiles = OURS,
 ): DevCheckFiles => {
   const text = files[file];
   if (text?.includes(from) !== true) throw new Error(`${file} hasn't "${from}"`);
   return { ...files, [file]: text.replaceAll(from, to) };
 };
+
+/** The same of our own files. */
+export const changed = (file: Written, from: Written, to: Written): DevCheckFiles =>
+  changedIn(OURS, file, from, to);
 
 const packageSchema = z.object({
   scripts: z.record(freeText("a script's name, as a case writes it"), freeText("what it runs")),
@@ -53,16 +57,12 @@ const packageSchema = z.object({
 type Scripts = Readonly<z.input<typeof packageSchema>["scripts"]>;
 
 /** One of the root's scripts written anew. */
-export const scripted = (
-  name: Written,
-  text: (was: Written) => Written,
-  files: DevCheckFiles = OURS,
-): DevCheckFiles => {
+export const scripted = (name: Written, text: (was: Written) => Written): DevCheckFiles => {
   const { scripts }: { readonly scripts: Scripts } = packageSchema.parse(
-    JSON.parse(files["package.json"] ?? ""),
+    JSON.parse(ourText("package.json")),
   );
   const written = { scripts: { ...scripts, [name]: text(scripts[name] ?? "") } };
-  return { ...files, "package.json": JSON.stringify(written) };
+  return { ...OURS, "package.json": JSON.stringify(written) };
 };
 
 type Name = (typeof CHECK_LIST)[number]["name"];
@@ -70,11 +70,14 @@ type Name = (typeof CHECK_LIST)[number]["name"];
 export const rowsWith = (name: Name, change: Partial<Pick<CheckRow, "name" | "runs">>): CheckRows =>
   checkRowsSchema.parse(CHECK_LIST.map((row) => (row.name === name ? { ...row, ...change } : row)));
 
-export const problemsIn = (files: DevCheckFiles, rows = CHECK_ROWS): readonly DevCheckProblem[] =>
+const problemsIn = (files: DevCheckFiles, rows: CheckRows): readonly DevCheckProblem[] =>
   devCheckProblems({ ...devCheckNamesIn(files), rows });
 
 /** Each problem in a line, in order of its words, so a case says all there are and nothing of their order. */
-export const saidOf = (files: DevCheckFiles, rows = CHECK_ROWS): readonly Written[] =>
-  problemsIn(files, rows)
-    .map(({ is, ...rest }) => [is, ...Object.values(rest).map(String)].join(" "))
-    .toSorted();
+const linesOf = (problems: readonly DevCheckProblem[]): readonly Written[] =>
+  problems.map(({ is, ...rest }) => [is, ...Object.values(rest).map(String)].join(" ")).toSorted();
+
+/** What's said of these files, held to our list; and of our own, held to these rows. */
+export const saidOf = (files: DevCheckFiles): readonly Written[] =>
+  linesOf(problemsIn(files, CHECK_ROWS));
+export const saidByRows = (rows: CheckRows): readonly Written[] => linesOf(problemsIn(OURS, rows));

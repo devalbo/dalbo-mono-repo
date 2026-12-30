@@ -71,7 +71,7 @@ const lookedBy = (now: Order, each: Placed, decide: WorkersFor): Order => {
   const got = decide(
     each.suite,
     { running: runningIn(now.placed), queue: queue.map(({ suite }) => suite) },
-    { inAll: LIMIT, workspace: runOf(RUNS[each.project]).workspace },
+    { inAll: LIMIT, workspace: runOf(RUNS[each.project] ?? {}).workspace },
   );
   if (got === "wait") return now;
   const others = now.placed.filter((one) => one !== each);
@@ -113,7 +113,7 @@ const stepped = (random: Random, order: Order, asked: Workers): Order => {
   const added = given.map((kind) => ({
     project,
     workers: [],
-    suite: suiteOf(runOf(RUNS[project]), {
+    suite: suiteOf(runOf(RUNS[project] ?? {}), {
       ...kind,
       workspaceMost: ITS_MOST[project] ?? null,
       asked,

@@ -18,7 +18,8 @@ export const jsonPlaceFrom = async (
   const workspace = await rootOf(ctx, from);
   if (!workspace.success) return workspace;
   const { folder, repoId } = await storeWhereOf(ctx, workspace.data);
-  const config = configIn(await ctx.facts.configOf(folder), folder, repoId);
+  const found = await ctx.facts.configOf(folder);
+  const config = configIn(found, folder, repoId);
   if (!config.success) return config;
   const root = recordsFolderOf(config.data);
   return succeeded(root === null ? null : { root, folder });
@@ -32,7 +33,13 @@ export const workspaceConfigFrom = (ctx: Context, from: FilePath): WorkspaceConf
     return ctx.facts.configAt(place.data);
   };
   return {
-    read: async (section) => (await placed()).read(section),
-    judged: async () => (await placed()).judged(),
+    read: async (section) => {
+      const config = await placed();
+      return config.read(section);
+    },
+    judged: async () => {
+      const config = await placed();
+      return config.judged();
+    },
   };
 };

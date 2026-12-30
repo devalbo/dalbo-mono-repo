@@ -4,7 +4,7 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { configOf, FAKE_REPO } from "#tests/helpers/storeConfigs.ts";
+import { configOf, FAKE_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 
 /**
@@ -16,7 +16,7 @@ const RENAMED = { ...FAKE_REPO, name: "its-old-name" };
 
 /** SQLite alone, a migration behind, its config written for `repo`. */
 const olderFor = (repo: typeof FAKE_REPO | null): StoreSeen => ({
-  config: readConfig(JSON.stringify(configOf("sqlite", repo, VERSION_1.at(3)))),
+  config: readConfig(JSON.stringify(configOf("sqlite", repo, VERSION_1.at(3) ?? newest))),
   sqlite: "there",
   evolu: "absent",
   [JSONL_FS]: "absent",
@@ -24,14 +24,19 @@ const olderFor = (repo: typeof FAKE_REPO | null): StoreSeen => ({
 
 /** The JSON store alone, a migration behind, its config written for the repo's old name. */
 const olderJson = (): StoreSeen => ({
-  config: readConfig(JSON.stringify(configOf(JSONL_FS, RENAMED, VERSION_1.at(3)))),
+  config: readConfig(JSON.stringify(configOf(JSONL_FS, RENAMED, VERSION_1.at(3) ?? newest))),
   sqlite: "absent",
   evolu: "absent",
   [JSONL_FS]: "there",
 });
 
 const migrated = async (seen: StoreSeen, more: FakeOptions) => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-rv1", seen, ...more });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-rv1",
+    seen,
+    ...more,
+  });
   const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: done.printed.join("\n") };
 };

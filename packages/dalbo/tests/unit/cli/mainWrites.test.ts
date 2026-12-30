@@ -25,7 +25,7 @@ const setTo = (state: SliceState) => [
 describe("dalbo's command line: slice assign --owner", () => {
   it("assigns with --owner as with the agent given bare, and not both or neither (Design 14)", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), author: "devalbo" });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "devalbo" });
     await cli(fake, ...ADD);
     const owner = ["slice", "assign", "slice-001", "--owner", "clanker-d-albo-1"];
 
@@ -66,7 +66,7 @@ describe("dalbo's command line: slice assign --owner", () => {
 describe("dalbo's command line: slice set to the state it's in", () => {
   it("passes, writing nothing, exit 0", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, ...ADD);
     await cli(fake, ...setTo("building"));
 
@@ -83,7 +83,10 @@ describe("dalbo's command line: slice start under an ended parent", () => {
   it("starts the part, then warns, naming the parent and its state (Design 10)", async () => {
     // Arrange
     const fake = workspace({
-      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
+      files: {
+        ...workspaceFiles("dalbo-mono-repo"),
+        "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
+      },
       code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
     });
     await cli(fake, ...ADD);
@@ -106,7 +109,10 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
   it("prints the plan on stdout and the refusal on stderr, so the plan can be kept", async () => {
     // Arrange
     const fake = workspace({
-      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
+      files: {
+        ...workspaceFiles("dalbo-mono-repo"),
+        "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
+      },
       code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
       readOnly: ["/repo/docs/dalbo/plans"],
       sayError: (said) => shownWords(`[as stderr wants] ${formatMessage(said, { quotes: false })}`),
@@ -173,7 +179,7 @@ describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Desig
 describe("dalbo's command line: slice add --owner (slice-012c, item 160)", () => {
   it("says the slice added, then assigned, each as its own command says it", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), author: "devalbo" });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "devalbo" });
 
     // Act
     const { code, printed } = await cli(fake, ...ADD, "--owner", "clanker-d-albo-1");

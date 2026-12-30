@@ -111,7 +111,7 @@ interface Judged {
 }
 export const judgeKept = ({ was, added, asked }: Judged): readonly TryFault[] => [
   ...(added.size === 0 || asked.length === 0
-    ? [fault("nothing-looked-at", "no store, or nothing asked to be kept")]
+    ? [fault("nothing-looked-at", "no store, or nothing asked to be kept", null)]
     : []),
   ...[...added].flatMap(([store, rows]) => {
     const names = namesIn(was, rows);
@@ -122,12 +122,12 @@ export const judgeKept = ({ was, added, asked }: Judged): readonly TryFault[] =>
       ...there.filter((one) => !asked.includes(one)).map((one) => fault("not-sent", one, store)),
     ];
   }),
-  ...differing(added).map((kind) => fault("stores-differ", `their ${kind} rows`)),
+  ...differing(added).map((kind) => fault("stores-differ", `their ${kind} rows`, null)),
 ];
 
 /** A relay that kept nothing had nothing synced with it, so the try was one with no relay. Null where the case has none. */
 export const judgeRelay = (kept: Count | null): readonly TryFault[] =>
-  kept === 0 ? [fault("nothing-looked-at", "the relay kept no message")] : [];
+  kept === 0 ? [fault("nothing-looked-at", "the relay kept no message", null)] : [];
 
 /** `usage --locks`' columns, a line a command and a lock: the longest wait, and the longest hold. */
 const LOCK_LINE = /\d+ ms\s+(?<wait>\d+) ms\s+\d+ ms\s+(?<hold>\d+) ms$/gmu;
@@ -155,7 +155,9 @@ export const locksRead = (usage: Ran, before: LongestLocks): LocksRead => {
   if (lines.length === 0) {
     return {
       longest: before,
-      faults: [fault("nothing-looked-at", `${usage.typed}: no lock's times in what it printed`)],
+      faults: [
+        fault("nothing-looked-at", `${usage.typed}: no lock's times in what it printed`, null),
+      ],
     };
   }
   const most = (name: "wait" | "hold", had: LockMs | null): LockMs =>

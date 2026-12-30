@@ -1,12 +1,10 @@
 import {
   chmod,
-  cp,
   mkdir,
   readdir,
   readFile,
   realpath,
   stat,
-  symlink,
   utimes,
   writeFile,
 } from "node:fs/promises";
@@ -14,13 +12,8 @@ import { join } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import {
-  dalboAt,
-  freshFolder,
-  freshWorkspace,
-  type RealRun,
-  setUpWorkspace,
-} from "#tests/helpers/realDalbo.ts";
+import { dalboAt, freshWorkspace, type RealRun, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
+import { type Copy, copyOfDalbo } from "./copyOfDalbo.ts";
 
 /**
  * Node's compile cache, turned on by dalbo's own bins (slice-031c, CACHE-1 to 6 and 8). Each test has a copy of the package
@@ -28,30 +21,6 @@ import {
  * it: a link itself, and its cache would be the worktree's, damaged under every other test (cl-rp1/254#6).
  * Each spawns dalbo several times, more than one of them with no cache: a program's limit.
  */
-
-const PACKAGE = join(import.meta.dirname, "..", "..", "..");
-
-/** What a test does with its copy. */
-interface Copy {
-  readonly bin: FilePath;
-  readonly cache: FilePath;
-  readonly src: FilePath;
-}
-
-const copyOfDalbo = async (): Promise<Copy> => {
-  const at = await freshFolder();
-  for (const part of ["bin", "src", "schemas", "defaults", "package.json"])
-    await cp(join(PACKAGE, part), join(at, part), { recursive: true });
-  await mkdir(join(at, "node_modules"));
-  for (const name of await readdir(join(PACKAGE, "node_modules")))
-    if (!name.startsWith("."))
-      await symlink(join(PACKAGE, "node_modules", name), join(at, "node_modules", name));
-  return {
-    bin: filePathSchema.parse(join(at, "bin", "dalbo.ts")),
-    cache: filePathSchema.parse(join(at, "node_modules", ".cache", "dalbo")),
-    src: filePathSchema.parse(join(at, "src")),
-  };
-};
 
 const OFF = { NODE_DISABLE_COMPILE_CACHE: "1" };
 
@@ -63,10 +32,10 @@ const helpWithout = async ({ bin }: Copy, workspace: FilePath): Promise<RealRun>
   return help;
 };
 
-const filesIn = async (folder: FilePath) =>
-  (await readdir(folder, { recursive: true, withFileTypes: true }))
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name));
+const filesIn = async (folder: FilePath) => {
+  const names = await readdir(folder, { recursive: true, withFileTypes: true });
+  return names.filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
+};
 
 /** Half of `files` cut short and half with their middles written over: a run killed as it wrote, and a disk gone wrong. */
 const damage = async (files: Awaited<ReturnType<typeof filesIn>>) => {
@@ -95,18 +64,19 @@ describe(
       async () => {
         // Arrange
         const copy = await copyOfDalbo();
-        const workspace = await setUpWorkspace();
+        const workspace = await setUpWorkspace("parity");
         const without = await helpWithout(copy, workspace);
         const slices = await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], OFF);
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
-        expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
-        expect(await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"])).toStrictEqual(
-          slices,
-        );
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
+        const files = await filesIn(copy.cache);
+        expect(files.length).toBeGreaterThan(0);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
+        await expect(
+          dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], {}),
+        ).resolves.toStrictEqual(slices);
       },
     );
 
@@ -118,13 +88,13 @@ describe(
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         const without = await helpWithout(copy, workspace);
-        await dalboAt(copy.bin, workspace, ["help"]);
+        await dalboAt(copy.bin, workspace, ["help"], {});
         const files = await filesIn(copy.cache);
         expect(files.length).toBeGreaterThan(0);
         await damage(files);
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
       },
     );
   },
@@ -146,8 +116,8 @@ describe(
         await chmod(copy.cache, 0o555);
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
-        expect(await readdir(copy.cache)).toEqual([]);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
+        await expect(readdir(copy.cache)).resolves.toStrictEqual([]);
 
         // Arrange
         const other = await copyOfDalbo();
@@ -157,7 +127,7 @@ describe(
         );
 
         // Act, Assert
-        expect(await dalboAt(other.bin, workspace, ["help"])).toEqual(without);
+        await expect(dalboAt(other.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
       },
     );
   },
@@ -178,14 +148,14 @@ describe(
 
         // Act
         const runs = await Promise.all(
-          Array.from({ length: 8 }, () => dalboAt(copy.bin, workspace, ["help"])),
+          Array.from({ length: 8 }, () => dalboAt(copy.bin, workspace, ["help"], {})),
         );
 
         // Assert
-        expect(runs).toEqual(runs.map(() => without));
+        expect(runs).toStrictEqual(runs.map(() => without));
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
       },
     );
   },
@@ -202,17 +172,20 @@ describe(
         // Arrange
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
-        await dalboAt(copy.bin, workspace, ["help"]);
-        expect((await dalboAt(copy.bin, workspace, ["help"])).stdout).toContain("a piece of work");
+        await dalboAt(copy.bin, workspace, ["help"], {});
+        const ran = await dalboAt(copy.bin, workspace, ["help"], {});
+        expect(ran.stdout).toContain("a piece of work");
         const file = join(copy.src, "catalog/commands/groups.ts");
-        const [was, { atime, mtime }] = [await readFile(file, "utf8"), await stat(file)];
+        const contents = await readFile(file, "utf8");
+        const stats = await stat(file);
+        const [was, { atime, mtime }] = [contents, stats];
         const now = was.replace("a piece of work", "a niece of work");
         expect(now).not.toBe(was);
         await writeFile(file, now);
         await utimes(file, atime, mtime);
 
         // Act
-        const edited = await dalboAt(copy.bin, workspace, ["help"]);
+        const edited = await dalboAt(copy.bin, workspace, ["help"], {});
 
         // Assert
         expect(edited.stdout).toContain("a niece of work");
@@ -252,16 +225,16 @@ describe(
       const workspace = await freshWorkspace();
 
       // Act
-      await dalboAt(copy.bin, workspace, ["help"]);
+      await dalboAt(copy.bin, workspace, ["help"], {});
 
       // Assert
       const real = await realpath(copy.cache);
-      expect(real).toBe(
-        join(await realpath(join(copy.src, "..")), "node_modules", ".cache", "dalbo"),
-      );
+      const root = await realpath(join(copy.src, ".."));
+      expect(real).toBe(join(root, "node_modules", ".cache", "dalbo"));
       // Its own files' too, and not only those it links to: some hundreds, where Node keeps one a file.
-      expect((await filesIn(copy.cache)).length).toBeGreaterThan(200);
-      expect(await readdir(workspace)).not.toContain("node_modules");
+      const files = await filesIn(copy.cache);
+      expect(files.length).toBeGreaterThan(200);
+      await expect(readdir(workspace)).resolves.not.toContain("node_modules");
     });
   },
 );
@@ -284,9 +257,10 @@ describe(
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
 
         // Act, Assert
-        expect(await dalboAt(bin, workspace, [])).toEqual(without);
-        expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
-        expect(await dalboAt(bin, workspace, [])).toEqual(without);
+        await expect(dalboAt(bin, workspace, [], {})).resolves.toStrictEqual(without);
+        const files = await filesIn(copy.cache);
+        expect(files.length).toBeGreaterThan(0);
+        await expect(dalboAt(bin, workspace, [], {})).resolves.toStrictEqual(without);
       },
     );
   },

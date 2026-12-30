@@ -27,12 +27,11 @@ const PLAN_AT = filePathSchema.parse(`docs/dalbo/plans/${OWN}.md`);
 const dalbo =
   (words: TemplateStringsArray): Made =>
   async (repo) => {
-    passed(
-      await repo.dalbo(
-        repo.main,
-        commandSchema.parse(`pnpm dalbo ${words.join("")} --author devalbo`),
-      ),
+    const ran = await repo.dalbo(
+      repo.main,
+      commandSchema.parse(`pnpm dalbo ${words.join("")} --author devalbo`),
     );
+    passed(ran);
   };
 
 const inTurn =
@@ -41,14 +40,14 @@ const inTurn =
     for (const make of each) await make(repo);
   };
 
-const THEIRS = fileTextSchema.parse("somebody's own\n");
+export const THEIRS = fileTextSchema.parse("somebody's own\n");
 
 /** A commit on a branch, made there by somebody: `main`'s files put in the main checkout too. */
 export const committedOn = async (
   repo: StartRepo,
   branch: BranchName,
   file: FilePath,
-  text = THEIRS,
+  text: typeof THEIRS,
 ) => {
   repo.change((state) => {
     const from = state.branches[branch] ?? state.branches[MAIN] ?? null;
@@ -84,7 +83,8 @@ const drafted =
 
 /** The draft in the main checkout put on `main`, so a folder made from it has it. */
 const draftCommitted: Made = async (repo) => {
-  const text = fileTextSchema.parse(await readFile(join(repo.main, "draft.md"), "utf8"));
+  const contents = await readFile(join(repo.main, "draft.md"), "utf8");
+  const text = fileTextSchema.parse(contents);
   await committedOn(repo, MAIN, filePathSchema.parse("draft.md"), text);
 };
 
@@ -137,11 +137,11 @@ export const SITUATIONS = new Map([
   ],
   [
     "slice-001 is added, and its branch has somebody's work on it",
-    inTurn(ADDED, branched(OWN, MAIN), (repo) => committedOn(repo, OWN, WORK)),
+    inTurn(ADDED, branched(OWN, MAIN), (repo) => committedOn(repo, OWN, WORK, THEIRS)),
   ],
   [
     "slice-001 is added, and another file is committed at its plan's path",
-    inTurn(ADDED, (repo) => committedOn(repo, MAIN, PLAN_AT)),
+    inTurn(ADDED, (repo) => committedOn(repo, MAIN, PLAN_AT, THEIRS)),
   ],
   [
     "slice-001 is added, and a draft is committed on main",

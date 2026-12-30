@@ -17,7 +17,7 @@ import { everyPageOver, madeUp } from "#tests/helpers/madeUp.ts";
  */
 
 const ME = agentSchema.parse("cl-vk7");
-const ADDED = sliceAddedFact();
+const ADDED = sliceAddedFact({});
 const MINE = { ...ADDED, id: idOf(ADDED, ME), author: ME };
 const ANOTHERS_LOG = jsonPathSchema.parse(`${JSON_ROOT}/store/slices/slice-002/slice.log.jsonl`);
 
@@ -25,7 +25,7 @@ type Rows = Parameters<typeof logged>[1];
 
 /** Files whose logs hold `rows`, a line each. */
 const filesWith = (rows: Rows): MemoryFileOps => {
-  const memory = memoryFileOps();
+  const memory = memoryFileOps(new Map(), new Set());
   logged(memory.files, rows);
   return memory;
 };

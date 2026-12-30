@@ -102,6 +102,7 @@ Given(
 When(
   /^scrubCheck runs with (.+)$/u,
   reading(wordsOf([saidSchema]), async (world, args) => {
-    world.ranAlready(await runCheck(world, argsOf(args)));
+    const ran = await runCheck(world, argsOf(args));
+    world.ranAlready(ran);
   }),
 );

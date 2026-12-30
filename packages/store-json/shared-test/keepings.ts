@@ -53,7 +53,7 @@ export const keepingOver = (
     ops: memory.ops,
     lock,
     pagesLock: memoryLockOf("pages").port,
-    timing: timedBy(steppedClock()),
+    timing: timedBy(steppedClock(0)),
     lockWait: TEN_SECONDS,
     said,
     featureFlags: flags(memory.ops, at, said),

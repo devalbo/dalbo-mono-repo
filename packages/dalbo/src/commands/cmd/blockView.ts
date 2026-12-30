@@ -58,7 +58,8 @@ export const readBlock = (
   name: BlockName,
 ): Promise<CommandResult<BlockRan>> =>
   withStore(ctx, from, args, async (store, { repoId }) => {
-    const runs = (await store.list("runStarted")).filter(
+    const rows = await store.list("runStarted");
+    const runs = rows.filter(
       (run) =>
         run.repoId === repoId && run.runKind === "command-block" && keptOf(run).name === name,
     );
@@ -67,7 +68,8 @@ export const readBlock = (
       return failed("BLOCK_NOT_FOUND", message`no block ${text(name)} has run in this repo`);
     }
     const lastId = runIdSchema.parse(last.id);
-    const stages = (await store.list("runStageReached")).filter(({ runId }) => runId === lastId);
+    const list = await store.list("runStageReached");
+    const stages = list.filter(({ runId }) => runId === lastId);
     return succeeded({
       name,
       lines: keptOf(last).lines.map((line, at) => lineRan(line, at, stages)),

@@ -58,9 +58,8 @@ export interface StartPlace {
 /** The template in the folder the start is made in: its file, or the one it will have. */
 const templateIn = async (ctx: Context, { root, folder, at }: StartPlace): Promise<PlanText> => {
   if (at === null) {
-    return planTextSchema.parse(
-      await ctx.files.readText(filePathSchema.parse(join(folder, TEMPLATE))),
-    );
+    const text = await ctx.files.readText(filePathSchema.parse(join(folder, TEMPLATE)));
+    return planTextSchema.parse(text);
   }
   const [file] = await ctx.history.filesAt(root, at, filePathSchema.parse(TEMPLATE));
   return planTextSchema.parse(file?.text);
@@ -98,14 +97,16 @@ const draftOf = async (
         });
   }
   const file = filePathSchema.parse(resolve(from, planFrom));
-  if (!(await ctx.files.exists(file))) {
+  const exists = await ctx.files.exists(file);
+  if (!exists) {
     return failed(
       "PLAN_INVALID",
       message`no plan at ${value(file)}${lineBreak()}give ${optionNamed("plan-from")} a plan's file, or ${optionNamed("title")} for dalbo to draft one`,
     );
   }
+  const text = await ctx.files.readText(file);
   return succeeded({
-    text: planTextSchema.parse(await ctx.files.readText(file)),
+    text: planTextSchema.parse(text),
     source: sourceOf(folder, file),
   });
 };
@@ -205,7 +206,8 @@ export const finishStart = async (
     made: prepared.again?.made ?? false,
     into: null,
   });
-  return succeeded(await startedFrom(ctx, root, prepared));
+  const started = await startedFrom(ctx, root, prepared);
+  return succeeded(started);
 };
 
 /**

@@ -3,7 +3,7 @@ import { nakedTypesRun, USAGE } from "#src/nakedTypes/command.ts";
 import { type LintAt, lintOutputSchema } from "#src/reading/ruleOutput.ts";
 import type { FolderPath, RepoPath } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
-import type { Keeps, Words } from "#tests/helpers/written.ts";
+import { type Keeps, keptNowhere, type Words } from "#tests/helpers/written.ts";
 import { listText } from "./asked.ts";
 
 /** naked-types over a repo, git, the files and the lint stood in (src/nakedTypes/command.ts; slice-038b). */
@@ -11,7 +11,7 @@ import { listText } from "./asked.ts";
 const A = "packages/a/src/a.ts";
 const LIST = "naked-types.approved.json";
 const REPO = {
-  [LIST]: listText([[A, 1]]),
+  [LIST]: listText([[A, 1]], []),
   [A]: "",
   "packages/a/tests/unit/a.test.ts": "",
   "packages/a/vitest.config.ts": "",
@@ -38,7 +38,7 @@ interface Asked {
 }
 /** A lint that reads every file it's asked, and finds one naked type in each of `found`. */
 const lintFinding =
-  (found: readonly Words[], asked: Keeps<Asked> = Array.of<Asked>()): LintAt =>
+  (found: readonly Words[], asked: Keeps<Asked>): LintAt =>
   (root, files) => {
     asked.push({ root, files });
     return lintOutputSchema.parse(
@@ -49,8 +49,8 @@ const lintFinding =
       }),
     );
   };
-const run = (files: Parameters<typeof fakePorts>[0], lint = lintFinding([A])) =>
-  nakedTypesRun([], fakePortsAt(fakePorts(files)), lint);
+const run = (files: Parameters<typeof fakePorts>[0], lint: ReturnType<typeof lintFinding>) =>
+  nakedTypesRun([], fakePortsAt(fakePorts(files, "git lists them"), keptNowhere()), lint);
 
 const silent: LintAt = () => lintOutputSchema.parse("");
 const never: LintAt = () => {
@@ -66,7 +66,7 @@ describe("naked-types, over a repo", () => {
     // Act
     const report = await nakedTypesRun(
       ["/a/repo"],
-      fakePortsAt(fakePorts(REPO), roots),
+      fakePortsAt(fakePorts(REPO, "git lists them"), roots),
       lintFinding([A], asked),
     );
 
@@ -85,7 +85,7 @@ describe("naked-types, over a repo", () => {
 
   it("fails a file that isn't listed, the working folder's where no root is given", async () => {
     // Act
-    const report = await run(REPO, lintFinding([A, "packages/a/src/c.mts"]));
+    const report = await run(REPO, lintFinding([A, "packages/a/src/c.mts"], keptNowhere()));
 
     // Assert
     expect(report.exit).toBe(1);
@@ -104,7 +104,7 @@ describe("naked-types, where the lint didn't look", () => {
 
   it("fails a repo with no file to read", async () => {
     // Act
-    const report = await run({ [LIST]: listText([]) }, lintFinding([]));
+    const report = await run({ [LIST]: listText([], []) }, lintFinding([], keptNowhere()));
 
     // Assert
     expect(report.exit).toBe(2);
@@ -151,10 +151,13 @@ describe("naked-types, refused before it asks the lint", () => {
       "a list with a file twice",
       {
         ...REPO,
-        [LIST]: listText([
-          [A, 1],
-          [A, 2],
-        ]),
+        [LIST]: listText(
+          [
+            [A, 1],
+            [A, 2],
+          ],
+          [],
+        ),
       },
       `✗ ${LIST}: listed twice, where each is once: ${A}`,
     ],
@@ -167,7 +170,11 @@ describe("naked-types, refused before it asks the lint", () => {
 describe("naked-types, asked of what it can't look at", () => {
   it("says its usage when given more than a root", async () => {
     // Act
-    const report = await nakedTypesRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
+    const report = await nakedTypesRun(
+      ["a", "b"],
+      fakePortsAt(fakePorts(REPO, "git lists them"), keptNowhere()),
+      never,
+    );
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
@@ -175,7 +182,11 @@ describe("naked-types, asked of what it can't look at", () => {
 
   it("says when git can't list the files", async () => {
     // Act
-    const report = await nakedTypesRun([], fakePortsAt(fakePorts(REPO, "git can't")), never);
+    const report = await nakedTypesRun(
+      [],
+      fakePortsAt(fakePorts(REPO, "git can't"), keptNowhere()),
+      never,
+    );
 
     // Assert
     expect(report).toStrictEqual({

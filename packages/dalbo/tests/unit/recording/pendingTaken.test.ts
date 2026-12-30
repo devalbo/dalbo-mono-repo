@@ -7,7 +7,7 @@ import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** A read's row pending, and a rename that fails as `error` when the write goes to take it. */
 const takenAs = async (error: Error) => {
-  const fake = workspace();
+  const fake = workspace({});
   await cli(fake, "slices");
   const files = { ...fake.ctx.files, rename: () => Promise.reject(error) };
   return { ...fake, ctx: { ...fake.ctx, files } };

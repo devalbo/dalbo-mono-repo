@@ -59,15 +59,17 @@ export const buildHere = async (
 /** dalbo built into `folder`, by the command itself. */
 export const buildInto = async (
   folder: FilePath,
-  lockfile: Lockfile = "committed",
+  lockfile: Lockfile,
 ): ReturnType<typeof dalboAt> => {
   const { bin, PATH } = await pathWith(lockfile, null);
   return dalboAt(BUILD_BIN, bin, [folder], { PATH });
 };
 
 /** What the build in `dist` says of itself. */
-export const buildIn = async (dist: FilePath): Promise<Build> =>
-  buildSchema.parse(JSON.parse(await readFile(join(dist, "build.json"), "utf8")));
+export const buildIn = async (dist: FilePath): Promise<Build> => {
+  const contents = await readFile(join(dist, "build.json"), "utf8");
+  return buildSchema.parse(JSON.parse(contents));
+};
 
 /** The libraries that aren't ours, as dalbo's own `package.json` names them: what an install puts beside dalbo (slice-045d). */
 export const outsideLibraries = async (): Promise<readonly ShownWords[]> => {

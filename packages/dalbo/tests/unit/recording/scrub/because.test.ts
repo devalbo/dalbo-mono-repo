@@ -11,7 +11,7 @@ const RELAY = "<withheld: a relay address>";
 describe("why it was run, scrubbed and cut (cl-rv1's implementation review, 1)", () => {
   it("cuts --because at 4,000 after its scrub, so a secret's longer words never take it past", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const because = `${"a".repeat(3985)} ${wsAt(joined("x:y", "@z"))}`;
 
     // Act, Assert

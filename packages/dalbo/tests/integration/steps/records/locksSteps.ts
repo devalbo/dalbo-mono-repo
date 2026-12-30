@@ -45,7 +45,7 @@ const linesOf = (world: Scenario, command: Line["command"]): readonly Line[] =>
 
 const lineOf = (world: Scenario, command: Line["command"], lock: Line["lock"]): Line => {
   const [line, ...more] = linesOf(world, command).filter((each) => each.lock === lock);
-  expect(more, `one line for ${command} on ${lock}`).toEqual([]);
+  expect(more, `one line for ${command} on ${lock}`).toStrictEqual([]);
   if (line === undefined) throw new Error(`no line for ${command} on ${lock}`);
   return line;
 };
@@ -65,12 +65,12 @@ Then(said.listed.pattern, (world: Scenario, ...words: readonly FeatureWord[]) =>
 
 Then(said.listedAlone.pattern, (world: Scenario, ...words: readonly FeatureWord[]) => {
   const { command, lock } = said.listedAlone.captured(words);
-  expect(linesOf(world, command).map((line) => line.lock)).toEqual([lock]);
+  expect(linesOf(world, command).map((line) => line.lock)).toStrictEqual([lock]);
 });
 
 Then(said.notListed.pattern, (world: Scenario, ...words: readonly FeatureWord[]) => {
   const { command } = said.notListed.captured(words);
-  expect(linesOf(world, command)).toEqual([]);
+  expect(linesOf(world, command)).toStrictEqual([]);
 });
 
 Then(said.refused.pattern, (world: Scenario, ...words: readonly FeatureWord[]) => {
@@ -86,7 +86,7 @@ Then(said.asBefore.pattern, (world: Scenario, ...words: readonly FeatureWord[]) 
     (line) => line.command === command && line.lock === lock,
   );
   expect(was, "a line in the table before").toHaveLength(1);
-  expect([lineOf(world, command, lock)]).toEqual(was);
+  expect([lineOf(world, command, lock)]).toStrictEqual(was);
 });
 
 Then(said.noHold.pattern, (world: Scenario, ...words: readonly FeatureWord[]) => {
@@ -107,9 +107,11 @@ const MEASURED = zipNameSchema.parse("measured.csv");
 
 /** Both kinds of row one store of the set holds, as `facts export` gives them. */
 const rowsIn = async (world: Scenario, store: HeldStore) => {
-  const zip = join(await freshFolder(), "rows.zip");
+  const folder = await freshFolder();
+  const zip = join(folder, "rows.zip");
   await world.setUp(`DALBO_STORE=${store} pnpm dalbo facts export ${zip} --author ${MAINTAINER}`);
-  const read = filesOf(new Uint8Array(await readFile(zip)));
+  const contents = await readFile(zip);
+  const read = filesOf(new Uint8Array(contents));
   if (read.is === "refused") throw new Error(read.why);
   const of = (kind: ZipName) =>
     rowsOfCsv(new TextDecoder().decode(read.files.find(({ name }) => name === kind)?.bytes));
@@ -142,7 +144,7 @@ Then(said.kept.pattern, async (world: Scenario, ...words: readonly FeatureWord[]
     );
     kept.push(its.toSorted((a, b) => (a["id"] ?? "").localeCompare(b["id"] ?? "")));
   }
-  for (const each of kept) expect(each).toEqual(kept[0]);
+  for (const each of kept) expect(each).toStrictEqual(kept[0]);
 });
 
 const tableSchema = nonEmptyFreeText("the name of one of SQLite's tables");
@@ -181,6 +183,6 @@ Then("every row the older store held is there", (world: Scenario) => {
   const [was, now] = [older.get(world), everyRow(world)];
   expect(was?.get(tableSchema.parse("measured")) ?? []).toHaveLength(3);
   for (const [table, rows] of was ?? []) {
-    expect(now.get(table) ?? [], table).toEqual(expect.arrayContaining([...rows]));
+    expect(now.get(table) ?? [], table).toStrictEqual(expect.arrayContaining([...rows]));
   }
 });

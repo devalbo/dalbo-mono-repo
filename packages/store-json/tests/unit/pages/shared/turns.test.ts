@@ -11,7 +11,7 @@ describe("a render's turns", () => {
     // Arrange
     const rows = rowsFor(3, 2);
     const { ops, files } = storeOf(rows, "none");
-    const clock = steppedClock();
+    const clock = steppedClock(0);
     const { ports, taken, held } = renderingOver(ops, { clock });
 
     // Act
@@ -27,7 +27,7 @@ describe("a render's turns", () => {
     // Arrange
     const rows = rowsFor(1, 5);
     const { ops, files } = storeOf(rows, "none");
-    const clock = steppedClock();
+    const clock = steppedClock(0);
     const { ports, taken } = renderingOver(slowed(ops, clock, 100), { clock });
 
     // Act
@@ -41,7 +41,7 @@ describe("a render's turns", () => {
   it("are one under a hold given, no pause, whatever the folders and however long (case 26)", async () => {
     // Arrange
     const { ops } = storeOf(rowsFor(3, 2), "none");
-    const clock = steppedClock();
+    const clock = steppedClock(0);
     const { ports, taken } = renderingOver(slowed(ops, clock, 500), { clock, sharing: null });
 
     // Act
@@ -56,7 +56,7 @@ describe("a render's turns, its pages right already", () => {
   it("are none with every page right and no name: the lock taken once, nothing written (case 7)", async () => {
     // Arrange
     const { ops, done } = storeOf(rowsFor(2, 2), "right");
-    const clock = steppedClock();
+    const clock = steppedClock(0);
     const { ports, taken } = renderingOver(ops, { clock });
 
     // Act

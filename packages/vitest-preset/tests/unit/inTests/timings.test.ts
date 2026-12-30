@@ -63,7 +63,7 @@ describe("the stopwatch, by its clock and its steps' names", () => {
 
   it("reads the real clock when given none", async () => {
     // Arrange
-    const watch = stopwatch();
+    const watch = stopwatch(() => performance.now());
 
     // Act
     await watch.step("spawn", () => Promise.resolve());
@@ -74,9 +74,9 @@ describe("the stopwatch, by its clock and its steps' names", () => {
 
   it("refuses a step with no name", async () => {
     // Act, Assert
-    await expect(stopwatch().step("", () => Promise.resolve())).rejects.toThrow(
-      "expected string to have >=1 characters",
-    );
+    await expect(
+      stopwatch(() => performance.now()).step("", () => Promise.resolve()),
+    ).rejects.toThrow("expected string to have >=1 characters");
   });
 });
 

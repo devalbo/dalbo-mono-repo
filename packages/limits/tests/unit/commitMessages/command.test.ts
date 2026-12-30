@@ -18,7 +18,7 @@ const said = (commit: typeof HEAD, message: Words) => ({
 });
 
 /** A branch two commits ahead of `main`; `changed` lays other answers over. */
-const asking = (changed: Partial<AsksCommits> = {}): AsksCommits => ({
+const asking = (changed: Partial<AsksCommits>): AsksCommits => ({
   isWhole: () => Promise.resolve(true),
   at: () => Promise.resolve(HEAD),
   headOf: () => Promise.resolve(MAIN),
@@ -26,7 +26,7 @@ const asking = (changed: Partial<AsksCommits> = {}): AsksCommits => ({
   said: () => Promise.resolve([said(HEAD, "fix: a\n"), said(ORIGIN, "plan: b\n")]),
   ...changed,
 });
-const run = (changed?: Partial<AsksCommits>) => commitMessagesRun([], asking(changed));
+const run = (changed?: Partial<AsksCommits>) => commitMessagesRun([], asking(changed ?? {}));
 const judged = (passed: boolean, ...lines: readonly Words[]) => ({
   kind: "judged",
   report: {
@@ -42,7 +42,7 @@ const ON_MAIN: Partial<AsksCommits> = { at: () => Promise.resolve(MAIN) };
 describe("commit-messages, what it reads", () => {
   it("reads the commits HEAD has and main hasn't, asked of the root it's given", async () => {
     // Arrange
-    const asks = asking();
+    const asks = asking({});
     const [between, main] = [vi.spyOn(asks, "said"), vi.spyOn(asks, "headOf")];
 
     // Act
@@ -129,7 +129,7 @@ describe("commit-messages, when version control can't say", () => {
 
   it("refuses a second root", async () => {
     // Act
-    const found = await commitMessagesRun(["a", "b"], asking());
+    const found = await commitMessagesRun(["a", "b"], asking({}));
 
     // Assert
     expect(found).toStrictEqual({ kind: "unable", why: USAGE });

@@ -11,6 +11,8 @@ import {
   type FolderSeen,
   listOf,
   UNREADABLE,
+  newest,
+  THIS_REPO,
 } from "#tests/helpers/storeConfigs.ts";
 import { behind, WHERE } from "#tests/unit/commands/store/migrating/storesBehind.ts";
 
@@ -26,7 +28,7 @@ interface Of {
 }
 /** The three stores, `older` of them a migration behind, and `lost` of them not there. */
 const standing = ({ older, lost, but }: Of) => {
-  const set = behind(configOf("trio", FAKE_REPO), older ?? []);
+  const set = behind(configOf("trio", FAKE_REPO, newest), older ?? []);
   const isIn = (store: HeldStore) => (lost?.includes(store) === true ? "absent" : "there");
   const seen: FolderSeen = {
     config: readConfig(JSON.stringify(set)),
@@ -35,7 +37,7 @@ const standing = ({ older, lost, but }: Of) => {
     [LOGS]: isIn(LOGS),
     ...but,
   };
-  const { ctx } = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen });
+  const { ctx } = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "cl-vk7", seen });
   return allStand({ ctx, set, seen, where: WHERE });
 };
 const saidOf = async (asked: ReturnType<typeof standing>) => {
@@ -93,7 +95,7 @@ const newestOf = (migrations: typeof VERSION_4) => {
   if (last === undefined) throw new Error("a version has a migration");
   return last;
 };
-const TRIO = configOf("trio", FAKE_REPO);
+const TRIO = configOf("trio", FAKE_REPO, newest);
 /** Evolu as version 1 left it, and the others at a later dalbo's newest. */
 const EVOLU_TOO_OLD: typeof TRIO = {
   ...TRIO,
@@ -133,7 +135,7 @@ describe("a store from before this dalbo can bring one up", () => {
       list: listOf(VERSION_4),
     };
     const { ctx } = fakeContext({
-      files: workspaceFiles(),
+      files: workspaceFiles("dalbo-mono-repo"),
       author: "cl-vk7",
       seen,
       known: VERSION_4,
@@ -150,7 +152,7 @@ describe("a store from before this dalbo can bring one up", () => {
 describe("a config that isn't this repo's", () => {
   it("is refused where the config is another repo's", async () => {
     // Arrange
-    const config = readConfig(JSON.stringify(configOf("trio")));
+    const config = readConfig(JSON.stringify(configOf("trio", THIS_REPO, newest)));
 
     // Act
     const stands = await standing({ but: { config } });

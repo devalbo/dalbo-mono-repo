@@ -10,11 +10,11 @@ import { RAW_OF_WORK } from "./rawOfWork.ts";
 const RAW: RawRows<keyof Kinds> = { ...RAW_OF_WORK, ...RAW_OF_RUNS };
 
 /** The raw fields of a row of `kind`, `fields` over them: for a test that breaks one. */
-export const rawRowOf = (kind: keyof Kinds, fields: RawFields = {}): RawFields => ({
+export const rawRowOf = (kind: keyof Kinds, fields: RawFields): RawFields => ({
   ...RAW[kind],
   ...fields,
 });
 
 /** A row of `kind`, parsed by its schema, `fields` over it. */
-export const rowOf = (kind: keyof Kinds, fields: RawFields = {}): Omit<FactOf<Kinds>, "type"> =>
+export const rowOf = (kind: keyof Kinds, fields: RawFields): Omit<FactOf<Kinds>, "type"> =>
   KINDS[kind].parse(rawRowOf(kind, fields));

@@ -6,6 +6,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
+  ALL_FOR_ONE,
 } from "#tests/helpers/inMemory/machine.ts";
 import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
 import { having, runOf, upTo } from "#shared-test/rows.ts";
@@ -15,10 +16,10 @@ import { having, runOf, upTo } from "#shared-test/rows.ts";
 describe("a suite that starts", () => {
   it("has all it could use on a quiet computer, and is a run by itself", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14, ALL_FOR_ONE);
 
     // Act
-    const { workers, suite } = suiteStarted(processOn(machine, ME), asking());
+    const { workers, suite } = suiteStarted(processOn(machine, ME), asking({}));
 
     // Assert
     expect(workers).toStrictEqual(upTo(13));
@@ -28,8 +29,8 @@ describe("a suite that starts", () => {
 
   it("is in the run it's given where that's going", () => {
     // Arrange
-    const machine = machineInMemory();
-    const run = runOf();
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    const run = runOf({});
     machine.record.apply({ run, ended: [] }, machine.life.now());
     machine.life.holds(run.id, run.pid, true);
 
@@ -43,8 +44,8 @@ describe("a suite that starts", () => {
 
   it("is a run by itself where the one it's given has ended", () => {
     // Arrange
-    const machine = machineInMemory();
-    const run = runOf();
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    const run = runOf({});
     machine.record.apply({ run, ended: [] }, machine.life.now());
 
     // Act
@@ -59,8 +60,8 @@ describe("a suite that starts", () => {
 describe("a suite that waits", () => {
   it("is in the record with no workers, and starts as there's room", () => {
     // Arrange
-    const machine = machineInMemory();
-    const other = another(machine, 13);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    const other = another(machine, 13, {});
     const seen: Suite[] = [];
     machine.life.at(5, () => {
       seen.push(...suitesOf(machine.record.running()));
@@ -70,7 +71,7 @@ describe("a suite that waits", () => {
     });
 
     // Act
-    const { workers } = suiteStarted(processOn(machine, ME), asking());
+    const { workers } = suiteStarted(processOn(machine, ME), asking({}));
 
     // Assert
     expect(seen.at(-1)).toMatchObject({ pid: ME, startedAt: null, had: null });
@@ -82,8 +83,8 @@ describe("a suite that waits", () => {
 describe("a suite that waits long", () => {
   it("waits for its most as long as it's patient, and then has what there is", () => {
     // Arrange
-    const machine = machineInMemory();
-    another(machine, 8);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    another(machine, 8, {});
 
     // Act
     const { workers } = suiteStarted(processOn(machine, ME), asking({ patienceMs: 30_000 }));
@@ -99,14 +100,14 @@ describe("a suite that waits long", () => {
     [185, 3],
   ])("after %i seconds has said who it waits for %i times", (seconds, times) => {
     // Arrange
-    const machine = machineInMemory();
-    const other = another(machine, 13);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    const other = another(machine, 13, {});
     machine.life.at(seconds, () => {
       machine.life.goes(other);
     });
 
     // Act
-    suiteStarted(processOn(machine, ME), asking());
+    suiteStarted(processOn(machine, ME), asking({}));
 
     // Assert
     expect(machine.lines()).toStrictEqual(
@@ -118,14 +119,14 @@ describe("a suite that waits long", () => {
 describe("a suite that waits behind one that's working", () => {
   it("ends nobody that tells of its progress, however long it waits", () => {
     // Arrange
-    const machine = machineInMemory();
-    const other = another(machine, 13);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    const other = another(machine, 13, {});
     machine.life.at(600, () => {
       machine.life.goes(other);
     });
 
     // Act
-    suiteStarted(processOn(machine, ME), asking());
+    suiteStarted(processOn(machine, ME), asking({}));
 
     // Assert
     expect(machine.ended()).toStrictEqual([]);
@@ -144,13 +145,13 @@ describe("a suite that waits behind one that's stopped", () => {
     ],
   ])("ends it at the 120th look, and then has its workers: %s", (_how, stopped) => {
     // Arrange
-    const machine = machineInMemory();
-    const other = another(machine, 13);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    const other = another(machine, 13, {});
     machine.life.stops(other);
     stopped(machine, other);
 
     // Act
-    const { workers } = suiteStarted(processOn(machine, ME), asking());
+    const { workers } = suiteStarted(processOn(machine, ME), asking({}));
 
     // Assert
     expect(machine.ended()).toStrictEqual([other]);
@@ -163,8 +164,8 @@ describe("a suite that waits behind one that's stopped", () => {
 describe("a suite that waits behind others that wait", () => {
   it("has only what leaves each of them its least", () => {
     // Arrange
-    const machine = machineInMemory();
-    another(machine, 4);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    another(machine, 4, {});
     for (const asked of [90, 80]) {
       const waiting = having(runOf({ pid: asked }), [], { pid: asked, startedAt: null, had: null });
       for (const { suite } of waiting.suites) {
@@ -173,7 +174,7 @@ describe("a suite that waits behind others that wait", () => {
         machine.life.holds(suite.id, asked, true);
       }
     }
-    for (const run of upTo(20).map(() => runOf())) {
+    for (const run of upTo(20).map(() => runOf({}))) {
       machine.record.apply({ run, ended: [] }, machine.life.now());
     }
 
@@ -188,7 +189,7 @@ describe("a suite that waits behind others that wait", () => {
 describe("a suite that could never start", () => {
   it("is refused, with both numbers and whose run is left open, and is out of the queue", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     another(machine, 1, { watching: 1 });
 
     // Act
@@ -205,7 +206,7 @@ describe("a suite that could never start", () => {
 
   it("is refused where the one worker there is is left open, by nobody named", () => {
     // Arrange
-    const machine = machineInMemory(1);
+    const machine = machineInMemory(1, ALL_FOR_ONE);
     const run = runOf({ who: null });
     for (const row of having(run, [1], { watching: 1, pid: run.pid }).suites) {
       machine.record.apply({ run, ...row, ended: [] }, machine.life.now());
@@ -213,7 +214,7 @@ describe("a suite that could never start", () => {
     }
 
     // Act
-    const starting = () => suiteStarted(processOn(machine, ME), asking());
+    const starting = () => suiteStarted(processOn(machine, ME), asking({}));
 
     // Assert
     expect(starting).toThrow("till somebody closes it: somebody's check in /repo");
@@ -223,8 +224,8 @@ describe("a suite that could never start", () => {
 describe("a suite refused in a run that's going", () => {
   it("leaves that run going", () => {
     // Arrange
-    const machine = machineInMemory(4);
-    const run = runOf();
+    const machine = machineInMemory(4, ALL_FOR_ONE);
+    const run = runOf({});
     machine.record.apply({ run, ended: [] }, machine.life.now());
     machine.life.holds(run.id, run.pid, true);
 

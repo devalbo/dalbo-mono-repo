@@ -55,7 +55,7 @@ describe(
       await taker.run(placeOf(taker), timing, ends, 10_000);
 
       // Assert
-      expect(partsOf(told)).toEqual(toldBy(taker));
+      expect(partsOf(told)).toStrictEqual(toldBy(taker));
       for (const { ms } of told) expect(ms).toBeGreaterThanOrEqual(0);
       expect(told.every(({ ms }) => Number.isInteger(ms))).toBe(true);
     });
@@ -70,7 +70,7 @@ describe(
 
         // Act, Assert
         await expect(taker.run(at, timing, ends, WAIT)).rejects.toBeInstanceOf(StoreLocked);
-        expect(partsOf(told)).toEqual([
+        expect(partsOf(told)).toStrictEqual([
           { what: "waited", lock: taker.lock },
           { what: "refused", lock: taker.lock },
         ]);
@@ -92,7 +92,7 @@ describe(
 
         // Act, Assert
         await expect(taker.run(placeOf(taker), timing, fails, 10_000)).rejects.toBe(BROKE);
-        expect(partsOf(told)).toEqual(had(taker.lock));
+        expect(partsOf(told)).toStrictEqual(had(taker.lock));
       },
     );
   },

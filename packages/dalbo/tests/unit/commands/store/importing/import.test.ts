@@ -90,7 +90,7 @@ describe("facts import's check (Design 5)", () => {
     // Arrange
     const exported = await exportedOf(FACTS);
     const texts = textsOf(exported);
-    const zip = await zipWith(swapped(texts));
+    const zip = await zipWith(swapped(texts), {});
     const fake = intoWith(zip, { store: "sqlite" });
 
     // Act, Assert

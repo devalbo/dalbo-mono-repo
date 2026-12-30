@@ -15,7 +15,7 @@ const saidOf = ({ lines }: Report, file: typeof A | typeof B) =>
 describe("a file not listed", () => {
   it("passes with none, and says it did", () => {
     // Act
-    const report = nakedReport([], held(A), listOf([]));
+    const report = nakedReport([], held(A), listOf([], []));
 
     // Assert
     expect(report.exit).toBe(0);
@@ -24,7 +24,7 @@ describe("a file not listed", () => {
 
   it("fails with one, by its line and column, each said", () => {
     // Act
-    const report = nakedReport(naked(A, 2), held(A), listOf([]));
+    const report = nakedReport(naked(A, 2), held(A), listOf([], []));
 
     // Assert
     expect(report.exit).toBe(1);
@@ -38,12 +38,12 @@ describe("a file not listed", () => {
 describe("a listed file", () => {
   it("passes at its count", () => {
     // Act, Assert
-    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]])).exit).toBe(0);
+    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]], [])).exit).toBe(0);
   });
 
   it("fails grown, each place said, since which is new can't be known", () => {
     // Act
-    const report = nakedReport(naked(A, 3), held(A), listOf([[A, 2]]));
+    const report = nakedReport(naked(A, 3), held(A), listOf([[A, 2]], []));
 
     // Assert
     expect(report.exit).toBe(1);
@@ -57,7 +57,7 @@ describe("a listed file", () => {
 
   it("fails shrunk, till its row is lowered to what it says", () => {
     // Act
-    const report = nakedReport(naked(A, 3), held(A), listOf([[A, 4]]));
+    const report = nakedReport(naked(A, 3), held(A), listOf([[A, 4]], []));
 
     // Assert
     expect(report.exit).toBe(1);
@@ -66,7 +66,7 @@ describe("a listed file", () => {
     ]);
 
     // Act, Assert
-    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]])).exit).toBe(0);
+    expect(nakedReport(naked(A, 3), held(A), listOf([[A, 3]], [])).exit).toBe(0);
   });
 });
 
@@ -76,14 +76,14 @@ describe("a listed file with none left, or beside another", () => {
     ["gone", held(B)],
   ])("fails %s, till its row is off", (_name, files) => {
     // Act
-    const report = nakedReport([], files, listOf([[A, 2]]));
+    const report = nakedReport([], files, listOf([[A, 2]], []));
 
     // Assert
     expect(report.exit).toBe(1);
     expect(saidOf(report, A)).toStrictEqual([expect.stringContaining("remove its row")]);
 
     // Act, Assert
-    expect(nakedReport([], files, listOf([])).exit).toBe(0);
+    expect(nakedReport([], files, listOf([], [])).exit).toBe(0);
   });
 
   it("isn't made up for by another: one grown and one shrunk by as many are both said", () => {
@@ -94,10 +94,13 @@ describe("a listed file with none left, or beside another", () => {
     const report = nakedReport(
       found,
       held(A, B),
-      listOf([
-        [A, 2],
-        [B, 2],
-      ]),
+      listOf(
+        [
+          [A, 2],
+          [B, 2],
+        ],
+        [],
+      ),
     );
 
     // Assert
@@ -111,28 +114,46 @@ describe("a list that isn't as it should be", () => {
     [
       "twice at two counts",
       () =>
-        listOf([
-          [A, 9],
-          [A, 2],
-        ]),
+        listOf(
+          [
+            [A, 9],
+            [A, 2],
+          ],
+          [],
+        ),
     ],
     [
       "twice at one count",
       () =>
-        listOf([
-          [A, 2],
-          [A, 2],
-        ]),
+        listOf(
+          [
+            [A, 2],
+            [A, 2],
+          ],
+          [],
+        ),
     ],
     [
       "twice, others between",
       () =>
-        listOf([
-          [A, 2],
-          [B, 1],
-          [A, 3],
-        ]),
+        listOf(
+          [
+            [A, 2],
+            [B, 1],
+            [A, 3],
+          ],
+          [],
+        ),
     ],
+    ["at none, which would hide nothing and stay", () => listOf([[A, 0]], [])],
+  ])("is refused whole, naming the file: %s", (_name, list) => {
+    // Act, Assert
+    expect(list).toThrow(A);
+  });
+});
+
+describe("a list whose files for good aren't as they should be", () => {
+  it.each([
     [
       "for good twice",
       () =>
@@ -146,7 +167,6 @@ describe("a list that isn't as it should be", () => {
     ],
     ["for good, with no count", () => listOf([[B, 1]], [[A, WHY]])],
     ["for good, with no why", () => listOf([[A, 2]], [[A, ""]])],
-    ["at none, which would hide nothing and stay", () => listOf([[A, 0]])],
   ])("is refused whole, naming the file: %s", (_name, list) => {
     // Act, Assert
     expect(list).toThrow(A);

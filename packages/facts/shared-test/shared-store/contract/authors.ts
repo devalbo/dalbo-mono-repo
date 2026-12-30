@@ -22,7 +22,7 @@ const shownWhose = (fresh: Fresh): void => {
     async () => {
       // Arrange
       const { open } = await fresh();
-      await wroteBy(open, AGENT_A, [sliceAddedFact()]);
+      await wroteBy(open, AGENT_A, [sliceAddedFact({})]);
       await wroteBy(open, AGENT_B, [sliceAddedFact({ sliceId: "slice-002" })]);
 
       // Act
@@ -42,10 +42,10 @@ const sameWords = (fresh: Fresh): void => {
     async () => {
       // Arrange
       const { open } = await fresh();
-      await wroteBy(open, AGENT_A, [sliceAddedFact()]);
+      await wroteBy(open, AGENT_A, [sliceAddedFact({})]);
 
       // Act
-      const second = await wroteBy(open, AGENT_B, [sliceAddedFact()]);
+      const second = await wroteBy(open, AGENT_B, [sliceAddedFact({})]);
       const listed = await listedBy(open, AGENT_C, "sliceAdded");
 
       // Assert
@@ -53,8 +53,8 @@ const sameWords = (fresh: Fresh): void => {
       expect(second).toMatchObject({ written: 1, skipped: 0 });
       expect(byId(heads)).toStrictEqual(
         byId([
-          { id: idOf(sliceAddedFact(), AGENT_A), author: AGENT_A },
-          { id: idOf(sliceAddedFact(), AGENT_B), author: AGENT_B },
+          { id: idOf(sliceAddedFact({}), AGENT_A), author: AGENT_A },
+          { id: idOf(sliceAddedFact({}), AGENT_B), author: AGENT_B },
         ]),
       );
     },

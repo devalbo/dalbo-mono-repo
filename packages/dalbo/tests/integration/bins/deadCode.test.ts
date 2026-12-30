@@ -75,7 +75,7 @@ const made = (files: FilesMade) => {
   symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));
   return root;
 };
-const deadCode = (root: ReturnType<typeof made>) => dalboAt(DEAD_CODE, root, [root]);
+const deadCode = (root: ReturnType<typeof made>) => dalboAt(DEAD_CODE, root, [root], {});
 
 describe("pnpm dead-code", () => {
   // `inItsOwnFile` isn't there: it's in use, and only needn't be exported.
@@ -90,7 +90,7 @@ describe("pnpm dead-code", () => {
     const { version } = packageSchema.parse(JSON.parse(readFileSync(knip, "utf8")));
     const at = "packages/one";
     const everything = { foundBy: "everything" };
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(stdout)).toStrictEqual({
       knipVersion: version,
       found: [
         { kind: "unlisted", file: `${at}/bin/run.ts`, name: "not-listed", ...everything },

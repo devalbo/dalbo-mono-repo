@@ -57,7 +57,7 @@ const withFiles = (fake: Fake, files: Partial<Context["files"]>): Fake => ({
 describe("a line kept", () => {
   it("is a file of its own, never added to another, its name never used twice", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     await cli(fake, "slices");
@@ -71,7 +71,7 @@ describe("a line kept", () => {
 
   it("is seen only once it's whole: written under another name, then renamed", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const writeText = vi.fn<typeof fake.ctx.files.writeText>(fake.ctx.files.writeText);
 
     // Act

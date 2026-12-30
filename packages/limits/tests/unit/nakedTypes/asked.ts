@@ -26,7 +26,7 @@ type Row = readonly [file: Words, naked: Count];
 type Why = readonly [file: Words, why: Words];
 
 /** The list's text, a row a file. */
-export const listText = (files: readonly Row[], forGood: readonly Why[] = []): ListText =>
+export const listText = (files: readonly Row[], forGood: readonly Why[]): ListText =>
   listTextSchema.parse(
     JSON.stringify({
       approvedBy: [APPROVAL],
@@ -35,5 +35,5 @@ export const listText = (files: readonly Row[], forGood: readonly Why[] = []): L
     }),
   );
 
-export const listOf = (files: readonly Row[], forGood: readonly Why[] = []): NakedList =>
+export const listOf = (files: readonly Row[], forGood: readonly Why[]): NakedList =>
   nakedListIn(listText(files, forGood));

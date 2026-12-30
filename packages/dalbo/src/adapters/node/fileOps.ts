@@ -43,7 +43,8 @@ const madeFor = async (path: JsonPath): Promise<void> => {
 export const nodeFileOps: FileOps = {
   read: async (path) => {
     try {
-      return fileTextSchema.parse(await readFile(path, "utf8"));
+      const contents = await readFile(path, "utf8");
+      return fileTextSchema.parse(contents);
     } catch (error) {
       if (isMissing(error)) return null;
       throw error;

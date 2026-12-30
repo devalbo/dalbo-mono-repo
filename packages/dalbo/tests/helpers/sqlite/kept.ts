@@ -16,7 +16,7 @@ export const keptIn = sqliteKeeping(DALBO_SQLITE, {
 
 /** What a store is made and brought up with in a test: real processes, and SQLite's. */
 export const MAKING: Making = {
-  ...evoluKeepingsBy(factsGiven()),
+  ...evoluKeepingsBy(factsGiven({})),
   sqliteIn: keptIn,
   relayCopied: relayCopiedWithin(TEN_SECONDS),
   rewriteFiles: rewriteFilesFor(knownMigrations(DALBO_SQLITE.migrations)),

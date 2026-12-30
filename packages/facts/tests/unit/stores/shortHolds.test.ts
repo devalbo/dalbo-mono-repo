@@ -25,7 +25,7 @@ const stepsOf = (noted: Noted) => noted.mock.calls.flat();
 
 const opened = () => {
   const rows = new Map<FactId, Row<DalboFacts>>();
-  const inner = memoryStore({ facts: FACTS, rows }, ME);
+  const inner = memoryStore({ facts: FACTS, rows }, ME, {});
   const noted: Noted = vi.fn<(step: Step) => null>(() => null);
   const store: typeof inner = {
     ...inner,
@@ -49,7 +49,7 @@ const opened = () => {
     noted("time");
     return AT;
   });
-  return { calls, noted, inner, other: memoryStore({ facts: FACTS, rows }, OTHER) };
+  return { calls, noted, inner, other: memoryStore({ facts: FACTS, rows }, OTHER, {}) };
 };
 
 type Asked<R> = ReadThenWrite<DalboFacts, "sliceAdded", Files, Slices, R>;
@@ -124,7 +124,7 @@ describe("a command with nothing to write", () => {
       first,
       kinds,
       before: () => Promise.resolve({ is: "done", answer: "shown" }),
-      decide: () => Promise.resolve({ facts: [stateSetFact()], answer: "wrote" }),
+      decide: () => Promise.resolve({ facts: [stateSetFact({})], answer: "wrote" }),
     };
 
     // Act
@@ -157,7 +157,7 @@ describe("a command that only reads", () => {
   it("reads with no lock", async () => {
     // Arrange
     const { calls, noted, other } = opened();
-    await other.write([stateSetFact()]);
+    await other.write([stateSetFact({})]);
 
     // Act
     const { rows, first } = await calls.readOnly({

@@ -87,7 +87,7 @@ describe("an older dalbo that has the three open, its SQLite file brought up by 
 
     // Act
     const read = trio.list("sliceAdded");
-    const written = trio.exclusive(() => trio.write([sliceAddedFact()]));
+    const written = trio.exclusive(() => trio.write([sliceAddedFact({})]));
     const came = await Promise.allSettled([read, written]);
 
     // Assert

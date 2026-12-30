@@ -15,7 +15,7 @@ const read = (text: z.input<typeof fileTextSchema>): FileRead => ({
 });
 
 /** Ports where `a` is what `look` says, its text and its target given, each call counted. */
-const portsOf = (look: Awaited<ReturnType<FilePorts["look"]>>, target: FileRead = read("x")) => {
+const portsOf = (look: Awaited<ReturnType<FilePorts["look"]>>, target: FileRead) => {
   const asked: ShownWords[] = [];
   const files: FilePorts = {
     look: () => Promise.resolve(look),
@@ -99,7 +99,7 @@ describe("readAsCommitted, a path's folders (A4; cl-rp1's landing review, 1)", (
 describe("readAsCommitted (A4)", () => {
   it("reads a file's text", async () => {
     // Arrange
-    const { files, asked } = portsOf("file");
+    const { files, asked } = portsOf("file", read("x"));
 
     // Act
     const found = await readAsCommitted(files)(pathOf("a.md"));
@@ -134,7 +134,7 @@ describe("readAsCommitted (A4)", () => {
 
   it.each(NOT_READ)("reads nothing when it's %s", async (look) => {
     // Arrange
-    const { files, asked } = portsOf(look);
+    const { files, asked } = portsOf(look, read("x"));
 
     // Act
     const found = await readAsCommitted(files)(pathOf("a.md"));

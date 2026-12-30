@@ -11,8 +11,10 @@ import { type FilePath, type FileText, filePathSchema, type Pid, pidSchema } fro
 
 type Kind = "writing" | "waiting" | "draining";
 
+type Random = ReturnType<typeof crypto.randomUUID>;
+
 /** A file of this run's beside `file`: `<file>.<kind>-<process>-<random>`. */
-const namedFor = (ctx: Context, file: FilePath, kind: Kind, random: string): FilePath =>
+const namedFor = (ctx: Context, file: FilePath, kind: Kind, random: Random): FilePath =>
   filePathSchema.parse(`${file}.${kind}-${ctx.processes.pid}-${random}`);
 
 /** What a file beside `file` is, and whose; null for one that isn't named so. */
@@ -58,11 +60,15 @@ export const takenAside = async (ctx: Context, file: FilePath): Promise<readonly
     if (path === file) return true;
     const found = kindOf(path, file);
     if (found === null) return false;
-    return found.kind === "waiting" || !(await ctx.processes.running(found.pid));
+    if (found.kind === "waiting") return true;
+    const running = await ctx.processes.running(found.pid);
+    return !running;
   };
+  const beside = await besideIn(ctx, file);
   const drains = await Promise.all(
-    (await besideIn(ctx, file)).map(async (path) => {
-      if (!(await free(path))) return null;
+    beside.map(async (path) => {
+      const isFree = await free(path);
+      if (!isFree) return null;
       const drain = namedFor(ctx, file, "draining", crypto.randomUUID());
       return unlessGone(ctx.files.rename(path, drain).then(() => drain));
     }),
@@ -86,7 +92,8 @@ export interface Waiting {
  */
 export const textsWaiting = async (ctx: Context, file: FilePath): Promise<Waiting> => {
   for (let look = 1; ; look += 1) {
-    const paths = (await besideIn(ctx, file)).filter(
+    const beside = await besideIn(ctx, file);
+    const paths = beside.filter(
       (path) => path === file || (kindOf(path, file)?.kind ?? "writing") !== "writing",
     );
     const read = await Promise.all(paths.map((path) => unlessGone(ctx.files.readText(path))));

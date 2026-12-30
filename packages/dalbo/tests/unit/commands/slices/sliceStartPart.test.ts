@@ -25,8 +25,8 @@ const PLAN_LINE =
 
 /** slice-001 added, then started on `fake`; its refusal, with what it gives on stdout. */
 const refusedStart = async (fake: ReturnType<typeof starting>) => {
-  await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-  const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+  await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
+  const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
   expect(fake.startsAsked).toStrictEqual([]);
   return result.success ? null : { ...plainError(result.error), output: result.error.output };
 };
@@ -59,7 +59,7 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
 
     // Act
     // The advice followed (the Gherkin guide's rule 11): the disk freed, the same start, run again.
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(again.success).toBe(true);
@@ -104,10 +104,10 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
   it("Evolu holds them, SQLite none: copying completes them, the plan's text given", async () => {
     // Arrange
     const fake = starting({ failingCommit: true });
-    seedBoth(fake.rows, sliceAddedFact(), null);
+    seedBoth(fake.rows, sliceAddedFact({}), null);
 
     // Act
-    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect([fake.startsAsked, plainError(errorOf(result)).message]).toStrictEqual([
@@ -126,10 +126,10 @@ describe("slice start, SQLite's COMMIT failing once, then finished as advised", 
   it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
     // Arrange
     const fake = starting({ failingCommit: true, failTimes: 1 });
-    seedBoth(fake.rows, sliceAddedFact(), null);
+    seedBoth(fake.rows, sliceAddedFact({}), null);
 
     // Act
-    const stopped = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const stopped = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
     const copied = await copyFacts(fake.ctx, IN_REPO, WRITE);
 
     // Assert
@@ -141,7 +141,7 @@ describe("slice start, SQLite's COMMIT failing once, then finished as advised", 
     ]);
 
     // Act
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect({ signed: dataOf(again).signed, asked: fake.startsAsked }).toMatchObject({

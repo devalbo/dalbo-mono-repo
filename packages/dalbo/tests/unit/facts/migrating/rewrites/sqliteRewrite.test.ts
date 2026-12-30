@@ -86,13 +86,13 @@ describe("SQLite's rewrite, run again or refused (slice-012c, R8)", () => {
     const file = sixthHolding(storeFolder(), []);
     makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     const store = openSqliteStore(DALBO_SQLITE, file, VK7, TEN_SECONDS, NODE_TIMING);
-    const message = factOf("slikWritten");
+    const message = factOf("slikWritten", {});
     await store.keep([{ id: oldIdOf("A"), author: VK7, fact: message }]);
     const db = new DatabaseSync(file);
     db.exec(`CREATE TRIGGER refusing BEFORE INSERT ON slik_relates_to
       BEGIN SELECT RAISE(ABORT, 'refused by the test'); END`);
     db.close();
-    const relation = { id: oldIdOf("B"), author: VK7, fact: factOf("slikRelatesTo") };
+    const relation = { id: oldIdOf("B"), author: VK7, fact: factOf("slikRelatesTo", {}) };
 
     // Act, Assert
     await expect(store.rewrite([oldIdOf("A")], [relation])).rejects.toThrow(/refused by the test/u);

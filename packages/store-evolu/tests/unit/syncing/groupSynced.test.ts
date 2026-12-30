@@ -84,7 +84,7 @@ const askedOf = (first: SyncState | null) => {
     },
     group: GROUP,
   };
-  const clock = steppedClock();
+  const clock = steppedClock(0);
   const never = new Promise<"done">(() => {});
   const group = groupSynced(app, { relay: NO_RELAY, clock, syncWaitMs: WAIT }, never);
   const becomes = (state: SyncState) => {

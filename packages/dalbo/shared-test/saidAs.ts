@@ -26,8 +26,8 @@ export const sqliteInMemory = (
   author: Agent,
   failing?: () => boolean,
 ): HeldInMemory<DalboFacts> & Said => {
-  const store = memoryStore({ facts: FACTS, rows }, author);
-  return saidAs("sqlite", heldOver(store, rows, failing));
+  const store = memoryStore({ facts: FACTS, rows }, author, {});
+  return saidAs("sqlite", heldOver(store, rows, failing ?? (() => false)));
 };
 
 /** What the stores together say of themselves, of these. */

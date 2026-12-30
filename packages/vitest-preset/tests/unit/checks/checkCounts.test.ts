@@ -82,8 +82,8 @@ describe("test-tags' counts", () => {
     // Act
     const counts = tagsCounted({
       [FEATURE]: [
-        carrying("scenario", 3, [...quick, "nothing:known"]),
-        carrying("scenario", 6, quick),
+        carrying("scenario", 3, [...quick, "nothing:known"], []),
+        carrying("scenario", 6, quick, []),
       ],
     });
 

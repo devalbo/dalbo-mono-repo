@@ -23,7 +23,7 @@ import {
 } from "#src/recording/usage/lockTimings.contract.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { IN_REPO } from "#tests/helpers/sliceCommands.ts";
-import { configOf, SET_UP } from "#tests/helpers/storeConfigs.ts";
+import { configOf, SET_UP, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { byTurns, type Turn, type Turns } from "#tests/helpers/locks/byTurns.ts";
 import {
   type Asked,
@@ -191,16 +191,18 @@ const wentOf = (asked: Asked, store: OneStore, at: RunPlace): Went => ({
 });
 
 /** `store` set up alone, empty, its pending file as `from` when it's given. */
-const fakeWith = (store: OneStore, from: FileText | null): Fake =>
-  fakeContext({
-    files: { ...workspaceFiles(), ...(from === null ? {} : { [PENDING]: from }) },
+const fakeWith = (store: OneStore, from: FileText | null): Fake => {
+  const config = configOf(store, THIS_REPO, newest);
+  return fakeContext({
+    files: { ...workspaceFiles("dalbo-mono-repo"), ...(from === null ? {} : { [PENDING]: from }) },
     testStoreDir: `${FOLDER}/store`,
     seen: {
       ...SET_UP,
-      config: readConfig(JSON.stringify(configOf(store))),
+      config: readConfig(JSON.stringify(config)),
       [store === "sqlite" ? "evolu" : "sqlite"]: "absent",
     },
   });
+};
 
 /** `fake`, each file named from the pending file added to `named` as it's made. */
 const namingIn = (fake: Fake, named: Set<NameEnd>): Fake => {
@@ -249,7 +251,7 @@ export const pendingWorld = (
   const { settled, leftBy, factsFor } = storeOver(fake, store);
   const went: Went[] = [];
   return {
-    run: async (asked, begun = () => null) => {
+    run: async (asked, begun) => {
       const turns = byTurns(random, pidSchema.parse(5000 + went.length));
       for (const each of asked) {
         const at = runPlaceSchema.parse(went.length);
@@ -258,7 +260,7 @@ export const pendingWorld = (
         turns.add(
           async (turn) => {
             mine.began = true;
-            begun(mine);
+            begun?.(mine);
             void turn.stopped.then(() => {
               leftBy(turn);
             });

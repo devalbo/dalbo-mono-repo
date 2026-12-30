@@ -9,10 +9,10 @@ import { wordsOf } from "./asked.ts";
 const FILE = "oxlint.config.ts";
 
 /** Asked of a config, and of its text: written from it, a line a value, unless given. */
-const asked = (config: Json, text: Words = JSON.stringify(config, null, 1)) =>
+const asked = (config: Json, text: Words) =>
   rulesOffIn(lintConfigSchema.parse(config), heldSourceSchema.parse({ file: FILE, text }));
 const offIn = (config: Json, text?: Words) => {
-  const said = asked(config, text);
+  const said = asked(config, text ?? JSON.stringify(config, null, 1));
   if (said.is === "not-in-text") return "not-in-text";
   return said.found.map(({ file, what }) => `${file} ${wordsOf(what)}`);
 };

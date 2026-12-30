@@ -91,7 +91,7 @@ describe("the reads take a box that's no other's to import (IMP-01)", () => {
 
   it("no JSON store: a box is no store's, taken", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
 
     // Act, Assert
@@ -152,7 +152,7 @@ describe("the boxes of a store that says no folder for them", () => {
   it("are none, where its config can't be read", async () => {
     // Arrange
     const { ctx } = fakeContext({
-      files: workspaceFiles(),
+      files: workspaceFiles("dalbo-mono-repo"),
       seen: { ...NOTHING, config: readConfig("{") },
     });
 

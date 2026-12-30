@@ -14,7 +14,8 @@ const OTHER = agentSchema.parse("cl-b");
 const IN_REPO = path("/repo/packages/p");
 const WRITE: Parameters<typeof withStore>[2] = { author: ME, relay: null };
 const nothing = () => Promise.resolve(succeeded(null));
-const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFiles(), ...options });
+const inWorkspace = (options: FakeOptions) =>
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), ...options });
 
 describe("storeWhereOf", () => {
   it("puts the stores under the home folder, by the repo's id", async () => {
@@ -90,7 +91,7 @@ describe("withStore (slice-002a2, Design 1)", () => {
 describe("withStore, refused before a store is opened", () => {
   it("refuses outside a workspace, without an author, and with a DALBO_STORE it can't read", async () => {
     // Act, Assert
-    await expect(withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).resolves.toMatchObject({
+    await expect(withStore(fakeContext({}).ctx, IN_REPO, WRITE, nothing)).resolves.toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
@@ -110,7 +111,7 @@ describe("withStore: stores that differ", () => {
   it("refuses stores that differ, naming each fact and where it's missing, then facts copy", async () => {
     // Arrange
     const fake = inWorkspace({});
-    await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact()]);
+    await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact({})]);
     fake.rows.evolu.clear();
 
     // Act
@@ -124,7 +125,7 @@ describe("withStore: stores that differ", () => {
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: sliceAdded slice-001 ${idOf(sliceAddedFact(), ME).slice(0, 8)} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
+        message: `the stores differ: sliceAdded slice-001 ${idOf(sliceAddedFact({}), ME).slice(0, 8)} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
       },
     });
   });
@@ -212,7 +213,7 @@ describe("a write a store refuses", () => {
 
       // Act
       const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [
-        sliceAddedFact(),
+        sliceAddedFact({}),
       ]);
 
       // Assert
@@ -232,7 +233,9 @@ describe("a write a store refuses", () => {
     const fake = inWorkspace({ failingCommit: true });
 
     // Act
-    const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact()]);
+    const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [
+      sliceAddedFact({}),
+    ]);
 
     // Assert
     expect(plainResult(result)).toStrictEqual({
@@ -263,7 +266,7 @@ describe("serveRelay", () => {
 
   it("refuses outside a workspace", async () => {
     // Act, Assert
-    await expect(serveRelay(fakeContext().ctx, IN_REPO, 4398, () => {})).resolves.toMatchObject({
+    await expect(serveRelay(fakeContext({}).ctx, IN_REPO, 4398, () => {})).resolves.toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });

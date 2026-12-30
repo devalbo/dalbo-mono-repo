@@ -74,7 +74,7 @@ Then(
     const named = saidBy(world).filter(
       (line) => line.includes(file) && line.includes(hash.slice(0, 8)),
     );
-    expect(named, shown(world)).not.toEqual([]);
+    expect(named, shown(world)).not.toStrictEqual([]);
     expect(shown(world)).not.toContain(hash);
   }),
 );
@@ -103,7 +103,7 @@ Then("it prints these rows:", (world: Scenario, table: DataTable) => {
     .split("\n")
     .filter((line) => line !== "")
     .map((line): unknown => JSON.parse(line));
-  expect(printed, shown(world)).toEqual(
+  expect(printed, shown(world)).toStrictEqual(
     table.hashes().map(({ file = "", secret = "" }) => ({
       file,
       sha256: hashOf(secretNameSchema.parse(secret)),

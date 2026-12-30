@@ -89,7 +89,7 @@ const expectedOf = (sent: readonly Sent[]) =>
 /** Sends at once into a fresh store of `kind`; every send taken, each writer's numbers 1 to its count. */
 const sentAtOnce = async (random: Random, kind: StoreKind): Promise<void> => {
   const workspace = await freshWorkspace();
-  const made = await dalbo(workspace, initArgs(workspace, kind));
+  const made = await dalbo(workspace, initArgs(workspace, kind), {});
   expect(made.code, made.stdout + made.stderr).toBe(0);
   const oneWriter = random.below(2) === 0;
   const processes = Array.from({ length: 2 + random.below(2) }, (_, process) => ({
@@ -97,11 +97,10 @@ const sentAtOnce = async (random: Random, kind: StoreKind): Promise<void> => {
     writer: oneWriter ? ONE_WRITER : pick(random, WRITERS),
     sends: 1 + random.below(5),
   }));
-  const sent = (
-    await Promise.all(
-      processes.map(({ process, writer, sends }) => sendsOf(workspace, { process, writer }, sends)),
-    )
-  ).flat();
+  const all = await Promise.all(
+    processes.map(({ process, writer, sends }) => sendsOf(workspace, { process, writer }, sends)),
+  );
+  const sent = all.flat();
   // What every process did, its writer, exit and output, when it fails (the style guide, 3).
   const story = sent
     .map(
@@ -112,8 +111,8 @@ const sentAtOnce = async (random: Random, kind: StoreKind): Promise<void> => {
   expect(
     sent.filter(({ run }) => run.code !== 0),
     story,
-  ).toEqual([]);
-  expect(numbersOf(sent), story).toEqual(expectedOf(sent));
+  ).toStrictEqual([]);
+  expect(numbersOf(sent), story).toStrictEqual(expectedOf(sent));
 };
 
 /** Processes of the binary, each spawned many times, on a machine as loaded as the full check leaves it. */

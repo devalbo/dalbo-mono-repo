@@ -34,7 +34,7 @@ const WHY: Readonly<Record<LeftRow["why"], (one: LeftRow) => WhyLeft>> = {
     return {
       why: shownWords(`, and it's ${by}'s`),
       after: [
-        shownWords(`${by} copies it: ${suggested("facts copy", [["author", by]])}`),
+        shownWords(`${by} copies it: ${suggested("facts copy", [["author", by]], "")}`),
         shownWords(till),
       ],
     };

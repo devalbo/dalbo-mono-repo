@@ -14,7 +14,7 @@ const TX = commandNameSchema.parse("sliks tx");
 
 const failingOnce = (noted: CommandName): Fake =>
   fakeContext({
-    files: workspaceFiles(),
+    files: workspaceFiles("dalbo-mono-repo"),
     author: "cl-vk7",
     noted,
     failingCommit: true,

@@ -34,7 +34,7 @@ const as = (author: Agent) => ({ DALBO_AUTHOR: author });
 
 /** A store with two authors' rows, exported by the pair: the workspace, and its zip's path. */
 const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip: FilePath }> => {
-  const workspace = await setUpWorkspace();
+  const workspace = await setUpWorkspace("parity");
   for (const { author, name } of [
     { author: DEVALBO, name: "one" },
     { author: VK7, name: 'two, with a "quote"\nand a line' },
@@ -94,7 +94,7 @@ describe("facts import, on real stores (slice-003a2d, done-when 2, 3 and 5)", ()
         if (store !== "evolu") {
           const again = await dalbo(into, ["facts", "export", "again.zip", ...viaRelay()], env);
           expect(again).toMatchObject({ code: 0 });
-          expect(await readFile(join(into, "again.zip"))).toEqual(given);
+          await expect(readFile(join(into, "again.zip"))).resolves.toStrictEqual(given);
         }
         const refused = await dalbo(into, ["facts", "import", "given.zip", ...viaRelay()], env);
         expect(refused).toMatchObject({ code: 2 });
@@ -113,7 +113,7 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
       const fake = await exportedOf([
         { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: VK7 },
         ...FACT_TYPES.map((type, at) => ({
-          fact: factOf(type),
+          fact: factOf(type, {}),
           author: at % 2 === 0 ? DEVALBO : VK7,
         })),
       ]);
@@ -130,9 +130,8 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
       const again = await dalbo(into, ["facts", "export", "again.zip", ...viaRelay()], env);
       expect(again).toMatchObject({ code: 0 });
       // Its files: the manifest names the fake's repo, where a test's folder has none.
-      expect(textsOf(new Uint8Array(await readFile(join(into, "again.zip"))))).toEqual(
-        textsOf(zip),
-      );
+      const contents = await readFile(join(into, "again.zip"));
+      expect(textsOf(new Uint8Array(contents))).toStrictEqual(textsOf(zip));
     },
     SPAWNS_MS,
   );

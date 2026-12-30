@@ -57,10 +57,10 @@ const printRendered = (ctx: Context, { check, pages, messagePages }: Rendered) =
 export const PAGES_RENDER = recorded(
   nameOf("pages render"),
   merge(object({ check: withDefault(flagOf("check"), false), author }), WHY),
-  async (ctx, asked, cwd) =>
-    settle(ctx, await renderPages(ctx, cwd, writeOf(asked), asked.check), (done) =>
-      printRendered(ctx, done),
-    ),
+  async (ctx, asked, cwd) => {
+    const rendered = await renderPages(ctx, cwd, writeOf(asked), asked.check);
+    return settle(ctx, rendered, (done) => printRendered(ctx, done));
+  },
 );
 
 /** The `pages` commands, read as one. */

@@ -29,12 +29,12 @@ describe("a start by --in, its folder gone from the disk", () => {
     ["no lock", [], ["git worktree remove /w/dalbo-044"]],
   ])("says what clears it, git having it with %s", async (_with, lock, said) => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     await checkedOut(at, FOLDER, ...lock);
-    goneFrom(at);
+    goneFrom(at, FOLDER);
 
     // Act
-    const by = await byIn(at);
+    const by = await byIn(at, START, {});
     const refused = refusal(by);
 
     // Assert
@@ -44,7 +44,7 @@ describe("a start by --in, its folder gone from the disk", () => {
 
   it("quotes a folder with a space in what clears it, to be pasted", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const folder = path("/w/dalbo 044");
     await checkedOut(at, folder, "--lock", "--reason", MARK);
     goneFrom(at, folder);

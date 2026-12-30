@@ -29,7 +29,7 @@ describe("factsOver", () => {
     const store = await realFacts().open(judged, { ...JSON_CHOICE, kind: "sqlite" });
 
     // Act, Assert
-    await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({
+    await expect(store.write([sliceAddedFact({})])).resolves.toMatchObject({
       written: 1,
       skipped: 0,
     });
@@ -60,7 +60,7 @@ describe("factsOver", () => {
     const store = await facts.open(judged, { ...JSON_CHOICE, kind: "evolu", relay: address });
 
     // Act, Assert
-    await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({
+    await expect(store.write([sliceAddedFact({})])).resolves.toMatchObject({
       written: 1,
       skipped: 0,
     });

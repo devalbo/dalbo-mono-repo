@@ -19,7 +19,7 @@ const runOf = (fake: Pick<Fake, "rows">, is: (run: FactOf<DalboFacts, "commandRa
 describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, Design 4)", () => {
   it("scrubs a pending row's line, what it resolved to and why, as it's written in", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, "slices", "--because", "first");
 
     // Act, Assert
@@ -54,7 +54,7 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
 describe("a long line at the drain (slice-012a, cl-rv1's V1)", () => {
   it("keeps a line cut inside a quote as its command, not withheld whole", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, "slices");
     // As an older dalbo kept a long line: cut at 8,000 inside its quote.
     const cutLine = `dalbo slices --owner cl-vk7 "x ${"a".repeat(7960)}`;

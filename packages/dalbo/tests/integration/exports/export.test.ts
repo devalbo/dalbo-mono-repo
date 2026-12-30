@@ -46,13 +46,13 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
   it(
     "gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it",
     async () => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       for (const each of ADDED) {
         const added = await adding(workspace, each);
         expect(added).toMatchObject({ code: 0 });
       }
       const set = ["slice", "set", "slice-001", "--state", "building", ...viaRelay()];
-      expect(await dalbo(workspace, set, as("cl-vk7"))).toMatchObject({ code: 0 });
+      await expect(dalbo(workspace, set, as("cl-vk7"))).resolves.toMatchObject({ code: 0 });
       const zips = [];
       for (const store of STORES) {
         const zip = `${store}.zip`;
@@ -66,12 +66,13 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
             "u",
           ),
         );
-        zips.push(await readFile(join(workspace, zip)));
+        const contents = await readFile(join(workspace, zip));
+        zips.push(contents);
       }
-      expect(zips[1]).toEqual(zips[0]);
-      expect(zips[2]).toEqual(zips[0]);
+      expect(zips[1]).toStrictEqual(zips[0]);
+      expect(zips[2]).toStrictEqual(zips[0]);
       // A test's folder has no repo id: its rows are under 000000000000 (slice-003a2a).
-      expect(addedIn(zips[0])).toEqual([
+      expect(addedIn(zips[0])).toStrictEqual([
         ["author", "repoId", "sliceId", "sliceName"],
         ["devalbo", "000000000000", "slice-001", "one"],
         ["cl-vk7", "000000000000", "slice-002", "two"],
@@ -92,9 +93,11 @@ describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verific
         ["cl-vk7", ["slice", "add", "--name", "two"]],
         ["cl-vk7", ["slice", "set", "slice-001", "--state", "building"]],
       ] as const) {
-        expect(await dalbo(workspace, [...args, ...viaRelay()], as(author))).toMatchObject({
-          code: 0,
-        });
+        await expect(dalbo(workspace, [...args, ...viaRelay()], as(author))).resolves.toMatchObject(
+          {
+            code: 0,
+          },
+        );
       }
       const zips = [];
       for (const store of [JSONL_FS, "sqlite", "evolu", "parity"]) {
@@ -105,10 +108,11 @@ describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verific
         });
         expect(exported, `${exported.stdout}${exported.stderr}`).toMatchObject({ code: 0 });
         expect(exported.stdout).toMatch(/^dalbo: exported 2 sliceAdded, 1 sliceStateSet, /u);
-        zips.push(await readFile(join(workspace, zip)));
+        const contents = await readFile(join(workspace, zip));
+        zips.push(contents);
       }
-      for (const zip of zips.slice(1)) expect(zip).toEqual(zips[0]);
-      expect(addedIn(zips[0]).slice(1, 3)).toEqual([
+      for (const zip of zips.slice(1)) expect(zip).toStrictEqual(zips[0]);
+      expect(addedIn(zips[0]).slice(1, 3)).toStrictEqual([
         ["devalbo", "000000000000", "slice-001", "one"],
         ["cl-vk7", "000000000000", "slice-002", "two"],
       ]);
@@ -121,7 +125,7 @@ describe("facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's find
   it(
     "gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1)",
     async () => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       const unsynced = ["--relay", wsAt("localhost:9/")];
       for (const { author, name } of [
         { author: "devalbo", name: "one" },
@@ -143,10 +147,11 @@ describe("facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's find
             DALBO_STORE: store,
           });
           expect(exported.stdout).toMatch(/^dalbo: exported 2 sliceAdded, /u);
-          zips.push(await readFile(join(workspace, zip)));
+          const contents = await readFile(join(workspace, zip));
+          zips.push(contents);
         }
       }
-      for (const zip of zips) expect(zip).toEqual(zips[0]);
+      for (const zip of zips) expect(zip).toStrictEqual(zips[0]);
     },
     SPAWNS_MS,
   );

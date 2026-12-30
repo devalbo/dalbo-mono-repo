@@ -51,7 +51,7 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
     expect(read.ids).toStrictEqual(expected.ids);
     const held = [...read.rows.byAuthor.values()].flat().map(({ id }) => id);
     expect(held.toSorted()).toStrictEqual(
-      [...expected.written.map(({ id }) => id), idOf(sliceAddedFact(), CLANKER)].toSorted(),
+      [...expected.written.map(({ id }) => id), idOf(sliceAddedFact({}), CLANKER)].toSorted(),
     );
     const count = (type: FactType<DalboFacts>) =>
       read.rows.counts.find((each) => each.type === type)?.count;
@@ -103,7 +103,7 @@ const SINCE = [
 describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {
   it("builds the store from its rows rewritten, says each old id's new one, and checks it against them", async () => {
     // Arrange
-    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const zip = await zipWith(olderTexts(OLD_MESSAGES, {}), { version: BEFORE });
     const fake = into(zip, { store: "sqlite", known: KNOWN });
 
     // Act
@@ -127,7 +127,7 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
 
   it("rewrites them the same with a migration after it", async () => {
     // Arrange
-    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const zip = await zipWith(olderTexts(OLD_MESSAGES, {}), { version: BEFORE });
 
     // Act
     const { code, printed } = await cli(
@@ -145,7 +145,7 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
 describe("facts import of a zip older than slice-012c's before (R8; round 7, 24)", () => {
   it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
     // Arrange
-    const zip = await zipWith(olderTexts(OLD_MESSAGES), {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES, {}), {
       version: mustBe(VERSION_1.at(-1), shownWords("migration")),
     });
 
@@ -165,7 +165,7 @@ describe("facts import of a zip older than slice-012c's before (R8; round 7, 24)
 describe("facts import of a zip from slice-012c's version, with a migration after it", () => {
   it("reads its rows as they are, none rewritten, every id kept", async () => {
     // Arrange
-    const exported = await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]);
+    const exported = await exportedOf([{ fact: sliceAddedFact({}), author: CLANKER }]);
     const texts = textsOf(exported);
     const zip = await zipWith(texts, { version: mustBe(KNOWN.at(-1), shownWords("migration")) });
     const fake = into(zip, { store: "sqlite", known: SINCE });

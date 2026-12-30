@@ -17,14 +17,16 @@ const rowOf = async (
   if (branch === null) return { is: "no-start-kept", slice };
   const head = await merges.headOf(cwd, branch);
   if (head === null) return { is: "no-branch-here", slice, branch };
-  return { is: "tried", slice, head, conflicts: [...(await merges.between(cwd, main, head))] };
+  const between = await merges.between(cwd, main, head);
+  return { is: "tried", slice, head, conflicts: [...between] };
 };
 
 export const conflictsOf: ConflictsOf = async (merges, cwd, slices) => {
   const main = await merges.headOf(cwd, MAIN);
   if (main === null) throw new Error(`there's no branch ${MAIN} here to try them on`);
+  const rows = await Promise.all(slices.map((each) => rowOf(merges, cwd, main, each)));
   return {
     main,
-    rows: await Promise.all(slices.map((each) => rowOf(merges, cwd, main, each))),
+    rows,
   };
 };

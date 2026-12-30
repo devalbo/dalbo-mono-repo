@@ -14,7 +14,7 @@ const HEAD = commitSchema.parse("1".repeat(40));
 
 /** The rows of a kind the fake's SQLite holds, as its store lists them. */
 const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
-  memoryStore({ facts: FACTS, rows: fake.rows.sqlite }, null).list(type);
+  memoryStore({ facts: FACTS, rows: fake.rows.sqlite }, null, {}).list(type);
 
 /** The fake, git answering each line in turn from `answers`, the arguments it was asked kept. */
 const withGit = (fake: Fake, answers: readonly ProcessOutput[]) => {
@@ -24,7 +24,7 @@ const withGit = (fake: Fake, answers: readonly ProcessOutput[]) => {
     ...fake.ctx.processes,
     run: (tool, args, cwd) => {
       asked.push(shownWords(`${tool} ${args.join(" ")} in ${cwd}`));
-      return Promise.resolve(left.shift() ?? out("", 0));
+      return Promise.resolve(left.shift() ?? out("", 0, ""));
     },
   };
   return { fake: { ...fake, ctx: { ...fake.ctx, processes } }, asked };
@@ -88,7 +88,7 @@ describe("a block run, a line at a time", () => {
 describe("a block stopped, or refused before it runs", () => {
   it("stops at the first line that fails, as && would, and says where", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const ran = await cli(
@@ -114,7 +114,7 @@ describe("a block stopped, or refused before it runs", () => {
 
   it("refuses a block with a line it won't run, and runs none of it", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const ran = await cli(fake, "cmd", "blk-3", "dalbo slice add --name before", "git push");
@@ -129,7 +129,7 @@ describe("a block stopped, or refused before it runs", () => {
 describe("a block's other lines: cd and git's", () => {
   it("changes the folder for the lines after a cd, and stops at one that isn't there, or is a file", async () => {
     // Arrange
-    const { fake, asked } = withGit(workspace(), [out("")]);
+    const { fake, asked } = withGit(workspace({}), [out("", 0, "")]);
 
     // Act
     const there = await cli(fake, "cmd", "blk-4", "cd /repo/packages", "git status");
@@ -154,7 +154,7 @@ describe("a block's other lines: cd and git's", () => {
 
   it("runs a git line, passes on what it printed, and keeps a row of git's words", async () => {
     // Arrange
-    const { fake } = withGit(workspace(), [out("on main\n", 0, "a note\n"), out("", 1)]);
+    const { fake } = withGit(workspace({}), [out("on main\n", 0, "a note\n"), out("", 1, "")]);
 
     // Act
     const ran = await cli(fake, "cmd", "blk-6", "git status", "git diff --quiet", "echo after");
@@ -174,7 +174,7 @@ describe("a block's other lines: cd and git's", () => {
 describe("a block's line that couldn't run", () => {
   it("keeps a line that couldn't run as the run unable to, then throws it on", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act, Assert
     await expect(cli(fake, "cmd", "blk-7", "git status")).rejects.toThrow(
@@ -203,7 +203,7 @@ describe("where a block's run is kept, and when it can't be", () => {
 
   it("is refused with no author, and when its write is", async () => {
     // Arrange
-    const none = fakeContext({ files: workspaceFiles() });
+    const none = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
 
     // Act, Assert
     const told = await cli(none, "cmd", "blk-9", "echo hi");

@@ -35,7 +35,7 @@ const setTo = (state: SliceState) => [
 describe("dalbo's command line", () => {
   it("prints the usage for help, exiting 0, and for nothing or an unknown command, exiting 2", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act, Assert
     await expect(cli(fake, "help")).resolves.toStrictEqual({ code: 0, printed: [USAGE] });
@@ -47,7 +47,7 @@ describe("dalbo's command line", () => {
 describe("dalbo's command line: validation's commands", () => {
   it("runs validation's commands, with the output the plan expects", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const none = await cli(fake, "slices");
@@ -84,7 +84,7 @@ describe("dalbo's command line: validation's commands", () => {
 describe("dalbo's command line: validation's commands, refused", () => {
   it("refuses a slice there isn't, and a landing on a parent there isn't", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     for (const args of [ADD, ASSIGN, setTo("building")]) await cli(fake, ...args);
 
     // Act, Assert
@@ -113,7 +113,7 @@ describe("dalbo's command line: validation's commands, refused", () => {
 describe("dalbo's command line: slice add --plan, taken out (slice-003a2a)", () => {
   it("refuses it, saying what to do, and isn't in the usage", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const withPlan = [...ADD, "--plan", "docs/dalbo/plans/x.md"];
 
     // Act, Assert
@@ -131,7 +131,7 @@ describe("dalbo's command line: slice add --plan, taken out (slice-003a2a)", () 
 describe("dalbo's command line: what slices shows", () => {
   it("shows a child indented, its parent, its note, and the filters", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, ...ADD);
     await cli(
       fake,
@@ -171,7 +171,7 @@ describe("dalbo's command line: the same said twice", () => {
   it("says when a store had the fact already", async () => {
     // Arrange
     // One clock reading, so the same assignment again is the same fact.
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     await cli(fake, ...ADD);
     await cli(fake, ...ASSIGN);
 
@@ -184,7 +184,7 @@ describe("dalbo's command line: the same said twice", () => {
 describe("dalbo's command line: slice start's plan, one of the two (START-25)", () => {
   it("refuses slice start with both a plan's file and a title, or neither, in Optique's words, then the usage (START-25)", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, "slice", "add", "--name", "first", "--author", "devalbo");
     const start = ["slice", "start", "slice-001", "--author", "devalbo"];
 
@@ -209,7 +209,7 @@ describe("dalbo's command line: slice start's plan, one of the two (START-25)", 
 describe("dalbo's command line: refusals", () => {
   it("refuses words it can't read, saying why, then the usage", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const noName = await cli(fake, "slice", "add", "--author", "devalbo");
@@ -250,7 +250,7 @@ describe("dalbo's command line: refusals", () => {
 describe("dalbo's command line: relay", () => {
   it("serves the relay until stopped, on the port asked, and refuses one that isn't", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act, Assert
     const told = await cli(fake, "relay");
@@ -262,7 +262,7 @@ describe("dalbo's command line: relay", () => {
     expect(given.code).toBe(0);
     const wrong = await cli(fake, "relay", "--port", "0");
     expect(wrong.code).toBe(2);
-    await expect(cli(fakeContext(), "relay")).resolves.toStrictEqual({
+    await expect(cli(fakeContext({}), "relay")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above /repo/packages/p\n  run dalbo in the repo",

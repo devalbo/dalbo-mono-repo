@@ -21,8 +21,8 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       const store = storeOf(workspace);
       await mkdir(store, { recursive: true });
       const held = await lockHolder(storeFolderSchema.parse(store));
-      const sqlite = dalbo(workspace, ["init", "--store", "sqlite", "--author", "cl-vk7"]);
-      const evolu = dalbo(workspace, ["init", "--store", "evolu", "--author", "cl-vk7"]);
+      const sqlite = dalbo(workspace, ["init", "--store", "sqlite", "--author", "cl-vk7"], {});
+      const evolu = dalbo(workspace, ["init", "--store", "evolu", "--author", "cl-vk7"], {});
       await held.release();
       const runs = await Promise.all([sqlite, evolu]);
       // Each side's words and exit in every failure, so one can be read (the style guide; item 88, whose
@@ -31,7 +31,7 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       expect(
         runs.map(({ code }) => code),
         both,
-      ).toEqual([0, 0]);
+      ).toStrictEqual([0, 0]);
       // The one that made its store writes the config and names the repo, under one hold (A16).
       const said = runs.map((run) => run.stdout.split("\n").filter(Boolean));
       const wrote = said.filter((lines) => lines.some((line) => line.startsWith("dalbo: wrote ")));
@@ -41,17 +41,20 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       );
       const lasts = said.map((lines) => lines.at(-1));
       expect(lasts, both).toContain("dalbo: nothing changed");
-      const left = (await readdir(store)).filter((name) => name !== "dalbo-store.lock").toSorted();
+      const names = await readdir(store);
+      const left = names.filter((name) => name !== "dalbo-store.lock").toSorted();
       expect(EITHER, both).toContainEqual(left);
     },
     SPAWNS_MS,
   );
+});
 
+describe("dalbo init with no store named, the real binary (slice-003a2c, Design 1)", () => {
   it(
     "is refused, naming --store, with no terminal to ask in, and writes nothing (S17)",
     async () => {
       const workspace = await freshWorkspace();
-      const run = await dalbo(workspace, ["init", "--author", "cl-vk7"]);
+      const run = await dalbo(workspace, ["init", "--author", "cl-vk7"], {});
       expect(run.code).toBe(2);
       expect(run.stdout).toMatch(
         /STORE_REQUIRED: .*\n.*--store jsonl-fs, sqlite, evolu, parity or trio/u,

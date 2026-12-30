@@ -9,8 +9,8 @@ import { having, runOf } from "#shared-test/rows.ts";
 
 const keptAt = momentSchema.parse("2026-12-24T14:57:00.000Z");
 const later = momentSchema.parse("2026-12-24T14:57:10.000Z");
-const RUN = runOf();
-const ONE = having(RUN, [1]);
+const RUN = runOf({});
+const ONE = having(RUN, [1], {});
 const SUITE = ONE.suites.map(({ suite }) => suite);
 const command: Living = { id: RUN.id, pid: RUN.pid, keptAt };
 const files = SUITE.map(({ id, pid }): Living => ({ id, pid, keptAt }));

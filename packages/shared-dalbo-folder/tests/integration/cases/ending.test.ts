@@ -31,7 +31,7 @@ const stoppedInside = async (home: FolderPath, its: Pick<Acting, "begun">) => {
 /** One that has its workers and does nothing more: stopped, or with a loop that never turns again. */
 const stuckIn = async (home: FolderPath, how: "SIGSTOP" | "spins") => {
   const does = how === "spins" ? "spins" : "stays";
-  const stuck = acting(home, [{ does: "asks", asked: { package: "stuck" } }, { does }]);
+  const stuck = acting(home, [{ does: "asks", asked: { package: "stuck" } }, { does }], null, 14);
   await stuck.begun(does);
   if (how === "SIGSTOP") stuck.child.kill(how);
   return stuck;
@@ -49,7 +49,7 @@ describe("43: one that's there and does nothing", () => {
       const stuck = await stuckIn(home, how);
 
       // Act
-      const had = await acting(home, [{ does: "asks" }], LOOKS).had("asks");
+      const had = await acting(home, [{ does: "asks" }], LOOKS, 14).had("asks");
       await stuck.ended;
 
       // Assert
@@ -65,34 +65,43 @@ describe("44: one stopped inside a change", () => {
   it("is found by its file with no row of its own yet, ended, and the next change goes in", async () => {
     // Arrange
     const home = aHome();
-    const stuck = acting(home, [
-      { does: "stops-inside-next" },
-      { does: "asks", asked: { package: "stuck" } },
-    ]);
+    const stuck = acting(
+      home,
+      [{ does: "stops-inside-next" }, { does: "asks", asked: { package: "stuck" } }],
+      null,
+      14,
+    );
     await stoppedInside(home, stuck);
 
     // Act
-    const had = await acting(home, [{ does: "asks" }], LOOKS).had("asks");
+    const had = await acting(home, [{ does: "asks" }], LOOKS, 14).had("asks");
     await stuck.ended;
 
     // Assert
     expect([had, stuck.child.signalCode]).toStrictEqual([13, "SIGKILL"]);
     expect(rowsOf(home, "select package from suites")).toStrictEqual([{ package: "dalbo" }]);
   });
+});
 
+describe("44: one stopped inside a later change", () => {
   it("is found the same in a later change, with its row", async () => {
     // Arrange
     const home = aHome();
-    const stuck = acting(home, [
-      { does: "asks", asked: { package: "stuck" } },
-      { does: "stops-inside-next" },
-      { does: "runs" },
-    ]);
+    const stuck = acting(
+      home,
+      [
+        { does: "asks", asked: { package: "stuck" } },
+        { does: "stops-inside-next" },
+        { does: "runs" },
+      ],
+      null,
+      14,
+    );
     await stuck.begun("runs");
     await stoppedInside(home, stuck);
 
     // Act
-    const had = await acting(home, [{ does: "asks" }, { does: "stays" }], LOOKS).had("asks");
+    const had = await acting(home, [{ does: "asks" }, { does: "stays" }], LOOKS, 14).had("asks");
     await stuck.ended;
 
     // Assert
@@ -108,12 +117,12 @@ describe("45: a run's command, killed", () => {
   it("has its suites ended at the next look, not after two minutes", async () => {
     // Arrange
     const home = aHome();
-    const command = acting(home, [{ does: "runs" }, { does: "stays" }]);
+    const command = acting(home, [{ does: "runs" }, { does: "stays" }], null, 14);
     const said = await command.had("runs");
     const run = checkRunIdSchema.parse(said);
-    const suite = acting(home, [{ does: "asks", asked: { run } }, { does: "stays" }]);
+    const suite = acting(home, [{ does: "asks", asked: { run } }, { does: "stays" }], null, 14);
     await suite.had("stays");
-    const waits = acting(home, [{ does: "asks", asked: { package: "next" } }]);
+    const waits = acting(home, [{ does: "asks", asked: { package: "next" } }], null, 14);
     await waits.begun("asks");
 
     // Act
@@ -133,7 +142,7 @@ describe("49: a dead suite whose number another program has now", () => {
     // Arrange
     const home = aHome();
     const other = idling();
-    const dead = acting(home, [{ does: "asks" }, { does: "stays" }]);
+    const dead = acting(home, [{ does: "asks" }, { does: "stays" }], null, 14);
     await dead.had("stays");
     dead.child.kill("SIGKILL");
     await dead.ended;
@@ -142,7 +151,7 @@ describe("49: a dead suite whose number another program has now", () => {
     renameSync(join(running, file), join(running, file.replace(/\d+$/u, String(other.pid))));
 
     // Act
-    const had = await acting(home, [{ does: "asks" }], LOOKS).had("asks");
+    const had = await acting(home, [{ does: "asks" }], LOOKS, 14).had("asks");
 
     // Assert
     expect(had).toBe(13);

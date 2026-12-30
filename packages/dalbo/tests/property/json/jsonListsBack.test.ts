@@ -19,6 +19,7 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
   jsonRootSchema,
+  DEFAULT_LISTS,
 } from "dalbo-facts";
 import { openJsonStore } from "dalbo-store-json";
 import { leftWords } from "#src/pages/templates/leftWords.ts";
@@ -94,6 +95,7 @@ const openedIn = (folder: FilePath, say: (words: Message) => void, author: Agent
     },
     author,
     null,
+    DEFAULT_LISTS,
   );
 };
 
@@ -122,25 +124,27 @@ describe("P1, a fact kept in a JSON store lists back the same (property)", () =>
           Array.from({ length: 1 + random.below(12) }, async () => {
             const fact = aFact(random);
             const author = pick(random, AUTHORS);
-            return { id: await factId(fact, author), author, fact };
+            const id = await factId(fact, author);
+            return { id, author, fact };
           }),
         );
         await store.keep(rows);
         const listed = [];
         for (const type of FACT_TYPES) {
-          for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
+          const list = await store.list(type);
+          for (const row of list) listed.push(canonicalJson({ type, ...row }));
         }
         await store[Symbol.asyncDispose]();
         const kept = new Set(
           rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
         );
-        expect(listed.toSorted((one, other) => one.localeCompare(other))).toEqual(
+        expect(listed.toSorted((one, other) => one.localeCompare(other))).toStrictEqual(
           [...kept].toSorted((one, other) => one.localeCompare(other)),
         );
         const logged = await loggedIn(folder);
         expect(logged).toHaveLength(kept.size);
         for (const each of logged) expect(each.line).toBe(canonicalJson(each.fact));
-        expect(said).toEqual([]);
+        expect(said).toStrictEqual([]);
       });
     },
     SEEDS_MS,

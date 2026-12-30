@@ -37,7 +37,7 @@ const looks = ({ record, life }: MachineInMemory, suite: Suite) => {
   const got = workersFor(
     suite,
     { running, queue },
-    { inAll: IN_ALL, workspace: runOf().workspace },
+    { inAll: IN_ALL, workspace: runOf({}).workspace },
   );
   if (got === "wait" || got === "never") return;
   const workers = got.map((worker) => ({ worker, suite: suite.id, doing: null, doingSince: null }));

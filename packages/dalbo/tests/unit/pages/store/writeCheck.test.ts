@@ -17,9 +17,9 @@ const MESSAGE_1 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md");
 describe("the write check (slice-012c, Design 2)", () => {
   it("writes over a page dalbo wrote, its generated line there", async () => {
     // Arrange
-    const { files } = memoryFileOps();
+    const { files } = memoryFileOps(new Map(), new Set());
     files.set(where(MESSAGE_1), `old\n\n${SLIK_GENERATED}\n`);
-    const { ops } = memoryFileOps(files);
+    const { ops } = memoryFileOps(files, new Set());
     const rewriting = { holding: HOLDING_PAGES, pages: [MESSAGE_1], rows: SLIK_ROWS };
 
     // Act, Assert

@@ -8,7 +8,7 @@ import { count, FIRST, resultWith, SECOND } from "#tests/helpers/results.ts";
 
 /** What `counts:trend` refuses, and what it passes over and says so (src/counts/trendCommand.ts). */
 
-const KEPT = resultText(resultWith());
+const KEPT = resultText(resultWith({}));
 const FOLDER = "runs";
 /** Files by their paths, `runs/<commit>/<file>`. */
 const holding = (files: Readonly<Record<ReturnType<typeof join>, typeof KEPT>>): TrendPorts => {
@@ -61,7 +61,7 @@ describe("counts:trend --between", () => {
   it("says what moved between the two", () => {
     // Arrange
     const now = resultText(
-      resultWith({ commit: SECOND, counts: [count("let", "packages/one/src/a.ts", 2)] }),
+      resultWith({ commit: SECOND, counts: [count("let", "packages/one/src/a.ts", 2, true)] }),
     );
     const ports = holding({
       [`runs/${FIRST}/lint-dailies.json`]: KEPT,
