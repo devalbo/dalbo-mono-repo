@@ -81,7 +81,7 @@ describe("a stress case", () => {
       expect(await taking(ORDINARY)).toEqual([
         join("packages", "dalbo", "vitest.scenarios.config.ts"),
       ]);
-      expect(await taking(CASE)).toEqual([]);
+      await expect(taking(CASE)).resolves.toEqual([]);
     },
   );
 
