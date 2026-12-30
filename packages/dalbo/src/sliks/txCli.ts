@@ -3,13 +3,7 @@ import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { message, value } from "@optique/core/message";
 import { type Context } from "#src/adapters/ports.ts";
-import {
-  type FilePath,
-  filePathSchema,
-  labelSchema,
-  referenceFreeTextSchema,
-  JSONL_FS,
-} from "dalbo-facts";
+import { type FilePath, filePathSchema, labelSchema, referenceFreeTextSchema } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { argumentOf, flagOf, nameOf, optionOf, valuedOf } from "#src/catalog/parsers.ts";
 import { PASSED, refuse, settle } from "#src/cli/args.ts";
@@ -123,8 +117,8 @@ export const TX = recorded(nameOf("sliks tx"), merge(txWords, WHY), async (ctx, 
   });
   if (!result.success) return refuse(ctx, result.error);
   return settle(ctx, result, ({ signed, extra }) => {
-    const paged = signed[0].into.includes(JSONL_FS);
-    ctx.print(shownWords(extra.flatMap((sent) => linesOf(sent, paged)).join("\n")));
+    const { pages } = signed[0].into;
+    ctx.print(shownWords(extra.flatMap((sent) => linesOf(sent, pages)).join("\n")));
     return PASSED;
   });
 });

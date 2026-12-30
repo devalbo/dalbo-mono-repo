@@ -5,6 +5,8 @@ import type { EvoluDatabase } from "#src/evoluLook.ts";
 import { FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
 import { memoryStore, type Row, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { othersOf } from "#shared-test/othersOf.ts";
+import { EVOLU_SAYS } from "#src/faults/says.ts";
+import { databaseInMemory } from "#tests/helpers/inMemory.ts";
 import { AGENT_A, AGENT_B, freshFolder } from "#tests/helpers/evoluFolder.ts";
 
 describe("the Node platform for Evolu", () => {
@@ -39,7 +41,7 @@ describe("the Node platform for Evolu", () => {
 
 /** An author's own database, in memory: what only they have written, before any sync. */
 const databaseOf = (author: "devalbo" | "cl-x" | "cl-y"): EvoluDatabase<DalboFacts> =>
-  memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), agentSchema.parse(author));
+  databaseInMemory(agentSchema.parse(author));
 
 describe("an Evolu store read with every author's database (cl-rv1's finding 1)", () => {
   it("lists every author's rows, each once, though none has synced", async () => {
@@ -82,7 +84,7 @@ describe("a row with no author beside an author's own (cl-rv1's finding 1)", () 
     const unsignedRows = new Map<FactId, Row<DalboFacts>>([
       [idOf(fact, "cl-x"), { fact, author: null }],
     ]);
-    const none = memoryStore(FACTS, unsignedRows, null);
+    const none = { ...memoryStore(FACTS, unsignedRows, null), ...EVOLU_SAYS };
     const theirs = databaseOf("cl-x");
     await theirs.write([fact]);
     const [unsigned, signed] = [await none.list("sliceAdded"), await theirs.list("sliceAdded")];

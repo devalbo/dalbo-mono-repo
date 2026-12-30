@@ -9,21 +9,20 @@ import {
 } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
+import { saidTogether } from "#shared-test/saidAs.ts";
 import { parityRefusal, refusalOf } from "#src/commands/signed/storeRefusals.ts";
-import { succeeded } from "#src/commands/result.ts";
-import { withStore } from "#src/commands/storeAccess.ts";
 import { asMeOf } from "#src/commands/storeChoice.ts";
 import { type ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
-import { IN_REPO, workspace, WRITE } from "#tests/helpers/sliceCommands.ts";
 
 /** A store's fault carries the row it was over, for its report, and never says it (slice-033d, Design 3). */
 
 const THEM = agentSchema.parse("cl-rp1");
-const AS_ME = asMeOf(agentSchema.parse("cl-vk7"));
+const ME = agentSchema.parse("cl-vk7");
+const AS_ME = asMeOf(ME);
 const FACT = sliceAddedFact();
 const INTO_SQLITE: Parameters<typeof refusalOf>[2] = {
-  me: agentSchema.parse("cl-vk7"),
-  into: ["sqlite"],
+  me: ME,
+  writeFailed: saidTogether(["sqlite"]).writeFailed,
   types: [factTypeNameSchema.parse("sliceAdded")],
 };
 const ROW: RowAt = {
@@ -32,20 +31,19 @@ const ROW: RowAt = {
   at: timestampSchema.parse(FACT.atTime),
   dalbo: null,
 };
+const PAIR = saidTogether(["sqlite", "evolu"]).writesTo.stores;
 const GAP: ParityGap = {
   type: factTypeNameSchema.parse("sliceAdded"),
   id: idOf(FACT, THEM),
   author: THEM,
   fact: { ...FACT },
   missingFrom: "sqlite",
+  copiedBy: "anybody",
 };
 
 /** What a list is refused with, where its stores differ on these. */
 const parityOf = (gaps: readonly ParityGap[]) =>
-  withStore(workspace().ctx, IN_REPO, WRITE, (_store, writer) => {
-    const { error } = parityRefusal(new StoreParityError(gaps), writer);
-    return Promise.resolve(succeeded(error.row));
-  });
+  parityRefusal(new StoreParityError(gaps, PAIR), { me: ME, asMe: AS_ME }).error;
 
 describe("the stores that differ, and by how many facts (slice-033d)", () => {
   const TWO: ParityGap = {
@@ -59,36 +57,34 @@ describe("the stores that differ, and by how many facts (slice-033d)", () => {
   const { heldAs: _untold, ...UNTOLD } = TWO;
   it.each<[what: ShownWords, gaps: readonly ParityGap[]]>([
     [shownWords("one missing from a store, both of a pair"), [GAP]],
-    [shownWords("the same fact missing from each, once"), [GAP, { ...GAP, missingFrom: "evolu" }]],
+    [
+      shownWords("the same fact missing from each, once"),
+      [GAP, { ...GAP, missingFrom: "evolu", copiedBy: "its-author" }],
+    ],
     [shownWords("one under two authors, the two that hold it"), [TWO]],
     [shownWords("one under two authors that aren't told, all there are"), [UNTOLD]],
-  ])("are, for %s", async (_what, gaps) => {
+  ])("are, for %s", (_what, gaps) => {
     // Act
-    const fault = await withStore(workspace().ctx, IN_REPO, WRITE, (_store, writer) => {
-      const { error } = parityRefusal(new StoreParityError(gaps), writer);
-      return Promise.resolve(succeeded(error.fault));
-    });
+    const { fault } = parityOf(gaps);
 
     // Assert
-    expect(fault).toStrictEqual(
-      succeeded({
-        stores: ["sqlite", "evolu"],
-        problem: { is: "differ", facts: 1 },
-        where: null,
-        writing: null,
-      }),
-    );
+    expect(fault).toStrictEqual({
+      stores: ["sqlite", "evolu"],
+      problem: { is: "differ", facts: 1 },
+      where: null,
+      writing: null,
+    });
   });
 });
 
 describe("the row a store's fault was over (slice-033d)", () => {
-  it("is the first the stores differ on, or none where they name none", async () => {
+  it("is the first the stores differ on, or none where they name none", () => {
     // Act
-    const [differ, unnamed] = await Promise.all([parityOf([GAP]), parityOf([])]);
+    const [differ, unnamed] = [parityOf([GAP]), parityOf([])];
 
     // Assert
-    expect(differ).toStrictEqual(succeeded(ROW));
-    expect(unnamed).toStrictEqual({ success: true, data: undefined });
+    expect(differ.row).toStrictEqual(ROW);
+    expect(unnamed.row).toBeUndefined();
   });
 
   it("is the one a store wouldn't take, whoever left it", () => {

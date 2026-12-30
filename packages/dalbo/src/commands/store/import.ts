@@ -22,7 +22,7 @@ import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "#src/commands/store/init/asked.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
-import { builtKindOf } from "#src/commands/storeChoice.ts";
+import { builtKindOf } from "#src/commands/store/init/builtKind.ts";
 import { type Building, differing } from "./export.ts";
 import type { ZipRows } from "#src/commands/store/importRows.ts";
 import { zipOf } from "#src/commands/store/importing/importZip.ts";

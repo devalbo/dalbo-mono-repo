@@ -10,6 +10,7 @@ import {
   sliceIdSchema,
 } from "dalbo-facts";
 import { memoryStore, sliceAddedFact } from "dalbo-facts/shared-test";
+import { saidAs } from "#shared-test/saidAs.ts";
 import { AUTHOR } from "#tests/helpers/across/partsInMemory.ts";
 
 /**
@@ -31,7 +32,7 @@ const storeTelling = async (
   const store = memoryStore(FACTS, new Map(), author);
   await store.write([sliceAddedFact({ sliceId })]);
   return {
-    ...store,
+    ...saidAs("evolu", store),
     [Symbol.asyncDispose]: () => {
       closed();
       return Promise.resolve();

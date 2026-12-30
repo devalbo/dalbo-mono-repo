@@ -95,5 +95,6 @@ export const usesIn = (
   ruleFound(printed, held, {
     checker: shownWords("part-rules"),
     rule: shownWords("parts(what-it-uses)"),
+    beside: [shownWords("parts(store-named)")],
     readAs: (at, said) => toldBy(at, said, names),
   });

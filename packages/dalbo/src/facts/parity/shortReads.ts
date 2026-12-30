@@ -16,7 +16,7 @@ import {
   type Since,
   type StoredOf,
 } from "dalbo-facts";
-import { gapsIn, type ParityGap } from "./gaps.ts";
+import { gapsIn, type ParityGap, type StoreParityError } from "./gaps.ts";
 import { refuseGaps } from "./looks.ts";
 import type { ParityParts } from "./writes.ts";
 
@@ -98,6 +98,7 @@ const goneOver =
   <S extends FactSchemas<S>>(
     stores: readonly One<S>[],
     exclusive: FactStore<S>["exclusive"],
+    every: StoreParityError["compared"],
   ): GoneOf<S> =>
   async (kind, asked) => {
     if (asked.size === 0) return new Set();
@@ -107,7 +108,7 @@ const goneOver =
     const left = idsOf(second.gaps);
     if (left.size === 0) return new Set(goneIn(asked, second.ids));
     const third = await exclusive(() => again(left));
-    refuseGaps(third.gaps);
+    refuseGaps(third.gaps, every);
     const agreed = new Set([...asked].filter((id) => !left.has(id)));
     return new Set([...goneIn(agreed, second.ids), ...goneIn(left, third.ids)]);
   };
@@ -134,7 +135,10 @@ const togetherOver =
 
 /** What's been added, asked of the stores that have to agree. Where one says `whole` and another `added`, the kind's read whole from each. */
 const addedOver =
-  <S extends FactSchemas<S>>(stores: readonly One<S>[]): AddedSince<S> =>
+  <S extends FactSchemas<S>>(
+    stores: readonly One<S>[],
+    every: StoreParityError["compared"],
+  ): AddedSince<S> =>
   async <T extends FactType<S>>(kind: T, known: ReadonlySet<FactId>): Promise<Since<S, T>> => {
     const said = await Promise.all(
       stores.map(async (store) => ({ store, since: await store.addedSince(kind, known) })),
@@ -146,19 +150,20 @@ const addedOver =
         ? store.list(kind)
         : Promise.resolve(since.rows);
     });
-    refuseGaps(gaps);
+    refuseGaps(gaps, every);
     return { is: whole ? "whole" : "added", rows: first };
   };
 
-/** The combined store's readings, over its stores'; `exclusive`, its own. */
+/** The combined store's readings, over its stores'; `exclusive`, its own, and `every` store of it, as a difference is said. */
 export const shortReadsOver = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   exclusive: FactStore<S>["exclusive"],
+  every: StoreParityError["compared"],
 ): Readings<S> => {
   const { first, others, underTheLock } = storesOf(parts);
   return {
-    readTogether: togetherOver(first, others, goneOver([first, ...others], exclusive)),
-    addedSince: addedOver(underTheLock),
+    readTogether: togetherOver(first, others, goneOver([first, ...others], exclusive, every)),
+    addedSince: addedOver(underTheLock, every),
     // Every write takes the JSON store's before SQLite's (`writes.ts`).
     writeUnderWayEnds: () => (parts.json ?? first).writeUnderWayEnds(),
   };

@@ -1,8 +1,6 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { HeldStore } from "dalbo-facts";
 import { z } from "zod";
-import { intoOf } from "#src/commands/signing.ts";
-import type { WriterStores } from "#src/commands/storeAccess.ts";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import { type FaultFound, storesAtFault } from "#src/recording/trouble/problems.ts";
 import { storeProblemSchema } from "dalbo-store-interface";
@@ -41,10 +39,13 @@ const oddIn = ({ missingFrom, heldAs }: ParityGap): readonly HeldStore[] =>
   missingFrom === "neither" ? [...(heldAs ?? [])].map(({ store }) => store) : [missingFrom];
 
 /** Which stores, and how many facts: one missing from two is two gaps, and one fact. */
-export const differing = ({ gaps }: StoreParityError, writer: WriterStores): FaultFound => {
+export const differing = ({ gaps, compared }: StoreParityError): FaultFound => {
   const ids = new Set(gaps.map(({ id }) => id));
   return {
-    stores: storesAtFault(new Set(gaps.flatMap((gap) => oddIn(gap))), intoOf(writer)),
+    stores: storesAtFault(
+      new Set(gaps.flatMap((gap) => oddIn(gap))),
+      compared.map(({ shown }) => shown),
+    ),
     // It says they differ, so by one at least
     problem: storeProblemSchema.parse({ is: "differ", facts: Math.max(1, ids.size) }),
     where: null,

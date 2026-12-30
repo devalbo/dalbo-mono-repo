@@ -13,9 +13,9 @@ import {
   timestampSchema,
   waitSeenSchema,
 } from "dalbo-facts";
-import { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "dalbo-store-interface";
+import { sqliteNumberSchema, storeProblemSchema, whereSchema } from "dalbo-store-interface";
 import { z } from "zod";
-import { whereSchema, writingSchema } from "./storeFault.contract.ts";
+import { writingSchema } from "./storeFault.contract.ts";
 
 /**
  * slice-033d: what dalbo says when it's in trouble (devalbo, 2026-12-27: "how hard would it be to assign blame to the lock holding dalbo?"; "if the tool is having
@@ -52,9 +52,6 @@ export const rowAtFaultSchema = z.strictObject({
 });
 export type RowAtFault = Inferred<typeof rowAtFaultSchema>;
 
-/** A store's problem in words, "SQLite error 1811: a trigger refused the row". **dalbo's own words, made from the problem,** and never what the error said, which can quote what it was given. */
-export type ProblemSaid = (problem: StoreProblem) => Inferred<typeof shownWordsSchema>;
-
 /** A wait that's a trouble though the lock was had: half of what anyone waits. Many short holds are seen there and nowhere else. */
 export const LONG_WAIT_MS = durationMsSchema.parse(5000);
 
@@ -78,7 +75,7 @@ export const troubleSchema = z.discriminatedUnion("is", [
     /** Which store, always; both where they differ and neither is the one. A path is a store's own, so it says which. */
     stores: z.array(heldStoreSchema).min(1),
     problem: storeProblemSchema,
-    /** `problem` in words, by `ProblemSaid`. */
+    /** `problem` in words, by `problemSaid`: dalbo's own, and never what the error said, which can quote what it was given. */
     message: shownWordsSchema,
     /** Null for `STORE_UNREADABLE`, always: no row was got. */
     row: rowAtFaultSchema.nullable(),

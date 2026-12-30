@@ -1,5 +1,5 @@
 import { devParityStore } from "#src/facts/devParityStore.ts";
-import type { Facts } from "./ports.ts";
+import type { Facts } from "#src/adapters/ports.ts";
 import { JSONL_FS } from "dalbo-facts";
 
 /**
@@ -40,6 +40,6 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    return devParityStore({ sqlite, evolu, json });
+    return devParityStore({ sqlite, evolu, json }, holds);
   },
 });

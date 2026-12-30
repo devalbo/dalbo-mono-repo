@@ -13,7 +13,6 @@ import {
   type HeldStore,
   type RepoId,
   type StoreFolder,
-  type StoreType,
   type StoreWhere,
   repoIdSchema,
   sharedBaseOf,
@@ -27,7 +26,8 @@ import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandS
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
-import { LineUnreadableError } from "dalbo-store-interface";
+import { LineUnreadableError, type SaysOfItself, type WritesTo } from "dalbo-store-interface";
+import { writesToOf } from "#src/facts/parity/says.ts";
 import {
   closedAfter,
   refusedBy,
@@ -114,29 +114,27 @@ export const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResul
     : succeeded(root);
 };
 
-/** Who runs the command, which store it opened, and about which repo: its moniker and its folder. */
-export interface Writer {
+/** Who runs the command, and about which repo: its moniker and its folder. */
+interface Runner {
   readonly me: Agent;
   /** What a suggested command takes to run as `me` (`asMeOf`). */
   readonly asMe: ShownWords;
-  /** The store opened: `parity`, or one alone. */
-  readonly kind: StoreType;
   readonly repo: Repo;
   /** The repo's id, in every row it writes; `NO_REPO_ID` where git isn't asked. */
   readonly repoId: RepoId;
   readonly root: FilePath;
-  /** The stores the folder holds: where a run's row has to be (slice-013a). */
-  readonly holds: readonly HeldStore[];
+}
+
+/** Who runs it, and what its store says of its writes (slice-062e): how far they go, and what came of one that failed. */
+export interface Writer extends Runner, Pick<SaysOfItself, "writeFailed"> {
+  readonly writesTo: WritesTo;
 }
 
 /** Whose a refusal is, and what a command it suggests takes to run as them. */
-export type SignedAs = Pick<Writer, "me" | "asMe">;
-
-/** What of a writer says which stores its rows go into. */
-export type WriterStores = Pick<Writer, "kind" | "holds">;
+export type SignedAs = Pick<Runner, "me" | "asMe">;
 
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
-export interface Place extends Omit<Writer, keyof WriterStores> {
+export interface Place extends Runner {
   readonly folder: StoreFolder;
   readonly relay: RelayAddress;
 }
@@ -197,12 +195,17 @@ export const withStore = <T>(
     (store, writer) => body(commandStoreOf(ctx, store), writer),
   );
 
-/** How a command opens its judged store, as its writer: the store, or why not. */
-export type Opening<S> = (
-  judged: JudgedStore,
-  choice: StoreChoice,
-  writer: Writer,
-) => Promise<CommandResult<S>>;
+/** How a command opens its judged store: the store, or why not. */
+export type Opening<S> = (judged: JudgedStore, choice: StoreChoice) => Promise<CommandResult<S>>;
+
+/** What's opened: closed after, and it says how far its writes go. */
+type Opens = AsyncDisposable & SaysOfItself;
+
+/** Who runs it, and the stores the workspace's config holds. */
+interface Runs {
+  readonly runner: Runner;
+  readonly holds: readonly HeldStore[];
+}
 
 /** A store to be opened, and what's done on it. */
 interface OnStore<S, T> {
@@ -211,9 +214,9 @@ interface OnStore<S, T> {
 }
 
 /** `body` run on the store `opening` gives, and closed after; what either threw refused, where it's a refusal. */
-const ranOn = async <S extends AsyncDisposable, T>(
+const ranOn = async <S extends Opens, T>(
   ctx: Context,
-  writer: Writer,
+  { runner, holds }: Runs,
   { opening, body }: OnStore<S, T>,
 ): Promise<CommandResult<T>> => {
   let done: CommandResult<T> | null = null;
@@ -221,7 +224,8 @@ const ranOn = async <S extends AsyncDisposable, T>(
     const opened = await opening();
     if (!opened.success) return opened;
     await using store = opened.data;
-    done = await body(store, writer);
+    const { writesTo, writeFailed } = store;
+    done = await body(store, { ...runner, writeFailed, writesTo: writesToOf(writesTo, holds) });
     return done;
   } catch (thrown) {
     // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
@@ -229,15 +233,15 @@ const ranOn = async <S extends AsyncDisposable, T>(
     return refusedBy(thrown, (error) => {
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError)
-        return toldOf(ctx, parityRefusal(error, writer), writer.me);
-      if (error instanceof LineUnreadableError) return logUnreadable(error, writer.asMe);
+        return toldOf(ctx, parityRefusal(error, runner), runner.me);
+      if (error instanceof LineUnreadableError) return logUnreadable(error, runner.asMe);
       return slowOrConfig(error, ctx.now);
     });
   }
 };
 
 /** `withStore`, the store opened by `open`: the JSON store alone, for `pages render` (slice-012c). */
-export const withOpened = async <S extends AsyncDisposable, T>(
+export const withOpened = async <S extends Opens, T>(
   ctx: Context,
   { from, args }: { readonly from: FilePath; readonly args: WriteArgs },
   open: Opening<S>,
@@ -253,18 +257,17 @@ export const withOpened = async <S extends AsyncDisposable, T>(
     return judging;
   }
   const { judged, kind, holds } = judging.data;
-  const { folder: _folder, relay, ...rest } = place.data;
-  const writer = { ...rest, kind, holds };
-  ctx.recording?.placed({ repoId: writer.repoId, holds });
+  const { folder: _folder, relay, ...runner } = place.data;
+  ctx.recording?.placed({ repoId: runner.repoId });
   const choice = {
     kind,
-    author: writer.me,
+    author: runner.me,
     relay,
     held: args.held ?? null,
     stillCurrent: stillCurrentBy(() => judgedFor(ctx, where)),
   };
-  const opening = () => open(judged, choice, writer);
-  return listRefused(ctx, where, () => ranOn(ctx, writer, { opening, body }));
+  const opening = () => open(judged, choice);
+  return listRefused(ctx, where, () => ranOn(ctx, { runner, holds }, { opening, body }));
 };
 
 /**

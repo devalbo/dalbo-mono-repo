@@ -3,7 +3,7 @@
  * `kindsContract`), the store in memory, and the rows, locks and clocks they're set up from.
  */
 export { readOnly, scratchFolder, snapshot } from "./folders.ts";
-export { commitFailing, heldOver } from "./heldInMemory.ts";
+export { commitFailing, type HeldInMemory, heldOver } from "./heldInMemory.ts";
 export { type Helper, startedIn } from "./helperProcess.ts";
 export { kindsContract } from "#shared-test/kinds/kindsContract.ts";
 export {

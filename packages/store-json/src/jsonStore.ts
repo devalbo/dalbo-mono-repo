@@ -34,7 +34,8 @@ import { leave, type LeftFile } from "#src/pages/leftToPage.ts";
 import { bothLocks, thenPages } from "#src/pages/letGo.ts";
 import { type LeftWords, type ReadForPages, writesPages } from "#src/pages/pagesAfter.ts";
 import { pagesAfterPorts, type StorePages, storePagesOf } from "#src/pages/storePages.ts";
-import type { PageFlags, PagesOfRows, StillCurrent } from "dalbo-store-interface";
+import type { PageFlags, PagesOfRows, SaysOfItself, StillCurrent } from "dalbo-store-interface";
+import { JSON_SAYS } from "#src/writing/failedWhere.ts";
 
 /**
  * The JSON store (slice-003a3): each fact a line of JSON in a log under its root's `store/`,
@@ -78,7 +79,7 @@ export interface JsonWritten extends Written {
 }
 
 export interface JsonStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S>, StorePages {
+  extends FactStore<S>, Readings<S>, AskedById<S>, StorePages, SaysOfItself {
   /** The folder its `store/` and its pages are in. */
   readonly root: JsonRoot;
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>;
@@ -264,6 +265,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   await replayed();
   return {
     batches: "all-or-none",
+    ...JSON_SAYS,
     root: place.root,
     writeHeld,
     keepHeld,

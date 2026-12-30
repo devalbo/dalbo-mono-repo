@@ -15,7 +15,6 @@ import {
 } from "dalbo-facts";
 import { type CommandError, type CommandResult, succeeded } from "#src/commands/result.ts";
 import {
-  intoOf,
   type Made,
   type MaybeSigned,
   type SignedWith,
@@ -83,7 +82,8 @@ const signedBy = async (
   [first, ...rest]: SomeFacts,
   ids: Written["ids"],
 ): Promise<SomeSigned> => {
-  const into = intoOf(writer);
+  const { stores, pages } = writer.writesTo;
+  const into = { stores, pages };
   const signed = async (fact: typeof first) => {
     const id = await factId(fact, writer.me);
     return { fact, id, into, written: ids.has(id) };
@@ -170,7 +170,7 @@ const run = async <T extends Kind, F, B, M extends SomeMade>(
       reached.add({
         is: "given",
         types: facts.map(({ type }) => factTypeNameSchema.parse(type)),
-        into: intoOf(writer),
+        into: writer.writesTo.stores,
       });
       return { facts, answer: made };
     },

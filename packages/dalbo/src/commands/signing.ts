@@ -7,10 +7,9 @@ import {
   type Timestamp,
   type Agent,
   type Repo,
-  type HeldStore,
   type RepoId,
 } from "dalbo-facts";
-import type { WriterStores } from "./storeAccess.ts";
+import type { OwnWrites } from "dalbo-store-interface";
 import type { Joined } from "#src/adapters/recordingPorts.ts";
 
 /**
@@ -20,7 +19,8 @@ import type { Joined } from "#src/adapters/recordingPorts.ts";
 export interface Signed {
   readonly fact: FactOf<DalboFacts>;
   readonly id: FactId;
-  readonly into: readonly HeldStore[];
+  /** The stores it went into, and whether pages are kept beside it. */
+  readonly into: OwnWrites;
   readonly written: boolean;
 }
 
@@ -53,10 +53,6 @@ export interface SignedWith<E> {
   readonly signed: SomeSigned;
   readonly extra: E;
 }
-
-/** The stores a write goes into: every one the folder holds, through parity, or the one opened. */
-export const intoOf = ({ kind, holds }: WriterStores): readonly HeldStore[] =>
-  kind === "parity" ? holds : [kind];
 
 /** No rows to carry: a command not recorded. */
 export const NOTHING_JOINED: Joined = { facts: [], settle: () => Promise.resolve() };

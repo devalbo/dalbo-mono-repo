@@ -3,6 +3,7 @@
  * (slice-031b). No `node:*`: it's to run in browsers. For its tests and dalbo's, `dalbo-store-json/shared-test`.
  */
 export { type FileOps, HALF_WRITTEN, type JsonPath, jsonPathSchema } from "./fileOps.ts";
+export { jsonFailedWhere } from "#src/writing/failedWhere.ts";
 export { journalOf } from "./journal.ts";
 export { jsonKeeping } from "#src/keeping/jsonKeeping.ts";
 export { jsonFilesAt } from "./jsonFiles.ts";

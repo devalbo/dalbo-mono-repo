@@ -1,7 +1,9 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { StoreLocked } from "dalbo-facts";
+import { type HeldStore, StoreLocked } from "dalbo-facts";
+import { storeNamed } from "#src/saying/named.ts";
 import { StoreListDiffersError } from "./listHeldTo.ts";
+import type { StoreNamed } from "./storeSays.contract.ts";
 
 /** A store's file dalbo can't write, found before it's opened (slice-031a, item 54): why that's looked for is each store's own. */
 
@@ -17,12 +19,15 @@ export type UnwritableCode = Inferred<typeof unwritableCodeSchema>;
 export const unwritableErrorSchema = z.object({ code: unwritableCodeSchema });
 
 export class StoreUnwritableError extends Error {
+  /** Which store it's of, as whoever words it is given it. */
+  readonly named: StoreNamed;
   readonly path: UnwritablePath;
   readonly code: UnwritableCode;
 
-  constructor(path: UnwritablePath, code: UnwritableCode) {
+  constructor(store: HeldStore, path: UnwritablePath, code: UnwritableCode) {
     super(`${path} can't be written`);
     this.name = "StoreUnwritableError";
+    this.named = storeNamed(store);
     this.path = path;
     this.code = code;
   }

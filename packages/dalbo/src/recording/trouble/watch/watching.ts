@@ -1,7 +1,7 @@
 import { type CommandName, commandNameSchema, type FilePath } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import { bodyError } from "#src/facts/parity/bodyError.ts";
-import { problemSaid } from "#src/recording/trouble/problems.ts";
+import { problemSaid } from "dalbo-store-interface";
 import type { Trouble } from "#src/recording/trouble/trouble.contract.ts";
 import type { AsItEnds } from "./telling.ts";
 import type { StoreFault, TroublePorts } from "./troublePorts.ts";

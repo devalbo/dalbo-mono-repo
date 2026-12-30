@@ -1,5 +1,4 @@
 import { readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   everyEvoluStore,
@@ -9,9 +8,10 @@ import {
   DALBO_EVOLU,
 } from "dalbo-store-evolu";
 import { devParityStore } from "#src/facts/devParityStore.ts";
+import { saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
 import { evoluAlone, freshStores, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
 import { whyOf, FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
-import { idOf, heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
+import { idOf, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { othersOf } from "dalbo-store-evolu/shared-test";
 import { AGENT_A, gapsOf, openAs } from "./opened.ts";
 
@@ -22,7 +22,8 @@ const byGapId = <G extends { readonly id: FactId }>(gaps: readonly G[]): readonl
   gaps.toSorted((a, b) => a.id.localeCompare(b.id));
 
 const emptyRows = () => new Map<FactId, Row<DalboFacts>>();
-const inMemory = (rows: Map<FactId, Row<DalboFacts>>) => memoryStore(FACTS, rows, AGENT_A);
+const inMemory = (rows: Map<FactId, Row<DalboFacts>>) =>
+  saidAs("evolu", memoryStore(FACTS, rows, AGENT_A));
 
 /** DevParityStore over three stores in memory, and each of them to write alone. */
 const over = () => {
@@ -31,7 +32,7 @@ const over = () => {
   const others = othersOf([store(other)]);
   return {
     parity: devParityStore({
-      sqlite: heldOver(store(sqlite), sqlite),
+      sqlite: sqliteInMemory(sqlite, AGENT_A),
       // Evolu as its open gives it: the author's own database, and every other's read with it.
       evolu: everyEvoluStore(store(own), others),
       json: null,
@@ -85,7 +86,7 @@ describe("DevParityStore over stores in memory: a write refused, and one exclusi
     const rows = emptyRows();
     const { own } = over();
     const refusing = { ...own, write: () => Promise.reject(new Error("disk full")) };
-    const sqlite = heldOver(inMemory(rows), rows);
+    const sqlite = sqliteInMemory(rows, AGENT_A);
 
     // Act, Assert
     await expect(
@@ -202,8 +203,8 @@ describe("DevParityStore on the real stores: an author with no database", () => 
     const stores = await freshStores();
     await (await evoluAlone(stores.evoluFolder, AGENT_A))[Symbol.asyncDispose]();
     const ghost = agentSchema.parse("agent-ghost");
-    await writeFile(join(stores.evoluFolder, "authors", "agent-ghost.secret"), "x".repeat(43));
-    await writeFile(join(stores.evoluFolder, "authors", "notes.txt"), "not a secret");
+    await writeFile(`${stores.evoluFolder}/authors/agent-ghost.secret`, "x".repeat(43));
+    await writeFile(`${stores.evoluFolder}/authors/notes.txt`, "not a secret");
 
     // Act
     const parity = await openAs(stores)(AGENT_A);
