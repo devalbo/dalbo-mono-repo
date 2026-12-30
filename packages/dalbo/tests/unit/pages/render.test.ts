@@ -49,7 +49,7 @@ describe("pages render (slice-012c, R1)", () => {
       const before = fake.json.files.get(SLICE);
       fake.json.files.delete(SLICE);
       const { code, printed } = await cli(fake, "pages", "render");
-      expect([code, printed]).toEqual([
+      expect([code, printed]).toStrictEqual([
         0,
         ["  slices/slice-001/slice.md: written", "1 written, 1 current"],
       ]);
@@ -70,8 +70,11 @@ describe("pages render, over a page somebody changed", () => {
     const { code, printed } = await cli(fake, "pages", "render");
 
     // Assert
-    expect([code, printed]).toEqual([0, ["  slices.md: written", "1 written, 0 current, 1 stale"]]);
-    expect([fake.json.files.get(SLICES), fake.json.files.get(SLICE)]).toEqual([
+    expect([code, printed]).toStrictEqual([
+      0,
+      ["  slices.md: written", "1 written, 0 current, 1 stale"],
+    ]);
+    expect([fake.json.files.get(SLICES), fake.json.files.get(SLICE)]).toStrictEqual([
       before,
       "kept by hand\n",
     ]);
@@ -90,7 +93,7 @@ describe("pages render --check: nothing written (slice-012c, Design 7)", () => {
     const { code, printed } = await cli(fake, "pages", "render", "--check");
 
     // Assert
-    expect([code, printed]).toEqual([
+    expect([code, printed]).toStrictEqual([
       1,
       [
         "  slices.md: stale",
@@ -98,7 +101,7 @@ describe("pages render --check: nothing written (slice-012c, Design 7)", () => {
         "1 missing, 1 stale, 0 current",
       ],
     ]);
-    expect([fake.json.files.get(SLICES), fake.json.files.has(SLICE)]).toEqual([
+    expect([fake.json.files.get(SLICES), fake.json.files.has(SLICE)]).toStrictEqual([
       `${before}a line more\n`,
       false,
     ]);
@@ -126,7 +129,7 @@ describe("pages render --check: what's current, and what's kept by hand (slice-0
     const { code, printed } = await cli(fake, "pages", "render", "--check");
 
     // Assert
-    expect([code, printed[0]]).toEqual([1, "  slices/slice-001/slice.md: stale"]);
+    expect([code, printed[0]]).toStrictEqual([1, "  slices/slice-001/slice.md: stale"]);
   });
 });
 

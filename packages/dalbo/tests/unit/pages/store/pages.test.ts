@@ -73,7 +73,10 @@ describe("the pages, rendered (Design 7)", () => {
       .filter((line) => line.startsWith("- ["));
 
     // Assert
-    expect(lines.map((line) => line.slice(0, 13))).toEqual(["- [slice-001]", "- [slice-003b"]);
+    expect(lines.map((line) => line.slice(0, 13))).toStrictEqual([
+      "- [slice-001]",
+      "- [slice-003b",
+    ]);
   });
 });
 
@@ -96,7 +99,7 @@ describe("a slice's page, its parts", () => {
 
     // Assert
     const headings = written.split("\n").filter((line) => line.startsWith("## "));
-    expect(headings).toEqual([
+    expect(headings).toStrictEqual([
       "## Facts, newest last",
       "## slice-001.implementation",
       "## slice-001.verification",
@@ -117,8 +120,11 @@ describe("the pages a write touches", () => {
     const named = [{ type: "repoNamed", repoName: "dalbo" }];
 
     // Act, Assert
-    expect(PAGES.touched(rows, rows)).toEqual([page("slices/slice-001/slice.md"), SLICES_PAGE]);
-    expect(PAGES.touched(named, named)).toEqual([]);
+    expect(PAGES.touched(rows, rows)).toStrictEqual([
+      page("slices/slice-001/slice.md"),
+      SLICES_PAGE,
+    ]);
+    expect(PAGES.touched(named, named)).toStrictEqual([]);
   });
 
   it("are read back to their slice, or slices.md's null, and no other path is a page", () => {

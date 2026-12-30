@@ -32,7 +32,7 @@ describe("a write's pages (Design 7)", () => {
       "[slice-001](slices/slice-001/slice.md)",
     );
     expect(storage.files.has(FILES.pagesStale)).toBe(false);
-    expect(storage.said).toEqual([]);
+    expect(storage.said).toStrictEqual([]);
   });
 });
 
@@ -51,7 +51,7 @@ describe("what a staging leaves, and what it says", () => {
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));
 
     // Assert
-    expect(pages.filter((page) => page.startsWith("sliks/"))).toEqual([]);
+    expect(pages.filter((page) => page.startsWith("sliks/"))).toStrictEqual([]);
     expect(pages).toContain("slices.md");
   });
 });
