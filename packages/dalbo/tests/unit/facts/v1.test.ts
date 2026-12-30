@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { realClock, STORE_FILES, agentSchema, TEN_SECONDS } from "dalbo-facts";
 import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
-import { V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
+import { V1_EVOLU } from "#tests/helpers/older/v1EvoluTables.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -17,7 +17,7 @@ import {
   sqliteFileSchema,
   VersionOneRowsHeld,
 } from "dalbo-store-sqlite";
-import { V1_FACTS } from "#src/facts/v1/schemas.ts";
+import { V1_FACTS } from "#tests/helpers/older/v1Schemas.ts";
 import { sqliteUpTo } from "#tests/helpers/invented.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "#tests/helpers/older/v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -47,7 +47,7 @@ const columnsMade = (table: Parameters<typeof getTableConfig>[0]) =>
 
 const V1_KINDS: readonly (keyof typeof V1_FACTS)[] = ["slice", "sliceUpdate", "sliceStarted"];
 
-describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
+describe("version 1, kept for the tests to make an old store by (slice-003a2a, implementation 11)", () => {
   it("has its three facts' tables as its five migrations made them, every column and CHECK", () => {
     // Arrange
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-v1-"), "dalbo-db.sqlite"));

@@ -30,7 +30,7 @@ export {
   purposeSubsliceOf,
   sliceFolderOf,
 } from "#src/basics/sliceIds.ts";
-export { canonicalJson, factId, type IdOf, versionOneIdOf, withIds } from "./factId.ts";
+export { canonicalJson, factId, type IdOf, withIds } from "./factId.ts";
 export { type FieldKind, fieldKindOf, fieldKindsOf, valueAs } from "./fieldKinds.ts";
 export { KINDS, type Kinds } from "#src/kinds/all.ts";
 export {

@@ -5,7 +5,7 @@ import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import { StoreUnreadableError, type Unreadable } from "dalbo-store-interface";
 import type { FakeLayout, FakeLayoutOptions } from "#tests/helpers/fakeLayout.ts";
 import { listOf } from "#tests/helpers/storeConfigs.ts";
-import { backupOf, backupsOf, MADE_AT } from "./fakeRebuild.ts";
+import { backupOf, backupsOf, MADE_AT } from "./fakeBackups.ts";
 
 /** An author's Evolu database that can't be read. */
 const EVOLU_FAILED: Unreadable = {

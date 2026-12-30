@@ -81,11 +81,6 @@ const FENCES = {
     message:
       "Evolu stays behind its fence: only dalbo-store-evolu imports it (slice-003a2a, Design 8; slice-031b)",
   },
-  v1: {
-    group: ["**/v1/*"],
-    message:
-      "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
-  },
   // Types let these two through (slice-031b): the first reaches past a package's entry, the second its package.json.
   otherFolder: {
     regex: String.raw`^(?:\.\./)+(?:packages/)?[\w-]+/(?:src|shared-test|tests)/`,
@@ -233,53 +228,44 @@ export default defineConfig({
     },
     {
       files: ["packages/{facts,store-combined,store-json}/src/**/*.ts"],
-      rules: { ...refusing("node", "evolu", "v1"), ...NO_EVOLU_TIMES },
+      rules: { ...refusing("node", "evolu"), ...NO_EVOLU_TIMES },
     },
     {
       files: ["packages/dalbo/src/**/*.ts", "packages/dalbo/bin/**/*.ts"],
-      rules: { ...refusing("sqlite", "store", "evolu", "v1"), ...NO_EVOLU_TIMES },
+      rules: { ...refusing("sqlite", "store", "evolu"), ...NO_EVOLU_TIMES },
     },
-    { files: ["packages/dalbo/src/adapters/**/*.ts"], rules: refusing("sqlite", "evolu", "v1") },
+    { files: ["packages/dalbo/src/adapters/**/*.ts"], rules: refusing("sqlite", "evolu") },
     {
       files: ["packages/dalbo/src/facts/**/*.ts"],
-      rules: refusing("evolu", "node", "store", "v1"),
+      rules: refusing("evolu", "node", "store"),
     },
     // Node's stores: each that uses it, by name.
     {
-      files: ["backup", "bringUp", "look", "make", "rebuild"].map(
+      files: ["backup", "bringUp", "look", "make"].map(
         (name) => `packages/dalbo/src/facts/layout/${name}.ts`,
       ),
-      rules: refusing("sqlite", "store", "evolu", "v1"),
+      rules: refusing("sqlite", "store", "evolu"),
     },
     // Evolu's store, the one that reads Evolu's own times: free of Node but for the five that use it, by name.
-    { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing("node", "v1") },
+    { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing("node") },
     {
       files: ["app", "evoluCopied", "evoluRelay", "files", "madeWhole"].map(
         (name) => `packages/store-evolu/src/node/${name}.ts`,
       ),
-      rules: refusing("sqlite", "v1"),
-    },
-    // The migration's classifier and review are pure; Node stays in readOld.ts, its one reader of a store (slice-003a2a).
-    {
-      files: ["packages/dalbo/src/facts/migrating/*.ts"],
-      rules: refusing("evolu", "node", "store"),
-    },
-    {
-      files: ["packages/dalbo/src/facts/migrating/readOld.ts"],
-      rules: refusing("sqlite", "store", "evolu"),
+      rules: refusing("sqlite"),
     },
     // SQLite's store: free of Node but for the two that name files, those that look after one, and the one that opens SQLite.
     {
       files: ["packages/store-sqlite/src/**/*.ts"],
-      rules: { ...refusing("node", "evolu", "v1"), ...NO_EVOLU_TIMES },
+      rules: { ...refusing("node", "evolu"), ...NO_EVOLU_TIMES },
     },
     {
       files: ["packages/store-sqlite/src/{sqliteStore,nodeLock,keeping/*}.ts"],
-      rules: refusing("sqlite", "evolu", "v1"),
+      rules: refusing("sqlite", "evolu"),
     },
-    { files: ["packages/store-sqlite/src/sqliteFile.ts"], rules: refusing("evolu", "v1") },
+    { files: ["packages/store-sqlite/src/sqliteFile.ts"], rules: refusing("evolu") },
     // The computer's shared record, whose one file that opens SQLite is its own (slice-031h2, Design 7).
-    { files: ["packages/shared-dalbo-folder/src/node/sqlite.ts"], rules: refusing("evolu", "v1") },
+    { files: ["packages/shared-dalbo-folder/src/node/sqlite.ts"], rules: refusing("evolu") },
     { files: ["packages/*/shared-test/**/*.ts"], rules: inTests([], "storesTests", "dalbosTests") },
     ...testsIn("packages/*/tests", "storesTests", "dalbosTests"),
     // These two put the stores together, so they set up from each store's; the second from dalbo's too.

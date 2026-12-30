@@ -21,15 +21,11 @@ interface Asked extends FakeOptions {
   readonly logs?: ReturnType<typeof storeOf>;
 }
 
-const migrated = async (
-  seen: StoreSeen,
-  more: Asked,
-  ...args: readonly ("--reviewed" | "0123456789ab")[]
-) => {
+const migrated = async (seen: StoreSeen, more: Asked) => {
   const { logs = storeOf([]), ...options } = more;
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...options });
   for (const [path, text] of logs) fake.json.files.set(path, text);
-  const done = await cli(fake, "facts", "migrate", ...args);
+  const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
 
@@ -105,14 +101,6 @@ describe("facts migrate on the JSON store, its old rows rewritten (slice-012c, R
       ].join("\n"),
     );
     expect(fake.layout.migrated).toStrictEqual([READ, REWROTE]);
-  });
-
-  it("says it current on a second run too, a review's hash given", async () => {
-    // Act
-    const done = await migrated(TRIO, JSON_ALONE, "--reviewed", "0123456789ab");
-
-    // Assert
-    expect([done.code, done.words]).toStrictEqual([0, "dalbo: jsonl-fs: already current"]);
   });
 });
 

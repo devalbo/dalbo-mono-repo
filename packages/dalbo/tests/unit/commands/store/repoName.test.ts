@@ -4,14 +4,12 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { migrating, reviewed } from "#tests/helpers/fakeFolder/migrateRuns.ts";
-import { oldRows, rebuildFake, versionOneSeen } from "#tests/helpers/rebuildRuns.ts";
 import { configOf, FAKE_REPO } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 
 /**
  * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). Its name is
- * written from three places, one a way a store is brought up (slice-031a).
+ * written from two places, one a way a store is brought up (slice-031a).
  */
 
 const RENAMED = { ...FAKE_REPO, name: "its-old-name" };
@@ -53,19 +51,6 @@ describe("the config's repo (V38)", () => {
   it("renamed, has the name it has now once its JSON store is brought up", async () => {
     // Act
     const { fake, code, words } = await migrated(olderJson(), { store: JSONL_FS });
-
-    // Assert
-    expect(code, words).toBe(0);
-    expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
-  });
-
-  it("renamed, has the name it has now once a store is rebuilt", async () => {
-    // Arrange
-    const seen = { ...versionOneSeen("sqlite"), config: olderFor(RENAMED).config };
-    const fake = rebuildFake(await oldRows(), "sqlite", { seen });
-
-    // Act
-    const { code, words } = await migrating(fake, null, "--reviewed", await reviewed(fake));
 
     // Assert
     expect(code, words).toBe(0);

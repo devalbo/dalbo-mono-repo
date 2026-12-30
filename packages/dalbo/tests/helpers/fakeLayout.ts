@@ -33,15 +33,7 @@ import { fakeMigrate } from "#tests/helpers/fakeFolder/fakeMigrate.ts";
 import { fakeAsk } from "#tests/helpers/fakeFolder/fakeAsk.ts";
 import { listIn, unlisted } from "#tests/helpers/fakeFolder/fakeList.ts";
 import { type FolderSeen, SET_UP } from "./storeConfigs.ts";
-import {
-  type FakeRebuild,
-  fakeRebuilding,
-  fakeRebuildOf,
-  type FakeRebuildOptions,
-  stopsAt,
-  type BackedUpAt,
-  type Seeing,
-} from "#tests/helpers/fakeFolder/fakeRebuild.ts";
+import type { BackedUpAt } from "#tests/helpers/fakeFolder/fakeBackups.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -78,10 +70,8 @@ export interface FakeLayoutOptions {
   readonly evoluAuthors?: readonly Agent[];
   /** Answers to `ask`, in order, a store or the JSON store's root; given, there's a terminal, and none left is refused. */
   readonly answers?: readonly (StoreType | "docs/record")[];
-  /** This dalbo's migrations: version 1's, unless given (version 2's, for a rebuild). */
+  /** This dalbo's migrations: version 1's, unless given. */
   readonly known?: readonly Migration[];
-  /** The rebuild's version-1 rows, and where it stops (slice-003a2a). */
-  readonly rebuild?: FakeRebuildOptions;
 }
 
 /** The ports of `Facts` the fake folder answers. */
@@ -90,7 +80,7 @@ export type LayoutPorts = keyof FolderPorts;
 export type FolderAlone = Pick<Facts, Exclude<LayoutPorts, "jsonIn">>;
 
 /** What the fake folder did, for a test to see. */
-export interface FakeLayout extends Seeing {
+export interface FakeLayout {
   /** How many times the folder was looked at. */
   looks: MeasureValue;
   readonly made: Kept[];
@@ -104,8 +94,8 @@ export interface FakeLayout extends Seeing {
   readonly imported: ("begun" | "done" | "dropped" | `made ${Kept}`)[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
-  /** `facts migrate`'s rebuild: its files, its moves, where it stops. */
-  readonly rebuild: FakeRebuild;
+  /** The folder as `look` finds it, changed by what's done to it. */
+  seen: FolderSeen;
 }
 
 /** A lost SQLite file filled: begun, then done, the folder's SQLite current once it is. */
@@ -162,7 +152,6 @@ const fakeWriteConfig =
   (options: FakeLayoutOptions, layout: FakeLayout): Facts["writeConfig"] =>
   (_folder, config) => {
     if (options.migrateFails === "writeConfig") return Promise.reject(new Error("disk full"));
-    stopsAt(layout.rebuild, "config");
     layout.written.push(config);
     layout.seen = { ...layout.seen, config: readConfig(JSON.stringify(config)) };
     return Promise.resolve();
@@ -195,7 +184,6 @@ const nothingDone = (options: FakeLayoutOptions): FakeLayout => ({
   migrated: [],
   written: [],
   asked: [],
-  rebuild: fakeRebuildOf(options.rebuild ?? {}),
 });
 
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
@@ -235,7 +223,6 @@ export const fakeLayout = (
       importing: fakeImporting(layout),
       ...fakeMigrate(options, layout),
       writeConfig: fakeWriteConfig(options, layout),
-      ...fakeRebuilding(options.rebuild ?? {}, layout.rebuild, layout, known),
     },
     ask: fakeAsk(options.answers, layout),
   };

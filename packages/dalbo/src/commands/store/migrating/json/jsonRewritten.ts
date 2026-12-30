@@ -3,7 +3,7 @@ import { LineUnreadableError } from "dalbo-store-interface";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { rewriterOf } from "#src/commands/store/migrating/rewriter.ts";
 import type { Under } from "#src/commands/store/migrating/under.ts";
-import { jsonRowInvalid, migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
+import { jsonRowInvalid, migrateFailed } from "#src/commands/store/refusing/migrateRefusals.ts";
 import { logsRewritten } from "#src/facts/migrating/logsUp.ts";
 
 /** The JSON store's old rows rewritten, under the hold; or why not, nothing in it changed: a row that doesn't read, or its logs. */

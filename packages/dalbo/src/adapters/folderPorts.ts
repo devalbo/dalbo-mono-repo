@@ -31,8 +31,6 @@ import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
-import type { Rebuilding } from "#src/facts/layout/rebuild.ts";
-import type { OldRows } from "#src/facts/migrating/classify.ts";
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
 import type { ConfigAt } from "#src/workspace/configPorts.ts";
 import type { StoreSeen, JudgedStore } from "#src/facts/layout/version.ts";
@@ -108,13 +106,6 @@ export interface FolderPorts {
    * rows rewritten before its config's claim is moved (slice-012c, Design 7, A and R8).
    */
   readonly jsonIn: (folder: StoreFolder, root: JsonRoot, held: LockHold) => PagesKeeping;
-  /**
-   * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
-   * its bytes: SQLite's from a copy; Evolu's, every author's database together.
-   */
-  readonly readOld: (folder: StoreFolder, store: DatabaseStore) => Promise<OldRows>;
-  /** The folder's rebuild: its files beside the stores, and the moves (implementation 5). */
-  readonly rebuilding: (folder: StoreFolder) => Rebuilding;
 }
 
 /**

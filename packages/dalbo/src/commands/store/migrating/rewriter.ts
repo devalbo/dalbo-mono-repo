@@ -1,12 +1,11 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { defaultLabelsBlob } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import type { OneStore } from "#src/commands/store/rebuilding.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
 import type { KeptRewrite } from "#src/facts/migrating/rewriteKept.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
-import type { MigrateSaid, Under } from "./under.ts";
+import type { MigrateSaid, OneStore, Under } from "./under.ts";
 
 /** Who rewrites an older dalbo's rows, for which migration, its labels naming dalbo's (R8): the run that stopped's, where one did, so its rows are the same ones (slice-062b, Design 6). */
 export const rewriterOf = async (place: Place, kept: KeptRewrite | null): Promise<Rewriter> => {

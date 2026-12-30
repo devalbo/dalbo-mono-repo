@@ -9,7 +9,6 @@ import {
 } from "#src/facts/layout/config.ts";
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
 import { configInvalid, NEWER_ADVICE, notSetUp, unknownWords, wrongRepo } from "./refusals.ts";
-import { partwayIn } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import {
   type JudgedStore,
   judge,
@@ -122,8 +121,6 @@ export const judgedToCopy = async (
   ctx: Context,
   where: JudgedWhere,
 ): Promise<CommandResult<CopyJudging>> => {
-  const partway = await partwayIn(ctx, where.folder, where.asMe);
-  if (!partway.success) return partway;
   const seen = await ctx.facts.look(where.folder);
   const config = configIn(seen.config, where.folder, where.repo);
   if (!config.success) return config;
@@ -155,8 +152,6 @@ export const judgedFor = async (
   ctx: Context,
   where: JudgedWhere,
 ): Promise<CommandResult<Judging>> => {
-  const partway = await partwayIn(ctx, where.folder, where.asMe);
-  if (!partway.success) return partway;
   const seen = await ctx.facts.look(where.folder);
   const config = configIn(seen.config, where.folder, where.repo);
   if (!config.success) return config;

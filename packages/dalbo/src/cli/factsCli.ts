@@ -8,8 +8,6 @@ import { filePathSchema, type HeldStore, JSONL_FS, jsonLogsAt } from "dalbo-fact
 import type { CopyDone } from "#src/commands/copying/filling.ts";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
-import { asMeOf } from "#src/commands/storeChoice.ts";
-import { givenHashSchema } from "#src/facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "#src/commands/store/export.ts";
 import { type Imported, importFacts } from "#src/commands/store/import.ts";
 import { migrate } from "#src/commands/store/migrate.ts";
@@ -17,7 +15,7 @@ import { printMigrated, sayRewritten } from "./migrateCli.ts";
 import { PASSED, type refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { recorded } from "#src/recording/recorded.ts";
-import { argumentOf, commandOf, nameOf, valuedOf } from "#src/catalog/parsers.ts";
+import { argumentOf, commandOf, nameOf } from "#src/catalog/parsers.ts";
 import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
 import { suggested } from "#src/catalog/said.ts";
@@ -123,21 +121,13 @@ export const FACTS_COPY = recorded(
     settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
 );
 
-/** `dalbo facts migrate` (slice-003a2a, Design 5): the review's run, or a store rebuilt. */
+/** `dalbo facts migrate` (slice-003a2c, Design 2): a store brought to this dalbo's version. */
 export const FACTS_MIGRATE = recorded(
   nameOf("facts migrate"),
-  merge(
-    object({
-      author,
-      reviewed: valuedOf("reviewed", givenHashSchema, "HASH", givenHashSchema.parse("0")),
-    }),
-    WHY,
-  ),
+  merge(object({ author }), WHY),
   async (ctx, asked, cwd) => {
     const args = writeOf(asked);
-    return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
-      printMigrated(ctx, said, shownWords(asMeOf(args.author))),
-    );
+    return settle(ctx, await migrate(ctx, cwd, args), (said) => printMigrated(ctx, said));
   },
 );
 

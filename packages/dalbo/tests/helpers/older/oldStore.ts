@@ -1,6 +1,7 @@
 import { MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { DatabaseSync } from "node:sqlite";
 import {
+  type DatabaseStore,
   factTypeNameSchema,
   fieldNameSchema,
   type OldRow,
@@ -17,7 +18,6 @@ import {
 } from "dalbo-store-sqlite";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { bringUpIn } from "#src/facts/layout/bringUp.ts";
-import type { RebuiltStore } from "#src/facts/migrating/steps.ts";
 import { migrationsUpTo } from "#tests/helpers/invented.ts";
 import { REWRITER } from "./oldMessages.ts";
 
@@ -57,5 +57,8 @@ export const lastRedrafted = (file: SqliteFile): void => {
 };
 
 /** `store` in `folder` brought up, its older rows rewritten by `REWRITER`. */
-export const broughtUp = (folder: StoreFolder, store: RebuiltStore): ReturnType<typeof bringUpIn> =>
+export const broughtUp = (
+  folder: StoreFolder,
+  store: DatabaseStore,
+): ReturnType<typeof bringUpIn> =>
   bringUpIn(folder, store, { by: REWRITER, kept: null, rowsFrom: null }, MAKING);

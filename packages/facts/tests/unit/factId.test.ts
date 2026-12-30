@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { canonicalJson, factId, versionOneIdOf, withIds } from "#src/factId.ts";
+import { canonicalJson, factId, withIds } from "#src/factId.ts";
 import { agentSchema } from "#src/sliceSchema.ts";
-import { idOf, v1IdOf } from "#shared-test/rows/idOf.ts";
+import { idOf, v1IdOf, versionOneIdOf } from "#shared-test/rows/idOf.ts";
 import { sliceAddedFact, stateSetFact } from "#shared-test/rows/sliceFacts.ts";
 
 describe("canonicalJson", () => {
@@ -33,7 +33,7 @@ describe("factId", () => {
     expect(ids.size).toBe(3);
 
     // Act, Assert
-    expect(await factId(sliceAddedFact(), AUTHOR)).not.toBe(await versionOneIdOf(sliceAddedFact()));
+    expect(await factId(sliceAddedFact(), AUTHOR)).not.toBe(v1IdOf(sliceAddedFact()));
   });
 
   it("is the same whatever the key order, and differs when anything differs", async () => {

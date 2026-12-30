@@ -3,10 +3,9 @@ import { type Backup, type BackupPath, type Backups } from "#src/facts/layout/ba
 import { StoreUnreadableError } from "dalbo-store-interface";
 import type { WhoseRun } from "#src/facts/migrating/stoppedBackup.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
-import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
-import type { OneStore } from "#src/commands/store/rebuilding.ts";
+import { migrateFailed } from "#src/commands/store/refusing/migrateRefusals.ts";
 import type { BringUp } from "./standing.ts";
-import { broughtUp, type MigrateSaid, type Under } from "./under.ts";
+import { broughtUp, type MigrateSaid, type OneStore, type Under } from "./under.ts";
 
 /** A store backed up, brought up and its version written in the config, each step's failure named (slice-003a2c, Design 2). */
 

@@ -29,7 +29,6 @@ import { holdingLockBy } from "#src/facts/layout/lock.ts";
 import { configOf, lookAt } from "#src/facts/layout/look.ts";
 import { importingInto, makeJson, writeConfig } from "#src/facts/layout/make.ts";
 import { backupsOf } from "#src/facts/layout/backup.ts";
-import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import { jsonKeeping, saidOnce } from "dalbo-store-json";
 import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import { configOver } from "#src/workspace/workspaceConfig.ts";
@@ -200,7 +199,6 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     backups: backupsOf,
     jsonIn: (folder, root, held) =>
       jsonAt({ folder, root }, { held, stillCurrent: () => Promise.resolve() }, given),
-    rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite: openSqliteOver(lockWait, timing),
     openJson: openTheJson,

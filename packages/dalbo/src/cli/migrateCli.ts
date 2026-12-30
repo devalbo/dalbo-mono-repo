@@ -5,9 +5,6 @@ import type { Backups } from "#src/facts/layout/backup.ts";
 import type { MigrateSaid } from "#src/commands/store/migrating/under.ts";
 import { PASSED } from "./args.ts";
 import { printWarning } from "./slicePrint.ts";
-import { reviewedCommand } from "#src/commands/store/refusing/rebuildRefusals.ts";
-import type { Rebuilt } from "#src/commands/store/rebuilding.ts";
-import type { Reviewed } from "#src/commands/store/migrating/reviewing.ts";
 
 /** Over this many of a store's backups, `facts migrate` lists them (Design 2: "Over 3"). */
 const KEPT_QUIETLY = 3;
@@ -27,42 +24,6 @@ const say = (ctx: Context, words: ShownWords): void => {
   ctx.print(shownWords(`dalbo: ${words}`));
 };
 
-const indented = (ctx: Context, words: ShownWords): void => {
-  ctx.print(shownWords(`  ${words}`));
-};
-
-/** The first run (slice-003a2a, implementation 5): what it read, the review, and each second run. */
-const printReviewed = (ctx: Context, done: Reviewed, asMe: ShownWords): typeof PASSED => {
-  const rows = `${String(done.read)} rows of version 1, made into ${String(done.made)}`;
-  say(ctx, shownWords(`read ${done.stores.join(" and ")}: ${rows}; no store was changed`));
-  if (done.replaced !== null)
-    indented(ctx, shownWords(`the review made at ${done.replaced} is replaced`));
-  const notRead = done.notRead === 1 ? "1 note" : `${String(done.notRead)} notes`;
-  say(ctx, shownWords(`the review is ${done.review}: ${notRead} nothing was read in`));
-  indented(ctx, shownWords("read it, then rebuild each store from it, one a run:"));
-  for (const store of done.stores)
-    indented(ctx, shownWords(reviewedCommand(store, done.hash, asMe)));
-  return PASSED;
-};
-
-/** A second run: the store rebuilt, where the old one is, and what's left. */
-const printRebuilt = (ctx: Context, done: Rebuilt, asMe: ShownWords): typeof PASSED => {
-  say(ctx, shownWords(`rebuilt ${done.store} from the review made at ${done.madeAt}`));
-  indented(ctx, shownWords(`the old store is aside, with the config and both zips: ${done.aside}`));
-  indented(ctx, shownWords("yours to delete once you've checked the new one"));
-  const [next] = done.left;
-  say(
-    ctx,
-    shownWords(
-      next === undefined
-        ? "the migration is done: dalbo-store-migrating is removed"
-        : `then: ${reviewedCommand(next, done.hash, asMe)}`,
-    ),
-  );
-  return PASSED;
-};
-
-/** The JSON store's: brought up, and each old row's new id (slice-012c, Design 7, A and R8). */
 /** An older dalbo's rows rewritten, each old id's new one (slice-012c, R8); nothing, when none was. */
 export const sayRewritten = (ctx: Context, { ids }: Pick<WasRead, "ids">): void => {
   if (ids.size === 0) return;
@@ -75,6 +36,7 @@ export const sayRewritten = (ctx: Context, { ids }: Pick<WasRead, "ids">): void 
   );
 };
 
+/** The JSON store's: brought up, and each old row's new id (slice-012c, Design 7, A and R8). */
 const printRead = (ctx: Context, store: MigrateSaid["store"], done: WasRead): typeof PASSED => {
   say(
     ctx,
@@ -124,17 +86,11 @@ const warnOfBackups = (ctx: Context, store: MigrateSaid["store"], done: BroughtU
 };
 
 /** What `facts migrate` did (Design 2): the backup, the store brought up, and any warnings. */
-export const printMigrated = (
-  ctx: Context,
-  { store, done }: MigrateSaid,
-  asMe: ShownWords,
-): typeof PASSED => {
+export const printMigrated = (ctx: Context, { store, done }: MigrateSaid): typeof PASSED => {
   if (done.is === "current") {
     say(ctx, shownWords(`${store}: already current`));
     return PASSED;
   }
-  if (done.is === "reviewed") return printReviewed(ctx, done, asMe);
-  if (done.is === "rebuilt") return printRebuilt(ctx, done, asMe);
   if (done.is === "read") return printRead(ctx, store, done);
   say(ctx, shownWords(`backed up ${store} to ${done.backup}`));
   const holds = store === "evolu" ? "the store's secrets" : "the store";

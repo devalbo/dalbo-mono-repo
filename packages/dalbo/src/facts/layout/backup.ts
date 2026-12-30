@@ -146,15 +146,6 @@ const freeName = (at: BackupPath, prefix: BackupPrefix, now: Now): BackupName =>
   return backupNameSchema.parse(`${prefix}${timeOf(ms)}`);
 };
 
-/**
- * Where an old store goes when it's rebuilt (slice-003a2a, implementation 5): a backup's name,
- * free from `now` on, among the others, not yet made.
- */
-export const asideFor = (folder: StoreFolder, of: BackupOf, now: Now): BackupPath => {
-  const at = backupsBeside(folder);
-  return backupPathSchema.parse(join(at, freeName(at, prefixOf(of), now)));
-};
-
 /** What copies each store, and the relay's folder. */
 export interface BackedUpBy extends Pick<EvoluKeepings, "evoluIn"> {
   readonly sqliteIn: ListKeepingIn;

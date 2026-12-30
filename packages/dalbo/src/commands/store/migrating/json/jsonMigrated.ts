@@ -1,9 +1,9 @@
 import { JSONL_FS } from "dalbo-facts";
-import { judge } from "#src/facts/layout/version.ts";
+import { isTooOld, judge } from "#src/facts/layout/version.ts";
 import { jsonRewritten } from "./jsonRewritten.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { refused } from "#src/commands/store/refusing/verdictRefused.ts";
-import { migrateFailed } from "#src/commands/store/refusing/rebuildRefusals.ts";
+import { migrateFailed } from "#src/commands/store/refusing/migrateRefusals.ts";
 import { unreleasedRefusal } from "#src/commands/store/refusals.ts";
 import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { broughtUp, type MigrateSaid, type Under } from "#src/commands/store/migrating/under.ts";
@@ -25,7 +25,7 @@ export const jsonBroughtUp = async (
   if (version.is === "current") {
     return succeeded({ folder: where.folder, store: JSONL_FS, done: { is: "current" } });
   }
-  if (version.is !== "older") return refused(ctx, version, set, where);
+  if (version.is !== "older" || isTooOld(version)) return refused(ctx, version, set, where);
   const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
   if (unreleased !== null) return unreleasedRefusal(unreleased);
   const rewrite = await jsonRewritten(under, json.config.root);

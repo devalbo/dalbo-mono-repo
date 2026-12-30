@@ -4,7 +4,6 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "#src/facts/layout/version.ts";
-import { REBUILDS } from "#src/facts/migrating/steps.ts";
 import type { Clock, Repo, RepoId, StoreFolder } from "dalbo-facts";
 import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
@@ -207,22 +206,30 @@ export const unreleasedRefusal = (why: WhyUnreleased): Refused =>
     message`this dalbo isn't released: ${why}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
   );
 
-/**
- * An older store: brought up a store a run; or, missing the migration that rebuilds, the first run
- * alone, which reads every store (slice-003a2a, implementation 5).
- */
+/** The last commit of `main` whose dalbo brings version 1's rows up; its steps are in the guide. */
+const LAST_FOR_TOO_OLD = shownWords("fb5da3f1d1239750d10ac333ed9410150c78fbe6");
+/** Where the steps are, by hand (slice-062h, Design 7). */
+export const TOO_OLD_STEPS = message`docs/guide/stores.md, "A store from before 2026-12-14"`;
+
+/** A store of version 1's: refused with the way on, by an older dalbo, and then this one (slice-062h, Design 7). */
+export const tooOld = (folder: StoreFolder): Refused =>
+  failed(
+    "STORE_TOO_OLD",
+    message`the store at ${value(folder)} was last written by a dalbo from before 2026-12-14, and this one can't bring it up${lineBreak()}nothing was changed: dalbo at commit ${LAST_FOR_TOO_OLD} can, and then this one goes on from there${lineBreak()}how, step by step: ${TOO_OLD_STEPS}`,
+  );
+
+/** An older store: brought up a store a run. */
 const olderRefusal = (
   version: Extract<StoreVersion, { readonly is: "older" }>,
   folder: StoreFolder,
   asMe: ShownWords,
 ): Refused => {
-  const rebuilds = version.why.some((each) => each.missing.includes(REBUILDS));
   const runs = version.why.map(
     (each) => `DALBO_STORE=${each.store} ${suggested("facts migrate", [], asMe)}`,
   );
   return failed(
     "STORE_OLDER",
-    message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}${rebuilds ? message`make the review its rebuild is made from, then run the command at its end: ${commandLine(suggested("facts migrate", [], asMe))}` : message`bring it up to date, one store a run, the pair refused until both are: ${commandLine(runs.join(", then "))}`}`,
+    message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}bring it up to date, one store a run, the pair refused until both are: ${commandLine(runs.join(", then "))}`,
   );
 };
 

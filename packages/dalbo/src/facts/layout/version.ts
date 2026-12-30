@@ -13,6 +13,7 @@ import {
   storesHeldBy,
 } from "./config.ts";
 import type { ConfigLine, ConfigRead, Newer } from "./configRead.ts";
+import { FIRST_BROUGHT_UP } from "#src/facts/migrating/steps.ts";
 import {
   type HeldStore,
   type RepoId,
@@ -111,10 +112,17 @@ export const versionFound = (store: StoreId, differs: ListDiffers): NotCurrent =
   }
 };
 
-const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion =>
-  seen[entry.type] === "absent"
+/** Whether one of its stores is from before the first migration that this dalbo brings a store up from: only an older dalbo can (slice-062h, Design 7). */
+export const isTooOld = (version: StoreVersion): boolean =>
+  version.is === "older" && version.why.some(({ missing }) => missing.includes(FIRST_BROUGHT_UP));
+
+/** One that isn't there is missing; but for one that's too old, which an older dalbo may have been stopped as it moved, and only that one can finish. */
+const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion => {
+  const version = claimAgainst(entry.id, entry.version, known);
+  return seen[entry.type] === "absent" && !isTooOld(version)
     ? { is: "missing", stores: [entry.id] }
-    : claimAgainst(entry.id, entry.version, known);
+    : version;
+};
 
 /** The worst first: what's said is the first of these a judged store is (Design 1). */
 const WORST: readonly StoreVersion["is"][] = [

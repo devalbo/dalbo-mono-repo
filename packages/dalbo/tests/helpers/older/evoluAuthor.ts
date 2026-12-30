@@ -5,7 +5,8 @@
 // With `old` after the author, the database is an older dalbo's instead, holding the author's own
 // old messages (slice-012c, R8); with `synced`, every author's, as a sync would have left it.
 import { appIn, evoluFolderSchema, openEvoluStore, writerOver, madeWhole } from "dalbo-store-evolu";
-import { OLDER_TABLES, V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
+import { OLDER_TABLES } from "#src/adapters/node/kept/evoluIn.ts";
+import { V1_EVOLU } from "./v1EvoluTables.ts";
 import { OLD_FACTS } from "#src/facts/migrating/rewrite.ts";
 import { relayAddressSchema, factOfSchema, agentSchema, realClock } from "dalbo-facts";
 import { OLD_MESSAGES } from "./oldMessages.ts";

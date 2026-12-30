@@ -21,7 +21,6 @@ import {
 } from "#src/facts/layout/setUp.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { configIn } from "#src/commands/store/judged.ts";
-import { partwayIn } from "#src/commands/store/refusing/rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
 import type { Signed } from "#src/commands/signing.ts";
@@ -166,8 +165,6 @@ export const init = async (
   if (!place.success) return place;
   const { folder } = place.data;
   const { repoId } = await storeWhereOf(ctx, place.data.root);
-  const partway = await partwayIn(ctx, folder, place.data.asMe);
-  if (!partway.success) return partway;
   const seen = await ctx.facts.look(folder);
   const config = configIn(seen.config, folder, repoId);
   if (!config.success) return config;

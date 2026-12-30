@@ -9,10 +9,11 @@ import {
   refusalFor,
   SQLITE,
   storesOf,
+  tooOld,
 } from "#src/commands/store/refusals.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import type { StoreConfig, StoreId } from "#src/facts/layout/config.ts";
-import type { StoreVersion } from "#src/facts/layout/version.ts";
+import { isTooOld, type StoreVersion } from "#src/facts/layout/version.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";
 
 /** What a store was judged to be, but current, refused (slice-003a2c, Design 1). */
@@ -64,6 +65,7 @@ export const refused = async (
   config: StoreConfig,
   where: JudgedWhere,
 ): Promise<Refused> => {
+  if (isTooOld(version)) return tooOld(where.folder);
   if (version.is === "older") {
     const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
     return unreleased === null

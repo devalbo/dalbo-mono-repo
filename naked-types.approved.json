@@ -50,10 +50,6 @@
       "most": 9
     },
     {
-      "file": "packages/dalbo/src/commands/store/rebuildZips.ts",
-      "most": 5
-    },
-    {
       "file": "packages/dalbo/src/facts/export/csv.ts",
       "most": 8
     },
@@ -64,22 +60,6 @@
     {
       "file": "packages/dalbo/src/facts/export/zip.ts",
       "most": 4
-    },
-    {
-      "file": "packages/dalbo/src/facts/migrating/classify.ts",
-      "most": 7
-    },
-    {
-      "file": "packages/dalbo/src/facts/migrating/notes.ts",
-      "most": 5
-    },
-    {
-      "file": "packages/dalbo/src/facts/migrating/oldFiles.ts",
-      "most": 6
-    },
-    {
-      "file": "packages/dalbo/src/facts/migrating/review.ts",
-      "most": 16
     },
     {
       "file": "packages/dalbo/src/poll/hook.ts",
@@ -164,10 +144,6 @@
     {
       "file": "packages/dalbo/tests/helpers/older/oldMessages.ts",
       "most": 5
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/rebuilt.ts",
-      "most": 26
     },
     {
       "file": "packages/dalbo/tests/helpers/scenarioOutput.ts",

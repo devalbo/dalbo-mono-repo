@@ -26,7 +26,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 40,
+      "most": 33,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-24T12:00:00.000Z",
@@ -38,19 +38,19 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 25
+      "most": 21
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "let",
-      "most": 33
+      "most": 32
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "loose-shape",
-      "most": 4
+      "most": 2
     },
     {
       "package": "packages/dalbo",
@@ -68,7 +68,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 28
+      "most": 25
     },
     {
       "package": "packages/dalbo",
@@ -98,7 +98,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 73
+      "most": 67
     },
     {
       "package": "packages/dalbo",
@@ -128,7 +128,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 9
+      "most": 8
     },
     {
       "package": "packages/facts",

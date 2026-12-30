@@ -1,9 +1,8 @@
 import type { StoreId } from "#src/facts/layout/config.ts";
 import { judge, type StoreVersion, versionFound } from "#src/facts/layout/version.ts";
-import type { OneStore } from "#src/commands/store/rebuilding.ts";
 import type { MigrateTodo } from "./migrateTodo.contract.ts";
 import { migrateTodoOf } from "./migrateTodo.ts";
-import type { Under } from "./under.ts";
+import type { OneStore, Under } from "./under.ts";
 
 /** How a store stands before `facts migrate`: Evolu's by the config's claim, SQLite's by its own file's list beside it (slice-062, Design 5). */
 
