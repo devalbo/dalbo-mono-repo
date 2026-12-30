@@ -32,7 +32,8 @@ When a run passes, every test it was to do was done, and anybody can see which w
       _Shown by:_ the same file, "passes, and says after Vitest's own count what it didn't do"; `skipsJudged.test.ts`.
 - [x] **cl-rv1's fault fails,** in `dalbo` and in `store-tests`; so does a step that skips on one store alone.
       _Shown by:_ planted in a copy of `890820442ad7055e273cdb190c53f51acc5548f4`, whose steps are as now: every scenario skipping, all 8 of those run named; every row, all 13 that an ordinary check does; a step that skips on Evolu alone, the 2 on `scenarios-on-evolu-store` and no other.
-- [ ] **Every run that passes today still passes,** with as many tests done as before.
+- [x] **Every run that passes today still passes,** with as many tests done as before.
+      _Shown by:_ every scenario of an ordinary run compared by name and by set of stores, before and after: none that passed is missing or skipped, and none fails. The rows of `store-tests` the same, in an ordinary run and a whole one. **Not compared:** `dalbo`'s scenarios in a whole run, stopped partway for the candidate's own check, which needed the workers; the landing's `check:all` runs them all by these rules.
 
 ## Design and contracts
 
@@ -129,7 +130,7 @@ None is taken.
 | the unit tests of `vitest-preset` and `dalbo`, coverage at 100%                             | `vitest run --coverage`, in each                                         | passed, 1,118 and 3,255, on the files as committed at `81e968b54`                                                                                                       | 2026-12-30 |
 | faults in the reporter, its judge, and the three rules: 16, then 7 of the approved change's | by a script, in throwaway copies, a control with each                    | 22 caught; one got by, a check that refuses any name with a digit, and has a test since, seen to fail on it                                                             | 2026-12-30 |
 | the faults of Done when, in the steps: 5, and 2 controls                                    | the same, by real runs of the scenarios and the rows                     | each fails its run, by name; the controls pass                                                                                                                          | 2026-12-30 |
-| every static check                                                                          | `static-checks.sh`                                                       | passed at `3561130e6`                                                                                                                                                   | 2026-12-30 |
+| every static check                                                                          | `static-checks.sh`                                                       | passed at `5ddce0a36`, with the candidate at `da54615f2` in it, 56 tasks                                                                                                | 2026-12-30 |
 | every scenario of an ordinary run, before and after, by name and by set of stores           | the scenarios, on `d68980cd7` and on this branch, each test's state kept | none that passed before is missing or skipped: 42, 37 and 47 on one store and 873 on them together before; 42, 37, 48 and 914 after, the rest being the candidate's own | 2026-12-30 |
 | every row of `store-tests`, before and after, in an ordinary run and a whole one            | its integration tests, the same way                                      | 512 and 512, 532 and 532; 11 have a new name, which is slice-062g's, by the merge                                                                                       | 2026-12-30 |
 
