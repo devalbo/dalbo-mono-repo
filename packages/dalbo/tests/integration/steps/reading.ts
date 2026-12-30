@@ -1,4 +1,4 @@
-import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { FACT_TYPES } from "dalbo-facts";
 import { DocString } from "quickpickle";
 import { z } from "zod";
@@ -10,6 +10,8 @@ import { commandSchema } from "#tests/helpers/featureWords.ts";
 /** Words as a feature has them: what's printed, what a file holds, a note, a prompt, or one that's wrong on purpose. */
 export const saidSchema = defaultBranded("SaidInStep", z.string()).schema();
 export type Said = Inferred<typeof saidSchema>;
+/** What a feature says is printed, or a line that was, to be matched by `asShown`. */
+export const asPrinted = (said: Said): ShownWords => shownWords(said);
 
 /** The text under a step, whole. */
 export const textSchema = z

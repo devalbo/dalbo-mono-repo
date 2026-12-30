@@ -43,6 +43,7 @@ export const storeSetupSchema = z.enum([
   "with-evolu",
   "with-json",
   "without-json",
+  "not-json-alone",
   "folder-lock",
   "single",
   "sqlite-only",

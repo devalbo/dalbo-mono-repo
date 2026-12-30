@@ -159,6 +159,10 @@ vite.config.ts.timestamp-*
 .check
 .moon/cache
 
+# StrykerJS's copy of a package, left where a run was killed, and its list (slice-069a)
+/packages-planted/
+planted.json
+
 # Agent beliefs live only in dalbo's store (pnpm dalbo beliefs); never kept as a file
 AGENT_BELIEFS.md
 

@@ -54,7 +54,9 @@ describe("gapsIn", () => {
       "c jsonl-fs",
     ]);
   });
+});
 
+describe("gapsIn, of one fact under two authors", () => {
   it("compares authors store by store, Evolu agreeing with either of two it holds a fact under", () => {
     // Arrange
     const both = [rowBy("a", A), rowBy("a", B)];
@@ -62,6 +64,14 @@ describe("gapsIn", () => {
     // Act, Assert
     expect(said(lists([rowBy("a", B)], both, [rowBy("a", A)]))).toStrictEqual(["a neither"]);
     expect(said(lists([rowBy("a", B)], both, [rowBy("a", B)]))).toStrictEqual([]);
+  });
+
+  it("agrees with either author the first store that holds a fact has it under", () => {
+    // Arrange
+    const both = [rowBy("a", A), rowBy("a", B)];
+
+    // Act, Assert
+    expect(said(lists(both, [rowBy("a", A)], [rowBy("a", B)]))).toStrictEqual([]);
   });
 
   it("names the two stores that hold a fact under different authors, and whose each says it is", () => {
@@ -72,6 +82,7 @@ describe("gapsIn", () => {
     expect(rest).toStrictEqual([]);
     expect(gap).toMatchObject({
       missingFrom: "neither",
+      copiedBy: "anybody",
       heldAs: [
         { store: "sqlite", author: A },
         { store: JSONL_FS, author: null },

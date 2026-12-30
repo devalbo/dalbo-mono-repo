@@ -41,17 +41,42 @@ Feature: What stores kept together owe on the disk
   @slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time
   Scenario Outline: <store>: Two dalbos that each read and then write never decide by the same reading
 
-    Given an empty store made of <store>, that two other dalbos have open
-    When both, at the same moment, count the slices and write one named by the next number, ten times each
+    Given the tries <tries>, of 1 in an ordinary check, 11 in a whole one and 31 in a daily
+    And for each, an empty store made of <kept in>, that two other dalbos have open
+    When on each, both at the same moment count the slices and write one named by the next number, ten times
     Then each had begun before the other ended
-    And each of its stores has twenty slices, named "1" to "20", each once
+    And each time, each of its stores has twenty slices, named "1" to "20", each once
 
-    Examples: each set of stores
-      | id        | store            |
-      | STORE-36a | sqlite and evolu |
-      | STORE-36b | sqlite and json  |
-      | STORE-36c | evolu and json   |
-      | STORE-36d | all three        |
+    Examples: each set of stores, and the tries each row has: a run leaves out those past its own
+      | id         | store                            | kept in          | tries    |
+      | STORE-36a  | sqlite and evolu                 | sqlite and evolu | 1        |
+      | STORE-36a2 | sqlite and evolu, tries 2 to 6   | sqlite and evolu | 2 to 6   |
+      | STORE-36a3 | sqlite and evolu, tries 7 to 11  | sqlite and evolu | 7 to 11  |
+      | STORE-36a4 | sqlite and evolu, tries 12 to 16 | sqlite and evolu | 12 to 16 |
+      | STORE-36a5 | sqlite and evolu, tries 17 to 21 | sqlite and evolu | 17 to 21 |
+      | STORE-36a6 | sqlite and evolu, tries 22 to 26 | sqlite and evolu | 22 to 26 |
+      | STORE-36a7 | sqlite and evolu, tries 27 to 31 | sqlite and evolu | 27 to 31 |
+      | STORE-36b  | sqlite and json                  | sqlite and json  | 1        |
+      | STORE-36b2 | sqlite and json, tries 2 to 6    | sqlite and json  | 2 to 6   |
+      | STORE-36b3 | sqlite and json, tries 7 to 11   | sqlite and json  | 7 to 11  |
+      | STORE-36b4 | sqlite and json, tries 12 to 16  | sqlite and json  | 12 to 16 |
+      | STORE-36b5 | sqlite and json, tries 17 to 21  | sqlite and json  | 17 to 21 |
+      | STORE-36b6 | sqlite and json, tries 22 to 26  | sqlite and json  | 22 to 26 |
+      | STORE-36b7 | sqlite and json, tries 27 to 31  | sqlite and json  | 27 to 31 |
+      | STORE-36c  | evolu and json                   | evolu and json   | 1        |
+      | STORE-36c2 | evolu and json, tries 2 to 6     | evolu and json   | 2 to 6   |
+      | STORE-36c3 | evolu and json, tries 7 to 11    | evolu and json   | 7 to 11  |
+      | STORE-36c4 | evolu and json, tries 12 to 16   | evolu and json   | 12 to 16 |
+      | STORE-36c5 | evolu and json, tries 17 to 21   | evolu and json   | 17 to 21 |
+      | STORE-36c6 | evolu and json, tries 22 to 26   | evolu and json   | 22 to 26 |
+      | STORE-36c7 | evolu and json, tries 27 to 31   | evolu and json   | 27 to 31 |
+      | STORE-36d  | all three                        | all three        | 1        |
+      | STORE-36d2 | all three, tries 2 to 6          | all three        | 2 to 6   |
+      | STORE-36d3 | all three, tries 7 to 11         | all three        | 7 to 11  |
+      | STORE-36d4 | all three, tries 12 to 16        | all three        | 12 to 16 |
+      | STORE-36d5 | all three, tries 17 to 21        | all three        | 17 to 21 |
+      | STORE-36d6 | all three, tries 22 to 26        | all three        | 22 to 26 |
+      | STORE-36d7 | all three, tries 27 to 31        | all three        | 27 to 31 |
 
   @slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says
   Scenario Outline: <store>: A dalbo that can't have the store waits, and then says so and has written nothing
