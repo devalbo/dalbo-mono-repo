@@ -86,6 +86,7 @@ const FILES = {
   "limits.approved.json": NO_ROWS,
   "naked-types.approved.json": { ...NO_ROWS, forGood: [] },
   "starts-git.approved.json": { ...NO_ROWS, forGood: [] },
+  "subject-uses.approved.json": NO_ROWS,
   "switched-off-checks.approved.json": NO_ROWS,
   "code-smells.approved.json": NO_ROWS,
   "lint-counts.approved.json": {

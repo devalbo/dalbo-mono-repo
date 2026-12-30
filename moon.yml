@@ -90,6 +90,20 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # What each part of dalbo uses of another's files and may not, counted by pair, each count as subject-uses.approved.json has it
+  # (slice-049c). part-rules' own lint, over dalbo's source; dalbo's package.json says what a name of its own is for.
+  subject-uses:
+    command: "node"
+    args: ["packages/limits/bin/subjectUses.ts"]
+    inputs:
+      [
+        "/packages/dalbo/{src,bin}/**/*",
+        "/packages/dalbo/package.json",
+        "/packages/limits/src/partRules/oxlint.json",
+        "/subject-uses.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # Each package's code smells, counted in its source and its tests, each count as code-smells.approved.json has it
   # (slice-023a). A lint of its own, judged by packages/lint, over the files git lists, tracked or not.
   code-smells:

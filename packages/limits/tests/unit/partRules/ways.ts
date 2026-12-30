@@ -37,6 +37,12 @@ export const BY_NAME: readonly Way[] = [
   ['export { a } from "dalbo-store-json";', ["passed-on"]],
   ['export * from "dalbo-store-json";', ["passed-on"]],
   ['export type { A } from "dalbo-store-json";', ["passed-on"]],
+  ['import { a } from "dalbo-store-json"; export { a };', ["used", "passed-on"]],
+  ['export { b as c }; import { a as b } from "dalbo-store-json";', ["used", "passed-on"]],
+  ['import type { A } from "dalbo-store-json"; export type { A };', ["used", "passed-on"]],
+  ['import * as a from "dalbo-store-json"; export { a };', ["used", "passed-on"]],
+  ['import a from "dalbo-store-json"; export { a };', ["used", "passed-on"]],
+  ['import { a } from "dalbo-store-json"; const b = a; export { b };', ["used"]],
 ];
 
 /** What can't be told: a name worked out, or a path out of the package. */

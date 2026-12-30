@@ -19,13 +19,19 @@ const SAID = /^(?<is>used|passed-on|named): (?<text>.*)$/su;
 const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
 const INSTALLED = /^.*\/node_modules\//su;
 const AS_CODE = /%[\da-f]{2}/giu;
-const IS_PATH = /^(?:\.{1,2})?(?:[/\\]|$)/u;
+/** By dots, or from the disk's root: anything else is a name. */
+export const IS_PATH = /^(?:\.{1,2})?(?:[/\\]|$)/u;
 
+export const importWrittenSchema = defaultBranded("ImportWritten", z.string()).schema();
+export type ImportWritten = Inferred<typeof importWrittenSchema>;
 const writtenSchema = z.object({
   is: z.enum(["used", "passed-on", "named"]),
-  text: defaultBranded("ImportWritten", z.string()).schema(),
+  text: importWrittenSchema,
 });
 type Written = Inferred<typeof writtenSchema>;
+/** What the rule said of an import, or of a string with a package's name in it; null where it said anything else. */
+export const writtenIn = (said: Text): Written | null =>
+  writtenSchema.safeParse(SAID.exec(said)?.groups).data ?? null;
 
 const untold = (at: FoundAt, by: Untold["by"]): readonly PackageUse[] => [
   packageUseSchema.parse({ is: "untold", ...at, by }),
@@ -40,7 +46,7 @@ const leavesItsPackage = (file: RepoPath, text: Text): boolean => {
 };
 
 /** Where a name or a path comes to from `file`, as Node settles it: each `..` followed, and a letter written as a code read as the letter. */
-const settled = (file: RepoPath, text: Text): Text => {
+export const settled = (file: RepoPath, text: Text): Text => {
   const from = IS_PATH.test(text) ? file : `${file}/node_modules/`;
   const { pathname } = new URL(text, new URL(from, "file:///"));
   return pathname.replaceAll(AS_CODE, (code) =>
@@ -82,8 +88,8 @@ const toldBy = (
   if (line === undefined) return null;
   const at = { file, line };
   if (said === "worked-out") return untold(at, "worked-out");
-  const written = writtenSchema.safeParse(SAID.exec(said)?.groups).data;
-  return written === undefined ? null : writtenAs(written, at, names);
+  const written = writtenIn(said);
+  return written === null ? null : writtenAs(written, at, names);
 };
 
 /** Every use in `held`, `names` being every package of this repo; or why the lint can't be believed. */

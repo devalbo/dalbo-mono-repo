@@ -44,6 +44,7 @@ const NO_ROWS = { approvedBy: [], rows: [] };
 export const EMPTY: Files = {
   "naked-types.approved.json": { ...NO_ROWS, forGood: [] },
   "starts-git.approved.json": { ...NO_ROWS, forGood: [] },
+  "subject-uses.approved.json": NO_ROWS,
   "code-smells.approved.json": NO_ROWS,
   "lint-counts.approved.json": {
     ...NO_ROWS,

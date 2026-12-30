@@ -14,6 +14,7 @@ interface Sourced extends Node {
 /** An export, which has a source only where it's from another module. */
 interface Exported extends Node {
   readonly source: Written | null;
+  readonly specifiers: readonly Specifier[];
 }
 interface Called extends Node {
   readonly callee: Written;
@@ -25,6 +26,8 @@ interface Required extends Node {
 /** One name of an import; `imported` is only where it's one the module exports by that name, and not all of it. */
 interface Specifier extends Node {
   readonly imported?: Named;
+  /** What it's called here. */
+  readonly local: Named;
 }
 interface Imported extends Sourced {
   readonly specifiers: readonly Specifier[];
@@ -95,11 +98,31 @@ const importsIn = (saying: Saying) => {
   };
 };
 
+/** What's given on: exported from its module, or had of it by an import, wherever in the file that is, and then exported by the name it has here (slice-049c). */
 const exportsIn = (saying: Saying) => {
-  const passedOn = ({ source }: Exported): void => {
-    if (source !== null) saySource(saying, source, "passed-on");
+  const had = new Map<Text, Written>();
+  const named: Specifier[] = [];
+  return {
+    had: ({ source, specifiers }: Imported): void => {
+      for (const { local } of specifiers) had.set(String(local.name), source);
+    },
+    visits: {
+      ExportNamedDeclaration: ({ source, specifiers }: Exported) => {
+        if (source === null) named.push(...specifiers);
+        else saySource(saying, source, "passed-on");
+      },
+      ExportAllDeclaration: ({ source }: Sourced) => {
+        saySource(saying, source, "passed-on");
+      },
+      "Program:exit": () => {
+        for (const node of named) {
+          const source = had.get(String(node.local.name));
+          if (source !== undefined)
+            saying.report({ node, message: `passed-on: ${String(source.value)}` });
+        }
+      },
+    },
   };
-  return { ExportNamedDeclaration: passedOn, ExportAllDeclaration: passedOn };
 };
 
 /** Each string with a name in it of a package that's kept: the whole of it, or a folder of a path. */
@@ -148,9 +171,15 @@ const loadersIn = ({ report }: Saying) => {
 const whatItUses = {
   create: ({ report }: Context) => {
     const saying = { report, said: new Set<Node>() };
+    const imports = importsIn(saying);
+    const exported = exportsIn(saying);
     return {
-      ...importsIn(saying),
-      ...exportsIn(saying),
+      ...imports,
+      ImportDeclaration: (node: Imported) => {
+        imports.ImportDeclaration(node);
+        exported.had(node);
+      },
+      ...exported.visits,
       ...stringsIn(saying),
       ...loadersIn(saying),
       ...referencesIn(saying),

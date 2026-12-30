@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { HOLDS } from "#src/partRules/subjects/holds.ts";
+import {
+  holdsSchema,
+  MAY_USE,
+  PROGRAMS,
+  rowSchema,
+  type Subject,
+  subjectSchema,
+} from "#src/partRules/subjects/subjects.contract.ts";
+import { everyHeld, heldBy } from "#src/partRules/subjects/whose.ts";
+import { repoPathSchema } from "#src/report.ts";
+import { SRC } from "./given.ts";
+
+/** Whose each file of dalbo's is (slice-049c, Design 3), and what each part may use (Design 1). */
+
+const WORDS_AND_GROUND: readonly Subject[] = ["ground", "words"];
+
+describe("whose each file is", () => {
+  it("is never the program's by HOLDS, which would let it use everything unasked", () => {
+    // Act
+    const held = holdsSchema.safeParse([{ path: `${SRC}/sliks`, subject: "program" }]);
+
+    // Assert
+    expect(held.success).toBe(false);
+  });
+
+  it("has no path of the program's, nor one that ends in a `/`, which would hold nothing", () => {
+    // Act
+    const wrong = HOLDS.filter(({ path }) => PROGRAMS.includes(path) || path.endsWith("/"));
+
+    // Assert
+    expect(wrong).toStrictEqual([]);
+  });
+
+  it.each([
+    ["the longer path's", `${SRC}/sliks/deep/a.ts`, "slices"],
+    ["its folder's", `${SRC}/sliks/a.ts`, "messages"],
+    ["the program's, by the contract", `${SRC}/catalog/commands/a.ts`, "program"],
+    ["another's, inside a folder of the program's", `${SRC}/catalog/commands/words.ts`, "words"],
+  ])("is %s", (_whose, file, subject) => {
+    // Arrange
+    const holds = holdsSchema.parse([
+      { path: `${SRC}/sliks`, subject: "messages" },
+      { path: `${SRC}/sliks/deep`, subject: "slices" },
+      { path: `${SRC}/catalog/commands/words.ts`, subject: "words" },
+    ]);
+
+    // Act
+    const held = heldBy(repoPathSchema.parse(file), everyHeld(holds));
+
+    // Assert
+    expect(held?.subject).toBe(subject);
+  });
+
+  it("is nobody's where a path only begins the same", () => {
+    // Arrange
+    const holds = holdsSchema.parse([{ path: `${SRC}/sliks`, subject: "messages" }]);
+
+    // Act
+    const held = heldBy(repoPathSchema.parse(`${SRC}/sliksOther.ts`), everyHeld(holds));
+
+    // Assert
+    expect(held).toBeNull();
+  });
+});
+
+describe("what each part may use", () => {
+  it.each(subjectSchema.exclude(["program", "ground", "words"]).options)(
+    "is the ground and the words alone, for %s",
+    (part) => {
+      // Act, Assert
+      expect(MAY_USE[part]).toStrictEqual(WORDS_AND_GROUND);
+    },
+  );
+
+  it("has no row for a pair that may be", () => {
+    // Act
+    const row = rowSchema.safeParse({ subject: "messages", uses: "ground", most: 1 });
+
+    // Assert
+    expect(row.success).toBe(false);
+  });
+});
