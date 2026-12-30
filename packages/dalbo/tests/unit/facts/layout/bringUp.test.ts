@@ -108,7 +108,8 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     });
     const store = openSqliteStore(invented, file, null, TEN_SECONDS, NODE_TIMING);
     const rows = await store.list("invented");
-    expect([rows.length, (await store.list("slice")).length]).toStrictEqual([0, 1]);
+    const slices = await store.list("slice");
+    expect([rows.length, slices.length]).toStrictEqual([0, 1]);
     await store[Symbol.asyncDispose]();
   });
 });
@@ -130,7 +131,8 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
     // Assert
     const reader = await openEvoluReader(INVENTED_EVOLU, { folder: evolu, author: AUTHOR });
     const rows = await reader.list("invented");
-    expect([rows.length, (await reader.list("slice")).length]).toStrictEqual([0, 1]);
+    const slices = await reader.list("slice");
+    expect([rows.length, slices.length]).toStrictEqual([0, 1]);
     await reader[Symbol.asyncDispose]();
   });
 });

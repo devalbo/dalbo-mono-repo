@@ -59,11 +59,13 @@ describe("nodeFiles, writing", () => {
     await nodeFiles.writeBytes(file, new Uint8Array([0x50, 0x4b]));
 
     // Assert
-    expect(await readFile(file)).toStrictEqual(Buffer.from([0x50, 0x4b]));
+    const written = await readFile(file);
+    expect(written).toStrictEqual(Buffer.from([0x50, 0x4b]));
 
     // Act, Assert
     await expect(nodeFiles.writeBytes(file, new Uint8Array([1]))).rejects.toThrow(/EEXIST/u);
-    expect(await readFile(file)).toStrictEqual(Buffer.from([0x50, 0x4b]));
+    const after = await readFile(file);
+    expect(after).toStrictEqual(Buffer.from([0x50, 0x4b]));
     const bytes = await nodeFiles.readBytes(file);
     expect(bytes).toStrictEqual(new Uint8Array([0x50, 0x4b]));
   });

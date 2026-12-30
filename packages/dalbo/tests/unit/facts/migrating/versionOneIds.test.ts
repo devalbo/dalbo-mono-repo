@@ -23,10 +23,10 @@ describe("versionOneIdOf", () => {
       "gz5DqODktfbgNnmFDRfTDw",
     ]);
     // And two the archive's own factId gave for these helpers' facts.
-    expect([
-      await versionOneIdOf(v1SliceFact()),
-      await versionOneIdOf(v1SliceUpdateFact()),
-    ]).toStrictEqual(["MtHWG-7GbtnFuy2RgEN2Fw", "4w4yeF5tX_6HnzNHhqn3ig"]);
-    expect(await versionOneIdOf(v1SliceFact())).toBe(v1IdOf(v1SliceFact()));
+    const sliceId = await versionOneIdOf(v1SliceFact());
+    const updateId = await versionOneIdOf(v1SliceUpdateFact());
+    expect([sliceId, updateId]).toStrictEqual(["MtHWG-7GbtnFuy2RgEN2Fw", "4w4yeF5tX_6HnzNHhqn3ig"]);
+    const again = await versionOneIdOf(v1SliceFact());
+    expect(again).toBe(v1IdOf(v1SliceFact()));
   });
 });

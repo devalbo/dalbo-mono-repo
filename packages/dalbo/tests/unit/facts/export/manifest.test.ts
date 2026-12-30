@@ -59,13 +59,15 @@ describe("a manifest", () => {
     expect(file.name).toBe("manifest.json");
 
     // Act, Assert
+    const sliceHash = await sha256Of(text("id,author\r\na,b\r\n"));
+    const stateHash = await sha256Of(text("id\r\n"));
     expect(JSON.parse(new TextDecoder().decode(file.bytes))).toStrictEqual({
       format: 1,
       repo: REPO,
       version: NEWEST,
       files: [
-        { name: "slice.csv", rows: 1, sha256: await sha256Of(text("id,author\r\na,b\r\n")) },
-        { name: "sliceStateSet.csv", rows: 0, sha256: await sha256Of(text("id\r\n")) },
+        { name: "slice.csv", rows: 1, sha256: sliceHash },
+        { name: "sliceStateSet.csv", rows: 0, sha256: stateHash },
       ],
     });
   });
@@ -73,7 +75,8 @@ describe("a manifest", () => {
   it("is the same bytes for the same files", async () => {
     // Act, Assert
     const manifestFile = await manifestFileOf(KINDS, REPO, NEWEST);
-    expect(manifestFile).toStrictEqual(await manifestFileOf(KINDS, REPO, NEWEST));
+    const again = await manifestFileOf(KINDS, REPO, NEWEST);
+    expect(manifestFile).toStrictEqual(again);
   });
 
   it("can't be made without a version, as from a dalbo that knows none", async () => {
@@ -114,7 +117,8 @@ describe("a zip checked", () => {
   it("takes one from an older dalbo this one knows", async () => {
     // Act, Assert
     const zip = await exported(OLDER);
-    expect((await checkedZip(zip, KNOWN)).is).toBe("checked");
+    const checked = await checkedZip(zip, KNOWN);
+    expect(checked.is).toBe("checked");
   });
 
   it("is refused when it isn't a zip", async () => {
@@ -158,7 +162,8 @@ describe("a zip refused for its manifest", () => {
     const other = migrationSchema.parse({ ...NEWEST, hash: "d".repeat(64) });
 
     // Act, Assert
-    await expect(checkedZip(await exported(other), KNOWN)).resolves.toMatchObject({
+    const unknown = await exported(other);
+    await expect(checkedZip(unknown, KNOWN)).resolves.toMatchObject({
       why: "it's from a dalbo this one doesn't know: 20261206171733_facts",
     });
   });
@@ -170,9 +175,8 @@ describe("a zip refused for its files", () => {
     const extra = counted("sliceStartedOnBranch.csv", "id\r\n", 0);
 
     // Act, Assert
-    await expect(
-      checkedZip(await exportedOf(NEWEST, KINDS, [extra]), KNOWN),
-    ).resolves.toStrictEqual({
+    const beside = await exportedOf(NEWEST, KINDS, [extra]);
+    await expect(checkedZip(beside, KNOWN)).resolves.toStrictEqual({
       is: "refused",
       why: "sliceStartedOnBranch.csv isn't in its manifest",
     });
@@ -180,7 +184,8 @@ describe("a zip refused for its files", () => {
 
   it("missing one its manifest names", async () => {
     // Arrange
-    const zip = zipOf([...KINDS.slice(0, 1), await manifestFileOf(KINDS, REPO, NEWEST)]);
+    const manifest = await manifestFileOf(KINDS, REPO, NEWEST);
+    const zip = zipOf([...KINDS.slice(0, 1), manifest]);
 
     // Act, Assert
     await expect(checkedZip(zip, KNOWN)).resolves.toStrictEqual({
@@ -191,10 +196,11 @@ describe("a zip refused for its files", () => {
 
   it("with one changed since its manifest hashed it", async () => {
     // Arrange
+    const manifest = await manifestFileOf(KINDS, REPO, NEWEST);
     const zip = zipOf([
       counted("slice.csv", "id,author\r\na,c\r\n", 1),
       ...KINDS.slice(1),
-      await manifestFileOf(KINDS, REPO, NEWEST),
+      manifest,
     ]);
 
     // Act, Assert

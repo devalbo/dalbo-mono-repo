@@ -99,9 +99,11 @@ describe("dalbo's command line: slices, after a start", () => {
       "slice-001-start-it",
     ]);
     // --store is gone: DALBO_STORE picks the store, for tests (slice-002a2, Design 1).
-    expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(2);
+    const stores = await cli(fake, "slices", "--store", "evolu");
+    expect(stores.code).toBe(2);
     // A read has an author too: with neither, slices is refused (Design 2).
-    expect((await cli(workspace({ author: undefined }), "slices")).printed).toStrictEqual([
+    const nobody = await cli(workspace({ author: undefined }), "slices");
+    expect(nobody.printed).toStrictEqual([
       "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
     ]);
   });

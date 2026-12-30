@@ -60,8 +60,10 @@ describe("dalbo facts copy", () => {
     });
     expect(fake.rows.sqlite.get(idOf(theirs, OTHER))?.author).toBe(OTHER);
     expect(fake.rows.evolu.get(idOf(mine, DEVALBO))?.author).toBe(DEVALBO);
-    expect((await cli(fake, "slices")).code).toBe(0);
-    expect((await cli(fake, ...COPY)).printed).toStrictEqual(["dalbo: nothing to copy"]);
+    const slices = await cli(fake, "slices");
+    expect(slices.code).toBe(0);
+    const copied = await cli(fake, ...COPY);
+    expect(copied.printed).toStrictEqual(["dalbo: nothing to copy"]);
   });
 });
 

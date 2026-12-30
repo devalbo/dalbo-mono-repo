@@ -136,7 +136,8 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
 
 /** The first row the rewrite writes. */
 const firstWritten = async () => {
-  const [first] = (await rewriteOld(OLD, BY)).written;
+  const rewrite = await rewriteOld(OLD, BY);
+  const [first] = rewrite.written;
   if (first === undefined) throw new Error("a row written");
   return first;
 };

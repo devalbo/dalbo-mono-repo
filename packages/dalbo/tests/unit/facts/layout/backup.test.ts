@@ -197,7 +197,8 @@ describe("a store's backups, found again (choice 8)", () => {
     // Act, Assert
     const backups = await backupsOf(folder, RENAMED);
     expect(backups.whole).toHaveLength(1);
-    expect((await backupsOf(folder, EVOLU)).whole).toHaveLength(0);
+    const evolu = await backupsOf(folder, EVOLU);
+    expect(evolu.whole).toHaveLength(0);
 
     // Arrange
     await backUp(folder, { ...SQLITE, id: null }, NOON, MAKING);
@@ -211,9 +212,11 @@ describe("a store's backups, found again (choice 8)", () => {
     ]);
 
     // Act, Assert
-    expect(
-      (await backupsOf(storeFolderSchema.parse(join(folder, "nowhere", "store")), SQLITE)).whole,
-    ).toStrictEqual([]);
+    const nowhere = await backupsOf(
+      storeFolderSchema.parse(join(folder, "nowhere", "store")),
+      SQLITE,
+    );
+    expect(nowhere.whole).toStrictEqual([]);
   });
 });
 

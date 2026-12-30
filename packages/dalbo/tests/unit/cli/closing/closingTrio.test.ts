@@ -47,7 +47,8 @@ const logging = (evolu: "opens" | "fails") => {
     },
     openEvolu: async (judged, as) => {
       if (evolu === "fails") throw new Error("evolu's open");
-      return logged("evolu", await facts.openEvolu(judged, as));
+      const opened = await facts.openEvolu(judged, as);
+      return logged("evolu", opened);
     },
   });
   return { over, log };

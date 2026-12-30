@@ -83,10 +83,11 @@ describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, 
     // Arrange
     const folder = freshFolder();
     const root = jsonRootSchema.parse(join(folder, "records"));
+    const labelsBlob = await defaultLabelsBlob();
     const by = {
       runner: agentSchema.parse("cl-vk7"),
       migration: migrationNameSchema.parse("20261220162356_facts"),
-      labelsBlob: await defaultLabelsBlob(),
+      labelsBlob,
     };
 
     const rewritten = () => {

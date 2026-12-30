@@ -118,7 +118,8 @@ describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
     mkdirSync(join(root, JSON_STORE_FILES.store), { recursive: true });
 
     // Act, Assert
-    expect((await lookAt(folder))[JSONL_FS]).toBe("there");
+    const seen = await lookAt(folder);
+    expect(seen[JSONL_FS]).toBe("there");
   });
 });
 

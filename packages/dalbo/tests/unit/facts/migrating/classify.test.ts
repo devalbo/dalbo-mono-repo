@@ -40,10 +40,10 @@ type VersionOneFact =
   | ReturnType<typeof v1SliceStartedFact>;
 
 /** A version-1 fact as its store lists it: its fields, its id version 1's way, and its author. */
-const storedBy = async <F extends VersionOneFact>(
-  { type, ...fields }: F,
-  author: Agent | null,
-) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author });
+const storedBy = async <F extends VersionOneFact>({ type, ...fields }: F, author: Agent | null) => {
+  const id = await versionOneIdOf({ type, ...fields });
+  return { ...fields, id, author };
+};
 
 /** The same, by the builder. */
 const stored = <F extends VersionOneFact>(fact: F) => storedBy(fact, BUILDER);
@@ -163,19 +163,18 @@ describe("classify: an update of both", () => {
       "sliceStateSet",
       "sliceOwnerSet",
     ]);
-    expect(owner?.id).toBe(
-      await factId(
-        {
-          type: "sliceOwnerSet",
-          atTime: both.at,
-          repoId: REPO_ID,
-          sliceId: "slice-001",
-          note: "devalbo's own",
-          sliceOwner: "clanker-d-albo-1",
-        },
-        BUILDER,
-      ),
+    const expected = await factId(
+      {
+        type: "sliceOwnerSet",
+        atTime: both.at,
+        repoId: REPO_ID,
+        sliceId: "slice-001",
+        note: "devalbo's own",
+        sliceOwner: "clanker-d-albo-1",
+      },
+      BUILDER,
     );
+    expect(owner?.id).toBe(expected);
     expect(result.from.get(both.id)).toStrictEqual([both.id, owner?.id]);
     expect(result.notRead).toStrictEqual([both.id]);
   });
@@ -266,7 +265,8 @@ describe("classify: refused, for what the new kinds won't take", () => {
     const read = await stored(v1SliceUpdateFact({ note: `picked up ${"x".repeat(4000)}` }));
 
     // Act, Assert
-    expect(await classified({ sliceUpdate: [read] })).toMatchObject({ id: read.id });
+    const found = await classified({ sliceUpdate: [read] });
+    expect(found).toMatchObject({ id: read.id });
   });
 
   it("refuses a row whose new kind won't take a value, in the kind's words", async () => {

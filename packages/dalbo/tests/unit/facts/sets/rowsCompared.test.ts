@@ -83,9 +83,11 @@ const holding = async (names: Names): Promise<FilePath> => {
   await sqlite.keep(all);
   await sqlite[Symbol.asyncDispose]();
   const evolu = await evoluAlone(evoluFolderSchema.parse(join(store, "dalbo-db-evolu")), AUTHOR);
-  await evolu.keep(await rows("evolu"));
+  const evoluRows = await rows("evolu");
+  await evolu.keep(evoluRows);
   await evolu[Symbol.asyncDispose]();
-  const lines = (await rows(JSONL_FS)).map(({ id, author, fact }) => ({ ...fact, id, author }));
+  const jsonRows = await rows(JSONL_FS);
+  const lines = jsonRows.map(({ id, author, fact }) => ({ ...fact, id, author }));
   const days = join(logsOf(workspace), "days");
   await mkdir(days, { recursive: true });
   const text = lines.map((line) => `${JSON.stringify(line)}\n`).join("");

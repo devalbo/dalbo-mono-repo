@@ -162,9 +162,8 @@ describe("dalbo's command line: what slices shows", () => {
     expect(told.printed).toStrictEqual([
       "  slice-001a  -  devalbo  a part  part of slice-001  note: halfway",
     ]);
-    expect((await cli(fake, "slices", "--state", "building")).printed).toStrictEqual([
-      "dalbo: no slices",
-    ]);
+    const building = await cli(fake, "slices", "--state", "building");
+    expect(building.printed).toStrictEqual(["dalbo: no slices"]);
   });
 });
 
@@ -259,8 +258,10 @@ describe("dalbo's command line: relay", () => {
       code: 0,
       printed: [`dalbo: relay at ${wsAt("localhost:4398/")}, until stopped`],
     });
-    expect((await cli(fake, "relay", "--port", "5000")).code).toBe(0);
-    expect((await cli(fake, "relay", "--port", "0")).code).toBe(2);
+    const given = await cli(fake, "relay", "--port", "5000");
+    expect(given.code).toBe(0);
+    const wrong = await cli(fake, "relay", "--port", "0");
+    expect(wrong.code).toBe(2);
     await expect(cli(fakeContext(), "relay")).resolves.toStrictEqual({
       code: 2,
       printed: [

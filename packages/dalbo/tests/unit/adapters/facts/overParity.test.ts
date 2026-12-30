@@ -40,17 +40,20 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     });
     await parity[Symbol.asyncDispose]();
     for (const kind of PAIR) {
-      const one = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind });
+      const single = await judgedAt(folder);
+      const one = await facts.open(single, { ...JSON_CHOICE, kind });
       await expect(one.list("sliceAdded")).resolves.toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
     for (const kind of PAIR) {
-      const every = await facts.everyRow(await judgedAt(folder), kind);
+      const single = await judgedAt(folder);
+      const every = await facts.everyRow(single, kind);
       await expect(every.list("sliceAdded")).resolves.toMatchObject([{ author: "agent-a" }]);
       await every[Symbol.asyncDispose]();
     }
+    const again = await judgedAt(folder);
     await expect(
-      realFacts().open(await judgedAt(folder), {
+      realFacts().open(again, {
         ...JSON_CHOICE,
         kind: "parity",
       }),

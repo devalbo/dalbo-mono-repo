@@ -158,10 +158,11 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     expect(backups.whole).toStrictEqual([]);
 
     // Arrange
+    const labelsBlob = await defaultLabelsBlob();
     const by = {
       runner: AUTHOR,
       migration: migrationNameSchema.parse("20261220162356_facts"),
-      labelsBlob: await defaultLabelsBlob(),
+      labelsBlob,
     };
 
     // Act, Assert
@@ -269,7 +270,8 @@ describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
       root,
       made: true,
     });
-    expect((await facts.look(folder))[JSONL_FS]).toBe("there");
+    const seen = await facts.look(folder);
+    expect(seen[JSONL_FS]).toBe("there");
     await expect(facts.makeJson(madeStoreOf(folder, config))).resolves.toStrictEqual({
       root,
       made: false,

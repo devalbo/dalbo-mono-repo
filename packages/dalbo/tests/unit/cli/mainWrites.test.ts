@@ -40,7 +40,8 @@ describe("dalbo's command line: slice assign --owner", () => {
     const bare = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
 
     // Act, Assert
-    expect((await cli(fake, ...bare)).printed[0]).toMatch(/ \(already there\)$/u);
+    const again = await cli(fake, ...bare);
+    expect(again.printed[0]).toMatch(/ \(already there\)$/u);
 
     // Act
     const both = await cli(fake, ...owner, "clanker-d-albo-2", "--author", "devalbo");

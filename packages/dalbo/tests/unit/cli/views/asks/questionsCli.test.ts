@@ -102,7 +102,8 @@ describe("dalbo view questions, with nothing to read", () => {
 
     // Act
     const told = await cli(none, "view", "questions");
-    const ran = [told, await cli(outside, "view", "questions")];
+    const away = await cli(outside, "view", "questions");
+    const ran = [told, away];
 
     // Assert
     expect(ran.map(({ code }) => code)).toStrictEqual([2, 2]);

@@ -37,7 +37,10 @@ const stored = async <
 >({
   type,
   ...fields
-}: F) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author: BUILDER });
+}: F) => {
+  const id = await versionOneIdOf({ type, ...fields });
+  return { ...fields, id, author: BUILDER };
+};
 
 const decoded = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes);
 
@@ -107,13 +110,13 @@ describe("steps.json", () => {
 /** Two slices: one added, its state set with a note read, its owner with one not, and a start. */
 const oldRows = async (): Promise<OldRows> => {
   const kept = await stored(v1SliceFact());
+  const update = await stored(v1SliceUpdateFact({ owner: null, note: "picked up | by\ncl-vk7" }));
+  const second = await stored(v1SliceUpdateFact({ state: null, note: "devalbo's own" }));
+  const started = await stored(v1SliceStartedFact());
   return {
     slice: [kept],
-    sliceUpdate: [
-      await stored(v1SliceUpdateFact({ owner: null, note: "picked up | by\ncl-vk7" })),
-      await stored(v1SliceUpdateFact({ state: null, note: "devalbo's own" })),
-    ],
-    sliceStarted: [await stored(v1SliceStartedFact())],
+    sliceUpdate: [update, second],
+    sliceStarted: [started],
   };
 };
 
@@ -167,7 +170,8 @@ describe("review.md, given rows its classification doesn't name", () => {
   it("says what it can't find plainly, rather than failing", async () => {
     // Arrange
     const slice = await stored(v1SliceFact());
-    const old = { ...(await oldRows()), slice: [slice] };
+    const rows = await oldRows();
+    const old = { ...rows, slice: [slice] };
 
     // Act
     const text = reviewText(

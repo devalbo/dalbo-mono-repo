@@ -33,7 +33,8 @@ const asked = async (answers: readonly Parameters<PassThrough["end"]>[0][]) => {
   const ask = askOver(input, output);
   const picked = ask.choose(shownWords("which store?"), CHOICES);
   input.end(answers.map((answer) => `${String(answer)}\n`).join(""));
-  return { picked: await picked, shown: shown() };
+  const chosen = await picked;
+  return { picked: chosen, shown: shown() };
 };
 
 describe("ask, over readline (choice 11)", () => {

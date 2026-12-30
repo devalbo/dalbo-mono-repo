@@ -30,7 +30,10 @@ const fresh = async (store: Store) => {
   const old = await oldRows();
   const fake = onTree(rebuildFake(old), tree);
   const hash = await reviewed(fake);
-  if (store === "evolu") expect((await migrating(fake, "sqlite", "--reviewed", hash)).code).toBe(0);
+  if (store === "evolu") {
+    const sqlite = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(sqlite.code).toBe(0);
+  }
   return { tree, fake, hash, run: () => migrating(fake, store, "--reviewed", hash) };
 };
 
@@ -88,7 +91,8 @@ describe.each(STORES)("slice-022a, Design 2: %s's second run on the tree", (stor
     const ran = await run();
     expect(ran.words).toMatch(DONE[store]);
     expect(placesOf(tree, store)).toMatchObject({ folder: FILES[store].map(() => "new") });
-    expect((await run()).words).toBe(`dalbo: ${store}: already current`);
+    const again = await run();
+    expect(again.words).toBe(`dalbo: ${store}: already current`);
   });
 
   it("stopped at each writing call, holds a store whole, and the next run finishes it", async () => {
@@ -110,9 +114,8 @@ describe.each(STORES)("slice-022a, Design 2: %s's second run on the tree", (stor
         folder: FILES[store].map(() => "new"),
         aside: FILES[store].map(() => "old"),
       });
-      expect((await run()).words, `stop ${String(stop)}, current`).toBe(
-        `dalbo: ${store}: already current`,
-      );
+      const again = await run();
+      expect(again.words, `stop ${String(stop)}, current`).toBe(`dalbo: ${store}: already current`);
     }
   });
 });

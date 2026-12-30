@@ -107,7 +107,8 @@ describe("what a start by --in says, stopped", () => {
     const by = await byIn(at);
     const stopped = said(at, by);
     at.git.grow(MAIN, new Map());
-    const again = said(at, await byIn(at));
+    const next = await byIn(at);
+    const again = said(at, next);
 
     // Assert
     expect(stopped.code).toBe(2);

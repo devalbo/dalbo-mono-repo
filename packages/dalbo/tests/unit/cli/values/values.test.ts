@@ -46,23 +46,23 @@ describe("a value dalbo can't read", () => {
     expect(told.printed).toStrictEqual([
       "dalbo: VALUE_INVALID: --author: Not An Agent can't be read as AGENT\n  an agent is lowercase letters, digits and dashes",
     ]);
-    expect((await cli(workspace(), "relay", "--port", "0")).printed).toStrictEqual([
+    const port = await cli(workspace(), "relay", "--port", "0");
+    expect(port.printed).toStrictEqual([
       "dalbo: VALUE_INVALID: --port: 0 can't be read as PORT\n  a port is a whole number from 1 to 65535",
     ]);
-    expect(
-      (
-        await cli(
-          workspace(),
-          "slice",
-          "set",
-          "slice-1",
-          "--state",
-          "building",
-          "--author",
-          "devalbo",
-        )
-      ).printed[0],
-    ).toMatch(/^dalbo: VALUE_INVALID: SLICE: slice-1 can't be read as SLICE\n {2}\S/u);
+    const slice = await cli(
+      workspace(),
+      "slice",
+      "set",
+      "slice-1",
+      "--state",
+      "building",
+      "--author",
+      "devalbo",
+    );
+    expect(slice.printed[0]).toMatch(
+      /^dalbo: VALUE_INVALID: SLICE: slice-1 can't be read as SLICE\n {2}\S/u,
+    );
   });
 
   it("leaves Optique's own refusals as they were: its words, then the usage", async () => {
@@ -122,7 +122,8 @@ describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
         "s://localhost:4499/",
       ),
     ]);
-    expect(await refused(joined("W", "S://LOCALHOST:4499/"))).toStrictEqual([
+    const upper = await refused(joined("W", "S://LOCALHOST:4499/"));
+    expect(upper).toStrictEqual([
       joined(
         "dalbo: VALUE_INVALID: --relay: W",
         "S://LOCALHOST:4499/ can't be read as URL\n  give it as the URL standard writes it: w",
@@ -145,11 +146,11 @@ describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
       const refusal = await refused(address);
       expect(refusal).toStrictEqual([said(address, parts)]);
     }
-    expect(await refused("http://localhost:4499/")).toStrictEqual([
+    const http = await refused("http://localhost:4499/");
+    expect(http).toStrictEqual([
       said("http://localhost:4499/", "a relay's address is a ws:// or wss:// URL"),
     ]);
-    expect(await refused("nowhere")).toStrictEqual([
-      said("nowhere", "a relay's address is a ws:// or wss:// URL"),
-    ]);
+    const nowhere = await refused("nowhere");
+    expect(nowhere).toStrictEqual([said("nowhere", "a relay's address is a ws:// or wss:// URL")]);
   });
 });

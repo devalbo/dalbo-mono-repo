@@ -90,7 +90,8 @@ describe("a rebuild's files", () => {
     await rebuilding.writeSteps({ ...STEPS, rebuilt });
 
     // Assert
-    expect((await rebuilding.steps())?.rebuilt).toStrictEqual(rebuilt);
+    const after = await rebuilding.steps();
+    expect(after?.rebuilt).toStrictEqual(rebuilt);
 
     // Act
     await rebuilding.remove();

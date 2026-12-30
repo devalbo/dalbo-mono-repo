@@ -34,7 +34,8 @@ describe("slice-022a, Design 2: facts migrate's first run on the tree", () => {
     counted.tree.provider.stopAt(null);
 
     // Act, Assert
-    expect((await counted.first()).code).toBe(0);
+    const ran = await counted.first();
+    expect(ran.code).toBe(0);
     const stops = counted.tree.provider.writes.map((_call, at) => callNumberSchema.parse(at + 1));
     expect(counted.tree.provider.writes.filter((call) => call.startsWith("open"))).toHaveLength(4);
     for (const stop of stops) {

@@ -239,7 +239,8 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
     const current = ROWS.filter((one) => isCurrent(one));
 
     // Act, Assert
-    expect(await rewriteOld(current, BY)).toStrictEqual({ gone: [], written: [], ids: new Map() });
+    const nothing = await rewriteOld(current, BY);
+    expect(nothing).toStrictEqual({ gone: [], written: [], ids: new Map() });
 
     // Arrange
     const odd = row("slikDreamt", A, VK7, {});
