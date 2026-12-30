@@ -1,4 +1,4 @@
-import { type CommandName, commandNameSchema } from "dalbo-facts";
+import { type CommandName, commandNameSchema, factIdSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { cli } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
@@ -31,6 +31,12 @@ const messagesIn = ({ rows }: Fake) =>
   [...rows.sqlite.values()].flatMap(({ fact }) =>
     fact.type === "slikWritten" ? [fact.slikText] : [],
   );
+
+/** Another label, that Evolu has and SQLite has lost, as a power cut may leave it: a gap that no note is of. */
+const onlyInEvolu = ({ rows: { evolu } }: Fake): void => {
+  const label = [...evolu.values()].find(({ fact }) => fact.type === "rowLabelled");
+  if (label !== undefined) evolu.set(factIdSchema.parse("labelLostBySqlite00000"), label);
+};
 
 const add = (fake: Fake, ...more: readonly ReturnType<typeof String.raw>[]) =>
   cli(fake, "slice", "add", "--name", "first", ...more);
@@ -155,6 +161,23 @@ describe("a message that was stopped, sent again", () => {
     expect(second.code).toBe(2);
     expect(second.printed.join("\n")).toMatch(
       /your sliks tx of 00:00 is in every store: slikWritten [^,]+, slikAddressedTo [^,]+, rowLabelled [^,]+ and 1 of its runs\n/u,
+    );
+    expect(messagesIn(fake)).toStrictEqual(["hello"]);
+  });
+
+  it("is stopped once, and ends, where a row of another write is in one store alone with no note", async () => {
+    // Arrange
+    const fake = failingOnce(TX);
+    await tx(fake, "hello", "--to", "cl-rv1");
+    onlyInEvolu(fake);
+
+    // Act
+    const second = await tx(fake, "hello", "--to", "cl-rv1");
+
+    // Assert
+    expect(second.code).toBe(2);
+    expect(second.printed.join("\n")).toMatch(
+      /WRITE_FINISHED: your sliks tx of 00:00 is in every store: slikWritten [^,]+, slikAddressedTo [^,]+, rowLabelled /u,
     );
     expect(messagesIn(fake)).toStrictEqual(["hello"]);
   });

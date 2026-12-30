@@ -10,6 +10,7 @@ import {
   type HeldStore,
   type Readings,
   type ReadTogether,
+  type RowsOf,
   type RowsRead,
   rowsReadFrom,
   type Since,
@@ -196,15 +197,24 @@ const addedOver =
     return { is: whole ? "whole" : "added", rows: every };
   };
 
+/** Rows by their ids, from whichever store has them. Nothing's compared and no turn is waited for, so it may be asked under the lock too. */
+const byIdOver =
+  <S extends FactSchemas<S>>(stores: readonly One<S>[]): RowsOf<S> =>
+  async (kind, ids) => {
+    const lists = await Promise.all(stores.map((store) => store.everyRowOf(kind, ids)));
+    return everyRowIn(lists);
+  };
+
 /** The combined store's readings, over its stores'; `looking`, what's looked at under its lock. */
 export const shortReadsOver = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   looking: FactStore<S>["exclusive"],
   refusing: Refusing,
-): Omit<Readings<S>, "writeUnderWayEnds"> => {
+): Omit<Readings<S>, "writeUnderWayEnds"> & AskedById<S> => {
   const { first, others, underTheLock } = storesOf(parts);
   return {
     readTogether: togetherOver({ first, others }, looking, refusing),
     addedSince: addedOver(underTheLock, refusing),
+    everyRowOf: byIdOver([first, ...others]),
   };
 };

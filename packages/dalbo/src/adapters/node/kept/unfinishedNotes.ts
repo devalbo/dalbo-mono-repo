@@ -1,5 +1,4 @@
 import { basename, join } from "node:path";
-import { type ShownWords, shownWords } from "dalbo-brands";
 import { fileTextSchema, type StoreFolder } from "dalbo-facts";
 import {
   type EndedNote,
@@ -12,23 +11,17 @@ import {
   type NotesUnderTheLock,
 } from "dalbo-store-interface";
 import { type FileOps, HALF_WRITTEN, type JsonPath, jsonPathSchema } from "dalbo-store-json";
+import { NOTE_ENDING, noteFileOf, UNFINISHED } from "#src/facts/noteFile.ts";
 
 /**
  * The notes of writes under way or stopped, a file each in `unfinished/`, in the store's folder (slice-062g, Design 1 and 2). A file there
  * that isn't named as a note is somebody else's, as a Mac's `.DS_Store`, and is let be.
  */
 
-const UNFINISHED = "unfinished";
-const ENDING = ".json";
-
-/** A note's file, from the store's folder. */
-export const noteFileOf = (name: NoteName): ShownWords =>
-  shownWords(`${UNFINISHED}/${name}${ENDING}`);
-
 /** A note as its file has it; none where the file has gone since it was listed, since whoever finished it took it away. */
 const readAt = async (ops: FileOps, path: JsonPath): Promise<readonly NoteFound<Note>[]> => {
-  const named = noteNameSchema.safeParse(basename(path, ENDING));
-  if (!named.success || !path.endsWith(ENDING)) return [];
+  const named = noteNameSchema.safeParse(basename(path, NOTE_ENDING));
+  if (!named.success || !path.endsWith(NOTE_ENDING)) return [];
   const text = await ops.read(path);
   if (text === null) return [];
   try {
@@ -46,7 +39,7 @@ const nothing = (): void => {
 
 /** Whether a file is a note that was never whole: under the lock, by a command that was killed. */
 const isHalfWritten = (path: JsonPath): boolean => {
-  const ending = `${ENDING}${HALF_WRITTEN}`;
+  const ending = `${NOTE_ENDING}${HALF_WRITTEN}`;
   return path.endsWith(ending) && noteNameSchema.safeParse(basename(path, ending)).success;
 };
 
