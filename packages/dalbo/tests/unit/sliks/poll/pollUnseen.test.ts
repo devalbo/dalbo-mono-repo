@@ -59,7 +59,7 @@ describe("poll, a message written while it shows (RX-06)", () => {
 
     // Assert
     expect(ran.success).toBe(true);
-    expect(shown).toEqual([1, 2]);
+    expect(shown).toStrictEqual([1, 2]);
     expect(rowsOf(fake, "slikSeen").map((row) => row["slikId"])).not.toContain(thirdId);
     expect(rowsOf(fake, "slikSeen")).toHaveLength(2);
 

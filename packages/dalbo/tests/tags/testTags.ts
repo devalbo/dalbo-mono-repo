@@ -23,7 +23,7 @@ import { toolIn, writeReport } from "dalbo-brands/print-report";
 import { parseGherkin } from "quickpickle";
 import { CATALOG } from "#src/catalog/catalog.ts";
 import { GUARANTEES } from "./guarantees.ts";
-import { listed } from "./listed.ts";
+import { listed, readAt } from "./listed.ts";
 
 /**
  * test-tags, `node packages/dalbo/tests/tags/testTags.ts` (slice-031f): every tag on a test here, in a feature or in
@@ -71,7 +71,7 @@ const notTriedLines = notTried.map(
   (name) => `  guarantee:${name} has to have a scenario that tries it, and has none that runs`,
 );
 const PACKAGE = new URL("../../", import.meta.url);
-writeReport(
+await writeReport(
   json,
   {
     exit: notOnce.length + notTried.length === 0 ? exit : 1,
@@ -81,6 +81,7 @@ writeReport(
   {
     checker: "test-tags",
     measuredBy: [toolIn(PACKAGE, "quickpickle"), toolIn(PACKAGE, "vite")],
+    readAt,
     root: ROOT,
   },
 );

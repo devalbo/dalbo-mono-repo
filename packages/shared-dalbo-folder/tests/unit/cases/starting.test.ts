@@ -37,7 +37,7 @@ describe("13 and 14: asked, by itself or in a run", () => {
     const had = [its.suiteStarting(asks({ most: 6 })), its.suiteStarting(asks({ most: 6 }))];
 
     // Assert
-    expect(had).toEqual([6, 6]);
+    expect(had).toStrictEqual([6, 6]);
     expect(everSuites(machine)).toHaveLength(1);
     expect(machine.record.running().flatMap(({ suites }) => suites[0]?.workers)).toHaveLength(6);
   });
@@ -50,7 +50,9 @@ describe("13 and 14: asked, by itself or in a run", () => {
     opened(machine, 1).suiteStarting(asks());
 
     // Assert
-    expect([...machine.record.runs.values()].map(({ command }) => command)).toEqual(["vitest"]);
+    expect([...machine.record.runs.values()].map(({ command }) => command)).toStrictEqual([
+      "vitest",
+    ]);
     expect(machine.life.living()).toHaveLength(1);
   });
 
@@ -67,7 +69,7 @@ describe("13 and 14: asked, by itself or in a run", () => {
 
     // Assert
     expect(suiteOf(machine, "dalbo").run).not.toBe(run);
-    expect(machine.record.running().map((each) => each.run.command)).toEqual(["vitest"]);
+    expect(machine.record.running().map((each) => each.run.command)).toStrictEqual(["vitest"]);
   });
 });
 
@@ -107,7 +109,7 @@ describe("16: its patience", () => {
     const had = opened(machine, 2).suiteStarting(asks({ patienceMs: 30_000 }));
 
     // Assert
-    expect([had, machine.life.seconds()]).toEqual([5, 30]);
+    expect([had, machine.life.seconds()]).toStrictEqual([5, 30]);
   });
 
   it("has its most at once where that comes free before its patience is over", () => {
@@ -122,7 +124,7 @@ describe("16: its patience", () => {
     const had = opened(machine, 2).suiteStarting(asks({ patienceMs: 30_000 }));
 
     // Assert
-    expect([had, machine.life.seconds()]).toEqual([13, 12]);
+    expect([had, machine.life.seconds()]).toStrictEqual([13, 12]);
   });
 });
 
@@ -148,7 +150,7 @@ describe("17 and 19: what one that waits says", () => {
     opened(machine, 2).suiteStarting(asks());
 
     // Assert
-    expect(said).toEqual([0, 1, 1, 2]);
+    expect(said).toStrictEqual([0, 1, 1, 2]);
   });
 });
 
@@ -167,7 +169,7 @@ describe("18: one that could never have its least", () => {
     expect(asking).toThrow(/\b12\b/u);
     expect(asking).toThrow("process 1");
     expect(suiteOf(machine, "dalbo")).toMatchObject({ ended: "refused", startedAt: null });
-    expect(machine.record.running().map(({ run }) => run.pid)).toEqual([1]);
+    expect(machine.record.running().map(({ run }) => run.pid)).toStrictEqual([1]);
   });
 
   it("is refused where the limit is lowered as it waits", () => {

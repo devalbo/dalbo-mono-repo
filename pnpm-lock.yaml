@@ -262,9 +262,18 @@ importers:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
       dalbo-limits:
         specifier: workspace:*
         version: link:../limits
+      dalbo-version-control:
+        specifier: workspace:*
+        version: link:../version-control
+      dalbo-version-control-git:
+        specifier: workspace:*
+        version: link:../version-control-git
       ts-morph:
         specifier: 29.1.1
         version: 29.1.1
@@ -355,6 +364,15 @@ importers:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      dalbo-version-control:
+        specifier: workspace:*
+        version: link:../version-control
+      dalbo-version-control-git:
+        specifier: workspace:*
+        version: link:../version-control-git
       vite:
         specifier: 8.4.1
         version: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
@@ -380,6 +398,12 @@ importers:
       dalbo-limits:
         specifier: workspace:*
         version: link:../limits
+      dalbo-version-control:
+        specifier: workspace:*
+        version: link:../version-control
+      dalbo-version-control-git:
+        specifier: workspace:*
+        version: link:../version-control-git
       linkinator:
         specifier: 8.1.0
         version: 8.1.0
@@ -591,9 +615,18 @@ importers:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
       dalbo-shared-dalbo-folder:
         specifier: workspace:*
         version: link:../shared-dalbo-folder
+      dalbo-version-control:
+        specifier: workspace:*
+        version: link:../version-control
+      dalbo-version-control-git:
+        specifier: workspace:*
+        version: link:../version-control-git
       vite:
         specifier: 8.4.1
         version: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)

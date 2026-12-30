@@ -23,7 +23,7 @@ describe("the roadmap's order", () => {
     );
 
     // Act, Assert
-    expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
+    expect(shown(roadmapRowsOf(facts, FULL))).toStrictEqual([
       "slice-005",
       "slice-004",
       "slice-003",
@@ -42,7 +42,7 @@ describe("the roadmap's order", () => {
     );
 
     // Act, Assert
-    expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
+    expect(shown(roadmapRowsOf(facts, FULL))).toStrictEqual([
       "slice-009",
       "slice-010",
       "slice-011",
@@ -66,7 +66,7 @@ describe("the roadmap's order, by parts", () => {
     );
 
     // Act, Assert
-    expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
+    expect(shown(roadmapRowsOf(facts, FULL))).toStrictEqual([
       "slice-002",
       "  slice-002a",
       "    slice-002a1",
@@ -90,7 +90,7 @@ describe("a slice's parts", () => {
 
   it("are its own alone, a purpose's never counted, and said when they've all ended", () => {
     // Act, Assert
-    expect(partsIn(facts, FULL)).toEqual([
+    expect(partsIn(facts, FULL)).toStrictEqual([
       ["slice-001", 2],
       ["slice-001a", 1],
       ["slice-001a1", "none"],
@@ -126,14 +126,14 @@ describe("a part whose parent isn't shown", () => {
     );
 
     // Act, Assert
-    expect(shown(roadmapRowsOf(facts, FULL))).toEqual([
+    expect(shown(roadmapRowsOf(facts, FULL))).toStrictEqual([
       "slice-001a",
       "slice-002",
       "  slice-002a",
       "    slice-002a1",
       "slice-009a",
     ]);
-    expect(shown(roadmapRowsOf(facts, askedOf({ owner: "cl-rv1" })))).toEqual([
+    expect(shown(roadmapRowsOf(facts, askedOf({ owner: "cl-rv1" })))).toStrictEqual([
       "slice-001a",
       "slice-002a",
       "  slice-002a1",
@@ -173,7 +173,7 @@ describe("those that have ended", () => {
     );
 
     // Act, Assert
-    expect(shown(roadmapRowsOf(planned, askedOf({ state: "planned" })))).toEqual([
+    expect(shown(roadmapRowsOf(planned, askedOf({ state: "planned" })))).toStrictEqual([
       "slice-002",
       "slice-001a",
     ]);
@@ -214,25 +214,25 @@ describe("short", () => {
     const { rows, moreOpen } = { rows: [], ...answer({}) };
 
     // Assert
-    expect(shown(rows)).toEqual(["slice-001a", "slice-003"]);
+    expect(shown(rows)).toStrictEqual(["slice-001a", "slice-003"]);
     expect(moreOpen).toBe(2);
   });
 
   it("counts none that has ended, and says whether a filter was given", () => {
     // Act, Assert
-    expect(answer({ state: "backlog" })).toEqual({
+    expect(answer({ state: "backlog" })).toStrictEqual({
       is: "nothing-open",
       filtered: true,
       moreOpen: 1,
     });
-    expect(answer({ state: "dropped" })).toEqual({
+    expect(answer({ state: "dropped" })).toStrictEqual({
       is: "nothing-open",
       filtered: true,
       moreOpen: 0,
     });
     expect(answer({ state: "landed-on-main" })).toMatchObject({ is: "table", moreOpen: 0 });
     expect(answer({ owner: "cl-rv1" })).toMatchObject({ is: "table", moreOpen: 1 });
-    expect(roadmapAnswer(factsOf(), askedOf(), [])).toEqual({
+    expect(roadmapAnswer(factsOf(), askedOf(), [])).toStrictEqual({
       is: "nothing-open",
       filtered: false,
       moreOpen: 0,

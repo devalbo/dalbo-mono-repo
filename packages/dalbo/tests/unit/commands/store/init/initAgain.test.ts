@@ -49,7 +49,7 @@ describe("dalbo init on a folder set up (V46; S16; V9)", () => {
     expect(first.printed[1]).toMatch(NAMED);
 
     // Act, Assert
-    expect(await cli(fake, "init", "--store", "evolu")).toEqual({
+    await expect(cli(fake, "init", "--store", "evolu")).resolves.toStrictEqual({
       code: 0,
       printed: [setUp, "dalbo: nothing changed"],
     });
@@ -103,12 +103,11 @@ describe("dalbo init naming the repo (slice-003a2a, V30, G7)", () => {
     expect(again.printed.at(-1)).toMatch(
       /^dalbo: repo named renamed: [\w-]{8} to sqlite and evolu$/u,
     );
-    expect(namesIn(fake).toSorted()).toEqual(["dalbo-mono-repo", "renamed"]);
+    expect(namesIn(fake).toSorted()).toStrictEqual(["dalbo-mono-repo", "renamed"]);
 
     // Act, Assert
-    expect((await cli(fake, "init", "--store", "sqlite")).printed.at(-1)).toBe(
-      "dalbo: nothing changed",
-    );
+    const told = await cli(fake, "init", "--store", "sqlite");
+    expect(told.printed.at(-1)).toBe("dalbo: nothing changed");
   });
 });
 
@@ -132,9 +131,9 @@ describe("dalbo init while another dalbo holds the lock", () => {
     // Assert
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n")).toMatch(/STORE_LOCKED: another dalbo has been using the store/u);
-    expect([...fake.rows.sqlite.values()].filter(({ fact }) => fact.type === "repoNamed")).toEqual(
-      [],
-    );
+    expect(
+      [...fake.rows.sqlite.values()].filter(({ fact }) => fact.type === "repoNamed"),
+    ).toStrictEqual([]);
   });
 });
 
@@ -214,8 +213,7 @@ describe("dalbo init's refusals, as any command's (V46)", () => {
     const fake = fakeContext({ files: workspaceFiles(), seen: NOTHING });
 
     // Act, Assert
-    expect((await cli(fake, "init", "--store", "sqlite")).printed.join("\n")).toMatch(
-      /AUTHOR_REQUIRED/u,
-    );
+    const told = await cli(fake, "init", "--store", "sqlite");
+    expect(told.printed.join("\n")).toMatch(/AUTHOR_REQUIRED/u);
   });
 });

@@ -48,10 +48,10 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     const old = await readOldSqlite(store, keptIn);
 
     // Assert
-    expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
-    expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
-    expect(old.sliceStarted).toEqual([]);
-    expect(await snapshotOf(store)).toEqual(before);
+    expect(slicesOf(old.slice)).toStrictEqual(["slice-001 devalbo", "slice-002 cl-x"]);
+    expect(slicesOf(old.sliceUpdate)).toStrictEqual(["slice-002 cl-x"]);
+    expect(old.sliceStarted).toStrictEqual([]);
+    await expect(snapshotOf(store)).resolves.toStrictEqual(before);
   });
 });
 
@@ -73,7 +73,8 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     try {
       await writer.write([v1SliceFact({ slice: "slice-003", name: "third" })]);
       expect(existsSync(`${file}-wal`)).toBe(true);
-      expect((await readOldSqlite(store, keptIn)).slice).toHaveLength(3);
+      const oldSqlite = await readOldSqlite(store, keptIn);
+      expect(oldSqlite.slice).toHaveLength(3);
     } finally {
       await writer[Symbol.asyncDispose]();
     }
@@ -88,7 +89,7 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     const old = await readOldSqlite(store, keptIn);
 
     // Assert
-    expect([old.slice.length, old.sliceUpdate, old.sliceStarted]).toEqual([2, [], []]);
+    expect([old.slice.length, old.sliceUpdate, old.sliceStarted]).toStrictEqual([2, [], []]);
   });
 });
 
@@ -103,9 +104,9 @@ describe("a version-1 Evolu store read for its rebuild", () => {
     const old = await readOldEvolu(MAKING.versionOneIn(store));
 
     // Assert
-    expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
-    expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
-    expect(await snapshotOf(store)).toEqual(before);
+    expect(slicesOf(old.slice)).toStrictEqual(["slice-001 devalbo", "slice-002 cl-x"]);
+    expect(slicesOf(old.sliceUpdate)).toStrictEqual(["slice-002 cl-x"]);
+    await expect(snapshotOf(store)).resolves.toStrictEqual(before);
   });
 
   it("reads a row both authors' databases hold once, as the first author's by name", async () => {
@@ -121,6 +122,6 @@ describe("a version-1 Evolu store read for its rebuild", () => {
     const old = await readOldEvolu(MAKING.versionOneIn(store));
 
     // Assert
-    expect(slicesOf(old.slice)).toEqual(["slice-001 cl-x"]);
+    expect(slicesOf(old.slice)).toStrictEqual(["slice-001 cl-x"]);
   });
 });

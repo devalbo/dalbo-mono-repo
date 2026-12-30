@@ -23,17 +23,16 @@ const AUTHOR = agentSchema.parse("cl-vk7");
 describe("factId", () => {
   it("has the author in it: the same words by two authors, or none, are three ids (Design 3)", async () => {
     // Act
-    const ids = new Set([
-      await factId(sliceAddedFact(), AUTHOR),
-      await factId(sliceAddedFact(), agentSchema.parse("devalbo")),
-      await factId(sliceAddedFact(), null),
-    ]);
+    const id = await factId(sliceAddedFact(), AUTHOR);
+    const another = await factId(sliceAddedFact(), agentSchema.parse("devalbo"));
+    const nobodys = await factId(sliceAddedFact(), null);
+    const ids = new Set([id, another, nobodys]);
 
     // Assert
     expect(ids.size).toBe(3);
 
     // Act, Assert
-    expect(await factId(sliceAddedFact(), AUTHOR)).not.toBe(await versionOneIdOf(sliceAddedFact()));
+    await expect(versionOneIdOf(sliceAddedFact())).resolves.not.toBe(id);
   });
 
   it("is the same whatever the key order, and differs when anything differs", async () => {
@@ -41,12 +40,9 @@ describe("factId", () => {
     const { type, sliceId, ...rest } = sliceAddedFact();
 
     // Act, Assert
-    expect(await factId({ sliceId, ...rest, type }, AUTHOR)).toBe(
-      await factId(sliceAddedFact(), AUTHOR),
-    );
-    expect(await factId(sliceAddedFact({ sliceName: "another" }), AUTHOR)).not.toBe(
-      await factId(sliceAddedFact(), AUTHOR),
-    );
+    const id = await factId({ sliceId, ...rest, type }, AUTHOR);
+    await expect(factId(sliceAddedFact(), AUTHOR)).resolves.toBe(id);
+    await expect(factId(sliceAddedFact({ sliceName: "another" }), AUTHOR)).resolves.not.toBe(id);
   });
 
   it("is Evolu's id, worked out by Web Crypto, on text beyond ASCII too (the tests' idOf)", async () => {
@@ -56,8 +52,9 @@ describe("factId", () => {
       sliceAddedFact({ sliceName: 'é, 😀, "quoted"\nover lines, \t and \\' }),
       stateSetFact({ note: "ü".repeat(500) }),
     ]) {
-      expect(await factId(fact, AUTHOR)).toBe(idOf(fact, AUTHOR));
-      expect(await factId(fact, null)).toBe(idOf(fact, null));
+      const id = await factId(fact, AUTHOR);
+      expect(id).toBe(idOf(fact, AUTHOR));
+      await expect(factId(fact, null)).resolves.toBe(idOf(fact, null));
     }
   });
 });
@@ -68,8 +65,11 @@ describe("withIds", () => {
     const ids = await withIds([sliceAddedFact(), stateSetFact(), sliceAddedFact()], AUTHOR);
 
     // Assert
-    expect([...ids.values()]).toEqual([sliceAddedFact(), stateSetFact()]);
-    expect([...ids.keys()]).toEqual([idOf(sliceAddedFact(), AUTHOR), idOf(stateSetFact(), AUTHOR)]);
+    expect([...ids.values()]).toStrictEqual([sliceAddedFact(), stateSetFact()]);
+    expect([...ids.keys()]).toStrictEqual([
+      idOf(sliceAddedFact(), AUTHOR),
+      idOf(stateSetFact(), AUTHOR),
+    ]);
   });
 
   it("makes them version 1's way when given it", async () => {
@@ -77,6 +77,6 @@ describe("withIds", () => {
     const ids = await withIds([sliceAddedFact()], AUTHOR, versionOneIdOf);
 
     // Assert
-    expect([...ids.keys()]).toEqual([v1IdOf(sliceAddedFact())]);
+    expect([...ids.keys()]).toStrictEqual([v1IdOf(sliceAddedFact())]);
   });
 });

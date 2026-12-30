@@ -91,7 +91,7 @@ case "$*" in
   *"rev-parse --show-toplevel") pwd ;;
   *"branch --show-current") echo slice-043-made-up ;;
   *"rev-parse HEAD" | *merge-base*) echo 0123456789abcdef0123456789abcdef01234567 ;;
-  *"status --porcelain") echo "?? packages/made/src/new.ts" ;;
+  *"status --porcelain=v1 -z "*) printf '?? packages/made/src/new.ts\\0' ;;
   *ls-files*) printf 'packages/made/src/new.ts\\0' ;;
 esac
 `;

@@ -13,8 +13,10 @@ const KEY = joined("-----BEGIN ", "PRIVATE KEY-----");
 const asked = (files: FakeFiles, place: z.input<typeof placeSchema>, list = "[]") =>
   rowsAt(fakeScan({ [LIST]: list, ...files }), placeSchema.parse(place), LIST);
 
-const rowLine = async (...[file, text]: Parameters<typeof rowOf>) =>
-  JSON.stringify({ file, sha256: await hashOf(text), why: "", approved: "" });
+const rowLine = async (...[file, text]: Parameters<typeof rowOf>) => {
+  const hash = await hashOf(text);
+  return JSON.stringify({ file, sha256: hash, why: "", approved: "" });
+};
 
 describe("rowsAt, a row for each different match (Design 5)", () => {
   it("prints a row for each different match on the line, its words left to fill in", async () => {
@@ -22,8 +24,10 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
     const said = await asked({ "a.md": `x\n${RELAY} ${OTHER} ${RELAY}` }, "a.md:2");
 
     // Assert
-    expect(said).toEqual({
-      rows: [await rowLine("a.md", RELAY), await rowLine("a.md", OTHER)],
+    const row = await rowLine("a.md", RELAY);
+    const other = await rowLine("a.md", OTHER);
+    expect(said).toStrictEqual({
+      rows: [row, other],
       words: [],
       exit: 0,
     });
@@ -32,29 +36,34 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
 
   it("says a match is allowed already, with its row's start, and prints only what's new", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
-    const already = `a.md:1: a relay address is allowed already, by the row ${(await hashOf(RELAY)).slice(0, 8)}`;
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
+    const hash = await hashOf(RELAY);
+    const already = `a.md:1: a relay address is allowed already, by the row ${hash.slice(0, 8)}`;
 
     // Act
     const beside = await asked({ "a.md": `${RELAY} ${OTHER}` }, "a.md:1", list);
     const alone = await asked({ "a.md": RELAY }, "a.md:1", list);
 
     // Assert
-    expect(beside).toEqual({
-      rows: [await rowLine("a.md", OTHER)],
+    const other = await rowLine("a.md", OTHER);
+    expect(beside).toStrictEqual({
+      rows: [other],
       words: [already],
       exit: 0,
     });
-    expect(alone).toEqual({
+    expect(alone).toStrictEqual({
       rows: [],
       words: [already],
       exit: 0,
     });
   });
+});
 
+describe("rowsAt, the place it's given", () => {
   it("takes a path with a colon in it, the line after the last", () => {
     // Act, Assert
-    expect(placeSchema.parse("a:1.md:12")).toEqual({ file: "a:1.md", line: 12 });
+    expect(placeSchema.parse("a:1.md:12")).toStrictEqual({ file: "a:1.md", line: 12 });
   });
 
   it.each(["a.md", "a.md:", "a.md:0", "a.md:x", ":3"])("refuses %s as a place", (place) => {
@@ -69,7 +78,7 @@ describe("rowsAt, no row (Design 5)", () => {
     const said = await asked({ "a.md": `clean\n${RELAY}` }, place);
 
     // Assert
-    expect(said).toEqual({
+    expect(said).toStrictEqual({
       rows: [],
       words: [`${place}: nothing the scan would stop on`],
       exit: 1,
@@ -81,8 +90,9 @@ describe("rowsAt, no row (Design 5)", () => {
     const said = await asked({ "a.md": `${RELAY} ${KEY}` }, "a.md:1");
 
     // Assert
-    expect(said).toEqual({
-      rows: [await rowLine("a.md", RELAY)],
+    const row = await rowLine("a.md", RELAY);
+    expect(said).toStrictEqual({
+      rows: [row],
       words: ["a.md:1: a private key is never allowed, so no row"],
       exit: 1,
     });
@@ -96,7 +106,7 @@ describe("rowsAt, no row (Design 5)", () => {
     const said = await asked({ [file]: RELAY }, `${file}:1`);
 
     // Assert
-    expect(said).toEqual({
+    expect(said).toStrictEqual({
       rows: [],
       words: [`${file}:1: a test value is built from its parts, never allowed, so no row`],
       exit: 1,
@@ -112,7 +122,7 @@ describe("rowsAt, what it can't read (Design 5)", () => {
     const badList = await asked({ "a.md": RELAY }, "a.md:1", "{");
 
     // Assert
-    expect(unread).toEqual({
+    expect(unread).toStrictEqual({
       rows: [],
       words: ["scrubCheck: a.md can't be read"],
       exit: 2,

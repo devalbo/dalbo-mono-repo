@@ -45,9 +45,9 @@ describe("facts export", () => {
     const done = await cli(fake, "facts", "export", "facts.zip");
 
     // Assert
-    expect(done).toEqual({ code: 0, printed: [`dalbo: exported no rows to ${ZIP}`] });
+    expect(done).toStrictEqual({ code: 0, printed: [`dalbo: exported no rows to ${ZIP}`] });
     const { "manifest.json": manifest, ...kinds } = written(fake);
-    expect(kinds).toEqual(
+    expect(kinds).toStrictEqual(
       Object.fromEntries(
         FACT_TYPES.map((type) => [`${type}.csv`, `${columnsOf(type).join(",")}\r\n`]),
       ),
@@ -56,17 +56,21 @@ describe("facts export", () => {
       "id,author,repoId,atTime,sliceId,sliceName,parentSliceId\r\n",
     );
     expect(Object.keys(written(fake)).at(-1)).toBe("manifest.json");
+    const files = await Promise.all(
+      FACT_TYPES.map(async (type) => {
+        const hash = await sha256Of(text(kinds[`${type}.csv`]));
+        return {
+          name: `${type}.csv`,
+          rows: 0,
+          sha256: hash,
+        };
+      }),
+    );
     expect(JSON.parse(String(manifest))).toStrictEqual({
       format: 1,
       repo: { id: "0123456789ab", name: "dalbo-mono-repo" },
       version: fake.ctx.facts.known.at(-1),
-      files: await Promise.all(
-        FACT_TYPES.map(async (type) => ({
-          name: `${type}.csv`,
-          rows: 0,
-          sha256: await sha256Of(text(kinds[`${type}.csv`])),
-        })),
-      ),
+      files,
     });
   });
 });
@@ -91,7 +95,7 @@ describe("facts export's rows", () => {
     const done = await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
 
     // Assert
-    expect(done).toEqual({
+    expect(done).toStrictEqual({
       success: true,
       data: {
         to: ZIP,
@@ -99,7 +103,7 @@ describe("facts export's rows", () => {
       },
     });
     const slices = linesOf(fake, "sliceAdded.csv");
-    expect(slices.slice(1, 3).map((line) => line.split(",").slice(1, 5))).toEqual([
+    expect(slices.slice(1, 3).map((line) => line.split(",").slice(1, 5))).toStrictEqual([
       ["devalbo", "0123456789ab", "2026-12-05T23:00:00.000Z", "slice-001"],
       ["devalbo", "0123456789ab", "2026-12-05T23:00:01.000Z", "slice-002"],
     ]);
@@ -139,7 +143,7 @@ describe("facts export's order", () => {
     const updates = linesOf(fake, "sliceStateSet.csv").slice(1, 4);
     const ids = updates.map((line) => String(line.split(",")[0]));
     // By the characters' codes, as `toSorted` with no compare orders them: "_" after the letters.
-    expect(ids).toEqual(ids.toSorted());
+    expect(ids).toStrictEqual(ids.toSorted());
   });
 });
 
@@ -159,7 +163,7 @@ describe("facts export, refused or alike", () => {
     expect(done.printed.join("\n")).toBe(
       `dalbo: EXPORT_EXISTS: ${ZIP} is there already\n  an export is written new, never over a file: name another`,
     );
-    expect([fake.files.get(ZIP), fake.bytes.size]).toEqual(["mine", 0]);
+    expect([fake.files.get(ZIP), fake.bytes.size]).toStrictEqual(["mine", 0]);
   });
 
   it("gives the same bytes from SQLite, Evolu and the pair, for the same facts", async () => {
@@ -178,7 +182,7 @@ describe("facts export, refused or alike", () => {
 
     // Assert
     expect(zips[0]?.length).toBeGreaterThan(0);
-    expect(zips[1]).toEqual(zips[0]);
-    expect(zips[2]).toEqual(zips[0]);
+    expect(zips[1]).toStrictEqual(zips[0]);
+    expect(zips[2]).toStrictEqual(zips[0]);
   });
 });

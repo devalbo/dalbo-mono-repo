@@ -15,7 +15,10 @@
   },
   "dependencies": {
     "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
     "dalbo-shared-dalbo-folder": "workspace:*",
+    "dalbo-version-control": "workspace:*",
+    "dalbo-version-control-git": "workspace:*",
     "vite": "8.4.1",
     "zod": "4.6.7"
   },

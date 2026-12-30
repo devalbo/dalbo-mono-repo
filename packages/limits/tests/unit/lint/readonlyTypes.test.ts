@@ -88,7 +88,7 @@ describe("a type that can be changed", () => {
     );
 
     // Assert
-    expect(rows.map(({ what }, index) => ({ what, as: refused[index] }))).toEqual(
+    expect(rows.map(({ what }, index) => ({ what, as: refused[index] }))).toStrictEqual(
       rows.map(({ what, as }) => ({ what, as })),
     );
   });
@@ -113,7 +113,7 @@ describe("the sections still to be cleared", () => {
     );
 
     // Assert
-    expect(sections.map((section, index) => ({ section, as: refused[index] }))).toEqual(
+    expect(sections.map((section, index) => ({ section, as: refused[index] }))).toStrictEqual(
       sections.map((section) => ({ section, as: refusedIn(section) })),
     );
   });
@@ -126,6 +126,6 @@ describe("the sections still to be cleared", () => {
     const there = listed.filter((section) => statSync(join(ROOT, section)).isDirectory());
 
     // Assert
-    expect(there).toEqual([...new Set(listed)].toSorted());
+    expect(there).toStrictEqual([...new Set(listed)].toSorted());
   });
 });

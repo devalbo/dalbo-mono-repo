@@ -30,7 +30,7 @@ describe("what's named as not to be written", () => {
     const { refused, text } = valuesWritten({ drawn }, left);
 
     // Assert
-    expect(refused).toEqual([]);
+    expect(refused).toStrictEqual([]);
 
     // Act, Assert
     expect(text).not.toBe(valuesWritten({ drawn: {} }, left).text);

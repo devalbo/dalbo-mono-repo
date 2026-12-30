@@ -48,7 +48,7 @@ describe("a store that moved on while the lock was free (case 8)", () => {
       // Act, Assert
       await expect(everyPageShared(ports, FILES, check)).rejects.toThrow("moved on");
       expect(files.get(FILES.journal)).toBe(NEWER_JOURNAL);
-      expect([...files.keys()].filter((path) => path.endsWith(".md"))).toEqual([]);
+      expect([...files.keys()].filter((path) => path.endsWith(".md"))).toStrictEqual([]);
     },
   );
 
@@ -61,7 +61,7 @@ describe("a store that moved on while the lock was free (case 8)", () => {
     await expect(everyPageOver(ops, false, { stillCurrent: movedAt(3) })).rejects.toThrow(
       "moved on",
     );
-    expect(wrongIn(files, rows)).toEqual(
+    expect(wrongIn(files, rows)).toStrictEqual(
       pagesMade(rows)
         .slice(1)
         .map(({ page }) => page),

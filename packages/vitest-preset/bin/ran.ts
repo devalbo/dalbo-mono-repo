@@ -21,7 +21,7 @@ export type Ended = Inferred<typeof endedSchema>;
 /** A program to run: where, with what, and what its environment has more than this one's. */
 export interface Program {
   readonly cwd: ChangedPath;
-  readonly command: "git" | "moon" | "node" | "vitest";
+  readonly command: "moon" | "node" | "vitest";
   readonly args: readonly Argument[];
   readonly env?: Readonly<{ readonly DALBO_TEST_RUN?: "daily"; readonly [ONLY_LISTS]?: "1" }>;
 }

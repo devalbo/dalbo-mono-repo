@@ -74,7 +74,9 @@ const entryLoaded = async (): Promise<EntryLoaded> => {
   const entry = join(here, "src", "index.ts");
   if (!existsSync(entry)) return { is: "loaded", values: valuesWritten({}, LEFT) };
   try {
-    const exported = exportsSchema.parse({ ...(await import(pathToFileURL(entry).href)) });
+    const exported = await import(pathToFileURL(entry).href).then(
+      (loaded: z.input<typeof exportsSchema>) => exportsSchema.parse({ ...loaded }),
+    );
     return { is: "loaded", values: valuesWritten(exported, LEFT) };
   } catch (error) {
     return { is: "threw", said: shownWords(String(error)) };
@@ -102,9 +104,11 @@ const usedSums = (): readonly UsedSum[] => {
     });
 };
 
+const types = typesWritten();
+const loadedEntry = await entryLoaded();
 const told = contractTold({
-  types: typesWritten(),
-  entry: await entryLoaded(),
+  types,
+  entry: loadedEntry,
   source: textsIn(join(here, "src"), "**/*"),
   used: usedSums(),
 });

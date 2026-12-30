@@ -7,6 +7,7 @@ import { toolIn, writeReport } from "dalbo-brands/print-report";
 import { type LintOutput, lintOutputSchema } from "#src/codeSmells/counts.ts";
 import { lintDailiesCounts } from "#src/lintCounts/lintDailiesCounts.ts";
 import { lintCountsOf } from "#src/lintCounts/lintCounts.ts";
+import { readAt } from "./versions.ts";
 
 /**
  * `pnpm lint-dailies` (slice-023b), for the dailies: how many times the packages go against each of oxlint's rules in
@@ -37,13 +38,14 @@ try {
   const oxlintPackage = fileTextSchema.parse(
     readFileSync(join(ROOT, "node_modules", "oxlint", "package.json"), "utf8"),
   );
-  const counts = lintCountsOf({ oxlintPackage, report: await reported() });
+  const report = await reported();
+  const counts = lintCountsOf({ oxlintPackage, report });
   if (json) {
     const found = lintDailiesCounts(counts);
     const line = shownWords(
       `lint-dailies: ${String(counts.rulesRun)} rules, ${String(found.length)} counts`,
     );
-    writeReport(
+    await writeReport(
       json,
       { exit: 0, lines: [line], counts: found },
       {
@@ -52,6 +54,7 @@ try {
           toolIn(new URL("../../../", import.meta.url), "oxlint"),
           `${String(counts.rulesRun)} rules`,
         ],
+        readAt,
         root: ROOT,
       },
     );

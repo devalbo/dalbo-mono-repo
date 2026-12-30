@@ -31,7 +31,7 @@ describe("--about a slice or a message (TX-11)", () => {
 
     // Assert
     expect(ran.code).toBe(0);
-    expect(rowsOf(fake, "slikHighlighted")).toEqual([
+    expect(rowsOf(fake, "slikHighlighted")).toStrictEqual([
       expect.objectContaining({
         highlightedText: null,
         aboutKind: "sliceAdded",
@@ -51,7 +51,7 @@ describe("--about a slice or a message (TX-11)", () => {
     // Assert
     const about = rowsOf(fake, "slikHighlighted").map((row) => [row["aboutKind"], row["aboutId"]]);
     const theirs = idsOfKind(fake, "slikWritten").at(0);
-    expect(about).toEqual([
+    expect(about).toStrictEqual([
       ["slikWritten", theirs],
       ["slikWritten", theirs],
     ]);
@@ -81,7 +81,7 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).toEqual({
+    await expect(tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).resolves.toStrictEqual({
       code: 2,
       printed: [said],
     });
@@ -93,11 +93,13 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
     const fake = await withBoth();
 
     // Act
-    const first = async (...words: Words) =>
-      (await tx(fake, "hi", "--to", "cl-rv1", ...words)).printed[0]?.split(":")[1]?.trim();
+    const first = async (...words: Words) => {
+      const told = await tx(fake, "hi", "--to", "cl-rv1", ...words);
+      return told.printed[0]?.split(":")[1]?.trim();
+    };
 
     // Assert
-    expect(await first("--re", "x/1", "--about", "slice-009")).toBe("SLIK_NOT_FOUND");
-    expect(await first("--about", "slice-009", "--label", "nope")).toBe("SLICE_NOT_FOUND");
+    await expect(first("--re", "x/1", "--about", "slice-009")).resolves.toBe("SLIK_NOT_FOUND");
+    await expect(first("--about", "slice-009", "--label", "nope")).resolves.toBe("SLICE_NOT_FOUND");
   });
 });

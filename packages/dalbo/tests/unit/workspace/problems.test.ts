@@ -18,7 +18,7 @@ const settingsOf = (file: ReturnType<typeof written>) =>
 describe("CONFIG-02: a file that's right", () => {
   it("has its own settings from the file, and every other as shipped", () => {
     // Act, Assert
-    expect(settingsOf(written({ testWaiting: { looks: 5 } }))).toEqual({
+    expect(settingsOf(written({ testWaiting: { looks: 5 } }))).toStrictEqual({
       "testWaiting.looks": ["5", "file", "150 s"],
       "testWaiting.everySeconds": ["30", "shipped", null],
       "testPages.shown": ["true", "shipped", null],
@@ -112,13 +112,13 @@ describe("CONFIG-02: a file that's wrong, each of the six ways", () => {
     const { problems } = shownOf(file);
 
     // Assert
-    expect(problems).toEqual([expect.objectContaining(problem)]);
+    expect(problems).toStrictEqual([expect.objectContaining(problem)]);
     expect(JSON.stringify(problems)).toContain(words);
   });
 
   it("gone, where there's a backup", () => {
     // Act, Assert
-    expect(shownOf(ABSENT, written({})).problems).toEqual([{ is: "gone" }]);
+    expect(shownOf(ABSENT, written({})).problems).toStrictEqual([{ is: "gone" }]);
   });
 
   it("a section that isn't settings by name is a fault, and its value isn't taken", () => {
@@ -150,6 +150,6 @@ describe("CONFIG-02: a file that's wrong twice", () => {
       shownOf(written(file))
         .problems.map(({ is }) => is)
         .toSorted(),
-    ).toEqual(found);
+    ).toStrictEqual(found);
   });
 });

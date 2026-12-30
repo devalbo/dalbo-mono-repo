@@ -25,7 +25,7 @@ describe("nodeProcesses", () => {
     );
 
     // Assert
-    expect(output).toEqual({ code: 3, stdout: "out", stderr: "err" });
+    expect(output).toStrictEqual({ code: 3, stdout: "out", stderr: "err" });
   });
 
   it("gives a process its input on stdin", async () => {
@@ -36,7 +36,7 @@ describe("nodeProcesses", () => {
     const output = await nodeProcesses.run(NODE, echo, HERE, toolInputSchema.parse("fed in"));
 
     // Assert
-    expect(output).toEqual({ code: 0, stdout: "fed in", stderr: "" });
+    expect(output).toStrictEqual({ code: 0, stdout: "fed in", stderr: "" });
   });
 
   it("treats a process killed by a signal as exit 1", async () => {
@@ -44,7 +44,8 @@ describe("nodeProcesses", () => {
     const killSelf = args("-e", "process.kill(process.pid, 'SIGTERM')");
 
     // Act, Assert
-    expect((await nodeProcesses.run(NODE, killSelf, HERE)).code).toBe(1);
+    const ran = await nodeProcesses.run(NODE, killSelf, HERE);
+    expect(ran.code).toBe(1);
   });
 
   it("rejects when the program doesn't exist", async () => {
@@ -58,14 +59,14 @@ describe("nodeProcesses", () => {
 describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
   it("says its own process runs, and one that's ended doesn't, and one not its to signal does", async () => {
     // Act, Assert
-    expect(await nodeProcesses.running(nodeProcesses.pid)).toBe(true);
+    await expect(nodeProcesses.running(nodeProcesses.pid)).resolves.toBe(true);
 
     // Arrange
     const { stdout } = await nodeProcesses.run(NODE, args("-p", "process.pid"), HERE);
     const ended = pidSchema.parse(Number(stdout));
 
     // Act, Assert
-    expect(await nodeProcesses.running(ended)).toBe(false);
+    await expect(nodeProcesses.running(ended)).resolves.toBe(false);
 
     // Arrange
     vi.spyOn(process, "kill").mockImplementationOnce(() => {
@@ -73,6 +74,6 @@ describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
     });
 
     // Act, Assert
-    expect(await nodeProcesses.running(pidSchema.parse(1))).toBe(true);
+    await expect(nodeProcesses.running(pidSchema.parse(1))).resolves.toBe(true);
   });
 });

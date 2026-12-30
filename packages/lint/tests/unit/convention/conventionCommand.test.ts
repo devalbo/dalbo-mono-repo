@@ -21,9 +21,9 @@ import {
 /** config-by-convention over a made-up repo (src/convention/conventionCommand.ts), its files and its runner stood in. */
 
 describe("config-by-convention, passing", () => {
-  it("passes packages set up alike, with no list there", () => {
+  it("passes packages set up alike, with no list there", async () => {
     // Act
-    const answer = conventionsOver(ALIKE).run(".");
+    const answer = await conventionsOver(ALIKE).run(".");
 
     // Assert
     expect(answer).toStrictEqual({
@@ -33,7 +33,7 @@ describe("config-by-convention, passing", () => {
     });
   });
 
-  it("passes each kind a row approves", () => {
+  it("passes each kind a row approves", async () => {
     // Arrange
     const files = {
       ...LOOSE,
@@ -52,7 +52,10 @@ describe("config-by-convention, passing", () => {
     const most = runnerOf([...runner.tasksIn(at(".")), runs("tools/more", "types")]);
 
     // Act
-    const { exit, lines } = conventionsOver({ ...files, ...packageAt("tools/more") }, most).run();
+    const { exit, lines } = await conventionsOver(
+      { ...files, ...packageAt("tools/more") },
+      most,
+    ).run();
 
     // Assert
     expect(lines).toStrictEqual([
@@ -63,7 +66,7 @@ describe("config-by-convention, passing", () => {
 });
 
 describe("config-by-convention, refusing", () => {
-  it("refuses one of each kind, and each row nothing needs any more", () => {
+  it("refuses one of each kind, and each row nothing needs any more", async () => {
     // Arrange
     const files = {
       ...LOOSE,
@@ -76,7 +79,7 @@ describe("config-by-convention, refusing", () => {
     };
 
     // Act
-    const answer = conventionsOver(files, OTHERWISE).run();
+    const answer = await conventionsOver(files, OTHERWISE).run();
 
     // Assert
     expect(answer).toStrictEqual({
@@ -100,12 +103,12 @@ describe("config-by-convention, refusing", () => {
 });
 
 describe("config-by-convention, the names of a package's folders", () => {
-  it("refuses a package whose package.json has none for a folder it has", () => {
+  it("refuses a package whose package.json has none for a folder it has", async () => {
     // Arrange
     const files = { ...ALIKE, "tools/saw/src/cut.ts": shownWords("") };
 
     // Act
-    const answer = conventionsOver(files).run();
+    const answer = await conventionsOver(files).run();
 
     // Assert
     expect(answer).toStrictEqual({
@@ -120,19 +123,19 @@ describe("config-by-convention, the names of a package's folders", () => {
 });
 
 describe("config-by-convention, a row for something else", () => {
-  it("refuses a row that's there twice, though it's needed", () => {
+  it("refuses a row that's there twice, though it's needed", async () => {
     // Arrange
     const row = { kind: "tsconfig", folder: "tools/saw", part: "strict" };
 
     // Act
-    const { exit, lines } = conventionsOver({ ...LOOSE, ...listed(row, row) }).run();
+    const { exit, lines } = await conventionsOver({ ...LOOSE, ...listed(row, row) }).run();
 
     // Assert
     expect(exit).toBe(1);
     expect(lines[0]).toBe(`✗ ${LIST} approves tools/saw's strict twice: take one of its rows out`);
   });
 
-  it("takes no row for another package's, another part's or another line's", () => {
+  it("takes no row for another package's, another part's or another line's", async () => {
     // Arrange
     const files = {
       ...LOOSE,
@@ -145,7 +148,7 @@ describe("config-by-convention, a row for something else", () => {
     };
 
     // Act
-    const { lines } = conventionsOver(files, OTHERWISE).run();
+    const { lines } = await conventionsOver(files, OTHERWISE).run();
 
     // Assert
     expect(lines.at(-1)).toBe(
@@ -157,9 +160,9 @@ describe("config-by-convention, a row for something else", () => {
 describe("config-by-convention, its arguments", () => {
   it.each([{ argv: ["a", "b"] }, { argv: ["--today"] }, { argv: ["--yesterday"] }])(
     "is its usage for $argv",
-    ({ argv }) => {
+    async ({ argv }) => {
       // Act
-      const answer = conventionsOver(ALIKE).run(...argv);
+      const answer = await conventionsOver(ALIKE).run(...argv);
 
       // Assert
       expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
@@ -168,9 +171,9 @@ describe("config-by-convention, its arguments", () => {
 });
 
 describe("config-by-convention, what it can't ask", () => {
-  it("exits 2 where git can't list the files", () => {
+  it("exits 2 where git can't list the files", async () => {
     // Act
-    const answer = configConventionsRun([], {
+    const answer = await configConventionsRun([], {
       portsAt: repoOf({}, "can't"),
       runners: [],
     });
@@ -183,9 +186,9 @@ describe("config-by-convention, what it can't ask", () => {
     });
   });
 
-  it("exits 2 where the runner can't be asked, in its words, never as nothing to judge", () => {
+  it("exits 2 where the runner can't be asked, in its words, never as nothing to judge", async () => {
     // Act
-    const answer = conventionsOver(ALIKE, runnerOf(null)).run();
+    const answer = await conventionsOver(ALIKE, runnerOf(null)).run();
 
     // Assert
     expect(answer).toStrictEqual({
@@ -205,9 +208,9 @@ describe("config-by-convention, with a runner it doesn't read", () => {
     { what: "tests a task runs", said: { sharedTasks: [] } },
   ])(
     "stops where $what are listed and no runner it reads is there, naming those it does",
-    ({ said }) => {
+    async ({ said }) => {
       // Act
-      const answer = conventionsOver(
+      const answer = await conventionsOver(
         { ...ALIKE, ...settings(said) },
         runnerOf(TASKS, "elsewhere"),
       ).run();

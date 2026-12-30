@@ -23,7 +23,7 @@ const OF_NOBODY_KNOWN: SaidTidied = {
 describe("what tidying says", () => {
   it("is whose each was, what for, and how many workers are free again", () => {
     // Act, Assert
-    expect(tidiedLines([OF_A_CLANKER, OF_NOBODY_KNOWN])).toEqual([
+    expect(tidiedLines([OF_A_CLANKER, OF_NOBODY_KNOWN])).toStrictEqual([
       "workers:tidy: dalbo:unit, process 7, in cl-rv1's check, for a trial, was abandoned: 2 workers free again",
       "workers:tidy: dalbo:unit, process 7, in somebody's check, was abandoned: 1 worker free again",
     ]);
@@ -31,6 +31,6 @@ describe("what tidying says", () => {
 
   it("is that nothing is, where nothing is", () => {
     // Act, Assert
-    expect(tidiedLines([])).toEqual(["workers:tidy: nothing is abandoned"]);
+    expect(tidiedLines([])).toStrictEqual(["workers:tidy: nothing is abandoned"]);
   });
 });

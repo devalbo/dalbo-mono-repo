@@ -30,7 +30,7 @@ describe("a lock held past its wait", () => {
     const ran = await cli(throwing(at, LOCKED), "slices");
 
     // Assert
-    expect([ran.code, ran.printed.join("\n")]).toEqual([2, SAID]);
+    expect([ran.code, ran.printed.join("\n")]).toStrictEqual([2, SAID]);
   });
 
   it("is refused with no author too, whose run keeps no row", async () => {
@@ -66,10 +66,13 @@ describe("a lock held past its wait, met once the store is open", () => {
     const fake = workspace();
     const facts: typeof fake.ctx.facts = {
       ...fake.ctx.facts,
-      open: async (judged, choice) => ({
-        ...(await fake.ctx.facts.open(judged, choice)),
-        write: () => Promise.reject(LOCKED),
-      }),
+      open: async (judged, choice) => {
+        const opened = await fake.ctx.facts.open(judged, choice);
+        return {
+          ...opened,
+          write: () => Promise.reject(LOCKED),
+        };
+      },
     };
 
     // Act
@@ -82,7 +85,7 @@ describe("a lock held past its wait, met once the store is open", () => {
     );
 
     // Assert
-    expect([ran.code, ran.printed.join("\n")]).toEqual([2, SAID]);
+    expect([ran.code, ran.printed.join("\n")]).toStrictEqual([2, SAID]);
   });
 });
 
@@ -92,9 +95,8 @@ describe("how a throw is said", () => {
     const short = lockedBySomebody(FOLDER, waitOf(40).ms(), "folder");
 
     // Act, Assert
-    expect((await cli(throwing("look", short), "slices")).printed.join("\n")).toContain(
-      "for more than 0.04 s",
-    );
+    const told = await cli(throwing("look", short), "slices");
+    expect(told.printed.join("\n")).toContain("for more than 0.04 s");
     await expect(cli(throwing("look", new Error("broke")), "slices")).rejects.toThrow("broke");
   });
 });
@@ -123,7 +125,7 @@ describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
     );
 
     // Assert
-    expect([ran.code, ran.printed.join("\n")]).toEqual([
+    expect([ran.code, ran.printed.join("\n")]).toStrictEqual([
       2,
       "dalbo: STORE_WRITE_FAILED: /stores/a/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store\n  make it writable, then run this again",
     ]);

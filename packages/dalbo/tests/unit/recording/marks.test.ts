@@ -88,7 +88,7 @@ describe("each option marked safe or withheld (slice-013a, Design 3, 10, 25)", (
     const parser = or(one, command("two", object({ b: MANY, c: C })));
 
     // Act, Assert
-    expect(wordsOf(parser.usage)).toEqual(["--a-x", "--b-x", "C_X"]);
+    expect(wordsOf(parser.usage)).toStrictEqual(["--a-x", "--b-x", "C_X"]);
     expect(wordsOf(SLICE_GROUP.usage)).toContain("--plan-from");
   });
 });
@@ -102,10 +102,10 @@ describe("one walk over a usage, for the marks and the reader (slice-012b, Desig
     const leaves = leavesOf(parser.usage);
 
     // Assert
-    expect(leaves.map((leaf) => leaf.type)).toEqual(["option", "argument"]);
+    expect(leaves.map((leaf) => leaf.type)).toStrictEqual(["option", "argument"]);
 
     // Act, Assert
-    expect(leavesOf([{ type: "literal", value: "--" }, { type: "ellipsis" }])).toEqual([]);
+    expect(leavesOf([{ type: "literal", value: "--" }, { type: "ellipsis" }])).toStrictEqual([]);
   });
 
   it("refuses to load a command taking a passthrough, as the marks can't keep or withhold what it takes", () => {

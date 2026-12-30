@@ -1,5 +1,8 @@
 tags: ["library"]
 layer: "library"
+# Others use what's in its `bin`, so a change there runs their checks again, as one to `src/` does (slice-066a).
+fileGroups:
+  sources: ["src/**/*", "bin/**/*"]
 tasks:
   # git itself, held to what version control owes, on repos made in a throwaway folder (slice-066, Design 12).
   integration:

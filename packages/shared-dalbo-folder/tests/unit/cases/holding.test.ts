@@ -63,7 +63,7 @@ describe("19: a typed number that holds the rest back", () => {
     const said = saidBy({ typed: 1, most: 4, least: 4 }, machine);
 
     // Assert
-    expect(said).toEqual([]);
+    expect(said).toStrictEqual([]);
   });
 });
 
@@ -126,8 +126,8 @@ describe("46: ended, then freed", () => {
     const tidied = tidies.tidyAbandoned();
 
     // Assert
-    expect(held).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(tidied.map(({ freed }) => freed)).toEqual([held]);
+    expect(held).toStrictEqual([1, 2, 3, 4, 5, 6]);
+    expect(tidied.map(({ freed }) => freed)).toStrictEqual([held]);
   });
 });
 

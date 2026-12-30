@@ -1,12 +1,7 @@
 import type { FilePath, Pid, Timestamp } from "dalbo-facts";
 import { toolArgSchema } from "#src/adapters/ports.ts";
 import type { ProgramNamed } from "#src/commands/check/beforehand/program.ts";
-import {
-  type AsksTree,
-  hasMoved,
-  type TreeSeen,
-  treeSeen,
-} from "#src/commands/check/beforehand/whereRun.ts";
+import { hasMoved, type TreeSeen, treeSeen } from "#src/commands/check/beforehand/whereRun.ts";
 import type { CheckLogs } from "#src/commands/check/checkLogs.ts";
 import { reportStartSchema } from "#src/commands/check/dalboCheck.contract.ts";
 import type { StartsChecks } from "#src/commands/check/checkPorts.ts";
@@ -36,7 +31,7 @@ export interface ToRecord {
 
 export interface RunPorts {
   readonly starts: StartsChecks;
-  readonly workingFolder: AsksTree;
+  readonly workingFolder: Parameters<typeof treeSeen>[0];
   readonly now: () => Timestamp;
   /** This dalbo's own. */
   readonly process: Pid;

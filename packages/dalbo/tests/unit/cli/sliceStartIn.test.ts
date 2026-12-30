@@ -47,11 +47,12 @@ describe("what a start by --in says", () => {
     const main = at.git.branches.get(MAIN);
 
     // Act
-    const { code, printed } = said(at, await byIn(at));
+    const by = await byIn(at);
+    const { code, printed } = said(at, by);
 
     // Assert
     expect(code).toBe(0);
-    expect(printed).toEqual([
+    expect(printed).toStrictEqual([
       expect.stringMatching(/^dalbo: slice-001 sliceStartedOnBranch /u),
       expect.stringMatching(/^dalbo: slice-001 sliceStateSet /u),
       `dalbo: slice-001 starts on ${BRANCH}, from main, with docs/dalbo/plans/${BRANCH}.md`,
@@ -65,7 +66,8 @@ describe("what a start by --in says", () => {
     const at = await withPart();
 
     // Act
-    const { printed } = said(at, await purposeIn(at, PART, path(`${FOLDER}-part`)), PART, {
+    const purpose = await purposeIn(at, PART, path(`${FOLDER}-part`));
+    const { printed } = said(at, purpose, PART, {
       purpose: "verification",
     });
 
@@ -81,7 +83,8 @@ describe("what a start by --in says of the install", () => {
     const at = await world();
 
     // Act
-    const { code, printed } = said(at, await byIn(at, START, { install: null }), id("slice-001"), {
+    const by = await byIn(at, START, { install: null });
+    const { code, printed } = said(at, by, id("slice-001"), {
       install: null,
     });
 
@@ -101,13 +104,15 @@ describe("what a start by --in says, stopped", () => {
     at.git.failAt("git", "add");
 
     // Act
-    const stopped = said(at, await byIn(at));
+    const by = await byIn(at);
+    const stopped = said(at, by);
     at.git.grow(MAIN, new Map());
-    const again = said(at, await byIn(at));
+    const next = await byIn(at);
+    const again = said(at, next);
 
     // Assert
     expect(stopped.code).toBe(2);
-    expect(stopped.printed).toEqual([
+    expect(stopped.printed).toStrictEqual([
       `dalbo: slice-001's start stopped at add-plan: stopped here\n  what was made stays, in ${FOLDER}: run this again as typed, and it goes on from there`,
     ]);
     expect(again.printed[0]).toMatch(/^dalbo: done by an earlier try, and kept: folder, .*branch/u);

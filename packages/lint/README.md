@@ -83,13 +83,14 @@ An upgrade of oxlint with a new rule of bfg's categories fails a test until it's
 Nine `*.approved.json` at the root each let by what a check would refuse: `{ "note"?, "approvedBy": [approval, …], "rows": [{ …what it's for, "most"?, "approvedBy"? }] }`
 (slice-047d). A row that lets by a thing, and no count, has no `most`. What a list has besides stays beside its rows: `forLater`, `measured`, `forGood`.
 **The secrets scan's alone has another form,** since `dalbo secrets-scan` reads it in any repo: a new row's `approved` begins with who and when, the time given, as
-`devalbo, 2026-12-29T04:36:55.685Z: "yes"`, and is held by those two as any other. With a day alone it's refused.
+`devalbo, 2026-12-29T04:36:55.685Z: "yes"`, and is held by those two as any other. With a day alone it's refused. Its 46 from before slice-066a, of 2026-12-16 and
+2026-12-20, are at noon exactly, since their time wasn't kept: the day is right, the hour is a stand-in.
 
 An approval is `{ "approver", "at", "asked", "words" }`: who, when in UTC, what they were asked or shown, and what they said. **One at noon exactly, from before
 slice-047d, is one whose time wasn't kept:** the day is right, the hour is a stand-in, and the list's `note` says so.
 
 **lists-held** (`node packages/lint/bin/listsHeld.ts [<root>]`, `pnpm check`'s `lists-held` task) holds each list to itself where the branch left `main`; on `main`, to
-`origin/main`. A row that's new, or higher, fails without an approval of its own: one that list has never had, by its `at`, on any row or over the whole. A file that's
+`origin/main`. **Every row of every list is approved, new list or old, raised or not** (slice-066a): by an approval of its own, or by one over the whole list, from somebody who may. A row that's new, or higher, fails without an approval of its own: one that list has never had, by its `at`, on any row or over the whole. A file that's
 moved is a new row. So is an entry new in `forLater` or `forGood`, and what's `measured` changed, whose approval is `measuredApprovedBy`. **Each approved raise is printed with its words,** for whoever
 reviews. Who may approve is in `dalbo/approvers.json`, read as it was at that commit, so no branch approves its own. It never says a list is good when it can't
 compare: no `main`, a clone with part of its history, a list that's gone, one of no name it knows, or two rows of one name, each exits 2. **What it can't see:** whether the words are theirs.

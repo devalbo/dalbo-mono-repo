@@ -43,7 +43,7 @@ describe("the reader: each word's part (slice-012b, Design 1)", () => {
     const given = words("slice", "set", "slice-001", "--note", "--relay", "--owner", "devalbo");
 
     // Act, Assert
-    expect(partsOf(given, SET_READ)).toEqual([
+    expect(partsOf(given, SET_READ)).toStrictEqual([
       COMMAND,
       COMMAND,
       POSITIONAL,
@@ -59,7 +59,7 @@ describe("the reader: each word's part (slice-012b, Design 1)", () => {
     const given = words("slice", "set", "--note", "--relay", "hunter2", "--frob", "x");
 
     // Act, Assert
-    expect(partsOf(given, SET_UNREAD)).toEqual([
+    expect(partsOf(given, SET_UNREAD)).toStrictEqual([
       COMMAND,
       COMMAND,
       option(true),
@@ -72,7 +72,7 @@ describe("the reader: each word's part (slice-012b, Design 1)", () => {
 
   it("takes the word after --relay as its value always, in words that name no command", () => {
     // Act, Assert
-    expect(partsOf(words("frob", "--relay", "--secret"), UNREAD)).toEqual([
+    expect(partsOf(words("frob", "--relay", "--secret"), UNREAD)).toStrictEqual([
       POSITIONAL,
       option(false),
       valueOf("--relay"),
@@ -86,7 +86,7 @@ describe("the reader: --, and a dash that's no option (slice-012b, Design 1)", (
     const given = words("slice", "set", "--state=building", "--", "--note", "--");
 
     // Act, Assert
-    expect(partsOf(given, SET_READ)).toEqual([
+    expect(partsOf(given, SET_READ)).toStrictEqual([
       COMMAND,
       COMMAND,
       option(true),
@@ -101,7 +101,7 @@ describe("the reader: --, and a dash that's no option (slice-012b, Design 1)", (
     const reading = { named: 2, options: FACTS_EXPORT.options.usage, read: true };
 
     // Act, Assert
-    expect(partsOf(words("facts", "export", "-facts.zip"), reading)).toEqual([
+    expect(partsOf(words("facts", "export", "-facts.zip"), reading)).toStrictEqual([
       COMMAND,
       COMMAND,
       POSITIONAL,
@@ -157,7 +157,7 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
     expect(typedOf(words("slices", "--", "--relay", "hunter2"), "dalbo", reading)).toBe(
       `dalbo slices -- --relay "<withheld: a relay address>"`,
     );
-    expect(partsOf(words("slices", "--", "--frob", "x"), reading)).toEqual([
+    expect(partsOf(words("slices", "--", "--frob", "x"), reading)).toStrictEqual([
       COMMAND,
       ENDED,
       POSITIONAL,

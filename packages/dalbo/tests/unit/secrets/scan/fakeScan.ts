@@ -38,12 +38,15 @@ type Matched = z.input<typeof plainTextSchema>;
 export const hashOf = (text: Matched) => sha256Of(new TextEncoder().encode(text));
 
 /** A row of the list, as its file holds it: for `file`, the match `text`. */
-export const rowOf = async (file: Path, text: Matched) => ({
-  file,
-  sha256: await hashOf(text),
-  why: "prose, no secret",
-  approved: "devalbo, 2026-12-20",
-});
+export const rowOf = async (file: Path, text: Matched) => {
+  const hash = await hashOf(text);
+  return {
+    file,
+    sha256: hash,
+    why: "prose, no secret",
+    approved: "devalbo, 2026-12-20",
+  };
+};
 
 /** The list's text, holding `rows`. */
 export const listOf = (...rows: readonly Awaited<ReturnType<typeof rowOf>>[]): FileText =>

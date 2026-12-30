@@ -18,7 +18,7 @@ export type { FreeText, NonEmptyFreeText, ShownWords } from "./declaredLeaves.ts
 export { countsInOrder, countsOf, type FoundIn } from "#src/checks/checkCounts.ts";
 export { type CheckExit, checkExitSchema } from "#src/checks/checkExit.ts";
 export { printedAsJson, printedInWords, withoutJson } from "#src/checks/checkPrinted.ts";
-export type { AsksGit, JudgedReport } from "#src/checks/checkPrinted.ts";
+export type { JudgedReport, ReadAt, SaysReadAt } from "#src/checks/checkPrinted.ts";
 export {
   checkerNameSchema,
   checkResultSchema,

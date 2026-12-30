@@ -64,8 +64,8 @@ describe("dalbo's own timings, by store", () => {
     await store.write([sliceAddedFact()]);
 
     // Act, Assert
-    expect(await store.list("sliceAdded")).toHaveLength(1);
-    expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
+    await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
+    await expect(store.exclusive(() => Promise.resolve("held"))).resolves.toBe("held");
     await store[Symbol.asyncDispose]();
 
     // Arrange
@@ -75,11 +75,11 @@ describe("dalbo's own timings, by store", () => {
     await facts.serveRelay(FOLDER, 4398, started);
 
     // Assert
-    expect(started.mock.calls).toEqual([[wsAt("localhost:4398/")]]);
+    expect(started.mock.calls).toStrictEqual([[wsAt("localhost:4398/")]]);
 
     // Act, Assert
     const every = await facts.everyRow(JUDGED, "evolu");
-    await expect(every.list("sliceAdded")).resolves.toEqual([]);
+    await expect(every.list("sliceAdded")).resolves.toStrictEqual([]);
 
     // Assert
     expect(timing.timings.report()).toBe(
@@ -101,7 +101,8 @@ describe("dalbo's own timings of a store folder's look (slice-003a2c)", () => {
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
 
     // Act, Assert
-    expect((await facts.look(FOLDER)).evolu).toBe("there");
+    const look = await facts.look(FOLDER);
+    expect(look.evolu).toBe("there");
     expect(facts.known).toHaveLength(5);
 
     // Assert

@@ -62,7 +62,7 @@ const ASKED = [
 describe("what a suite asks of a pool that lets it have 13", () => {
   it.each(ASKED)("is $what", ({ usual, files, asks }) => {
     // Act, Assert
-    expect(askedBy({ usual, files, most: 13 }, RULES)).toEqual(asks);
+    expect(askedBy({ usual, files, most: 13 }, RULES)).toStrictEqual(asks);
   });
 
   it("is never more than it's let have, its least neither", () => {
@@ -112,7 +112,7 @@ describe("how many files a config runs", () => {
 describe("what a run of part of a suite asks", () => {
   it("is a long suite's least, starting with one, and no more than the files or the pool", () => {
     // Act, Assert
-    expect(partAsks(34, 13, 4)).toEqual({ want: 4, least: 1, patience: 0 });
+    expect(partAsks(34, 13, 4)).toStrictEqual({ want: 4, least: 1, patience: 0 });
     expect(partAsks(2, 13, 4).want).toBe(2);
     expect(partAsks(34, 3, 4).want).toBe(3);
     expect(partAsks(0, 13, 4).want).toBe(1);
@@ -144,7 +144,7 @@ describe("a suite's usual time, kept from its last whole run", () => {
     keepUsual(root, "unit", 1000);
 
     // Assert
-    expect([usualOf(root, "unit"), usualOf(root, "property")]).toEqual([4000, undefined]);
+    expect([usualOf(root, "unit"), usualOf(root, "property")]).toStrictEqual([4000, undefined]);
   });
 
   it("stays as it was where the report is of a run before, or of no files", () => {

@@ -44,7 +44,7 @@ describe("paint, each kind of words", () => {
       planned: paint("planned", WORDS),
       dropped: paint("dropped", WORDS),
       backlog: paint("backlog", WORDS),
-    }).toEqual({
+    }).toStrictEqual({
       id: "\u001B[1m\u001B[36mslice-003\u001B[39m\u001B[22m",
       free: "\u001B[3mslice-003\u001B[23m",
       trouble: "\u001B[35mslice-003\u001B[39m",

@@ -7,6 +7,7 @@ import {
 } from "dalbo-limits";
 import { vi } from "vitest";
 import type { ByNamePorts, Conflict } from "#src/imports/command.ts";
+import type { MergedFile } from "#src/imports/importsByName.contract.ts";
 import { repoOf } from "#tests/helpers/repoOf.ts";
 
 /** A repo and a merge, stood in for `pnpm imports:by-name`. */
@@ -35,7 +36,7 @@ export const inConflict = (file: Written, { base, ours, theirs }: Versions): Con
 };
 
 /** Two that say the same are settled: enough to tell that all three were written by name first. */
-const mergeFile: ByNamePorts["mergeFile"] = (ours, base, theirs) =>
+const merged = (ours: FileText, base: FileText, theirs: FileText): MergedFile =>
   ours === base
     ? { is: "settled", text: theirs }
     : {
@@ -45,7 +46,7 @@ const mergeFile: ByNamePorts["mergeFile"] = (ours, base, theirs) =>
 
 /** The file as git's merge leaves it, by its own names for the two sides. */
 export const leftByGit = ({ base, ours, theirs }: Versions): Written =>
-  mergeFile(textOf(ours), textOf(base), textOf(theirs))
+  merged(textOf(ours), textOf(base), textOf(theirs))
     .text.replace("<<<<<<< ours", "<<<<<<< HEAD")
     .replace(">>>>>>> theirs", ">>>>>>> main:its/old/path.ts");
 
@@ -58,8 +59,8 @@ export const portsOver = (
   writeText: vi.fn<ByNamePorts["writeText"]>(),
   format: vi.fn<ByNamePorts["format"]>(() => null),
   formatText: (_file, text) => textOf(`${text.trim()}\n`),
-  conflicts: () => null,
-  mergeFile,
-  add: vi.fn<ByNamePorts["add"]>(),
+  conflicts: () => Promise.resolve(null),
+  mergeFile: (ours, base, theirs) => Promise.resolve(merged(ours, base, theirs)),
+  add: vi.fn<ByNamePorts["add"]>(() => Promise.resolve()),
   ...given,
 });

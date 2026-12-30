@@ -23,7 +23,9 @@ describe("what isn't to run, or didn't", () => {
     const spans = spansIn(text, taggedInSchema.parse({ is: "read", notRead: [], tagged }));
 
     // Assert
-    expect(spans.filter(({ is }) => is === "scenario").map(({ runs }) => runs)).toEqual([false]);
+    expect(spans.filter(({ is }) => is === "scenario").map(({ runs }) => runs)).toStrictEqual([
+      false,
+    ]);
   });
 
   it("counts a pass from a shared cache as from the cache", () => {

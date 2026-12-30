@@ -1,5 +1,6 @@
-import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
-import { z } from "zod";
+import type { ShownWords } from "dalbo-brands";
+import type { FilePath } from "dalbo-facts";
+import type { History, Said, WorkingFolder } from "dalbo-version-control";
 import type { CheckReport } from "#src/report.ts";
 
 /**
@@ -7,30 +8,23 @@ import type { CheckReport } from "#src/report.ts";
  * `commit-messages`. In `packages/limits/src/commitMessages/`.
  */
 
-/** A commit's id, in full. Its own here: `packages/limits` uses `dalbo-brands` alone, so not `dalbo-facts`' `Commit`. */
-export const checkedCommitSchema = defaultBranded(
-  "CheckedCommit",
-  z.string().regex(/^[0-9a-f]{40}$/u),
-).schema();
-/** A commit's message as git keeps it, whole. */
-export const commitMessageSchema = defaultBranded("CommitMessage", z.string()).schema();
-export const branchCommitSchema = z.strictObject({
-  commit: checkedCommitSchema,
-  message: commitMessageSchema,
-});
-export type BranchCommit = Inferred<typeof branchCommitSchema>;
+/** What it asks of version control, and no more (slice-066a). */
+export type AsksCommits = Pick<History, "isWhole" | "headOf" | "sharedHeadOf" | "said"> &
+  Pick<WorkingFolder, "at">;
+/** What came of looking. */
+export type CommitsRead =
+  | { readonly kind: "read"; readonly commits: readonly Said[] }
+  | { readonly kind: "unreadable"; readonly why: ShownWords };
 
 /**
  * The commits `HEAD` has and `refs/heads/main` hasn't, merges among them; where `HEAD` is `main`'s own commit, those `origin/main`
- * hasn't, and none with no `origin/main`. Refused where git can't say: no `main`, or a clone that hasn't its history.
+ * hasn't, and none with no `origin/main`. Refused where version control can't say: no `main`, or a clone that hasn't its history.
  */
-export type CommitsOnBranch = () =>
-  | { readonly kind: "read"; readonly commits: readonly BranchCommit[] }
-  | { readonly kind: "unreadable"; readonly why: ShownWords };
+export type CommitsOnBranch = (asks: AsksCommits, root: FilePath) => Promise<CommitsRead>;
 
 /**
  * Passes when every message is one line. Refused: a message with any other line that isn't blank, a trailer or a `#` line
  * among them, naming the commit, its subject, and what follows it; and an empty message. None to check passes, and says so.
  */
-export type MessagesJudged = (commits: readonly BranchCommit[]) => CheckReport;
+export type MessagesJudged = (commits: readonly Said[]) => CheckReport;
 /** Exits: 0 passed; 1 a message refused; 2 when git couldn't say. */

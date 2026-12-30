@@ -38,13 +38,15 @@ const checked = (manifests: Manifests, rules = RULES, root: Manifest = {}) => {
   });
   return packageRulesRun([], fakePortsAt(ports), rules);
 };
-const linesOf = (argv: Argv, ports: Ports) =>
-  packageRulesRun(argv, fakePortsAt(ports), RULES).lines;
+const linesOf = async (argv: Argv, ports: Ports) => {
+  const { lines } = await packageRulesRun(argv, fakePortsAt(ports), RULES);
+  return lines;
+};
 
 describe("package-rules, passing", () => {
-  it("passes each package with what its row names, the tests' settings and what's from outside", () => {
+  it("passes each package with what its row names, the tests' settings and what's from outside", async () => {
     // Act, Assert
-    expect(checked(RIGHT)).toStrictEqual({
+    await expect(checked(RIGHT)).resolves.toStrictEqual({
       exit: 0,
       counts: [],
       lines: ["package-rules ✓: 3 packages, each as its row says"],
@@ -125,38 +127,38 @@ const refusals: readonly Refused[] = [
 ];
 
 describe("package-rules, refusing", () => {
-  it.each(refusals)("refuses $what", ({ manifests, counted, lines }) => {
+  it.each(refusals)("refuses $what", async ({ manifests, counted, lines }) => {
     // Act, Assert
-    expect(checked(manifests)).toStrictEqual({
+    await expect(checked(manifests)).resolves.toStrictEqual({
       exit: 1,
       counts: counted.map((each) => ({ ...each, many: 1, needsApproval: false })),
       lines: [...lines, `package-rules ✗: ${String(lines.length)} refused`],
     });
   });
 
-  it("refuses a package.json that can't be read, git that can't list, and a second root", () => {
+  it("refuses a package.json that can't be read, git that can't list, and a second root", async () => {
     // Act, Assert
-    expect(
+    await expect(
       linesOf([], fakePorts({ "package.json": "{}", "packages/facts/package.json": "{" })),
-    ).toStrictEqual([
+    ).resolves.toStrictEqual([
       "✗ packages/facts/package.json: not JSON",
       "✗ package.json: not as it should be: name Invalid input: expected string, received undefined",
     ]);
-    expect(linesOf([], fakePorts({}, "git can't"))).toStrictEqual([
+    await expect(linesOf([], fakePorts({}, "git can't"))).resolves.toStrictEqual([
       "✗ git couldn't list the root's files",
     ]);
-    expect(linesOf(["a", "b"], fakePorts({}))).toStrictEqual([USAGE]);
+    await expect(linesOf(["a", "b"], fakePorts({}))).resolves.toStrictEqual([USAGE]);
   });
 });
 
 describe("package-rules, one of ours", () => {
-  it("refuses one its row has by anything but workspace:*, for its tests alone too", () => {
+  it("refuses one its row has by anything but workspace:*, for its tests alone too", async () => {
     // Arrange
     const byVersion = { dependencies: { facts: "workspace:^" }, ...PRESET };
     const byPath = { devDependencies: { "dalbo-vitest-preset": "link:../vitest-preset" } };
 
     // Act
-    const { lines } = checked({ ...RIGHT, json: byVersion, facts: byPath });
+    const { lines } = await checked({ ...RIGHT, json: byVersion, facts: byPath });
 
     // Assert
     expect(lines).toStrictEqual([
@@ -168,12 +170,12 @@ describe("package-rules, one of ours", () => {
 });
 
 describe("package-rules, a library's version", () => {
-  it("refuses a library at two versions, naming where each is, the root's among them", () => {
+  it("refuses a library at two versions, naming where each is, the root's among them", async () => {
     // Arrange
     const facts = { dependencies: { zod: "4.6.8" }, devDependencies: { vitest: "5.1.2" } };
 
     // Act
-    const { lines, counts } = checked({ ...RIGHT, facts }, RULES, {
+    const { lines, counts } = await checked({ ...RIGHT, facts }, RULES, {
       devDependencies: { vitest: "^5.1.2", oxlint: "1.98.0" },
     });
 
@@ -191,7 +193,7 @@ describe("package-rules, a library's version", () => {
 });
 
 describe("package-rules, a ring", () => {
-  it("names each ring in the rules once, however it's come to, and what only leads to one isn't in it", () => {
+  it("names each ring in the rules once, however it's come to, and what only leads to one isn't in it", async () => {
     // Arrange
     const rules = [rule("dalbo", "facts"), rule("json", "facts"), rule("facts", "json")];
     const manifests = {
@@ -201,7 +203,7 @@ describe("package-rules, a ring", () => {
     };
 
     // Act
-    const { lines, counts } = checked(manifests, rules);
+    const { lines, counts } = await checked(manifests, rules);
 
     // Assert
     expect(lines).toStrictEqual([
@@ -215,7 +217,7 @@ describe("package-rules, a ring", () => {
 });
 
 describe("package-rules, more than one ring", () => {
-  it("names one of three, and a package that uses itself, and none by way of one with no row", () => {
+  it("names one of three, and a package that uses itself, and none by way of one with no row", async () => {
     // Arrange
     const rules = [
       rule("a", "b"),
@@ -232,7 +234,7 @@ describe("package-rules, more than one ring", () => {
     );
 
     // Act
-    const { lines } = checked(manifests, rules);
+    const { lines } = await checked(manifests, rules);
 
     // Assert
     expect(lines.slice(0, 2)).toStrictEqual([

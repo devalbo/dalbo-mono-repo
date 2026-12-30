@@ -15,7 +15,7 @@ describe("newestFirst", () => {
     const same = [row("2026-12-05T23:00:01.000Z", "a"), row("2026-12-05T23:00:01.000Z", "b")];
 
     // Act, Assert
-    expect([older, ...same].toSorted(newestFirst).map((each) => each.id[0])).toEqual([
+    expect([older, ...same].toSorted(newestFirst).map((each) => each.id[0])).toStrictEqual([
       "b",
       "a",
       "z",
@@ -30,6 +30,6 @@ describe("ofRepo", () => {
     const rows = [{ repoId: a }, { repoId: repoIdSchema.parse("bbbbbbbbbbbb") }];
 
     // Act, Assert
-    expect(ofRepo(rows, a)).toEqual([{ repoId: a }]);
+    expect(ofRepo(rows, a)).toStrictEqual([{ repoId: a }]);
   });
 });

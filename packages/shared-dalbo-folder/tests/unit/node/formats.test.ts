@@ -56,7 +56,7 @@ describe("a record made now, to a dalbo of format 1", () => {
     const now = columnsNow(table);
 
     // Assert
-    expect(now.filter((column) => known.has(column))).toEqual(had);
+    expect(now.filter((column) => known.has(column))).toStrictEqual(had);
   });
 
   it.each(TABLES)("needs nothing in $table that it wouldn't write", ({ table, had }) => {
@@ -67,6 +67,6 @@ describe("a record made now, to a dalbo of format 1", () => {
     const added = columnsNow(table).filter((column) => !known.has(column));
 
     // Assert
-    expect(added.filter((column) => column.includes("!"))).toEqual([]);
+    expect(added.filter((column) => column.includes("!"))).toStrictEqual([]);
   });
 });

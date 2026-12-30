@@ -1,2 +1,5 @@
 tags: ["library"]
 layer: "library"
+# Others use what's in its `shared-test`, so a change there runs their checks again, as one to `src/` does (slice-066a).
+fileGroups:
+  sources: ["src/**/*", "shared-test/**/*"]

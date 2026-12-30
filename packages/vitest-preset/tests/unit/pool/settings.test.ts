@@ -22,7 +22,7 @@ describe("the workspace's settings", () => {
   it("are the file's at the repo's root, a limit left out or not", () => {
     // Act, Assert
     for (const given of [RULES, { ...RULES, maxWorkersAllowed: 8 }]) {
-      expect(checkWorkersIn(folderWith("check-workers.json", JSON.stringify(given)))).toEqual(
+      expect(checkWorkersIn(folderWith("check-workers.json", JSON.stringify(given)))).toStrictEqual(
         given,
       );
     }

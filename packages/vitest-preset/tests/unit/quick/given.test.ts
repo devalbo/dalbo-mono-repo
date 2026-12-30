@@ -1,64 +1,36 @@
 import { checkCommandSchema, checksOf } from "dalbo-vitest-preset";
+import { filePathSchema } from "dalbo-facts";
+import { lineNumberSchema } from "dalbo-version-control";
 import { describe, expect, it } from "vitest";
-import type { z } from "zod";
 import { checkedPackageSchema, devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
-import { changedIn } from "#src/quick/changed.ts";
-import { changedPathSchema, fileTextSchema, taskSchema } from "#src/quick/quick.contract.ts";
+import { changedFiles } from "#src/quick/changed.ts";
+import { changedPathSchema, taskSchema } from "#src/quick/quick.contract.ts";
 import { coverageSeen, tasksRan } from "#src/quick/ran.ts";
 import { tasksToRun, testsLeftOut } from "#src/quick/tasks.ts";
 
-/** What a quick run is given: git's words, moon's report, and which tasks there are (slice-031g). */
+/** What a quick run is given: what has changed, moon's report, and which tasks there are (slice-031g). */
 
-type Words = z.input<typeof fileTextSchema>;
-const text = (words: Words) => fileTextSchema.parse(words);
-const zeros = (...words: readonly Words[]) => text(words.map((word) => `${word}\0`).join(""));
+describe("what version control says has changed", () => {
+  it("is what quick goes by, a file that's gone said as deleted", () => {
+    // Arrange
+    const a = filePathSchema.parse("a.ts");
+    const b = filePathSchema.parse("b.ts");
+    const c = filePathSchema.parse("c.ts");
+    const lines = [3, 10].map((line) => lineNumberSchema.parse(line));
 
-describe("what git says changed", () => {
-  const DIFF = text(
-    [
-      "diff --git a/a.ts b/a.ts",
-      "--- a/a.ts",
-      "+++ b/a.ts",
-      "@@ -3 +3 @@ words",
-      "-old",
-      "+++ b/not-a-heading.ts",
-      "@@ -9,0 +10,2 @@",
-      "+x",
-      "+y",
-      "@@ -20,2 +22,0 @@",
-      "-x",
-      "-y",
-      "diff --git a/b.ts b/b.ts",
-      "--- a/b.ts",
-      "+++ b/b.ts",
-      "@@ -1,1 +0,0 @@",
-      "-x",
-      "diff --git a/c.ts b/c.ts",
-      "--- a/c.ts",
-      "+++ /dev/null",
-      "@@ -1,2 +0,0 @@",
-      "-x",
-      "-y",
-    ].join("\n"),
-  );
-
-  it("is each file and its lines, those beside a hunk that only takes away", () => {
-    // Act, Assert
-    expect(changedIn(zeros("M", "a.ts", "M", "b.ts"), text(""), DIFF)).toEqual([
-      { path: "a.ts", lines: [3, 10, 11, 22, 23] },
-      { path: "b.ts", lines: [1, 1] },
+    // Act
+    const files = changedFiles([
+      { path: a, lines },
+      { path: b, lines: "all" },
+      { path: c, lines: "gone" },
     ]);
-  });
 
-  it("is all of one that's new or can't be read by line, and none of one that's gone", () => {
-    // Act, Assert
-    expect(changedIn(zeros("A", "a.ts", "D", "c.ts", "M", "d.png"), zeros("e.ts"), DIFF)).toEqual([
-      { path: "a.ts", lines: "all" },
+    // Assert
+    expect(files).toStrictEqual([
+      { path: "a.ts", lines: [3, 10] },
+      { path: "b.ts", lines: "all" },
       { path: "c.ts", lines: "deleted" },
-      { path: "d.png", lines: "all" },
-      { path: "e.ts", lines: "all" },
     ]);
-    expect(changedIn(text(""), text(""), text(""))).toEqual([]);
   });
 });
 
@@ -83,7 +55,7 @@ describe("moon's report", () => {
     const asked = ["a", "b", "c", "d", "e"].map((name) => taskSchema.parse(`${name}:lint`));
 
     // Act, Assert
-    expect(tasksRan({ actions }, asked).map(({ how, took }) => [how, took])).toEqual([
+    expect(tasksRan({ actions }, asked).map(({ how, took }) => [how, took])).toStrictEqual([
       ["passed", 1.5],
       ["cached", 1.5],
       ["failed", 1.5],
@@ -107,7 +79,7 @@ describe("the tasks", () => {
   it("run are check's own that aren't tests, wherever each is, and the quick ones", () => {
     // Act, Assert
     const checks = checksOf(checkCommandSchema.parse("quick"));
-    expect(tasksToRun(places, [checkedPackageSchema.parse("brands")], checks)).toEqual([
+    expect(tasksToRun(places, [checkedPackageSchema.parse("brands")], checks)).toStrictEqual([
       "brands:contract",
       "brands:lint",
       "dalbo:lint",
@@ -120,7 +92,7 @@ describe("the tasks", () => {
 
   it("left out are check's tests, so a kind added to it is said (QUICK-05)", () => {
     // Act, Assert
-    expect(testsLeftOut(places)).toEqual(["dalbo:property", "dalbo:scenarios"]);
+    expect(testsLeftOut(places)).toStrictEqual(["dalbo:property", "dalbo:scenarios"]);
   });
 });
 
@@ -149,11 +121,11 @@ describe("what the unit tests that ran cover", () => {
     };
 
     // Act, Assert
-    expect(seen(facts, json)).toEqual({
+    expect(seen(facts, json)).toStrictEqual({
       percent: 99.9,
       shortIn: ["packages/store-json/src/b.ts"],
     });
-    expect(seen(facts)).toEqual({ percent: 100, shortIn: [] });
+    expect(seen(facts)).toStrictEqual({ percent: 100, shortIn: [] });
   });
 
   it("is nothing where none ran to its end", () => {

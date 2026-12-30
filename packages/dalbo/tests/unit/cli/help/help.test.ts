@@ -19,7 +19,8 @@ const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
 /** The `commandRan` rows of `help`, once a write has drained the pending file. */
 const helpRuns = async (fake: Fake) => {
   await cli(fake, "slice", "add", "--name", "drain", "--author", "devalbo");
-  return (await rowsOf(fake, "commandRan")).filter(({ commandName }) => commandName === "help");
+  const rows = await rowsOf(fake, "commandRan");
+  return rows.filter(({ commandName }) => commandName === "help");
 };
 
 type OptionUse = (typeof CATALOG)["commands"][number]["options"][number];
@@ -96,7 +97,7 @@ describe("--help (slice-016a, Design 7)", () => {
           .filter(({ word, line }) => shown.get(word) !== line)
           .map(({ word, line }) => `${word}: ${line}`),
       ];
-      expect({ words, code, missing }).toEqual({ words, code: 0, missing: [] });
+      expect({ words, code, missing }).toStrictEqual({ words, code: 0, missing: [] });
     }
   });
 });

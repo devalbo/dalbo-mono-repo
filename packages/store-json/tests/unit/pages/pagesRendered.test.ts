@@ -23,7 +23,8 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     logged(files, MADE_UP_ROWS);
 
     // Act
-    const first = (await everyPageOver(ops, false)).pages;
+    const made = await everyPageOver(ops, false);
+    const first = made.pages;
 
     // Assert
     expect([...new Set(first.map(({ found }) => found))]).toStrictEqual(["written"]);
@@ -31,10 +32,10 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     expect(files.get(at(MESSAGE_6))).toContain("slikWritten ");
 
     // Act
-    const again = (await everyPageOver(ops, false)).pages;
+    const again = await everyPageOver(ops, false);
 
     // Assert
-    expect(again.map(({ found }) => found)).toEqual(first.map(() => "current"));
+    expect(again.pages.map(({ found }) => found)).toStrictEqual(first.map(() => "current"));
   });
 });
 
@@ -49,14 +50,15 @@ describe("every page looked at, or one of them kept by hand (slice-012c, part 8:
     const before = new Map(files);
 
     // Act
-    const checked = (await everyPageOver(ops, true)).pages;
+    const made = await everyPageOver(ops, true);
+    const checked = made.pages;
 
     // Assert
-    expect(checked.filter(({ found }) => found !== "current")).toEqual([
+    expect(checked.filter(({ found }) => found !== "current")).toStrictEqual([
       { page: MESSAGE_1, found: "stale" },
       { page: MESSAGE_6, found: "missing" },
     ]);
-    expect(files).toEqual(before);
+    expect(files).toStrictEqual(before);
   });
 
   it("leaves a page kept by hand, says so, finds it stale and names it so", async () => {
@@ -74,7 +76,7 @@ describe("every page looked at, or one of them kept by hand (slice-012c, part 8:
     });
 
     // Assert
-    expect(found.filter(({ found: each }) => each !== "written")).toEqual([
+    expect(found.filter(({ found: each }) => each !== "written")).toStrictEqual([
       { page: MESSAGE_1, found: "stale" },
     ]);
     expect([files.get(at(MESSAGE_1)), plain({ said }).length]).toStrictEqual([HAND_KEPT, 1]);
