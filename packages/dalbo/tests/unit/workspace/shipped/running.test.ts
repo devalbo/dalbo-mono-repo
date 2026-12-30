@@ -56,7 +56,7 @@ describe("which dalbo is running", { tags: ["slice:045b"] }, () => {
     );
 
     // Act, Assert
-    expect(await running(FOLDER)).toEqual({ kind: "source", commit: OF_CHECKOUT });
+    await expect(running(FOLDER)).resolves.toEqual({ kind: "source", commit: OF_CHECKOUT });
   });
 
   it("is what its build.json says, and the checkout it's installed in is never asked", async () => {

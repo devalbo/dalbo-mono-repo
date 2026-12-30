@@ -44,8 +44,10 @@ describe("factsOver, the workspace's config (slice-043)", () => {
 
     // Act, Assert
     expect((await store.everyPage(true)).messagePages).toBe(false);
-    expect(await readFile(join(folder, STORE_FILES.configBackup), "utf8")).toContain("false");
-    expect(await facts.configOf(folder)).toEqual({ is: "none" });
+    await expect(readFile(join(folder, STORE_FILES.configBackup), "utf8")).resolves.toContain(
+      "false",
+    );
+    await expect(facts.configOf(folder)).resolves.toEqual({ is: "none" });
   });
 
   it("says a copy that can't be written once a command, however often a setting is read", async () => {

@@ -132,7 +132,7 @@ describe("a command's own config", () => {
     const config = workspaceConfigFrom(ctx, path("/repo/packages/p"));
 
     // Act, Assert
-    expect(await config.read(FEATURE_FLAGS)).toEqual({ messagePages: false });
+    await expect(config.read(FEATURE_FLAGS)).resolves.toEqual({ messagePages: false });
   });
 });
 

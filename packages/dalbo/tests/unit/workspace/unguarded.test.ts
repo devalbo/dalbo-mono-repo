@@ -161,7 +161,7 @@ describe("the copy, on Node's files", () => {
     await nodeConfigFiles.keep(backup, NEWER);
 
     // Assert
-    expect(await nodeConfigFiles.found(backup)).toMatchObject({ text: NEWER });
+    await expect(nodeConfigFiles.found(backup)).resolves.toMatchObject({ text: NEWER });
   });
 
   it("leaves nothing behind when it's written and can't be put in place", async () => {
@@ -171,7 +171,7 @@ describe("the copy, on Node's files", () => {
 
     // Act, Assert
     await expect(nodeConfigFiles.keep(backup, TEXT)).rejects.toThrow(/EISDIR|ENOTEMPTY|EEXIST/u);
-    expect(await nodeFileOps.list(jsonPathSchema.parse(root))).toEqual([]);
+    await expect(nodeFileOps.list(jsonPathSchema.parse(root))).resolves.toEqual([]);
   });
 
   it("is written under a name of this run's own, so another's half-written one is let be", async () => {
@@ -183,6 +183,6 @@ describe("the copy, on Node's files", () => {
     await nodeConfigFiles.keep(backup, TEXT);
 
     // Assert
-    expect(await nodeConfigFiles.found(backup)).toMatchObject({ text: TEXT });
+    await expect(nodeConfigFiles.found(backup)).resolves.toMatchObject({ text: TEXT });
   });
 });
