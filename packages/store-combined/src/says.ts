@@ -23,7 +23,7 @@ const heldElsewhere = ({ store, heldBy, atItsLastStep }: Refusal): AfterFailure 
   since: shownWords(
     atItsLastStep
       ? `${storesSaid(heldBy)} took them, so copying them to ${store} completes the write`
-      : `${storesSaid(heldBy)} couldn't take them back, so it may hold them after its next open: make the stores the same before running it again`,
+      : "the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again",
   ),
 });
 

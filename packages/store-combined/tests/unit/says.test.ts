@@ -57,7 +57,7 @@ const FAILS: readonly (readonly [
     ["not-kept", "not-kept", "perhaps"],
     since(
       shownWords(
-        "jsonl-fs couldn't take them back, so it may hold them after its next open: make the stores the same before running it again",
+        "the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again",
       ),
     ),
   ],
