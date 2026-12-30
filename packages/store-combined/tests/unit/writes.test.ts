@@ -18,7 +18,7 @@ import { combining, ME, togetherBy, TRIO, trio } from "#tests/helpers/together.t
 
 /** A write through the stores together, in chosen 1's order: what each refusal undoes, and what's still held (slice-003a3). */
 
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const ROW = { id: idOf(FACT, ME), author: ME, fact: FACT };
 const FULL = new Error("disk full");
 const fails = () => Promise.reject(FULL);

@@ -73,7 +73,7 @@ describe("a database open to read", () => {
       const refused = "cl-vk7's Evolu database is open to read: it's never written";
 
       // Act, Assert
-      await expect(reader.write([stateSetFact()])).rejects.toThrow(refused);
+      await expect(reader.write([stateSetFact({})])).rejects.toThrow(refused);
       await expect(reader.keep([])).rejects.toThrow(refused);
       expect(reader.neverTakes([])?.message).toBe(refused);
       await expect(reader.exclusive(() => reader.list("sliceAdded"))).resolves.toHaveLength(1);
@@ -90,7 +90,7 @@ describe("a database asked by id (slice-033c)", () => {
     async () => {
       // Arrange
       await using store = await openEvoluStore(DALBO_EVOLU, { ...as, folder: freshFolder() });
-      await store.write([sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })]);
+      await store.write([sliceAddedFact({}), sliceAddedFact({ sliceId: "slice-002" })]);
       const rows = await store.list("sliceAdded");
       const second = rows.filter(({ sliceId }) => sliceId === "slice-002");
 

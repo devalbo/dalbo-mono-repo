@@ -31,7 +31,7 @@ interface Ran {
 /** Its exit, all it said, and the tests it refused, each as its file and name. */
 export const runOver = (
   files: Files,
-  { words = [], run = "check", config, beside }: Asked = {},
+  { words = [], run = "check", config, beside }: Asked,
 ): Ran => {
   // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
   const root = join(tempFolder("planted-"), "package");

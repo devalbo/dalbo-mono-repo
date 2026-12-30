@@ -47,7 +47,7 @@ const slicesIn = async (store: DisposableStore<DalboFacts>): Promise<readonly Sl
 Given(
   /^(\S+) has the store open, and has listed its slices$/u,
   async (world: Scenario, agent: Agent) => {
-    const facts = parityOver(factsOver(factsGiven()));
+    const facts = parityOver(factsOver(factsGiven({})));
     const folder = storeFolderSchema.parse(storeOf(world.folder));
     const { config } = await facts.look(folder);
     if (config.is !== "read") throw new Error(`the store's config is ${config.is}`);

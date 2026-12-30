@@ -23,10 +23,10 @@ const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
 describe("slice add", () => {
   it("takes the next top-level id, the same name again included, and writes to both stores", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
-    const first = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const first = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Assert
     expect(first).toMatchObject({
@@ -39,19 +39,19 @@ describe("slice add", () => {
     });
 
     // Act, Assert
-    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     expect(sliceOf(added)).toBe("slice-002");
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([2, 2]);
   });
 
   it("takes the next id past the highest in the stores", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const elsewhere = sliceAddedFact({ sliceId: "slice-007" });
     seedBoth(fake.rows, elsewhere, CLANKER);
 
     // Act, Assert
-    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     expect(sliceOf(added)).toBe("slice-008");
   });
 });
@@ -59,21 +59,21 @@ describe("slice add", () => {
 describe("slice add, its id by what's there", () => {
   it("takes the next id past one only set, never added, and past other repos' none", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const updated = stateSetFact({ sliceId: "slice-005" });
     const otherRepo = sliceAddedFact({ repoId: "ffffffffffff", sliceId: "slice-040" });
     seedBoth(fake.rows, updated, CLANKER);
     seedBoth(fake.rows, otherRepo, CLANKER);
 
     // Act, Assert
-    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     expect(sliceOf(added)).toBe("slice-006");
   });
 
   it("takes a parent's next child: a letter under a number, a number under a letter", async () => {
     // Arrange
-    const fake = workspace();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = workspace({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
     const child = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
@@ -97,7 +97,7 @@ describe("slice add, its id by what's there", () => {
 describe("slice add: refusals", () => {
   it("refuses a parent that wasn't added, saying what to do on its own line (Design 22)", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act, Assert
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }));
@@ -113,8 +113,8 @@ describe("slice add: refusals", () => {
 
   it("refuses a 27th child under a number", async () => {
     // Arrange
-    const fake = workspace();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = workspace({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     for (const letter of LETTERS) {
@@ -136,7 +136,7 @@ describe("slice add: refusals", () => {
 describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => {
   it("writes sliceAdded, with no plan", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: null }));
@@ -154,7 +154,7 @@ describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => 
 
   it("refuses a plan, saying it's recorded by the start, writing nothing", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const plan = planPathSchema.parse("docs/dalbo/plans/x.md");
 
     // Act, Assert
@@ -174,8 +174,8 @@ describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => 
 describe("slice assign", () => {
   it("sets the owner of an added slice, with a note, leaving its state", async () => {
     // Arrange
-    const fake = workspace();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = workspace({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
     const assigned = await assignSlice(fake.ctx, IN_REPO, WRITE, {
@@ -205,7 +205,7 @@ describe("slice assign", () => {
 describe("slice assign, refused", () => {
   it("refuses a slice that wasn't added", async () => {
     // Act
-    const assigned = await assignSlice(workspace().ctx, IN_REPO, WRITE, {
+    const assigned = await assignSlice(workspace({}).ctx, IN_REPO, WRITE, {
       slice: id("slice-009"),
       agent: CLANKER,
       note: null,
@@ -226,7 +226,7 @@ describe("slice assign, refused", () => {
 describe("slice add --owner: added and assigned in one write (slice-012c, item 160)", () => {
   it("writes the slice and its owner together, each store as one, and lists it owned", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ owner: CLANKER }));
@@ -265,7 +265,7 @@ describe("slice add --owner, refused (slice-012c, item 160)", () => {
 
   it("assigns none when the slice is refused", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const parent = id("slice-009");
 
     // Act

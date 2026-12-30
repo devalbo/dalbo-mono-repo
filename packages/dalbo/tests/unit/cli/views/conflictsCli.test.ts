@@ -87,7 +87,7 @@ const merges: TriedMerges = {
 };
 /** A repo with slice-001 in it, building, its start never kept. */
 const building = async () => {
-  const fake = workspace();
+  const fake = workspace({});
   await cli(fake, "slice", "add", "--name", "first");
   await cli(fake, "slice", "set", "slice-001", "--state", "building");
   return { ...fake, ctx: { ...fake.ctx, merges } };
@@ -110,7 +110,7 @@ describe("dalbo view conflicts", () => {
 
   it("refuses a slice dalbo doesn't have, and asks git nothing", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const ran = await cli(fake, "view", "conflicts", "slice-009");

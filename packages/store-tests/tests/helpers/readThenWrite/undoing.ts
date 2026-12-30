@@ -26,7 +26,11 @@ export const undoing = async (): Promise<Undoing> => {
   const storage = pageless();
   const json = await storage.open(AGENT_A);
   const atEvolu = vi.fn<() => Promise<void>>().mockResolvedValue();
-  const evolu = memoryStore({ facts: FACTS, rows: new Map<FactId, Row<DalboFacts>>() }, AGENT_A);
+  const evolu = memoryStore(
+    { facts: FACTS, rows: new Map<FactId, Row<DalboFacts>>() },
+    AGENT_A,
+    {},
+  );
   const parts = partsBy({
     sqlite: sqliteInMemory(new Map<FactId, Row<DalboFacts>>(), AGENT_A),
     evolu: {

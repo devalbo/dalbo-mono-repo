@@ -66,13 +66,13 @@ describe("a file whose version-1 tables hold a row (slice-003a2a, Design 5)", ()
 
 const VK7 = agentSchema.parse("cl-vk7");
 const NEW = factIdSchema.parse(`${"B".repeat(21)}A`);
-const KEPT = { id: NEW, author: VK7, fact: stateSetFact() };
+const KEPT = { id: NEW, author: VK7, fact: stateSetFact({}) };
 
 /** A store open on a file of its own, two slices in it. */
 const holdingTwo = async () => {
   const file = madeFile();
   const store = openSqliteStore(DALBO_SQLITE, file, VK7, TEN_SECONDS, NODE_TIMING);
-  await store.write([sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })]);
+  await store.write([sliceAddedFact({}), sliceAddedFact({ sliceId: "slice-002" })]);
   return { file, store };
 };
 
@@ -130,7 +130,7 @@ describe("what SQLite refuses (slice-031b, case 7)", () => {
 
     // Act, Assert
     await expect(store.list("sliceAdded")).rejects.toThrow(/^no such table: slice_added$/u);
-    await expect(store.write([sliceAddedFact()])).rejects.toThrow(
+    await expect(store.write([sliceAddedFact({})])).rejects.toThrow(
       "sqlite didn't take them (no such table: slice_added)",
     );
     await store[Symbol.asyncDispose]();

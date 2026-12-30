@@ -55,7 +55,7 @@ export const starting = ({
 }: Setup) =>
   workspace({
     files: {
-      ...workspaceFiles(),
+      ...workspaceFiles("dalbo-mono-repo"),
       "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
       "/repo/plans/new.md": plan,
       ...more,
@@ -75,7 +75,7 @@ type StartFields = Partial<Omit<StartAsked, "planFrom" | "title">> & {
 };
 
 /** A start's words: a plan's file by default; a title, when given, in its place. */
-export const start = ({ planFrom, title, ...rest }: StartFields = {}): StartAsked => ({
+export const start = ({ planFrom, title, ...rest }: StartFields): StartAsked => ({
   slice: id("slice-001"),
   short: null,
   onto: null,

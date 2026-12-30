@@ -22,7 +22,7 @@ import {
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 
 /** Three stores to copy between, the JSON store's added by hand or not, and what's put in each. */
 
@@ -35,16 +35,16 @@ export type StoreSeen = NonNullable<FakeOptions["seen"]>;
 
 /** The pair's config with the JSON store's entry added, as Design 6's words have a person do it. */
 export const added = (to: "sqlite" | "evolu" | "parity"): StoreSeen["config"] => {
-  const [entry] = configOf(JSONL_FS, FAKE_REPO).stores;
+  const [entry] = configOf(JSONL_FS, FAKE_REPO, newest).stores;
   if (entry === undefined) throw new Error("a config of the JSON store has its entry");
-  const config = withStoreAdded(configOf(to, FAKE_REPO), entry);
+  const config = withStoreAdded(configOf(to, FAKE_REPO, newest), entry);
   return readConfig(JSON.stringify(config));
 };
 export const TRIO: StoreSeen = { ...SET_UP, config: added("parity"), [JSONL_FS]: "there" };
 export const JUST_ADDED: StoreSeen = { ...TRIO, [JSONL_FS]: "absent" };
 
 export const trioWith = (seen: StoreSeen, more: FakeOptions): Fake =>
-  fakeContext({ files: workspaceFiles(), author: ME, seen, ...more });
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: ME, seen, ...more });
 export const trio = (seen: StoreSeen): Fake => trioWith(seen, {});
 
 export const copy = (fake: Fake): ReturnType<typeof cli> => cli(fake, "facts", "copy");
@@ -82,5 +82,5 @@ export const inJson = async (
   return rows.map(({ id, author }) => ({ id, author }));
 };
 
-export const FIRST = sliceAddedFact();
+export const FIRST = sliceAddedFact({});
 export const SECOND = sliceAddedFact({ sliceId: "slice-002" });

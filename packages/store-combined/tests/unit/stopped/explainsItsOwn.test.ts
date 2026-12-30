@@ -111,7 +111,7 @@ describe("several stopped writes", () => {
 describe("a stopped write of two kinds", () => {
   it("is finished, every row of each", async () => {
     // Arrange
-    const facts = [STOPPED, stateSetFact()];
+    const facts = [STOPPED, stateSetFact({})];
     const { parity, notes } = await lackedBySqlite(facts, [
       noteOf(
         "going",

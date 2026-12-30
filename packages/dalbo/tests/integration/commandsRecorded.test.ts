@@ -56,7 +56,7 @@ describe("R1: every command dalbo has, reads too, kept as it ends (Done when 1; 
     "each command help names, run once, has a commandRan, every field filled or none",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      const help = await dalbo(workspace, ["help"]);
+      const help = await dalbo(workspace, ["help"], {});
       // Once each: `help` names a command with two forms (`slice add`, `slice start`, `facts migrate`) twice.
       const commands = [...new Set(commandsIn(help.stdout))];
       expect(commands).toContain("slices");
@@ -221,7 +221,7 @@ describe("R9: a command with no author keeps no row (Design 18)", () => {
     "slices with no author, refused, then with one: one row, signed",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      const ran = await dalbo(workspace, ["slices"]);
+      const ran = await dalbo(workspace, ["slices"], {});
       expect(ran.code).toBe(2);
       await dalbo(workspace, ["slices"], AS);
       const rows = await ranIn(workspace, {}, ["devalbo"]);

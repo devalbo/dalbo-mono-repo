@@ -26,8 +26,8 @@ const making = (make: Making["make"]): Making => ({
 
 /** A slice and its update, to be written together. */
 const TWO: readonly [ReturnType<typeof sliceAddedFact>, ReturnType<typeof stateSetFact>] = [
-  sliceAddedFact(),
-  stateSetFact(),
+  sliceAddedFact({}),
+  stateSetFact({}),
 ];
 
 export { ME, RUN, making, TWO };

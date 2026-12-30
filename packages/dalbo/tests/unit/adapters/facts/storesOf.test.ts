@@ -66,7 +66,7 @@ describe("each store of a new folder", () => {
     async () => {
       // Arrange
       const { judged, stores } = three();
-      const fact = sliceAddedFact();
+      const fact = sliceAddedFact({});
       const row = { id: idOf(fact, ME), author: ME, fact };
       const before = stores.map(({ keeping }) => keeping.isThere());
 

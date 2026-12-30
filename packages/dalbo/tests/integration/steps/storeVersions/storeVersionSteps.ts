@@ -13,7 +13,8 @@ import { MAINTAINER, Scenario } from "#tests/helpers/featureWorld.ts";
 import { setStore, setStoreId } from "#tests/helpers/sets/setStore.ts";
 import { logsOf, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { freshFolder, storeOf } from "#tests/helpers/realDalbo.ts";
-import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
+import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { makeVersionOne, VERSION_1_FACTS } from "#tests/helpers/older/versionOne.ts";
 
 /**
  * The steps slice-003a2c's scenarios add (cl-rv1's verification, "Steps they add"): a store version 1
@@ -43,7 +44,13 @@ Given("the store is version 1's", async (world: Scenario) => {
   if (store === JSONL_FS)
     throw new Error("version 1 had no JSON store: tag the scenario @store-setup:not-json-alone");
   world.aboutThePair();
-  await makeVersionOne(storeOf(world.folder), store, world.relay);
+  await makeVersionOne(
+    storeOf(world.folder),
+    store,
+    world.relay,
+    VERSION_1.length,
+    VERSION_1_FACTS,
+  );
 });
 
 // Lost, as by a person's `rm`: the set's first store, SQLite's file or Evolu's folder, or the JSON

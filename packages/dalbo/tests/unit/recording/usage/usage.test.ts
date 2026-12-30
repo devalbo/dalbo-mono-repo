@@ -119,7 +119,7 @@ describe("--since (Design 21)", () => {
 describe("dalbo usage, through the CLI", () => {
   it("says none's been run before anything has", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act, Assert
     const told = await cli(fake, "usage");
@@ -129,7 +129,7 @@ describe("dalbo usage, through the CLI", () => {
 
   it("reads the store and the pending file: a read counts as soon as it's run", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, "slice", "add", "--name", "one");
     await cli(fake, "slices");
     fake.printed.length = 0;

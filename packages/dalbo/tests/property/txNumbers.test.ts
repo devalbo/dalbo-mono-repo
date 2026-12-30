@@ -89,7 +89,7 @@ const expectedOf = (sent: readonly Sent[]) =>
 /** Sends at once into a fresh store of `kind`; every send taken, each writer's numbers 1 to its count. */
 const sentAtOnce = async (random: Random, kind: StoreKind): Promise<void> => {
   const workspace = await freshWorkspace();
-  const made = await dalbo(workspace, initArgs(workspace, kind));
+  const made = await dalbo(workspace, initArgs(workspace, kind), {});
   expect(made.code, made.stdout + made.stderr).toBe(0);
   const oneWriter = random.below(2) === 0;
   const processes = Array.from({ length: 2 + random.below(2) }, (_, process) => ({

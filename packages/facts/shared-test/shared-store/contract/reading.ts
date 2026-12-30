@@ -33,11 +33,11 @@ const keepingFields = (fresh: Fresh): void => {
       const { open } = await fresh();
       await using store = await open(AGENT_A, TEN_SECONDS);
       const slices = [
-        sliceAddedFact(),
+        sliceAddedFact({}),
         sliceAddedFact({ sliceId: "slice-001a", parentSliceId: "slice-001" }),
       ];
       const states = [
-        stateSetFact(),
+        stateSetFact({}),
         stateSetFact({ sliceState: "planned", note: "waiting on devalbo" }),
       ];
 
@@ -62,10 +62,10 @@ const listingApart = (fresh: Fresh): void => {
       // Arrange
       const { open } = await fresh();
       await using store = await open(AGENT_A, TEN_SECONDS);
-      const states = [stateSetFact(), stateSetFact({ sliceState: "dropped" })];
+      const states = [stateSetFact({}), stateSetFact({ sliceState: "dropped" })];
 
       // Act
-      await store.write([sliceAddedFact(), ...states, sliceStartedOnBranchFact({})]);
+      await store.write([sliceAddedFact({}), ...states, sliceStartedOnBranchFact({})]);
       const slices = await store.list("sliceAdded");
       const listedStates = await store.list("sliceStateSet");
       const starts = await store.list("sliceStartedOnBranch");
@@ -112,8 +112,8 @@ const givenAgain = (fresh: Fresh): void => {
       const renamed = sliceAddedFact({ sliceName: "renamed" });
 
       // Act
-      const twice = await store.write([sliceAddedFact(), sliceAddedFact()]);
-      const oneNew = await store.write([sliceAddedFact(), renamed]);
+      const twice = await store.write([sliceAddedFact({}), sliceAddedFact({})]);
+      const oneNew = await store.write([sliceAddedFact({}), renamed]);
       const none = await store.write([]);
       const listed = await store.list("sliceAdded");
 
@@ -121,7 +121,7 @@ const givenAgain = (fresh: Fresh): void => {
       expect(twice).toStrictEqual({
         written: 1,
         skipped: 1,
-        ids: new Set([idOf(sliceAddedFact(), AGENT_A)]),
+        ids: new Set([idOf(sliceAddedFact({}), AGENT_A)]),
       });
       // The ids it added, so a command says each fact new or already there (slice-003a1, chosen 4).
       expect(oneNew).toStrictEqual({
@@ -144,13 +144,13 @@ export const writingOnce = (fresh: Fresh): void => {
     async () => {
       // Arrange
       const { open } = await fresh();
-      await wroteBy(open, AGENT_A, [sliceAddedFact()]);
+      await wroteBy(open, AGENT_A, [sliceAddedFact({})]);
 
       // Act
       const listed = await listedBy(open, AGENT_A, "sliceAdded");
 
       // Assert
-      expect(listed.map((row) => row.id)).toStrictEqual([idOf(sliceAddedFact(), AGENT_A)]);
+      expect(listed.map((row) => row.id)).toStrictEqual([idOf(sliceAddedFact({}), AGENT_A)]);
     },
   );
 
@@ -164,7 +164,7 @@ export const writingOnce = (fresh: Fresh): void => {
 
       // Act
       const inBody = await store.exclusive(async () => {
-        await store.write([sliceAddedFact()]);
+        await store.write([sliceAddedFact({})]);
         const listed = await store.list("sliceAdded");
         return listed.length;
       });

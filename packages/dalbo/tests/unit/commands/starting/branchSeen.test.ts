@@ -44,7 +44,7 @@ const seenIn = async (
     },
   });
   const facts = [
-    sliceAddedFact(),
+    sliceAddedFact({}),
     START,
     ...(state === null ? [] : [stateSetFact({ sliceState: state })]),
   ];

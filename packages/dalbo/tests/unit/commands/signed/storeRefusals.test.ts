@@ -28,13 +28,13 @@ const ME = agentSchema.parse("cl-vk7");
 const THEM = agentSchema.parse("cl-b");
 const IN_REPO = path("/repo/packages/p");
 const WRITE: Parameters<typeof withStore>[2] = { author: ME, relay: null };
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const SHORT = idOf(FACT, ME).slice(0, 8);
 const LOG = jsonPathSchema.parse(`${JSON_ROOT}/store/agents/agents.log.jsonl`);
 
 /** A context whose store folder is set up as the trio. */
 const onTrio = (options: FakeOptions) =>
-  fakeContext({ files: workspaceFiles(), seen: TRIO_SEEN, ...options });
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), seen: TRIO_SEEN, ...options });
 
 const written = (fake: ReturnType<typeof onTrio>) =>
   writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [FACT]);

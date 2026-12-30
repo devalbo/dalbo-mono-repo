@@ -112,9 +112,9 @@ describe("the pages a write touches", () => {
   it("are each slice's, a purpose subslice's its slice's, once, then slices.md; none for rows about no slice", () => {
     // Arrange
     const rows = [
-      stateSetFact(),
+      stateSetFact({}),
       stateSetFact({ sliceId: "slice-001.verification" }),
-      stateSetFact(),
+      stateSetFact({}),
     ];
 
     const named = [{ type: "repoNamed", repoName: "dalbo" }];

@@ -61,7 +61,7 @@ describe("a write's note, as a command makes it", () => {
     // Arrange
     const folder = freshFolder();
     const before = Date.now();
-    const unknown = await factsGiven().version();
+    const unknown = await factsGiven({}).version();
     const real = nodeContext({ HOME: folder, TEST_DALBO_STORE_DIR: folder });
 
     // Act

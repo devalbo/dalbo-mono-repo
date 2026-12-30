@@ -20,7 +20,7 @@ import { AGENT_A, AGENT_B, freshFolder, running } from "#tests/helpers/evoluFold
 
 const keptIn = evoluKeeping(DALBO_EVOLU, {
   relay: NO_RELAY,
-  clock: steppedClock(),
+  clock: steppedClock(0),
   running,
   lockWait: TEN_SECONDS,
 });
@@ -53,7 +53,7 @@ const steppedOnce = (at: 30, then: () => void) => {
 const written = async (folder: StoreFolder) => {
   for (const author of [AGENT_A, AGENT_B]) {
     await using store = await keptIn(folder).opened(author);
-    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact({})]);
   }
 };
 
@@ -98,7 +98,7 @@ describe("a store of Evolu's copied, its files", () => {
       const { folder, into } = oneDatabase();
       chmodSync(folder, 0o700);
       chmodSync(join(folder, DATABASE_A), 0o600);
-      const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
+      const by = { clock: steppedClock(0), running, lockWait: TEN_SECONDS };
 
       // Act
       await evoluCopied(folder, into, by);
@@ -118,7 +118,7 @@ describe("a store of Evolu's copied, its files", () => {
       const beside = ["-journal", "-wal", "-shm"].map((end) => `${DATABASE_A}${end}`);
       for (const name of beside) writeFileSync(join(folder, name), name);
       mkdirSync(join(folder, "making-agent-b-42-a1"));
-      const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
+      const by = { clock: steppedClock(0), running, lockWait: TEN_SECONDS };
 
       // Act
       await evoluCopied(folder, into, by);
@@ -138,7 +138,7 @@ describe("a store of Evolu's with a database that can't be read", () => {
       // Arrange
       const { folder, into } = oneDatabase();
       chmodSync(join(folder, DATABASE_A), 0o000);
-      const by = { clock: steppedClock(), running, lockWait: TEN_SECONDS };
+      const by = { clock: steppedClock(0), running, lockWait: TEN_SECONDS };
 
       // Act
       const copying = evoluCopied(folder, into, by);
@@ -157,7 +157,7 @@ describe("a store of Evolu's copied as others write", () => {
       // Arrange
       const { folder, into } = oneDatabase();
       beingWritten(inFolder(folder, DATABASE_A));
-      const by = { clock: steppedClock(), running, lockWait: waitOf(50) };
+      const by = { clock: steppedClock(0), running, lockWait: waitOf(50) };
 
       // Act
       const copying = evoluCopied(folder, into, by);

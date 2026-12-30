@@ -33,7 +33,7 @@ describe("the JSON store, where its files are gone", () => {
     const stores = storesBy(facts)({ judged, me: ME, relay, held: null, stillCurrent });
     const others = stores.filter(({ store }) => store !== JSONL_FS);
     await Promise.all(others.map(({ keeping }): Promise<void> => keeping.madeFor(ME)));
-    const fact = sliceAddedFact();
+    const fact = sliceAddedFact({});
     await using sqlite = await facts.openSqlite(judged, ME);
     await sqlite.keep([{ id: idOf(fact, ME), author: ME, fact }]);
 
@@ -64,7 +64,7 @@ describe("SQLite's store, as a run of facts migrate gives it a row", () => {
     const folder = freshFolder();
     await judgedAt(folder);
     const facts = realFacts();
-    const fact = sliceAddedFact();
+    const fact = sliceAddedFact({});
     const row = { id: idOf(fact, ME), author: ME, fact };
 
     // Act

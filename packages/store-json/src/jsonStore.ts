@@ -1,5 +1,4 @@
 import {
-  DEFAULT_LISTS,
   type RepoLists,
   type FactSchemas,
   type Agent,
@@ -100,7 +99,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   ports: JsonPorts,
   author: Agent,
   held: LockHold | null,
-  lists: RepoLists = DEFAULT_LISTS,
+  lists: RepoLists,
 ): Promise<JsonStore<S>> => {
   const opened = openedOf({ schemas, place, ports, author, lists });
   const locks = bothLocks({ ...ports, folder: place.lockFolder, held });

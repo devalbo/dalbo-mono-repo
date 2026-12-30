@@ -31,7 +31,7 @@ export const trioWithJournal = async (): Promise<TrioStopped> => {
   const root = filePathSchema.parse(join(folder, "..", "records-trio"));
   const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
   await using trio = await parityOver(realFacts()).open(judged, TOGETHER);
-  await trio.write([sliceAddedFact()]);
+  await trio.write([sliceAddedFact({})]);
   appendFileSync(join(root, "store", "journal.jsonl"), "a write that stopped\n");
   return { folder, root, judged, pair };
 };

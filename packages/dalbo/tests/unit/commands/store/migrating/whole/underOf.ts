@@ -26,7 +26,12 @@ export const underOf = async <T>(
   more: FakeOptions,
   step: Step<T>,
 ): Promise<Stepped<T>> => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-vk7",
+    seen,
+    ...more,
+  });
   const { ctx } = fake;
   const placed = await placeOf(ctx, IN_REPO, { author: null, relay: null });
   const place = dataOf(placed);

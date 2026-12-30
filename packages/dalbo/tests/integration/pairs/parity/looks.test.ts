@@ -21,7 +21,7 @@ import { StoreParityError } from "dalbo-store-interface";
 import { fakeContext } from "#tests/helpers/fakeContext.ts";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { LOCK_FOLDER } from "dalbo-store-json/shared-test";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { AUTHOR, partsInMemory, type PartsInMemory } from "#tests/helpers/across/partsInMemory.ts";
 import { endsWithin } from "#tests/helpers/across/turns.ts";
 import { FACT, type Over, OVERS, passing, TURNS } from "#tests/integration/pairs/parity/passing.ts";
@@ -51,7 +51,7 @@ describe.each(OVERS)(
 
     it("P7: a row truly missing is said, after two looks (case 7)", async () => {
       // Arrange
-      const { parity, strand, listed, taken } = partsInMemory(over);
+      const { parity, strand, listed, taken } = partsInMemory(over, {});
       const id = await strand(FACT.sliceAdded);
 
       // Act
@@ -75,7 +75,7 @@ describe.each(OVERS)(
   (over) => {
     it("P8: with no gap, exclusive is never taken (case 8)", async () => {
       // Arrange
-      const { parity, land, listed, taken } = partsInMemory(over);
+      const { parity, land, listed, taken } = partsInMemory(over, {});
       await land(FACT.sliceAdded);
 
       // Act, Assert
@@ -120,7 +120,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
     const storage = jsonStorage();
     const opened = await storage.open(AUTHOR);
     await opened.write([FACT.sliceAdded]);
-    const { parts, land } = partsInMemory("pair");
+    const { parts, land } = partsInMemory("pair", {});
     await land(FACT.sliceAdded);
     const { looked, behind: evolu } = behindAtFirst(parts.evolu);
     const before = storage.lock.tries();
@@ -129,7 +129,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
     const given = await holdLock(
       {
         lock: storage.lock.port,
-        timing: timedBy(steppedClock()),
+        timing: timedBy(steppedClock(0)),
         folder: LOCK_FOLDER,
         lockWait: TEN_SECONDS,
       },
@@ -171,18 +171,22 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
   it("P10: the third store refusing, the first two are closed, last opened first (case 10)", async () => {
     // Arrange
     const order: ShownWords[] = [];
-    const { parts } = partsInMemory("trio");
+    const { parts } = partsInMemory("trio", {});
     const noted = notedIn((words) => {
       order.push(words);
     });
     const refused = new Error("evolu won't open");
     const facts: Facts = {
-      ...fakeContext().ctx.facts,
+      ...fakeContext({}).ctx.facts,
       openJson: () => noted(shownWords("json"), parts.json),
       openSqlite: () => noted(shownWords("sqlite"), parts.sqlite),
       openEvolu: () => Promise.reject(refused),
     };
-    const judged = judgedStoreOf(LOCK_FOLDER, { is: "current" }, configOf("trio"));
+    const judged = judgedStoreOf(
+      LOCK_FOLDER,
+      { is: "current" },
+      configOf("trio", THIS_REPO, newest),
+    );
     const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
     const choice: Choice = {
       kind: "parity",

@@ -41,7 +41,7 @@ if (old === "old" || old === "synced") {
     clock: realClock,
     running: nodeProcesses.running,
   });
-  await store.write([v1SliceFact()]);
+  await store.write([v1SliceFact({})]);
   await store[Symbol.asyncDispose]();
 }
 process.stdout.write("ready\n");

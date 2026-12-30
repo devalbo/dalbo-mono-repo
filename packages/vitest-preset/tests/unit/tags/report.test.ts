@@ -113,7 +113,7 @@ describe("the check's report, at its edges", () => {
     );
 
     // Act, Assert
-    expect(tagsReport(filesOf(SOUND), faults).lines.slice(1, 3)).toStrictEqual([
+    expect(tagsReport(filesOf(SOUND), faults, []).lines.slice(1, 3)).toStrictEqual([
       "  docs/dalbo/features/a.feature:2  TAG_NOT_KNOWN  slice:012d: ",
       "  docs/dalbo/features/a.feature:2  TAG_RETIRED  slice:012d",
     ]);
@@ -121,6 +121,6 @@ describe("the check's report, at its edges", () => {
 
   it("goes by the list there is, given none", () => {
     // Act, Assert
-    expect(tagsReport(filesOf(SOUND), []).lines[0]).toBe("test tags: none wrong");
+    expect(tagsReport(filesOf(SOUND), [], []).lines[0]).toBe("test tags: none wrong");
   });
 });

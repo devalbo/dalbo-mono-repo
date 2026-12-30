@@ -100,7 +100,7 @@ describe("a file brought up by a newer dalbo while this one has it open", () => 
     // Act, Assert
     await expect(store.list("sliceAdded")).rejects.toMatchObject({ differs });
     await expect(store.stillItsList()).rejects.toMatchObject({ differs });
-    await expect(store.write([sliceAddedFact()])).rejects.toMatchObject({ differs });
+    await expect(store.write([sliceAddedFact({})])).rejects.toMatchObject({ differs });
     expect(other.prepare("SELECT count(*) AS n FROM slice_added").get()).toMatchObject({ n: 0 });
   });
 });

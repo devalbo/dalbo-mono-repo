@@ -23,7 +23,7 @@ interface Place {
   readonly root: JsonRoot;
 }
 const memory = (): Place => {
-  const { ops } = memoryFileOps();
+  const { ops } = memoryFileOps(new Map(), new Set());
   return { ops, files: configFilesOver(ops), root: jsonRootSchema.parse("/repo/records") };
 };
 const WAYS = [

@@ -28,7 +28,7 @@ export class CopyStoppedError extends Error {
   readonly had: Had;
 
   constructor(store: HeldStore, thrown: StoreWriteError["cause"], soFar: SoFar) {
-    const refused = new StoreWriteError(store, thrown);
+    const refused = new StoreWriteError(store, thrown, []);
     const had = thrown instanceof StoreUndoFailedError ? "perhaps" : hadOf(store, soFar);
     super(
       had === "kept" ? `${store} failed once it had them (${whyOf(thrown)})` : refused.message,

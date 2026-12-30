@@ -16,7 +16,7 @@ import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 const SPAWNS_MS = 120_000;
 
 const init = async (workspace: FilePath, kind: "sqlite" | "parity"): Promise<void> => {
-  const run = await dalbo(workspace, ["init", "--store", kind, "--author", "devalbo"]);
+  const run = await dalbo(workspace, ["init", "--store", kind, "--author", "devalbo"], {});
   expect(run.code, run.stdout + run.stderr).toBe(0);
 };
 
@@ -33,7 +33,7 @@ const namesIn = (workspace: FilePath): readonly unknown[] => {
 
 /** The pair's two stores agree, or `slices` would be refused. */
 const agreed = async (workspace: FilePath): Promise<void> => {
-  await expect(dalbo(workspace, ["slices", "--author", "devalbo"])).resolves.toMatchObject({
+  await expect(dalbo(workspace, ["slices", "--author", "devalbo"], {})).resolves.toMatchObject({
     code: 0,
   });
 };
@@ -62,7 +62,11 @@ describe("V31: a zip from before this release (migration.md, the way back)", () 
     async () => {
       const workspace = await freshWorkspace();
       await writeFile(join(workspace, "older.zip"), OLDER_ZIP);
-      const run = await dalbo(workspace, ["facts", "import", "older.zip", "--author", "devalbo"]);
+      const run = await dalbo(
+        workspace,
+        ["facts", "import", "older.zip", "--author", "devalbo"],
+        {},
+      );
       // The migration the zip was written at, version 1's fifth, so a person knows which dalbo reads it.
       expect(run.code).toBe(2);
       expect(run.stdout).toMatch(/^dalbo: IMPORT_OLDER: .*20261206171733_facts\n/u);
@@ -82,12 +86,16 @@ describe("V5b: a value over its maximum, refused through a command (Design 3)", 
       const workspace = await freshWorkspace();
       await init(workspace, "parity");
       const name = "n".repeat(1000);
-      const run = await dalbo(workspace, ["slice", "add", "--name", name, "--author", "devalbo"]);
+      const run = await dalbo(
+        workspace,
+        ["slice", "add", "--name", name, "--author", "devalbo"],
+        {},
+      );
       expect(run.code).toBe(2);
       const words = run.stdout + run.stderr;
       expect(words).toMatch(/VALUE_INVALID: --name is 1,000 characters, and the most is [\d,]+\n/u);
       expect(words).not.toContain(name);
-      const listed = await dalbo(workspace, ["slices", "--author", "devalbo"]);
+      const listed = await dalbo(workspace, ["slices", "--author", "devalbo"], {});
       expect(listed.stdout).toBe("dalbo: no slices\n");
     },
     SPAWNS_MS,

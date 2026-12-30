@@ -27,7 +27,7 @@ type Row = Parameters<typeof seedBoth>[1];
 const begun = (...rows: readonly Row[]): Fake => {
   const head = commitSchema.parse("b".repeat(40));
   const fake = starting({ branches: { main: MAIN_HEAD, [PARENT]: head } });
-  for (const row of [sliceAddedFact(), ...rows]) seedBoth(fake.rows, row, DEVALBO);
+  for (const row of [sliceAddedFact({}), ...rows]) seedBoth(fake.rows, row, DEVALBO);
   return fake;
 };
 
@@ -53,7 +53,7 @@ describe("two commands that meet at the lock", () => {
     const ctx = meeting(begun(), sliceAddedFact({ sliceId: "slice-002" }));
 
     // Act
-    const added = await defineSlice(ctx, IN_REPO, WRITE, asked());
+    const added = await defineSlice(ctx, IN_REPO, WRITE, asked({}));
 
     // Assert
     expect(added).toMatchObject({ success: true, data: { slice: "slice-003" } });
@@ -106,7 +106,7 @@ describe("two starts that meet at the lock", () => {
       meeting(fake, startedBy(id("slice-001"))),
       IN_REPO,
       WRITE,
-      start(),
+      start({}),
     );
 
     // Assert

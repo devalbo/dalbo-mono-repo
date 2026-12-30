@@ -152,7 +152,7 @@ describe("the boxes of a store that says no folder for them", () => {
   it("are none, where its config can't be read", async () => {
     // Arrange
     const { ctx } = fakeContext({
-      files: workspaceFiles(),
+      files: workspaceFiles("dalbo-mono-repo"),
       seen: { ...NOTHING, config: readConfig("{") },
     });
 

@@ -14,13 +14,20 @@ import { cli } from "#tests/helpers/cli.ts";
 import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
 import { type Fake, fakeContext, seedBoth, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { storeOf } from "#tests/helpers/older/oldInLogs.ts";
-import { configOf, FAKE_REPO, NOTHING, readBack, SET_UP } from "#tests/helpers/storeConfigs.ts";
+import {
+  configOf,
+  FAKE_REPO,
+  NOTHING,
+  readBack,
+  SET_UP,
+  newest,
+} from "#tests/helpers/storeConfigs.ts";
 
 /** The commands that write under the store's hold have its pages written once they've let it go (slice-033c, Design 13a). */
 
 const ME = agentSchema.parse("devalbo");
 const FOLDER = storeFolderSchema.parse("/home/me/.local/share/dalbo/0123456789ab");
-const ADDED = sliceAddedFact();
+const ADDED = sliceAddedFact({});
 const PAGE = `${JSON_ROOT}/slices/slice-001/slice.md`;
 const EVERY = `${JSON_ROOT}/slices.md`;
 const LEFT = `${JSON_ROOT}/store/${JSON_STORE_FILES.pagesToWrite}/`;
@@ -47,9 +54,9 @@ const addedAndStopped = async ({ json }: Fake): Promise<void> => {
 
 /** The three stores, as set up and there. */
 const trio = (): Fake => {
-  const config = readBack(configOf("trio", FAKE_REPO));
+  const config = readBack(configOf("trio", FAKE_REPO, newest));
   return fakeContext({
-    files: workspaceFiles(),
+    files: workspaceFiles("dalbo-mono-repo"),
     author: ME,
     seen: {
       ...SET_UP,
@@ -61,10 +68,10 @@ const trio = (): Fake => {
 
 /** The JSON store alone, at an older version: a slice in it whose page was never written, then one row of an older dalbo's. */
 const older = async (): Promise<Fake> => {
-  const config = configOf(JSONL_FS, FAKE_REPO);
+  const config = configOf(JSONL_FS, FAKE_REPO, newest);
   const stores = config.stores.map((entry) => ({ ...entry, version: VERSION_1.at(3) }));
   const fake = fakeContext({
-    files: workspaceFiles(),
+    files: workspaceFiles("dalbo-mono-repo"),
     author: ME,
     seen: {
       ...NOTHING,
@@ -158,10 +165,10 @@ const jsonBy = (config: StoreSeen["config"]): StoreSeen => ({
 });
 
 describe("facts migrate's pages, the store changed by another since it let go", () => {
-  const { stores, ...config } = configOf(JSONL_FS, FAKE_REPO);
+  const { stores, ...config } = configOf(JSONL_FS, FAKE_REPO, newest);
   const atThree = stores.map((entry) => ({ ...entry, version: VERSION_1.at(3) }));
   const newer = readBack({ ...config, stores, format: 2 });
-  const another = readBack(configOf("sqlite", FAKE_REPO));
+  const another = readBack(configOf("sqlite", FAKE_REPO, newest));
   const olderAgain = readBack({ ...config, stores: atThree });
   it.each([
     {
@@ -197,7 +204,7 @@ describe("facts import's pages", () => {
   it("are none, the import standing, where another dalbo has the pages' lock", async () => {
     // Arrange
     const fake = fakeContext({
-      files: workspaceFiles(),
+      files: workspaceFiles("dalbo-mono-repo"),
       author: ME,
       store: JSONL_FS,
       seen: NOTHING,
@@ -216,7 +223,7 @@ describe("facts import's pages", () => {
   it("are there at its end, each of the zip's rows'", async () => {
     // Arrange
     const fake = fakeContext({
-      files: workspaceFiles(),
+      files: workspaceFiles("dalbo-mono-repo"),
       author: ME,
       store: JSONL_FS,
       seen: NOTHING,

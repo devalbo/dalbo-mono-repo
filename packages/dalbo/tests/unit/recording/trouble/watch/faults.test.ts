@@ -84,7 +84,7 @@ describe("a store that can't be read (slice-033d)", () => {
   it("is told as its command's refused, with no row, since none was got", async () => {
     // Arrange
     const storeFault = vi.fn<StoreFault>();
-    const fake = workspace();
+    const fake = workspace({});
     const facts = { ...fake.ctx.facts, open: () => Promise.reject(UNREADABLE) };
 
     // Act
@@ -111,7 +111,7 @@ describe("a refusal, by whether it's a store's fault and watched (slice-033d)", 
   it("is told for no other refusal", async () => {
     // Arrange
     const storeFault = vi.fn<StoreFault>();
-    const fake = workspace();
+    const fake = workspace({});
     const ctx = { ...fake.ctx, storeFault };
 
     // Act
@@ -124,7 +124,7 @@ describe("a refusal, by whether it's a store's fault and watched (slice-033d)", 
 
   it("is refused as it was where nothing's watched", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const facts = { ...fake.ctx.facts, open: () => Promise.reject(UNREADABLE) };
 
     // Act

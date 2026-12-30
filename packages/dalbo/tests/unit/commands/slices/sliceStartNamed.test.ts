@@ -19,8 +19,8 @@ describe("slice start: the short name", () => {
   it("takes --short, or the plan's own, over its title's", async () => {
     // Arrange
     const fake = starting({});
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
     const given = await startSlice(
@@ -40,8 +40,8 @@ describe("slice start: the short name", () => {
         "slice-002-its-own",
       ),
     });
-    await defineSlice(own.ctx, IN_REPO, WRITE, asked());
-    await defineSlice(own.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(own.ctx, IN_REPO, WRITE, asked({}));
+    await defineSlice(own.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
     const fromPlan = await startSlice(own.ctx, IN_REPO, WRITE, start({ slice: id("slice-002") }));
@@ -55,7 +55,7 @@ describe("slice start: the short name, refused", () => {
   it("refuses --short against the plan's own, and a title that gives none", async () => {
     // Arrange
     const own = starting({ plan: PLAN.replace("<short>", "its-own") });
-    await defineSlice(own.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(own.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     await expect(refused(own, { short: shortNameSchema.parse("other") })).resolves.toStrictEqual({
@@ -66,7 +66,7 @@ describe("slice start: the short name, refused", () => {
 
     // Arrange
     const wordless = starting({ plan: TEMPLATE.replace("<title>", "!!!") });
-    await defineSlice(wordless.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(wordless.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     await expect(refused(wordless, {})).resolves.toStrictEqual({
@@ -89,8 +89,8 @@ describe("slice start: the slice and its plan", () => {
     });
 
     // Arrange
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
+    await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Act, Assert
     await expect(refused(fake, {})).resolves.toStrictEqual({
@@ -100,7 +100,7 @@ describe("slice start: the slice and its plan", () => {
     });
 
     // Arrange
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-002"), state: "building" }));
 
     // Act, Assert
@@ -115,7 +115,7 @@ describe("slice start: its plan refused", () => {
   it("refuses a plan that's missing, isn't the template, or names another slice", async () => {
     // Arrange
     const fake = starting({ plan: PLAN.replace("# slice-NNN", "# slice-007") });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     await expect(refused(fake, { planFrom: path("/repo/plans/none.md") })).resolves.toStrictEqual({
@@ -133,7 +133,7 @@ describe("slice start: its plan refused", () => {
     const other = starting({
       plan: PLAN.replaceAll("slice-NNN", "slice-007").replace("<short>`", "plan-the-start`"),
     });
-    await defineSlice(other.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(other.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     await expect(refused(other, {})).resolves.toStrictEqual({
@@ -151,7 +151,7 @@ describe("slice start: branches", () => {
     const taken = starting({
       branches: { main: MAIN_HEAD, "slice-001-plan-the-start": MAIN_HEAD },
     });
-    await defineSlice(taken.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(taken.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     await expect(refused(taken, {})).resolves.toStrictEqual({
@@ -161,7 +161,7 @@ describe("slice start: branches", () => {
 
     // Arrange
     const noMain = starting({ branches: {} });
-    await defineSlice(noMain.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(noMain.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     await expect(refused(noMain, {})).resolves.toStrictEqual({

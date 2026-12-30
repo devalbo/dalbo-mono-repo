@@ -2,15 +2,15 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf, type FolderSeen, type Held } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, type Held, newest } from "#tests/helpers/storeConfigs.ts";
 
 const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 
 const fakeOn = (seen: FolderSeen, more: FakeOptions): ReturnType<typeof fakeContext> =>
-  fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "cl-vk7", seen, ...more });
 
 const setUpAs = (stores: Held): FolderSeen["config"] =>
-  readConfig(JSON.stringify(configOf(stores, FAKE_REPO)));
+  readConfig(JSON.stringify(configOf(stores, FAKE_REPO, newest)));
 
 /** What a run left: the fake it ran on, its exit code, what it printed. */
 interface Ran {

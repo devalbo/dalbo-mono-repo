@@ -25,7 +25,7 @@ export const txWorld = async (
   clanker?: FakeOptions["clanker"],
 ): Promise<Fake> => {
   const fake = fakeContext({
-    files: workspaceFiles(),
+    files: workspaceFiles("dalbo-mono-repo"),
     author: "cl-vk7",
     seen: NOTHING,
     ...(clanker === undefined ? {} : { clanker }),

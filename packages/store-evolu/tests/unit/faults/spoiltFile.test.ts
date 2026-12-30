@@ -31,7 +31,7 @@ const readAsOwn = async (options: Given) => {
 /** Opened as its own author's, and one fact written. */
 const writtenOnce = async (options: Given) => {
   await using store = await openEvoluStore(DALBO_EVOLU, options);
-  await store.write([sliceAddedFact()]);
+  await store.write([sliceAddedFact({})]);
 };
 
 /** Whether the process had the file open before it was spoilt. */
@@ -118,7 +118,7 @@ const CALLS = [
   {
     what: "write",
     asked: async (store: Store) => {
-      const { written } = await store.write([sliceAddedFact()]);
+      const { written } = await store.write([sliceAddedFact({})]);
       return written;
     },
     gives: 1,
@@ -154,7 +154,7 @@ describe("another author's store, open beside a file that's no database", () => 
     {
       await using beside = await openEvoluStore(DALBO_EVOLU, theirs);
       await expect(readAsAnother(options)).rejects.toMatchObject({ errcode: 26 });
-      await beside.write([sliceAddedFact()]);
+      await beside.write([sliceAddedFact({})]);
     }
 
     // Act
@@ -259,7 +259,7 @@ describe("an open store whose worker has stopped", () => {
 
   it("closes, waiting for no sync, by a clock that never moves", async () => {
     // Arrange
-    const store = await toldOfAStop({ clock: steppedClock() });
+    const store = await toldOfAStop({ clock: steppedClock(0) });
 
     // Act
     const closing = store[Symbol.asyncDispose]();

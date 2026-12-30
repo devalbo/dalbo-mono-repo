@@ -20,7 +20,7 @@ import { noteNameSchema, type ParityGap, StoreParityError } from "dalbo-store-in
 const THEM = agentSchema.parse("cl-rp1");
 const ME = agentSchema.parse("cl-vk7");
 const AS_ME = asMeOf(ME);
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const INTO_SQLITE: Parameters<typeof refusalOf>[2] = {
   me: ME,
   writeFailed: saidTogether(["sqlite"]).writeFailed,
@@ -112,7 +112,7 @@ describe("the row a store's fault was over (slice-033d)", () => {
     const refused = new RowRefusedError("it isn't one", ROW);
 
     // Act
-    const { error } = refusalOf(new StoreWriteError("sqlite", refused), AS_ME, INTO_SQLITE);
+    const { error } = refusalOf(new StoreWriteError("sqlite", refused, []), AS_ME, INTO_SQLITE);
 
     // Assert
     expect(error).toMatchObject({ code: "STORE_WRITE_FAILED", row: ROW });

@@ -8,9 +8,9 @@ import { jsonStorage } from "#tests/helpers/madeUp.ts";
 /** The JSON store's kinds read by its logs twice over, and a hold's one reading of them (slice-033c, Designs 3 and 4). */
 
 const [ME, OTHER] = [agentSchema.parse("cl-vk7"), agentSchema.parse("cl-rv1")];
-const BEFORE = sliceAddedFact();
+const BEFORE = sliceAddedFact({});
 /** Rows of three logs, so a write stopped partway can have some of them there. */
-const WRITE = [stateSetFact(), factOf("repoNamed", {}), factOf("agentAdded", {})];
+const WRITE = [stateSetFact({}), factOf("repoNamed", {}), factOf("agentAdded", {})];
 
 const freshlyOpened = () => jsonStorage().open(ME);
 describe("the JSON store", () => {
@@ -111,7 +111,7 @@ describe("a hold", () => {
     const times = await store.exclusive(async () => {
       await store.addedSince("sliceAdded", new Set());
       await store.addedSince("sliceStateSet", new Set());
-      await store.write([stateSetFact()]);
+      await store.write([stateSetFact({})]);
       return timesRead();
     });
 
@@ -125,7 +125,7 @@ describe("a hold", () => {
 
     // Act
     const { added, times } = await store.exclusive(async () => {
-      await store.write([stateSetFact()]);
+      await store.write([stateSetFact({})]);
       const since = await store.addedSince("sliceStateSet", new Set());
       return { added: since, times: timesRead() };
     });
@@ -144,7 +144,7 @@ describe("a hold's reading, let go", () => {
     // Act
     const added = await store.exclusive(() =>
       store.locking(async (hold) => {
-        const written = await store.writeHeld([stateSetFact()], hold);
+        const written = await store.writeHeld([stateSetFact({})], hold);
         await store.addedSince("sliceStateSet", new Set());
         await written.undo();
         return store.addedSince("sliceStateSet", new Set());

@@ -82,7 +82,7 @@ describe("a repo with its own list of measures (slice-033a, case 22)", () => {
 
   it("takes a run that waited, and its author's next write", async () => {
     // Arrange
-    const fake = inItsRepo(workspace());
+    const fake = inItsRepo(workspace({}));
 
     // Act, Assert
     await expect(cli(fake, "slice", "add", "--name", "one")).resolves.toMatchObject({ code: 0 });

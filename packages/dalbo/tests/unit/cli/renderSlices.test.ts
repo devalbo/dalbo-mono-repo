@@ -19,7 +19,7 @@ import type { SliceView } from "#src/commands/sliceView.ts";
 import { storeNamed } from "dalbo-store-interface";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
-const fact = sliceAddedFact();
+const fact = sliceAddedFact({});
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
 const plain: Paint = (_style, words) => words;
 const marked: Paint = (style, words) => shownWords(`<${style}>${words}</${style}>`);

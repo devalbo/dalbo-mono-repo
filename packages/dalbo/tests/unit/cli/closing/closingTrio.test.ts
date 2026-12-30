@@ -7,7 +7,7 @@ import type { Facts } from "#src/adapters/folderPorts.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 
 /** Each store of a trio closed, whichever of them fails (slice-033, Design 6; case 10). */
 
@@ -15,7 +15,7 @@ import { configOf } from "#tests/helpers/storeConfigs.ts";
 const TRIO = judgedStoreOf(
   storeFolderSchema.parse("/stores/a"),
   { is: "current" },
-  configOf("trio"),
+  configOf("trio", THIS_REPO, newest),
 );
 const CHOICE: Parameters<Facts["open"]>[1] = {
   kind: "parity",
@@ -28,7 +28,7 @@ const CHOICE: Parameters<Facts["open"]>[1] = {
 
 /** The trio's ports, each store's close logged; Evolu's open fails when `evolu` says, and SQLite's close always. */
 const logging = (evolu: "opens" | "fails") => {
-  const { facts } = workspace().ctx;
+  const { facts } = workspace({}).ctx;
   const log: ("json" | "sqlite" | "evolu")[] = [];
   const logged = <S extends AsyncDisposable>(name: "json" | "sqlite" | "evolu", store: S): S => ({
     ...store,

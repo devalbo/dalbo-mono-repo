@@ -7,7 +7,7 @@ import { PENDING, pendingIn } from "#tests/unit/recording/pendingRows.ts";
 describe("words dalbo can't read (chosen 5 and 6)", () => {
   it("keeps a usage error and a value it can't read by the command named, a word it doesn't know by none", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     await cli(fake, "slices", "--frob");

@@ -40,7 +40,7 @@ const SET = new Map<FilePath, Printed>([
 const asked = (files: Parameters<typeof filesOver>[0], run: Processes["run"]) =>
   programAt(
     {
-      files: filesOver(files),
+      files: filesOver(files, [], {}, new Map()),
       processes: { run, pid: pidSchema.parse(1), running: () => Promise.resolve(true) },
     },
     ROOT,

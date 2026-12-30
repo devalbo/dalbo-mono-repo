@@ -70,12 +70,12 @@ const otherBy = (
 /** Another dalbo on `storage`. */
 export const otherOn = (
   { other }: SharedStorage,
-  lockWait: LockWait = TEN_SECONDS,
-  author = AGENT_B,
+  lockWait: LockWait,
+  author: typeof AGENT_B,
 ): Promise<OtherDalbo> => otherBy(other, lockWait, author);
 
 /** Another dalbo on `storage`, a process of its own where the store could otherwise be told of its writes. */
 export const otherApartOn = (
   { otherApart }: SharedStorage,
-  author = AGENT_B,
+  author: typeof AGENT_B,
 ): Promise<OtherDalbo> => otherBy(otherApart, TEN_SECONDS, author);

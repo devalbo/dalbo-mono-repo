@@ -65,7 +65,7 @@ const followed = (path: FilePath): FilePath => {
  * even to read it: opened read only, it left a `-shm` read only too, and every command after crashed,
  * the file made writable again or not.
  */
-export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode): void => {
+export const checkWritable = (file: OpenableSqlite, asking: Asking): void => {
   if (file === ":memory:") return;
   const named = typeof file === "string" ? file : fileURLToPath(new URL(file.href));
   const path = followed(filePathSchema.parse(named));
@@ -88,7 +88,7 @@ export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode)
  * of the same words, its query with it: a branded one is read only, which Node's type isn't.
  */
 export const openedSqlite: OpenedSqlite = (file, { waitMs, readOnly }) => {
-  checkWritable(file);
+  checkWritable(file, askingNode);
   return new DatabaseSync(typeof file === "string" ? file : new URL(file.href), {
     timeout: waitMs,
     readOnly,

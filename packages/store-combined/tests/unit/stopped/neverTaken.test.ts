@@ -6,7 +6,7 @@ import { combining, ME, togetherBy, TRIO } from "#tests/helpers/together.ts";
 
 /** A write that one store would never take, refused before it's noted and before any store has it (slice-062g, Design 5). */
 
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const ROW = { id: idOf(FACT, ME), author: ME, fact: FACT };
 const TOO_BIG = new Error("too big");
 

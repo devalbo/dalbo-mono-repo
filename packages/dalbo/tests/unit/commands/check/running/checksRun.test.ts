@@ -50,7 +50,7 @@ const given = (): Given => {
   return {
     tells: [TOLD],
     files,
-    writeText: filesOver(files).writeText,
+    writeText: filesOver(files, [], {}, new Map()).writeText,
     at: () => Promise.resolve(START.commit),
   };
 };
@@ -64,7 +64,7 @@ const running = async ({ tells, files, writeText, at }: Given) => {
   });
   const logs = logsInMemory(TAKES_ALL);
   const report = runReportIn(
-    { ...filesOver(files), writeText },
+    { ...filesOver(files, [], {}, new Map()), writeText },
     storeFolderSchema.parse("/stores/a-repo"),
     START.run,
   );

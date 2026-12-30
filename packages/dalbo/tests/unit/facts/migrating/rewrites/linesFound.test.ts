@@ -20,7 +20,7 @@ const ODD: OldRow = {
 
 /** What's found in the logs of a store with `rows`. */
 const foundIn = (rows: readonly OldRow[]) => {
-  const memory = memoryFileOps(new Map(storeOf(rows)));
+  const memory = memoryFileOps(new Map(storeOf(rows)), new Set());
   const holds = {
     folder: storeFolderSchema.parse("/store"),
     holds: [LOGS],

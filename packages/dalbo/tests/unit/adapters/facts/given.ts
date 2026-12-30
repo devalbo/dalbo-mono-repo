@@ -13,7 +13,7 @@ import { factsOver } from "#src/adapters/facts.ts";
 import type { Facts, FactsApart } from "#src/adapters/folderPorts.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven, SAID_NOTHING } from "#shared-test/opening.ts";
 
 /** Real stores opened in folders of their own, for the tests of `factsOver`. */
@@ -65,7 +65,7 @@ const TOGETHER: Parameters<Facts["open"]>[1] = {
 
 /** The trio's config, its JSON store's root `root`. */
 const trioAt = (root: FilePath): StoreConfig => {
-  const config = configOf("trio");
+  const config = configOf("trio", THIS_REPO, newest);
   return storeConfigSchema.parse({
     ...config,
     stores: config.stores.map((entry) =>

@@ -33,7 +33,11 @@ type OwnWay = (git: Checkpoints) => Partial<Checkpoints>;
 
 /** The records, slice-001 in their store and its pages written; git over the same files, but for what `more` does. */
 const recordsOver = async (store: "jsonl-fs" | "sqlite", more: OwnWay): Promise<At> => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "devalbo", seen: NOTHING });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "devalbo",
+    seen: NOTHING,
+  });
   const { checkpoints, git } = memoryCheckpoints(
     () =>
       new Map(

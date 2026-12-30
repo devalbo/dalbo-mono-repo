@@ -93,7 +93,7 @@ describe("the git commands again", () => {
 describe("the git commands again, none to give", () => {
   it("are nothing outside a workspace", async () => {
     // Arrange
-    const outside = fakeContext();
+    const outside = fakeContext({});
 
     // Act
     await printStartsAgain(outside.ctx, IN_REPO, [view({ kind: "not-made" })]);

@@ -33,7 +33,7 @@ describe("a write a store didn't take", () => {
     });
 
     // Act, Assert
-    expect(new StoreWriteError("evolu", thrown).heldBy).toStrictEqual([]);
+    expect(new StoreWriteError("evolu", thrown, []).heldBy).toStrictEqual([]);
   });
 
   it("is SQLite's own when its COMMIT failed, held by none", () => {

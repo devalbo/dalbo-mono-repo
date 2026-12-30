@@ -21,8 +21,8 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       const store = storeOf(workspace);
       await mkdir(store, { recursive: true });
       const held = await lockHolder(storeFolderSchema.parse(store));
-      const sqlite = dalbo(workspace, ["init", "--store", "sqlite", "--author", "cl-vk7"]);
-      const evolu = dalbo(workspace, ["init", "--store", "evolu", "--author", "cl-vk7"]);
+      const sqlite = dalbo(workspace, ["init", "--store", "sqlite", "--author", "cl-vk7"], {});
+      const evolu = dalbo(workspace, ["init", "--store", "evolu", "--author", "cl-vk7"], {});
       await held.release();
       const runs = await Promise.all([sqlite, evolu]);
       // Each side's words and exit in every failure, so one can be read (the style guide; item 88, whose
@@ -54,7 +54,7 @@ describe("dalbo init with no store named, the real binary (slice-003a2c, Design 
     "is refused, naming --store, with no terminal to ask in, and writes nothing (S17)",
     async () => {
       const workspace = await freshWorkspace();
-      const run = await dalbo(workspace, ["init", "--author", "cl-vk7"]);
+      const run = await dalbo(workspace, ["init", "--author", "cl-vk7"], {});
       expect(run.code).toBe(2);
       expect(run.stdout).toMatch(
         /STORE_REQUIRED: .*\n.*--store jsonl-fs, sqlite, evolu, parity or trio/u,

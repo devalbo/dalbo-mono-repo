@@ -61,7 +61,7 @@ const reading = (files: Files) => {
   const read = async () => {
     const text = logsText(files);
     if (text !== seen) {
-      const all = await readingAll(memoryFileOps(files).ops, FILES, FACTS, () => {})();
+      const all = await readingAll(memoryFileOps(files, new Set()).ops, FILES, FACTS, () => {})();
       rows = all.rows.map(({ type, stored }) => ({ type, ...stored }));
       [seen, made] = [text, madeAlone(rows)];
     }

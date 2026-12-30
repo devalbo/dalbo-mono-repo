@@ -84,7 +84,7 @@ const migrated = (memory: MemoryFileOps) =>
   logsBroughtUp(keepingOver(memory, DALBOS, {}), JSON_ROOT, BY);
 /** The files after a whole run, and the operations it made. */
 const wholeRun = async () => {
-  const memory = memoryFileOps(new Map(storeOf(OLD)));
+  const memory = memoryFileOps(new Map(storeOf(OLD)), new Set());
   await migrated(memory);
   return { files: new Map(memory.files), done: [...memory.done] };
 };
@@ -96,7 +96,7 @@ const logsIn = ({ files }: Pick<MemoryFileOps, "files">) =>
 describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   it("leaves every row this dalbo's, the old ones gone and the rewrite's written", async () => {
     // Arrange
-    const memory = memoryFileOps(new Map(storeOf(OLD)));
+    const memory = memoryFileOps(new Map(storeOf(OLD)), new Set());
 
     // Act
     const rewrite = await migrated(memory);
@@ -114,7 +114,7 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   it("does nothing to a store with no old row: a rerun reads, and writes nothing", async () => {
     // Arrange
     const { files } = await wholeRun();
-    const memory = memoryFileOps(new Map(files));
+    const memory = memoryFileOps(new Map(files), new Set());
 
     // Act
     const again = await migrated(memory);
@@ -138,7 +138,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
   it("makes a day's log for a label when the day has none", async () => {
     // Arrange
     const rows = OLD.filter(({ type }) => type !== "repoNamed");
-    const memory = memoryFileOps(new Map(storeOf(rows)));
+    const memory = memoryFileOps(new Map(storeOf(rows)), new Set());
     const label = placedSchema.parse({ type: "rowLabelled", atTime: at(15, 5) });
     const day = FILES.at(logOf(label));
     expect(memory.files.has(day)).toBe(false);
@@ -156,7 +156,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     const path = FILES.at(logOf(placedSchema.parse(fact)));
     const line = lineOf({ ...fact, id, author });
     const files = withMore(storeOf(OLD), path, line);
-    const memory = memoryFileOps(new Map(files));
+    const memory = memoryFileOps(new Map(files), new Set());
 
     // Act
     await migrated(memory);
@@ -172,10 +172,10 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
 
     // Act, Assert
     for (const count of whole.done.keys()) {
-      const stopped = memoryFileOps(new Map(storeOf(OLD)));
+      const stopped = memoryFileOps(new Map(storeOf(OLD)), new Set());
       stopped.stopAfter(count);
       await migrated(stopped).catch(() => null);
-      const next = memoryFileOps(new Map(stopped.files));
+      const next = memoryFileOps(new Map(stopped.files), new Set());
       await migrated(next);
       expect(logsIn(next), `stopped after ${String(count)}`).toStrictEqual(logsIn(whole));
     }
@@ -185,7 +185,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
 describe("what a rewrite asks a store for", () => {
   it("is every kind there is, and the older ones too: a store may give no others", async () => {
     // Arrange
-    const memory = memoryFileOps(new Map(storeOf(OLD)));
+    const memory = memoryFileOps(new Map(storeOf(OLD)), new Set());
     const store = keepingOver(memory, DALBOS, {});
     const asked = new Set<FactTypeName>();
     const rowsAsWritten: typeof store.rowsAsWritten = (kinds) => {
@@ -213,7 +213,7 @@ const refusedWith = async (text: ReturnType<typeof lineOf>) => {
   const old = storeOf(OLD);
   const line = old.get(LOG)?.split("\n").length;
   const files = withMore(old, LOG, text);
-  const memory = memoryFileOps(new Map(files));
+  const memory = memoryFileOps(new Map(files), new Set());
   const told = ({ why, line: found }: LineUnreadableError) => ({
     why,
     atItsLine: found === line,

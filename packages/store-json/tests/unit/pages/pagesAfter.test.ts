@@ -58,7 +58,7 @@ describe("a write's pages (slice-033c, Design 13a)", () => {
 
 /** A clock whose every wait lets whoever has the lock go on, as a real one's does. */
 const lettingOthersGo = (): AlarmClock => {
-  const clock = steppedClock();
+  const clock = steppedClock(0);
   return {
     ...clock,
     sleep: async (ms) => {

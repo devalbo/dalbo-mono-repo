@@ -11,6 +11,7 @@ import {
   STORE_FILES,
   storeFolderSchema,
   TEN_SECONDS,
+  DEFAULT_LISTS,
 } from "dalbo-facts";
 import type { FileOps } from "#src/fileOps.ts";
 import { jsonFileIs } from "#src/keeping/fileIs.ts";
@@ -104,7 +105,7 @@ const portsOver = (
   ops,
   lock: lock.port,
   pagesLock: pagesLock.port,
-  timing: timedBy(clock ?? steppedClock()),
+  timing: timedBy(clock ?? steppedClock(0)),
   lockWait: TEN_SECONDS,
   said: say,
   featureFlags: given.flags(ops, at, say),
@@ -129,13 +130,14 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
     said,
     say,
     last: () => now.last,
-    open: async (author, options = {}) => {
+    open: async (author, asked) => {
+      const options = asked ?? {};
       const { lists, stopAfter, held = null, at = USUAL_PLACE } = options;
       const last = memoryFileOps(files, refusing);
       now.last = last;
       if (stopAfter !== undefined) last.stopAfter(stopAfter);
       const ports = portsOver({ given, ...locks, say }, last.ops, options);
-      const store = await openJsonStore(FACTS, at, ports, author, held, lists);
+      const store = await openJsonStore(FACTS, at, ports, author, held, lists ?? DEFAULT_LISTS);
       return { ...store, fileIs: jsonFileIs };
     },
   };
@@ -144,9 +146,12 @@ export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
 /** The ports a write's pages, and `pages render`'s, go through, over `ops` at the test root: the flags read there. */
 export const pagePortsOf =
   (given: PagesGiven) =>
-  (ops: FileOps, said: (words: Message) => void = () => {}): RenderPorts => ({
-    ops,
-    said,
-    pages: given.pages,
-    featureFlags: given.flags(ops, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, said),
-  });
+  (ops: FileOps, say?: (words: Message) => void): RenderPorts => {
+    const said = say ?? (() => {});
+    return {
+      ops,
+      said,
+      pages: given.pages,
+      featureFlags: given.flags(ops, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, said),
+    };
+  };

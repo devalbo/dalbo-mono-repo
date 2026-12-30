@@ -29,7 +29,7 @@ const storeTelling = async (
   sliceId: SliceId,
   closed: () => void,
 ): Promise<EvoluDatabase<DalboFacts>> => {
-  const store = memoryStore({ facts: FACTS, rows: new Map() }, author);
+  const store = memoryStore({ facts: FACTS, rows: new Map() }, author, {});
   await store.write([sliceAddedFact({ sliceId })]);
   return {
     ...saidAs("evolu", store),

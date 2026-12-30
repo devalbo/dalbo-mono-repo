@@ -17,7 +17,7 @@ import { renderPages } from "#src/pages/render.ts";
 import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
 import { DEVALBO, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
-import { configOf, FAKE_REPO, NOTHING } from "#tests/helpers/storeConfigs.ts";
+import { configOf, FAKE_REPO, NOTHING, newest } from "#tests/helpers/storeConfigs.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import {
   type ChangedFile,
@@ -46,7 +46,7 @@ const seenAt = (config: unknown): StoreSeen => ({
 
 /** The JSON store alone, for the fake repo, its root under the top; `version` over its own. */
 const configWith = (version: object) => {
-  const { stores, ...rest } = configOf("jsonl-fs", FAKE_REPO);
+  const { stores, ...rest } = configOf("jsonl-fs", FAKE_REPO, newest);
   return {
     ...rest,
     stores: stores.map((store) => ({ ...store, config: { root: ROOT }, ...version })),
@@ -58,7 +58,10 @@ const NEWER = {
 
 /** What an open of the newer store is refused with. */
 const openRefused = async (): Promise<ErrorCode | null> => {
-  const { ctx } = fakeContext({ files: workspaceFiles(), seen: seenAt(configWith(NEWER)) });
+  const { ctx } = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    seen: seenAt(configWith(NEWER)),
+  });
   const opened = await renderPages(ctx, IN_REPO, WRITE, true);
   return opened.success ? null : opened.error.code;
 };
@@ -99,7 +102,7 @@ export interface MovedOnRun {
 /** One checkpoint, the store made newer as the lock's let go the `at`th time; null when it never was. */
 const checkpointMovedOn = async (at: Count): Promise<MovedOnRun | null> => {
   const fake = fakeContext({
-    files: workspaceFiles(),
+    files: workspaceFiles("dalbo-mono-repo"),
     seen: seenAt(configWith({})),
     author: "devalbo",
   });

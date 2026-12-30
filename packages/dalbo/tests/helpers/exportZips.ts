@@ -35,7 +35,7 @@ type TextsGiven = Readonly<Record<z.input<typeof zipNameSchema>, z.input<typeof 
 export const exportedOf = async (
   facts: readonly { readonly fact: FactOf<DalboFacts>; readonly author: Agent }[],
 ): Promise<Uint8Array> => {
-  const fake = workspace();
+  const fake = workspace({});
   for (const { fact, author } of facts) seedBoth(fake.rows, fact, author);
   await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
   const zip = fake.bytes.get(ZIP);
@@ -63,7 +63,7 @@ export const zipWith = async (
   }: {
     readonly repo?: Parameters<typeof manifestFileOf>[1];
     readonly version?: Migration;
-  } = {},
+  },
 ): Promise<Uint8Array> => {
   const files = Object.entries(texts).map(([name, text]) => ({
     name: zipNameSchema.parse(name),

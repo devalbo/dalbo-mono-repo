@@ -196,7 +196,7 @@ const watched = (
   course: Course,
   { wrote, looks }: { readonly wrote: Set<JsonPath>; readonly looks: () => void },
 ): FileOps => {
-  const { ops } = memoryFileOps(records.storage.files);
+  const { ops } = memoryFileOps(records.storage.files, new Set());
   return {
     ...ops,
     read: (path) => {

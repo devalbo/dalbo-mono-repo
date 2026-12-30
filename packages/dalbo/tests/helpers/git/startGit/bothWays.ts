@@ -46,7 +46,7 @@ const USAGE = usageSchema.parse("usage");
 /** The repo's files at its first commit, by their names in it. */
 const FIRST = new Map(
   Object.entries({
-    ...workspaceFiles(),
+    ...workspaceFiles("dalbo-mono-repo"),
     "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
   }).map(([at, text]) => [
     filePathSchema.parse(at.slice("/repo/".length)),
@@ -70,7 +70,7 @@ export const world = async (more: NonNullable<Parameters<typeof workspace>[0]>) 
   const { processes } = git;
   const branches = gitBranchesBy(processes, printSteps(fake.ctx.print, fake.ctx.paint));
   const ctx: Context = { ...fake.ctx, processes, ...gitAsked(processes), branches };
-  await defineSlice(ctx, IN_REPO, WRITE, asked());
+  await defineSlice(ctx, IN_REPO, WRITE, asked({}));
   return { ...fake, ctx, git };
 };
 export type World = Awaited<ReturnType<typeof world>>;

@@ -21,7 +21,7 @@ type Given = Parameters<typeof openEvoluStore>[1];
 
 const written = async (options: Given) => {
   await using store = await openEvoluStore(DALBO_EVOLU, options);
-  await store.write([sliceAddedFact()]);
+  await store.write([sliceAddedFact({})]);
 };
 const read = async (options: Given) => {
   await using store = await openEvoluReader(DALBO_EVOLU, options);

@@ -1,5 +1,5 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { lockedBySomebody, timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
+import { lockedBySomebody, timedBy, steppedClock } from "dalbo-facts/shared-test";
 import {
   type CommandName,
   JSONL_FS,
@@ -194,7 +194,7 @@ const nothingDone = (options: FakeLayoutOptions): FakeLayout => ({
 export const fakeLayout = (
   options: FakeLayoutOptions,
   // the JSON store's lock, when it's given: one lock a folder, so a write that forgets its hold is refused
-  lock: LockPort = memoryLock().port,
+  lock: LockPort,
 ): {
   readonly facts: FolderAlone;
   readonly ask: Ask;
@@ -219,12 +219,12 @@ export const fakeLayout = (
         if (options.locked === true) return Promise.reject(locked);
         options.underLock?.(layout);
         return holdLock(
-          { lock, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+          { lock, timing: timedBy(steppedClock(0)), folder, lockWait: TEN_SECONDS },
           body,
         );
       },
       lockedIn: (folder, held) =>
-        lockedOver({ folder, held, lock, timing: timedBy(steppedClock()), lockWait: TEN_SECONDS }),
+        lockedOver({ folder, held, lock, timing: timedBy(steppedClock(0)), lockWait: TEN_SECONDS }),
       writeNotesIn: fakeNotes(options.noted),
       isThere: (_judged, store) =>
         layout.seen[store] === "there" || (store === JSONL_FS && options.jsonThere === true),

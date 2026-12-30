@@ -19,6 +19,7 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
   jsonRootSchema,
+  DEFAULT_LISTS,
 } from "dalbo-facts";
 import { openJsonStore } from "dalbo-store-json";
 import { leftWords } from "#src/pages/templates/leftWords.ts";
@@ -94,6 +95,7 @@ const openedIn = (folder: FilePath, say: (words: Message) => void, author: Agent
     },
     author,
     null,
+    DEFAULT_LISTS,
   );
 };
 

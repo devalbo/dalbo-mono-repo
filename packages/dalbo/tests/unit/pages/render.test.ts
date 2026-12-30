@@ -16,7 +16,11 @@ const SLICE = jsonPathSchema.parse(`${ROOT}/slices/slice-001/slice.md`);
 
 /** A JSON store at `ROOT` holding one slice, its two pages written by the write. */
 const withSliceOn = async (store: "jsonl-fs" | "trio") => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-vk7",
+    seen: NOTHING,
+  });
   await cli(fake, "init", "--store", store, "--root", ROOT);
   await cli(fake, "slice", "add", "--name", "one");
   return fake;
@@ -136,7 +140,11 @@ describe("pages render --check: what's current, and what's kept by hand (slice-0
 describe("pages render refused (slice-012c, Design 7)", () => {
   it("is refused, JSON_STORE_REQUIRED, for a store with no JSON store, exit 2", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING });
+    const fake = fakeContext({
+      files: workspaceFiles("dalbo-mono-repo"),
+      author: "cl-vk7",
+      seen: NOTHING,
+    });
     await cli(fake, "init", "--store", "sqlite");
 
     // Act

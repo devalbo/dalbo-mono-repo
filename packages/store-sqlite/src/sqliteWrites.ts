@@ -3,6 +3,8 @@ import { getTableColumns, sql } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/node-sqlite";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import {
+  DEFAULT_LISTS,
+  factId,
   factTypeNameSchema,
   withIds,
   type FactId,
@@ -79,7 +81,7 @@ export const inserterOver = <S extends FactSchemas<S>>(
       const { fact, author } = row;
       const cause = sqliteReason(error);
       const refused = new RowRefusedError(whyOf(cause), rowAt(fact, author), { cause });
-      throw new StoreWriteError("sqlite", refused);
+      throw new StoreWriteError("sqlite", refused, []);
     }
   };
   return (rows) => rows.filter((row) => taken(row)).map(({ id }) => id);
@@ -110,8 +112,8 @@ export const heldWrites = <S extends FactSchemas<S>>(
   return {
     writeHeld: (facts, then) =>
       Promise.resolve().then(async () => {
-        checkFacts(schema.facts, facts, schema.lists);
-        const byId = await withIds(facts, author, schema.idOf);
+        checkFacts(schema.facts, facts, schema.lists ?? DEFAULT_LISTS);
+        const byId = await withIds(facts, author, schema.idOf ?? factId);
         const rows = [...byId].map(([id, fact]) => ({ id, author, fact }));
         const ids = await held(rows, then);
         return writtenOf(facts, ids);

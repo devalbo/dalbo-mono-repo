@@ -50,7 +50,7 @@ interface Disk {
 
 /** Every row in the logs, a stopped write's journal not replayed. */
 const rowsIn = async ({ files }: Disk) => {
-  const copy = memoryFileOps(new Map(files.entries()));
+  const copy = memoryFileOps(new Map(files.entries()), new Set());
   const { rows } = await readingAll(copy.ops, FILES, FACTS, null)();
   return rows.map(({ type, stored }) => ({ type, ...stored }));
 };

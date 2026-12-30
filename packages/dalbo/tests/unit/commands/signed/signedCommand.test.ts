@@ -10,7 +10,7 @@ import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const RUN_IN = { from: path("/repo/packages/p"), args: { author: ME, relay: null } };
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 
 const adding: CheckedWrite<"sliceAdded", null, null, null> = {
   kinds: ["sliceAdded"],
@@ -22,7 +22,7 @@ const adding: CheckedWrite<"sliceAdded", null, null, null> = {
 describe("a command that refuses or writes", () => {
   it("gives its fact as signed, and says the same again was there already", async () => {
     // Arrange
-    const { ctx } = fakeContext({ files: workspaceFiles() });
+    const { ctx } = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     const signed = {
       fact: FACT,
       id: idOf(FACT, ME),
@@ -42,7 +42,10 @@ describe("a command that refuses or writes", () => {
 
   it("says a store's refusal of the write as a refusal, nothing kept", async () => {
     // Arrange
-    const { ctx, rows } = fakeContext({ files: workspaceFiles(), failing: "evolu" });
+    const { ctx, rows } = fakeContext({
+      files: workspaceFiles("dalbo-mono-repo"),
+      failing: "evolu",
+    });
 
     // Act
     const refused = await checkAndWrite(ctx, RUN_IN, adding);
@@ -56,7 +59,7 @@ describe("a command that refuses or writes", () => {
 describe("what a command that refuses or writes meets under the lock", () => {
   it("asks its rules again once it has the lock, and is refused by what they say then", async () => {
     // Arrange
-    const { ctx, rows } = fakeContext({ files: workspaceFiles() });
+    const { ctx, rows } = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     const refusal = failed("SLICE_NOT_FOUND", shownWords("gone since"));
     const check = vi.fn<typeof adding.check>();
     check.mockResolvedValueOnce(succeeded(null)).mockResolvedValueOnce(refusal);
@@ -71,7 +74,7 @@ describe("what a command that refuses or writes meets under the lock", () => {
 
   it("throws on what isn't the store's: a fault of the command's own", async () => {
     // Arrange
-    const { ctx } = fakeContext({ files: workspaceFiles() });
+    const { ctx } = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
 
     // Act
     const broken = checkAndWrite(ctx, RUN_IN, {

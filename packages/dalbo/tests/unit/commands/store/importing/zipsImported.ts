@@ -6,7 +6,7 @@ import { CLANKER, DEVALBO, workspace } from "#tests/helpers/sliceCommands.ts";
 import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "dalbo-facts/shared-test";
 
 const FACTS = [
-  { fact: sliceAddedFact(), author: DEVALBO },
+  { fact: sliceAddedFact({}), author: DEVALBO },
   {
     fact: sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:00.000Z" }),
     author: CLANKER,

@@ -75,8 +75,8 @@ export const makeVersionOne = async (
   store: StoreFolder | FilePath,
   kind: "sqlite" | "evolu" | "parity",
   relay: RelayAddress,
-  migrations = VERSION_1.length,
-  facts: readonly Authored[] = VERSION_1_FACTS,
+  migrations: (typeof VERSION_1)["length"],
+  facts: readonly Authored[],
 ): Promise<void> => {
   await mkdir(store, { recursive: true });
   if (kind !== "evolu") {

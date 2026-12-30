@@ -117,7 +117,7 @@ describe("dalbo --version", { tags: ["slice:045b"] }, () => {
 
   it("is read alone: with a word after it, the usage, exit 2", async () => {
     // Arrange, Act
-    const { code, printed } = await cli(workspace(), "--version", "slices");
+    const { code, printed } = await cli(workspace({}), "--version", "slices");
 
     // Assert
     expect(code).toBe(2);

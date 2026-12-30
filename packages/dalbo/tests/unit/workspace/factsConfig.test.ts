@@ -11,7 +11,7 @@ import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 
 /** The workspace's config as the JSON store reads it, on Node's files (slice-043). */
 
@@ -22,7 +22,7 @@ const placed = async (text: Parameters<typeof writeFile>[1]) => {
   await mkdir(root, { recursive: true });
   const file = join(root, "config.json");
   await writeFile(file, text);
-  const trio = configOf("trio");
+  const trio = configOf("trio", THIS_REPO, newest);
   const stores = trio.stores.map((entry) =>
     entry.type === JSONL_FS ? { ...entry, config: { root } } : entry,
   );
@@ -39,7 +39,7 @@ describe("factsOver, the workspace's config (slice-043)", () => {
   it("reads its flag from config.json there, keeping a copy in the store's folder (slice-043)", async () => {
     // Arrange
     const { folder, judged } = await placed('{ "featureFlags": { "messagePages": false } }');
-    const facts = factsOver(factsGiven());
+    const facts = factsOver(factsGiven({}));
     await using store = await facts.openJson(judged, CHOICE);
 
     // Act, Assert
@@ -80,7 +80,7 @@ describe("factsOver, a config that isn't right", () => {
   it("reads no setting from a file that isn't right, its copy there or not", async () => {
     // Arrange
     const { file, judged } = await placed("{}");
-    await using store = await factsOver(factsGiven()).openJson(judged, CHOICE);
+    await using store = await factsOver(factsGiven({})).openJson(judged, CHOICE);
     await store.everyPage(true);
     await writeFile(file, "{");
 

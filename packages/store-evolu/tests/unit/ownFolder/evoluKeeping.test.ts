@@ -28,7 +28,7 @@ import { NEW, VK7 } from "#tests/helpers/oneSlice.ts";
 
 const keptIn = evoluKeeping(DALBO_EVOLU, {
   relay: NO_RELAY,
-  clock: steppedClock(),
+  clock: steppedClock(0),
   running,
   lockWait: TEN_SECONDS,
 });
@@ -45,7 +45,7 @@ const OTHER = factIdSchema.parse(`${"C".repeat(21)}A`);
 const writtenBy = async (folder: StoreFolder, authors: readonly Agent[]): Promise<void> => {
   for (const author of authors) {
     await using store = await keptIn(folder).opened(author);
-    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact({})]);
   }
 };
 const heldIn = async (folder: StoreFolder) => {
@@ -104,7 +104,7 @@ describe("Evolu's rows, each author's in their own database", () => {
       // Arrange
       const folder = emptyFolder();
       await writtenBy(folder, [AGENT_A, AGENT_B]);
-      const { type, ...fields } = sliceAddedFact();
+      const { type, ...fields } = sliceAddedFact({});
 
       // Act
       const rows = await keptIn(folder).rowsAsWritten(KINDS);
@@ -168,8 +168,8 @@ const rewriting = async (folder: StoreFolder, author: Agent): Promise<Rewriting<
     runner: VK7,
     gone: rows.map(({ type, id }) => ({ type: factTypeNameSchema.parse(type), id })),
     rows: [
-      { id: NEW, author, fact: stateSetFact() },
-      { id: OTHER, author: VK7, fact: stateSetFact() },
+      { id: NEW, author, fact: stateSetFact({}) },
+      { id: OTHER, author: VK7, fact: stateSetFact({}) },
     ],
   };
 };

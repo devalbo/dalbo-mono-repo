@@ -21,7 +21,7 @@ describe("SQLite's lock, by its name", () => {
     using other = new DatabaseSync(file);
 
     // Act
-    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact({})]);
     other.exec("BEGIN IMMEDIATE");
     const refused = store.writeUnderWayEnds();
 
@@ -45,7 +45,7 @@ describe("a store in memory", () => {
     await using store = openSqliteStore(DALBO_SQLITE, MEMORY, null, TEN_SECONDS, timing);
 
     // Act
-    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact({})]);
 
     // Assert
     expect(had).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe("a row that's refused", () => {
     refusingIn(file, "sliceAdded", "ABORT");
 
     // Act, Assert
-    await expect(store.write([sliceAddedFact()])).rejects.toMatchObject({
+    await expect(store.write([sliceAddedFact({})])).rejects.toMatchObject({
       cause: { cause: { message: "refused by the test" } },
     });
   });

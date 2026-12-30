@@ -24,7 +24,7 @@ type Changes<T extends FactType<DalboFacts>> = Partial<
 
 /** A slice as `slice add` writes it. */
 export const sliceAddedFact = (
-  fields: Changes<"sliceAdded"> = {},
+  fields: Changes<"sliceAdded">,
 ): FactOf<DalboFacts, "sliceAdded"> => ({
   type: "sliceAdded",
   ...FACTS.sliceAdded.parse({
@@ -38,7 +38,7 @@ export const sliceAddedFact = (
 
 /** A slice's state as `slice set --state` writes it. */
 export const stateSetFact = (
-  fields: Changes<"sliceStateSet"> = {},
+  fields: Changes<"sliceStateSet">,
 ): FactOf<DalboFacts, "sliceStateSet"> => ({
   type: "sliceStateSet",
   ...FACTS.sliceStateSet.parse({

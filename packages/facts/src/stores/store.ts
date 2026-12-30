@@ -6,13 +6,7 @@ import {
   type StoredOf,
 } from "#src/schema.ts";
 import { fieldKindsOf } from "#src/fieldKinds.ts";
-import {
-  DEFAULT_LISTS,
-  isKnown,
-  listOfBrand,
-  type RepoLists,
-  ValueUnknown,
-} from "#src/repoLists/repoLists.ts";
+import { isKnown, listOfBrand, type RepoLists, ValueUnknown } from "#src/repoLists/repoLists.ts";
 import type { FieldValue } from "#src/basics/fieldValue.ts";
 import type { Agent } from "#src/sliceSchema.ts";
 import { counted, type Inferred } from "dalbo-brands";
@@ -78,7 +72,7 @@ const checkListed = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>, list
 export const checkFacts = <S extends FactSchemas<S>>(
   schemas: S,
   facts: readonly FactOf<S>[],
-  lists: RepoLists = DEFAULT_LISTS,
+  lists: RepoLists,
 ): void => {
   const refused = facts.find((fact) => !takenBy(schemas, fact));
   if (refused !== undefined) {

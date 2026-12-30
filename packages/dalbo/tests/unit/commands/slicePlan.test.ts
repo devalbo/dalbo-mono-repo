@@ -17,7 +17,7 @@ describe("slice start --title", () => {
   it("drafts the plan from the template with the title, no how-to, the day's date, and names the template as its source", async () => {
     // Arrange
     const fake = starting({});
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act
     const result = await startSlice(
@@ -51,7 +51,7 @@ describe("slice start --title, refused", () => {
   it("refuses a title of more than one line (both or neither is the parser's, START-25)", async () => {
     // Arrange
     const fake = starting({});
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
 
     // Act, Assert
     await expect(

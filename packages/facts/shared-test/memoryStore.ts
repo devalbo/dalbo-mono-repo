@@ -5,9 +5,9 @@ import {
   type FactType,
   parseStored,
 } from "#src/schema.ts";
-import type { RepoLists } from "#src/repoLists/repoLists.ts";
+import { DEFAULT_LISTS, type RepoLists } from "#src/repoLists/repoLists.ts";
 import { type Agent } from "#src/sliceSchema.ts";
-import { withIds } from "#src/factId.ts";
+import { factId, withIds } from "#src/factId.ts";
 import {
   addedSinceIn,
   type AskedById,
@@ -136,8 +136,8 @@ const writeIn = async <S extends FactSchemas<S>>(
   if (refused !== undefined) {
     throw new Error(`${refused.type} refused by the test`);
   }
-  checkFacts(facts, written, lists);
-  const named = await withIds(written, author);
+  checkFacts(facts, written, lists ?? DEFAULT_LISTS);
+  const named = await withIds(written, author, factId);
   const fresh = [...named].filter(([id]) => !rows.has(id));
   for (const [id, fact] of fresh) {
     rows.set(id, { fact, author });
@@ -152,7 +152,7 @@ const writeIn = async <S extends FactSchemas<S>>(
 export const memoryStore = <S extends FactSchemas<S>>(
   memory: InMemory<S>,
   author: Agent | null,
-  { refusing = new Set(), ownRowsOnly = false, lists }: MemoryOptions = {},
+  { refusing = new Set(), ownRowsOnly = false, lists }: MemoryOptions,
 ): MemoryStore<S> => {
   const { facts, rows } = memory;
   const look = lookIn(facts, rows);

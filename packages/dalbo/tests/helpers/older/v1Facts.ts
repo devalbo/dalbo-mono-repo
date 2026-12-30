@@ -4,9 +4,7 @@ import { V1_FACTS, type V1Facts } from "./v1Schemas.ts";
 /** Version 1's facts, as its commands wrote them (slice-003a2a, G10): for the stores it made. */
 
 /** A slice as `slice add` writes it; `fields` override. Parsed, so every field is branded. */
-export const v1SliceFact = (
-  fields: Partial<Record<keyof FactOf<V1Facts, "slice">, unknown>> = {},
-) => ({
+export const v1SliceFact = (fields: Partial<Record<keyof FactOf<V1Facts, "slice">, unknown>>) => ({
   type: "slice" as const,
   ...V1_FACTS.slice.parse({
     repo: "dalbo-mono-repo",
@@ -21,7 +19,7 @@ export const v1SliceFact = (
 
 /** A change to a slice as `slice set` writes it; `fields` override. */
 export const v1SliceUpdateFact = (
-  fields: Partial<Record<keyof FactOf<V1Facts, "sliceUpdate">, unknown>> = {},
+  fields: Partial<Record<keyof FactOf<V1Facts, "sliceUpdate">, unknown>>,
 ) => ({
   type: "sliceUpdate" as const,
   ...V1_FACTS.sliceUpdate.parse({
@@ -37,7 +35,7 @@ export const v1SliceUpdateFact = (
 
 /** A slice started as `slice start` writes it; `fields` override. */
 export const v1SliceStartedFact = (
-  fields: Partial<Record<keyof FactOf<V1Facts, "sliceStarted">, unknown>> = {},
+  fields: Partial<Record<keyof FactOf<V1Facts, "sliceStarted">, unknown>>,
 ) => ({
   type: "sliceStarted" as const,
   ...V1_FACTS.sliceStarted.parse({

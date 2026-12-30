@@ -23,8 +23,8 @@ import {
   relayForTests,
   storeOf,
 } from "#tests/helpers/realDalbo.ts";
-import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
+import { sqliteIn, VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { makeVersionOne, VERSION_1_FACTS } from "#tests/helpers/older/versionOne.ts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 /**
@@ -134,7 +134,13 @@ describe("init, on real files (V6, V14, V20)", () => {
     "finishes a pair whose init was stopped with only its SQLite made, changing no fact",
     async () => {
       const workspace = await freshWorkspace();
-      await makeVersionOne(storeOf(workspace), "sqlite", NO_RELAY);
+      await makeVersionOne(
+        storeOf(workspace),
+        "sqlite",
+        NO_RELAY,
+        VERSION_1.length,
+        VERSION_1_FACTS,
+      );
       const listed = await slices(workspace, "");
       expect(listed.stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
       const facts = await sqliteFacts(storeOf(workspace));

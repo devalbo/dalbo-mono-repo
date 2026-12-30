@@ -14,7 +14,7 @@ import { workspace } from "#tests/helpers/sliceCommands.ts";
  */
 
 const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
-  memoryStore({ facts: FACTS, rows: fake.rows.sqlite }, null).list(type);
+  memoryStore({ facts: FACTS, rows: fake.rows.sqlite }, null, {}).list(type);
 
 /** The `commandRan` rows of `help`, once a write has drained the pending file. */
 const helpRuns = async (fake: Fake) => {
@@ -73,7 +73,7 @@ const rowsIn = (page: ShownWords) =>
 describe("--help (slice-016a, Design 7)", () => {
   it("prints a command's page from the catalog, exits 0, needing no author", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const { code, printed } = await cli(fake, "slices", "--help");
@@ -88,7 +88,7 @@ describe("--help (slice-016a, Design 7)", () => {
   it("prints every string of each command's and group's entry, each whole, exiting 0 (Done when 5)", async () => {
     // Act, Assert
     for (const { words, lines, rows } of PAGES) {
-      const { code, printed } = await cli(workspace(), ...words, "--help");
+      const { code, printed } = await cli(workspace({}), ...words, "--help");
       const whole = new Set(printed.join("\n").split("\n"));
       const shown = rowsIn(shownWords(printed.join("\n")));
       const missing = [
@@ -105,7 +105,7 @@ describe("--help (slice-016a, Design 7)", () => {
 describe("--help on a group, as a run, and as a value (slice-016a, Design 7)", () => {
   it("prints a group's page, and every command's, first", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const group = await cli(fake, "slice", "--help");
@@ -123,7 +123,7 @@ describe("--help on a group, as a run, and as a value (slice-016a, Design 7)", (
 
   it("is kept as a run of help, a withheld value withheld", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const relay = wsAt("relay.example:4398");
 
     // Act
@@ -137,7 +137,7 @@ describe("--help on a group, as a run, and as a value (slice-016a, Design 7)", (
 
   it("is a value where an option takes one: a note of --help, not the page", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const { code, printed } = await cli(fake, "slice", "set", "--note", "--help");

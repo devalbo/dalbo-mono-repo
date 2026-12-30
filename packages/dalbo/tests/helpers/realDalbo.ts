@@ -72,13 +72,13 @@ const shellEnv = (): Readonly<NodeJS.ProcessEnv> =>
  * Every spawn's time in this test file (slice-022a, Design 4): a stopwatch per file, as vitest loads
  * this module once a file; a file keeps them with `keepTimings` after its tests. Never asserted on.
  */
-export const spawnTimings = stopwatch();
+export const spawnTimings = stopwatch(() => performance.now());
 
 /** The name a spawn is timed by: dalbo's command, its first two words. */
 const stepOf = (raw: Args) => `dalbo ${raw.slice(0, 2).join(" ")}`.trim();
 
 /** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
-export const dalbo = (workspace: FilePath, raw: Args, more: EnvLaid = {}): Promise<RealRun> =>
+export const dalbo = (workspace: FilePath, raw: Args, more: EnvLaid): Promise<RealRun> =>
   spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more, null));
 
 /** Runs a bin of another copy of the package, by its path (slice-031c), its stdin as given: the poll hook reads it to its end. */
@@ -196,7 +196,7 @@ export const setUpWorkspaceIn = async (
   workspace: FilePath,
   store: "sqlite" | "evolu" | "parity",
 ): Promise<FilePath> => {
-  const run = await dalbo(workspace, ["init", "--store", store, "--author", "devalbo"]);
+  const run = await dalbo(workspace, ["init", "--store", store, "--author", "devalbo"], {});
   if (run.code !== 0) throw new Error(`init --store ${store} failed: ${run.stdout}${run.stderr}`);
   return workspace;
 };

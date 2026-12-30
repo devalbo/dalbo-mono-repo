@@ -5,6 +5,8 @@ import type { EvoluStoreGiven } from "./given.ts";
 import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
 import { neverTakenBy, writerOver } from "./evoluWriter.ts";
 import {
+  DEFAULT_LISTS,
+  factId,
   type Agent,
   type DalboFacts,
   FACTS,
@@ -59,8 +61,8 @@ const writesOf = <S extends FactSchemas<S>>(
   { writeFresh, synced }: WritesWith<S>,
 ): WritesOnly<S> => ({
   write: async (facts) => {
-    checkFacts(schema.facts, facts, schema.lists);
-    const byId = await withIds(facts, author, schema.idOf);
+    checkFacts(schema.facts, facts, schema.lists ?? DEFAULT_LISTS);
+    const byId = await withIds(facts, author, schema.idOf ?? factId);
     const added = await writeFresh(byId);
     await synced();
     return writtenOf(facts, added);

@@ -100,7 +100,7 @@ const versionOneFile = async (facts: readonly ReturnType<typeof v1SliceFact>[]) 
 describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () => {
   it("refuses this dalbo's migrations on a file whose version-1 tables hold a row, changing nothing", async () => {
     // Arrange
-    const file = await versionOneFile([v1SliceFact(), v1SliceFact({ slice: "slice-002" })]);
+    const file = await versionOneFile([v1SliceFact({}), v1SliceFact({ slice: "slice-002" })]);
 
     // Act, Assert
     expect(() => {
@@ -114,7 +114,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
 
   it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
     // Arrange
-    const held = await versionOneFile([v1SliceFact()]);
+    const held = await versionOneFile([v1SliceFact({})]);
     makeSqliteStore(sqliteUpTo(5), held, TEN_SECONDS, NODE_TIMING);
     const empty = await versionOneFile([]);
 
@@ -161,7 +161,7 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
 
     // Act, Assert
     // The refusal names the fact and both sizes (V20).
-    await expect(store.write([v1SliceFact(), large])).rejects.toThrow(
+    await expect(store.write([v1SliceFact({}), large])).rejects.toThrow(
       new RegExp(
         `^sliceUpdate ${v1IdOf(large).slice(0, 8)} is \\d+ bytes, over Evolu's maxMutationSize \\(640000\\)$`,
         "u",

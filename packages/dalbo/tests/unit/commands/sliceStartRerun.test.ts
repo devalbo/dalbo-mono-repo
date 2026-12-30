@@ -24,8 +24,8 @@ const ADVICE = "a slice starts once: pnpm dalbo slices says how its branch stand
 
 /** slice-001 added and started on `fake`, the start's result. */
 const startedOn = async (fake: ReturnType<typeof starting>) => {
-  await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-  return startSlice(fake.ctx, IN_REPO, WRITE, start());
+  await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
+  return startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 };
 
 /** Each fact written, by type, and whether the store took it new. */
@@ -60,7 +60,7 @@ describe("slice start refused, nothing written, then run again (V12, item 56)", 
     expect(fake.files.has(PLAN_FILE)).toBe(false);
 
     // Act
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(writtenOf(again)).toStrictEqual([
@@ -85,7 +85,7 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
     readOnly.splice(0);
 
     // Act
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(writtenOf(again)).toStrictEqual([
@@ -105,7 +105,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     fake.files.delete(PLAN_FILE);
 
     // Act
-    const result = await startSlice(fake.ctx, IN_REPO, { ...WRITE, author: CLANKER }, start());
+    const result = await startSlice(fake.ctx, IN_REPO, { ...WRITE, author: CLANKER }, start({}));
 
     // Assert
     expect(plainError(errorOf(result))).toStrictEqual({
@@ -164,7 +164,7 @@ describe("slice start run again: each field the held start's, or SLICE_STARTED (
   it("refuses a start whose branch to start on differs, for a subslice", async () => {
     // Arrange
     const fake = starting({ branches: { main: MAIN_HEAD, other: MAIN_HEAD } });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     const sub = { slice: id("slice-001a"), onto: branchNameSchema.parse("main") };
     await startSlice(fake.ctx, IN_REPO, WRITE, start(sub));
@@ -182,7 +182,7 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
   it("says the held start had no plan, and that this run's plan isn't its none", async () => {
     // Arrange
     const fake = starting({});
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     const held = sliceStartedOnBranchFact({
       sliceBranchName: BRANCH,
       docLocation: null,
@@ -208,7 +208,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
     plannedGone(fake);
 
     // Act
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(writtenOf(again)).toStrictEqual([
@@ -243,7 +243,7 @@ describe("slice start run again: its branch there already (B6)", () => {
     for (const [key, row] of first.rows.evolu) fake.rows.evolu.set(key, row);
 
     // Act, Assert
-    const started = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const started = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
     expect(started.success).toBe(true);
     expect(fake.startsAsked).toMatchObject([{ branch: BRANCH, made: true }]);
   });

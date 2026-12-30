@@ -28,10 +28,10 @@ const EVERY_ROW = [...PAGE_ROWS, ...SLIK_ROWS];
 describe("the write check (slice-012c, Design 2)", () => {
   it("leaves a file at a page's path with no generated line as it is, says so, and names it stale", async () => {
     // Arrange
-    const { files } = memoryFileOps();
+    const { files } = memoryFileOps(new Map(), new Set());
     files.set(where(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
-    const { ops } = memoryFileOps(files);
+    const { ops } = memoryFileOps(files, new Set());
     const ports = pagePortsOver(ops, (words) => {
       said.push(words);
     });
@@ -55,7 +55,7 @@ describe("the write check (slice-012c, Design 2)", () => {
 describe("every page rendered again (slice-012c, part 8: pages render)", () => {
   it("writes each page the rows put there, then finds each current, a page with no text left out", async () => {
     // Arrange
-    const { ops, files } = memoryFileOps();
+    const { ops, files } = memoryFileOps(new Map(), new Set());
     logged(files, EVERY_ROW);
 
     // Act

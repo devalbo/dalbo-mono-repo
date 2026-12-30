@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type ConfigRead, readConfig } from "#src/facts/layout/configRead.ts";
 import { judge } from "#src/facts/layout/version.ts";
 import type { Migration } from "dalbo-store-interface";
-import { configOf, rawConfigOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, rawConfigOf, THIS_REPO } from "#tests/helpers/storeConfigs.ts";
 import {
   claiming,
   configAs,
@@ -113,7 +113,7 @@ describe("a folder's version, by the stores a command opens (Design 1)", () => {
 
 /** SQLite's config alone, its version `claim`. */
 const alone = (claim: Migration) =>
-  readConfig(JSON.stringify(configOf("sqlite", undefined, claim)));
+  readConfig(JSON.stringify(configOf("sqlite", THIS_REPO, claim)));
 
 describe("the worst of them, in order (V1)", () => {
   // each pair of neighbours: wrong repo, diverged, unlisted, older, missing, current
