@@ -25,12 +25,12 @@ const LISTS = [
   },
   {
     checker: "subject-uses",
-    list: { rows: [{ subject: "ground", uses: "stores", most: 1 }] },
+    list: { rows: [{ subject: "ground", uses: "stores", most: 2 }] },
     counts: [
       count("ground uses stores", "packages/dalbo/src/a.ts", 1),
       count("ground uses stores", "packages/dalbo/src/b.ts", 1),
     ],
-    says: "ground uses stores: 2 counted, and subject-uses.approved.json has 1",
+    says: "ground uses stores: 3 counted, and subject-uses.approved.json has 2",
   },
   {
     checker: "code-smells",

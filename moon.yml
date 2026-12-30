@@ -97,8 +97,8 @@ tasks:
     args: ["packages/limits/bin/subjectUses.ts"]
     inputs:
       [
-        "/packages/dalbo/{src,bin}/**/*",
-        "/packages/dalbo/package.json",
+        "/packages/{brands,dalbo,facts,limits,version-control*}/{src,bin}/**/*",
+        "/packages/{brands,dalbo,facts,limits,version-control*}/package.json",
         "/packages/limits/src/partRules/oxlint.json",
         "/subject-uses.approved.json",
         "/.gitignore",

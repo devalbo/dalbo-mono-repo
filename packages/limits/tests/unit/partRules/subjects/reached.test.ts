@@ -1,7 +1,7 @@
+import { repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { importWrittenSchema } from "#src/partRules/found.ts";
 import { ownNamesSchema, type OwnNames, reachedBy } from "#src/partRules/subjects/reached.ts";
-import { repoPathSchema } from "#src/report.ts";
 import type { Words } from "#tests/helpers/written.ts";
 
 /** The file of dalbo's that an import comes to (slice-049c, Design 4). */

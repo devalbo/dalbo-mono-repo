@@ -171,12 +171,12 @@ const loadersIn = ({ report }: Saying) => {
 const whatItUses = {
   create: ({ report }: Context) => {
     const saying = { report, said: new Set<Node>() };
-    const imports = importsIn(saying);
+    const { ImportDeclaration: imported, ...imports } = importsIn(saying);
     const exported = exportsIn(saying);
     return {
       ...imports,
       ImportDeclaration: (node: Imported) => {
-        imports.ImportDeclaration(node);
+        imported(node);
         exported.had(node);
       },
       ...exported.visits,

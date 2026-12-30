@@ -57,7 +57,9 @@ describe("a file and the paths that hold them", () => {
     expect(exit).toBe(1);
     expect(lines[0]).toMatch(new RegExp(`^✗ ${path}: no file is held by this path`, "u"));
   });
+});
 
+describe("a file that's moved", () => {
   it("says a path that's gone beside the file that's nobody's, as one that's moved has both", async () => {
     // Arrange
     const holds = holdsSchema.parse([...HOLDS, { path: `${SRC}/was.ts`, subject: "stores" }]);

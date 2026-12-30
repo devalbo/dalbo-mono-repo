@@ -1,3 +1,4 @@
+import { repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { HOLDS } from "#src/partRules/subjects/holds.ts";
 import {
@@ -9,7 +10,6 @@ import {
   subjectSchema,
 } from "#src/partRules/subjects/subjects.contract.ts";
 import { everyHeld, heldBy } from "#src/partRules/subjects/whose.ts";
-import { repoPathSchema } from "#src/report.ts";
 import { SRC } from "./given.ts";
 
 /** Whose each file of dalbo's is (slice-049c, Design 3), and what each part may use (Design 1). */
@@ -27,12 +27,15 @@ describe("whose each file is", () => {
 
   it("has no path of the program's, nor one that ends in a `/`, which would hold nothing", () => {
     // Act
-    const wrong = HOLDS.filter(({ path }) => PROGRAMS.includes(path) || path.endsWith("/"));
+    const programs = HOLDS.filter(({ path }) => PROGRAMS.includes(path));
+    const ended = HOLDS.filter(({ path }) => path.endsWith("/"));
 
     // Assert
-    expect(wrong).toStrictEqual([]);
+    expect([...programs, ...ended]).toStrictEqual([]);
   });
+});
 
+describe("what holds a file", () => {
   it.each([
     ["the longer path's", `${SRC}/sliks/deep/a.ts`, "slices"],
     ["its folder's", `${SRC}/sliks/a.ts`, "messages"],

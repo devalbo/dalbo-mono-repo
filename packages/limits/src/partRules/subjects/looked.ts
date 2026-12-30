@@ -21,8 +21,10 @@ const acrossBy = ({ file, line, uses }: Import, held: readonly Held[]): readonly
 };
 
 /** By file, then line: the lint gives its files in no order of its own. */
-const inOrder = (one: Import, other: Import): number =>
-  one.file === other.file ? one.line - other.line : one.file < other.file ? -1 : 1;
+const inOrder = (one: Import, other: Import) => {
+  const byFile = Number(one.file > other.file) - Number(one.file < other.file);
+  return byFile === 0 ? one.line - other.line : byFile;
+};
 
 /** `gone` has a path that another holds everything of too, as one of HOLDS' that PROGRAMS has. `files` is all of dalbo's source, and `imports` what was found in it. */
 export const lookedAt = (

@@ -1,3 +1,4 @@
+import type { CheckReport } from "dalbo-limits";
 import { subjectUsesRun } from "#src/partRules/subjects/command.ts";
 import {
   type Holds,
@@ -6,7 +7,6 @@ import {
   type Subject,
   subjectSchema,
 } from "#src/partRules/subjects/subjects.contract.ts";
-import type { CheckReport } from "#src/report.ts";
 import { APPROVAL } from "#tests/helpers/approval.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { printedBy } from "#tests/helpers/printedBy.ts";
