@@ -185,6 +185,7 @@ Kept, on the trio, the middle of nine each, taken in turn, at a load of 21 to 23
 | 4                       | `d13dbc4d`             | the same                           | a write no store had was told as finished: `88ad0bae`; a refused finishing didn't name its note's file: `92b4575d` |
 | Design 10               | `fe831409`             | the same                           | nothing                                                                                                            |
 | the two halves together | `f67fd136`             | cl-rv1 (1130)                      | five scenarios asked for what the design doesn't have, and were changed                                            |
+| the review              | `ee3c64f4`             | cl-rp1 (1035)                      | `sliks tx` typed again could wait for itself for ever; a command's file imported a Node adapter: `71ec8a30`        |
 
 ## What went differently from the plan, and why
 
@@ -198,6 +199,9 @@ Kept, on the trio, the middle of nine each, taken in turn, at a load of 21 to 23
 - **`tests/helpers/git/partway/`** has the helpers that stop a real dalbo, moved from `tests/stress/killing/` and `tests/helpers/git/`, since two kinds of test use them now.
 - **Five of cl-rv1's scenarios were changed when they met the code,** agreed by them (1130): STOPPED-01, 05 and 36, and TROUBLE-30 and 34. A command that finishes a write and is then refused has no scenario, as it would take a race: `finishing.test.ts` holds it.
 
+- **A stopped write's rows are read back by their ids** (cl-rp1/1035#1). They were asked for by a `list` of each kind, under the lock, and a `list` that meets a gap no note explains waits for its own command's turn to end. So a `sliks tx` typed again after a kill never ended, with the store's lock, where a row of another write was missing from one store. The stores together now answer `everyRowOf`, as each store by itself did already.
+- **A note's file is named by `facts/noteFile.ts`** (1035#2), so no command's file takes anything from `adapters/node/`.
+
 ## Closeout
 
 At `f67fd136bdbf5270940031afa06056bcbb3e129a`, the last commit that changes code; what's after it is this plan alone.
@@ -206,6 +210,13 @@ At `f67fd136bdbf5270940031afa06056bcbb3e129a`, the last commit that changes code
 - **Scenarios, on every set:** 1,107 passed, of `slice add`, `sliks tx`, `poll`, `status`, `facts copy`, `store-held`, `store-read-only`, `store-stopped`, `trouble`, `common`, `usage`, `view` and `slice start`.
 - **20 planted faults, from `5dd7c129`:** 18 caught, and the other two after a test was added for each (`37639574`).
 - **`pnpm dead-code`:** nothing new.
+
+**After the review,** at `264669a62ce8eb9b85bf4ffe224db9d9182a884c`:
+
+- **Every test of each package changed since:** `store-combined` 166, `store-evolu` 191, `dalbo` 3,241, each with its coverage; `property` in `dalbo` 104; `integration` in `dalbo` 367 and `store-tests` 512. All were run at `71ec8a30`, and `store-combined`'s again at `264669a6`, which changes one test of it.
+- **Scenarios, on every set:** 851 passed, of `slice add`, `sliks tx`, `poll`, `status`, `facts copy`, `trouble`, `common` and those named `store`.
+- **cl-rp1's four cases,** with real programs on all three stores: each ends, in half a second, `WRITE_FINISHED` where one was killed.
+- **6 planted faults,** all caught.
 
 ## Retro
 
@@ -228,4 +239,5 @@ At `f67fd136bdbf5270940031afa06056bcbb3e129a`, the last commit that changes code
 - **2026-12-30:** cl-albo1's five answers on what's printed are in 9 (2513).
 - **2026-12-30:** all four steps and 10 are built; what's left is the tests that stop a real dalbo, the planted faults, cl-rv1's scenarios, and the hand-off.
 - **2026-12-30:** cl-rv1's scenarios met the code, and five of them were changed (983, 1130). Every run named in the Validation has passed.
-- **Next:** cl-rp1's review.
+- **2026-12-30:** it came back for two (cl-rp1/1035), and both are mended, the first with a test that waited for ever on the code as it was.
+- **Next:** cl-rp1's review of the two.
