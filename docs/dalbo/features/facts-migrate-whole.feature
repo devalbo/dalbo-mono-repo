@@ -343,15 +343,15 @@ Feature: dalbo facts migrate, every store in one run
       And no row has an old id, or refers to one
 
     @slice:062h @test-id:MIGRATE-66 @store-setup:sqlite-and-evolu
-    Scenario Outline: a store from before 2026-12-13: <command>
+    Scenario Outline: a store from before 2026-12-14: <command>
       Given the store is version 1's
       And the store has been set up
       When cl-b runs "pnpm dalbo <command>"
       Then it prints:
         """
-        dalbo: STORE_TOO_OLD: the store at … was last written by a dalbo from before 2026-12-13, and this one can't bring it up
+        dalbo: STORE_TOO_OLD: the store at … was last written by a dalbo from before 2026-12-14, and this one can't bring it up
           nothing was changed: dalbo at commit … can, and then this one goes on from there
-          how, step by step: docs/guide/stores.md, "A store from before 2026-12-13"
+          how, step by step: docs/guide/stores.md, "A store from before 2026-12-14"
         """
       And it exits 2
       And nothing was written
