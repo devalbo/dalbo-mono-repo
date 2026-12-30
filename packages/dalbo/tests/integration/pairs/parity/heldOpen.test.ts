@@ -85,14 +85,14 @@ const commitFailed = async (put: Way["put"]) => {
   const [refused] = await Promise.allSettled([put(parity)]);
   await parity[Symbol.asyncDispose]();
   lift();
-  return { folder: stores.folder, refused };
+  return { folder: stores.folder, sqliteFile: stores.sqliteFile, refused };
 };
 
 describe.each(WAYS)(
   "SQLite's COMMIT failing on disk, $how",
   { tags: ["joins:its-stores+parity"] },
   ({ put }) => {
-    it("is said, and that Evolu holds it, and the next list says so too", async () => {
+    it("is said, and that Evolu holds it, and the next list gives it", async () => {
       // Act
       const { folder, refused } = await commitFailed(put);
 
@@ -102,11 +102,20 @@ describe.each(WAYS)(
         reason: { name: "StoreWriteError", store: "sqlite", heldBy: ["evolu"] },
       });
       await using next = await openAs(folder, AGENT_A);
-      const gaps = [{ type: "sliceAdded", id: idOf(FACT, AGENT_A), missingFrom: "sqlite" }];
-      await expect(next.list("sliceAdded")).rejects.toMatchObject({
-        name: "StoreParityError",
-        gaps,
-      });
+      await expect(next.list("sliceAdded")).resolves.toMatchObject([{ id: idOf(FACT, AGENT_A) }]);
+    });
+
+    it("is finished in SQLite by the next write", async () => {
+      // Arrange
+      const { folder, sqliteFile } = await commitFailed(put);
+      await using next = await openAs(folder, AGENT_A);
+
+      // Act
+      await next.write([sliceAddedFact({ sliceName: "after it" })]);
+
+      // Assert
+      await using alone = sqliteAs(sqliteFile, AGENT_A);
+      await expect(alone.list("sliceAdded")).resolves.toHaveLength(2);
     });
 
     it("is completed by facts copy", async () => {
