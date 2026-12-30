@@ -32,7 +32,7 @@ describe("a value over its maximum (slice-003a2a, Design 3)", () => {
 describe("a value dalbo can't read", () => {
   it("names the values it takes, for an option that takes a list of them", async () => {
     // Act, Assert
-    expect(await cli(workspace(), "slices", "--state", "nonsense")).toEqual({
+    await expect(cli(workspace(), "slices", "--state", "nonsense")).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: VALUE_INVALID: --state: nonsense can't be read as STATE\n  give planned, backlog, building, landed-on-parent, landed-on-main, or dropped",

@@ -35,7 +35,10 @@ describe("dalbo facts copy", () => {
     await cli(fake, "slice", "add", "--name", "agreed");
 
     // Act, Assert
-    expect(await cli(fake, ...COPY)).toEqual({ code: 0, printed: ["dalbo: nothing to copy"] });
+    await expect(cli(fake, ...COPY)).resolves.toEqual({
+      code: 0,
+      printed: ["dalbo: nothing to copy"],
+    });
   });
 
   it("copies Evolu's fact to SQLite as its own author, and the author's own fact to Evolu", async () => {

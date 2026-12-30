@@ -38,9 +38,9 @@ describe("dalbo's command line", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect(await cli(fake, "help")).toEqual({ code: 0, printed: [USAGE] });
-    expect(await cli(fake)).toEqual({ code: 2, printed: [USAGE] });
-    expect(await cli(fake, "agents")).toEqual({ code: 2, printed: [USAGE] });
+    await expect(cli(fake, "help")).resolves.toEqual({ code: 0, printed: [USAGE] });
+    await expect(cli(fake)).resolves.toEqual({ code: 2, printed: [USAGE] });
+    await expect(cli(fake, "agents")).resolves.toEqual({ code: 2, printed: [USAGE] });
   });
 });
 
@@ -92,7 +92,7 @@ describe("dalbo's command line: validation's commands, refused", () => {
       (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
         .printed,
     ).toEqual(["dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it"]);
-    expect(await cli(fake, ...setTo("landed-on-parent"))).toEqual({
+    await expect(cli(fake, ...setTo("landed-on-parent"))).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: SLICE_MOVE_INVALID: slice-001 has no parent to land on\n  a slice at the top lands on main",
@@ -108,7 +108,7 @@ describe("dalbo's command line: slice add --plan, taken out (slice-003a2a)", () 
     const withPlan = [...ADD, "--plan", "docs/dalbo/plans/x.md"];
 
     // Act, Assert
-    expect(await cli(fake, ...withPlan)).toEqual({
+    await expect(cli(fake, ...withPlan)).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: VALUE_INVALID: --plan is taken out: a slice's plan, docs/dalbo/plans/x.md, is recorded by its start\n  add it without --plan, then start it: pnpm dalbo slice start <slice> --plan-from docs/dalbo/plans/x.md",
@@ -179,14 +179,16 @@ describe("dalbo's command line: slice start's plan, one of the two (START-25)", 
     const start = ["slice", "start", "slice-001", "--author", "devalbo"];
 
     // Act, Assert
-    expect(await cli(fake, ...start, "--plan-from", "plan.md", "--title", "Validate")).toEqual({
+    await expect(
+      cli(fake, ...start, "--plan-from", "plan.md", "--title", "Validate"),
+    ).resolves.toEqual({
       code: 2,
       printed: [
         'dalbo: "--plan-from" "plan.md" and "--title" "Validate" cannot be used together.',
         USAGE,
       ],
     });
-    expect(await cli(fake, ...start)).toEqual({
+    await expect(cli(fake, ...start)).resolves.toEqual({
       code: 2,
       printed: ["dalbo: No matching option found.", USAGE],
     });
@@ -246,7 +248,7 @@ describe("dalbo's command line: relay", () => {
     });
     expect((await cli(fake, "relay", "--port", "5000")).code).toBe(0);
     expect((await cli(fake, "relay", "--port", "0")).code).toBe(2);
-    expect(await cli(fakeContext(), "relay")).toEqual({
+    await expect(cli(fakeContext(), "relay")).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above /repo/packages/p\n  run dalbo in the repo",

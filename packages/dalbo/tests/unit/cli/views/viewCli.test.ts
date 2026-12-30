@@ -23,7 +23,7 @@ const gridTop = async (options: Parameters<typeof workspace>[0]) => {
 describe("dalbo view", () => {
   it("alone, lists the views, and needs no author", async () => {
     // Act, Assert
-    expect(await cli(workspace({ author: undefined }), "view")).toEqual({
+    await expect(cli(workspace({ author: undefined }), "view")).resolves.toEqual({
       code: 0,
       printed: [
         "roadmap    which slices are open, in an order to read them in\nconflicts  which slices' branches conflict with main, as it is now\nquestions  what's asked of a person or a clanker, and not answered yet\nclankers   every clanker, and whom to poll\nchecks     who has this computer's workers now, and who's waiting",
@@ -51,8 +51,8 @@ describe("dalbo view", () => {
 
   it("draws its grid to the terminal, or to a hundred columns where there's none", async () => {
     // Act, Assert
-    expect(await gridTop({ terminalAcross: terminalWidthSchema.parse(70) })).toBe(70);
-    expect(await gridTop({})).toBe(100);
+    await expect(gridTop({ terminalAcross: terminalWidthSchema.parse(70) })).resolves.toBe(70);
+    await expect(gridTop({})).resolves.toBe(100);
   });
 });
 
@@ -84,7 +84,7 @@ describe("what doesn't go together", () => {
 
   it("plan isn't built, and says what brings it", async () => {
     // Act, Assert
-    expect(await cli(workspace(), "view", "roadmap", "plan")).toEqual({
+    await expect(cli(workspace(), "view", "roadmap", "plan")).resolves.toEqual({
       code: 2,
       printed: ["dalbo: NOT_BUILT: view roadmap plan isn't built yet: no slice yet: item 101"],
     });

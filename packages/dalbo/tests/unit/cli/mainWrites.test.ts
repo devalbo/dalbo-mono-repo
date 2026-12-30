@@ -70,7 +70,7 @@ describe("dalbo's command line: slice set to the state it's in", () => {
 
     // Act, Assert
     // The state it's in already passes, writing nothing (Design 18).
-    expect(await cli(fake, ...setTo("building"))).toEqual({
+    await expect(cli(fake, ...setTo("building"))).resolves.toEqual({
       code: 0,
       printed: ["dalbo: slice-001 is building already: nothing written"],
     });
