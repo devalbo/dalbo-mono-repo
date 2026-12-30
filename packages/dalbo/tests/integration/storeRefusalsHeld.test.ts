@@ -121,7 +121,8 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       await writeFile(join(store, "facts.sqlite"), "the archive's");
       await writeFile(join(store, "aside-1", "dalbo-db.sqlite"), "aside");
       const before = held(store);
-      expect((await slices(workspace)).stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
+      const listed = await slices(workspace);
+      expect(listed.stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
       expect(held(store)).toEqual(before);
     },
     SPAWNS_MS,
@@ -134,11 +135,13 @@ describe("init, on real files (V6, V14, V20)", () => {
     async () => {
       const workspace = await freshWorkspace();
       await makeVersionOne(storeOf(workspace), "sqlite", NO_RELAY);
-      expect((await slices(workspace)).stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
+      const listed = await slices(workspace);
+      expect(listed.stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
       const facts = await sqliteFacts(storeOf(workspace));
       expect(facts).toHaveLength(2);
       await expect(init(workspace, "parity")).resolves.toMatchObject({ code: 0 });
-      expect((await configOf(workspace)).stores.map((entry) => entry.type).toSorted()).toEqual([
+      const config = await configOf(workspace);
+      expect(config.stores.map((entry) => entry.type).toSorted()).toEqual([
         "evolu",
         "parity",
         "sqlite",
@@ -153,8 +156,10 @@ describe("init, on real files (V6, V14, V20)", () => {
     async () => {
       const workspace = await freshWorkspace();
       const made = await init(workspace, "parity");
-      const text = `${await readFile(configAt(workspace), "utf8")}${made.stdout}${made.stderr}`;
-      for (const secret of await secretsIn(storeOf(workspace))) expect(text).not.toContain(secret);
+      const contents = await readFile(configAt(workspace), "utf8");
+      const text = `${contents}${made.stdout}${made.stderr}`;
+      const secrets = await secretsIn(storeOf(workspace));
+      for (const secret of secrets) expect(text).not.toContain(secret);
     },
     SPAWNS_MS,
   );
@@ -179,7 +184,8 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "unset, opens the pair, whatever its id",
     async () => {
-      expect((await slices(await otherIds())).stdout).toMatch(/slice-001/u);
+      const listed = await slices(await otherIds());
+      expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
   );
@@ -188,7 +194,8 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "opens the store DALBO_STORE names by its id",
     async () => {
-      expect((await slices(await otherIds(), "main")).stdout).toMatch(/slice-001/u);
+      const listed = await slices(await otherIds(), "main");
+      expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
   );
