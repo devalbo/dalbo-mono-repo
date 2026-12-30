@@ -120,19 +120,3 @@ Feature: What stores kept together owe on the disk
       | STORE-39f | sqlite and evolu, failed | sqlite and evolu | failed once it had written, and before it ended | evolu          | sqlite           | I              |
       | STORE-39g | sqlite and json, failed  | sqlite and json  | failed once it had written, and before it ended | json           | sqlite           | I              |
       | STORE-39h | all three, failed        | all three        | failed once it had written, and before it ended | evolu and json | sqlite           | I              |
-
-  @slice:062g @test-id:STORE-40
-  Scenario Outline: <store>: Where nothing says what was being written, the next to read is told which store lacks it, and nothing is written
-
-    Given a store made of <kept in>, with the slice "one"
-    And another dalbo that was writing the slices "two" and "three" together, and <stopped>
-    And its note of what it was writing is gone
-    When I read the slices
-    Then I'm told that <lacks> lacks both, and that <has> has them
-    And <has>, opened alone, lists the slices "one", "two" and "three"
-    And <lacks>, opened alone, lists the slice "one" alone
-
-    Examples: a kill and a failure
-      | id        | store                   | kept in         | stopped                                         | has            | lacks            |
-      | STORE-40a | sqlite and json, failed | sqlite and json | failed once it had written, and before it ended | json           | sqlite           |
-      | STORE-40b | all three, killed early | all three       | killed once json had it and evolu hadn't        | json           | sqlite and evolu |

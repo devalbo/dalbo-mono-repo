@@ -65,6 +65,16 @@ describe("the line of a write that was stopped, and is in every store", () => {
     ]);
   });
 
+  it("counts none, where no run was waiting", () => {
+    // Arrange
+    const note = noteSchema.parse({ ...GOING, rows: [ROW] });
+
+    // Act, Assert
+    expect(said({ is: "finished", note }, ME, ROWS)).toStrictEqual([
+      `dalbo: cl-b's slice add, stopped at 16:21, is finished: sliceAdded slice-001 ${SHORT}`,
+    ]);
+  });
+
   it("is of its runs alone, where nothing else was being written", () => {
     // Arrange
     const note = noteSchema.parse({ ...GOING, rows: [RUN] });

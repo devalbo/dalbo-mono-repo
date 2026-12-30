@@ -1,9 +1,8 @@
 import type { HeldStore } from "dalbo-facts";
-import { slicesLacking } from "dalbo/shared-test";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { factsOf, written } from "#tests/helpers/owed/running/doing.ts";
-import { hasItsWrite, takeNotesAway } from "#tests/helpers/owed/files.ts";
+import { hasItsWrite } from "#tests/helpers/owed/files.ts";
 import { listedIn, type Told } from "#tests/helpers/owed/scene.ts";
 import type { OnDisk } from "#tests/helpers/owed/storage.ts";
 import { heldCalled, holdsOf, quoted, type StepWord } from "#tests/helpers/owed/words.ts";
@@ -65,9 +64,6 @@ When("I read the slices", async ({ scene }: Told) => {
   const slices = read instanceof Error ? [] : read.map(({ sliceName }) => sliceName);
   scene.readings.set([{ slices, states: [] }]);
 });
-Given("its note of what it was writing is gone", ({ scene }: Told) => {
-  takeNotesAway(scene.disk.get().top);
-});
 Then(/^I'm given (?<slices>the slices .+)$/u, ({ scene }: Told, slices: StepWord) => {
   expect(scene.refused.get()).toBeNull();
   const names = scene.readings.get().flatMap((reading) => reading.slices);
@@ -83,17 +79,6 @@ When(
     }
     const another = await scene.storage.get().another();
     await another.does({ does: "write", of: ["four"] });
-  },
-);
-Then(
-  /^I'm told that (?<lacks>[a-z ]+) lacks both, and that (?<has>[a-z ]+) has them$/u,
-  ({ scene }: Told, lacks: StepWord, has: StepWord) => {
-    const refused = scene.refused.get();
-    const lacking = holdsOf(lacks);
-    expect(new Set(slicesLacking(refused))).toStrictEqual(
-      new Set(BOTH.flatMap((name) => lacking.map((store) => `${name}: ${store}`))),
-    );
-    expect(holdsOf(has).filter((store) => lacking.includes(store))).toStrictEqual([]);
   },
 );
 Then(

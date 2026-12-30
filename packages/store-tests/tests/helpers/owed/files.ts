@@ -1,12 +1,4 @@
-import {
-  chmodSync,
-  existsSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
@@ -109,15 +101,6 @@ const keepsRows = (path: FilePath): boolean =>
   path.endsWith(STORE_FILES.sqlite) ||
   path.endsWith(".db") ||
   (path.endsWith(".jsonl") && path.includes(`/${JSON_STORE_FILES.store}/`));
-
-const NOTES = "unfinished";
-/** What says which writes were under way, gone from the store folder: as an older dalbo, which notes nothing, would leave it. */
-export const takeNotesAway = (top: FilePath): void => {
-  const folder = join(storeFolderIn(top), NOTES);
-  const notes = readdirSync(folder);
-  if (notes.length === 0) throw new Error("no write was noted");
-  for (const name of notes) unlinkSync(join(folder, name));
-};
 
 const NO_STORES = "These are the words of a letter, and no store ever wrote them.\n";
 /** Each file it keeps its rows in written over, with words that no store wrote. */
