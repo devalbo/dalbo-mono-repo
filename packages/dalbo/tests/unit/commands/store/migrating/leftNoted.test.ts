@@ -12,7 +12,6 @@ import { WHERE } from "./storesBehind.ts";
 /** What's said of a row that's left, whose write a note explains (slice-062h, Design 9). */
 
 const { sqlite: SQLITE, evolu: EVOLU } = heldStoreSchema.enum;
-const WHY: LeftRow["why"] = "its-author-isnt-here";
 type Found = Awaited<ReturnType<EndedNotes["ended"]>>;
 const nobody = () => Promise.resolve([]);
 const sliceOf = (letter: "N" | "O"): OldRow => ({
@@ -42,29 +41,33 @@ const noteOfN = (): EndedNote => {
   return note;
 };
 
-describe("a row that's left, whose write was stopped", () => {
-  it("is its author's next write's to finish, and one with no note holds every command up", async () => {
-    // Arrange
-    const { ctx } = fakeContext({});
-    const { facts } = ctx;
-    const whole = facts.writeNotesIn(WHERE.folder);
-    const note = noteOfN();
-    const found: Found = [
-      { is: "unreadable", name: note.name },
-      { is: "note", note },
-    ];
-    const notes = { ...whole.notes, ended: () => Promise.resolve(found) };
-    const noted = { ...ctx, facts: { ...facts, writeNotesIn: () => ({ ...whole, notes }) } };
-    const keeping = { isThere: () => true, broughtUp: nobody, rewritten: nobody };
-    const of = fakeStore(EVOLU, keeping, nobody);
-    const left = [sliceOf("N"), sliceOf("O")].map((row) => ({ row, why: WHY }));
+/** What's said of slices N and O, left out of Evolu because of `why`, where a note explains N alone. */
+const saidOfBoth = async (why: LeftRow["why"]): Promise<ReturnType<typeof leftWords>> => {
+  const { ctx } = fakeContext({});
+  const { facts } = ctx;
+  const whole = facts.writeNotesIn(WHERE.folder);
+  const note = noteOfN();
+  const found: Found = [
+    { is: "unreadable", name: note.name },
+    { is: "note", note },
+  ];
+  const notes = { ...whole.notes, ended: () => Promise.resolve(found) };
+  const noted = { ...ctx, facts: { ...facts, writeNotesIn: () => ({ ...whole, notes }) } };
+  const keeping = { isThere: () => true, broughtUp: nobody, rewritten: nobody };
+  const of = fakeStore(EVOLU, keeping, nobody);
+  const left = [sliceOf("N"), sliceOf("O")].map((row) => ({ row, why }));
+  const rows = await leftIn({ ctx: noted, where: WHERE }, [{ of, left }]);
+  return leftWords(rows);
+};
 
+describe("a row that's left, whose write was stopped", () => {
+  it("is its author's next write's to finish, and one with no note holds other commands up", async () => {
     // Act
-    const rows = await leftIn({ ctx: noted, where: WHERE }, [{ of, left }]);
+    const said = await saidOfBoth("its-author-isnt-here");
 
     // Assert
     const copies = "cl-vk7 copies it: pnpm dalbo facts copy --author cl-vk7";
-    expect(leftWords(rows)).toStrictEqual([
+    expect(said).toStrictEqual([
       [
         "sliceAdded slice-014 NNNNNNNN isn't in evolu, and it's cl-vk7's",
         copies,
@@ -74,6 +77,21 @@ describe("a row that's left, whose write was stopped", () => {
         "sliceAdded slice-014 OOOOOOOO isn't in evolu, and it's cl-vk7's",
         copies,
         "till then a command that reads rows of its kind is refused",
+      ],
+    ]);
+  });
+
+  it("holds no command up where it's too big, and one with no note does, with no way on", async () => {
+    // Act
+    const said = await saidOfBoth("too-big");
+
+    // Assert
+    const TOO_BIG = "isn't in evolu: it's over the size evolu takes, whoever copies it";
+    expect(said).toStrictEqual([
+      [`sliceAdded slice-014 NNNNNNNN ${TOO_BIG}`],
+      [
+        `sliceAdded slice-014 OOOOOOOO ${TOO_BIG}`,
+        "a command that reads rows of its kind is refused, and dalbo has no way on for this yet",
       ],
     ]);
   });

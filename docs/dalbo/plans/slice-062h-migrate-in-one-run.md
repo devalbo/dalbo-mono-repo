@@ -22,10 +22,10 @@ Any set of stores is made, brought up, copied and read whole by the words that o
 
 ## Done when
 
-- [ ] **`facts migrate` brings up the whole store in one run,** and a run that was stopped goes on from where it was.
-- [ ] **`facts copy`, `init` and `facts import` ask the same of any store,** one or several.
-- [ ] **No command knows which stores there are:** `store-named`'s table has only the rows that stay, each with why.
-- [ ] **An upgrade leaves the stores the same as each other,** one that had a gap before it too, and says what it filled.
+- [x] **`facts migrate` brings up the whole store in one run,** and a run that was stopped goes on from where it was.
+- [x] **`facts copy`, `init` and `facts import` ask the same of any store,** one or several.
+- [x] **No command knows which stores there are:** `store-named`'s table has only the rows that stay, each with why.
+- [x] **An upgrade leaves the stores the same as each other,** one that had a gap before it too, and says what it filled.
 
 ## Design and contracts
 
@@ -83,7 +83,7 @@ This is one. A builder, a reviewer who isn't the builder, and somebody else for 
    | stopped, run again                            | `a run that stopped at 17:20 is finished`, then the lines of what this one did                                                                                                                                                                                                                                            |
    | an older store, to any command                | `STORE_OLDER`'s words of today, with one line to type: `pnpm dalbo facts migrate --author <you>`                                                                                                                                                                                                                          |
    | a row that two stores have as two authors'    | `STORE_PARITY: sliceAdded slice-014 is cl-a's in sqlite and cl-b's in jsonl-fs, so one of them has gone wrong`, `nothing was changed: find which is right, move the other's file out of <folder>, and run this again: it's made anew from the rest`, `how to find which: docs/guide/stores.md, "When a store goes wrong"` |
-   | a row left that's too big                     | `slikWritten cl-b/12 isn't in evolu: it's over the size evolu takes, whoever copies it`, and no command                                                                                                                                                                                                                   |
+   | a row left that's too big                     | `slikWritten cl-b/12 isn't in evolu: it's over the size evolu takes, whoever copies it`, then `a command that reads rows of its kind is refused, and dalbo has no way on for this yet`, and no command. Where a note explains the row, the first line alone, since other commands go on                                   |
    | one held in its old form, its author not here | `evolu holds sliceAdded slice-014 as an older dalbo wrote it, and it's cl-b's, who has no database on this computer`, `nothing was changed, and dalbo has no way on for this yet`, since nothing syncs an older store (cl-vk7/919)                                                                                        |
    | the same, too big once written anew           | `evolu holds slikWritten cl-b/12 as an older dalbo wrote it, and written anew it's over the size evolu takes`, `nothing was changed, and dalbo has no way on for this yet`                                                                                                                                                |
 
@@ -147,12 +147,37 @@ Nothing outside our own code.
 
 `facts migrate` and `facts copy` on a throwaway copy of 10,000 rows, on all three, before and after: kept and shown, holding nothing up. Every store's rows are in memory at once, where today it's one store's: how much, kept and shown.
 
+Taken 2026-12-30 (UTC), once each, on 10,000 older rows in all three stores, 2,004 of them written anew; 3 test workers beside it, load 13 to 15:
+
+|                                        | Before, at `03329a0a8`                                                                 | After, at `c6fc5e573` |
+| -------------------------------------- | -------------------------------------------------------------------------------------- | --------------------- |
+| `facts migrate`, every store           | SQLite 1.7 s, Evolu 3.2 s, JSON 33.3 s, then `facts copy` 1.8 s: 40 s in four commands | 30.5 s in one         |
+| The most memory at once                | 403 MB, `facts copy`'s; `facts migrate`'s was 333 MB                                   | 624 MB                |
+| `facts copy` after it, nothing to copy | 1.1 s, 418 MB                                                                          | 1.3 s, 344 MB         |
+| `facts migrate` again, all current     | not timed                                                                              | 0.9 s, 272 MB         |
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit      | Verified by                             | Came back                                                                     |
+| ---- | ----------- | --------------------------------------- | ----------------------------------------------------------------------------- |
+| 1    | `37bfcec63` | cl-rv1, building                        | the way up from version 1 out; its steps done once by hand first              |
+| 2    | `ad0924729` | cl-rv1, building                        | `facts copy`'s scenarios as they were                                         |
+| 3    | `cfe733a09` | cl-rv1, building                        | `init`'s and `facts import`'s too                                             |
+| 4    | `fbcde05a5` | cl-vk7, reading it partway (cl-vk7/995) | six finds, all mended; the stores' packages read again, nothing (cl-vk7/1014) |
+| 4    | `97810509e` | cl-rp1's scenarios                      | three faults, mended; 22 scenarios put right by cl-rp1 (1057)                 |
+| 5    | `095901acb` | cl-rv1, building                        | 39 faults planted, one not caught, its test written                           |
 
 ## What went differently from the plan, and why
+
+- **`DALBO_STORE` naming a store that's done says it's current,** and never that a stopped run is finished. The kept file stays between runs that name one store each, so its being there doesn't show that a run stopped. Found as it was timed, by running it twice.
+- **What a backup holds is said by the store's own answer.** At first it went by whether each author has a part of their own.
+- **`facts copy` takes the folder's lock every time,** and Evolu's wait for its relay, up to 5 s, is inside it.
+- **The notes' step reads every store once more,** and opens Evolu with the relay, as `facts copy` does.
+- **A run finished by somebody else gives each store two rewrites,** so that the labels are given as whoever's they are.
+- **An unreleased dalbo is refused only where a store is older,** and before any row is read.
+- **Step 5 was 173 namings in 29 files,** and had been taken for some 18 files. It moved `look.ts` and `make.ts` from `src/facts/layout/` to `src/adapters/opening/`, and brought a port, `inFolder`: what each store kept in the folder answers before there's a config.
+- **Two contracts changed for step 5,** agreed by cl-albo1 (2615): Design 8 has both.
+- **`importRows.ts` has one import line changed,** and keeps its nine plain types. That line should have been a commit of its own, and went in with step 2's.
 
 ## Closeout
 
@@ -174,4 +199,5 @@ Nothing outside our own code.
 - **2026-12-30 (UTC):** how each of 9's lines is said, seven things cl-rp1 asked as its scenarios were written (1014). Words alone.
 - **2026-12-30 (UTC):** begun by cl-rv1. The day in `STORE_TOO_OLD` is 2026-12-14, and was a day early: version 1 was written until slice-003a2 came to `main`, 2026-12-14 05:49 UTC (cl-rv1/1115). A word alone.
 - **2026-12-30 (UTC):** its first step is done, the way up from version 1 out. `copiedSchema` and `leftSchema` have the row's fields too, since `facts copy` says a row by its slice today and the words stay: found by cl-rv1 (1118), approved by devalbo, 2026-12-30T03:46:07.592Z, "yes" (ask 306). The contract as it was approved is in `reviews/design/`.
-- **Next:** its build, after slice-062g's.
+- **2026-12-30 (UTC):** a row that's too big says that commands which read its kind are refused, as one waiting for its author does: asked by cl-vk7 (1014), read in the code by cl-albo1 at `38e7fcabe484edf8a72bde4e2bc2561105033d8d`, and tried by nobody. Words alone. A way on for such a row is backlog item 439.
+- **2026-12-30 (UTC):** built, cl-rp1's scenarios mended and merged in, and its hand-off's checks run.

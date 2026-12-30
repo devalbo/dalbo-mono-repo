@@ -110,6 +110,7 @@ describe("rows that no copy can give an older store", () => {
       code: 0,
       last: [
         "dalbo: sliceAdded slice-014 AAAAAAAA isn't in evolu: it's over the size evolu takes, whoever copies it",
+        "  a command that reads rows of its kind is refused, and dalbo has no way on for this yet",
       ],
     });
   });
