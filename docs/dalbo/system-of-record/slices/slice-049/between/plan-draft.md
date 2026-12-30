@@ -2,7 +2,7 @@
 
 Branch `slice-049c-parts-counted`. Decided by devalbo.
 
-Affects: `packages/limits/src/partRules/`; `packages/lint/src/counts/`, where the lists are; `subject-uses.approved.json`, new; `moon.yml`, `dev-checks.json`, `package.json`; `packages/vitest-preset/src/daily/checkList.contract.ts`, a row. Of dalbo's own source, where eight files take two types from
+Affects: `packages/limits/src/partRules/`; `packages/lint/src/counts/`, where the lists are; `subject-uses.approved.json`, new; `moon.yml`, `dev-checks.json`, `package.json`; `packages/vitest-preset/src/daily/checkList.contract.ts`, a row. Of dalbo's own, where 21 files take two types from, 13 of them for tests
 
 **State: approved by devalbo with its contract, 2026-12-30T04:57:14.013Z, "yes": the rule, `PROGRAMS`, and the first rows, each no more than [between.output.txt](between.output.txt) has. The third draft, by cl-albo1. Read by all four:** cl-vk7 (985) and cl-ops1 (1545) agree with what each asked in it, and cl-rv1 (1131) and cl-rp1 (1028) with the rule, and all that each sent back is in it. Read on `main` at `fb5da3f1d1239750d10ac333ed9410150c78fbe6`, and counted on slice-062g's branch at `f67fd136bdbf5270940031afa06056bcbb3e129a`, the open candidate's nearest. slice-049c, `U9CijcH9`, a subslice of slice-049.
 
@@ -25,7 +25,7 @@ Anybody can see how tangled dalbo's parts are, as a number that only goes down, 
 - [ ] **Each use of a part that isn't allowed is counted, by pair,** and a count can only go down.
 - [ ] **Whoever raises one is told which import did it,** by file and line.
 - [ ] **How it goes over time can be seen,** at each landing, beside the other counts.
-- [ ] **Nothing that runs of dalbo's is changed,** and nothing it prints: only where eight files take two types from (devalbo, 2026-12-30T05:00:09.804Z: "yes").
+- [ ] **Nothing that runs of dalbo's is changed,** and nothing it prints: only where 21 files take two types from (devalbo, 2026-12-30T13:24:40.448Z: "yes", and of the first eight, 2026-12-30T05:00:09.804Z: "yes").
 
 ## Design and contracts
 
@@ -55,7 +55,7 @@ One slice, whole: a builder, somebody else for its tests, and a reviewer.
 3. **Whose each file is, is data: `HOLDS`, in a file of its own.** A folder whole where all of it is one part's, and a file by itself in the folders that are mixed, as `commands/` is: some 160 paths, and a few change with each slice that moves files (cl-vk7/984). **A file that none holds is refused,** and the words say to name its part. **What's the program's is in the contract, `PROGRAMS`, and is devalbo's to approve:** the program may use everything, so whatever is named its own is never counted. On `main` 11 more files could be, and 108 would be 95 with no code changed (cl-vk7/985). It's 17 paths, and `bin/`. The rest isn't in the contract, since a reviewer's yes is enough for it; what a part may use is, as devalbo's.
 4. **An import is found as `part-rules` finds one,** by the lint's own rule that's there: tried by cl-rv1, it misses none in dalbo's source. **Its reading of a path isn't used,** as it takes a name for a URL, and loses all after the `#` of `#src/…` (cl-rv1/1131#2): that's put to its folder first, by the package's `imports`. Tests aren't looked at.
    - **Four ways to reach a file aren't seen,** `new URL("…", import.meta.url)`, `import.meta.resolve`, `declare module` and a path that's joined. dalbo's source has none of them for a source file but in `bin/`, and the README says so.
-   - **A re-export of what may not be used is refused, and has no row,** since it hides who uses it (cl-rv1/1131#5). On slice-062g's branch there's one, `Facts` and `JsonChoice`, the stores' care's, passed on by `adapters/ports.ts:123`: it goes, and the seven files that take them from there take them from `adapters/folderPorts.ts`, [facts-from-ports.py.txt](facts-from-ports.py.txt). The count is 78 either way.
+   - **A re-export of what may not be used is refused, and has no row,** since it hides who uses it (cl-rv1/1131#5). On slice-062g's branch there's one, `Facts` and `JsonChoice`, the stores' care's, passed on by `adapters/ports.ts:123`: it goes, and the 20 files that take them from there take them from `adapters/folderPorts.ts`: seven of `src/`, 12 of the tests, and `shared-test/index.ts` ([facts-everywhere.py.txt](facts-everywhere.py.txt) names them). The count is 78 either way.
 5. **The list is one more of those that only go down:** `subject-uses.approved.json`, a row a pair. It's one of `LISTS`, so `pnpm lists:today` lowers it, `lists-held` holds it to `main`'s, and a new row asks for devalbo's words. **Its first rows are the check's own counts at the commit that's handed off, and devalbo's yes to this plan covers each that's no more than its pair has in [between.output.txt](between.output.txt).** One that's more, or a pair that isn't there, is shown to them by itself before it joins (cl-ops1/1545#2). **A file that's used, split where its users need both halves, is one more,** and is asked for as any rise is, with which file was split.
 6. **It's measured with the rest:** its counts are given as every checker's are, so `pnpm counts:keep` keeps them at each landing, and `pnpm counts:trend` shows how they go. **The first is this landing's.** The two in 2 are another program's, so they stay here and aren't put in that line (cl-ops1/1545#3).
 7. **`pnpm subject-uses --of <part>` lists every import of that part's that goes against the rule,** by the part and the file it uses. That's the work to be done, and it's read before a part is taken out.
@@ -118,4 +118,5 @@ No limit is set.
 - **2026-12-30T04:53:09.724Z:** in the open candidate if it's signed off in time, and the landing isn't held for it (devalbo, ask 311).
 - **2026-12-30T04:57:14.013Z:** approved by devalbo (ask 312), and in cl-ops1's build queue.
 - **2026-12-30T05:00:09.804Z:** the re-export in `ports.ts` goes, found by cl-albo1 after the approval, and approved by devalbo (ask 313).
+- **2026-12-30T13:24:40.448Z:** it's 21 files and not eight, found by cl-rp1 (1031), and approved by devalbo (ask 314).
 - **Next:** its build.

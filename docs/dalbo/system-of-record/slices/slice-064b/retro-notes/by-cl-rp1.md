@@ -60,3 +60,8 @@ Done: not yet.
 
 - The two changes passed types and the strict lint when I set them down, and I hadn't run the lint's counts: two functions were past their limits. The static checks found both.
 - The trial of a killed run found nothing wrong. Its message was followed to the letter by a script, which is the only way I'd have known that its steps are enough.
+- **2026-12-30T13:59Z, `handoff.py` on the second hand-off:** it said the plan's Verification record was empty. It was empty at the first hand-off too, which I'd sent. Would have wanted to run it before the last `quick`, as filling the record moves the head and `quick` is run again.
+- **cl-vk7's early read, before the tests were in:** three found while the build was still in my head, and mended the same day. That worked well.
+- **What I hadn't tried before the first hand-off:** a test that takes its own file by its package's name. My trials moved files that take each other by path.
+- **2026-12-30T16:35Z, back from cl-vk7 (1016), and mended:** `rename` changed the uses of a variable that a member was taken apart into. My trials renamed a member that's mostly read as `row.member`, and all compiled. Would have wanted a table of the ways a member can be written, before the first real rename. The mend cl-vk7 tried missed one of them, an import of the variable by another file: writing that table found it in minutes.
+- "All of it compiles" was in the design's words, and I carried it into the report and the README untried. A `Pick` of the old name doesn't.

@@ -1,0 +1,30 @@
+import subprocess,os
+R="/private/tmp/claude-501/s/944564419176/scratchpad/t049c/p/"; D=R+"packages/dalbo/src/"
+L="sliks/label.ts"
+def run(n,edits,args=()):
+    was={}
+    for p,add in edits:
+        f=D+p; was[f]=open(f).read() if os.path.exists(f) else None
+        open(f,"w").write((was[f] or "")+add)
+    r=subprocess.run(["node","packages/limits/bin/subjectUses.ts",*args],cwd=R,capture_output=True,text=True)
+    print("==",n,"| exit",r.returncode); 
+    for l in (r.stdout+r.stderr).strip().split("\n")[:3]: print("    ",l[:230])
+    for f,t in was.items():
+        if t is None: os.remove(f)
+        else: open(f,"w").write(t)
+run("control",[])
+run("one more file of a pair there is",[(L,'\nimport "#src/commands/sliceAdd.ts";\n')])
+run("a pair there isn't",[(L,'\nimport type {} from "#src/commands/check/followed.ts";\n')])
+run("a type by import()",[(L,'\nexport type X = import("#src/commands/check/followed.ts").Y;\n')])
+run("import() with a template",[(L,'\nexport const x = () => import(`#src/commands/check/followed.ts`);\n')])
+run("by dots",[(L,'\nimport "../commands/check/followed.ts";\n')])
+run("lint switched off by a comment",[(L,'\n// oxlint-disable-next-line\nimport "#src/commands/check/followed.ts";\n')])
+run("lint switched off for the file",[("sliks/zz.ts",'/* oxlint-disable */\nimport "#src/commands/check/followed.ts";\n')])
+run("eslint's comment",[("sliks/zz.ts",'/* eslint-disable */\nimport "#src/commands/check/followed.ts";\n')])
+run("a type given on",[(L,'\nimport type { Q } from "#src/commands/check/followed.ts";\nexport type { Q };\n')])
+run("by its package's own name",[(L,'\nimport "dalbo/src/commands/check/followed.ts";\n')])
+run("a new file nobody holds",[("zz.ts",'export const a = 1;\n')])
+run("one that can't be read as code",[("sliks/zz.ts",'export const a = ;\n')])
+run("two uses of one file more, same pair already there",[(L,'\nimport "#src/commands/check/followed.ts";\nimport type {} from "#src/commands/check/followed.ts";\n')])
+run("--of a part with none? program",[],["--of","program"])
+run("--of messages",[],["--of","messages"])

@@ -1,0 +1,10 @@
+{"format":1,"checker":"switched-off-checks","countedAt":"2026-12-30T17:57:27Z","commit":"11f02974367b1b78fa6b4c48bc932d966dd0dae5","readFrom":{"kind":"commit"},"measuredBy":["vite 8.4.1"],"passed":true,"counts":[
+{"of":"@ts-expect-error in tests","in":"packages/brands/tests/unit/brandTypes.test.ts","many":3,"needsApproval":false},
+{"of":"@ts-expect-error in tests","in":"packages/dalbo/tests/unit/catalog/parsers.test.ts","many":2,"needsApproval":false},
+{"of":"@ts-expect-error in tests","in":"packages/dalbo/tests/unit/catalog/said.test.ts","many":3,"needsApproval":false},
+{"of":"@ts-expect-error in tests","in":"packages/store-sqlite/tests/unit/sqliteFile.test.ts","many":1,"needsApproval":false},
+{"of":"@ts-expect-error in tests","in":"packages/vitest-preset/tests/unit/daily/devChecks.test.ts","many":2,"needsApproval":false},
+{"of":"lint-rule-off typescript/consistent-return","in":"oxlint.config.ts","many":1,"needsApproval":true},
+{"of":"lint-rule-off typescript/no-restricted-types","in":"oxlint.config.ts","many":12,"needsApproval":true},
+{"of":"lint-rule-off typescript/prefer-readonly-parameter-types","in":"oxlint.config.ts","many":30,"needsApproval":true}
+]}

@@ -339,7 +339,8 @@ def settings_now(text, codes):
 # The computer's one record of its test runs, which nothing clears (slice-031h2's Design 7; cl-rp1/654): bytes, each file's
 def shared_record(text, codes):
     sizes = {name.rsplit('/', 1)[-1]: int(size) for size, name in re.findall(r'^(\d+) (\S+)$', text, re.M)}
-    return {'bytes': sizes, 'all': sum(sizes.values())}
+    # Over 50 MB, cl-albo1 is told: item 430 is taken up sooner (cl-albo1/2567, 2026-12-30).
+    return {'bytes': sizes, 'all': sum(sizes.values()), 'tell cl-albo1, item 430': sizes.get('shared.sqlite', 0) > 50_000_000}
 
 
 parts['32'] = lambda: run('32', "the shared record's size",

@@ -1,0 +1,37 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { testNameSchema } from "#src/expected/writtenOff.contract.ts";
+import { type reportLineSchema, testFileSchema, testTagSchema } from "#src/tags/tags.contract.ts";
+
+/**
+ * slice-040b: a test that skips itself when it shouldn't fails its run. By cl-albo1, 2026-12-30. In `packages/vitest-preset/src/expected/`, beside
+ * `writtenOff.contract.ts`, which has those skipped where they're written.
+ */
+
+/** A Vitest project's name, as "scenarios-on-evolu-store". */
+export const projectNameSchema = defaultBranded("TestProjectName", z.string().min(1)).schema();
+
+/** A test that skipped itself as it ran: its mode is `run`, and it ended `skipped`. */
+export const skippedItselfSchema = z.strictObject({
+  project: projectNameSchema,
+  file: testFileSchema,
+  test: testNameSchema,
+  tags: z.array(testTagSchema),
+});
+export type SkippedItself = Inferred<typeof skippedItselfSchema>;
+
+/**
+ * Whether this run is to leave a test out: worked out from its project, its name and its tags, and never from what its steps did. A package's
+ * config gives its own to the preset. One that gives none has no test that may skip itself.
+ */
+export type IsLeftOut = (test: SkippedItself) => boolean;
+
+/**
+ * A line for each that skipped itself and isn't to be left out; any line fails the run, a filtered one too:
+ * `  <project>: <file> > <test>: it skipped itself, and this run was to do it`.
+ * One tagged `not-built:` isn't asked of here: slice-041's `AtTheRunsEnd` judges those.
+ */
+export type SkipsRefused = (
+  isLeftOut: IsLeftOut,
+  skipped: readonly SkippedItself[],
+) => readonly Inferred<typeof reportLineSchema>[];

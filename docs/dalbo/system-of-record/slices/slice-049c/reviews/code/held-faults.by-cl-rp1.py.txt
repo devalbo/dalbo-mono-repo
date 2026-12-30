@@ -1,0 +1,14 @@
+import subprocess,re
+R="/private/tmp/claude-501/s/944564419176/scratchpad/t049ch/q/packages/limits/"; D="src/partRules/subjects/"
+F=[("control","judged.ts","from === subject && to === uses","from === subject && to === uses"),
+("a pair by the part it uses alone","judged.ts","from === subject && to === uses","to === uses"),
+("a row under its number by another's files","judged.ts","filesOf(row, found).length < row.most","pairsIn(found).length < row.most"),
+("lines put as words","looked.ts","one.line - other.line","String(one.line).localeCompare(String(other.line))"),
+("one that uses a nobody's file counted as the ground's","looked.ts","const to = heldBy(uses, held)?.subject;",'const to = heldBy(uses, held)?.subject ?? "ground";'),
+("the shortest path holds","whose.ts","other.path.length - one.path.length","one.path.length - other.path.length"),
+("what's given on isn't said","looked.ts","passedOn: across(true)","passedOn: []")]
+for n,p,a,b in F:
+    f=R+D+p; t=open(f).read(); assert t.count(a)==1,(n,t.count(a)); open(f,"w").write(t.replace(a,b))
+    try: r=subprocess.run(["../../node_modules/.bin/vitest","run","tests/unit/partRules/subjects"],cwd=R,capture_output=True,text=True)
+    finally: open(f,"w").write(t)
+    o=re.sub(r"\x1b\[[0-9;]*m","",r.stdout+r.stderr); m=re.search(r"^ +Tests +(.*)",o,re.M); print("==",n,"| exit",r.returncode,"|",m[1] if m else o[-300:],flush=True)

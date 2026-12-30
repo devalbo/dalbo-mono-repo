@@ -60,3 +60,5 @@ By devalbo's word of 2026-12-29T17:15:19.363Z. **It comes before Fossil is judge
 - **Fossil isn't installed here.** Installing it is devalbo's to approve, by its exact version. Everything is tried in a throwaway folder.
 - **Browsers, too:** dalbo is to run in one some day, where Evolu does and a program can't be started.
 - **slice-028 and this one** ask the same of two systems, so what Jujutsu's found is read before this begins, if it's gone first.
+
+**Near it, 2026-12-30:** devalbo would look, down the road, at how facts are stored and whether there are better ways. Their words, and where to start from, are in [slice-076](../slice-076/idea.md), "Wider: how facts are stored at all". Fossil is one way to hold beside the others there.

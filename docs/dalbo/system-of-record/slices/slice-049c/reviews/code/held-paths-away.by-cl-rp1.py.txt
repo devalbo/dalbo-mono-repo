@@ -1,0 +1,17 @@
+import re,subprocess,json
+R="/private/tmp/claude-501/s/944564419176/scratchpad/t049ch/p/"; P=R+"packages/limits/src/partRules/subjects/holds.ts"; t=open(P).read()
+def run():
+    r=subprocess.run(["node","packages/limits/bin/subjectUses.ts"],cwd=R,capture_output=True,text=True); o=r.stdout+r.stderr
+    return r.returncode,o.count("nobody's, so"),o.strip().split("\n")[-1][:110]
+print("control",run())
+body=t[t.index("const PATHS"):t.index("export const HOLDS")]
+try:
+    for s in ["messages","slices","runs","stores","workspace","ground","words"]:
+        m=re.search(rf"  {s}: \[\n(.*?)\n  \],",body,re.S); open(P,"w").write(t.replace(m[0],f"  {s}: [],")); print(s,"gone",len(m[1].split("\n")),run())
+    quiet=[]
+    paths=re.findall(r'^    "(.*?)",$',body,re.M)
+    for q in paths:
+        open(P,"w").write(t.replace(f'    "{q}",\n',"")); c=run()
+        if c[0]==0: quiet.append(q)
+    print("one path away, of",len(paths),"let by quietly:",quiet)
+finally: open(P,"w").write(t)

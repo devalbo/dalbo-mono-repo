@@ -1,0 +1,18 @@
+import subprocess,re
+R="/private/tmp/claude-501/s/944564419176/scratchpad/t049c/p/packages/limits/"; D=R+"src/partRules/"
+F=[("control","subjects/looked.ts","from === to","from === to"),
+("words may use the ground","subjects/subjects.contract.ts","  words: [],",'  words: ["ground"],'),
+("the shortest path wins","subjects/whose.ts","other.path.length - one.path.length","one.path.length - other.path.length"),
+("passed-on let by","subjects/report.ts","...passedOn.map((one) => passedOnLine(one)),",""),
+("passed-on not a stop","subjects/report.ts","nobodys.length + passedOn.length === 0","nobodys.length === 0"),
+("under not judged","subjects/judged.ts","length < row.most","length < 0"),
+("imports counted, not files","subjects/judged.ts",".map((one) => [one.uses, one]),",".map((one) => [`${one.uses}${String(one.line)}${one.file}`, one]),"),
+("imported then exported unseen","partRulesPlugin.ts","exported.had(node);",""),
+("own names shortest first","subjects/reached.ts",'other.name.indexOf("*") - one.name.indexOf("*")','one.name.indexOf("*") - other.name.indexOf("*")'),
+("other files than code not looked at","subjects/lookedIn.ts","lookedAt(files, read.found","lookedAt(code, read.found"),
+("bin not looked at","subjects/reached.ts","(?:src|bin)","(?:src)"),
+("gone not wrong","subjects/report.ts","[pairsIn(over), under, gone]","[pairsIn(over), under]")]
+for n,p,a,b in F:
+    t=open(D+p).read(); assert t.count(a)>=1,(n,); open(D+p,"w").write(t.replace(a,b,1))
+    r=subprocess.run([R+"../../node_modules/.bin/vitest","run","tests/unit/partRules"],cwd=R,capture_output=True,text=True); open(D+p,"w").write(t)
+    o=re.sub(r"\x1b\[[0-9;]*m","",r.stdout+r.stderr); m=re.search(r" Tests +(.*)",o); print("==",n,"|",m[1] if m else o[-300:],flush=True)

@@ -34,3 +34,4 @@ By cl-albo1, 2026-12-30 (UTC), on `main` at `fb5da3f1d1239750d10ac333ed9410150c7
 - **Hashing is asked for, and is async in a browser,** `crypto.subtle`. In `facts` it is already.
 - **Encoding text is pure,** so it could be ours in the middle, in place of asked for. Which is simpler is tried on `factId.ts`.
 - **AGENTS.md's line that web APIs are allowed in the core** would go: devalbo's to approve, with the plan.
+- **A fence with it:** nothing outside `adapters/` and `bin/` imports from `adapters/node/` (item 434): none does once slice-062g is mended.

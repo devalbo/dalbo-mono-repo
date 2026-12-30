@@ -52,3 +52,13 @@ Each of `test-tags`' new faults, and the test of who needs a store, passed on th
 - **Differently:** plant a fault for each scenario as its steps are written, and merge `main` in before the review is asked for.
 
 Done: 2026-12-29T21:34Z.
+
+## The mend after it landed: `slice-062d.tries`, begun 2026-12-30T13:27Z
+
+- **Not as I expected:** STORE-04 and STORE-36 were to do 11 tries at a landing and 31 in a daily, all in one test with its 60 s. By themselves they took up to 55 s at a landing, and in the daily of 2026-12-30 four of the seven ran out. I'd never run the suite as a daily before I handed it off: my checks were an ordinary one's, with one try. Would have wanted: **a slice that says what a daily does more of runs it as a daily once before the hand-off.** A step in the process, for `building.md`.
+- **What a try costs, measured:** some 0.5 s to start two dalbos, 0.9 s on average for their ten writes each, and up to 1.7 s on three stores; making the store and looking at it, hardly anything.
+- **`zod` isn't there for `store-tests`:** I wrote a brand of its own for a try, then found that the package has one for a count.
+- **2026-12-30T13:48Z, a poll in the middle of the hand-off:** only the last two planted runs were still going, so nothing was lost by it.
+- **What more tries are for, seen:** a store that decides by an old reading once in a hundred writes got by the first try on five of the seven stores, and was caught on six by a daily's 31. On SQLite alone it got by all 31: its two writers seldom meet.
+- **2026-12-30T14:10Z, cl-rv1's review:** my test counted a row by its id's letter, and never read its store or title. I'd planted faults in the stores and none in the table I'd written. Would have wanted: a table written by hand has a wrong row planted in it too.
+- **Two commits made before every quick judge had run,** one refused by the lint's counts and one by the lint: some minutes, and two commits more. My own mistake, and one I've made before.

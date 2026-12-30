@@ -1,0 +1,18 @@
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
+const W=process.argv[2]; const req=createRequire(W+"/packages/codemods/package.json"); const {ts}=req("ts-morph");
+const {HOLDS}=await import(W+"/packages/limits/src/partRules/subjects/holds.ts"); const {PROGRAMS,MAY_USE}=await import(W+"/packages/limits/src/partRules/subjects/subjects.contract.ts");
+const all=[...PROGRAMS.map(p=>[p,"program"]),...HOLDS.map(h=>[h.path,h.subject])].sort((a,b)=>b[0].length-a[0].length);
+const whose=f=>all.find(([p])=>f===p||f.startsWith(p+"/"))?.[1];
+// beside the design's own
+const out=fs.readFileSync(process.argv[3],"utf8"); const des=new Map();
+for(const m of out.matchAll(/^(\w+) \(\d+\): (.*)$/gm)) for(const p of m[2].split(" ")) des.set("packages/dalbo/"+(p==="bin"?p:"src/"+p),m[1]);
+const dl=[...des].sort((a,b)=>b[0].length-a[0].length); const dw=f=>dl.find(([p])=>f===p||f.startsWith(p+"/"))?.[1];
+const files=fs.globSync("packages/dalbo/{src,bin}/**/*",{cwd:W}).filter(f=>fs.statSync(W+"/"+f).isFile());
+for(const f of files) if(whose(f)!==dw(f)) console.log("differs from the design:",f,"design",dw(f),"now",whose(f));
+const names=JSON.parse(fs.readFileSync(W+"/packages/dalbo/package.json")).imports; const used=new Map(); let n=0,un=0;
+for(const f of files.filter(f=>/\.[cm]?[jt]s$/.test(f))){ const src=ts.createSourceFile(f,fs.readFileSync(W+"/"+f,"utf8"),99,true);
+ const take=t=>{ let p; if(t.startsWith("#")){const k=Object.keys(names).filter(k=>k.includes("*")?t.startsWith(k.split("*")[0])&&t.endsWith(k.split("*")[1]):k===t).sort((a,b)=>b.length-a.length)[0]; if(!k){un++;return} p=path.join("packages/dalbo",k.includes("*")?names[k].replace("*",t.slice(k.indexOf("*"),t.length-(k.length-k.indexOf("*")-1))):names[k])} else if(t.startsWith(".")) p=path.join(path.dirname(f),t); else return;
+  if(!/^packages\/dalbo\/(src|bin)\//.test(p))return; const a=whose(f),b=whose(p); if(a!==b&&!MAY_USE[a].includes(b)){n++; const k=a+" "+b; if(!used.has(k))used.set(k,new Set()); used.get(k).add(p)} };
+ const go=x=>{ if((ts.isImportDeclaration(x)||ts.isExportDeclaration(x))&&x.moduleSpecifier) take(x.moduleSpecifier.text); else if(ts.isCallExpression(x)&&x.expression.kind===ts.SyntaxKind.ImportKeyword&&ts.isStringLiteralLike(x.arguments[0])) take(x.arguments[0].text); else if(ts.isImportTypeNode(x)&&x.argument.literal) take(x.argument.literal.text); ts.forEachChild(x,go)}; go(src)}
+console.log("my own reader:",files.length,"files;",n,"imports;",[...used.values()].reduce((s,x)=>s+x.size,0),"files used in",used.size,"pairs; names not found",un);
+const rows=JSON.parse(fs.readFileSync(W+"/subject-uses.approved.json")).rows; for(const r of rows) if(used.get(r.subject+" "+r.uses)?.size!==r.most) console.log("row differs",r,used.get(r.subject+" "+r.uses)?.size);

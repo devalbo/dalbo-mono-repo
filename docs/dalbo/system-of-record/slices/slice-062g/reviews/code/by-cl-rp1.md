@@ -55,3 +55,20 @@ The scripts and what they printed are in `slices/slice-062g/reviews/code/`.
 - answered: cl-ops1/1547
 - found: `dalbo runs` says "failed" of a run that was stopped by hand
   - reason: design
+
+## The two mends, read at `03329a0a88ea9f11f9995c044b1d1d9ebb65a701`, 2026-12-30: signed off
+
+- **#1, mended.** The noted rows are asked for by their ids, by `everyRowOf` on the stores together, which waits for no turn. A row that only one store has can't be called finished by it: `finishedBefore` asks only of notes that this command has itself just finished, under the lock.
+- **#2, mended.** `noteFileOf` is in `facts/noteFile.ts`, and no file of `commands/` takes anything from `adapters/node/` for it.
+- **My four cases again, with real programs on all three stores:** each ends in 0.5 to 0.6 s, `WRITE_FINISHED` in the three with a kill, and another's write after it goes through.
+- **Six faults, each planted alone in a throwaway clone,** in the unit tests of `store-combined`, and `dalbo`'s of `commands/signed` and `adapters`: five are caught. Asking every id of every kind is let by, and does no harm, as an id is of one kind. `by a list, as before` wasn't run: cl-vk7 saw the new test run out on the old code.
+
+**STOPPED-43, cl-rv1's, read 2026-12-30 at `2d2e16a7366f3f58466a74ddd34436e7d562ff37`: signed off.** With it merged into `03329a0a88ea9f11f9995c044b1d1d9ebb65a701` in a throwaway copy, `store-stopped.feature` passes on the paired stores, 35 of 35.
+
+## `slice-062g.stand-in`
+
+Read 2026-12-30 (UTC), at `de3537696d78d07f22f5ff05049873f0aa21d089`, one commit on the candidate's `2b9939a050f8afdcec491744393696c3ecd29ec7`, two files of tests. **Signed off.**
+
+- **The exits, 1, 1, 2, 0, 0, say something true:** what each command makes of a moon that leaves no report, or runs nothing asked for. By itself `quick`'s 2 wouldn't tell that from a base that's no branch, which ends 2 as well; "a suite began", held beside it, does.
+- **Tried in copies, `commands.test.ts` alone:** as it is, 9 pass. With the old made-up git, `quick`'s fails alone, and what it printed is shown.
+- **#1, for before the landing: the made-up git ends 0, saying nothing, for whatever it doesn't know,** where the real one would end 1 for a branch that isn't there. So the next question that `quick` asks of git fails as obscurely as this one did. Two lines at the end of its `case` put that right, `*" diff "*) ;;` and `*) echo "unknown to the stand-in: $*" >&2; exit 1 ;;`: tried, 9 pass; and with `main` unknown to it, the test fails naming the very question.

@@ -1,0 +1,14 @@
+import subprocess,re
+R="/private/tmp/claude-501/s/944564419176/scratchpad/t062gh/p/packages/store-combined/"
+F=[("control","src/stopped/explained.ts","return false;","return false;"),
+("a later dalbo's write half finished, its note kept","src/stopped/finishing.ts","    if (!note.rows.every(({ type }) => this.#kinds.has(type))) return null;\n","    if (!note.rows.every(({ type }) => this.#kinds.has(type))) {\n      const { gaps } = await this.#hadOf(note);\n      await this.#fill(note, gaps.flatMap((gap) => lackedIn(gap)), hold);\n      return null;\n    }\n"),
+("an ended note explains a row another store lacks","src/stopped/explained.ts"," && notIn === missingFrom",""),
+("only a note's first row explained","src/stopped/explained.ts","return note.rows.some((row) =>","return note.rows.slice(0, 1).some((row) =>"),
+("only the first note told of","src/stopped/explained.ts","for (const note of notes) met(","for (const note of notes.slice(0, 1)) met("),
+("added gives what was read too","src/shortReads.ts","store.addedSince(kind, known)","store.addedSince(kind, new Set())")]
+for n,p,a,b in F:
+    t=open(R+p).read(); assert t.count(a)>=1,(n,t.count(a)); open(R+p,"w").write(t.replace(a,b,1))
+    try: r=subprocess.run(["../../node_modules/.bin/vitest","run"],cwd=R,capture_output=True,text=True)
+    finally: open(R+p,"w").write(t)
+    o=re.sub(r"\x1b\[[0-9;]*m","",r.stdout+r.stderr); m=re.search(r"^ +Tests +(.*)",o,re.M); print("==",n,"| exit",r.returncode,"|",m[1] if m else o[-300:],flush=True)
+    for l in sorted(set(re.findall(r"FAIL +(.*)",o)))[:4]: print("    ",l[:170])

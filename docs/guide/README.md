@@ -112,7 +112,7 @@ is wrong is to find, or write, the expectation it breaks.
    and the system of record.
    **[Migrating the boxes](migrating-the-boxes.md)** (slice-012f): the one-time script that read the hand-written
    message boxes into rows, its report and gate; retired at 012f's wrap-up.
-5. **[Working practices](practices.md)** (and [writing Gherkin](gherkin.md), P35): how people and clankers work here, beyond the
+5. **[Working practices](practices.md)** (and [writing Gherkin](gherkin.md), P35; [planted faults](planted-faults.md), P44): how people and clankers work here, beyond the
    commands; taken from bfg-mono-repo's, each adopted, designed or not adopted.
    **[The style guide](style-guide.md):** every rule the checks hold, in words, and the principles behind them.
    **[The packages](packages.md):** what each package is for, and which uses which, drawn.

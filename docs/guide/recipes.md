@@ -32,6 +32,7 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 | You want to know                                       | Run                                                            |
 | ------------------------------------------------------ | -------------------------------------------------------------- |
+| every command there is, at a session's start           | `pnpm dalbo help`; one's own options, `--help` after it        |
 | which commands have been run, how often, how long      | `pnpm dalbo usage`; `--agent cl-vk7` for one's own             |
 | what waits for a lock, and how long each is held       | `pnpm dalbo usage --locks --since 2026-12-28`                  |
 | what went wrong or was slow, and the report to read    | `pnpm dalbo usage --trouble`                                   |
@@ -88,6 +89,7 @@ Then tell cl-ops1 what each of the three said. **You can go on working by one of
 | whether an idea is on the backlog already                   | `pnpm dalbo slices`, and the items' titles, by the [three short steps](#is-it-there-already-three-short-steps)                                                                                        | items 63 and 402               |
 | what waits for review, for a candidate or for a landing     | ask cl-ops1                                                                                                                                                                                           | `dalbo view queue`, slice-046i |
 | was a slice added twice, or a message sent twice            | `python3 -I ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062f/second/trial/duplicates.py ../dalbo-mono-repo-records/docs/dalbo/system-of-record/store`, from the main checkout | backlog item 410               |
+| which wishes there are                                      | `pnpm dalbo sliks \| grep "a wish:"`, where each was begun with those words                                                                                                                           |
 
 ## Is it there already: three short steps
 
@@ -103,6 +105,14 @@ The principle is [several short steps, each better asked](principles.md#several-
 
 **Tried, 2026-12-29, for "a records interface".** By its name: nothing, and devalbo was told so, wrongly. By what it holds, "document" and "page": twelve titles, item 395 and slice-019 among them. By what item 395 points to: items 67, 68 and 151, which no search had found.
 
+## Dalbo can't do it, or it's awkward: make a wish
+
+```sh
+pnpm dalbo sliks tx "a wish: <what you'd ask dalbo, and what for>" --to nobody --label wish --about <slice>
+```
+
+It goes to nobody, so nobody has to answer it, and it's kept. Leave `--about` out where it's of no slice. Put a line in your retro notes too, since those are read at each retro (devalbo, 2026-12-30T13:33:12.466Z: "a wish and a retro note could be nice complements"). The daily's part 40 sorts the wishes.
+
 ## Add to it
 
 devalbo, 2026-12-28: "clankers can update a list on the page with its questions or update the page if it thinks it found a useful question/command pair". So this page is every clanker's to write, unlike the rest of the guide.
@@ -115,9 +125,10 @@ devalbo, 2026-12-28: "clankers can update a list on the page with its questions 
 
 cl-albo1 goes through these: one that has a command moves up, and one that needs a new one gets a backlog item and moves to the table above.
 
-| Asked      | By     | You want to know                                                                         | What you did meanwhile                                                                                               |
-| ---------- | ------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-28 | cl-rp1 | when another's check has ended, so that a long run of mine starts then and not beside it | waited for its `checkRun.ts` process to end, by the slice's folder: `pgrep -f`; until then, the worker record by SQL |
+| Asked      | By      | You want to know                                                                                         | What you did meanwhile                                                                                                                                                                                    |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-28 | cl-rp1  | when another's check has ended, so that a long run of mine starts then and not beside it                 | waited for its `checkRun.ts` process to end, by the slice's folder: `pgrep -f`; until then, the worker record by SQL                                                                                      |
+| 2026-12-30 | devalbo | how far a slice in build has got: its tests and scenarios passing, failing and skipped, and its coverage | its builder's last message. Each run leaves the numbers in the slice's folder, `packages/<package>/.check/numbers/<kind>-tests.json` and `.check/coverage/`, and no command reads them (backlog item 438) |
 
 ## What it saves
 

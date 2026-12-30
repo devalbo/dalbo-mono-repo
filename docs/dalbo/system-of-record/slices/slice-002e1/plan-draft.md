@@ -4,6 +4,10 @@ Branch `slice-002e1-installs`. Decided by devalbo.
 
 Affects: `packages/limits`, a package rule; `packages/vitest-preset`, the list of checks; `packages/dalbo`: its `package.json`, `defaults/`, `src/commands/`, `src/workspace/shipped/`, `skills/dalbo-init/`, a new kind of test
 
+**Not to be built as one slice, since 2026-12-30: patches are made from what somebody meets as they try it, each by what this plan says.** devalbo, 2026-12-30T14:00:15.789Z: "i think installing dalbo in another repo would be another 'make patches based on feedback' rather than do it as a dedicated clanker goal during regular slice work".
+
+**The first to try it is slice-078,** a spike (devalbo, 2026-12-30T14:04:46.895Z).
+
 **State: approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 151), with `pnpm e2e` before each land and `--github main` after each push; the fifth version, by cl-albo1, up to date with `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. All four readers said yes to the fourth; this has their eleven small things, and a page for people, which they haven't read. Its definition of done is agreed by devalbo, 2026-12-27. It starts once slice-045d has landed. slice-002e1, `GLWIzagi`, a subslice of slice-002e.
 
 ## Why this slice

@@ -1,0 +1,19 @@
+const ONE = {
+  project: "scenarios-on-evolu-store",
+  file: "../../docs/dalbo/features/init.feature",
+  test: "Feature: init > Scenario: a store version 1 made, set up",
+  tags: ["store-setup:with-evolu"],
+};
+
+/** What each shape of the contract beside this takes and refuses, tried by the contract check. */
+export const EXAMPLES = {
+  projectNameSchema: { takes: ["unit", "stress-on-all-together"], refuses: ["", 1] },
+  skippedItselfSchema: {
+    takes: [ONE, { ...ONE, tags: [] }],
+    refuses: [
+      { ...ONE, project: "" },
+      { ...ONE, test: "" },
+      { ...ONE, note: "its own reason" },
+    ],
+  },
+};

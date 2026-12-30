@@ -255,7 +255,7 @@ because the head no longer fits it is allowed, and what that decided by hand is 
    - every static check;
    - `pnpm quick`;
    - `pnpm dead-code`, some 4 seconds: each name of the branch's that nothing uses, and that the last daily's list (`historic/dailies/<day>/2.txt`) hasn't, is taken out, or the hand-off says who will use it (cl-ops1/1339, after slices 046f1, 062b and 062c left 21);
-   - every test of each package the slice changed, and the scenarios of each command it changed: in `dalbo`, its unit, property and integration tests, and the features of those commands, not every scenario;
+   - every test of each package the slice changed, and the scenarios of each command it changed: in `dalbo`, its unit, property and integration tests, and the features of those commands, not every scenario; **and every test of a package whose tests start a program of one that's changed:** slice-062g changed `quick`, in `vitest-preset`, and broke a test of `shared-dalbo-folder`'s that starts it (cl-ops1/1579, 2026-12-30);
    - the faults its reviewer plants, as ever.
 
    **In what order, and what a join runs** (the retros of slices 062, 063, 046f1, 062b and 062c; cl-rp1/936):

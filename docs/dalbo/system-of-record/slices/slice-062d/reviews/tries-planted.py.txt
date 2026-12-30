@@ -1,0 +1,13 @@
+import subprocess,sys
+R=sys.argv[1]; which=sys.argv[2]
+subprocess.run(["git","-C",R,"checkout","-q","--","."],check=True)
+def ed(p,a,b):
+    p=R+"/packages/"+p; t=open(p).read(); assert t.count(a)==1,(p,t.count(a)); open(p,"w").write(t.replace(a,b))
+C="facts/src/stores/shortHolds.ts"
+DO="store-tests/tests/helpers/owed/running/doing.ts"
+W="    await written(store, factsOf(of, \"nothing\"));\n  },\n  \"write-with-states\""
+if which=="one-reading": ed(C,"const all = await broughtUp(command.kinds, rows, store.addedSince);","const all = rows;")
+elif which=="one-reading-seldom": ed(C,"const all = await broughtUp(command.kinds, rows, store.addedSince);","const all = Math.random() < 0.01 ? rows : await broughtUp(command.kinds, rows, store.addedSince);")
+elif which=="one-at-a-time": ed(DO,W,"    for (const each of of) await written(store, factsOf([each], \"nothing\"));\n  },\n  \"write-with-states\"")
+elif which=="second-writes-nothing": ed(DO,W,"    if (of[0] !== \"two\" || of.length > 1) await written(store, factsOf(of, \"nothing\"));\n  },\n  \"write-with-states\"")
+elif which=="none": pass

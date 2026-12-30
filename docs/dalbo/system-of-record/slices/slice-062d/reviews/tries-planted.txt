@@ -1,0 +1,111 @@
+== one-reading, whole
+      Tests  21 failed | 182 skipped (203)
+     × sqlite STORE-04 752ms
+     × sqlite, tries 2 to 6 STORE-04 3342ms
+     × sqlite, tries 7 to 11 STORE-04 3041ms
+     × evolu STORE-04 1273ms
+     × evolu, tries 2 to 6 STORE-04 7964ms
+     × evolu, tries 7 to 11 STORE-04 9315ms
+     × json STORE-04 1227ms
+     × json, tries 2 to 6 STORE-04 7612ms
+     × json, tries 7 to 11 STORE-04 7928ms
+     × sqlite and evolu STORE-36 1508ms
+     × sqlite and evolu, tries 2 to 6 STORE-36 5893ms
+     × sqlite and evolu, tries 7 to 11 STORE-36 7422ms
+     × sqlite and json STORE-36 2364ms
+     × sqlite and json, tries 2 to 6 STORE-36 8422ms
+     × sqlite and json, tries 7 to 11 STORE-36 7257ms
+     × evolu and json STORE-36 2002ms
+     × evolu and json, tries 2 to 6 STORE-36 10137ms
+     × evolu and json, tries 7 to 11 STORE-36 8410ms
+     × all three STORE-36 1448ms
+     × all three, tries 2 to 6 STORE-36 7504ms
+     × all three, tries 7 to 11 STORE-36 7032ms
+  12 AssertionError: Scenario finished with 1 errors:
+== one-at-a-time, whole
+      Tests  3 failed | 3 passed | 197 skipped (203)
+     ✓ sqlite STORE-01 1565ms
+     × sqlite, tries 2 to 11 STORE-01 6369ms
+     ✓ evolu STORE-01 1968ms
+     × evolu, tries 2 to 11 STORE-01 7751ms
+     ✓ json STORE-01 1639ms
+     × json, tries 2 to 11 STORE-01 7160ms
+   3 AssertionError: each of the others has all three, or none (#22)
+== second-writes-nothing, whole
+      Tests  6 failed | 197 skipped (203)
+     × sqlite STORE-05 584ms
+     × sqlite, tries 2 to 11 STORE-05 5221ms
+     × evolu STORE-05 670ms
+     × evolu, tries 2 to 11 STORE-05 6137ms
+     × json STORE-05 578ms
+     × json, tries 2 to 11 STORE-05 4977ms
+   1 AssertionError: Scenario finished with 1 errors:
+== one-reading-seldom, daily
+      Tests  20 failed | 29 passed | 154 skipped (203)
+     ✓ sqlite STORE-04 556ms
+     ✓ sqlite, tries 2 to 6 STORE-04 2441ms
+     ✓ sqlite, tries 7 to 11 STORE-04 2434ms
+     ✓ sqlite, tries 12 to 16 STORE-04 2444ms
+     ✓ sqlite, tries 17 to 21 STORE-04 2672ms
+     ✓ sqlite, tries 22 to 26 STORE-04 2509ms
+     ✓ sqlite, tries 27 to 31 STORE-04 2520ms
+     ✓ evolu STORE-04 1174ms
+     × evolu, tries 2 to 6 STORE-04 5668ms
+     ✓ evolu, tries 7 to 11 STORE-04 5973ms
+     × evolu, tries 12 to 16 STORE-04 6564ms
+     × evolu, tries 17 to 21 STORE-04 8365ms
+     ✓ evolu, tries 22 to 26 STORE-04 7848ms
+     ✓ evolu, tries 27 to 31 STORE-04 8876ms
+     ✓ json STORE-04 2194ms
+     × json, tries 2 to 6 STORE-04 9746ms
+     ✓ json, tries 7 to 11 STORE-04 12251ms
+     × json, tries 12 to 16 STORE-04 10587ms
+     × json, tries 17 to 21 STORE-04 11300ms
+     ✓ json, tries 22 to 26 STORE-04 10873ms
+     ✓ json, tries 27 to 31 STORE-04 9989ms
+     ✓ sqlite and evolu STORE-36 1186ms
+     ✓ sqlite and evolu, tries 2 to 6 STORE-36 5654ms
+     ✓ sqlite and evolu, tries 7 to 11 STORE-36 5820ms
+     ✓ sqlite and evolu, tries 12 to 16 STORE-36 5666ms
+     ✓ sqlite and evolu, tries 17 to 21 STORE-36 5610ms
+     ✓ sqlite and evolu, tries 22 to 26 STORE-36 5686ms
+     × sqlite and evolu, tries 27 to 31 STORE-36 7204ms
+     × sqlite and json STORE-36 1700ms
+     ✓ sqlite and json, tries 2 to 6 STORE-36 8367ms
+     × sqlite and json, tries 7 to 11 STORE-36 10530ms
+     × sqlite and json, tries 12 to 16 STORE-36 10087ms
+     × sqlite and json, tries 17 to 21 STORE-36 12837ms
+     × sqlite and json, tries 22 to 26 STORE-36 11770ms
+     × sqlite and json, tries 27 to 31 STORE-36 11266ms
+     × evolu and json STORE-36 3195ms
+     ✓ evolu and json, tries 2 to 6 STORE-36 16464ms
+     × evolu and json, tries 7 to 11 STORE-36 14628ms
+     × evolu and json, tries 12 to 16 STORE-36 11482ms
+     × evolu and json, tries 17 to 21 STORE-36 11668ms
+     × evolu and json, tries 22 to 26 STORE-36 11423ms
+     ✓ evolu and json, tries 27 to 31 STORE-36 11371ms
+     ✓ all three STORE-36 2024ms
+     ✓ all three, tries 2 to 6 STORE-36 9411ms
+     ✓ all three, tries 7 to 11 STORE-36 9312ms
+     ✓ all three, tries 12 to 16 STORE-36 8996ms
+     ✓ all three, tries 17 to 21 STORE-36 10132ms
+     × all three, tries 22 to 26 STORE-36 10092ms
+     × all three, tries 27 to 31 STORE-36 9634ms
+   3 AssertionError: Scenario finished with 1 errors:
+== none, check
+      Tests  13 passed | 190 skipped (203)
+     ✓ sqlite and evolu STORE-36 1184ms
+     ✓ sqlite and json STORE-36 1928ms
+     ✓ evolu and json STORE-36 2223ms
+     ✓ all three STORE-36 2549ms
+     ✓ sqlite STORE-01 1469ms
+     ✓ evolu STORE-01 2428ms
+     ✓ json STORE-01 1618ms
+     ✓ sqlite STORE-04 563ms
+     ✓ evolu STORE-04 1844ms
+     ✓ json STORE-04 1349ms
+     ✓ sqlite STORE-05 495ms
+     ✓ evolu STORE-05 601ms
+     ✓ json STORE-05 624ms
+
+[exited with code 0]

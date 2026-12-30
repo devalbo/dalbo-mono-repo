@@ -1,0 +1,10 @@
+import subprocess, re, sys
+C = sys.argv[1]
+ls = subprocess.run(["git","ls-tree","-r","--name-only",C,"packages/dalbo"],capture_output=True,text=True,check=True).stdout.split("\n")
+ls = [f for f in ls if f.endswith(".ts")]
+raw = subprocess.run(["git","cat-file","--batch"],input="".join(f"{C}:{f}\n" for f in ls),capture_output=True,text=True,check=True).stdout
+pos=0; b=raw.encode()
+for f in ls:
+    e=b.index(b"\n",pos); n=int(b[pos:e].split()[-1]); s=b[e+1:e+1+n].decode(); pos=e+2+n
+    for m in re.finditer(r'(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"([^"]*ports\.ts)"', s):
+        if re.search(r"\b(Facts|JsonChoice)\b", m.group(1)): print(f, "|", m.group(2), "|", " ".join(m.group(1).split())[:80])

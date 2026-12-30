@@ -1,0 +1,55 @@
+diff --git a/packages/limits/tests/unit/partRules/subjects/judged.test.ts b/packages/limits/tests/unit/partRules/subjects/judged.test.ts
+index bc8c9574e..11dffc18c 100644
+--- a/packages/limits/tests/unit/partRules/subjects/judged.test.ts
++++ b/packages/limits/tests/unit/partRules/subjects/judged.test.ts
+@@ -1,6 +1,7 @@
+ import { repoPathSchema } from "dalbo-limits";
+ import { describe, expect, it } from "vitest";
+ import type { Import } from "#src/partRules/subjects/found.ts";
++import { subjectsJudged } from "#src/partRules/subjects/judged.ts";
+ import { listingOf } from "#src/partRules/subjects/listing.ts";
+ import { lookedAt } from "#src/partRules/subjects/looked.ts";
+ import { subjectsReport } from "#src/partRules/subjects/report.ts";
+@@ -45,6 +46,24 @@ describe("a pair among others", () => {
+     );
+   });
+ 
++  it("has a row that's too high by its own files alone", () => {
++    // Arrange
++    const looked = lookedOver(
++      [],
++      importOf("runs/a.ts", 1, "stores/a.ts"),
++      importOf("runs/a.ts", 2, "stores/b.ts"),
++      importOf("runs/a.ts", 3, "stores/c.ts"),
++      importOf("slices/a.ts", 1, "stores/a.ts"),
++    );
++    const rows = rowsOf(["runs", "stores", 3], ["slices", "stores", 2]);
++
++    // Act
++    const { over, under } = subjectsJudged(looked, rows);
++
++    // Assert
++    expect({ over, under }).toStrictEqual({ over: [], under: rowsOf(["slices", "stores", 2]) });
++  });
++
+   it("is listed with each file by those that use it, and no others", () => {
+     // Arrange
+     const { found } = lookedOver(
+@@ -78,7 +97,7 @@ describe("the imports it's given", () => {
+     // Act
+     const { found } = lookedOver(
+       [],
+-      importOf("runs/a.ts", 3, "stores/a.ts"),
++      importOf("runs/a.ts", 10, "stores/a.ts"),
+       importOf("runs/b.ts", 1, "stores/a.ts"),
+       importOf("runs/a.ts", 2, "stores/a.ts"),
+     );
+@@ -86,7 +105,7 @@ describe("the imports it's given", () => {
+     // Assert
+     expect(found.map(({ file, line }) => [file, line])).toStrictEqual([
+       [`${SRC}/runs/a.ts`, 2],
+-      [`${SRC}/runs/a.ts`, 3],
++      [`${SRC}/runs/a.ts`, 10],
+       [`${SRC}/runs/b.ts`, 1],
+     ]);
+   });

@@ -1,0 +1,23 @@
+import json,urllib.request,collections,concurrent.futures as f,datetime as d
+S="/private/tmp/claude-501/s/944564419176/scratchpad/t069a/"
+new=open(S+"new.txt").read().split()
+sp=[(k[:k.rindex("@")],k[k.rindex("@")+1:]) for k in new]
+def get(u,body=None):
+    r=urllib.request.Request(u,data=body and json.dumps(body).encode(),headers={"Content-Type":"application/json"})
+    return json.load(urllib.request.urlopen(r,timeout=40))
+def one(nv):
+    n,v=nv; doc=get("https://registry.npmjs.org/"+n.replace("/","%2f")); x=doc["versions"][v]
+    return n,v,x.get("license"),{k:s for k,s in x.get("scripts",{}).items() if k in("preinstall","install","postinstall")},x.get("deprecated"),doc["time"][v],x["dist"]["integrity"]
+with f.ThreadPoolExecutor(16) as p: got=list(p.map(one,sp))
+now=d.datetime.now(d.timezone.utc)
+print(len(got),"licences",collections.Counter(str(g[2]) for g in got))
+print("install scripts",[(g[0],g[3]) for g in got if g[3]]); print("deprecated",[(g[0],g[1],g[4]) for g in got if g[4]])
+age=lambda t:(now-d.datetime.fromisoformat(t.replace("Z","+00:00"))).days
+print("under 10 days",[(g[0],g[1],age(g[5])) for g in got if age(g[5])<10])
+lock=open(S+"b/pnpm-lock.yaml").read(); print("hash differs from npm's",[g[0] for g in got if g[6] not in lock])
+q=collections.defaultdict(list)
+for n,v in sp:q[n].append(v)
+def adv(q): return get("https://registry.npmjs.org/-/npm/v1/security/advisories/bulk",q)
+r=adv(q); print("faults, new packages:"); [print("  ",n,q[n],a["severity"],a["title"],a["vulnerable_versions"]) for n,l in r.items() for a in l]
+# those of ours already that Stryker uses too, and a control
+c=adv({"minimatch":["10.2.6"],"lodash":["4.17.10"],"glob":["13.0.7"]}); print("minimatch 10.2.6, glob 13.0.7, and a control:"); [print("  ",n,a["severity"],a["title"],a["vulnerable_versions"]) for n,l in c.items() for a in l]

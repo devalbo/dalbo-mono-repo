@@ -179,7 +179,7 @@
 - **Blocks:** slice-033c's candidate.
 - **Closed:** by devalbo, 2026-12-27, to cl-ops1, who asked "Do you want 33c to land now as it is, with the additions in a slice right after it?": "ok" (cl-ops1/974).
 
-### cl-rv1 ask 9: a worktree's own code for sharing workers runs on everybody's record, half-made or not: stop that?
+### cl-rv1 ask 9: a worktree's own code for sharing workers runs on everybody's record, half-made or not: stop that? - open
 
 - **Kind:** decide.
 - **Why:** a test run in a worktree takes its workers by that worktree's own source of `packages/shared-dalbo-folder`, on the one record this

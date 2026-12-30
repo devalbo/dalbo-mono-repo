@@ -1,0 +1,37 @@
+import sys
+stress=sys.argv[1]; quick=sys.argv[2]
+p="/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057f/docs/dalbo/plans/slice-057f-stores-clean.md"; t=open(p).read()
+def one(a,b):
+    global t
+    assert t.count(a)==1,(a,t.count(a)); t=t.replace(a,b)
+one("- [ ] **None of these is left,**","- [x] **None of these is left,**")
+one("  | plain types                                       | 58, in 15 files                                                                      |\n","""  | plain types                                       | 58, in 15 files                                                                      |
+
+  _Shown by:_ the three lists, and "What's left" below, each with why. Of the smells there are 2, from 46 the day it began. No file of the stores has a plain type.
+""")
+one("- [ ] **A store reads,","- [x] **A store reads,"); one("leaves on disk is the same.\n","leaves on disk is the same.\n  _Shown by:_ a program a store kind, run on the code before (`a2977a384`) and on `d198bc3d9`: SQLite's 209 lines, JSON's 1,778 with every byte of its files, Evolu's 1,103. All are the same but for the names of three errors, which now end in `Error`. The stress cases: "+stress+"\n")
+one("- [ ] **No test says","- [x] **No test says"); one("finds each the same.\n","finds each the same.\n  _Shown by:_ `slices/slice-057f/expected.mjs` on `records`, in place of `same-tests.mjs` (below): of 2,664 titles and values held to in the seven packages, 2,660 are the same, and the other four are names that were changed.\n")
+one("- [ ] No count","- [x] No count"); one("none is loosened.\n","none is loosened.\n  _Shown by:_ `lists-held`, `code-smells`, `lint-counts` and `naked-types`, in the static checks.\n")
+one("## What went differently from the plan, and why\n","""## What went differently from the plan, and why
+
+- **The branch was cut from slice-062h's, not `main`,** and before slice-062h was signed off, by devalbo's word (2026-12-30T15:58:35.110Z, to cl-ops1: "can we start a clanker on those smell reduction slices being optimistic about 62h"). Its later changes, to `707c2f803`, are merged in.
+- **`expected.mjs` in place of `same-tests.mjs`.** That one stops at a file that's new, and calls a test changed when the way it calls something is. This compares what each test says: its title, and every value it's held to.
+- **Names other packages import did change, beyond Design 9's six:** three errors now end in `Error`, as the lint has it (`VersionOneRowsHeldError`, `StoppedError` and `PagesAfterStoreError`). dalbo's list of the errors it meets follows. What a person is told is the same.
+- **`facts` exports one type more,** `WritesOnly`, the two ways a row is written: two stores had spelled it out.
+- **Eight tests more,** for planted faults that got by: when Evolu is asked to sync, that a sync from before doesn't count, a table's CHECKs beside those its migrations made, and a lock of its own for a write after an `exclusive` body.
+
+### What's left, and why
+
+| Where                                   | What                                          | Why                                                                                                    |
+| --------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| the three stores, and one test helper   | `no-throw`: 5, 6 and 5 in source, 2 in a test | Each needs another way to say that something failed: Design 2                                          |
+| `store-sqlite`                          | `max-params` 6                                | `OpenSqliteStoreTimed` and the like, which dalbo's tests call all over: a change to another package's  |
+| `store-sqlite`, `src/given.ts`          | `unknown` 1                                   | `IsBusy` is given whatever was thrown                                                                  |
+| `store-json`                            | `max-params` 2                                | `openJsonStore` and `readingAll`, which dalbo's tests call                                              |
+| `store-json`                            | `nullable-said-in-docblock` 2                 | A `null` that means something has its meaning said there: another shape is a design                    |
+| `store-evolu`                           | `loose-shape` 1                               | An error of the computer's, known by its code and call: what else it holds is kept                                                               |
+| the four packages' tests                | `require-hook` 14                             | Calls at a test file's top that set up what `it.each` is given                                         |
+| all                                     | Design 4's, and `entry-exported-in-tests`     | The codemods', over the whole repo at once                                                             |
+""")
+one("- **Next:** its build.","""- **2026-12-30 (UTC):** built on slice-062h, in its order: `store-json`, `store-evolu`, `store-sqlite`, then `facts`' six. `store-combined` had nothing of the three lists to clean.
+- **Next:** cl-rv1's review."""); open(p,"w").write(t)

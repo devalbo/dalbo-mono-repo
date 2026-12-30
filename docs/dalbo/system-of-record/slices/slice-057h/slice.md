@@ -4,8 +4,9 @@ Rendered by dalbo from store/slices/slice-057h/slice.log.jsonl at each write: ne
 
 - **Name:** the codemods are run over dalbo's unit tests
 - **Parent:** slice-057
-- **State:** building
+- **State:** landed-on-main
 - **Owner:** none
+- **Note:** landed on main at 11f02974
 - **Started:** 2026-12-30T01:17:09.685Z, on slice-057h-codemods-dalbo-unit from slice-057g-codemods-packages
 - **Plan:** docs/dalbo/plans/slice-057h-codemods-dalbo-unit.md
 
@@ -15,3 +16,4 @@ Rendered by dalbo from store/slices/slice-057h/slice.log.jsonl at each write: ne
 - 2026-12-30T01:17:09.685Z, sliceStartedOnBranch by cl-ops1 (`MdueXROe`): sliceBranchName slice-057h-codemods-dalbo-unit; startsFromBranchName slice-057g-codemods-packages; docLocation docs/dalbo/plans/slice-057h-codemods-dalbo-unit.md; docBlob 51e01c8593fb1e223bf9179b33da4c577dd644da; planDraftedIn plan-draft.md
 - 2026-12-30T01:17:09.685Z, sliceStateSet by cl-ops1 (`UirMxpqn`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-30T01:17:11.902Z, sliceStateSet by cl-ops1 (`BQgcIesN`): sliceState building; stateReason none; atCommit none; note none
+- 2026-12-30T18:25:48.584Z, sliceStateSet by cl-ops1 (`93dMs-rx`): sliceState landed-on-main; stateReason none; atCommit none; note landed on main at 11f02974

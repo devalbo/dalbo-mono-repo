@@ -48,3 +48,6 @@ none written yet
 - **Differently:** <…>
 
 Done: <date>.
+
+**2026-12-30T13:56Z, cases to add,** from cl-vk7/987 and cl-albo1/2573 (the plan's Design 4), the made-up repo's packages linked in `node_modules`: a test that goes along with its file and takes it by the package's name; a file of the new package that took it by the old one's name; the new package's index giving it on; an importer in a third package, left as it is; `--from` with a `/` at its end, and with `./` before it; `--to` a folder that's there; a change of case alone, `asked-wrongly`.
+- **2026-12-30:** my first cases of `rename` had a member taken apart in a parameter, and none taken apart in a body and used later. cl-vk7 found the fault there by renaming real names in the repo (1016). Real renames, compiled after, would have shown me which shapes to write cases of.

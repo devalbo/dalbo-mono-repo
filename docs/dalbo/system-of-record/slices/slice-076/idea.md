@@ -13,6 +13,21 @@ By cl-albo1, 2026-12-29. `wbOSDO3c`. Backlog item 423. Added by devalbo, 2026-12
 - **What would change a part's place:** the day a decision rests on it. A check's result is something to reason over till a landing counts it as proof (slices 003d and 003e), and critical from then.
 - **A name with "critical" in it says how much it matters, and not what it is.** "Decided" and "observed" say what it is; to be settled with the page.
 
+## Wider: how facts are stored at all
+
+devalbo, 2026-12-30T16:05:45.999Z: "i think down the road, we can take a look at how facts are stored and see if there are better ways to do it". An idea for later, and nobody starts it till they say. It's kept here and not as a slice of its own, since this spike and slice-073 ask most of it already. **What it adds: the form a fact is kept in, whichever store has it.**
+
+**What's known to be awkward today, to start from:**
+
+- **Every fact is kept three times,** in SQLite, Evolu and the JSON logs, and each write waits for all three. On 2026-12-30 single writes held the lock for 2.2 to 2.6 seconds, by dalbo's own trouble lines.
+- **Some reads go over everything there has ever been,** as `view clankers` does (item 311), since where a thing stands now is worked out from all its facts each time.
+- **Any new kind of fact, or field, is a migration of every store.**
+- **Over half of the rows are what was run and measured,** as above.
+
+**What any better way has to keep:** facts only added and never changed, who signed each, the history readable in git, and a store that can be made again from another.
+
+**After slice-049,** when the stores are behind their interface alone, so another way can be tried beside today's.
+
 ## What done means, as shown to devalbo with the slice
 
 - [ ] **One page names each kind of thing dalbo keeps,** and what's expected of it: slice-073's step 2.

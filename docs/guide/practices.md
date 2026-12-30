@@ -285,6 +285,11 @@ not repeated here; earlier decisions keep their quotes.
   repo's own rule is kept for what truly differs. bfg-mono-repo writes it in its AGENTS.md as "Kept
   close to dalbo", and lays its processes out as these are (its slice-426).
 
+- **P44. Small faults planted by a tool, in all new work: adopted, from slice-069a's landing** (devalbo,
+  2026-12-30T15:21:08.297Z: "we should use it after landing this candidate for all new work"). StrykerJS plants
+  them and lists what no unit test caught: a list to read, never a check. How, and what's still planted by hand:
+  [planted faults](planted-faults.md).
+
 - **P35. Good Gherkin, to a style guide: adopted** (devalbo, 2026-12-11: "we should be writing good
   gherkin"; then "yes, gherkin style guide now"). Every `.feature` is written to
   [the Gherkin style guide](gherkin.md): one behaviour a scenario, steps that say what and not how,

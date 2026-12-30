@@ -519,6 +519,7 @@ as they were begun.
    outset!!!!"). What a thing takes is seen as it runs, and kept; where that shows a trouble, it's looked into then. Nothing
    is held up by it. A plan's Timings says what's kept, and names no number to be under. Reviews send a limit back. **It
    takes the place of "the plan of a new view says how slow is too slow"** (2026-12-26).
+   **A limit that stops a runaway is another thing, and is welcome** (devalbo, 2026-12-30T14:11:56.018Z: "ok, if you're setting a time limit for safety/to prevent a runaway, that's different... that's not performance necessarily"). It's for something that may never end, or hold what others need. It says what it guards against, it's far above what the work takes, and reaching it means that something's wrong, never that it's slow.
 
    **A tool that reports what happened is designed with its feature file,** each outcome a row, on trial: [test design](../test-design.md#a-scenario-is-for-a-person).
 

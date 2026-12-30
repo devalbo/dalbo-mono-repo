@@ -37,14 +37,15 @@ The review says what was read, and at which version.
    use goes through.
 5. **What you found goes in the table below,** the first time anyone looks, so the next one starts there.
 
-| Library (version, `packages/dalbo`) | Its files for agents                                                                                                      | Read before                     | Here, through                                                       |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
-| `@optique/core` 1.4.0               | `packages/dalbo/node_modules/@optique/core/skills/optique/SKILL.md`; `https://optique.dev/llms.txt`, its docs as Markdown | any command's options or parser | `src/cli/args.ts`                                                   |
-| `zod` 4.6.7                         | not yet looked                                                                                                            | any value read, any schema      | `value(schema, metavar, placeholder)`, `src/cli/args.ts`; the kinds |
-| `@evolu/common`, `@evolu/nodejs`    | not yet looked                                                                                                            | Evolu's store                   | `packages/store-evolu/src/` alone                                   |
-| `drizzle-orm`, `drizzle-kit`        | not yet looked                                                                                                            | SQLite's schema or a migration  | SQLite's store; `pnpm exec drizzle-kit generate`                    |
-| `quickpickle` 1.12.0                | not yet looked                                                                                                            | a feature file or its steps     | `docs/dalbo/features/`; the steps under `tests/`                    |
-| `dalbo-brands` (this repo's)        | `packages/brands/README.md`                                                                                               | any string in a signature       | `defaultBranded`, `shownWords`                                      |
+| Library (version, `packages/dalbo`)                                                             | Its files for agents                                                                                                                                     | Read before                               | Here, through                                                       |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
+| `@optique/core` 1.4.0                                                                           | `packages/dalbo/node_modules/@optique/core/skills/optique/SKILL.md`; `https://optique.dev/llms.txt`, its docs as Markdown                                | any command's options or parser           | `src/cli/args.ts`                                                   |
+| `zod` 4.6.7                                                                                     | not yet looked                                                                                                                                           | any value read, any schema                | `value(schema, metavar, placeholder)`, `src/cli/args.ts`; the kinds |
+| `@evolu/common`, `@evolu/nodejs`                                                                | not yet looked                                                                                                                                           | Evolu's store                             | `packages/store-evolu/src/` alone                                   |
+| `drizzle-orm`, `drizzle-kit`                                                                    | not yet looked                                                                                                                                           | SQLite's schema or a migration            | SQLite's store; `pnpm exec drizzle-kit generate`                    |
+| `quickpickle` 1.12.0                                                                            | not yet looked                                                                                                                                           | a feature file or its steps               | `docs/dalbo/features/`; the steps under `tests/`                    |
+| `@stryker-mutator/core`, `@stryker-mutator/vitest-runner` 10.2.0 (slice-069a, from its landing) | its `docs/` at `v10.2.0` on GitHub; its page of the faults it makes leaves out two that its code has: a call taken out, and one bit operator for another | planting faults, or changing its settings | `stryker.config.json`; [planted faults](../planted-faults.md)       |
+| `dalbo-brands` (this repo's)                                                                    | `packages/brands/README.md`                                                                                                                              | any string in a signature                 | `defaultBranded`, `shownWords`                                      |
 
 **What Optique's say, as cl-vk7 needed it:** "Compose parsers with `object()`, `tuple()`, `seq()`, `or()`, `merge()`, and
 modifiers"; options every command shares are `merge(shared, own)` (its cookbook, "Shared options across
@@ -85,7 +86,9 @@ set beyond them, the fences by folder, the types, the format and the commits. Wh
   (`coverage-exclusions.approved.json`).
 - **Tests never run real git,** but for one suite, `packages/version-control-git/tests/` (slice-066, from its landing); integration tests run the binary with `TEST_DALBO_STORE_DIR` set.
 - **No dependency added or upgraded without asking,** its exact version named; each slice lists what's out of date
-  (`pnpm outdated -r`).
+  (`pnpm outdated -r`). **Whoever approves one looks at how old each package is that the lock file gained,** what it brings with it too, and one
+  less than a week old is put a release back, or said and asked about: a bad release is often found in its first days. Six of slice-069a's 155 were 1 to 6 days
+  old, and only a reviewer who thought to look saw it (cl-rp1/1058). By hand till backlog item 440.
 - **The archive is read, never changed** (`archive/`), and the formatter never runs over `tests/fixtures/`.
 
 ## 3. Said, before the first change

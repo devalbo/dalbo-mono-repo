@@ -177,6 +177,25 @@ if runs is not None:
         else:
             said("say", f"`pnpm check` passed at {passed[0][:8]}, and only docs have changed since: run `static-checks.sh` on this head", moved)
 
+# 2b. The runs `quick` doesn't make, that slice-040b's hand-off missed (cl-vk7/1015, 1017): the integration tests of each package that
+# leans on one whose source changed, by way of others too, and `dead-code` where a file is new
+sources = {m.group(1) for f in changed if (m := re.match(r"packages/([^/]+)/(?:src|bin)/", f))}
+if sources:
+    tree = git("ls-tree", "-r", "-z", "--name-only", head, "--", "packages").split("\0")
+    folders = sorted({f.split("/")[1] for f in tree if re.match(r"packages/[^/]+/package\.json$", f)})
+    fetch(head, [f"packages/{p}/package.json" for p in folders])
+    about = {p: json_at(head, f"packages/{p}/package.json") for p in folders}
+    folder_of = {about[p]["name"]: p for p in folders}
+    leans = {p: {folder_of[n] for k in ("dependencies", "devDependencies") for n in about[p].get(k, {}) if n in folder_of} for p in folders}
+    reached = set(sources)
+    while more := {p for p in folders if p not in reached and leans[p] & reached}:
+        reached |= more
+    tested = sorted(p for p in reached if any(f.startswith(f"packages/{p}/tests/integration/") for f in tree))
+    if tested:
+        said("say", "the source of these changed: " + ", ".join(sorted(sources)) + ". Integration tests that can meet it: say which ran, and why any didn't", tested)
+if any(re.search(r"\.(ts|mjs)$", f) for f in git("diff", "-z", "--name-only", "--diff-filter=AR", base, head).split("\0")):
+    said("say", "a file of code is new or moved: run `pnpm dead-code`, and say that it names nothing of yours")
+
 # 3. Plain types: a listed file that's edited comes down to none, but where only its imports changed
 fetch(base, changed)
 fetch(head, changed)

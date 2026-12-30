@@ -1150,3 +1150,39 @@ Written together at 16:15, from the messages and git's own times, and not one by
 - **Asked:** devalbo, 2026-12-30T03:24:35.784Z, "yes", to moving the branch `slice-062-good-store` up to slice-062g's latest work, and starting slice-062h for cl-rv1 in the new folder `dalbo-mono-repo-062h`, before slice-062g is reviewed.
 - **The commands,** in the main checkout: `git fetch . 97476177c369680ff5aaffb57f4db38bb0a2c10d:slice-062-good-store`, a fast-forward from `8e638f1f01488a343e95a75f825af0778501216c`; `pnpm dalbo slice start slice-062h --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062f/third/plan-draft.md --short migrate-in-one-run --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062h --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T03:24:35.784Z: yes"`. Its plan was `8ac515e2c8f04fd631e00e456d4976a3132296af`.
 - **Outcome: done,** exit 0: `W3t2aZbz`, `vwiojv4X`, `sVcfngUQ`. Its head is `71997fcff3ab40fc54714b3167bde0dc5c557f79`. `building`.
+
+## 104. 2026-12-30 (UTC), 13:24: the records committed and pushed, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T13:23:59.302Z: "you can push records immediately, before candidate lands".
+- **The commands,** in the main checkout: `pnpm dalbo records checkpoint --subject "records: the daily of 2026-12-30, and every clanker's documents so far" docs --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T13:23:59.302Z: you can push records immediately, before candidate lands"`; `git push origin records:refs/heads/records`; and `git fetch origin records`, to read it back.
+- **Outcome: done.** 703 files, `a7a89a26bb45ee7eaf12a228c1aacd60527fccd5`, the same on GitHub. The scan before it found nothing.
+
+## 105. 2026-12-30 (UTC), 13:26: slice-049c started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T13:25:23.056Z: "start slice 49c for vk7 next". Its command wasn't shown first: they asked for the start itself.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-049c --short parts-counted --onto slice-062g-stopped-write --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-049c --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-049/between/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T13:25:23.056Z: start slice 49c for vk7 next"`. Its plan is `d2f16be1d8a536150b4f07d33ae017af532ba68b`, with their yes of 13:24:40.448Z in it.
+- **Outcome: done,** exit 0: `7XfptGey`, `CJcAGwGB`, `o9sd_ie3`. Its head is `c0141447133cb42b093bad1450587e832b7b2f94`, from slice-062g's `ee3c64f4fec9428a635febd08c6401f1ce346beb`, before that was signed off. `building`.
+
+## 106. 2026-12-30 (UTC), 14:30: slice-040b started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T14:29:46.563Z, "yes", to moving the branch `slice-040-switched-off` up to the mend of slice-062d's tries, and starting slice-040b in the new folder `dalbo-mono-repo-040b`, for cl-rp1 to build and cl-vk7 to review.
+- **The commands,** in the main checkout: `git fetch . d68980cd75c3c66af3841fccd6890b8c7dec5513:slice-040-switched-off`, a fast-forward from `6ca673585dfda80432ef18a04e3cd5110fea32df`, on this computer alone; `pnpm dalbo slice start slice-040b --short skips-itself --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-040b --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-040/skips-itself/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T14:29:46.563Z: yes"`. Its plan was `69123c592c94eac9dcb06d39f3891eda68b5398d`.
+- **Outcome: done,** exit 0: `IaTOLDth`, `UNMUKr4T`, `viXl_p5L`. Its head is `2f5b5113c13e8faee61bf1aad0e48e7760268f88`. `building`.
+
+## 107. 2026-12-30 (UTC), 15:33: slice-069a started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T15:32:46.874Z, "yes", to starting slice-069a in the new folder `dalbo-mono-repo-069a`, with cl-vk7 building it and cl-rp1 reviewing. The command was shown first.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-069a --short stryker-library --onto candidate/main/2026-12-29-7-attempt-1 --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-069a --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-069/library/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T15:32:46.874Z: yes"`. Its plan was `1151bd8ea2d78817cd6536db7483a1f9cafef26b`.
+- **Outcome: done,** exit 0: `Ip4VLyZo`, `WO3KGZ4p`, `SttFmseA`. Its head is `084c68acb067db164b5b44cc5279ad95af2fb252`, from the candidate at `c461041d4e202dfa50438826eee31366c33e1d1b`. `building`.
+
+## 108. 2026-12-30 (UTC), 15:59: slice-057f started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T15:58:35.110Z: "can we start a clanker on those smell reduction slices being optimistic about 62h". Its command wasn't shown first: they asked for the start.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-057f --short stores-clean --onto slice-062h-migrate-in-one-run --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057f --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057f/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T15:58:35.110Z: can we start a clanker on those smell reduction slices being optimistic about 62h"`. Its plan was `856d79ed6b3c12b8bc3f20dd575d1c7eceaaf693`.
+- **Outcome: done,** exit 0: `DL0ZAnZK`, `jyxvlm2-`, `Q0O7lc2r`. Its head is `a2977a38423be48cabfcfae45bed9ee1243191e7`, from slice-062h at `38e7fcabe484edf8a72bde4e2bc2561105033d8d`, which isn't signed off yet. `building`.
+
+## 109. 2026-12-30 (UTC), 18:25: candidate 7 landed on `main`, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T18:24:55.535Z: "yes", to "Shall I land candidate 7 on `main`, switch everyone to the new build, mark the 11 slices landed, and push `records` and `main` to GitHub?", the commands shown above it.
+- **The commands** are blocks 4 to 9 of [the landing page](slices/slice-062e/landing.md), run to the letter.
+- **Outcome:** `main` went from `fb5da3f1d1239750d10ac333ed9410150c78fbe6` to `11f02974367b1b78fa6b4c48bc932d966dd0dae5` at 18:24:59Z. The install and the build ended 0, and eleven slices are `landed-on-main`. The records' checkpoint and the two pushes come after this line is written, and are in `candidates.md`.

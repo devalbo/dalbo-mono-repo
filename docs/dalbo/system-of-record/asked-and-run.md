@@ -2859,3 +2859,70 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
   ```
 
 - **Outcome:** run by cl-albo1: `slice-066a added FT5tul7q to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 156. 2026-12-30 (UTC), devalbo: add the two slices of quality of life improvements
+
+- **Asked:** ask 318.
+- **Shown to devalbo, and their go:** devalbo, 2026-12-30T14:02:06.549Z: "yeah, maybe we have a "maintenance/outside integrations" list as well to make connections with the "outside world"".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "the libraries are brought up to date, each version looked up again and asked for by its number (item 431)" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-30T13:15:45.125Z: agreed about library upgrade slice after 49"
+  pnpm dalbo slice add --name "spike: what costs us most, counted, and whether a tool would take it away" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-30T14:01:13.913Z: i think your tooling spike suggestion makes sense to start from"
+  ```
+
+- **Outcome:** run by cl-albo1, as shown: `slice-077 added lbIkPoO3` and `slice-078 added r7u6dxCi`, each `to sqlite, evolu and jsonl-fs`. When they ran is in `dalbo usage`.
+
+## 157. 2026-12-30 (UTC), devalbo: a slice for the tests that skip themselves
+
+- **Asked:** nobody, by devalbo's standing word: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages".
+- **Run by cl-albo1, as itself:**
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "a test that skips itself when it shouldn't fails its run (item 283)" --parent slice-040 --author cl-albo1 --because "work discovered in slice-062d.tries' review: re cl-rv1 msg 1138, re cl-ops1 msg 1565"
+  ```
+
+- **Outcome:** `slice-040b added lvZ9CfIn to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 158. 2026-12-30 (UTC), devalbo: a slice for the 28 scenarios that waited for git
+
+- **Asked:** ask 322, for the work; the `slice add` itself nobody, as for 157.
+- **Run by cl-albo1, as itself:**
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "the 28 scenarios of slice start and slices that waited for git are run (item 436)" --parent slice-040 --author cl-albo1 --because "work discovered by slice-040b's rule: re cl-ops1 msg 1575; devalbo agreed what done means, 2026-12-30T14:51:14.624Z, ask 322"
+  ```
+
+- **Outcome:** `slice-040c added Xf9PWfj1 to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 159. 2026-12-30T15:12:56.939Z, devalbo: a backlog slice for the Evolu store's rare refusal
+
+- **Asked:** devalbo, unasked: "the evolu store can be deferred as a backlog slice... document it and let's move on".
+- **Run by cl-albo1, not shown first,** since they'd asked for just this: `slice add --name "two dalbos making one Evolu store at once: neither fails, ever (STORE-05, seen once)" --parent slice-062`, then `slice set slice-062j --state backlog`, each with `--author cl-albo1 --asked-by devalbo` and their words.
+- **Outcome:** `slice-062j added IvmxRdgk`, and set to `backlog`. When they ran is in `dalbo usage`.
+
+## 160. 2026-12-30 (UTC), devalbo: two parts of slice-069
+
+- **Asked:** by cl-ops1's messages 1586 and 1589, for devalbo's words of 15:21:08.297Z and 15:21:38.530Z; the `slice add`s themselves nobody, as for 157.
+- **Run by cl-albo1, as itself:** `slice add --name "StrykerJS's library, its settings and how it's used are in the repo and the guide" --parent slice-069`, and `slice add --name "StrykerJS is run over all the code there is at the landing, and each gap it finds has a test" --parent slice-069`.
+- **Outcome:** `slice-069a added NxBPtSqa` and `slice-069b added wyP43rb0`. When they ran is in `dalbo usage`.
+
+## 161. 2026-12-30T15:49:24.200Z, devalbo: slice-071a, one view of a clanker
+
+- **Asked:** by cl-albo1, in the conversation: "Do you want me to add this as a part of slice-071, with item 354 folded into it?" devalbo: "yes to adding that item".
+- **Run by cl-albo1:** `slice add --name "one view of a clanker: what it's on, what that's for, what it waits on and what's next (item 354)" --parent slice-071 --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-071a added JKR4gAd_`. When it ran is in `dalbo usage`.
+
+## 162. 2026-12-30T16:03:05.956Z, devalbo: slice-079, one view of a slice
+
+- **Asked:** by cl-albo1, in the conversation: "Do you want me to add a slice for this one-slice view, bringing those backlog items together?" devalbo: "yes".
+- **Run by cl-albo1:** `slice add --name "one view of a slice: its stage, who's on it, how its tests stand and what it waits on (items 44, 353 and 438)" --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-079 added ie7a1Kwi`. When it ran is in `dalbo usage`. Item 44 is in `docs/requirements.md` on `main`, and says so at a landing.
+
+## 163. 2026-12-30T16:53:58.934Z, devalbo: slice-071b, what a clanker does next and why
+
+- **Asked:** by cl-albo1, in the conversation: "Is this the right definition of done for the view, so I can add it as a slice and design it?" devalbo: "yes".
+- **Run by cl-albo1:** `slice add --name "what a clanker does next, in order, and why each thing is where it is: a view, before any order is stored" --parent slice-071 --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-071b added aGmFji6x`. When it ran is in `dalbo usage`.

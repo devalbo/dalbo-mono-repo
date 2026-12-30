@@ -12,10 +12,27 @@ const paused = {
   waitsForAgent: null,
 };
 const forNoRow = { ...paused, waitsForKind: null, waitsForId: null, waitsTill: null };
-const role = { ...slice, sliceRole: "builds", roleAgent: "cl-rv1" };
+const role = {
+  ...slice,
+  sliceRole: "builds",
+  roleAgent: "cl-rv1",
+  roleBecause: "it has the room",
+  askedByAgent: "devalbo",
+};
 const own = { ...repo, queueName: "agent", queueAgent: "cl-rp1" };
 const build = { ...repo, queueName: "build", queueAgent: null };
-const moved = { movedKind: "sliceAdded", movedId: id, afterKind: null, afterId: null };
+const why = { placeBecause: "its build is needed first", askedByAgent: "devalbo" };
+const moved = { ...why, movedKind: "sliceAdded", movedId: id, afterKind: null, afterId: null };
+const roadmap = { ...repo, queueName: "roadmap", queueAgent: null };
+const taken = { ...why, takenKind: "sliceAdded", takenId: id };
+const theme = {
+  ...repo,
+  askedByAgent: null,
+  themeSliceId: "slice-049",
+  themedKind: "sliceAdded",
+  themedId: id,
+  themeBecause: "it makes messages a package",
+};
 const began = {
   atTime: at,
   runId: id,
@@ -69,24 +86,50 @@ export const EXAMPLES = {
     ],
   },
   sliceRoleSchema: { takes: ["builds", "signs-off"], refuses: ["Builds", ""] },
-  sliceRoleGivenSchema: { takes: [role], refuses: [{ ...role, roleAgent: null }] },
+  sliceRoleGivenSchema: {
+    takes: [role, { ...role, roleBecause: null, askedByAgent: null }],
+    refuses: [{ ...role, roleAgent: null }],
+  },
   sliceRoleTakenSchema: { takes: [role], refuses: [{ ...role, sliceRole: "a role" }] },
   queueNameSchema: { takes: ["design", "agent"], refuses: ["Design"] },
   queuePlaceMovedSchema: {
     takes: [
+      { ...build, ...moved, queueAgent: "cl-rp1" },
       { ...own, ...moved },
+      { ...own, ...moved, placeBecause: null, askedByAgent: null },
       { ...build, ...moved, afterKind: "slikWritten", afterId: id },
     ],
     refuses: [
       { ...own, ...moved, queueAgent: null },
-      { ...build, ...moved, queueAgent: "cl-rp1" },
       { ...build, ...moved, afterId: id },
+      { ...build, ...moved, placeBecause: "" },
     ],
   },
+  queuePlaceTakenSchema: {
+    takes: [
+      { ...roadmap, ...taken },
+      { ...own, ...taken },
+      { ...own, ...taken, placeBecause: null },
+    ],
+    refuses: [
+      { ...own, ...taken, queueAgent: null },
+      { ...roadmap, ...taken, takenId: null },
+      { ...roadmap, ...moved },
+    ],
+  },
+  themeGivenSchema: {
+    takes: [theme, { ...theme, themedKind: "slikWritten" }],
+    refuses: [
+      { ...theme, themeBecause: "" },
+      { ...theme, themeSliceId: null },
+      { ...theme, themedId: null },
+    ],
+  },
+  themeTakenSchema: { takes: [theme], refuses: [{ ...theme, themeBecause: null }] },
   queuePieceFreeTextSchema: { takes: ["count the smells again"], refuses: [""] },
   queuePieceAddedSchema: {
     takes: [{ ...own, pieceText: "count the smells again" }],
-    refuses: [{ ...build, queueAgent: "cl-rp1", pieceText: "one" }],
+    refuses: [{ ...own, queueAgent: null, pieceText: "one" }],
   },
   queuePieceIdSchema: { takes: [id], refuses: [""] },
   queuePieceEndedSchema: {

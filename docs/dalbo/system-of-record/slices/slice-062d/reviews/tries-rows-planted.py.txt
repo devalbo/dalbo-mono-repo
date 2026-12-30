@@ -1,0 +1,17 @@
+import subprocess,re
+R="/private/tmp/claude-501/s/944564419176/scratchpad/t062dt/p"; D=R+"/packages/store-tests/tests/features/"
+A="      | STORE-04a3 | sqlite, tries 7 to 11  | sqlite  | 7 to 11  |\n"
+def run(n,p,a,b):
+    t=open(D+p).read(); assert t.count(a)==1,(n,t.count(a)); open(D+p,"w").write(t.replace(a,b))
+    r=subprocess.run([R+"/node_modules/.bin/vitest","run","tests/unit/tries.test.ts"],cwd=R+"/packages/store-tests",capture_output=True,text=True)
+    o=re.sub(r"\x1b\[[0-9;]*m","",r.stdout+r.stderr); print("==",n,"|",re.search(r" Tests +(.*)",o)[1],"|",*[x.split(" > ",1)[1][:70] for x in dict.fromkeys(re.findall(r"^ *FAIL .*$",o,re.M))]); open(D+p,"w").write(t)
+S="stores-on-disk.feature"
+run("control",S,A,A)
+run("kept in another store",S,A,A.replace("| sqlite  |","| evolu   |"))
+run("another row's title",S,A,A.replace("tries 7 to 11 ","tries 2 to 6  "))
+run("another store's title",S,A,A.replace("| sqlite, tries","| evolu, tries "))
+run("a row given twice",S,A,A+A)
+run("a row gone",S,A,"")
+T=open(D+S).read(); i=T.index("      | STORE-04a "); j=T.index("\n\n",i); tab=T[i:j]
+w=lambda x:x.replace("evolu","@").replace("json","evolu").replace("@","json")
+run("evolu and json changed about, whole",S,tab,"\n".join(w(l) if re.search("04[bc]",l) else l for l in tab.split("\n")))

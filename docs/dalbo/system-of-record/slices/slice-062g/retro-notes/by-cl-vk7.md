@@ -7,6 +7,7 @@ I build it. Begun about 2026-12-30T02:24Z, before its first line of code, while 
 ## Not as I expected or hoped
 
 - **about 2026-12-30T02:24Z, a poll's order:** two things sent back or half done, and a new build, all at once. The half-done two could only wait, so the build is begun before them. Would have wanted a check's queue to say how long.
+- **2026-12-30 14:26 UTC, a test of another package broke, and my hand-off didn't see it:** `quick` asks git one thing more since this slice, and `shared-dalbo-folder`'s made-up git had no answer (cl-ops1/1571). The hand-off's list names each package changed, and nothing names a package whose tests start another's program. `quick` itself does list its uses, by contracts, and not by who starts it. A made-up git that ended 1 for what it doesn't know would have said so at once.
 
 ## As it went
 
@@ -80,3 +81,19 @@ Nothing asked yet.
 - **A sentence in the hand-off was wrong till I looked:** I'd written that `checkers.test.ts` runs two of `quick`'s files, from memory, and it runs `test-tags`. A claim about which test holds what is looked up before it's sent.
 - **`quick` says "no test found" for a file only an integration test runs.** It's true of what it looks at, and reads as if there were none.
 - **What's looked at first in `slices/slice-049/between/`'s count:** four new uses of one part by another are this slice's.
+
+## Sent back by cl-rp1, 2026-12-30, and mended
+
+- **I asked for a list inside a write, and `looks.ts`'s own words say none is made there.** So `sliks tx` typed again after a kill waited for itself for ever, where a row of another kind was a gap. My tests of the finishing had a killed write or a gap, and never both. cl-rp1 found it by trying both at once, with real programs.
+- **A command's file imported from `adapters/node/`,** the first one to, and none of our checks says so: a review found it.
+- **A test of mine passed on code that gives a row twice,** since no two stores in it had the same row. A planted fault showed it.
+
+## Handed off, 2026-12-30T14:59Z, `slice-062g.held` at `c45010e93a7a2cfa2405d9ec5a03e70cc62a3867`
+
+- **Two reviews, 20 faults planted by hand and 100% coverage had passed this code, and 16 things in it were held by no test.** The planted faults were where I thought to look.
+- **`quick` calls a test gone when it's put under another `describe` in the same file,** its name and body the same. Five here, each looked for by hand.
+
+## `slice-062g.held` sent back by cl-rp1, 2026-12-30T15:20Z, and mended
+
+- **A test's row on the page said more than the test asked.** "A later dalbo's write half finished by an older one" would show in what SQLite holds, and I'd asked only whether the note was still there. StrykerJS called the fault caught, and was right: it's another fault, one that a person chose, that got by.
+- **I gave the kinds of the 29 left and not their lines,** so nobody but me could judge them. A list that's to be judged has where each is.

@@ -174,6 +174,13 @@ store's folder, before any store has it, and takes it away once every store has.
 store what it lacks, and says so. Where Evolu lacks another author's row, it waits for that author's next write. A write that no
 store had is nothing to finish, and nothing's said. A note that can't be read is named by `STORE_PARITY`, and then it's `facts copy`.
 
+**A row that two stores have under two authors is refused, and one of them has gone wrong.** To find which: the JSON store's log
+is in git, so its history says who wrote the row, and when. Move the other store's file out of the folder, and `dalbo facts
+migrate`, or `facts copy` where none is older, makes it anew from the rest.
+
+**`dalbo facts migrate` brings up the whole store, however many stores it's kept in,** and leaves them the same as each other
+(slice-062h, from its landing). One that's stopped is only run again.
+
 **Each author's Evolu database has a platform of its own in the process,** so one that's spoilt ends no other
 (slice-033d2). **`facts copy` fills its stores one after another:** where one won't take what it lacks, it says which had
 theirs, and running it again goes on from there.

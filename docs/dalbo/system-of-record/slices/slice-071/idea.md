@@ -79,6 +79,81 @@ devalbo, 2026-12-29T20:46:35.949Z: "should "dalbo poll" command have an option t
 - **What was replaced or withdrawn is passed over,** and each one handed out says how many are behind it, and which of those are about the same slice: read one by one, a clanker could do what the next message takes back.
 - **What it costs:** a turn for each thing, where a poll gives them all in one. To be weighed in the day's trial.
 
+## A kind of work switched off for a clanker, for a while
+
+devalbo, 2026-12-30T16:14:54.253Z: "it would be good to be able to adjust a clanker priority queue dynamically, like remove/disable "avaialble for design review"". For the design.
+
+- **What it is:** each clanker is open to some kinds of work, and any of them can be switched off and on again as things change, with who did it and why. The order of the kinds can be changed the same way. devalbo can for anybody.
+- **What it isn't:** a role taken away. Its soul still says what it can do; this says what it's open to now.
+- **What's in its queue already of that kind isn't lost:** it stays, shown as off, and whoever waits on it is told, so it can be asked of somebody else.
+- **Whoever asks for that kind is told at once** who's open to it, and isn't left waiting. If nobody is, that's said too, and to devalbo.
+- **It says till when,** as a landing or a slice, or till it's switched on again. One that's forgotten shows, in `view clankers` and in slice-071a's view, with since when.
+- **What's missing:** slice-067's rows, read this day, move one thing or take it out of a queue. None is about a kind of work. **So this is settled before slice-067 is built,** or it's a migration more.
+- **The first real case,** 2026-12-30T16:18:37.042Z: design reviews, for every clanker, "all of them until candidate lands". It's one switch for everybody and not one a clanker, and ends by itself at a landing. Kept by hand in [what to pick up next](../../../../guide/processes/roles.md#what-to-pick-up-next).
+- **Till then, by hand:** devalbo tells the build coordinator and the design coordinator, who name somebody else.
+
+## Slices in an order too, combined with the kinds of work
+
+devalbo, 2026-12-30T16:39:50.808Z: "maybe clankers can also have a "slice priority" queue, combined with activity priorities... this way, slices can be prioritized/depriotized". **How the two combine, to start from, is agreed:** the kind of work wins, unless a slice is marked first; and the view below is how it's seen where that needs changing (devalbo, 2026-12-30T16:42:06.837Z: "yes", ask 328).
+
+**A slice is in one of three places, and the kinds of work decide the rest.** The three are cl-albo1's proposal, as the rest of this part is.
+
+| A slice is       | What that does                                                                           | Such as, on 2026-12-30                               |
+| ---------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **first**        | all its work goes before anything else, whatever kind it is                              | those the open candidate waits for: 062h, 040b, 049c |
+| **in the order** | the kind of work decides; between two of one kind, the slice that's higher goes first    | 050a before 059a: two builds                         |
+| **put off**      | none of its work is handed out, till what it waits for has come; it's still shown as off | 067, 003f, 031h5, "till 049 is going"                |
+
+- **Why the kind goes before the slice's order, and not after:** otherwise nobody would review a lower slice while a higher one had code left to write, and it would wait, finished, for days.
+- **"First" is for few.** If most slices are first, none is. How many are is shown, with since when.
+- **One order for everybody,** set by devalbo and the coordinators, and a clanker's own only where somebody gives it one. Two orders for one slice, unexplained, would have a builder on it with no reviewer.
+- **The roadmap isn't this:** it says what's wanted next, in five lines. This says which slice's work is picked up first today.
+- **What stops others is seen:** a slice put off that another waits for says so as it's put off.
+- **What slice-067 has for it already:** a place in an order may be a slice's, in a queue of any name, everybody's or one agent's. So the order needs no new row. **What it lacks is one row for both ideas:** something switched off, a kind of work or a slice, for everybody or for one, with why and till when. "First" may be a queue of its own by name, or that row's other value: the design's.
+
+## The order shown, with how it was worked out
+
+devalbo, 2026-12-30T16:41:17.114Z: "a way to visualize computed priority and how it's determined (e.g. inputs from different queues) would be a way to deal with this", of what happens where the order of slices and the order of kinds of work disagree. For the design. Made up:
+
+```text
+cl-rp1, what's next, and why
+
+     WORK                       SLICE         KIND          WAITING  WHY IT'S HERE
+  1  mend two finds             040b  first   sent back  3  21 min   its slice is first: before everything
+  2  review the packages        069a  4th     review     2  40 min   reviews come before builds
+  3  build                      057f  2nd     build      5  1 h      the highest slice of its kind
+  4  build                      059a  6th     build      5  1 day    after 057f, a higher slice
+
+  off  read a design            071   3rd     design review          off for everybody till candidate 7 lands: devalbo, 16:18
+  off  build                    067   put off build                  put off till slice-049: devalbo
+
+  2 is before 3 by its kind; by slice alone, 3 would be first
+```
+
+- **One function works out the order, and gives its reasons with it.** What hands out the next piece of work, this view, `poll` and `dalbo monitor` all ask it, so the reasons shown are the ones it was decided by, and not an account written after.
+- **Where the two orders disagree, it says so,** and what would be first the other way. So the rule needn't be right the first day: it's seen where it's wrong, and changed.
+- **Each input says who put it there, and when:** a slice's place, a kind switched off, a request that moved something.
+- **For one clanker, or for one piece of work:** why is this fourth, and what would bring it up?
+- **What if, before a change is made:** the same with a slice put first, or a kind switched off, saying whose next work would change. It writes nothing.
+- **It can come first, before anything is stored:** the requests, the slices and their states are kept today, and an order can be given to it in a file. So it's how the shapes above are tried on a real day.
+
+### The first piece, by itself: what done would mean
+
+Agreed by devalbo, 2026-12-30T16:53:58.934Z: "yes" (ask 329). It's slice-071b, `aGmFji6x`: [its plan](../slice-071b/plan-draft.md).
+
+1. **What can somebody do then that they can't now?** Ask what one clanker should do next, and see the order, and why each thing is where it is.
+2. **How would we see that it's so?**
+   - Each line says what put it there, with who and when where somebody chose it.
+   - Where the kind of work and the slice's order disagree, it says so, and what would be first the other way.
+   - With a slice put first, or a kind of work switched off, it shows whose next work would change, and writes nothing.
+   - It's run on one real day's messages and slices, by the rule agreed and by the other, and what each says is next is put beside what was done. devalbo sees that before slice-067's rows are settled.
+3. **What isn't part of it?** Keeping any of it in dalbo: the orders and what's off come from a file kept in git, till slice-067's rows. Handing out work, and any change to `poll`.
+4. **What it can't tell yet:** that a message asks for a review, or sends work back, is no row till slice-035. Till then the asker says it in the message's `## Entries` line, and one that doesn't say is shown as not known.
+
+## Its part, slice-071a
+
+**One view of a clanker:** what it's on, what that's for, what it waits on and what's next, built after this, since "next" is this slice's queue. devalbo, 2026-12-30T15:49:24.200Z: "yes to adding that item". [Its idea](../slice-071a/idea.md).
+
 ## What it touches
 
 - **slice-067, before it's built:** its rows have one queue an agent, `agent`. Groups in one queue fit it; several queues don't. After it's built, a change is another migration.

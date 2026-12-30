@@ -47,10 +47,10 @@ In the group by devalbo, 2026-12-28: "yes" (ask 187).
 
 A slice has one owner, and often none, so nothing can say whose turn it is or what a clanker is on.
 
-| Row              | Fields                                         |
-| ---------------- | ---------------------------------------------- |
-| `sliceRoleGiven` | the slice, the role, the agent                 |
-| `sliceRoleTaken` | the slice, the role, the agent it's taken from |
+| Row              | Fields                                                         |
+| ---------------- | -------------------------------------------------------------- |
+| `sliceRoleGiven` | the slice, the role, the agent, why, who asked                 |
+| `sliceRoleTaken` | the slice, the role, the agent it's taken from, why, who asked |
 
 - **The role is a word of the workspace's own list, and never a set the store knows** (devalbo, 2026-12-28: "i'm wondering if it makes sense to make these transitions and roles configurable at the workspace level"). So a role added or renamed needs no migration. The list is in the workspace's config, each with what it does; left out, it's the guide's four: `designs`, `builds`, `checks`, `reviews`. A command refuses a word that isn't in it; a row written under an older list is still read. A slice may have two of one, so taking one away names who.
 - **The moves between states** need no row here: they're the workspace's `dalbo/workflows.json`, designed on 2026-12-23 (`slices/slice-002c/workflows.amendment.md`; item 356).
@@ -67,6 +67,16 @@ What's in a queue is worked out: requests not answered, designs and heads handed
 | `queuePieceDone`  | the piece                                                                                                                                |
 
 **Blocked** in a queue is `rowBlocked` where it's by a row, and a pause for a whole slice, so it needs none of its own.
+
+## 6. A theme, and a place taken away
+
+By devalbo, 2026-12-30T13:51:53.837Z (ask 316).
+
+| Row               | Fields                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `queuePlaceTaken` | whose queue; what's taken from its place, by its kind and id; why, and who asked, or null: `queuePlaceMoved` has these two as well |
+| `themeGiven`      | the theme, a slice; what's tied to it, by its kind and id; why                                                                     |
+| `themeTaken`      | the same, untied; why                                                                                                              |
 
 ## To settle
 

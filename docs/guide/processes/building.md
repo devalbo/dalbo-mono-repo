@@ -139,6 +139,8 @@ slice promises that faults are caught (devalbo, 2026-12-23, slice-031a's retro, 
 tests that expect failure cases as part of normal test-writing"). So the tests of what goes wrong, each refusal and fault, are written with the
 others; that's not a test marked as expected to fail, which is refused. **Its time is kept,** as above, in the retro note.
 
+**The small ones by StrykerJS, on the files you changed** (slice-069a, from its landing): how to run it, how to sort what it lists, and what's still planted by hand, in [planted faults](../planted-faults.md). It runs unit tests alone, and never changes your files.
+
 **A clean-up plants faults too, in what it cleans, before it's handed over** (devalbo, 2026-12-28, "yes", slice-057c's retro, cl-rp1's ask 51), and not
 only the review after it. By the same yes, so that none can be left in:
 

@@ -453,3 +453,15 @@
 - **Blocks:** slice-066's hand-off.
 - **Asked:** 2026-12-29T18:11Z, in the session.
 - **Answer:** option 1: devalbo, 2026-12-29T18:29:24.388Z: "yes", in the session, asked "Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?"
+
+### cl-vk7 ask 23: slice-069a, may one line of the lock file be let by in the secrets scan? - done 2026-12-30T15:41:36.469Z
+
+- **Kind:** decide.
+- **Why:** StrykerJS brings a package called `@inquirer/password`, which asks somebody for a password in a terminal. `pnpm-lock.yaml` has the line `'@inquirer/password': 5.3.2(@types/node@26.6.12)`, and `secrets-scan` takes it for a password with its value. There's no secret in it. Till it's let by, `pnpm check` fails on the candidate once slice-069a is in.
+- **The options:**
+  1. **A row for that one line** in `secrets-scan-allowed.approved.json` (recommended). It lets by that line of that file and no other. Cost: when that package's version changes, the line does too, and it's asked again.
+  2. **Teach the scan that a package's name isn't a secret.** Cost: a change to what the scan refuses, with tests by somebody else, before this landing.
+- **Outcome:** `secrets-scan-allowed.approved.json`, in slice-069a.
+- **Blocks:** slice-069a's hand-off, and so its place in this candidate.
+- **Asked:** 2026-12-30T15:39Z, in the session.
+- **Answer:** option 1: devalbo, 2026-12-30T15:41:36.469Z: "yes", in the session, asked "Do you approve one new row in `secrets-scan-allowed.approved.json`, for the single `@inquirer/password` line of `pnpm-lock.yaml`?"

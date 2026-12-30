@@ -36,3 +36,5 @@ none yet
 ## Each new check, run on the right code first
 
 not yet: its build isn't done
+
+**2026-12-30T13:56Z, after the review:** my scenarios killed a `sliks tx` with the stores whole but for that write, and never with a gap of another kind beside it, so cl-rp1's reading found a hang that they'd have passed. STOPPED-43 has it now, at `2d2e16a7366f3f58466a74ddd34436e7d562ff37`. No scenario of mine asked what a command does if it never ends: one that hangs outlives its scenario, so a step ends it after 30 s.

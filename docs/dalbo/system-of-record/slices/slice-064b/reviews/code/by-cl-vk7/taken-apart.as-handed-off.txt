@@ -1,0 +1,18 @@
+renamed
+interface Kept {
+  readonly writtenBy: ReturnType<typeof String>;
+}
+const writtenBy = "somebody else";
+export const whose = (row: Kept) => {
+  const { writtenBy: author } = row;
+  return writtenBy;
+};
+export const other = writtenBy;
+export const typed = (row: Kept): Kept => {
+  const { writtenBy: author } = row;
+  return { writtenBy: author };
+};
+export const uses = ({ writtenBy: author }: Kept) => `${writtenBy} and ${[writtenBy].map((author) => author).join("")}`;
+export const named = ({ writtenBy: who }: Kept) => who;
+export const falls = ({ writtenBy: author = "none" }: Partial<Kept>) => writtenBy;
+

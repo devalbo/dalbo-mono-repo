@@ -1,0 +1,2 @@
+const show = { onTestRunEnd: (files) => { for (const f of files) for (const t of f.children.allTests()) console.log("|", f.project.name, "|", t.fullName, "| mode", t.options.mode, "| state", t.result().state, "| tags", t.tags.join(",")); } };
+export default { test: { name: "made", include: ["tests/*.test.ts"], reporters: [show], tags: [{ name: "blocked-by:x", skip: true }, { name: "slice:1" }] } };

@@ -4,7 +4,7 @@ Branch `slice-057f-stores-clean`. Decided by devalbo.
 
 Affects: `packages/store-sqlite`, `store-json`, `store-evolu`, `store-combined` and `store-tests`, source and tests; six functions of `packages/facts`, and whoever calls them; `code-smells.approved.json`, `lint-counts.approved.json`, `naked-types.approved.json`
 
-**State: approved by devalbo,** 2026-12-28 (UTC), "yes"; the first version, by cl-albo1, counted on `main` at `3a37a16d`. slice-057f, `mhRiQeVs`, a subslice of slice-057. **It's built for the open candidate, straight after slice-062h and before slice-057i, and no longer once slice-049 is going** (devalbo, 2026-12-30T03:32:32.153Z, through cl-ops1/1535) (devalbo, 2026-12-30T03:00:41.883Z: "send 57f to ops 1"). The counts below are of 2026-12-28, and slices 062e to 062h change these packages, so they're taken again as it's begun (Design 5). Its branch is cut from `main` when its build starts.
+**State: approved by devalbo,** 2026-12-28 (UTC), "yes"; the first version, by cl-albo1, counted on `main` at `3a37a16d`. slice-057f, `mhRiQeVs`, a subslice of slice-057. **It comes first in the candidate after slice-062e's, with slices 064b and 057i (devalbo, 2026-12-30T16:37:00.924Z), before slice-057i, and no longer once slice-049 is going** (devalbo, 2026-12-30T03:32:32.153Z, through cl-ops1/1535) (devalbo, 2026-12-30T03:00:41.883Z: "send 57f to ops 1"). The counts below are of 2026-12-28, and slices 062e to 062h change these packages, so they're taken again as it's begun (Design 5). Its branch is cut from `main` when its build starts.
 
 ## Why this slice
 
@@ -101,4 +101,5 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 - **2026-12-30 (UTC):** brought forward, to straight after slice-062h (devalbo, 2026-12-30T03:00:41.883Z: "send 57f to ops 1"), and `facts`' six added, Design 9, as cl-albo1 had told devalbo just before. What was approved is `reviews/plan.approved-2026-12-28.md`.
 - **2026-12-30 (UTC):** `store-combined` added, by devalbo's word through cl-ops1 (1519), and slice-057i before it. cl-rp1 builds it and cl-rv1 reviews it.
 - **2026-12-30T03:32:32.153Z:** into the open candidate, before slice-057i, by devalbo's word through cl-ops1 (1535), and not after it as the line above has it.
+- **2026-12-30T16:37:00.924Z:** out of that candidate and first in the next, by devalbo's word through cl-ops1 (1612). Nothing else of it changes.
 - **Next:** its build.

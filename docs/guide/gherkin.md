@@ -81,7 +81,7 @@ context, the set-up to paste, the command, and the outcome against the one expec
    `TAG_GROUPS` in `packages/vitest-preset/src/tags/tags.contract.ts` has them all). `pnpm check` refuses any other, by file and line. What each older tag and ID became is in [slice-031f's list](../dalbo/system-of-record/slices/slice-031f/renamed.md); older documents keep the old ones. On a scenario:
    - **`@slice:012d`,** the slice it's written for, and **`@test-id:START-25`,** its contract's id, unique and kept across rewrites. The feature has
      `@command:slice-start`, and its scenarios have it from there.
-   - **`@blocked-by:slice-002e`,** what has to come first: it's skipped till then. What needs real git waits for slice-002e; a command designed and not built,
+   - **`@blocked-by:item-436`,** what has to come first: it's skipped till then. That one is what waits for git (slice-040b, from its landing; `slice-002e` till then); a command designed and not built,
      for the slice that builds it. **`@test-phase:by-hand`** is one done by hand, skipped too.
    - **What a trial is to show is a scenario as well** (devalbo, 2026-12-28: "it establishes the conditions, sets the trigger, and defines the expectations, all via words but in an organized fashion"): whether a trouble report tells its reader what went wrong, what a codemod did to the code. **Written with the plan,** and run by a test where it can be. Where a `Then` needs somebody's reading it's `@test-phase:by-hand`: a clanker runs it as it's written, and
      says what came of it in the slice's folder, `by-hand/<test-id>.md`: the commit, each step, what was seen, and whether each `Then` held.
@@ -97,7 +97,7 @@ context, the set-up to paste, the command, and the outcome against the one expec
    **In an Outline, a row's id is a column** (devalbo, 2026-12-11: "yes, build the outlines now
    with the id column"): quickpickle read only an Outline's first `Examples` table and no
    tags on one until 1.12.0 (cl-vk7's msg 9; slice-027), so a row carries its contract id in a column named
-   `id`, the table's first, and the Outline's own tag names the group (`@test-id:START-25` on an Outline whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline; the form kept since, until item 168 converts it. Rows that need a tag of their own, as `@blocked-by:slice-002e`, go in an `Examples` of their own, which may be tagged (slice-031f).
+   `id`, the table's first, and the Outline's own tag names the group (`@test-id:START-25` on an Outline whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline; the form kept since, until item 168 converts it. Rows that need a tag of their own, as `@blocked-by:item-436`, go in an `Examples` of their own, which may be tagged (slice-031f).
 
 10. **Written before the code, when it can be** (devalbo, 2026-12-11: "we can start with
     gherkin/feature files, even if we don't have code to back it up"): a command's scenarios are

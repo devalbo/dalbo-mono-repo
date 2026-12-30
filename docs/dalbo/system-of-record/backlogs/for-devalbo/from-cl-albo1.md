@@ -2266,7 +2266,7 @@
 - **Asked:** 2026-12-29
 - **Answered:** devalbo, 2026-12-29T17:12:23.158Z: "yes".
 
-### cl-albo1 ask 280: what done means for the spike on how another repo uses dalbo (item 408)? - open
+### cl-albo1 ask 280: what done means for the spike on how another repo uses dalbo (item 408)? - later
 
 - **Kind:** decide
 - **Framing:** you wondered whether other repos would like dalbo by command, perhaps as MCP, or as a library (2026-12-29T17:20:49.203Z). The spike would list the real uses bfg, your site and our own scripts have; try each way once in a throwaway repo, one read and one write; and recommend which ways to offer, with the short list of what a library gives out. The hard part is the library: today the rules on who writes and what's recorded are partly in the commands, so a raw write would go round them. `slices/ideas/ways-to-use-dalbo.idea.md`.
@@ -2274,6 +2274,7 @@
   - (b) Say what to change.
 - **Waits on it:** its `slice add`. Nothing else.
 - **Asked:** 2026-12-29
+- **Said so far:** devalbo, 2026-12-30T13:15:45.125Z, to cl-ops1: "not sure how to interpret/handle this". Put off by cl-albo1: it's on none of the roadmap's five, and slice-078's first part, dalbo installed by a stranger, says more than the question would.
 
 ### cl-albo1 ask 281: what done means for the tokens as text, to check the monitor by (item 409)? - done 2026-12-29
 
@@ -2580,12 +2581,142 @@
 - **Asked:** 2026-12-30, by cl-albo1
 - **Answered:** devalbo, 2026-12-30T05:00:09.804Z: "yes"
 
-### cl-albo1 ask 314: does the yes to ask 313 cover 13 files of tests as well? - open
+### cl-albo1 ask 314: does the yes to ask 313 cover 13 files of tests as well? - done 2026-12-30
 
 - **Kind:** decide
 - **Framing:** ask 313 said eight files, and it's 21: 12 of dalbo's tests and `shared-test/index.ts` take `Facts` through `adapters/ports.ts` too (cl-rp1/1031, and counted again). cl-albo1 had looked only at `src/`. The same change to each, where a type is imported from, and nothing that runs. **(a) Recommended: yes.** (b) No: `folderPorts.ts` stays in the ground, and no file changes.
 - **Waits on it:** the last step of slice-049c's build; the rest can begin
 - **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T13:24:40.448Z: "yes"
+
+### cl-albo1 ask 315: is this what done means for the backlog and the roadmap? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** `slices/slice-046/roadmap.idea.md`, six points, from devalbo's words to cl-ops1. Everything open is on the roadmap if it has a place, and in the backlog if not. A place is given, moved or taken away by one command, with why. A theme is a slice with others under it, as slice-049 is, and is placed whole. Two views show them, and the table kept by hand goes. It stops nothing from being built out of order. **(a) Recommended: yes.** I'd then add the one row that's missing, for taking something off, to slice-067's contract, and bring that back. (b) Say what's different, themes above all: a kind of its own would be a row more.
+- **Waits on it:** slice-067's contract, before it's built
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T13:48:08.930Z, (b): "if something gets reprioritized in the roadmap, that's a process smell... if the roadmap gets adjusted aside from normal item completion/checkoff and adding items to get back to 5, that's also a process smell; a daily task should also be to try to tie backlog items to themes as well (either existing, or a new) as well as the review existing theme/slice groupings and see if the themes still hold... the results of this exercise should be documented for later analysis; and good find with the roadmap gap... queues should be able to have items removed, and for the roadmap, popping off the head is the ideal removal method; theme isn't simply a slice with subslices... can we tag a slice as a theme?"
+
+### cl-albo1 ask 316: is this what done means for the backlog, the roadmap and themes? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** the second, `slices/slice-046/roadmap.idea.md`, eight points, with the answer to ask 315 in it. The roadmap is five long; finishing and refilling are ordinary, and any other change is let by and counted as a smell. A theme is a slice tagged `theme`, and slices and backlog items are tied to it by a row that's apart from a slice's parent. Each daily ties what has no theme, looks at whether each still holds, and keeps a page. **(a) Recommended: yes.** I'd then add three rows to slice-067's contract, one to take something off a queue and two to tie and untie a theme, and bring it back for approval. (b) Say what's different.
+- **Waits on it:** slice-067's contract, before it's built
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T13:51:53.837Z: "a theme can have a definition of done as well; add stuff to 67's migration; i am good with these definitions for roadmap, backlog, themes"
+
+### cl-albo1 ask 317: what is the tooling spike to find out? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** it goes with the library upgrades, second on the roadmap. **(a) Recommended: start from what costs us most.** The things that slow clankers down or are done by hand most often, counted from what dalbo keeps; then at most three tools looked at for the worst of them, each by its docs first and then in a throwaway clone; and it ends with a page that says take it, don't, or not yet. Nothing is added to the repo by it. (b) Start from tools devalbo has in mind: name them.
+- **Waits on it:** its plan; nothing is built before slice-049 is well along
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T14:01:13.913Z, (a): "i think your tooling spike suggestion makes sense to start from"
+
+### cl-albo1 ask 318: may I add the two slices of quality of life improvements? - done 2026-12-30
+
+- **Kind:** do
+- **Framing:** two `slice add` commands, with no owner, one for the library upgrades and one for the tooling spike. Neither starts before slice-049 is in. **(a) Recommended: yes.** (b) Not yet: they stay a backlog item and a page.
+- **Waits on it:** nothing yet
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T14:02:06.549Z: "yeah, maybe we have a "maintenance/outside integrations" list as well to make connections with the "outside world""
+
+### cl-albo1 ask 319: may slice-040b be built as planned, for the open candidate? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** a step can skip its own scenario, and nothing says so: cl-rv1 made one skip all 137 scenarios of two files, and the run passed. devalbo, 2026-12-30T14:13:22.067Z: "no, fix in candidate"; and 14:22:18.519Z: "we should have a deliberate skip state that can be seen and confirmed by reader that the test setup and the skip together make sense... passes should be hoped for/expected by default". The plan is made again by the second. **What done means:** a test is expected to pass, and one that skips itself with nothing written beside it fails its run; a skip is written where the test is, by a tag, and a reviewer confirms it; what's written and what happens agree, both ways; a run says at its end what was skipped, and apart from that what was for another run; cl-rv1's fault fails; and every run that passes today does, with as many tests done. `slices/slice-040/skips-itself/plan-draft.md` at `48a16524b830ec5dd54d550b4367e356a8c656f9`, `skipsItself.contract.ts` at `a0c68953149609ee1ce191ab80945caa95696eb1`. **(a) Recommended: yes, all of it.** (b) The failing alone, with nothing said at a run's end. Nobody else has read it yet; its builder and its reviewer read it as it starts.
+- **Waits on it:** its build, and so the open candidate, before slice-057i
+- **Asked:** 2026-12-30, by cl-albo1; put again as the plan changed, the same day
+- **Answered:** devalbo, 2026-12-30T14:27:37.042Z, (a): "yes"
+
+### cl-albo1 ask 320: is slice-067's plan approved again, with themes and with places taken away? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** devalbo approved its third version on 2026-12-28, and said on 2026-12-30 to add what the roadmap needs. New since: three kinds of row, for a place taken off a queue, and a theme given and taken away; why, and who asked, on each move, each role given or taken, and who asked on each theme; how an order is worked out from its moves; and any queue may name an agent. `slices/slice-067/plan-draft.md` at `6f1c83d4666d679132444bd16a6d898a169acc66`, `groupedRows.contract.ts` at `9981101ae5b6d09872220b5e8d51d6b743d89bda`. **(a) Recommended: yes.** (b) What's to be different. To be asked in chat after ask 319.
+- **Waits on it:** its build, which is fourth on the roadmap: nothing today
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T14:32:36.022Z, (a): "yes"
+
+### cl-albo1 ask 321: is slice-040b's contract approved again, with what its two readers found? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** approved 2026-12-30T14:27:37.042Z (ask 319). Its builder and its reviewer have read it since, and tried it on Vitest. **Changed:** it says nothing of a test that never came to run, since a hook over it failed or the run was stopped, where it would have said, falsely, that the test skipped itself; in a run of only some tests, it doesn't count those skipped by a tag, as nothing tells them from the ones left out; a project may have no name; and the 28 scenarios that wait for slice-002e get the tag of what they do wait for, item 436. `slices/slice-040/skips-itself/plan-draft.md` at `9b1c20d4ec6f70400df7c73b1751153f8a7aaa6c`, `skipsItself.contract.ts` at `db4878be152939bc38ae2d039a66f384fd30adee`. **(a) Recommended: yes.** (b) What's to be different.
+- **Waits on it:** nothing stops: cl-rp1 builds on as it reads; its landing does
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T14:48:23.956Z: "i don't think an unnamed test project should be valid; other than that, ok to 40b updates"
+
+### cl-albo1 ask 322: are the 28 scenarios that wait for git run soon, or left for now? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** they're of `slice start` and `slices`, have never been run in a check, and waited for slice-002e, which is about something else now. The stand-in for git that they need has been there since slice-044. devalbo's rule is that nothing's left over unless they say. **(a) Recommended: a small slice of its own, right after this landing,** for whoever has room; the landing isn't held for it. (b) In this landing: it makes the candidate wait again. (c) Left on the backlog, item 436. To be asked in chat after ask 321.
+- **Waits on it:** item 436
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, "why not with it?", of (b); then, 2026-12-30T14:51:14.624Z, "yes": with this landing if it's signed off by when slice-057i is ready to join, and none of the 28 skipped, each passing or gone with why
+
+### cl-albo1 ask 323: may slice-040c be built as planned? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** what done means is agreed (ask 322). The plan is `slices/slice-040/waited-for-git/plan-draft.md` at `c207c2e1779b96065cf7c520408910948517d7c4`; no contract. All 28 are run, on slice-044's stand-in for git, never real git; none is a twin of a newer one, by my reading. Where a scenario's words aren't today's, the slice that changed them is named and the scenario takes today's; with no such slice, it's a fault, and one in how a start or a listing behaves comes to devalbo at once. **(a) Recommended: yes.** (b) What's to be different. Nobody else has read it yet; its builder and reviewer do as they start.
+- **Waits on it:** its build, for the open candidate if it's ready in time
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T14:54:18.954Z, (a): "yes"
+
+### cl-albo1 ask 324: may slice-069a, StrykerJS's library and settings, be built as planned? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** that it joins this landing, and its two packages at 10.2.0, are devalbo's already (2026-12-30T15:21:38.530Z, 15:24:29.660Z). The plan is `slices/slice-069/library/plan-draft.md` at `226306839207b4223d2d9ade04968d869c86d2f0`, with no contract. It adds the packages, one settings file for every package, and one line of ours that StrykerJS needs; the guide's page is `docs/guide/planted-faults.md`. Till the command of slice-069 is built, builders type StrykerJS's own line, one run at a time, since our count of workers can't see it. Left for after the landing: that command, a check that refuses StrykerJS's comment for hiding a fault, and slice-069b, the sweep. **(a) Recommended: yes.** (b) What's to be different. Nobody else has read it.
+- **Waits on it:** cl-vk7's build of it, for the open candidate
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T15:29:00.784Z, (a): "yes to 69a plan"
+
+### cl-albo1 ask 325: is this the questions page you'd want to work from? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** slice-050a, third on the roadmap. The page, with the five questions open today, is at the top of `slices/slice-050a/design-draft.md`. What's new: those that hold up work come first, with what they hold up in full; one question's own page ends with a line that sends your answer to whoever asked; and a question whose mark can't be read is shown, and never dropped. **(a) Recommended: yes,** and the contract, the scenarios and the plan are written from it. (b) What's to look different.
+- **Waits on it:** the rest of slice-050a's design
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T15:59:22.732Z, (a): "yes"
+
+### cl-albo1 ask 326: may slice-050a, the questions page, be built as planned? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** the page is agreed (ask 325). The plan is `slices/slice-050a/plan-draft.md` at `5e59ec1dd5d1997fabd60bedc06cb695a55b8ea8`, and its contract `questions.contract.ts` at `e2416cac38873541e43aef215b5bd69a53684ae7`. Two things put right in the drawing since: the longest waiting is first in each group, and the first line says "wait for an answer", since the page may be everybody's. It needs nothing that's still being built. **(a) Recommended: yes,** and it goes to cl-ops1's queue for after the open landing. (b) What's to be different. Nobody else has read it.
+- **Waits on it:** its place in the build queue
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T16:05:23.326Z, (a): "yes"
+
+### cl-albo1 ask 327: may slice-078's first part, dalbo installed from the public repo as a stranger would, be done as planned? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** what it's to find out is agreed (2026-12-30T14:01 and 14:04). The plan is `slices/slice-078/plan-draft.md` at `86f06d4a0c436fdf9993d847feb518b99041a3e4`. It mends nothing on `main`: one page comes of it, each thing that stops a stranger, in order, with a mend that was seen to work in a throwaway clone. Its first question is whether pnpm can allow our whole repo to build, once, which would take most of `dalbo update` out of slice-002e1. **(a) Recommended: yes,** for anybody with room once the open candidate has landed, and not in the build queue, as you said. (b) What's to be different. Nobody else has read it, as design reviews are off till the landing.
+- **Waits on it:** the start of quality of life improvements, second on the roadmap
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T16:27:27.029Z, (a): "yes"
+
+### cl-albo1 ask 328: when the order of slices and the order of kinds of work disagree, which wins? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** your idea of 2026-12-30T16:39:50.808Z, a slice priority beside the priorities of kinds of work. A case: a clanker has a review of a low slice, and code to write on a high one. **(a) Recommended: the kind of work wins, so the review goes first, and the slices' order decides between two things of one kind; but a slice marked "first" goes before everything, and one "put off" is handed to nobody.** So finished work is never left waiting for a review, and you still have a way to push one slice through. (b) The slice wins: all of the higher slice's work first. Simpler to say, and a lower slice may wait, finished, for days. The proposal is in `slices/slice-071/idea.md`, "Slices in an order too".
+- **Said since:** devalbo, 2026-12-30T16:41:17.114Z, that a view of the order and how it was worked out would be a way to deal with this. It's in the idea. With it the rule is one to start from, seen where it's wrong and changed, so (a) is asked as that.
+- **Waits on it:** slice-071's design, and by it one row more in slice-067
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T16:42:06.837Z, (a), as the rule to start from: "yes"
+
+### cl-albo1 ask 329: is this what done means for the first piece of slice-071, the view of what's next and why? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** you'd see the order and how it was worked out, and it can be built before anything is stored. What done would mean is in `slices/slice-071/idea.md`, "The first piece, by itself". In short: one clanker's next work, in order, each with its reason; where the two orders disagree; what a change would do, before it's made; and one real day tried by both rules, shown to you before slice-067's rows are settled. The orders come from a file in git till then. **(a) Recommended: yes,** and I add it as a slice, a part of slice-071, and design it. (b) What's to be different.
+- **Waits on it:** its design; and by it what slice-067 has to store
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T16:53:58.934Z, (a): "yes"
+
+### cl-albo1 ask 330: may two wrong lines of words in `facts migrate` land with candidate 7, and be put right first in the next? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** both are slice-062h's, and only words. Its help still says it brings up "a store", "one a run", where it's every store in one run now. And a last run can say "a run that stopped at … is finished" where none had stopped. By your rule of 2026-12-28 what's found is mended before the land unless you let it be left. The candidate's check has run since 17:33Z, and a change would have it run again, 22 to 45 minutes by cl-ops1's estimate. **(a) Recommended: let them land, and mend both first in the next candidate;** nobody has a store that needs bringing up, since this landing changes no store's shape. If the check fails for something else, they go in with that. (b) Mend them now, and the check begins again.
+- **Waits on it:** candidate 7's landing
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T17:40:04.103Z, (a): "yes"
 
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - done 2026-12-29
 

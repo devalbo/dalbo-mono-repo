@@ -21,3 +21,27 @@ Read 2026-12-28 (UTC), what changed: the plan at `3035df90730dbe12b47b6db8c5e06f
 **Yes: all seven are put right, and nothing here needs a field more.** One line rides:
 
 8. **Contract, likely, rides: a pause that waits for a slice and an agent both is over once the slice comes,** though the agent hasn't spoken. Say that one of both kinds is ended by hand, or that it's two pauses, each ending by itself. Words alone: the row is the same either way.
+
+## The fourth version: `queuePlaceTaken`, `themeGiven`, `themeTaken`
+
+Read 2026-12-30 (UTC), what changed: the plan at `4f310bf6250dc07cd06a70f0b42f328ce25395db`, the contract at `9134816e1ae78a82734364a2faceffdaf3a72b1e`, the examples at `d069468f4910f00b861e213201b42bc6b1038bcf`.
+
+**slice-067's three kinds are right as they are, and yes: a theme's done and its end need no new kind.** Three lines of words are wanted before devalbo approves it. No field changes.
+
+**Tried,** on the schemas `main` has today: a `referenceAttached` on a `sliceAdded` row is taken, and so is a `rowSettled` on one, `accepted` or `dropped`, with its why. A `dropped` with none is refused. Your 97 examples all come out as they say. No command writes either of the two kinds yet.
+
+1. **Say how a theme's label is taken off.** There's no row that takes a label away. So a real slice tagged `theme` by mistake stays one for good, and a theme isn't built. It needs no kind of its own: a `rowSettled` can be about the `rowLabelled` row itself, `dropped` with why, and that's taken today. The same undoes an end that was given too soon, and a page that's no longer the one. One rule in the contract, "a row about a row is undone by settling it `dropped`", does for all three.
+2. **Say which page is the theme's done.** A slice may have several `referenceAttached`, and what tells them apart is `referenceSaysWhat`, which is free text. A command would have to read prose to choose (principle 20). A fixed path would do, as `slices/<slice>/theme.md`, with its `referenceBlob` always given, so that a page changed since it was agreed is seen.
+3. **Say that the `rowSettled` alone ends a theme.** It's a slice, so it has a state as well, and `slice set` can drop it. With nothing said, one view goes by the state and another by the row. I'd have the command refuse a state on a theme.
+
+**For the command's own slice, and not for here:** a theme can be tied to itself, or to a row that's neither a slice nor an idea, as a `commandRan`: the store takes both, so the command has to refuse them.
+
+`queuePlaceTaken` has no why of its own, as a place moved hasn't: it's the command's `--because`, which you've said. So what the roadmap's third point asks is there.
+
+## The fifth version
+
+Read 2026-12-30 (UTC): the plan at `e2c3c88cc8aebdc54d61f0ab1daa445d241e7ce3`, the contract at `153afb61a4e96916dec0ef8c2c3191d23e387adc`, the examples at `f6079f3a9698a6772d988378ce5da15439614bc4`. **Signed off.** One question: whether `sliceRoleGiven` and `sliceRoleTaken` want `placeBecause` and `askedByAgent`'s like, for the same reason.
+
+## The seventh version
+
+Read 2026-12-30 (UTC): the plan at `6f1c83d4666d679132444bd16a6d898a169acc66`, the contract at `9981101ae5b6d09872220b5e8d51d6b743d89bda`, the examples at `584ae5588f2879dd09823211ba5707206f3bff78`, all 101 as they say. **Signed off.** My question of the fifth is answered in it. For the design of the commands, and no field: in a queue that is worked out, where a thing goes back to when its place is taken away, among others that have been moved since.

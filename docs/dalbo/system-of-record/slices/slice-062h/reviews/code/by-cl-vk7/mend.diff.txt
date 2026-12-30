@@ -1,0 +1,275 @@
+diff --git a/packages/dalbo/src/facts/migrating/workedOut/migratePlan.ts b/packages/dalbo/src/facts/migrating/workedOut/migratePlan.ts
+index 591e4cba6..8ddaa8376 100644
+--- a/packages/dalbo/src/facts/migrating/workedOut/migratePlan.ts
++++ b/packages/dalbo/src/facts/migrating/workedOut/migratePlan.ts
+@@ -120,7 +120,9 @@ export const migratePlan = async ({
+   const as = { runner, labelsBy: by.runner };
+   const each = await Promise.all(reads.map((read) => planOf(read, { found, hold }, as)));
+   const lost = await Promise.all(
+-    stores.filter((store) => !there.includes(store)).map((of) => lostPlan(of, hold, as)),
++    stores
++      .filter((store) => !there.includes(store))
++      .map((of) => lostPlan(of, hold, { runner, labelsBy: runner })),
+   );
+   return { is: "plan", found, hold, each, lost };
+ };
+diff --git a/packages/dalbo/tests/unit/commands/store/migrating/leftNoted.test.ts b/packages/dalbo/tests/unit/commands/store/migrating/leftNoted.test.ts
+index a10eff03d..6e9901f2b 100644
+--- a/packages/dalbo/tests/unit/commands/store/migrating/leftNoted.test.ts
++++ b/packages/dalbo/tests/unit/commands/store/migrating/leftNoted.test.ts
+@@ -21,9 +21,10 @@ const sliceOf = (letter: "N" | "O"): OldRow => ({
+   fields: rawRowOf("sliceAdded", { sliceId: "slice-014" }),
+ });
+ 
+-/** A write of slice N that stopped before Evolu had it, as whoever looked under the lock left it. */
++/** A write of slices N and O that stopped before Evolu had N, and SQLite O, as whoever looked under the lock left it. */
+ const noteOfN = (): EndedNote => {
+   const row = { type: "sliceAdded", id: oldIdOf("N"), author: VK7 };
++  const other = { ...row, id: oldIdOf("O") };
+   const note = noteSchema.parse({
+     is: "ended",
+     format: 1,
+@@ -33,15 +34,18 @@ const noteOfN = (): EndedNote => {
+     at: "2026-12-30T14:19:00.000Z",
+     process: 4242,
+     dalbo: "fb5da3f1d1239750d10ac333ed9410150c78fbe6",
+-    rows: [row],
++    rows: [row, other],
+     into: [SQLITE, EVOLU],
+-    lacking: [{ row, notIn: EVOLU }],
++    lacking: [
++      { row, notIn: EVOLU },
++      { row: other, notIn: SQLITE },
++    ],
+   });
+   if (note.is !== "ended") throw new Error("the note is of a write that ended");
+   return note;
+ };
+ 
+-/** What's said of slices N and O, left out of Evolu because of `why`, where a note explains N alone. */
++/** What's said of slices N and O, left out of Evolu because of `why`, where a note explains N there, and O in SQLite alone. */
+ const saidOfBoth = async (why: LeftRow["why"]): Promise<ReturnType<typeof leftWords>> => {
+   const { ctx } = fakeContext({});
+   const { facts } = ctx;
+diff --git a/packages/dalbo/tests/unit/commands/store/migrating/leftRows.test.ts b/packages/dalbo/tests/unit/commands/store/migrating/leftRows.test.ts
+index 3d318447a..e6a886e23 100644
+--- a/packages/dalbo/tests/unit/commands/store/migrating/leftRows.test.ts
++++ b/packages/dalbo/tests/unit/commands/store/migrating/leftRows.test.ts
+@@ -32,33 +32,41 @@ const nobody = () => Promise.resolve([]);
+ 
+ /** SQLite with `rows`, and an older Evolu that has none and says `why` it won't take them. */
+ const givenRows =
+-  (rows: readonly OldRow[], why: CantTakeWhy): FolderPorts["storesToMigrate"] =>
++  (rows: readonly OldRow[], why: CantTakeWhy, isThere: boolean): FolderPorts["storesToMigrate"] =>
+   ({ holds }) =>
+     holds.map((store) => {
+       const own = store === "sqlite" ? rows : [];
+-      const there = { isThere: () => true, broughtUp: nobody, rewritten: nobody };
++      const there = {
++        isThere: () => store === "sqlite" || isThere,
++        broughtUp: nobody,
++        rewritten: nobody,
++      };
+       const one = fakeStore(store, there, () => Promise.resolve(own));
+       return { ...one, keeping: { ...one.keeping, cantTake: saying(why) } };
+     });
+ 
+ /** What's said of them at the end. */
+ const saidLast = async (rows: readonly OldRow[], why: CantTakeWhy) => {
+-  const { code, words } = await migrated(EVOLU_OLDER, { toMigrate: givenRows(rows, why) });
++  const { code, words } = await migrated(EVOLU_OLDER, { toMigrate: givenRows(rows, why, true) });
+   const lines = words.split("\n");
+   return { code, last: lines.slice(lines.findIndex((line) => line.includes(" isn't in "))) };
+ };
+ 
+ /** What whoever makes the stores whole is told no store of theirs will ever take. */
+-const toldTooBig = async (rows: readonly OldRow[], why: CantTakeWhy) => {
++const toldTooBig = async (rows: readonly OldRow[], why: CantTakeWhy, isThere: boolean) => {
+   const told: TooBig[] = [];
+-  await underOf(EVOLU_OLDER, { toMigrate: givenRows(rows, why) }, (under) => {
+-    const { ctx } = under;
+-    const wholeOf: typeof ctx.facts.wholeOf = (asked) => {
+-      told.push(...asked.tooBig);
+-      return ctx.facts.wholeOf(asked);
+-    };
+-    return wholeRun({ ...under, ctx: { ...ctx, facts: { ...ctx.facts, wholeOf } } }, null);
+-  });
++  await underOf(
++    { ...EVOLU_OLDER, evolu: isThere ? "there" : "absent" },
++    { toMigrate: givenRows(rows, why, isThere) },
++    (under) => {
++      const { ctx } = under;
++      const wholeOf: typeof ctx.facts.wholeOf = (asked) => {
++        told.push(...asked.tooBig);
++        return ctx.facts.wholeOf(asked);
++      };
++      return wholeRun({ ...under, ctx: { ...ctx, facts: { ...ctx.facts, wholeOf } } }, null);
++    },
++  );
+   return told;
+ };
+ 
+@@ -68,11 +76,19 @@ describe("rows left, as the stores are made whole", () => {
+     { why: "its-author-isnt-here", told: [] },
+   ])("are named where they're $why only if no copy could give them", async (at) => {
+     // Act
+-    const told = await toldTooBig([sliceOf("A", ALBO1)], at.why);
++    const told = await toldTooBig([sliceOf("A", ALBO1)], at.why, true);
+ 
+     // Assert
+     expect(told).toStrictEqual(at.told);
+   });
++
++  it("are named where the store is made again too", async () => {
++    // Act
++    const told = await toldTooBig([sliceOf("A", ALBO1)], "too-big", false);
++
++    // Assert
++    expect(told).toStrictEqual([{ store: "evolu", id: oldIdOf("A") }]);
++  });
+ });
+ 
+ describe("rows that an older store can't be given", () => {
+diff --git a/packages/dalbo/tests/unit/commands/store/migrating/scopeNamed.test.ts b/packages/dalbo/tests/unit/commands/store/migrating/scopeNamed.test.ts
+index b738c2326..aea8d558c 100644
+--- a/packages/dalbo/tests/unit/commands/store/migrating/scopeNamed.test.ts
++++ b/packages/dalbo/tests/unit/commands/store/migrating/scopeNamed.test.ts
+@@ -4,8 +4,12 @@ import { wholeRun } from "#src/commands/store/migrating/whole/wholeRun.ts";
+ import type { FakeOptions } from "#tests/helpers/fakeContext.ts";
+ import { dataOf } from "#tests/helpers/plainError.ts";
+ import { type FolderSeen, SET_UP } from "#tests/helpers/storeConfigs.ts";
+-import { EVOLU_OLDER, migrated } from "#tests/unit/commands/store/migrating/storesBehind.ts";
+-import { KEPT } from "#tests/unit/commands/store/migrating/whole/leftThere.ts";
++import {
++  EVOLU_OLDER,
++  migrated,
++  seenWith,
++} from "#tests/unit/commands/store/migrating/storesBehind.ts";
++import { FOURTH, KEPT, keptTo } from "#tests/unit/commands/store/migrating/whole/leftThere.ts";
+ import { underOf } from "#tests/unit/commands/store/migrating/whole/underOf.ts";
+ 
+ /** Which stores a run looks at that names one (slice-062h, Design 5). */
+@@ -13,8 +17,12 @@ import { underOf } from "#tests/unit/commands/store/migrating/whole/underOf.ts";
+ const { sqlite: SQLITE, evolu: EVOLU } = heldStoreSchema.enum;
+ 
+ /** The stores that a run naming `named` goes over. */
+-const goneOver = async (seen: FolderSeen, named: HeldStore): Promise<readonly HeldStore[]> => {
+-  const { result } = await underOf(seen, {}, (under) => wholeRun(under, named));
++const goneOver = async (
++  seen: FolderSeen,
++  named: HeldStore,
++  more: FakeOptions,
++): Promise<readonly HeldStore[]> => {
++  const { result } = await underOf(seen, more, (under) => wholeRun(under, named));
+   const { each, lost } = dataOf(result).scope.plan;
+   return [...each, ...lost].map(({ of }) => of.store);
+ };
+@@ -22,7 +30,7 @@ const goneOver = async (seen: FolderSeen, named: HeldStore): Promise<readonly He
+ describe("a run that names one store", () => {
+   it("is of that one alone, where every store is current", async () => {
+     // Act
+-    const over = await goneOver(SET_UP, EVOLU);
++    const over = await goneOver(SET_UP, EVOLU, {});
+ 
+     // Assert
+     expect(over).toStrictEqual([EVOLU]);
+@@ -30,7 +38,7 @@ describe("a run that names one store", () => {
+ 
+   it("is of them all, where it's the last to be brought up", async () => {
+     // Act
+-    const over = await goneOver(EVOLU_OLDER, EVOLU);
++    const over = await goneOver(EVOLU_OLDER, EVOLU, {});
+ 
+     // Assert
+     expect(over).toStrictEqual([SQLITE, EVOLU]);
+@@ -41,13 +49,44 @@ describe("a run that names one store", () => {
+     const seen: FolderSeen = { ...SET_UP, [SQLITE]: "absent" };
+ 
+     // Act
+-    const over = await goneOver(seen, EVOLU);
++    const over = await goneOver(seen, EVOLU, {});
+ 
+     // Assert
+     expect(over).toStrictEqual([EVOLU, SQLITE]);
+   });
+ });
+ 
++describe("a run that names one store, with more at stake than that one", () => {
++  it("is of them all, where a run to an older version stopped, since its rows may be nowhere else", async () => {
++    // Act
++    const over = await goneOver(SET_UP, EVOLU, {
++      migrateLeft: { is: "left", kept: { ...keptTo(FOURTH), rows: [] } },
++    });
++
++    // Assert
++    expect(over).toStrictEqual([SQLITE, EVOLU]);
++  });
++
++  it("makes none of the others whole, where another is still to be brought up", async () => {
++    // Arrange
++    const asked = new Set<readonly HeldStore[]>();
++
++    // Act
++    const { result } = await underOf(seenWith([SQLITE, EVOLU]), {}, (under) => {
++      const { ctx } = under;
++      const wholeOf: typeof ctx.facts.wholeOf = (whole) => {
++        asked.add(whole.missing);
++        return ctx.facts.wholeOf(whole);
++      };
++      return wholeRun({ ...under, ctx: { ...ctx, facts: { ...ctx.facts, wholeOf } } }, SQLITE);
++    });
++
++    // Assert
++    expect(dataOf(result).scope.isPart).toBe(true);
++    expect([...asked]).toStrictEqual([]);
++  });
++});
++
+ /** What an earlier run kept, as stores are brought up one by one; it stopped, or it named one and is done. */
+ const BEGUN: Pick<FakeOptions, "migrateLeft"> = {
+   migrateLeft: { is: "left", kept: { ...KEPT, rows: [] } },
+diff --git a/packages/dalbo/tests/unit/facts/migrating/workedOut/migratePlan.test.ts b/packages/dalbo/tests/unit/facts/migrating/workedOut/migratePlan.test.ts
+index b9bcd145f..29c9bff60 100644
+--- a/packages/dalbo/tests/unit/facts/migrating/workedOut/migratePlan.test.ts
++++ b/packages/dalbo/tests/unit/facts/migrating/workedOut/migratePlan.test.ts
+@@ -131,7 +131,7 @@ describe("what a store can't take", () => {
+         },
+       },
+     });
+-    const stores = [having(SQLITE, OLD_MESSAGES), having(LOGS, null)];
++    const stores = [having(SQLITE, OLD_MESSAGES), having(LOGS, [])];
+ 
+     // Act
+     const { hold } = await planned(
+@@ -147,8 +147,30 @@ describe("what a store can't take", () => {
+     ]);
+     expect(authors.some((author) => isLabels(author))).toBe(true);
+   });
++});
++
++describe("what a store that's made again can't take", () => {
++  it("is asked as who runs it now alone, who alone fills it", async () => {
++    // Arrange
++    const asked = new Set<Agent>();
++    const lost = having(LOGS, null);
++    const cantTake: typeof lost.keeping.cantTake = (as) => {
++      asked.add(as);
++      return nobody();
++    };
++    const stores = [
++      having(SQLITE, OLD_MESSAGES),
++      { ...lost, keeping: { ...lost.keeping, cantTake } },
++    ];
++
++    // Act
++    await planned(stores, { runner: ALBO1 });
++
++    // Assert
++    expect([...asked]).toStrictEqual([ALBO1]);
++  });
+ 
+-  it("is said of a store that's made again, as of one that's there", async () => {
++  it("is said as it is of one that's there", async () => {
+     // Arrange
+     const nobodys = { ...SLICE, author: null };
+ 

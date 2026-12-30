@@ -67,3 +67,10 @@ At `92b4575da55540720af944a383f31de5b3360372` and `cfe733a094a23ba02cbc25103804e
 ## Not done
 
 No test was run on what the codemods wrote, so which fail for being strict isn't known.
+
+## What the last merge will clash on
+
+Tried 2026-12-30 by `git merge-tree`, slice-057i at `703408e3b` with each head that joins before it. **None with the candidate at `e36dec8a2`, `slice-062d.tries` or slice-064b.** One with slice-062g at `03329a0a8`: `src/commands/storeAccess.ts`, which is to be split. These with slice-062h at `6322f5b4d`, slice-062g in it; its build goes on, so they're tried again once it's signed off:
+
+- **content, 13:** `Merge conflict in lint-counts.approved.json`, `src/cli/factsCli.ts`, `src/commands/store/importing/importZip.ts`, `src/commands/store/init/init.ts`, `src/commands/store/migrate.ts`, `src/commands/storeAccess.ts`, `src/facts/migrating/readOld.ts`, `src/facts/migrating/rewrite.ts`, `src/facts/migrating/steps.ts`, `tests/helpers/fakeFolder/migrateRuns.ts`, `tests/helpers/heldStores.ts`, `tests/integration/releaseHeld.test.ts`, `tests/integration/storeRefusalsHeld.test.ts`
+- **modify/delete, 13:** `src/commands/copying/between.ts`, `src/commands/copying/held.ts`, `src/commands/store/migrating/reviewing.ts`, `src/commands/store/rebuilding.ts`, `src/facts/layout/rebuild.ts`, `tests/helpers/older/olderStores.ts`, `tests/helpers/rebuildRuns.ts`, `tests/helpers/rebuilt.ts`, `tests/integration/storeNothingLost.test.ts`, `tests/integration/storeRebuildHeld.test.ts`, `tests/integration/storeReviewHeld.test.ts`, `tests/property/classifierAccounts.test.ts`, `tests/property/rebuildKeepsFacts.test.ts`

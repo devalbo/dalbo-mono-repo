@@ -1,0 +1,31 @@
+{
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.config.ts",
+    "pool": "forks"
+  },
+  "reporters": [
+    "json",
+    "clear-text"
+  ],
+  "jsonReporter": {
+    "fileName": "planted.json"
+  },
+  "clearTextReporter": {
+    "allowColor": false,
+    "reportTests": false,
+    "reportScoreTable": false
+  },
+  "concurrency": 1,
+  "cleanTempDir": "always",
+  "tempDirName": "../../packages-planted",
+  "mutate": [
+    "src/partRules/subjects/**/*.ts"
+  ],
+  "timeoutMS": 20000,
+  "packageManager": "pnpm",
+  "tsconfigFile": "not-rewritten.json"
+}

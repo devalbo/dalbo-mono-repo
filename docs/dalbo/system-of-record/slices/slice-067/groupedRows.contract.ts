@@ -14,11 +14,11 @@ import { bothOrNeither, setWhen } from "#src/kinds/rules.ts";
 import { repoIdSchema } from "#src/stores/storeWhere.ts";
 
 /**
- * slice-067: one migration adds the rows for check runs, a slice's parents, paused slices, who does what on a slice, and queues (devalbo, 2026-12-28: "anything that requires migrations, i'd rather
+ * slice-067: one migration adds the rows for check runs, a slice's parents, paused slices, who does what on a slice, queues and themes (devalbo, 2026-12-28: "anything that requires migrations, i'd rather
  * hold those off and group them up"). By cl-albo1, 2026-12-28. In `packages/facts/src/kinds/`, each kind on the page it belongs to.
  *
- * **Twelve new kinds, and no field added to one there is.** A row's id is made from all of it, so a field more on `runStarted` would give each run kept already a new id, and leave what names it
- * naming nothing. Every kind has its author, as all do. `RowKind` takes these twelve as well.
+ * **Fifteen new kinds, and no field added to one there is.** A row's id is made from all of it, so a field more on `runStarted` would give each run kept already a new id, and leave what names it
+ * naming nothing. Every kind has its author, as all do. `RowKind` takes these fifteen as well. The last three, `queuePlaceTaken`, `themeGiven` and `themeTaken`, by cl-albo1, 2026-12-30.
  *
  * **One field is added to `rowBlocked`, of which no row was ever written:** `blockedTill`, a `WaitsTill` or null, null being `landed` (cl-ops1/1096). `GROUPED_KINDS_NEEDS` below has it.
  *
@@ -26,10 +26,13 @@ import { repoIdSchema } from "#src/stores/storeWhere.ts";
  */
 
 /** A word of a list a workspace keeps, never one the store knows: a word added or renamed is no migration. */
-const WORD = z
-  .string()
-  .max(250)
-  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u);
+const WORD = defaultBranded(
+  "WorkspaceWord",
+  z
+    .string()
+    .max(250)
+    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u),
+).schema();
 const IN_A_REPO = { repoId: repoIdSchema, atTime: timestampSchema };
 const OF_A_SLICE = { ...IN_A_REPO, sliceId: sliceIdSchema };
 
@@ -90,38 +93,46 @@ export const sliceResumedSchema = z.strictObject({
 
 /** `designs`, `builds`, `checks` or `reviews`, where a workspace says none of its own (devalbo, 2026-12-28). Checked against its list as it's written, and never as it's read. */
 export const sliceRoleSchema = defaultBranded("SliceRole", WORD).schema();
-/** Several may have one role, and one may have several. The slice's owner is as it is. Why is the command's own `--because`, as for a queue's order. */
-export const sliceRoleGivenSchema = z.strictObject({
+/** Several may have one role, and one may have several. The slice's owner is as it is. Why, and who asked, are in the row, null where nobody said, as a queue's place has them (cl-rp1/1045). */
+const OF_A_ROLE = {
   ...OF_A_SLICE,
   sliceRole: sliceRoleSchema,
   roleAgent: agentNameSchema,
-});
-export const sliceRoleTakenSchema = z.strictObject({
-  ...OF_A_SLICE,
-  sliceRole: sliceRoleSchema,
-  roleAgent: agentNameSchema,
-});
+  roleBecause: becauseFreeTextSchema.nullable(),
+  askedByAgent: agentNameSchema.nullable(),
+};
+export const sliceRoleGivenSchema = z.strictObject(OF_A_ROLE);
+export const sliceRoleTakenSchema = z.strictObject(OF_A_ROLE);
 
 // ---- A queue's order
 
-/** `design`, `build`, or `agent`, one agent's own. A word, so that another queue is no migration; but `agent` is the store's, and can't be renamed. */
+/** `design`, `build`, `roadmap`, or `agent`, one agent's own. A word, so that another queue is no migration; but `agent` is the store's, and can't be renamed. Any queue may name an agent, and `agent` has to: slice-071 may have more than one of an agent's own. Which others do is the commands' to hold. */
 export const queueNameSchema = defaultBranded("QueueName", WORD).schema();
 const OF_A_QUEUE = {
   ...IN_A_REPO,
   queueName: queueNameSchema,
   queueAgent: agentNameSchema.nullable(),
 };
+/** Why, and who asked, null where nobody said: in the row, since a `commandRan` names no row that it wrote (cl-ops1/1559). A command may refuse a change that says neither. */
+const WHO_ASKED = {
+  placeBecause: becauseFreeTextSchema.nullable(),
+  askedByAgent: agentNameSchema.nullable(),
+};
 interface OfAQueue {
   readonly queueName: Inferred<typeof queueNameSchema>;
   readonly queueAgent: Inferred<typeof agentNameSchema> | null;
 }
-const agentsOwn = (row: OfAQueue) => setWhen(row.queueAgent, row.queueName === "agent");
-const AGENTS_OWN = { error: "a queue names its agent when, and only when, it's an agent's own" };
+const agentsOwn = (row: OfAQueue) => row.queueName !== "agent" || row.queueAgent !== null;
+const AGENTS_OWN = { error: "the queue called agent says whose it is" };
 
-/** What's in a queue is worked out; its order is too, but for these. `after` is null for the top. One that's to come after something no longer there is where it would have been. A question to devalbo is no row till slice-050, so it has no place till then. */
+/**
+ * What's in a queue is worked out; its order is too, but for these. `after` is null for the top. **The order is its moves and its takings done over again, one after another, by their time and then their id, each on the order as it is by then.** One that's finished or dropped stays in while
+ * they're done, and is left out at the end: so what was placed after it is still where it was. Where a move's `after` isn't in the order by then, it goes to the end. So two at once can't make a ring, and every store comes to the same. A question to devalbo is no row till slice-050, so it has no place till then.
+ */
 export const queuePlaceMovedSchema = z
   .strictObject({
     ...OF_A_QUEUE,
+    ...WHO_ASKED,
     movedKind: rowKindSchema,
     movedId: rowIdSchema,
     afterKind: rowKindSchema.nullable(),
@@ -131,6 +142,13 @@ export const queuePlaceMovedSchema = z
   .refine((row) => bothOrNeither(row.afterKind, row.afterId), {
     error: "a place is after a row by its kind and its id, or at the top",
   });
+/**
+ * A place taken away, done in its turn among the moves: the later of this and a `queuePlaceMoved` of the same thing is what holds. **In a queue whose things are worked out it's there still, where it would have been;** in `roadmap`,
+ * which has only what was given a place, it's off, and in the backlog again. What's finished, or dropped, comes off by itself, with no row: so each of these in `roadmap` is something taken off unfinished.
+ */
+export const queuePlaceTakenSchema = z
+  .strictObject({ ...OF_A_QUEUE, ...WHO_ASKED, takenKind: rowKindSchema, takenId: rowIdSchema })
+  .refine(agentsOwn, AGENTS_OWN);
 export const queuePieceFreeTextSchema = defaultBranded(
   "QueuePieceFreeText",
   z.string().min(1).max(4000),
@@ -150,6 +168,25 @@ export const queuePieceEndedSchema = z
   .refine((row) => row.pieceWas === "done" || row.endedBecause !== null, {
     error: "a piece of work that's dropped says why",
   });
+
+// ---- A theme
+
+/**
+ * What a slice, or an idea, is for: `themeSliceId` is a slice labelled `theme`, by a `rowLabelled`, which the command holds and the store doesn't. One may have several, and each is ended by itself:
+ * of a theme given and taken from the same thing, the later holds. **It's apart from a slice's parents,** which are the work it's a part of. What done means for a theme is a page,
+ * `slices/<slice>/theme.md`, a `referenceAttached` on its slice with its blob, so that one changed since is seen. **It's over by a `rowSettled` on its slice, `accepted` or `dropped`, with why, and by that alone:** a command
+ * refuses it a slice's state. **What's said of a row by mistake is undone by a `rowSettled` on that row, `dropped`:** a label, an end or a page (cl-rp1/1041).
+ */
+const OF_A_THEME = {
+  ...IN_A_REPO,
+  themeSliceId: sliceIdSchema,
+  themedKind: rowKindSchema,
+  themedId: rowIdSchema,
+  themeBecause: becauseFreeTextSchema,
+  askedByAgent: agentNameSchema.nullable(),
+};
+export const themeGivenSchema = z.strictObject(OF_A_THEME);
+export const themeTakenSchema = z.strictObject(OF_A_THEME);
 
 // ---- A run of the checks, beside its `runStarted` and `runEnded`
 
@@ -209,7 +246,7 @@ export const checkRunEndedSchema = z
     error: "a run says how the two differ when, and only when, they do",
   });
 
-/** The twelve, by name: what `KINDS` takes. */
+/** The fifteen, by name: what `KINDS` takes. */
 export const GROUPED_KINDS = {
   sliceParentAdded: sliceParentAddedSchema,
   sliceParentRemoved: sliceParentRemovedSchema,
@@ -218,21 +255,24 @@ export const GROUPED_KINDS = {
   sliceRoleGiven: sliceRoleGivenSchema,
   sliceRoleTaken: sliceRoleTakenSchema,
   queuePlaceMoved: queuePlaceMovedSchema,
+  queuePlaceTaken: queuePlaceTakenSchema,
   queuePieceAdded: queuePieceAddedSchema,
   queuePieceEnded: queuePieceEndedSchema,
+  themeGiven: themeGivenSchema,
+  themeTaken: themeTakenSchema,
   checkRunStarted: checkRunStartedSchema,
   checkInRun: checkInRunSchema,
   checkRunEnded: checkRunEndedSchema,
-} as const;
+};
 
 /** Those `RUN_KINDS` takes too: the JSON store puts a run's rows in `runs/` by it, and would have these in `days/`, away from their run. */
 export const GROUPED_RUN_KINDS = {
   checkRunStarted: checkRunStartedSchema,
   checkInRun: checkInRunSchema,
   checkRunEnded: checkRunEndedSchema,
-} as const;
+};
 
 /** What `rowBlocked` gains. */
 export const GROUPED_KINDS_NEEDS = {
   rowBlocked: { blockedTill: waitsTillSchema.nullable() },
-} as const;
+};

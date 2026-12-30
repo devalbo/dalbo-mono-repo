@@ -34,6 +34,12 @@ Nothing asked. The scenarios were drafted on slice-062g's scenarios, which weren
 
 - **2026-12-30T03:20Z, the control:** run on today's dalbo, my "no row has an old id" failed on a store that was brought up rightly. It searched all the text, and a `migrated` label's reason says the old id for good. 17 of the scenarios use it. It looks at ids and what refers to them now, and was seen to fail where one is left. Without a control run on code that's right, its builder would have met it as a fault of theirs.
 
+- **2026-12-30T15:40Z, 22 of the scenarios failed on the built code (cl-rv1/1145),** each by what it set up or expected, and none by the code. Most came of three things that I hadn't asked: whose rows Evolu can take, since a scenario with old rows needs their authors to have written before; what `DALBO_STORE` says when it names the last one; and how a refusal gives its command where the shell says who's running.
+- **The same hour:** `no store was changed` compared every file beside the store's, so an empty `-wal`, which SQLite makes when a file is only read, counted as a change. My control had no refused run in it, so it never came up.
+- **The same hour:** I took it that `facts copy` makes its runner an Evolu database. With nothing to copy it makes none, and says `nothing to copy`. Found by running it.
+
+- **2026-12-30, after cl-vk7's review (1019):** my scenarios have a store that's lost, and a run that's stopped and finished by somebody else, but never the two together, and that's where the fault was. cl-vk7 found it by running the real program. The plan names each by itself, and I wrote a scenario for each thing it names. What I'd do next time: list the ways a run can be interrupted beside the ways a store can be found, and look at each pair before writing. MIGRATE-57 is cl-vk7's, in my steps' words, and is right as it is.
+
 ## Checks run again
 
 None.

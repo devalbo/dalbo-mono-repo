@@ -10,4 +10,6 @@ if grep -q "^  lists-held:" moon.yml; then HELD=":lists-held"; fi
 # `part-rules` came with slice-063 and was left out here till 2026-12-29; `starts-git` comes with slice-066 (both cl-vk7/927).
 if grep -q "^  part-rules:" moon.yml; then HELD="$HELD :part-rules"; fi
 if grep -q "^  starts-git:" moon.yml; then HELD="$HELD :starts-git"; fi
+# `subject-uses` comes with slice-049c (cl-vk7/989).
+if grep -q "^  subject-uses:" moon.yml; then HELD="$HELD :subject-uses"; fi
 exec npx moon exec --on-failure continue "$@" $HELD :brand-names :closed-sets-spelled-once :code-smells :commit-messages :config-by-convention :doc-links :exclusions :format :limits :lint :lint-counts :naked-types :one-way-to-home :package-rules :secrets-scan :sizes :switched-off-checks :test-tags :tests-load :typecheck :vitest-configs-by-preset

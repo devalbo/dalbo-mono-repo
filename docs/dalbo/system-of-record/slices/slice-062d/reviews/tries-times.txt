@@ -1,0 +1,120 @@
+daily exit 0
+whole exit 0
+== daily
+vitest-preset: 9 of 13 workers for dalbo-mono-repo store-tests:integration
+ Test Files  24 passed (24)
+      Tests  572 passed (572)
+   Duration  311.16s (tests 98%, setup 2%)
+     ✓ sqlite and evolu STORE-36 2263ms
+     ✓ sqlite and evolu, tries 2 to 6 STORE-36 11574ms
+     ✓ sqlite and evolu, tries 7 to 11 STORE-36 13135ms
+     ✓ sqlite and evolu, tries 12 to 16 STORE-36 10881ms
+     ✓ sqlite and evolu, tries 17 to 21 STORE-36 8831ms
+     ✓ sqlite and evolu, tries 22 to 26 STORE-36 6426ms
+     ✓ sqlite and evolu, tries 27 to 31 STORE-36 6439ms
+     ✓ sqlite and json STORE-36 1585ms
+     ✓ sqlite and json, tries 2 to 6 STORE-36 9462ms
+     ✓ sqlite and json, tries 7 to 11 STORE-36 9015ms
+     ✓ sqlite and json, tries 12 to 16 STORE-36 9173ms
+     ✓ sqlite and json, tries 17 to 21 STORE-36 8132ms
+     ✓ sqlite and json, tries 22 to 26 STORE-36 8235ms
+     ✓ sqlite and json, tries 27 to 31 STORE-36 8637ms
+     ✓ evolu and json STORE-36 2564ms
+     ✓ evolu and json, tries 2 to 6 STORE-36 11384ms
+     ✓ evolu and json, tries 7 to 11 STORE-36 11411ms
+     ✓ evolu and json, tries 12 to 16 STORE-36 10637ms
+     ✓ evolu and json, tries 17 to 21 STORE-36 12723ms
+     ✓ evolu and json, tries 22 to 26 STORE-36 15654ms
+     ✓ evolu and json, tries 27 to 31 STORE-36 14992ms
+     ✓ all three STORE-36 3336ms
+     ✓ all three, tries 2 to 6 STORE-36 14320ms
+     ✓ all three, tries 7 to 11 STORE-36 12468ms
+     ✓ all three, tries 12 to 16 STORE-36 11442ms
+     ✓ all three, tries 17 to 21 STORE-36 12262ms
+     ✓ all three, tries 22 to 26 STORE-36 12044ms
+     ✓ all three, tries 27 to 31 STORE-36 12378ms
+     ✓ sqlite STORE-01 2206ms
+     ✓ sqlite, tries 2 to 11 STORE-01 9754ms
+     ✓ sqlite, tries 12 to 21 STORE-01 9950ms
+     ✓ sqlite, tries 22 to 31 STORE-01 10949ms
+     ✓ evolu STORE-01 2956ms
+     ✓ evolu, tries 2 to 11 STORE-01 13099ms
+     ✓ evolu, tries 12 to 21 STORE-01 10546ms
+     ✓ evolu, tries 22 to 31 STORE-01 8909ms
+     ✓ json STORE-01 1727ms
+     ✓ json, tries 2 to 11 STORE-01 8608ms
+     ✓ json, tries 12 to 21 STORE-01 10009ms
+     ✓ json, tries 22 to 31 STORE-01 9015ms
+     ✓ sqlite STORE-04 699ms
+     ✓ sqlite, tries 2 to 6 STORE-04 3194ms
+     ✓ sqlite, tries 7 to 11 STORE-04 2807ms
+     ✓ sqlite, tries 12 to 16 STORE-04 3088ms
+     ✓ sqlite, tries 17 to 21 STORE-04 2900ms
+     ✓ sqlite, tries 22 to 26 STORE-04 3167ms
+     ✓ sqlite, tries 27 to 31 STORE-04 3294ms
+     ✓ evolu STORE-04 1955ms
+     ✓ evolu, tries 2 to 6 STORE-04 7066ms
+     ✓ evolu, tries 7 to 11 STORE-04 7634ms
+     ✓ evolu, tries 12 to 16 STORE-04 7502ms
+     ✓ evolu, tries 17 to 21 STORE-04 6883ms
+     ✓ evolu, tries 22 to 26 STORE-04 7389ms
+     ✓ evolu, tries 27 to 31 STORE-04 7058ms
+     ✓ json STORE-04 1876ms
+     ✓ json, tries 2 to 6 STORE-04 9158ms
+     ✓ json, tries 7 to 11 STORE-04 10440ms
+     ✓ json, tries 12 to 16 STORE-04 10157ms
+     ✓ json, tries 17 to 21 STORE-04 9688ms
+     ✓ json, tries 22 to 26 STORE-04 10630ms
+     ✓ json, tries 27 to 31 STORE-04 8636ms
+     ✓ sqlite STORE-05 587ms
+     ✓ sqlite, tries 2 to 11 STORE-05 5976ms
+     ✓ sqlite, tries 12 to 21 STORE-05 5852ms
+     ✓ sqlite, tries 22 to 31 STORE-05 5932ms
+     ✓ evolu STORE-05 931ms
+     ✓ evolu, tries 2 to 11 STORE-05 8005ms
+     ✓ evolu, tries 12 to 21 STORE-05 7995ms
+     ✓ evolu, tries 22 to 31 STORE-05 8453ms
+     ✓ json STORE-05 667ms
+     ✓ json, tries 2 to 11 STORE-05 6783ms
+     ✓ json, tries 12 to 21 STORE-05 6233ms
+     ✓ json, tries 22 to 31 STORE-05 6237ms
+== whole
+vitest-preset: 9 of 13 workers for dalbo-mono-repo store-tests:integration
+ Test Files  24 passed (24)
+      Tests  532 passed | 40 skipped (572)
+   Duration  145.51s (tests 97%, setup 2%, transform 1%)
+     ✓ sqlite STORE-01 2120ms
+     ✓ sqlite, tries 2 to 11 STORE-01 9018ms
+     ✓ evolu STORE-01 3656ms
+     ✓ evolu, tries 2 to 11 STORE-01 14158ms
+     ✓ json STORE-01 2731ms
+     ✓ json, tries 2 to 11 STORE-01 12617ms
+     ✓ sqlite STORE-04 745ms
+     ✓ sqlite, tries 2 to 6 STORE-04 3919ms
+     ✓ sqlite, tries 7 to 11 STORE-04 2942ms
+     ✓ evolu STORE-04 1550ms
+     ✓ evolu, tries 2 to 6 STORE-04 8875ms
+     ✓ evolu, tries 7 to 11 STORE-04 8445ms
+     ✓ json STORE-04 1948ms
+     ✓ json, tries 2 to 6 STORE-04 9677ms
+     ✓ json, tries 7 to 11 STORE-04 10123ms
+     ✓ sqlite STORE-05 565ms
+     ✓ sqlite, tries 2 to 11 STORE-05 5678ms
+     ✓ evolu STORE-05 735ms
+     ✓ evolu, tries 2 to 11 STORE-05 7752ms
+     ✓ json STORE-05 704ms
+     ✓ json, tries 2 to 11 STORE-05 6918ms
+     ✓ sqlite and evolu STORE-36 2006ms
+     ✓ sqlite and evolu, tries 2 to 6 STORE-36 13261ms
+     ✓ sqlite and evolu, tries 7 to 11 STORE-36 15129ms
+     ✓ sqlite and json STORE-36 3784ms
+     ✓ sqlite and json, tries 2 to 6 STORE-36 12307ms
+     ✓ sqlite and json, tries 7 to 11 STORE-36 8997ms
+     ✓ evolu and json STORE-36 2678ms
+     ✓ evolu and json, tries 2 to 6 STORE-36 13789ms
+     ✓ evolu and json, tries 7 to 11 STORE-36 15948ms
+     ✓ all three STORE-36 2408ms
+     ✓ all three, tries 2 to 6 STORE-36 11621ms
+     ✓ all three, tries 7 to 11 STORE-36 12488ms
+
+[exited with code 0]

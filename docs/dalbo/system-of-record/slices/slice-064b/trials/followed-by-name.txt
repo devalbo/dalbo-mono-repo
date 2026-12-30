@@ -1,0 +1,298 @@
+compiles before: true
+
+######## a. b's own test takes x from a, and x comes to b
+$ codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --write
+exit 0
+| pnpm codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --write
+| moved 1 file
+|   packages/a/src/x.ts to packages/b/src/x.ts
+| changed 2 places in 2 files
+|   packages/a/src/index.ts: 1
+|   packages/b/tests/t.test.ts: 1
+| depends on something new:
+|   packages/a: b, in dependencies, one of ours: its row in PACKAGE_RULES is written by hand, and somebody who isn't the builder says yes to it
+| names an entry gives now, since something outside uses them:
+|   packages/b: x
+| next: pnpm install, since a package depends on something new
+compiles after: true 
+--- packages/a/package.json
+{
+  "name": "a",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "dependencies": {
+    "b": "workspace:*"
+  }
+}
+
+--- packages/a/src/index.ts
+export { x } from "b";
+export { y } from "./y.ts";
+
+--- packages/b/src/index.ts
+export {};
+export { x } from "./x.ts";
+
+--- packages/b/src/x.ts
+export const x = 1;
+
+--- packages/b/tests/t.test.ts
+import { x } from "#src/x.ts";
+export const t = x;
+
+--- tsconfig.json
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","target":"esnext","allowImportingTsExtensions":true,"types":[]},"include":["packages"]}
+compiles before: true
+
+######## b. a file goes with x, and takes x and y from a's index
+$ codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+exit 2
+| codemod: move can't do this yet: 1 import in 1 file reach back into the package they'd leave, and a package can't import the one it came from
+|   packages/a/tests/t.test.ts:1  packages/a/src/y.ts
+| nothing was changed: move those files too, or take these imports out first
+compiles after: true 
+--- tsconfig.json
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","target":"esnext","allowImportingTsExtensions":true,"types":[]},"include":["packages"]}
+compiles before: true
+
+######## c. a test takes x alone from a's index, and goes to b with it
+$ codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+exit 0
+| pnpm codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+| moved 2 files
+|   packages/a/src/x.ts to packages/b/src/x.ts
+|   packages/a/tests/t.test.ts to packages/b/tests/t.test.ts
+| changed 2 places in 2 files
+|   packages/a/src/index.ts: 1
+|   packages/b/tests/t.test.ts: 1
+| depends on something new:
+|   packages/a: b, in dependencies, one of ours: its row in PACKAGE_RULES is written by hand, and somebody who isn't the builder says yes to it
+| names an entry gives now, since something outside uses them:
+|   packages/b: x
+| next: pnpm install, since a package depends on something new
+compiles after: true 
+--- packages/a/package.json
+{
+  "name": "a",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "dependencies": {
+    "b": "workspace:*"
+  }
+}
+
+--- packages/a/src/index.ts
+export { x } from "b";
+export { y } from "./y.ts";
+
+--- packages/b/src/index.ts
+export {};
+export { x } from "./x.ts";
+
+--- packages/b/src/x.ts
+export const x = 1;
+
+--- packages/b/tests/t.test.ts
+import { x } from "#src/x.ts";
+export const t = x;
+
+--- tsconfig.json
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","target":"esnext","allowImportingTsExtensions":true,"types":[]},"include":["packages"]}
+compiles before: true
+
+######## d. x and y both go, with a test that takes them, one by another name and one as a type
+$ codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/src/y.ts --to packages/b/src/y.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+exit 0
+| pnpm codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/src/y.ts --to packages/b/src/y.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+| moved 3 files
+|   packages/a/src/x.ts to packages/b/src/x.ts
+|   packages/a/src/y.ts to packages/b/src/y.ts
+|   packages/a/tests/t.test.ts to packages/b/tests/t.test.ts
+| changed 3 places in 2 files
+|   packages/a/src/index.ts: 2
+|   packages/b/tests/t.test.ts: 1
+| depends on something new:
+|   packages/a: b, in dependencies, one of ours: its row in PACKAGE_RULES is written by hand, and somebody who isn't the builder says yes to it
+| names an entry gives now, since something outside uses them:
+|   packages/b: x
+|   packages/b: Y
+| next: pnpm install, since a package depends on something new
+compiles after: true 
+--- packages/a/package.json
+{
+  "name": "a",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "dependencies": {
+    "b": "workspace:*"
+  }
+}
+
+--- packages/a/src/index.ts
+export { x } from "b";
+export type { Y } from "b";
+
+--- packages/b/src/index.ts
+export {};
+export { x } from "./x.ts";
+export { type Y } from "./y.ts";
+
+--- packages/b/src/x.ts
+export const x = 1;
+
+--- packages/b/src/y.ts
+export type Y = 2;
+
+--- packages/b/tests/t.test.ts
+import { x as one } from "#src/x.ts";
+import { type Y } from "#src/y.ts";
+export const t: readonly [number, Y] = [one, 2];
+
+--- tsconfig.json
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","target":"esnext","allowImportingTsExtensions":true,"types":[]},"include":["packages"]}
+compiles before: true
+
+######## e. a's index gives z on from c, and a test that takes it goes to b
+$ codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+exit 0
+| pnpm codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+| moved 2 files
+|   packages/a/src/x.ts to packages/b/src/x.ts
+|   packages/a/tests/t.test.ts to packages/b/tests/t.test.ts
+| changed 2 places in 2 files
+|   packages/a/src/index.ts: 1
+|   packages/b/tests/t.test.ts: 1
+| depends on something new:
+|   packages/a: b, in dependencies, one of ours: its row in PACKAGE_RULES is written by hand, and somebody who isn't the builder says yes to it
+|   packages/b: c, in devDependencies, one of ours: its row in PACKAGE_RULES is written by hand, and somebody who isn't the builder says yes to it
+| names an entry gives now, since something outside uses them:
+|   packages/b: x
+| next: pnpm install, since a package depends on something new
+compiles after: true 
+--- packages/a/package.json
+{
+  "name": "a",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "dependencies": {
+    "b": "workspace:*",
+    "c": "workspace:*"
+  }
+}
+
+--- packages/a/src/index.ts
+export { x } from "b";
+export { y } from "./y.ts";
+export { z } from "c";
+
+--- packages/b/package.json
+{
+  "name": "b",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "devDependencies": {
+    "c": "workspace:*"
+  }
+}
+
+--- packages/b/src/index.ts
+export {};
+export { x } from "./x.ts";
+
+--- packages/b/src/x.ts
+export const x = 1;
+
+--- packages/b/tests/t.test.ts
+import { x } from "#src/x.ts";
+import { z } from "c";
+export const t = x + z;
+
+--- tsconfig.json
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","target":"esnext","allowImportingTsExtensions":true,"types":[]},"include":["packages"]}
+compiles before: true
+
+######## f. a test that takes a whole goes with x
+$ codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --from packages/a/tests/t.test.ts --to packages/b/tests/t.test.ts --write
+exit 2
+| codemod: move can't do this yet: 1 import in 1 file reach back into the package they'd leave, and a package can't import the one it came from
+|   packages/a/tests/t.test.ts:1  packages/a/src/index.ts
+| nothing was changed: move those files too, or take these imports out first
+compiles after: true 
+--- tsconfig.json
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","target":"esnext","allowImportingTsExtensions":true,"types":[]},"include":["packages"]}
+compiles before: true
+
+######## g. b's test takes x from a and what b has from b, and a file of c takes x from a
+$ codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --write
+exit 0
+| pnpm codemod move --from packages/a/src/x.ts --to packages/b/src/x.ts --write
+| moved 1 file
+|   packages/a/src/x.ts to packages/b/src/x.ts
+| changed 2 places in 2 files
+|   packages/a/src/index.ts: 1
+|   packages/b/tests/t.test.ts: 1
+| depends on something new:
+|   packages/a: b, in dependencies, one of ours: its row in PACKAGE_RULES is written by hand, and somebody who isn't the builder says yes to it
+| names an entry gives now, since something outside uses them:
+|   packages/b: x
+| next: pnpm install, since a package depends on something new
+compiles after: true 
+--- packages/a/package.json
+{
+  "name": "a",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "dependencies": {
+    "b": "workspace:*"
+  }
+}
+
+--- packages/a/src/index.ts
+export { x } from "b";
+export { y } from "./y.ts";
+
+--- packages/b/src/index.ts
+export { w } from "./w.ts";
+export { x } from "./x.ts";
+
+--- packages/b/src/x.ts
+export const x = 1;
+
+--- packages/b/tests/t.test.ts
+import { x } from "#src/x.ts";
+import { y } from "a";
+import { w } from "b";
+export const t = x + y + w;
+
+--- tsconfig.json
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","target":"esnext","allowImportingTsExtensions":true,"types":[]},"include":["packages"]}

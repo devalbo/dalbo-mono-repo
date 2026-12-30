@@ -1,0 +1,7 @@
+import { it, describe, beforeAll } from "vitest";
+it("passes", () => {});
+it("itself", (c) => { c.skip(); });
+it("blocked", { tags: ["blocked-by:x"] }, () => {});
+it("sliced", { tags: ["slice:1"] }, () => {});
+describe("hook fails", () => { beforeAll(() => { throw new Error("x"); }); it("under it", () => {}); });
+describe("hook skips", () => { beforeAll((c) => { c.skip?.(); }); it("under a skipping hook", () => {}); });
