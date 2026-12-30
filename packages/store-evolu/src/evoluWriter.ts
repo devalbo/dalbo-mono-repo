@@ -55,8 +55,23 @@ const heldIds = async <S extends FactSchemas<S>>(
   return new Set(held.flat().map(({ id }) => factIdSchema.parse(id)));
 };
 
+/** A row over Evolu's size, and how big it is. */
+interface OverSize extends GoneRow {
+  readonly size: ReturnType<FactsEvolu["getMutationSize"]>;
+}
+
+/** Those over `maxMutationSize`, each measured as Evolu measures a mutation, its author with it. */
+export const overSizeOf = <S extends FactSchemas<S>>(
+  evolu: FactsEvolu,
+  rows: readonly RowToTake<S>[],
+): readonly OverSize[] =>
+  rows.flatMap(({ id, author, fact: { type, ...fields } }) => {
+    const size = evolu.getMutationSize(type, { ...toEvolu(fields), author });
+    return size > maxMutationSize ? [{ type: factTypeNameSchema.parse(type), id, size }] : [];
+  });
+
 /**
- * Each row measured as Evolu measures a mutation, its author with it, and the first over `maxMutationSize` named; null where there's
+ * The first over Evolu's size named; null where there's
  * none. Evolu throws at the call for it, after the facts before it were batched, so it's looked for before the first (slice-003a1,
  * Design 3, chosen 5), and before a write is noted for any store (slice-062g, Design 5). The schemas' own bounds are slice-003a2's.
  */
@@ -64,10 +79,7 @@ export const neverTakenBy = <S extends FactSchemas<S>>(
   evolu: FactsEvolu,
   rows: readonly RowToTake<S>[],
 ): Error | null => {
-  const [large] = rows.flatMap(({ id, author, fact: { type, ...fields } }) => {
-    const size = evolu.getMutationSize(type, { ...toEvolu(fields), author });
-    return size > maxMutationSize ? [{ type, id, size }] : [];
-  });
+  const [large] = overSizeOf(evolu, rows);
   if (large === undefined) return null;
   return new Error(
     `${large.type} ${large.id.slice(0, 8)} is ${String(large.size)} bytes, over Evolu's maxMutationSize (${String(maxMutationSize)})`,

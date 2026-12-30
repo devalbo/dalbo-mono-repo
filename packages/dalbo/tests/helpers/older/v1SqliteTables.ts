@@ -1,11 +1,12 @@
-import { factTypeNameSchema, versionOneIdOf } from "dalbo-facts";
+import { factTypeNameSchema } from "dalbo-facts";
+import { versionOneIdOf } from "dalbo-facts/shared-test";
 import {
   type MigrationsFolder,
   type SqliteSchema,
   sqliteTableOf,
   type SqliteTables,
 } from "dalbo-store-sqlite";
-import { V1_FACTS, type V1Facts } from "#src/facts/v1/schemas.ts";
+import { V1_FACTS, type V1Facts } from "./v1Schemas.ts";
 
 /**
  * Version 1's SQLite store, for the tests, which make one (slice-003a2a, implementation 11; here since slice-062a): its tables,

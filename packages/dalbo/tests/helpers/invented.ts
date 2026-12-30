@@ -2,9 +2,10 @@ import { V1_SQLITE_TABLES, v1SqliteOf } from "#tests/helpers/older/v1SqliteTable
 import { cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type EvoluSchema, evoluTableOf } from "dalbo-store-evolu";
-import { versionOneIdOf, factTypeNameSchema } from "dalbo-facts";
-import { V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
-import { V1_FACTS, type V1Facts } from "#src/facts/v1/schemas.ts";
+import { factTypeNameSchema } from "dalbo-facts";
+import { versionOneIdOf } from "dalbo-facts/shared-test";
+import { V1_EVOLU } from "#tests/helpers/older/v1EvoluTables.ts";
+import { V1_FACTS, type V1Facts } from "#tests/helpers/older/v1Schemas.ts";
 import {
   DALBO_SQLITE,
   migrationsFolderSchema,

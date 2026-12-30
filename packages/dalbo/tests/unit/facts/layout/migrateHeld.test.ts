@@ -1,4 +1,4 @@
-import { MAKING } from "#tests/helpers/sqlite/kept.ts";
+import { COPYING } from "#tests/helpers/sqlite/kept.ts";
 import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -65,7 +65,7 @@ describe("facts migrate, between its steps (Design 2)", () => {
       storeFolderSchema.parse(place.folder),
       { repo: repoSchema.parse("dalbo-mono-repo"), id: null, store: "sqlite" },
       Date.UTC(2026, 11, 13),
-      MAKING,
+      COPYING,
     );
     await written(file, sliceIdSchema.parse("slice-002"));
 

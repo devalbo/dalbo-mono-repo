@@ -3,9 +3,11 @@
 // and exits. In a process of its own, as a version-1 dalbo made it: Evolu keeps the schema a
 // database was first opened with in a process, so the test's own first open is the bring-up's.
 // With `old` after the author, the database is an older dalbo's instead, holding the author's own
-// old messages (slice-012c, R8); with `synced`, every author's, as a sync would have left it.
+// old messages (slice-012c, R8); with `synced`, every author's, as a sync would have left it. The letters
+// after either are the old messages it lacks (slice-062h).
 import { appIn, evoluFolderSchema, openEvoluStore, writerOver, madeWhole } from "dalbo-store-evolu";
-import { OLDER_TABLES, V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
+import { OLDER_TABLES } from "#src/adapters/node/kept/evoluIn.ts";
+import { V1_EVOLU } from "./v1EvoluTables.ts";
 import { OLD_FACTS } from "#src/facts/migrating/rewrite.ts";
 import { relayAddressSchema, factOfSchema, agentSchema, realClock } from "dalbo-facts";
 import { OLD_MESSAGES } from "./oldMessages.ts";
@@ -13,7 +15,7 @@ import { v1SliceFact } from "./v1Facts.ts";
 import { wsAt } from "dalbo-facts/shared-test";
 import { nodeProcesses } from "#src/adapters/node.ts";
 
-const [rawFolder, rawAuthor, old] = process.argv.slice(2);
+const [rawFolder, rawAuthor, old, lacks = ""] = process.argv.slice(2);
 const folder = evoluFolderSchema.parse(rawFolder);
 const author = agentSchema.parse(rawAuthor);
 const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
@@ -22,7 +24,8 @@ if (old === "old" || old === "synced") {
   await madeWhole(OLDER_TABLES, { folder, author }, nodeProcesses.running);
   await using app = await appIn(OLDER_TABLES, folder, author);
   const fact = factOfSchema(OLD_FACTS);
-  const rows = OLD_MESSAGES.filter((row) => old === "synced" || row.author === author);
+  const held = OLD_MESSAGES.filter(({ id }) => !lacks.includes(id.slice(0, 1)));
+  const rows = held.filter((row) => old === "synced" || row.author === author);
   for (const writer of new Set(rows.map((row) => agentSchema.parse(row.author)))) {
     const theirs = rows.filter((row) => row.author === writer);
     const ids = new Map(

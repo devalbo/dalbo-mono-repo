@@ -75,7 +75,7 @@ describe("a tagged row that fails because its thing isn't built", () => {
   );
 
   it(
-    "is counted by what it waits for, once in each project, and never with the blocked",
+    "is counted by what it waits for, once in each project, and the blocked on a line of their own",
     { timeout: PROGRAM_LIMIT_MS },
     async () => {
       // Arrange
@@ -94,7 +94,9 @@ describe("a tagged row that fails because its thing isn't built", () => {
       // Assert
       expect(counted(printed, "6 for item-404"), printed).toHaveLength(1);
       expect(counted(printed, "2 for item-405")).toHaveLength(1);
-      expect(counted(printed, "item-406")).toStrictEqual([]);
+      expect(counted(printed, "item-406")).toStrictEqual([
+        "skipped, as written beside them: 2 by blocked-by:item-406",
+      ]);
       expect(exit).toBe("0");
     },
   );

@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { goneOf, leftOf, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
@@ -72,7 +72,7 @@ describe("a facts migrate that stopped after its migrations, finished", () => {
   it("writes nothing twice where the rewrite was done, whoever finishes it", async () => {
     // Arrange
     const { folder, backup } = await backedUp(OLD_MESSAGES);
-    await bringUpIn(folder, "sqlite", { by: REWRITER, kept: null, rowsFrom: null }, MAKING);
+    await broughtUpIn(folder, "sqlite", { by: REWRITER, rowsFrom: null }, MAKING);
     const before = await idsIn(folder);
 
     // Act

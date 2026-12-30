@@ -113,6 +113,7 @@ No limit is set.
 - **`HOLDS` names `adapters/git`'s two files, and not the folder:** `starts-git` takes a path that ends in `git` for git's name.
 - **109 imports, and 107 in the plan,** of the same 78 files: the two more came with slice-062g's mend.
 - **Four types of slice-062e's `storeNamed/rule.ts` are exported:** without them the package's types couldn't be written out, so `pnpm quick` couldn't tell whether its contract had changed.
+- **`HOLDS` has slice-062h's new files, all the stores',** and not the two paths it took away. The ground uses 16 files of the stores and not 19, so that row is lower; no other pair moved.
 
 ## Closeout
 
@@ -141,4 +142,5 @@ At `e4e5690bc82ddaffd4354bbff3697a55012cc0be`, the last commit that changes code
 - **2026-12-30T05:00:09.804Z:** the re-export in `ports.ts` goes, found by cl-albo1 after the approval, and approved by devalbo (ask 313).
 - **2026-12-30T13:24:40.448Z:** it's 21 files and not eight, found by cl-rp1 (1031), and approved by devalbo (ask 314).
 - **2026-12-30T13:26:48Z:** begun, at devalbo's word (cl-ops1/1553), and built by cl-vk7 on slice-062g's `03329a0a`.
+- **2026-12-30 (UTC), after candidate 7 landed:** `main` merged in, with slice-062h, and its 12 clashes settled (cl-ops1/1625); then `slice-049c.held`.
 - **Next:** cl-rv1's tests, on `slice-049c.verification`, then cl-rp1's review.

@@ -192,13 +192,6 @@ export const OPTIONS = [
     mark: "safe",
   },
   {
-    id: "reviewed",
-    word: "--reviewed",
-    kind: "a review's hash",
-    line: "the review run, its hash as the first run gave it",
-    mark: "safe",
-  },
-  {
     id: "store",
     word: "--store",
     kind: "a store's type",

@@ -9,23 +9,33 @@ Feature: What every store on disk owes
   @slice:062d @test-id:STORE-01 @guarantee:store/kept-whole
   Scenario Outline: <store>: A write is kept whole or not at all, even if dalbo is killed partway
 
-    Given three empty <store> stores
+    Given the tries <tries>, of 1 in an ordinary check, 11 in a whole one and 31 in a daily
+    And three empty <kept in> stores
     And in each, another dalbo that writes the slices "one", "two" and "three" together
     And the first is killed before its write begins
     And the second is killed once its write is seen on the disk, and before it ends
     And the third is killed once it has been told that its write is done
-    And the same is done in as many stores more as this run tries, each killed at a moment of its own: none in an ordinary check, 10 in a whole one, 30 in a daily
+    And the same is done in a store more for each try after the first, killed at a moment of its own
     When I open each store and list its slices
     Then the first has none of the three
     And the third has all three
     And each of the others has all three, or none
     And in each I can write the slice "four", and see it listed
 
-    Examples: every store on disk
-      | id        | store  |
-      | STORE-01a | sqlite |
-      | STORE-01b | evolu  |
-      | STORE-01c | json   |
+    Examples: every store on disk, and the tries each row has: a run leaves out those past its own
+      | id         | store                  | kept in | tries    |
+      | STORE-01a  | sqlite                 | sqlite  | 1        |
+      | STORE-01a2 | sqlite, tries 2 to 11  | sqlite  | 2 to 11  |
+      | STORE-01a3 | sqlite, tries 12 to 21 | sqlite  | 12 to 21 |
+      | STORE-01a4 | sqlite, tries 22 to 31 | sqlite  | 22 to 31 |
+      | STORE-01b  | evolu                  | evolu   | 1        |
+      | STORE-01b2 | evolu, tries 2 to 11   | evolu   | 2 to 11  |
+      | STORE-01b3 | evolu, tries 12 to 21  | evolu   | 12 to 21 |
+      | STORE-01b4 | evolu, tries 22 to 31  | evolu   | 22 to 31 |
+      | STORE-01c  | json                   | json    | 1        |
+      | STORE-01c2 | json, tries 2 to 11    | json    | 2 to 11  |
+      | STORE-01c3 | json, tries 12 to 21   | json    | 12 to 21 |
+      | STORE-01c4 | json, tries 22 to 31   | json    | 22 to 31 |
 
   @slice:062d @test-id:STORE-14 @guarantee:store/kept-for-later
   Scenario Outline: <store>: What was written is there when the store is opened again
@@ -59,16 +69,35 @@ Feature: What every store on disk owes
   @slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time
   Scenario Outline: <store>: Two dalbos that each read and then write never decide by the same reading
 
-    Given an empty <store> store that two other dalbos have open
-    When both, at the same moment, count the slices and write one named by the next number, ten times each
+    Given the tries <tries>, of 1 in an ordinary check, 11 in a whole one and 31 in a daily
+    And for each, an empty <kept in> store that two other dalbos have open
+    When on each, both at the same moment count the slices and write one named by the next number, ten times
     Then each had begun before the other ended
-    And the store has twenty slices, named "1" to "20", each once
+    And each time, the store has twenty slices, named "1" to "20", each once
 
-    Examples: every store on disk
-      | id        | store  |
-      | STORE-04a | sqlite |
-      | STORE-04b | evolu  |
-      | STORE-04c | json   |
+    Examples: every store on disk, and the tries each row has: a run leaves out those past its own
+      | id         | store                  | kept in | tries    |
+      | STORE-04a  | sqlite                 | sqlite  | 1        |
+      | STORE-04a2 | sqlite, tries 2 to 6   | sqlite  | 2 to 6   |
+      | STORE-04a3 | sqlite, tries 7 to 11  | sqlite  | 7 to 11  |
+      | STORE-04a4 | sqlite, tries 12 to 16 | sqlite  | 12 to 16 |
+      | STORE-04a5 | sqlite, tries 17 to 21 | sqlite  | 17 to 21 |
+      | STORE-04a6 | sqlite, tries 22 to 26 | sqlite  | 22 to 26 |
+      | STORE-04a7 | sqlite, tries 27 to 31 | sqlite  | 27 to 31 |
+      | STORE-04b  | evolu                  | evolu   | 1        |
+      | STORE-04b2 | evolu, tries 2 to 6    | evolu   | 2 to 6   |
+      | STORE-04b3 | evolu, tries 7 to 11   | evolu   | 7 to 11  |
+      | STORE-04b4 | evolu, tries 12 to 16  | evolu   | 12 to 16 |
+      | STORE-04b5 | evolu, tries 17 to 21  | evolu   | 17 to 21 |
+      | STORE-04b6 | evolu, tries 22 to 26  | evolu   | 22 to 26 |
+      | STORE-04b7 | evolu, tries 27 to 31  | evolu   | 27 to 31 |
+      | STORE-04c  | json                   | json    | 1        |
+      | STORE-04c2 | json, tries 2 to 6     | json    | 2 to 6   |
+      | STORE-04c3 | json, tries 7 to 11    | json    | 7 to 11  |
+      | STORE-04c4 | json, tries 12 to 16   | json    | 12 to 16 |
+      | STORE-04c5 | json, tries 17 to 21   | json    | 17 to 21 |
+      | STORE-04c6 | json, tries 22 to 26   | json    | 22 to 26 |
+      | STORE-04c7 | json, tries 27 to 31   | json    | 27 to 31 |
 
   @slice:062d @test-id:STORE-15 @guarantee:store/waits-then-says
   Scenario Outline: <store>: A dalbo that can't have the store waits, and then says so and has written nothing
@@ -90,17 +119,27 @@ Feature: What every store on disk owes
   @slice:062d @test-id:STORE-05 @guarantee:store/made-once
   Scenario Outline: <store>: Two dalbos making the same store at once end with one, and neither fails
 
-    Given a folder with no <store> store in it
-    When two other dalbos make the store there at the same moment, and each writes a slice of its own
+    Given the tries <tries>, of 1 in an ordinary check, 11 in a whole one and 31 in a daily
+    And for each, a folder with no <kept in> store in it
+    When in each, two other dalbos make the store at the same moment, and each writes a slice of its own
     Then each had begun before the other ended
     And neither is refused
-    And the store lists both slices
+    And each store lists both slices
 
-    Examples: every store on disk
-      | id        | store  |
-      | STORE-05a | sqlite |
-      | STORE-05b | evolu  |
-      | STORE-05c | json   |
+    Examples: every store on disk, and the tries each row has: a run leaves out those past its own
+      | id         | store                  | kept in | tries    |
+      | STORE-05a  | sqlite                 | sqlite  | 1        |
+      | STORE-05a2 | sqlite, tries 2 to 11  | sqlite  | 2 to 11  |
+      | STORE-05a3 | sqlite, tries 12 to 21 | sqlite  | 12 to 21 |
+      | STORE-05a4 | sqlite, tries 22 to 31 | sqlite  | 22 to 31 |
+      | STORE-05b  | evolu                  | evolu   | 1        |
+      | STORE-05b2 | evolu, tries 2 to 11   | evolu   | 2 to 11  |
+      | STORE-05b3 | evolu, tries 12 to 21  | evolu   | 12 to 21 |
+      | STORE-05b4 | evolu, tries 22 to 31  | evolu   | 22 to 31 |
+      | STORE-05c  | json                   | json    | 1        |
+      | STORE-05c2 | json, tries 2 to 11    | json    | 2 to 11  |
+      | STORE-05c3 | json, tries 12 to 21   | json    | 12 to 21 |
+      | STORE-05c4 | json, tries 22 to 31   | json    | 22 to 31 |
 
   @slice:062d @test-id:STORE-16 @guarantee:store/made-after-a-stop
   Scenario Outline: <store>: A store whose making was stopped partway is made whole by the next dalbo that asks

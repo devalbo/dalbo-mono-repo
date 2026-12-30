@@ -7,7 +7,16 @@ import {
   STORE_FILES,
   type StoreFolder,
 } from "dalbo-facts";
-import type { CopiesItself, KeepsItsList, ListFound, StoreKeeping } from "dalbo-store-interface";
+import {
+  type CopiesItself,
+  type KeepsItsList,
+  type KeptWhole,
+  type ListFound,
+  type StoreKeeping,
+  type SaysWhatItCantTake,
+  takesAnything,
+  wholeAlone,
+} from "dalbo-store-interface";
 import type { SqliteWaiting } from "#src/given.ts";
 import {
   openSqliteStore,
@@ -25,13 +34,26 @@ import { sqliteRowsAsWritten } from "./rowsAsWritten.ts";
 
 /** What's asked of any store, its list, and a copy of itself: opened for nobody too, as itself, with its `rewrite`. */
 export interface SqliteKeeping<S extends FactSchemas<S>>
-  extends StoreKeeping<S, SqliteStore<S>, Agent | null>, KeepsItsList, CopiesItself {}
+  extends
+    StoreKeeping<S, SqliteStore<S>, Agent | null>,
+    KeepsItsList,
+    CopiesItself,
+    KeptWhole,
+    SaysWhatItCantTake<S> {}
 
 /** Whose databases a step opened, or made: nobody's, all of them having the one file. */
 const NOBODYS: readonly Agent[] = [];
 
 const listFoundAt = (file: SqliteFile, waiting: SqliteWaiting): Promise<ListFound> =>
   namedOnce(waiting.timing, () => listIn(file, waiting));
+
+/** Whether its file is there, and so whether it's missing: it's one store, by itself. */
+const whetherThere = <S extends FactSchemas<S>>(
+  file: SqliteFile,
+): Pick<SqliteKeeping<S>, "isThere" | "cantTake" | keyof KeptWhole> => {
+  const isThere = () => existsSync(file);
+  return { isThere, ...wholeAlone("sqlite", isThere), ...takesAnything };
+};
 
 /** `act` done, what it throws at once a rejection as any later. */
 const later = <R>(act: () => R | Promise<R>): Promise<R> => Promise.resolve().then(act);
@@ -44,7 +66,7 @@ export const sqliteKeeping =
     const opened: SqliteKeeping<S>["opened"] = (author) =>
       later(() => openSqliteStore(schema, file, author, lockWait, timing));
     return {
-      isThere: () => existsSync(file),
+      ...whetherThere<S>(file),
       listFound: () => listFoundAt(file, waiting),
       madeFor: () =>
         later(() => {

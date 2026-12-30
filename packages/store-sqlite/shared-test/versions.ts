@@ -16,7 +16,7 @@ export const VERSION_1: readonly Migration[] = [
  * This dalbo's migrations (slice-003a2a): version 1's five, then the sixth, which drops version 1's
  * tables and makes the 36 kinds'. Pinned as version 1's are.
  */
-export const VERSION_2: readonly Migration[] = [
+const VERSION_2: readonly Migration[] = [
   ...VERSION_1,
   migrationSchema.parse({
     name: "20261214020800_facts",

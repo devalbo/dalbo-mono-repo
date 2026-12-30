@@ -7,6 +7,7 @@ import { beforeEachCommand, type Scenario } from "#tests/helpers/featureWorld.ts
 import { asShown, commandSchema, type FeatureCommand } from "#tests/helpers/featureWords.ts";
 import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
 import {
+  asPrinted,
   commandTextSchema,
   isSchema,
   type Many,
@@ -126,7 +127,8 @@ Then(
   /^its (first|second|third) line is "(.+)"$/u,
   reading(wordsOf([whichSchema, saidSchema]), (world, which, line) => {
     const printedLine = printed(world)[whichSchema.options.indexOf(which)] ?? "";
-    expect(printedLine, world.ran.stdout).toBe(asShown(line, printedLine));
+    const shown = asPrinted(saidSchema.parse(printedLine));
+    expect(shown, world.ran.stdout).toBe(asShown(asPrinted(line), shown));
   }),
 );
 

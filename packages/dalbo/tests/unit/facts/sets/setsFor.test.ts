@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TAG_GROUPS } from "dalbo-vitest-preset";
 import type { StoreSet, StoreSetup } from "#tests/helpers/sets/sets.contract.ts";
-import { setsFor, storeSetupOf } from "#tests/helpers/sets/setsFor.ts";
+import { setsFor, storeSetupOf } from "#tests/helpers/sets/which/setsFor.ts";
 
 /** Which store sets each scenario runs on, by its tag and the run (slice-031d, SETS-1): the contract's table, written again. */
 
@@ -14,6 +14,7 @@ const TABLE: readonly (readonly [StoreSetup, readonly StoreSet[], readonly Store
   ["with-json", ["all-together"], ["jsonl-fs", "all-together"]],
   ["folder-lock", ["all-together"], ["evolu", "jsonl-fs", "all-together"]],
   ["without-json", ["sqlite", "evolu"], ["sqlite", "evolu"]],
+  ["not-json-alone", ["all-together"], ["sqlite", "evolu", "all-together"]],
   ["single", ["sqlite", "evolu", "jsonl-fs"], ["sqlite", "evolu", "jsonl-fs"]],
   ["sqlite-only", ["sqlite"], ["sqlite"]],
   ["evolu-only", ["evolu"], ["evolu"]],

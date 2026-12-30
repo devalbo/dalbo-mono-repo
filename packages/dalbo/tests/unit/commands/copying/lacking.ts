@@ -2,7 +2,6 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { agentSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { vi } from "vitest";
-import { type CopyReached, copyReached, type SoFar } from "#src/commands/copying/stopped.ts";
 import { type Writing, writingSchema } from "#src/recording/trouble/storeFault.contract.ts";
 import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
 import { cli } from "#tests/helpers/cli.ts";
@@ -29,14 +28,6 @@ export const eachLacking = async (options: FakeOptions): Promise<Fake> => {
     rows.set(idOf(IN_PAIR, ME), { fact: IN_PAIR, author: ME });
   }
   return fake;
-};
-
-/** A copy that has got as far as `soFar`, SQLite's file in its place where it isn't apart. */
-export const reachedAt = ({ copied, filled, sqliteApart }: SoFar): CopyReached => {
-  const reached = copyReached();
-  reached.add({ is: "compared", copied, sqliteApart });
-  for (const store of filled) reached.add({ is: "filled", store });
-  return reached;
 };
 
 interface CopyTold {

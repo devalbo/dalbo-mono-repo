@@ -107,12 +107,6 @@ const STORE_ROWS = [
     FENCE["Evolu stays behind its fence"],
   ),
   ...rows(["store-evolu/src/planted.ts"], EVOLU, null),
-  ...rows(
-    [COMMANDS],
-    whole("../facts/v1/schemas.ts", "#src/facts/v1/schemas.ts"),
-    FENCE["version 1's schemas"],
-  ),
-  ...rows(["dalbo/src/facts/migrating/planted.ts"], whole("../v1/schemas.ts"), null),
 ];
 
 const PARSER_ROWS = [
@@ -206,7 +200,7 @@ const TEST_ROWS = [
 /** A fence each place holds by its own override, one import of each: a slip in one override shows here (cl-rv1/392). */
 const OVERRIDE_ROWS = [
   ...rows(
-    ["dalbo/src/facts/layout/backup.ts", "dalbo/src/facts/migrating/readOld.ts"],
+    ["dalbo/src/facts/layout/backup.ts"],
     whole("node:sqlite"),
     FENCE["opens SQLite one way"],
   ),
@@ -218,7 +212,6 @@ const OVERRIDE_ROWS = [
       ),
       BIN,
       "dalbo/src/facts/layout/backup.ts",
-      "dalbo/src/facts/migrating/readOld.ts",
     ],
     whole("dalbo-store-sqlite"),
     FENCE["only its src/adapters"],
@@ -236,24 +229,11 @@ const OVERRIDE_ROWS = [
     [
       "dalbo/src/facts/layout/backup.ts",
       "dalbo/src/facts/migrating/planted.ts",
-      "dalbo/src/facts/migrating/readOld.ts",
       "store-sqlite/src/sqliteStore.ts",
       "store-sqlite/src/sqliteFile.ts",
     ],
     whole("@evolu/common"),
     FENCE["Evolu stays behind its fence"],
-  ),
-  ...rows(
-    [
-      ...inEach(STORES_FREE, "src/planted.ts"),
-      "dalbo/src/facts/planted.ts",
-      "dalbo/src/facts/layout/backup.ts",
-      "store-evolu/src/node/files.ts",
-      "store-sqlite/src/sqliteStore.ts",
-      "store-sqlite/src/sqliteFile.ts",
-    ],
-    whole("../v1/schemas.ts"),
-    FENCE["version 1's schemas"],
   ),
   ...rows(
     [FACTS],

@@ -1,11 +1,10 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type HeldStore, JSONL_FS } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { copyReached, stoppingAt } from "#src/commands/copying/stopped.ts";
-import { StoreMovedOn } from "#src/commands/store/judged.ts";
 import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
 import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
 import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
+import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
 import { copyTold, eachLacking, whole, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where a store won't take what it lacks: which stores had theirs, and what running it again does (slice-033d2, Design 2). */
@@ -111,7 +110,7 @@ describe("facts copy, a lost SQLite file that can't be put in its place", () => 
     };
 
     // Act
-    const ctx = { ...fake.ctx, facts: { ...facts, fillSqlite } };
+    const ctx = { ...fake.ctx, facts: factsWith(facts, { fillSqlite }) };
     const { words } = await copyTold({ ...fake, ctx });
 
     // Assert
@@ -174,7 +173,7 @@ describe("facts copy, a lost SQLite file that can't be begun again", () => {
     const fake = await eachLacking({ seen: { ...TRIO_SEEN, sqlite: "absent" } });
 
     // Act
-    const ctx = { ...fake.ctx, facts: { ...fake.ctx.facts, fillSqlite } };
+    const ctx = { ...fake.ctx, facts: factsWith(fake.ctx.facts, { fillSqlite }) };
     const { words, told } = await copyTold({ ...fake, ctx });
 
     // Assert
@@ -182,18 +181,5 @@ describe("facts copy, a lost SQLite file that can't be begun again", () => {
       /^dalbo: STORE_WRITE_FAILED: sqlite didn't take them \(disk full\)\n {2}nothing was written: /u,
     );
     expect(told).toMatchObject([{ stores: ["sqlite"], writing: null }]);
-  });
-});
-
-describe("what's no store's failure", () => {
-  it("goes on as it was", async () => {
-    // Arrange
-    const thrown = new StoreMovedOn({ code: "STORE_MISSING", message: [] });
-
-    // Act
-    const stopping = stoppingAt("sqlite", copyReached(), () => Promise.reject(thrown));
-
-    // Assert
-    await expect(stopping).rejects.toBe(thrown);
   });
 });

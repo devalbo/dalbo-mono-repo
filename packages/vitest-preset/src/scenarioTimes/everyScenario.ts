@@ -1,6 +1,6 @@
 import type { DeepReadonly } from "dalbo-brands";
 import type { TestSpecification, Vitest } from "vitest/node";
-import { askedOf } from "#src/expected/writtenOff.ts";
+import { askedOf } from "#src/expected/runAsked.ts";
 
 /** Whether a run was asked for every scenario there is (slice-031i, cl-vk7/910#3): one of some of them would be kept as its commit's for good. */
 

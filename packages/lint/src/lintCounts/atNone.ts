@@ -12,7 +12,7 @@ export const AT_NONE = rulesNamed({
     prefer-const prefer-exponentiation-operator prefer-numeric-literals prefer-object-has-own
     prefer-object-spread prefer-regex-literals prefer-rest-params prefer-spread prefer-template yoda`,
   typescript: `
-    array-type ban-tslint-comment class-literal-property-style consistent-generic-constructors consistent-type-exports no-empty-interface
+    array-type ban-tslint-comment class-literal-property-style consistent-generic-constructors consistent-type-exports method-signature-style no-empty-interface
     no-inferrable-types no-unnecessary-qualifier parameter-properties prefer-find prefer-for-of
     prefer-function-type prefer-readonly prefer-reduce-type-parameter prefer-regexp-exec prefer-return-this-type
     unified-signatures`,

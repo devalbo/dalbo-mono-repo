@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { versionOnes } from "#tests/unit/facts/layout/version/seen.ts";
 import { backupTimeSchema } from "#src/facts/layout/backup.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
-import { backupOf, MADE_AT } from "#tests/helpers/fakeFolder/fakeRebuild.ts";
+import { backupOf, MADE_AT } from "#tests/helpers/fakeFolder/fakeBackups.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
 import { configOf, type FolderSeen, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
 import {

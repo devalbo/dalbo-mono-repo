@@ -27,7 +27,7 @@ type RowCount = Inferred<typeof rowCountSchema>;
 export class VersionOneRowsHeld extends Error {
   constructor(rows: RowCount) {
     super(
-      `this store holds ${String(rows)} rows of version 1, which this dalbo's migration would drop: it's rebuilt, by facts migrate, never brought up in place`,
+      `this store holds ${String(rows)} rows of version 1, which this dalbo's migration would drop: an older dalbo brings it up first`,
     );
     this.name = "VersionOneRowsHeld";
   }

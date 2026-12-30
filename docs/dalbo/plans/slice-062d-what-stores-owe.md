@@ -235,6 +235,10 @@ Evolu is `@evolu/common` 8.30.0. Each row goes into the list as where a guarante
 - **A whole `pnpm check` before the hand-off,** where Validation says none: slice-062e is to be built on this branch (cl-ops1/1423).
 - **cl-vk7 reviews it,** since cl-rv1 wrote its scenarios (cl-ops1/1420).
 - **Moved:** the tags' readers to `src/tags/read/`, the JSON store's write to `src/writing/`. Eighteen files of tests were split or indented anew by their tags, so some full titles changed, for `tests:kept`.
+- **After it landed, `slice-062d.tries`: what's tried more often is tried a few times a row** (devalbo, 2026-12-30T13:15:45.125Z: "let's fix the failing scenario"; cl-ops1/1549).
+  STORE-04 and STORE-36 had every try in one test: up to 55 s of its 60 at a landing, and in the daily of 2026-12-30 four of the seven ran out. The tries are the same, 1 in a check, 11 in a whole run and 31 in a daily, and the limit too.
+  STORE-01, 04, 05 and 36 now have a row for the first try and rows for the rest, five a row where two dalbos write ten each and ten a row elsewhere; a run leaves out the rows past its own, and `tests/unit/tries.test.ts` holds that each store has every try once.
+  With seed 19264, the suite alone: the slowest row took 15.7 s in a daily, and 15.9 s in a whole run. In STORE-01 each row has its own three kills that a check tries, so a longer run does more of those than it did.
 
 ## Closeout
 

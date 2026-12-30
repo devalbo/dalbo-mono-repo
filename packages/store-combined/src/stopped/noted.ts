@@ -1,7 +1,6 @@
 import type { ShownWords } from "dalbo-brands";
 import {
   type Agent,
-  type FactOf,
   type FactSchemas,
   type FactType,
   factTypeNameSchema,
@@ -9,13 +8,13 @@ import {
   type LockHold,
   StoreWriteError,
 } from "dalbo-facts";
+import type { FactIn } from "#src/whole/filled.ts";
 import type {
   EndedNotes,
   GoingNote,
   Met,
   NoteName,
   NotesUnderTheLock,
-  ParityGap,
   RowToTake,
 } from "dalbo-store-interface";
 
@@ -31,7 +30,7 @@ export interface Noting<S extends FactSchemas<S>> {
   readonly by: Agent;
   readonly begun: () => Promise<Omit<GoingNote, "is" | "by" | "rows" | "into">>;
   /** The fact again that a gap is of, by its kind's own schema. */
-  readonly factIn: (gap: ParityGap) => FactOf<S>;
+  readonly factIn: FactIn<S>;
   readonly kinds: readonly FactType<S>[];
   /** A note's file, from the store's folder, for whoever is told of it. */
   readonly fileOf: (name: NoteName) => ShownWords;

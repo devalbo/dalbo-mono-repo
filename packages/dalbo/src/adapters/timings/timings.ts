@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import type { LockTimes } from "dalbo-facts";
 import type { CompileCacheState } from "#src/adapters/node/compileCache/compileCache.contract.ts";
-import type { Facts } from "#src/adapters/folderPorts.ts";
+import type { FactsApart } from "#src/adapters/folderPorts.ts";
 import type { Processes, Timings } from "#src/adapters/ports.ts";
 import type { StepDone } from "#src/recording/trouble/trouble.contract.ts";
 import { stepsInto } from "./steps.ts";
@@ -30,7 +30,7 @@ export const withCompileCache = (timings: Timings, state: CompileCacheState): Ti
 /** The timings being taken, and what wraps the stores and processes to take them. */
 export interface Timing {
   readonly timings: Timings;
-  readonly facts: (facts: Facts) => Facts;
+  readonly facts: (facts: FactsApart) => FactsApart;
   readonly processes: (processes: Processes) => Processes;
   /** Each lock's waits and holds, a line for each; a refusal has none of its own (slice-033a). */
   readonly lockTimes: LockTimes;

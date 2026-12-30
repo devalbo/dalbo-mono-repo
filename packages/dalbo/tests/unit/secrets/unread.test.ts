@@ -22,7 +22,6 @@ const KEPT_PLACES: readonly (readonly [Typed, Typed, Typed])[] = [
   ["slice add", "--purpose", "verification"],
   ["slice start slice-012a", "--short", "vk7"],
   ["slice start slice-012a", "--onto", "main"],
-  ["facts migrate", "--reviewed", "d4805e1"],
   ["relay", "--port", "4398"],
 ];
 

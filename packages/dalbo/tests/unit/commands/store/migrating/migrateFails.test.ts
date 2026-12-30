@@ -1,5 +1,5 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { THREE_THERE } from "#tests/helpers/fakeFolder/fakeRebuild.ts";
+import { THREE_THERE } from "#tests/helpers/fakeFolder/fakeBackups.ts";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
@@ -36,7 +36,13 @@ describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", (
     const refuse = () => Promise.reject(locked);
 
     // Act, Assert
-    for (const step of [{ backUp: refuse }, { bringUp: refuse }]) {
+    const { storesToMigrate } = fake.ctx.facts;
+    const stores: typeof storesToMigrate = (asked) =>
+      storesToMigrate(asked).map((each) => ({
+        ...each,
+        keeping: { ...each.keeping, broughtUp: refuse },
+      }));
+    for (const step of [{ backUp: refuse }, { storesToMigrate: stores }]) {
       const facts = { ...fake.ctx.facts, ...step };
       const { code, printed } = await cli(
         { ...fake, ctx: { ...fake.ctx, facts } },
@@ -53,7 +59,7 @@ describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", (
 });
 
 describe("facts migrate's failures, each step named, with the backup (MIGRATE_FAILED)", () => {
-  it("at the backup: nothing was changed", async () => {
+  it("at the backup: nothing was lost", async () => {
     // Act
     const { code, words } = await migrated(SQLITE_OLDER, {
       store: "sqlite",
@@ -64,7 +70,7 @@ describe("facts migrate's failures, each step named, with the backup (MIGRATE_FA
     expect({ code, words }).toStrictEqual({
       code: 2,
       words:
-        "dalbo: MIGRATE_FAILED: backing up: no space left\n  nothing was changed: run it again",
+        "dalbo: MIGRATE_FAILED: backing up: no space left\n  nothing was lost: run it again, and it goes on from there",
     });
   });
 
@@ -124,7 +130,6 @@ describe("facts migrate's backups said (Design 2: over 3; cl-rp1's I)", () => {
     const { words } = await migrated(EVOLU_OLDER, {
       store: "evolu",
       backupsThere: THREE_THERE,
-      evoluAuthors: [],
     });
 
     // Assert

@@ -3,7 +3,7 @@ import { agentSchema, databaseStoreSchema, defaultLabelsBlob } from "dalbo-facts
 import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
-import { REWRITE_KEPT_FILES } from "#src/facts/migrating/rewriteKept.contract.ts";
+import { REWRITE_KEPT_FILES } from "#src/adapters/node/migrating/rewriteFiles.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { keptIn, MAKING } from "#tests/helpers/sqlite/kept.ts";

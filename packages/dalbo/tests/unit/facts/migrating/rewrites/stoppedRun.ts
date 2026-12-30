@@ -9,12 +9,12 @@ import {
   storeFolderSchema,
 } from "dalbo-facts";
 import { type BackupOf, type BackupPath, backUp } from "#src/facts/layout/backup.ts";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import { type Stopped, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { sixthHolding } from "#tests/helpers/older/oldStore.ts";
-import { keptIn, MAKING } from "#tests/helpers/sqlite/kept.ts";
+import { keptIn, COPYING, MAKING } from "#tests/helpers/sqlite/kept.ts";
 
 /** A `facts migrate` that stopped, finished from its backup, by real files (slice-062, Design 6; cl-vk7/697#1). */
 
@@ -47,7 +47,7 @@ export const olderHolding = (rows: readonly OldRow[]): StoreFolder => {
 
 /** Its store backed up at `now`. */
 export const backUpAt = (folder: StoreFolder, now: typeof LATER): Promise<BackupPath> =>
-  backUp(folder, OF, now, MAKING);
+  backUp(folder, OF, now, COPYING);
 
 /** An older dalbo's store with `rows` in it, backed up at `FIRST`, as a run does before its migrations. */
 export const backedUp = async (rows: readonly OldRow[]): Promise<BackedUp> => {
@@ -69,10 +69,13 @@ export const stoppedAtSixth = (by: Finisher): Stopped => {
 };
 
 /** The store in `folder` finished from its stopped run's backup: the old ids' new ones. */
-export const finished = async (folder: StoreFolder, by: Finisher): ReturnType<typeof bringUpIn> => {
+export const finished = async (
+  folder: StoreFolder,
+  by: Finisher,
+): ReturnType<typeof broughtUpIn> => {
   const rowsFrom = await stoppedBackupIn(folder, stoppedAtSixth(by), keptIn);
   if (rowsFrom === null) throw new Error("the stopped run's backup is there");
-  return bringUpIn(folder, "sqlite", { by, kept: null, rowsFrom: rowsFrom.path }, MAKING);
+  return broughtUpIn(folder, "sqlite", { by, rowsFrom: rowsFrom.path }, MAKING);
 };
 
 export const idsIn = async (folder: StoreFolder): Promise<readonly FactId[]> => {
