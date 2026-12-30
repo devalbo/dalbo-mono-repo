@@ -21,7 +21,7 @@ const failing = (error: Error) => () => {
 describe("a feature's tags", () => {
   it("are read on it, a rule, a scenario and its examples, each with its title and what it's under", () => {
     // Act, Assert
-    expect(read(parseTo(FEATURE))).toEqual({
+    expect(read(parseTo(FEATURE))).toStrictEqual({
       is: "read",
       tagged: [
         said(titled(carrying("feature", 2, ["slice:012d"]), "a"), 1),
@@ -37,7 +37,7 @@ describe("a feature's tags", () => {
 
   it("are none in a file with no feature", () => {
     // Act, Assert
-    expect(read(parseTo())).toEqual({ is: "read", tagged: [], notRead: [] });
+    expect(read(parseTo())).toStrictEqual({ is: "read", tagged: [], notRead: [] });
   });
 
   it("aren't read where it doesn't parse, and the line is said where the parser says it", () => {
@@ -45,7 +45,7 @@ describe("a feature's tags", () => {
     const located = Object.assign(new Error("(3:1)"), { errors: [{ location: { line: 3 } }] });
 
     // Act, Assert
-    expect(read(failing(located))).toEqual({ is: "does-not-parse", line: 3 });
-    expect(read(failing(new Error("no")))).toEqual({ is: "does-not-parse", line: null });
+    expect(read(failing(located))).toStrictEqual({ is: "does-not-parse", line: 3 });
+    expect(read(failing(new Error("no")))).toStrictEqual({ is: "does-not-parse", line: null });
   });
 });

@@ -1,12 +1,7 @@
 import type { FilePath, Pid, Timestamp } from "dalbo-facts";
 import { toolArgSchema } from "#src/adapters/ports.ts";
 import type { ProgramNamed } from "#src/commands/check/beforehand/program.ts";
-import {
-  type AsksTree,
-  hasMoved,
-  type TreeSeen,
-  treeSeen,
-} from "#src/commands/check/beforehand/whereRun.ts";
+import { hasMoved, type TreeSeen, treeSeen } from "#src/commands/check/beforehand/whereRun.ts";
 import type { CheckLogs } from "#src/commands/check/checkLogs.ts";
 import { reportStartSchema } from "#src/commands/check/dalboCheck.contract.ts";
 import type { StartsChecks } from "#src/commands/check/checkPorts.ts";
@@ -36,7 +31,7 @@ export interface ToRecord {
 
 export interface RunPorts {
   readonly starts: StartsChecks;
-  readonly code: AsksTree;
+  readonly workingFolder: Parameters<typeof treeSeen>[0];
   readonly now: () => Timestamp;
   /** This dalbo's own. */
   readonly process: Pid;
@@ -62,12 +57,12 @@ export const runUnrecorded = async (
 
 /** Whether anything moved. Where git can't say, it's taken to have: nobody saw that it hadn't. */
 const movedSince = async (
-  { code }: RunPorts,
+  { workingFolder }: RunPorts,
   root: FilePath,
   began: TreeSeen,
 ): Promise<RunEnd["treeMoved"]> => {
   try {
-    const ended = await treeSeen(code, root);
+    const ended = await treeSeen(workingFolder, root);
     return hasMoved(began, ended);
   } catch {
     return true;

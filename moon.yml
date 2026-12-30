@@ -43,7 +43,7 @@ tasks:
       [
         "/package.json",
         "/packages/*/package.json",
-        "/packages/{brands,limits}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,version-control,version-control-git}/{src,bin}/**/*",
         "/pnpm-lock.yaml",
       ]
   # No `string` or `number` written as a type, but in the files listed when the check came in, each at a count that only
@@ -58,6 +58,21 @@ tasks:
         "!/packages/*/coverage/**/*",
         "/packages/limits/src/nakedTypes/oxlint.json",
         "/naked-types.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
+  # Only packages/version-control-git starts git, or knows it by name, but in the files starts-git.approved.json lists (slice-066).
+  # A lint of its own, judged by limits, over the files git lists, tracked or not.
+  starts-git:
+    command: "node"
+    args: ["packages/limits/bin/startsGit.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts}",
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/limits/src/startsGit/oxlint.json",
+        "/starts-git.approved.json",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
@@ -96,9 +111,10 @@ tasks:
   lint-counts:
     command: "node"
     args: ["packages/lint/bin/lintRatchet.ts"]
-    inputs:
-      [
+    inputs: [
         "/oxlint*.config.ts",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/packages/**/*.{ts,tsx,mts,cts}",
         "!/packages/*/coverage/**/*",
         "/packages/*/package.json",
@@ -132,7 +148,7 @@ tasks:
     inputs:
       [
         "/packages/*/src/**/*.{ts,tsx,mts,cts}",
-        "/packages/{brands,limits,lint}/bin/**/*",
+        "/packages/{brands,limits,lint,version-control-git}/bin/**/*",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
@@ -156,7 +172,7 @@ tasks:
       [
         "/vitest*.config.*",
         "/packages/*/vitest*.config.*",
-        "/packages/{brands,limits,lint}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,lint,version-control,version-control-git}/{src,bin}/**/*",
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
@@ -177,7 +193,7 @@ tasks:
         "/moon.yml",
         "/.moon/*.yml",
         "/.moon/tasks/*.yml",
-        "/packages/{brands,limits,lint}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,lint,version-control,version-control-git}/{src,bin}/**/*",
         "/pnpm-workspace.yaml",
         "/.gitignore",
         "/pnpm-lock.yaml",
@@ -212,9 +228,10 @@ tasks:
   typecheck:
     command: "tsc"
     args: ["--noEmit", "-p", "tsconfig.json"]
-    inputs:
-      [
+    inputs: [
         "/*.ts",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/tsconfig.json",
         "/tsconfig.base.json",
         "/packages/*/{bin,shared-test,src}/**/*.ts",
@@ -233,9 +250,10 @@ tasks:
         "oxlint.dailies.config.ts",
         "vitest.config.ts",
       ]
-    inputs:
-      [
+    inputs: [
         "/*.ts",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/tsconfig.json",
         "/tsconfig.base.json",
         "/packages/*/{bin,shared-test,src}/**/*.ts",
@@ -250,9 +268,10 @@ tasks:
   switched-off-checks:
     command: "node"
     args: ["packages/limits/bin/switchedOff.ts"]
-    inputs:
-      [
+    inputs: [
         "/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        # Where the lint's config finds its own `#packages/…` (slice-056).
+        "/package.json",
         "/packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
         "!/packages/*/coverage/**/*",
         "/.oxlintrc*",
@@ -292,7 +311,7 @@ tasks:
     inputs:
       [
         "/packages/*/package.json",
-        "/packages/{brands,limits}/{src,bin}/**/*",
+        "/packages/{brands,facts,limits,version-control,version-control-git}/{src,bin}/**/*",
         "/limits.approved.json",
         "/pnpm-lock.yaml",
       ]

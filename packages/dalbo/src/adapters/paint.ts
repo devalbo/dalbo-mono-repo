@@ -42,14 +42,14 @@ const STYLES: Readonly<Record<Style, Styled>> = {
 };
 
 /** Node's name for each color. */
-const NODE_COLOR = {
+const NODE_COLOR: Readonly<Record<Color, NodeFormat>> = {
   cyan: "cyan",
   magenta: "magenta",
   green: "green",
   yellow: "yellow",
   blue: "blue",
   brightBlack: "gray",
-} as const satisfies Readonly<Record<Color, NodeFormat>>;
+};
 
 type NodeFormat = Exclude<Parameters<typeof styleText>[0], readonly unknown[]>;
 

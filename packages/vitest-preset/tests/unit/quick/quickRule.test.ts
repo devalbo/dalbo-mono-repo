@@ -88,7 +88,7 @@ const timeout = (CHANGES.length + 2) * MOON_START_MS;
 describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
   it("test a package's users when its contract changed, and not when its internals did", async () => {
     // Act, Assert
-    expect(await wrongUnder(QUICK)).toEqual([]);
+    await expect(wrongUnder(QUICK)).resolves.toStrictEqual([]);
   });
 
   it.each([
@@ -104,7 +104,7 @@ describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
     const wrong = await wrongUnder(slipped(from, shownWords(to)));
 
     // Assert
-    expect(wrong).not.toEqual([]);
+    expect(wrong.length).toBeGreaterThan(0);
     // Wrong by the slip, and not for moon having run nothing at all.
     expect(wrong.join("\n")).not.toContain("first:");
   });
@@ -115,7 +115,7 @@ describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
     const added = `${before}  quick-unit:\n    inputs: [\n        "${EVERY_SRC}",\n${after}`;
 
     // Act, Assert
-    expect(await wrongUnder(QUICK, tasksTextSchema.parse(added))).toEqual([
+    await expect(wrongUnder(QUICK, tasksTextSchema.parse(added))).resolves.toStrictEqual([
       "packages/store-sqlite/src/inside.ts: dalbo store-sqlite",
     ]);
   });
@@ -175,7 +175,7 @@ describe("the quick tasks' inputs", () => {
 
     // Assert
     expect(wanted.length).toBeGreaterThan(5);
-    expect(inputsOf(QUICK, "quick-unit")).toEqual(expect.arrayContaining(wanted));
+    expect(inputsOf(QUICK, "quick-unit")).toStrictEqual(expect.arrayContaining(wanted));
   });
 
   it("are, for quick-unit, all that a package adds to coverage's, but every package's code", () => {
@@ -190,8 +190,8 @@ describe("the quick tasks' inputs", () => {
       const wanted = inputsOf(read(path), "coverage");
       const waits = notInQuick(path);
       const left = wanted.filter((input) => !waits.includes(input));
-      expect([path, wanted.length - left.length]).toEqual([path, waits.length]);
-      expect([path, inputsOf(read(path), "quick-unit")]).toEqual([path, left]);
+      expect([path, wanted.length - left.length]).toStrictEqual([path, waits.length]);
+      expect([path, inputsOf(read(path), "quick-unit")]).toStrictEqual([path, left]);
     }
   });
 });
@@ -211,6 +211,6 @@ describe("the quick tasks' inputs, for contract", () => {
     const unnamed = withImports(scripts).filter(
       (file) => !inputs.some((input) => matchesGlob(file, input)),
     );
-    expect(unnamed).toEqual([]);
+    expect(unnamed).toStrictEqual([]);
   });
 });

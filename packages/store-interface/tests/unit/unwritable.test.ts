@@ -16,7 +16,9 @@ describe("a refusal every command meets the same way", () => {
     // Act, Assert
     expect(isForEveryCommand(lockedBySomebody(folder, TEN_SECONDS.ms(), "sqlite"))).toBe(true);
     expect(
-      isForEveryCommand(new StoreUnwritableError(unwritablePathSchema.parse("/a"), "EACCES")),
+      isForEveryCommand(
+        new StoreUnwritableError("sqlite", unwritablePathSchema.parse("/a"), "EACCES"),
+      ),
     ).toBe(true);
     expect(
       isForEveryCommand(new StoreListDiffersError("sqlite", { is: "missing", found: "none" })),

@@ -15,13 +15,9 @@ import {
   type Blob,
 } from "dalbo-facts";
 import { type Again, sourceOf } from "./sliceStartChecks.ts";
-import {
-  type PlanText,
-  planTextSchema,
-  readPlan,
-  type ShortName,
-  shortFromTitle,
-} from "./planFile.ts";
+import { readPlan } from "#src/commands/planning/planFile.ts";
+import { type ShortName, shortFromTitle } from "#src/commands/planning/planLines.ts";
+import { type PlanText, planTextSchema } from "#src/commands/planning/planText.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
 import { optionNamed } from "#src/catalog/said.ts";
@@ -66,7 +62,7 @@ const templateIn = async (ctx: Context, { root, folder, at }: StartPlace): Promi
       await ctx.files.readText(filePathSchema.parse(join(folder, TEMPLATE))),
     );
   }
-  const [file] = await ctx.code.filesAt(root, at, filePathSchema.parse(TEMPLATE));
+  const [file] = await ctx.history.filesAt(root, at, filePathSchema.parse(TEMPLATE));
   return planTextSchema.parse(file?.text);
 };
 
@@ -201,7 +197,7 @@ export const finishStart = async (
   if (!plan.success) {
     return plan;
   }
-  await ctx.code.startSlice(root, {
+  await ctx.branches.startSlice(root, {
     slice,
     branch: prepared.branch,
     onto: prepared.ontoCommit,

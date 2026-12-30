@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { mostSchema } from "#src/limits.ts";
+import type { mostSchema } from "#src/limitsApproved/limits.ts";
 import type { Argv } from "#src/report.ts";
 
 /** What a test writes before any schema has read it, right or wrong (slice-057b). */

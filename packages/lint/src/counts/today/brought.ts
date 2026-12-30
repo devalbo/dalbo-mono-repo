@@ -18,7 +18,7 @@ export interface Bring {
   readonly write: (text: FileText) => void;
 }
 /** Exits: 0, brought or as it was; 1, as it was, since something would have to rise; 2, it couldn't look. */
-export type ListBrought<Ports> = (bring: Bring, ports: Ports) => CheckReport;
+export type ListBrought<Ports> = (bring: Bring, ports: Ports) => Promise<CheckReport>;
 
 /** Why a list or what it's held to couldn't be read. */
 export interface NotRead {

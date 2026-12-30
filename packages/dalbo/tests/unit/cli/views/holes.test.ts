@@ -39,7 +39,7 @@ describe("what brings a column", () => {
     ],
   ])("is said as it stands: %s", (_where, given, said) => {
     // Act, Assert
-    expect(waitsFor(...given)).toEqual([said]);
+    expect(waitsFor(...given)).toStrictEqual([said]);
   });
 
   it("is a backlog item where no slice does yet", () => {
@@ -55,6 +55,8 @@ describe("what brings a column", () => {
 
   it("is listed once for each column, in the order they're printed", () => {
     // Assert
-    expect(NOT_BUILT_YET.map(({ column }) => column)).toEqual(roadmapHoleColumnSchema.options);
+    expect(NOT_BUILT_YET.map(({ column }) => column)).toStrictEqual(
+      roadmapHoleColumnSchema.options,
+    );
   });
 });

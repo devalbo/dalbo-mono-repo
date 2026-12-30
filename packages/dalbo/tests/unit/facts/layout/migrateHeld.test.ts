@@ -73,8 +73,8 @@ describe("facts migrate, between its steps (Design 2)", () => {
     makeSqliteStore(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
 
     // Assert
-    expect(await slicesIn(file, v1Sqlite())).toEqual(["slice-001", "slice-002"]);
-    expect(await slicesIn(sqliteIn(backup), FOURTH)).toEqual(["slice-001"]);
+    await expect(slicesIn(file, v1Sqlite())).resolves.toStrictEqual(["slice-001", "slice-002"]);
+    await expect(slicesIn(sqliteIn(backup), FOURTH)).resolves.toStrictEqual(["slice-001"]);
   });
 
   it("makes a new fact's table in an author's Evolu, its files grown, seen without opening it (V23)", async () => {

@@ -2,7 +2,7 @@ import { commandLine, lineBreak, message } from "@optique/core/message";
 import { problemIn } from "dalbo-store-interface";
 import { suggested } from "#src/catalog/said.ts";
 import type { Refused } from "#src/commands/result.ts";
-import { writeWhere } from "#src/commands/signed/faultWhere.ts";
+import type { Facts } from "#src/adapters/ports.ts";
 import { withWriting } from "#src/commands/signed/writingOf.ts";
 import { logUnreadable } from "#src/commands/store/refusals.ts";
 import type { SignedAs } from "#src/commands/storeAccess.ts";
@@ -15,6 +15,7 @@ import { CopyStoppedError } from "./stopped.ts";
 const failedPartway = (
   { message: stopped, refused, writing }: CopyStoppedError,
   { me, asMe }: SignedAs,
+  failedWhere: Facts["failedWhere"],
 ): Refused => ({
   success: false,
   error: {
@@ -23,7 +24,7 @@ const failedPartway = (
     fault: {
       stores: [refused.store],
       problem: problemIn(refused),
-      where: writeWhere(refused, refused.store, me),
+      where: failedWhere(refused.store)(refused, me),
       writing,
     },
   },
@@ -33,9 +34,13 @@ export const isStopped = <T>(thrown: T): thrown is T & CopyStoppedError =>
   thrown instanceof CopyStoppedError;
 
 /** What a copy that stopped is refused with, a log gone bad since it was read as for every command. */
-export const stoppedRefusal = (stopped: CopyStoppedError, as: SignedAs): Refused => {
+export const stoppedRefusal = (
+  stopped: CopyStoppedError,
+  as: SignedAs,
+  failedWhere: Facts["failedWhere"],
+): Refused => {
   const { goneBad, writing } = stopped;
   return goneBad === null
-    ? failedPartway(stopped, as)
+    ? failedPartway(stopped, as, failedWhere)
     : withWriting(logUnreadable(goneBad, as.asMe).error, writing);
 };

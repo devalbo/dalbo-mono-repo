@@ -1,28 +1,18 @@
 import { shownWords } from "dalbo-brands";
-import { exitCodeSchema, filePathSchema, storeFolderSchema } from "dalbo-facts";
+import { branchNameSchema, filePathSchema, storeFolderSchema } from "dalbo-facts";
 import { checksOnDisk } from "dalbo-shared-dalbo-folder/shared-test";
+import type { WorkingFolder } from "dalbo-version-control";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import type { z } from "zod";
 import { checksLook } from "#src/adapters/node/kept/checksLook.ts";
-import { type Processes, toolOutputSchema } from "#src/adapters/ports.ts";
 
 /** This computer's checks as dalbo is told them (slice-046f1), from a real record under a home of the test's own. */
 
 const REPO = filePathSchema.parse("/repos/one");
-const nothingRun: Pick<Processes, "run"> = { run: () => Promise.reject(new Error("no git")) };
-const answering = (
-  code: z.input<typeof exitCodeSchema>,
-  stdout: z.input<typeof toolOutputSchema>,
-): Pick<Processes, "run"> => ({
-  run: () =>
-    Promise.resolve({
-      code: exitCodeSchema.parse(code),
-      stdout: toolOutputSchema.parse(stdout),
-      stderr: toolOutputSchema.parse(""),
-    }),
-});
-const { look } = checksLook(nothingRun, { testStoreDir: null });
+const ONE = branchNameSchema.parse("slice-001-one");
+type OnBranch = WorkingFolder["onBranch"];
+const failing: OnBranch = () => Promise.reject(new Error("no such folder"));
+const { look } = checksLook({ onBranch: failing }, { testStoreDir: null });
 
 /** A home that's this process's own till the test ends, with whatever holds its locks. */
 const homeHere = () => {
@@ -128,25 +118,36 @@ describe("a computer whose checks can't be told", () => {
 });
 
 describe("the branch a folder is on", () => {
-  it.each([
-    ["what git says", answering(0, "slice-001-one\n"), "slice-001-one"],
-    ["none, on no branch", answering(0, "\n"), null],
-    ["none, where it's no repo", answering(128, ""), null],
-    ["none, where the folder isn't there", nothingRun, null],
-  ])("is %s", async (_, processes, branch) => {
+  it.each<readonly [ReturnType<typeof String.raw>, OnBranch, ReturnType<typeof String.raw> | null]>(
+    [
+      ["its name", () => Promise.resolve({ is: "named", branch: ONE }), ONE],
+      [
+        "its words, for a name that isn't one of ours",
+        () => Promise.resolve({ is: "in-words", words: shownWords("feat/x#1") }),
+        "feat/x#1",
+      ],
+      ["none, on no branch", () => Promise.resolve(null), null],
+      ["none, where it couldn't be asked", failing, null],
+    ],
+  )("is %s", async (_, onBranch, branch) => {
     // Arrange
-    const { branchNow } = checksLook(processes, { testStoreDir: null });
+    const { branchNow } = checksLook({ onBranch }, { testStoreDir: null });
 
     // Act, Assert
     await expect(branchNow(REPO)).resolves.toBe(branch);
   });
 
-  it("is never asked of git in a test's own store", async () => {
+  it("is never asked for in a test's own store", async () => {
     // Arrange
     const testStoreDir = storeFolderSchema.parse("/t/store");
-    const { branchNow } = checksLook(answering(0, shownWords("main")), { testStoreDir });
+    const onBranch = vi.fn<OnBranch>(failing);
+    const { branchNow } = checksLook({ onBranch }, { testStoreDir });
 
-    // Act, Assert
-    await expect(branchNow(REPO)).resolves.toBeNull();
+    // Act
+    const branch = await branchNow(REPO);
+
+    // Assert
+    expect(branch).toBeNull();
+    expect(onBranch).not.toHaveBeenCalled();
   });
 });

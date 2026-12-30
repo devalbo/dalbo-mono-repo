@@ -43,7 +43,7 @@ describe("sliks rx refused, nothing marked", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await rx(fake, ...words)).toEqual({ code: 2, printed: [said] });
+    await expect(rx(fake, ...words)).resolves.toStrictEqual({ code: 2, printed: [said] });
     expect(countOf(fake)).toBe(before);
   });
 
@@ -52,7 +52,7 @@ describe("sliks rx refused, nothing marked", () => {
     const fake = await txWorld("sqlite", "cl-rv1");
 
     // Act, Assert
-    expect(await rx(fake, "--self")).toEqual({
+    await expect(rx(fake, "--self")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "--self is cl-rv1, from DALBO_CLANKER",

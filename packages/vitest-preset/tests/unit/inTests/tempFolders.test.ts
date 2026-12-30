@@ -43,7 +43,7 @@ describe("a test's temp folders (slice-022a, A13)", () => {
     });
 
     // Assert
-    expect(removed).toEqual([]);
+    expect(removed).toStrictEqual([]);
   });
 });
 
@@ -79,13 +79,13 @@ describe("a test's temp folders that are hard to remove", () => {
         throw new Error(whyNot.get(folder));
       });
     }).toThrow(`temp folders not removed:\n${first}: Error: EBUSY\n${second}: Error: EPERM`);
-    expect(tried).toEqual([first, second]);
+    expect(tried).toStrictEqual([first, second]);
 
     // Act
     removeTempFolders();
 
     // Assert
-    expect([existsSync(first), existsSync(second)]).toEqual([false, false]);
+    expect([existsSync(first), existsSync(second)]).toStrictEqual([false, false]);
   });
 });
 

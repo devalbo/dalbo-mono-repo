@@ -19,20 +19,20 @@ describe("a value over its maximum (slice-003a2a, Design 3)", () => {
     const done = await cli(fake, "slice", "add", "--name", name, "--author", "devalbo");
 
     // Assert
-    expect(done).toEqual({
+    expect(done).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: VALUE_INVALID: --name is 1,000 characters, and the most is 500\n  nothing was written: give a shorter one, or put the whole of it in a file, and say where",
       ],
     });
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 0]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([0, 0]);
   });
 });
 
 describe("a value dalbo can't read", () => {
   it("names the values it takes, for an option that takes a list of them", async () => {
     // Act, Assert
-    expect(await cli(workspace(), "slices", "--state", "nonsense")).toEqual({
+    await expect(cli(workspace(), "slices", "--state", "nonsense")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: VALUE_INVALID: --state: nonsense can't be read as STATE\n  give planned, backlog, building, landed-on-parent, landed-on-main, or dropped",
@@ -42,28 +42,27 @@ describe("a value dalbo can't read", () => {
 
   it("says what a value is, for an option or an argument that isn't a list", async () => {
     // Act, Assert
-    expect(
-      (await cli(workspace(), "slice", "add", "--name", "x", "--author", "Not An Agent")).printed,
-    ).toEqual([
+    const told = await cli(workspace(), "slice", "add", "--name", "x", "--author", "Not An Agent");
+    expect(told.printed).toStrictEqual([
       "dalbo: VALUE_INVALID: --author: Not An Agent can't be read as AGENT\n  an agent is lowercase letters, digits and dashes",
     ]);
-    expect((await cli(workspace(), "relay", "--port", "0")).printed).toEqual([
+    const port = await cli(workspace(), "relay", "--port", "0");
+    expect(port.printed).toStrictEqual([
       "dalbo: VALUE_INVALID: --port: 0 can't be read as PORT\n  a port is a whole number from 1 to 65535",
     ]);
-    expect(
-      (
-        await cli(
-          workspace(),
-          "slice",
-          "set",
-          "slice-1",
-          "--state",
-          "building",
-          "--author",
-          "devalbo",
-        )
-      ).printed[0],
-    ).toMatch(/^dalbo: VALUE_INVALID: SLICE: slice-1 can't be read as SLICE\n {2}\S/u);
+    const slice = await cli(
+      workspace(),
+      "slice",
+      "set",
+      "slice-1",
+      "--state",
+      "building",
+      "--author",
+      "devalbo",
+    );
+    expect(slice.printed[0]).toMatch(
+      /^dalbo: VALUE_INVALID: SLICE: slice-1 can't be read as SLICE\n {2}\S/u,
+    );
   });
 
   it("leaves Optique's own refusals as they were: its words, then the usage", async () => {
@@ -72,7 +71,10 @@ describe("a value dalbo can't read", () => {
 
     // Assert
     expect(unknown.code).toBe(2);
-    expect(unknown.printed).toEqual([expect.stringMatching(/^dalbo: Unexpected option/u), USAGE]);
+    expect(unknown.printed).toStrictEqual([
+      expect.stringMatching(/^dalbo: Unexpected option/u),
+      USAGE,
+    ]);
   });
 });
 
@@ -84,7 +86,8 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
     "refuses %j in dalbo's words",
     async (port) => {
       // Act, Assert
-      expect((await cli(workspace(), "relay", "--port", port)).printed).toEqual([
+      const told = await cli(workspace(), "relay", "--port", port);
+      expect(told.printed).toStrictEqual([
         `dalbo: VALUE_INVALID: --port: ${port} can't be read as PORT\n  a port is a whole number from 1 to 65535`,
       ]);
     },
@@ -92,13 +95,17 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
 
   it("takes 1 to 65535, as a number", () => {
     // Act, Assert
-    expect(["1", "80", "65535"].map((port) => portSchema.parse(port))).toEqual([1, 80, 65_535]);
+    expect(["1", "80", "65535"].map((port) => portSchema.parse(port))).toStrictEqual([
+      1, 80, 65_535,
+    ]);
   });
 });
 
 /** What `slices` says of a relay's address it refuses. */
-const refused = async (address: Word) =>
-  (await cli(workspace(), "slices", "--author", "devalbo", "--relay", address)).printed;
+const refused = async (address: Word) => {
+  const told = await cli(workspace(), "slices", "--author", "devalbo", "--relay", address);
+  return told.printed;
+};
 
 /** A refusal of a relay's address, and why. */
 const said = (address: Word, why: Word) =>
@@ -107,14 +114,16 @@ const said = (address: Word, why: Word) =>
 describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
   it("refuses one the URL standard writes otherwise, naming how it's written", async () => {
     // Act, Assert
-    expect(await refused(wsAt("localhost:4499"))).toEqual([
+    const refusal = await refused(wsAt("localhost:4499"));
+    expect(refusal).toStrictEqual([
       joined(
         "dalbo: VALUE_INVALID: --relay: w",
         "s://localhost:4499 can't be read as URL\n  give it as the URL standard writes it: w",
         "s://localhost:4499/",
       ),
     ]);
-    expect(await refused(joined("W", "S://LOCALHOST:4499/"))).toEqual([
+    const upper = await refused(joined("W", "S://LOCALHOST:4499/"));
+    expect(upper).toStrictEqual([
       joined(
         "dalbo: VALUE_INVALID: --relay: W",
         "S://LOCALHOST:4499/ can't be read as URL\n  give it as the URL standard writes it: w",
@@ -134,13 +143,14 @@ describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
       wsAt("localhost:4499/#x"),
       wsAt("localhost:0/"),
     ]) {
-      expect(await refused(address)).toEqual([said(address, parts)]);
+      const refusal = await refused(address);
+      expect(refusal).toStrictEqual([said(address, parts)]);
     }
-    expect(await refused("http://localhost:4499/")).toEqual([
+    const http = await refused("http://localhost:4499/");
+    expect(http).toStrictEqual([
       said("http://localhost:4499/", "a relay's address is a ws:// or wss:// URL"),
     ]);
-    expect(await refused("nowhere")).toEqual([
-      said("nowhere", "a relay's address is a ws:// or wss:// URL"),
-    ]);
+    const nowhere = await refused("nowhere");
+    expect(nowhere).toStrictEqual([said("nowhere", "a relay's address is a ws:// or wss:// URL")]);
   });
 });

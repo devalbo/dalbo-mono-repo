@@ -10,11 +10,11 @@ import {
 import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import type { SliceFacts } from "#src/commands/sliceView.ts";
-import type { TriedMerges } from "#src/commits/conflicts.contract.ts";
 import { slicesToTry } from "#src/pages/views/conflictsCli.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
 import { factsOf } from "./asked.ts";
+import type { TriedMerges } from "dalbo-version-control";
 
 /** `dalbo view conflicts` (slice-048): which slices it tries, what it refuses, and what it prints. */
 
@@ -51,7 +51,7 @@ describe("which slices are tried", () => {
     const asked = slicesToTry(FACTS, none);
 
     // Assert
-    expect(asked).toEqual({
+    expect(asked).toStrictEqual({
       success: true,
       data: [
         { slice: "slice-003", branch: "slice-003-its-own" },
@@ -69,7 +69,7 @@ describe("which slices are tried", () => {
     const asked = slicesToTry(FACTS, slices);
 
     // Assert
-    expect(asked).toEqual({
+    expect(asked).toStrictEqual({
       success: true,
       data: [
         { slice: "slice-005", branch: "slice-005-its-own" },
@@ -116,7 +116,7 @@ describe("dalbo view conflicts", () => {
     const ran = await cli(fake, "view", "conflicts", "slice-009");
 
     // Assert
-    expect(ran).toEqual({
+    expect(ran).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: SLICE_NOT_FOUND: no slice slice-009\n  pnpm dalbo slices lists those there are",

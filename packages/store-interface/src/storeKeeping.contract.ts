@@ -26,6 +26,7 @@ import {
 } from "dalbo-facts";
 import { z } from "zod";
 import { storeProblemSchema } from "./storeProblem.ts";
+import type { SaysOfItself } from "./storeSays.contract.ts";
 
 /**
  * A store looked after, with nothing said of what it's kept in. By cl-albo1, 2026-12-28, for slice-062c: slice-062b's, so that the JSON store fits it too. In
@@ -184,7 +185,7 @@ export type KeepingIn<
  * It's what `SqliteStore` has, but `rewrite`, which is `StoreKeeping`'s.
  */
 export interface WriteHoldingStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S> {
+  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself {
   readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
 }

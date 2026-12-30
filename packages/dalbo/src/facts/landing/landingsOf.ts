@@ -1,14 +1,8 @@
 import { planPathSchema, purposeSubsliceOf, type SliceId } from "dalbo-facts";
 import { firstStartOf, type SliceFacts, stateOf } from "#src/commands/sliceView.ts";
-import type {
-  BranchAsked,
-  BranchAt,
-  KeptOfSlice,
-  LandingsOf,
-  OnSlice,
-  SliceLanding,
-} from "./landing.contract.ts";
+import type { KeptOfSlice, LandingsOf, OnSlice, SliceLanding } from "./landing.contract.ts";
 import { landingOf, sliceItIsOn } from "./landing.ts";
+import type { BranchAsked, BranchAt } from "dalbo-version-control";
 
 /** Where each slice asked has got to (slice-059): it finds what the rule needs, git asked once for them all, and decides nothing. */
 

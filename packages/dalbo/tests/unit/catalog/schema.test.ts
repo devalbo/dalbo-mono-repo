@@ -89,16 +89,16 @@ describe("the command catalog's schema (slice-016a, Design 1)", () => {
     const group = { id: "Slice", word: "slice", line: "one slice" };
 
     // Act, Assert
-    expect(refused((c) => ({ ...c, groups: [group] }))).toEqual([
+    expect(refused((c) => ({ ...c, groups: [group] }))).toStrictEqual([
       "groups[0].id: Invalid string: must match pattern /^[a-z][a-z0-9-]*$/u",
       // The refinements read on past a word that's wrong, so what follows from it is said too.
       "commands[0].group: slice start's group slice isn't a group",
     ]);
-    expect(refused((c) => ({ ...c, extra: true }))).toEqual([
+    expect(refused((c) => ({ ...c, extra: true }))).toStrictEqual([
       'the catalog: Unrecognized key: "extra"',
     ]);
     // A list that isn't one stops the refinements, so they never read a broken shape.
-    expect(refused((c) => ({ ...c, options: 5 }))).toEqual([
+    expect(refused((c) => ({ ...c, options: 5 }))).toStrictEqual([
       "options: Invalid input: expected array, received number",
     ]);
 
@@ -106,7 +106,7 @@ describe("the command catalog's schema (slice-016a, Design 1)", () => {
     const broken = { ...OPTION, id: "a", word: "--a", line: "two\nlines" };
 
     // Act, Assert
-    expect(refused(added("options", broken))).toEqual([
+    expect(refused(added("options", broken))).toStrictEqual([
       "options[2].line: a line of the catalog is one line",
     ]);
   });
@@ -118,20 +118,20 @@ describe("the catalog's options, each once and marked whole (slice-016's Design 
     const again = { ...OPTION, id: "author", word: "--by" };
 
     // Act, Assert
-    expect(refused(added("options", again))).toEqual([
+    expect(refused(added("options", again))).toStrictEqual([
       "options[2]: the option author is given twice",
     ]);
-    expect(refused(added("options", { ...again, id: "by", word: "--author" }))).toEqual([
+    expect(refused(added("options", { ...again, id: "by", word: "--author" }))).toStrictEqual([
       "options[2]: the option's word --author is given twice",
     ]);
   });
 
   it("a withheld option with no kind of secret, and a safe one with one", () => {
     // Act, Assert
-    expect(refused(secretAs(null))).toEqual([
+    expect(refused(secretAs(null))).toStrictEqual([
       "options[1].secret: --relay is withheld: name its kind of secret",
     ]);
-    expect(refused(secretAs("a token"))).toEqual([
+    expect(refused(secretAs("a token"))).toStrictEqual([
       "options[0].secret: --author is safe: it has no kind of secret",
     ]);
   });
@@ -140,14 +140,14 @@ describe("the catalog's options, each once and marked whole (slice-016's Design 
 describe("the catalog's words, each once in its place (slice-016's Designs 2 and 7)", () => {
   it("a group or a command given twice, and a word taken twice at the top", () => {
     // Act, Assert
-    expect(refused((c) => ({ ...c, groups: [...c.groups, ...c.groups] }))).toEqual([
+    expect(refused((c) => ({ ...c, groups: [...c.groups, ...c.groups] }))).toStrictEqual([
       "groups[1]: the group slice is given twice",
       "groups[1].word: slice is taken twice at the top",
     ]);
-    expect(refused(added("commands", { ...BUILT, id: "slice start", word: "begin" }))).toEqual([
-      "commands[2]: the command slice start is given twice",
-    ]);
-    expect(refused(added("commands", { ...BUILT, id: "list", word: "slice" }))).toEqual([
+    expect(
+      refused(added("commands", { ...BUILT, id: "slice start", word: "begin" })),
+    ).toStrictEqual(["commands[2]: the command slice start is given twice"]);
+    expect(refused(added("commands", { ...BUILT, id: "list", word: "slice" }))).toStrictEqual([
       "commands[2].word: slice is taken twice at the top",
     ]);
 
@@ -155,15 +155,15 @@ describe("the catalog's words, each once in its place (slice-016's Designs 2 and
     const inGroup = { ...BUILT, id: "slice begin", group: "slice", word: "start" };
 
     // Act, Assert
-    expect(refused(added("commands", inGroup))).toEqual([
+    expect(refused(added("commands", inGroup))).toStrictEqual([
       "commands[2].word: start is taken twice in slice",
     ]);
   });
 
   it("an alias, read, and refused when its place already has its word", () => {
     // Act, Assert
-    expect(refused(aliased("ping"))).toEqual([]);
-    expect(refused(aliased("slice"))).toEqual([
+    expect(refused(aliased("ping"))).toStrictEqual([]);
+    expect(refused(aliased("slice"))).toStrictEqual([
       "commands[1].aliases[0].word: slice is taken twice at the top",
     ]);
   });
@@ -203,19 +203,19 @@ describe("a group's own command, typed by the group's word alone (slice-012e)", 
 describe("what each command names, there and once (slice-016a, Design 8)", () => {
   it("its group, its options, and the options every command takes", () => {
     // Act, Assert
-    expect(refused(command(0, { group: "facts" }))).toEqual([
+    expect(refused(command(0, { group: "facts" }))).toStrictEqual([
       "commands[0].group: slice start's group facts isn't a group",
     ]);
-    expect(refused(command(0, { options: [{ option: "note", needed: false }] }))).toEqual([
+    expect(refused(command(0, { options: [{ option: "note", needed: false }] }))).toStrictEqual([
       "commands[0].options[0]: slice start takes note, which isn't an option",
     ]);
-    expect(refused(command(0, { options: [{ option: "author", needed: false }] }))).toEqual([
+    expect(refused(command(0, { options: [{ option: "author", needed: false }] }))).toStrictEqual([
       "commands[0].options[0]: author is taken by every command: not named again",
     ]);
-    expect(refused(command(0, { options: [RELAY, RELAY] }))).toEqual([
+    expect(refused(command(0, { options: [RELAY, RELAY] }))).toStrictEqual([
       "commands[0].options[1]: slice start's option relay is given twice",
     ]);
-    expect(refused((c) => ({ ...c, everyCommand: ["help"] }))).toEqual([
+    expect(refused((c) => ({ ...c, everyCommand: ["help"] }))).toStrictEqual([
       "everyCommand[0]: help isn't an option",
     ]);
   });
@@ -225,10 +225,10 @@ describe("what each command names, there and once (slice-016a, Design 8)", () =>
     const safe: NonNullable<CommandInput["arguments"]>[number] = { ...ARGUMENT, mark: "safe" };
 
     // Act, Assert
-    expect(refused(command(0, { arguments: [safe, safe] }))).toEqual([
+    expect(refused(command(0, { arguments: [safe, safe] }))).toStrictEqual([
       "commands[0].arguments[1]: slice start's argument slice is given twice",
     ]);
-    expect(refused(command(0, { arguments: [{ ...ARGUMENT, mark: "withheld" }] }))).toEqual([
+    expect(refused(command(0, { arguments: [{ ...ARGUMENT, mark: "withheld" }] }))).toStrictEqual([
       "commands[0].arguments[0].mark: slice is an argument, and only an option's value is withheld",
     ]);
   });
@@ -237,11 +237,11 @@ describe("what each command names, there and once (slice-016a, Design 8)", () =>
 describe("only built commands, each with its concept and contract (slice-016a, R11)", () => {
   it("a command with no concept or contract, and one with a status, refused", () => {
     // Act, Assert
-    expect(refused(command(0, { concept: undefined, contract: undefined }))).toEqual([
+    expect(refused(command(0, { concept: undefined, contract: undefined }))).toStrictEqual([
       "commands[0].concept: Invalid input: expected string, received undefined",
       "commands[0].contract: Invalid input: expected string, received undefined",
     ]);
-    expect(refused(command(1, { status: "designed", brings: "slice-012" }))).toEqual([
+    expect(refused(command(1, { status: "designed", brings: "slice-012" }))).toStrictEqual([
       'commands[1]: Unrecognized keys: "status", "brings"',
     ]);
   });

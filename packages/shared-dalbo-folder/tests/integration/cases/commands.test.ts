@@ -48,7 +48,7 @@ describe("20: a ~/.dalbo that can't be written", () => {
     const exit = await its.ended;
 
     // Assert
-    expect([exit, its.wrote()]).toEqual([0, expect.stringContaining(says)]);
+    expect([exit, its.wrote()]).toStrictEqual([0, expect.stringContaining(says)]);
     expect(textAt(made, RAN)).toBe("");
   });
 });
@@ -98,8 +98,8 @@ describe("65: the five commands, as package.json has them, with a git and a moon
     await started(home, root, ["/bin/sh", "-c", COMMANDS[name]], env).ended;
 
     // Assert
-    expect(rowsOf(home, RUNS)).toEqual([{ command: name, who: "cl-ops1", purpose, ...SAID }]);
-    expect(rowsOf(home, SUITES)).toEqual(
+    expect(rowsOf(home, RUNS)).toStrictEqual([{ command: name, who: "cl-ops1", purpose, ...SAID }]);
+    expect(rowsOf(home, SUITES)).toStrictEqual(
       Array.from({ length: many }, () => ({ package: "made", command: name })),
     );
   });
@@ -112,6 +112,8 @@ describe("65: the five commands, as package.json has them, with a git and a moon
     await started(home, root, ["/bin/sh", "-c", COMMANDS.check], { PATH: standIns }).ended;
 
     // Assert
-    expect(rowsOf(home, RUNS)).toEqual([{ command: "check", who: null, purpose: null, ...SAID }]);
+    expect(rowsOf(home, RUNS)).toStrictEqual([
+      { command: "check", who: null, purpose: null, ...SAID },
+    ]);
   });
 });

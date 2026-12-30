@@ -66,9 +66,9 @@ describe("readAsCommitted, a path's folders (A4; cl-rp1's landing review, 1)", (
     const found = await readAsCommitted(files)(pathOf("a/b/c.md"));
 
     // Assert
-    expect(found).toEqual(read("x"));
-    expect(looked).toEqual(["a", "a/b", "a/b/c.md"]);
-    expect(asked).toEqual(["text a/b/c.md"]);
+    expect(found).toStrictEqual(read("x"));
+    expect(looked).toStrictEqual(["a", "a/b", "a/b/c.md"]);
+    expect(asked).toStrictEqual(["text a/b/c.md"]);
   });
 
   it("says a file under a folder that's a link is gone, as git sees it, and reads nothing", async () => {
@@ -79,8 +79,8 @@ describe("readAsCommitted, a path's folders (A4; cl-rp1's landing review, 1)", (
     const found = await readAsCommitted(files)(pathOf("sub/b.txt"));
 
     // Assert
-    expect(found).toEqual({ is: "gone" });
-    expect(asked).toEqual([]);
+    expect(found).toStrictEqual({ is: "gone" });
+    expect(asked).toStrictEqual([]);
   });
 
   it.each(NOT_READ)("says a file whose folder is %s is too", async (kind) => {
@@ -91,8 +91,8 @@ describe("readAsCommitted, a path's folders (A4; cl-rp1's landing review, 1)", (
     const found = await readAsCommitted(files)(pathOf("a/b/c.md"));
 
     // Assert
-    expect(found).toEqual({ is: kind });
-    expect(asked).toEqual([]);
+    expect(found).toStrictEqual({ is: kind });
+    expect(asked).toStrictEqual([]);
   });
 });
 
@@ -105,8 +105,8 @@ describe("readAsCommitted (A4)", () => {
     const found = await readAsCommitted(files)(pathOf("a.md"));
 
     // Assert
-    expect(found).toEqual(read(wsAt("localhost:4000/")));
-    expect(asked).toEqual(["text"]);
+    expect(found).toStrictEqual(read(wsAt("localhost:4000/")));
+    expect(asked).toStrictEqual(["text"]);
   });
 
   it("reads a link as its target's path, never what it points to", async () => {
@@ -117,8 +117,8 @@ describe("readAsCommitted (A4)", () => {
     const found = await readAsCommitted(files)(pathOf("a.md"));
 
     // Assert
-    expect(found).toEqual(read("../elsewhere/secrets.env"));
-    expect(asked).toEqual(["target"]);
+    expect(found).toStrictEqual(read("../elsewhere/secrets.env"));
+    expect(asked).toStrictEqual(["target"]);
   });
 
   it("says a link whose path can't be read failed, as any file", async () => {
@@ -129,7 +129,7 @@ describe("readAsCommitted (A4)", () => {
     const found = await readAsCommitted(files)(pathOf("a.md"));
 
     // Assert
-    expect(found).toEqual({ is: "failed" });
+    expect(found).toStrictEqual({ is: "failed" });
   });
 
   it.each(NOT_READ)("reads nothing when it's %s", async (look) => {
@@ -140,7 +140,7 @@ describe("readAsCommitted (A4)", () => {
     const found = await readAsCommitted(files)(pathOf("a.md"));
 
     // Assert
-    expect(found).toEqual({ is: look });
-    expect(asked).toEqual([]);
+    expect(found).toStrictEqual({ is: look });
+    expect(asked).toStrictEqual([]);
   });
 });

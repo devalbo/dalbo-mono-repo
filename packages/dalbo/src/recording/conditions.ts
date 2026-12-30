@@ -37,7 +37,7 @@ const commitKeptOf = (running: RunningDalbo): DalboVersion => {
 
 /** Which dalbo runs, as it's kept. */
 export const dalboVersionOf = async (ctx: Context): Promise<DalboVersion> => {
-  const running = await ctx.code.running(ctx.env.dalboFolder);
+  const running = await ctx.itself.running(ctx.env.dalboFolder);
   return commitKeptOf(running);
 };
 

@@ -32,11 +32,15 @@ import { WRITES } from "./writes.ts";
 const [, , keptIn, program, ...raw] = process.argv;
 const kept = filePathSchema.parse(keptIn);
 const given = raw.map((word) => toolArgSchema.parse(word));
+/** How git is to read: with no lock taken, and nothing put in another's place. */
+const CHANGES_NOTHING = new Set<(typeof given)[number]>(
+  ["--no-optional-locks", "--no-replace-objects"].map((word) => toolArgSchema.parse(word)),
+);
 /** Git's words that go before its command: another folder to be in, and what changes nothing here. */
 const inOther = given[0] === "-C" ? given[1] : undefined;
 const [verb, ...words] = given
   .slice(inOther === undefined ? 0 : 2)
-  .filter((word) => word !== "--no-optional-locks");
+  .filter((word) => !CHANGES_NOTHING.has(word));
 const here = filePathSchema.parse(realpathSync(inOther ?? process.cwd()));
 const HOW_LONG_MS = 30_000;
 

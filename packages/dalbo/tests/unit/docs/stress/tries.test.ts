@@ -17,7 +17,7 @@ const upTo = (many: Count) => Array.from({ length: many }, (_, at) => at + 1);
 describe("the step a seed kills before", () => {
   it.each([1, 14, 279])("is each of %i steps once, in turn, for as many seeds", (many) => {
     // Act, Assert
-    expect(upTo(many).map((seed) => killedBefore(many, seed))).toEqual(upTo(many));
+    expect(upTo(many).map((seed) => killedBefore(many, seed))).toStrictEqual(upTo(many));
   });
 
   it("begins again one past the last, and comes back for the same seed", () => {

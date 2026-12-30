@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { freeText } from "dalbo-brands";
 import { z } from "zod";
-import config from "../../../../oxlint.config.ts";
 import { type Linted, linting } from "#tests/helpers/fences/linted.ts";
 import { fenceSchema } from "#tests/helpers/fences/planted.ts";
+import { printedConfig } from "#tests/helpers/printedBy.ts";
 import { FENCE_ROWS } from "#tests/helpers/fences/rows.ts";
 
 // Its tests start programs (slice-031h).
@@ -30,15 +30,15 @@ const wrongIn = (linted: Linted) =>
     return right ? [] : [{ ...row, said }];
   });
 
-/** Every message of a fence in the config, by the rule's own shape. */
+/** Every message of a fence in the config, by the rule's own shape; `deny` is how oxlint prints `error`. */
 const fencedSchema = z.object({
   "no-restricted-imports": z.tuple([
-    z.literal("error"),
+    z.literal("deny"),
     z.object({ patterns: z.array(z.object({ message: freeText("a fence's words") })) }),
   ]),
 });
 const messages = new Set(
-  config.overrides.flatMap(({ rules }) => {
+  printedConfig().overrides.flatMap(({ rules }) => {
     const fenced = fencedSchema.safeParse(rules);
     return fenced.success
       ? fenced.data["no-restricted-imports"][1].patterns.map(({ message }) => message)
@@ -52,12 +52,13 @@ describe("the lint's fences", () => {
     const written = FENCE_ROWS.map(({ at, code }) => `${at}\n${code}`);
 
     // Assert
-    expect(written.filter((row, index) => written.indexOf(row) !== index)).toEqual([]);
+    expect(written.filter((row, index) => written.indexOf(row) !== index)).toStrictEqual([]);
   });
 
   it("refuse each import the table refuses, by its own fence, and let the rest by", async () => {
     // Act, Assert
-    expect(wrongIn(await lint(null))).toEqual([]);
+    const found = await lint(null);
+    expect(wrongIn(found)).toStrictEqual([]);
   });
 
   it("are each in the table", () => {
@@ -68,17 +69,18 @@ describe("the lint's fences", () => {
 
     // Assert
     expect(named.every(({ length }) => length === 1)).toBe(true);
-    expect(new Set(named.flat())).toEqual(new Set(fenceSchema.options));
+    expect(new Set(named.flat())).toStrictEqual(new Set(fenceSchema.options));
   });
 
   it.each(fenceSchema.options)("fail the rows they held, once taken out: %s", async (fence) => {
     // Act
-    const wrong = wrongIn(await lint(fence));
+    const found = await lint(fence);
+    const wrong = wrongIn(found);
 
     // Assert
     const held = FENCE_ROWS.filter(({ refusedBy }) => refusedBy === fence);
     expect(held.length).toBeGreaterThan(0);
-    expect(wrong.map(({ at, code }) => ({ at, code }))).toEqual(
+    expect(wrong.map(({ at, code }) => ({ at, code }))).toStrictEqual(
       held.map(({ at, code }) => ({ at, code })),
     );
   });

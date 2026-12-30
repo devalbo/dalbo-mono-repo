@@ -54,9 +54,12 @@ interface Held {
   readonly list: ConventionList | null;
 }
 const stop = (why: ShownWords): NotRead => ({ is: "not-read", report: stopped(why).answer });
-const heldAt = ({ portsAt, runners }: ConventionPorts, root: FolderPath): Held | NotRead => {
+const heldAt = async (
+  { portsAt, runners }: ConventionPorts,
+  root: FolderPath,
+): Promise<Held | NotRead> => {
   const { readText, listPaths } = portsAt(root);
-  const listed = listPaths();
+  const listed = await listPaths();
   if (listed === null) return stop(shownWords("✗ git couldn't list the root's files"));
   const paths = listed.map((path) => filePathSchema.parse(path));
   const list = listAt(readText);
@@ -67,21 +70,24 @@ const heldAt = ({ portsAt, runners }: ConventionPorts, root: FolderPath): Held |
     : { is: "held", judged, list: list.value };
 };
 
-export const configConventionsRun = (argv: Argv, ports: ConventionPorts): CheckReport => {
+export const configConventionsRun = async (
+  argv: Argv,
+  ports: ConventionPorts,
+): Promise<CheckReport> => {
   const root = rootAsked(argv);
   if (root === null) return unable([USAGE]);
-  const held = heldAt(ports, root);
+  const held = await heldAt(ports, root);
   return held.is === "not-read"
     ? held.report
     : conventionsReport(held.judged, held.list ?? { rows: [] });
 };
 
 /** The list made, or brought down to what's there; as it was where something isn't on it. */
-export const conventionsToday: ListBrought<ConventionPorts> = (
+export const conventionsToday: ListBrought<ConventionPorts> = async (
   { root, approval, write },
   ports,
 ) => {
-  const held = heldAt(ports, root);
+  const held = await heldAt(ports, root);
   if (held.is === "not-read") return held.report;
   const {
     judged: { findings },

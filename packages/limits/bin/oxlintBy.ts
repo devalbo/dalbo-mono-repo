@@ -8,7 +8,7 @@ const PACKAGE = join(import.meta.dirname, "..");
 const OXLINT = join(PACKAGE, "..", "..", "node_modules", ".bin", "oxlint");
 
 /** Whatever it ends with: what it printed is judged, and nothing printed is said as that. */
-export const lintBy = (check: "nakedTypes" | "partRules"): LintAt =>
+export const lintBy = (check: "nakedTypes" | "partRules" | "startsGit"): LintAt =>
   lintOfSome((root, files) => {
     const config = join(PACKAGE, "src", check, "oxlint.json");
     const { stdout, error } = spawnSync(OXLINT, ["-c", config, "--format", "json", ...files], {

@@ -42,7 +42,7 @@ describe("what's left of a suite's programs", () => {
     await endLeft(Readable.from(["started 11", "started 12", "ended 11", "started 13"]), end);
 
     // Assert
-    expect(end.mock.calls).toEqual([[12], [13]]);
+    expect(end.mock.calls).toStrictEqual([[12], [13]]);
   });
 
   it("is ended to the last, though one has gone by itself", async () => {
@@ -55,7 +55,7 @@ describe("what's left of a suite's programs", () => {
     await endLeft(Readable.from(["started 11", "started 12"]), end);
 
     // Assert
-    expect(end.mock.calls).toEqual([[11], [12]]);
+    expect(end.mock.calls).toStrictEqual([[11], [12]]);
   });
 });
 
@@ -65,7 +65,8 @@ describe("a real suite that's killed", () => {
     const suite = spawn(process.execPath, ["--input-type=module-typescript", "-e", A_SUITE], {
       stdio: ["ignore", "pipe", "inherit"],
     });
-    const pid = Number(String(await once(suite.stdout, "data")));
+    const said = await once(suite.stdout, "data");
+    const pid = Number(String(said));
     onTestFinished(() => {
       endIfThere(pid);
     });
@@ -94,8 +95,8 @@ describe("a program given to it", () => {
     await Promise.all(given.map((one) => once(one, "exit")));
 
     // Assert
-    expect(given).toEqual([first, second]);
-    expect(given.map((one) => one.exitCode)).toEqual([0, 3]);
+    expect(given).toStrictEqual([first, second]);
+    expect(given.map((one) => one.exitCode)).toStrictEqual([0, 3]);
   });
 
   it("is told of as it starts, and again as it ends", { timeout: PROGRAM_LIMIT_MS }, async () => {
@@ -110,7 +111,7 @@ describe("a program given to it", () => {
 
     // Assert: or its number, by then another program's, is what's killed once the suite goes.
     expect(asItStarts).toBe(1);
-    expect(tell.mock.calls).toEqual([[`started ${child.pid}`], [`ended ${child.pid}`]]);
+    expect(tell.mock.calls).toStrictEqual([[`started ${child.pid}`], [`ended ${child.pid}`]]);
   });
 
   it("is as it was where it never started", () => {

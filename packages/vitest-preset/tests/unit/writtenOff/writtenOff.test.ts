@@ -40,7 +40,9 @@ describe("a test skipped where it's written, with no tag that says why", () => {
     // Assert
     expect(status, said).toBe(1);
     const names = [...UNTAGGED.map(({ name }) => name), "seven 2"];
-    expect(refused.toSorted(), said).toEqual(names.map((name) => `${A} > ${name}`).toSorted());
+    expect(refused.toSorted(), said).toStrictEqual(
+      names.map((name) => `${A} > ${name}`).toSorted(),
+    );
   });
 
   it("isn't found in a run with none, or with one that skips itself as it runs", () => {
@@ -51,7 +53,7 @@ describe("a test skipped where it's written, with no tag that says why", () => {
 
     // Assert
     expect(status, said).toBe(0);
-    expect(refused).toEqual([]);
+    expect(refused).toStrictEqual([]);
   });
 });
 
@@ -89,7 +91,7 @@ describe("a test skipped by a tag", () => {
 
     // Assert
     expect(status, said).toBe(1);
-    expect(refused).toEqual([`${A} > daily`]);
+    expect(refused).toStrictEqual([`${A} > daily`]);
   });
 });
 
@@ -109,7 +111,7 @@ describe("a run asked for some of its tests", () => {
 
     // Assert
     expect(status, said).toBe(0);
-    expect(refused).toEqual([]);
+    expect(refused).toStrictEqual([]);
   });
 
   it("is judged where it's asked by a file, which leaves no test of it out", () => {
@@ -118,7 +120,7 @@ describe("a run asked for some of its tests", () => {
 
     // Assert
     expect(status, said).toBe(1);
-    expect(refused).toEqual([`${A} > written off`]);
+    expect(refused).toStrictEqual([`${A} > written off`]);
   });
 });
 
@@ -151,7 +153,11 @@ describe("the refusal's lines", () => {
     const tests = [off([]), off([], "todo"), off(["slice:040"]), off([BLOCKED])];
 
     // Act, Assert
-    expect(writtenOffRefused("every-test", tests, new Set([BLOCKED]))).toEqual([LINE, LINE, LINE]);
+    expect(writtenOffRefused("every-test", tests, new Set([BLOCKED]))).toStrictEqual([
+      LINE,
+      LINE,
+      LINE,
+    ]);
   });
 
   it("are none where its tag is one of several, and one where that tag isn't told to skip", () => {
@@ -159,12 +165,12 @@ describe("the refusal's lines", () => {
     const tests = [off(["slice:040", BLOCKED])];
 
     // Act, Assert
-    expect(writtenOffRefused("every-test", tests, new Set([BLOCKED]))).toEqual([]);
-    expect(writtenOffRefused("every-test", tests, new Set())).toEqual([LINE]);
+    expect(writtenOffRefused("every-test", tests, new Set([BLOCKED]))).toStrictEqual([]);
+    expect(writtenOffRefused("every-test", tests, new Set())).toStrictEqual([LINE]);
   });
 
   it("are none in a run asked for some", () => {
     // Act, Assert
-    expect(writtenOffRefused("some-by-a-filter", [off([])], new Set())).toEqual([]);
+    expect(writtenOffRefused("some-by-a-filter", [off([])], new Set())).toStrictEqual([]);
   });
 });

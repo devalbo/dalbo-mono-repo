@@ -59,7 +59,7 @@ describe("what a try kept beside its messages", () => {
     });
 
     // Act, Assert
-    expect(faultsOf(ALL, turned)).toEqual([]);
+    expect(faultsOf(ALL, turned)).toStrictEqual([]);
   });
 
   it.each([
@@ -69,11 +69,11 @@ describe("what a try kept beside its messages", () => {
     ["a message's own label", REQUEST, `cl-d labels cl-d's "from cl-d" request`],
   ])("isn't right with %s lost in every store, or in one", (_name, lost, words) => {
     // Act, Assert
-    expect(faultsOf(without(lost), without(lost))).toEqual([
+    expect(faultsOf(without(lost), without(lost))).toStrictEqual([
       `lost in sqlite: ${words}`,
       `lost in evolu: ${words}`,
     ]);
-    expect(faultsOf(ALL, without(lost))).toEqual([
+    expect(faultsOf(ALL, without(lost))).toStrictEqual([
       `lost in evolu: ${words}`,
       `stores-differ: their ${lost.type} rows`,
     ]);
@@ -86,7 +86,7 @@ describe("what a try kept that it shouldn't have", () => {
     const twice = [...ALL, like(SEEN, { id: "s2" })];
 
     // Act, Assert
-    expect(faultsOf(twice, twice)).toEqual([
+    expect(faultsOf(twice, twice)).toStrictEqual([
       "kept-twice in sqlite: cl-d saw cl-a/1",
       "kept-twice in evolu: cl-d saw cl-a/1",
     ]);
@@ -95,7 +95,7 @@ describe("what a try kept that it shouldn't have", () => {
     const another = [...ALL, like(LABEL, { id: "l2", author: "cl-e" })];
 
     // Act, Assert
-    expect(faultsOf(another, another)).toEqual([
+    expect(faultsOf(another, another)).toStrictEqual([
       "not-sent in sqlite: cl-e labels cl-a/1 accepted",
       "not-sent in evolu: cl-e labels cl-a/1 accepted",
     ]);
@@ -119,7 +119,7 @@ describe("the stores of a try, beside each other", () => {
     ["with another ID in one", [...without(RECORD), like(RECORD, { id: "c2" })]],
   ])("isn't right with a row of any other kind %s", (_name, evolu) => {
     // Act, Assert
-    expect(faultsOf(ALL, evolu)).toEqual(["stores-differ: their commandRan rows"]);
+    expect(faultsOf(ALL, evolu)).toStrictEqual(["stores-differ: their commandRan rows"]);
   });
 
   it("isn't right with no store looked at, or nothing asked for", () => {
@@ -141,8 +141,8 @@ describe("the stores of a try, beside each other", () => {
 describe("a try's relay", () => {
   it("is right where it was given messages, or there's none, and not where it was given nothing", () => {
     // Act, Assert
-    expect(judgeRelay(14)).toEqual([]);
-    expect(judgeRelay(null)).toEqual([]);
+    expect(judgeRelay(14)).toStrictEqual([]);
+    expect(judgeRelay(null)).toStrictEqual([]);
     expect(judgeRelay(0)).toMatchObject([{ is: "nothing-looked-at" }]);
   });
 });
@@ -169,7 +169,7 @@ describe("the locks' times", () => {
     const { longest, faults } = locksRead(usage(), NONE);
 
     // Assert
-    expect({ longest, faults }).toEqual({
+    expect({ longest, faults }).toStrictEqual({
       longest: { longestWaitMs: 12, longestHoldMs: 77 },
       faults: [],
     });
@@ -178,7 +178,7 @@ describe("the locks' times", () => {
     const had = { longestWaitMs: 40, longestHoldMs: 60 };
 
     // Act, Assert
-    expect(locksRead(usage(), had).longest).toEqual({ longestWaitMs: 40, longestHoldMs: 77 });
+    expect(locksRead(usage(), had).longest).toStrictEqual({ longestWaitMs: 40, longestHoldMs: 77 });
   });
 
   it("are none, and a fault, where no line was read: never 0 ms", () => {

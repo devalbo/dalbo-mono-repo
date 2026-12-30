@@ -79,7 +79,7 @@ describe("a store's old rows rewritten", () => {
 
     // Act, Assert
     await expect(migratedBy(memory, becoming)).resolves.toStrictEqual([]);
-    expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toEqual([]);
+    expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toStrictEqual([]);
   });
 });
 
@@ -212,7 +212,7 @@ describe("a store with a line that can't be rewritten", () => {
       // Assert
       await expect(refused).rejects.toBeInstanceOf(LineUnreadableError);
       await expect(refused).rejects.toThrow(why);
-      expect(memory.files).toEqual(files);
+      expect(memory.files).toStrictEqual(files);
     },
   );
 });

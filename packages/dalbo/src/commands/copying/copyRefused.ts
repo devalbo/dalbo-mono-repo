@@ -15,7 +15,8 @@ export const copyRefused = (
   { place, where, reached }: CopyAsked,
 ): CommandResult<never> => {
   const refused = refusedBy(thrown, (error) => {
-    if (isStopped(error)) return toldOf(ctx, stoppedRefusal(error, place), place.me);
+    if (isStopped(error))
+      return toldOf(ctx, stoppedRefusal(error, place, ctx.facts.failedWhere), place.me);
     if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
     if (error instanceof LineUnreadableError) return logUnreadable(error, where.asMe);
     return slowOrConfig(error, where.now);

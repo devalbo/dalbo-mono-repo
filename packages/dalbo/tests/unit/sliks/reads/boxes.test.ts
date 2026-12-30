@@ -3,7 +3,10 @@ import type { Words } from "#tests/unit/sliks/words.ts";
 import type { z } from "zod";
 import type { agentSchema, slikNumberSchema } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
-import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import { boxFiles } from "#src/sliks/reads/boxes.ts";
+import { type Fake, fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import { countOf, ROOT, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
@@ -45,7 +48,8 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await cli(fake, ...words)).toEqual({ code: 2, printed: [refusal("cl-albo1", 4)] });
+    const told = await cli(fake, ...words);
+    expect(told).toStrictEqual({ code: 2, printed: [refusal("cl-albo1", 4)] });
     expect(countOf(fake)).toBe(before);
   });
 
@@ -58,7 +62,8 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
     fake.files.set(`${BOXES}/by-devalbo/msg-1.md`, "old");
 
     // Act, Assert
-    expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-albo1", 3)]);
+    const told = await cli(fake, "sliks", "owed", "cl-vk7");
+    expect(told.printed).toStrictEqual([refusal("cl-albo1", 3)]);
   });
 
   it("a box of the writer's, past its rows, counts as another's does", async () => {
@@ -67,7 +72,8 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
     fake.files.set(`${BOXES}/by-cl-rv1/msg-2.md`, "old");
 
     // Act, Assert
-    expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-rv1", 2)]);
+    const told = await cli(fake, "sliks", "owed", "cl-vk7");
+    expect(told.printed).toStrictEqual([refusal("cl-rv1", 2)]);
   });
 });
 
@@ -79,7 +85,8 @@ describe("the reads take a box that's no other's to import (IMP-01)", () => {
     fake.files.set(`${BOXES}/by-/msg-9.md`, "no agent's box");
 
     // Act, Assert
-    expect((await cli(fake, ...words)).code).toBe(0);
+    const told = await cli(fake, ...words);
+    expect(told.code).toBe(0);
   });
 
   it("no JSON store: a box is no store's, taken", async () => {
@@ -88,7 +95,8 @@ describe("the reads take a box that's no other's to import (IMP-01)", () => {
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
 
     // Act, Assert
-    expect((await cli(fake, "sliks", "owed", "cl-vk7")).code).toBe(0);
+    const told = await cli(fake, "sliks", "owed", "cl-vk7");
+    expect(told.code).toBe(0);
   });
 
   it("after the agent's refusal: another's agent refused, not the box", async () => {
@@ -97,7 +105,8 @@ describe("the reads take a box that's no other's to import (IMP-01)", () => {
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
 
     // Act, Assert
-    expect((await cli(fake, "poll", "cl-rv1")).printed[0]).toMatch(/^dalbo: AGENT_NOT_YOU/u);
+    const told = await cli(fake, "poll", "cl-rv1");
+    expect(told.printed[0]).toMatch(/^dalbo: AGENT_NOT_YOU/u);
   });
 });
 
@@ -126,11 +135,31 @@ const sendingWorld = async (when: "before" | "after") => {
 describe("a message sent while a read runs (slice-033, C20; case 19)", () => {
   it.each(UNLOCKED)("%s %s %s: taken, sent just before its box is listed", async (...words) => {
     // Act, Assert
-    expect((await cli(await sendingWorld("before"), ...words)).code).toBe(0);
+    const fake = await sendingWorld("before");
+    const told = await cli(fake, ...words);
+    expect(told.code).toBe(0);
   });
 
   it.each(UNLOCKED)("%s %s %s: taken, sent just after its box is listed", async (...words) => {
     // Act, Assert
-    expect((await cli(await sendingWorld("after"), ...words)).code).toBe(0);
+    const fake = await sendingWorld("after");
+    const told = await cli(fake, ...words);
+    expect(told.code).toBe(0);
+  });
+});
+
+describe("the boxes of a store that says no folder for them", () => {
+  it("are none, where its config can't be read", async () => {
+    // Arrange
+    const { ctx } = fakeContext({
+      files: workspaceFiles(),
+      seen: { ...NOTHING, config: readConfig("{") },
+    });
+
+    // Act
+    const files = await boxFiles(ctx, path("/repo"));
+
+    // Assert
+    expect(files).toStrictEqual([]);
   });
 });

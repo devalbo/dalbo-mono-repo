@@ -68,3 +68,24 @@ export {
 } from "#src/errors/storeUnreadable.ts";
 export { RelaySyncSlowError } from "#src/errors/relaySyncSlow.ts";
 export { StoreNeverStillError } from "#src/errors/neverStill.ts";
+export { causesOf } from "#src/saying/causes.ts";
+export { namedInBoth, storeNamed } from "#src/saying/named.ts";
+export { noneHasIt, saysOfOne } from "#src/saying/oneStore.ts";
+export { evoluWhere, fileWhere, ONE_DATABASE } from "#src/saying/where.ts";
+export {
+  type AfterFailure,
+  copiedBySchema,
+  type FailedWhere,
+  inStoreSchema,
+  keptInSchema,
+  type OwnWrites,
+  type SaysOfItself,
+  type StoreNamed,
+  type Where,
+  whereSchema,
+  type WriteFailed,
+  writeFailedSchema,
+  type WritesTo,
+  writesToSchema,
+} from "./storeSays.contract.ts";
+export { problemSaid } from "#src/saying/problemSaid.ts";

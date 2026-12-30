@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortNameSchema } from "#src/commands/planFile.ts";
+import { shortNameSchema } from "#src/commands/planning/planLines.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 import { branchNameSchema } from "dalbo-facts";
@@ -56,14 +56,14 @@ describe("slice start refused, nothing written, then run again (V12, item 56)", 
     const fake = starting({ ...setup, failAtFact: 2, failTimes: 1 });
 
     // Act, Assert
-    expect(await startedOn(fake)).toMatchObject({ error: { code: "STORE_WRITE_FAILED" } });
+    await expect(startedOn(fake)).resolves.toMatchObject({ error: { code: "STORE_WRITE_FAILED" } });
     expect(fake.files.has(PLAN_FILE)).toBe(false);
 
     // Act
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(writtenOf(again)).toEqual([
+    expect(writtenOf(again)).toStrictEqual([
       ["sliceStartedOnBranch", true],
       ["sliceStateSet", true],
     ]);
@@ -79,7 +79,7 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
     const fake = starting({ readOnly });
 
     // Act, Assert
-    expect(await startedOn(fake)).toMatchObject({ error: { code: "PLAN_WRITE_FAILED" } });
+    await expect(startedOn(fake)).resolves.toMatchObject({ error: { code: "PLAN_WRITE_FAILED" } });
 
     // Arrange
     readOnly.splice(0);
@@ -88,7 +88,7 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(writtenOf(again)).toEqual([
+    expect(writtenOf(again)).toStrictEqual([
       ["sliceStartedOnBranch", false],
       ["sliceStateSet", false],
     ]);
@@ -108,7 +108,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     const result = await startSlice(fake.ctx, IN_REPO, { ...WRITE, author: CLANKER }, start());
 
     // Assert
-    expect(plainError(errorOf(result))).toEqual({
+    expect(plainError(errorOf(result))).toStrictEqual({
       code: "SLICE_STARTED",
       message: `${FIRST_LINE}\nthis run's author is clanker-d-albo-1, not devalbo\n${ADVICE}`,
     });
@@ -125,7 +125,8 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     }
 
     // Act, Assert
-    expect((await refused(fake))?.message).toContain("this run's author is devalbo, not none");
+    const refusal = await refused(fake);
+    expect(refusal?.message).toContain("this run's author is devalbo, not none");
   });
 });
 
@@ -192,7 +193,8 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
     seedBoth(fake.rows, held, DEVALBO);
 
     // Act, Assert
-    expect((await refused(fake))?.message).toBe(
+    const refusal = await refused(fake);
+    expect(refusal?.message).toBe(
       `slice-001 started already, at 2026-12-05T23:00:01.000Z, with no plan on ${BRANCH}\nthis run's plan's path is docs/dalbo/plans/${BRANCH}.md, not none\n${ADVICE}`,
     );
   });
@@ -209,7 +211,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(writtenOf(again)).toEqual([
+    expect(writtenOf(again)).toStrictEqual([
       ["sliceStartedOnBranch", false],
       ["sliceStateSet", true],
     ]);
@@ -224,7 +226,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
     fake.files.set(PLAN_FILE, "someone's own\n");
 
     // Act, Assert
-    expect(await refused(fake)).toEqual({
+    await expect(refused(fake)).resolves.toStrictEqual({
       code: "PLAN_EXISTS",
       message: `docs/dalbo/plans/${BRANCH}.md is in the working copy already, not slice-001's plan as it started\nmove it aside, then run it again`,
     });
@@ -241,7 +243,8 @@ describe("slice start run again: its branch there already (B6)", () => {
     for (const [key, row] of first.rows.evolu) fake.rows.evolu.set(key, row);
 
     // Act, Assert
-    expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(true);
+    const started = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    expect(started.success).toBe(true);
     expect(fake.startsAsked).toMatchObject([{ branch: BRANCH, made: true }]);
   });
 });

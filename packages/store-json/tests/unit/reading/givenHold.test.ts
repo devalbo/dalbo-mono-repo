@@ -34,7 +34,7 @@ describe("the hold it's given (chosen 2)", () => {
       await store.write([sliceAddedFact()]);
       await store.exclusive(() => store.write([stateSetFact()]));
       expect(storage.lock.tries()).toBe(tries);
-      expect(await store.list("sliceStateSet")).toHaveLength(1);
+      await expect(store.list("sliceStateSet")).resolves.toHaveLength(1);
     });
   });
 
@@ -50,7 +50,7 @@ describe("the hold it's given (chosen 2)", () => {
       const again = await store.writeHeld([sliceAddedFact()], hold);
       expect(again.written).toBe(0);
       await again.undo();
-      expect(storage.files).toEqual(files);
+      expect(storage.files).toStrictEqual(files);
     });
   });
 });

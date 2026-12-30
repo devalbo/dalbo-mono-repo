@@ -43,18 +43,8 @@ const judgedIn = ({ faultsIn }: SyntaxCheck, { path, text }: SourceFile) => {
   };
 };
 
-/** `check` over the repo at `argv`'s one word, or here. A run that read no file fails: it judged nothing. */
-export const syntaxCheckRun = (check: SyntaxCheck, argv: Argv, portsAt: PortsAt): CheckReport => {
-  if (argv.length > 1) return unable([check.usage]);
-  const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
-  const paths = listPaths();
-  if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
-  const files = paths
-    .filter((path) => check.reads(path))
-    .flatMap((path) => {
-      const text = readText(path);
-      return text === null ? [] : [{ path, text }];
-    });
+/** What `check` makes of the files it reads. None fails: it judged nothing. */
+const judgedOver = (check: SyntaxCheck, files: readonly SourceFile[]): CheckReport => {
   if (files.length === 0)
     return unable([shownWords(`✗ ${check.name}: no file to read: not judged`)]);
   const judged = files.map((file) => judgedIn(check, file));
@@ -73,4 +63,23 @@ export const syntaxCheckRun = (check: SyntaxCheck, argv: Argv, portsAt: PortsAt)
         ),
       )
     : passing(shownWords(`${check.name} ✓: ${String(files.length)} files`), []);
+};
+
+/** `check` over the repo at `argv`'s one word, or here. */
+export const syntaxCheckRun = async (
+  check: SyntaxCheck,
+  argv: Argv,
+  portsAt: PortsAt,
+): Promise<CheckReport> => {
+  if (argv.length > 1) return unable([check.usage]);
+  const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
+  const paths = await listPaths();
+  if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
+  const files = paths
+    .filter((path) => check.reads(path))
+    .flatMap((path) => {
+      const text = readText(path);
+      return text === null ? [] : [{ path, text }];
+    });
+  return judgedOver(check, files);
 };

@@ -22,14 +22,14 @@ const ROW_TOO = 'import { row, seat } from "#src/lobby/seat.ts";';
 const USED = "export const play = () => seat(1);";
 
 describe("a file in conflict, settled", () => {
-  it("keeps the branch's change to a line the script rewrote, and the rewrite", () => {
+  it("keeps the branch's change to a line the script rewrote, and the rewrite", async () => {
     // Arrange
     const base = version([BY_DOTS, USED]);
     const ours = version(['import { row, seat } from "../lobby/seat.ts";', USED]);
     const theirs = version([BY_NAME, USED]);
 
     // Act
-    const merged = settle({ base, ours, theirs }, mergeByLine);
+    const merged = await settle({ base, ours, theirs }, mergeByLine);
 
     // Assert
     expect(merged).toStrictEqual({
@@ -38,7 +38,7 @@ describe("a file in conflict, settled", () => {
     });
   });
 
-  it("keeps a real change of each side, to two lines", () => {
+  it("keeps a real change of each side, to two lines", async () => {
     // Arrange
     const base = version([BY_DOTS, USED, "export const most = 4;"]);
     const ours = version([BY_DOTS, USED, "export const most = 5;"]);
@@ -49,7 +49,7 @@ describe("a file in conflict, settled", () => {
     ]);
 
     // Act
-    const merged = settle({ base, ours, theirs }, mergeByLine);
+    const merged = await settle({ base, ours, theirs }, mergeByLine);
 
     // Assert
     expect(merged).toStrictEqual({
@@ -60,7 +60,7 @@ describe("a file in conflict, settled", () => {
 });
 
 describe("a file the branch moved, settled", () => {
-  it("reads each version by the path it had there, so a line main alone changed is main's", () => {
+  it("reads each version by the path it had there, so a line main alone changed is main's", async () => {
     // Arrange
     const moved = repoPathSchema.parse("packages/toy/src/game/rounds/play.ts");
     const base = version([BY_DOTS, 'import { deal } from "./deal.ts";', USED]);
@@ -72,7 +72,7 @@ describe("a file the branch moved, settled", () => {
     const theirs = version([ROW_TOO, 'import { deal } from "./deal.ts";', USED]);
 
     // Act
-    const merged = settle({ base, ours, theirs }, mergeByLine);
+    const merged = await settle({ base, ours, theirs }, mergeByLine);
 
     // Assert
     expect(merged).toStrictEqual({
@@ -83,14 +83,14 @@ describe("a file the branch moved, settled", () => {
 });
 
 describe("a file with a real conflict", () => {
-  it("has that alone marked, its imports by name", () => {
+  it("has that alone marked, its imports by name", async () => {
     // Arrange
     const base = version([BY_DOTS, USED]);
     const ours = version([BY_DOTS, "export const play = () => seat(2);"]);
     const theirs = version([BY_NAME, "export const play = () => seat(3);"]);
 
     // Act
-    const merged = settle({ base, ours, theirs }, mergeByLine);
+    const merged = await settle({ base, ours, theirs }, mergeByLine);
 
     // Assert
     expect(merged.is).toBe("still-in-conflict");
@@ -105,14 +105,14 @@ describe("a file with a real conflict", () => {
     ]);
   });
 
-  it("is one where the two sides import a name from two places", () => {
+  it("is one where the two sides import a name from two places", async () => {
     // Arrange
     const base = version([BY_DOTS, USED]);
     const ours = version(['import { seat } from "../lobby/chair.ts";', USED]);
     const theirs = version(['import { seat } from "#src/lobby/stool.ts";', USED]);
 
     // Act
-    const merged = settle({ base, ours, theirs }, mergeByLine);
+    const merged = await settle({ base, ours, theirs }, mergeByLine);
 
     // Assert
     expect(merged.is).toBe("still-in-conflict");
@@ -122,19 +122,19 @@ describe("a file with a real conflict", () => {
 });
 
 describe("what git's own merge is given", () => {
-  it("is all three by name, ours, then base, then theirs, and what it says is what's said", () => {
+  it("is all three by name, ours, then base, then theirs, and what it says is what's said", async () => {
     // Arrange
     const said: MergedFile = {
       is: "settled",
       text: fileTextSchema.parse("as git merged it\n"),
     };
-    const mergeFile = vi.fn<typeof mergeByLine>(() => said);
+    const mergeFile = vi.fn<typeof mergeByLine>(() => Promise.resolve(said));
     const base = version([BY_DOTS, "// base"]);
     const ours = version([BY_DOTS, "// ours"]);
     const theirs = version([BY_DOTS, "// theirs"]);
 
     // Act
-    const merged = settle({ base, ours, theirs }, mergeFile);
+    const merged = await settle({ base, ours, theirs }, mergeFile);
 
     // Assert
     expect(merged).toBe(said);
@@ -145,16 +145,15 @@ describe("what git's own merge is given", () => {
 });
 
 describe("a file with a version that can't be read", () => {
-  it("is said not to be, for the command to leave, and that version is merged as it was", () => {
+  it("is said not to be, for the command to leave, and that version is merged as it was", async () => {
     // Arrange
     const unread = version([BY_DOTS, "const = ;"]);
     const base = version([BY_DOTS, USED]);
 
     // Act
-    const { text } = settle({ base, ours: unread, theirs: base }, (ours) => ({
-      is: "settled",
-      text: ours,
-    }));
+    const { text } = await settle({ base, ours: unread, theirs: base }, (ours) =>
+      Promise.resolve({ is: "settled", text: ours }),
+    );
 
     // Assert
     expect(isReadable({ base, ours: unread, theirs: base })).toBe(false);

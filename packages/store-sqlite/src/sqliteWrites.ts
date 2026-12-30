@@ -18,6 +18,7 @@ import {
   whyOf,
   type HeldWrite,
 } from "dalbo-facts";
+import { type FailedWhere, ONE_DATABASE, saysOfOne } from "dalbo-store-interface";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 import type { SqliteConnection } from "./sqliteFile.ts";
 import { tableNameOf } from "#src/tables/sqliteTables.ts";
@@ -102,17 +103,16 @@ export const heldWrites = <S extends FactSchemas<S>>(
     writeHeld: (facts, then) =>
       Promise.resolve().then(async () => {
         checkFacts(schema.facts, facts, schema.lists);
-        const rows = [...(await withIds(facts, author, schema.idOf))].map(([id, fact]) => ({
-          id,
-          author,
-          fact,
-        }));
-        return writtenOf(facts, await held(rows, then));
+        const byId = await withIds(facts, author, schema.idOf);
+        const rows = [...byId].map(([id, fact]) => ({ id, author, fact }));
+        const ids = await held(rows, then);
+        return writtenOf(facts, ids);
       }),
     keepHeld: (rows, then) =>
       Promise.resolve().then(async () => {
         checkKept(schema.facts, rows);
-        return writtenOf(rows, await held(rows, then));
+        const ids = await held(rows, then);
+        return writtenOf(rows, ids);
       }),
   };
 };
@@ -129,3 +129,13 @@ export const removedFrom = <S extends FactSchemas<S>>(
     for (const id of gone) remove.run(id);
   }
 };
+
+/** Whatever failed was its one database (slice-062e). */
+export const sqliteFailedWhere: FailedWhere = () => ONE_DATABASE;
+
+/** What it says of its own writes: it keeps no pages. */
+export const SQLITE_SAYS = saysOfOne({
+  store: "sqlite",
+  pages: false,
+  failedWhere: sqliteFailedWhere,
+});

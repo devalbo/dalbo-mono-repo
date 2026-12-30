@@ -27,7 +27,7 @@ export interface TodayPorts {
   readonly run: (checker: Checker) => Promise<Ran>;
   readonly packages: () => readonly PackageKnown[];
   /** Those whose own code brings them, since a count alone doesn't say all of a row, or of what's beside the rows. */
-  readonly own: ReadonlyMap<ListFile, (bring: Bring) => CheckReport>;
+  readonly own: ReadonlyMap<ListFile, (bring: Bring) => Promise<CheckReport>>;
 }
 
 /** A list, and the check that counts for it. */

@@ -24,7 +24,9 @@ describe("a rule turned off in a config", () => {
     "is found, written %j",
     (setting) => {
       // Act, Assert
-      expect(offIn({ rules: { "no-eval": setting } })).toEqual([`${FILE} lint-rule-off no-eval`]);
+      expect(offIn({ rules: { "no-eval": setting } })).toStrictEqual([
+        `${FILE} lint-rule-off no-eval`,
+      ]);
     },
   );
 
@@ -32,7 +34,7 @@ describe("a rule turned off in a config", () => {
     "isn't one, written %j",
     (setting) => {
       // Act, Assert
-      expect(offIn({ rules: { "no-eval": setting } })).toEqual([]);
+      expect(offIn({ rules: { "no-eval": setting } })).toStrictEqual([]);
     },
   );
 
@@ -44,7 +46,7 @@ describe("a rule turned off in a config", () => {
     };
 
     // Act, Assert
-    expect(offIn(config)).toEqual([
+    expect(offIn(config)).toStrictEqual([
       `${FILE} lint-rule-off no-eval`,
       `${FILE} lint-rule-off no-alert`,
       `${FILE} lint-rule-off no-empty`,

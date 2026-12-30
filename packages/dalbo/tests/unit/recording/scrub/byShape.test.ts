@@ -20,7 +20,13 @@ describe("by shape, over the words as one line (Design 1)", () => {
     // Act, Assert
     expect(
       scrubbed(SLICES_READ, "slices", "--note", joined("password", ":"), "hunter2", "x"),
-    ).toEqual(["slices", "--note", joined("password", ":"), "<withheld: a named secret>", "x"]);
+    ).toStrictEqual([
+      "slices",
+      "--note",
+      joined("password", ":"),
+      "<withheld: a named secret>",
+      "x",
+    ]);
     expect(
       scrubbed(
         READ_NONE,
@@ -33,8 +39,8 @@ describe("by shape, over the words as one line (Design 1)", () => {
         "PRIVATE",
         "KEY-----z",
       ),
-    ).toEqual(["a", "<withheld: a private key>", "z"]);
-    expect(scrubbed(READ_NONE, joined("x=w", "s://a"), "b")).toEqual([`x=${RELAY}`, "b"]);
+    ).toStrictEqual(["a", "<withheld: a private key>", "z"]);
+    expect(scrubbed(READ_NONE, joined("x=w", "s://a"), "b")).toStrictEqual([`x=${RELAY}`, "b"]);
     expect(
       scrubbed(
         SLICES_READ,
@@ -50,14 +56,14 @@ describe("by shape, over the words as one line (Design 1)", () => {
         "PRIVATE",
         "KEY-----",
       ),
-    ).toEqual(["slices", "--relay", RELAY]);
+    ).toStrictEqual(["slices", "--relay", RELAY]);
   });
 });
 
 describe("by shape, the words not given or given whole (Design 1)", () => {
   it("judges words given with no parts by shape, as positionals", () => {
     // Act, Assert
-    expect(scrubWords(words("--rely", `ghp_${"a".repeat(36)}`), [])).toEqual([
+    expect(scrubWords(words("--rely", `ghp_${"a".repeat(36)}`), [])).toStrictEqual([
       "--rely",
       "<withheld: a token>",
     ]);
@@ -81,14 +87,14 @@ describe("by shape, the words not given or given whole (Design 1)", () => {
     const once = scrubbed(READ_NONE, "facts", "--rely", key, "f.zip");
 
     // Assert
-    expect(once).toEqual(["facts", "--rely", "<withheld: a private key>", "f.zip"]);
+    expect(once).toStrictEqual(["facts", "--rely", "<withheld: a private key>", "f.zip"]);
 
     // Act, Assert
-    expect(scrubbed(READ_NONE, ...once)).toEqual(once);
+    expect(scrubbed(READ_NONE, ...once)).toStrictEqual(once);
   });
 
   it("takes a whole word that starts as a relay's address, its spaces too", () => {
     // Act, Assert
-    expect(scrubbed(READ_NONE, joined("w", "s://a b c"), "d")).toEqual([RELAY, "d"]);
+    expect(scrubbed(READ_NONE, joined("w", "s://a b c"), "d")).toStrictEqual([RELAY, "d"]);
   });
 });

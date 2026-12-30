@@ -1,0 +1,45 @@
+import { devParityStore } from "#src/facts/devParityStore.ts";
+import type { Facts } from "#src/adapters/ports.ts";
+import { JSONL_FS } from "dalbo-facts";
+
+/**
+ * `facts` with `parity` opened over them (slice-002a2, Design 1), as `DevParityStore` over the
+ * stores the judged config holds, two or three (slice-003a3, Design 5): the JSON store, at the root
+ * judged, under the hold given; SQLite, for its held write (`openSqlite`, slice-003a1); Evolu, as
+ * `openEvolu` gives it, every author's database read together (slice-030), with no lock of its own:
+ * the order here is the lock's (slice-033, C1). Opened over `facts` rather than inside it, so `DALBO_TIMINGS` times each store apart,
+ * and the tests' stores in memory make parity the same way.
+ */
+export const parityOver = (facts: Facts): Facts => ({
+  ...facts,
+  open: async (judged, choice) => {
+    if (choice.kind !== "parity") {
+      return facts.open(judged, choice);
+    }
+    const { holds } = judged;
+    // One that fails to open closes those opened before it, in the reverse of opening (slice-033).
+    await using opened = new AsyncDisposableStack();
+    // SQLite first: opening the JSON store replays a stopped write's journal, and Evolu's brings its tables up, so a dalbo that
+    // its list refuses would have written already (slice-062, Design 3).
+    const sqlite = holds.includes("sqlite")
+      ? opened.use(await facts.openSqlite(judged, choice.author))
+      : null;
+    // Asked under the folder's lock, before a journal is replayed: the config, then the list of the file that's open (Design 4).
+    const stillCurrent = async (): Promise<void> => {
+      await choice.stillCurrent();
+      await sqlite?.stillItsList();
+    };
+    const openJson = async () => {
+      if (!holds.includes(JSONL_FS)) return null;
+      const store = await facts.openJson(judged, { ...choice, stillCurrent });
+      return opened.use(store);
+    };
+    const json = await openJson();
+    const evolu = holds.includes("evolu")
+      ? opened.use(await facts.openEvolu(judged, choice))
+      : null;
+    // All open: they're the parity store's to close now.
+    opened.move();
+    return devParityStore({ sqlite, evolu, json }, holds);
+  },
+});

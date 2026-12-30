@@ -27,9 +27,9 @@ const run = (url: Words, parent = "README.md") =>
 describe("doc-links, a link linkinator found on this disk", () => {
   it.each([["readme.md"], ["Docs/a%20b.md"], ["ignored.md"], ["readme.md#a"]])(
     "is refused where git has no such name: %s",
-    (url) => {
+    async (url) => {
       // Act
-      const { exit, lines } = run(url);
+      const { exit, lines } = await run(url);
 
       // Assert
       expect(exit).toBe(1);
@@ -37,9 +37,9 @@ describe("doc-links, a link linkinator found on this disk", () => {
     },
   );
 
-  it("is counted in the doc it's in, by the name git has for that", () => {
+  it("is counted in the doc it's in, by the name git has for that", async () => {
     // Act
-    const { counts } = run("readme.md", "docs/a%20b.md");
+    const { counts } = await run("readme.md", "docs/a%20b.md");
 
     // Assert
     expect(counts).toStrictEqual([
@@ -58,9 +58,9 @@ describe("doc-links, a link linkinator found on this disk", () => {
     ["docs/a%20b.md?plain=1"],
     // The repo's own top folder, as linkinator prints it for `..`, `../` and `/` (tried on 8.1.0, at 5dd4e30c).
     ["./"],
-  ])("passes where git lists it, or a file in it: %j", (url) => {
+  ])("passes where git lists it, or a file in it: %j", async (url) => {
     // Act
-    const { exit } = run(url);
+    const { exit } = await run(url);
 
     // Assert
     expect(exit).toBe(0);

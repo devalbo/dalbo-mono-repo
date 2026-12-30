@@ -46,7 +46,7 @@ describe("a block's lines, read", () => {
     );
 
     // Assert
-    expect(block).toEqual({
+    expect(block).toStrictEqual({
       success: true,
       data: {
         name: "blk-1",
@@ -71,7 +71,7 @@ describe("a block's lines, read", () => {
 describe("a block with nothing to run", () => {
   it("refuses a block with no lines but blank ones", () => {
     // Act, Assert
-    expect(read(" ", "")).toEqual({
+    expect(read(" ", "")).toStrictEqual({
       success: false,
       error: { code: "CMD_LINE_REFUSED", message: "block blk-1 has no lines" },
     });

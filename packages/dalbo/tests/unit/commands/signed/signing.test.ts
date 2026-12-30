@@ -24,7 +24,11 @@ describe("a command's fact", () => {
     const again = await writeSigned(fake.ctx, RUN, [fact]);
 
     // Assert
-    const signed = { fact, id: idOf(fact, ME), into: ["sqlite", "evolu"] };
+    const signed = {
+      fact,
+      id: idOf(fact, ME),
+      into: { stores: [{ shown: "sqlite" }, { shown: "evolu" }], pages: false },
+    };
     expect(seen).toMatchObject([
       { me: ME, at: "2026-12-05T23:10:00.000Z", repo: "dalbo-mono-repo", repoId: REPO_ID },
     ]);

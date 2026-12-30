@@ -61,9 +61,9 @@ describe("the record of every test at a commit", () => {
     const record = recordOf(FIRST, [listed("unit", UNIT, names)], ROOT);
 
     // Assert
-    expect(testsRecordSchema.parse(record)).toEqual(record);
+    expect(testsRecordSchema.parse(record)).toStrictEqual(record);
     expect(record.commit).toBe(FIRST);
-    expect(filesIn(record)).toEqual([
+    expect(filesIn(record)).toStrictEqual([
       {
         file: UNIT,
         tests: [
@@ -82,7 +82,7 @@ describe("the record of every test at a commit", () => {
     const record = recordOf(FIRST, [once, once, once, once], ROOT);
 
     // Assert
-    expect(filesIn(record)).toEqual([
+    expect(filesIn(record)).toStrictEqual([
       {
         file: FEATURE,
         tests: [{ name: "a one", type: "integration", runs: "check+", setup: "any" }],
@@ -117,7 +117,9 @@ describe("the files in a record", () => {
     const files = filesIn(recordOf(FIRST, listing, ROOT));
 
     // Assert
-    expect(files.map(({ file }) => file).toSorted()).toEqual([FACTS, STRESS, UNIT].toSorted());
+    expect(files.map(({ file }) => file).toSorted()).toStrictEqual(
+      [FACTS, STRESS, UNIT].toSorted(),
+    );
     expect(files.find(({ file }) => file === STRESS)?.tests).toMatchObject([
       { type: "stress", runs: "daily+" },
     ]);
@@ -135,8 +137,8 @@ describe("a record beside another", () => {
     const now = filesIn(recordOf(SECOND, [listed("unit", UNIT, names, elsewhere)], elsewhere));
 
     // Assert
-    expect(now).toEqual(was);
-    expect(compare(was, now)).toEqual(NOTHING);
+    expect(now).toStrictEqual(was);
+    expect(compare(was, now)).toStrictEqual(NOTHING);
   });
 });
 
@@ -155,7 +157,7 @@ describe("a record kept before the kinds were folded (slice-047g)", () => {
 
     // Assert
     expect(record.kinds[0]?.kind).toBe("integration");
-    expect(filesIn(record)[0]?.tests).toEqual([{ ...test, type: "integration" }]);
+    expect(filesIn(record)[0]?.tests).toStrictEqual([{ ...test, type: "integration" }]);
   });
 
   it("has a landing's count of them as integration's", () => {
@@ -166,7 +168,7 @@ describe("a record kept before the kinds were folded (slice-047g)", () => {
     const { data } = landingTestsSchema.shape.counts.safeParse([count]);
 
     // Assert
-    expect(data).toEqual([{ ...count, type: "integration" }]);
+    expect(data).toStrictEqual([{ ...count, type: "integration" }]);
   });
 });
 
@@ -183,7 +185,7 @@ describe("a file in a record", () => {
     );
 
     // Assert
-    expect(filesIn(record)[0]?.tests.map(({ type }) => type)).toEqual(["unit", "property"]);
+    expect(filesIn(record)[0]?.tests.map(({ type }) => type)).toStrictEqual(["unit", "property"]);
   });
 
   it("has a file outside the root by its whole path", () => {
@@ -194,7 +196,7 @@ describe("a file in a record", () => {
     const files = filesIn(recordOf(FIRST, [listed("unit", UNIT, [["a one"]], outside)], ROOT));
 
     // Assert
-    expect(files.map(({ file }) => file)).toEqual([`${outside}/${UNIT}`]);
+    expect(files.map(({ file }) => file)).toStrictEqual([`${outside}/${UNIT}`]);
   });
 
   it("has no file where none is kept yet", () => {
@@ -205,7 +207,7 @@ describe("a file in a record", () => {
     const files = filesIn(none);
 
     // Assert
-    expect(files).toEqual([]);
+    expect(files).toStrictEqual([]);
   });
 });
 
@@ -228,10 +230,10 @@ describe("what's kept of a landing", () => {
     const landing = landingOf(was, now, compared);
 
     // Assert
-    expect(landingTestsSchema.parse(landing)).toEqual(landing);
+    expect(landingTestsSchema.parse(landing)).toStrictEqual(landing);
     expect(landing).toMatchObject({ commit: SECOND, before: FIRST, compared });
     expect(landing.counts).toHaveLength(3);
-    expect(landing.counts).toEqual(
+    expect(landing.counts).toStrictEqual(
       expect.arrayContaining([
         { place: "packages/dalbo", type: "unit", runs: "check+", many: 2 },
         { place: "packages/dalbo", type: "unit", runs: "daily+", many: 1 },
@@ -249,7 +251,7 @@ describe("what's kept of a landing", () => {
 
     // Assert
     expect(landing.before).toBeNull();
-    expect(landing.compared).toEqual({ ...NOTHING, added: 4 });
+    expect(landing.compared).toStrictEqual({ ...NOTHING, added: 4 });
   });
 });
 
@@ -281,6 +283,6 @@ describe("the counts of a landing", () => {
     const counts = [...countsOf(none, now).values()];
 
     // Assert
-    expect(counts.map((one) => one.was.unit)).toEqual([0, 0]);
+    expect(counts.map((one) => one.was.unit)).toStrictEqual([0, 0]);
   });
 });

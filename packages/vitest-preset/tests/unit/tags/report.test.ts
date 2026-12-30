@@ -36,7 +36,7 @@ const wrong = (line: Parameters<typeof carrying>[1], ...tags: Parameters<typeof 
 describe("the check's report", () => {
   it("says what it read, and that nothing's wrong", () => {
     // Act, Assert
-    expect(reported(SOUND)).toEqual({
+    expect(reported(SOUND)).toStrictEqual({
       lines: ["test tags: none wrong", ...READ],
       exit: 0,
       read: { features: 3, tests: 2, "shared-test": 1 },
@@ -69,7 +69,7 @@ describe("the check's report of faults", () => {
     // Assert
     const groups =
       "slice, test-id, command, test-type, test-phase, blocked-by, not-built, flaky, store-setup, joins, guarantee or also-in";
-    expect(lines.slice(0, -2)).toEqual([
+    expect(lines.slice(0, -2)).toStrictEqual([
       "test tags: 11 to put right",
       `  ${file}:1  TAG_NOT_KNOWN  test-phase:chek+: quick+, check+, daily+ or by-hand`,
       `  ${file}:2  TAG_NOT_KNOWN  AB-03: a tag is group:value, and the groups are ${groups}`,
@@ -95,14 +95,14 @@ describe("the check's report, at its edges", () => {
     });
 
     // Assert
-    expect(lines.slice(0, 4)).toEqual([
+    expect(lines.slice(0, 4)).toStrictEqual([
       "test tags: 3 to put right",
       "  nothing read in docs/dalbo/features/",
       "  nothing read in tests/",
       "  nothing read in shared-test/",
     ]);
     expect(exit).toBe(1);
-    expect(read).toEqual({ features: 0, tests: 0, "shared-test": 0 });
+    expect(read).toStrictEqual({ features: 0, tests: 0, "shared-test": 0 });
   });
 
   it("says a tag alone where there's nothing to say of it", () => {
@@ -113,7 +113,7 @@ describe("the check's report, at its edges", () => {
     );
 
     // Act, Assert
-    expect(tagsReport(filesOf(SOUND), faults).lines.slice(1, 3)).toEqual([
+    expect(tagsReport(filesOf(SOUND), faults).lines.slice(1, 3)).toStrictEqual([
       "  docs/dalbo/features/a.feature:2  TAG_NOT_KNOWN  slice:012d: ",
       "  docs/dalbo/features/a.feature:2  TAG_RETIRED  slice:012d",
     ]);

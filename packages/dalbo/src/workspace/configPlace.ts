@@ -3,7 +3,7 @@ import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { configIn } from "#src/commands/store/judged.ts";
 import { rootOf, storeWhereOf } from "#src/commands/storeAccess.ts";
-import { jsonRootOf } from "#src/facts/layout/config.ts";
+import { recordsFolderOf } from "#src/facts/layout/recordsFolder.ts";
 import type { ConfigPlace, WorkspaceConfig } from "./configPorts.ts";
 import { ConfigInvalid } from "./workspaceConfig.ts";
 
@@ -15,13 +15,13 @@ export const jsonPlaceFrom = async (
   ctx: Context,
   from: FilePath,
 ): Promise<CommandResult<ConfigPlace | null>> => {
-  const root = await rootOf(ctx, from);
-  if (!root.success) return root;
-  const { folder, repoId } = await storeWhereOf(ctx, root.data);
+  const workspace = await rootOf(ctx, from);
+  if (!workspace.success) return workspace;
+  const { folder, repoId } = await storeWhereOf(ctx, workspace.data);
   const config = configIn(await ctx.facts.configOf(folder), folder, repoId);
   if (!config.success) return config;
-  const jsonRoot = config.data === null ? null : jsonRootOf(config.data);
-  return succeeded(jsonRoot === null ? null : { root: jsonRoot, folder });
+  const root = recordsFolderOf(config.data);
+  return succeeded(root === null ? null : { root, folder });
 };
 
 /** A command's config: nothing's looked for till it's asked, so one that reads no setting pays nothing. */

@@ -1,5 +1,6 @@
 import { type FilePath, worktreeNameSchema } from "dalbo-facts";
-import type { Code, ToolArg } from "#src/adapters/ports.ts";
+import { type AsksTree, readAtOf } from "dalbo-version-control";
+import type { ToolArg } from "#src/adapters/ports.ts";
 import {
   startedCommandSchema,
   typedInFolderSchema,
@@ -27,18 +28,12 @@ export const startedCommandOf = (
     words.map((word) => (word.startsWith(`${root}/`) ? word.slice(root.length + 1) : word)),
   );
 
-/** What's asked of git for it. */
-export type AsksTree = Pick<Code, "head" | "hasUncommitted">;
-
 export type TreeSeen = Pick<RunStart, "commit" | "filesUncommitted">;
 
-/** The commit that's checked out, and whether a file isn't in it: one git doesn't know, and doesn't ignore, isn't. */
-export const treeSeen = async (code: AsksTree, root: FilePath): Promise<TreeSeen> => {
-  const [commit, filesUncommitted] = await Promise.all([
-    code.head(root),
-    code.hasUncommitted(root),
-  ]);
-  return { commit, filesUncommitted };
+/** The commit that's checked out, and whether a file isn't in it: one that's new, and isn't ignored, isn't. */
+export const treeSeen = async (folder: AsksTree, root: FilePath): Promise<TreeSeen> => {
+  const { commit, isChanged } = await readAtOf(folder)(root);
+  return { commit, filesUncommitted: isChanged };
 };
 
 /** Whether the commit or a file moved. Where a file wasn't committed as it began, another change to it isn't seen: such a run is no commit's pass as it is. */

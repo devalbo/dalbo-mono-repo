@@ -23,7 +23,7 @@ const owed = async (...words: Words) => {
 describe("sliks owed", () => {
   it("a line a request still owed, oldest first, its response; one declined, none", async () => {
     // Act, Assert
-    expect(await owed("cl-vk7")).toEqual({
+    await expect(owed("cl-vk7")).resolves.toStrictEqual({
       code: 0,
       printed: [
         "  cl-rv1/1 @ Jan 1 00:00:00 UTC: please look; questioned: why so\n  cl-rv1/2 @ Jan 1 00:00:00 UTC: and this; accepted",
@@ -42,7 +42,7 @@ describe("sliks owed", () => {
 
   it("another's view: nothing owed", async () => {
     // Act, Assert
-    expect(await owed("cl-albo1")).toEqual({ code: 0, printed: ["nothing owed"] });
+    await expect(owed("cl-albo1")).resolves.toStrictEqual({ code: 0, printed: ["nothing owed"] });
   });
 
   it.each(["owed", "receipts"])("%s refuses no author, as every store read does", async (word) => {
@@ -51,13 +51,13 @@ describe("sliks owed", () => {
     const anonymous = { ...fake, ctx: { ...fake.ctx, env: { ...fake.ctx.env, author: null } } };
 
     // Act, Assert
-    expect((await cli(anonymous, "sliks", word, "cl-vk7")).printed[0]).toMatch(
-      /^dalbo: AUTHOR_REQUIRED/u,
-    );
+    const told = await cli(anonymous, "sliks", word, "cl-vk7");
+    expect(told.printed[0]).toMatch(/^dalbo: AUTHOR_REQUIRED/u);
   });
 
   it("refuses no agent, nothing read", async () => {
     // Act, Assert
-    expect((await owed()).printed[0]).toMatch(/^dalbo: AGENT_REQUIRED: sliks owed needs an agent/u);
+    const told = await owed();
+    expect(told.printed[0]).toMatch(/^dalbo: AGENT_REQUIRED: sliks owed needs an agent/u);
   });
 });

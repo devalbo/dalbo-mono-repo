@@ -43,9 +43,12 @@ describe("factsOver, the workspace's config (slice-043)", () => {
     await using store = await facts.openJson(judged, CHOICE);
 
     // Act, Assert
-    expect((await store.everyPage(true)).messagePages).toBe(false);
-    expect(await readFile(join(folder, STORE_FILES.configBackup), "utf8")).toContain("false");
-    expect(await facts.configOf(folder)).toEqual({ is: "none" });
+    const pages = await store.everyPage(true);
+    expect(pages.messagePages).toBe(false);
+    await expect(readFile(join(folder, STORE_FILES.configBackup), "utf8")).resolves.toContain(
+      "false",
+    );
+    await expect(facts.configOf(folder)).resolves.toStrictEqual({ is: "none" });
   });
 
   it("says a copy that can't be written once a command, however often a setting is read", async () => {
@@ -67,11 +70,13 @@ describe("factsOver, the workspace's config (slice-043)", () => {
     await store.everyPage(true);
 
     // Assert
-    expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
+    expect(said.map((words) => formatMessage(words, { quotes: false }))).toStrictEqual([
       expect.stringContaining("config.json is right, and its copy"),
     ]);
   });
+});
 
+describe("factsOver, a config that isn't right", () => {
   it("reads no setting from a file that isn't right, its copy there or not", async () => {
     // Arrange
     const { file, judged } = await placed("{}");

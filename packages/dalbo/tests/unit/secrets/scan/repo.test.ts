@@ -11,7 +11,9 @@ const NAMED = joined("p", "assword: x");
 describe("repoScan, the files read (Design 2)", () => {
   it("counts the files read, with nothing to stop on, and exits 0", async () => {
     // Act, Assert
-    expect(await repoScan(fakeScan({ "a.ts": "a line", "b.ts": "another" }), null)).toEqual({
+    await expect(
+      repoScan(fakeScan({ "a.ts": "a line", "b.ts": "another" }), null),
+    ).resolves.toStrictEqual({
       lines: ["2 files read", "nothing it would change"],
       counts: [],
       exit: 0,
@@ -23,7 +25,7 @@ describe("repoScan, the files read (Design 2)", () => {
     const ports = fakeScan({ "a.ts": "a line", "empty.ts": "" }, ["a.ts", "empty.ts", "gone.ts"]);
 
     // Act, Assert
-    expect(await repoScan(ports, null)).toEqual({
+    await expect(repoScan(ports, null)).resolves.toStrictEqual({
       lines: ["1 files read", "left out: 1 empty, 1 gone", "nothing it would change"],
       counts: [],
       exit: 0,
@@ -35,7 +37,7 @@ describe("repoScan, the files read (Design 2)", () => {
     const scan = await repoScan(fakeScan({ "café.txt": `see ${RELAY}` }), null);
 
     // Assert
-    expect(scan).toEqual({
+    expect(scan).toStrictEqual({
       lines: ["1 files read", "it would change 1:", "  café.txt:1: a relay address"],
       counts: [{ of: "a relay address", in: "café.txt", many: 1, needsApproval: true }],
       exit: 1,
@@ -52,7 +54,7 @@ describe("repoScan, what it says of a stop (Design 2)", () => {
     const scan = await repoScan(fakeScan({ "a.md": text }), null);
 
     // Assert
-    expect(scan.lines).toEqual([
+    expect(scan.lines).toStrictEqual([
       "1 files read",
       "it would change 2:",
       "  a.md:2: a relay address",
@@ -60,7 +62,8 @@ describe("repoScan, what it says of a stop (Design 2)", () => {
     ]);
     const said = scan.lines.join("\n");
     expect(said).not.toContain("localhost");
-    expect(said).not.toContain((await hashOf(RELAY)).slice(0, 8));
+    const hash = await hashOf(RELAY);
+    expect(said).not.toContain(hash.slice(0, 8));
   });
 
   it("doesn't stop on the words already put in a secret's place", async () => {
@@ -68,7 +71,8 @@ describe("repoScan, what it says of a stop (Design 2)", () => {
     const placeholder = `${joined("t", "oken=")}<withheld: a token>`;
 
     // Act, Assert
-    expect((await repoScan(fakeScan({ "a.md": placeholder }), null)).exit).toBe(0);
+    const scan = await repoScan(fakeScan({ "a.md": placeholder }), null);
+    expect(scan.exit).toBe(0);
   });
 });
 
@@ -107,7 +111,7 @@ describe("repoScan, what it can't read (Design 2)", () => {
     ],
   ])("exits 2 when %s", async (_, ports, why) => {
     // Act, Assert
-    expect(await repoScan(ports, null)).toEqual({
+    await expect(repoScan(ports, null)).resolves.toStrictEqual({
       lines: [`scrubCheck: ${why}`],
       exit: 2,
       counts: [],

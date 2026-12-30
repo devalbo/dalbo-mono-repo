@@ -1,7 +1,7 @@
 import { agentSchema, relayAddressSchema, storeFolderSchema } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { parityOver } from "#src/adapters/parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
@@ -37,11 +37,18 @@ const logging = (evolu: "opens" | "fails") => {
   });
   const over = parityOver({
     ...facts,
-    openJson: async (judged, as) => logged("json", await facts.openJson(judged, as)),
-    openSqlite: async (judged, as) => logged("sqlite", await facts.openSqlite(judged, as)),
+    openJson: async (judged, as) => {
+      const json = await facts.openJson(judged, as);
+      return logged("json", json);
+    },
+    openSqlite: async (judged, as) => {
+      const sqlite = await facts.openSqlite(judged, as);
+      return logged("sqlite", sqlite);
+    },
     openEvolu: async (judged, as) => {
       if (evolu === "fails") throw new Error("evolu's open");
-      return logged("evolu", await facts.openEvolu(judged, as));
+      const opened = await facts.openEvolu(judged, as);
+      return logged("evolu", opened);
     },
   });
   return { over, log };
@@ -56,7 +63,7 @@ describe("the stores of a trio, one of them failing", () => {
     await expect(over.open(TRIO, CHOICE)).rejects.toMatchObject({
       suppressed: { message: "evolu's open" },
     });
-    expect(log).toEqual(["json", "sqlite"]);
+    expect(log).toStrictEqual(["json", "sqlite"]);
   });
 
   it("closes each, in the reverse of opening, though one's close fails", async () => {
@@ -66,6 +73,6 @@ describe("the stores of a trio, one of them failing", () => {
 
     // Act, Assert
     await expect(store[Symbol.asyncDispose]()).rejects.toThrow("sqlite's close");
-    expect(log).toEqual(["evolu", "sqlite", "json"]);
+    expect(log).toStrictEqual(["evolu", "sqlite", "json"]);
   });
 });

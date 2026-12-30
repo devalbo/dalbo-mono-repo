@@ -36,7 +36,7 @@ describe("1: what's free", () => {
     const got = on(mine, others);
 
     // Assert
-    expect(inOrder(got)).toEqual(given);
+    expect(inOrder(got)).toStrictEqual(given);
   });
 });
 
@@ -100,7 +100,7 @@ describe("5 and 6: with a run left open to watch files", () => {
     const got = on(mine, [WATCHING], inAll);
 
     // Assert
-    expect(got).toEqual(given);
+    expect(got).toStrictEqual(given);
   });
 });
 

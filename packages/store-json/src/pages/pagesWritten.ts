@@ -139,9 +139,8 @@ export const rewritePages = async (
   const read = ports.pages.of(rows);
   for (const page of pages) {
     const text = textOr(read, page, ports.said);
-    const done =
-      text === null ||
-      (text !== false && (await written({ ...ports, holding }, files, { page, text })));
+    const done = await (text === null ||
+      (text !== false && written({ ...ports, holding }, files, { page, text })));
     if (!done) refused.push(page);
   }
   const settled = pages.filter((page) => !refused.includes(page));

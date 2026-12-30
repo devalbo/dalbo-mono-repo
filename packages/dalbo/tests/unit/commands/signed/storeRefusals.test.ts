@@ -1,4 +1,3 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import {
   type Agent,
@@ -9,8 +8,9 @@ import {
   StoreWriteError,
 } from "dalbo-facts";
 import { jsonPathSchema } from "dalbo-store-json";
+import { saidTogether } from "#shared-test/saidAs.ts";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
-import { refusalOf, storesSaid } from "#src/commands/signed/storeRefusals.ts";
+import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
 import { succeeded } from "#src/commands/result.ts";
 import { writeSigned } from "#src/commands/signed/signedCommand.ts";
 import { withStore } from "#src/commands/storeAccess.ts";
@@ -39,7 +39,10 @@ const onTrio = (options: FakeOptions) =>
 const written = (fake: ReturnType<typeof onTrio>) =>
   writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [FACT]);
 const listed = (fake: ReturnType<typeof onTrio>) =>
-  withStore(fake.ctx, IN_REPO, WRITE, async (store) => succeeded(await store.list("sliceAdded")));
+  withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
+    const rows = await store.list("sliceAdded");
+    return succeeded(rows);
+  });
 
 /** The fact put in SQLite and Evolu, as `author`'s, and not in the JSON store. */
 const inThePair = (fake: ReturnType<typeof onTrio>, author: Agent) => {
@@ -55,7 +58,8 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     inThePair(fake, THEM);
 
     // Act, Assert
-    expect(plainResult(await listed(fake))).toEqual({
+    const read = await listed(fake);
+    expect(plainResult(read)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
@@ -70,7 +74,8 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     fake.rows.sqlite.set(idOf(FACT, ME), { fact: FACT, author: ME });
 
     // Act, Assert
-    expect(plainResult(await listed(fake))).toMatchObject({
+    const read = await listed(fake);
+    expect(plainResult(read)).toMatchObject({
       error: {
         message: `the stores differ: sliceAdded slice-001 ${SHORT} isn't in evolu; sliceAdded slice-001 ${SHORT} isn't in jsonl-fs\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
       },
@@ -134,7 +139,8 @@ describe("a write the trio refuses", () => {
     const fake = onTrio({ failing: "evolu" });
 
     // Act, Assert
-    expect(plainResult(await written(fake))).toEqual({
+    const refused = await written(fake);
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -146,7 +152,8 @@ describe("a write the trio refuses", () => {
 
   it("held by the JSON store and Evolu, says copying them to SQLite completes it", async () => {
     // Act, Assert
-    expect(plainResult(await written(onTrio({ failingCommit: true })))).toEqual({
+    const held = await written(onTrio({ failingCommit: true }));
+    expect(plainResult(held)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -174,13 +181,15 @@ describe("a write the trio refuses", () => {
   });
 });
 
+const asMe = asMeOf(ME);
+const together = saidTogether(["sqlite", "evolu", JSONL_FS]);
+const TRIO: Parameters<typeof refusalOf>[2] = {
+  me: ME,
+  writeFailed: together.writeFailed,
+  types: [factTypeNameSchema.parse("sliceAdded")],
+};
+
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
-  const asMe = asMeOf(ME);
-  const TRIO: Parameters<typeof refusalOf>[2] = {
-    me: ME,
-    into: ["sqlite", "evolu", JSONL_FS],
-    types: [factTypeNameSchema.parse("sliceAdded")],
-  };
   it("says the JSON store may hold them, and to make the stores the same first", () => {
     // Act
     const refused = refusalOf(
@@ -190,7 +199,7 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
     );
 
     // Assert
-    expect(plainResult(refused)).toEqual({
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -201,9 +210,13 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
     expect(refused).toMatchObject({ error: { partly: true } });
   });
 
-  it("in the JSON store alone, says to look for them first, with nothing to copy between", () => {
-    // Act, Assert
-    expect(plainResult(refusalOf(undoFailed(new Error("gone")), asMe, TRIO))).toMatchObject({
+  it("in the JSON store alone, says to look for them first, with nothing to copy between, and that it may be written in part", () => {
+    // Act
+    const refused = refusalOf(undoFailed(new Error("gone")), asMe, TRIO);
+
+    // Assert
+    expect(refused).toMatchObject({ error: { partly: true } });
+    expect(plainResult(refused)).toMatchObject({
       error: {
         message:
           "the JSON store's write failed, and so did its undo: it may hold them after its next open\nlook for them before running it again: pnpm dalbo slices --author cl-vk7",
@@ -216,20 +229,13 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
     const refused = refusalOf(new Error("gone"), asMe, TRIO);
 
     // Assert
-    expect(refused).toMatchObject({ error: { fault: { stores: TRIO.into, where: null } } });
+    expect(refused).toMatchObject({
+      error: { fault: { stores: ["sqlite", "evolu", JSONL_FS], where: null } },
+    });
   });
 });
 
-describe("stores and rows as a refusal names them", () => {
-  it.each<readonly [Parameters<typeof storesSaid>[0], ShownWords]>([
-    [["sqlite"], shownWords("sqlite")],
-    [["sqlite", "evolu"], shownWords("sqlite and evolu")],
-    [["sqlite", "evolu", JSONL_FS], shownWords("sqlite, evolu and jsonl-fs")],
-  ])("says %j as %s", (stores, words) => {
-    // Act, Assert
-    expect(storesSaid(stores)).toBe(words);
-  });
-
+describe("rows as a refusal names them", () => {
   it("names a row by its kind, its slice where it has one, and its id's start; never undefined (slice-003a2a, V22)", () => {
     // Arrange
     const id = factIdSchema.parse("abcdefghijklmnopqrstuv");

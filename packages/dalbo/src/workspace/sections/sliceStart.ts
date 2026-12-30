@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { startInSchema } from "#src/adapters/git/startSteps.contract.ts";
 import {
   type ConfigSection,
   sectionNameSchema,
   settingDoesFreeTextSchema,
   settingMayBeFreeTextSchema,
 } from "#src/workspace/config.contract.ts";
+import { startInSchema } from "dalbo-version-control";
 
 const sliceStartShape = { install: startInSchema.shape.install };
 

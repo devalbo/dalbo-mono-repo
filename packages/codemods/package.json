@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
     "dalbo-limits": "workspace:*",
+    "dalbo-version-control": "workspace:*",
+    "dalbo-version-control-git": "workspace:*",
     "ts-morph": "29.1.1",
     "zod": "4.6.7"
   },

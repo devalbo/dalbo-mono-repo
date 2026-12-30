@@ -23,7 +23,7 @@ describe("a write while a render has let the lock go", () => {
     const { pages } = await everyPageShared(ports, FILES, false);
 
     // Assert
-    expect(wrongIn(files, all)).toEqual([]);
+    expect(wrongIn(files, all)).toStrictEqual([]);
     expect(pages.filter(({ found }) => found === "current")).toHaveLength(1);
     expect(pages).toHaveLength(6);
   });
@@ -93,7 +93,7 @@ describe("a render only looking", () => {
     );
 
     // Assert
-    expect(found.pages.map((each) => each.found)).toEqual(["current", "current"]);
+    expect(found.pages.map((each) => each.found)).toStrictEqual(["current", "current"]);
     expect(taken()).toBe(1);
   });
 });

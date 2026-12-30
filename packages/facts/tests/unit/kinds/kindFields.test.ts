@@ -30,7 +30,7 @@ describe("the kinds' fields (slice-003a2a, V4)", () => {
       expect(
         Object.keys(KINDS[kind].shape).filter((field) => own.has(field)),
         kind,
-      ).toEqual([]);
+      ).toStrictEqual([]);
     }
   });
 
@@ -39,7 +39,7 @@ describe("the kinds' fields (slice-003a2a, V4)", () => {
     const naming = KIND_NAMES.filter((kind) => Object.keys(KINDS[kind].shape).includes("repoName"));
 
     // Assert
-    expect(naming).toEqual(["repoNamed"]);
+    expect(naming).toStrictEqual(["repoNamed"]);
   });
 });
 
@@ -50,7 +50,7 @@ describe("the kinds' text (slice-003a2a, V5)", () => {
       const unbounded = fieldsOf(kind)
         .filter(([, json]) => isUnbounded(json))
         .map(([name]) => name);
-      expect(unbounded, kind).toEqual([]);
+      expect(unbounded, kind).toStrictEqual([]);
     }
   });
 });

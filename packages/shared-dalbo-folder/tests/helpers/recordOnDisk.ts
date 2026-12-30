@@ -31,7 +31,8 @@ export const byHand = (
 ): readonly RawRow[] => {
   const connection = openedToChange(record);
   connection.exec(sql);
-  const rows = connection.all(asked);
+  // Node's SQLite gives rows with no prototype, which `toStrictEqual` tells from a plain object.
+  const rows = connection.all(asked).map((row) => ({ ...row }));
   connection.close();
   return rows;
 };

@@ -23,7 +23,7 @@ describe("environmentFrom", () => {
         DALBO_MACHINE: "the desk",
         DALBO_CLANKER: "cl-vk7",
       }),
-    ).toEqual({
+    ).toStrictEqual({
       home: "/home/me",
       dalboFolder: DALBO_FOLDER,
       storeDir: "/shared",
@@ -48,7 +48,7 @@ describe("environmentFrom, unset and empty", () => {
         DALBO_AUTHOR: "",
         DALBO_CLANKER: "",
       }),
-    ).toEqual({
+    ).toStrictEqual({
       home: "/home/me",
       dalboFolder: DALBO_FOLDER,
       storeDir: null,

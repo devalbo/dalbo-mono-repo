@@ -8,6 +8,7 @@ import {
   type Readings,
   readTogetherOver,
 } from "dalbo-facts";
+import type { SaysOfItself } from "dalbo-store-interface";
 
 /**
  * Evolu alone, its writes under the store folder's lock (slice-033, Design 7; C1; devalbo, 2026-12-22:
@@ -16,9 +17,9 @@ import {
  * refused. A list takes no lock, and nor do its kinds read together, but where they won't settle (slice-033c). In a pair or the trio, parity's order holds instead (`openEvolu`).
  */
 export const folderLocked = (
-  store: FactStore<DalboFacts> & Look<DalboFacts>,
+  store: FactStore<DalboFacts> & Look<DalboFacts> & SaysOfItself,
   by: Locking,
-): FactStore<DalboFacts> & Readings<DalboFacts> => {
+): FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself => {
   const { locking, exclusive } = lockedOver(by);
   return {
     ...store,

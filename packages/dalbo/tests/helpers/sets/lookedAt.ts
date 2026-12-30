@@ -1,5 +1,5 @@
 import type { FilePath } from "dalbo-facts";
-import type { EndsApart } from "./endsApart.ts";
+import type { EndsApart } from "#tests/helpers/sets/world/endsApart.ts";
 import { differencesSaid, rowsCompared } from "./rowsCompared.ts";
 import type { RowsCompared, StoreSetup } from "./sets.contract.ts";
 

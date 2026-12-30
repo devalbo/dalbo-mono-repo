@@ -6,6 +6,8 @@ import type { LintAt } from "#src/reading/ruleOutput.ts";
 import { type CheckReport, type RepoPath, repoPathSchema, unable } from "#src/report.ts";
 import { usesIn } from "./found.ts";
 import type { LookedAt, PartTable } from "./parts.contract.ts";
+import type { StoresLookedAt } from "./storeNamed.contract.ts";
+import { storesNamedIn } from "#src/partRules/storeNamed/found.ts";
 
 /** What part-rules looks at in a repo, and what the lint finds there (slice-063). */
 
@@ -13,6 +15,9 @@ const MANIFEST = /^packages\/[^/]+\/package\.json$/u;
 /** A package's file, beside its folders too: but for its tests, what they share, and the configs that vitest is run by. */
 const SOURCE =
   /^(?<own>packages\/[^/]+)\/(?!tests\/|shared-test\/|vitest(?:\.[a-z]+)?\.config\.ts$).+\.[cm]?[jt]sx?$/u;
+
+/** What `store-named` holds, and nothing else: a store's own package has to say its name (slice-062e). */
+const NAMES_NO_STORE = /^packages\/dalbo\/(?:src|bin)\//u;
 
 const manifestSchema = z.looseObject({ name: packageNameSchema });
 
@@ -39,15 +44,15 @@ const namesIn = (paths: readonly RepoPath[], readText: Ports["readText"]): Names
 
 /** What was found, or why it couldn't be looked for. */
 export type Looked =
-  | { readonly is: "read"; readonly looked: LookedAt }
+  | { readonly is: "read"; readonly looked: LookedAt; readonly stores: StoresLookedAt }
   | { readonly is: "not-read"; readonly report: CheckReport };
 
-export const lookedAt = (
+export const lookedAt = async (
   { readText, listPaths }: Ports,
   lint: (files: readonly RepoPath[]) => ReturnType<LintAt>,
   table: PartTable,
-): Looked => {
-  const paths = listPaths();
+): Promise<Looked> => {
+  const paths = await listPaths();
   if (paths === null)
     return {
       is: "not-read",
@@ -57,6 +62,14 @@ export const lookedAt = (
   if (named.is === "not-read") return named;
   const held = heldIn(paths, table);
   const names = [...named.names, ...table.kept.flatMap(({ packages }) => packages)];
-  const read = usesIn(lint(held), held, names);
-  return read.is === "read" ? { is: "read", looked: { found: read.found, held } } : read;
+  const printed = lint(held);
+  const uses = usesIn(printed, held, names);
+  if (uses.is === "not-read") return uses;
+  const namings = storesNamedIn(printed, held);
+  if (namings.is === "not-read") return namings;
+  const stores = {
+    found: namings.found.filter(({ file }) => NAMES_NO_STORE.test(file)),
+    held: held.filter((file) => NAMES_NO_STORE.test(file)),
+  };
+  return { is: "read", looked: { found: uses.found, held }, stores };
 };

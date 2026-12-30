@@ -23,7 +23,8 @@ describe("a write's pages (Design 7)", () => {
     const storage = jsonStorage();
 
     // Act
-    await (await storage.open(AUTHOR)).write([sliceAddedFact(), stateSetFact()]);
+    const opened = await storage.open(AUTHOR);
+    await opened.write([sliceAddedFact(), stateSetFact()]);
 
     // Assert
     expect(storage.files.get(where(SLICE_001))).toContain("- **State:** building");
@@ -31,7 +32,7 @@ describe("a write's pages (Design 7)", () => {
       "[slice-001](slices/slice-001/slice.md)",
     );
     expect(storage.files.has(FILES.pagesStale)).toBe(false);
-    expect(storage.said).toEqual([]);
+    expect(storage.said).toStrictEqual([]);
   });
 });
 
@@ -50,7 +51,7 @@ describe("what a staging leaves, and what it says", () => {
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));
 
     // Assert
-    expect(pages.filter((page) => page.startsWith("sliks/"))).toEqual([]);
+    expect(pages.filter((page) => page.startsWith("sliks/"))).toStrictEqual([]);
     expect(pages).toContain("slices.md");
   });
 });

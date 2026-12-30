@@ -27,7 +27,7 @@ import {
 describe("slices", () => {
   it("is empty before any slice is added", async () => {
     // Act, Assert
-    expect(await listSlices(workspace().ctx, IN_REPO, READ, ALL)).toEqual({
+    await expect(listSlices(workspace().ctx, IN_REPO, READ, ALL)).resolves.toStrictEqual({
       success: true,
       data: [],
     });
@@ -62,9 +62,9 @@ describe("slices, each as its newest facts make it", () => {
       dataOf(listed)
         .map((view) => view.slice)
         .slice(0, 3),
-    ).toEqual(["slice-001", "slice-002", "slice-003"]);
+    ).toStrictEqual(["slice-001", "slice-002", "slice-003"]);
     expect(dataOf(listed).at(-1)?.slice).toBe("slice-010");
-    expect(dataOf(listed)[0]).toEqual({
+    expect(dataOf(listed)[0]).toStrictEqual({
       slice: "slice-001",
       name: "promote the minimum from the archive",
       parent: null,
@@ -91,7 +91,7 @@ describe("slices: what's shown", () => {
     const shown = await listSlices(withSets.ctx, IN_REPO, READ, ALL);
 
     // Assert
-    expect(dataOf(shown)).toEqual([
+    expect(dataOf(shown)).toStrictEqual([
       {
         slice: "slice-005",
         name: null,
@@ -121,7 +121,9 @@ describe("slices: what's shown", () => {
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
 
     // Assert
-    expect(dataOf(shown).map((view) => [view.slice, view.note])).toEqual([["slice-001", "newer"]]);
+    expect(dataOf(shown).map((view) => [view.slice, view.note])).toStrictEqual([
+      ["slice-001", "newer"],
+    ]);
   });
 });
 
@@ -136,7 +138,7 @@ describe("slices: what's shown of a row the commands don't write", () => {
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
 
     // Assert
-    expect(dataOf(shown).map((view) => view.state)).toEqual([null]);
+    expect(dataOf(shown).map((view) => view.state)).toStrictEqual([null]);
   });
 
   it("shows a start with no plan as started with none", async () => {
@@ -149,7 +151,7 @@ describe("slices: what's shown of a row the commands don't write", () => {
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
 
     // Assert
-    expect(dataOf(shown).map((view) => view.started?.plan)).toEqual([null]);
+    expect(dataOf(shown).map((view) => view.started?.plan)).toStrictEqual([null]);
   });
 });
 
@@ -223,9 +225,9 @@ describe("slices: filters and stores", () => {
     };
 
     // Act, Assert
-    expect(await ids({ state: "building", owner: null })).toEqual(["slice-001"]);
-    expect(await ids({ state: null, owner: CLANKER })).toEqual(["slice-002"]);
-    expect(await ids({ state: "building", owner: CLANKER })).toEqual([]);
+    await expect(ids({ state: "building", owner: null })).resolves.toStrictEqual(["slice-001"]);
+    await expect(ids({ state: null, owner: CLANKER })).resolves.toStrictEqual(["slice-002"]);
+    await expect(ids({ state: "building", owner: CLANKER })).resolves.toStrictEqual([]);
   });
 
   it("reads the store DALBO_STORE picks, and says why it can't", async () => {
@@ -237,14 +239,14 @@ describe("slices: filters and stores", () => {
     const fromEvolu = await listSlices(fake.ctx, IN_REPO, { ...READ, author: DEVALBO }, ALL);
 
     // Assert
-    expect(dataOf(fromEvolu).map((view) => view.slice)).toEqual(["slice-001"]);
+    expect(dataOf(fromEvolu).map((view) => view.slice)).toStrictEqual(["slice-001"]);
     expect(fake.rows.sqlite.size).toBe(0);
 
     // Arrange
     const unnamed = fakeContext({ files: workspaceFiles() });
 
     // Act, Assert
-    expect(await listSlices(unnamed.ctx, IN_REPO, READ, ALL)).toMatchObject({
+    await expect(listSlices(unnamed.ctx, IN_REPO, READ, ALL)).resolves.toMatchObject({
       success: false,
       error: { code: "AUTHOR_REQUIRED" },
     });

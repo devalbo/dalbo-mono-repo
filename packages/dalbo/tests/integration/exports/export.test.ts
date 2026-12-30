@@ -5,7 +5,7 @@ import { filesOf } from "#src/facts/export/zip.ts";
 import { setUpJson } from "#tests/helpers/jsonStoreHeld.ts";
 import { dalbo, relayForTests, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
 import type { z } from "zod";
-import { agentSchema, JSONL_FS } from "dalbo-facts";
+import { agentSchema, type FilePath, JSONL_FS, type StoreType } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
 
 /** Four spawns to write, three to export. */
@@ -26,31 +26,37 @@ const addedIn = (zip: Uint8Array | undefined) => {
     );
 };
 
+/** Two authors, and the slice each adds. */
+const ADDED = [
+  { author: "devalbo", name: "one" },
+  { author: "cl-vk7", name: "two" },
+];
+const adding = (workspace: FilePath, { author, name }: (typeof ADDED)[number]) =>
+  dalbo(workspace, ["slice", "add", "--name", name, ...viaRelay()], as(author));
+
+const STORES: readonly StoreType[] = ["sqlite", "evolu", "parity"];
+/** `store`'s export, to a zip named for it. */
+const exporting = (workspace: FilePath, store: StoreType) =>
+  dalbo(workspace, ["facts", "export", `${store}.zip`, ...viaRelay()], {
+    ...as("devalbo"),
+    DALBO_STORE: store,
+  });
+
 describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
   it(
     "gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it",
     async () => {
       const workspace = await setUpWorkspace();
-      for (const { author, name } of [
-        { author: "devalbo", name: "one" },
-        { author: "cl-vk7", name: "two" },
-      ]) {
-        const added = await dalbo(
-          workspace,
-          ["slice", "add", "--name", name, ...viaRelay()],
-          as(author),
-        );
+      for (const each of ADDED) {
+        const added = await adding(workspace, each);
         expect(added).toMatchObject({ code: 0 });
       }
       const set = ["slice", "set", "slice-001", "--state", "building", ...viaRelay()];
       expect(await dalbo(workspace, set, as("cl-vk7"))).toMatchObject({ code: 0 });
       const zips = [];
-      for (const store of ["sqlite", "evolu", "parity"]) {
+      for (const store of STORES) {
         const zip = `${store}.zip`;
-        const exported = await dalbo(workspace, ["facts", "export", zip, ...viaRelay()], {
-          ...as("devalbo"),
-          DALBO_STORE: store,
-        });
+        const exported = await exporting(workspace, store);
         expect(exported).toMatchObject({ code: 0 });
         // Where it ran, links followed: macOS's temporary folder is under a link.
         expect(exported.stdout).toMatch(

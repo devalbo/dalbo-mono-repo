@@ -9,8 +9,8 @@ import { reading, wordsOf } from "./reading.ts";
 
 /**
  * The commit-msg hook's steps (slice-029, Design 2): the message written in the scenario's folder,
- * whether a merge, cherry-pick or revert is in progress a stand-in git's (`rev-parse --git-path`,
- * each path asked answered in the scenario's folder, there or not), and `bin/commitMsg.ts` run there, the stand-in
+ * whether a merge, cherry-pick or revert is in progress a stand-in git's (`rev-parse --verify --quiet`,
+ * each answered from the scenario's folder, there or not), and `bin/commitMsg.ts` run there, the stand-in
  * first on its PATH, never real git.
  */
 
@@ -22,15 +22,17 @@ type GitSays = "merging" | "not merging" | "fails";
 const says = new WeakMap<Scenario, GitSays>();
 
 const STAND_IN = String.raw`
+import { existsSync, readFileSync } from "node:fs";
 const fails = process.argv[2] === "fails";
-const args = process.argv.slice(3);
-const paths = args.slice(1).filter((arg, at) => at % 2 === 1);
-const asked = args[0] === "rev-parse" && args.slice(1).every((arg, at) => at % 2 === 1 || arg === "--git-path");
-if (fails || !asked || paths.length === 0) {
+const [verb, ...rest] = process.argv.slice(3);
+const asked = /^(MERGE_HEAD|CHERRY_PICK_HEAD|REVERT_HEAD)$/.exec(rest[2] ?? "");
+if (fails || verb !== "rev-parse" || rest.slice(0, 2).join(" ") !== "--verify --quiet" || asked === null || rest.length > 3) {
   process.stderr.write("fatal: not a git repository\n");
   process.exit(128);
 }
-process.stdout.write(paths.map((path) => ".git/" + path + "\n").join(""));
+const file = ".git/" + asked[1];
+if (!existsSync(file)) process.exit(1);
+process.stdout.write(readFileSync(file, "utf8"));
 `;
 
 /** A folder holding the stand-in, as `git`, answering as `gitSays`: put first on the PATH. */

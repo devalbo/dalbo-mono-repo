@@ -21,9 +21,9 @@ const ONE = {
 const NOT_JUDGED = "config-by-convention ✗: not judged";
 
 describe("a repo that's said nothing", () => {
-  it("is held to the base at its root, a repo of one package being that one, and says what wasn't judged", () => {
+  it("is held to the base at its root, a repo of one package being that one, and says what wasn't judged", async () => {
     // Act
-    const answer = conventionsOver({ ...BASE, ...ONE }).run();
+    const answer = await conventionsOver({ ...BASE, ...ONE }).run();
 
     // Assert
     expect(answer).toStrictEqual({
@@ -38,9 +38,9 @@ describe("a repo that's said nothing", () => {
     });
   });
 
-  it("stops with no base either, saying what to write", () => {
+  it("stops with no base either, saying what to write", async () => {
     // Act
-    const { exit, lines } = conventionsOver(ONE).run();
+    const { exit, lines } = await conventionsOver(ONE).run();
 
     // Assert
     expect(exit).toBe(2);
@@ -52,7 +52,7 @@ describe("a repo that's said nothing", () => {
 });
 
 describe("what a run didn't judge", () => {
-  it("is a package left out, with why, and everything under a folder that is", () => {
+  it("is a package left out, with why, and everything under a folder that is", async () => {
     // Arrange
     const files = {
       ...ALIKE,
@@ -63,7 +63,7 @@ describe("what a run didn't judge", () => {
     };
 
     // Act
-    const { lines } = conventionsOver(files).run();
+    const { lines } = await conventionsOver(files).run();
 
     // Assert
     expect(lines).toStrictEqual([
@@ -72,23 +72,23 @@ describe("what a run didn't judge", () => {
     ]);
   });
 
-  it("is a task two packages have that isn't listed, and not one that only one has, nor the root's", () => {
+  it("is a task two packages have that isn't listed, and not one that only one has, nor the root's", async () => {
     // Arrange
     const others = [runs("tools/saw", "other"), runs("tools/file", "other", "otherwise")];
     const lone = [runs("apps/one", "other"), runs(".", "other")];
 
     // Act
-    const two = conventionsOver(ALIKE, runnerOf([...TASKS, ...others])).run();
-    const one = conventionsOver(ALIKE, runnerOf([...TASKS, ...lone])).run();
+    const two = await conventionsOver(ALIKE, runnerOf([...TASKS, ...others])).run();
+    const one = await conventionsOver(ALIKE, runnerOf([...TASKS, ...lone])).run();
 
     // Assert
     expect(two.lines[0]).toBe("  tasks not listed as shared, so not judged: other (2 packages)");
     expect([two.exit, one.exit, one.lines.length]).toStrictEqual([0, 0, 1]);
   });
 
-  it("isn't the tests, where only the ending of their names is said", () => {
+  it("isn't the tests, where only the ending of their names is said", async () => {
     // Act
-    const { lines } = conventionsOver({ ...ALIKE, ...settings({ tests: [] }) }).run();
+    const { lines } = await conventionsOver({ ...ALIKE, ...settings({ tests: [] }) }).run();
 
     // Assert
     expect(lines).toHaveLength(1);
@@ -96,12 +96,12 @@ describe("what a run didn't judge", () => {
 });
 
 describe("a package left out with nobody's word for it", () => {
-  it("is refused, naming what's missing", () => {
+  it("is refused, naming what's missing", async () => {
     // Arrange
     const files = settings({ notJudged: [{ folder: "tools", why: "kept as they were" }] });
 
     // Act
-    const { exit, lines } = conventionsOver({ ...ALIKE, ...files }).run();
+    const { exit, lines } = await conventionsOver({ ...ALIKE, ...files }).run();
 
     // Assert
     expect(exit).toBe(2);
@@ -143,9 +143,9 @@ describe("settings that can't be used, or do nothing", () => {
       }),
       line: "✗ no package to judge",
     },
-  ])("stops for $what", ({ files, line }) => {
+  ])("stops for $what", async ({ files, line }) => {
     // Act
-    const answer = conventionsOver({ ...ALIKE, ...files }).run();
+    const answer = await conventionsOver({ ...ALIKE, ...files }).run();
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [line, NOT_JUDGED] });
@@ -153,9 +153,9 @@ describe("settings that can't be used, or do nothing", () => {
 });
 
 /** How many are judged, of packages at `a/one`, `a/two` and `b/c/three`, or the first line where it stopped. */
-const judgedBy = (yaml: Parameters<typeof shownWords>[0]) => {
+const judgedBy = async (yaml: Parameters<typeof shownWords>[0]) => {
   const tsconfig = { extends: "../../shared.json" };
-  const { lines } = conventionsOver({
+  const { lines } = await conventionsOver({
     ...file("shared.json", {}),
     ...settings({ include: null, sharedTasks: [], tests: [], testFilesEnd: null }),
     "pnpm-workspace.yaml": shownWords(yaml),
@@ -179,9 +179,9 @@ describe("the packages, by pnpm-workspace.yaml", () => {
     { yaml: 'packages: # ours\n- "./a/*/" # both\n\n  # none of b\n', judged: "2" },
     { yaml: "packages:\r\n  - a/*\r\n  - '!a/two'\r\ncatalog:\r\n  - b/*/*\r\n", judged: "1" },
     { yaml: 'catalog:\n  zod: 1\npackages:\n  - "!a/two"\n  - a/*\n', judged: "1" },
-  ])("judges $judged of three for $yaml", ({ yaml, judged }) => {
+  ])("judges $judged of three for $yaml", async ({ yaml, judged }) => {
     // Act
-    const answer = judgedBy(yaml);
+    const answer = await judgedBy(yaml);
 
     // Assert
     expect(answer).toBe(judged);
@@ -197,9 +197,9 @@ describe("a pnpm-workspace.yaml with none it can judge", () => {
     { yaml: "  packages:\n    - a/*\n", line: "1" },
     { yaml: 'catalog: {}\n"pack\\x61ges":\n  - a/*\n', line: "2" },
     { yaml: "catalog: {}\n? packages\n: - a/*\n", line: "2" },
-  ])("refuses a form it doesn't read, naming line $line of $yaml", ({ yaml, line }) => {
+  ])("refuses a form it doesn't read, naming line $line of $yaml", async ({ yaml, line }) => {
     // Act
-    const answer = judgedBy(yaml);
+    const answer = await judgedBy(yaml);
 
     // Assert
     expect(answer).toBe(
@@ -207,9 +207,9 @@ describe("a pnpm-workspace.yaml with none it can judge", () => {
     );
   });
 
-  it("has none to judge where the list is empty", () => {
+  it("has none to judge where the list is empty", async () => {
     // Act
-    const answer = judgedBy("packages: []\n");
+    const answer = await judgedBy("packages: []\n");
 
     // Assert
     expect(answer).toBe("✗ no package to judge");

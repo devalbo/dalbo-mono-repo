@@ -9,12 +9,19 @@ import {
   type SharedDalboFolder,
   type TidiedSuite,
 } from "dalbo-shared-dalbo-folder";
+import type { FilePath } from "dalbo-facts";
+import {
+  EVERYWHERE,
+  type OnBranch,
+  VersionControlFailedError,
+  type WorkingFolder,
+} from "dalbo-version-control";
 import { z } from "zod";
 import { CACHED } from "#src/daily/checkList.contract.ts";
 
 /**
  * The command that starts a run's suites (slice-031h2, Design 1): `check`, `check:all`, `quick`, `daily` and `stress` each go through
- * it. It gives the run its row, with who, what for, and what git says is checked; passes its id on in the environment; and
+ * it. It gives the run its row, with who, what for, and what's checked, as version control says; passes its id on in the environment; and
  * says which of its suites were ended as abandoned, so that isn't read as a failed test.
  */
 
@@ -22,15 +29,11 @@ export const runWordSchema = defaultBranded("RunWord", z.string()).schema();
 export type RunWord = Inferred<typeof runWordSchema>;
 const exitSchema = checkRunSchema.shape.exitCode.unwrap();
 export type RunExit = Inferred<typeof exitSchema>;
-/** What git printed, its last line end out. */
-export const gitSaidSchema = defaultBranded("GitSaidOfRun", z.string()).schema();
-type GitSaid = Inferred<typeof gitSaidSchema>;
 
 export const CHECK_RUN_USAGE = shownWords(
   "usage: node packages/vitest-preset/bin/checkRun.ts <name> -- <command> [<word>…]",
 );
 const NOT_STARTED = exitSchema.parse(2);
-const NOTHING_CHANGED = gitSaidSchema.parse("");
 const { branch, commit, folder, uncommitted } = checkRunSchema.shape;
 
 /** A suite of the run's that somebody else ended, as much of it as is said. */
@@ -42,8 +45,9 @@ export interface CheckRunNeeds {
   readonly env: Readonly<NodeJS.ProcessEnv>;
   /** The repo's name for itself, from its own `check-workers.json`. */
   readonly workspace: () => CheckRunStarting["workspace"];
-  /** Null where git can't say. It's only read, with no lock taken. */
-  readonly git: (...words: readonly RunWord[]) => GitSaid | null;
+  /** The folder it's run in, and what version control says of it. It's only read, with no lock taken. */
+  readonly cwd: FilePath;
+  readonly folder: Pick<WorkingFolder, "top" | "at" | "onBranch" | "changed">;
   readonly shared: (checked: Checked) => Pick<SharedDalboFolder, "checkRunStarting"> & {
     readonly checkRunEnding: (exit: RunExit) => readonly Abandoned[];
   };
@@ -55,18 +59,36 @@ export interface CheckRunNeeds {
   readonly say: (line: ShownWords) => void;
 }
 
-const words = (...given: readonly z.input<typeof runWordSchema>[]) =>
-  given.map((word) => runWordSchema.parse(word));
+/** What version control said, or null where it couldn't. */
+const saidOr = async <Said>(asked: Promise<Said>): Promise<Said | null> => {
+  try {
+    return await asked;
+  } catch (error) {
+    if (error instanceof VersionControlFailedError) return null;
+    throw error;
+  }
+};
 
-const checkedIn = ({ git }: Pick<CheckRunNeeds, "git">): Checked | null => {
-  const root = git(...words("rev-parse", "--show-toplevel"));
-  if (root === null) return null;
-  const status = git(...words("status", "--porcelain"));
+/** The branch's name, as it's kept; null on no branch, or on one whose name can only be shown. */
+const branchOf = (on: OnBranch | null) => (on?.is === "named" ? branch.parse(on.branch) : null);
+
+/** What's checked, where it's in a repo. What can't be told of it is null, as its commit is where there's none yet. */
+const checkedIn = async ({
+  cwd,
+  folder: asks,
+}: Pick<CheckRunNeeds, "cwd" | "folder">): Promise<Checked | null> => {
+  const top = await saidOr(asks.top(cwd));
+  if (top === null) return null;
+  const [on, at, changed] = await Promise.all([
+    saidOr(asks.onBranch(cwd)),
+    saidOr(asks.at(cwd)),
+    saidOr(asks.changed(cwd, EVERYWHERE)),
+  ]);
   return {
-    folder: folder.parse(root),
-    branch: branch.safeParse(git(...words("branch", "--show-current"))).data ?? null,
-    commit: commit.safeParse(git(...words("rev-parse", "HEAD"))).data ?? null,
-    uncommitted: status === null ? null : uncommitted.parse(status === NOTHING_CHANGED ? 0 : 1),
+    folder: folder.parse(top),
+    branch: branchOf(on),
+    commit: commit.nullable().parse(at),
+    uncommitted: changed === null ? null : uncommitted.parse(changed.length === 0 ? 0 : 1),
   };
 };
 
@@ -89,7 +111,11 @@ const givenSchema = z.tuple([runWordSchema, z.literal("--"), runWordSchema], run
 type Ready =
   | { readonly is: "ready"; readonly starting: CheckRunStarting; readonly checked: Checked }
   | { readonly is: "refused"; readonly why: ShownWords };
-const readied = (name: RunWord, rest: readonly RunWord[], needs: CheckRunNeeds): Ready => {
+const readied = async (
+  name: RunWord,
+  rest: readonly RunWord[],
+  needs: CheckRunNeeds,
+): Promise<Ready> => {
   const starting = checkRunStartingSchema.safeParse({
     command: keptAs(name, rest),
     purpose: needs.env[CHECK_PURPOSE_VARIABLE] ?? null,
@@ -99,9 +125,9 @@ const readied = (name: RunWord, rest: readonly RunWord[], needs: CheckRunNeeds):
     const why = `check-run: the run's name, or what ${CHECK_PURPOSE_VARIABLE} says it's for, can't be kept: ${z.prettifyError(starting.error)}`;
     return { is: "refused", why: shownWords(why) };
   }
-  const checked = checkedIn(needs);
+  const checked = await checkedIn(needs);
   return checked === null
-    ? { is: "refused", why: shownWords("check-run: git can't say which repo this is") }
+    ? { is: "refused", why: shownWords("check-run: it can't be told which repo this is") }
     : { is: "ready", starting: starting.data, checked };
 };
 
@@ -120,7 +146,7 @@ export const checkRun = async (
   const command = commandSchema.parse(rest);
   // Started inside a run, as a `check` by the daily: its suites are that run's.
   if (needs.env[CHECK_RUN_VARIABLE] !== undefined) return needs.run(command, needs.env);
-  const ready = readied(name, rest, needs);
+  const ready = await readied(name, rest, needs);
   if (ready.is === "refused") return notStarted(ready.why, needs);
   const shared = needs.shared(ready.checked);
   const id = shared.checkRunStarting(ready.starting);

@@ -18,7 +18,7 @@ export const listing =
       const at = join(root, path);
       return existsSync(at) ? fileTextSchema.parse(readFileSync(at, "utf8")) : null;
     },
-    listPaths: () => paths.map((path) => repoPathSchema.parse(path)),
+    listPaths: () => Promise.resolve(paths.map((path) => repoPathSchema.parse(path))),
   });
 
 /** Every file of a fixture, from its folder. */

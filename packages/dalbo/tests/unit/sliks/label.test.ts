@@ -80,7 +80,7 @@ const saidOf = (result: Awaited<ReturnType<typeof labelSlik>>) => {
 describe("a message's reference (slice-012c, Design 1)", () => {
   it("reads a writer and number, and refuses any other reference, REFERENCE_NOT_YET", () => {
     // Act, Assert
-    expect(read("cl-vk7/181")).toEqual({ success: true, data: { writer: VK7, number: 181 } });
+    expect(read("cl-vk7/181")).toStrictEqual({ success: true, data: { writer: VK7, number: 181 } });
     expect(plainResult(read("slice-001"))).toMatchObject({
       success: false,
       error: {
@@ -123,23 +123,29 @@ describe("label (slice-012c, Design 1 and 7)", () => {
       },
     });
   });
+});
 
+describe("label, said twice", () => {
   it("writes an agent's one response, and refuses a second, ALREADY_SAID (R11)", async () => {
     // Arrange
     const fake = withMessage();
     const by = as("cl-rv1");
-    const said = async (given: LabelAsked) => codeOf(await labelSlik(fake.ctx, IN_REPO, by, given));
+    const said = async (given: LabelAsked) => {
+      const labelled = await labelSlik(fake.ctx, IN_REPO, by, given);
+      return codeOf(labelled);
+    };
 
     // Act, Assert
-    expect(await said(asked("questioned"))).toBe("written");
+    await expect(said(asked("questioned"))).resolves.toBe("written");
 
     // Arrange
     const noted = askedWhy("comment", "noted");
 
     // Act, Assert
-    expect(codeOf(await labelSlik(fake.ctx, IN_REPO, as("cl-albo1"), noted))).toBe("written");
-    expect(await said(asked("questioned"))).toBe("ALREADY_SAID");
-    expect(await said(askedWhy("declined", "not mine"))).toBe("ALREADY_SAID");
+    const labelled = await labelSlik(fake.ctx, IN_REPO, as("cl-albo1"), noted);
+    expect(codeOf(labelled)).toBe("written");
+    await expect(said(asked("questioned"))).resolves.toBe("ALREADY_SAID");
+    await expect(said(askedWhy("declined", "not mine"))).resolves.toBe("ALREADY_SAID");
   });
 });
 
@@ -147,13 +153,14 @@ describe("label, by anyone (slice-012c, Design 1 and 7)", () => {
   it("takes a label anyone gives from anyone, the message to no one, one no one signed not counted", async () => {
     // Arrange
     const fake = messageTo([]);
+    const labelsBlob = await defaultLabelsBlob();
     const unsigned = {
       type: "rowLabelled",
       atTime: AT,
       aboutKind: "slikWritten",
       aboutId: MESSAGE_ID,
       label: "comment",
-      labelsBlob: await defaultLabelsBlob(),
+      labelsBlob,
       labelledAtEntry: false,
       labelledBecause: "noted",
     };
@@ -239,7 +246,7 @@ describe("dalbo label's command line (slice-012c, R10)", () => {
     );
 
     // Assert
-    expect([code, printed]).toEqual([
+    expect([code, printed]).toStrictEqual([
       0,
       [expect.stringMatching(/^dalbo: cl-vk7\/181 labelled declined \S{8} to sqlite and evolu$/u)],
     ]);
@@ -263,7 +270,7 @@ describe("dalbo label's command line (slice-012c, R10)", () => {
     const { code, printed } = await cli(withMessage(), "label", "slice-001", "accepted");
 
     // Assert
-    expect([code, printed[0]]).toEqual([
+    expect([code, printed[0]]).toStrictEqual([
       2,
       "dalbo: REFERENCE_NOT_YET: slice-001 isn't a message's reference, its writer and number, as cl-vk7/181\n  a label on any other row waits on item 27: label a message",
     ]);

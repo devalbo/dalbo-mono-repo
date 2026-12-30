@@ -10,7 +10,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Paint, Say, Style } from "#src/adapters/ports.ts";
 import type { CommandError } from "#src/commands/result.ts";
 import type { Signed } from "#src/commands/signing.ts";
-import { storesSaid } from "#src/commands/signed/storeRefusals.ts";
+import { storesSaid } from "#src/facts/storesSaid.ts";
 import { depthOf, type SliceId } from "dalbo-facts";
 import type { SliceView } from "#src/commands/sliceView.ts";
 import { told } from "./told.ts";
@@ -26,7 +26,7 @@ export const renderError = (error: CommandError, say: Say): ShownWords =>
 /** A write: `dalbo: slice-001 added 3m9drLmV to sqlite and evolu`, and where it was already. */
 export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
   shownWords(
-    `dalbo: ${what} ${signed.id.slice(0, 8)} to ${storesSaid(signed.into)}${signed.written ? "" : " (already there)"}`,
+    `dalbo: ${what} ${signed.id.slice(0, 8)} to ${storesSaid(signed.into.stores.map(({ shown }) => shown))}${signed.written ? "" : " (already there)"}`,
   );
 
 /**

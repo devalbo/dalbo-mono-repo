@@ -67,7 +67,9 @@ const repoWith = ({ list, output, check = errorsBut(), git }: Repo) => {
     portsAt: () => ({
       readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),
       listPaths: () =>
-        git === undefined ? [...files.keys()].map((path) => repoPathSchema.parse(path)) : null,
+        Promise.resolve(
+          git === undefined ? [...files.keys()].map((path) => repoPathSchema.parse(path)) : null,
+        ),
     }),
     lintAt: (_root, paths) => {
       linted.push(paths);
@@ -82,12 +84,12 @@ const repoWith = ({ list, output, check = errorsBut(), git }: Repo) => {
 };
 
 describe("lintRatchetRun, judging", () => {
-  it("names each package's TypeScript to oxlint, and passes a count at its row", () => {
+  it("names each package's TypeScript to oxlint, and passes a count at its row", async () => {
     // Arrange
     const { run, linted } = repoWith({ list: listed(1) });
 
     // Act
-    const answer = run("/repo");
+    const answer = await run("/repo");
 
     // Assert
     expect(answer).toStrictEqual({
@@ -98,12 +100,12 @@ describe("lintRatchetRun, judging", () => {
     expect(linted).toStrictEqual([[FILE]]);
   });
 
-  it("exits 1 for a count past its row", () => {
+  it("exits 1 for a count past its row", async () => {
     // Arrange
     const { run } = repoWith({ list: listed(null) });
 
     // Act
-    const { exit } = run();
+    const { exit } = await run();
 
     // Assert
     expect(exit).toBe(1);
@@ -114,17 +116,17 @@ describe("lintRatchetRun, where it can't", () => {
   it.each<readonly [Repo["list"], Argv[number]]>([
     [null, `✗ ${LIST}: not there`],
     ["{", `✗ ${LIST}: not JSON`],
-  ])("exits 2, not judged, where the list is %j", (list, line) => {
+  ])("exits 2, not judged, where the list is %j", async (list, line) => {
     // Act
-    const answer = repoWith({ list }).run();
+    const answer = await repoWith({ list }).run();
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [line] });
   });
 
-  it("exits 2 where git can't list the files", () => {
+  it("exits 2 where git can't list the files", async () => {
     // Act
-    const answer = repoWith({ list: listed(1), git: "can't" }).run();
+    const answer = await repoWith({ list: listed(1), git: "can't" }).run();
 
     // Assert
     expect(answer.exit).toBe(2);
@@ -135,9 +137,9 @@ describe("lintRatchetRun, where it can't", () => {
     ["printed nothing", printed(""), "JSON"],
     ["ran fewer rules than the list has", printed(ONE, 1, 300), "ran 300 rules"],
     ["read no file", printed([], 0, DAILY_RULES.length), "read no file"],
-  ])("exits 2 where oxlint %s", (_what, output, why) => {
+  ])("exits 2 where oxlint %s", async (_what, output, why) => {
     // Act
-    const { exit, lines } = repoWith({ list: listed(1), output }).run();
+    const { exit, lines } = await repoWith({ list: listed(1), output }).run();
 
     // Assert
     expect(exit).toBe(2);
@@ -145,9 +147,9 @@ describe("lintRatchetRun, where it can't", () => {
     expect(lines.at(-1)).toBe("lint-counts ✗: not judged");
   });
 
-  it("says how it's run, given what it doesn't know", () => {
+  it("says how it's run, given what it doesn't know", async () => {
     // Act
-    const answer = repoWith({ list: listed(1) }).run("--raise");
+    const answer = await repoWith({ list: listed(1) }).run("--raise");
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [LINT_USAGE] });
@@ -155,12 +157,12 @@ describe("lintRatchetRun, where it can't", () => {
 });
 
 describe("lintToday", () => {
-  it("lowers the list, unasked", () => {
+  it("lowers the list, unasked", async () => {
     // Arrange
     const { brought, written } = repoWith({ list: listed(4) });
 
     // Act
-    const answer = brought(null);
+    const answer = await brought(null);
 
     // Assert
     expect(answer).toStrictEqual({
@@ -171,12 +173,12 @@ describe("lintToday", () => {
     expect(written).toStrictEqual([listOf(1)]);
   });
 
-  it("says a rule that came to none is to be named, or the check fails", () => {
+  it("says a rule that came to none is to be named, or the check fails", async () => {
     // Arrange
     const { brought, written } = repoWith({ list: listed(1), check: errorsBut(CYCLE) });
 
     // Act
-    const { exit, lines } = brought(null);
+    const { exit, lines } = await brought(null);
 
     // Assert
     expect([exit, written.length]).toStrictEqual([0, 1]);
@@ -185,30 +187,30 @@ describe("lintToday", () => {
 });
 
 describe("lintToday, where a row would rise", () => {
-  it("raises no row unasked, nor writes what's measured otherwise: it names each, and exits 1", () => {
+  it("raises no row unasked, nor writes what's measured otherwise: it names each, and exits 1", async () => {
     // Arrange
     const rising = repoWith({ list: listed(null) });
     const loosened = repoWith({ list: listed(1, config("deny", DESIGN.slice(1))) });
 
     // Act
-    const answers = [rising.brought(null), loosened.brought(null)];
+    const answers = await Promise.all([rising.brought(null), loosened.brought(null)]);
 
     // Assert
     expect(answers.map(({ exit }) => exit)).toStrictEqual([1, 1]);
-    expect(answers[0]?.lines).toStrictEqual([
+    expect(answers[0].lines).toStrictEqual([
       `✗ packages/p src: ${PARAMS} would rise to 1`,
       expect.stringContaining(`✗ ${LIST} is as it was: something of it rises only by --raise`),
     ]);
-    expect(answers[1]?.lines[0]).toContain("measured otherwise");
+    expect(answers[1].lines[0]).toContain("measured otherwise");
     expect([rising.written, loosened.written]).toStrictEqual([[], []]);
   });
 
-  it("raises one with an approval, and puts it on the row", () => {
+  it("raises one with an approval, and puts it on the row", async () => {
     // Arrange
     const { brought, written } = repoWith({ list: listed(null) });
 
     // Act
-    const { exit } = brought(APPROVAL);
+    const { exit } = await brought(APPROVAL);
 
     // Assert
     expect(exit).toBe(0);
@@ -217,13 +219,13 @@ describe("lintToday, where a row would rise", () => {
 });
 
 describe("lintToday, making the list and refusing one", () => {
-  it("makes the list where there's none, by an approval alone", () => {
+  it("makes the list where there's none, by an approval alone", async () => {
     // Arrange
     const { brought, written } = repoWith({ list: null });
 
     // Act
-    const without = brought(null);
-    const made = brought(APPROVAL);
+    const without = await brought(null);
+    const made = await brought(APPROVAL);
 
     // Assert
     expect([without.exit, made.exit]).toStrictEqual([1, 0]);
@@ -231,7 +233,7 @@ describe("lintToday, making the list and refusing one", () => {
     expect(written).toStrictEqual([listOf(1)]);
   });
 
-  it("won't write over a list that has a row twice, or one that can't be read", () => {
+  it("won't write over a list that has a row twice, or one that can't be read", async () => {
     // Arrange
     const { approvedBy, measured, rows } = listOf(1);
     const twice = repoWith({
@@ -240,9 +242,13 @@ describe("lintToday, making the list and refusing one", () => {
     const unread = repoWith({ list: "{" });
 
     // Act
-    const exits = [twice.brought(null).exit, unread.brought(null).exit];
+    const answers = await Promise.all([twice.brought(null), unread.brought(null)]);
 
     // Assert
-    expect([exits, twice.written, unread.written]).toStrictEqual([[1, 2], [], []]);
+    expect([answers.map(({ exit }) => exit), twice.written, unread.written]).toStrictEqual([
+      [1, 2],
+      [],
+      [],
+    ]);
   });
 });

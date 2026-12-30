@@ -45,8 +45,8 @@ describe("a run's list of tags", () => {
     const every = CLOSED_GROUPS.flatMap((group) =>
       [...TAG_GROUPS[group].options].map((value) => `${group}:${value}`),
     );
-    expect(listed.map(({ name }) => name)).toEqual(every.toSorted());
-    expect(listed.filter(({ skip }) => skip === true).map(({ name }) => name)).toEqual([
+    expect(listed.map(({ name }) => name)).toStrictEqual(every.toSorted());
+    expect(listed.filter(({ skip }) => skip === true).map(({ name }) => name)).toStrictEqual([
       "test-phase:by-hand",
       "test-phase:daily+",
       "test-type:stress",
@@ -63,7 +63,7 @@ describe("a run's list of tags", () => {
     const named = new Set([...STOPPED, ...DAILY, ...RUN]);
 
     // Act, Assert
-    expect(tagsForVitest(files.values(), run).filter(({ name }) => named.has(name))).toEqual(
+    expect(tagsForVitest(files.values(), run).filter(({ name }) => named.has(name))).toStrictEqual(
       [...STOPPED, ...DAILY, ...RUN].toSorted().map((name) => listedAs(name, skipped)),
     );
   });
@@ -77,7 +77,7 @@ describe("a run's list of tags", () => {
     });
 
     // Act, Assert
-    expect(others(tagsForVitest(files.values(), "check"))).toEqual([{ name: "TX-02" }]);
+    expect(others(tagsForVitest(files.values(), "check"))).toStrictEqual([{ name: "TX-02" }]);
   });
 });
 
@@ -140,7 +140,7 @@ describe("a config's list", () => {
     });
 
     // Act, Assert
-    expect(listedFor(root)).toEqual(
+    expect(listedFor(root)).toStrictEqual(
       ["slice:001", "slice:002", "slice:003", "slice:004"].map((name) => ({ name })),
     );
   });
@@ -150,7 +150,7 @@ describe("a config's list", () => {
     const root = packagesWith({ "a/one.feature": "Feature: a", "a/texts/b.txt": "@slice:9" });
 
     // Act, Assert
-    expect(others(tagsOfFeatures(root, parseTo(FEATURE))).map(({ name }) => name)).toEqual([
+    expect(others(tagsOfFeatures(root, parseTo(FEATURE))).map(({ name }) => name)).toStrictEqual([
       "command:label",
       "slice:012d",
       "test-id:AB-01",

@@ -1,20 +1,18 @@
 import type { CommandError } from "#src/commands/result.ts";
-import type { DalboFacts, FactOf, Agent, HeldStore, RepoId, Timestamp } from "dalbo-facts";
+import type { DalboFacts, FactOf, Agent, RepoId, Timestamp } from "dalbo-facts";
+import type { WritesTo } from "dalbo-store-interface";
 
 /** Where a run's store is, once judged. */
 export interface Placed {
   readonly repoId: RepoId;
-  readonly holds: readonly HeldStore[];
 }
 
-/** The write a recorded run's rows join: who writes, into which of the stores held, in which repo. */
+/** The write a recorded run's rows join: who writes, how far it goes, in which repo. */
 export interface Joining {
   readonly me: Agent;
   readonly repoId: RepoId;
-  /** The stores the write goes into: the pair's both, or one. */
-  readonly into: readonly HeldStore[];
-  /** The stores the folder holds: each row has to reach every one. */
-  readonly holds: readonly HeldStore[];
+  /** The workspace's stores the write doesn't reach: each row has to, before it's let go. */
+  readonly lacks: WritesTo["lacks"];
 }
 
 /** The rows a write carries for the run, and what's done once it's written, or refused. */
@@ -34,7 +32,7 @@ export interface Recording {
   readonly refused: (error: CommandError) => void;
   /** Its exit, not 0, says what it found, not a refusal: done (slice-012d, POLL-07: `poll --exit-code`'s 1). */
   readonly found: () => void;
-  /** Where the command's store is: the repo's id and the stores it holds, once it's judged. */
+  /** Where the command's store is: the repo's id, once it's judged. */
   readonly placed: (at: Placed) => void;
   readonly joining: (into: Joining) => Promise<Joined>;
 }

@@ -13,7 +13,9 @@ import {
   type SliceId,
   parentOf,
 } from "dalbo-facts";
-import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
+import { fillPlan } from "#src/commands/planning/planFile.ts";
+import { type PlanTitle, type ShortName } from "#src/commands/planning/planLines.ts";
+import { type PlanText } from "#src/commands/planning/planText.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { runWritten, type SignedCommand, type Signer } from "#src/commands/signed/signedCommand.ts";
 import { startsStill } from "#src/commands/starting/startsStill.ts";
@@ -152,7 +154,7 @@ export const plannedStart = async (
     branch,
     onto,
     plan: planPathSchema.parse(`${PLANS}/${branch}.md`),
-    planBlob: await ctx.code.hashOf(place.root, fileTextSchema.parse(text)),
+    planBlob: await ctx.depths.hashOf(place.root, fileTextSchema.parse(text)),
     from: plan.data.source,
     text,
   });

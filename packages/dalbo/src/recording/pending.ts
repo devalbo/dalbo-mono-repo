@@ -6,10 +6,10 @@ import {
   type DalboFacts,
   type FactOf,
   type Agent,
-  type HeldStore,
   type RepoId,
   sharedBaseOf,
 } from "dalbo-facts";
+import { namedInBoth, type WritesTo } from "dalbo-store-interface";
 import { scrubbedRow } from "./row.ts";
 import { measuredRows } from "#src/recording/usage/lockTimes.ts";
 import { putBeside, takenAside, textsWaiting } from "#src/recording/usage/pendingFiles.ts";
@@ -46,11 +46,7 @@ export const keepPending = async (
 export interface Taken {
   readonly mine: readonly PendingRow[];
   /** Puts back what wasn't written: every row, when the write was refused. */
-  readonly settle: (
-    written: boolean,
-    into: readonly HeldStore[],
-    holds: readonly HeldStore[],
-  ) => Promise<void>;
+  readonly settle: (written: boolean, lacks: WritesTo["lacks"]) => Promise<void>;
 }
 
 /**
@@ -69,14 +65,13 @@ export const factsOf = async ({
 
 const NOTHING_TAKEN: Taken = { mine: [], settle: () => Promise.resolve() };
 
-/** What a row and its measures still have to reach, each apart, once written into `into`: null when nothing. */
-const stillMissing = (
-  row: PendingRow,
-  into: readonly HeldStore[],
-  holds: readonly HeldStore[],
-): PendingRow | null => {
+/**
+ * What a row and its measures still have to reach, each apart, once written by a write that lacks `lacks`: what each lacked and the write
+ * lacks too, so a store the workspace has given up is waited for no longer (slice-062e, Design 7). Null when nothing.
+ */
+const stillMissing = (row: PendingRow, lacks: WritesTo["lacks"]): PendingRow | null => {
   const left = (missing: PendingRow["missing"]) =>
-    (missing ?? holds).filter((store) => !into.includes(store));
+    missing === null ? lacks : namedInBoth(missing, lacks);
   const missing = left(row.missing);
   const unmeasured = row.locks === null ? [] : left(row.locks.missing);
   const locks =
@@ -123,8 +118,8 @@ export const takePending = async (ctx: Context, file: FilePath, me: Agent): Prom
   const others = rows.filter((row) => row.author !== me);
   return {
     mine,
-    settle: async (written, into, holds) => {
-      const left = written ? mine.flatMap((row) => stillMissing(row, into, holds) ?? []) : mine;
+    settle: async (written, lacks) => {
+      const left = written ? mine.flatMap((row) => stillMissing(row, lacks) ?? []) : mine;
       await keepPending(ctx, file, [...others, ...left]);
       await Promise.all(drains.map((drain) => ctx.files.remove(drain)));
     },

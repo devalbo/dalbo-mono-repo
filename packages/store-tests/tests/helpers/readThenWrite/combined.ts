@@ -1,8 +1,8 @@
 import { commanded } from "#tests/helpers/readThenWrite/commanded.ts";
 import { AGENT_A, AGENT_B } from "#tests/helpers/readThenWrite/stage.ts";
 import { type DalboFacts, FACTS, type FactId } from "dalbo-facts";
-import { heldOver, memoryStore, type Row } from "dalbo-facts/shared-test";
-import { devParityStore } from "dalbo/shared-test";
+import { memoryStore, type Row } from "dalbo-facts/shared-test";
+import { devParityStore, saidAs, sqliteInMemory } from "dalbo/shared-test";
 import type { Opened } from "#tests/helpers/readThenWrite/numbered.ts";
 import { pageless } from "#tests/helpers/readThenWrite/inMemory.ts";
 import { vi } from "vitest";
@@ -22,10 +22,10 @@ export const refusingInMemory = async (): Promise<Refusing> => {
   const sqlite = new Map<FactId, Row<DalboFacts>>();
   const evolu = new Map<FactId, Row<DalboFacts>>();
   const looking = vi.fn<() => Promise<void>>();
-  const evolus = memoryStore(FACTS, evolu, AGENT_A);
+  const evolus = saidAs("evolu", memoryStore(FACTS, evolu, AGENT_A));
   const written = await storage.open(AGENT_A);
   const refused = devParityStore({
-    sqlite: heldOver(memoryStore(FACTS, sqlite, AGENT_A), sqlite),
+    sqlite: sqliteInMemory(sqlite, AGENT_A),
     evolu: {
       ...evolus,
       write: async () => {
@@ -43,8 +43,8 @@ export const refusingInMemory = async (): Promise<Refusing> => {
   });
   const read = await storage.open(AGENT_B);
   const looks = devParityStore({
-    sqlite: heldOver(memoryStore(FACTS, sqlite, AGENT_B), sqlite),
-    evolu: memoryStore(FACTS, evolu, AGENT_B),
+    sqlite: sqliteInMemory(sqlite, AGENT_B),
+    evolu: saidAs("evolu", memoryStore(FACTS, evolu, AGENT_B)),
     json: read,
   });
   return {

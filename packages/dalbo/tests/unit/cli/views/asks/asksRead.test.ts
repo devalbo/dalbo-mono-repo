@@ -28,7 +28,7 @@ describe("an open ask", () => {
     const standing = asksStandingOf([file], null);
 
     // Assert
-    expect(standing).toEqual({
+    expect(standing).toStrictEqual({
       open: [
         {
           named: "cl-rp1/1",
@@ -78,8 +78,8 @@ describe("an open ask that can't be read whole", () => {
     const { open, lacking } = asksStandingOf([file], null);
 
     // Assert
-    expect(open).toEqual([]);
-    expect(lacking.map(({ named, lacks, question }) => [named, lacks, question])).toEqual([
+    expect(open).toStrictEqual([]);
+    expect(lacking.map(({ named, lacks, question }) => [named, lacks, question])).toStrictEqual([
       ["cl-rp1/2", ["Kind", "Asked", "Blocks"], "it has no question in its heading"],
       ["cl-rp1/3", ["Blocks"], "one"],
       ["cl-rp1/10", ["Kind", "Asked", "Blocks"], "none of them"],
@@ -108,8 +108,8 @@ describe("which are shown", () => {
     const { open, later } = asksStandingOf(files, null);
 
     // Assert
-    expect(open.map(({ named }) => named)).toEqual(["cl-rp1/11", "cl-rp1/9", "cl-rp1/10"]);
-    expect(later).toEqual(["cl-rp1/5", "cl-rp1/20"]);
+    expect(open.map(({ named }) => named)).toStrictEqual(["cl-rp1/11", "cl-rp1/9", "cl-rp1/10"]);
+    expect(later).toStrictEqual(["cl-rp1/5", "cl-rp1/20"]);
   });
 
   it("is one agent's alone, asked for", () => {
@@ -226,6 +226,6 @@ describe("a heading that isn't an ask's", () => {
     const standing = asksStandingOf([file], null);
 
     // Assert
-    expect(standing).toEqual({ open: [], lacking: [], later: [] });
+    expect(standing).toStrictEqual({ open: [], lacking: [], later: [] });
   });
 });

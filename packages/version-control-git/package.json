@@ -1,0 +1,27 @@
+{
+  "name": "dalbo-version-control-git",
+  "private": true,
+  "description": "git, behind dalbo-version-control: the only code of ours that starts it. Its first entry is given what runs a program, for dalbo; its node entry runs git itself, for the checks.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#bin/*.ts": "./bin/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./bin/node.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
+    "dalbo-version-control": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*",
+    "quickpickle": "1.12.0"
+  },
+  "coverageMinimum": 100
+}

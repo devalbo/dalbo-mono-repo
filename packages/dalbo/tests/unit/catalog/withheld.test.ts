@@ -17,6 +17,6 @@ describe("the withheld options, as approved (slice-016a, R2)", () => {
       .map(({ word, secret }) => ({ word, secret }));
 
     // Assert
-    expect(withheld).toEqual(WITHHELD_APPROVED);
+    expect(withheld).toStrictEqual(WITHHELD_APPROVED);
   });
 });

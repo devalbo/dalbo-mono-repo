@@ -22,13 +22,13 @@ const TYPES = { of: "task/types", in: "tools/saw", many: 1, needsApproval: true 
 const STRICT = { of: "tsconfig/strict", in: "tools/saw", many: 1, needsApproval: true };
 
 describe("conventionsToday", () => {
-  it("makes a list of what's there, by the approval given, where there's none", () => {
+  it("makes a list of what's there, by the approval given, where there's none", async () => {
     // Arrange
     const { brought, written } = conventionsOver(LOOSE, OTHERWISE);
     const words = { why: "there as the list was made", approvedBy: APPROVAL };
 
     // Act
-    const answer = brought(APPROVAL);
+    const answer = await brought(APPROVAL);
 
     // Assert
     expect(answer).toStrictEqual({
@@ -47,18 +47,18 @@ describe("conventionsToday", () => {
 });
 
 describe("conventionsToday, a list made or lowered", () => {
-  it("lists a task that isn't there as running nothing", () => {
+  it("lists a task that isn't there as running nothing", async () => {
     // Arrange
     const { brought, written } = conventionsOver(ALIKE, runnerOf(TASKS.slice(1)));
 
     // Act
-    brought(APPROVAL);
+    await brought(APPROVAL);
 
     // Assert
     expect(JSON.stringify(written)).toContain('"runs":null');
   });
 
-  it("takes out the rows nothing needs, and keeps the rest as they are", () => {
+  it("takes out the rows nothing needs, and keeps the rest as they are", async () => {
     // Arrange
     const kept = { kind: "tsconfig", folder: "tools/saw", part: "strict" };
     const { brought, written } = conventionsOver({
@@ -67,7 +67,7 @@ describe("conventionsToday, a list made or lowered", () => {
     });
 
     // Act
-    const answer = brought(null);
+    const answer = await brought(null);
 
     // Assert
     expect(answer).toStrictEqual({ exit: 0, counts: [STRICT], lines: [`${LIST}: 1 rows`] });
@@ -76,12 +76,12 @@ describe("conventionsToday, a list made or lowered", () => {
 });
 
 describe("conventionsToday, what it can't ask", () => {
-  it("exits 2 and writes nothing where the runner can't be asked", () => {
+  it("exits 2 and writes nothing where the runner can't be asked", async () => {
     // Arrange
     const { brought, written } = conventionsOver(ALIKE, runnerOf(null));
 
     // Act
-    const { exit } = brought(null);
+    const { exit } = await brought(null);
 
     // Assert
     expect({ exit, written }).toStrictEqual({ exit: 2, written: [] });
@@ -127,12 +127,12 @@ const NOTHING_WRITTEN = [
 ];
 
 describe("conventionsToday, with nothing to write", () => {
-  it.each(NOTHING_WRITTEN)("writes nothing for $what", ({ files, approval, last, exit }) => {
+  it.each(NOTHING_WRITTEN)("writes nothing for $what", async ({ files, approval, last, exit }) => {
     // Arrange
     const { brought, written } = conventionsOver(files);
 
     // Act
-    const answer = brought(approval);
+    const answer = await brought(approval);
 
     // Assert
     expect([answer.exit, answer.lines.at(-1), written]).toStrictEqual([exit, last, []]);

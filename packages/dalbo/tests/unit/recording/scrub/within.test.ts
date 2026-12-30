@@ -46,26 +46,26 @@ describe("a word with spaces, judged inside (Design 1, In a block)", () => {
     expect([
       scrubbed(reading, "cmd", "blk-1", "--", "dalbo slices --rely hunter2"),
       scrubbed(reading, "cmd", "blk-1", "dalbo slices", "—relay", "pl4ce"),
-    ]).toEqual([
+    ]).toStrictEqual([
       ["cmd", "blk-1", "--", `dalbo slices --rely ${WITHHELD}`],
       ["cmd", "blk-1", "dalbo slices", "—relay", RELAY],
     ]);
     expect(
       scrubbed(SLICES_READ, "slices", "--note", joined("fix -x thing --relay w", "s://y")),
-    ).toEqual(["slices", "--note", `fix -x thing --relay "${RELAY}"`]);
+    ).toStrictEqual(["slices", "--note", `fix -x thing --relay "${RELAY}"`]);
 
     // Act
     const inline = scrubbed(SLICES_READ, "slices", joined("--note=p", "assword=hunter2 named"));
 
     // Assert
-    expect(inline).toEqual(["slices", '--note="password=<withheld: a named secret>" named']);
+    expect(inline).toStrictEqual(["slices", '--note="password=<withheld: a named secret>" named']);
 
     // Act, Assert
-    expect(scrubbed(SLICES_READ, ...inline)).toEqual(inline);
+    expect(scrubbed(SLICES_READ, ...inline)).toStrictEqual(inline);
     expect([
       scrubbed(SLICES_READ, "slices", "--note", "a plain note"),
       scrubbed(SLICES_READ, "slices", "--note", joined('say "hi p', "assword=x")),
-    ]).toEqual([
+    ]).toStrictEqual([
       ["slices", "--note", "a plain note"],
       ["slices", "--note", 'say "hi password=<withheld: a named secret>'],
     ]);

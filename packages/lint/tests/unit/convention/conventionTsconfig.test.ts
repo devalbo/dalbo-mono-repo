@@ -13,10 +13,11 @@ import {
 /** Each way a package's TypeScript settings go their own way (src/convention/conventionTsconfig.ts, conventionReading.ts). */
 
 /** What's said of `tools/saw`, its tsconfig.json `tsconfig`, beside `files`. */
-const saidOf = (tsconfig: Json, files: Parameters<typeof conventionsOver>[0] = {}) =>
-  conventionsOver({ ...ALIKE, ...packageAt("tools/saw", tsconfig), ...files })
-    .run()
-    .lines.slice(0, -1);
+const saidOf = async (tsconfig: Json, files: Parameters<typeof conventionsOver>[0] = {}) => {
+  const over = conventionsOver({ ...ALIKE, ...packageAt("tools/saw", tsconfig), ...files });
+  const { lines } = await over.run();
+  return lines.slice(0, -1);
+};
 const about = (...says: readonly Parameters<typeof shownWords>[0][]) =>
   says.map((each) => `✗ tools/saw/tsconfig.json: ${each}`);
 
@@ -80,9 +81,9 @@ const REFUSED = [
 ];
 
 describe("a package's tsconfig.json", () => {
-  it.each(REFUSED)("is refused for $what", ({ tsconfig, says }) => {
+  it.each(REFUSED)("is refused for $what", async ({ tsconfig, says }) => {
     // Act
-    const said = saidOf(tsconfig);
+    const said = await saidOf(tsconfig);
 
     // Assert
     expect(said).toStrictEqual(about(...says));
@@ -90,27 +91,30 @@ describe("a package's tsconfig.json", () => {
 });
 
 describe("a package's tsconfig.json, let be", () => {
-  it("may set what the shared file doesn't, or sets the same, whatever the order of a table's keys", () => {
+  it("may set what the shared file doesn't, or sets the same, whatever the order of a table's keys", async () => {
     // Arrange
     const paths = file("shared.json", { compilerOptions: { paths: { a: ["1"], b: ["2"] } } });
     const compilerOptions = { paths: { b: ["2"], a: ["1"] }, noImplicitAny: false, jsx: "react" };
 
     // Act
-    const said = saidOf({ ...KEPT, compilerOptions }, paths);
+    const said = await saidOf({ ...KEPT, compilerOptions }, paths);
 
     // Assert
     expect(said).toStrictEqual([]);
   });
 
-  it("may include what it likes where the repo has no one list", () => {
+  it("may include what it likes where the repo has no one list", async () => {
     // Act
-    const said = saidOf({ extends: KEPT.extends, exclude: ["a.ts"] }, settings({ include: null }));
+    const said = await saidOf(
+      { extends: KEPT.extends, exclude: ["a.ts"] },
+      settings({ include: null }),
+    );
 
     // Assert
     expect(said).toStrictEqual([]);
   });
 
-  it("is read with comments, and with lists' last commas", () => {
+  it("is read with comments, and with lists' last commas", async () => {
     // Arrange
     const text = `{ // why
       /* "a": */ "extends": "../../shared.json",
@@ -119,7 +123,7 @@ describe("a package's tsconfig.json, let be", () => {
     }`;
 
     // Act
-    const said = saidOf({}, { "tools/saw/tsconfig.json": shownWords(text) });
+    const said = await saidOf({}, { "tools/saw/tsconfig.json": shownWords(text) });
 
     // Assert
     expect(said).toStrictEqual([]);
@@ -127,7 +131,7 @@ describe("a package's tsconfig.json, let be", () => {
 });
 
 describe("a package's other tsconfigs", () => {
-  it("are held to the shared file by way of its own, their include their own", () => {
+  it("are held to the shared file by way of its own, their include their own", async () => {
     // Arrange
     const build = {
       extends: "./tsconfig.json",
@@ -136,7 +140,7 @@ describe("a package's other tsconfigs", () => {
     };
 
     // Act
-    const said = saidOf(KEPT, file("tools/saw/tsconfig.build.json", build));
+    const said = await saidOf(KEPT, file("tools/saw/tsconfig.build.json", build));
 
     // Assert
     expect(said).toStrictEqual([
@@ -144,9 +148,9 @@ describe("a package's other tsconfigs", () => {
     ]);
   });
 
-  it("have one of its own that isn't there said", () => {
+  it("have one of its own that isn't there said", async () => {
     // Act
-    const said = saidOf(
+    const said = await saidOf(
       KEPT,
       file("tools/saw/tsconfig.build.json", { extends: "./tsconfig.x.json" }),
     );
@@ -177,12 +181,12 @@ describe("the shared files", () => {
     ...file("tools/nameless/package.json", {}),
   };
 
-  it("may be a package's, by its name, one on another, each package held to the one it extends", () => {
+  it("may be a package's, by its name, one on another, each package held to the one it extends", async () => {
     // Arrange
     const tsconfig = { extends: "@t/config/tsconfig.web.json", compilerOptions: { lib: ["A"] } };
 
     // Act
-    const said = saidOf(tsconfig, IN_A_PACKAGE);
+    const said = await saidOf(tsconfig, IN_A_PACKAGE);
 
     // Assert
     expect(said).toStrictEqual([
@@ -197,25 +201,28 @@ describe("a tsconfig in a folder of a package's", () => {
     { what: "one that sets an option its own way", at: "tests", strict: false, said: 1 },
     { what: "one as the shared file has it", at: "tests", strict: true, said: 0 },
     { what: "one in a fixture, made to fail", at: "fixtures/bad", strict: false, said: 0 },
-  ])("is judged by its options, and its include is its own: $what", ({ at, strict, said }) => {
-    // Arrange
-    const path = `tools/saw/${at}/tsconfig.json`;
-    const up = at
-      .split("/")
-      .map(() => "..")
-      .join("/");
-    const tsconfig = {
-      extends: `${up}/../../shared.json`,
-      include: ["x"],
-      compilerOptions: { strict },
-    };
+  ])(
+    "is judged by its options, and its include is its own: $what",
+    async ({ at, strict, said }) => {
+      // Arrange
+      const path = `tools/saw/${at}/tsconfig.json`;
+      const up = at
+        .split("/")
+        .map(() => "..")
+        .join("/");
+      const tsconfig = {
+        extends: `${up}/../../shared.json`,
+        include: ["x"],
+        compilerOptions: { strict },
+      };
 
-    // Act
-    const { lines } = conventionsOver({ ...ALIKE, ...file(path, tsconfig) }).run();
+      // Act
+      const { lines } = await conventionsOver({ ...ALIKE, ...file(path, tsconfig) }).run();
 
-    // Assert
-    expect(lines.filter((line) => line.includes(path))).toHaveLength(said);
-  });
+      // Assert
+      expect(lines.filter((line) => line.includes(path))).toHaveLength(said);
+    },
+  );
 });
 
 describe("the shared files, not as they should be", () => {
@@ -238,9 +245,9 @@ describe("the shared files, not as they should be", () => {
       },
       line: "✗ shared.json: extends itself, by way of others",
     },
-  ])("stop it, said once, where one $what", ({ files, line }) => {
+  ])("stop it, said once, where one $what", async ({ files, line }) => {
     // Act
-    const { exit, lines } = conventionsOver({ ...ALIKE, ...files }).run();
+    const { exit, lines } = await conventionsOver({ ...ALIKE, ...files }).run();
 
     // Assert
     expect({ exit, lines }).toStrictEqual({
@@ -249,9 +256,9 @@ describe("the shared files, not as they should be", () => {
     });
   });
 
-  it("stop it for a package's own that can't be read", () => {
+  it("stop it for a package's own that can't be read", async () => {
     // Act
-    const said = saidOf({}, { "tools/saw/tsconfig.json": shownWords("[]") });
+    const said = await saidOf({}, { "tools/saw/tsconfig.json": shownWords("[]") });
 
     // Assert
     expect(said).toHaveLength(1);

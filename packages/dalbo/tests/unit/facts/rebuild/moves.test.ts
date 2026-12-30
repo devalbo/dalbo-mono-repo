@@ -146,13 +146,13 @@ describe.each(STORES)("slice-022a, Design 2: %s's moves stopped at each writing 
       expect(outcomeOf(run, store), `stopped at ${call}`).not.toMatch(
         /half \([^)]*new[^)]*old[^)]*\)/u,
       );
-      expect(lostIn(run, store), `stopped at ${call}`).toEqual([]);
+      expect(lostIn(run, store), `stopped at ${call}`).toStrictEqual([]);
       run.provider.stopAt(null);
       await run.moves();
       expect(outcomeOf(run, store), `the run after ${call}`).toBe(
         "folder new, aside old, importing none",
       );
     }
-    expect(table).toEqual(EXPECTED[store]);
+    expect(table).toStrictEqual(EXPECTED[store]);
   });
 });

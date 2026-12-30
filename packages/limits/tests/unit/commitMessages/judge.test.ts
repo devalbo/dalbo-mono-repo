@@ -1,5 +1,6 @@
+import { commitSchema } from "dalbo-facts";
+import { messageFreeTextSchema } from "dalbo-version-control";
 import { describe, expect, it } from "vitest";
-import { branchCommitSchema } from "#src/commitMessages/commitMessages.contract.ts";
 import { messagesJudged } from "#src/commitMessages/judge.ts";
 import type { Words } from "#tests/helpers/written.ts";
 
@@ -7,9 +8,10 @@ import type { Words } from "#tests/helpers/written.ts";
 
 const of = (...messages: readonly Words[]) =>
   messagesJudged(
-    messages.map((message, index) =>
-      branchCommitSchema.parse({ commit: String(index + 1).repeat(40), message }),
-    ),
+    messages.map((message, index) => ({
+      commit: commitSchema.parse(String(index + 1).repeat(40)),
+      message: messageFreeTextSchema.parse(message),
+    })),
   );
 
 describe("messagesJudged, passing", () => {

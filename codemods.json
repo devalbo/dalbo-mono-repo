@@ -1,4 +1,249 @@
 {
-  "names": [],
+  "names": [
+    {
+      "called": "addPurpose",
+      "gives": "added"
+    },
+    {
+      "called": "appIn",
+      "gives": "app"
+    },
+    {
+      "called": "broughtUp",
+      "gives": "outcome"
+    },
+    {
+      "called": "classified",
+      "gives": "result"
+    },
+    {
+      "called": "cli",
+      "gives": "told"
+    },
+    {
+      "called": "copy",
+      "gives": "told"
+    },
+    {
+      "called": "defineSlice",
+      "gives": "added"
+    },
+    {
+      "called": "everyPage",
+      "gives": "pages"
+    },
+    {
+      "called": "everyPageOver",
+      "gives": "made"
+    },
+    {
+      "called": "evoluAuthorsIn",
+      "gives": "authors"
+    },
+    {
+      "called": "evoluFileOf",
+      "gives": "file"
+    },
+    {
+      "called": "exported",
+      "gives": "zip"
+    },
+    {
+      "called": "factId",
+      "gives": "id"
+    },
+    {
+      "called": "freePort",
+      "gives": "port"
+    },
+    {
+      "called": "gapsSeen",
+      "gives": "gaps"
+    },
+    {
+      "called": "given",
+      "gives": "fake"
+    },
+    {
+      "called": "had",
+      "gives": "said"
+    },
+    {
+      "called": "hashOf",
+      "gives": "hash"
+    },
+    {
+      "called": "held",
+      "gives": "ids"
+    },
+    {
+      "called": "hookDecision",
+      "gives": "decision"
+    },
+    {
+      "called": "labelSlik",
+      "gives": "labelled"
+    },
+    {
+      "called": "list",
+      "gives": "rows"
+    },
+    {
+      "called": "logTexts",
+      "gives": "texts"
+    },
+    {
+      "called": "migrated",
+      "gives": "outcome"
+    },
+    {
+      "called": "migrating",
+      "gives": "done"
+    },
+    {
+      "called": "nodeFits",
+      "gives": "fits"
+    },
+    {
+      "called": "now",
+      "gives": "authors"
+    },
+    {
+      "called": "ok",
+      "gives": "created"
+    },
+    {
+      "called": "oldRows",
+      "gives": "old"
+    },
+    {
+      "called": "operationsOfTheWrite",
+      "gives": "operations"
+    },
+    {
+      "called": "poll",
+      "gives": "told"
+    },
+    {
+      "called": "ran",
+      "gives": "outcome"
+    },
+    {
+      "called": "read",
+      "gives": "text"
+    },
+    {
+      "called": "readdir",
+      "gives": "names"
+    },
+    {
+      "called": "receipts",
+      "gives": "told"
+    },
+    {
+      "called": "refused",
+      "gives": "refusal"
+    },
+    {
+      "called": "refusedLine",
+      "gives": "refusal"
+    },
+    {
+      "called": "refusedStart",
+      "gives": "refusal"
+    },
+    {
+      "called": "refusing",
+      "gives": "refusal"
+    },
+    {
+      "called": "relayRunning",
+      "gives": "relay"
+    },
+    {
+      "called": "renderShared",
+      "gives": "rendered"
+    },
+    {
+      "called": "repoScan",
+      "gives": "scan"
+    },
+    {
+      "called": "rowLine",
+      "gives": "row"
+    },
+    {
+      "called": "rows",
+      "gives": "all"
+    },
+    {
+      "called": "rowsCompared",
+      "gives": "compared"
+    },
+    {
+      "called": "rx",
+      "gives": "told"
+    },
+    {
+      "called": "said",
+      "gives": "outcome"
+    },
+    {
+      "called": "sendingWorld",
+      "gives": "fake"
+    },
+    {
+      "called": "sha256Of",
+      "gives": "hash"
+    },
+    {
+      "called": "sliks",
+      "gives": "told"
+    },
+    {
+      "called": "startIt",
+      "gives": "started"
+    },
+    {
+      "called": "startSlice",
+      "gives": "started"
+    },
+    {
+      "called": "stat",
+      "gives": "stats"
+    },
+    {
+      "called": "stored",
+      "gives": "kept"
+    },
+    {
+      "called": "textsHeld",
+      "gives": "texts"
+    },
+    {
+      "called": "tx",
+      "gives": "told"
+    },
+    {
+      "called": "txWorld",
+      "gives": "fake"
+    },
+    {
+      "called": "updateSlice",
+      "gives": "moved"
+    },
+    {
+      "called": "versionOneIdOf",
+      "gives": "oldId"
+    },
+    {
+      "called": "withIds",
+      "gives": "byId"
+    },
+    {
+      "called": "world",
+      "gives": "at"
+    }
+  ],
   "pure": []
 }
