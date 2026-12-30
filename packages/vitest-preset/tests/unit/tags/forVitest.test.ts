@@ -115,40 +115,59 @@ describe("which run it is", () => {
   });
 });
 
-/** Packages side by side, `a`'s root given. */
+/** A repo with these files, by their paths in it. */
 type Texts = Readonly<Record<z.input<typeof testFileSchema>, z.input<typeof testFileTextSchema>>>;
-const packagesWith = (files: Texts) => {
-  const packages = tempFolder("tags-");
+const repoWith = (files: Texts) => {
+  const repo = tempFolder("tags-");
   for (const [path, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(packages, path)), { recursive: true });
-    writeFileSync(join(packages, path), text);
+    mkdirSync(dirname(join(repo, path)), { recursive: true });
+    writeFileSync(join(repo, path), text);
   }
-  return packageRootSchema.parse(join(packages, "a"));
+  return repo;
 };
-const listedFor = (root: ReturnType<typeof packagesWith>) =>
+const rootIn = (repo: ReturnType<typeof repoWith>, path: z.input<typeof testFileSchema>) =>
+  packageRootSchema.parse(join(repo, path));
+const listedFor = (root: ReturnType<typeof rootIn>) =>
   others(settingsOf(root, {}).test?.tags ?? []);
 
 describe("a config's list", () => {
   it("has its package's own tags, and those of every package's shared-test", () => {
     // Arrange
-    const root = packagesWith({
-      "a/tests/unit/a.test.ts": tagging("slice:001"),
-      "a/tests/helpers/deep/a.ts": tagging("slice:002"),
-      "a/shared-test/a.ts": tagging("slice:003"),
-      "b/shared-test/deep/b.ts": tagging("slice:004"),
-      "b/tests/unit/b.test.ts": tagging("slice:005"),
-      "a/src/a.ts": tagging("slice:006"),
+    const repo = repoWith({
+      "packages/a/tests/unit/a.test.ts": tagging("slice:001"),
+      "packages/a/tests/helpers/deep/a.ts": tagging("slice:002"),
+      "packages/a/shared-test/a.ts": tagging("slice:003"),
+      "packages/b/shared-test/deep/b.ts": tagging("slice:004"),
+      "packages/b/tests/unit/b.test.ts": tagging("slice:005"),
+      "packages/a/src/a.ts": tagging("slice:006"),
     });
 
     // Act, Assert
-    expect(listedFor(root)).toStrictEqual(
+    expect(listedFor(rootIn(repo, "packages/a"))).toStrictEqual(
       ["slice:001", "slice:002", "slice:003", "slice:004"].map((name) => ({ name })),
+    );
+  });
+
+  it("has every package's shared-test in a copy that StrykerJS makes, which has no package beside it", () => {
+    // Arrange
+    const repo = repoWith({
+      "packages/a/tests/unit/a.test.ts": tagging("slice:001"),
+      "packages/b/shared-test/b.ts": tagging("slice:002"),
+      "packages-planted/sandbox-1/tests/unit/a.test.ts": tagging("slice:003"),
+    });
+
+    // Act, Assert
+    expect(listedFor(rootIn(repo, "packages-planted/sandbox-1"))).toStrictEqual(
+      ["slice:002", "slice:003"].map((name) => ({ name })),
     );
   });
 
   it("has a folder of features' tags, for the scenarios'", () => {
     // Arrange
-    const root = packagesWith({ "a/one.feature": "Feature: a", "a/texts/b.txt": "@slice:9" });
+    const root = rootIn(
+      repoWith({ "a/one.feature": "Feature: a", "a/texts/b.txt": "@slice:9" }),
+      "a",
+    );
 
     // Act, Assert
     expect(others(tagsOfFeatures(root, parseTo(FEATURE))).map(({ name }) => name)).toStrictEqual([

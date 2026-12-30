@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  * this slice's, at every store that throws it, and they said the same. A new one fails here till it's put in one of the two, and what a write says of it looked at.
  */
 
-const PACKAGES = join(import.meta.dirname, "../../../../..");
+const PACKAGES = join(import.meta.dirname, "../../../../../../packages");
 const THROWERS: readonly FilePath[] = [
   "facts/src",
   "store-interface/src",
