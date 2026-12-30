@@ -185,7 +185,7 @@ wanted next is in [the backlog](docs/requirements.md).
   test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is by its package's name, `#src/…`, `#tests/…`,
   `#shared-test/…` or `#bin/…`, which `pnpm imports:by-name` writes, and a new `let` is made up for in its package. Take one out, and `pnpm lists:today` lowers the row, in the same commit. It's never
   merged by hand: merge `main`, then `pnpm lists:today`. A row rises only with devalbo's words (`packages/lint/README.md`).
-- **No row of an approved list goes up without an approval of its own** (slice-047d): `lists-held` holds all ten `*.approved.json` to `main`'s, a moved file's row too. Every row there is has an approval, its own or one over the whole list (slice-066a). An approval says who, when,
+- **No row of an approved list goes up without an approval of its own** (slice-047d): `lists-held` holds all eleven `*.approved.json` to `main`'s, a moved file's row too. Every row there is has an approval, its own or one over the whole list (slice-066a). An approval says who, when,
   what they were asked and their words, and is devalbo's; once they've given one, `pnpm lists:today --raise <list>` writes it.
 - **What the lint's design rules flag only goes down too** (slice-023b1): `lint-counts` fails where one flags more than its row in
   `lint-counts.approved.json`, or the lint measures less than it did. `pnpm lists:today` lowers it too. A rule that comes to none is named in
@@ -194,6 +194,8 @@ wanted next is in [the backlog](docs/requirements.md).
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`,
   and no list lets one by: only `PART_TABLE` does, which is a contract; nor names a store as a value, but where its table lets it, till slice-062h.
+- **No part of dalbo uses another's code more than it does now** (slice-049c): `subject-uses` counts it by pair, and `pnpm subject-uses --of <part>`
+  lists it. A new file has its part named in `HOLDS`.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
   nothing more, and its `package.json` names each of its folders in `imports` (slice-051), and it runs each shared task as they do. `config-by-convention` holds it, by `config-conventions.json`; one that has to
   differ has a row in `config-conventions.approved.json`, which is devalbo's to approve. A task `check` runs in two packages goes in
@@ -387,6 +389,7 @@ pnpm counts:trend <folder>        # each count over the commits kept; --between 
 pnpm scenarios:times              # after check:all, where each scenario's time went, by dalbo's command and by step too; --keep <folder>, for the history: cl-ops1's, at each landing; <folder> --between <commit> <commit>, two landings compared (slice-031i)
 pnpm counts:for-later             # what the lint finds and nobody has judged yet: a scenario's steps, and a message given to `expect`. Counted, and failing nothing; --of <rule> for each line (slice-023k)
 pnpm lists:today                  # every approved list brought to what its check counts today: rows lowered, none raised; --raise <list>, with an approval in its four parts, that one's too (slice-047d)
+pnpm subject-uses                 # what dalbo's parts use of each other and may not, held to its list; --of <part>, each such import of that part's, by the file it uses (slice-049c)
 pnpm imports:by-name              # each import out of its folder, by its package's name for it; --settle, in a merge that's stopped, before any conflict is settled by hand (slice-051)
 pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)

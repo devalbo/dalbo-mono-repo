@@ -35,6 +35,7 @@ export const CHECKERS: readonly Checker[] = z.array(checkerSchema).parse([
     task: "package-rules",
   },
   { checker: "part-rules", program: "packages/limits/bin/partRules.ts", task: "part-rules" },
+  { checker: "subject-uses", program: "packages/limits/bin/subjectUses.ts", task: "subject-uses" },
   { checker: "naked-types", program: "packages/limits/bin/nakedTypes.ts", task: "naked-types" },
   { checker: "starts-git", program: "packages/limits/bin/startsGit.ts", task: "starts-git" },
   {

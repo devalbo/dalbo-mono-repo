@@ -5,13 +5,12 @@ import {
   type Noting,
   type ParityParts,
 } from "dalbo-store-combined";
-import type { TogetherChosen } from "#src/adapters/folderPorts.ts";
+import type { Facts, FactsApart, TogetherChosen } from "#src/adapters/folderPorts.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { factIn, wholeBy } from "#src/adapters/opening/whole.ts";
 import { storesBy } from "#src/adapters/opening/storesOf.ts";
 import { noteFileOf } from "#src/facts/noteFile.ts";
 import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
-import type { Facts, FactsApart } from "#src/adapters/ports.ts";
 import { type DalboFacts, FACT_TYPES, JSONL_FS } from "dalbo-facts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 

@@ -1,5 +1,5 @@
 import { JSONL_FS } from "dalbo-facts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 
 /** The store that keeps pages, opened by the port given, so that it's timed where that is (slice-062e, Design 5). */
 export const pagesOpenedBy = (openJson: Facts["openJson"]): Facts["openPages"] => {

@@ -1,7 +1,6 @@
 import { type DatabaseStore, STORE_FILES, type StoreFolder } from "dalbo-facts";
 import { inStoreSchema, type KeepsItsList } from "dalbo-store-interface";
-import type { InFolder } from "#src/adapters/folderPorts.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts, InFolder } from "#src/adapters/folderPorts.ts";
 
 /** The stores a folder may keep in itself, each with its file, its own list and what a backup of it holds (slice-062h, Design 8): asked where there may be no config yet. */
 

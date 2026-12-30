@@ -1,0 +1,127 @@
+{
+  "approvedBy": [
+    {
+      "approver": "devalbo",
+      "at": "2026-12-30T04:57:14.013Z",
+      "asked": "is slice-049c, the count of what dalbo's parts use of each other, approved? The yes covers the first rows, each no more than its pair has in between.output.txt",
+      "words": "yes"
+    }
+  ],
+  "rows": [
+    {
+      "subject": "ground",
+      "uses": "messages",
+      "most": 1
+    },
+    {
+      "subject": "ground",
+      "uses": "program",
+      "most": 5
+    },
+    {
+      "subject": "ground",
+      "uses": "runs",
+      "most": 4
+    },
+    {
+      "subject": "ground",
+      "uses": "slices",
+      "most": 2
+    },
+    {
+      "subject": "ground",
+      "uses": "stores",
+      "most": 16
+    },
+    {
+      "subject": "ground",
+      "uses": "workspace",
+      "most": 6
+    },
+    {
+      "subject": "messages",
+      "uses": "program",
+      "most": 1
+    },
+    {
+      "subject": "messages",
+      "uses": "slices",
+      "most": 2
+    },
+    {
+      "subject": "messages",
+      "uses": "stores",
+      "most": 2
+    },
+    {
+      "subject": "messages",
+      "uses": "workspace",
+      "most": 1
+    },
+    {
+      "subject": "runs",
+      "uses": "stores",
+      "most": 1
+    },
+    {
+      "subject": "slices",
+      "uses": "program",
+      "most": 1
+    },
+    {
+      "subject": "slices",
+      "uses": "runs",
+      "most": 1
+    },
+    {
+      "subject": "slices",
+      "uses": "workspace",
+      "most": 1
+    },
+    {
+      "subject": "stores",
+      "uses": "messages",
+      "most": 1
+    },
+    {
+      "subject": "stores",
+      "uses": "program",
+      "most": 2
+    },
+    {
+      "subject": "stores",
+      "uses": "workspace",
+      "most": 2
+    },
+    {
+      "subject": "words",
+      "uses": "ground",
+      "most": 9
+    },
+    {
+      "subject": "words",
+      "uses": "messages",
+      "most": 4
+    },
+    {
+      "subject": "words",
+      "uses": "program",
+      "most": 6
+    },
+    {
+      "subject": "words",
+      "uses": "slices",
+      "most": 5
+    },
+    {
+      "subject": "words",
+      "uses": "stores",
+      "most": 1
+    },
+    {
+      "subject": "workspace",
+      "uses": "messages",
+      "most": 1
+    }
+  ]
+}

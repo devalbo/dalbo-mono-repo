@@ -7,7 +7,7 @@ import {
 } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import type { FactsApart } from "#src/adapters/ports.ts";
+import type { FactsApart } from "#src/adapters/folderPorts.ts";
 import { compileCacheState } from "#src/adapters/node/compileCache/compileCache.ts";
 import { NO_TIMINGS, timingOn, withCompileCache } from "#src/adapters/timings/timings.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";

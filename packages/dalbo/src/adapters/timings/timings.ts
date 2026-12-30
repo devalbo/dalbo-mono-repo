@@ -1,7 +1,8 @@
 import { shownWords } from "dalbo-brands";
 import type { LockTimes } from "dalbo-facts";
 import type { CompileCacheState } from "#src/adapters/node/compileCache/compileCache.contract.ts";
-import type { FactsApart, Processes, Timings } from "#src/adapters/ports.ts";
+import type { FactsApart } from "#src/adapters/folderPorts.ts";
+import type { Processes, Timings } from "#src/adapters/ports.ts";
 import type { StepDone } from "#src/recording/trouble/trouble.contract.ts";
 import { stepsInto } from "./steps.ts";
 import { factsTimed } from "./stores.ts";

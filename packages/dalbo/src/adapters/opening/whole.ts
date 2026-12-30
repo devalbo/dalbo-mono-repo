@@ -1,7 +1,6 @@
 import { type DalboFacts, FACT_TYPES, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { type FactIn, type MadeAgain, severalWhole, type ToFill } from "dalbo-store-combined";
-import type { StoreChoice, WholeAsked } from "#src/adapters/folderPorts.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts, StoreChoice, WholeAsked } from "#src/adapters/folderPorts.ts";
 import { ANY_FACT } from "#src/facts/anyFact.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 

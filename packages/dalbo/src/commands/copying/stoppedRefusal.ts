@@ -2,7 +2,7 @@ import { commandLine, lineBreak, message } from "@optique/core/message";
 import { CopyStoppedError, problemIn } from "dalbo-store-interface";
 import { suggested } from "#src/catalog/said.ts";
 import type { Refused } from "#src/commands/result.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { withWriting } from "#src/commands/signed/writingOf.ts";
 import type { SignedAs } from "#src/commands/storeAccess.ts";
 import { outcomeSaid } from "#src/recording/trouble/faultWords.ts";

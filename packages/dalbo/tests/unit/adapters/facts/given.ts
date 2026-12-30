@@ -10,7 +10,7 @@ import {
 import { wsAt } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { factsOver } from "#src/adapters/facts.ts";
-import type { Facts, FactsApart } from "#src/adapters/ports.ts";
+import type { Facts, FactsApart } from "#src/adapters/folderPorts.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";

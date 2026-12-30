@@ -1,4 +1,10 @@
-import { type CheckResult, checkerNameSchema, type ShownWords, shownWords } from "dalbo-brands";
+import {
+  type CheckResult,
+  checkerNameSchema,
+  type ShownWords,
+  shownWords,
+  shownWordsSchema,
+} from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { Checker } from "#src/checkers/checkers.ts";
@@ -76,10 +82,24 @@ const FILES: Parameters<typeof list>[2] = {
     ),
 };
 
+/** One part of dalbo, and another that it uses, as subject-uses counts them (slice-049c). */
+const pairSchema = z.tuple([shownWordsSchema, shownWordsSchema]);
+
 /** Each checker that has a list, by its name. */
 export const LISTS: readonly List[] = [
   list("naked-types", "naked-types.approved.json", FILES),
   list("starts-git", "starts-git.approved.json", FILES),
+  list("subject-uses", "subject-uses.approved.json", {
+    rows: rowsAs(
+      z.looseObject({ subject: word, uses: word, most: manySchema, approvedBy }),
+      (one) => row(shownWords(`${one.subject} uses ${one.uses}`), one.most, one.approvedBy),
+    ),
+    rowOf: (count) => shownWords(count.of),
+    newRow: (count) => {
+      const [subject, uses] = pairSchema.parse(count.of.split(" uses "));
+      return { subject, uses };
+    },
+  }),
   list("code-smells", "code-smells.approved.json", {
     rows: rowsAs(
       z.looseObject({ package: word, part: word, smell: word, most: manySchema, approvedBy }),

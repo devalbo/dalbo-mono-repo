@@ -60,6 +60,25 @@ the names that ask where the JSON store's root is, each where it's only imported
 (`src/partRules/storeNamed.contract.ts`) has each file or folder that may, with why and till when, and a row that lets nothing by fails.
 **What it doesn't see:** code that asks how many stores there are, as `stores.length === 1`, and a name put together from parts. Reviews hold those.
 
+**subject-uses** (`pnpm subject-uses`, slice-049c) counts what dalbo's parts use of each other. Each part is to be a package, and may use the
+ground and the words alone; the ground may use the words, and the program uses them all (`MAY_USE`, in
+`src/partRules/subjects/subjects.contract.ts`). What's counted is the files of one part that another uses and may not, each once a pair, and
+`subject-uses.approved.json` has a row a pair, which only goes down: `pnpm lists:today` lowers it. `pnpm subject-uses --of <part>` lists each
+such import of a part's, by the file it uses: read it before a part is taken out.
+
+- **Whose a file is, is in `HOLDS`** (`src/partRules/subjects/holds.ts`): a folder, or a file by itself where the folder is mixed, the longest
+  path first. A new file that no path holds is refused, and so is a path that holds no file; a reviewer's yes is enough for a line there. What
+  two parts need is the ground's. The program's own are in `PROGRAMS`, in the contract, and are devalbo's to approve, since what it uses is
+  never counted.
+- **A file that gives on what its part may not use is refused, and has no row,** by an export from it or by an import and then an export:
+  whoever took it from there would be counted as using the wrong part.
+- **While a file is nobody's, or gives such a thing on, nothing is counted,** so that `lists:today` lowers no row by what it can't see.
+- **Where a file that other parts use is split, keep what they use in one half.** Split between both, the count goes up by one, and is asked
+  for as any rise is.
+- **What it doesn't see:** `new URL("…", import.meta.url)`, `import.meta.resolve`, `declare module`, a path that's joined, and a thing given
+  on under a new name (`export const a = b`, `export default b`). An import by a name that's worked out is `part-rules`' to refuse. Tests, and
+  `shared-test/`, aren't looked at: they go with what they test.
+
 **starts-git** (`node packages/limits/bin/startsGit.ts`, slice-066) lets only `packages/version-control-git` start git or know it by name:
 everything else asks what's committed through `dalbo-version-control`. In each package's `src/`, `bin/` and `shared-test/`, its configs, the
 root's, and dalbo's `tests/tags/` and `tests/stress/`, it refuses git's name as a text, or a path that ends in it; `git` as a key; a name of

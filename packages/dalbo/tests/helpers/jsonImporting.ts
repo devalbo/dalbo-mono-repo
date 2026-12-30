@@ -1,6 +1,6 @@
 import { jsonToMigrate } from "#src/adapters/node/migrating/storesToMigrate.ts";
 import { JSONL_FS, jsonRootSchema } from "dalbo-facts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { jsonPathSchema } from "dalbo-store-json";
 import { recordsFolderOf } from "#src/facts/layout/config.ts";
 import { builtApart } from "#src/adapters/opening/make.ts";

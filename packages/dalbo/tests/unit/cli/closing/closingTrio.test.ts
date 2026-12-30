@@ -3,7 +3,7 @@ import { agentSchema, relayAddressSchema, storeFolderSchema } from "dalbo-facts"
 import { wsAt } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/opening/parity.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";

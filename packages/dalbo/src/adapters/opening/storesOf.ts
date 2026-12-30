@@ -1,6 +1,5 @@
 import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
-import type { FolderStore, StoresAsked } from "#src/adapters/folderPorts.ts";
-import type { Facts, FactsApart } from "#src/adapters/ports.ts";
+import type { Facts, FactsApart, FolderStore, StoresAsked } from "#src/adapters/folderPorts.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { IN_FOLDER_AT } from "./inFolder.ts";
 

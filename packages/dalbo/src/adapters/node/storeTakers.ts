@@ -1,5 +1,5 @@
 import { type LockTiming, namedOnce } from "dalbo-facts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { copiedBy } from "#src/adapters/opening/copied.ts";
 import { backUp } from "#src/facts/layout/backup.ts";
 import { fillingSqlite, type Making, makeStore } from "#src/adapters/opening/make.ts";

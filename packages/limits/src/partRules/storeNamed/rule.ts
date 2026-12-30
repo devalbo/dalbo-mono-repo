@@ -31,21 +31,21 @@ const ASKING: ReadonlyMap<Text, Is> = new Map<Text, Is>([
 const STORES: ReadonlySet<Text> = new Set<Text>(storeWordSchema.options);
 
 /** A name, where it starts: `{ JSONL_FS }` is two nodes at one place, and one naming. */
-interface Placed extends Node {
+export interface Placed extends Node {
   readonly name: Text;
   readonly start: Value;
 }
 /** A key, which is a name or a text. */
 type Key = Named & Pick<Written, "quasis">;
-interface MaybeWorkedOut {
+export interface MaybeWorkedOut {
   readonly computed?: Value;
 }
 /** One name of an import or an export, which may be written as a text. */
-interface Taken extends Node {
+export interface Taken extends Node {
   readonly imported?: Named;
   readonly local: Named;
 }
-interface Quoted extends Node {
+export interface Quoted extends Node {
   readonly quasis: readonly Quasi[];
 }
 

@@ -2,7 +2,7 @@ import { type DalboFacts, type FactStore, JSONL_FS, type Readings } from "dalbo-
 import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
-import type { Facts, FactsApart } from "#src/adapters/ports.ts";
+import type { Facts, FactsApart } from "#src/adapters/folderPorts.ts";
 import type { Steps } from "./steps.ts";
 import type { LabelGiven } from "./totals.ts";
 

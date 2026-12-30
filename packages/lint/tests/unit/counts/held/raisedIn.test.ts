@@ -19,6 +19,11 @@ const LISTS: readonly (readonly [list: Words, name: Words, held: Row])[] = [
     withRow((approvedBy, most) => ({ file: FILE, most, approvedBy })),
   ],
   [
+    "subject-uses.approved.json",
+    "ground uses stores",
+    withRow((approvedBy, most) => ({ subject: "ground", uses: "stores", most, approvedBy })),
+  ],
+  [
     "code-smells.approved.json",
     "packages/one src: let",
     withRow((approvedBy, most) => ({
