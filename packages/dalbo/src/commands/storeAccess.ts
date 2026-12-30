@@ -80,10 +80,9 @@ export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<Store
 /** Where a store of `kind` for the repo at `root` is: its folder, the repo id, its kind. */
 export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> => {
   const folder = await storeFolderOf(ctx, root);
-  return storeWhereSchema.parse({
-    folder,
-    repoId: ctx.env.testStoreDir === null ? await repoIdOf(ctx, root) : null,
-  });
+  if (ctx.env.testStoreDir !== null) return storeWhereSchema.parse({ folder, repoId: null });
+  const repoId = await repoIdOf(ctx, root);
+  return storeWhereSchema.parse({ folder, repoId });
 };
 
 /**
@@ -146,25 +145,31 @@ export const placeOf = async (
   if (!author.success) {
     return author;
   }
+  const repo = await repoOf(ctx, root.data);
+  const { repoId } = await storeWhereOf(ctx, root.data);
+  const folder = await storeFolderOf(ctx, root.data);
   return succeeded({
     me: author.data,
     asMe: asMeOf(args.author),
-    repo: await repoOf(ctx, root.data),
-    repoId: (await storeWhereOf(ctx, root.data)).repoId ?? NO_REPO_ID,
+    repo,
+    repoId: repoId ?? NO_REPO_ID,
     root: root.data,
-    folder: await storeFolderOf(ctx, root.data),
+    folder,
     relay: args.relay ?? DALBO_RELAY,
   });
 };
 
 /** Where `place` judges: its folder, this repo's id (none under `TEST_DALBO_STORE_DIR`), as whom. */
-export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> => ({
-  folder: place.folder,
-  repo: (await storeWhereOf(ctx, place.root)).repoId,
-  asMe: place.asMe,
-  repoName: place.repo,
-  now: ctx.now,
-});
+export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> => {
+  const { repoId } = await storeWhereOf(ctx, place.root);
+  return {
+    folder: place.folder,
+    repo: repoId,
+    asMe: place.asMe,
+    repoName: place.repo,
+    now: ctx.now,
+  };
+};
 
 /**
  * Opens the command's store, as its author, for the repo at or above `from`, runs `body` on it,
@@ -228,6 +233,7 @@ export const serveRelay = async (
   if (!root.success) {
     return root;
   }
-  await ctx.facts.serveRelay(await storeFolderOf(ctx, root.data), port, started);
+  const folder = await storeFolderOf(ctx, root.data);
+  await ctx.facts.serveRelay(folder, port, started);
   return succeeded({ port });
 };

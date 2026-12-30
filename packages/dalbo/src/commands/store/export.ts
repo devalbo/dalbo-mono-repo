@@ -99,7 +99,8 @@ export interface KindFile extends Counted {
 export const kindFiles = async (store: Listing): Promise<readonly KindFile[]> => {
   const kinds = [];
   for (const type of FACT_TYPES) {
-    kinds.push({ type, ...(await kindFile(store, type)) });
+    const file = await kindFile(store, type);
+    kinds.push({ type, ...file });
   }
   return kinds;
 };

@@ -99,7 +99,8 @@ describe("bin/dalbo.ts", { timeout: PROGRAM_LIMIT_MS }, () => {
 
     // Act, Assert
     try {
-      await expect(dalbo(await freshWorkspace(), ["help"])).resolves.toMatchObject({
+      const workspace = await freshWorkspace();
+      await expect(dalbo(workspace, ["help"])).resolves.toMatchObject({
         code: 0,
         stderr: "",
       });

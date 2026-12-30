@@ -118,11 +118,13 @@ export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Back
   const all = await Promise.all(
     whole.map(async (name) => {
       const path = backupPathSchema.parse(join(at, name));
+      const bytes = await bytesIn(filePathSchema.parse(path));
+      const version = await versionIn(path, of.store);
       return {
         path,
         time: backupTimeSchema.parse(name.slice(-"2026-12-13T05-30-12Z".length)),
-        bytes: await bytesIn(filePathSchema.parse(path)),
-        version: await versionIn(path, of.store),
+        bytes,
+        version,
       };
     }),
   );

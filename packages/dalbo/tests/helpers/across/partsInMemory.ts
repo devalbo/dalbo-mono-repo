@@ -61,10 +61,10 @@ export interface PartsInMemory {
   readonly strand: (fact: Fact) => Promise<FactId>;
 }
 
-const heldWrite = async (written: Promise<Written>): ReturnType<PagesStore["writeHeld"]> => ({
-  ...(await written),
-  undo: () => Promise.resolve(),
-});
+const heldWrite = async (written: Promise<Written>): ReturnType<PagesStore["writeHeld"]> => {
+  const done = await written;
+  return { ...done, undo: () => Promise.resolve() };
+};
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
 const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => {

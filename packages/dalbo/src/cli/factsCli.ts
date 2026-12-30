@@ -107,8 +107,10 @@ const zipOf = (command: "facts export" | "facts import") =>
 export const FACTS_COPY = recorded(
   nameOf("facts copy"),
   merge(object({ author, relay }), WHY),
-  async (ctx, asked, cwd) =>
-    settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
+  async (ctx, asked, cwd) => {
+    const copied = await copyFacts(ctx, cwd, writeOf(asked));
+    return settle(ctx, copied, (done) => printCopied(ctx, done));
+  },
 );
 
 /** `dalbo facts migrate` (slice-062h, Design 5): every store brought to this dalbo's version, in one run. */
@@ -117,7 +119,8 @@ export const FACTS_MIGRATE = recorded(
   merge(object({ author }), WHY),
   async (ctx, asked, cwd) => {
     const args = writeOf(asked);
-    return settle(ctx, await migrate(ctx, cwd, args), (said) => printMigrated(ctx, said));
+    const migrated = await migrate(ctx, cwd, args);
+    return settle(ctx, migrated, (said) => printMigrated(ctx, said));
   },
 );
 
@@ -127,9 +130,8 @@ export const FACTS_EXPORT = recorded(
   merge(object({ zip: zipOf("facts export"), author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
-    return settle(ctx, await exportFacts(ctx, cwd, writeOf(asked), zip), (done) =>
-      printExported(ctx, done),
-    );
+    const exported = await exportFacts(ctx, cwd, writeOf(asked), zip);
+    return settle(ctx, exported, (done) => printExported(ctx, done));
   },
 );
 
@@ -140,7 +142,8 @@ export const FACTS_IMPORT = recorded(
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
     const args = { ...writeOf(asked), root: asked.root ?? null };
-    return settle(ctx, await importFacts(ctx, cwd, args, zip), (done) => printImported(ctx, done));
+    const imported = await importFacts(ctx, cwd, args, zip);
+    return settle(ctx, imported, (done) => printImported(ctx, done));
   },
 );
 

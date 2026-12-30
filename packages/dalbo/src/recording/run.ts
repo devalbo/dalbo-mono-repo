@@ -117,7 +117,9 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const printed: ShownWords[] | null = ran.why?.keepOutput === true ? [] : null;
   const rowNow = async (ending: Ending, repoId: RepoId) => {
     const output = printed === null ? null : await keepOutput(ctx, repoId, printed);
-    return commandRow(ran, ending, { startedAt, at: ctx.now() }, repoId, await conditions, output);
+    const at = ctx.now();
+    const met = await conditions;
+    return commandRow(ran, ending, { startedAt, at }, repoId, met, output);
   };
   const joining: Recording["joining"] = async ({ repoId, lacks }) => {
     placed = { repoId };

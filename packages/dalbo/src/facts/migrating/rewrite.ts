@@ -193,7 +193,8 @@ const newId = (work: Work, id: unknown): unknown =>
 const writtenAnew = async (work: Work, rows: readonly OldRow[]): Promise<void> => {
   for (const row of rows.filter(({ type }) => type === "slikWritten")) {
     const { replacesSlikId: _gone, ...fields } = OLD_WRITTEN.parse(row.fields);
-    work.ids.set(row.id, await write(work, row, "slikWritten", fields));
+    const id = await write(work, row, "slikWritten", fields);
+    work.ids.set(row.id, id);
     work.gone.push(row.id);
   }
 };
@@ -210,10 +211,9 @@ const relationsAnew = async (work: Work, rows: readonly OldRow[]): Promise<void>
     } else {
       const { atTime, slikId, answersSlikId } = OLD_ANSWERS.parse(row.fields);
       const relation = { slikId: newId(work, slikId), toSlikId: newId(work, answersSlikId) };
-      work.ids.set(
-        row.id,
-        await write(work, row, "slikRelatesTo", { atTime, ...relation, relation: "re" }),
-      );
+      const fields = { atTime, ...relation, relation: "re" };
+      const id = await write(work, row, "slikRelatesTo", fields);
+      work.ids.set(row.id, id);
       work.gone.push(row.id);
     }
   }
@@ -231,7 +231,8 @@ const namingAnew = async (work: Work, rows: readonly OldRow[]): Promise<boolean>
       ...kindsAnew(row.fields),
       ...Object.fromEntries(naming.map((name) => [name, newId(work, row.fields[name])])),
     };
-    work.ids.set(row.id, await write(work, row, row.type, fields));
+    const id = await write(work, row, row.type, fields);
+    work.ids.set(row.id, id);
     work.gone.push(row.id);
     changed = true;
   }

@@ -184,7 +184,8 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "unset, opens the pair, whatever its id",
     async () => {
-      const listed = await slices(await otherIds(), "");
+      const workspace = await otherIds();
+      const listed = await slices(workspace, "");
       expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
@@ -194,7 +195,8 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "opens the store DALBO_STORE names by its id",
     async () => {
-      const listed = await slices(await otherIds(), "main");
+      const workspace = await otherIds();
+      const listed = await slices(workspace, "main");
       expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
@@ -203,7 +205,8 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "refuses a type that's no id here, naming the config's ids",
     async () => {
-      const refused = await slices(await otherIds(), "sqlite");
+      const workspace = await otherIds();
+      const refused = await slices(workspace, "sqlite");
       expect(refused.code).toBe(2);
       expect(refused.stdout).toMatch(/VALUE_INVALID: .*main.*evolu.*both/su);
     },

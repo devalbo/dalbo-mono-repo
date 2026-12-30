@@ -104,8 +104,9 @@ const draftOf = async (
       message`no plan at ${value(file)}${lineBreak()}give ${optionNamed("plan-from")} a plan's file, or ${optionNamed("title")} for dalbo to draft one`,
     );
   }
+  const text = await ctx.files.readText(file);
   return succeeded({
-    text: planTextSchema.parse(await ctx.files.readText(file)),
+    text: planTextSchema.parse(text),
     source: sourceOf(folder, file),
   });
 };
