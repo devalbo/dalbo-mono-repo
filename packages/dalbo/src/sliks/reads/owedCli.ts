@@ -33,7 +33,7 @@ export const owedShown = (lines: Owed): ShownWords =>
       : lines
           .map(
             ({ writer, number, at, firstLine, response }) =>
-              `  ${writer}/${String(number)} @ ${timeSaid(at)} UTC: ${firstLine}${responseSaid(response)}`,
+              `  ${writer}/${String(number)} @ ${timeSaid(at, true)} UTC: ${firstLine}${responseSaid(response)}`,
           )
           .join("\n"),
   );

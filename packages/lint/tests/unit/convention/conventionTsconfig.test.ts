@@ -13,7 +13,7 @@ import {
 /** Each way a package's TypeScript settings go their own way (src/convention/conventionTsconfig.ts, conventionReading.ts). */
 
 /** What's said of `tools/saw`, its tsconfig.json `tsconfig`, beside `files`. */
-const saidOf = async (tsconfig: Json, files: Parameters<typeof conventionsOver>[0] = {}) => {
+const saidOf = async (tsconfig: Json, files: Parameters<typeof conventionsOver>[0]) => {
   const over = conventionsOver({ ...ALIKE, ...packageAt("tools/saw", tsconfig), ...files });
   const { lines } = await over.run();
   return lines.slice(0, -1);
@@ -83,7 +83,7 @@ const REFUSED = [
 describe("a package's tsconfig.json", () => {
   it.each(REFUSED)("is refused for $what", async ({ tsconfig, says }) => {
     // Act
-    const said = await saidOf(tsconfig);
+    const said = await saidOf(tsconfig, {});
 
     // Assert
     expect(said).toStrictEqual(about(...says));

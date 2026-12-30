@@ -86,7 +86,7 @@ export const start = ({ planFrom, title, ...rest }: StartFields = {}): StartAske
 });
 
 /** The refusal's code and message, for a start dalbo refuses. */
-export const refused = async (fake: ReturnType<typeof starting>, fields: StartFields = {}) => {
+export const refused = async (fake: ReturnType<typeof starting>, fields: StartFields) => {
   const result = await startSlice(fake.ctx, IN_REPO, WRITE, start(fields));
   return result.success ? null : plainError(result.error);
 };

@@ -74,8 +74,11 @@ describe("what a run didn't judge", () => {
 
   it("is a task two packages have that isn't listed, and not one that only one has, nor the root's", async () => {
     // Arrange
-    const others = [runs("tools/saw", "other"), runs("tools/file", "other", "otherwise")];
-    const lone = [runs("apps/one", "other"), runs(".", "other")];
+    const others = [
+      runs("tools/saw", "other", "check ."),
+      runs("tools/file", "other", "otherwise"),
+    ];
+    const lone = [runs("apps/one", "other", "check ."), runs(".", "other", "check .")];
 
     // Act
     const two = await conventionsOver(ALIKE, runnerOf([...TASKS, ...others])).run();

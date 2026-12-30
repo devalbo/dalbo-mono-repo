@@ -35,7 +35,7 @@ const adviceFor = (
 ): Message => {
   switch (what.is) {
     case "database": {
-      const filled = suggested("facts copy", [["author", what.author]]);
+      const filled = suggested("facts copy", [["author", what.author]], "");
       const aside = shownWords(`${setAside(what.files, now())}, then ${filled}`);
       return message`${what.author}'s Evolu database can't be read: ${why}${lineBreak()}run this again; if it says so again: ${commandLine(aside)}${lineBreak()}with no other store, put it back from the newest backup`;
     }

@@ -52,12 +52,12 @@ const SETTINGS: Json = {
 };
 
 /** The settings file, `changed` in place of what's there. */
-export const settings = (changed: Json = {}): Files =>
+export const settings = (changed: Json): Files =>
   file("config-conventions.json", { ...SETTINGS, ...changed });
 
 /** Three packages set up alike, in folders of two depths. */
 export const ALIKE: Files = {
-  ...settings(),
+  ...settings({}),
   ...file("shared.json", { compilerOptions: { strict: true, target: "ES2025", lib: ["ES2025"] } }),
   "pnpm-workspace.yaml": shownWords("packages:\n  - tools/*\n  - apps/one\n"),
   ...packageAt("tools/saw"),
@@ -68,13 +68,13 @@ export const ALIKE: Files = {
 export const runs = (
   folder: Written,
   task: "types" | "slow" | "other",
-  line: Written = "check .",
+  line: Written,
 ): PackageTask => packageTaskSchema.parse({ folder, task, runs: line });
 
 export const TASKS = [
-  runs("tools/saw", "types"),
-  runs("tools/file", "types"),
-  runs("apps/one", "types"),
+  runs("tools/saw", "types", "check ."),
+  runs("tools/file", "types", "check ."),
+  runs("apps/one", "types", "check ."),
   runs("tools/saw", "slow", "slow ."),
 ];
 

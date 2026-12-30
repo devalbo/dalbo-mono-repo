@@ -16,7 +16,7 @@ const OVERS: readonly Over[] = ["pair", "trio"];
 const FACT: Readonly<Record<Kind, FactOf<DalboFacts>>> = {
   sliceAdded: sliceAddedFact(),
   sliceStateSet: stateSetFact(),
-  sliceOwnerSet: ownerSetFact(),
+  sliceOwnerSet: ownerSetFact({}),
 };
 const factOf = (type: FactType<DalboFacts>): FactOf<DalboFacts> => {
   const kind = KINDS.find((each) => each === type);

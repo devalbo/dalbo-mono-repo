@@ -12,15 +12,18 @@ const LISTS = [
     checker: "naked-types",
     list: { rows: [{ file: "packages/one/src/a.ts", most: 3 }] },
     counts: [
-      count("string", "packages/one/src/a.ts", 2),
-      count("number", "packages/one/src/a.ts", 1),
+      count("string", "packages/one/src/a.ts", 2, true),
+      count("number", "packages/one/src/a.ts", 1, true),
     ],
     says: "packages/one/src/a.ts: 4 counted, and naked-types.approved.json has 3",
   },
   {
     checker: "starts-git",
     list: { rows: [{ file: "packages/one/src/a.ts", most: 3 }] },
-    counts: [count("name", "packages/one/src/a.ts", 2), count("key", "packages/one/src/a.ts", 1)],
+    counts: [
+      count("name", "packages/one/src/a.ts", 2, true),
+      count("key", "packages/one/src/a.ts", 1, true),
+    ],
     says: "packages/one/src/a.ts: 4 counted, and starts-git.approved.json has 3",
   },
   {
@@ -32,9 +35,9 @@ const LISTS = [
       ],
     },
     counts: [
-      count("let", "packages/one/bin/a.ts", 1),
-      count("let", "packages/one/src/b.ts", 2),
-      count("let", "oxlint.config.ts", 1),
+      count("let", "packages/one/bin/a.ts", 1, true),
+      count("let", "packages/one/src/b.ts", 2, true),
+      count("let", "oxlint.config.ts", 1, true),
     ],
     says: "packages/one src: let: 4 counted, and code-smells.approved.json has 3",
   },
@@ -42,7 +45,7 @@ const LISTS = [
     checker: "lint-counts",
     list: { rows: [{ package: "packages/one", part: "tests", rule: "vitest/no-hooks", most: 2 }] },
     counts: [
-      count("vitest/no-hooks", "packages/one/tests/a.test.ts", 2),
+      count("vitest/no-hooks", "packages/one/tests/a.test.ts", 2, true),
       // One a smell counts already has no row.
       count("closed-sets/no-unexplained-as-const", "packages/one/src/a.ts", 4, false),
     ],
@@ -51,13 +54,13 @@ const LISTS = [
   {
     checker: "folder-sizes",
     list: { rows: [{ folder: "packages/one/src", most: 14 }] },
-    counts: [count("entries", "packages/one/src", 14)],
+    counts: [count("entries", "packages/one/src", 14, true)],
     says: "packages/one/src: 15 counted, and folder-sizes.approved.json has 14",
   },
   {
     checker: "limits-approved",
     list: { rows: [{ package: "dalbo-one", limit: "fileLines", most: 400 }] },
-    counts: [count("fileLines", "packages/one", 400)],
+    counts: [count("fileLines", "packages/one", 400, true)],
     says: "dalbo-one's fileLines: 401 counted, and limits.approved.json has 400",
   },
   {
@@ -71,10 +74,10 @@ const LISTS = [
       ],
     },
     counts: [
-      count("lint-rule-hidden no-var", "a.ts", 1),
-      count("type-error-hidden @ts-expect-error", "a.ts", 1),
-      count("coverage-hidden next", "a.ts", 1),
-      count("format-hidden oxfmt", "a.ts", 1),
+      count("lint-rule-hidden no-var", "a.ts", 1, true),
+      count("type-error-hidden @ts-expect-error", "a.ts", 1, true),
+      count("coverage-hidden next", "a.ts", 1, true),
+      count("format-hidden oxfmt", "a.ts", 1, true),
       // A count its list leaves out is no disagreement.
       count("@ts-expect-error in tests", "tests/a.ts", 11, false),
     ],
@@ -87,7 +90,7 @@ const BY_THING = [
   {
     checker: "coverage-exclusions-approved",
     list: { rows: [{ package: "dalbo-one", file: "src/a.ts" }] },
-    counts: [count("left-out", "packages/one/src/a.ts", 1)],
+    counts: [count("left-out", "packages/one/src/a.ts", 1, true)],
     name: "dalbo-one's src/a.ts",
     file: "coverage-exclusions.approved.json",
   },
@@ -99,7 +102,10 @@ const BY_THING = [
         { kind: "task", folder: "packages/one", task: "lint" },
       ],
     },
-    counts: [count("tsconfig/strict", "packages/one", 1), count("task/lint", "packages/one", 1)],
+    counts: [
+      count("tsconfig/strict", "packages/one", 1, true),
+      count("task/lint", "packages/one", 1, true),
+    ],
     name: "packages/one: tsconfig/strict",
     file: "config-conventions.approved.json",
   },
@@ -107,7 +113,7 @@ const BY_THING = [
     checker: "secrets-scan",
     list: [{ file: "a.md", sha256: "a".repeat(64), approved: "devalbo: a test" }],
     // Two places alike, under one row.
-    counts: [count("a login", "a.md", 2)],
+    counts: [count("a login", "a.md", 2, true)],
     name: "a.md",
     file: "secrets-scan-allowed.approved.json",
   },
@@ -178,7 +184,7 @@ describe("a count that's in no package", () => {
   it("is said to be the root's", () => {
     // Act
     const wrong = against(
-      { checker: "limits-approved", counts: [count("fileLines", "gone", 400)] },
+      { checker: "limits-approved", counts: [count("fileLines", "gone", 400, true)] },
       null,
     );
 
@@ -198,7 +204,7 @@ describe("a checker with no list", () => {
 
   it("is refused where what it counts needs approval, so a new one's list can't go unread", () => {
     // Act
-    const wrong = against({ counts: [count("new", "packages/one", 4)] }, null);
+    const wrong = against({ counts: [count("new", "packages/one", 4, true)] }, null);
 
     // Assert
     expect(wrong).toStrictEqual([

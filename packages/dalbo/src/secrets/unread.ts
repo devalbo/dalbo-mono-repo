@@ -7,7 +7,7 @@ import { inlineAt, isPlaceholder, WITHHELD, withheldAs } from "./withheld.ts";
 /** A value not read: kept when its option's brand takes it and no shape is in it (A5); a withheld option's, its kind (C9). */
 const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord => {
   if (value === "" || isPlaceholder(value)) return value;
-  if (known && keptAsItsBrand(option, value) && secretsIn(value).length === 0) return value;
+  if (known && keptAsItsBrand(option, value) && secretsIn(value, []).length === 0) return value;
   const kind = known ? kindOf(option) : null;
   return kind === null ? WITHHELD : withheldAs(kind);
 };

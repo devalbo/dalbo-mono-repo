@@ -22,7 +22,7 @@ export const evoluAuthorMade = async (folder: EvoluFolder, author: Agent): Promi
 export const evoluOldAuthorMade = async (
   folder: EvoluFolder,
   author: Agent,
-  holds: "old" | "synced" = "old",
+  holds: "old" | "synced",
 ): Promise<void> => {
   const started = await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [
     folder,

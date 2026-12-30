@@ -19,20 +19,20 @@ import {
 
 /** What's said in the first half minute by one that asks for so many, while another has all 13. */
 const saidBy = (asked: Asked, machine: MachineInMemory) => {
-  opened(machine, 1).suiteStarting(asks({ package: "site" }));
+  opened(machine, 1, {}).suiteStarting(asks({ package: "site" }));
   const said: ReturnType<typeof machine.lines>[number][] = [];
   machine.life.at(30, () => {
     said.push(...machine.lines());
     machine.seconds.ends(pidOf(1));
   });
-  opened(machine, 2).suiteStarting(asks(asked));
+  opened(machine, 2, {}).suiteStarting(asks(asked));
   return said;
 };
 
 describe("19: a typed number that holds the rest back", () => {
   it("says so as it starts to wait", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
 
     // Act
     const said = saidBy({ typed: 1, most: 13, least: 13 }, machine);
@@ -44,7 +44,7 @@ describe("19: a typed number that holds the rest back", () => {
 
   it("says so beside one that's running, whatever that needed as it started", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     another(machine, 1, { least: 9 });
 
     // Act
@@ -56,7 +56,7 @@ describe("19: a typed number that holds the rest back", () => {
 
   it("says nothing where another that's waiting needs as many", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     another(machine, 0, { startedAt: null, had: null, least: 4, asked: 3 });
 
     // Act
@@ -73,7 +73,7 @@ describe("21: with no settings file", () => {
     [1, 1],
   ])("leaves one of %i cores free, and never the only one", (cores, most) => {
     // Arrange
-    const its = opened(machineInMemory(cores), 1);
+    const its = opened(machineInMemory(cores), 1, {});
 
     // Act
     const inAll = its.workersInAll();
@@ -86,9 +86,9 @@ describe("21: with no settings file", () => {
 describe("39: a view changed by hand", () => {
   it("changes nobody's answer, though it says all is free", () => {
     // Arrange
-    const machine = machineInMemory();
-    const nothing = opened(machine, 9).lastChange();
-    opened(machine, 1).suiteStarting(asks({ package: "site", most: 8 }));
+    const machine = machineInMemory(14);
+    const nothing = opened(machine, 9, {}).lastChange();
+    opened(machine, 1, {}).suiteStarting(asks({ package: "site", most: 8 }));
     machine.writesView(nothing);
 
     // Act
@@ -102,8 +102,8 @@ describe("39: a view changed by hand", () => {
 describe("46: ended, then freed", () => {
   it("has its workers still as it's being ended, and they're free only after", () => {
     // Arrange
-    const machine = machineInMemory();
-    opened(machine, 1).suiteStarting(asks({ package: "site", most: 6 }));
+    const machine = machineInMemory(14);
+    opened(machine, 1, {}).suiteStarting(asks({ package: "site", most: 6 }));
     machine.seconds.stops(pidOf(1));
     const { life } = processOn(machine, pidOf(2));
     const held: Count[] = [];
@@ -134,8 +134,8 @@ describe("46: ended, then freed", () => {
 describe("47: a computer that sleeps three hours", () => {
   it("fails no suite of itself, which goes on as it wakes", () => {
     // Arrange
-    const machine = machineInMemory();
-    const its = opened(machine, 1);
+    const machine = machineInMemory(14);
+    const its = opened(machine, 1, {});
     its.suiteStarting(asks({ package: "site" }));
     its.progressed(progress(1));
 

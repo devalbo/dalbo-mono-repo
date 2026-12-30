@@ -12,8 +12,8 @@ describe("a suite that waits for more than any other needs", () => {
     [1, 1],
   ])("typed %i: says it holds the rest back %i times", (typed, times) => {
     // Arrange
-    const machine = machineInMemory();
-    const first = another(machine, 13);
+    const machine = machineInMemory(14);
+    const first = another(machine, 13, {});
     machine.life.at(30, () => {
       machine.life.goes(first);
     });
@@ -29,7 +29,7 @@ describe("a suite that waits for more than any other needs", () => {
 describe("a suite that starts in the second another has written the view", () => {
   it("is in it once the second ends, and not before", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     openSharedDalboFolder(processOn(machine, OTHER)).suiteStarting(asking({ most: 4 }));
     const mine = openSharedDalboFolder(processOn(machine, ME));
     mine.suiteStarting(asking({ most: 4 }));

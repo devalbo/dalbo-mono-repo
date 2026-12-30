@@ -28,7 +28,7 @@ const viaRelay = relayForTests();
 const DIST = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
 
 beforeAll(async () => {
-  const into = await buildInto(DIST);
+  const into = await buildInto(DIST, "committed");
   passed(into);
 }, SPAWNS_MS);
 
@@ -65,7 +65,7 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     const again = filePathSchema.parse(join(tempFolder("dalbo-built-"), "elsewhere"));
 
     // Act
-    const into = await buildInto(again);
+    const into = await buildInto(again, "committed");
     const { stdout } = passed(into);
 
     // Assert
@@ -99,7 +99,7 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     await writeFile(join(folder, "mine.txt"), "mine");
 
     // Act
-    const { code, stderr } = await buildInto(folder);
+    const { code, stderr } = await buildInto(folder, "committed");
 
     // Assert
     expect(code).toBe(1);

@@ -79,7 +79,7 @@ const stepOf = (raw: Args) => `dalbo ${raw.slice(0, 2).join(" ")}`.trim();
 
 /** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
 export const dalbo = (workspace: FilePath, raw: Args, more: EnvLaid = {}): Promise<RealRun> =>
-  spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more));
+  spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more, null));
 
 /** Runs a bin of another copy of the package, by its path (slice-031c), its stdin empty unless given: the poll hook reads it to its end. */
 export const dalboAt = (
@@ -115,7 +115,7 @@ export const scrubCheckIn = async (folder: FilePath, raw: Args): Promise<RealRun
   await writeFile(git, STAND_IN, { mode: 0o755 });
   const path = `${dirname(git)}:${process.env["PATH"] ?? ""}`;
   return spawnTimings.step("scrubCheck", () =>
-    runUntimed(SCRUB_CHECK, folder, raw, { PATH: path }),
+    runUntimed(SCRUB_CHECK, folder, raw, { PATH: path }, null),
   );
 };
 
@@ -155,7 +155,7 @@ const runUntimed = async (
   workspace: FilePath,
   raw: Args,
   more: EnvLaid,
-  input: ToolInput | null = null,
+  input: ToolInput | null,
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const noted = noteCommand(basename(bin, ".ts"), raw, more);
@@ -182,14 +182,13 @@ const runUntimed = async (
  * A workspace whose store is set up by `dalbo init --store` (slice-003a2c): what every test that
  * opens a store does first, as every person does once.
  */
-export const setUpWorkspace = async (
-  store: "sqlite" | "evolu" | "parity" = "parity",
-): Promise<FilePath> => setUpWorkspaceIn(await freshWorkspace(), store);
+export const setUpWorkspace = async (store: "sqlite" | "evolu" | "parity"): Promise<FilePath> =>
+  setUpWorkspaceIn(await freshWorkspace(), store);
 
 /** `workspace`'s store set up by `dalbo init --store`, refused if it isn't. */
 export const setUpWorkspaceIn = async (
   workspace: FilePath,
-  store: "sqlite" | "evolu" | "parity" = "parity",
+  store: "sqlite" | "evolu" | "parity",
 ): Promise<FilePath> => {
   const run = await dalbo(workspace, ["init", "--store", store, "--author", "devalbo"]);
   if (run.code !== 0) throw new Error(`init --store ${store} failed: ${run.stdout}${run.stderr}`);

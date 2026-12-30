@@ -68,14 +68,14 @@ export const asksOver = (lands: readonly Land[]): AsksDaily => {
 /** The report over `lands`, oldest first, from after the land at `since`, or from the first. */
 export const reportOver = (
   lands: readonly Land[],
-  since: Count | null = null,
+  since: Count | null,
 ): ReturnType<typeof codeSmellsDaily> =>
   codeSmellsDaily(since === null ? [] : ["--since", commitAt(since)], asksOver(lands));
 
 /** The day's object, where the report gave one. */
 export const dailyOver = async (
   lands: readonly Land[],
-  since: Count | null = null,
+  since: Count | null,
 ): Promise<CodeSmellsDaily> => {
   const { lines } = await reportOver(lands, since);
   return codeSmellsDailySchema.parse(JSON.parse(lines.join("\n")));

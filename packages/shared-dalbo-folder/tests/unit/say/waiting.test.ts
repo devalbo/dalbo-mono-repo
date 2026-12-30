@@ -6,7 +6,7 @@ import { having, runOf, suiteOf } from "#shared-test/rows.ts";
 /** What a suite that waits says each minute (slice-031h2, Design 2). */
 
 const RUN = runOf();
-const WAITS = { run: RUN, suites: [{ suite: suiteOf(RUN), workers: [] }] };
+const WAITS = { run: RUN, suites: [{ suite: suiteOf(RUN, {}), workers: [] }] };
 const pid = suiteSchema.shape.pid.parse(77);
 
 describe("a suite that waits", () => {

@@ -28,7 +28,7 @@ const madeIn = (file: SqliteFile, statements: readonly string[]): void => {
 export const refusingIn = (
   file: SqliteFile,
   type: FactType<DalboFacts>,
-  how: Refusal = "ABORT",
+  how: Refusal,
 ): (() => void) => {
   const table = tableOf(type);
   madeIn(file, [

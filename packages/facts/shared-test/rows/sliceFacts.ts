@@ -54,7 +54,7 @@ export const stateSetFact = (
 
 /** A slice's owner as `slice assign` or `slice set --owner` writes it. */
 export const ownerSetFact = (
-  fields: Changes<"sliceOwnerSet"> = {},
+  fields: Changes<"sliceOwnerSet">,
 ): FactOf<DalboFacts, "sliceOwnerSet"> => ({
   type: "sliceOwnerSet",
   ...FACTS.sliceOwnerSet.parse({
@@ -68,7 +68,7 @@ export const ownerSetFact = (
 
 /** A slice started as `slice start` writes it. */
 export const sliceStartedOnBranchFact = (
-  fields: Changes<"sliceStartedOnBranch"> = {},
+  fields: Changes<"sliceStartedOnBranch">,
 ): FactOf<DalboFacts, "sliceStartedOnBranch"> => ({
   type: "sliceStartedOnBranch",
   ...FACTS.sliceStartedOnBranch.parse({

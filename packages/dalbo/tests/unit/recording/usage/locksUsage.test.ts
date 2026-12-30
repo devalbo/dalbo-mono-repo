@@ -219,7 +219,7 @@ describe("dalbo usage --locks, through the CLI", () => {
 describe("the id a measure names", () => {
   it("is its run's", async () => {
     // Arrange
-    const fact = factOf("init", DONE, 1);
+    const fact = factOf("init", DONE, 1, 14);
     const by = agentSchema.parse("cl-rv1");
     const { times, take } = gatheredLockTimes();
     took("folder", 1, 1)(times);

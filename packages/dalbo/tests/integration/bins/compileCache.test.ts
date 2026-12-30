@@ -64,7 +64,7 @@ describe(
       async () => {
         // Arrange
         const copy = await copyOfDalbo();
-        const workspace = await setUpWorkspace();
+        const workspace = await setUpWorkspace("parity");
         const without = await helpWithout(copy, workspace);
         const slices = await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], OFF);
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");

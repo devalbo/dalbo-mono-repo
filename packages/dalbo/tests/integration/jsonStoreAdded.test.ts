@@ -41,7 +41,7 @@ describe("a JSON store added by hand, on real files", () => {
   it(
     "is missing until facts copy fills it, each fact as its author's, then takes every write",
     async () => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       await run(workspace, DEVALBO, "slice", "add", "--name", "first");
       await run(workspace, CL_B, "slice", "assign", "slice-001", "cl-b");
       const root = await addJson(workspace);

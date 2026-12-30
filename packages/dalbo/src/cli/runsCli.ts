@@ -99,7 +99,12 @@ const cmdWords = merge(
   object({
     block: argumentOf("cmd", "block", blockNameSchema, BLOCK),
     lines: multiple(
-      argumentOf("cmd", "line", commandLineSchema, commandLineSchema.parse(suggested("slices"))),
+      argumentOf(
+        "cmd",
+        "line",
+        commandLineSchema,
+        commandLineSchema.parse(suggested("slices", [], "")),
+      ),
       { min: 1 },
     ),
     author,

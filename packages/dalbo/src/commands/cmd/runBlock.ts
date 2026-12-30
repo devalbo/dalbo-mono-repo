@@ -92,6 +92,7 @@ const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath
     { startedAt, at: ctx.now() },
     run.repoId,
     run.conditions,
+    null,
   );
   return { code: output.code, rows: [row] };
 };

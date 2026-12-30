@@ -13,7 +13,7 @@ it("one", () => { expect(1).toBe(1); });
 it("long", async ({ annotate }) => { await annotate("1 of 2"); await annotate("2 of 2"); });
 `;
 
-const toldWith = (given: Partial<Told> = {}) => {
+const toldWith = (given: Partial<Told>) => {
   const progressed = vi.fn<Told["progressed"]>();
   const waitsForPerson = vi.fn<Told["waitsForPerson"]>();
   const told: Told = {
@@ -48,7 +48,7 @@ describe("a run's progress", () => {
     "goes up by a part for the file read, each test, and each piece of a long one, told once",
     async () => {
       // Arrange
-      const { told, progressed, waitsForPerson } = toldWith();
+      const { told, progressed, waitsForPerson } = toldWith({});
 
       // Act
       await ranWith(told);
@@ -89,7 +89,7 @@ describe("a config that lets a hook have over two minutes", () => {
     "is stopped, naming both, and two minutes themselves aren't",
     async () => {
       // Arrange
-      const { told, progressed } = toldWith();
+      const { told, progressed } = toldWith({});
 
       // Act, Assert
       await expect(ranWith(told, LONGEST_LIMIT_MS + 1)).rejects.toThrow(
@@ -135,7 +135,7 @@ describe("a run a person has open", () => {
 
   it("counts the coverage gathered as a part", () => {
     // Arrange
-    const { told, progressed } = toldWith();
+    const { told, progressed } = toldWith({});
 
     // Act
     void progressReporter(told).onCoverage?.({});

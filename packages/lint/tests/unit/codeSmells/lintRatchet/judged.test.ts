@@ -7,7 +7,7 @@ import { find, listOf, nowWith } from "./lintScene.ts";
 const LIST = "lint-counts.approved.json";
 const [PARAMS, CYCLE, AS_CONST] = ["eslint/max-params", "import/no-cycle", "flow/as-const"];
 /** One rule with a row, one an error, and one a smell counts. */
-const NOW = nowWith([CYCLE]);
+const NOW = nowWith([CYCLE], "{}");
 
 /** A fourth design rule. */
 const WITH_COMPLEXITY = JSON.stringify({
@@ -22,10 +22,10 @@ const WITH_COMPLEXITY = JSON.stringify({
 describe("lintJudged, passing", () => {
   it("passes a rule at its row, one that's an error, and one a smell counts, with neither", () => {
     // Arrange
-    const sites = [find(PARAMS, 1), find(PARAMS, 2), find(AS_CONST, 3)];
+    const sites = [find(PARAMS, 1, "src"), find(PARAMS, 2, "src"), find(AS_CONST, 3, "src")];
 
     // Act
-    const judged = lintJudged(sites, NOW, listOf([[PARAMS, 2]]));
+    const judged = lintJudged(sites, NOW, listOf([[PARAMS, 2]], "{}"));
 
     // Assert
     expect(judged).toStrictEqual({
@@ -40,7 +40,7 @@ describe("lintJudged, passing", () => {
 
   it("says one find as one", () => {
     // Act
-    const { lines } = lintJudged([find(PARAMS, 1)], NOW, listOf([[PARAMS, 1]]));
+    const { lines } = lintJudged([find(PARAMS, 1, "src")], NOW, listOf([[PARAMS, 1]], "{}"));
 
     // Assert
     expect(lines).toStrictEqual([`lint-counts ✓: 1 find, each count as ${LIST} has it`]);
@@ -50,10 +50,10 @@ describe("lintJudged, passing", () => {
 describe("lintJudged, refusing a count", () => {
   it("names the rule, the package, the part and each place past its row, or with none", () => {
     // Arrange
-    const sites = [find(PARAMS, 1), find(PARAMS, 2), find(CYCLE, 3, "tests")];
+    const sites = [find(PARAMS, 1, "src"), find(PARAMS, 2, "src"), find(CYCLE, 3, "tests")];
 
     // Act
-    const { exit, lines } = lintJudged(sites, NOW, listOf([[PARAMS, 1]]));
+    const { exit, lines } = lintJudged(sites, NOW, listOf([[PARAMS, 1]], "{}"));
 
     // Assert
     expect(exit).toBe(1);
@@ -71,13 +71,20 @@ describe("lintJudged, refusing a count", () => {
 describe("lintJudged, refusing the list", () => {
   it("says what to lower a row to, and to take one out at none", () => {
     // Arrange
-    const list = listOf([
-      [PARAMS, 3],
-      ["eslint/complexity", 1],
-    ]);
+    const list = listOf(
+      [
+        [PARAMS, 3],
+        ["eslint/complexity", 1],
+      ],
+      "{}",
+    );
 
     // Act
-    const { exit, lines } = lintJudged([find(PARAMS, 1)], nowWith([CYCLE], WITH_COMPLEXITY), list);
+    const { exit, lines } = lintJudged(
+      [find(PARAMS, 1, "src")],
+      nowWith([CYCLE], WITH_COMPLEXITY),
+      list,
+    );
 
     // Assert
     expect(exit).toBe(1);
@@ -91,13 +98,16 @@ describe("lintJudged, refusing the list", () => {
 
   it("refuses a row listed twice", () => {
     // Arrange
-    const list = listOf([
-      [PARAMS, 1],
-      [PARAMS, 1],
-    ]);
+    const list = listOf(
+      [
+        [PARAMS, 1],
+        [PARAMS, 1],
+      ],
+      "{}",
+    );
 
     // Act
-    const { exit, lines } = lintJudged([find(PARAMS, 1)], NOW, list);
+    const { exit, lines } = lintJudged([find(PARAMS, 1, "src")], NOW, list);
 
     // Assert
     expect(exit).toBe(1);
@@ -114,12 +124,15 @@ describe("lintJudged, refusing a rule with two homes, or none", () => {
   ])("refuses a row for one that's %s", (_what, rule, now, why) => {
     // Act
     const { exit, lines } = lintJudged(
-      [find(PARAMS, 1)],
+      [find(PARAMS, 1, "src")],
       now,
-      listOf([
-        [PARAMS, 1],
-        [rule, 1],
-      ]),
+      listOf(
+        [
+          [PARAMS, 1],
+          [rule, 1],
+        ],
+        "{}",
+      ),
     );
 
     // Assert
@@ -131,7 +144,11 @@ describe("lintJudged, refusing a rule with two homes, or none", () => {
 describe("lintJudged, refusing a rule nothing holds, or named wrongly", () => {
   it("refuses one at none that isn't an error, saying where to name it", () => {
     // Act
-    const { exit, lines } = lintJudged([find(PARAMS, 1)], nowWith([]), listOf([[PARAMS, 1]]));
+    const { exit, lines } = lintJudged(
+      [find(PARAMS, 1, "src")],
+      nowWith([], "{}"),
+      listOf([[PARAMS, 1]], "{}"),
+    );
 
     // Assert
     expect(exit).toBe(1);
@@ -148,7 +165,7 @@ describe("lintJudged, refusing a rule nothing holds, or named wrongly", () => {
 
     // Act
     const { exit, lines } = lintJudged(
-      [find(PARAMS, 1)],
+      [find(PARAMS, 1, "src")],
       nowWith([CYCLE], over),
       listOf([[PARAMS, 1]], over),
     );

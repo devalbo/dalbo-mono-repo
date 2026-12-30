@@ -48,7 +48,7 @@ describe("slice-012a, V8: bin/scrubCheck.ts (Design 4)", () => {
     "rows with secrets: counted by kind and file, each named, none shown; exit 1. Clean: exit 0",
     async () => {
       const { folder, zip, pending, rowId } = await written();
-      const dirty = await fileIn(folder, "dirty.zip", zipWith(zip, IN_EXPORT, TOKEN_WORD));
+      const dirty = await fileIn(folder, "dirty.zip", zipWith(zip, IN_EXPORT, TOKEN_WORD, null));
       const pendingFile = await fileIn(
         folder,
         "pending.jsonl",

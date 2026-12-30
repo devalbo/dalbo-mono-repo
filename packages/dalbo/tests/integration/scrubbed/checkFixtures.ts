@@ -73,7 +73,7 @@ export const zipWith = (
   zip: Uint8Array,
   placeholder: Text,
   secret: Text,
-  only: ((name: ZipName) => boolean) | null = null,
+  only: ((name: ZipName) => boolean) | null,
 ): Uint8Array => {
   const read = filesOf(zip);
   if (read.is === "refused") throw new Error(read.why);

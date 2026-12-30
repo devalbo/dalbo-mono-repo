@@ -27,7 +27,7 @@ interface Linted extends Pick<SpawnSyncReturns<Words>, "status"> {
   readonly said: Words;
 }
 /** Lints a package with `files`, each by its path in it, one rule of the repo's config, `no-debugger`, at `level`. */
-export const linted = (files: FakeFiles, level: "off" | "warn" | "error" = "error"): Linted => {
+export const linted = (files: FakeFiles, level: "off" | "warn" | "error"): Linted => {
   const root = tempFolder("dalbo-linted-");
   const inPackage = join(root, "packages", "a");
   const written = {

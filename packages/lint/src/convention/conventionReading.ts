@@ -88,11 +88,7 @@ interface Settled {
   readonly options: TsconfigOptions;
   readonly unreadable: readonly ShownWords[];
 }
-const settledAt = (
-  repo: TsconfigsOf,
-  file: FilePath,
-  visiting: readonly FilePath[] = [],
-): Settled => {
+const settledAt = (repo: TsconfigsOf, file: FilePath, visiting: readonly FilePath[]): Settled => {
   if (visiting.includes(file))
     return { options: [], unreadable: [shownWords(`✗ ${file}: extends itself, by way of others`)] };
   const read = tsconfigAt(repo, file);
@@ -162,7 +158,7 @@ const judgedAt = (
   if (read.kind === "unusable") return { findings: [], unreadable: [shownWords(`✗ ${read.why}`)] };
   const config = read.value;
   const { from, strays } = extendedBy(repo, shared, { folder, file, config });
-  const settled = from.map((each) => settledAt(repo, each));
+  const settled = from.map((each) => settledAt(repo, each, []));
   return {
     findings: tsconfigFindings({
       folder,
@@ -192,7 +188,7 @@ export const tsconfigsFound = (
       .filter((path) => packageOf(repo.folders, path) === folder)
       .map((file) => judgedAt(repo, { shared, include }, { folder, file })),
   );
-  const missing = shared.flatMap((file) => settledAt(repo, file).unreadable);
+  const missing = shared.flatMap((file) => settledAt(repo, file, []).unreadable);
   return {
     findings: each.flatMap(({ findings }) => findings),
     unreadable: [...new Set([...missing, ...each.flatMap(({ unreadable }) => unreadable)])],

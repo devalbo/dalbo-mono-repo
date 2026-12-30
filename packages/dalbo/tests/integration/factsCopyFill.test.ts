@@ -15,7 +15,7 @@ const sqliteOf = (workspace: FilePath): FilePath =>
 
 /** The pair set up, a slice added to both. */
 const withASlice = async (): Promise<FilePath> => {
-  const workspace = await setUpWorkspace();
+  const workspace = await setUpWorkspace("parity");
   const added = await dalbo(workspace, ["slice", "add", "--name", "a slice", ...viaRelay()], AS);
   expect(added).toMatchObject({ code: 0 });
   return workspace;

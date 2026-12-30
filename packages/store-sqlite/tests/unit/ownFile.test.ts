@@ -96,7 +96,7 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
   it("changes nothing when a row it keeps is refused", async () => {
     // Arrange
     const { file, store } = await holdingTwo();
-    refusingIn(file, "sliceStateSet");
+    refusingIn(file, "sliceStateSet", "ABORT");
     const rows = await store.list("sliceAdded");
     const gone = rows.map(({ id }) => id);
 

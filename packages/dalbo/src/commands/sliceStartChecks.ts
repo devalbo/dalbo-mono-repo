@@ -123,7 +123,7 @@ const FIELDS = [
 export const startedAlready = <T>(held: HeldStart, why: Message): CommandResult<T> =>
   failed(
     "SLICE_STARTED",
-    message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine(suggested("slices"))} says how its branch stands`,
+    message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine(suggested("slices", [], ""))} says how its branch stands`,
   );
 
 /** The first of author and the fields that differs, held and given; or null, all agreeing. */

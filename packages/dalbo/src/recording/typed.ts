@@ -45,7 +45,7 @@ const lineOf = (program: Program, read: ReadWords): CommandLine => {
  */
 export const typedOf = (
   words: readonly CliWord[],
-  program: Program = "dalbo",
+  program: Program,
   reading: Reading = UNREAD,
 ): CommandLine => lineOf(program, readWords(words, reading));
 

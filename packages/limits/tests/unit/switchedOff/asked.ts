@@ -43,7 +43,7 @@ export const found = (what: What, file: Words = SRC, line: Count = 1): SwitchedO
 
 type ListText = Inferred<typeof switchedOffListSchema>;
 /** A row of the list, as it's written there, right or wrong. */
-export const row = (what: Fields, over: Fields = {}): Fields => ({
+export const row = (what: Fields, over: Fields): Fields => ({
   ...what,
   file: SRC,
   most: 1,

@@ -36,7 +36,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
     "a hash that isn't the one reviewed: refused, nothing changed",
     async () => {
       const workspace = await versionOneIn("sqlite");
-      const hash = await reviewHash(workspace);
+      const hash = await reviewHash(workspace, "");
       const before = await storeFilesOf(workspace);
       const other = OTHER.slice(0, hash.length);
       refusedAs(
@@ -53,7 +53,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
     "a store written to since the first run: refused, nothing changed, and reviewed again",
     async () => {
       const workspace = await versionOneIn("sqlite");
-      const hash = await reviewHash(workspace);
+      const hash = await reviewHash(workspace, "");
       // As an older dalbo's write would: this one refuses a store it finds older.
       onSqlite(workspace, WITHOUT_SLICE_002);
       const before = await storeFilesOf(workspace);
@@ -63,7 +63,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
         "sqlite was written to since the review made at ",
       );
       await expect(storeFilesOf(workspace)).resolves.toStrictEqual(before);
-      await expect(reviewHash(workspace)).resolves.not.toBe(hash);
+      await expect(reviewHash(workspace, "")).resolves.not.toBe(hash);
     },
     SPAWNS_MS,
   );
@@ -91,11 +91,11 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
       const workspace = await versionOneIn("parity");
       const hash = await reviewHash(workspace, "sqlite");
       const ran = await dalbo(workspace, reviewedArgs(hash));
-      refusedAs(ran, "STORE_REQUIRED");
+      refusedAs(ran, "STORE_REQUIRED", "");
       await rebuild(workspace, "sqlite", hash);
       const before = await storeFilesOf(workspace);
       refusedAs(
-        await reviewRun(workspace),
+        await reviewRun(workspace, ""),
         "MIGRATE_HALF_DONE",
         "sqlite is rebuilt already, from the review made at ",
       );
@@ -114,7 +114,7 @@ describe("V29: a pair whose two stores hold different rows", () => {
       onSqlite(workspace, WITHOUT_SLICE_002);
       const before = await storeFilesOf(workspace);
       refusedAs(
-        await reviewRun(workspace),
+        await reviewRun(workspace, ""),
         "MIGRATE_STORES_DIFFER",
         "sqlite and evolu don't hold the same rows: 0 only in sqlite, 1 only in evolu",
       );

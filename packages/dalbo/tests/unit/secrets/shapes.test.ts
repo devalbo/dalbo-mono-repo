@@ -147,7 +147,7 @@ describe("what is never taken (Design 1, Done when 2)", () => {
 describe("the text looked through (slice-038d): any there is, none refused", () => {
   it("finds none in an empty text", () => {
     // Act
-    const found = secretsIn(plainTextSchema.parse(""));
+    const found = secretsIn(plainTextSchema.parse(""), []);
 
     // Assert
     expect(found).toStrictEqual([]);
@@ -164,7 +164,7 @@ describe("the text looked through (slice-038d): any there is, none refused", () 
     const secret = `ghp_${"a".repeat(36)}`;
 
     // Act
-    const found = secretsIn(plainTextSchema.parse(`${odd} ${secret}`));
+    const found = secretsIn(plainTextSchema.parse(`${odd} ${secret}`), []);
 
     // Assert
     const start = odd.length + 1;

@@ -125,7 +125,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     }
 
     // Act, Assert
-    const refusal = await refused(fake);
+    const refusal = await refused(fake, {});
     expect(refusal?.message).toContain("this run's author is devalbo, not none");
   });
 });
@@ -193,7 +193,7 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
     seedBoth(fake.rows, held, DEVALBO);
 
     // Act, Assert
-    const refusal = await refused(fake);
+    const refusal = await refused(fake, {});
     expect(refusal?.message).toBe(
       `slice-001 started already, at 2026-12-05T23:00:01.000Z, with no plan on ${BRANCH}\nthis run's plan's path is docs/dalbo/plans/${BRANCH}.md, not none\n${ADVICE}`,
     );
@@ -226,7 +226,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
     fake.files.set(PLAN_FILE, "someone's own\n");
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toStrictEqual({
+    await expect(refused(fake, {})).resolves.toStrictEqual({
       code: "PLAN_EXISTS",
       message: `docs/dalbo/plans/${BRANCH}.md is in the working copy already, not slice-001's plan as it started\nmove it aside, then run it again`,
     });

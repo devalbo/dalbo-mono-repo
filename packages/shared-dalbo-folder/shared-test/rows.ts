@@ -42,7 +42,7 @@ export const runOf = (given: RunGiven = {}): RunAndSuites["run"] =>
   });
 
 /** A suite that waits: it could use 13, and starts with 4 at the least. */
-export const suiteOf = (run: Pick<RunAndSuites["run"], "id">, given: SuiteGiven = {}): Suite =>
+export const suiteOf = (run: Pick<RunAndSuites["run"], "id">, given: SuiteGiven): Suite =>
   suiteSchema.parse({
     id: suiteIdSchema.parse(randomUUID()),
     run: run.id,

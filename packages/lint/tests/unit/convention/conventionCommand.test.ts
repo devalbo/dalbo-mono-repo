@@ -44,12 +44,12 @@ describe("config-by-convention, passing", () => {
       ),
     };
     const runner = runnerOf([
-      runs("tools/file", "types"),
-      runs("tools/saw", "slow"),
+      runs("tools/file", "types", "check ."),
+      runs("tools/saw", "slow", "check ."),
       runs("tools/saw", "types", "check src"),
-      runs(".", "types"),
+      runs(".", "types", "check ."),
     ]);
-    const most = runnerOf([...runner.tasksIn(at(".")), runs("tools/more", "types")]);
+    const most = runnerOf([...runner.tasksIn(at(".")), runs("tools/more", "types", "check .")]);
 
     // Act
     const { exit, lines } = await conventionsOver(

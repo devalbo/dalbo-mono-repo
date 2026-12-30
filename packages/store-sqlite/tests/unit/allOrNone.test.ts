@@ -24,7 +24,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
-    refusingIn(file, "sliceStateSet");
+    refusingIn(file, "sliceStateSet", "ABORT");
 
     // Act
     // As signAndWriteWith does: the refusal comes back as a result, and the body returns.
@@ -48,7 +48,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
-    refusingIn(file, "sliceStateSet");
+    refusingIn(file, "sliceStateSet", "ABORT");
 
     // Act, Assert
     await expect(store.write([sliceAddedFact(), stateSetFact()])).rejects.toMatchObject({
@@ -119,7 +119,7 @@ describe("the sqlite store's refusal, in SQLite's words (cl-rv1's sign-off, find
     // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
-    refusingIn(file, "sliceAdded");
+    refusingIn(file, "sliceAdded", "ABORT");
 
     // Act
     const refused = await refusalOf(store.write([sliceAddedFact()]));

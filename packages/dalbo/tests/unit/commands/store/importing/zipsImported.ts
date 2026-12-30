@@ -12,7 +12,7 @@ const FACTS = [
     author: CLANKER,
   },
   { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: CLANKER },
-  { fact: sliceStartedOnBranchFact(), author: DEVALBO },
+  { fact: sliceStartedOnBranchFact({}), author: DEVALBO },
 ];
 
 /** A fake with no store in its folder, the zip given at `ZIP`. */

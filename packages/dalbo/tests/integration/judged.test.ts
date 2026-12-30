@@ -81,7 +81,7 @@ describe("one of the pair not stopped by the other's trouble (V44; Done when 9)"
   it.each(Object.entries(EVOLU_TROUBLE))(
     "SQLite alone lists and writes beside an Evolu %s, and the pair is refused",
     async (_, trouble) => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       await trouble(workspace);
       const alone = { ...AS, DALBO_STORE: "sqlite" };
       await expect(dalbo(workspace, [...ADD, ...viaRelay()], alone)).resolves.toMatchObject({
@@ -99,7 +99,7 @@ describe("one of the pair not stopped by the other's trouble (V44; Done when 9)"
   it.each(Object.entries(SQLITE_TROUBLE))(
     "Evolu alone lists and writes beside a SQLite %s, and the pair is refused",
     async (_, trouble) => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       await trouble(workspace);
       const alone = { ...AS, DALBO_STORE: "evolu" };
       await expect(dalbo(workspace, [...ADD, ...viaRelay()], alone)).resolves.toMatchObject({
@@ -126,7 +126,7 @@ describe("an open during another's init (Design 1: an open that changes nothing 
       await held.release();
       expect(before).toMatchObject({ code: 2 });
       expect(before.stdout).toMatch(/STORE_NOT_SET_UP/u);
-      await setUpWorkspaceIn(workspace);
+      await setUpWorkspaceIn(workspace, "parity");
       const again = await lockHolder(storeFolderSchema.parse(storeOf(workspace)));
       const after = await dalbo(workspace, ["slices", ...viaRelay()], AS);
       await again.release();

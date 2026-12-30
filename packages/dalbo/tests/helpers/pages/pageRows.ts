@@ -23,7 +23,7 @@ const logged = (fact: PageRow): PageRow => ({
 
 export const PAGE_ROWS: readonly PageRow[] = [
   sliceAddedFact(),
-  sliceStartedOnBranchFact(),
+  sliceStartedOnBranchFact({}),
   stateSetFact(),
   ownerSetFact({ sliceOwner: "cl-vk7", note: "taken on from cl-albo1" }),
   stateSetFact({

@@ -46,7 +46,7 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
   it(
     "gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it",
     async () => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       for (const each of ADDED) {
         const added = await adding(workspace, each);
         expect(added).toMatchObject({ code: 0 });
@@ -125,7 +125,7 @@ describe("facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's find
   it(
     "gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1)",
     async () => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       const unsynced = ["--relay", wsAt("localhost:9/")];
       for (const { author, name } of [
         { author: "devalbo", name: "one" },

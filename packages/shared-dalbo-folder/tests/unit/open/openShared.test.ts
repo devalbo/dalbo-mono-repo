@@ -12,8 +12,8 @@ const CHECK = checkRunStartingSchema.parse({
   purpose: "the candidate of slice-044",
   workspace: "dalbo-mono-repo",
 });
-const opened = (given: Partial<SharedFolderNeeds> = {}) => {
-  const machine = machineInMemory();
+const opened = (given: Partial<SharedFolderNeeds>) => {
+  const machine = machineInMemory(14);
   const shared = openSharedDalboFolder({ ...processOn(machine, ME), ...given });
   return { machine, shared };
 };
@@ -21,7 +21,7 @@ const opened = (given: Partial<SharedFolderNeeds> = {}) => {
 describe("a run", () => {
   it("is there with its command, kept alive every 10 seconds, and ends with its exit code", () => {
     // Arrange
-    const { machine, shared } = opened();
+    const { machine, shared } = opened({});
     const id = shared.checkRunStarting(CHECK);
     machine.seconds.pass(19);
     const kept = machine.life.living();
@@ -38,8 +38,8 @@ describe("a run", () => {
 
   it("waits where another has the record, and ends it once it's given no sign for 2 minutes", () => {
     // Arrange
-    const { machine, shared } = opened();
-    const stuck = another(machine, 4);
+    const { machine, shared } = opened({});
+    const stuck = another(machine, 4, {});
     machine.stopsInChange(stuck);
 
     // Act
@@ -55,7 +55,7 @@ describe("a run", () => {
 describe("a run that ends", () => {
   it("is told of its suites that were ended as abandoned, and of no other", () => {
     // Arrange
-    const { machine, shared } = opened();
+    const { machine, shared } = opened({});
     const run = shared.checkRunStarting(CHECK);
     for (const pid of [61, 62]) {
       openSharedDalboFolder(processOn(machine, pid)).suiteStarting(asking({ run, most: 6 }));
@@ -75,7 +75,7 @@ describe("a run that ends", () => {
 
   it("can't be ended by a process that started none", () => {
     // Arrange
-    const { shared } = opened();
+    const { shared } = opened({});
 
     // Act
     const ending = () => shared.checkRunEnding(0);
@@ -88,7 +88,7 @@ describe("a run that ends", () => {
 describe("a run that ends before a suite of it", () => {
   it("isn't ended while a suite of it is there, and has its exit code when that goes", () => {
     // Arrange
-    const { machine, shared } = opened();
+    const { machine, shared } = opened({});
     const run = shared.checkRunStarting(CHECK);
     openSharedDalboFolder(processOn(machine, 61)).suiteStarting(asking({ run, most: 6 }));
     shared.checkRunEnding(0);
@@ -110,8 +110,8 @@ describe("a run that ends before a suite of it", () => {
 describe("a suite's process that ends by itself", () => {
   it("has finished, with its run where it was one by itself", () => {
     // Arrange
-    const { machine, shared } = opened();
-    shared.suiteStarting(asking());
+    const { machine, shared } = opened({});
+    shared.suiteStarting(asking({}));
 
     // Act
     machine.seconds.ends(ME);
@@ -123,15 +123,15 @@ describe("a suite's process that ends by itself", () => {
 
   it("is gone where the record was busy, and its workers are free in the next change", () => {
     // Arrange
-    const { machine, shared } = opened();
-    shared.suiteStarting(asking());
+    const { machine, shared } = opened({});
+    shared.suiteStarting(asking({}));
     const stuck = runOf().id;
     machine.stopsInChange(stuck);
     machine.seconds.ends(ME);
     machine.ends(stuck);
 
     // Act
-    const next = openSharedDalboFolder(processOn(machine, OTHER)).suiteStarting(asking());
+    const next = openSharedDalboFolder(processOn(machine, OTHER)).suiteStarting(asking({}));
 
     // Assert
     expect(next).toBe(13);
@@ -142,7 +142,7 @@ describe("a suite's process that ends by itself", () => {
 describe("the view", () => {
   it("is in sync after a change, written twice at the most for many in a second", () => {
     // Arrange
-    const { machine, shared } = opened();
+    const { machine, shared } = opened({});
     shared.checkRunStarting(CHECK);
     shared.checkRunEnding(0);
 
@@ -156,8 +156,8 @@ describe("the view", () => {
 
   it("shows the last change of a process that ends right after it", () => {
     // Arrange
-    const { machine, shared } = opened();
-    shared.suiteStarting(asking());
+    const { machine, shared } = opened({});
+    shared.suiteStarting(asking({}));
 
     // Act
     machine.seconds.ends(ME);
@@ -168,7 +168,7 @@ describe("the view", () => {
 
   it("shows it too where the process is a run and its suite", () => {
     // Arrange
-    const { machine, shared } = opened();
+    const { machine, shared } = opened({});
     shared.suiteStarting(asking({ run: shared.checkRunStarting(CHECK) }));
 
     // Act
@@ -182,7 +182,7 @@ describe("the view", () => {
 describe("the view, not as the record is", () => {
   it("isn't in sync once another has changed the record", () => {
     // Arrange
-    const { machine, shared } = opened();
+    const { machine, shared } = opened({});
     shared.suiteStarting(asking({ most: 4 }));
     const before = shared.viewBesideRecord().inSync;
 
@@ -196,7 +196,7 @@ describe("the view, not as the record is", () => {
 
   it("isn't in sync", () => {
     // Arrange
-    const { shared } = opened();
+    const { shared } = opened({});
 
     // Act
     const beside = shared.viewBesideRecord();
@@ -214,7 +214,7 @@ describe("the view, not as the record is", () => {
     });
 
     // Act
-    const many = shared.suiteStarting(asking());
+    const many = shared.suiteStarting(asking({}));
 
     // Assert
     expect(many).toBe(13);
@@ -227,8 +227,8 @@ describe("the view, not as the record is", () => {
 describe("what's asked of it", () => {
   it("is how many workers there are in all, and the tidying, which shows what it freed", () => {
     // Arrange
-    const { machine, shared } = opened();
-    machine.life.goes(another(machine, 4));
+    const { machine, shared } = opened({});
+    machine.life.goes(another(machine, 4, {}));
 
     // Act
     const tidied = shared.tidyAbandoned();

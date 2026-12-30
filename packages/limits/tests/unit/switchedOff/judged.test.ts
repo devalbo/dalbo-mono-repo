@@ -40,11 +40,11 @@ describe("what's switched off, and not listed (OFF-02)", () => {
   });
 
   it.each([
-    ["another rule", RULE, row(OTHER_RULE)],
-    ["the same rule by another of its names", RULE, row(SAME_RULE)],
-    ["the same rule, of another kind", RULE, row(RULE_OFF)],
+    ["another rule", RULE, row(OTHER_RULE, {})],
+    ["the same rule by another of its names", RULE, row(SAME_RULE, {})],
+    ["the same rule, of another kind", RULE, row(RULE_OFF, {})],
     ["another file", RULE, row(RULE, { file: OTHER_FILE })],
-    ["another thing coverage can be told", NEXT, row(FILE)],
+    ["another thing coverage can be told", NEXT, row(FILE, {})],
   ])("fails, its row for %s, and that row is said too", (_name, what, listed) => {
     // Act
     const said = judged([found(what)], listOf(listed), [SRC, TEST, OTHER_FILE]);
@@ -86,7 +86,7 @@ describe("what no row allows (OFF-02)", () => {
     { kind: "lint-rule-hidden" },
   ])("can't be listed: %o", (what) => {
     // Act, Assert
-    expect(() => listOf(row(what))).toThrow("rows");
+    expect(() => listOf(row(what, {}))).toThrow("rows");
   });
 });
 
@@ -173,16 +173,16 @@ describe("a row as it's written (OFF-03)", () => {
     ["a line's number, which moves", { line: 4 }],
   ])("is refused with %s", (_name, over) => {
     // Act, Assert
-    expect(() => listOf(row(RULE))).not.toThrow();
+    expect(() => listOf(row(RULE, {}))).not.toThrow();
     expect(() => listOf(row(RULE, over))).toThrow(Object.keys(over).join(" "));
   });
 
   it("is refused twice, at one count or two, naming its file; another kind or file is no second", () => {
     // Act, Assert
-    expect(() => listOf(row(RULE), row(NEXT), row(RULE))).toThrow(SRC);
+    expect(() => listOf(row(RULE, {}), row(NEXT, {}), row(RULE, {}))).toThrow(SRC);
     expect(() => listOf(row(RULE, { most: 1 }), row(RULE, { most: 2 }))).toThrow(SRC);
     expect(() =>
-      listOf(row(RULE), row(RULE_OFF), row(SAME_RULE), row(RULE, { file: OTHER_FILE })),
+      listOf(row(RULE, {}), row(RULE_OFF, {}), row(SAME_RULE, {}), row(RULE, { file: OTHER_FILE })),
     ).not.toThrow();
   });
 });
@@ -202,7 +202,7 @@ describe("the last line (OFF-04)", () => {
     ];
 
     // Act
-    const { exit, last } = judged(finds, listOf(row(RULE, { most: 2 }), row(EXPECTED)));
+    const { exit, last } = judged(finds, listOf(row(RULE, { most: 2 }), row(EXPECTED, {})));
 
     // Assert
     expect(exit).toBe(0);

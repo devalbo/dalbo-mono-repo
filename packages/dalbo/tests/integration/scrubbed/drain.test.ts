@@ -38,7 +38,7 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
         await writeFile(file.path, file.text.replaceAll(PLACEHOLDER, TOKEN.words.join(" ")));
       }
 
-      const [drained] = rowsOf(await ranIn(workspace), "slices");
+      const [drained] = rowsOf(await ranIn(workspace, {}, ["devalbo"]), "slices");
       expect(drained, "the read's row, drained").toBeDefined();
       expect(leaked(JSON.stringify(drained), [TOKEN]), JSON.stringify(drained)).toBeNull();
       expect(drained?.["invokedBecause"]).toContain("<withheld: a token>");
@@ -59,7 +59,7 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
       expect(pending).toContain('"missing":["evolu"]');
       // The pair level again for its slice (`facts copy`), then the pair's write drains the row.
       expect((await dalbo(workspace, ["facts", "copy"], AS)).code).toBe(0);
-      await writeIn(workspace, ["devalbo"]);
+      await writeIn(workspace, ["devalbo"], {});
 
       const [inSqlite] = rowsOf(await ranIn(workspace, { DALBO_STORE: "sqlite" }, []), "slice add");
       const [inEvolu] = rowsOf(await ranIn(workspace, { DALBO_STORE: "evolu" }, []), "slice add");

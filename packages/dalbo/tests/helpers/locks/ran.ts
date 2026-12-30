@@ -32,7 +32,7 @@ type Took = z.input<typeof durationMsSchema>;
 type Day = NonNullable<Parameters<DateConstructor["UTC"]>[2]>;
 
 /** A run's row as `commandRow` makes it, `ms` long, started `day` of December 2026. */
-export const factOf = (name: Name, ending: Ending, ms: Took, day: Day = 14) => {
+export const factOf = (name: Name, ending: Ending, ms: Took, day: Day) => {
   const startedAt = Date.UTC(2026, 11, day, 10);
   const words = (name ?? "frob").split(" ").map((word) => cliWordSchema.parse(word));
   return commandRow(
@@ -50,6 +50,7 @@ export const factOf = (name: Name, ending: Ending, ms: Took, day: Day = 14) => {
     { startedAt, at: startedAt + ms },
     REPO,
     CONDITIONS,
+    null,
   );
 };
 

@@ -13,7 +13,7 @@ import { quickSaid } from "#src/quick/said.ts";
 type Run = z.input<typeof quickRunSchema>;
 type Over = Readonly<Partial<Run>>;
 type Task = z.input<typeof taskRanSchema>;
-const task = (name: Task["task"], how: Task["how"] = "passed"): Task => ({
+const task = (name: Task["task"], how: Task["how"]): Task => ({
   task: name,
   how,
   took: 1,
@@ -27,7 +27,7 @@ const FACTS: Run["changes"][number] = {
 const runOf = (over: Over = {}): QuickRun =>
   quickRunSchema.parse({
     changes: [FACTS],
-    tasks: [task("facts:quick-unit"), task("dalbo:quick-unit", "cached")],
+    tasks: [task("facts:quick-unit", "passed"), task("dalbo:quick-unit", "cached")],
     unitTests: 176,
     scenarios: 27,
     edited: [{ is: "scenarios", path: "docs/dalbo/features/slices.feature", at: [35] }],
@@ -52,7 +52,7 @@ const said = (over?: Over, before: readonly z.input<typeof secondsSchema>[] = []
 describe("a quick run, by what changed", () => {
   it("says what changed, what ran, and all it left out", () => {
     // Act, Assert
-    expect(said({ tasks: [task("facts:quick-unit")] }, [15, 20, 17.4])).toStrictEqual({
+    expect(said({ tasks: [task("facts:quick-unit", "passed")] }, [15, 20, 17.4])).toStrictEqual({
       lines: [
         "quick: dalbo-facts, internals only since it last passed",
         "usually 15 to 20 s (last 3 runs)",
@@ -81,7 +81,11 @@ describe("a quick run, by what changed", () => {
         { ...FACTS, usedBy: ["dalbo", "dalbo-limits"] },
         { package: "dalbo", what: "internals-only", usedBy: [] },
       ],
-      tasks: [task("dalbo:quick-unit"), task("facts:quick-unit"), task("facts:lint")],
+      tasks: [
+        task("dalbo:quick-unit", "passed"),
+        task("facts:quick-unit", "passed"),
+        task("facts:lint", "passed"),
+      ],
     });
 
     // Assert

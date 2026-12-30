@@ -13,7 +13,7 @@ export interface Over extends Partial<
   readonly counts?: readonly Readonly<Said["counts"][number]>[];
   readonly measuredBy?: readonly Said["measuredBy"][number][];
 }
-export const resultWith = (over: Over = {}): CheckResult =>
+export const resultWith = (over: Over): CheckResult =>
   checkResultSchema.parse({
     format: 1,
     checker: "lint-dailies",
@@ -31,5 +31,5 @@ export const count = (
   of: CountSaid["of"],
   where: CountSaid["in"],
   many: CountSaid["many"],
-  needsApproval: CountSaid["needsApproval"] = true,
+  needsApproval: CountSaid["needsApproval"],
 ): CountSaid => ({ of, in: where, many, needsApproval });

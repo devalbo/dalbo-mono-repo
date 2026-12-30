@@ -63,7 +63,7 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       await dalbo(workspace, ["cmd", "verify-3", "--author", "devalbo", "--", ...RUN_LINES], AS);
       const refused = ["cmd", "verify-4", "--author", "devalbo", "--", ...REFUSED_LINES];
       await expect(dalbo(workspace, refused, AS)).resolves.toMatchObject({ code: 2 });
-      const rows = await ranIn(workspace);
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
 
       const ran = cmdRow(rows, "verify-3 ");
       expectClean(ran);
@@ -103,7 +103,7 @@ describe("slice-012a, V7: only the command's record is scrubbed (Design 2)", () 
         (row) => row["sliceState"] === "building",
       );
       expect(stateSet?.["note"]).toBe(note);
-      const [ran] = rowsOf(await ranIn(workspace), "slice set");
+      const [ran] = rowsOf(await ranIn(workspace, {}, ["devalbo"]), "slice set");
       expect(leaked(JSON.stringify(ran), [NAMED])).toBeNull();
       expect(ran?.["commandTyped"]).toContain("<withheld: a named secret>");
     },

@@ -59,7 +59,7 @@ const WRITTEN_IN = "written-in-by-";
 export const writeIn = async (
   workspace: FilePath,
   authors: readonly string[],
-  more: Readonly<Record<string, string>> = {},
+  more: Readonly<Record<string, string>>,
 ): Promise<void> => {
   for (const author of authors) {
     const written = await dalbo(workspace, ["slice", "add", "--name", `${WRITTEN_IN}${author}`], {
@@ -77,8 +77,8 @@ export const writeIn = async (
  */
 export const ranIn = async (
   workspace: FilePath,
-  more: Readonly<Record<string, string>> = {},
-  writtenBy: readonly string[] = ["devalbo"],
+  more: Readonly<Record<string, string>>,
+  writtenBy: readonly string[],
 ): Promise<readonly RanRow[]> => {
   await writeIn(workspace, writtenBy, more);
   const folder = await freshFolder();

@@ -87,7 +87,7 @@ describe("two commands that meet at the lock", () => {
     const given = { slice: id("slice-001"), agent: CLANKER, note: null };
 
     // Act
-    const assigned = await assignSlice(meeting(fake, ownerSetFact()), IN_REPO, WRITE, given);
+    const assigned = await assignSlice(meeting(fake, ownerSetFact({})), IN_REPO, WRITE, given);
 
     // Assert
     expect(assigned).toMatchObject({ success: true });

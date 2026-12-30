@@ -29,7 +29,7 @@ const receiptSaid = (line: Receipts[number]) => {
   const head =
     seen === null
       ? `  ${reader} hasn't seen your ${String(number)}`
-      : `  ${reader} saw your ${String(number)} at ${timeSaid(seen)} UTC`;
+      : `  ${reader} saw your ${String(number)} at ${timeSaid(seen, true)} UTC`;
   const answers = answeredBy.map((one) => `msg ${String(one.number)}`).join(", ");
   return `${head}${responseSaid(response)}${answers === "" ? "" : `; answered by ${answers}`}`;
 };

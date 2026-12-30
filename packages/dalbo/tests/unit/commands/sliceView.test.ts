@@ -159,7 +159,7 @@ describe("slices: a slice started", () => {
   it("shows how it started, and its started plan in place of slice add's", async () => {
     // Arrange
     const fake = workspace();
-    const facts = [sliceAddedFact(), sliceStartedOnBranchFact()];
+    const facts = [sliceAddedFact(), sliceStartedOnBranchFact({})];
     for (const fact of facts) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
@@ -194,7 +194,7 @@ describe("slices: a slice started twice", () => {
       docLocation: "docs/dalbo/plans/slice-001-again.md",
       atTime: "2026-12-06T09:00:00.000Z",
     });
-    for (const fact of [later, sliceStartedOnBranchFact()]) {
+    for (const fact of [later, sliceStartedOnBranchFact({})]) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
 

@@ -38,7 +38,7 @@ export const copySaid = ({ copy }: Pick<ConfigJudged, "copy">) =>
 export const maybeOlder = (problems: readonly Problem[]) =>
   problems.length > 0 && problems.every(({ is }) => is === "not-known");
 
-const MEND = `then: ${suggested("config")}`;
+const MEND = `then: ${suggested("config", [], "")}`;
 
 /** How it's put right, by what's wrong with it. */
 const mendSaid = (problems: readonly Problem[]) => {

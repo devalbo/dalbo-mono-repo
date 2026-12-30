@@ -50,7 +50,7 @@ export const slicesToTry = (
   if (unknown !== undefined)
     return failed(
       "SLICE_NOT_FOUND",
-      message`no slice ${value(unknown)}${lineBreak()}${commandLine(suggested("slices"))} lists those there are`,
+      message`no slice ${value(unknown)}${lineBreak()}${commandLine(suggested("slices", [], ""))} lists those there are`,
     );
   return succeeded(
     [...new Set(typed)].map((slice) => ({

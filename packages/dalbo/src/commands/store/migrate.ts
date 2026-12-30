@@ -94,7 +94,7 @@ export const migrate = async (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  hash: GivenHash | null = null,
+  hash: GivenHash | null,
 ): Promise<CommandResult<MigrateSaid>> => {
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;

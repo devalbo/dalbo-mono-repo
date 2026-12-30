@@ -40,7 +40,7 @@ const file = (
 });
 
 /** A pending file's line, as dalbo writes one. */
-const pendingLine = (fields: Fields, missing: readonly HeldStore[] | null = null) =>
+const pendingLine = (fields: Fields, missing: readonly HeldStore[] | null) =>
   JSON.stringify({ ...ran(fields), missing });
 
 describe("the check over an export (Design 4)", () => {
@@ -122,7 +122,7 @@ describe("the check over pending files (Design 4; C3)", () => {
     const pending = file(
       "/p/0123.jsonl",
       [
-        pendingLine({ commandTyped: "dalbo slices" }),
+        pendingLine({ commandTyped: "dalbo slices" }, null),
         "torn {",
         "",
         pendingLine({ commandTyped: `dalbo slices --relay ${SECRET}` }, ["evolu"]),

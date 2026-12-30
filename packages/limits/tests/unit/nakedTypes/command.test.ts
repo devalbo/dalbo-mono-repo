@@ -11,7 +11,7 @@ import { listText } from "./asked.ts";
 const A = "packages/a/src/a.ts";
 const LIST = "naked-types.approved.json";
 const REPO = {
-  [LIST]: listText([[A, 1]]),
+  [LIST]: listText([[A, 1]], []),
   [A]: "",
   "packages/a/tests/unit/a.test.ts": "",
   "packages/a/vitest.config.ts": "",
@@ -104,7 +104,7 @@ describe("naked-types, where the lint didn't look", () => {
 
   it("fails a repo with no file to read", async () => {
     // Act
-    const report = await run({ [LIST]: listText([]) }, lintFinding([]));
+    const report = await run({ [LIST]: listText([], []) }, lintFinding([]));
 
     // Assert
     expect(report.exit).toBe(2);
@@ -151,10 +151,13 @@ describe("naked-types, refused before it asks the lint", () => {
       "a list with a file twice",
       {
         ...REPO,
-        [LIST]: listText([
-          [A, 1],
-          [A, 2],
-        ]),
+        [LIST]: listText(
+          [
+            [A, 1],
+            [A, 2],
+          ],
+          [],
+        ),
       },
       `✗ ${LIST}: listed twice, where each is once: ${A}`,
     ],

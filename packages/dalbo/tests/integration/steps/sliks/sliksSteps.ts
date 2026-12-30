@@ -52,7 +52,7 @@ const placeSchema = counted("a message's place in its table, from 0", z.int().no
 type Place = Inferred<typeof placeSchema>;
 
 /** The row id of a scenario's message, or of the one to its `to`-th agent: 16 bytes as base64url, as Evolu's ids are, its last digit `A`. */
-const idOf = (at: Place, to: Place | null = null): FactId => {
+const idOf = (at: Place, to: Place | null): FactId => {
   const kind = to === null ? `slik${String(at)}` : `to${String(at)}n${String(to)}`;
   return factIdSchema.parse(`${kind.padEnd(21, "A").slice(0, 21)}A`);
 };
@@ -86,7 +86,7 @@ const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[]
   for (const [at, { message = "", to = "", text = "", at: given }] of table.hashes().entries()) {
     const time = given === undefined || given === "" ? timeOf(at) : given;
     const [, writer = "", number = "0"] = MESSAGE.exec(message) ?? [];
-    const slikId = idOf(at);
+    const slikId = idOf(at, null);
     written.push(
       cells({
         id: slikId,

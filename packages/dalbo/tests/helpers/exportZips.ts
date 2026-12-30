@@ -73,7 +73,7 @@ export const zipWith = async (
  */
 export const olderTexts = (
   rows: readonly OldRow[],
-  more: Readonly<Record<string, string>> = {},
+  more: Readonly<Record<string, string>>,
 ): Record<string, string> =>
   Object.fromEntries(
     Object.entries<FactSchema>(OLD_FACTS)

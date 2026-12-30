@@ -59,7 +59,7 @@ export const buildHere = async (
 /** dalbo built into `folder`, by the command itself. */
 export const buildInto = async (
   folder: FilePath,
-  lockfile: Lockfile = "committed",
+  lockfile: Lockfile,
 ): ReturnType<typeof dalboAt> => {
   const { bin, PATH } = await pathWith(lockfile, null);
   return dalboAt(BUILD_BIN, bin, [folder], { PATH });

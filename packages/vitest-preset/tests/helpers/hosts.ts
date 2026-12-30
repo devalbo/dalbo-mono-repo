@@ -28,7 +28,7 @@ interface HostStood {
   readonly atExit: Mock<Host["atExit"]>;
 }
 /** A computer that gives each suite all it asks for. */
-export const hostWith = (given: Partial<Host> = {}): HostStood => {
+export const hostWith = (given: Partial<Host>): HostStood => {
   const suiteStarting = vi.fn<Shared["suiteStarting"]>(({ most }) => most);
   const [say, atExit] = [vi.fn<Host["say"]>(), vi.fn<Host["atExit"]>()];
   const env: NodeJS.ProcessEnv = { ...given.env };

@@ -50,7 +50,7 @@ describe("a run about to run its tests", () => {
 describe("a run that loads several configs", () => {
   it("asks once, however many configs it loads", () => {
     // Arrange
-    const { host, suiteStarting, say } = hostWith();
+    const { host, suiteStarting, say } = hostWith({});
     const root = packageIn(RULES);
     withWorkers(root, "unit", CONFIG, host);
 
@@ -66,7 +66,7 @@ describe("a run that loads several configs", () => {
 describe("the settings a run asks by", () => {
   it("asks for no more than its repo lets all its suites have", () => {
     // Arrange
-    const { host, suiteStarting } = hostWith();
+    const { host, suiteStarting } = hostWith({});
     const root = packageIn({ ...RULES, maxWorkersAllowed: 3 });
 
     // Act
@@ -161,7 +161,7 @@ describe("a run's time, kept for the next", () => {
 
   it("ends well with no report left, and keeps no time", () => {
     // Arrange
-    const { host, atExit } = hostWith();
+    const { host, atExit } = hostWith({});
     const root = packageIn(RULES);
     withWorkers(root, "unit", CONFIG, host);
 

@@ -21,7 +21,7 @@ const textOf = (lines: readonly ShownWords[]): FileText =>
   fileTextSchema.parse(`${lines.join("\n")}\n`);
 
 /** A time as a message's header says it, `Dec 20 18:48:11`, UTC; to the minute with `seconds` false. */
-export const timeSaid = (at: Timestamp, seconds = true): ShownWords => {
+export const timeSaid = (at: Timestamp, seconds: boolean): ShownWords => {
   const time = new Date(at);
   const clock = time.toISOString().slice(11, seconds ? 19 : 16);
   const month = time.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
@@ -43,7 +43,7 @@ const headerOf = (page: MessagePage): ShownWords => {
     ),
   ];
   return shownWords(
-    `${markedSaid(page.writer)} → ${to} @ ${timeSaid(page.at)} UTC [${tags.join(", ")}]: ${page.firstLine}`,
+    `${markedSaid(page.writer)} → ${to} @ ${timeSaid(page.at, true)} UTC [${tags.join(", ")}]: ${page.firstLine}`,
   );
 };
 
@@ -113,7 +113,7 @@ export const indexPageText = (page: IndexPage): FileText =>
     BLANK,
     ...page.lines.map((line) =>
       shownWords(
-        `- msg ${String(line.number)}, ${timeSaid(line.at)} UTC: ${line.firstLine} (to ${line.to.map(({ agent }) => agent).join(", ")})`,
+        `- msg ${String(line.number)}, ${timeSaid(line.at, true)} UTC: ${line.firstLine} (to ${line.to.map(({ agent }) => agent).join(", ")})`,
       ),
     ),
   ]);

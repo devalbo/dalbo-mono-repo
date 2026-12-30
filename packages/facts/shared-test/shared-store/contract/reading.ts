@@ -65,7 +65,7 @@ const listingApart = (fresh: Fresh): void => {
       const states = [stateSetFact(), stateSetFact({ sliceState: "dropped" })];
 
       // Act
-      await store.write([sliceAddedFact(), ...states, sliceStartedOnBranchFact()]);
+      await store.write([sliceAddedFact(), ...states, sliceStartedOnBranchFact({})]);
       const slices = await store.list("sliceAdded");
       const listedStates = await store.list("sliceStateSet");
       const starts = await store.list("sliceStartedOnBranch");
@@ -84,7 +84,7 @@ const listingApart = (fresh: Fresh): void => {
       // Arrange
       const { open } = await fresh();
       await using store = await open(AGENT_A, TEN_SECONDS);
-      const started = sliceStartedOnBranchFact();
+      const started = sliceStartedOnBranchFact({});
 
       // Act
       await store.write([started]);

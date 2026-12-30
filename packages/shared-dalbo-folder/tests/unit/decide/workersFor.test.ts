@@ -12,11 +12,11 @@ const limitsOf = (inAll: Workers) => ({ inAll, workspace: HERE.workspace });
 const LIMITS = limitsOf(13);
 
 /** One suite here that has the first `many` workers. */
-const taken = (many: Workers, given: Partial<Suite> = {}): RunAndSuites =>
+const taken = (many: Workers, given: Partial<Suite>): RunAndSuites =>
   having(HERE, upTo(many), given);
-const asks = (given: Partial<Suite> = {}) => suiteOf(HERE, given);
+const asks = (given: Partial<Suite>) => suiteOf(HERE, given);
 /** A suite of the other project's, waiting, as the record has it. */
-const waitingThere = (given: Partial<Suite> = {}) => {
+const waitingThere = (given: Partial<Suite>) => {
   const suite = suiteOf(THERE, given);
   return { suite, row: { run: THERE, suites: [{ suite, workers: [] }] } };
 };
@@ -24,7 +24,7 @@ const waitingThere = (given: Partial<Suite> = {}) => {
 describe("workers, with nobody waiting", () => {
   it("are all there are, each once", () => {
     // Arrange
-    const suite = asks();
+    const suite = asks({});
 
     // Act
     const got = workersFor(suite, { running: [], queue: [] }, LIMITS);
@@ -39,10 +39,10 @@ describe("workers, with nobody waiting", () => {
     [13, "wait"],
   ])("with %i taken, are the rest where that's its least: %j", (many, expected) => {
     // Arrange
-    const suite = asks();
+    const suite = asks({});
 
     // Act
-    const got = workersFor(suite, { running: [taken(many)], queue: [] }, LIMITS);
+    const got = workersFor(suite, { running: [taken(many, {})], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toStrictEqual(expected);
@@ -69,7 +69,7 @@ describe("workers, typed or by a limit that's come down", () => {
     const suite = asks({ most: 6, least: 6, typed: 1 });
 
     // Act
-    const got = workersFor(suite, { running: [taken(many)], queue: [] }, LIMITS);
+    const got = workersFor(suite, { running: [taken(many, {})], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toStrictEqual(expected);
@@ -99,7 +99,7 @@ describe("workers, with others ahead", () => {
       const suite = asks({ most, least: 1 });
 
       // Act
-      const got = workersFor(suite, { running: [taken(many)], queue: [asks()] }, LIMITS);
+      const got = workersFor(suite, { running: [taken(many, {})], queue: [asks({})] }, LIMITS);
 
       // Assert
       expect(got).toStrictEqual(expected);
@@ -125,7 +125,7 @@ describe("workers, with others ahead", () => {
     // Act
     const got = workersFor(
       asks({ most: 1, least: 1 }),
-      { running: [taken(4)], queue: [lost] },
+      { running: [taken(4, {})], queue: [lost] },
       LIMITS,
     );
 
@@ -156,7 +156,7 @@ describe("workers, with a run left open", () => {
     [1, "never"],
   ])("untyped, a limit of %i: %j", (inAll, expected) => {
     // Arrange
-    const suite = asks();
+    const suite = asks({});
 
     // Act
     const got = workersFor(suite, { running: [open], queue: [] }, limitsOf(inAll));
@@ -174,7 +174,7 @@ describe("workers, under a project's own limit", () => {
     const suite = asks({ ...own, least: 1 });
 
     // Act
-    const got = workersFor(suite, { running: [taken(6)], queue: [] }, LIMITS);
+    const got = workersFor(suite, { running: [taken(6, {})], queue: [] }, LIMITS);
 
     // Assert
     expect(got).toStrictEqual([7, 8]);
@@ -185,7 +185,7 @@ describe("workers, under a project's own limit", () => {
     const suite = asks({ ...own, most: 1, least: 1 });
 
     // Act
-    const got = workersFor(suite, { running: [taken(6)], queue: [asks(own)] }, LIMITS);
+    const got = workersFor(suite, { running: [taken(6, {})], queue: [asks(own)] }, LIMITS);
 
     // Assert
     expect(got).toBe("wait");

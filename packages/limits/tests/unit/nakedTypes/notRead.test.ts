@@ -28,7 +28,7 @@ interface Output {
   readonly number_of_files?: Count;
   readonly number_of_rules?: Count;
 }
-const output = (over: Output = {}) =>
+const output = (over: Output) =>
   JSON.stringify({ diagnostics: [NAKED], number_of_files: 1, number_of_rules: 1, ...over });
 const read = (text: Words, files = held(A)) => nakedIn(lintOutputSchema.parse(text), files);
 /** Why it wasn't read; nothing where it was. */
@@ -38,7 +38,7 @@ const whyOf = (said: ReturnType<typeof read>) =>
 describe("the lint's output", () => {
   it("is read where it's whole", () => {
     // Act, Assert
-    expect(read(output())).toStrictEqual({
+    expect(read(output({}))).toStrictEqual({
       is: "read",
       found: [{ file: A, line: 1, column: 15, word: "string" }],
     });
@@ -52,7 +52,7 @@ describe("the lint's output", () => {
       "words, then JSON",
       `No files found to lint.\n${output({ diagnostics: [], number_of_files: 0 })}`,
     ],
-    ["cut short", output().slice(0, -20)],
+    ["cut short", output({}).slice(0, -20)],
     ["JSON of another form", `{ "errors": [] }`],
     ["no count of files", `{ "diagnostics": [] }`],
     ["no rule run", output({ diagnostics: [], number_of_rules: 0 })],

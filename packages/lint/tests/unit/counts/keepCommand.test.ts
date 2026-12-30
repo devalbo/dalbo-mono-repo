@@ -15,14 +15,14 @@ const FOUR = CHECKERS.filter(({ checker }) =>
   ["folder-sizes", "limits-approved", "package-rules", "naked-types"].includes(checker),
 );
 const NAKED = CHECKERS.filter(({ checker }) => checker === "naked-types");
-const RESULT = resultWith({ checker: "naked-types", counts: [count("string", "a.ts", 1)] });
+const RESULT = resultWith({ checker: "naked-types", counts: [count("string", "a.ts", 1, true)] });
 const printed = (result: typeof RESULT): Ran => ({
   exit: 0,
   stdout: fileTextSchema.parse(resultText(result)),
   stderr: NOTHING,
 });
 /** A repo at FIRST whose one checker finds what its list lets by, but as `over` says. */
-const portsWith = (over: Partial<KeepPorts> = {}) => {
+const portsWith = (over: Partial<KeepPorts>) => {
   const keep = vi.fn<KeepPorts["keep"]>();
   const ports: KeepPorts = {
     head: () => Promise.resolve(commitSchema.parse(FIRST)),
@@ -75,7 +75,7 @@ const REFUSED = [
   },
   {
     what: "another checker's",
-    result: resultWith(),
+    result: resultWith({}),
     says: ["not kept: naked-types says it's lint-dailies"],
   },
   {
@@ -220,7 +220,7 @@ describe("counts:keep, where it can't begin", () => {
 
   it.each([[[]], [["--json"]], [["runs", "more"]]])("gives its usage for %j", async (argv) => {
     // Act
-    const said = await keepRun(argv, NAKED, portsWith().ports);
+    const said = await keepRun(argv, NAKED, portsWith({}).ports);
 
     // Assert
     expect(said).toStrictEqual({ exit: 2, lines: [KEEP_USAGE] });

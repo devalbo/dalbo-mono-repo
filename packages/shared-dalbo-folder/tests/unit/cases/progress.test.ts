@@ -18,8 +18,8 @@ import {
 
 /** A suite that's started, by itself, on a computer of its own. */
 const started = (more: Parameters<typeof asks>[0] = {}) => {
-  const machine = machineInMemory();
-  const its = opened(machine, 1);
+  const machine = machineInMemory(14);
+  const its = opened(machine, 1, {});
   its.suiteStarting(asks(more));
   return { machine, its };
 };
@@ -112,7 +112,7 @@ describe("60 and 61: told of as it goes", () => {
     // Arrange
     const { machine, its } = started({ most: 4 });
     machine.seconds.pass(30);
-    const stopped = opened(machine, 2);
+    const stopped = opened(machine, 2, {});
     stopped.suiteStarting(asks(OPEN));
     machine.stopsInChange(suiteOf(machine, "site").id);
 
@@ -127,7 +127,7 @@ describe("60 and 61: told of as it goes", () => {
 
   it("writes the test file it's on once a second at the most", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     const { record, wrote } = fileWrites(machine);
     const its = opened(machine, 1, { record });
     its.suiteStarting(asks());
@@ -149,10 +149,10 @@ describe("60 and 61: told of as it goes", () => {
 describe("33: what has ended", () => {
   it("is still there, with when and how, and the run with its command's exit code", () => {
     // Arrange
-    const machine = machineInMemory();
-    const command = opened(machine, 1);
+    const machine = machineInMemory(14);
+    const command = opened(machine, 1, {});
     const run = command.checkRunStarting(CHECK);
-    opened(machine, 2).suiteStarting(asks({ run }));
+    opened(machine, 2, {}).suiteStarting(asks({ run }));
     machine.seconds.pass(5);
     machine.seconds.ends(pidOf(2));
 

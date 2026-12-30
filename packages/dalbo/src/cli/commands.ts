@@ -224,10 +224,16 @@ const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): Retu
 
 const versionShown = async (ctx: Context, cwd: FilePath, call: Call): ReturnType<Bound> => {
   const line = await versionOf(ctx);
-  return unread(ctx, cwd, call, (inner) => {
-    inner.print(line);
-    return PASSED;
-  });
+  return unread(
+    ctx,
+    cwd,
+    call,
+    (inner) => {
+      inner.print(line);
+      return PASSED;
+    },
+    null,
+  );
 };
 
 /**
@@ -246,10 +252,16 @@ export const runCli = async (
   const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(shownWords(name ?? ""));
   if (name === undefined || parser === undefined) {
     // Words that name no command: the usage, kept as a run with no command's name (chosen 6).
-    return unread(ctx, cwd, call, (inner) => {
-      inner.print(shownWords(USAGE));
-      return UNABLE;
-    });
+    return unread(
+      ctx,
+      cwd,
+      call,
+      (inner) => {
+        inner.print(shownWords(USAGE));
+        return UNABLE;
+      },
+      null,
+    );
   }
   const read = readOf(parser, args);
   if (typeof read !== "function" && read.is === "help") return helpShown(ctx, cwd, call, read.page);

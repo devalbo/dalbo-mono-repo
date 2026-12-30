@@ -162,7 +162,7 @@ describe("pnpm dalbo:use", { timeout: SPAWNS_MS, tags: ["slice:045d"] }, () => {
 /** A worktree with a repo's name, and a shell that names another store, each way there is. */
 const devScene = async () => {
   const { tree } = await checkouts();
-  const workspace = await setUpWorkspace();
+  const workspace = await setUpWorkspace("parity");
   const named = storeOf(workspace);
   await writeFile(join(tree.folder, "pnpm-workspace.yaml"), "packages: []\n");
   await writeFile(join(tree.folder, "package.json"), JSON.stringify({ name: "a-repo" }));

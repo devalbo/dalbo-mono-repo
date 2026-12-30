@@ -27,7 +27,7 @@ const oneGoing = (machine: MachineInMemory) => {
 describe("tidying", () => {
   it("does nothing where each that's there tells of itself", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     oneGoing(machine);
     const before = machine.record.running();
 
@@ -41,7 +41,7 @@ describe("tidying", () => {
 
   it("frees at once the workers of one that has gone, and says whose they were", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     const { run, ids } = oneGoing(machine);
     for (const id of ids) machine.life.goes(id);
 
@@ -57,7 +57,7 @@ describe("tidying", () => {
 describe("tidying what's stopped, or has nobody to read it", () => {
   it("ends one that's stopped after its 120 looks, though it's inside a change", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     const { ids } = oneGoing(machine);
     for (const id of ids) machine.stopsInChange(id);
 
@@ -72,7 +72,7 @@ describe("tidying what's stopped, or has nobody to read it", () => {
 
   it("ends the suites of a run whose command has gone, and the run with them", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     const { run, ids } = oneGoing(machine);
     machine.life.goes(run.id);
 
@@ -87,7 +87,7 @@ describe("tidying what's stopped, or has nobody to read it", () => {
 
   it("ends one that has no row yet, by its file", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     const { id } = runOf();
     machine.life.holds(id, 88, false);
 

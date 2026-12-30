@@ -79,7 +79,7 @@ export const versionOneIn = async (
 };
 
 /** `run` was refused, exit 2, with `code` first and `words` after it. */
-export const refusedAs = (run: RealRun, code: ErrorCode, words = ""): void => {
+export const refusedAs = (run: RealRun, code: ErrorCode, words: string): void => {
   expect(run.stdout.startsWith(`dalbo: ${code}: `), run.stdout + run.stderr).toBe(true);
   expect(run.stdout).toContain(words);
   expect(run.code).toBe(2);

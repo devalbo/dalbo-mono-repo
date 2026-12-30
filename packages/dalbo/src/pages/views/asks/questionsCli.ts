@@ -94,7 +94,7 @@ export const VIEW_QUESTIONS = recorded(
     if (whole === null) {
       return refuse(ctx, {
         code: "ASK_NOT_FOUND",
-        message: message`no ask ${value(ask)} in ${value(ASKS_FOLDER)}${lineBreak()}${commandLine(suggested(VIEW))} lists those there are`,
+        message: message`no ask ${value(ask)} in ${value(ASKS_FOLDER)}${lineBreak()}${commandLine(suggested(VIEW, [], ""))} lists those there are`,
       });
     }
     ctx.print(shownWords(whole));

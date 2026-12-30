@@ -13,9 +13,9 @@ interface Made extends PackageTask {
 }
 const MADE: readonly Made[] = [
   runs(".", "other", "tidy ."),
-  runs("tools/saw", "types"),
-  { ...runs("tools/file", "types"), letBy: true },
-  { ...runs("tools/file", "other"), waits: true },
+  runs("tools/saw", "types", "check ."),
+  { ...runs("tools/file", "types", "check ."), letBy: true },
+  { ...runs("tools/file", "other", "check ."), waits: true },
 ];
 
 const SETTLED = { allowFailure: false, expectFailure: false, retryCount: 0, runInCI: true };

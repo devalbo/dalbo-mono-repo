@@ -22,7 +22,7 @@ describe("dalbo's facts, made again from a stored row", () => {
   it("covers every fact type in the schema, each parsed back as it was", () => {
     // Act, Assert
     expect(FACT_TYPES).toStrictEqual(Object.keys(FACTS));
-    for (const fact of [sliceAddedFact(), stateSetFact(), sliceStartedOnBranchFact()]) {
+    for (const fact of [sliceAddedFact(), stateSetFact(), sliceStartedOnBranchFact({})]) {
       expect(ANY_FACT.parse(fact)).toStrictEqual(fact);
     }
   });

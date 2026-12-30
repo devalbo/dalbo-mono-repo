@@ -14,15 +14,15 @@ import { aHome } from "#tests/helpers/underHome.ts";
 describe("a suite that waited", () => {
   it("asked after the change before it, and started when it had its workers", () => {
     // Arrange
-    const machine = machineInMemory();
-    const other = another(machine, 13);
+    const machine = machineInMemory(14);
+    const other = another(machine, 13, {});
     machine.life.at(5, () => {
       machine.life.goes(other);
     });
     const [before, began] = [machine.record.change(), machine.life.now()];
 
     // Act
-    const { suite } = suiteStarted(processOn(machine, ME), asking());
+    const { suite } = suiteStarted(processOn(machine, ME), asking({}));
 
     // Assert
     expect(suite).toMatchObject({
@@ -37,7 +37,7 @@ describe("a suite that waited", () => {
 describe("the file a worker is on", () => {
   it("is said since it began, as its suite tells of more, and since nothing where there's none", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     const shared = openSharedDalboFolder(processOn(machine, ME));
     shared.suiteStarting(asking({ most: 2, least: 1 }));
     const began = machine.life.now();

@@ -100,7 +100,7 @@ export const decided = (
   decide: WorkersFor,
   mine: Asking,
   others: readonly Asking[],
-  inAll: Many = 13,
+  inAll: Many,
 ): ReturnType<WorkersFor> =>
   decide(
     suiteOf(mine),

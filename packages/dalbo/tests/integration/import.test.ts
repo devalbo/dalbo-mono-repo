@@ -34,7 +34,7 @@ const as = (author: Agent) => ({ DALBO_AUTHOR: author });
 
 /** A store with two authors' rows, exported by the pair: the workspace, and its zip's path. */
 const exported = async (): Promise<{ readonly workspace: FilePath; readonly zip: FilePath }> => {
-  const workspace = await setUpWorkspace();
+  const workspace = await setUpWorkspace("parity");
   for (const { author, name } of [
     { author: DEVALBO, name: "one" },
     { author: VK7, name: 'two, with a "quote"\nand a line' },

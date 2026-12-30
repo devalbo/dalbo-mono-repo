@@ -30,7 +30,7 @@ const MEASURED = {
 /** A row as a test writes it: its rule, its count, and who approved it where it rose. */
 type Listed = readonly [rule: Row["rule"], most: Row["most"], approvedBy?: Approval];
 
-export const listOf = (rows: readonly Listed[], over: Over = "{}"): LintList =>
+export const listOf = (rows: readonly Listed[], over: Over): LintList =>
   lintListSchema.parse({
     approvedBy: [APPROVAL],
     measured: { ...MEASURED, ...z.looseObject({}).parse(JSON.parse(over)) },
@@ -43,17 +43,16 @@ export const listOf = (rows: readonly Listed[], over: Over = "{}"): LintList =>
     })),
   });
 
-export const measuredOf = (over: Over = "{}"): LintNow["measured"] => listOf([], over).measured;
+export const measuredOf = (over: Over): LintNow["measured"] => listOf([], over).measured;
 
 /** What there is now: `MEASURED`, and the rules the check has as errors. */
-export const nowWith = (errors: readonly Row["rule"][], over: Over = "{}"): LintNow => ({
+export const nowWith = (errors: readonly Row["rule"][], over: Over): LintNow => ({
   measured: measuredOf(over),
-  errors: listOf(errors.map((rule): Listed => [rule, 1])).rows.map(({ rule }) => rule),
+  errors: listOf(
+    errors.map((rule): Listed => [rule, 1]),
+    "{}",
+  ).rows.map(({ rule }) => rule),
 });
 
-export const find = (
-  rule: Row["rule"],
-  line: LintSite["line"],
-  part: LintSite["part"] = "src",
-): LintSite =>
+export const find = (rule: Row["rule"], line: LintSite["line"], part: LintSite["part"]): LintSite =>
   lintSiteSchema.parse({ rule, package: "packages/p", part, file: "packages/p/src/a.ts", line });

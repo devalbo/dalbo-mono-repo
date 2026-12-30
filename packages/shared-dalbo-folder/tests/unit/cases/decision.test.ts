@@ -7,7 +7,7 @@ import { type Asking, decided, numbers } from "#tests/helpers/cases/onTheCompute
 const on = (mine: Asking, others: readonly Asking[], inAll = 13) =>
   decided(workersFor, mine, others, inAll);
 /** One that has the first so many, and holds nobody back. */
-const has = (many: Asking["most"], more: Partial<Asking> = {}): Asking => ({
+const has = (many: Asking["most"], more: Partial<Asking>): Asking => ({
   asked: 1,
   least: 1,
   most: 13,
@@ -26,8 +26,8 @@ const OTHER = "site";
 describe("1: what's free", () => {
   it.each([
     ["nothing running", [], numbers(1, 13)],
-    ["9 taken", [has(9)], numbers(10, 13)],
-    ["10 taken, fewer free than its least", [has(10)], "wait"],
+    ["9 taken", [has(9, {})], numbers(10, 13)],
+    ["10 taken, fewer free than its least", [has(10, {})], "wait"],
   ])("is all it gets, each number once: %s", (_what, others, given) => {
     // Arrange
     const mine = { asked: 9, least: 4, most: 13 };
@@ -49,7 +49,7 @@ describe("2 and 3: in turn", () => {
     ["takes no more than leaves the one ahead its least", 7, 13, 2],
   ])("%s", (_what, taken, most, many) => {
     // Arrange
-    const others = [has(taken), ahead];
+    const others = [has(taken, {}), ahead];
 
     // Act
     const got = on({ asked: 9, least: 1, most }, others);
@@ -60,7 +60,7 @@ describe("2 and 3: in turn", () => {
 
   it("leaves the least of all that are ahead, and not only the first's", () => {
     // Arrange
-    const others = [has(4), { ...ahead, asked: 2 }, { ...ahead, asked: 3 }];
+    const others = [has(4, {}), { ...ahead, asked: 2 }, { ...ahead, asked: 3 }];
 
     // Act
     const got = on({ asked: 9, least: 1, most: 13 }, others);
@@ -79,7 +79,7 @@ describe("4: a typed number", () => {
     const mine = { asked: 9, least: 6, most: 6, typed: true };
 
     // Act
-    const got = on(mine, [has(taken)]);
+    const got = on(mine, [has(taken, {})]);
 
     // Assert
     expect(manyOf(got)).toBe(many);

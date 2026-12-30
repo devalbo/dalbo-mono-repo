@@ -86,7 +86,7 @@ describe("slice start: the plan in the working copy", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toStrictEqual({
+    await expect(refused(fake, {})).resolves.toStrictEqual({
       code: "PLAN_EXISTS",
       message:
         "docs/dalbo/plans/slice-001-plan-the-start.md is in the working copy already, where slice start writes the plan\nmove it aside, or give --short for another branch and plan",
@@ -101,7 +101,7 @@ describe("slice start: the plan in the working copy", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toMatchObject({ code: "STORE_WRITE_FAILED" });
+    await expect(refused(fake, {})).resolves.toMatchObject({ code: "STORE_WRITE_FAILED" });
     expect(fake.files.has("/repo/docs/dalbo/plans/slice-001-plan-the-start.md")).toBe(false);
     expect(fake.startsAsked).toStrictEqual([]);
   });

@@ -76,7 +76,7 @@ const copiedIn = (stdout: RealRun["stdout"]) => {
 describe("bin/dalbo.ts", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("prints its usage for help and exits 0; exits 2 for a command it doesn't know", async () => {
     // Arrange
-    const workspace = await setUpWorkspace();
+    const workspace = await setUpWorkspace("parity");
 
     // Act
     const help = await dalbo(workspace, ["help"]);
@@ -112,7 +112,7 @@ describe("bin/dalbo.ts", { timeout: PROGRAM_LIMIT_MS }, () => {
 describe("bin/dalbo.ts: validation's commands", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("runs validation's commands, writing both stores and reading each", async () => {
     // Arrange
-    const workspace = await setUpWorkspace();
+    const workspace = await setUpWorkspace("parity");
 
     // Act
     const none = await dalbo(workspace, ["slices"], AS_DEVALBO);
@@ -159,7 +159,7 @@ describe("bin/dalbo.ts: validation's commands", { timeout: PROGRAM_LIMIT_MS }, (
 describe("bin/dalbo.ts: its own timings", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("prints them on stderr after the output, with DALBO_TIMINGS, the output unchanged", async () => {
     // Arrange
-    const workspace = await setUpWorkspace();
+    const workspace = await setUpWorkspace("parity");
 
     // Act
     const added = await dalbo(workspace, [...ADD, ...viaRelay()], { DALBO_TIMINGS: "1" });
@@ -178,7 +178,7 @@ describe("bin/dalbo.ts: its own timings", { timeout: PROGRAM_LIMIT_MS }, () => {
 describe("bin/dalbo.ts: refusals", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("refuses what validation expects it to, on stdout, with exit code 2", async () => {
     // Arrange
-    const workspace = await setUpWorkspace();
+    const workspace = await setUpWorkspace("parity");
     await dalbo(workspace, [...ADD, ...viaRelay()]);
     await dalbo(workspace, [...setTo("building"), ...viaRelay()]);
     const unsigned = ["slice", "set", "slice-001", "--state", "planned"];
@@ -224,7 +224,7 @@ describe(
   () => {
     it("refuses every command once a fact is in SQLite alone, naming it and facts copy", async () => {
       // Arrange
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
 
       // Act, Assert
       const ran = await dalbo(workspace, ["slice", "add", "--name", "one store"], ON_SQLITE);
@@ -243,7 +243,7 @@ describe(
 describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: PROGRAM_LIMIT_MS }, () => {
   it("copies what each store is missing, another author's Evolu fact too, and parity holds", async () => {
     // Arrange
-    const workspace = await setUpWorkspace();
+    const workspace = await setUpWorkspace("parity");
     const mine = await dalbo(workspace, ["slice", "add", "--name", "mine"], ON_SQLITE);
     const add = ["slice", "add", "--name", "theirs", ...viaRelay()];
     const theirs = await dalbo(workspace, add, ON_EVOLU_AS_ANOTHER);

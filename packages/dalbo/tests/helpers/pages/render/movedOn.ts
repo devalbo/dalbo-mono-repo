@@ -45,7 +45,7 @@ const seenAt = (config: unknown): StoreSeen => ({
 });
 
 /** The JSON store alone, for the fake repo, its root under the top; `version` over its own. */
-const configWith = (version: object = {}) => {
+const configWith = (version: object) => {
   const { stores, ...rest } = configOf("jsonl-fs", FAKE_REPO);
   return {
     ...rest,
@@ -100,7 +100,7 @@ export interface MovedOnRun {
 const checkpointMovedOn = async (at: Count): Promise<MovedOnRun | null> => {
   const fake = fakeContext({
     files: workspaceFiles(),
-    seen: seenAt(configWith()),
+    seen: seenAt(configWith({})),
     author: "devalbo",
   });
   const { files } = fake.json;

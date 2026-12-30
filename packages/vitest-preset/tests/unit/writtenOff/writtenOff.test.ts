@@ -143,14 +143,19 @@ describe("a test marked `only`", () => {
 
 describe("the refusal's lines", () => {
   type Off = z.input<typeof writtenOffSchema>;
-  const off = (tags: Readonly<Off["tags"]>, mode: Off["mode"] = "skip") =>
+  const off = (tags: Readonly<Off["tags"]>, mode: Off["mode"]) =>
     writtenOffSchema.parse({ file: A, test: "a > b", mode, tags });
   const BLOCKED = testTagSchema.parse("blocked-by:slice-002e");
   const LINE = `  ${A} > a > b: skipped with no tag that says why. Give it one (blocked-by:<slice>, …), or take the skip off`;
 
   it("are one for each test with none of the tags told to skip", () => {
     // Arrange
-    const tests = [off([]), off([], "todo"), off(["slice:040"]), off([BLOCKED])];
+    const tests = [
+      off([], "skip"),
+      off([], "todo"),
+      off(["slice:040"], "skip"),
+      off([BLOCKED], "skip"),
+    ];
 
     // Act, Assert
     expect(writtenOffRefused("every-test", tests, new Set([BLOCKED]))).toStrictEqual([
@@ -162,7 +167,7 @@ describe("the refusal's lines", () => {
 
   it("are none where its tag is one of several, and one where that tag isn't told to skip", () => {
     // Arrange
-    const tests = [off(["slice:040", BLOCKED])];
+    const tests = [off(["slice:040", BLOCKED], "skip")];
 
     // Act, Assert
     expect(writtenOffRefused("every-test", tests, new Set([BLOCKED]))).toStrictEqual([]);
@@ -171,6 +176,6 @@ describe("the refusal's lines", () => {
 
   it("are none in a run asked for some", () => {
     // Act, Assert
-    expect(writtenOffRefused("some-by-a-filter", [off([])], new Set())).toStrictEqual([]);
+    expect(writtenOffRefused("some-by-a-filter", [off([], "skip")], new Set())).toStrictEqual([]);
   });
 });

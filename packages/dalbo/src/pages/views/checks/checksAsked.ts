@@ -60,7 +60,7 @@ export const checksAsked = async (
   if (never !== null)
     return failed(
       "CHECK_NOT_KNOWN",
-      message`no check of ${value(never)} has been run on this computer${lineBreak()}name a slice or a folder as the SLICE column shows it: ${commandLine(suggested("view checks"))}`,
+      message`no check of ${value(never)} has been run on this computer${lineBreak()}name a slice or a folder as the SLICE column shows it: ${commandLine(suggested("view checks", [], ""))}`,
     );
   const isAsked = (check: CheckNamed) => typed.length === 0 || isTyped(typed, check);
   const thereNamed = await checksNamed(there, branchNow);

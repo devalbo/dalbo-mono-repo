@@ -53,8 +53,8 @@ describe("a list brought to its counts", () => {
       list,
       approval: null,
       counts: [
-        count("string", A, 2),
-        count("number", A, 1),
+        count("string", A, 2, true),
+        count("number", A, 1, true),
         count("string", "tests/a.ts", 9, false),
       ],
     });
@@ -76,7 +76,7 @@ describe("a row brought down", () => {
     const { written } = await brought({
       file: NAKED,
       list: nakedOf(row),
-      counts: [count("string", A, 2)],
+      counts: [count("string", A, 2, true)],
       approval: null,
     });
 
@@ -98,7 +98,7 @@ describe("a list with more than rows of counts", () => {
     const { written } = await brought({
       file: NAKED,
       list,
-      counts: [count("string", A, 1)],
+      counts: [count("string", A, 1, true)],
       approval: null,
     });
 
@@ -114,7 +114,7 @@ describe("a list with more than rows of counts", () => {
     const { written } = await brought({
       file: "coverage-exclusions.approved.json",
       list: { approvedBy: [], rows: [{ ...stays }, { ...goes }] },
-      counts: [count("left-out", A, 1)],
+      counts: [count("left-out", A, 1, true)],
       approval: null,
     });
 
@@ -126,7 +126,7 @@ describe("a list with more than rows of counts", () => {
 const RISING: Given = {
   file: NAKED,
   list: nakedOf({ file: A, most: 1 }),
-  counts: [count("string", A, 2), count("string", B, 1)],
+  counts: [count("string", A, 2, true), count("string", B, 1, true)],
   approval: null,
 };
 describe("a list where something would rise", () => {
@@ -164,12 +164,12 @@ describe("a row there wasn't", () => {
   it.each<NewRow>([
     {
       file: "limits.approved.json",
-      counted: count("fileLines", "packages/one", 400),
+      counted: count("fileLines", "packages/one", 400, true),
       row: { package: "dalbo-one", limit: "fileLines", most: 400 },
     },
     {
       file: "folder-sizes.approved.json",
-      counted: count("entries", "packages/one/src", 14),
+      counted: count("entries", "packages/one/src", 14, true),
       row: { folder: "packages/one/src", most: 14 },
     },
   ])("says all the rows of $file say", async ({ file, counted, row }) => {
@@ -191,7 +191,7 @@ describe("a row there wasn't", () => {
     const { exits, lines, written } = await brought({
       file: "switched-off-checks.approved.json",
       list: { approvedBy: [], rows: [] },
-      counts: [count("lint-rule-hidden no-var", A, 1)],
+      counts: [count("lint-rule-hidden no-var", A, 1, true)],
       approval: APPROVAL,
     });
 

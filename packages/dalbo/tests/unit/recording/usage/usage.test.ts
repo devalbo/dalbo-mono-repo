@@ -89,8 +89,8 @@ describe("what the table keeps to, and what it counts once", () => {
   it("counts a row both in the store and still pending once, by its id, and one pending twice once", async () => {
     // Arrange
     const both = await stored("slices", DONE, 4);
-    const waiting = { fact: factOf("slices", DONE, 4), author: DEVALBO, missing: null };
-    const another = { fact: factOf("init", DONE, 3), author: DEVALBO, missing: null };
+    const waiting = { fact: factOf("slices", DONE, 4, 14), author: DEVALBO, missing: null };
+    const another = { fact: factOf("init", DONE, 3, 14), author: DEVALBO, missing: null };
 
     // Act
     const rows = await withPending([both], [waiting, another, another]);

@@ -95,7 +95,7 @@ const IN_NONE = {
 
 /** Two rows of an earlier run's, for the next write to take with it. */
 const EARLIER: Joined = {
-  facts: [ownerSetFact(), ownerSetFact()],
+  facts: [ownerSetFact({}), ownerSetFact({})],
   settle: () => Promise.resolve(),
 };
 const nothing = () => {};

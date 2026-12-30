@@ -103,7 +103,7 @@ const SINCE = [
 describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {
   it("builds the store from its rows rewritten, says each old id's new one, and checks it against them", async () => {
     // Arrange
-    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const zip = await zipWith(olderTexts(OLD_MESSAGES, {}), { version: BEFORE });
     const fake = into(zip, { store: "sqlite", known: KNOWN });
 
     // Act
@@ -127,7 +127,7 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
 
   it("rewrites them the same with a migration after it", async () => {
     // Arrange
-    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const zip = await zipWith(olderTexts(OLD_MESSAGES, {}), { version: BEFORE });
 
     // Act
     const { code, printed } = await cli(
@@ -145,7 +145,7 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
 describe("facts import of a zip older than slice-012c's before (R8; round 7, 24)", () => {
   it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
     // Arrange
-    const zip = await zipWith(olderTexts(OLD_MESSAGES), {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES, {}), {
       version: mustBe(VERSION_1.at(-1), shownWords("migration")),
     });
 

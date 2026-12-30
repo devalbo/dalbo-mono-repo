@@ -17,7 +17,7 @@ const rootOf = (root: ReturnType<typeof packageIn>) =>
 describe("a run of every package's tests, from the root", () => {
   it("asks once for them all, by the files they have", () => {
     // Arrange
-    const { host, suiteStarting } = hostWith();
+    const { host, suiteStarting } = hostWith({});
     const root = packageIn(RULES);
     mkdirSync(join(root, "tests"));
     writeFileSync(join(root, "vitest.config.ts"), "");

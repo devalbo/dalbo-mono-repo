@@ -9,7 +9,7 @@ import { having, runOf, upTo } from "#shared-test/rows.ts";
 export const ME: Living["pid"] = 501;
 export const OTHER: Living["pid"] = 77;
 
-export const asking = (given: Partial<SuiteStarting> = {}): SuiteStarting =>
+export const asking = (given: Partial<SuiteStarting>): SuiteStarting =>
   suiteStartingSchema.parse({
     package: "dalbo",
     tests: "unit",
@@ -29,7 +29,7 @@ export const asking = (given: Partial<SuiteStarting> = {}): SuiteStarting =>
 export const another = (
   machine: MachineInMemory,
   many: Workers,
-  given: Partial<Suite> = {},
+  given: Partial<Suite>,
 ): SuiteId => {
   const all = having(runOf({ pid: OTHER }), upTo(many), { pid: OTHER, ...given });
   const [its] = all.suites;

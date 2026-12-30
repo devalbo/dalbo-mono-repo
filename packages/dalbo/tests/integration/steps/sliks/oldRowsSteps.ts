@@ -101,7 +101,7 @@ Given(
       author: agentSchema.parse(author),
       fields,
     }));
-    const bytes = await zipWith(olderTexts(rows), {
+    const bytes = await zipWith(olderTexts(rows, {}), {
       repo: { id: null, name: "dalbo-mono-repo" },
       version,
     });

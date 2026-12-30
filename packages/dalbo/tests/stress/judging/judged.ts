@@ -19,14 +19,14 @@ type Held = Inferred<typeof heldMessageSchema>;
 export const fault = (
   is: TryFault["is"],
   what: z.input<typeof tryFaultSchema>["what"],
-  store: TryFault["store"] = null,
+  store: TryFault["store"],
 ): TryFault => tryFaultSchema.parse({ is, store, what });
 
 /** What's wrong with how a command ended; null where it exited 0 and said nothing on stderr. */
 export const wrongWith = ({ typed, exit, pastItsBound, stderr }: Ran): TryFault | null => {
-  if (pastItsBound) return fault("past-its-bound", typed);
-  if (exit !== 0) return fault("refused", `${typed}: exit ${exit ?? "by a signal"}`);
-  return stderr === "" ? null : fault("said-on-stderr", typed);
+  if (pastItsBound) return fault("past-its-bound", typed, null);
+  if (exit !== 0) return fault("refused", `${typed}: exit ${exit ?? "by a signal"}`, null);
+  return stderr === "" ? null : fault("said-on-stderr", typed, null);
 };
 
 /** Each value that's in the list more than once, once. */
@@ -79,9 +79,9 @@ export const judgeSends: JudgeSends = (tried) => {
   );
   return [
     ...ran.map((run) => wrongWith(run)).filter((one) => one !== null),
-    ...(looked ? [] : [fault("nothing-looked-at", "no command, no message or no store")]),
+    ...(looked ? [] : [fault("nothing-looked-at", "no command, no message or no store", null)]),
     ...held.flatMap((store) => wrongIn(tried, store)),
-    ...(alike ? [] : [fault("stores-differ", "a message or its number")]),
+    ...(alike ? [] : [fault("stores-differ", "a message or its number", null)]),
   ];
 };
 
@@ -109,17 +109,17 @@ export const judgeKilled: JudgeKilled = ({ after, whole, held }) => {
   const half = held.filter(({ rows }) => Number(rows) !== 0 && Number(rows) !== Number(whole));
   const differ = half.length === 0 && new Set(held.map(({ rows }) => rows)).size > 1;
   return [
-    ...(after.is === "broken" ? [fault("broken", after.printed)] : []),
-    ...(held.length === 0 ? [fault("nothing-looked-at", "no store")] : []),
+    ...(after.is === "broken" ? [fault("broken", after.printed, null)] : []),
+    ...(held.length === 0 ? [fault("nothing-looked-at", "no store", null)] : []),
     ...half.map((one) => fault("half-there", rowsOf(one), one.store)),
     ...(differ
-      ? [fault("stores-differ", held.map((one) => `${one.store}: ${rowsOf(one)}`).join(", "))]
+      ? [fault("stores-differ", held.map((one) => `${one.store}: ${rowsOf(one)}`).join(", "), null)]
       : []),
   ];
 };
 
 export const judgeRecords: JudgeRecords = ({ run, kept }) => [
-  ...(kept.length === 0 ? [fault("nothing-looked-at", "no store")] : []),
+  ...(kept.length === 0 ? [fault("nothing-looked-at", "no store", null)] : []),
   ...kept
     .filter(({ records }) => Number(records) !== Number(run))
     .map(({ store, records }) =>
@@ -129,4 +129,4 @@ export const judgeRecords: JudgeRecords = ({ run, kept }) => [
 
 /** A writer meant to be killed that ended by itself: the try tried nothing. */
 export const judgeWasKilled = (run: Ran): readonly TryFault[] =>
-  run.exit === null && !run.pastItsBound ? [] : [fault("not-killed", printedBy(run))];
+  run.exit === null && !run.pastItsBound ? [] : [fault("not-killed", printedBy(run), null)];

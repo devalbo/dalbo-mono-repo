@@ -42,7 +42,7 @@ export const olderWrites = (folder: StoreFolder, rows: readonly OldRow[]): void 
 /** A SQLite store at the sixth migration holding `rows` as an older dalbo wrote them, a column a field. */
 export const sixthHolding = (folder: StoreFolder, rows: readonly OldRow[]): SqliteFile => {
   const file = sqliteIn(folder);
-  const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6) };
+  const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6, false) };
   makeSqliteStore(sixth, file, TEN_SECONDS, NODE_TIMING);
   olderWrites(folder, rows);
   return file;

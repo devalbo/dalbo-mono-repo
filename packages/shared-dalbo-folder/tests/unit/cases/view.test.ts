@@ -14,7 +14,7 @@ import { type MachineInMemory, machineInMemory } from "#tests/helpers/inMemory/m
 const TWENTY: readonly Count[] = Array.from({ length: 20 }, (_, at) => at + 1);
 /** A process that starts a run and ends it: two changes, in no time. */
 const comesAndGoes = (machine: MachineInMemory, pid: Count) => {
-  const its = opened(machine, pid);
+  const its = opened(machine, pid, {});
   its.checkRunStarting(CHECK);
   its.checkRunEnding(0);
 };
@@ -22,8 +22,8 @@ const comesAndGoes = (machine: MachineInMemory, pid: Count) => {
 describe("36: whether the view is up to date", () => {
   it("is, once a change's second is over", () => {
     // Arrange
-    const machine = machineInMemory();
-    const its = opened(machine, 1);
+    const machine = machineInMemory(14);
+    const its = opened(machine, 1, {});
     its.suiteStarting(asks());
     machine.seconds.pass(1);
 
@@ -37,8 +37,8 @@ describe("36: whether the view is up to date", () => {
 
   it("isn't with an older one put there, and both changes are given", () => {
     // Arrange
-    const machine = machineInMemory();
-    const its = opened(machine, 1);
+    const machine = machineInMemory(14);
+    const its = opened(machine, 1, {});
     const before = its.lastChange();
     its.suiteStarting(asks());
     machine.seconds.pass(1);
@@ -54,7 +54,7 @@ describe("36: whether the view is up to date", () => {
 
   it("isn't, and says there's none, where there's no view", () => {
     // Arrange
-    const its = opened(machineInMemory(), 1);
+    const its = opened(machineInMemory(14), 1, {});
 
     // Act
     const beside = its.viewBesideRecord();
@@ -67,10 +67,10 @@ describe("36: whether the view is up to date", () => {
 describe("37: written once a second at the most", () => {
   it("is written twice at the most for twenty processes that start in one, the last showing the last", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
 
     // Act
-    for (const pid of TWENTY) opened(machine, pid).checkRunStarting(CHECK);
+    for (const pid of TWENTY) opened(machine, pid, {}).checkRunStarting(CHECK);
     machine.seconds.pass(1);
 
     // Assert
@@ -80,7 +80,7 @@ describe("37: written once a second at the most", () => {
 
   it("is written by a process that ends straight after its change", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     comesAndGoes(machine, 1);
     comesAndGoes(machine, 2);
 
@@ -95,8 +95,8 @@ describe("37: written once a second at the most", () => {
 describe("38 and 39: what the view is no part of", () => {
   it("stays up to date through progress and test files, which are no change", () => {
     // Arrange
-    const machine = machineInMemory();
-    const its = opened(machine, 1);
+    const machine = machineInMemory(14);
+    const its = opened(machine, 1, {});
     its.suiteStarting(asks());
     machine.seconds.pass(1);
     const before = its.lastChange().number;
@@ -112,7 +112,7 @@ describe("38 and 39: what the view is no part of", () => {
 
   it("doesn't stop a suite where it can't be written, and that's said", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14);
     const its = opened(machine, 1, {
       view: () => {
         throw new Error("no room for the view");

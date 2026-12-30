@@ -37,7 +37,7 @@ const INVENTED_SQL = `CREATE TABLE \`invented\` (
 type MigrationsHad = 4 | 5 | 6;
 
 /** Version 1's migrations, the first `count` of them, and the invented one after when asked. */
-export const migrationsUpTo = (count: MigrationsHad, invented = false) => {
+export const migrationsUpTo = (count: MigrationsHad, invented: boolean) => {
   const folder = tempFolder("dalbo-migrations-");
   for (const name of readdirSync(DALBO_SQLITE.migrations).toSorted().slice(0, count)) {
     cpSync(join(DALBO_SQLITE.migrations, name), join(folder, name), { recursive: true });
@@ -51,7 +51,7 @@ export const migrationsUpTo = (count: MigrationsHad, invented = false) => {
 
 /** SQLite at version 1's first `count` migrations: an older dalbo's. */
 export const sqliteUpTo = (count: MigrationsHad): SqliteSchema<V1Facts> =>
-  v1SqliteOf(migrationsUpTo(count));
+  v1SqliteOf(migrationsUpTo(count, false));
 
 /** SQLite with the invented fact: version 1's five, then the invented migration. */
 export const inventedSqlite = (): SqliteSchema<Invented> => ({

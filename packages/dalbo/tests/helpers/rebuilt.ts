@@ -121,11 +121,11 @@ export const storesOfKind = (kind: Kind): readonly OneStore[] =>
 const MIGRATE = ["facts", "migrate", "--author", "devalbo"];
 
 /** The first run: every store in the config, whether or not DALBO_STORE names one. */
-export const reviewRun = (workspace: FilePath, store = ""): Promise<RealRun> =>
+export const reviewRun = (workspace: FilePath, store: string): Promise<RealRun> =>
   dalbo(workspace, MIGRATE, { DALBO_STORE: store });
 
 /** The first run, held to stop at the review table; gives the hash it prints, as `--reviewed` takes it. */
-export const reviewHash = async (workspace: FilePath, store = ""): Promise<string> => {
+export const reviewHash = async (workspace: FilePath, store: string): Promise<string> => {
   const run = await reviewRun(workspace, store);
   expect(run.code, run.stdout + run.stderr).toBe(0);
   const [, hash] = /--reviewed ([0-9a-f]+)/u.exec(run.stdout) ?? [];
@@ -158,7 +158,7 @@ export const rebuild = async (
  */
 export const migrateEach = async (workspace: FilePath, kind: Kind): Promise<string> => {
   const before = await storeFilesOf(workspace);
-  const hash = await reviewHash(workspace);
+  const hash = await reviewHash(workspace, "");
   await expect(changedSince(workspace, before)).resolves.toStrictEqual([]);
   for (const store of storesOfKind(kind)) await rebuild(workspace, store, hash);
   return hash;
@@ -168,7 +168,7 @@ export const migrateEach = async (workspace: FilePath, kind: Kind): Promise<stri
 export const listedBy = async (
   workspace: FilePath,
   author: string,
-  store = "",
+  store: string,
 ): Promise<string> => {
   const run = await dalbo(workspace, ["slices", "--author", author], { DALBO_STORE: store });
   expect(run.code, run.stdout + run.stderr).toBe(0);
@@ -181,7 +181,7 @@ export const readsOf = async (
   kind: Kind,
   authors: readonly string[],
 ): Promise<readonly string[]> => {
-  const listed = await listedBy(workspace, "devalbo");
+  const listed = await listedBy(workspace, "devalbo", "");
   const reads = [listed];
   for (const store of storesOfKind(kind)) {
     for (const author of authors) reads.push(await listedBy(workspace, author, store));

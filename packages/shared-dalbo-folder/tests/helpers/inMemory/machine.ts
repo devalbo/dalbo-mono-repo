@@ -38,7 +38,7 @@ export interface MachineInMemory {
 const ALL_FOR_ONE: MachineSettings = { pool: { coresPercent: 95, maxWorkersPerSuite: 1000 } };
 
 export const machineInMemory = (
-  cores: Workers = 14,
+  cores: Workers,
   settings: MachineSettings = ALL_FOR_ONE,
 ): MachineInMemory => {
   const life = lifeInMemory();

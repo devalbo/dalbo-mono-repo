@@ -31,7 +31,7 @@ export const zipOf = async (
   if (read === null) {
     return failed(
       "IMPORT_OLDER",
-      message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate"))}`,
+      message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate", [], ""))}`,
     );
   }
   if (read.is === "refused") return refused(shownWords(read.why));

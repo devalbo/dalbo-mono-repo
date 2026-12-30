@@ -15,8 +15,8 @@ import { evoluOldAuthorMade } from "#tests/helpers/storeFiles.ts";
 export const twoAuthors = async (): Promise<StoreFolder> => {
   const folder = storeFolderSchema.parse(scratchFolder().folder);
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-  await evoluOldAuthorMade(evolu, VK7);
-  await evoluOldAuthorMade(evolu, ALBO1);
+  await evoluOldAuthorMade(evolu, VK7, "old");
+  await evoluOldAuthorMade(evolu, ALBO1, "old");
   return folder;
 };
 

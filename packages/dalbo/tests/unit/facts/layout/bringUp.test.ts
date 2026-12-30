@@ -168,7 +168,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
       stages: [stageNameSchema.parse("build")],
       measures: [measureNameSchema.parse("check-time")],
     };
-    const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6), lists };
+    const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6, false), lists };
     makeSqliteStore(sixth, file, TEN_SECONDS, NODE_TIMING);
     const older = openSqliteStore(sixth, file, AUTHOR, TEN_SECONDS, NODE_TIMING);
     await older.write(REBUILT.map((kind) => factOf(kind)));
