@@ -6,7 +6,7 @@ import type { z } from "zod";
 
 /** A real run of Vitest by the preset's settings, over planted tests (slice-040, OFF-05). By cl-vk7, who doesn't build it. */
 
-const CONFIG = join(import.meta.dirname, "planted.config.ts");
+const HERE = join(import.meta.dirname, "planted.config.ts");
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 const VITEST = join(ROOT, "node_modules", ".bin", "vitest");
 
@@ -15,6 +15,8 @@ type Text = z.input<typeof testFileTextSchema>;
 interface Asked {
   readonly words?: Parameters<typeof spawnSync>[1];
   readonly run?: "check" | "daily";
+  /** Its config, where it isn't the one beside this. */
+  readonly config?: ReturnType<typeof join>;
 }
 /** How a run went. */
 interface Ran {
@@ -26,7 +28,7 @@ interface Ran {
 /** Its exit, all it said, and the tests it refused, each as its file and name. */
 export const runOver = (
   files: Readonly<Record<z.input<typeof testFileSchema>, Text>>,
-  { words = [], run = "check" }: Asked = {},
+  { words = [], run = "check", config }: Asked = {},
 ): Ran => {
   // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
   const root = join(tempFolder("planted-"), "package");
@@ -42,11 +44,15 @@ export const runOver = (
     VITEST: "",
     CI: "",
   };
-  const { status, stdout, stderr } = spawnSync(VITEST, ["run", "--config", CONFIG, ...words], {
-    env,
-    encoding: "utf8",
-    cwd: root,
-  });
+  const { status, stdout, stderr } = spawnSync(
+    VITEST,
+    ["run", "--config", config ?? HERE, ...words],
+    {
+      env,
+      encoding: "utf8",
+      cwd: root,
+    },
+  );
   const said = `${stdout}${stderr}`;
   const refused = said
     .split("\n")

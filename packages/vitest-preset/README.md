@@ -21,6 +21,13 @@ and let by only while it fails because that isn't built. A step that finds a thi
 `After`, of a large `weight` so that it's the last, which asks `endOf` and `letBy`, puts the mark on the test's `meta` and then skips it. Every run ends with
 how many wait for each thing, and fails, by name, for one that passed or skipped itself.
 
+**A test is expected to pass, and a skip is written beside it** (slice-040b; `src/expected/skipsItself.contract.ts`): one that skips itself as it
+runs, with nothing beside it to say so, fails its run, by name, and so does one that passes where what's beside it says that it isn't for this
+run. A package whose steps leave tests out gives `packageIntegrationConfig`, or `settingsOf`, a `NotForThisRun`, which says by a test's project,
+name and tags what's written, as `store-setup`; one that gives none has only tests that are for every run. Each run says at its end how many
+were skipped, by what's written, and apart from them how many were for another run; a filtered run says none by tag, since it can't tell them
+from what it left out.
+
 **A test skipped where it's written says why by a tag** (slice-040; `src/expected/writtenOff.ts`): one skipped or `todo`, by its own
 name, an option or its `describe`'s, fails the run unless it has a tag the run is told to skip, as `blocked-by:`. A run asked
 for some of its tests, by a name, a line or a tag, isn't held to it, since Vitest gives those left out the same mode. **None is
