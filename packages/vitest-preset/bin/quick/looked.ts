@@ -4,13 +4,13 @@ import { noTestKnown } from "#src/quick/owner.ts";
 import type { branchSchema, QuickRun } from "#src/quick/quick.contract.ts";
 import { reachWith } from "#src/quick/reach.ts";
 import type { Inferred } from "dalbo-brands";
-import type { changedSince } from "./changedSince.ts";
+import type { Changed } from "./changedSince.ts";
 import { ownerOf, packages, ROOT, spansNow, testsKept, textOf, withUnitTests } from "./given.ts";
 
 /** What `pnpm quick` finds before it runs anything: what has changed, and which of it has no test it knows (slice-031g). */
 
 type Package = (typeof packages)[number];
-type Changed = Awaited<ReturnType<typeof changedSince>>["files"];
+type Files = Changed["files"];
 
 /** The packages somebody typed, by name or by folder. */
 export const askedOf = (typed: readonly (typeof process.argv)[number][]): readonly Package[] =>
@@ -28,7 +28,7 @@ interface Looked extends Pick<QuickRun, "edited" | "notLookedAt" | "noTestFor"> 
 }
 
 /** The changed code no test is known for. */
-const noTestIn = (files: Changed): QuickRun["noTestFor"] => {
+const noTestIn = (files: Files): QuickRun["noTestFor"] => {
   const tests = globSync("packages/*/tests/**/*.ts", { cwd: ROOT }).map((file) => textOf(file));
   return files
     .filter(({ path, lines }) => lines !== "deleted" && noTestKnown(path, withUnitTests, tests))
@@ -36,7 +36,7 @@ const noTestIn = (files: Changed): QuickRun["noTestFor"] => {
 };
 
 /** The package's folder a file is in; undefined for one in none. */
-const folderIn = (path: Changed[number]["path"]) => {
+const folderIn = (path: Files[number]["path"]) => {
   const [top, folder, inside] = path.split("/");
   return top === "packages" && inside !== undefined ? folder : undefined;
 };
@@ -44,7 +44,7 @@ const folderIn = (path: Changed[number]["path"]) => {
 export const lookedAt = async (
   base: Inferred<typeof branchSchema>,
   asked: readonly Package[],
-  files: Changed,
+  files: Files,
 ): Promise<Looked> => {
   const [owner, spans, tested] = await Promise.all([ownerOf(), spansNow(), testsKept(base)]);
   const reachOf = reachWith((path) => owner(path) !== undefined);

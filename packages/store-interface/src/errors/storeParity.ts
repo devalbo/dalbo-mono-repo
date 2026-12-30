@@ -1,5 +1,6 @@
 import type { Inferred } from "dalbo-brands";
 import type { Agent, FactId, FactSchema, FactTypeName, HeldStore } from "dalbo-facts";
+import type { NoteName } from "#src/saying/stoppedWrite.contract.ts";
 import type { copiedBySchema, OwnWrites } from "#src/storeSays.contract.ts";
 
 /** What's thrown where stores that should hold the same facts don't, and each fact that one lacks (slice-003a3, Design 11). */
@@ -35,11 +36,18 @@ export class StoreParityError extends Error {
   readonly gaps: readonly ParityGap[];
   /** Every store that was compared, in the order they're said. */
   readonly compared: OwnWrites["stores"];
+  /** Each note of a write that couldn't be read: a gap may be that write's (slice-062g, Design 9). */
+  readonly unreadable: readonly NoteName[];
 
-  constructor(gaps: readonly ParityGap[], compared: OwnWrites["stores"]) {
+  constructor(
+    gaps: readonly ParityGap[],
+    compared: OwnWrites["stores"],
+    unreadable: readonly NoteName[],
+  ) {
     super(`the stores differ: ${String(gaps.length)} facts held by one and not another`);
     this.name = "StoreParityError";
     this.gaps = gaps;
     this.compared = compared;
+    this.unreadable = unreadable;
   }
 }

@@ -18,7 +18,7 @@ describe("CONFIG-04: every section declared", () => {
 
     // Assert
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toEqual(expect.arrayContaining(["featureFlags", "branchNaming"]));
+    expect(names).toStrictEqual(expect.arrayContaining(["featureFlags", "branchNaming"]));
   });
 
   it.each(SECTIONS.map((section) => ({ name: section.name, section })))(
@@ -28,10 +28,10 @@ describe("CONFIG-04: every section declared", () => {
       const { settings, problems } = judge([section], ABSENT, ABSENT).shown;
 
       // Assert
-      expect(problems).toEqual([]);
+      expect(problems).toStrictEqual([]);
       expect(settings.length).toBeGreaterThan(0);
-      expect(settings.filter(({ now, shipped }) => now?.shown !== shipped)).toEqual([]);
-      expect(settings.filter(({ now }) => now?.from !== "shipped")).toEqual([]);
+      expect(settings.filter(({ now, shipped }) => now?.shown !== shipped)).toStrictEqual([]);
+      expect(settings.filter(({ now }) => now?.from !== "shipped")).toStrictEqual([]);
     },
   );
 
@@ -78,6 +78,6 @@ describe("CONFIG-04: declared refuses a shape that would fill a setting in by it
     });
 
     // Act, Assert
-    expect(section.standing({ shown: null }).problems).toEqual([]);
+    expect(section.standing({ shown: null }).problems).toStrictEqual([]);
   });
 });

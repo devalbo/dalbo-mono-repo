@@ -339,8 +339,11 @@ From the repo's root: `pnpm dalbo <command>`.
   open while the JSON store writes and then the author's own Evolu database, and kept once both have
   stored, so any of them refusing keeps nothing (slice-003a1). With a JSON store, `dalbo-store.lock` is
   taken first, before SQLite's write opens. SQLite's COMMIT failing after Evolu stored is its one gap,
-  which `facts copy` completes, as the refusal says; so is the JSON store's undo failing too, when it may
-  hold them. A read lists SQLite, every author's Evolu database in the folder (others' read only, never
+  which the next write completes, as the refusal says; so is the JSON store's undo failing too, when it may
+  hold them. **A write that was stopped between two stores is finished by the next one** (slice-062g): each is noted in
+  `unfinished/`, in the store's folder, before any store has it, and whoever has the folder's lock to write next gives each
+  store what it lacks, but another author's row in Evolu, which waits for its author. It's said on stderr; `slice add` or
+  `sliks tx` typed again for the very same thing is refused once, `WRITE_FINISHED`. A read lists SQLite, every author's Evolu database in the folder (others' read only, never
   written, with no relay) and the JSON store, and gives the first one's facts when they agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
   missing. `DALBO_STORE` names a store of the folder's config by its id, whatever its type
   (`sqlite`, `evolu`, `jsonl-fs` or `parity`), one alone for tests and diagnosis; unset, the config's
@@ -608,7 +611,7 @@ From the repo's root: `pnpm dalbo <command>`.
   command waited for the folder's lock, SQLite's and the pages', and how long it held them, a line a command and
   lock: its runs, those refused, the median and longest wait and hold. With `--trouble` (slice-033d), the reports of
   trouble left on this computer, a line a trouble and command: how many, the longest, who held the lock in most of them and
-  with what, and the worst one's file; `--json` gives it whole. That opens no store, so it works while the store is stuck.
+  with what, and the worst one's file; and the commands that were killed, `killed`, by the latest's; `--json` gives it whole. That opens no store, so it works while the store is stuck.
 - **When something's wrong dalbo leaves a report** (slice-033d), and says so on a last line on stderr, begun
   `dalbo: trouble:`: a lock refused, or had after more than 5 s; a hold, or a command, past its longest time, `longest` in its
   catalog entry; a store's fault: which store, what was wrong in dalbo's own words (`SQLite error 1811: a trigger refused the row`), on that
@@ -618,6 +621,11 @@ From the repo's root: `pnpm dalbo <command>`.
   steps with the time in none of them, and the time in none outside a hold; what was still going, which says so; the load, and how long a small write took. None of the command's words are in it. It's
   kept for 14 days, 200 a day at most. A command past its time is told of as it runs, and goes on. Under
   `TEST_DALBO_STORE_DIR` there's none, unless `TEST_DALBO_TROUBLE_MS` gives every limit in ms.
+- **A command that was killed is logged by the next to have the lock it left** (slice-062g): it can say nothing itself, but its
+  note is still beside the lock, and its process is gone. One file in `trouble/` for each killed process, by when it had the
+  lock, whoever finds it first: which locks, what it was writing by kind and how many, and, once a later write has dealt with
+  that, which stores had it whole. It means "it ended with a lock", whatever ended it; one killed with none leaves nothing to
+  find. Nothing's said on stderr (`src/recording/trouble/killed/`, `src/adapters/node/kept/killedLog.ts`).
 - **Where a test's dalbo spent its time** (slice-031i): each program of `bin/` adds one line, as it ends, to the file that
   `TEST_DALBO_TIMES_FILE` names, read under `TEST_DALBO_STORE_DIR` alone: its waits for locks, programs, stores and its own work, and
   how long it wanted a core. A file that can't be written changes nothing. `pnpm scenarios:times` adds them up.

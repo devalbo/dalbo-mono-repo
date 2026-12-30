@@ -49,7 +49,7 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
       jsonMade: [ROOT],
       written: [configOf(JSONL_FS, FAKE_REPO)],
     });
-    expect(printed.slice(0, 3)).toEqual([
+    expect(printed.slice(0, 3)).toStrictEqual([
       `dalbo: ${FOLDER} holds no store yet`,
       `dalbo: made jsonl-fs, whole, at ${ROOT}/store`,
       `dalbo: wrote ${FOLDER}/dalbo-store.json: jsonl-fs ${AT_NEWEST}, its root ${ROOT}`,
@@ -57,7 +57,8 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
     expect(printed[3]).toMatch(/^dalbo: repo named dalbo-mono-repo: [\w-]{8} to jsonl-fs$/u);
 
     // Act, Assert
-    expect((await cli(fake, "slices")).code).toBe(0);
+    const told = await cli(fake, "slices");
+    expect(told.code).toBe(0);
   });
 
   it("makes the three for the trio, its parity entry naming them", async () => {
@@ -123,8 +124,9 @@ describe("dalbo init's root, read from where dalbo is run, as a shell would", ()
     const fake = fakeOn({ answers: ["jsonl-fs", "docs/record"] });
 
     // Act, Assert
-    expect((await cli(fake, "init")).code).toBe(0);
-    expect(fake.layout.asked.map(({ question }) => question)).toEqual([
+    const told = await cli(fake, "init");
+    expect(told.code).toBe(0);
+    expect(fake.layout.asked.map(({ question }) => question)).toStrictEqual([
       "which store should this repo keep?",
       "which folder is this repo's system of record? the JSON store goes in its store/:",
     ]);
@@ -143,7 +145,7 @@ describe("dalbo init's root, refused, nothing made", () => {
       const { code, printed } = await cli(fake, "init", "--store", store);
 
       // Assert
-      expect({ code, words: printed.join("\n") }).toEqual({
+      expect({ code, words: printed.join("\n") }).toStrictEqual({
         code: 2,
         words:
           "dalbo: ROOT_REQUIRED: the JSON store's root isn't given, and there's no terminal to ask in\n  say it, the system of record's folder: --root <folder>",
@@ -186,7 +188,8 @@ describe("dalbo init's root, one it can't be, nothing made", () => {
 /** A fake with no store, the zip of a slice's row at `facts.zip`, and what the import is over. */
 const importOn = async (more: FakeOptions) => {
   const fake = fakeOn({ ...more });
-  fake.bytes.set(ZIP, await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
+  const exported = await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]);
+  fake.bytes.set(ZIP, exported);
   return fake;
 };
 
@@ -213,17 +216,17 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
 
     // Assert
-    expect([code, printed.at(-1)]).toEqual([
+    expect([code, printed.at(-1)]).toStrictEqual([
       0,
       `dalbo: the JSON store in ${ROOT}/store, its pages written: ${each.pages}`,
     ]);
-    expect([fake.layout.imported, rootWritten(fake)]).toEqual([
+    expect([fake.layout.imported, rootWritten(fake)]).toStrictEqual([
       ["begun", ...each.made, "done"],
       ROOT,
     ]);
     expect(fake.json.files.get(slices)).toContain(each.page);
     const left = [...fake.json.files.keys()].filter((at) => at.includes("importing/json/store"));
-    expect(left).toEqual([]);
+    expect(left).toStrictEqual([]);
   });
 });
 
@@ -239,7 +242,7 @@ describe("facts import into a JSON store, refused before anything's built", () =
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
 
     // Assert
-    expect([code, printed[0]]).toEqual([
+    expect([code, printed[0]]).toStrictEqual([
       2,
       `dalbo: IMPORT_NOT_EMPTY: ${ROOT}/store is there already: the JSON store's\n  import builds a new store only: name a root with no store/ in it, with --root`,
     ]);
@@ -258,9 +261,9 @@ describe("facts import into a JSON store, refused before anything's built", () =
       const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
 
       // Assert
-      expect([code, printed[0]?.split(":")[1]?.trim()]).toEqual([2, "CONFIG_INVALID"]);
+      expect([code, printed[0]?.split(":")[1]?.trim()]).toStrictEqual([2, "CONFIG_INVALID"]);
       expect(fake.layout).toMatchObject({ imported: [], written: [] });
-      expect([...fake.json.files]).toEqual(before);
+      expect([...fake.json.files]).toStrictEqual(before);
     },
   );
 });
@@ -277,7 +280,7 @@ describe("facts import into a JSON store, refused by init's rules", () => {
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", ...given);
 
     // Assert
-    expect([code, printed[0]?.split(":")[1]?.trim()]).toEqual([2, why]);
+    expect([code, printed[0]?.split(":")[1]?.trim()]).toStrictEqual([2, why]);
     expect(fake.layout).toMatchObject({ imported: [], written: [] });
   });
 });

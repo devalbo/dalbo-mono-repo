@@ -33,13 +33,14 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
     "builds %s from the zip, each author's rows theirs, checks it, then writes its config",
     async (store, over, authors) => {
       // Arrange
-      const fake = intoWith(await exportedOf(FACTS), { store });
+      const exported = await exportedOf(FACTS);
+      const fake = intoWith(exported, { store });
 
       // Act
       const done = await cli(fake, "facts", "import", "facts.zip");
 
       // Assert
-      expect(done).toEqual({
+      expect(done).toStrictEqual({
         code: 0,
         printed: [
           `dalbo: imported 2 sliceAdded, 1 sliceStateSet, 1 sliceStartedOnBranch into /home/me/.local/share/dalbo/0123456789ab, as ${store}, for devalbo, clanker-d-albo-1`,
@@ -47,15 +48,15 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
         ],
       });
       const made = over.map((one) => `made ${one}`);
-      expect(fake.layout.imported).toEqual(["begun", ...made, "done"]);
-      expect(fake.layout.written).toEqual([
+      expect(fake.layout.imported).toStrictEqual(["begun", ...made, "done"]);
+      expect(fake.layout.written).toStrictEqual([
         setUpFor([], { store }, fake.ctx.facts.known, {
           id: repoIdSchema.parse(FAKE_REPO.id),
           name: repoSchema.parse(FAKE_REPO.name),
         }).config,
       ]);
-      expect(fake.opened.map(({ choice }) => choice.author)).toEqual(authors);
-      expect(over.map((one) => held(fake.rows[one]))).toEqual(over.map(() => new Set(FACTS)));
+      expect(fake.opened.map(({ choice }) => choice.author)).toStrictEqual(authors);
+      expect(over.map((one) => held(fake.rows[one]))).toStrictEqual(over.map(() => new Set(FACTS)));
     },
   );
 });
@@ -63,7 +64,8 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
 describe("facts import of a zip with no rows", () => {
   it("builds an empty store from a zip with no rows, for no one", async () => {
     // Arrange
-    const fake = intoWith(await exportedOf([]), { store: "sqlite" });
+    const exported = await exportedOf([]);
+    const fake = intoWith(exported, { store: "sqlite" });
 
     // Act
     const done = await cli(fake, "facts", "import", "facts.zip");
@@ -72,7 +74,7 @@ describe("facts import of a zip with no rows", () => {
     expect(done.printed[0]).toBe(
       "dalbo: imported no rows into /home/me/.local/share/dalbo/0123456789ab, as sqlite, for no one's",
     );
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "done"]);
+    expect(fake.layout.imported).toStrictEqual(["begun", "made sqlite", "done"]);
   });
 });
 
@@ -86,55 +88,61 @@ const swapped = (texts: ReturnType<typeof textsOf>) => {
 describe("facts import's check (Design 5)", () => {
   it("is refused, IMPORT_CHECK_FAILED, when what it built doesn't export as the zip, keeping none", async () => {
     // Arrange
-    const texts = textsOf(await exportedOf(FACTS));
-    const fake = intoWith(await zipWith(swapped(texts)), { store: "sqlite" });
+    const exported = await exportedOf(FACTS);
+    const texts = textsOf(exported);
+    const zip = await zipWith(swapped(texts));
+    const fake = intoWith(zip, { store: "sqlite" });
 
     // Act, Assert
-    expect(await refusal(fake)).toBe(
+    await expect(refusal(fake)).resolves.toBe(
       `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
     );
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
+    expect(fake.layout.imported).toStrictEqual(["begun", "made sqlite", "dropped"]);
   });
 
   it("is refused when the JSON store built doesn't export as the zip, its root left (item 166)", async () => {
     // Arrange
-    const fake = intoWith(await exportedOf(FACTS), { store: "jsonl-fs" });
+    const exported = await exportedOf(FACTS);
+    const fake = intoWith(exported, { store: "jsonl-fs" });
     const built = jsonRootSchema.parse(
       "/home/me/.local/share/dalbo/0123456789ab/dalbo-store-importing/json",
     );
     const extra = sliceAddedFact({ sliceId: "slice-009" });
-    await (
-      await fake.json.open(DEVALBO, { at: { root: built, lockFolder: LOCK_FOLDER } })
-    ).write([extra]);
+    const opened = await fake.json.open(DEVALBO, { at: { root: built, lockFolder: LOCK_FOLDER } });
+    await opened.write([extra]);
 
     // Act
     const { printed } = await cli(fake, "facts", "import", "facts.zip", "--root", "/records");
 
     // Assert
     expect(printed[0]).toContain("jsonl-fs's sliceAdded.csv differs");
-    expect([...fake.json.files.keys()].filter((at) => at.startsWith("/records/"))).toEqual([]);
+    expect([...fake.json.files.keys()].filter((at) => at.startsWith("/records/"))).toStrictEqual(
+      [],
+    );
   });
 });
 
 describe("facts import's check, or a write, failing (Design 5)", () => {
   it("is refused when Evolu's authors together don't hold what was written", async () => {
     // Arrange
-    const fake = intoWith(await exportedOf(FACTS), { store: "evolu", rowsLostOf: "evolu" });
+    const exported = await exportedOf(FACTS);
+    const fake = intoWith(exported, { store: "evolu", rowsLostOf: "evolu" });
 
     // Act, Assert
-    expect(await refusal(fake)).toContain("evolu's sliceAdded.csv differs");
+    await expect(refusal(fake)).resolves.toContain("evolu's sliceAdded.csv differs");
     expect(fake.layout.imported.at(-1)).toBe("dropped");
   });
 
   it("drops what it built when a write fails, and says why", async () => {
     // Arrange
-    const fake = intoWith(await exportedOf(FACTS), { store: "sqlite", failing: "sqlite" });
+    const exported = await exportedOf(FACTS);
+    const fake = intoWith(exported, { store: "sqlite", failing: "sqlite" });
 
     // Act, Assert
     await expect(importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP))).rejects.toThrow(
       "disk full",
     );
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
-    expect(fake.layout.written).toEqual([]);
+    expect(fake.layout.imported).toStrictEqual(["begun", "made sqlite", "dropped"]);
+    expect(fake.layout.written).toStrictEqual([]);
   });
 });

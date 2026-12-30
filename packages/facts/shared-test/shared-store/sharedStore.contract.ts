@@ -37,22 +37,22 @@ export const HOLDS: Readonly<Record<RealStore, readonly HeldStore[]>> = {
 };
 
 /**
- * What a body that throws after its write leaves. `undone`: nothing of it. `kept`: what it wrote. `differs`: some stores
- * have it, so the next list is `StoreParityError` till they're copied. That's a known fault, not a promise (item 206).
+ * What a body that throws after its write leaves. `undone`: nothing of it. `kept`: what it wrote, though SQLite among others has undone its
+ * own part: a list is given it by the write's note, and the next write puts it back there (slice-062g, Design 4).
  */
-export const thrownBodySchema = z.enum(["undone", "kept", "differs"]);
+export const thrownBodySchema = z.enum(["undone", "kept"]);
 export type ThrownBody = Inferred<typeof thrownBodySchema>;
 
-/** What each does today. A `differs` is also a store whose list, during another's write, waits for it. */
+/** What each does. */
 export const THROWN_BODY: Readonly<Record<SharedStore, ThrownBody>> = {
   memory: "kept",
   sqlite: "undone",
   evolu: "kept",
   "jsonl-fs": "kept",
-  "sqlite and evolu": "differs",
-  "sqlite and jsonl-fs": "differs",
+  "sqlite and evolu": "kept",
+  "sqlite and jsonl-fs": "kept",
   "evolu and jsonl-fs": "kept",
-  "all three": "differs",
+  "all three": "kept",
 };
 
 export const errorNameSchema = defaultBranded("ErrorName", z.string().min(1)).schema();

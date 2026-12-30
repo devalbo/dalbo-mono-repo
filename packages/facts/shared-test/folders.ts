@@ -45,10 +45,8 @@ export const snapshot = (folder: Folder): Readonly<Record<Folder, ShownWords>> =
  * it: this is how its database is made to fail (slice-003a1, implementation, chosen 7's fallback).
  */
 export const readOnly = async (folder: Folder): Promise<() => Promise<void>> => {
-  const paths = [
-    ...(await readdir(folder, { recursive: true })).map((each) => join(folder, each)),
-    folder,
-  ];
+  const names = await readdir(folder, { recursive: true });
+  const paths = [...names.map((each) => join(folder, each)), folder];
   const modes = await Promise.all(
     paths.map(async (path) => {
       const { mode } = await stat(path);

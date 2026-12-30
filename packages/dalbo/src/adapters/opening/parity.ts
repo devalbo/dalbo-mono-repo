@@ -5,27 +5,32 @@ import {
   type Noting,
   type ParityParts,
 } from "dalbo-store-combined";
-import type { StoreChoice } from "#src/adapters/folderPorts.ts";
+import type { TogetherChosen } from "#src/adapters/folderPorts.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { noteFileOf } from "#src/adapters/node/kept/unfinishedNotes.ts";
 import { factIn, wholeBy } from "#src/adapters/opening/whole.ts";
 import { storesBy } from "#src/adapters/opening/storesOf.ts";
 import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
 import type { Facts, FactsApart } from "#src/adapters/ports.ts";
-import { type Agent, type DalboFacts, FACT_TYPES, JSONL_FS } from "dalbo-facts";
+import { type DalboFacts, FACT_TYPES, JSONL_FS } from "dalbo-facts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
 const isNotTheStores = (thrown: Error): boolean => thrown instanceof ConfigInvalid;
 
 /** How each write through them is noted, of dalbo's own kinds (slice-062g). */
-const notingOf = (notes: WriteNotes, by: Agent): Noting<DalboFacts> => ({
-  ...notes,
+const notingOf = (
+  { notes, begun, settledBy }: WriteNotes,
+  { author: by, met }: Pick<TogetherChosen, "author" | "met">,
+): Noting<DalboFacts> => ({
+  notes,
+  begun,
+  fileOf: noteFileOf,
   by,
+  settled: settledBy(by),
   kinds: FACT_TYPES,
   factIn,
-  met: () => {
-    // said by the command, from slice-062g's step 4 on
-  },
+  met,
 });
 
 /** The stores opened. */
@@ -37,7 +42,7 @@ interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
 interface OpenedBy extends Pick<Combining<DalboFacts>, "stillCurrent"> {
   readonly facts: FactsApart;
   readonly judged: JudgedStore;
-  readonly choice: StoreChoice;
+  readonly choice: TogetherChosen;
 }
 
 /** They as one, said in the config's order. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
@@ -52,7 +57,7 @@ const togetherOf = (
       isNotTheStores,
       locked: facts.lockedIn(judged.folder, choice.held),
       stillCurrent,
-      noting: notingOf(facts.writeNotesIn(judged.folder), choice.author),
+      noting: notingOf(facts.writeNotesIn(judged.folder), choice),
     },
   );
 

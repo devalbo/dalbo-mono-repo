@@ -36,10 +36,9 @@ const refusingTwoAuthors = <Row extends Parameters<typeof gapsIn>[1][number]["ro
   compared: StoreParityError["compared"],
 ): Promise<void> => {
   const gaps = kinds.flatMap((kind) => gapsIn(kind, listsOf(kind)));
-  return refuseGaps(
-    gaps.filter(({ missingFrom }) => missingFrom === "neither"),
-    compared,
-  );
+  // No note of a stopped write says whose a row is, so none is asked.
+  const unexplained = gaps.filter(({ missingFrom }) => missingFrom === "neither");
+  return refuseGaps({ unexplained, unreadable: [] }, compared);
 };
 
 /** The rows of one kind as they're compared: whose each is, with its fields. */

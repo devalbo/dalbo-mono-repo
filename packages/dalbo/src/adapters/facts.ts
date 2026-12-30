@@ -36,7 +36,7 @@ import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
 import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
 import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
-import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
+import { rewriteFilesFor } from "#src/adapters/node/migrating/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";

@@ -68,6 +68,20 @@ describe(
       expect(howToldEnded(exited, told)).toStrictEqual({ is: "nothing-changed", sameAs: PARTED });
     });
 
+    it("can't look from a branch that isn't there, and never tells that nothing has changed", async () => {
+      // Act
+      const { exited, told } = await programRan(
+        "nothing",
+        "--before",
+        "next-edit",
+        "--base",
+        "gone",
+      );
+
+      // Assert
+      expect({ exited, told }).toStrictEqual({ exited: 2, told: [] });
+    });
+
     it("offers what dalbo can read, and tells nothing of a run it refuses", async () => {
       // Act
       const offers = await programRan("nothing", "--offers");

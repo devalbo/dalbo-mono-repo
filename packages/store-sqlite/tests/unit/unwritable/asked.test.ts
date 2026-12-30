@@ -46,7 +46,7 @@ describe("whether a store's file can be written", () => {
 
   it("asks nothing of the folder with both beside the file", () => {
     // Act, Assert
-    expect(askedOf()).toEqual({ asked: [FILE, `${FILE}-wal`, `${FILE}-shm`], thrown: null });
+    expect(askedOf()).toStrictEqual({ asked: [FILE, `${FILE}-wal`, `${FILE}-shm`], thrown: null });
   });
 
   it.each(["-wal", "-shm"])(
@@ -68,7 +68,7 @@ describe("whether a store's file can be written", () => {
     const gone = askedOf([WAL, "not there"], [SHM, "not there"]);
 
     // Assert
-    expect(gone).toEqual({
+    expect(gone).toStrictEqual({
       asked: [FILE, `${FILE}-wal`, `${FILE}-shm`, "/stores/a"],
       thrown: null,
     });
@@ -76,6 +76,9 @@ describe("whether a store's file can be written", () => {
 
   it("asks nothing of a store in memory", () => {
     // Act, Assert
-    expect(askedIn(sqliteFileSchema.parse(":memory:"), [])).toEqual({ asked: [], thrown: null });
+    expect(askedIn(sqliteFileSchema.parse(":memory:"), [])).toStrictEqual({
+      asked: [],
+      thrown: null,
+    });
   });
 });

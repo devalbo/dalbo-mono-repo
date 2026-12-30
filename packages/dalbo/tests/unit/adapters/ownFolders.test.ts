@@ -33,6 +33,6 @@ describe("dalbo's own folders", () => {
     const expected = FOLDERS.filter(({ name }) => own.has(name)).map(({ folder }) => folder);
 
     // Assert
-    expect(OWN_FOLDERS).toEqual(expected.toSorted());
+    expect(OWN_FOLDERS).toStrictEqual(expected.toSorted());
   });
 });

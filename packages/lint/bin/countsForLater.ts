@@ -3,7 +3,7 @@ import { lintPortsAt, smellsPortsAt } from "./listPorts.ts";
 
 /** `pnpm counts:for-later [--of <rule>]` (src/codeSmells/bucket/command.ts), read only. */
 
-const { exit, lines } = forLaterRun(process.argv.slice(2), {
+const { exit, lines } = await forLaterRun(process.argv.slice(2), {
   smells: smellsPortsAt,
   lint: lintPortsAt,
 });

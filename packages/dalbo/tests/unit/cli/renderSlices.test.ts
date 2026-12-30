@@ -201,7 +201,7 @@ describe("renderSlices: what to do, and what's wrong, as they're written", () =>
       .slice(1);
 
     // Assert
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       "  started, but branch",
       "      slice-003-start-it isn't made",
       "    run the git commands below",

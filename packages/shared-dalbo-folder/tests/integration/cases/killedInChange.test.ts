@@ -49,9 +49,12 @@ describe("27: killed at any step of a change", () => {
 
     // Act
     const seen = [];
-    for (const ms of MOMENTS) seen.push(await killedAfter(ms));
+    for (const ms of MOMENTS) {
+      const came = await killedAfter(ms);
+      seen.push(came);
+    }
 
     // Assert
-    expect(seen).toEqual(MOMENTS.map(() => whole));
+    expect(seen).toStrictEqual(MOMENTS.map(() => whole));
   });
 });

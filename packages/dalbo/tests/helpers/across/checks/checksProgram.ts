@@ -38,9 +38,11 @@ process.exit(checks.includes(fails) ? 1 : 0);
 `;
 
 export const PARTED = "98f885d4b0c1d2e3f405162738495a6b7c8d9e0f";
-/** A git whose branch parted from its base at `PARTED`, with nothing changed since. */
+/** A git whose one branch is `main`, and that parted from it at `PARTED`, with nothing changed since. Of another branch it says what git does: nothing, ending 1. */
 const GIT = `#!${process.execPath}
-if (process.argv[2] === "merge-base") process.stdout.write("${PARTED}\\n");
+const asked = process.argv.slice(2);
+if (asked.includes("rev-parse") && !asked.includes("refs/heads/main")) process.exit(1);
+if (asked.includes("merge-base") || asked.includes("rev-parse")) process.stdout.write("${PARTED}\\n");
 `;
 
 const givenSchema = z.record(stepVariableSchema, stepWordSchema);

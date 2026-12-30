@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import { type Agent, JSONL_FS } from "dalbo-facts";
+import { type Agent, JSONL_FS, ValueUnknown } from "dalbo-facts";
 import { type Note, noteNameSchema, type NoteFound, noteSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { type NoteSteps, OTHER } from "#tests/helpers/notes.ts";
@@ -33,10 +33,27 @@ describe("a finishing that can't go on", () => {
     });
 
     // Act, Assert
-    await expect(parity.write([NEXT])).rejects.toThrow("disk full");
+    await expect(parity.write([NEXT])).rejects.toMatchObject({
+      message:
+        "evolu didn't take them (as it finished unfinished/20261229t161900-left.json: disk full)",
+      store: "evolu",
+      heldBy: [],
+    });
     await expect(alone[JSONL_FS].list("sliceAdded")).resolves.toHaveLength(1);
     expect(notes.found()).toStrictEqual([{ is: "note", note: goingBy(ME) }]);
     expect(notes.met).toStrictEqual([]);
+  });
+
+  it("is said as it is, where what was wrong is no store's", async () => {
+    // Arrange
+    const thrown = new ValueUnknown("sliceState", "nowhere", "states", []);
+    const { parity } = await stoppedBy(ME, [JSONL_FS], {
+      ...ALL,
+      steps: { atEvolu: () => Promise.reject(thrown) },
+    });
+
+    // Act, Assert
+    await expect(parity.write([NEXT])).rejects.toBe(thrown);
   });
 
   it.each<readonly [Agent, Partial<NoteSteps>]>([

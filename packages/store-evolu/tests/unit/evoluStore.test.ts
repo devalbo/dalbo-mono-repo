@@ -27,7 +27,8 @@ const opened = (folder: EvoluFolder, author: Agent, relay: RelayAddress) =>
 
 /** A store opened in `folder` by agent-a, a relay answering, and closed. */
 const openedOnce = async (folder: EvoluFolder) => {
-  const store = await opened(folder, AGENT_A, await relayRunning());
+  const relay = await relayRunning();
+  const store = await opened(folder, AGENT_A, relay);
   await store[Symbol.asyncDispose]();
 };
 
@@ -56,7 +57,7 @@ describe("the evolu store's folder", () => {
     const files = await readdir(folder);
 
     // Assert
-    expect(files.filter((name) => name.endsWith(".db"))).toEqual([
+    expect(files.filter((name) => name.endsWith(".db"))).toStrictEqual([
       expect.stringMatching(/^dalbo-db-agent-a-[\w-]{22}\.db$/u),
     ]);
   });
@@ -94,10 +95,11 @@ describe("the evolu store's every row of an id", () => {
 describe("the evolu store's exclusive, alone", () => {
   it("runs the body and gives what it gives: the wait for others is the folder's lock, put round it", async () => {
     // Arrange
-    await using store = await opened(freshFolder(), AGENT_A, await relayRunning());
+    const relay = await relayRunning();
+    await using store = await opened(freshFolder(), AGENT_A, relay);
 
     // Act, Assert
-    expect(await store.exclusive(() => Promise.resolve("done"))).toBe("done");
+    await expect(store.exclusive(() => Promise.resolve("done"))).resolves.toBe("done");
   });
 });
 
@@ -116,7 +118,10 @@ describe("the evolu store's syncing", () => {
     });
 
     // Act, Assert
-    expect(await offline.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await expect(offline.write([sliceAddedFact()])).resolves.toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
     await offline[Symbol.asyncDispose]();
 
     // Act
@@ -125,7 +130,7 @@ describe("the evolu store's syncing", () => {
     const other = await opened(folder, AGENT_B, relay);
 
     // Assert
-    expect(await other.list("sliceAdded")).toHaveLength(1);
+    await expect(other.list("sliceAdded")).resolves.toHaveLength(1);
     await other[Symbol.asyncDispose]();
   });
 

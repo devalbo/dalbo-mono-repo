@@ -45,7 +45,7 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
     expect(code).toBe(2);
     expect(printed[0]).toContain(REFUSED);
     expect(printed[0]).toContain("there's no copy of a right one; {} has everything");
-    expect({ rows: countOf(fake), files: fake.json.files }).toEqual(before);
+    expect({ rows: countOf(fake), files: fake.json.files }).toStrictEqual(before);
   });
 
   it("refuses pages render, and --check, over a bad config", async () => {
@@ -58,7 +58,7 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
       ["pages", "render", "--check"],
     ]) {
       const { code, printed } = await cli(fake, ...words);
-      expect([code, printed[0]?.startsWith(REFUSED)]).toEqual([2, true]);
+      expect([code, printed[0]?.startsWith(REFUSED)]).toStrictEqual([2, true]);
     }
   });
 
@@ -67,8 +67,10 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
     const fake = await flagged("wrong");
 
     // Act, Assert
-    expect((await cli(fake, "slice", "set", "slice-001", "--state", "building")).code).toBe(0);
-    expect((await cli(fake, "slices")).code).toBe(0);
+    const told = await cli(fake, "slice", "set", "slice-001", "--state", "building");
+    expect(told.code).toBe(0);
+    const read = await cli(fake, "slices");
+    expect(read.code).toBe(0);
   });
 });
 
@@ -78,10 +80,13 @@ describe("pages render with the slik pages off (answer 1)", () => {
     const fake = await flagged("off");
 
     // Act, Assert
-    expect((await tx(fake, "hi", "--to", "cl-rv1")).code).toBe(0);
-    expect([...fake.json.files.keys()].filter((path) => path.includes("/sliks/"))).toEqual([]);
+    const told = await tx(fake, "hi", "--to", "cl-rv1");
+    expect(told.code).toBe(0);
+    expect([...fake.json.files.keys()].filter((path) => path.includes("/sliks/"))).toStrictEqual(
+      [],
+    );
     const { code, printed } = await cli(fake, "pages", "render", "--check");
-    expect([code, printed]).toEqual([0, [OFF, "2 current"]]);
+    expect([code, printed]).toStrictEqual([0, [OFF, "2 current"]]);
   });
 
   it("says nothing of them with them on", async () => {

@@ -92,7 +92,7 @@ interface Run {
 }
 
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
-const toldOf = (ctx: Context) => {
+const toldOf = (ctx: Context, { name: command }: Ran) => {
   const told: { refusal: ErrorCode | null; found: boolean } = { refusal: null, found: false };
   const refused: Recording["refused"] = (error) => {
     told.refusal ??= error.code;
@@ -101,7 +101,7 @@ const toldOf = (ctx: Context) => {
   const found: Recording["found"] = () => {
     told.found = true;
   };
-  return { told, refused, found };
+  return { told, tells: { command, refused, found } };
 };
 
 /** A run's measures, every store still to be reached; null for a run that took no lock. */
@@ -111,7 +111,7 @@ const waitingFrom = (measures: readonly LockMeasure[]): PendingRow["locks"] =>
 const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const startedAt = ctx.now();
   const conditions = conditionsOf(ctx, ran.usage);
-  const { told, refused, found } = toldOf(ctx);
+  const { told, tells } = toldOf(ctx, ran);
   let placed: Placed | null = null;
   let taken: Taken | null = null;
   const printed: ShownWords[] | null = ran.why?.keepOutput === true ? [] : null;
@@ -149,7 +149,7 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const at: Recording["placed"] = (where) => {
     placed = where;
   };
-  const recording = { startedAt: timeOf(startedAt), refused, found, placed: at, joining };
+  const recording = { ...tells, startedAt: timeOf(startedAt), placed: at, joining };
   return { recording, print: printedBy(ctx, printed), ended };
 };
 

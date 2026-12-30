@@ -37,7 +37,7 @@ describe("a build and the shared store", { tags: ["slice:045b"] }, () => {
     const { ctx } = fakeContext({ code: { running, landed: "fails" } });
 
     // Act, Assert
-    expect(await unreleasedOn(ctx, SHARED, REPO)).toBe(why);
+    await expect(unreleasedOn(ctx, SHARED, REPO)).resolves.toBe(why);
   });
 
   it("is never refused on a store of its own", async () => {
@@ -45,6 +45,6 @@ describe("a build and the shared store", { tags: ["slice:045b"] }, () => {
     const { ctx } = fakeContext({ code: { running: UNKNOWN } });
 
     // Act, Assert
-    expect(await unreleasedOn(ctx, ELSEWHERE, REPO)).toBeNull();
+    await expect(unreleasedOn(ctx, ELSEWHERE, REPO)).resolves.toBeNull();
   });
 });

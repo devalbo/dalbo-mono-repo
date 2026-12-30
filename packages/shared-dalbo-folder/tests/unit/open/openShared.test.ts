@@ -31,8 +31,8 @@ describe("a run", () => {
 
     // Assert
     expect(kept).toMatchObject([{ id, keptAt: "2026-12-24T14:57:10.000Z" }]);
-    expect(abandoned).toEqual([]);
-    expect(shared.runningChecks()).toEqual([]);
+    expect(abandoned).toStrictEqual([]);
+    expect(shared.runningChecks()).toStrictEqual([]);
     expect(machine.record.runs.get(id)).toMatchObject({ ...CHECK, exitCode: 1 });
   });
 
@@ -46,7 +46,7 @@ describe("a run", () => {
     const id = shared.checkRunStarting(CHECK);
 
     // Assert
-    expect(machine.ended()).toEqual([stuck]);
+    expect(machine.ended()).toStrictEqual([stuck]);
     expect(machine.life.seconds()).toBe(120);
     expect(shared.runningChecks()).toMatchObject([{ run: { id }, suites: [] }]);
   });
@@ -102,7 +102,7 @@ describe("a run that ends before a suite of it", () => {
 
     // Assert
     expect(still).toMatchObject([{ pid: 61, had: 6 }]);
-    expect(shared.runningChecks()).toEqual([]);
+    expect(shared.runningChecks()).toStrictEqual([]);
     expect(machine.record.runs.get(run)?.exitCode).toBe(0);
   });
 });
@@ -117,7 +117,7 @@ describe("a suite's process that ends by itself", () => {
     machine.seconds.ends(ME);
 
     // Assert
-    expect(shared.runningChecks()).toEqual([]);
+    expect(shared.runningChecks()).toStrictEqual([]);
     expect([...machine.record.suites.values()]).toMatchObject([{ ended: "finished" }]);
   });
 
@@ -218,7 +218,9 @@ describe("the view, not as the record is", () => {
 
     // Assert
     expect(many).toBe(13);
-    expect(machine.lines()).toEqual(["the view of ~/.dalbo can't be written: Error: no room"]);
+    expect(machine.lines()).toStrictEqual([
+      "the view of ~/.dalbo can't be written: Error: no room",
+    ]);
   });
 });
 

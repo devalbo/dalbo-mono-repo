@@ -11,11 +11,10 @@ import {
 } from "#shared-test/shared-store/cases.ts";
 import {
   errorNameSchema,
+  HOLDS,
   type OtherDalbo,
   type OtherEnded,
   type RealStore,
-  THROWN_BODY,
-  type ThrownBody,
 } from "#shared-test/shared-store/sharedStore.contract.ts";
 
 /** Two dalbos on one store: who waits, and what each sees (slice-031a). Which other dalbo each asks for is what its case needs. */
@@ -230,11 +229,10 @@ const havingAListWait = (fresh: Fresh): void => {
   listHasItWhole(fresh);
 };
 
-/** A list begun while another's write is partway: what THROWN_BODY says apart, a list waits for. */
-const LISTING_DURING_A_WRITE: Readonly<Record<ThrownBody, (fresh: Fresh) => void>> = {
-  undone: lettingAListIn,
-  kept: lettingAListIn,
-  differs: havingAListWait,
+/** SQLite shows nobody a write till it's done, and any store beside it does: so only there does a list begun during one find a gap, and wait. */
+const listingDuringAWrite = (kind: RealStore): ((fresh: Fresh) => void) => {
+  const held = HOLDS[kind];
+  return held.length > 1 && held.includes("sqlite") ? havingAListWait : lettingAListIn;
 };
 
 /** Every case with another dalbo. */
@@ -244,5 +242,5 @@ export const withAnother = (kind: RealStore, fresh: Fresh): void => {
   seeingOthers(fresh);
   seeingAFirst(fresh);
   lookingFirst(fresh);
-  LISTING_DURING_A_WRITE[THROWN_BODY[kind]](fresh);
+  listingDuringAWrite(kind)(fresh);
 };

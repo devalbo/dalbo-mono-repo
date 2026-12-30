@@ -68,11 +68,11 @@ describe("the git commands again", () => {
     // Assert
     const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, plan: PLAN, into: null };
     // Not made: made; no commit of its own: switched to (cl-rp1's finding 2).
-    expect(fake.startsAsked).toEqual([
+    expect(fake.startsAsked).toStrictEqual([
       { ...again, made: false },
       { ...again, made: true },
     ]);
-    expect(fake.printed).toEqual([]);
+    expect(fake.printed).toStrictEqual([]);
   });
 
   it("say first when the plan isn't in the working copy", async () => {
@@ -83,7 +83,7 @@ describe("the git commands again", () => {
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
 
     // Assert
-    expect(fake.printed).toEqual([
+    expect(fake.printed).toStrictEqual([
       `dalbo: slice-003's plan isn't at ${PLAN.path} in the working copy\n  git add needs it there`,
     ]);
     expect(fake.startsAsked).toHaveLength(1);
@@ -99,7 +99,7 @@ describe("the git commands again, none to give", () => {
     await printStartsAgain(outside.ctx, IN_REPO, [view({ kind: "not-made" })]);
 
     // Assert
-    expect(outside.startsAsked).toEqual([]);
+    expect(outside.startsAsked).toStrictEqual([]);
   });
 
   it("say, in words, when the branch to start on has gone, and give no commands (cl-rp1's finding 4)", async () => {
@@ -110,9 +110,9 @@ describe("the git commands again, none to give", () => {
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
 
     // Assert
-    expect(fake.printed).toEqual([
+    expect(fake.printed).toStrictEqual([
       `dalbo: slice-003's branch ${BRANCH} can't be made: there's no branch main now, which it starts on\n  bring main back, then pnpm dalbo slices gives the git commands`,
     ]);
-    expect(fake.startsAsked).toEqual([]);
+    expect(fake.startsAsked).toStrictEqual([]);
   });
 });

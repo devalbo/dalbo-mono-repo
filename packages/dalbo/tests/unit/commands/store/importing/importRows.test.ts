@@ -32,7 +32,7 @@ const ONE_SLICE = FACT_TYPES.map((type) => ({ type, count: type === "sliceAdded"
 describe("a zip's rows read back (slice-003a2d)", () => {
   it("gives each kind's rows by their authors, each its id and author as given, and each kind's count", () => {
     // Act, Assert
-    expect(rowsOf(files({ "sliceAdded.csv": sliceLine(CLANKER) }))).toEqual({
+    expect(rowsOf(files({ "sliceAdded.csv": sliceLine(CLANKER) }))).toStrictEqual({
       is: "read",
       rows: {
         byAuthor: new Map([
@@ -74,7 +74,7 @@ describe("a zip's rows that can't be read back (slice-003a2d)", () => {
     ],
   ])("refuses %o: %s", (given, why) => {
     // Act, Assert
-    expect(rowsOf(files(given))).toEqual({ is: "refused", why });
+    expect(rowsOf(files(given))).toStrictEqual({ is: "refused", why });
   });
 
   it("refuses a zip without a kind's file", () => {
@@ -83,7 +83,7 @@ describe("a zip's rows that can't be read back (slice-003a2d)", () => {
     all.delete(zipNameSchema.parse("sliceStateSet.csv"));
 
     // Act, Assert
-    expect(rowsOf(all)).toEqual({ is: "refused", why: "it has no sliceStateSet.csv" });
+    expect(rowsOf(all)).toStrictEqual({ is: "refused", why: "it has no sliceStateSet.csv" });
   });
 });
 

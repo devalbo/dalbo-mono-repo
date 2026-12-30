@@ -27,10 +27,10 @@ const nothing = (): void => {
 
 const removed = (note: FilePath): Promise<void> => rm(note, { force: true }).catch(nothing);
 
-/** What the note says; null for none there, and one that can't be read, half written say. */
-const readNote = async (note: FilePath): Promise<Holder | null> => {
+/** What the note beside a lock says; null for none there, and one that can't be read, half written say. */
+export const holderBeside = async (folder: StoreFolder, lock: HeldLock): Promise<Holder | null> => {
   try {
-    const text = await readFile(note, "utf8");
+    const text = await readFile(noteBeside(folder, lock), "utf8");
     return holderSchema.parse(JSON.parse(text));
   } catch {
     return null;
@@ -45,7 +45,7 @@ export const nodeHolderNotes = ({ pid, running }: KnownProcesses): HolderNaming[
   const left = new Set<FilePath>();
   return (folder) => {
     const there = async (lock: HeldLock): Promise<NoteFound | null> => {
-      const holder = await readNote(noteBeside(folder, lock));
+      const holder = await holderBeside(folder, lock);
       if (holder === null) return null;
       const runs = await running(holder.process);
       return runs ? { beside: lock, holder } : null;

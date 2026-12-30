@@ -42,6 +42,8 @@ export const SLICE_COMMANDS = [
       },
     ],
     writes: ["the repo's stores"],
+    refuses: ["WRITE_FINISHED"],
+    makesANewOne: ["atTime", "sliceId"],
     longest: USUAL,
     concept: "Slice",
     contract: "slice-add.feature",

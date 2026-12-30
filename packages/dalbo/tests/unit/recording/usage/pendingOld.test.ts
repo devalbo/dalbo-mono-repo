@@ -23,7 +23,8 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
     await cli(fake, "slices", "--because", "first");
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--rely", "hunter2")).code).toBe(2);
+    const told = await cli(fake, "slices", "--rely", "hunter2");
+    expect(told.code).toBe(2);
 
     // Arrange
     const old = pendingText(fake, PENDING)

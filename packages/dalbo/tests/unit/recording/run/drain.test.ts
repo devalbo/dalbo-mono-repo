@@ -42,9 +42,9 @@ describe("a drain left behind by a run that's gone (slice-012b, Design 6)", () =
     await cli(fake, "slice", "add", "--name", "one");
 
     // Assert
-    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slices done"]);
+    expect(ranIn(fake, "sqlite").toSorted()).toStrictEqual(["slice add done", "slices done"]);
     expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slices" } }]);
-    expect([...fake.files.keys()].filter((file) => file.includes(".draining-"))).toEqual([]);
+    expect([...fake.files.keys()].filter((file) => file.includes(".draining-"))).toStrictEqual([]);
   });
 
   it("is left while its run still runs, as is a file that names no run", async () => {
@@ -56,8 +56,8 @@ describe("a drain left behind by a run that's gone (slice-012b, Design 6)", () =
     await cli(fake, "slice", "add", "--name", "one");
 
     // Assert
-    expect(ranIn(fake, "sqlite")).toEqual(["slice add done"]);
-    expect([fake.files.has(DRAIN), fake.files.has(`${PENDING}.draining-left`)]).toEqual([
+    expect(ranIn(fake, "sqlite")).toStrictEqual(["slice add done"]);
+    expect([fake.files.has(DRAIN), fake.files.has(`${PENDING}.draining-left`)]).toStrictEqual([
       true,
       true,
     ]);
@@ -71,7 +71,7 @@ describe("a drain left behind by a run that's gone (slice-012b, Design 6)", () =
     await cli(movedFirst(fake), "slice", "add", "--name", "one");
 
     // Assert
-    expect(ranIn(fake, "sqlite")).toEqual(["slice add done"]);
+    expect(ranIn(fake, "sqlite")).toStrictEqual(["slice add done"]);
     expect(fake.files.has(DRAIN)).toBe(true);
   });
 });

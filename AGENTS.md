@@ -178,7 +178,7 @@ wanted next is in [the backlog](docs/requirements.md).
   test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is by its package's name, `#src/…`, `#tests/…`,
   `#shared-test/…` or `#bin/…`, which `pnpm imports:by-name` writes, and a new `let` is made up for in its package. Take one out, and `pnpm lists:today` lowers the row, in the same commit. It's never
   merged by hand: merge `main`, then `pnpm lists:today`. A row rises only with devalbo's words (`packages/lint/README.md`).
-- **No row of an approved list goes up without an approval of its own** (slice-047d): `lists-held` holds all nine `*.approved.json` to `main`'s, a moved file's row too. An approval says who, when,
+- **No row of an approved list goes up without an approval of its own** (slice-047d): `lists-held` holds all ten `*.approved.json` to `main`'s, a moved file's row too. Every row there is has an approval, its own or one over the whole list (slice-066a). An approval says who, when,
   what they were asked and their words, and is devalbo's; once they've given one, `pnpm lists:today --raise <list>` writes it.
 - **What the lint's design rules flag only goes down too** (slice-023b1): `lint-counts` fails where one flags more than its row in
   `lint-counts.approved.json`, or the lint measures less than it did. `pnpm lists:today` lowers it too. A rule that comes to none is named in
@@ -370,7 +370,7 @@ pnpm install
 pnpm check                        # every check but the stress cases and quick's own two, each package's, through moon; what each is for, and which command runs it: packages/vitest-preset/src/daily/checkList.contract.ts (slice-047a). The static checks first, all of them, then the tests if those passed; --stop-at-first-failure stops at one (slice-047b)
 pnpm check:direct --before review # the same checks with no dalbo: for when dalbo is what's broken, or a branch changes how the two talk (slice-003a4)
 pnpm check:all --cached           # every check, each scenario on every store it could differ on, what has passed over the same files taken from the cache: before a land on main; without --cached, all of it afresh (slice-031d)
-pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <branch>, or a package's name to run its tests afresh (slice-031g)
+pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <a local branch's name>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
 pnpm stress                       # many real dalbos at once on throwaway stores, by themselves; pnpm stress:list names the cases
 pnpm tests:list                   # every test of every kind, none run
@@ -433,7 +433,7 @@ are; `packages/store-combined` puts them together as one, given its stores and k
 import is `PACKAGE_RULES` in `packages/limits` and the fences in `oxlint.config.ts`.
 **What's asked of version control is `packages/version-control`, and git is behind it in `packages/version-control-git`** (slice-066).
 Ask what's committed through `dalbo-version-control`. Only `packages/version-control-git` starts git; `starts-git` holds it, and lets by
-the files in `starts-git.approved.json`: some for good, each with why, and the rest till slice-066a.
+the 12 files in `starts-git.approved.json`, each there for good, with why.
 
 Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't handed off till what the guide's merging 1 lists has passed.
 

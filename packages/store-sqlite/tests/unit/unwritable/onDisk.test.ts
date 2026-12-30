@@ -21,7 +21,7 @@ describe("a store's file that can't be written, on disk", () => {
     for (const each of [file, url]) {
       expect(() => opened(each, readOnly)).toThrow(StoreUnwritableError);
     }
-    expect(snapshot(folderOf(file))).toEqual(before);
+    expect(snapshot(folderOf(file))).toStrictEqual(before);
   });
 
   it("isn't opened with a -shm left beside it, no -wal, and its folder read-only (cl-vk7's review, 2)", () => {

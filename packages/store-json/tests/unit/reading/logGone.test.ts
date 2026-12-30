@@ -16,7 +16,10 @@ describe("a log listed and gone by its read (Design 3)", () => {
     const files = jsonFilesAt(JSON_ROOT);
     const ops = { ...memory.ops, list: () => Promise.resolve([LOG]) };
 
-    // Act, Assert
-    expect((await readingAll(ops, files, FACTS, null)()).rows).toEqual([]);
+    // Act
+    const read = await readingAll(ops, files, FACTS, null)();
+
+    // Assert
+    expect(read.rows).toStrictEqual([]);
   });
 });

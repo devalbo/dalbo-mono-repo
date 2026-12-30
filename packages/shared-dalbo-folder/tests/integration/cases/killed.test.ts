@@ -73,6 +73,6 @@ describe("25: processes killed at random for a minute", () => {
     const over = rowsOf(home, 'select * from changes where used > "limit"');
     expect(held.length).toBeGreaterThan(60);
     expect(mostAtOnce(held)).toBeLessThanOrEqual(13);
-    expect(over).toEqual([]);
+    expect(over).toStrictEqual([]);
   });
 });

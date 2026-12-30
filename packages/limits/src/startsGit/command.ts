@@ -36,11 +36,15 @@ const listFrom = (readText: ReadText): ListFrom => {
   }
 };
 
-export const startsGitRun = (argv: Argv, portsAt: PortsAt, lintAt: LintAt): CheckReport => {
+export const startsGitRun = async (
+  argv: Argv,
+  portsAt: PortsAt,
+  lintAt: LintAt,
+): Promise<CheckReport> => {
   if (argv.length > 1) return unable([USAGE]);
   const root = folderPathSchema.parse(argv[0] ?? ".");
   const { readText, listPaths } = portsAt(root);
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return unable([shownWords("✗ the root's files couldn't be listed")]);
   const listed = listFrom(readText);
   if (listed.is === "not-read") return unable([listed.why]);

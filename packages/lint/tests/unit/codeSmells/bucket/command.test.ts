@@ -10,9 +10,9 @@ import { at, type Given, laterOf, LET_LATER, OTHER, STEPS, THIRD } from "./later
 const CAPITALS = "a step's name is a capital, by Gherkin's own way";
 
 describe("forLaterRun, of everything", () => {
-  it("goes by what each is for, the junk drawer last, and by rule under it, the most first", () => {
+  it("goes by what each is for, the junk drawer last, and by rule under it, the most first", async () => {
     // Act
-    const { exit, lines } = laterOf({ smells: LET_LATER });
+    const { exit, lines } = await laterOf({ smells: LET_LATER });
 
     // Assert
     expect(exit).toBe(0);
@@ -36,13 +36,13 @@ describe("forLaterRun, of everything", () => {
 });
 
 describe("forLaterRun, of as many, and of no smells", () => {
-  it("goes by name where there are as many, of files and of rules", () => {
+  it("goes by name where there are as many, of files and of rules", async () => {
     // Arrange
     const finds = [THIRD, STEPS, OTHER].map((file) => at("vitest(valid-expect)", file, 1));
     const lintSaid = printed(finds, 3, DAILY_RULES.length);
 
     // Act
-    const { lines } = laterOf({ lintSaid });
+    const { lines } = await laterOf({ lintSaid });
 
     // Assert
     expect(lines.map((line) => line.replace(/: .*$/u, ""))).toStrictEqual([
@@ -60,9 +60,9 @@ describe("forLaterRun, of as many, and of no smells", () => {
     ]);
   });
 
-  it("leaves the smells' lint unrun where none of them is for later", () => {
+  it("leaves the smells' lint unrun where none of them is for later", async () => {
     // Act
-    const { exit, lines } = laterOf({ smellsSaid: printed("") });
+    const { exit, lines } = await laterOf({ smellsSaid: printed("") });
 
     // Assert
     expect(exit).toBe(0);
@@ -71,10 +71,10 @@ describe("forLaterRun, of as many, and of no smells", () => {
 });
 
 describe("forLaterRun --of", () => {
-  it("has one rule's or smell's alone, with each line in order", () => {
+  it("has one rule's or smell's alone, with each line in order", async () => {
     // Act
-    const [rule, smell] = ["eslint/new-cap", "let"].map((of) =>
-      laterOf({ smells: LET_LATER }, "--of", of, "/repo"),
+    const [rule, smell] = await Promise.all(
+      ["eslint/new-cap", "let"].map((of) => laterOf({ smells: LET_LATER }, "--of", of, "/repo")),
     );
 
     // Assert
@@ -93,10 +93,10 @@ describe("forLaterRun --of", () => {
     ]);
   });
 
-  it("says so of one with nothing for later, and refuses a name that's neither", () => {
+  it("says so of one with nothing for later, and refuses a name that's neither", async () => {
     // Act
-    const answers = ["eslint/max-params", "any", "eslint/nothing"].map((of) =>
-      laterOf({}, "--of", of),
+    const answers = await Promise.all(
+      ["eslint/max-params", "any", "eslint/nothing"].map((of) => laterOf({}, "--of", of)),
     );
 
     // Assert
@@ -116,17 +116,17 @@ describe("forLaterRun, where it can't look", () => {
       how: { smells: LET_LATER, smellsSaid: printed("") },
       says: "✗ couldn't look: ✗ oxlint didn't print what it found as JSON",
     },
-  ])("ends 2 and says $says", ({ how, says }) => {
+  ])("ends 2 and says $says", async ({ how, says }) => {
     // Act
-    const answer = laterOf(how);
+    const answer = await laterOf(how);
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, lines: [says] });
   });
 
-  it("ends 2 where the design rules' lint printed nothing", () => {
+  it("ends 2 where the design rules' lint printed nothing", async () => {
     // Act
-    const { exit, lines } = laterOf({ lintSaid: printed("") });
+    const { exit, lines } = await laterOf({ lintSaid: printed("") });
 
     // Assert
     expect(exit).toBe(2);
@@ -135,9 +135,9 @@ describe("forLaterRun, where it can't look", () => {
 
   it.each([[["a", "b"]], [["--rule", "let"]], [["--of"]]])(
     "says how it's run, given %j",
-    (argv) => {
+    async (argv) => {
       // Act
-      const answer = laterOf({}, ...argv);
+      const answer = await laterOf({}, ...argv);
 
       // Assert
       expect(answer).toStrictEqual({ exit: 2, lines: [LATER_USAGE] });

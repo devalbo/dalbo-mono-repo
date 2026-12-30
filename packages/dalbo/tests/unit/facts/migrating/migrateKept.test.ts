@@ -10,7 +10,7 @@ import {
 import { scratchFolder } from "dalbo-facts/shared-test";
 import { DALBO_SQLITE, knownMigrations } from "dalbo-store-sqlite";
 import { describe, expect, it } from "vitest";
-import { migrateFileFor } from "#src/adapters/node/kept/migrateFile.ts";
+import { migrateFileFor } from "#src/adapters/node/migrating/migrateFile.ts";
 import { MIGRATE_KEPT_FILE } from "#src/facts/migrating/migrateKept.contract.ts";
 import type { KeptRun, MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";

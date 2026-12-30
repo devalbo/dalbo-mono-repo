@@ -12,8 +12,10 @@ import { gitAsked, gitBranchesBy } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "#src/adapters/timings/timedOn.ts";
+import type { Watching } from "#src/adapters/timings/watchedBy.ts";
 import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
-import { storeFolderSchema, filePathSchema, realClock } from "dalbo-facts";
+import { filePathSchema, realClock, storeFolderSchema } from "dalbo-facts";
+import { killedBy } from "#src/adapters/opening/killedBy.ts";
 import {
   type Context,
   type ContextVersions,
@@ -26,7 +28,6 @@ import { printSteps } from "#src/commands/starting/printSteps.ts";
 import { landedBy } from "#src/workspace/shipped/landed.ts";
 import { commitByFiles } from "dalbo-version-control-git/node";
 import { thisCommand } from "#src/adapters/node/thisCommand.ts";
-import { dalboVersionOf } from "#src/recording/conditions.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 
@@ -144,6 +145,15 @@ const versionsBy = ({
   };
 };
 
+/** Whether it's a test's store, and the limit that one gives. */
+const watchingBy = (
+  { testStoreDir }: Pick<Environment, "testStoreDir">,
+  vars: Readonly<NodeJS.ProcessEnv>,
+): Watching => ({
+  inTest: testStoreDir !== null,
+  limitMs: troubleLimitOf(setIn(vars, "TEST_DALBO_TROUBLE_MS")),
+});
+
 /** How long a store waits for a lock, and Evolu for its relay: dalbo's own, but where a test says. */
 const waitsBy = (
   { testStoreDir }: Pick<Environment, "testStoreDir">,
@@ -168,11 +178,10 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   // Each taken always: the run's own times, DALBO_TIMINGS' lines, printed when it's set (slice-033a), and what a report's made from (slice-033d).
   const { times, take } = gatheredLockTimes();
   const { naming, asCommand } = thisCommand(processes, env);
-  const watched = timing.watched(naming, {
-    inTest: env.testStoreDir !== null,
-    limitMs: troubleLimitOf(setIn(vars, "TEST_DALBO_TROUBLE_MS")),
-  });
+  const watching = watchingBy(env, vars);
   const versions = versionsBy({ processes, env, paint });
+  const killed = killedBy(naming, { itself: versions.itself, env, processes }, watching);
+  const watched = timing.watched(killed.naming, watching);
   const facts = factsOver({
     stopper: process,
     said: (words) => {
@@ -181,9 +190,9 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     ...waitsBy(env, vars),
     clock: realClock,
     lockTimes: bothLockTimes(times, bothLockTimes(timing.lockTimes, watched.times)),
-    naming: watched.naming,
     running: processes.running,
-    version: () => dalboVersionOf({ itself: versions.itself, env }),
+    ...killed,
+    naming: watched.naming,
   });
   return {
     lockTimes: { take },

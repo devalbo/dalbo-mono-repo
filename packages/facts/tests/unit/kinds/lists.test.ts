@@ -33,14 +33,14 @@ describe("the lists (slice-003a2a; the data's closed lists)", () => {
     expect(owed("observation")).toMatchObject({ expectsAnswer: false, blocksAtEntry: false });
     expect(
       DEFAULT_LABELS.filter((defined) => defined.blocksAtEntry).map((defined) => defined.label),
-    ).toEqual(["gap", "mismatch"]);
+    ).toStrictEqual(["gap", "mismatch"]);
   });
 });
 
 describe("the lists a repo starts with (slice-003a2a)", () => {
   it("starts a repo with version 1's six states, dalbo's labels, and no stages or measures", () => {
     // Assert
-    expect(DEFAULT_LISTS.states).toEqual([
+    expect(DEFAULT_LISTS.states).toStrictEqual([
       "planned",
       "backlog",
       "building",
@@ -49,7 +49,7 @@ describe("the lists a repo starts with (slice-003a2a)", () => {
       "dropped",
     ]);
     expect(DEFAULT_LISTS.labels).toContain("request");
-    expect([DEFAULT_LISTS.stages, DEFAULT_LISTS.measures]).toEqual([[], []]);
+    expect([DEFAULT_LISTS.stages, DEFAULT_LISTS.measures]).toStrictEqual([[], []]);
   });
 
   it("takes a word its list holds, and `line-<n>` as a stage on any run, never `lin-1`", () => {
@@ -71,7 +71,7 @@ describe("a repo's words, checked at write (slice-003a2a, V3)", () => {
     const refused = new ValueUnknown("label", "frob", "labels", ["nit", "wish"]);
 
     // Assert
-    expect([refused.field, refused.value, refused.list]).toEqual(["label", "frob", "labels"]);
+    expect([refused.field, refused.value, refused.list]).toStrictEqual(["label", "frob", "labels"]);
     expect(refused.message).toBe("label: frob isn't on the repo's labels: nit, wish");
 
     // Act, Assert
@@ -86,7 +86,7 @@ describe("a repo's words, checked at write (slice-003a2a, V3)", () => {
       ["SliceState", "Label", "StageName", "MeasureName", "NoteFreeText"].map((brand) =>
         listOfBrand(brandNameSchema.parse(brand)),
       ),
-    ).toEqual(["states", "labels", "stages", "measures", undefined]);
+    ).toStrictEqual(["states", "labels", "stages", "measures", undefined]);
     expect(listOfBrand()).toBeUndefined();
   });
 
@@ -122,6 +122,6 @@ describe("the labels' rules (slice-012c, Design 1a)", () => {
     for (const { label, ...defined } of others) expect(defined, label).toMatchObject(ANY_LABEL);
 
     // Act, Assert
-    expect(rulesOf(labelSchema.parse("a-repos-own"))).toEqual(ANY_LABEL);
+    expect(rulesOf(labelSchema.parse("a-repos-own"))).toStrictEqual(ANY_LABEL);
   });
 });

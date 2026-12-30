@@ -44,11 +44,11 @@ describe("the write check (slice-012c, Design 2)", () => {
     });
 
     // Assert
-    expect([left, files.get(where(MESSAGE_1))]).toEqual([[MESSAGE_1], HAND_KEPT]);
-    expect(plain(said)).toEqual([
+    expect([left, files.get(where(MESSAGE_1))]).toStrictEqual([[MESSAGE_1], HAND_KEPT]);
+    expect(plain(said)).toStrictEqual([
       `dalbo: ${MESSAGE_1} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`,
     ]);
-    expect(staleNamesIn({ files })).toEqual([MESSAGE_1]);
+    expect(staleNamesIn({ files })).toStrictEqual([MESSAGE_1]);
   });
 });
 
@@ -59,10 +59,11 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     logged(files, EVERY_ROW);
 
     // Act
-    const first = (await everyPageOver(ops, false)).pages;
+    const made = await everyPageOver(ops, false);
+    const first = made.pages;
 
     // Assert
-    expect(new Set(first.map(({ found }) => found))).toEqual(
+    expect(new Set(first.map(({ found }) => found))).toStrictEqual(
       new Set<PagesFound["pages"][number]["found"]>(["written"]),
     );
     expect(first.map(({ page }) => page)).toContain(MSG_6);
@@ -70,9 +71,10 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     expect(files.get(where(MSG_6))).toContain("[msg 6]: for the record");
 
     // Act
-    const again = (await everyPageOver(ops, false)).pages;
+    const rendered = await everyPageOver(ops, false);
+    const again = rendered.pages;
 
     // Assert
-    expect(again.map(({ found }) => found)).toEqual(first.map(() => "current"));
+    expect(again.map(({ found }) => found)).toStrictEqual(first.map(() => "current"));
   });
 });

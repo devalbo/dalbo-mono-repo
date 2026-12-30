@@ -72,13 +72,15 @@ describe("an unreleased dalbo never migrates the shared store (V36)", () => {
     expect(byCommit.words).toBe(
       "dalbo: DALBO_UNRELEASED: this dalbo isn't released: its commit didn't land on main\n  run main's dalbo on the shared store, or set DALBO_STORE_DIR for a store of your own",
     );
-    expect([byCommit.landedAsked, byCommit.migrated]).toEqual([["/repo/packages/dalbo"], []]);
+    expect([byCommit.landedAsked, byCommit.migrated]).toStrictEqual([["/repo/packages/dalbo"], []]);
 
     // Act, Assert
-    expect((await ran(OLDER, BY_CHANGES, MIGRATE)).words).toMatch(
+    const outcome = await ran(OLDER, BY_CHANGES, MIGRATE);
+    expect(outcome.words).toMatch(
       /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: it has changes not committed in packages\/facts$/mu,
     );
-    expect((await ran(OLDER, "fails", MIGRATE)).words).toMatch(
+    const unsure = await ran(OLDER, "fails", MIGRATE);
+    expect(unsure.words).toMatch(
       /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: git couldn't say whether it is: spawn git ENOENT$/mu,
     );
   });
@@ -102,9 +104,8 @@ describe("the shared store, known by its folder (V36)", () => {
       { storeDir: "/home/me/.local/share/../share/dalbo" },
       { storeDir: "/elsewhere", links: { "/elsewhere": "/home/me/.local/share/dalbo" } },
     ]) {
-      expect((await ranWith(OLDER, BY_COMMIT, MIGRATE, more)).words).toMatch(
-        /^dalbo: DALBO_UNRELEASED: /u,
-      );
+      const outcome = await ranWith(OLDER, BY_COMMIT, MIGRATE, more);
+      expect(outcome.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
     }
   });
 });
@@ -115,7 +116,7 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
     const other = await ranWith(OLDER, BY_COMMIT, MIGRATE, { storeDir: "/elsewhere" });
 
     // Assert
-    expect([other.migrated.at(-1), other.landedAsked]).toEqual(["brought up sqlite", []]);
+    expect([other.migrated.at(-1), other.landedAsked]).toStrictEqual(["brought up sqlite", []]);
 
     // Act
     const read = await ranWith(OLDER, BY_COMMIT, ["slices"], { storeDir: "/elsewhere" });
@@ -129,18 +130,19 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
     const test = await ranWith(OLDER, BY_COMMIT, MIGRATE, { testStoreDir: SHARED });
 
     // Assert
-    expect([test.migrated.at(-1), test.landedAsked]).toEqual(["brought up sqlite", []]);
+    expect([test.migrated.at(-1), test.landedAsked]).toStrictEqual(["brought up sqlite", []]);
   });
 
   it("migrates the shared store released, and not from a source in no checkout (slice-045b)", async () => {
     // Act, Assert
-    expect((await ran(OLDER, { is: "landed" }, MIGRATE)).migrated.at(-1)).toBe("brought up sqlite");
+    const outcome = await ran(OLDER, { is: "landed" }, MIGRATE);
+    expect(outcome.migrated.at(-1)).toBe("brought up sqlite");
 
     // Act
     const nowhere = await ran(OLDER, { is: "not-a-checkout" }, MIGRATE);
 
     // Assert
-    expect([nowhere.words, nowhere.migrated]).toEqual([
+    expect([nowhere.words, nowhere.migrated]).toStrictEqual([
       expect.stringContaining("isn't released: it's in no checkout, so nothing says what it is\n"),
       [],
     ]);
@@ -153,13 +155,13 @@ describe("the shared store, current or not there (V36)", () => {
     const current = await ran(SET_UP, BY_COMMIT, ["slices"]);
 
     // Assert
-    expect([current.words, current.landedAsked]).toEqual(["dalbo: no slices", []]);
+    expect([current.words, current.landedAsked]).toStrictEqual(["dalbo: no slices", []]);
 
     // Act
     const none = await ran(NOTHING, BY_COMMIT, ["slices"]);
 
     // Assert
-    expect([none.words, none.landedAsked]).toEqual([
+    expect([none.words, none.landedAsked]).toStrictEqual([
       expect.stringMatching(/^dalbo: STORE_NOT_SET_UP: /u),
       [],
     ]);

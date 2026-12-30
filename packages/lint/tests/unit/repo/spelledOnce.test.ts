@@ -14,9 +14,9 @@ const repoWith = (ids: Words | null, room: Words) =>
   repoOf({ "packages/ids/src/sides.ts": ids, "packages/room/src/deep/seats.ts": room });
 
 describe("closed-sets-spelled-once", () => {
-  it("passes when each set is spelled out once, counting them", () => {
+  it("passes when each set is spelled out once, counting them", async () => {
     // Act
-    const report = spelledOnceRun(
+    const report = await spelledOnceRun(
       ["."],
       repoWith(SIDES, 'export const SEATS = ["north", "south"] as const;\n'),
     );
@@ -29,9 +29,9 @@ describe("closed-sets-spelled-once", () => {
     });
   });
 
-  it("refuses a set two packages each spell out, naming every place and what to do", () => {
+  it("refuses a set two packages each spell out, naming every place and what to do", async () => {
     // Act
-    const report = spelledOnceRun([], repoWith(SIDES, SIDES));
+    const report = await spelledOnceRun([], repoWith(SIDES, SIDES));
 
     // Assert
     expect(report).toStrictEqual({
@@ -51,7 +51,7 @@ describe("closed-sets-spelled-once", () => {
 });
 
 describe("closed-sets-spelled-once, what it reads", () => {
-  it("reads source alone: a test, a declaration file and the archive may write a set again", () => {
+  it("reads source alone: a test, a declaration file and the archive may write a set again", async () => {
     // Arrange
     const repo = repoOf({
       "packages/ids/src/sides.ts": SIDES,
@@ -62,7 +62,7 @@ describe("closed-sets-spelled-once, what it reads", () => {
     });
 
     // Act
-    const { exit } = spelledOnceRun([], repo);
+    const { exit } = await spelledOnceRun([], repo);
 
     // Assert
     expect(exit).toBe(0);
@@ -70,10 +70,13 @@ describe("closed-sets-spelled-once, what it reads", () => {
 });
 
 describe("closed-sets-spelled-once, tracking distinct sets", () => {
-  it("lists each set marked distinct as a special case, passing or failing", () => {
+  it("lists each set marked distinct as a special case, passing or failing", async () => {
     // Act
-    const passing = spelledOnceRun([], repoWith(SIDES, MARKED));
-    const failing = spelledOnceRun([], repoWith(SIDES + SIDES.replace("Side", "Again"), MARKED));
+    const passing = await spelledOnceRun([], repoWith(SIDES, MARKED));
+    const failing = await spelledOnceRun(
+      [],
+      repoWith(SIDES + SIDES.replace("Side", "Again"), MARKED),
+    );
 
     // Assert
     expect({ passing: passing.lines, failing: failing.lines.at(-1) }).toStrictEqual({
@@ -100,17 +103,17 @@ describe("closed-sets-spelled-once, refusing to judge", () => {
       repoWith(null, SIDES),
       "✗ packages/ids/src/sides.ts: it couldn't be read as TypeScript",
     ],
-  ])("says so where %s", (_where, repo, line) => {
+  ])("says so where %s", async (_where, repo, line) => {
     // Act
-    const report = spelledOnceRun([], repo);
+    const report = await spelledOnceRun([], repo);
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [line] });
   });
 
-  it("gives its usage for more than one root", () => {
+  it("gives its usage for more than one root", async () => {
     // Act
-    const report = spelledOnceRun([".", "more"], repoOf({}));
+    const report = await spelledOnceRun([".", "more"], repoOf({}));
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [SPELLED_ONCE_USAGE] });

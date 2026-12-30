@@ -4,7 +4,7 @@ import { factsGiven } from "#shared-test/opening.ts";
 import type { Making } from "#src/facts/layout/make.ts";
 import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
 import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
-import { rewriteFilesFor } from "#src/adapters/node/kept/rewriteFiles.ts";
+import { rewriteFilesFor } from "#src/adapters/node/migrating/rewriteFiles.ts";
 import { DALBO_SQLITE, knownMigrations, sqliteKeeping } from "dalbo-store-sqlite";
 
 /** SQLite's store in a folder, as `adapters` gives it, waiting ten seconds and told to nobody. */

@@ -240,15 +240,13 @@ export interface HoldDone
 export type HoldOf = (hold: HoldDone, steps: readonly StepDone[]) => Hold;
 
 /**
- * The reports in a folder, `trouble/`, on Node: `nodeReports`. **None of the three ever throws:** a report that can't be written changes nothing.
+ * The reports in a folder, `trouble/`, on Node: `nodeReports`. **Neither ever throws:** a report that can't be written changes nothing. All that's there, those of killed commands too, is `ReportsThere`'s, in `killed.contract.ts` (slice-062g).
  *
  * - `keep` writes one, in a file of its own, then its `diskWriteMs` by a rename; takes away those over 14 days; and says what came of it.
  * - `again` writes the same file over, whole, as the command its timer told of ends.
- * - `all` is each file from a time on, by its name's, null for one that can't be read.
  */
 export interface TroubleReports {
   readonly keep: (report: Report) => Promise<Kept>;
   readonly again: (file: FilePath, report: Report) => Promise<void>;
-  readonly all: (since: Report["at"] | null) => Promise<ReadonlyMap<FilePath, Report | null>>;
 }
 export type ReportsIn = (folder: FilePath) => TroubleReports;

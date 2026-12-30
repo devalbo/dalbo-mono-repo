@@ -53,7 +53,7 @@ describe("pnpm check, given a word of ours", () => {
     const start = moonStartOf("check", typed("--cached"), []);
 
     // Assert
-    expect(start).toEqual({
+    expect(start).toStrictEqual({
       is: "refused",
       why: "check: --cached is check:all's: pnpm check takes what passed from the cache already",
     });

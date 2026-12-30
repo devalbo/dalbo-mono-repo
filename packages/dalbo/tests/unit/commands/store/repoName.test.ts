@@ -45,7 +45,7 @@ describe("the config's repo (V38)", () => {
 
     // Assert
     expect(code, words).toBe(0);
-    expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
+    expect(fake.layout.written.map((config) => config.repo)).toStrictEqual([FAKE_REPO]);
   });
 
   it("renamed, has the name it has now once its JSON store is brought up", async () => {
@@ -54,7 +54,7 @@ describe("the config's repo (V38)", () => {
 
     // Assert
     expect(code, words).toBe(0);
-    expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
+    expect(fake.layout.written.map((config) => config.repo)).toStrictEqual([FAKE_REPO]);
   });
 });
 
@@ -65,7 +65,7 @@ describe("the config's repo, none or another's (V38)", () => {
 
     // Assert
     expect(code, words).toBe(0);
-    expect(fake.layout.written.map((config) => config.repo)).toEqual([null]);
+    expect(fake.layout.written.map((config) => config.repo)).toStrictEqual([null]);
   });
 
   // The design's line gives this repo's name too; dalbo's words stand, its id (cl-albo1, at the reconciliation).

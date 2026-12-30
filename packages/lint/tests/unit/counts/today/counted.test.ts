@@ -21,23 +21,15 @@ interface Given {
   readonly approval: Parameters<ReturnType<typeof broughtBy>["brought"]>[0];
 }
 /** What it said of one list, and what it wrote. */
-const brought = ({ file, list, counts, approval }: Given) => {
+const brought = async ({ file, list, counts, approval }: Given) => {
   const each = HELD.filter((one) => one.file === file).map((one) =>
-    broughtBy(
-      (bring, packages) =>
-        countedToday(
-          {
-            list: one,
-            text: fileTextSchema.parse(JSON.stringify(list)),
-            counts: resultWith({ counts }).counts,
-            packages,
-          },
-          bring,
-        ),
-      PACKAGES,
-    ),
+    broughtBy((bring, packages) => {
+      const { counts: counted } = resultWith({ counts });
+      const text = fileTextSchema.parse(JSON.stringify(list));
+      return Promise.resolve(countedToday({ list: one, text, counts: counted, packages }, bring));
+    }, PACKAGES),
   );
-  const reports = each.map((one) => one.brought(approval));
+  const reports = await Promise.all(each.map((one) => one.brought(approval)));
   return {
     exits: reports.map(({ exit }) => exit),
     lines: reports.flatMap(({ lines }) => lines),
@@ -48,7 +40,7 @@ const NAKED = "naked-types.approved.json";
 const nakedOf = (...rows: readonly Json[]) => ({ approvedBy: [{ ...BEFORE }], rows, forGood: [] });
 
 describe("a list brought to its counts", () => {
-  it("lowers a row, takes out one at none, and keeps who approved one and what's above the rows", () => {
+  it("lowers a row, takes out one at none, and keeps who approved one and what's above the rows", async () => {
     // Arrange
     const list = {
       note: "noons",
@@ -56,7 +48,7 @@ describe("a list brought to its counts", () => {
     };
 
     // Act
-    const { exits, written } = brought({
+    const { exits, written } = await brought({
       file: NAKED,
       list,
       approval: null,
@@ -76,12 +68,12 @@ describe("a list brought to its counts", () => {
 });
 
 describe("a row brought down", () => {
-  it("has its fields in the order they were in, so only what's changed is in the diff", () => {
+  it("has its fields in the order they were in, so only what's changed is in the diff", async () => {
     // Arrange
     const row = { note: "first", file: A, most: 5, approvedBy: { ...BEFORE } };
 
     // Act
-    const { written } = brought({
+    const { written } = await brought({
       file: NAKED,
       list: nakedOf(row),
       counts: [count("string", A, 2)],
@@ -94,7 +86,7 @@ describe("a row brought down", () => {
 });
 
 describe("a list with more than rows of counts", () => {
-  it("takes a file out of those for good with its row, and leaves the rest there", () => {
+  it("takes a file out of those for good with its row, and leaves the rest there", async () => {
     // Arrange
     const kept = { file: A, why: "a test's", approvedBy: { ...BEFORE } };
     const list = {
@@ -103,7 +95,7 @@ describe("a list with more than rows of counts", () => {
     };
 
     // Act
-    const { written } = brought({
+    const { written } = await brought({
       file: NAKED,
       list,
       counts: [count("string", A, 1)],
@@ -114,12 +106,12 @@ describe("a list with more than rows of counts", () => {
     expect(written).toStrictEqual([{ ...nakedOf({ file: A, most: 1 }), forGood: [kept] }]);
   });
 
-  it("keeps a row that lets by a thing while it's found, and takes it out when it isn't", () => {
+  it("keeps a row that lets by a thing while it's found, and takes it out when it isn't", async () => {
     // Arrange
     const [stays, goes] = ["src/a.ts", "src/b.ts"].map((file) => ({ package: "dalbo-one", file }));
 
     // Act
-    const { written } = brought({
+    const { written } = await brought({
       file: "coverage-exclusions.approved.json",
       list: { approvedBy: [], rows: [{ ...stays }, { ...goes }] },
       counts: [count("left-out", A, 1)],
@@ -138,9 +130,9 @@ const RISING: Given = {
   approval: null,
 };
 describe("a list where something would rise", () => {
-  it("is as it was with no approval, each named", () => {
+  it("is as it was with no approval, each named", async () => {
     // Act
-    const { exits, lines, written } = brought(RISING);
+    const { exits, lines, written } = await brought(RISING);
 
     // Assert
     expect({ exits, written }).toStrictEqual({ exits: [1], written: [] });
@@ -151,9 +143,9 @@ describe("a list where something would rise", () => {
     ]);
   });
 
-  it("is raised with one, on the rows that rose and no other", () => {
+  it("is raised with one, on the rows that rose and no other", async () => {
     // Act
-    const { exits, written } = brought({ ...RISING, approval: APPROVAL });
+    const { exits, written } = await brought({ ...RISING, approval: APPROVAL });
 
     // Assert
     const approvedBy = { ...APPROVAL };
@@ -180,9 +172,9 @@ describe("a row there wasn't", () => {
       counted: count("entries", "packages/one/src", 14),
       row: { folder: "packages/one/src", most: 14 },
     },
-  ])("says all the rows of $file say", ({ file, counted, row }) => {
+  ])("says all the rows of $file say", async ({ file, counted, row }) => {
     // Act
-    const { written } = brought({
+    const { written } = await brought({
       file,
       list: { approvedBy: [], rows: [] },
       counts: [counted],
@@ -194,9 +186,9 @@ describe("a row there wasn't", () => {
     expect(written).toStrictEqual([{ approvedBy: [], rows: [{ ...row, approvedBy }] }]);
   });
 
-  it("is asked for by hand, approved or not, where a row says why too", () => {
+  it("is asked for by hand, approved or not, where a row says why too", async () => {
     // Act
-    const { exits, lines, written } = brought({
+    const { exits, lines, written } = await brought({
       file: "switched-off-checks.approved.json",
       list: { approvedBy: [], rows: [] },
       counts: [count("lint-rule-hidden no-var", A, 1)],

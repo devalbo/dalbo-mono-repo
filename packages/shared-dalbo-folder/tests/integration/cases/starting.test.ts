@@ -28,10 +28,10 @@ describe("13: the package loaded twice in one process, as Vitest does for two pr
 
     // Assert
     const running = needsOnNode({ home, checked: CHECKED }).record.running();
-    expect(had).toEqual([1, 1]);
-    expect(running.flatMap(({ suites }) => suites.map(({ workers }) => workers.length))).toEqual([
-      1,
-    ]);
+    expect(had).toStrictEqual([1, 1]);
+    expect(
+      running.flatMap(({ suites }) => suites.map(({ workers }) => workers.length)),
+    ).toStrictEqual([1]);
   });
 });
 
@@ -54,8 +54,8 @@ describe("26: twenty suites at once, with no folder there", () => {
     // Assert
     const [made] = rowsOf(home, "select count(*) as many from changes where what = 'made'");
     const [suites] = rowsOf(home, "select count(*) as many from suites");
-    expect(had).toEqual(TWENTY.map(() => 1));
-    expect([made, suites]).toEqual([{ many: 1 }, { many: 20 }]);
+    expect(had).toStrictEqual(TWENTY.map(() => 1));
+    expect([made, suites]).toStrictEqual([{ many: 1 }, { many: 20 }]);
   });
 });
 
@@ -93,8 +93,8 @@ describe("11: ten suites that want four each, of thirteen", () => {
       home,
       `select max(used) as most, sum(what = 'started') as started, sum(what = 'asked') > 3 as waited, count(distinct suite) as suites from changes`,
     );
-    expect(seen).toEqual({ most: 12, started: 10, waited: 1, suites: 10 });
-    expect(rowsOf(home, STARTED_ON_ANOTHERS)).toEqual([]);
+    expect(seen).toStrictEqual({ most: 12, started: 10, waited: 1, suites: 10 });
+    expect(rowsOf(home, STARTED_ON_ANOTHERS)).toStrictEqual([]);
   });
 });
 
@@ -116,7 +116,7 @@ describe("53: a file that's held", () => {
 
     // Assert
     const living = needsOnNode({ home, checked: CHECKED }).life.living();
-    expect(living.map(({ pid }) => pid)).toEqual([its.child.pid]);
+    expect(living.map(({ pid }) => pid)).toStrictEqual([its.child.pid]);
   });
 });
 
@@ -132,6 +132,6 @@ describe("54: somebody who looks whether files are held, all the time", () => {
     const had = await Promise.all(all.map((each) => each.had("holds")));
 
     // Assert
-    expect(had).toEqual([300, 300]);
+    expect(had).toStrictEqual([300, 300]);
   });
 });

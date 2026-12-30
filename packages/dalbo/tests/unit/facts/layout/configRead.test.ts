@@ -82,7 +82,7 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
   it("takes the design's example, one store of each kind, and a repo of null", () => {
     // Act, Assert
     for (const stores of EVERY_HELD) {
-      expect(read(configOf(stores))).toEqual({
+      expect(read(configOf(stores))).toStrictEqual({
         is: "read",
         config: configOf(stores),
         repoId: "a5e9d7879587",
@@ -93,7 +93,7 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
 
   it("says when there's none, and what isn't a config", () => {
     // Act, Assert
-    expect(readConfig(null)).toEqual({ is: "none" });
+    expect(readConfig(null)).toStrictEqual({ is: "none" });
     expect(readConfig("")).toMatchObject({ lines: ["the file: empty"] });
     expect(readConfig("{")).toMatchObject({ lines: ["the file: isn't JSON"] });
     expect(readConfig("[]")).toMatchObject({ lines: ["the file: should be an object"] });
@@ -110,7 +110,7 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
     const pair = configOf("parity");
 
     // Act, Assert
-    expect(linesOf({ ...pair, stores: pair.stores.slice(0, 2) })).toEqual([
+    expect(linesOf({ ...pair, stores: pair.stores.slice(0, 2) })).toStrictEqual([
       "stores: two stores or three only with a parity entry",
     ]);
   });
@@ -131,7 +131,7 @@ describe("the trio's config (slice-003a3, Design 5)", () => {
     const trio = configOf("trio");
 
     // Act, Assert
-    expect(linesOf({ ...trio, stores: trio.stores.slice(0, 3) })).toEqual([
+    expect(linesOf({ ...trio, stores: trio.stores.slice(0, 3) })).toStrictEqual([
       "stores: two stores or three only with a parity entry",
     ]);
   });
@@ -152,7 +152,7 @@ describe("the trio's config (slice-003a3, Design 5)", () => {
       expect(read({ ...trio, stores }).is).toBe("read");
       // a store there and left out would take no write and never be compared
       const out = held.find(({ id }) => !two.some((each) => each === id))?.id;
-      expect(linesOf({ ...trio, stores: [...held, parity] })).toEqual([
+      expect(linesOf({ ...trio, stores: [...held, parity] })).toStrictEqual([
         `stores: the parity entry names every store there is: not ${String(out)}`,
       ]);
     }
@@ -162,7 +162,7 @@ describe("the trio's config (slice-003a3, Design 5)", () => {
 describe("a newer dalbo's, and another repo's (V17; cl-rp1's J)", () => {
   it("reads a newer dalbo's as that, not as a mistake", () => {
     // Act, Assert
-    expect(read({ ...rawConfigOf("sqlite"), format: 2, more: true })).toEqual({
+    expect(read({ ...rawConfigOf("sqlite"), format: 2, more: true })).toStrictEqual({
       is: "newer",
       what: { format: 2 },
       repoId: "a5e9d7879587",
@@ -217,7 +217,7 @@ const JSON_ENTRY = storeEntrySchema.parse(configOf(JSONL_FS).stores[0]);
 describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
   it("adds the JSON store to the pair, its id into the parity entry's list", () => {
     // Act, Assert
-    expect(withStoreAdded(configOf("parity"), JSON_ENTRY)).toEqual(configOf("trio"));
+    expect(withStoreAdded(configOf("parity"), JSON_ENTRY)).toStrictEqual(configOf("trio"));
   });
 
   it("makes a parity entry over a store alone and the one added", () => {
@@ -225,8 +225,8 @@ describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
     const added = withStoreAdded(configOf("sqlite"), JSON_ENTRY);
 
     // Assert
-    expect(added.stores.map(({ id }) => id)).toEqual(["sqlite", JSONL_FS, "parity"]);
-    expect(added.stores.at(-1)).toEqual({
+    expect(added.stores.map(({ id }) => id)).toStrictEqual(["sqlite", JSONL_FS, "parity"]);
+    expect(added.stores.at(-1)).toStrictEqual({
       id: "parity",
       type: "parity",
       config: { stores: ["sqlite", JSONL_FS] },
@@ -244,7 +244,9 @@ describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
 describe("the JSON store's old type, json (slice-022b, B3)", () => {
   it("is refused as a mistake, naming the type it's become, not read as a newer dalbo's", () => {
     // Act, Assert
-    expect(readConfig(JSON.stringify(changed("trio", ["stores", 2, "type"], "json")))).toEqual({
+    expect(
+      readConfig(JSON.stringify(changed("trio", ["stores", 2, "type"], "json"))),
+    ).toStrictEqual({
       is: "invalid",
       lines: ['stores[2].type: should be "jsonl-fs": "json" is the JSON store\'s old name'],
       repoId: "a5e9d7879587",

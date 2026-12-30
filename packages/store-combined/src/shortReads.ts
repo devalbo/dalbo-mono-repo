@@ -169,7 +169,7 @@ const togetherOver =
     return looking(async () => {
       const third = await Promise.all(second.map((one) => again(one)));
       const left = await explained.underTheLock(third.flatMap(({ gaps }) => gaps));
-      await refuseGaps(left.unexplained, every);
+      await refuseGaps(left, every);
       return given(third, left.notes);
     });
   };
@@ -191,8 +191,8 @@ const addedOver =
         ? store.list(kind)
         : Promise.resolve(since.rows);
     });
-    const { unexplained } = await explained.underTheLock(gaps);
-    await refuseGaps(unexplained, said);
+    const left = await explained.underTheLock(gaps);
+    await refuseGaps(left, said);
     return { is: whole ? "whole" : "added", rows: every };
   };
 

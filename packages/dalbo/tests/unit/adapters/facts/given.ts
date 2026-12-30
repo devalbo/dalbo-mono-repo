@@ -14,7 +14,7 @@ import type { Facts, FactsApart } from "#src/adapters/ports.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { factsGiven } from "#shared-test/opening.ts";
+import { factsGiven, SAID_NOTHING } from "#shared-test/opening.ts";
 
 /** Real stores opened in folders of their own, for the tests of `factsOver`. */
 
@@ -56,6 +56,13 @@ const JSON_CHOICE: Parameters<Facts["open"]>[1] = {
   stillCurrent: JUST_BUILT,
 };
 
+/** How the stores together are. */
+const TOGETHER: Parameters<Facts["open"]>[1] = {
+  ...JSON_CHOICE,
+  kind: "parity",
+  met: SAID_NOTHING,
+};
+
 /** The trio's config, its JSON store's root `root`. */
 const trioAt = (root: FilePath): StoreConfig => {
   const config = configOf("trio");
@@ -67,4 +74,4 @@ const trioAt = (root: FilePath): StoreConfig => {
   });
 };
 
-export { freshFolder, JSON_CHOICE, realFacts, stopper, trioAt };
+export { freshFolder, JSON_CHOICE, realFacts, stopper, TOGETHER, trioAt };

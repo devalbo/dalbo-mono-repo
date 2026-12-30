@@ -72,8 +72,8 @@ describe("a case's tries", () => {
     const outcome = await tryingAtOnce(atOnce, 5, 17, note);
 
     // Assert
-    expect(seeds.toSorted((a, b) => a - b)).toEqual([17, 18, 19, 20, 21]);
-    expect(countsOf(outcome)).toEqual({ failed: 0, firstFailedSeed: null });
+    expect(seeds.toSorted((a, b) => a - b)).toStrictEqual([17, 18, 19, 20, 21]);
+    expect(countsOf(outcome)).toStrictEqual({ failed: 0, firstFailedSeed: null });
   });
 
   it("are all made, though one fails, and the first that failed is the lowest seed", async () => {
@@ -85,7 +85,7 @@ describe("a case's tries", () => {
 
     // Assert
     expect(run).toHaveBeenCalledTimes(5);
-    expect(countsOf(outcome)).toEqual({ failed: 2, firstFailedSeed: 2 });
+    expect(countsOf(outcome)).toStrictEqual({ failed: 2, firstFailedSeed: 2 });
   });
 
   it("have the lowest seed first where a later one failed before it", async () => {
@@ -181,26 +181,26 @@ const faultsIn = (kept: Partial<Readonly<Record<OneStore, Count>>>) =>
 describe("the commands' records", () => {
   it("are right with one a command, in every store", () => {
     // Act, Assert
-    expect(faultsIn({ sqlite: 5, evolu: 5 })).toEqual([]);
+    expect(faultsIn({ sqlite: 5, evolu: 5 })).toStrictEqual([]);
   });
   it("fail a try with one lost, or one too many, or no store looked at", () => {
     // Act, Assert
-    expect(faultsIn({ sqlite: 5, evolu: 4 })).toEqual(["record-lost in evolu"]);
-    expect(faultsIn({ sqlite: 6 })).toEqual(["record-lost in sqlite"]);
-    expect(faultsIn({})).toEqual(["nothing-looked-at"]);
+    expect(faultsIn({ sqlite: 5, evolu: 4 })).toStrictEqual(["record-lost in evolu"]);
+    expect(faultsIn({ sqlite: 6 })).toStrictEqual(["record-lost in sqlite"]);
+    expect(faultsIn({})).toStrictEqual(["nothing-looked-at"]);
   });
 });
 
 describe("a writer meant to be killed", () => {
   it("fails its try where it wasn't", () => {
     // Act, Assert
-    expect(judgeWasKilled(ran({ exit: null }))).toEqual([]);
-    expect(judgeWasKilled(ran({ exit: 0 })).map(({ is }) => is)).toEqual(["not-killed"]);
+    expect(judgeWasKilled(ran({ exit: null }))).toStrictEqual([]);
+    expect(judgeWasKilled(ran({ exit: 0 })).map(({ is }) => is)).toStrictEqual(["not-killed"]);
 
     // Act
     const hung = judgeWasKilled(ran({ exit: null, pastItsBound: true }));
 
     // Assert
-    expect(hung.map(({ is }) => is)).toEqual(["not-killed"]);
+    expect(hung.map(({ is }) => is)).toStrictEqual(["not-killed"]);
   });
 });

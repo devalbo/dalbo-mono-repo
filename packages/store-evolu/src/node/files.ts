@@ -94,7 +94,8 @@ export const evoluFileOf = async (
   author: Agent,
 ): Promise<EvoluFile | null> => {
   const prefix = `${APP_PREFIX}-${author}-`;
-  const name = (await readdir(folder)).find(
+  const names = await readdir(folder);
+  const name = names.find(
     (each) => each.startsWith(prefix) && EVOLU_ID.test(each.slice(prefix.length)),
   );
   return name === undefined ? null : evoluFileSchema.parse(join(folder, name));
@@ -105,7 +106,8 @@ export const thereWith = async (
   folder: EvoluFolder,
   file: EvoluFile | null,
 ): Promise<readonly FilePath[]> => {
-  const names = new Set(await readdir(folder));
+  const found = await readdir(folder);
+  const names = new Set(found);
   if (file === null || !names.has(basename(file))) return [];
   return ["", "-wal", "-shm"]
     .map((end) => filePathSchema.parse(`${file}${end}`))
@@ -141,7 +143,10 @@ export const evoluAuthorsIn = async (folder: EvoluFolder): Promise<readonly Agen
   const secrets = names.filter((name) => name.endsWith(".secret"));
   const named = secrets.map((name) => agentSchema.parse(name.slice(0, -".secret".length)));
   const kept = await Promise.all(
-    named.map(async (each) => ((await evoluFileOf(folder, each)) === null ? null : each)),
+    named.map(async (each) => {
+      const file = await evoluFileOf(folder, each);
+      return file === null ? null : each;
+    }),
   );
   return kept.filter((each) => each !== null);
 };

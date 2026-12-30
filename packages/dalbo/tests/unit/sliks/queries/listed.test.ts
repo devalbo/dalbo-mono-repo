@@ -28,31 +28,31 @@ const kept = (filter: Partial<SliksFilter>): readonly ShownWords[] =>
 describe("listed: every message, oldest first, the filters narrowing", () => {
   it("unfiltered, every one, a message to nobody among them, requests said", () => {
     // Act, Assert
-    expect(kept({})).toEqual(["cl-vk7/1", "cl-rv1/1", "cl-albo1/1", "cl-vk7/2"]);
-    expect(listed(ROWS, EVERY).map((one) => one.request)).toEqual([true, false, false, true]);
+    expect(kept({})).toStrictEqual(["cl-vk7/1", "cl-rv1/1", "cl-albo1/1", "cl-vk7/2"]);
+    expect(listed(ROWS, EVERY).map((one) => one.request)).toStrictEqual([true, false, false, true]);
   });
 
   it("--from, --to, and both, one agent both ways taken (answer 6)", () => {
     // Act, Assert
-    expect(kept({ from: VK7 })).toEqual(["cl-vk7/1", "cl-vk7/2"]);
-    expect(kept({ to: ALBO1 })).toEqual(["cl-rv1/1"]);
-    expect(kept({ from: RV1, to: VK7 })).toEqual(["cl-rv1/1"]);
-    expect(kept({ from: VK7, to: VK7 })).toEqual([]);
+    expect(kept({ from: VK7 })).toStrictEqual(["cl-vk7/1", "cl-vk7/2"]);
+    expect(kept({ to: ALBO1 })).toStrictEqual(["cl-rv1/1"]);
+    expect(kept({ from: RV1, to: VK7 })).toStrictEqual(["cl-rv1/1"]);
+    expect(kept({ from: VK7, to: VK7 })).toStrictEqual([]);
   });
 
   it("--unseen and --owed for --to's agent; together, none (answer 5)", () => {
     // Act, Assert
-    expect(kept({ to: RV1, unseen: true })).toEqual(["cl-vk7/2"]);
-    expect(kept({ to: RV1, owed: true })).toEqual(["cl-vk7/1"]);
-    expect(kept({ to: RV1, unseen: true, owed: true })).toEqual([]);
+    expect(kept({ to: RV1, unseen: true })).toStrictEqual(["cl-vk7/2"]);
+    expect(kept({ to: RV1, owed: true })).toStrictEqual(["cl-vk7/1"]);
+    expect(kept({ to: RV1, unseen: true, owed: true })).toStrictEqual([]);
   });
 });
 
 describe("listed: a filter that needs another, and a page's notes", () => {
   it("--unseen or --owed without --to keeps nothing: the mount refuses it first", () => {
     // Act, Assert
-    expect(kept({ unseen: true })).toEqual([]);
-    expect(kept({ owed: true })).toEqual([]);
+    expect(kept({ unseen: true })).toStrictEqual([]);
+    expect(kept({ owed: true })).toStrictEqual([]);
   });
 
   it("its page gives supersedes both ways and each addressee's line", () => {
@@ -68,8 +68,12 @@ describe("listed: a filter that needs another, and a page's notes", () => {
     const [first, second] = listed(rows, EVERY);
 
     // Assert
-    expect(first?.page.supersededBy).toEqual([{ writer: VK7, number: 2 }]);
-    expect(second?.page.relations).toEqual([{ relation: "supersedes", writer: VK7, number: 1 }]);
-    expect(first?.page.agents.map(({ seen: when }) => when)).toEqual(["2026-12-21T10:02:00.000Z"]);
+    expect(first?.page.supersededBy).toStrictEqual([{ writer: VK7, number: 2 }]);
+    expect(second?.page.relations).toStrictEqual([
+      { relation: "supersedes", writer: VK7, number: 1 },
+    ]);
+    expect(first?.page.agents.map(({ seen: when }) => when)).toStrictEqual([
+      "2026-12-21T10:02:00.000Z",
+    ]);
   });
 });

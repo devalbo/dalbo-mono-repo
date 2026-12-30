@@ -9,7 +9,7 @@ import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { fakeContext } from "#tests/helpers/fakeContext.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";
-import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
+import { freshFolder, JSON_CHOICE, realFacts, TOGETHER, trioAt } from "./given.ts";
 import { listShortened, trioWithJournal } from "./trioStopped.ts";
 
 /** The two that are kept beside the JSON store, and the three. */
@@ -30,25 +30,31 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     // Arrange
     const folder = freshFolder();
     const facts = parityOver(realFacts());
-    const parity = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind: "parity" });
+    const judged = await judgedAt(folder);
+    const parity = await facts.open(judged, TOGETHER);
 
     // Act, Assert
-    expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await expect(parity.write([sliceAddedFact()])).resolves.toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
     await parity[Symbol.asyncDispose]();
     for (const kind of PAIR) {
-      const one = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind });
-      expect(await one.list("sliceAdded")).toHaveLength(1);
+      const single = await judgedAt(folder);
+      const one = await facts.open(single, { ...JSON_CHOICE, kind });
+      await expect(one.list("sliceAdded")).resolves.toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
     for (const kind of PAIR) {
-      const every = await facts.everyRow(await judgedAt(folder), kind);
-      expect(await every.list("sliceAdded")).toMatchObject([{ author: "agent-a" }]);
+      const single = await judgedAt(folder);
+      const every = await facts.everyRow(single, kind);
+      await expect(every.list("sliceAdded")).resolves.toMatchObject([{ author: "agent-a" }]);
       await every[Symbol.asyncDispose]();
     }
+    const again = await judgedAt(folder);
     await expect(
-      realFacts().open(await judgedAt(folder), {
-        ...JSON_CHOICE,
-        kind: "parity",
+      realFacts().open(again, {
+        ...TOGETHER,
       }),
     ).rejects.toThrow("parity is opened over the stores, by parityOver");
   });
@@ -64,10 +70,10 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
       // Arrange
       const { ctx, opened } = fakeContext();
       const judged = judgedStoreOf(freshFolder(), { is: "current" }, pairOf(beside));
-      const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+      const pair = await ctx.facts.open(judged, TOGETHER);
 
       // Act, Assert
-      expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      await expect(pair.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
 
       // Assert
       expect(opened.map(({ choice }) => choice.kind)).toStrictEqual(inOrder);
@@ -84,8 +90,7 @@ describe("parityOver, a config with Evolu before SQLite", () => {
 
     // Act
     const { writesTo } = await fakeContext().ctx.facts.open(judged, {
-      ...JSON_CHOICE,
-      kind: "parity",
+      ...TOGETHER,
     });
 
     // Assert
@@ -101,17 +106,17 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
     const root = filePathSchema.parse(join(folder, "..", "records-trio"));
     const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
     const facts = parityOver(realFacts());
-    const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+    const trio = await facts.open(judged, TOGETHER);
 
     // Act, Assert
-    expect(await trio.exclusive(() => trio.write([sliceAddedFact()]))).toMatchObject({
+    await expect(trio.exclusive(() => trio.write([sliceAddedFact()]))).resolves.toMatchObject({
       written: 1,
     });
-    expect(await trio.list("sliceAdded")).toHaveLength(1);
+    await expect(trio.list("sliceAdded")).resolves.toHaveLength(1);
     await trio[Symbol.asyncDispose]();
     for (const kind of TRIO) {
       const one = await facts.open(judged, { ...JSON_CHOICE, kind });
-      expect(await one.list("sliceAdded")).toHaveLength(1);
+      await expect(one.list("sliceAdded")).resolves.toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
   });
@@ -125,7 +130,7 @@ describe("parityOver, SQLite's list not its config's (slice-062, Design 3)", () 
     const before = snapshot(root);
 
     // Act
-    const opened = parityOver(realFacts()).open(judged, { ...JSON_CHOICE, kind: "parity" });
+    const opened = parityOver(realFacts()).open(judged, TOGETHER);
 
     // Assert
     await expect(opened).rejects.toThrow(StoreListDiffersError);
@@ -144,8 +149,7 @@ describe("parityOver, SQLite's list not its config's (slice-062, Design 3)", () 
 
     // Act
     const opened = parityOver({ ...facts, openJson }).open(judged, {
-      ...JSON_CHOICE,
-      kind: "parity",
+      ...TOGETHER,
     });
 
     // Assert

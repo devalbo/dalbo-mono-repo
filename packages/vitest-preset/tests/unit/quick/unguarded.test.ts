@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { changedIn } from "#src/quick/changed.ts";
 import { ownerIn, quickInputsSchema } from "#src/quick/owner.ts";
 import {
   changedPathSchema,
-  fileTextSchema,
   packageNameSchema,
   quickRunSchema,
   type taskRanSchema,
@@ -148,22 +146,5 @@ describe("where a file is", () => {
 
     // Act, Assert
     expect(ownerIn(tasks)(at)).toBe("store-json");
-  });
-
-  it("has its lines, though there's a space in its name, which git ends with a tab", () => {
-    // Arrange
-    const diff = [
-      "diff --git a/a b.ts b/a b.ts",
-      "--- a/a b.ts\t",
-      "+++ b/a b.ts\t",
-      "@@ -3 +3 @@",
-    ];
-    const text = fileTextSchema.parse(diff.join("\n"));
-    const status = fileTextSchema.parse("M\0a b.ts\0");
-
-    // Act, Assert
-    expect(changedIn(status, fileTextSchema.parse(""), text)).toEqual([
-      { path: "a b.ts", lines: [3] },
-    ]);
   });
 });

@@ -25,12 +25,12 @@ const keptWith = (most: Count) => ({
 const TODAY = listOf(["any", 2], ["let", 4]);
 
 describe("the landings of a list that had a smell since gone", () => {
-  it("are counted on both sides of the one it went at, its rows among what rose and fell", () => {
+  it("are counted on both sides of the one it went at, its rows among what rose and fell", async () => {
     // Arrange
     const lands = [keptWith(7), keptWith(9), TODAY, TODAY].map((list) => ({ list }));
 
     // Act
-    const { landings, raised } = dailyOver(lands);
+    const { landings, raised } = await dailyOver(lands);
 
     // Assert
     expect(landings).toStrictEqual([
@@ -43,18 +43,18 @@ describe("the landings of a list that had a smell since gone", () => {
 });
 
 describe("a list kept at an earlier commit", () => {
-  it("is read where it says nothing of what's for later, as each did before slice-023k", () => {
+  it("is read where it says nothing of what's for later, as each did before slice-023k", async () => {
     // Arrange
     const list = { approvedBy, rows };
 
     // Act
-    const { landings } = dailyOver([{ list }, { list }]);
+    const { landings } = await dailyOver([{ list }, { list }]);
 
     // Assert
     expect(landings).toStrictEqual([{ commit: commitAt(1), kind: "code", added: 0, removed: 0 }]);
   });
 
-  it("is read where a smell that's gone has a sentence for its approval, as slice-051's had", () => {
+  it("is read where a smell that's gone has a sentence for its approval, as slice-051's had", async () => {
     // Arrange
     const sentence = "devalbo, that day: yes";
     const kept = (most: Count) => ({
@@ -62,7 +62,7 @@ describe("a list kept at an earlier commit", () => {
     });
 
     // Act
-    const { landings, raised } = dailyOver([kept(7), kept(9), { list: listOf() }]);
+    const { landings, raised } = await dailyOver([kept(7), kept(9), { list: listOf() }]);
 
     // Assert
     expect(landings).toStrictEqual([
@@ -72,12 +72,12 @@ describe("a list kept at an earlier commit", () => {
     expect(raised).toStrictEqual([{ row: goneAt(9), from: 7, commit: commitAt(1) }]);
   });
 
-  it("is unreadable where it names a smell that never was", () => {
+  it("is unreadable where it names a smell that never was", async () => {
     // Arrange
     const list = { approvedBy, rows: [{ ...ANY, smell: "folder-stretch" }] };
 
     // Act
-    const { landings } = dailyOver([{ list: TODAY }, { list }, { list: TODAY }]);
+    const { landings } = await dailyOver([{ list: TODAY }, { list }, { list: TODAY }]);
 
     // Assert
     expect(landings.map(({ kind }) => kind)).toStrictEqual(["unreadable", "unreadable"]);

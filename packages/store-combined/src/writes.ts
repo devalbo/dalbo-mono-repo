@@ -100,11 +100,14 @@ const takenBy =
     });
   };
 
+/** The two ways a row is written. */
+type WritesOnly<S extends FactSchemas<S>> = Pick<FactStore<S>, "write" | "keep">;
+
 /** A write and a keep of the stores together, each through every one of them by `taken`. */
 const writingBy = <S extends FactSchemas<S>>(
   taken: (taking: Taking<S>) => Promise<Written>,
   by: Agent | null,
-): Pick<FactStore<S>, "write" | "keep"> => ({
+): WritesOnly<S> => ({
   write: (facts) =>
     taken({
       given: facts,
@@ -144,14 +147,14 @@ const outermostOf = <S extends FactSchemas<S>>(parts: ParityParts<S>): HeldStore
 /** Their writes noted, for each of them; what the store held open has of a body is kept at its end. */
 const notedOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  noting: Noting<S> | null,
+  { noting, isNotTheStores }: Told<S>,
 ): NotesWrites<S> => {
   if (noting === null) return UNNOTED;
   const { heldOpen } = parts;
   return notedBy(noting, {
     into: [...othersOf(parts), ...(heldOpen === null ? [] : [nameOf(heldOpen)])],
     keptAtTheEnd: heldOpen !== null,
-    finish: finishingBy(parts, noting),
+    finish: finishingBy(parts, { noting, isNotTheStores }),
   });
 };
 
@@ -203,8 +206,7 @@ const underTheLock = <S extends FactSchemas<S>>(
 };
 
 /** Their writes, and what's done under their lock. */
-export interface Writes<S extends FactSchemas<S>>
-  extends UnderTheLock<S>, Pick<FactStore<S>, "write" | "keep"> {}
+export interface Writes<S extends FactSchemas<S>> extends UnderTheLock<S>, WritesOnly<S> {}
 
 /**
  * The writes of the stores together under `locked`, the store folder's lock, and `exclusive`: what a command's write goes through. Whether
@@ -218,7 +220,7 @@ export const writesOf = <S extends FactSchemas<S>>(
 ): Writes<S> => {
   const blame: Blame = { store: outermostOf(parts), isNotTheStores };
   const inBody = new Set<HeldStore>();
-  const noted = notedOf(parts, noting);
+  const noted = notedOf(parts, { noting, isNotTheStores });
   const through = takenBy(parts, { isNotTheStores, locked, noted });
   const taken = refusedBy(through, othersOf(parts), {
     blame,

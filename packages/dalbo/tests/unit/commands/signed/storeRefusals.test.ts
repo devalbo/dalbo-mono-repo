@@ -39,7 +39,10 @@ const onTrio = (options: FakeOptions) =>
 const written = (fake: ReturnType<typeof onTrio>) =>
   writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [FACT]);
 const listed = (fake: ReturnType<typeof onTrio>) =>
-  withStore(fake.ctx, IN_REPO, WRITE, async (store) => succeeded(await store.list("sliceAdded")));
+  withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
+    const rows = await store.list("sliceAdded");
+    return succeeded(rows);
+  });
 
 /** The fact put in SQLite and Evolu, as `author`'s, and not in the JSON store. */
 const inThePair = (fake: ReturnType<typeof onTrio>, author: Agent) => {
@@ -55,7 +58,8 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     inThePair(fake, THEM);
 
     // Act, Assert
-    expect(plainResult(await listed(fake))).toEqual({
+    const read = await listed(fake);
+    expect(plainResult(read)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
@@ -70,7 +74,8 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     fake.rows.sqlite.set(idOf(FACT, ME), { fact: FACT, author: ME });
 
     // Act, Assert
-    expect(plainResult(await listed(fake))).toMatchObject({
+    const read = await listed(fake);
+    expect(plainResult(read)).toMatchObject({
       error: {
         message: `the stores differ: sliceAdded slice-001 ${SHORT} isn't in evolu; sliceAdded slice-001 ${SHORT} isn't in jsonl-fs\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
       },
@@ -95,6 +100,7 @@ const EARLIER: Joined = {
 };
 const nothing = () => {};
 const RECORDING: Omit<Recording, "joining"> = {
+  command: null,
   startedAt: FACT.atTime,
   refused: nothing,
   found: nothing,
@@ -134,7 +140,8 @@ describe("a write the trio refuses", () => {
     const fake = onTrio({ failing: "evolu" });
 
     // Act, Assert
-    expect(plainResult(await written(fake))).toEqual({
+    const refused = await written(fake);
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -144,14 +151,15 @@ describe("a write the trio refuses", () => {
     expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
   });
 
-  it("held by the JSON store and Evolu, says copying them to SQLite completes it", async () => {
+  it("held by the JSON store and Evolu, says the next write puts it in SQLite", async () => {
     // Act, Assert
-    expect(plainResult(await written(onTrio({ failingCommit: true })))).toEqual({
+    const held = await written(onTrio({ failingCommit: true }));
+    expect(plainResult(held)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
         message:
-          "sqlite didn't take them (disk full)\njsonl-fs and evolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author cl-vk7",
+          "sqlite didn't take them (disk full)\nit's kept, and the next write puts it in sqlite too: don't run it again",
       },
     });
   });
@@ -183,7 +191,7 @@ const TRIO: Parameters<typeof refusalOf>[2] = {
 };
 
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
-  it("says the JSON store may hold them, and to make the stores the same first", () => {
+  it("says it's kept, and which stores the next write puts it in", () => {
     // Act
     const refused = refusalOf(
       new StoreWriteError("evolu", new Error("gone"), [JSONL_FS]),
@@ -192,12 +200,12 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
     );
 
     // Assert
-    expect(plainResult(refused)).toEqual({
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
         message:
-          "evolu didn't take them (gone)\nthe JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: pnpm dalbo facts copy --author cl-vk7",
+          "evolu didn't take them (gone)\nit's kept, and the next write puts it in sqlite and evolu too: don't run it again",
       },
     });
     expect(refused).toMatchObject({ error: { partly: true } });

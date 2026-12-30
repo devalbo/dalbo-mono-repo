@@ -1,14 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { shownWords } from "dalbo-brands";
+import { VersionControlFailedError } from "dalbo-version-control";
+import { describe, expect, it, vi } from "vitest";
 import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
-import {
-  codeSmellsDaily,
-  DAILY_USAGE,
-  logTextSchema,
-  LOG_ARGS,
-} from "#src/codeSmells/daily/command.ts";
-import { commitAt, dailyOver, reportOver } from "#tests/helpers/repos/history.ts";
+import { type AsksDaily, codeSmellsDaily, DAILY_USAGE } from "#src/codeSmells/daily/command.ts";
+import { asksOver, commitAt, dailyOver, reportOver } from "#tests/helpers/repos/history.ts";
 import { listOf } from "#tests/helpers/lists/smells.ts";
-import type { Count } from "#tests/helpers/written.ts";
+import type { Count, Words } from "#tests/helpers/written.ts";
 import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 
 /** What the dailies' part says (src/codeSmells/daily/; bfg's slice-424's criteria 1, 2, 6 and 7). */
@@ -20,15 +17,15 @@ const RULE = "packages/lint/src/codeSmells/rules/typeSmells.ts";
 const mostOf = (index: Count, at: Count) => (index === 0 ? 7 : index + at);
 
 describe("where the smells stand", () => {
-  it("gives today's rows and their total", () => {
+  it("gives today's rows and their total", async () => {
     // Act
-    const { rows, total } = dailyOver([START]);
+    const { rows, total } = await dailyOver([START]);
 
     // Assert
     expect({ rows, total }).toStrictEqual({ rows: START.list.rows, total: 1502 });
   });
 
-  it("points at the rows nearly gone, the ten largest, and a package with over half of a smell", () => {
+  it("points at the rows nearly gone, the ten largest, and a package with over half of a smell", async () => {
     // Arrange
     const smells = ["unknown", "any", "satisfies", "cast", "as-const", "non-null"];
     const rows = ["packages/a", "packages/b"].flatMap((folder, at) =>
@@ -41,7 +38,7 @@ describe("where the smells stand", () => {
     );
 
     // Act
-    const { opportunities } = dailyOver([
+    const { opportunities } = await dailyOver([
       { list: codeSmellsListSchema.parse({ approvedBy: [APPROVAL], rows }) },
     ]);
 
@@ -60,9 +57,9 @@ describe("where the smells stand", () => {
 });
 
 describe("the one line", () => {
-  it("tells what the code did from what the rules did, neither netted", () => {
+  it("tells what the code did from what the rules did, neither netted", async () => {
     // Act
-    const { line } = dailyOver([
+    const { line } = await dailyOver([
       START,
       { list: listOf(["any", 3], ["let", 1400]) },
       { list: listOf(["any", 3], ["let", 1390]), changed: [RULE] },
@@ -74,9 +71,9 @@ describe("the one line", () => {
     );
   });
 
-  it("flags a mixed landing and an unreadable one, neither in the two figures", () => {
+  it("flags a mixed landing and an unreadable one, neither in the two figures", async () => {
     // Act
-    const { line } = dailyOver([
+    const { line } = await dailyOver([
       { list: listOf(["let", 5]) },
       { list: listOf(["let", 2]), changed: [RULE, "packages/p/src/a.ts"] },
       { list: "{" },
@@ -96,45 +93,32 @@ describe("the one line", () => {
   });
 });
 
-const textAt = () => null;
+const unread = () => Promise.reject(new VersionControlFailedError(shownWords("it broke")));
+/** All it asks, none of which can be answered. */
+const BROKEN: AsksDaily = { at: unread, steps: unread, textsAt: unread };
 
 describe("the part's exits", () => {
-  it("is 0 with the object, a row raised or not", () => {
+  it("is 0 with the object, a row raised or not", async () => {
     // Act
-    const { exit } = reportOver([START, { list: listOf(["let", 1600]) }]);
+    const { exit } = await reportOver([START, { list: listOf(["let", 1600]) }]);
 
     // Assert
     expect(exit).toBe(0);
   });
 
-  it("is 2 where today's list can't be read", () => {
+  it("is 2 where today's list can't be read", async () => {
     // Act
-    const answer = reportOver([START, { list: "{" }]);
+    const answer = await reportOver([START, { list: "{" }]);
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, lines: ["✗ code-smells.approved.json: not JSON"] });
   });
 
-  it("is 2 where git can't say the head, or read its history", () => {
-    // Act
-    const answers = [
-      codeSmellsDaily([], { head: () => null, logSince: () => logTextSchema.parse(""), textAt }),
-      codeSmellsDaily([], { head: () => commitAt(1), logSince: () => null, textAt }),
-    ];
-
-    // Assert
-    expect(answers.map(({ exit }) => exit)).toStrictEqual([2, 2]);
-  });
-
   it.each([[["--since"]], [["--since", "main"]], [["x"]]])(
     "says how it's run, given %j",
-    (argv) => {
+    async (argv) => {
       // Act
-      const answer = codeSmellsDaily(argv, {
-        head: () => null,
-        logSince: () => null,
-        textAt: () => null,
-      });
+      const answer = await codeSmellsDaily(argv, BROKEN);
 
       // Assert
       expect(answer).toStrictEqual({ exit: 1, lines: [DAILY_USAGE] });
@@ -142,12 +126,51 @@ describe("the part's exits", () => {
   );
 });
 
-describe("the log it reads", () => {
-  it("is main's own line, and a merge's files by its first parent: without both, a land isn't one landing", () => {
+describe("the part, where version control can't answer", () => {
+  it.each<readonly [what: Words, answered: Partial<AsksDaily>]>([
+    ["which commit it's at", {}],
+    ["the history", { at: () => Promise.resolve(commitAt(1)) }],
+    ["the list", { at: () => Promise.resolve(commitAt(1)), steps: () => Promise.resolve([]) }],
+  ])("is 2 where %s can't be told", async (_what, answered) => {
     // Act
-    const asked = LOG_ARGS.filter((word) => word.includes("first-parent"));
+    const answer = await codeSmellsDaily([], { ...BROKEN, ...answered });
 
     // Assert
-    expect(asked).toStrictEqual(["--first-parent", "--diff-merges=first-parent"]);
+    expect(answer).toStrictEqual({
+      exit: 2,
+      lines: ["✗ main's history couldn't be read: it broke"],
+    });
+  });
+
+  it("lets a fault of our own through, as no answer of version control's", async () => {
+    // Arrange
+    const ours = new TypeError("a fault of ours");
+
+    // Act
+    const answer = codeSmellsDaily([], { ...BROKEN, at: () => Promise.reject(ours) });
+
+    // Assert
+    await expect(answer).rejects.toBe(ours);
+  });
+});
+
+describe("what it asks for", () => {
+  it("is no landing older than the one that brought the list, and each one's files by one question a side", async () => {
+    // Arrange
+    const asks = asksOver([{ list: null }, { list: null }, START, START]);
+    const textsAt = vi.fn<AsksDaily["textsAt"]>(asks.textsAt);
+
+    // Act
+    await codeSmellsDaily([], { ...asks, textsAt });
+
+    // Assert
+    const lists = ["code-smells.approved.json"];
+    expect(textsAt.mock.calls.map(([, commit, paths]) => [commit, paths])).toStrictEqual([
+      [commitAt(3), lists],
+      [commitAt(2), lists],
+      [commitAt(3), lists],
+      [commitAt(1), lists],
+      [commitAt(2), lists],
+    ]);
   });
 });

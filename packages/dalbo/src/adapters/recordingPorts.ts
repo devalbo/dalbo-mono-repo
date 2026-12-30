@@ -1,5 +1,5 @@
 import type { CommandError } from "#src/commands/result.ts";
-import type { DalboFacts, FactOf, Agent, RepoId, Timestamp } from "dalbo-facts";
+import type { CommandName, DalboFacts, FactOf, Agent, RepoId, Timestamp } from "dalbo-facts";
 import type { WritesTo } from "dalbo-store-interface";
 
 /** Where a run's store is, once judged. */
@@ -27,6 +27,8 @@ export interface Joined {
  * pending rows.
  */
 export interface Recording {
+  /** Which command it is, by its catalog's id; null for words that name none. */
+  readonly command: CommandName | null;
   /** When the run started, as its row has it: a look tells what's timed before this (slice-033c, Design 7). */
   readonly startedAt: Timestamp;
   readonly refused: (error: CommandError) => void;

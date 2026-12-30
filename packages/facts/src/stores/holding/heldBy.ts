@@ -19,7 +19,10 @@ const inSeconds = (ms: DurationMs, rounded: "down" | "up"): ShownWords => {
 };
 
 /** Whose command it was: its name alone, none of its words. */
-const whose = ({ clanker, command }: Holder): ShownWords =>
+export const whoseCommand = ({
+  clanker,
+  command,
+}: Pick<Holder, "clanker" | "command">): ShownWords =>
   shownWords(
     clanker === null
       ? `a dalbo run by nobody named, its \`${command}\``
@@ -34,10 +37,10 @@ const BY_THE_FOLDERS = shownWords(`, by the folder's lock, or ${NO_NOTE}`);
 
 /** One hold: how much of the wait it was seen for. Seen at one look alone, as where SQLite refuses at once, it's named and no time is said (cl-rp1/779#3). */
 const oneHold = ({ holder, seenForMs }: SeenHolding, waitedMs: DurationMs): ShownWords => {
-  if (seenForMs === 0) return whose(holder);
+  if (seenForMs === 0) return whoseCommand(holder);
   return waitedMs - seenForMs <= LOOKS_EVERY_MS
-    ? shownWords(`${whose(holder)}, for all of it`)
-    : shownWords(`${whose(holder)}, for at least ${inSeconds(seenForMs, "down")}`);
+    ? shownWords(`${whoseCommand(holder)}, for all of it`)
+    : shownWords(`${whoseCommand(holder)}, for at least ${inSeconds(seenForMs, "down")}`);
 };
 
 /** Several holds: by how many, or how many times by the one, and the longest. */
@@ -46,8 +49,8 @@ const severalHolds = (seen: WaitSeen["seen"], longest: SeenHolding): ShownWords 
   const most = `none seen for more than ${inSeconds(longest.seenForMs, "up")}`;
   return shownWords(
     processes.size === 1
-      ? `${whose(longest.holder)}, at least ${String(seen.length)} times, ${most}`
-      : `at least ${String(processes.size)} dalbos, ${most}, the longest ${whose(longest.holder)}`,
+      ? `${whoseCommand(longest.holder)}, at least ${String(seen.length)} times, ${most}`
+      : `at least ${String(processes.size)} dalbos, ${most}, the longest ${whoseCommand(longest.holder)}`,
   );
 };
 
@@ -60,6 +63,6 @@ export const heldBy: HeldBy = ({ lock, seen, waitedMs }) => {
   }
   // how long it had the folder's isn't how long it had this one
   return elsewhere
-    ? shownWords(`${whose(longest.holder)}${BY_THE_FOLDERS}`)
+    ? shownWords(`${whoseCommand(longest.holder)}${BY_THE_FOLDERS}`)
     : oneHold(longest, waitedMs);
 };

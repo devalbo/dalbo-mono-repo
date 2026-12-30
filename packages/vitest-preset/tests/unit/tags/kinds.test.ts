@@ -13,7 +13,7 @@ describe("the kinds of test and the runs of Vitest", () => {
 
     // Assert
     expect(KIND_OF_RUN.scenarios).toBe("integration");
-    expect(testTypeSchema.options).toEqual(expect.arrayContaining(kinds));
+    expect(testTypeSchema.options).toStrictEqual(expect.arrayContaining(kinds));
     expect(testTypeSchema.safeParse("scenarios").success).toBe(false);
   });
 
@@ -22,8 +22,8 @@ describe("the kinds of test and the runs of Vitest", () => {
     const runs = vitestRunSchema.options;
 
     // Assert
-    expect(testReportSchema.options).toEqual(expect.arrayContaining(runs));
-    expect(DAILY_RUNS).toEqual(runs);
+    expect(testReportSchema.options).toStrictEqual(expect.arrayContaining(runs));
+    expect(DAILY_RUNS).toStrictEqual(runs);
   });
 
   it("have a folder for each kind that's run apart from unit", () => {
@@ -32,6 +32,6 @@ describe("the kinds of test and the runs of Vitest", () => {
 
     // Assert
     expect(folder).toBe("tests/integration");
-    expect(OWN_FOLDERS).toEqual(["tests/property", "tests/integration"]);
+    expect(OWN_FOLDERS).toStrictEqual(["tests/property", "tests/integration"]);
   });
 });

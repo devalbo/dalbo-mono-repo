@@ -20,12 +20,12 @@ describe("the slices' pages, as structures", () => {
     const page = slicesPageQuery(sliceRowsOf(PAGE_ROWS));
 
     // Assert
-    expect(slicesPageSchema.parse(page)).toEqual(page);
+    expect(slicesPageSchema.parse(page)).toStrictEqual(page);
     const tree = page.slices.map((node) => [
       node.slice,
       node.children.map((child) => [child.slice, child.children.map((grand) => grand.slice)]),
     ]);
-    expect(tree).toEqual([
+    expect(tree).toStrictEqual([
       [
         "slice-001",
         [
@@ -42,14 +42,14 @@ describe("the slices' pages, as structures", () => {
     const page = slicePageQuery(sliceRowsOf(PAGE_ROWS), sliceIdSchema.parse("slice-001"));
 
     // Assert
-    expect(slicePageSchema.parse(page)).toEqual(page);
+    expect(slicePageSchema.parse(page)).toStrictEqual(page);
     expect(page.part.known?.state).toBe("building");
-    expect(page.part.facts.map((fact) => fact.type)).toEqual([
+    expect(page.part.facts.map((fact) => fact.type)).toStrictEqual([
       "sliceAdded",
       "sliceStartedOnBranch",
       "sliceStateSet",
       "sliceOwnerSet",
     ]);
-    expect(page.subslices.map((part) => part.slice)).toEqual(["slice-001.implementation"]);
+    expect(page.subslices.map((part) => part.slice)).toStrictEqual(["slice-001.implementation"]);
   });
 });

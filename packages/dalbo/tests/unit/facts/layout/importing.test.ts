@@ -42,7 +42,7 @@ describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", 
     await importing.done();
 
     // Assert
-    expect(readdirSync(folder).toSorted()).toEqual([STORE_FILES.evolu, STORE_FILES.sqlite]);
+    expect(readdirSync(folder).toSorted()).toStrictEqual([STORE_FILES.evolu, STORE_FILES.sqlite]);
   });
 
   it("moves only what was built", async () => {
@@ -55,7 +55,7 @@ describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", 
     await importing.done();
 
     // Assert
-    expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
+    expect(readdirSync(folder)).toStrictEqual([STORE_FILES.sqlite]);
   });
 });
 
@@ -80,7 +80,7 @@ describe("a store built apart by facts import, dropped (slice-003a2d, Designs 3 
     await importing.drop();
 
     // Assert
-    expect(readdirSync(folder)).toEqual([]);
+    expect(readdirSync(folder)).toStrictEqual([]);
   });
 });
 
@@ -94,7 +94,8 @@ const json = (folder: StoreFolder) => {
 const kept = async (importing: Importing) => {
   const store = await facts.openJson(importing.store, { author: AUTHOR, ...UNHELD });
   const fact = sliceAddedFact();
-  await store.keep([{ id: await factId(fact, AUTHOR), author: AUTHOR, fact }]);
+  const id = await factId(fact, AUTHOR);
+  await store.keep([{ id, author: AUTHOR, fact }]);
 };
 
 /** A rename refused as across two disks. */
@@ -120,7 +121,7 @@ describe("a JSON store built apart by facts import (slice-012c, item 166; msg 50
     await importing.done();
 
     // Assert
-    expect(readdirSync(into.root)).toEqual(["store"]);
+    expect(readdirSync(into.root)).toStrictEqual(["store"]);
     expect(readdirSync(join(into.root, "store"))).toContain("slices");
     expect(existsSync(join(folder, STORE_FILES.importing))).toBe(false);
   });
@@ -137,7 +138,7 @@ describe("a JSON store built apart by facts import (slice-012c, item 166; msg 50
     await importing.drop();
 
     // Assert
-    expect(readdirSync(into.root)).toEqual([]);
+    expect(readdirSync(into.root)).toStrictEqual([]);
   });
 });
 
@@ -153,7 +154,7 @@ describe("what's built apart, moved into place (slice-012c, item 166; msg 504)",
     await moved(from, filePathSchema.parse(join(folder, "to")), across);
 
     // Assert
-    expect([existsSync(from), readdirSync(join(folder, "to", "inner"))]).toEqual([
+    expect([existsSync(from), readdirSync(join(folder, "to", "inner"))]).toStrictEqual([
       false,
       ["a.log.jsonl"],
     ]);

@@ -78,17 +78,16 @@ describe("a stress case", () => {
     { timeout: 60_000 },
     async () => {
       // Act, Assert
-      expect(await taking(ORDINARY)).toEqual([
-        join("packages", "dalbo", "vitest.scenarios.config.ts"),
-      ]);
-      expect(await taking(CASE)).toEqual([]);
+      const taken = await taking(ORDINARY);
+      expect(taken).toStrictEqual([join("packages", "dalbo", "vitest.scenarios.config.ts")]);
+      await expect(taking(CASE)).resolves.toStrictEqual([]);
     },
   );
 
   it("is run by no task of pnpm check's", () => {
     // Assert
     expect(CHECKED).toContain("scenarios");
-    expect([...CHECKED].filter((name) => name.startsWith("stress"))).toEqual([]);
-    expect([...NAMED].filter((name) => name.includes("stress"))).toEqual([]);
+    expect([...CHECKED].filter((name) => name.startsWith("stress"))).toStrictEqual([]);
+    expect([...NAMED].filter((name) => name.includes("stress"))).toStrictEqual([]);
   });
 });

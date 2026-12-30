@@ -28,15 +28,17 @@ describe("a folder not set up, or another repo's (Design 1)", () => {
     // Act, Assert
     expect(
       judge(seenWith({ config: none, sqlite: "absent", evolu: "absent" }), VERSION_1, REPO, PAIR),
-    ).toEqual({ is: "not-set-up", found: [] });
-    expect(judge(seenWith({ config: none }), VERSION_1, REPO, PAIR)).toEqual({
+    ).toStrictEqual({ is: "not-set-up", found: [] });
+    expect(judge(seenWith({ config: none }), VERSION_1, REPO, PAIR)).toStrictEqual({
       is: "not-set-up",
       found: ["sqlite", "evolu"],
     });
-    expect(judge(seenWith({ config: none, evolu: "absent" }), VERSION_1, REPO, PAIR)).toEqual({
-      is: "not-set-up",
-      found: ["sqlite"],
-    });
+    expect(judge(seenWith({ config: none, evolu: "absent" }), VERSION_1, REPO, PAIR)).toStrictEqual(
+      {
+        is: "not-set-up",
+        found: ["sqlite"],
+      },
+    );
   });
 
   it("is another repo's when the config says so, before anything else (cl-rp1's J)", () => {
@@ -46,7 +48,7 @@ describe("a folder not set up, or another repo's (Design 1)", () => {
       other({ ...rawConfigOf("parity"), format: 2 }),
       other({ ...rawConfigOf("parity"), extra: true }),
     ]) {
-      expect(judge(seenWith({ config, sqlite: "absent" }), VERSION_1, REPO, PAIR)).toEqual({
+      expect(judge(seenWith({ config, sqlite: "absent" }), VERSION_1, REPO, PAIR)).toStrictEqual({
         is: "wrong-repo",
         holds: "ffffffffffff",
       });
@@ -65,7 +67,7 @@ describe("a folder's version, by what's in it (Design 1)", () => {
       is: "diverged",
       unknown: { format: 2 },
     });
-    expect(judge(seenWith({ config: readConfig("{") }), VERSION_1, REPO, PAIR)).toEqual({
+    expect(judge(seenWith({ config: readConfig("{") }), VERSION_1, REPO, PAIR)).toStrictEqual({
       is: "config-invalid",
       lines: ["the file: isn't JSON"],
     });
@@ -73,17 +75,19 @@ describe("a folder's version, by what's in it (Design 1)", () => {
 
   it("is missing or unlisted by what the folder holds", () => {
     // Act, Assert
-    expect(judge(seenWith({ sqlite: "absent" }), VERSION_1, REPO, PAIR)).toEqual({
+    expect(judge(seenWith({ sqlite: "absent" }), VERSION_1, REPO, PAIR)).toStrictEqual({
       is: "missing",
       stores: ["sqlite"],
     });
-    expect(judge(seenWith({ sqlite: "absent", evolu: "absent" }), VERSION_1, REPO, PAIR)).toEqual({
+    expect(
+      judge(seenWith({ sqlite: "absent", evolu: "absent" }), VERSION_1, REPO, PAIR),
+    ).toStrictEqual({
       is: "missing",
       stores: ["sqlite", "evolu"],
     });
     expect(
       judge(seenWith({ config: configAs("sqlite") }), VERSION_1, REPO, idsOf("sqlite")),
-    ).toEqual({
+    ).toStrictEqual({
       is: "unlisted",
       stores: ["evolu"],
     });
@@ -96,11 +100,11 @@ describe("a folder's version, by the stores a command opens (Design 1)", () => {
     const sqliteGone = seenWith({ sqlite: "absent" });
 
     // Act, Assert
-    expect(judge(sqliteGone, VERSION_1, REPO, idsOf("evolu"))).toEqual({ is: "current" });
-    expect(judge(seenWith({ evolu: "absent" }), VERSION_1, REPO, idsOf("sqlite"))).toEqual({
+    expect(judge(sqliteGone, VERSION_1, REPO, idsOf("evolu"))).toStrictEqual({ is: "current" });
+    expect(judge(seenWith({ evolu: "absent" }), VERSION_1, REPO, idsOf("sqlite"))).toStrictEqual({
       is: "current",
     });
-    expect(judge(seenWith({ evolu: "absent" }), VERSION_1, REPO, PAIR)).toEqual({
+    expect(judge(seenWith({ evolu: "absent" }), VERSION_1, REPO, PAIR)).toStrictEqual({
       is: "missing",
       stores: ["evolu"],
     });

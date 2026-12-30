@@ -1,4 +1,4 @@
-import { type ParameterDeclaration, type SourceFile, SyntaxKind, type Type } from "ts-morph";
+import { type ParameterDeclaration, type SourceFile, SyntaxKind, ts, type Type } from "ts-morph";
 import type { Code, Text } from "#src/sweeps/code.ts";
 import type { Sweeping } from "#src/sweeps/sweep.ts";
 import { type CalledBy, type Calls, callsOf } from "./calls.ts";
@@ -66,13 +66,16 @@ export interface Defaulted {
   readonly defaults: readonly Default[];
 }
 
-/** Whether it may be given `undefined` with no word from the types: a call that does means its default. */
-const takesUndefined = (type: Type | undefined): boolean =>
-  type !== undefined &&
-  (type.isUndefined() ||
-    type.isAny() ||
-    type.isUnknown() ||
-    (type.isUnion() && type.getUnionTypes().some((each) => each.isUndefined())));
+const MAY_BE_UNDEFINED = ts.TypeFlags.VoidLike | ts.TypeFlags.Any | ts.TypeFlags.Unknown;
+
+/** Whether it may be given `undefined` with no word from the types: a call that does means its default. One that's settled at each call, as `T` is, may be whatever it extends; and anything, where it extends nothing. */
+const takesUndefined = (type: Type): boolean => {
+  if (type.isUnion()) return type.getUnionTypes().some((each) => takesUndefined(each));
+  if ((type.getFlags() & ts.TypeFlags.Instantiable) === 0)
+    return (type.getFlags() & MAY_BE_UNDEFINED) !== 0;
+  const extended = type.getConstraint();
+  return extended === undefined || takesUndefined(extended);
+};
 
 /** Why a default can't be copied to its calls; null where it can. */
 const whyNot = (parameter: ParameterDeclaration, value: Code): Default["why"] => {
@@ -82,7 +85,7 @@ const whyNot = (parameter: ParameterDeclaration, value: Code): Default["why"] =>
   if (!isCopyable(value)) return `its default, ${value.getText()}, isn't a literal`;
   if (typed === undefined && UNTYPED.has(value.getKind()))
     return "its type comes from its default: give it a type first";
-  return !isUndefined(value) && takesUndefined(typed?.getType())
+  return !isUndefined(value) && typed !== undefined && takesUndefined(typed.getType())
     ? "a call may give it undefined and mean its default: take undefined out of its type first"
     : null;
 };

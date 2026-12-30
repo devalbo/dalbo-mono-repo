@@ -1,7 +1,7 @@
 import { type DalboFacts, factTypeNameSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { type Note, noteNameSchema, noteSchema } from "dalbo-store-interface";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { devParityStore, type ParityParts } from "dalbo-store-combined";
 import { begunAs, notesInMemory, OTHER } from "#tests/helpers/notes.ts";
 import { combining, ME, togetherBy, TRIO } from "#tests/helpers/together.ts";
@@ -39,13 +39,16 @@ describe("a gap that no note explains", () => {
     await expect(parity.readTogether(["sliceAdded"])).rejects.toMatchObject(refused);
   });
 
-  it("is refused where the note can't be read", async () => {
+  it("is refused where the note can't be read, and the note named, by a list and by a reading", async () => {
     // Arrange
     const { parity, notes } = await strandedWith([]);
-    notes.leave({ is: "unreadable", name: noteNameSchema.parse("20261229t161900-3f9ab2c1") });
+    const name = noteNameSchema.parse("20261229t161900-3f9ab2c1");
+    notes.leave({ is: "unreadable", name });
+    const refused = { name: "StoreParityError", unreadable: [name] };
 
     // Act, Assert
-    await expect(parity.list("sliceAdded")).rejects.toMatchObject({ name: "StoreParityError" });
+    await expect(parity.list("sliceAdded")).rejects.toMatchObject(refused);
+    await expect(parity.readTogether(["sliceAdded"])).rejects.toMatchObject(refused);
   });
 
   it("is refused where two stores hold the row as two authors'", async () => {
@@ -55,6 +58,25 @@ describe("a gap that no note explains", () => {
 
     // Act, Assert
     await expect(parity.list("sliceAdded")).rejects.toMatchObject({ name: "StoreParityError" });
+  });
+});
+
+describe("stores with no gap", () => {
+  it("have no note looked for, by a list or by a reading", async () => {
+    // Arrange
+    const { noting } = notesInMemory({});
+    const ended = vi.fn<typeof noting.notes.ended>().mockResolvedValue([]);
+    const told = { ...combining(), noting: { ...noting, notes: { ...noting.notes, ended } } };
+    const { parity } = togetherBy({}, TRIO, told);
+    await parity.write([sliceAddedFact()]);
+
+    // Act
+    const listed = await parity.list("sliceAdded");
+    const read = await parity.readTogether(["sliceAdded"]);
+
+    // Assert
+    expect(read.list("sliceAdded")).toStrictEqual(listed);
+    expect(ended).not.toHaveBeenCalled();
   });
 });
 

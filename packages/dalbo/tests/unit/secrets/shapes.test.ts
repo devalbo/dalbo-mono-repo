@@ -140,7 +140,7 @@ describe("what is never taken (Design 1, Done when 2)", () => {
     // Act, Assert
     expect(kept(once)).toBe(once);
     expect(kept("password=<withheld>")).toBe("password=<withheld>");
-    expect(secretsIn(joined("a w", "s://x b"), [{ start: 2, end: 8 }])).toEqual([]);
+    expect(secretsIn(joined("a w", "s://x b"), [{ start: 2, end: 8 }])).toStrictEqual([]);
   });
 });
 

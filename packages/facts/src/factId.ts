@@ -63,9 +63,12 @@ export const withIds = async <F extends RowGiven>(
   facts: readonly F[],
   author: Agent | null,
   idOf: IdOf = factId,
-): Promise<ReadonlyMap<FactId, F>> =>
-  new Map(
-    await Promise.all(
-      facts.map(async (fact): Promise<readonly [FactId, F]> => [await idOf(fact, author), fact]),
-    ),
+): Promise<ReadonlyMap<FactId, F>> => {
+  const all = await Promise.all(
+    facts.map(async (fact): Promise<readonly [FactId, F]> => {
+      const id = await idOf(fact, author);
+      return [id, fact];
+    }),
   );
+  return new Map(all);
+};

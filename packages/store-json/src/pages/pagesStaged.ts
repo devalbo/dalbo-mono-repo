@@ -18,7 +18,8 @@ const keptIn =
   async (pages) => {
     const kept: PagePath[] = [];
     for (const page of pages) {
-      if (!mayWrite(page, await ops.read(pageAt(files, page)))) kept.push(page);
+      const text = await ops.read(pageAt(files, page));
+      if (!mayWrite(page, text)) kept.push(page);
     }
     return kept;
   };

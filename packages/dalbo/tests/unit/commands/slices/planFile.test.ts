@@ -18,7 +18,7 @@ const SLICE_ID = "\nleave it slice-NNN, for slice start to fill in, or give the 
 describe("the plan template", () => {
   it("has the sections every plan has, bare and in order", () => {
     // Act, Assert
-    expect(templateHeadings(TEMPLATE)).toEqual([
+    expect(templateHeadings(TEMPLATE)).toStrictEqual([
       "Why this slice",
       "Interview",
       "Goal",
@@ -59,7 +59,7 @@ describe("a plan template that's broken", () => {
 describe("a plan read against the template", () => {
   it("reads a plan written before its slice's id is known: no slice, no short name", () => {
     // Act, Assert
-    expect(readPlan(TEMPLATE, written(TITLED))).toEqual({
+    expect(readPlan(TEMPLATE, written(TITLED))).toStrictEqual({
       success: true,
       data: { title: "a plan read against the template", slice: null, short: null },
     });
@@ -70,7 +70,7 @@ describe("a plan read against the template", () => {
     const filled = written(TITLED, [/slice-NNN/gu, "slice-003a"], ["<short>", "plan-read-here"]);
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, filled)).toEqual({
+    expect(readPlan(TEMPLATE, filled)).toStrictEqual({
       success: true,
       data: {
         title: "a plan read against the template",

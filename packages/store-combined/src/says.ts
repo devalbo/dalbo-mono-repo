@@ -17,15 +17,16 @@ interface Refusal extends Pick<StoreWriteError, "store" | "heldBy"> {
   readonly atItsLastStep: boolean;
 }
 
-/** Why a write that other stores hold all the same, or may, is copied over and not run again (slice-003a3, chosen 1). */
-const heldElsewhere = ({ store, heldBy, atItsLastStep }: Refusal): AfterFailure => ({
-  is: "copy-over",
-  since: shownWords(
-    atItsLastStep
-      ? `${storesSaid(heldBy)} took them, so copying them to ${store} completes the write`
-      : "the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again",
-  ),
-});
+/** A write that other stores hold all the same, or may, is finished by its note, wherever it isn't yet (slice-062g, Design 9). */
+const keptAnyway = ({ heldBy }: Refusal, stores: OwnWrites["stores"]): AfterFailure => {
+  const lacking = stores.map(({ shown }) => shown).filter((shown) => !heldBy.includes(shown));
+  return {
+    is: "next-write-finishes",
+    since: shownWords(
+      `it's kept, and the next write puts it in ${storesSaid(lacking)} too: don't run it again`,
+    ),
+  };
+};
 
 /** What each has once one refused: the held store's last step failing leaves it in the others, and any other's is undone everywhere, but where an undo failed. */
 const leftIn = (
@@ -69,7 +70,7 @@ export const saysTogether = (
       return {
         ...own,
         left: leftIn(refusal, stores),
-        after: heldBy.length > 0 ? heldElsewhere(refusal) : { is: "run-again" },
+        after: heldBy.length > 0 ? keptAnyway(refusal, stores) : { is: "run-again" },
       };
     },
   };

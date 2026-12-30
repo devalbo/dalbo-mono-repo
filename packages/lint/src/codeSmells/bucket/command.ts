@@ -69,11 +69,11 @@ const saidOf = (
     : unable(shownWords(`✗ ${of} is no design rule, and no smell`), LATER_USAGE);
 };
 
-export const forLaterRun = (argv: Argv, ports: GatherPorts): LaterAnswer => {
+export const forLaterRun = async (argv: Argv, ports: GatherPorts): Promise<LaterAnswer> => {
   const asked = askedOf(argv);
   if (asked === null) return unable(LATER_USAGE);
   try {
-    const found = gathered(ports, asked.root);
+    const found = await gathered(ports, asked.root);
     return found.is === "gathered"
       ? saidOf(asked.of, found)
       : unable(...found.why.map((why) => shownWords(`✗ couldn't look: ${why}`)));

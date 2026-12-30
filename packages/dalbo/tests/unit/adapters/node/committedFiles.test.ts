@@ -31,7 +31,7 @@ describe("filesAt from the scenarios' folder", () => {
 
   it("reads every file under the folder, its path the repo's, in byte order", async () => {
     // Act, Assert
-    expect(await filesAt(HERE, AT, BOXES)).toEqual([
+    await expect(filesAt(HERE, AT, BOXES)).resolves.toStrictEqual([
       { path: `${BOXES}/a/msg-2.md`, text: "two\n" },
       { path: `${BOXES}/b/msg-1.md`, text: "one\n" },
     ]);
@@ -39,7 +39,7 @@ describe("filesAt from the scenarios' folder", () => {
 
   it("gives none for a folder not there, and COMMIT_UNKNOWN for a commit with no folder", async () => {
     // Act, Assert
-    expect(await filesAt(HERE, AT, path("nowhere"))).toEqual([]);
+    await expect(filesAt(HERE, AT, path("nowhere"))).resolves.toStrictEqual([]);
 
     // Arrange
     const other = commitSchema.parse("1111111111111111111111111111111111111111");
@@ -57,7 +57,7 @@ describe("filesAt in the fake", () => {
 
   it("serves the commit's files under the folder, in byte order; another commit COMMIT_UNKNOWN", async () => {
     // Act, Assert
-    expect(await history.filesAt(HERE, AT, BOXES)).toEqual([
+    await expect(history.filesAt(HERE, AT, BOXES)).resolves.toStrictEqual([
       { path: `${BOXES}/a.md`, text: "a" },
       { path: `${BOXES}/b.md`, text: "b" },
     ]);

@@ -27,7 +27,7 @@ describe("a run's lock times, gathered", () => {
     }
 
     // Act, Assert
-    expect(take()).toEqual([
+    expect(take()).toStrictEqual([
       { measureName: "folder-lock-waited", measuredValue: 23, measureUnit: "ms" },
       { measureName: "folder-lock-longest-hold", measuredValue: 61, measureUnit: "ms" },
     ]);
@@ -42,7 +42,7 @@ describe("a run's lock times, gathered", () => {
     times.refused("sqlite");
 
     // Act, Assert
-    expect(take()).toEqual([
+    expect(take()).toStrictEqual([
       { measureName: "folder-lock-waited", measuredValue: 12_000, measureUnit: "ms" },
       { measureName: "folder-lock-longest-hold", measuredValue: 10_000, measureUnit: "ms" },
       { measureName: "sqlite-lock-waited", measuredValue: 10_000, measureUnit: "ms" },
@@ -59,16 +59,16 @@ describe("a run's locks refused, counted", () => {
     times.refused("folder");
 
     // Act, Assert
-    expect(take()).toEqual([
+    expect(take()).toStrictEqual([
       { measureName: "folder-lock-refused", measuredValue: 2, measureUnit: "count" },
     ]);
-    expect(take()).toEqual([]);
+    expect(take()).toStrictEqual([]);
 
     // Arrange
     times.held("sqlite", ms(0));
 
     // Act, Assert
-    expect(take()).toEqual([
+    expect(take()).toStrictEqual([
       { measureName: "sqlite-lock-longest-hold", measuredValue: 0, measureUnit: "ms" },
     ]);
   });
@@ -83,7 +83,7 @@ describe("the names a run's measures have", () => {
     expect(names).toHaveLength(9);
 
     // Act, Assert
-    expect(names.map((name) => isKnown(name, [], "measures"))).toEqual(names.map(() => true));
+    expect(names.map((name) => isKnown(name, [], "measures"))).toStrictEqual(names.map(() => true));
     expect(isKnown("folder-lock-waited", [], "labels")).toBe(false);
     expect(isKnown("slices-list", [], "measures")).toBe(false);
   });
@@ -101,12 +101,12 @@ describe("two told as one", () => {
     both.held("sqlite", ms(7));
 
     // Assert
-    expect(one.told).toEqual([
+    expect(one.told).toStrictEqual([
       { what: "waited", lock: "folder", ms: 5 },
       { what: "refused", lock: "folder", ms: null },
       { what: "held", lock: "sqlite", ms: 7 },
     ]);
-    expect(other.told).toEqual(one.told);
+    expect(other.told).toStrictEqual(one.told);
   });
 });
 
@@ -122,7 +122,7 @@ describe("DALBO_TIMINGS' lines for the locks", () => {
     lockTimes.refused("sqlite");
 
     // Act, Assert
-    expect(timings.report()?.split("\n").slice(1)).toEqual([
+    expect(timings.report()?.split("\n").slice(1)).toStrictEqual([
       "  folder lock wait ×2  11.0",
       "  folder lock held  7.0",
       "  sqlite lock wait  8.0",

@@ -7,36 +7,43 @@ import { rule } from "#tests/helpers/packageRule.ts";
 /** What faults planted in slice-023e's three lines of package-rules got by, at de893f73 (cl-rv1). */
 
 const HERE = "workspace:*";
-const linesOf = (files: FakeFiles, rules: readonly PackageRule[]) =>
-  packageRulesRun(
+const linesOf = async (files: FakeFiles, rules: readonly PackageRule[]) => {
+  const { lines } = await packageRulesRun(
     [],
     fakePortsAt(fakePorts({ "package.json": '{ "name": "root" }', ...files })),
     rules,
-  ).lines;
+  );
+  return lines;
+};
 
 /** Package `a` as given, beside `b`, which has zod 4.6.7. */
-const besideB = (a: Readonly<Record<PropertyKey, FakeFiles>>) =>
-  linesOf(
+const besideB = async (a: Readonly<Record<PropertyKey, FakeFiles>>) => {
+  const [line] = await linesOf(
     {
       "packages/a/package.json": JSON.stringify({ name: "a", ...a }),
       "packages/b/package.json": JSON.stringify({ name: "b", dependencies: { zod: "4.6.7" } }),
     },
     [rule("a"), rule("b")],
-  )[0];
+  );
+  return line;
+};
 const AT_TWO = "✗ zod is at 2 versions: 4.6.8 in packages/a; 4.6.7 in packages/b: give it one";
 
 describe("package-rules, a library's version", () => {
-  it.each(["optionalDependencies", "peerDependencies"])("is looked for in %s", (kind) => {
+  it.each(["optionalDependencies", "peerDependencies"])("is looked for in %s", async (kind) => {
     // Act
-    const line = besideB({ [kind]: { zod: "4.6.8" } });
+    const line = await besideB({ [kind]: { zod: "4.6.8" } });
 
     // Assert
     expect(line).toBe(AT_TWO);
   });
 
-  it("names a package once that has it twice, for its tests too", () => {
+  it("names a package once that has it twice, for its tests too", async () => {
     // Act
-    const line = besideB({ peerDependencies: { zod: "4.6.8" }, devDependencies: { zod: "4.6.8" } });
+    const line = await besideB({
+      peerDependencies: { zod: "4.6.8" },
+      devDependencies: { zod: "4.6.8" },
+    });
 
     // Assert
     expect(line).toBe(AT_TWO);
@@ -44,7 +51,7 @@ describe("package-rules, a library's version", () => {
 });
 
 describe("package-rules, a ring", () => {
-  it("is found by a package's second use, where its first leads nowhere", () => {
+  it("is found by a package's second use, where its first leads nowhere", async () => {
     // Arrange
     const rules = [rule("a", "leaf", "b"), rule("b", "a"), rule("leaf")];
     const files = Object.fromEntries(
@@ -58,7 +65,7 @@ describe("package-rules, a ring", () => {
     );
 
     // Act
-    const [line] = linesOf(files, rules);
+    const [line] = await linesOf(files, rules);
 
     // Assert
     expect(line).toContain("a ring in PACKAGE_RULES: a → b → a");
@@ -66,9 +73,9 @@ describe("package-rules, a ring", () => {
 });
 
 describe("package-rules, a package.json that can't be read", () => {
-  it("is said, the root's being right", () => {
+  it("is said, the root's being right", async () => {
     // Act
-    const lines = linesOf({ "packages/a/package.json": "{" }, []);
+    const lines = await linesOf({ "packages/a/package.json": "{" }, []);
 
     // Assert
     expect(lines).toStrictEqual(["✗ packages/a/package.json: not JSON"]);

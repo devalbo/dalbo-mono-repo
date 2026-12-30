@@ -52,7 +52,8 @@ export const gitBlobOf = async (bytes: Uint8Array): Promise<Blob> => {
   const whole = new Uint8Array(head.length + bytes.length);
   whole.set(head);
   whole.set(bytes, head.length);
-  return blobOf(await crypto.subtle.digest("SHA-1", whole));
+  const digest = await crypto.subtle.digest("SHA-1", whole);
+  return blobOf(digest);
 };
 
 /** The blob of the labels dalbo ships: what a `rowLabelled` under them names. */

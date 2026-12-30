@@ -17,18 +17,25 @@ const ALL: UsageAsked = { command: null, agent: null, since: null };
 describe("the table, a line a command", () => {
   it("counts each command's runs by how they ended, its median the lower middle and its longest, a block's git lines as git", async () => {
     // Arrange
+    const kept = await stored("slices", DONE, 4);
+    const slower = await stored("slices", DONE, 9);
+    const refused = await stored("slices", { outcome: "refused", refusalCode: "STORE_LOCKED" }, 1);
+    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30);
+    const init = await stored("init", DONE, 7);
+    const unknown = await stored(null, { outcome: "refused", refusalCode: null }, 2);
+    const git = await stored(null, DONE, 3);
     const rows = [
-      await stored("slices", DONE, 4),
-      await stored("slices", DONE, 9),
-      await stored("slices", { outcome: "refused", refusalCode: "STORE_LOCKED" }, 1),
-      await stored("slices", { outcome: "failed", refusalCode: null }, 30),
-      await stored("init", DONE, 7),
-      await stored(null, { outcome: "refused", refusalCode: null }, 2),
-      { ...(await stored(null, DONE, 3)), commandTyped: commandFreeTextSchema.parse("git status") },
+      kept,
+      slower,
+      refused,
+      failed,
+      init,
+      unknown,
+      { ...git, commandTyped: commandFreeTextSchema.parse("git status") },
     ];
 
     // Act, Assert
-    expect(usageOf(rows, ALL)).toEqual([
+    expect(usageOf(rows, ALL)).toStrictEqual([
       { command: "git", runs: 1, done: 1, refused: 0, failed: 0, median: 3, longest: 3 },
       { command: "init", runs: 1, done: 1, refused: 0, failed: 0, median: 7, longest: 7 },
       { command: "slices", runs: 4, done: 2, refused: 1, failed: 1, median: 4, longest: 30 },
@@ -38,11 +45,10 @@ describe("the table, a line a command", () => {
 
   it("lays the table out a column each, names flush left and numbers right", async () => {
     // Arrange
-    const rows = [
-      await stored("slices", DONE, 4),
-      await stored("slices", { outcome: "failed", refusalCode: null }, 30),
-      await stored(null, { outcome: "refused", refusalCode: null }, 2),
-    ];
+    const kept = await stored("slices", DONE, 4);
+    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30);
+    const refused = await stored(null, { outcome: "refused", refusalCode: null }, 2);
+    const rows = [kept, failed, refused];
 
     // Act, Assert
     expect(renderUsage(usageOf(rows, ALL))).toBe(
@@ -60,22 +66,21 @@ describe("what the table keeps to, and what it counts once", () => {
   it("keeps to one command, one agent's runs, and those started since a time", async () => {
     // Arrange
     const cl = agentSchema.parse("cl-vk7");
-    const rows = [
-      await stored("slices", DONE, 4),
-      await stored("init", DONE, 7, { by: cl }),
-      await stored("slices", DONE, 5, { day: 1 }),
-    ];
+    const kept = await stored("slices", DONE, 4);
+    const init = await stored("init", DONE, 7, { by: cl });
+    const nextDay = await stored("slices", DONE, 5, { day: 1 });
+    const rows = [kept, init, nextDay];
     const names = (asked: Partial<UsageAsked>) =>
       usageOf(rows, { ...ALL, ...asked }).map(({ command, runs }) => [command, runs]);
 
     // Act, Assert
-    expect(names({ command: commandNameSchema.parse("init") })).toEqual([["init", 1]]);
-    expect(names({ agent: cl })).toEqual([["init", 1]]);
-    expect(names({ since: sinceSchema.parse("2026-12-10") })).toEqual([
+    expect(names({ command: commandNameSchema.parse("init") })).toStrictEqual([["init", 1]]);
+    expect(names({ agent: cl })).toStrictEqual([["init", 1]]);
+    expect(names({ since: sinceSchema.parse("2026-12-10") })).toStrictEqual([
       ["init", 1],
       ["slices", 1],
     ]);
-    expect(names({ since: sinceSchema.parse("2026-12-14T10:00:00Z") })).toEqual([
+    expect(names({ since: sinceSchema.parse("2026-12-14T10:00:00Z") })).toStrictEqual([
       ["init", 1],
       ["slices", 1],
     ]);
@@ -91,7 +96,7 @@ describe("what the table keeps to, and what it counts once", () => {
     const rows = await withPending([both], [waiting, another, another]);
 
     // Assert
-    expect(rows.map(({ commandName }) => commandName)).toEqual(["slices", "init"]);
+    expect(rows.map(({ commandName }) => commandName)).toStrictEqual(["slices", "init"]);
   });
 });
 
@@ -110,8 +115,9 @@ describe("dalbo usage, through the CLI", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect((await cli(fake, "usage")).code).toBe(0);
-    expect(fake.printed).toEqual(["dalbo: no commands run"]);
+    const told = await cli(fake, "usage");
+    expect(told.code).toBe(0);
+    expect(fake.printed).toStrictEqual(["dalbo: no commands run"]);
   });
 
   it("reads the store and the pending file: a read counts as soon as it's run", async () => {
@@ -122,7 +128,8 @@ describe("dalbo usage, through the CLI", () => {
     fake.printed.length = 0;
 
     // Act, Assert
-    expect((await cli(fake, "usage", "--since", "2026-12-01")).code).toBe(0);
+    const told = await cli(fake, "usage", "--since", "2026-12-01");
+    expect(told.code).toBe(0);
 
     // Assert
     const [table] = fake.printed;
@@ -130,6 +137,7 @@ describe("dalbo usage, through the CLI", () => {
     expect(table).toContain("slices");
 
     // Act, Assert
-    expect((await cli(fake, "usage", "--since", "yesterday")).code).toBe(2);
+    const wrong = await cli(fake, "usage", "--since", "yesterday");
+    expect(wrong.code).toBe(2);
   });
 });

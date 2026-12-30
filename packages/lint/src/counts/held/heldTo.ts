@@ -1,7 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
-  type ApprovedAtIn,
-  approvedAtSchema,
   type EverApproved,
   type Held,
   type HeldTo,
@@ -10,6 +8,7 @@ import {
   type Raised,
   type RowRead,
 } from "./listsHeld.contract.ts";
+import { ownApproval } from "./unapprovedIn.ts";
 
 /** A list beside itself as it was: each row that lets by more than it did, and whether its approval is one of its own (slice-047d, Design 3 and 4). */
 
@@ -52,12 +51,6 @@ const raisedIn = ({ list, before, now }: ListCompared): readonly Raised[] => {
     }));
 };
 
-/** How the secrets scan's approvals begin: who, and when, with whatever's after. */
-const BEGINS = /^(?<approver>[^\s,]+), (?<at>\S+Z)(?=[\s:,]|$)/u;
-/** Who and when, from how a sentence begins; null where the time isn't given, as with a day alone. */
-export const approvedAtIn: ApprovedAtIn = (words) =>
-  approvedAtSchema.safeParse({ ...BEGINS.exec(words)?.groups }).data ?? null;
-
 const refused = (raised: Raised, why: NotApproved): Held => ({
   approved: [],
   not: [{ ...raised, why }],
@@ -69,16 +62,12 @@ const judged = async (
   everApproved: EverApproved,
 ): Promise<Held> => {
   const { row, list } = raised;
-  const { approvedBy } = row;
-  if (approvedBy === null) return refused(raised, "no-approval");
-  const by = typeof approvedBy === "string" ? approvedAtIn(approvedBy) : approvedBy;
-  if (by === null) return refused(raised, "no-time");
-  if (mayApprove?.approvers.includes(by.approver) !== true)
-    return refused(raised, "not-an-approver");
-  const before = await everApproved(upTo, list, by);
+  const own = ownApproval(row.approvedBy, mayApprove);
+  if (own.is === "not") return refused(raised, own.why);
+  const before = await everApproved(upTo, list, own.by);
   return before
     ? refused(raised, "approved-before")
-    : { approved: [{ ...raised, row: { ...row, approvedBy } }], not: [] };
+    : { approved: [{ ...raised, row: { ...row, approvedBy: own.given } }], not: [] };
 };
 
 export const heldTo: HeldTo = async (compared, everApproved): Promise<Held> => {

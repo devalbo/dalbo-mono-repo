@@ -30,10 +30,12 @@ const madeBy = (name: FilePath) => {
 
 /** This author's making folders whose process is gone, removed: killed before it could, it left them. */
 const clearLeft = async (folder: EvoluFolder, author: Agent, running: Running): Promise<void> => {
-  for (const name of await readdir(folder)) {
+  const names = await readdir(folder);
+  for (const name of names) {
     const by = madeBy(filePathSchema.parse(name));
-    if (by?.author === author && !(await running(by.pid))) {
-      await rm(join(folder, name), { recursive: true, force: true, maxRetries: 3 });
+    if (by?.author === author) {
+      const isRunning = await running(by.pid);
+      if (!isRunning) await rm(join(folder, name), { recursive: true, force: true, maxRetries: 3 });
     }
   }
 };
@@ -81,7 +83,8 @@ const databaseMade = async (
     await using app = await appAt(tables, author, owners, platform.deps);
     await tablesMade(tables, app);
   }
-  for (const name of (await readdir(making)).filter((each) => each.endsWith(".db"))) {
+  const names = await readdir(making);
+  for (const name of names.filter((each) => each.endsWith(".db"))) {
     const made = filePathSchema.parse(join(making, name));
     await linkedAs(made, filePathSchema.parse(join(folder, name)));
   }
@@ -97,14 +100,18 @@ const madeIn = async (
   await clearLeft(folder, author, running);
   const files = Object.values(secretFilesOf(folder, author));
   const there = await Promise.all(files.map((file) => isThere(folder, file)));
-  if (there.every(Boolean) && (await evoluFileOf(folder, author)) !== null) return;
+  const database = await evoluFileOf(folder, author);
+  if (there.every(Boolean) && database !== null) return;
   const unique = randomBytes(6).toString("hex");
   const making = filePathSchema.parse(
     join(folder, `${MAKING}${author}-${String(process.pid)}-${unique}`),
   );
   await mkdir(making);
   try {
-    for (const file of files) if (!(await isThere(folder, file))) await secretMade(making, file);
+    for (const file of files) {
+      const isMade = await isThere(folder, file);
+      if (!isMade) await secretMade(making, file);
+    }
     await databaseMade(tables, making, folder, author);
   } finally {
     await rm(making, { recursive: true, force: true });
