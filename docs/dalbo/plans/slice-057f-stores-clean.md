@@ -104,6 +104,8 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 - **`facts` exports one type more,** `WritesOnly`, the two ways a row is written: two stores had spelled it out.
 - **Seven tests more,** for planted faults that got by: when Evolu is asked to sync, that a sync from before doesn't count, a table's CHECKs beside those its migrations made, a lock of its own for a write after an `exclusive` body, and that a lock's hold is told once it's let go.
 
+- **18 tests more, in `store-sqlite` and `store-json`,** for what StrykerJS changed and no unit test caught. Most of it is older than this slice: which lock is said, no note for a store in memory, a file closed, the last turn of a wait, which names are SQLite's; and for the JSON store, two reads of the logs told apart, a journal's row with no id, which rows a write notes and asks the flags for, and a row given twice. Its run on `store-evolu` was stopped, to leave the computer to the stress cases.
+
 ### What's left, and why
 
 | Where                                 | What                                          | Why                                                                                                   |

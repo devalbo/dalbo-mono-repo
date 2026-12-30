@@ -120,6 +120,29 @@ describe("a write that waits for SQLite's lock (slice-033d1)", () => {
   });
 });
 
+describe("a wait that isn't whole turns", () => {
+  it("is one try that waits for nothing, turns of 200 ms, then what's left, the whole wait put back after each", async () => {
+    // Arrange
+    const { file, other, client } = twoOn();
+    other.exec("BEGIN IMMEDIATE");
+    const { timing } = watched(nothing);
+    const waitMs = waitOf(450).ms();
+    const run = vi.spyOn(client, "exec");
+
+    // Act
+    const refused = transactionsOn(client, { file, waitMs, timing }, NOT_HELD).transacted(() =>
+      Promise.resolve(),
+    );
+
+    // Assert
+    await expect(refused).rejects.toThrow(StoreLocked);
+    const waits = run.mock.calls.map(([said]) => said).filter((said) => said.includes("PRAGMA"));
+    expect(waits.map((said) => Number(said.split(" = ").at(-1)))).toStrictEqual([
+      0, 450, 200, 450, 200, 450, 50, 450,
+    ]);
+  });
+});
+
 describe("the statement after a BEGIN (slice-033d1; cl-rv1/800)", () => {
   it("has the whole wait after one that was had in a later turn", async () => {
     // Arrange
