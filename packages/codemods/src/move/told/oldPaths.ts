@@ -23,9 +23,10 @@ export const oldPathsFor = (
     const home = homeOf(from);
     const inIt = home !== undefined && isUnder(file, home.folder);
     const fromHolder = from.split("/").slice(1).join("/");
+    // A file at the root is in no such folder, and an empty path is said everywhere.
     return [
       said(from),
-      said(fromHolder),
+      ...(fromHolder === "" ? [] : [said(fromHolder)]),
       ...(inIt ? [said(posix.relative(home.folder, from))] : []),
     ];
   });

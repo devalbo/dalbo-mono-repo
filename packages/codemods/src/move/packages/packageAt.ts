@@ -33,22 +33,36 @@ export interface PackageAt {
   readonly text: Text;
   /** What it gives, by the name it's asked for, `.` or `./made`, each with its file. */
   readonly entries: ReadonlyMap<ModuleName, RepoPath>;
+  /** Every file its `exports` names, each condition's too. */
+  readonly exported: readonly RepoPath[];
 }
 
 const MAIN = moduleNameSchema.parse(".");
 
 type Entry = readonly [ModuleName, RepoPath];
 
-const entriesOf = (folder: RepoPath, given: Manifest["exports"]): readonly Entry[] => {
-  if (given === undefined) return [];
-  const byName = typeof given === "string" ? { [MAIN]: given } : given;
-  return Object.entries(byName).flatMap(([name, to]) =>
+type ByName = Exclude<Manifest["exports"], RepoPath | undefined>;
+
+const conditionsSchema = z.record(moduleNameSchema, repoPathSchema);
+
+/** `exports` by its entries' names, each as it's written: a path alone, or conditions alone, are the main one's. */
+export const exportsByName = (given: Manifest["exports"]): ByName => {
+  if (given === undefined) return {};
+  if (typeof given === "string") return { [MAIN]: given };
+  const names = Object.keys(given);
+  const conditions = conditionsSchema.safeParse(given);
+  return conditions.success && names.length > 0 && names.every((name) => !name.startsWith("."))
+    ? { [MAIN]: conditions.data }
+    : given;
+};
+
+const entriesOf = (folder: RepoPath, given: Manifest["exports"]): readonly Entry[] =>
+  Object.entries(exportsByName(given)).flatMap(([name, to]) =>
     (typeof to === "string" ? [to] : Object.values(to)).map((file): Entry => [
       moduleNameSchema.parse(name),
       repoPathSchema.parse(posix.join(folder, file)),
     ]),
   );
-};
 
 export const packageJsonOf = (folder: RepoPath): RepoPath =>
   repoPathSchema.parse(posix.join(folder, "package.json"));
@@ -56,7 +70,9 @@ export const packageJsonOf = (folder: RepoPath): RepoPath =>
 const packageAt = (root: FolderPath, folder: RepoPath): PackageAt => {
   const text = readFileSync(join(root, packageJsonOf(folder)), "utf8");
   const manifest = manifestSchema.parse(JSON.parse(text));
-  return { folder, manifest, text, entries: new Map(entriesOf(folder, manifest.exports)) };
+  const entries = entriesOf(folder, manifest.exports);
+  const exported = entries.map(([, file]) => file);
+  return { folder, manifest, text, entries: new Map(entries), exported };
 };
 
 export const packagesAt = (root: FolderPath): readonly PackageAt[] =>

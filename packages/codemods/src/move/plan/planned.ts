@@ -33,7 +33,7 @@ const alreadyThere = async (
 const entriesLeaving = ({ moved, homeOf }: Among): readonly RepoPath[] =>
   [...moved].flatMap(([from, to]) => {
     const old = homeOf(from);
-    const isEntry = [...(old?.entries.values() ?? [])].includes(from);
+    const isEntry = old?.exported.includes(from) === true;
     return isEntry && old !== homeOf(to) ? [from] : [];
   });
 
