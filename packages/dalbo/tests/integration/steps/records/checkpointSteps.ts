@@ -145,9 +145,11 @@ Then(said.holdsNothing.pattern, async (world: Scenario, ...words: Captures) => {
 });
 
 Then(said.unstaged.pattern, async (world: Scenario) => {
-  expect(await repoOf(world).git.staged(), saidBy(world.ran)).toEqual([]);
+  const staged = await repoOf(world).git.staged();
+  expect(staged, saidBy(world.ran)).toEqual([]);
 });
 
 Then(said.stillStaged.pattern, async (world: Scenario, ...words: Captures) => {
-  expect(await repoOf(world).git.staged()).toContain(said.stillStaged.captured(words).path);
+  const staged = await repoOf(world).git.staged();
+  expect(staged).toContain(said.stillStaged.captured(words).path);
 });

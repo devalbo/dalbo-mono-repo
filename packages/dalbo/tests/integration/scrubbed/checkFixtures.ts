@@ -48,10 +48,13 @@ export const written = async (): Promise<Written> => {
   expect(added.code, added.stderr).toBe(0);
   const folder = await freshFolder();
   const zipPath = join(folder, "facts.zip");
-  expect((await dalbo(workspace, ["facts", "export", zipPath], AS)).code).toBe(0);
+  const ran = await dalbo(workspace, ["facts", "export", zipPath], AS);
+  expect(ran.code).toBe(0);
   expect((await dalbo(workspace, ["slices", "--because", IN_PENDING], AS)).code).toBe(0);
-  const zip = new Uint8Array(await readFile(zipPath));
-  const pending = fileTextSchema.parse(await pendingTextOf(workspace));
+  const contents = await readFile(zipPath);
+  const zip = new Uint8Array(contents);
+  const pendingText = await pendingTextOf(workspace);
+  const pending = fileTextSchema.parse(pendingText);
   expect(pending).toContain(IN_PENDING);
   const read = filesOf(zip);
   if (read.is === "refused") throw new Error(read.why);

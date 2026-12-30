@@ -47,7 +47,8 @@ export const exported = async (
   // export refuses a zip already there, and a scenario may read its export twice (G7)
   await rm(world.path("check.zip"), { force: true });
   await world.setUp("pnpm dalbo facts export check.zip --author devalbo");
-  const read = filesOf(await readFile(world.path("check.zip")));
+  const contents = await readFile(world.path("check.zip"));
+  const read = filesOf(contents);
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
   const manifest = manifestSchema.parse(
     JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),
@@ -202,11 +203,13 @@ const logsAt = async (world: Scenario): Promise<FileText> => {
 const noted = new WeakMap<Scenario, FileText>();
 
 Given("the JSON store's logs are noted", async (world: Scenario) => {
-  noted.set(world, await logsAt(world));
+  const logs = await logsAt(world);
+  noted.set(world, logs);
 });
 
 Then("the JSON store's logs are as they were", async (world: Scenario) => {
-  expect(await logsAt(world)).toBe(noted.get(world));
+  const logs = await logsAt(world);
+  expect(logs).toBe(noted.get(world));
 });
 
 Then("the root holds no JSON store", (world: Scenario) => {

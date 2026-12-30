@@ -14,7 +14,10 @@ const together = new WeakMap<Scenario, readonly Together[]>();
 When("these are run at once:", async (world: Scenario, table: DataTable) => {
   const commands = table.raw().map(([command]) => commandSchema.parse(command));
   const runs = await Promise.all(
-    commands.map(async (command) => ({ command, ...(await world.run(command)) })),
+    commands.map(async (command) => {
+      const ran = await world.run(command);
+      return { command, ...ran };
+    }),
   );
   together.set(world, [...(together.get(world) ?? []), ...runs]);
 });

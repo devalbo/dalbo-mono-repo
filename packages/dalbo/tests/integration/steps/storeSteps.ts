@@ -115,7 +115,8 @@ Then(
 Then(
   /^(\S+) is (\S+), byte for byte$/u,
   reading(wordsOf([filePathSchema, filePathSchema]), async (world, one, other) => {
-    const [first, second] = [await readFile(world.path(one)), await readFile(world.path(other))];
+    const first = await readFile(world.path(one));
+    const second = await readFile(world.path(other));
     expect(first).toEqual(second);
   }),
 );

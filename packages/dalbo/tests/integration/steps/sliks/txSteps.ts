@@ -37,8 +37,10 @@ const agentRunsSchema = wordsOf([agentSchema, commandSchema]);
 const seenBefore = new WeakMap<Scenario, Many>();
 const NOTHING_SEEN = "nothing is marked seen";
 
-const seenIn = async (world: Scenario): Promise<readonly Row[]> =>
-  (await exported(world)).rows.filter((row) => row["type"] === "slikSeen");
+const seenIn = async (world: Scenario): Promise<readonly Row[]> => {
+  const zip = await exported(world);
+  return zip.rows.filter((row) => row["type"] === "slikSeen");
+};
 
 beforeEachCommand(async (world) => {
   if (world.info.steps.includes(NOTHING_SEEN)) seenBefore.set(world, (await seenIn(world)).length);
@@ -55,7 +57,8 @@ When(/^(\S+) runs:$/u, reading(wordsOf([agentSchema, commandTextSchema]), runAs)
 Then(NOTHING_SEEN, async (world: Scenario) => {
   const before = seenBefore.get(world);
   if (before === undefined) throw new Error("the seen marks weren't counted: no command ran");
-  expect((await seenIn(world)).length).toBe(before);
+  const seen = await seenIn(world);
+  expect(seen.length).toBe(before);
 });
 
 // The contract's: `rx` run as that agent, every message new to it then marked seen.

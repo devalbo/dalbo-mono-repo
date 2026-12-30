@@ -16,7 +16,8 @@ describe("the JSON store's pages, the real binary (slice-003a3, Design 7)", () =
       await expect(run("init", "--store", "jsonl-fs", "--root", "records")).resolves.toMatchObject({
         code: 0,
       });
-      const root = join(await realpath(workspace), "records");
+      const real = await realpath(workspace);
+      const root = join(real, "records");
       await expect(run("slice", "add", "--name", "first")).resolves.toMatchObject({ code: 0 });
       const page = join(root, "slices/slice-001/slice.md");
       await expect(readFile(page, "utf8")).resolves.toContain("# slice-001: first\n");
@@ -36,7 +37,8 @@ describe("the JSON store's pages, the real binary (slice-003a3, Design 7)", () =
       await expect(readFile(join(root, "slices.md"), "utf8")).resolves.toContain(
         "first; building; no owner",
       );
-      expect((await run("slices")).stdout).toMatch(/^slice-001 +building/mu);
+      const ran = await run("slices");
+      expect(ran.stdout).toMatch(/^slice-001 +building/mu);
       await expect(run("slice", "add", "--name", "second")).resolves.toMatchObject({ code: 0 });
       await expect(readFile(page, "utf8")).resolves.toContain("- **State:** building\n");
       await expect(readFile(join(root, "store/pages-stale.jsonl"), "utf8")).rejects.toThrow(

@@ -41,7 +41,8 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       );
       const lasts = said.map((lines) => lines.at(-1));
       expect(lasts, both).toContain("dalbo: nothing changed");
-      const left = (await readdir(store)).filter((name) => name !== "dalbo-store.lock").toSorted();
+      const names = await readdir(store);
+      const left = names.filter((name) => name !== "dalbo-store.lock").toSorted();
       expect(EITHER, both).toContainEqual(left);
     },
     SPAWNS_MS,

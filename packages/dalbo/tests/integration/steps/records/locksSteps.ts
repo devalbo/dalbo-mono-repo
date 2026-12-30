@@ -107,9 +107,11 @@ const MEASURED = zipNameSchema.parse("measured.csv");
 
 /** Both kinds of row one store of the set holds, as `facts export` gives them. */
 const rowsIn = async (world: Scenario, store: HeldStore) => {
-  const zip = join(await freshFolder(), "rows.zip");
+  const folder = await freshFolder();
+  const zip = join(folder, "rows.zip");
   await world.setUp(`DALBO_STORE=${store} pnpm dalbo facts export ${zip} --author ${MAINTAINER}`);
-  const read = filesOf(new Uint8Array(await readFile(zip)));
+  const contents = await readFile(zip);
+  const read = filesOf(new Uint8Array(contents));
   if (read.is === "refused") throw new Error(read.why);
   const of = (kind: ZipName) =>
     rowsOfCsv(new TextDecoder().decode(read.files.find(({ name }) => name === kind)?.bytes));

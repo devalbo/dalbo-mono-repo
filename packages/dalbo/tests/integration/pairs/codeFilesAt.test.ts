@@ -174,7 +174,8 @@ const WAYS: readonly (readonly [Way, () => Promise<FilesAt>])[] = [
 describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_way, make) => {
   it("gives every file under the folder at the commit, by its repo path in byte order, its text whole", async () => {
     // Act
-    const files = await (await make())(KNOWN, BOXES);
+    const made = await make();
+    const files = await made(KNOWN, BOXES);
 
     // Assert
     const inFolder = byteOrdered([...TREE.keys()].filter((path) => path.startsWith(`${BOXES}/`)));
@@ -183,13 +184,13 @@ describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_
 
   it("gives a folder with no files none", async () => {
     // Act, Assert
-    await expect((await make())(KNOWN, filePathSchema.parse("docs/none-here"))).resolves.toEqual(
-      [],
-    );
+    const made = await make();
+    await expect(made(KNOWN, filePathSchema.parse("docs/none-here"))).resolves.toEqual([]);
   });
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
     // Act, Assert
-    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
+    const made = await make();
+    await expect(made(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 });

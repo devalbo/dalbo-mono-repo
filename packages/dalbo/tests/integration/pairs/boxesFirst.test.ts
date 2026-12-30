@@ -44,9 +44,8 @@ type Around = (at: At, look: () => Promise<void>) => Promise<void>;
 
 /** cl-rv1's `n`th message: its row in every store, then its file, as a send leaves them. */
 const send = async (fake: Fake, n: Nth): Promise<void> => {
-  expect(
-    (await tx(fake, `message ${String(n)}`, "--to", "cl-vk7", "--author", "cl-rv1")).code,
-  ).toBe(0);
+  const told = await tx(fake, `message ${String(n)}`, "--to", "cl-vk7", "--author", "cl-rv1");
+  expect(told.code).toBe(0);
   fake.files.set(`${BOXES}/by-cl-rv1/msg-${String(n)}.md`, `message ${String(n)}`);
 };
 
@@ -56,7 +55,8 @@ const looking = (fake: Fake, around: Around): Fake => {
   const through = async <R>(at: At, list: () => Promise<R>): Promise<R> => {
     const found: R[] = [];
     await around(at, async () => {
-      found.push(await list());
+      const rows = await list();
+      found.push(rows);
     });
     const [first] = found;
     if (first === undefined) throw new Error("the look wasn't run");
@@ -101,7 +101,8 @@ const looksOf = async (words: Words): Promise<readonly At[]> => {
     looks.push(at);
     return look();
   });
-  expect((await cli(fake, ...words)).code).toBe(0);
+  const told = await cli(fake, ...words);
+  expect(told.code).toBe(0);
   return looks;
 };
 
@@ -163,7 +164,8 @@ describe(
     it.each(READS)("B1: %s, at every moment: taken", async (_name, words) => {
       // Act, Assert
       for (const moment of await everyMoment(words)) {
-        expect(await sentAt(words, moment), moment.name).toMatchObject({ code: 0 });
+        const sent = await sentAt(words, moment);
+        expect(sent, moment.name).toMatchObject({ code: 0 });
       }
     });
 

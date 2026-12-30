@@ -48,7 +48,8 @@ describe("init makes a JSON store at its root (J1)", () => {
       });
       await expect(besideConfig(workspace)).resolves.toEqual([]);
       // There when `<root>/store/` is (Design 6): the next command finds it.
-      passed(await dalbo(workspace, ["slices"], AS));
+      const ran = await dalbo(workspace, ["slices"], AS);
+      passed(ran);
     },
     SPAWNS_MS,
   );
@@ -72,7 +73,8 @@ describe("the logs on disk (J2)", () => {
     "each line one fact, canonical, valid by its schema file, its id its own, in its slice's log or its day's",
     async () => {
       const workspace = await setUpJson();
-      passed(await dalbo(workspace, ["slice", "add", "--name", 'one, "quoted"\né'], ON_DAY));
+      const ran = await dalbo(workspace, ["slice", "add", "--name", 'one, "quoted"\né'], ON_DAY);
+      passed(ran);
       passed(await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"], ON_DAY));
       passed(await dalbo(workspace, ["slice", "assign", "slice-001", "cl-vk7"], ON_DAY));
       const logged = await loggedIn(workspace);
@@ -91,9 +93,8 @@ describe("the logs on disk (J2)", () => {
       expect(logged.map(({ fact }) => fact.type)).toEqual(
         expect.arrayContaining(["sliceAdded", "sliceStateSet", "sliceOwnerSet", "commandRan"]),
       );
-      const others = Object.keys(await filesUnder(logsOf(workspace))).filter(
-        (name) => !name.endsWith(".log.jsonl"),
-      );
+      const files = await filesUnder(logsOf(workspace));
+      const others = Object.keys(files).filter((name) => !name.endsWith(".log.jsonl"));
       expect(others).toEqual([]);
     },
     SPAWNS_MS,
@@ -114,7 +115,8 @@ describe("every command's row in the logs (J6)", () => {
       expect(refused.code, saidBy(refused)).toBe(2);
       // A read's row is written in by its author's next write (slice-013a, Design 24).
       passed(await dalbo(workspace, ["slice", "add", "--name", "next"], AS));
-      const ran = (await loggedIn(workspace)).filter(
+      const logged = await loggedIn(workspace);
+      const ran = logged.filter(
         ({ log, fact }) => fact.type === "commandRan" && log === `days/${DAY}.log.jsonl`,
       );
       expect(
@@ -132,13 +134,17 @@ describe("the trio (J4)", () => {
     async () => {
       const workspace = await setUpJson("trio");
       for (const author of ["devalbo", "cl-vk7"]) {
-        passed(
-          await dalbo(workspace, ["slice", "add", "--name", `by ${author}`, ...viaRelay()], {
+        const ran = await dalbo(
+          workspace,
+          ["slice", "add", "--name", `by ${author}`, ...viaRelay()],
+          {
             DALBO_AUTHOR: author,
-          }),
+          },
         );
+        passed(ran);
       }
-      const before = withoutRan(await loggedIn(workspace));
+      const logged = await loggedIn(workspace);
+      const before = withoutRan(logged);
       const read = passed(await dalbo(workspace, ["slices", ...viaRelay()], AS));
       await rm(logsOf(workspace), { recursive: true });
       const gap = await dalbo(workspace, ["slices", ...viaRelay()], AS);
@@ -177,7 +183,8 @@ describe("the pages, on every write (J5)", () => {
       const workspace = await setUpJson();
       const folder = filePathSchema.parse(join(rootOf(workspace), "slices", "slice-001"));
       const stale = join(logsOf(workspace), "pages-stale.jsonl");
-      passed(await dalbo(workspace, ["slice", "add", "--name", "a page of it"], AS));
+      const ran = await dalbo(workspace, ["slice", "add", "--name", "a page of it"], AS);
+      passed(ran);
       const set = ["slice", "set", "slice-001", "--state", "building", "--owner", "cl-vk7"];
       passed(await dalbo(workspace, set, AS));
       const page = filePathSchema.parse(join(folder, "slice.md"));
@@ -195,13 +202,15 @@ describe("the pages, on every write (J5)", () => {
       );
       const said = saidBy(unwritten);
       expect(said).toMatch(/slices\/slice-001\/slice\.md/u);
-      expect(withoutRan(await loggedIn(workspace)).join("\n")).toContain("kept all the same");
+      const logged = await loggedIn(workspace);
+      expect(withoutRan(logged).join("\n")).toContain("kept all the same");
       await expect(readFile(page, "utf8"), said).resolves.not.toContain("cl-rv1");
       await expect(readFile(stale, "utf8"), said).resolves.toContain("slices/slice-001/slice.md");
       // Another slice's write rewrites the stale page first (Design 7).
       passed(await dalbo(workspace, ["slice", "add", "--name", "another"], AS));
       await expect(readFile(page, "utf8")).resolves.toContain("cl-rv1");
-      expect((await filesUnder(logsOf(workspace)))["pages-stale.jsonl"] ?? "").toBe("");
+      const files = await filesUnder(logsOf(workspace));
+      expect(files["pages-stale.jsonl"] ?? "").toBe("");
     },
     SPAWNS_MS,
   );
@@ -212,8 +221,10 @@ describe("a store moved aside and filled again (J8, the second way out)", () => 
     "in the trio, store/ moved aside and facts copy gives every fact back",
     async () => {
       const workspace = await setUpJson("trio");
-      passed(await dalbo(workspace, ["slice", "add", "--name", "kept", ...viaRelay()], AS));
-      const before = withoutRan(await loggedIn(workspace));
+      const ran = await dalbo(workspace, ["slice", "add", "--name", "kept", ...viaRelay()], AS);
+      passed(ran);
+      const logged = await loggedIn(workspace);
+      const before = withoutRan(logged);
       await rename(logsOf(workspace), join(workspace, "store-aside"));
       passed(await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS));
       expect(withoutRan(await loggedIn(workspace))).toEqual(before);

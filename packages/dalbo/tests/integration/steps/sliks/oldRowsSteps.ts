@@ -118,7 +118,8 @@ Given("the JSON store holds a row of a kind no dalbo had", async (world: Scenari
 const zipped = async (
   file: Parameters<typeof readFile>[0],
 ): Promise<readonly Readonly<Record<PropertyKey, unknown>>[]> => {
-  const read = filesOf(await readFile(file));
+  const contents = await readFile(file);
+  const read = filesOf(contents);
   if (read.is === "refused") throw new Error(read.why);
   return read.files.flatMap(({ name, bytes }) => {
     const type = FACT_TYPES.find((each) => `${each}.csv` === name);

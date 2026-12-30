@@ -87,7 +87,8 @@ describe("one of the pair not stopped by the other's trouble (V44; Done when 9)"
       await expect(dalbo(workspace, [...ADD, ...viaRelay()], alone)).resolves.toMatchObject({
         code: 0,
       });
-      expect((await dalbo(workspace, ["slices"], alone)).stdout).toMatch(/slice-001/u);
+      const ran = await dalbo(workspace, ["slices"], alone);
+      expect(ran.stdout).toMatch(/slice-001/u);
       await expect(dalbo(workspace, ["slices", ...viaRelay()], AS)).resolves.toMatchObject({
         code: 2,
       });
@@ -104,9 +105,8 @@ describe("one of the pair not stopped by the other's trouble (V44; Done when 9)"
       await expect(dalbo(workspace, [...ADD, ...viaRelay()], alone)).resolves.toMatchObject({
         code: 0,
       });
-      expect((await dalbo(workspace, ["slices", ...viaRelay()], alone)).stdout).toMatch(
-        /slice-001/u,
-      );
+      const ran = await dalbo(workspace, ["slices", ...viaRelay()], alone);
+      expect(ran.stdout).toMatch(/slice-001/u);
       await expect(dalbo(workspace, ["slices", ...viaRelay()], AS)).resolves.toMatchObject({
         code: 2,
       });

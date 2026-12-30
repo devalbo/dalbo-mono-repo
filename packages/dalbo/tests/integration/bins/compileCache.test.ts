@@ -32,10 +32,10 @@ const helpWithout = async ({ bin }: Copy, workspace: FilePath): Promise<RealRun>
   return help;
 };
 
-const filesIn = async (folder: FilePath) =>
-  (await readdir(folder, { recursive: true, withFileTypes: true }))
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name));
+const filesIn = async (folder: FilePath) => {
+  const names = await readdir(folder, { recursive: true, withFileTypes: true });
+  return names.filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
+};
 
 /** Half of `files` cut short and half with their middles written over: a run killed as it wrote, and a disk gone wrong. */
 const damage = async (files: Awaited<ReturnType<typeof filesIn>>) => {
@@ -71,7 +71,8 @@ describe(
 
         // Act, Assert
         await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toEqual(without);
-        expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
+        const files = await filesIn(copy.cache);
+        expect(files.length).toBeGreaterThan(0);
         await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toEqual(without);
         await expect(
           dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"]),
@@ -172,9 +173,12 @@ describe(
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         await dalboAt(copy.bin, workspace, ["help"]);
-        expect((await dalboAt(copy.bin, workspace, ["help"])).stdout).toContain("a piece of work");
+        const ran = await dalboAt(copy.bin, workspace, ["help"]);
+        expect(ran.stdout).toContain("a piece of work");
         const file = join(copy.src, "catalog/commands/groups.ts");
-        const [was, { atime, mtime }] = [await readFile(file, "utf8"), await stat(file)];
+        const contents = await readFile(file, "utf8");
+        const stats = await stat(file);
+        const [was, { atime, mtime }] = [contents, stats];
         const now = was.replace("a piece of work", "a niece of work");
         expect(now).not.toBe(was);
         await writeFile(file, now);
@@ -229,7 +233,8 @@ describe(
         join(await realpath(join(copy.src, "..")), "node_modules", ".cache", "dalbo"),
       );
       // Its own files' too, and not only those it links to: some hundreds, where Node keeps one a file.
-      expect((await filesIn(copy.cache)).length).toBeGreaterThan(200);
+      const files = await filesIn(copy.cache);
+      expect(files.length).toBeGreaterThan(200);
       await expect(readdir(workspace)).resolves.not.toContain("node_modules");
     });
   },
@@ -254,7 +259,8 @@ describe(
 
         // Act, Assert
         await expect(dalboAt(bin, workspace, [])).resolves.toEqual(without);
-        expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
+        const files = await filesIn(copy.cache);
+        expect(files.length).toBeGreaterThan(0);
         await expect(dalboAt(bin, workspace, [])).resolves.toEqual(without);
       },
     );

@@ -66,7 +66,8 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
             "u",
           ),
         );
-        zips.push(await readFile(join(workspace, zip)));
+        const contents = await readFile(join(workspace, zip));
+        zips.push(contents);
       }
       expect(zips[1]).toEqual(zips[0]);
       expect(zips[2]).toEqual(zips[0]);
@@ -107,7 +108,8 @@ describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verific
         });
         expect(exported, `${exported.stdout}${exported.stderr}`).toMatchObject({ code: 0 });
         expect(exported.stdout).toMatch(/^dalbo: exported 2 sliceAdded, 1 sliceStateSet, /u);
-        zips.push(await readFile(join(workspace, zip)));
+        const contents = await readFile(join(workspace, zip));
+        zips.push(contents);
       }
       for (const zip of zips.slice(1)) expect(zip).toEqual(zips[0]);
       expect(addedIn(zips[0]).slice(1, 3)).toEqual([
@@ -145,7 +147,8 @@ describe("facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's find
             DALBO_STORE: store,
           });
           expect(exported.stdout).toMatch(/^dalbo: exported 2 sliceAdded, /u);
-          zips.push(await readFile(join(workspace, zip)));
+          const contents = await readFile(join(workspace, zip));
+          zips.push(contents);
         }
       }
       for (const zip of zips) expect(zip).toEqual(zips[0]);

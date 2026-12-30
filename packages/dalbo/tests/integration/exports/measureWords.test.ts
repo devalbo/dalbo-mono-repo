@@ -41,9 +41,11 @@ const throughStore = async (zip: Uint8Array, kind: (typeof STORES)[number]): Pro
   const env = { ...AS, DALBO_STORE: kind };
   await writeFile(join(workspace, "given.zip"), zip);
   const root = kind === "jsonl-fs" ? ["--root", rootOf(workspace)] : [];
-  passed(await dalbo(workspace, ["facts", "import", "given.zip", ...root], env));
+  const ran = await dalbo(workspace, ["facts", "import", "given.zip", ...root], env);
+  passed(ran);
   passed(await dalbo(workspace, ["facts", "export", "again.zip"], env));
-  return textsOf(new Uint8Array(await readFile(join(workspace, "again.zip"))));
+  const contents = await readFile(join(workspace, "again.zip"));
+  return textsOf(new Uint8Array(contents));
 };
 
 const MEASURED = {
@@ -76,16 +78,20 @@ const withNewWords = async (texts: Texts) => {
   if (version === undefined) throw new Error("dalbo has no migrations");
   // By id, as an export has them: the import holds the store to give back the same file.
   const measured = `${[header, ...lines.toSorted()].join("\r\n")}\r\n`;
+  const zip = await zipWith(
+    { ...texts, "measured.csv": measured },
+    { repo: { id: null, name: "dalbo-mono-repo" }, version },
+  );
   return {
-    zip: await zipWith(
-      { ...texts, "measured.csv": measured },
-      { repo: { id: null, name: "dalbo-mono-repo" }, version },
-    ),
+    zip,
     lines,
   };
 };
 
-const older = async (): Promise<Uint8Array> => new Uint8Array(await readFile(OLDER_EXPORT));
+const older = async (): Promise<Uint8Array> => {
+  const contents = await readFile(OLDER_EXPORT);
+  return new Uint8Array(contents);
+};
 
 type Worded = "measured_by" | "measure_unit";
 type NewWord = "dalbo" | "percent";
@@ -124,7 +130,8 @@ describe("the words dalbo and percent (slice-033a, case 10)", () => {
         sliceIdSchema.parse("slice-001"),
       );
       const env = { ...AS, DALBO_STORE: "sqlite" };
-      passed(await dalbo(workspace, ["init", "--store", "sqlite"], env));
+      const ran = await dalbo(workspace, ["init", "--store", "sqlite"], env);
+      passed(ran);
       const copied = (column: Worded, word: NewWord): void => {
         copyRow(sqliteIn(folder), column, word);
       };
@@ -138,7 +145,8 @@ describe("the words dalbo and percent (slice-033a, case 10)", () => {
       copied("measured_by", "dalbo");
       copied("measure_unit", "percent");
       passed(await dalbo(workspace, ["facts", "export", "after.zip"], env));
-      const after = textsOf(new Uint8Array(await readFile(join(workspace, "after.zip"))));
+      const contents = await readFile(join(workspace, "after.zip"));
+      const after = textsOf(new Uint8Array(contents));
       expect(after["measured.csv"]?.split("\r\n")).toHaveLength(3 + 2 + 2);
     },
     SPAWNS_MS,

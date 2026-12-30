@@ -62,7 +62,8 @@ Given(
 When(
   /^I run "(.*)", noting the pages$/u,
   reading(wordsOf([commandSchema]), async (world, command) => {
-    before.set(world, await pagesOf(world));
+    const pages = await pagesOf(world);
+    before.set(world, pages);
     await world.runAsAsked(command);
   }),
 );
@@ -83,7 +84,8 @@ Then("only these pages changed:", async (world: Scenario, table: DataTable) => {
 });
 
 Then("no page changed", async (world: Scenario) => {
-  expect(await pagesOf(world)).toEqual(before.get(world));
+  const pages = await pagesOf(world);
+  expect(pages).toEqual(before.get(world));
 });
 
 Then(

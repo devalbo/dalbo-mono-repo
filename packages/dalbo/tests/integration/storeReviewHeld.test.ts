@@ -90,7 +90,8 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
     async () => {
       const workspace = await versionOneIn("parity");
       const hash = await reviewHash(workspace, "sqlite");
-      refusedAs(await dalbo(workspace, reviewedArgs(hash)), "STORE_REQUIRED");
+      const ran = await dalbo(workspace, reviewedArgs(hash));
+      refusedAs(ran, "STORE_REQUIRED");
       await rebuild(workspace, "sqlite", hash);
       const before = await storeFilesOf(workspace);
       refusedAs(
@@ -149,9 +150,8 @@ describe("V12: a store behind version 1's last migration, rebuilt as any version
     async () => {
       const workspace = await versionOneIn("sqlite", VERSION_1.length - 1);
       await migrateEach(workspace, "sqlite");
-      expect(await readsOf(workspace, "sqlite", AUTHORS)).toEqual(
-        readsExpected(ROWS, "sqlite", AUTHORS),
-      );
+      const reads = await readsOf(workspace, "sqlite", AUTHORS);
+      expect(reads).toEqual(readsExpected(ROWS, "sqlite", AUTHORS));
     },
     SPAWNS_MS,
   );

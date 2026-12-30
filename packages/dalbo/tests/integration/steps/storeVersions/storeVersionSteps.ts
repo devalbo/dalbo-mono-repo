@@ -124,10 +124,12 @@ Then(
  */
 const keptOf = async (world: Scenario, command: Row): Promise<ShownWords> => {
   await world.run(`pnpm dalbo slice add --name kept-in --author ${MAINTAINER}`);
-  const zip = join(await freshFolder(), "kept.zip");
+  const folder = await freshFolder();
+  const zip = join(folder, "kept.zip");
   const exported = await world.run(`pnpm dalbo facts export ${zip} --author ${MAINTAINER}`);
   expect(exported.code, exported.stderr).toBe(0);
-  const read = filesOf(new Uint8Array(await readFile(zip)));
+  const contents = await readFile(zip);
+  const read = filesOf(new Uint8Array(contents));
   if (read.is === "refused") throw new Error(read.why);
   const csv = read.files.find(({ name }) => name === "commandRan.csv");
   const rows = rowsOfCsv(new TextDecoder().decode(csv?.bytes));
@@ -181,7 +183,8 @@ export const storesChanged = async (
   change: (stores: readonly Entry[]) => readonly Entry[],
 ): Promise<void> => {
   const file = join(storeOf(world.folder), STORE_FILES.config);
-  const config = configSchema.parse(JSON.parse(await readFile(file, "utf8")));
+  const contents = await readFile(file, "utf8");
+  const config = configSchema.parse(JSON.parse(contents));
   const changed = { ...config, stores: change(config.stores) };
   await writeFile(file, `${JSON.stringify(changed, null, 2)}\n`);
 };

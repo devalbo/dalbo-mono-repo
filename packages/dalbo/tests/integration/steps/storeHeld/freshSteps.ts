@@ -42,8 +42,10 @@ After(async (world: Scenario) => {
   await store?.[Symbol.asyncDispose]();
 });
 
-const slicesIn = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> =>
-  (await store.list("sliceAdded")).map(({ sliceId }) => sliceId);
+const slicesIn = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> => {
+  const rows = await store.list("sliceAdded");
+  return rows.map(({ sliceId }) => sliceId);
+};
 
 Given(
   /^(\S+) has the store open, and has listed its slices$/u,

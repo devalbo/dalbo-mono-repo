@@ -161,7 +161,8 @@ describe("slice-012a, V1: a command over its most refused, never cut (Design 1, 
       expect(refused.stdout + refused.stderr).toContain("COMMAND_TOO_LONG");
       const block = ["cmd", "verify-5", "--author", "devalbo", "--", `echo ${long}`];
       const after = "pnpm dalbo slice add --name after --author devalbo";
-      expect((await dalbo(workspace, [...block, after], AS)).code).toBe(2);
+      const ran = await dalbo(workspace, [...block, after], AS);
+      expect(ran.code).toBe(2);
 
       const rows = await ranIn(workspace);
       const kept = rowsOf(rows, "slices").find((row) => row["refusalCode"] === "COMMAND_TOO_LONG");
@@ -187,9 +188,12 @@ describe("slice-012a, V1: a scrub's growth (Design 1, A4, 5)", () => {
       const after = joined(" w", 's://a"');
       const filler = "a".repeat(MOST - 10 - before.length - after.length);
       const line = `echo ${filler} ${wsAt("a")}`;
-      expect(
-        (await dalbo(workspace, ["cmd", "verify-6", "--author", "devalbo", "--", line], AS)).code,
-      ).toBe(0);
+      const ran = await dalbo(
+        workspace,
+        ["cmd", "verify-6", "--author", "devalbo", "--", line],
+        AS,
+      );
+      expect(ran.code).toBe(0);
       const grown = rowWith(await ranIn(workspace), "cmd", "--author devalbo");
       expect(grown, "the block's row").toBeDefined();
       expect(typed(grown)).not.toContain(wsAt("a"));
@@ -210,7 +214,8 @@ describe("slice-012a, V1: --because near its most (Design 1)", () => {
       const long = `${"b".repeat(3990 - tail.length)}${tail}`;
       expect(long).toHaveLength(3990);
       await dalbo(workspace, ["slices", "--because", long], AS);
-      const because = rowsOf(await ranIn(workspace), "slices").find((row) =>
+      const ran = await ranIn(workspace);
+      const because = rowsOf(ran, "slices").find((row) =>
         (row["invokedBecause"] ?? "").startsWith("bbb"),
       );
       expectClean(because, [relay]);

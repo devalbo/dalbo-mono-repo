@@ -43,7 +43,8 @@ export const madeByLast = async (world: Scenario): Promise<Commits> => {
 
 /** The last commit there is. */
 export const lastCommit = async (world: Scenario): Promise<Commits[number]> => {
-  const made = (await repoOf(world).git.commits()).at(-1);
+  const commits = await repoOf(world).git.commits();
+  const made = commits.at(-1);
   if (made === undefined) throw new Error(`nothing has been committed\n${saidBy(world.ran)}`);
   return made;
 };

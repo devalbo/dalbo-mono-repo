@@ -56,7 +56,10 @@ const opened = ({ ops, files, root }: Place) => {
       ops.writeWhole(path, fileTextSchema.parse(text)),
     remove: () => ops.remove(path),
     backup: () => ops.read(jsonPathSchema.parse(at.backup)),
-    pages: async () => (await config.read(FEATURE_FLAGS)).messagePages,
+    pages: async () => {
+      const text = await config.read(FEATURE_FLAGS);
+      return text.messagePages;
+    },
   };
 };
 

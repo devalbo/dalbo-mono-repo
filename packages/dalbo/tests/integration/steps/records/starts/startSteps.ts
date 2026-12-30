@@ -56,7 +56,8 @@ Given("main has moved on since", (world: Scenario) =>
 );
 Given("the draft has been mended since", async (world: Scenario) => {
   const draft = join(firstOf(world).main, "draft.md");
-  await writeFile(draft, `${await readFile(draft, "utf8")}\nMended.\n`);
+  const contents = await readFile(draft, "utf8");
+  await writeFile(draft, `${contents}\nMended.\n`);
 });
 Given("the folder has been removed since, git not told", (world: Scenario) =>
   rm(firstOf(world).folder, { recursive: true }),
@@ -91,7 +92,8 @@ const THERE = new Map([
 Given(/^that folder (.+)$/u, async (world: Scenario, how: FeatureWord) => {
   const make = THERE.get(how);
   if (make === undefined) throw new Error(`no folder "${how}"`);
-  folders.set(world, await make(firstOf(world)));
+  const made = await make(firstOf(world));
+  folders.set(world, made);
 });
 
 /** By `--in`, with the folder there from an earlier try where the options name something in it. */
@@ -142,7 +144,8 @@ Given(
   /^slice-001 was started without --in, with "(.+)", and its branch never made$/u,
   async (world: Scenario, options: FeatureWord) => {
     const repo = firstOf(world);
-    passed(await repo.dalbo(repo.main, without(options)));
+    const ran = await repo.dalbo(repo.main, without(options));
+    passed(ran);
   },
 );
 When("slices are listed there", (world: Scenario) =>

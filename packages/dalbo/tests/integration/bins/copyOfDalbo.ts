@@ -19,7 +19,8 @@ export const copyOfDalbo = async (): Promise<Copy> => {
   for (const part of ["bin", "src", "schemas", "defaults", "package.json"])
     await cp(join(PACKAGE, part), join(at, part), { recursive: true });
   await mkdir(join(at, "node_modules"));
-  for (const name of await readdir(join(PACKAGE, "node_modules")))
+  const names = await readdir(join(PACKAGE, "node_modules"));
+  for (const name of names)
     if (!name.startsWith("."))
       await symlink(join(PACKAGE, "node_modules", name), join(at, "node_modules", name));
   return {

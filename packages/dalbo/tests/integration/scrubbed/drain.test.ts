@@ -28,7 +28,8 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
     "a row in no store yet, a secret put back into it, is scrubbed as it's drained",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      expect((await dalbo(workspace, ["slices", "--because", PLACEHOLDER], AS)).code).toBe(0);
+      const ran = await dalbo(workspace, ["slices", "--because", PLACEHOLDER], AS);
+      expect(ran.code).toBe(0);
       const waiting = await pendingFilesOf(workspace);
       const text = waiting.map((file) => file.text).join("");
       expect(text).toContain(PLACEHOLDER);
@@ -52,7 +53,8 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
       const workspace = await setUpWorkspace("parity");
       // A write on SQLite alone: its row into SQLite, and pending for Evolu, as Design 16 has it.
       const alone = ["slice", "add", "--name", "one", "--because", TOKEN.words.join(" ")];
-      expect((await dalbo(workspace, alone, { ...AS, DALBO_STORE: "sqlite" })).code).toBe(0);
+      const ran = await dalbo(workspace, alone, { ...AS, DALBO_STORE: "sqlite" });
+      expect(ran.code).toBe(0);
       const pending = await pendingTextOf(workspace);
       expect(pending).toContain('"missing":["evolu"]');
       // The pair level again for its slice (`facts copy`), then the pair's write drains the row.

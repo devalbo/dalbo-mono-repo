@@ -28,7 +28,8 @@ const viaRelay = relayForTests();
 const DIST = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
 
 beforeAll(async () => {
-  passed(await buildInto(DIST));
+  const into = await buildInto(DIST);
+  passed(into);
 }, SPAWNS_MS);
 
 /** The build as another repo would have it: `node_modules/dalbo/dist`, its libraries beside it. */
@@ -48,12 +49,15 @@ const installed = async () => {
   return { dist, dalbo: bin("dalbo"), pollHook: bin("pollHook") };
 };
 
-const filesIn = async (folder: FilePath) => (await readdir(folder, { recursive: true })).toSorted();
+const filesIn = async (folder: FilePath) => {
+  const names = await readdir(folder, { recursive: true });
+  return names.toSorted();
+};
 
-const onlyFilesIn = async (folder: FilePath) =>
-  (await readdir(folder, { recursive: true, withFileTypes: true })).filter((entry) =>
-    entry.isFile(),
-  );
+const onlyFilesIn = async (folder: FilePath) => {
+  const names = await readdir(folder, { recursive: true, withFileTypes: true });
+  return names.filter((entry) => entry.isFile());
+};
 
 describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
   it("holds the same, built again in another folder, and says so", async () => {
@@ -61,13 +65,16 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     const again = filePathSchema.parse(join(tempFolder("dalbo-built-"), "elsewhere"));
 
     // Act
-    const { stdout } = passed(await buildInto(again));
+    const into = await buildInto(again);
+    const { stdout } = passed(into);
 
     // Assert
-    const [one, two] = [await buildIn(DIST), await buildIn(again)];
+    const one = await buildIn(DIST);
+    const two = await buildIn(again);
     expect(two).toEqual({ ...one, builtAt: two.builtAt });
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
-    expect(await filesIn(again)).toEqual(await filesIn(DIST));
+    const files = await filesIn(again);
+    expect(files).toEqual(await filesIn(DIST));
     expect(one.files, "every file but build.json is hashed").toBe(
       (await onlyFilesIn(DIST)).length - 1,
     );
@@ -79,7 +86,8 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     const folder = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
 
     // Act
-    passed(await buildInto(folder, "changed"));
+    const into = await buildInto(folder, "changed");
+    passed(into);
 
     // Assert
     await expect(buildIn(folder)).resolves.toMatchObject({ commit: COMMIT, from: "uncommitted" });
@@ -124,7 +132,8 @@ describe(
         const root = store === JSONL_FS || store === "trio" ? ["--root", rootOf(workspace)] : [];
 
         // Act
-        passed(await dalboAt(dalbo, workspace, ["init", "--store", store, ...root], env));
+        const ran = await dalboAt(dalbo, workspace, ["init", "--store", store, ...root], env);
+        passed(ran);
         passed(
           await dalboAt(dalbo, workspace, ["slice", "add", "--name", "one", ...viaRelay()], env),
         );
@@ -150,23 +159,21 @@ describe(
 
       // Act
       const version = await dalboAt(dalbo, workspace, ["--version"]);
-      passed(
-        await dalboAt(
-          dalbo,
-          workspace,
-          ["init", "--store", JSONL_FS, "--root", rootOf(workspace)],
-          AS,
-        ),
+      const ran = await dalboAt(
+        dalbo,
+        workspace,
+        ["init", "--store", JSONL_FS, "--root", rootOf(workspace)],
+        AS,
       );
+      passed(ran);
 
       // Assert
       expect(version).toMatchObject({ code: 0, stderr: "" });
       expect(version.stdout).toContain(`built ${builtAt} from ${COMMIT}, which landed on main`);
       expect(version.stdout).toContain(content);
       const store = join(rootOf(workspace), "store");
-      const logs = (await readdir(store, { recursive: true })).filter((name) =>
-        name.endsWith("jsonl"),
-      );
+      const names = await readdir(store, { recursive: true });
+      const logs = names.filter((name) => name.endsWith("jsonl"));
       const kept = await Promise.all(logs.map((name) => readFile(join(store, name), "utf8")));
       expect(kept.join("\n")).toContain(`"dalboVersion":"${COMMIT}"`);
     });

@@ -67,7 +67,8 @@ describe("R1: every command dalbo has, reads too, kept as it ends (Done when 1; 
       }
       await expect(git.asked(), "git was run").resolves.toEqual([]);
       // Its own runs alone: the workspace's set-up ran `init` before them.
-      const rows = (await ranIn(workspace)).filter(({ startedAt }) => (startedAt ?? "") >= since);
+      const ran = await ranIn(workspace);
+      const rows = ran.filter(({ startedAt }) => (startedAt ?? "") >= since);
       for (const name of commands) {
         const kept = rowsOf(rows, name);
         expect(kept, `${name}'s commandRan`).toHaveLength(1);
@@ -138,7 +139,8 @@ describe("R12: --keep-output, the output kept as a file only when asked (Design 
       const plain = await dalbo(workspace, ["slices"], AS);
       const kept = await dalbo(workspace, ["slices", "--keep-output"], AS);
       expect(kept).toMatchObject({ code: plain.code, stdout: plain.stdout });
-      const [notAsked, asked] = rowsOf(await ranIn(workspace), "slices");
+      const ran = await ranIn(workspace);
+      const [notAsked, asked] = rowsOf(ran, "slices");
       expect(notAsked).toMatchObject({ outputLocation: "", outputBlob: "" });
       const location = asked?.["outputLocation"] ?? "";
       expect(location).not.toBe("");
@@ -170,7 +172,8 @@ describe("R4: a command that can't reach the store, kept and written later (Done
       const [init] = rowsOf(rows, "init");
       expect(slices[0]?.["startedAt"] ?? "").toBeTruthy();
       expect((slices[0]?.["startedAt"] ?? "") < (init?.["startedAt"] ?? "")).toBe(true);
-      expect(await ranIn(workspace)).toHaveLength(rows.length + 1);
+      const ran = await ranIn(workspace);
+      expect(ran).toHaveLength(rows.length + 1);
     },
     SPAWNS_MS,
   );
@@ -203,7 +206,8 @@ describe("R8b: a command's row in both stores of the pair, however it was run (D
       await dalbo(workspace, ["slices"], { ...AS, DALBO_STORE: "sqlite" });
       await expect(dalbo(workspace, ["slices"], AS)).resolves.toMatchObject({ code: 0 });
       await writeIn(workspace, ["devalbo"]);
-      const [alone] = rowsOf(await ranIn(workspace, { DALBO_STORE: "sqlite" }, []), "slices");
+      const ran = await ranIn(workspace, { DALBO_STORE: "sqlite" }, []);
+      const [alone] = rowsOf(ran, "slices");
       expect(alone).toBeDefined();
       const evolu = await ranIn(workspace, { DALBO_STORE: "evolu" }, []);
       expect(evolu.map(({ id }) => id)).toContain(alone?.["id"]);
@@ -217,7 +221,8 @@ describe("R9: a command with no author keeps no row (Design 18)", () => {
     "slices with no author, refused, then with one: one row, signed",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      expect((await dalbo(workspace, ["slices"])).code).toBe(2);
+      const ran = await dalbo(workspace, ["slices"]);
+      expect(ran.code).toBe(2);
       await dalbo(workspace, ["slices"], AS);
       expect(rowsOf(await ranIn(workspace), "slices")).toMatchObject([{ author: "devalbo" }]);
     },
@@ -232,7 +237,8 @@ describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)
       const workspace = await setUpWorkspace("sqlite");
       const relay = ["--relay", wsAt(joined("someone", ":a-secret@localhost:9/"))];
       await expect(dalbo(workspace, ["slices", ...relay], AS)).resolves.toMatchObject({ code: 2 });
-      const [row] = rowsOf(await ranIn(workspace), "slices");
+      const ran = await ranIn(workspace);
+      const [row] = rowsOf(ran, "slices");
       expect(JSON.stringify(row)).not.toContain("a-secret");
       expect(JSON.stringify(row)).not.toContain("someone");
       expect(row?.["refusalCode"]).toBe("VALUE_INVALID");
@@ -258,10 +264,10 @@ describe("R11: the relay, stopped by a signal, kept as done (Design 23)", () => 
     "dalbo relay served, then stopped: its row, done",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      await relayStopped(workspace, await freePort());
-      expect(rowsOf(await ranIn(workspace), "relay")).toMatchObject([
-        { commandOutcome: "done", author: "devalbo" },
-      ]);
+      const port = await freePort();
+      await relayStopped(workspace, port);
+      const ran = await ranIn(workspace);
+      expect(rowsOf(ran, "relay")).toMatchObject([{ commandOutcome: "done", author: "devalbo" }]);
     },
     SPAWNS_MS,
   );

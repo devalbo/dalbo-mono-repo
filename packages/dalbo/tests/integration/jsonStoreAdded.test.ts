@@ -22,7 +22,8 @@ const run = (workspace: FilePath, author: Agent, ...args: Parameters<typeof dalb
 const addJson = async (workspace: FilePath): Promise<FilePath> => {
   const root = filePathSchema.parse(join(workspace, "records"));
   const file = join(storeOf(workspace), "dalbo-store.json");
-  const config = storeConfigSchema.parse(JSON.parse(await readFile(file, "utf8")));
+  const contents = await readFile(file, "utf8");
+  const config = storeConfigSchema.parse(JSON.parse(contents));
   const version = config.stores.flatMap((each) =>
     each.type === "parity" ? [] : [each.version],
   )[0];
@@ -44,7 +45,8 @@ describe("a JSON store added by hand, on real files", () => {
       await run(workspace, DEVALBO, "slice", "add", "--name", "first");
       await run(workspace, CL_B, "slice", "assign", "slice-001", "cl-b");
       const root = await addJson(workspace);
-      expect((await run(workspace, DEVALBO, "slices")).stdout).toBe(
+      const ran = await run(workspace, DEVALBO, "slices");
+      expect(ran.stdout).toBe(
         `dalbo: STORE_MISSING: store isn't in ${root}, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy\n`,
       );
       const copied = await run(workspace, DEVALBO, "facts", "copy");

@@ -30,7 +30,8 @@ describe("facts copy fills a lost store, on real files (choice 9)", () => {
     async () => {
       const workspace = await withASlice();
       await rm(sqliteOf(workspace));
-      expect((await slices(workspace)).stdout).toMatch(/STORE_MISSING: dalbo-db.sqlite isn't in/u);
+      const listed = await slices(workspace);
+      expect(listed.stdout).toMatch(/STORE_MISSING: dalbo-db.sqlite isn't in/u);
       const copied = await copy(workspace);
       expect(copied).toMatchObject({ code: 0 });
       expect(copied.stdout).toMatch(
@@ -51,7 +52,8 @@ describe("facts copy fills a lost store, on real files (choice 9)", () => {
       const left = join(storeOf(workspace), "dalbo-store-filling");
       await mkdir(left);
       await writeFile(join(left, "dalbo-db.sqlite"), "part of a store");
-      expect((await slices(workspace)).stdout).toMatch(/STORE_MISSING: dalbo-db.sqlite isn't in/u);
+      const listed = await slices(workspace);
+      expect(listed.stdout).toMatch(/STORE_MISSING: dalbo-db.sqlite isn't in/u);
       await expect(copy(workspace)).resolves.toMatchObject({ code: 0 });
       expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
       expect(existsSync(left)).toBe(false);
@@ -74,7 +76,8 @@ describe("facts copy on real files: a file set aside (choice 9)", () => {
       );
       await Promise.all(moves.map((move) => rename(move[1] ?? "", move[2] ?? "")));
       await expect(copy(workspace)).resolves.toMatchObject({ code: 0 });
-      expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
+      const listed = await slices(workspace);
+      expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
   );
@@ -86,7 +89,8 @@ describe("facts copy on real files: Evolu lost, one store (choice 9)", () => {
     async () => {
       const workspace = await withASlice();
       await rm(join(storeOf(workspace), "dalbo-db-evolu"), { recursive: true });
-      expect((await slices(workspace)).stdout).toMatch(/its secrets went with it/u);
+      const listed = await slices(workspace);
+      expect(listed.stdout).toMatch(/its secrets went with it/u);
       const copied = await copy(workspace);
       expect(copied.stdout).toMatch(/^dalbo: copied sliceAdded slice-001 [\w-]{8} to evolu$/mu);
       expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
@@ -98,7 +102,8 @@ describe("facts copy on real files: Evolu lost, one store (choice 9)", () => {
     "says there's nothing to copy between with one store, the folder unchanged",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      const before = (await readdir(storeOf(workspace))).toSorted();
+      const names = await readdir(storeOf(workspace));
+      const before = names.toSorted();
       const said = await dalbo(workspace, ["facts", "copy"], AS);
       expect(said).toMatchObject({
         code: 0,

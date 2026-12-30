@@ -33,7 +33,8 @@ const configFile = (world: Scenario): FilePath =>
 
 /** The config's JSON store entry's claim, read. */
 const jsonClaim = async (world: Scenario): Promise<unknown> => {
-  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
+  const contents = await readFile(configFile(world), "utf8");
+  const config: unknown = JSON.parse(contents);
   const stores: unknown =
     typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
   const entry: unknown = (Array.isArray(stores) ? stores : []).find(
@@ -44,7 +45,8 @@ const jsonClaim = async (world: Scenario): Promise<unknown> => {
 };
 
 Given("the JSON store claims the version before slice-012c's", async (world: Scenario) => {
-  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
+  const contents = await readFile(configFile(world), "utf8");
+  const config: unknown = JSON.parse(contents);
   const stores: unknown =
     typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
   for (const entry of Array.isArray(stores) ? stores : []) {
@@ -157,7 +159,8 @@ Then("every id a row in its logs names is a row there", async (world: Scenario) 
 Given("an export from before slice-012c is imported", async (world: Scenario) => {
   const folder = join("..", "..", "docs", "dalbo", "features", "texts", "export-before-slice-012c");
   await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
-  const read = filesOf(await readFile(world.path("base.zip")));
+  const contents = await readFile(world.path("base.zip"));
+  const read = filesOf(contents);
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
   const base = manifestSchema.parse(
     JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),

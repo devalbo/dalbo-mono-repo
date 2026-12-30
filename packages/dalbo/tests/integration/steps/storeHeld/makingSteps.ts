@@ -91,7 +91,8 @@ Then(
     const databases = await databasesOf(folder, author);
     expect(databases).toHaveLength(count);
     if (count === 1) {
-      const left = (await readdir(folder)).filter((name) => name.startsWith("making-"));
+      const names = await readdir(folder);
+      const left = names.filter((name) => name.startsWith("making-"));
       expect(left).toEqual([]);
     }
   }),
@@ -145,7 +146,8 @@ Then(
     const evolu = filePathSchema.parse(join(at, backup ?? "", STORE_FILES.evolu));
     const databases = await databasesOf(evolu, author);
     expect(databases).toHaveLength(1);
-    const left = (await readdir(evolu)).filter((name) => name.startsWith("making-"));
+    const names = await readdir(evolu);
+    const left = names.filter((name) => name.startsWith("making-"));
     expect(left).toEqual([]);
   }),
 );

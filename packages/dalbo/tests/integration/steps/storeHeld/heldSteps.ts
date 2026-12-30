@@ -90,7 +90,8 @@ Given(
     await mkdir(folder, { recursive: true });
     const older = world.path("older-migrations");
     await cp(DALBO_SQLITE.migrations, older, { recursive: true });
-    const last = (await readdir(older)).filter((name) => /^\d{14}_/u.test(name)).toSorted();
+    const names = await readdir(older);
+    const last = names.filter((name) => /^\d{14}_/u.test(name)).toSorted();
     await rm(join(older, last.at(-1) ?? ""), { recursive: true });
     const schema = { ...DALBO_SQLITE, migrations: migrationsFolderSchema.parse(older) };
     const file = sqliteIn(folder);

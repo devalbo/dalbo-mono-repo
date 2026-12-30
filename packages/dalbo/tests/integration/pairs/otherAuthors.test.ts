@@ -61,8 +61,10 @@ const othersOpening = (opening: () => Promise<void>) => {
 
 const othersIn = () => othersOpening(() => Promise.resolve());
 
-const slicesOf = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> =>
-  (await store.list("sliceAdded")).map(({ sliceId }) => sliceId).toSorted();
+const slicesOf = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> => {
+  const rows = await store.list("sliceAdded");
+  return rows.map(({ sliceId }) => sliceId).toSorted();
+};
 
 describe(
   "the other authors, looked for at each list",

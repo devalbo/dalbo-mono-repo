@@ -117,7 +117,8 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
   it("P12: under a hold it was given, a second look takes no lock again (case 12)", async () => {
     // Arrange
     const storage = jsonStorage();
-    await (await storage.open(AUTHOR)).write([FACT.sliceAdded]);
+    const opened = await storage.open(AUTHOR);
+    await opened.write([FACT.sliceAdded]);
     const { parts, land } = partsInMemory("pair");
     await land(FACT.sliceAdded);
     const { looked, behind: evolu } = behindAtFirst(parts.evolu);

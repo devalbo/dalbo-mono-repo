@@ -137,7 +137,8 @@ const imported = async (
   addressed: readonly CsvRow[],
 ): Promise<void> => {
   await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
-  const read = filesOf(await readFile(world.path("base.zip")));
+  const contents = await readFile(world.path("base.zip"));
+  const read = filesOf(contents);
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
   const base = manifestSchema.parse(
     JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),

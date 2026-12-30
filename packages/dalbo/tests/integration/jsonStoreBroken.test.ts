@@ -33,7 +33,8 @@ const logOf = (workspace: FilePath): FilePath => filePathSchema.parse(join(logsO
 /** A JSON store with one slice, its state set: two lines in its log. */
 const withTwoLines = async (): Promise<FilePath> => {
   const workspace = await setUpJson();
-  passed(await dalbo(workspace, ["slice", "add", "--name", "one"], AS));
+  const ran = await dalbo(workspace, ["slice", "add", "--name", "one"], AS);
+  passed(ran);
   passed(await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"], AS));
   return workspace;
 };
@@ -41,7 +42,8 @@ const withTwoLines = async (): Promise<FilePath> => {
 type Two = readonly [first: FileText, second: FileText];
 /** The log's two lines, as `withTwoLines` left them. */
 const linesOf = async (workspace: FilePath): Promise<Two> => {
-  const [first = "", second = "", ...rest] = (await readFile(logOf(workspace), "utf8")).split("\n");
+  const contents = await readFile(logOf(workspace), "utf8");
+  const [first = "", second = "", ...rest] = contents.split("\n");
   expect(rest).toEqual([""]);
   return [fileTextSchema.parse(first), fileTextSchema.parse(second)];
 };
@@ -62,14 +64,14 @@ describe("a write stopped partway (J3)", () => {
         read.stderr.split("\n").filter((line) => line === words),
         saidBy(read),
       ).toHaveLength(1);
-      const write = passed(
-        await dalbo(
-          workspace,
-          ["slice", "set", "slice-001", "--owner", "cl-rv1", "--note", "after"],
-          AS,
-        ),
+      const ran = await dalbo(
+        workspace,
+        ["slice", "set", "slice-001", "--owner", "cl-rv1", "--note", "after"],
+        AS,
       );
-      const lines = withoutRan(await loggedIn(workspace)).filter((line) => line.includes("after"));
+      const write = passed(ran);
+      const logged = await loggedIn(workspace);
+      const lines = withoutRan(logged).filter((line) => line.includes("after"));
       expect(lines, saidBy(read, write)).toHaveLength(1);
     },
     SPAWNS_MS,
@@ -81,7 +83,8 @@ describe("a journal left by a stopped write (J3)", () => {
     "a whole journal is replayed where its facts are missing, each once, and removed",
     async () => {
       const workspace = await withTwoLines();
-      const before = withoutRan(await loggedIn(workspace));
+      const logged = await loggedIn(workspace);
+      const before = withoutRan(logged);
       const [first, second] = await linesOf(workspace);
       // Stopped after the journal and the first append: the journal holds both and its count (the
       // build's form, journal.ts: Design 3 says only "written whole"), the log one.
@@ -107,7 +110,8 @@ describe("a journal left by a stopped write (J3)", () => {
       await writeFile(logOf(workspace), `${first}\n`);
       const read = await dalbo(workspace, ["slices"], AS);
       expect(read.code, saidBy(read)).toBe(0);
-      expect(await readFile(logOf(workspace), "utf8"), saidBy(read)).toBe(`${first}\n`);
+      const contents = await readFile(logOf(workspace), "utf8");
+      expect(contents, saidBy(read)).toBe(`${first}\n`);
       expect(existsSync(journalOf(workspace)), saidBy(read)).toBe(false);
     },
     SPAWNS_MS,
@@ -139,7 +143,8 @@ describe("a real write killed (J3)", () => {
         const read = await dalbo(workspace, ["slices"], AS);
         const said = `${how}\n${saidBy(read)}`;
         expect(read.code, said).toBe(0);
-        const kept = (await loggedIn(workspace)).filter(({ fact }) => fact["sliceName"] === name);
+        const logged = await loggedIn(workspace);
+        const kept = logged.filter(({ fact }) => fact["sliceName"] === name);
         expect(kept.length, said).toBeLessThanOrEqual(1);
         expect(read.stdout.includes(name), said).toBe(kept.length === 1);
         expect(existsSync(journalOf(workspace)), said).toBe(false);
@@ -198,10 +203,8 @@ describe("a bad line before the last (J8)", () => {
       expect(broken(first)).not.toBe(first);
       await writeFile(logOf(workspace), `${broken(first)}\n${second}\n`);
       const before = await filesUnder(rootOf(workspace));
-      const runs = [
-        await dalbo(workspace, ["slices"], AS),
-        await dalbo(workspace, ["slice", "add", "--name", "refused"], AS),
-      ];
+      const ran = await dalbo(workspace, ["slices"], AS);
+      const runs = [ran, await dalbo(workspace, ["slice", "add", "--name", "refused"], AS)];
       for (const run of runs) {
         expect(run.code, saidBy(run)).toBe(2);
         expect(run.stdout).toMatch(/^dalbo: STORE_UNREADABLE: /u);
@@ -210,7 +213,8 @@ describe("a bad line before the last (J8)", () => {
         expect(run.stdout).toContain("git log -p");
         expect(run.stdout).toContain("facts copy");
       }
-      expect(await filesUnder(rootOf(workspace)), saidBy(...runs)).toEqual(before);
+      const files = await filesUnder(rootOf(workspace));
+      expect(files, saidBy(...runs)).toEqual(before);
     },
     SPAWNS_MS,
   );

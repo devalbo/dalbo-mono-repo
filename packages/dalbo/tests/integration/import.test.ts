@@ -130,9 +130,8 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
       const again = await dalbo(into, ["facts", "export", "again.zip", ...viaRelay()], env);
       expect(again).toMatchObject({ code: 0 });
       // Its files: the manifest names the fake's repo, where a test's folder has none.
-      expect(textsOf(new Uint8Array(await readFile(join(into, "again.zip"))))).toEqual(
-        textsOf(zip),
-      );
+      const contents = await readFile(join(into, "again.zip"));
+      expect(textsOf(new Uint8Array(contents))).toEqual(textsOf(zip));
     },
     SPAWNS_MS,
   );

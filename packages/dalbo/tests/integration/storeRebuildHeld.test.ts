@@ -39,7 +39,8 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
     async (kind) => {
       const workspace = await timed.step("a version-1 store made", () => versionOneIn(kind));
       const hash = await migrateEach(workspace, kind);
-      expect(await readsOf(workspace, kind, AUTHORS)).toEqual(readsExpected(ROWS, kind, AUTHORS));
+      const reads = await readsOf(workspace, kind, AUTHORS);
+      expect(reads).toEqual(readsExpected(ROWS, kind, AUTHORS));
       await expect(zipsUnder(workspace)).resolves.not.toHaveLength(0);
       const settled = await snapshotOf(workspace);
       for (const store of storesOfKind(kind)) {

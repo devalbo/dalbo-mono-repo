@@ -146,7 +146,8 @@ describe("bin/dalbo.ts: validation's commands", { timeout: PROGRAM_LIMIT_MS }, (
 
     // Assert
     expect([listed, bySqlite, byEvolu]).toStrictEqual([LISTED, LISTED, LISTED]);
-    expect((await readdir(join(workspace, "store"))).toSorted()).toEqual([
+    const names = await readdir(join(workspace, "store"));
+    expect(names.toSorted()).toEqual([
       "dalbo-db-evolu",
       "dalbo-db.sqlite",
       "dalbo-store.json",
@@ -224,9 +225,8 @@ describe(
       const workspace = await setUpWorkspace();
 
       // Act, Assert
-      expect(
-        (await dalbo(workspace, ["slice", "add", "--name", "one store"], ON_SQLITE)).code,
-      ).toBe(0);
+      const ran = await dalbo(workspace, ["slice", "add", "--name", "one store"], ON_SQLITE);
+      expect(ran.code).toBe(0);
       for (const words of [["slices"], ["slice", "add", "--name", "another"]]) {
         const refused = await dalbo(workspace, [...words, ...viaRelay()], AS_DEVALBO);
         expect(refused.code).toBe(2);

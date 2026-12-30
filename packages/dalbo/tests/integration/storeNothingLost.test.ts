@@ -83,7 +83,8 @@ describe("V13: nothing lost (migration.md 5)", () => {
           DALBO_STORE: store,
         });
         expect(run.code, `${store}: ${run.stdout}${run.stderr}`).toBe(0);
-        const again = textsOf(await readFile(zip));
+        const contents = await readFile(zip);
+        const again = textsOf(contents);
         expect(withoutCommands(again), store).toEqual(classified);
         const held = everyId(again);
         expect(
