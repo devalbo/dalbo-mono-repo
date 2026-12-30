@@ -7,7 +7,7 @@ import { configFileSchema, kindOfConfig } from "#src/daily/kinds.ts";
 
 /** DAILY-03 (slice-031e): a kind of test a package has is one a daily runs. */
 
-const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..");
+const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..", "..", "packages");
 type File = z.input<typeof configFileSchema>;
 const kindOf = (file: File) => kindOfConfig(configFileSchema.parse(file));
 const DAILY = new Set(DAILY_RUNS.map(String));

@@ -100,6 +100,8 @@ None is taken.
 - **Six of the packages it brings are each a release older than the newest,** so that none is under a week old (cl-rp1/1058#1): `chardet` 2.2.1, `electron-to-chromium` 1.5.514, `get-intrinsic` 1.3.1, `iconv-lite` 0.7.3, `node-releases` 2.0.70 and `update-browserslist-db` 1.4.0. The rule was in slice-069's plan and hadn't come over to this one. Both runs were with the newer six; since then its program has only been loaded, by the pause.
 - **How many processes one comes to was counted in `limits` only.** In `brands` the count followed the wrong thing and saw pnpm alone; its one run was used, so there's no number for it.
 
+- **After its landing: it stopped in every package whose tests look beside their own folder,** and Validation had run it in two that don't (cl-rp1/1068; asked for by cl-ops1/1639). In StrykerJS's copy, in `packages-planted/`, there's no package beside it. `tagsOfPackage` looks in `packages/` by its name now, and so do four tests' files that listed the packages, three of `dalbo`'s and one of `vitest-preset`'s. **Every package's unit tests have passed in a copy made by hand as StrykerJS lays one out;** in StrykerJS itself, the three stores are cl-rp1's to try.
+
 ## Closeout
 
 ## Retro
@@ -113,3 +115,4 @@ None is taken.
 - 2026-12-30T15:29:00.784Z, devalbo: approved.
 - 2026-12-30T15:43Z, cl-vk7: built. The eight faults left by the two runs aren't sorted: they're slice-069b's.
 - 2026-12-30T15:56Z, cl-vk7: the lock file made again for cl-rp1/1058#1, by its own steps; `pnpm-workspace.yaml` is as it was.
+- 2026-12-30T19:08Z, cl-vk7: mended after its landing, on `slice-069a.mends`, for packages whose tests look beside their own folder.

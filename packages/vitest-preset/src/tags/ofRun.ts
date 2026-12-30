@@ -24,7 +24,7 @@ type VitestTags = ReturnType<TagsForVitest>;
 
 const readIn = (
   folder: Inferred<typeof tagsFolderSchema>,
-  globs: readonly ("tests/**/*.ts" | "../*/shared-test/**/*.ts" | "**/*.feature")[],
+  globs: readonly ("tests/**/*.ts" | "../../packages/*/shared-test/**/*.ts" | "**/*.feature")[],
   read: (file: TestFile, text: TestFileText) => TaggedInFile,
 ): readonly TaggedInFile[] =>
   globSync(globs, { cwd: folder }).map((path) => {
@@ -34,13 +34,14 @@ const readIn = (
 
 /**
  * The tags of the package at `root`: its `tests/`, and every package's `shared-test/`, since a run has those by
- * importing them, and Vitest stops a file with a tag it wasn't told of.
+ * importing them, and Vitest stops a file with a tag it wasn't told of. By `packages/` and not by what's beside it, so
+ * that a copy StrykerJS makes in `packages-planted/` has them too (slice-069a).
  */
 export const tagsOfPackage = (root: GivenFolder): VitestTags =>
   tagsForVitest(
     readIn(
       tagsFolderSchema.parse(root),
-      ["tests/**/*.ts", "../*/shared-test/**/*.ts"],
+      ["tests/**/*.ts", "../../packages/*/shared-test/**/*.ts"],
       taggedInTypeScript,
     ),
     testRunOf(),
