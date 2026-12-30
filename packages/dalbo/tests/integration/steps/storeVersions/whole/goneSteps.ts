@@ -17,6 +17,7 @@ Given(
   async (world: Scenario) => {
     await olderSqlite(world, NONE);
     await olderEvolu(world, EACH_ITS_OWN);
+    await rm(join(logsOf(world.folder), "days"), { recursive: true, force: true });
     const label = OLD_MESSAGES.filter((row) => isLetter(row, ["E"]));
     const brought = await broughtUp(without(["E"]));
     await inLogs(world, [...brought, ...label]);

@@ -9,7 +9,7 @@ import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { loggedIn, logsOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { NAMING } from "#src/facts/migrating/rewrite.ts";
-import { agentSchema, FACT_TYPES, factIdSchema, factOfSchema, FACTS, JSONL_FS } from "dalbo-facts";
+import { agentSchema, FACT_TYPES, factIdSchema, factOfSchema, FACTS } from "dalbo-facts";
 import { rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
 import { columnsOf } from "#src/commands/store/export.ts";
 import { csvRowsOf, csvTextSchema } from "#src/facts/export/csv.ts";
@@ -80,8 +80,6 @@ Given(
       world,
       OLD.map(([type, letter, author, fields]) => ({ ...fields, type, id: idOf(letter), author })),
     );
-    // Once migrated, in this store alone: the seven made anew, the relation one held, and a label on each (slice-031d).
-    world.rowsPutIn(JSONL_FS, rowCountSchema.parse(16));
   },
 );
 
