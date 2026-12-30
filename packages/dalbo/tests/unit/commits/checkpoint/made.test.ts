@@ -57,7 +57,7 @@ describe("a checkpoint", () => {
       true,
       false,
     ]);
-    expect(await at.git.staged()).toEqual([]);
+    await expect(at.git.staged()).resolves.toEqual([]);
   });
 
   it("writes a stale page first, saying how many, and commits it", async () => {

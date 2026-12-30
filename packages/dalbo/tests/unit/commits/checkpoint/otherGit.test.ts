@@ -17,8 +17,8 @@ describe("a checkpoint with another git at work", () => {
     await at.git.busy(true);
 
     // Act, Assert
-    expect(await saidBy(at)).toBe(DONE);
-    expect(await at.git.staged()).toEqual([]);
+    await expect(saidBy(at)).resolves.toBe(DONE);
+    await expect(at.git.staged()).resolves.toEqual([]);
   });
 
   it("at the staging, once something is staged, says what still is", async () => {
@@ -31,7 +31,7 @@ describe("a checkpoint with another git at work", () => {
     }));
 
     // Act, Assert
-    expect(await saidBy(at)).toMatch(
+    await expect(saidBy(at)).resolves.toMatch(
       /^.*done\. Still staged: .*slice\.md.*\. Take them out: git reset$/u,
     );
   });
@@ -43,15 +43,15 @@ describe("a checkpoint with another git at work", () => {
     }));
 
     // Act, Assert
-    expect(await saidBy(free)).toBe(DONE);
-    expect(await free.git.staged()).toEqual([]);
+    await expect(saidBy(free)).resolves.toBe(DONE);
+    await expect(free.git.staged()).resolves.toEqual([]);
 
     // Arrange
     const still = await records();
     await still.git.beforeCommit(() => still.git.busy(true));
 
     // Act, Assert
-    expect(await saidBy(still)).toMatch(/Still staged: /u);
+    await expect(saidBy(still)).resolves.toMatch(/Still staged: /u);
   });
 });
 
