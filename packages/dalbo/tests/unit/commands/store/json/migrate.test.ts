@@ -68,7 +68,7 @@ describe("facts migrate brings the JSON store up, every row read (slice-012c, De
     // Assert
     expect({ code, words }).toStrictEqual({
       code: 0,
-      words: [...OTHERS, "dalbo: jsonl-fs: already current"].join("\n"),
+      words: "dalbo: jsonl-fs: already current",
     });
     expect([fake.layout.migrated, fake.layout.written]).toStrictEqual([[READ, DONE], []]);
   });

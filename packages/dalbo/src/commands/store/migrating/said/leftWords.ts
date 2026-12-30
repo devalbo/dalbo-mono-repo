@@ -25,7 +25,7 @@ const WHY: Readonly<Record<LeftRow["why"], (one: LeftRow) => WhyLeft>> = {
     const by = authorOf(row);
     const till = isNoted
       ? `till then ${by}'s next write finishes it, and other commands go on`
-      : "till then every other command on this store is refused";
+      : "till then a command that reads rows of its kind is refused";
     return {
       why: shownWords(`, and it's ${by}'s`),
       after: [

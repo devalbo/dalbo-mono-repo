@@ -51,7 +51,7 @@ describe("rows that an older store can't be given", () => {
     );
 
     // Assert
-    const TILL = "  till then every other command on this store is refused";
+    const TILL = "  till then a command that reads rows of its kind is refused";
     expect(said).toStrictEqual({
       code: 0,
       last: [

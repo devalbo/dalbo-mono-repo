@@ -16,7 +16,13 @@ import {
   sqliteFacts,
   sqlSchema,
 } from "#tests/helpers/heldStores.ts";
-import { dalbo, freshWorkspace, relayForTests, storeOf } from "#tests/helpers/realDalbo.ts";
+import {
+  dalbo,
+  freshWorkspace,
+  type RealRun,
+  relayForTests,
+  storeOf,
+} from "#tests/helpers/realDalbo.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 import { wsAt } from "dalbo-facts/shared-test";
@@ -74,24 +80,30 @@ const TROUBLES: readonly (readonly [ErrorCode, (workspace: FilePath) => Promise<
   ["STORE_CONFIG_INVALID", (workspace) => writeFile(configAt(workspace), "{ not json")],
 ];
 
+/** What `facts migrate` puts right, where every other command is refused: its scenarios hold that (slice-062h, Design 3). */
+const MIGRATE_MENDS = new Set<ErrorCode>(["STORE_OLDER", "STORE_MISSING"]);
+
+/** `facts migrate` where it's refused too; none where it isn't. */
+const migrates = async (workspace: FilePath, code: ErrorCode): Promise<readonly RealRun[]> => {
+  if (MIGRATE_MENDS.has(code)) return [];
+  const run = await dalbo(workspace, ["facts", "migrate"], AS);
+  return [run];
+};
+
 describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () => {
   it.each(TROUBLES)(
-    "%s: a read, a write and facts migrate, each file the same after",
+    "%s: a read, a write, and facts migrate where it mends nothing, each file the same after",
     async (code, trouble) => {
       const workspace = await setUp("parity");
       await trouble(workspace);
       const before = held(storeOf(workspace));
       const backups = await backupsIn(workspace);
-      const sqlite = { ...AS, DALBO_STORE: code === "STORE_NOT_SET_UP" ? "" : "sqlite" };
-      const runs = [
-        await slices(workspace),
-        await dalbo(workspace, ["slice", "add", "--name", "x", ...viaRelay()], AS),
-        // Older is what `facts migrate` is for, so there the pair unnamed is what it refuses.
-        await dalbo(workspace, ["facts", "migrate"], code === "STORE_OLDER" ? AS : sqlite),
-      ];
-      expect(runs.map((run) => run.code)).toEqual([2, 2, 2]);
-      const said = code === "STORE_OLDER" ? runs.slice(0, 2) : runs;
-      for (const run of said) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
+      const read = await slices(workspace);
+      const write = await dalbo(workspace, ["slice", "add", "--name", "x", ...viaRelay()], AS);
+      const migrated = await migrates(workspace, code);
+      const runs = [read, write, ...migrated];
+      expect(new Set(runs.map((run) => run.code))).toStrictEqual(new Set([2]));
+      for (const run of runs) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
       for (const run of runs) expect(run.stderr).not.toMatch(/\n\s+at /u);
       expect(held(storeOf(workspace))).toEqual(before);
       expect(await backupsIn(workspace)).toEqual(backups);

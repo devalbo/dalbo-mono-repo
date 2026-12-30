@@ -13,11 +13,11 @@ export interface Scope {
   readonly isPart: boolean;
 }
 
+/** What says which stores are to be changed. */
+type ScopedBy = Pick<Going, "all" | "left" | "plan">;
+
 /** The one named, where every store is there and current, and it has nothing to be given: then it's all that's looked at, and said. */
-const nothingFor = (
-  { all, left, plan }: Pick<Going, "all" | "left" | "plan">,
-  named: HeldStore | null,
-): ToDo | null => {
+const nothingFor = ({ all, left, plan }: ScopedBy, named: HeldStore | null): ToDo | null => {
   const isWaiting =
     left.kept !== null || plan.lost.length > 0 || all.some(({ isOlder }) => isOlder);
   const its = plan.each.filter(
@@ -28,7 +28,7 @@ const nothingFor = (
 
 /** One named is brought up alone while another is still to be; the last to be brings every store to the whole. */
 export const scopeOf = (
-  { all, left, plan }: Pick<Going, "all" | "left" | "plan">,
+  { all, left, plan }: ScopedBy,
   named: HeldStore | null,
 ): CommandResult<Scope> => {
   const isOther = (store: HeldStore): boolean => store !== named;

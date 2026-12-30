@@ -73,7 +73,7 @@ describe("a row that's left, whose write was stopped", () => {
       [
         "sliceAdded slice-014 OOOOOOOO isn't in evolu, and it's cl-vk7's",
         copies,
-        "till then every other command on this store is refused",
+        "till then a command that reads rows of its kind is refused",
       ],
     ]);
   });

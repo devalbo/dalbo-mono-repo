@@ -1066,7 +1066,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 451
+      "most": 448
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -1834,7 +1834,7 @@
       "rule": "vitest/no-conditional-in-test",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 40
+      "most": 37
     },
     {
       "rule": "vitest/no-standalone-expect",
@@ -1864,7 +1864,7 @@
       "rule": "vitest/prefer-strict-equal",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 210
+      "most": 209
     },
     {
       "rule": "vitest/prefer-to-contain",
