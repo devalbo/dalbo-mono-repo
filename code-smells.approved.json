@@ -197,18 +197,6 @@
       "most": 3
     },
     {
-      "package": "packages/store-json",
-      "part": "tests",
-      "smell": "let",
-      "most": 4
-    },
-    {
-      "package": "packages/store-json",
-      "part": "tests",
-      "smell": "mutable",
-      "most": 1
-    },
-    {
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "as-const",

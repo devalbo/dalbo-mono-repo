@@ -866,12 +866,6 @@
     },
     {
       "rule": "eslint/max-lines-per-function",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "eslint/max-lines-per-function",
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 1
@@ -1051,12 +1045,6 @@
       "most": 1
     },
     {
-      "rule": "flow/calls-nest-three-deep",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "src",
@@ -1106,12 +1094,6 @@
     },
     {
       "rule": "immutable/readonly-fields",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "immutable/readonly-fields",
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 3
@@ -1131,12 +1113,6 @@
     {
       "rule": "import/max-dependencies",
       "package": "packages/lint",
-      "part": "tests",
-      "most": 1
-    },
-    {
-      "rule": "import/max-dependencies",
-      "package": "packages/store-json",
       "part": "tests",
       "most": 1
     },
@@ -1193,12 +1169,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "naming/no-capitalised-function",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 1
     },
     {
       "rule": "naming/no-capitalised-function",
@@ -1282,7 +1252,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/store-json",
       "part": "tests",
-      "most": 9
+      "most": 8
     },
     {
       "rule": "parameters/no-defaults",
@@ -1406,12 +1376,6 @@
     },
     {
       "rule": "typescript/dot-notation",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 12
-    },
-    {
-      "rule": "typescript/dot-notation",
       "package": "packages/store-sqlite",
       "part": "tests",
       "most": 2
@@ -1433,12 +1397,6 @@
       "package": "packages/store-evolu",
       "part": "src",
       "most": 5
-    },
-    {
-      "rule": "typescript/explicit-module-boundary-types",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 4
     },
     {
       "rule": "typescript/explicit-module-boundary-types",
@@ -1505,12 +1463,6 @@
       "package": "packages/facts",
       "part": "src",
       "most": 6
-    },
-    {
-      "rule": "unicorn/custom-error-definition",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 2
     },
     {
       "rule": "unicorn/custom-error-definition",

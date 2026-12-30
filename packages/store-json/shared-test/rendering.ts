@@ -4,25 +4,14 @@ import { SHARED_LOCK, type SharedRenderPorts } from "#src/pages/sharing.ts";
 import type { FileOps } from "#src/fileOps.ts";
 import { jsonFilesAt } from "#src/jsonFiles.ts";
 import { holdLock, type Clock, TEN_SECONDS } from "dalbo-facts";
-import type { MemoryFileOps } from "./memoryFileOps.ts";
-import { lineOf, logOf, placedSchema } from "#src/logs.ts";
 import { everyPageShared } from "#src/pages/pagesShared.ts";
 import type { RenderPorts } from "#src/pages/pagesWritten.ts";
-import type { PageRow } from "dalbo-store-interface";
-import { HOLDING_PAGES, JSON_ROOT, LOCK_FOLDER, STILL_CURRENT } from "./jsonStores.ts";
+import { HOLDING_PAGES, JSON_ROOT, LOCK_FOLDER, stillThisDalbos } from "./jsonStores.ts";
 import { memoryLock, steppedClock, timedBy } from "dalbo-facts/shared-test";
 
-/** A render over files in memory (slice-033b): its logs, its ports, and what a test does while the lock is free. */
+/** A render over files in memory (slice-033b): its ports, and what a test does while the lock is free. */
 
 const FILES = jsonFilesAt(JSON_ROOT);
-
-/** `rows` added to their logs, as a write leaves them. */
-export const logged = (files: MemoryFileOps["files"], rows: readonly PageRow[]): void => {
-  for (const row of rows) {
-    const log = FILES.at(logOf(placedSchema.parse(row)));
-    files.set(log, `${files.get(log) ?? ""}${lineOf(row)}`);
-  }
-};
 
 const takenSchema = counted("times a lock was taken", z.int().nonnegative());
 type Taken = Inferred<typeof takenSchema>;
@@ -35,22 +24,35 @@ export interface RenderingOptions extends Partial<
   readonly whileFree?: (taken: Taken) => void;
 }
 
+/** A render's ports, how many times it has taken the lock, and whether it has it now. */
+export interface RenderingMade {
+  readonly ports: SharedRenderPorts;
+  readonly taken: () => Taken;
+  readonly held: () => boolean;
+}
+type RenderingOver = (ops: FileOps, options?: RenderingOptions) => RenderingMade;
+type EveryPageOver = (
+  ops: FileOps,
+  check: boolean,
+  options?: RenderingOptions,
+) => ReturnType<typeof everyPageShared>;
+
 /** A render's ports over `ops`, and how many times it took the lock. */
 export const renderingOf =
-  (portsOver: (ops: FileOps, said?: RenderPorts["said"]) => RenderPorts) =>
-  (ops: FileOps, options: RenderingOptions = {}) => {
+  (portsOver: (ops: FileOps, said?: RenderPorts["said"]) => RenderPorts): RenderingOver =>
+  (ops, options = {}) => {
     const clock: Clock = options.clock ?? steppedClock();
     const lock = memoryLock();
-    let taken = 0;
+    const taken = { times: 0 };
     const flagged: RenderPorts = portsOver(ops, options.said);
     const ports: SharedRenderPorts = {
       ...flagged,
       clock,
       sharing: options.sharing === undefined ? SHARED_LOCK : options.sharing,
-      stillCurrent: options.stillCurrent ?? STILL_CURRENT,
+      stillCurrent: options.stillCurrent ?? stillThisDalbos,
       locking: (body) => {
-        if (taken > 0) options.whileFree?.(taken);
-        taken += 1;
+        if (taken.times > 0) options.whileFree?.(taken.times);
+        taken.times += 1;
         return holdLock(
           lock.port,
           timedBy(clock),
@@ -60,11 +62,11 @@ export const renderingOf =
         );
       },
     };
-    return { ports, taken: () => taken, held: () => lock.held.size > 0 };
+    return { ports, taken: () => taken.times, held: () => lock.held.size > 0 };
   };
 
 /** Every page of the store in memory rendered, or looked at with `check`. */
 export const everyPageOf =
-  (renderingOver: ReturnType<typeof renderingOf>) =>
-  (ops: FileOps, check: boolean, options: RenderingOptions = {}) =>
+  (renderingOver: RenderingOver): EveryPageOver =>
+  (ops, check, options = {}) =>
     everyPageShared(renderingOver(ops, options).ports, FILES, check);
