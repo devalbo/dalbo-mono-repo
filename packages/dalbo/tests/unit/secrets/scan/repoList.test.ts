@@ -20,7 +20,8 @@ const BEGIN = joined("-----BEGIN ", "PRIVATE KEY-----");
 describe("repoScan, a match accepted (Design 3)", () => {
   it("passes a match with a row, counted as allowed by file and line", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
 
     // Act, Assert
     await expect(
@@ -34,46 +35,55 @@ describe("repoScan, a match accepted (Design 3)", () => {
 
   it("takes one row for one text, twice on a line and again elsewhere in its file", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
     const text = `${RELAY} ${RELAY}\n\n${RELAY}`;
 
     // Act, Assert
-    expect((await repoScan(fakeScan({ "a.md": text, [LIST]: list }), LIST)).exit).toBe(0);
+    const scan = await repoScan(fakeScan({ "a.md": text, [LIST]: list }), LIST);
+    expect(scan.exit).toBe(0);
   });
 
   it("hashes the value alone: one row for it under two names", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", "x"));
+    const row = await rowOf("a.md", "x");
+    const list = listOf(row);
     const text = `${NAMED}\n${joined("p", "asswd: x")}`;
 
     // Act, Assert
-    expect((await repoScan(fakeScan({ "a.md": text, [LIST]: list }), LIST)).exit).toBe(0);
+    const scan = await repoScan(fakeScan({ "a.md": text, [LIST]: list }), LIST);
+    expect(scan.exit).toBe(0);
   });
 });
 
 describe("repoScan, a match accepted, and what it goes by", () => {
   it("still holds when the rest of its line changes, and when it moves in its file", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
     const moved = `new first line\nother words, ${RELAY} and more`;
 
     // Act, Assert
-    expect((await repoScan(fakeScan({ "a.md": moved, [LIST]: list }), LIST)).exit).toBe(0);
+    const scan = await repoScan(fakeScan({ "a.md": moved, [LIST]: list }), LIST);
+    expect(scan.exit).toBe(0);
   });
 
   it("reads no list it isn't given", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
 
     // Act, Assert
-    expect((await repoScan(fakeScan({ "a.md": RELAY, [LIST]: list }), null)).exit).toBe(1);
+    const scan = await repoScan(fakeScan({ "a.md": RELAY, [LIST]: list }), null);
+    expect(scan.exit).toBe(1);
   });
 });
 
 describe("repoScan, what a row doesn't accept (Design 3)", () => {
   it("stops on a second, different match on the same line", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
 
     // Act
     const scan = await repoScan(fakeScan({ "a.md": `${RELAY} ${OTHER}`, [LIST]: list }), LIST);
@@ -85,7 +95,8 @@ describe("repoScan, what a row doesn't accept (Design 3)", () => {
 
   it("stops on the same text in another file", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
     const files = { "a.md": RELAY, "b.md": RELAY, [LIST]: list };
 
     // Act
@@ -105,20 +116,22 @@ const refusedLine = async (row: ReturnType<typeof rowOf>, why: ShownWords) => {
 describe("repoScan, a row refused (Designs 3 and 9)", () => {
   it("refuses a row whose match changed by a byte, and stops on the match", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", RELAY));
+    const row = await rowOf("a.md", RELAY);
+    const list = listOf(row);
 
     // Act
     const scan = await repoScan(fakeScan({ "a.md": OTHER, [LIST]: list }), LIST);
 
     // Assert
+    const refusal = await refusedLine(
+      rowOf("a.md", RELAY),
+      shownWords("it matches nothing there now, so take it out"),
+    );
     expect(scan).toEqual({
       lines: [
         "2 files read",
         `1 row of ${LIST} refused:`,
-        await refusedLine(
-          rowOf("a.md", RELAY),
-          shownWords("it matches nothing there now, so take it out"),
-        ),
+        refusal,
         "it would change 1:",
         "  a.md:1: a relay address",
       ],
@@ -129,7 +142,8 @@ describe("repoScan, a row refused (Designs 3 and 9)", () => {
 
   it("refuses a row whose file is gone", async () => {
     // Arrange
-    const list = listOf(await rowOf("gone.md", RELAY));
+    const row = await rowOf("gone.md", RELAY);
+    const list = listOf(row);
     const ports = fakeScan({ [LIST]: list }, [LIST, "gone.md"]);
 
     // Act
@@ -166,18 +180,23 @@ describe("repoScan, a row listed twice (Designs 3 and 9)", () => {
 describe("repoScan, what no row can allow (Designs 3 and 9)", () => {
   it("never allows a private key: one row would pass any key with its BEGIN line", async () => {
     // Arrange
-    const list = listOf(await rowOf("a.md", BEGIN));
+    const row = await rowOf("a.md", BEGIN);
+    const list = listOf(row);
     const files = { "a.md": `${keyOf("AAAA")}\n${keyOf("BBBB")}`, [LIST]: list };
 
     // Act
     const scan = await repoScan(fakeScan(files), LIST);
 
     // Assert
+    const refusal = await refusedLine(
+      rowOf("a.md", BEGIN),
+      shownWords("a private key is never allowed"),
+    );
     expect(scan).toEqual({
       lines: [
         "2 files read",
         `1 row of ${LIST} refused:`,
-        await refusedLine(rowOf("a.md", BEGIN), shownWords("a private key is never allowed")),
+        refusal,
         "it would change 2:",
         "  a.md:1: a private key",
         "  a.md:4: a private key",
@@ -193,7 +212,8 @@ describe("repoScan, in a file that has made-up secrets", () => {
     "refuses a row for a test value's file, and stops there: %s",
     async (file) => {
       // Arrange
-      const list = listOf(await rowOf(file, RELAY));
+      const row = await rowOf(file, RELAY);
+      const list = listOf(row);
 
       // Act
       const scan = await repoScan(fakeScan({ [file]: RELAY, [LIST]: list }), LIST);

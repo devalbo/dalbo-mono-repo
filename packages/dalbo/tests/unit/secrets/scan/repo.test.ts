@@ -62,7 +62,8 @@ describe("repoScan, what it says of a stop (Design 2)", () => {
     ]);
     const said = scan.lines.join("\n");
     expect(said).not.toContain("localhost");
-    expect(said).not.toContain((await hashOf(RELAY)).slice(0, 8));
+    const hash = await hashOf(RELAY);
+    expect(said).not.toContain(hash.slice(0, 8));
   });
 
   it("doesn't stop on the words already put in a secret's place", async () => {
@@ -70,7 +71,8 @@ describe("repoScan, what it says of a stop (Design 2)", () => {
     const placeholder = `${joined("t", "oken=")}<withheld: a token>`;
 
     // Act, Assert
-    expect((await repoScan(fakeScan({ "a.md": placeholder }), null)).exit).toBe(0);
+    const scan = await repoScan(fakeScan({ "a.md": placeholder }), null);
+    expect(scan.exit).toBe(0);
   });
 });
 
