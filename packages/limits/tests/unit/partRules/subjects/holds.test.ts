@@ -8,6 +8,7 @@ import {
   rowSchema,
   type Subject,
   subjectSchema,
+  usedAcrossSchema,
 } from "#src/partRules/subjects/subjects.contract.ts";
 import { everyHeld, heldBy } from "#src/partRules/subjects/whose.ts";
 import { SRC } from "./given.ts";
@@ -65,6 +66,29 @@ describe("what holds a file", () => {
 
     // Assert
     expect(held).toBeNull();
+  });
+});
+
+describe("what the contract refuses", () => {
+  const twice = { path: `${SRC}/sliks`, subject: "messages" };
+  const used = { file: `${SRC}/runs/a.ts`, line: 1, uses: `${SRC}/runs/b.ts`, from: "runs" };
+
+  it.each([
+    ["a path that's held twice", holdsSchema.safeParse([twice, twice])],
+    ["a use of the part's own", usedAcrossSchema.safeParse({ ...used, to: "runs" })],
+    ["a use that's let by", usedAcrossSchema.safeParse({ ...used, to: "ground" })],
+    ["a row of a part and itself", rowSchema.safeParse({ subject: "runs", uses: "runs", most: 1 })],
+  ])("is %s", (_what, { success }) => {
+    // Act, Assert
+    expect(success).toBe(false);
+  });
+
+  it("isn't a use that may not be", () => {
+    // Act
+    const { success } = usedAcrossSchema.safeParse({ ...used, to: "stores" });
+
+    // Assert
+    expect(success).toBe(true);
   });
 });
 

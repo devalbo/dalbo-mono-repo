@@ -29,6 +29,7 @@ describe("the files a part uses and may not", () => {
   it.each([
     ["by two lines of one file", { [RUNS]: `${USES}\n${USES}` }],
     ["by a file that's been split in two", { [RUNS]: USES, [OTHER_RUNS]: USES }],
+    ["by a file whose name ends in .mts", { [`${SRC}/runs/b.mts`]: USES }],
   ])("count once where they're used %s", async (_how, files) => {
     // Act
     const { exit, counts } = await checked({ ...files, [LIST]: listText(["runs", "stores", 1]) });
