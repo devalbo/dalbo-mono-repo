@@ -105,6 +105,13 @@ const doneTo = async (under: UnderAll, run: RunDone, of: StoreToMigrate): Promis
   return bringUp === null ? { is: "current" } : { is: "read", added: bringUp.missing };
 };
 
+/** What's kept may be from another store's being brought up by itself, so one that names a store says nothing of it. */
+const finishedBy = (
+  { brought, left: { kept } }: RunDone,
+  named: HeldStore | null,
+): MigrateSaid["finished"] =>
+  brought === null || named !== null || kept === null ? null : kept.at;
+
 /** What's to be said of `run`, `named` the one store it was asked for. */
 export const outcomeOf = async (
   under: UnderAll,
@@ -125,7 +132,7 @@ export const outcomeOf = async (
   const isLast = !scope.isPart && all.some(({ entry, isOlder }) => isOlder && entry.type === named);
   return {
     repo: under.place.repo,
-    finished: brought === null ? null : (left.kept?.at ?? null),
+    finished: finishedBy(run, named),
     each,
     last: isLast && all.length > 1 ? named : null,
     ids: brought === null ? new Map() : plan.hold.ids,
