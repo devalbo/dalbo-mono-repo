@@ -41,6 +41,7 @@ export const saidTogether = (stores: readonly HeldStore[]): SaysOfItself =>
 export const combining = (): Combining => ({
   order: ["sqlite", "evolu", JSONL_FS],
   isNotTheStores: () => false,
+  noting: null,
   locked: lockedInMemory(),
 });
 

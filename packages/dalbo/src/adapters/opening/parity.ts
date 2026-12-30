@@ -20,7 +20,7 @@ interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
 const togetherOf = ({ evolu, ...first }: Opened, told: Pick<Combining, "order" | "locked">) =>
   devParityStore(
     { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
-    { ...told, isNotTheStores },
+    { ...told, isNotTheStores, noting: null },
   );
 
 /**

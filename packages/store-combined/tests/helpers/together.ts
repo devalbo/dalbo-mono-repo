@@ -130,6 +130,7 @@ export const togetherBy = (
 export const combining = (): Combining => ({
   order: TRIO,
   isNotTheStores: () => false,
+  noting: null,
   locked: lockedInMemory(),
 });
 
