@@ -23,7 +23,10 @@ const LENGTH_WANTED =
 
 /** What to type, by the field that isn't as it should be. */
 const WANTED = new Map<PropertyKey, Text>([
-  ["codemod", `name one codemod: ${codemodNameSchema.options.join(", ")}`],
+  [
+    "codemod",
+    `name one codemod: ${codemodNameSchema.options.join(", ")}; or, as the first word, move or rename`,
+  ],
   ["under", "--under is a folder, its path from the root, given once for each and at least once"],
   ["longestFunction", `--longest-function is ${LENGTH_WANTED}`],
   ["longestFile", `--longest-file is ${LENGTH_WANTED}`],
