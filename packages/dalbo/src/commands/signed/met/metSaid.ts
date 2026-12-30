@@ -17,8 +17,11 @@ const isToldHere = ({ is, note }: Met, me: SignedAs["me"], command: CommandName 
 
 const UNREAD: SaidTo["rows"] = new Map<FactId, never>();
 
-/** The rows they name; none where the stores differ still, which the command has said. */
-const rowsOf = (store: Pick<CommandStore, "list">, all: readonly Met[]): Promise<SaidTo["rows"]> =>
+/** The rows they name; none where a store can't be read, which the command has said. */
+const rowsOf = (
+  store: Pick<CommandStore, "everyRowOf">,
+  all: readonly Met[],
+): Promise<SaidTo["rows"]> =>
   readBack(
     store,
     all.flatMap(({ note }) => notedIn(note).own),
@@ -31,7 +34,7 @@ interface ToSay extends Pick<SignedAs, "me"> {
 
 export const metSaid = async (
   { sayError, printError, recording }: Pick<Context, "sayError" | "printError" | "recording">,
-  store: Pick<CommandStore, "list">,
+  store: Pick<CommandStore, "everyRowOf">,
   { all, me }: ToSay,
 ): Promise<void> => {
   const told = all.filter((met) => isToldHere(met, me, recording?.command ?? null));

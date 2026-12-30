@@ -1,4 +1,5 @@
 import {
+  type AskedById,
   type FactSchemas,
   type FactType,
   factTypeNameSchema,
@@ -99,7 +100,7 @@ export interface Combining<S extends FactSchemas<S>> extends Told<S> {
 export const devParityStore = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   { order, isNotTheStores, noting, locked, stillCurrent }: Combining<S>,
-): FactStore<S> & Readings<S> & SaysOfItself => {
+): FactStore<S> & Readings<S> & AskedById<S> & SaysOfItself => {
   const outer = parts.takenBack ?? { ...locked, writeUnderWayEnds: () => locked.locking(ended) };
   const { hasMovedOn, ...current } = onceCurrent(outer, stillCurrent);
   const isNobodys = (thrown: Error) => hasMovedOn(thrown) || isNotTheStores(thrown);
