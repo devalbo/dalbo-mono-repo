@@ -66,7 +66,9 @@ describe("a rebuild's files", () => {
     const rebuilding = rebuildingIn(folder);
 
     // Act, Assert
-    expect([await rebuilding.steps(), await rebuilding.zips()]).toEqual([null, null]);
+    const steps = await rebuilding.steps();
+    const zips = await rebuilding.zips();
+    expect([steps, zips]).toEqual([null, null]);
 
     // Act
     await rebuilding.write({ ...MADE, review: fileTextSchema.parse("an older review") });
@@ -75,10 +77,8 @@ describe("a rebuild's files", () => {
     // Assert
     const review = await text(join(rebuilding.at, "review.md"));
     expect([rebuilding.at, review]).toStrictEqual([join(folder, MIGRATING), MADE.review]);
-    expect(await Promise.all([rebuilding.steps(), rebuilding.zips()])).toEqual([
-      STEPS,
-      { oldZip: MADE.oldZip, newZip: MADE.newZip },
-    ]);
+    const all = await Promise.all([rebuilding.steps(), rebuilding.zips()]);
+    expect(all).toEqual([STEPS, { oldZip: MADE.oldZip, newZip: MADE.newZip }]);
 
     // Arrange
     const { rebuilt } = stepsSchema.parse({

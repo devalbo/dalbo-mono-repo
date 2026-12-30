@@ -66,7 +66,8 @@ describe("a store folder, looked at (Design 1)", () => {
     const before = snapshot(folder);
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    const look = await lookAt(folder);
+    expect(look).toEqual({
       config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
       sqlite: "there",
       evolu: "there",
@@ -110,7 +111,8 @@ describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
     writeFileSync(at(folder, STORE_FILES.config), JSON.stringify(trioAt(root)));
 
     // Act, Assert
-    expect((await lookAt(folder))[JSONL_FS]).toBe("absent");
+    const look = await lookAt(folder);
+    expect(look[JSONL_FS]).toBe("absent");
 
     // Arrange
     mkdirSync(join(root, JSON_STORE_FILES.store), { recursive: true });

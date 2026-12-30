@@ -97,7 +97,8 @@ describe("the config written (choice 10)", () => {
     expect(text).toMatch(/^\{\n {2}"format": 1,\n {2}"repo": \{/u);
     expect(text.endsWith("}\n")).toBe(true);
     expect(readdirSync(folder)).toEqual([STORE_FILES.config]);
-    expect((await facts.look(folder)).config).toMatchObject({
+    const look = await facts.look(folder);
+    expect(look.config).toMatchObject({
       is: "read",
       config: configOf("parity"),
     });
@@ -153,7 +154,8 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
 
     // Act, Assert
     await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
-    expect((await short.backups(folder, of)).whole).toEqual([]);
+    const backups = await short.backups(folder, of);
+    expect(backups.whole).toEqual([]);
 
     // Arrange
     const by = {
@@ -259,7 +261,8 @@ describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
     const root = jsonRootSchema.parse(join(folder, "records"));
     const config = jsonConfigAt(root);
     await facts.writeConfig(folder, config);
-    expect((await facts.look(folder))[JSONL_FS]).toBe("absent");
+    const look = await facts.look(folder);
+    expect(look[JSONL_FS]).toBe("absent");
 
     // Act, Assert
     await expect(facts.makeJson(madeStoreOf(folder, config))).resolves.toEqual({

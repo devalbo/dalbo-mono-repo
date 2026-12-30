@@ -190,7 +190,8 @@ describe("a store's backups, found again (choice 8)", () => {
     await backUp(folder, SQLITE, NOON, MAKING);
 
     // Act, Assert
-    expect((await backupsOf(folder, RENAMED)).whole).toHaveLength(1);
+    const backups = await backupsOf(folder, RENAMED);
+    expect(backups.whole).toHaveLength(1);
     expect((await backupsOf(folder, EVOLU)).whole).toHaveLength(0);
 
     // Arrange
@@ -222,7 +223,8 @@ describe("a store's backup: its version, from its config (Design 2, V32)", () =>
     await backUp(folder, SQLITE, NOON + 1000, MAKING);
 
     // Act
-    const versions = (await backupsOf(folder, SQLITE)).whole.map((each) => each.version);
+    const backups = await backupsOf(folder, SQLITE);
+    const versions = backups.whole.map((each) => each.version);
 
     // Assert
     expect(versions).toEqual([VERSION_1.at(-1), null]);

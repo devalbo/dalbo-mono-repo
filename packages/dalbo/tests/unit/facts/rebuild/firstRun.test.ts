@@ -18,7 +18,8 @@ const fresh = async () => {
   onTestFinished(() => {
     tree.mount.unmount();
   });
-  const fake = onTree(rebuildFake(await oldRows()), tree);
+  const old = await oldRows();
+  const fake = onTree(rebuildFake(old), tree);
   return { tree, fake, first: () => migrating(fake, null) };
 };
 

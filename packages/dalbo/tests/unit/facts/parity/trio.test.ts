@@ -35,8 +35,10 @@ const thrownBy = (writing: Promise<unknown>): Promise<unknown> =>
 /** The stores holding the fact, by each store asked alone. */
 const holding = async ({ sqlite, evolu, json }: Trio): Promise<readonly HeldStore[]> => {
   const held: HeldStore[] = [];
-  if ((await sqlite.list("sliceAdded")).length > 0) held.push("sqlite");
-  if ((await evolu.list("sliceAdded")).length > 0) held.push("evolu");
+  const rows = await sqlite.list("sliceAdded");
+  if (rows.length > 0) held.push("sqlite");
+  const list = await evolu.list("sliceAdded");
+  if (list.length > 0) held.push("evolu");
   if ((await json.list("sliceAdded")).length > 0) held.push(JSONL_FS);
   return held;
 };
@@ -143,11 +145,8 @@ describe("an undo that fails too (slice-003a3, chosen 1)", () => {
       failed = refused instanceof StoreWriteError && refused.heldBy.length > 0;
       expect(refused).toMatchObject({ store: "evolu", heldBy: failed ? [JSONL_FS] : [] });
       const again = await trio.storage.open(AUTHOR);
-      held.push(
-        rowsHeld.parse(
-          (await again.list("sliceAdded")).length + (await again.list("sliceStateSet")).length,
-        ),
-      );
+      const rows = await again.list("sliceAdded");
+      held.push(rowsHeld.parse(rows.length + (await again.list("sliceStateSet")).length));
     }
     // stopped before its journal is gone, all of them; after, none; never one of the two
     expect(held).toEqual([2, 2, 2, 2, 2, 2, 2, 0, 0]);

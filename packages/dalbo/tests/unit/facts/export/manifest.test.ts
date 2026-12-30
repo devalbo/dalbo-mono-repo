@@ -72,9 +72,8 @@ describe("a manifest", () => {
 
   it("is the same bytes for the same files", async () => {
     // Act, Assert
-    expect(await manifestFileOf(KINDS, REPO, NEWEST)).toEqual(
-      await manifestFileOf(KINDS, REPO, NEWEST),
-    );
+    const manifestFile = await manifestFileOf(KINDS, REPO, NEWEST);
+    expect(manifestFile).toEqual(await manifestFileOf(KINDS, REPO, NEWEST));
   });
 
   it("can't be made without a version, as from a dalbo that knows none", async () => {
@@ -102,7 +101,8 @@ const givenBy = (checked: Checked) =>
 describe("a zip checked", () => {
   it("gives its manifest and each kind's file, the manifest left out", async () => {
     // Act
-    const checked = await checkedZip(await exported(NEWEST), KNOWN);
+    const zip = await exported(NEWEST);
+    const checked = await checkedZip(zip, KNOWN);
 
     // Assert
     expect(givenBy(checked)).toStrictEqual({
@@ -113,7 +113,8 @@ describe("a zip checked", () => {
 
   it("takes one from an older dalbo this one knows", async () => {
     // Act, Assert
-    expect((await checkedZip(await exported(OLDER), KNOWN)).is).toBe("checked");
+    const zip = await exported(OLDER);
+    expect((await checkedZip(zip, KNOWN)).is).toBe("checked");
   });
 
   it("is refused when it isn't a zip", async () => {
@@ -148,7 +149,8 @@ describe("a zip refused for its manifest", () => {
     };
 
     // Act, Assert
-    await expect(checkedZip(await exported(newer), KNOWN)).resolves.toEqual(why);
+    const zip = await exported(newer);
+    await expect(checkedZip(zip, KNOWN)).resolves.toEqual(why);
 
     // Arrange
     const other = migrationSchema.parse({ ...NEWEST, hash: "d".repeat(64) });

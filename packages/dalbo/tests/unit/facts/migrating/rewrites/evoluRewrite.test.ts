@@ -44,7 +44,8 @@ const EVERY_KIND = Object.keys(OLD_FACTS).filter(
 /** The ids each author's database holds now, by author, sorted. */
 const heldIn = async (evolu: EvoluFolder) => {
   const held = new Map<Agent, readonly FactId[]>();
-  for (const author of await evoluAuthorsIn(evolu)) {
+  const authors = await evoluAuthorsIn(evolu);
+  for (const author of authors) {
     await using store = await openEvoluReader(OLDER, { folder: evolu, author });
     const lists = await Promise.all(EVERY_KIND.map((type) => store.idsOf(type)));
     held.set(author, lists.flatMap((ids) => [...ids]).toSorted());
@@ -95,7 +96,8 @@ describe(
       await broughtUp(folder, "evolu");
 
       // Act, Assert
-      expect((await broughtUp(folder, "evolu")).ids.size).toBe(0);
+      const outcome = await broughtUp(folder, "evolu");
+      expect(outcome.ids.size).toBe(0);
     });
   },
 );
@@ -113,7 +115,8 @@ describe(
       const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
 
       // Act, Assert
-      expect((await broughtUp(folder, "evolu")).ids).toEqual(expected.ids);
+      const outcome = await broughtUp(folder, "evolu");
+      expect(outcome.ids).toEqual(expected.ids);
 
       // Assert
       const held = await heldIn(evolu);

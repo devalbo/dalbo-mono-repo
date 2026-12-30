@@ -98,19 +98,24 @@ describe("steps.json", () => {
     const zip = new TextEncoder().encode("new.zip's bytes");
 
     // Act, Assert
-    expect(await reviewHashOf(zip)).toBe((await sha256Of(zip)).slice(0, 12));
+    const reviewHash = await reviewHashOf(zip);
+    const hash = await sha256Of(zip);
+    expect(reviewHash).toBe(hash.slice(0, 12));
   });
 });
 
 /** Two slices: one added, its state set with a note read, its owner with one not, and a start. */
-const oldRows = async (): Promise<OldRows> => ({
-  slice: [await stored(v1SliceFact())],
-  sliceUpdate: [
-    await stored(v1SliceUpdateFact({ owner: null, note: "picked up | by\ncl-vk7" })),
-    await stored(v1SliceUpdateFact({ state: null, note: "devalbo's own" })),
-  ],
-  sliceStarted: [await stored(v1SliceStartedFact())],
-});
+const oldRows = async (): Promise<OldRows> => {
+  const kept = await stored(v1SliceFact());
+  return {
+    slice: [kept],
+    sliceUpdate: [
+      await stored(v1SliceUpdateFact({ owner: null, note: "picked up | by\ncl-vk7" })),
+      await stored(v1SliceUpdateFact({ state: null, note: "devalbo's own" })),
+    ],
+    sliceStarted: [await stored(v1SliceStartedFact())],
+  };
+};
 
 /** What the first run's classifier makes of `old`. */
 const madeOf = async (old: OldRows) => {

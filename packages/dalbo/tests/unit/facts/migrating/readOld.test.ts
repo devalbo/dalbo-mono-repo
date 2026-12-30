@@ -73,7 +73,8 @@ describe("a version-1 SQLite store read for its rebuild, held open or behind", (
     try {
       await writer.write([v1SliceFact({ slice: "slice-003", name: "third" })]);
       expect(existsSync(`${file}-wal`)).toBe(true);
-      expect((await readOldSqlite(store, keptIn)).slice).toHaveLength(3);
+      const oldSqlite = await readOldSqlite(store, keptIn);
+      expect(oldSqlite.slice).toHaveLength(3);
     } finally {
       await writer[Symbol.asyncDispose]();
     }

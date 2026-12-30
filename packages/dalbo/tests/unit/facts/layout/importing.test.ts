@@ -93,7 +93,8 @@ const json = (folder: StoreFolder) => ({
 const kept = async (importing: Importing) => {
   const store = await facts.openJson(importing.store, { author: AUTHOR, ...UNHELD });
   const fact = sliceAddedFact();
-  await store.keep([{ id: await factId(fact, AUTHOR), author: AUTHOR, fact }]);
+  const id = await factId(fact, AUTHOR);
+  await store.keep([{ id, author: AUTHOR, fact }]);
 };
 
 /** A rename refused as across two disks. */

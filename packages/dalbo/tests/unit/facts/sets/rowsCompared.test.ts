@@ -44,7 +44,8 @@ const ALIKE: Names = { sqlite: ["first"], evolu: ["first"], [JSONL_FS]: ["first"
 const rowOf = async (name: Named) => {
   const right = sliceAddedFact({ sliceName: name.replace("~", "") });
   const fact = name.startsWith("~") ? sliceAddedFact({ sliceName: "kept wrongly" }) : right;
-  return { id: await factId(right, AUTHOR), author: AUTHOR, fact };
+  const id = await factId(right, AUTHOR);
+  return { id, author: AUTHOR, fact };
 };
 
 const configuredAs = async (workspace: FilePath, held: Held, version: Migration | undefined) => {
@@ -78,7 +79,8 @@ const holding = async (names: Names): Promise<FilePath> => {
   const store = storeOf(workspace);
   const rows = (one: One) => Promise.all(names[one].map((name) => rowOf(name)));
   const sqlite = sqliteAs(sqliteFileSchema.parse(join(store, "dalbo-db.sqlite")), AUTHOR);
-  await sqlite.keep(await rows("sqlite"));
+  const all = await rows("sqlite");
+  await sqlite.keep(all);
   await sqlite[Symbol.asyncDispose]();
   const evolu = await evoluAlone(evoluFolderSchema.parse(join(store, "dalbo-db-evolu")), AUTHOR);
   await evolu.keep(await rows("evolu"));
@@ -144,9 +146,8 @@ describe("every row, across the three stores", () => {
     const { id } = await rowOf("first");
 
     // Act, Assert
-    expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toEqual([
-      [id, STORES.filter((each) => each !== one)],
-    ]);
+    const compared = await rowsCompared(workspace, AS_THEY_ARE);
+    expect(told(compared)).toEqual([[id, STORES.filter((each) => each !== one)]]);
   });
 });
 
@@ -175,7 +176,8 @@ describe("a scenario that ends with its stores apart", () => {
     const { id } = await rowOf("first");
 
     // Act, Assert
-    expect(told(await rowsCompared(workspace, putIn(2)))).toEqual([[id, [...STORES]]]);
+    const compared = await rowsCompared(workspace, putIn(2));
+    expect(told(compared)).toEqual([[id, [...STORES]]]);
   });
 });
 
@@ -209,6 +211,7 @@ describe("a store that isn't looked at", () => {
     await configured(workspace);
 
     // Act, Assert
-    expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toHaveLength(1);
+    const compared = await rowsCompared(workspace, AS_THEY_ARE);
+    expect(told(compared)).toHaveLength(1);
   });
 });

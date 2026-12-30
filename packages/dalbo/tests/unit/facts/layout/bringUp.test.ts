@@ -107,9 +107,8 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
       migrations: [...VERSION_1.map(({ name }) => ({ name })), { name: "20261213120000_invented" }],
     });
     const store = openSqliteStore(invented, file, null, TEN_SECONDS, NODE_TIMING);
-    expect([(await store.list("invented")).length, (await store.list("slice")).length]).toEqual([
-      0, 1,
-    ]);
+    const rows = await store.list("invented");
+    expect([rows.length, (await store.list("slice")).length]).toEqual([0, 1]);
     await store[Symbol.asyncDispose]();
   });
 });
@@ -130,9 +129,8 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
 
     // Assert
     const reader = await openEvoluReader(INVENTED_EVOLU, { folder: evolu, author: AUTHOR });
-    expect([(await reader.list("invented")).length, (await reader.list("slice")).length]).toEqual([
-      0, 1,
-    ]);
+    const rows = await reader.list("invented");
+    expect([rows.length, (await reader.list("slice")).length]).toEqual([0, 1]);
     await reader[Symbol.asyncDispose]();
   });
 });
@@ -177,7 +175,8 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     // Act, Assert
     // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
     // and labelled `migrated` beside the label written.
-    expect((await bringUpIn(folder, "sqlite", HOW, MAKING)).ids.size).toBe(1);
+    const bringUp = await bringUpIn(folder, "sqlite", HOW, MAKING);
+    expect(bringUp.ids.size).toBe(1);
 
     // Assert
     const now = openSqliteStore(DALBO_SQLITE, file, AUTHOR, TEN_SECONDS, NODE_TIMING);

@@ -77,7 +77,8 @@ describe("SQLite's rewrite, run again or refused (slice-012c, R8)", () => {
     await broughtUp(folder, "sqlite");
 
     // Act, Assert
-    expect((await broughtUp(folder, "sqlite")).ids.size).toBe(0);
+    const outcome = await broughtUp(folder, "sqlite");
+    expect(outcome.ids.size).toBe(0);
   });
 
   it("keeps the old rows when a rewritten one is refused: one transaction, all or none", async () => {

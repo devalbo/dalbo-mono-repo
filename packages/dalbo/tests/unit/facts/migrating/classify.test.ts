@@ -76,7 +76,8 @@ describe("classify: a row that becomes one row keeps its id and author", () => {
     const started = await stored(v1SliceStartedFact());
 
     // Act, Assert
-    expect(await rowsOf({ slice: [added], sliceStarted: [started] })).toEqual([
+    const rows = await rowsOf({ slice: [added], sliceStarted: [started] });
+    expect(rows).toEqual([
       {
         id: added.id,
         author: BUILDER,
@@ -115,7 +116,8 @@ describe("classify: an update of one, the state or the owner", () => {
     const owner = await stored(v1SliceUpdateFact({ state: null, note: "the builder" }));
 
     // Act, Assert
-    expect(await rowsOf({ sliceUpdate: [state, owner] })).toEqual([
+    const rows = await rowsOf({ sliceUpdate: [state, owner] });
+    expect(rows).toEqual([
       {
         id: state.id,
         author: BUILDER,
@@ -200,8 +202,9 @@ describe("classify: a note read into a label", () => {
       labelledAtEntry: false,
       labelledBecause: null,
     };
+    const id = await factId({ type: "rowLabelled", ...fields }, MIGRATOR);
     expect(label).toEqual({
-      id: await factId({ type: "rowLabelled", ...fields }, MIGRATOR),
+      id,
       author: MIGRATOR,
       fact: { type: "rowLabelled", ...fields },
     });
@@ -232,7 +235,8 @@ describe("classify: refused, nothing made", () => {
     const bad = await storedBy(v1SliceFact(fields), author);
 
     // Act, Assert
-    expect(await classified({ slice: [good, bad] })).toEqual({ is: "refused", id: bad.id, why });
+    const result = await classified({ slice: [good, bad] });
+    expect(result).toEqual({ is: "refused", id: bad.id, why });
   });
 
   it("refuses an update that sets neither a state nor an owner", async () => {
@@ -240,7 +244,8 @@ describe("classify: refused, nothing made", () => {
     const empty = await stored(v1SliceUpdateFact({ state: null, owner: null, note: "words" }));
 
     // Act, Assert
-    expect(await classified({ sliceUpdate: [empty] })).toEqual({
+    const result = await classified({ sliceUpdate: [empty] });
+    expect(result).toEqual({
       is: "refused",
       id: empty.id,
       why: "it sets neither a state nor an owner",
@@ -254,7 +259,8 @@ describe("classify: refused, for what the new kinds won't take", () => {
     const other = await stored(v1SliceUpdateFact({ repo: "another-repo" }));
 
     // Act, Assert
-    expect(await classified({ sliceUpdate: [other] })).toMatchObject({ id: other.id });
+    const result = await classified({ sliceUpdate: [other] });
+    expect(result).toMatchObject({ id: other.id });
 
     // Arrange
     const read = await stored(v1SliceUpdateFact({ note: `picked up ${"x".repeat(4000)}` }));
@@ -276,6 +282,7 @@ describe("classify: refused, for what the new kinds won't take", () => {
     expect(whyIn(refused)).toMatch(/^the sliceStateSet it becomes isn't one this dalbo keeps: /u);
 
     // Act, Assert
-    expect(await classified({ sliceStarted: [started] })).toMatchObject({ id: started.id });
+    const result = await classified({ sliceStarted: [started] });
+    expect(result).toMatchObject({ id: started.id });
   });
 });
