@@ -46,7 +46,7 @@ import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
 import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
 import { writeNotesBy } from "#src/adapters/opening/writeNotes.ts";
-import type { Facts, JsonChoice } from "./ports.ts";
+import type { Facts, JsonChoice } from "./folderPorts.ts";
 
 /** What a person, or a computer, stops a program with. */
 export type StopSignal = "SIGINT" | "SIGTERM";

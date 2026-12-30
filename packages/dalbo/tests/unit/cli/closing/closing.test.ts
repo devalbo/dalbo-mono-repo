@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { slowOrConfig, slowRefused } from "#src/commands/store/refusals.ts";
 import { TEN_SECONDS, type DalboFacts, type FactStore, storeFolderSchema } from "dalbo-facts";
 import { lockedBySomebody } from "dalbo-facts/shared-test";

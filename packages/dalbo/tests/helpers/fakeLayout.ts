@@ -19,8 +19,8 @@ import {
   type JsonRoot,
 } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
-import type { FolderPorts } from "#src/adapters/folderPorts.ts";
-import type { Ask, Facts } from "#src/adapters/ports.ts";
+import type { Facts, FolderPorts } from "#src/adapters/folderPorts.ts";
+import type { Ask } from "#src/adapters/ports.ts";
 import { fakeNotes } from "#tests/helpers/fakeFolder/fakeNotes.ts";
 import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";

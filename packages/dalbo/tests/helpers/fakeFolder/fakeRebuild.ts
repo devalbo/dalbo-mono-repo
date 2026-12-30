@@ -1,7 +1,7 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import type { FakeLayoutOptions } from "#tests/helpers/fakeLayout.ts";
 import { filePathSchema, type MeasureValue, measureValueSchema } from "dalbo-facts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import {
   backupPathSchema,
   type BackupOf,

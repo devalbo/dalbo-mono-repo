@@ -2,7 +2,7 @@ import { VERSION_1, VERSION_2 } from "dalbo-store-sqlite/shared-test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { create, type VirtualFileSystem } from "node:vfs";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import { writeConfig, importingInto } from "#src/facts/layout/make.ts";
 import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
