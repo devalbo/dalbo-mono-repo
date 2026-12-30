@@ -98,7 +98,7 @@ export const rowSchema = z
   });
 export type SubjectRow = Inferred<typeof rowSchema>;
 
-/** What was found. `nobodys` is every file of dalbo's `src/` and `bin/` that neither `HOLDS` nor `PROGRAMS` has a path for, and `gone` each path there that holds no file. `passedOn` is each re-export of what may not be used: whoever takes it from there would be counted as using the wrong part. **Any of the three fails, and is said by name;** none has a row. */
+/** What was found. `nobodys` is every file of dalbo's `src/` and `bin/` that neither `HOLDS` nor `PROGRAMS` has a path for, and `gone` each path there that holds no file. `passedOn` is each re-export of what may not be used: whoever takes it from there would be counted as using the wrong part. **Any of the three fails, and is said by name;** none has a row. **One in `nobodys` or `passedOn` ends the check 2, with no counts,** since a use is then left out of them, and `pnpm lists:today` would lower a row by it; one in `gone` leaves none out, and ends it 1 (cl-albo1/2583). */
 export interface SubjectsLookedAt {
   readonly found: readonly UsedAcross[];
   readonly nobodys: readonly RepoPath[];
