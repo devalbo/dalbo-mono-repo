@@ -52,8 +52,10 @@ const inEvolu = async (store: FilePath): Promise<readonly Row[]> => {
 const reading: Readonly<Record<OneStore, (workspace: FilePath) => Promise<readonly Row[]>>> = {
   sqlite: (workspace) => inSqlite(storeOf(workspace)),
   evolu: (workspace) => inEvolu(storeOf(workspace)),
-  "jsonl-fs": async (workspace) =>
-    (await loggedIn(workspace)).map(({ fact }) => rowSchema.parse(fact)),
+  "jsonl-fs": async (workspace) => {
+    const logged = await loggedIn(workspace);
+    return logged.map(({ fact }) => rowSchema.parse(fact));
+  },
 };
 
 const [folder = "", set = ""] = process.argv.slice(2);

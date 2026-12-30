@@ -98,11 +98,14 @@ When(
       world,
       { tries, needs },
       async (one, seed) => {
-        const works = authors.map(({ sent, answers }) => async () => [
-          await one.run(txOf(sent)),
-          await one.run(["label", answers, "accepted", "--author", sent.by]),
-          await one.run(["poll", sent.by, "--author", sent.by]),
-        ]);
+        const works = authors.map(({ sent, answers }) => async () => {
+          const ran = await one.run(txOf(sent));
+          return [
+            ran,
+            await one.run(["label", answers, "accepted", "--author", sent.by]),
+            await one.run(["poll", sent.by, "--author", sent.by]),
+          ];
+        });
         const tried = await judged(world, one, await atOnce(seed, works), { sends, more });
         const usage = await one.run(["usage", "--locks", "--author", EARLIER]);
         const read = locksRead(usage, longest());

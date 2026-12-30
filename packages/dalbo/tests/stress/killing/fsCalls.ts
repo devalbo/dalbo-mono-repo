@@ -39,5 +39,6 @@ const module = z.looseObject({}).parse(await import(from));
 const call = callSchema.safeParse(module[name]);
 if (given === undefined || !call.success)
   throw new Error(`fsCalls.ts doesn't say how ${from} ${name} is called`);
-const gave = closable.safeParse(await Reflect.apply(call.data, undefined, given));
+const apply = await Reflect.apply(call.data, undefined, given);
+const gave = closable.safeParse(apply);
 if (gave.success) await gave.data[Symbol.asyncDispose]();
