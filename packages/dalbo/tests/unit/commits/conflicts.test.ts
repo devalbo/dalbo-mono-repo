@@ -49,7 +49,7 @@ describe("which slices conflict with main", () => {
     const answer = await conflictsOf(merges, AT, slices);
 
     // Assert
-    expect(answer).toEqual({
+    expect(answer).toStrictEqual({
       main: MAIN,
       rows: [
         { is: "tried", slice: "slice-002", head: SECOND, conflicts: [] },

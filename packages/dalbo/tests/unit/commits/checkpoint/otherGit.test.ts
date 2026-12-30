@@ -21,7 +21,7 @@ describe("a checkpoint with another git at work", () => {
 
     // Act, Assert
     await expect(saidBy(at)).resolves.toBe(DONE);
-    await expect(at.git.staged()).resolves.toEqual([]);
+    await expect(at.git.staged()).resolves.toStrictEqual([]);
   });
 
   it("at the staging, once something is staged, says what still is", async () => {
@@ -47,7 +47,7 @@ describe("a checkpoint with another git at work", () => {
 
     // Act, Assert
     await expect(saidBy(free)).resolves.toBe(DONE);
-    await expect(free.git.staged()).resolves.toEqual([]);
+    await expect(free.git.staged()).resolves.toStrictEqual([]);
 
     // Arrange
     const still = await records();
@@ -90,6 +90,6 @@ describe("git looked at again under the lock", () => {
     expect(exit).toBe(2);
     expect(printed.join("\n")).toMatch(refused(code));
     const staged = await at.git.staged();
-    expect([staged, at.fake.json.lock.held.size]).toEqual([[], 0]);
+    expect([staged, at.fake.json.lock.held.size]).toStrictEqual([[], 0]);
   });
 });

@@ -39,12 +39,12 @@ describe("a checkpoint", () => {
     const { code, printed } = await cli(at.fake, ...LINE, `${ROOT}/roadmap.md`);
 
     // Assert
-    expect([code, printed.length]).toEqual([0, 1]);
+    expect([code, printed.length]).toStrictEqual([0, 1]);
     expect(printed[0]).toMatch(
       /^dalbo: committed [0-9a-f]{8} on records, files \d+: records: a line$/u,
     );
     const names = await namesHeld(at);
-    expect(names).toEqual(
+    expect(names).toStrictEqual(
       expect.arrayContaining([
         PAGE,
         `${ROOT}/slices.md`,
@@ -57,7 +57,7 @@ describe("a checkpoint", () => {
       true,
       false,
     ]);
-    await expect(at.git.staged()).resolves.toEqual([]);
+    await expect(at.git.staged()).resolves.toStrictEqual([]);
   });
 
   it("writes a stale page first, saying how many, and commits it", async () => {
@@ -117,7 +117,7 @@ describe("the lock, as a checkpoint is made", () => {
     await cli(at.fake, ...LINE);
 
     // Assert
-    expect(locks).toEqual(["stage held", "commit free"]);
+    expect(locks).toStrictEqual(["stage held", "commit free"]);
   });
 });
 
@@ -156,7 +156,7 @@ describe("what a checkpoint leaves out", () => {
 
     // Assert
     const names = await namesHeld(at);
-    expect(names.filter((each) => each.endsWith(".writing"))).toEqual([]);
+    expect(names.filter((each) => each.endsWith(".writing"))).toStrictEqual([]);
 
     // Act
     const { printed } = await cli(at.fake, ...LINE, ...never);

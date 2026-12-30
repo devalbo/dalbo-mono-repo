@@ -63,7 +63,7 @@ describe("a checkpoint refused, nothing committed", () => {
     // Assert
     expect(refusal).toMatch(refused(code));
     expect(refusal).toContain(words);
-    await expect(at.git.commits()).resolves.toEqual([]);
+    await expect(at.git.commits()).resolves.toStrictEqual([]);
   });
 
   it("for a path with no change, each named, however many times it was given", async () => {
@@ -96,7 +96,7 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
     await expect(refusing(at)).resolves.toBe(
       "dalbo: COMMIT_REFUSED: git refused the commit, and nothing is staged:\n  one\n  two",
     );
-    await expect(at.git.staged()).resolves.toEqual([]);
+    await expect(at.git.staged()).resolves.toStrictEqual([]);
   });
 
   it("for something else staged as it ran, all of it left", async () => {
