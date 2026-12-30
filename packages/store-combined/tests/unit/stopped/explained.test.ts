@@ -32,7 +32,7 @@ describe("a gap that no note explains", () => {
   ])("is refused, though there are other notes, by a list and by a reading", async (found) => {
     // Arrange
     const { parity } = await strandedWith(found);
-    const refused = { name: "StoreParityError" };
+    const refused = { name: "StoreParityError", unreadable: [] };
 
     // Act, Assert
     await expect(parity.list("sliceAdded")).rejects.toMatchObject(refused);
