@@ -60,7 +60,8 @@ const nodeFiles: FilePorts = {
   },
   text: async (path) => {
     try {
-      return { is: "read", text: fileTextSchema.parse(await readFile(path, "utf8")) };
+      const contents = await readFile(path, "utf8");
+      return { is: "read", text: fileTextSchema.parse(contents) };
     } catch (error) {
       return { is: failed(error) };
     }
