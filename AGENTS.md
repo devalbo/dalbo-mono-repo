@@ -395,6 +395,7 @@ pnpm lint-dailies                 # how many times the code goes against each of
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
 pnpm exec stryker run …           # in a package's folder: small faults planted in the files you name, and those no unit test caught; a list, never a failure. How: docs/guide/planted-faults.md on `records` (slice-069a)
 pnpm codemod <name> --under <dir> # one change made all across the code by a program: says what it would do, and does it with --write; packages/codemods/README.md (slice-064a)
+pnpm codemod move --from <path> --to <path> # files moved, and every import with them; `rename`, a name changed everywhere; each only says what it would do without `--write` (slice-064b)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm workers:reset                # the shared worker record made new when it's broken; refuses while any suite runs, and keeps the old one (slice-031h6)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
