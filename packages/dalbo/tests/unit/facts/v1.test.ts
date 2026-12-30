@@ -74,7 +74,7 @@ describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
   it("keeps its facts in Evolu with the same fields, the id and the author", () => {
     // Assert
     for (const type of V1_KINDS) {
-      expect(Object.keys(V1_EVOLU.tables[type]).toSorted()).toEqual(
+      expect(Object.keys(V1_EVOLU.tables[type]).toSorted()).toStrictEqual(
         [...Object.keys(V1_FACTS[type].shape), "id", "author"].toSorted(),
       );
     }
@@ -109,7 +109,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(/holds 2 rows of version 1/u);
-    expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_1 });
+    expect(listOnceIn(file)).toStrictEqual({ is: "list", migrations: VERSION_1 });
   });
 
   it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
@@ -122,7 +122,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     makeSqliteStore(DALBO_SQLITE, empty, TEN_SECONDS, NODE_TIMING);
 
     // Assert
-    expect(listOnceIn(empty)).toEqual({
+    expect(listOnceIn(empty)).toStrictEqual({
       is: "list",
       migrations: VERSION_4,
     });
@@ -133,7 +133,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
       .map((row) => String(row.name))
       .toSorted();
     raw.close();
-    expect(tables).toEqual([
+    expect(tables).toStrictEqual([
       "slice_added",
       "slice_owner_set",
       "slice_started_on_branch",
@@ -167,8 +167,8 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
         "u",
       ),
     );
-    await expect(store.list("slice")).resolves.toEqual([]);
-    await expect(store.list("sliceUpdate")).resolves.toEqual([]);
+    await expect(store.list("slice")).resolves.toStrictEqual([]);
+    await expect(store.list("sliceUpdate")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
   });
 });

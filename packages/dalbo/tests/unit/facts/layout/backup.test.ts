@@ -82,7 +82,7 @@ describe("a store's backup (choice 8)", () => {
     expect(made).toBe(
       join(dirname(folder), "backups", "dalbo-mono-repo-0123456789ab-sqlite-2026-12-13T12-00-00Z"),
     );
-    expect(readdirSync(made).toSorted()).toEqual([STORE_FILES.sqlite, STORE_FILES.config]);
+    expect(readdirSync(made).toSorted()).toStrictEqual([STORE_FILES.sqlite, STORE_FILES.config]);
     expect(rowsIn(filePathSchema.parse(join(made, STORE_FILES.sqlite)))).toBe(10);
     expect(statSync(join(made, STORE_FILES.sqlite)).mode & 0o777).toBe(statSync(file).mode & 0o777);
   });
@@ -124,8 +124,10 @@ describe("a store's backup: what a making folder is (slice-033a, case 20)", () =
     const made = await backUp(folder, EVOLU, NOON, MAKING);
 
     // Assert
-    expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
-    expect(readdirSync(join(made, STORE_FILES.evolu, "authors"))).toEqual(["making-x.secret"]);
+    expect(readdirSync(join(made, STORE_FILES.evolu))).toStrictEqual(["authors"]);
+    expect(readdirSync(join(made, STORE_FILES.evolu, "authors"))).toStrictEqual([
+      "making-x.secret",
+    ]);
   });
 });
 
@@ -146,9 +148,12 @@ describe("a store's backup: Evolu's (choice 8)", () => {
     const made = await backUp(folder, EVOLU, NOON, MAKING);
 
     // Assert
-    expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
+    expect(readdirSync(join(made, STORE_FILES.evolu))).toStrictEqual(["authors"]);
     const secret = join(made, STORE_FILES.evolu, "authors", "cl-vk7.secret");
-    expect([readFileSync(secret, "utf8"), statSync(secret).mode & 0o777]).toEqual(["s", 0o600]);
+    expect([readFileSync(secret, "utf8"), statSync(secret).mode & 0o777]).toStrictEqual([
+      "s",
+      0o600,
+    ]);
     expect(existsSync(join(made, STORE_FILES.relay, "relay.db"))).toBe(true);
   });
 });
@@ -173,7 +178,7 @@ describe("a store's backup: its name (choice 8)", () => {
     const listed = await backupsOf(folder, SQLITE);
 
     // Assert
-    expect(listed.whole.map((each) => each.time)).toEqual([
+    expect(listed.whole.map((each) => each.time)).toStrictEqual([
       "2026-12-13T12-00-00Z",
       "2026-12-13T12-00-01Z",
     ]);
@@ -201,14 +206,14 @@ describe("a store's backups, found again (choice 8)", () => {
     const byName = await backupsOf(folder, { ...SQLITE, id: null });
 
     // Assert
-    expect(byName.whole.map((each) => each.path.split("/").at(-1))).toEqual([
+    expect(byName.whole.map((each) => each.path.split("/").at(-1))).toStrictEqual([
       "dalbo-mono-repo-sqlite-2026-12-13T12-00-00Z",
     ]);
 
     // Act, Assert
     expect(
       (await backupsOf(storeFolderSchema.parse(join(folder, "nowhere", "store")), SQLITE)).whole,
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 });
 
@@ -227,6 +232,6 @@ describe("a store's backup: its version, from its config (Design 2, V32)", () =>
     const versions = backups.whole.map((each) => each.version);
 
     // Assert
-    expect(versions).toEqual([VERSION_1.at(-1), null]);
+    expect(versions).toStrictEqual([VERSION_1.at(-1), null]);
   });
 });

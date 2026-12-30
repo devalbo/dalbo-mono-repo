@@ -77,7 +77,7 @@ describe("classify: a row that becomes one row keeps its id and author", () => {
 
     // Act, Assert
     const rows = await rowsOf({ slice: [added], sliceStarted: [started] });
-    expect(rows).toEqual([
+    expect(rows).toStrictEqual([
       {
         id: added.id,
         author: BUILDER,
@@ -117,7 +117,7 @@ describe("classify: an update of one, the state or the owner", () => {
 
     // Act, Assert
     const rows = await rowsOf({ sliceUpdate: [state, owner] });
-    expect(rows).toEqual([
+    expect(rows).toStrictEqual([
       {
         id: state.id,
         author: BUILDER,
@@ -158,7 +158,7 @@ describe("classify: an update of both", () => {
 
     // Assert
     const [state, owner] = result.rows;
-    expect([state?.id, state?.fact.type, owner?.fact.type]).toEqual([
+    expect([state?.id, state?.fact.type, owner?.fact.type]).toStrictEqual([
       both.id,
       "sliceStateSet",
       "sliceOwnerSet",
@@ -176,8 +176,8 @@ describe("classify: an update of both", () => {
         BUILDER,
       ),
     );
-    expect(result.from.get(both.id)).toEqual([both.id, owner?.id]);
-    expect(result.notRead).toEqual([both.id]);
+    expect(result.from.get(both.id)).toStrictEqual([both.id, owner?.id]);
+    expect(result.notRead).toStrictEqual([both.id]);
   });
 });
 
@@ -203,14 +203,14 @@ describe("classify: a note read into a label", () => {
       labelledBecause: null,
     };
     const id = await factId({ type: "rowLabelled", ...fields }, MIGRATOR);
-    expect(label).toEqual({
+    expect(label).toStrictEqual({
       id,
       author: MIGRATOR,
       fact: { type: "rowLabelled", ...fields },
     });
     expect(state?.fact).toMatchObject({ note: "landed at 944bb20" });
-    expect(result.from.get(landed.id)).toEqual([landed.id, label?.id]);
-    expect(result.notRead).toEqual([]);
+    expect(result.from.get(landed.id)).toStrictEqual([landed.id, label?.id]);
+    expect(result.notRead).toStrictEqual([]);
   });
 });
 
@@ -236,7 +236,7 @@ describe("classify: refused, nothing made", () => {
 
     // Act, Assert
     const result = await classified({ slice: [good, bad] });
-    expect(result).toEqual({ is: "refused", id: bad.id, why });
+    expect(result).toStrictEqual({ is: "refused", id: bad.id, why });
   });
 
   it("refuses an update that sets neither a state nor an owner", async () => {
@@ -245,7 +245,7 @@ describe("classify: refused, nothing made", () => {
 
     // Act, Assert
     const result = await classified({ sliceUpdate: [empty] });
-    expect(result).toEqual({
+    expect(result).toStrictEqual({
       is: "refused",
       id: empty.id,
       why: "it sets neither a state nor an owner",

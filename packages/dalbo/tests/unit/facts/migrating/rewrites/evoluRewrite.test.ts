@@ -79,8 +79,8 @@ describe(
       const up = await broughtUp(folder, "evolu");
 
       // Assert
-      expect(up.ids).toEqual(expected.ids);
-      expect(up.authors.toSorted()).toEqual([ALBO1, REWRITER.runner, VK7].toSorted());
+      expect(up.ids).toStrictEqual(expected.ids);
+      expect(up.authors.toSorted()).toStrictEqual([ALBO1, REWRITER.runner, VK7].toSorted());
       const authors = [VK7, ALBO1, REWRITER.runner];
       const held = await heldIn(evolu);
       expect(held).toStrictEqual(
@@ -116,7 +116,7 @@ describe(
 
       // Act, Assert
       const outcome = await broughtUp(folder, "evolu");
-      expect(outcome.ids).toEqual(expected.ids);
+      expect(outcome.ids).toStrictEqual(expected.ids);
 
       // Assert
       const held = await heldIn(evolu);

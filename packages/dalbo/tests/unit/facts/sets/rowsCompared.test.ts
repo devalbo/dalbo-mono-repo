@@ -117,7 +117,10 @@ describe("every row, across the three stores", () => {
     });
 
     // Act, Assert
-    await expect(rowsCompared(workspace, AS_THEY_ARE)).resolves.toEqual({ is: "alike", rows: 2 });
+    await expect(rowsCompared(workspace, AS_THEY_ARE)).resolves.toStrictEqual({
+      is: "alike",
+      rows: 2,
+    });
   });
 
   it.each(STORES)("differs where %s keeps a field wrongly", async (one) => {
@@ -129,13 +132,13 @@ describe("every row, across the three stores", () => {
     const said = await rowsCompared(workspace, AS_THEY_ARE);
 
     // Assert
-    expect(told(said)).toEqual([[id, [...STORES]]]);
+    expect(told(said)).toStrictEqual([[id, [...STORES]]]);
     const shown = linesOf(said);
-    expect(shown.slice(0, 2)).toEqual([
+    expect(shown.slice(0, 2)).toStrictEqual([
       "the stores don't hold the same rows: 1 differs",
       `  ${id}`,
     ]);
-    expect(shown.filter((line) => line.includes("kept wrongly"))).toEqual([
+    expect(shown.filter((line) => line.includes("kept wrongly"))).toStrictEqual([
       expect.stringMatching(new RegExp(`^ {4}${one} +\\{"atTime":`, "u")),
     ]);
   });
@@ -147,7 +150,7 @@ describe("every row, across the three stores", () => {
 
     // Act, Assert
     const compared = await rowsCompared(workspace, AS_THEY_ARE);
-    expect(told(compared)).toEqual([[id, STORES.filter((each) => each !== one)]]);
+    expect(told(compared)).toStrictEqual([[id, STORES.filter((each) => each !== one)]]);
   });
 });
 
@@ -165,7 +168,10 @@ describe("a scenario that ends with its stores apart", () => {
     const workspace = await holding(APART);
 
     // Act, Assert
-    await expect(rowsCompared(workspace, putIn(2))).resolves.toEqual({ is: "alike", rows: 1 });
+    await expect(rowsCompared(workspace, putIn(2))).resolves.toStrictEqual({
+      is: "alike",
+      rows: 1,
+    });
     await expect(rowsCompared(workspace, putIn(1))).resolves.toMatchObject({ is: "differ" });
     await expect(rowsCompared(workspace, putIn(3))).resolves.toMatchObject({ is: "differ" });
   });
@@ -177,7 +183,7 @@ describe("a scenario that ends with its stores apart", () => {
 
     // Act, Assert
     const compared = await rowsCompared(workspace, putIn(2));
-    expect(told(compared)).toEqual([[id, [...STORES]]]);
+    expect(told(compared)).toStrictEqual([[id, [...STORES]]]);
   });
 });
 

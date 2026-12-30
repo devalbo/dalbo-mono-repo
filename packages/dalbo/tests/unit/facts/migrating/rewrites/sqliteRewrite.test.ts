@@ -35,7 +35,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     const read = await checkedRowsIn(keptIn(folder));
 
     // Assert
-    expect(read.map(({ type, id }) => `${type} ${id}`).toSorted()).toEqual(
+    expect(read.map(({ type, id }) => `${type} ${id}`).toSorted()).toStrictEqual(
       OLD_MESSAGES.map(({ type, id }) => `${type} ${id}`).toSorted(),
     );
   });
@@ -50,9 +50,9 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     const up = await broughtUp(folder, "sqlite");
 
     // Assert
-    expect(up).toEqual({ authors: [], ids: expected.ids });
+    expect(up).toStrictEqual({ authors: [], ids: expected.ids });
     const held = await checkedRowsIn(keptIn(folder));
-    expect(held.map(({ id }) => id).toSorted()).toEqual(
+    expect(held.map(({ id }) => id).toSorted()).toStrictEqual(
       expected.written.map(({ id }) => id).toSorted(),
     );
   });

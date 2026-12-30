@@ -70,7 +70,7 @@ describe.each(WAYS)("%s through the trio (slice-003a3, chosen 1)", (_way, write)
   it("goes into all three, and is listed once", async () => {
     const trio = await trioOf();
     await expect(write(trio.parity)).resolves.toMatchObject({ written: 1, skipped: 0 });
-    await expect(holding(trio)).resolves.toEqual(["sqlite", "evolu", JSONL_FS]);
+    await expect(holding(trio)).resolves.toStrictEqual(["sqlite", "evolu", JSONL_FS]);
     await expect(trio.parity.list("sliceAdded")).resolves.toHaveLength(1);
     expect(trio.storage.lock.held.size).toBe(0);
     await trio.parity[Symbol.asyncDispose]();
@@ -86,7 +86,7 @@ describe.each(WAYS)("%s through the trio (slice-003a3, chosen 1)", (_way, write)
     seen = trio;
     await write(trio.parity);
     expect(looks.length).toBeGreaterThan(1);
-    expect(looks).toEqual(looks.map(() => ({ held: 1, tries: 1 })));
+    expect(looks).toStrictEqual(looks.map(() => ({ held: 1, tries: 1 })));
     // Once more when it's let go, to read what its pages are made from.
     expect(trio.storage.lock.tries()).toBe(2);
   });
@@ -100,7 +100,7 @@ describe.each(WAYS)("%s refused by one of the trio (slice-003a3, chosen 1)", (_w
       store: JSONL_FS,
       heldBy: [],
     });
-    await expect(holding(trio)).resolves.toEqual([]);
+    await expect(holding(trio)).resolves.toStrictEqual([]);
     expect(trio.storage.files.has(JOURNAL)).toBe(false);
   });
 
@@ -110,7 +110,7 @@ describe.each(WAYS)("%s refused by one of the trio (slice-003a3, chosen 1)", (_w
       store: "evolu",
       heldBy: [],
     });
-    await expect(holding(trio)).resolves.toEqual([]);
+    await expect(holding(trio)).resolves.toStrictEqual([]);
     expect(trio.storage.files.has(JOURNAL)).toBe(false);
   });
 
@@ -120,7 +120,7 @@ describe.each(WAYS)("%s refused by one of the trio (slice-003a3, chosen 1)", (_w
       store: "sqlite",
       heldBy: [JSONL_FS, "evolu"],
     });
-    await expect(holding(trio)).resolves.toEqual(["evolu", JSONL_FS]);
+    await expect(holding(trio)).resolves.toStrictEqual(["evolu", JSONL_FS]);
   });
 });
 
@@ -149,7 +149,7 @@ describe("an undo that fails too (slice-003a3, chosen 1)", () => {
       held.push(rowsHeld.parse(rows.length + (await again.list("sliceStateSet")).length));
     }
     // stopped before its journal is gone, all of them; after, none; never one of the two
-    expect(held).toEqual([2, 2, 2, 2, 2, 2, 2, 0, 0]);
+    expect(held).toStrictEqual([2, 2, 2, 2, 2, 2, 2, 0, 0]);
   });
 
   it("says so when it's the JSON store's own write, its disk gone", async () => {
@@ -164,7 +164,7 @@ describe("an undo that fails too (slice-003a3, chosen 1)", () => {
       store: JSONL_FS,
       heldBy: [JSONL_FS],
     });
-    await expect(holding(trio)).resolves.toEqual([JSONL_FS]);
+    await expect(holding(trio)).resolves.toStrictEqual([JSONL_FS]);
   });
 });
 
@@ -173,7 +173,7 @@ describe("what the trio passes on as it is", () => {
     const trio = await trioOf();
     await trio.storage.lock.port.tryTake(LOCK_FOLDER);
     await expect(thrownBy(trio.parity.write([FACT]))).resolves.toBeInstanceOf(StoreLocked);
-    await expect(holding(trio)).resolves.toEqual([]);
+    await expect(holding(trio)).resolves.toStrictEqual([]);
   });
 
   it("a log's line gone bad, and a word off the repo's list", async () => {
@@ -183,7 +183,7 @@ describe("what the trio passes on as it is", () => {
     const log = jsonPathSchema.parse(`${JSON_ROOT}/store/agents/agents.log.jsonl`);
     trio.storage.files.set(log, "<<<<<<< HEAD\n{}\n");
     await expect(thrownBy(trio.parity.write([FACT]))).resolves.toBeInstanceOf(LineUnreadableError);
-    await expect(trio.evolu.list("sliceAdded")).resolves.toEqual([]);
+    await expect(trio.evolu.list("sliceAdded")).resolves.toStrictEqual([]);
   });
 
   it("anything else a body throws", async () => {
@@ -204,7 +204,7 @@ describe("parity over two, the JSON store one of them (Design 5)", () => {
         written: 0,
         skipped: 1,
       });
-      await expect(holding(trio)).resolves.toEqual(over);
+      await expect(holding(trio)).resolves.toStrictEqual(over);
       await expect(trio.parity.list("sliceAdded")).resolves.toHaveLength(1);
       await trio.parity[Symbol.asyncDispose]();
     },

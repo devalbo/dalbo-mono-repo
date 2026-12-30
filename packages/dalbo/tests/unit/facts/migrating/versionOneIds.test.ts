@@ -18,12 +18,15 @@ describe("versionOneIdOf", () => {
     // Act, Assert
     const oldId = await versionOneIdOf(added);
     const versionOneId = await versionOneIdOf(building);
-    expect([oldId, versionOneId]).toEqual(["3m9drLmV0hdvDuW4vKqxzg", "gz5DqODktfbgNnmFDRfTDw"]);
+    expect([oldId, versionOneId]).toStrictEqual([
+      "3m9drLmV0hdvDuW4vKqxzg",
+      "gz5DqODktfbgNnmFDRfTDw",
+    ]);
     // And two the archive's own factId gave for these helpers' facts.
     expect([
       await versionOneIdOf(v1SliceFact()),
       await versionOneIdOf(v1SliceUpdateFact()),
-    ]).toEqual(["MtHWG-7GbtnFuy2RgEN2Fw", "4w4yeF5tX_6HnzNHhqn3ig"]);
+    ]).toStrictEqual(["MtHWG-7GbtnFuy2RgEN2Fw", "4w4yeF5tX_6HnzNHhqn3ig"]);
     expect(await versionOneIdOf(v1SliceFact())).toBe(v1IdOf(v1SliceFact()));
   });
 });

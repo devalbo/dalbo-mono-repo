@@ -83,8 +83,8 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     makeSqliteStore(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
 
     // Assert
-    expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_1 });
-    await expect(slicesIn(file, v1Sqlite())).resolves.toEqual(before);
+    expect(listOnceIn(file)).toStrictEqual({ is: "list", migrations: VERSION_1 });
+    await expect(slicesIn(file, v1Sqlite())).resolves.toStrictEqual(before);
     expect(before).toHaveLength(1);
   });
 
@@ -108,7 +108,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     });
     const store = openSqliteStore(invented, file, null, TEN_SECONDS, NODE_TIMING);
     const rows = await store.list("invented");
-    expect([rows.length, (await store.list("slice")).length]).toEqual([0, 1]);
+    expect([rows.length, (await store.list("slice")).length]).toStrictEqual([0, 1]);
     await store[Symbol.asyncDispose]();
   });
 });
@@ -123,14 +123,14 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
     const { size } = statSync(file);
 
     // Act, Assert
-    await expect(withInvented(folder).broughtUp()).resolves.toEqual([AUTHOR]);
+    await expect(withInvented(folder).broughtUp()).resolves.toStrictEqual([AUTHOR]);
     expect(statSync(file).size).toBeGreaterThanOrEqual(size);
-    await expect(evoluAuthorsIn(evolu)).resolves.toEqual([AUTHOR]);
+    await expect(evoluAuthorsIn(evolu)).resolves.toStrictEqual([AUTHOR]);
 
     // Assert
     const reader = await openEvoluReader(INVENTED_EVOLU, { folder: evolu, author: AUTHOR });
     const rows = await reader.list("invented");
-    expect([rows.length, (await reader.list("slice")).length]).toEqual([0, 1]);
+    expect([rows.length, (await reader.list("slice")).length]).toStrictEqual([0, 1]);
     await reader[Symbol.asyncDispose]();
   });
 });
@@ -190,7 +190,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
       ...Object.fromEntries(REBUILT.map((kind) => [kind, 1])),
       rowLabelled: 2,
     });
-    expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_4 });
+    expect(listOnceIn(file)).toStrictEqual({ is: "list", migrations: VERSION_4 });
     await now.write([factOf("slikRelatesTo")]);
     await expect(now.list("slikRelatesTo")).resolves.toHaveLength(1);
     await now[Symbol.asyncDispose]();
@@ -204,12 +204,12 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
     makeSqliteStore(sqliteUpTo(4), sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
 
     // Act, Assert
-    await expect(bringUpIn(folder, "sqlite", HOW, MAKING)).resolves.toEqual(NONE);
-    expect(listOnceIn(sqliteIn(folder))).toEqual({
+    await expect(bringUpIn(folder, "sqlite", HOW, MAKING)).resolves.toStrictEqual(NONE);
+    expect(listOnceIn(sqliteIn(folder))).toStrictEqual({
       is: "list",
       migrations: VERSION_4,
     });
-    await expect(bringUpIn(folder, "evolu", HOW, MAKING)).resolves.toEqual(NONE);
+    await expect(bringUpIn(folder, "evolu", HOW, MAKING)).resolves.toStrictEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {

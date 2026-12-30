@@ -24,7 +24,7 @@ describe("a body's error, its stores closed after it", () => {
     const thrown = await thrownBy(failing);
 
     // Act, Assert
-    expect([bodyError(thrown), closeErrorOf(thrown)]).toEqual([BODY, null]);
+    expect([bodyError(thrown), closeErrorOf(thrown)]).toStrictEqual([BODY, null]);
     expect(bodyError("no error")).toBe("no error");
   });
 

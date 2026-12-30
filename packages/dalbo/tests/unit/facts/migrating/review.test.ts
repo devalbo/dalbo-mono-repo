@@ -51,12 +51,12 @@ describe("old.zip's files", () => {
     const files = oldFilesOf({ slice: [later, earlier], sliceUpdate: [], sliceStarted: [] });
 
     // Assert
-    expect(files.map(({ name, rows }) => [name, rows])).toEqual([
+    expect(files.map(({ name, rows }) => [name, rows])).toStrictEqual([
       ["slice.csv", 2],
       ["sliceUpdate.csv", 0],
       ["sliceStarted.csv", 0],
     ]);
-    expect(decoded(files[0]?.bytes).split("\r\n")).toEqual([
+    expect(decoded(files[0]?.bytes).split("\r\n")).toStrictEqual([
       "id,author,repo,slice,name,parent,plan,at",
       `${earlier.id},clanker-d-albo-1,dalbo-mono-repo,slice-001,promote the minimum from the archive,,docs/dalbo/plans/slice-001-promote-minimum.md,2026-12-05T23:00:00.000Z`,
       `${later.id},clanker-d-albo-1,dalbo-mono-repo,slice-002,"a, quoted",,docs/dalbo/plans/slice-001-promote-minimum.md,2026-12-05T23:10:39.894Z`,
@@ -79,7 +79,7 @@ describe("old.zip's files: two rows at one time", () => {
       .split("\r\n")
       .slice(1, 3)
       .map((line) => line.split(",")[0]);
-    expect(ids).toEqual([one.id, other.id].toSorted());
+    expect(ids).toStrictEqual([one.id, other.id].toSorted());
   });
 });
 
@@ -88,7 +88,7 @@ describe("steps.json", () => {
 
   it("reads back what it writes, and nothing that isn't its", () => {
     // Act, Assert
-    expect(stepsOf(stepsText(steps))).toEqual(steps);
+    expect(stepsOf(stepsText(steps))).toStrictEqual(steps);
     expect(stepsOf(fileTextSchema.parse("{ not json"))).toBeNull();
     expect(stepsOf(fileTextSchema.parse(JSON.stringify({ ...steps, stores: [] })))).toBeNull();
   });
@@ -156,7 +156,7 @@ describe("review.md", () => {
       "Made at 2026-12-14T09:00:00.000Z, of dalbo-mono-repo: 4 rows of version 1 into 5.",
     ];
     expect(said.filter((words) => !text.includes(words))).toStrictEqual([]);
-    expect(text.trimEnd().split("\n").slice(-2)).toEqual([
+    expect(text.trimEnd().split("\n").slice(-2)).toStrictEqual([
       "    DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed 0123456789ab --author devalbo",
       "    DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed 0123456789ab --author devalbo",
     ]);

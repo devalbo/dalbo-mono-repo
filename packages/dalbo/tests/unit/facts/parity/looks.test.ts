@@ -100,14 +100,16 @@ describe("a gap found by a read", () => {
   it("that's another command's write landing between two lists isn't one: the second look agrees", async () => {
     const made = pair({ between: () => writtenBy([made.sqlite, made.evolu]) });
     await expect(made.store.list("sliceAdded")).resolves.toHaveLength(1);
-    expect(made.log).toEqual(["list", "exclusive", "list"]);
+    expect(made.log).toStrictEqual(["list", "exclusive", "list"]);
   });
 
   it("that's truly there is thrown, named, after two looks", async () => {
     const { store, evolu, log } = pair();
     await evolu.write([TWO]);
-    await expect(gapsOf(store.list("sliceAdded"))).resolves.toEqual(["slice-002 not in sqlite"]);
-    expect(log).toEqual(["list", "exclusive", "list"]);
+    await expect(gapsOf(store.list("sliceAdded"))).resolves.toStrictEqual([
+      "slice-002 not in sqlite",
+    ]);
+    expect(log).toStrictEqual(["list", "exclusive", "list"]);
   });
 
   it("is `StoreLocked`, not a gap, when the lock is held past the wait", async () => {
@@ -120,7 +122,7 @@ describe("a gap found by a read", () => {
     const { store, sqlite, evolu, log } = pair();
     await writtenBy([sqlite, evolu]);
     await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
-    expect(log).toEqual(["list"]);
+    expect(log).toStrictEqual(["list"]);
   });
 });
 
@@ -146,7 +148,7 @@ describe("a list begun by something else while a command's body runs (C21; case 
     await writtenBy([sqlite, evolu]);
     open();
     await expect(listing).resolves.toHaveLength(1);
-    expect(log).toEqual(["exclusive", "list", "exclusive", "list"]);
+    expect(log).toStrictEqual(["exclusive", "list", "exclusive", "list"]);
   });
 
   it("looks again when it's another body that runs by then", async () => {
@@ -167,7 +169,7 @@ describe("several at once in one store", () => {
     await evolu.write([TWO]);
     const lists = [store.list("sliceAdded"), store.list("sliceAdded"), store.list("sliceStateSet")];
     const [one, two, three] = await Promise.allSettled(lists);
-    expect([one?.status, two?.status, three?.status]).toEqual([
+    expect([one?.status, two?.status, three?.status]).toStrictEqual([
       "rejected",
       "rejected",
       "fulfilled",

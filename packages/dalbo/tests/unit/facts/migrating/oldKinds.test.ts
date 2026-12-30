@@ -96,7 +96,11 @@ describe("a row the rewrite can't write (slice-012c, R8)", () => {
 describe("rowWhy, the one check of a row a store holds (slice-012c, R8)", () => {
   it("reads an old row as its older kind had it, and a row naming the old kind as it is now", () => {
     // Act, Assert
-    expect([MESSAGE, ANSWER, ON_ANSWER].map((one) => rowWhy(one))).toEqual([null, null, null]);
+    expect([MESSAGE, ANSWER, ON_ANSWER].map((one) => rowWhy(one))).toStrictEqual([
+      null,
+      null,
+      null,
+    ]);
   });
 
   it("says why a row can't be read: no kind, or not as its kind has it", () => {
@@ -114,7 +118,7 @@ describe("rowWhy, the one check of a row a store holds (slice-012c, R8)", () => 
 describe("an older dalbo's slikWritten, its columns in that dalbo's order (cl-vk7's review, IMPORT-R8)", () => {
   it("has main's fields at 29b82963 in main's order, so an export main wrote is read", () => {
     // Assert
-    expect(Object.keys(OLD_WRITTEN.shape)).toEqual([
+    expect(Object.keys(OLD_WRITTEN.shape)).toStrictEqual([
       "repoId",
       "atTime",
       "writtenByAgent",

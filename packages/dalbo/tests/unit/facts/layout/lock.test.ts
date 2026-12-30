@@ -41,7 +41,7 @@ const heldHere = async (folder: StoreFolder): Promise<HeldHere> => {
 
 /** The lock leaves an empty file and nothing beside it (choice 2). */
 const onlyTheLock = (folder: StoreFolder): void => {
-  expect(readdirSync(folder)).toEqual([STORE_FILES.lock]);
+  expect(readdirSync(folder)).toStrictEqual([STORE_FILES.lock]);
   expect(statSync(join(folder, STORE_FILES.lock)).size).toBe(0);
 };
 
