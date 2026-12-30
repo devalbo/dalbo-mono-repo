@@ -10,7 +10,7 @@ import { chmod, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/pr
 import { join } from "node:path";
 import { freshFolder } from "#tests/helpers/evoluFolder.ts";
 import { describe, expect, it } from "vitest";
-import { evoluFileOf } from "#src/node/files.ts";
+import { evoluFileOf, thereWith } from "#src/node/files.ts";
 import { linkedAs, madeWhole, MAKING } from "#src/node/madeWhole.ts";
 import { openEvoluReader } from "#src/evoluReader.ts";
 import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
@@ -151,12 +151,14 @@ describe("an author's secrets, left by a start killed before its database was th
     await made(CL);
     const secret = await readFile(join(folder, "group.secret"), "utf8");
     const file = await evoluFileOf(folder, CL);
-    await rm(file ?? expect.fail("no database made"));
+    const database = await thereWith(folder, file);
+    await Promise.all(database.map((each) => rm(each)));
 
     // Act
     await made(CL);
 
     // Assert
+    expect(database).not.toHaveLength(0);
     await expect(evoluFileOf(folder, CL)).resolves.not.toBeNull();
     await expect(readFile(join(folder, "group.secret"), "utf8")).resolves.toBe(secret);
     await expect(making()).resolves.toStrictEqual([]);
