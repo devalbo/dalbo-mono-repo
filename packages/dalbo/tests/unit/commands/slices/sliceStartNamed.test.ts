@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortNameSchema } from "#src/commands/planFile.ts";
+import { shortNameSchema } from "#src/commands/planning/planLines.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { updateSlice } from "#src/commands/sliceSet.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";

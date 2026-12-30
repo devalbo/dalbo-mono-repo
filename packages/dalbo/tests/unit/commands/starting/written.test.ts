@@ -16,7 +16,7 @@ import {
 import type { Word } from "#tests/helpers/git/startGit/repo.ts";
 import { id, IN_REPO, set, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { start } from "#tests/helpers/sliceStarting.ts";
-import { shortNameSchema } from "#src/commands/planFile.ts";
+import { shortNameSchema } from "#src/commands/planning/planLines.ts";
 
 /** What's written by a start by `--in`, once its steps are done: by whom, when, and what if it can't be (slice-044, Designs 4, 5, 7 and 10). */
 

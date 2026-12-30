@@ -41,6 +41,8 @@ tasks:
         "@group(tests)",
         "bin/**/*",
         "/oxlint.config.ts",
+        # Its `imports` say where the config's own `#packages/…` are (slice-056).
+        "/package.json",
         "/packages/limits/src/**/*",
         # The kinds of test, which the fences between them are made from (slice-047g).
         "/packages/vitest-preset/src/tags/kinds.contract.ts",

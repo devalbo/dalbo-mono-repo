@@ -1,6 +1,6 @@
 import { branchNameSchema, fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { planTitleSchema, shortNameSchema } from "#src/commands/planFile.ts";
+import { planTitleSchema, shortNameSchema } from "#src/commands/planning/planLines.ts";
 import type { CommandResult } from "#src/commands/result.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
