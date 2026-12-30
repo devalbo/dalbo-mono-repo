@@ -44,7 +44,7 @@ export const sayRewritten = (ctx: Context, { ids }: Pick<MigrateSaid, "ids">): v
 const warnOfBackups = (
   ctx: Context,
   { store, repo }: Pick<StoreSaid, "store"> & Pick<MigrateSaid, "repo">,
-  { before, backups, authors }: UpFromBackup,
+  { before, backups, holds }: UpFromBackup,
 ): void => {
   if (before !== null) {
     printWarning(
@@ -62,7 +62,7 @@ const warnOfBackups = (
   if (whole.length > KEPT_QUIETLY) {
     const listed = whole.reduce<Message>(
       (sofar, each) => message`${sofar}${lineBreak()}${`${each.time}  ${sizeOf(each.bytes)}`}`,
-      message`${repo} has ${String(whole.length)} backups of ${store}, each with ${authors === null ? "the store's facts" : "the store's secrets"}:`,
+      message`${repo} has ${String(whole.length)} backups of ${store}, each with ${holds === "its-secrets" ? "the store's secrets" : "the store's facts"}:`,
     );
     printWarning(
       ctx,

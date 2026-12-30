@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import { fakeStore } from "#tests/helpers/fakeFolder/storeWords.ts";
 import { ALBO1, oldIdOf, VK7 } from "#tests/helpers/older/oldMessages.ts";
+import type { FolderPorts, TooBig } from "#src/adapters/folderPorts.ts";
+import { wholeRun } from "#src/commands/store/migrating/whole/wholeRun.ts";
 import { EVOLU_OLDER, migrated } from "./storesBehind.ts";
+import { underOf } from "#tests/unit/commands/store/migrating/whole/underOf.ts";
 
 /** Rows that `facts migrate` can't give a store: said, and the rest goes on (slice-062h, Design 9). */
 
@@ -27,20 +30,50 @@ const sliceOf = (letter: "A" | "B" | "C" | "D", author: OldRow["author"]): OldRo
 });
 const nobody = () => Promise.resolve([]);
 
-/** SQLite with `rows`, and an older Evolu that has none and says `why` it won't take them; what's said of them at the end. */
+/** SQLite with `rows`, and an older Evolu that has none and says `why` it won't take them. */
+const givenRows =
+  (rows: readonly OldRow[], why: CantTakeWhy): FolderPorts["storesToMigrate"] =>
+  ({ holds }) =>
+    holds.map((store) => {
+      const own = store === "sqlite" ? rows : [];
+      const there = { isThere: () => true, broughtUp: nobody, rewritten: nobody };
+      const one = fakeStore(store, there, () => Promise.resolve(own));
+      return { ...one, keeping: { ...one.keeping, cantTake: saying(why) } };
+    });
+
+/** What's said of them at the end. */
 const saidLast = async (rows: readonly OldRow[], why: CantTakeWhy) => {
-  const { code, words } = await migrated(EVOLU_OLDER, {
-    toMigrate: ({ holds }) =>
-      holds.map((store) => {
-        const own = store === "sqlite" ? rows : [];
-        const there = { isThere: () => true, broughtUp: nobody, rewritten: nobody };
-        const one = fakeStore(store, there, () => Promise.resolve(own));
-        return { ...one, keeping: { ...one.keeping, cantTake: saying(why) } };
-      }),
-  });
+  const { code, words } = await migrated(EVOLU_OLDER, { toMigrate: givenRows(rows, why) });
   const lines = words.split("\n");
   return { code, last: lines.slice(lines.findIndex((line) => line.includes(" isn't in "))) };
 };
+
+/** What whoever makes the stores whole is told no store of theirs will ever take. */
+const toldTooBig = async (rows: readonly OldRow[], why: CantTakeWhy) => {
+  const told: TooBig[] = [];
+  await underOf(EVOLU_OLDER, { toMigrate: givenRows(rows, why) }, (under) => {
+    const { ctx } = under;
+    const wholeOf: typeof ctx.facts.wholeOf = (asked) => {
+      told.push(...asked.tooBig);
+      return ctx.facts.wholeOf(asked);
+    };
+    return wholeRun({ ...under, ctx: { ...ctx, facts: { ...ctx.facts, wholeOf } } }, null);
+  });
+  return told;
+};
+
+describe("rows left, as the stores are made whole", () => {
+  it.each<{ readonly why: CantTakeWhy; readonly told: readonly TooBig[] }>([
+    { why: "too-big", told: [{ store: "evolu", id: oldIdOf("A") }] },
+    { why: "its-author-isnt-here", told: [] },
+  ])("are named where they're $why only if no copy could give them", async (at) => {
+    // Act
+    const told = await toldTooBig([sliceOf("A", ALBO1)], at.why);
+
+    // Assert
+    expect(told).toStrictEqual(at.told);
+  });
+});
 
 describe("rows that an older store can't be given", () => {
   it("are said once for each of their authors, who copies them, and the run goes on", async () => {
@@ -77,6 +110,7 @@ describe("rows that no copy can give an older store", () => {
       code: 0,
       last: [
         "dalbo: sliceAdded slice-014 AAAAAAAA isn't in evolu: it's over the size evolu takes, whoever copies it",
+        "  a command that reads rows of its kind is refused, and dalbo has no way on for this yet",
       ],
     });
   });

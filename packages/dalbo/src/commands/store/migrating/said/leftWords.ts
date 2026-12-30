@@ -20,6 +20,11 @@ interface WhyLeft {
   readonly after: Lines;
 }
 
+/** `facts copy` isn't told that a row is too big, so it stops at it each time. */
+const NO_WAY_ON = shownWords(
+  "a command that reads rows of its kind is refused, and dalbo has no way on for this yet",
+);
+
 const WHY: Readonly<Record<LeftRow["why"], (one: LeftRow) => WhyLeft>> = {
   "its-author-isnt-here": ({ row, isNoted }) => {
     const by = authorOf(row);
@@ -34,9 +39,9 @@ const WHY: Readonly<Record<LeftRow["why"], (one: LeftRow) => WhyLeft>> = {
       ],
     };
   },
-  "too-big": ({ store }) => ({
+  "too-big": ({ store, isNoted }) => ({
     why: shownWords(`: it's over the size ${store} takes, whoever copies it`),
-    after: [],
+    after: isNoted ? [] : [NO_WAY_ON],
   }),
   "has-no-author": () => ({
     why: shownWords(", and has no author, so it won't take it as anyone's"),

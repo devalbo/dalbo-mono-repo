@@ -20,11 +20,11 @@ export interface RunDone extends Going {
 
 const nothing = (): Promise<void> => Promise.resolve();
 
-/** Every store of it current and with every row it can have, and no run that stopped: there's nothing to do. */
-const isDone = ({ all, left }: Going, { plan }: Scope): boolean => {
+/** Every store of it current and with every row it can have, and no run that stopped for it to finish: there's nothing to do. */
+const isDone = ({ all, left }: Going, { plan, isPart }: Scope): boolean => {
   const older = olderIn(all);
   return (
-    left.kept === null &&
+    (left.kept === null || isPart) &&
     plan.lost.length === 0 &&
     plan.each.every(({ of, gone, rows }) => gone.length + rows.length === 0 && !older.has(of.store))
   );

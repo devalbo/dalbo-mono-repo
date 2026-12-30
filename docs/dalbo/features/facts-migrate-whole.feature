@@ -293,7 +293,7 @@ Feature: dalbo facts migrate, every store in one run
       Then it prints these lines together:
         """
           cl-vk7 copies it: pnpm dalbo facts copy --author cl-vk7
-          till then every other command on this store is refused
+          till then a command that reads rows of its kind is refused
         """
       And what it prints names isn't in evolu, and it's cl-vk7's
       And it exits 0

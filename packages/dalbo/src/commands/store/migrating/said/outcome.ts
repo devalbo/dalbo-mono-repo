@@ -1,5 +1,7 @@
 import type { Agent, FactId, HeldStore, OldRow, Timestamp } from "dalbo-facts";
 import type { MigrationName } from "dalbo-store-interface";
+import type { InFolder } from "#src/adapters/folderPorts.ts";
+import { inFolderOf } from "#src/commands/store/refusing/keptWhere.ts";
 import type { UnderAll } from "#src/commands/store/migrating/under.ts";
 import { inPlaceOf } from "#src/commands/store/migrating/whole/allStand.ts";
 import type { RunDone } from "#src/commands/store/migrating/whole/wholeRun.ts";
@@ -13,6 +15,8 @@ import { type LeftRow, leftIn } from "./leftIn.ts";
 export interface UpFromBackup {
   readonly is: "brought-up";
   readonly backup: BackupPath;
+  /** What a backup of it has in it, by the store's own answer. */
+  readonly holds: InFolder["backup"]["holds"];
   readonly added: readonly MigrationName[];
   /** Whose part of it was opened or made, where each author has their own; null where it's everybody's. */
   readonly authors: readonly Agent[] | null;
@@ -84,9 +88,11 @@ const upFrom = async (
   if (backup === undefined || one === undefined) return null;
   const of = { repo: place.repo, id: where.repo, store: one.entry.type };
   const backups = await ctx.facts.backups(where.folder, of);
+  const { backup: its } = await inFolderOf(ctx, where.folder, store);
   return {
     is: "brought-up",
     backup,
+    holds: its.holds,
     added: one.added,
     authors: copiedBy === "its-author" ? [...new Set(brought?.get(store))] : null,
     backups,
@@ -104,6 +110,13 @@ const doneTo = async (under: UnderAll, run: RunDone, of: StoreToMigrate): Promis
   const bringUp = run.all.find(({ entry }) => entry.type === store)?.bringUp ?? null;
   return bringUp === null ? { is: "current" } : { is: "read", added: bringUp.missing };
 };
+
+/** What's kept may be from another store's being brought up by itself, so one that names a store says nothing of it. */
+const finishedBy = (
+  { brought, left: { kept } }: RunDone,
+  named: HeldStore | null,
+): MigrateSaid["finished"] =>
+  brought === null || named !== null || kept === null ? null : kept.at;
 
 /** What's to be said of `run`, `named` the one store it was asked for. */
 export const outcomeOf = async (
@@ -125,7 +138,7 @@ export const outcomeOf = async (
   const isLast = !scope.isPart && all.some(({ entry, isOlder }) => isOlder && entry.type === named);
   return {
     repo: under.place.repo,
-    finished: brought === null ? null : (left.kept?.at ?? null),
+    finished: finishedBy(run, named),
     each,
     last: isLast && all.length > 1 ? named : null,
     ids: brought === null ? new Map() : plan.hold.ids,
