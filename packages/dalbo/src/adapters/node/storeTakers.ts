@@ -1,7 +1,6 @@
 import { type LockTiming, namedOnce } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { backUp } from "#src/facts/layout/backup.ts";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
 import { fillingSqlite, type Making, makeStore } from "#src/facts/layout/make.ts";
 import { stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 
@@ -9,7 +8,7 @@ import { stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 export const takersOver = (
   given: Making,
   timing: LockTiming,
-): Pick<Facts, "make" | "fillSqlite" | "backUp" | "stoppedBackup" | "bringUp" | "rewriteFiles"> => {
+): Pick<Facts, "make" | "fillSqlite" | "backUp" | "stoppedBackup" | "rewriteFiles"> => {
   const { sqliteIn, rewriteFiles } = given;
   return {
     make: (folder, store, author) =>
@@ -19,7 +18,6 @@ export const takersOver = (
     backUp: (folder, of, now) => namedOnce(timing, () => backUp(folder, of, now, given)),
     stoppedBackup: (folder, stopped) =>
       namedOnce(timing, () => stoppedBackupIn(folder, stopped, sqliteIn)),
-    bringUp: (folder, store, how) => namedOnce(timing, () => bringUpIn(folder, store, how, given)),
     rewriteFiles,
   };
 };

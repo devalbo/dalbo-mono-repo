@@ -1,4 +1,11 @@
-import { type HeldStore, type JsonRoot, jsonRootSchema, JSONL_FS } from "dalbo-facts";
+import {
+  type HeldStore,
+  type JsonRoot,
+  jsonRootSchema,
+  JSONL_FS,
+  type LockTiming,
+  namedOnce,
+} from "dalbo-facts";
 import type { FolderPorts, MigrateAsked } from "#src/adapters/folderPorts.ts";
 import { shownWords } from "dalbo-brands";
 import type {
@@ -18,6 +25,10 @@ interface Migrating extends Pick<EvoluKeepings, "olderEvoluIn"> {
   readonly sqliteIn: ListKeepingIn;
   /** The JSON store at that root, under the hold the run has. */
   readonly jsonAt: (root: JsonRoot) => PagesKeeping;
+}
+
+interface Timed {
+  readonly timing: LockTiming;
 }
 
 const WORDS: Readonly<Record<HeldStore, StoreWords>> = {
@@ -55,13 +66,30 @@ export const storesToMigrate = (
     };
   });
 
+/** Each step waits where nothing can look meanwhile, so who has the lock is looked at once, as it's refused (slice-033d1). */
+const namedAsRefused = (
+  { keeping, rowsFound, ...one }: StoreToMigrate,
+  timing: LockTiming,
+): StoreToMigrate => ({
+  ...one,
+  rowsFound: () => namedOnce(timing, rowsFound),
+  keeping: {
+    isThere: () => keeping.isThere(),
+    cantTake: (runner, rows) => keeping.cantTake(runner, rows),
+    broughtUp: () => namedOnce(timing, () => keeping.broughtUp()),
+    rewritten: (rewriting) => namedOnce(timing, () => keeping.rewritten(rewriting)),
+  },
+});
+
 /** What a run over every store is given: the JSON store at its root, the stores, and the file that says what they're brought to. */
 export const wholeRunBy = (
-  { jsonIn, ...by }: Omit<Migrating, "jsonAt"> & Pick<FolderPorts, "jsonIn">,
+  { jsonIn, timing, ...by }: Omit<Migrating, "jsonAt"> & Pick<FolderPorts, "jsonIn"> & Timed,
   known: Parameters<typeof migrateFileFor>[0],
 ): Pick<FolderPorts, "jsonIn" | "storesToMigrate" | "migrateFile"> => ({
   jsonIn,
   storesToMigrate: ({ held, ...asked }) =>
-    storesToMigrate(asked, { ...by, jsonAt: (root) => jsonIn(asked.folder, root, held) }),
+    storesToMigrate(asked, { ...by, jsonAt: (root) => jsonIn(asked.folder, root, held) }).map(
+      (one) => namedAsRefused(one, timing),
+    ),
   migrateFile: migrateFileFor(known),
 });

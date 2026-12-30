@@ -157,18 +157,15 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     const backups = await short.backups(folder, of);
     expect(backups.whole).toStrictEqual([]);
 
-    // Arrange
-    const labelsBlob = await defaultLabelsBlob();
-    const by = {
-      runner: AUTHOR,
-      migration: migrationNameSchema.parse("20261220162356_facts"),
-      labelsBlob,
-    };
-
     // Act, Assert
-    await expect(
-      short.bringUp(folder, "sqlite", { by, kept: null, rowsFrom: null }),
-    ).rejects.toThrow(StoreLocked);
+    const up = short.holdingLock(folder, (held) =>
+      Promise.all(
+        short
+          .storesToMigrate({ folder, holds: ["sqlite"], jsonRoot: null, held })
+          .map(({ keeping }) => keeping.broughtUp()),
+      ),
+    );
+    await expect(up).rejects.toThrow(StoreLocked);
   });
 });
 

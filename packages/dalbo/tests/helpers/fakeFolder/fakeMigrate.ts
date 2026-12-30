@@ -44,7 +44,7 @@ const fakeRewriteFiles = (
 export const fakeMigrate = (
   options: FakeLayoutOptions,
   layout: FakeLayout,
-): Pick<FolderPorts, "backUp" | "backups" | "stoppedBackup" | "bringUp" | "rewriteFiles"> => {
+): Pick<FolderPorts, "backUp" | "backups" | "stoppedBackup" | "rewriteFiles"> => {
   const times = [...(options.backupsThere ?? [])];
   return {
     backUp: (_folder, of) => {
@@ -56,16 +56,5 @@ export const fakeMigrate = (
     backups: (_folder, of) => Promise.resolve(backupsOf(of.store, times, options)),
     stoppedBackup: () => Promise.resolve(options.stoppedBackup ?? null),
     rewriteFiles: fakeRewriteFiles(options, layout),
-    bringUp: (_folder, store, { by, kept, rowsFrom }) => {
-      const failed = failureOf(options, store);
-      if (failed !== null) return Promise.reject(failed);
-      const stopped = kept === null ? "" : `, what ${by.runner}'s stopped run kept with it`;
-      const from = rowsFrom === null ? stopped : `, its old rows from ${rowsFrom}`;
-      layout.migrated.push(shownWords(`brought up ${store}${from}`));
-      if (store === "sqlite") layout.seen = { ...layout.seen, list: listOf(VERSION_1) };
-      const authors = options.evoluAuthors ?? [agentSchema.parse("devalbo")];
-      const ids = options.rewritten ?? new Map<FactId, FactId>();
-      return Promise.resolve({ authors: store === "evolu" ? authors : [], ids });
-    },
   };
 };

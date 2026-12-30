@@ -1,12 +1,12 @@
 import type { OldRow, StoreFolder } from "dalbo-facts";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { broughtUpIn } from "#tests/helpers/older/runOver.ts";
 import { checkedRowsIn, withColumnsLeft } from "#src/facts/migrating/readOld.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import { MAKING } from "#tests/helpers/sqlite/kept.ts";
-import { keptOf, killedBetween, twoAuthors } from "./killedBetween.ts";
+import { killedBetween, twoAuthors } from "./killedBetween.ts";
 
 /** What finishes an Evolu migrate that was killed partway: what it kept (slice-062b, Design 6). */
 
@@ -24,13 +24,12 @@ describe("a migrate of Evolu's killed between two authors' databases", () => {
     // Arrange
     const folder = await twoAuthors();
     const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
-    const how = { by: REWRITER, kept: null, rowsFrom: null };
-    await expect(bringUpIn(folder, "evolu", how, killedBetween())).rejects.toThrow("killed");
+    const how = { by: REWRITER, rowsFrom: null };
+    await expect(broughtUpIn(folder, "evolu", how, killedBetween())).rejects.toThrow("killed");
     const partway = await heldIn(folder);
-    const kept = await keptOf(folder);
 
     // Act
-    const { ids } = await bringUpIn(folder, "evolu", { ...how, kept }, MAKING);
+    const { ids } = await broughtUpIn(folder, "evolu", how, MAKING);
 
     // Assert
     const held = await heldIn(folder);

@@ -59,8 +59,6 @@ export interface FakeLayoutOptions {
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
   /** The JSON store's logs not read: the disk's refusal (slice-012c, A). */
   readonly rewriteJsonFails?: "read";
-  /** SQLite's or Evolu's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
-  readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly BackedUpAt[];
   /** A backup left partway already there. */
@@ -75,8 +73,6 @@ export interface FakeLayoutOptions {
   readonly toMigrate?: FolderPorts["storesToMigrate"];
   /** What a run of `facts migrate` that stopped kept: nothing, unless given (slice-062h, Design 3). */
   readonly migrateLeft?: MigrateLeft;
-  /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
-  readonly evoluAuthors?: readonly Agent[];
   /** Answers to `ask`, in order, a store or the JSON store's root; given, there's a terminal, and none left is refused. */
   readonly answers?: readonly (StoreType | "docs/record")[];
   /** This dalbo's migrations: version 1's, unless given. */

@@ -205,7 +205,7 @@ export const factsOver = (asGiven: FactsTimed): FactsApart => {
     isThere: isThereIn,
     importing: importingInto,
     backups: backupsOf,
-    ...wholeRunBy({ ...making, jsonIn: jsonInBy(given) }, known),
+    ...wholeRunBy({ ...making, timing, jsonIn: jsonInBy(given) }, known),
     writeConfig,
     openSqlite: openSqliteOver(lockWait, timing),
     openJson: openTheJson,

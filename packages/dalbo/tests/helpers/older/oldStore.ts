@@ -17,7 +17,7 @@ import {
   tableNameOf,
 } from "dalbo-store-sqlite";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { broughtUpIn } from "#tests/helpers/older/runOver.ts";
 import { migrationsUpTo } from "#tests/helpers/invented.ts";
 import { REWRITER } from "./oldMessages.ts";
 
@@ -60,5 +60,5 @@ export const lastRedrafted = (file: SqliteFile): void => {
 export const broughtUp = (
   folder: StoreFolder,
   store: DatabaseStore,
-): ReturnType<typeof bringUpIn> =>
-  bringUpIn(folder, store, { by: REWRITER, kept: null, rowsFrom: null }, MAKING);
+): ReturnType<typeof broughtUpIn> =>
+  broughtUpIn(folder, store, { by: REWRITER, rowsFrom: null }, MAKING);

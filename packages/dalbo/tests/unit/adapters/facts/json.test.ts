@@ -8,7 +8,7 @@ import { jsonFilesAt, journalOf } from "dalbo-store-json";
 import { factsOver } from "#src/adapters/facts.ts";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
-import { logsRewritten } from "#src/facts/migrating/logsUp.ts";
+import { logsBroughtUp } from "#tests/helpers/older/runOver.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";
@@ -93,7 +93,7 @@ describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, 
     const rewritten = () => {
       const facts = realFacts();
       return facts.holdingLock(folder, (hold) =>
-        logsRewritten(facts.jsonIn(folder, root, hold), root, by),
+        logsBroughtUp(facts.jsonIn(folder, root, hold), root, by),
       );
     };
 
@@ -101,7 +101,7 @@ describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, 
     const none = await rewritten();
 
     // Assert
-    expect(none).toMatchObject({ gone: [] });
+    expect(none.ids.size).toBe(0);
 
     // Arrange
     await mkdir(join(root, "store", "agents"), { recursive: true });

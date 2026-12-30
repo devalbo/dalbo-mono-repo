@@ -20,8 +20,6 @@ import type {
   JsonRoot,
   FactId,
 } from "dalbo-facts";
-import type { BringingUp } from "#src/facts/layout/bringUp.ts";
-import type { BroughtUp } from "#src/facts/migrating/storeUp.ts";
 import type {
   EveryRow,
   FailedWhere,
@@ -92,15 +90,6 @@ export interface FolderPorts {
   ) => Promise<BackupPath>;
   /** This repo's backups of one store: whole ones oldest first, and any left partway. */
   readonly backups: (folder: StoreFolder, of: BackupOf) => Promise<Backups>;
-  /**
-   * One store brought up to this dalbo's version (Design 2, its 4 and 5): SQLite's migrations run;
-   * each author's Evolu database opened. Whose those were, SQLite's none.
-   */
-  readonly bringUp: (
-    folder: StoreFolder,
-    store: DatabaseStore,
-    how: BringingUp,
-  ) => Promise<BroughtUp>;
   /**
    * The backup made by the `facts migrate` that left SQLite's file past its config, at `at`: the old rows are in it (slice-062, Design 6). Null
    * where there's none, or the newest isn't that run's.
