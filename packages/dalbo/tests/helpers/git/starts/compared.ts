@@ -62,12 +62,15 @@ const planOf = (repo: StartRepo, branch: BranchName) =>
   );
 
 /** Everything the plan's table compares, by its name there. */
-export const left = async (repo: StartRepo, branch: BranchName) => ({
-  "git steps": stepsOf(repo),
-  rows: await rowsKept(repo),
-  plan: planOf(repo, branch),
-  branch: branchOf(repo, branch),
-});
+export const left = async (repo: StartRepo, branch: BranchName) => {
+  const rows = await rowsKept(repo);
+  return {
+    "git steps": stepsOf(repo),
+    rows,
+    plan: planOf(repo, branch),
+    branch: branchOf(repo, branch),
+  };
+};
 export type Left = Awaited<ReturnType<typeof left>>;
 
 /**

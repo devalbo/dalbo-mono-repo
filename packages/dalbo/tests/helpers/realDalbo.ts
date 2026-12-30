@@ -182,8 +182,10 @@ const runUntimed = async (
  * A workspace whose store is set up by `dalbo init --store` (slice-003a2c): what every test that
  * opens a store does first, as every person does once.
  */
-export const setUpWorkspace = async (store: "sqlite" | "evolu" | "parity"): Promise<FilePath> =>
-  setUpWorkspaceIn(await freshWorkspace(), store);
+export const setUpWorkspace = async (store: "sqlite" | "evolu" | "parity"): Promise<FilePath> => {
+  const workspace = await freshWorkspace();
+  return setUpWorkspaceIn(workspace, store);
+};
 
 /** `workspace`'s store set up by `dalbo init --store`, refused if it isn't. */
 export const setUpWorkspaceIn = async (

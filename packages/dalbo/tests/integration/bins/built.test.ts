@@ -74,10 +74,10 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     expect(two).toStrictEqual({ ...one, builtAt: two.builtAt });
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
     const files = await filesIn(again);
-    expect(files).toStrictEqual(await filesIn(DIST));
-    expect(one.files, "every file but build.json is hashed").toBe(
-      (await onlyFilesIn(DIST)).length - 1,
-    );
+    const first = await filesIn(DIST);
+    expect(files).toStrictEqual(first);
+    const only = await onlyFilesIn(DIST);
+    expect(one.files, "every file but build.json is hashed").toBe(only.length - 1);
     expect(stdout).toContain(`from ${COMMIT}, which landed on main; content ${one.content}`);
   });
 
@@ -122,11 +122,9 @@ describe(
       "sets up a store, writes and reads it, and changes nothing of its own: %s",
       async (store) => {
         // Arrange
-        const [{ dist, dalbo }, workspace, git] = [
-          await installed(),
-          await freshWorkspace(),
-          await noGit(),
-        ];
+        const { dist, dalbo } = await installed();
+        const workspace = await freshWorkspace();
+        const git = await noGit();
         const before = await filesIn(dist);
         const env = { ...AS, ...git.on };
         const root = store === JSONL_FS || store === "trio" ? ["--root", rootOf(workspace)] : [];
@@ -134,10 +132,11 @@ describe(
         // Act
         const ran = await dalboAt(dalbo, workspace, ["init", "--store", store, ...root], env);
         passed(ran);
-        passed(
-          await dalboAt(dalbo, workspace, ["slice", "add", "--name", "one", ...viaRelay()], env),
-        );
-        const slices = passed(await dalboAt(dalbo, workspace, ["slices", ...viaRelay()], env));
+        const add = ["slice", "add", "--name", "one", ...viaRelay()];
+        const added = await dalboAt(dalbo, workspace, add, env);
+        passed(added);
+        const slices = await dalboAt(dalbo, workspace, ["slices", ...viaRelay()], env);
+        passed(slices);
 
         // Assert
         expect(slices.stdout).toBe("slice-001  -  -  one\n");
@@ -154,7 +153,8 @@ describe(
   () => {
     it("says which it is, and keeps its commit with what it runs", async () => {
       // Arrange
-      const [{ dist, dalbo }, workspace] = [await installed(), await freshWorkspace()];
+      const { dist, dalbo } = await installed();
+      const workspace = await freshWorkspace();
       const { builtAt, content } = await buildIn(dist);
 
       // Act
@@ -180,7 +180,8 @@ describe(
 
     it("knows it's a build with its build.json gone, and that it can't say which", async () => {
       // Arrange
-      const [{ dist, dalbo }, workspace] = [await installed(), await freshWorkspace()];
+      const { dist, dalbo } = await installed();
+      const workspace = await freshWorkspace();
       await rm(join(dist, "build.json"));
 
       // Act
@@ -197,7 +198,8 @@ describe(
 describe("a build's poll hook", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
   it("starts the dalbo beside it from its poll hook", async () => {
     // Arrange
-    const [{ dalbo, pollHook }, workspace] = [await installed(), await freshWorkspace()];
+    const { dalbo, pollHook } = await installed();
+    const workspace = await freshWorkspace();
     const input = toolInputSchema.parse(JSON.stringify({ prompt: "/dalbo poll --self" }));
     await rename(dalbo, `${dalbo}.gone`);
     await writeFile(dalbo, 'process.stdout.write("the one beside it\\n");\n');

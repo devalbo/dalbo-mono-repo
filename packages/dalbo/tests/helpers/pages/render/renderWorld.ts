@@ -87,9 +87,8 @@ const writerOver = (random: Random, { storage, rows, made }: Records) => {
   const later = [...keptBySeed(random)];
   let at = 0;
   const next = async (): Promise<KeptOf<DalboFacts>> => {
-    const slices = (await made()).flatMap(
-      ({ page }) => /^slices\/(.+)\/slice\.md$/u.exec(page)?.[1] ?? [],
-    );
+    const pages = await made();
+    const slices = pages.flatMap(({ page }) => /^slices\/(.+)\/slice\.md$/u.exec(page)?.[1] ?? []);
     at += 1;
     const again = later.pop();
     if (again !== undefined && random.below(2) === 0) return again;
@@ -210,7 +209,8 @@ const watched = (
       if (course.held === null)
         course.broken.push(shownWords(`it wrote ${path} with no lock held`));
       else if (isPage && !records.unwritable.has(path)) {
-        const made = (await records.made()).find(({ page }) => pathOf(page) === path);
+        const pages = await records.made();
+        const made = pages.find(({ page }) => pathOf(page) === path);
         if (made?.text !== text)
           course.broken.push(shownWords(`it wrote ${path} not as the logs make it now`));
         course.held.pages += 1;

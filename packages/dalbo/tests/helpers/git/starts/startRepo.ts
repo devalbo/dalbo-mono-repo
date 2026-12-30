@@ -92,12 +92,14 @@ const typedIn = (env: NodeJS.ProcessEnv) => async (at: FilePath, line: FeatureCo
 };
 
 export const startRepo = async (world: Scenario): Promise<StartRepo> => {
-  const real = await realpath(await freshWorkspace());
+  const workspace = await freshWorkspace();
+  const real = await realpath(workspace);
   const main = filePathSchema.parse(real);
   const plans = join(main, "docs", "dalbo", "plans");
   await mkdir(plans, { recursive: true });
   await copyFile(TEMPLATE, join(plans, "TEMPLATE.md"));
-  const kept = filePathSchema.parse(await realpath(tempFolder("dalbo-start-git-")));
+  const keptIn = await realpath(tempFolder("dalbo-start-git-"));
+  const kept = filePathSchema.parse(keptIn);
   await programsAt(kept);
   writeState(kept, begun(main));
   const more = {
@@ -114,9 +116,10 @@ export const startRepo = async (world: Scenario): Promise<StartRepo> => {
   const store = world.initStore().replace(rootOf(world.folder), rootOf(main));
   const ran = await dalbo(main, commandSchema.parse(`pnpm dalbo init ${store} --author devalbo`));
   passed(ran);
+  const startIn = await realpath(tempFolder("dalbo-start-in-"));
   return {
     main,
-    folder: filePathSchema.parse(join(await realpath(tempFolder("dalbo-start-in-")), "folder")),
+    folder: filePathSchema.parse(join(startIn, "folder")),
     kept,
     state: () => readState(kept),
     change: (how) => {

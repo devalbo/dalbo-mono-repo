@@ -35,7 +35,8 @@ const withTwoLines = async (): Promise<FilePath> => {
   const workspace = await setUpJson();
   const ran = await dalbo(workspace, ["slice", "add", "--name", "one"], AS);
   passed(ran);
-  passed(await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"], AS));
+  const set = await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"], AS);
+  passed(set);
   return workspace;
 };
 
@@ -92,7 +93,8 @@ describe("a journal left by a stopped write (J3)", () => {
       await writeFile(logOf(workspace), `${first}\n`);
       const read = await dalbo(workspace, ["slices"], AS);
       expect(read.stdout, saidBy(read)).toMatch(/slice-001 .*building/u);
-      expect(withoutRan(await loggedIn(workspace)), saidBy(read)).toStrictEqual(before);
+      const after = await loggedIn(workspace);
+      expect(withoutRan(after), saidBy(read)).toStrictEqual(before);
       expect(existsSync(journalOf(workspace)), saidBy(read)).toBe(false);
     },
     SPAWNS_MS,
@@ -204,7 +206,8 @@ describe("a bad line before the last (J8)", () => {
       await writeFile(logOf(workspace), `${broken(first)}\n${second}\n`);
       const before = await filesUnder(rootOf(workspace));
       const ran = await dalbo(workspace, ["slices"], AS);
-      const runs = [ran, await dalbo(workspace, ["slice", "add", "--name", "refused"], AS)];
+      const added = await dalbo(workspace, ["slice", "add", "--name", "refused"], AS);
+      const runs = [ran, added];
       for (const run of runs) {
         expect(run.code, saidBy(run)).toBe(2);
         expect(run.stdout).toMatch(/^dalbo: STORE_UNREADABLE: /u);

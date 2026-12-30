@@ -124,7 +124,10 @@ const reallyRun = async (root: FilePath, config: Path) => {
 /** Every test a real run of `configs` has, one config after another. */
 const allRun = async (root: FilePath, configs: readonly Path[]) => {
   const runs: Awaited<ReturnType<typeof reallyRun>>[] = [];
-  for (const config of configs) runs.push(await reallyRun(root, config));
+  for (const config of configs) {
+    const ran = await reallyRun(root, config);
+    runs.push(ran);
+  }
   return runs.flat();
 };
 

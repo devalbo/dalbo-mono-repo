@@ -74,7 +74,7 @@ Then(
     const named = saidBy(world).filter(
       (line) => line.includes(file) && line.includes(hash.slice(0, 8)),
     );
-    expect(named, shown(world)).not.toEqual([]);
+    expect(named, shown(world)).not.toStrictEqual([]);
     expect(shown(world)).not.toContain(hash);
   }),
 );

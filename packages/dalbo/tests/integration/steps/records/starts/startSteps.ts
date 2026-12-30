@@ -180,7 +180,8 @@ When(
         if (ended.yet) return starting;
         await sleep(10);
       }
-      passed(await meanwhile(repo, options));
+      const ran = await meanwhile(repo, options);
+      passed(ran);
       await writeFile(join(repo.kept, "go-on"), "");
       return starting;
     }),

@@ -50,7 +50,8 @@ export const written = async (): Promise<Written> => {
   const zipPath = join(folder, "facts.zip");
   const ran = await dalbo(workspace, ["facts", "export", zipPath], AS);
   expect(ran.code).toBe(0);
-  expect((await dalbo(workspace, ["slices", "--because", IN_PENDING], AS)).code).toBe(0);
+  const slices = await dalbo(workspace, ["slices", "--because", IN_PENDING], AS);
+  expect(slices.code).toBe(0);
   const contents = await readFile(zipPath);
   const zip = new Uint8Array(contents);
   const pendingText = await pendingTextOf(workspace);

@@ -1,3 +1,4 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { type DalboFacts, FACT_TYPES, type FactStore, type FilePath } from "dalbo-facts";
 import { loggedIn } from "#tests/helpers/jsonStoreHeld.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
@@ -20,33 +21,39 @@ const HELD = ["sqlite", "evolu", "jsonl-fs"] as const;
 type Held = (typeof HELD)[number];
 
 /** A store's rows, each as text, by id. */
-type Texts = ReadonlyMap<string, string>;
+type RowId = RowDifference["id"];
+type RowText = NonNullable<RowDifference["rows"][Held]>;
+type Texts = ReadonlyMap<RowId, RowText>;
+
+const { id: rowIdSchema, rows: rowsSchema } = rowDifferenceSchema.shape;
+const rowTextSchema = rowsSchema.valueType.unwrap();
 
 /** A row as text: a field that's null left out, its keys in order, as a store may keep either its own way. */
-const textOf = (row: object): string =>
-  JSON.stringify(
-    Object.fromEntries(
-      Object.entries(row)
-        .filter(([, value]) => value !== null && value !== undefined)
-        .toSorted(([one], [other]) => (one < other ? -1 : 1)),
-    ),
-  );
+const textOf = (row: Parameters<typeof Object.entries>[0]): RowText => {
+  const kept = Object.entries(row)
+    .filter(([, value]) => value !== null && value !== undefined)
+    .toSorted(([one], [other]) => (one < other ? -1 : 1));
+  return rowTextSchema.parse(JSON.stringify(Object.fromEntries(kept)));
+};
 
 const textsIn = async (store: FactStore<DalboFacts>): Promise<Texts> => {
-  const texts = new Map<string, string>();
+  const texts = new Map<RowId, RowText>();
   for (const type of FACT_TYPES) {
     const rows = await store.list(type);
-    for (const row of rows) texts.set(row.id, textOf({ ...row, type }));
+    for (const row of rows) texts.set(rowIdSchema.parse(row.id), textOf({ ...row, type }));
   }
   return texts;
 };
 
 const heldBy = async (workspace: FilePath): Promise<Readonly<Record<Held, Texts>>> => {
   const store = storeOf(workspace);
+  const sqlite = await ofSqlite(store, textsIn);
+  const evolu = await ofEvolu(store, textsIn);
+  const logged = await loggedIn(workspace);
   return {
-    sqlite: (await ofSqlite(store, textsIn)) ?? new Map<string, string>(),
-    evolu: new Map((await ofEvolu(store, textsIn)).flatMap((texts) => [...texts])),
-    "jsonl-fs": new Map((await loggedIn(workspace)).map(({ fact }) => [fact.id, textOf(fact)])),
+    sqlite: sqlite ?? new Map<RowId, RowText>(),
+    evolu: new Map(evolu.flatMap((texts) => [...texts])),
+    "jsonl-fs": new Map(logged.map(({ fact }) => [rowIdSchema.parse(fact.id), textOf(fact)])),
   };
 };
 
@@ -83,7 +90,8 @@ const lettingBy = (
     : differences;
 };
 
-const notLookedAt = (why: string): RowsCompared =>
+type NotLookedAt = Extract<RowsCompared, { readonly is: "not-looked-at" }>;
+const notLookedAt = (why: NotLookedAt["why"]): RowsCompared =>
   rowsComparedSchema.parse({ is: "not-looked-at", why });
 
 export const rowsCompared = async (
@@ -104,11 +112,12 @@ export const rowsCompared = async (
 };
 
 /** The differences as a failed scenario shows them: each id, and its row in each store. */
-export const differencesSaid = (differences: readonly RowDifference[]): string =>
-  [
-    `the stores don't hold the same rows: ${String(differences.length)} ${differences.length === 1 ? "differs" : "differ"}`,
-    ...differences.flatMap(({ id, rows }) => [
-      `  ${id}`,
-      ...HELD.map((store) => `    ${store.padEnd(8)}  ${rows[store] ?? "hasn't it"}`),
-    ]),
-  ].join("\n");
+export const differencesSaid = (differences: readonly RowDifference[]): ShownWords => {
+  const differ = differences.length === 1 ? "differs" : "differ";
+  const rowsSaid = differences.flatMap(({ id, rows }) => [
+    `  ${id}`,
+    ...HELD.map((store) => `    ${store.padEnd(8)}  ${rows[store] ?? "hasn't it"}`),
+  ]);
+  const first = `the stores don't hold the same rows: ${String(differences.length)} ${differ}`;
+  return shownWords([first, ...rowsSaid].join("\n"));
+};

@@ -108,7 +108,8 @@ export const recordsBySeed = async (
   await store.keep(kept);
   const { rows, made } = reading(files);
   const states = new Map<PagePath, PageState>();
-  for (const { page } of await made()) {
+  const everyPage = await made();
+  for (const { page } of everyPage) {
     const state = STATES_BY_CHANCE[random.below(STATES_BY_CHANCE.length)] ?? "right";
     states.set(page, state);
     put(files, page, state);

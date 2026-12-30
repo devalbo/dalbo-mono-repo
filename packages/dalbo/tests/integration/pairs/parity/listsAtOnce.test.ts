@@ -28,7 +28,8 @@ describe.each(OVERS)(
       const lists = Promise.all(KINDS.map((kind) => parity.list(kind)));
 
       // Assert
-      expect((await endsWithin(TURNS, lists)).map((rows) => rows.length)).toStrictEqual([1, 1, 1]);
+      const listed = await endsWithin(TURNS, lists);
+      expect(listed.map((rows) => rows.length)).toStrictEqual([1, 1, 1]);
     });
 
     it("P14: two at once, one truly missing a row: that one says so, the other is given", async () => {

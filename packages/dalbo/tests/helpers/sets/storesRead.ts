@@ -66,12 +66,14 @@ export const ofEvolu = async <R>(store: FilePath, read: Read<R>): Promise<readon
   const folder = join(store, STORE_FILES.evolu);
   const authors = join(folder, "authors");
   const given: R[] = [];
-  for (const file of existsSync(authors) ? await readdir(authors) : []) {
+  const files = await (existsSync(authors) ? readdir(authors) : []);
+  for (const file of files) {
     const reader = await openEvoluReader(DALBO_EVOLU, {
       folder: evoluFolderSchema.parse(folder),
       author: agentSchema.parse(file.replace(/\.secret$/u, "")),
     });
-    given.push(await closedAfter(reader, read));
+    const gave = await closedAfter(reader, read);
+    given.push(gave);
   }
   return given;
 };

@@ -95,10 +95,9 @@ export const stoppedAt = async (
   at: StoppedAt,
   words: FeatureCommand,
 ): Promise<RealRun> => {
-  const run =
-    at === "plan" || at === "row"
-      ? await heldReadOnly(repo, at, words)
-      : await failedOnce(repo, at, words);
+  const run = await (at === "plan" || at === "row"
+    ? heldReadOnly(repo, at, words)
+    : failedOnce(repo, at, words));
   if (run.code === 0) throw new Error(`the start wasn't stopped at ${at}: ${run.stdout}`);
   return run;
 };

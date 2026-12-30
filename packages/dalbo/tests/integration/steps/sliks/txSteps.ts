@@ -43,7 +43,9 @@ const seenIn = async (world: Scenario): Promise<readonly Row[]> => {
 };
 
 beforeEachCommand(async (world) => {
-  if (world.info.steps.includes(NOTHING_SEEN)) seenBefore.set(world, (await seenIn(world)).length);
+  if (!world.info.steps.includes(NOTHING_SEEN)) return;
+  const seen = await seenIn(world);
+  seenBefore.set(world, seen.length);
 });
 
 const runAs = async (world: Scenario, agent: Agent, command: FeatureCommand): Promise<void> => {

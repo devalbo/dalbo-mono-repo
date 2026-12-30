@@ -72,7 +72,8 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       expect(ran?.["commandTyped"]).toMatch(/echo deploy with \\?"?<withheld: a token>\\?"? now/u);
       expect(ran?.["commandTyped"]).toContain("--rely <withheld>");
       for (const row of rowsOf(rows, "slices")) expectClean(row);
-      for (const run of await exportedRows(workspace, "runStarted")) {
+      const started = await exportedRows(workspace, "runStarted");
+      for (const run of started) {
         expectClean(run);
       }
 
@@ -99,11 +100,11 @@ describe("slice-012a, V7: only the command's record is scrubbed (Design 2)", () 
       const set = ["slice", "set", "slice-001", "--state", "building", "--note", note];
       await expect(dalbo(workspace, set, AS)).resolves.toMatchObject({ code: 0 });
 
-      const [stateSet] = (await exportedRows(workspace, "sliceStateSet")).filter(
-        (row) => row["sliceState"] === "building",
-      );
+      const states = await exportedRows(workspace, "sliceStateSet");
+      const [stateSet] = states.filter((row) => row["sliceState"] === "building");
       expect(stateSet?.["note"]).toBe(note);
-      const [ran] = rowsOf(await ranIn(workspace, {}, ["devalbo"]), "slice set");
+      const runs = await ranIn(workspace, {}, ["devalbo"]);
+      const [ran] = rowsOf(runs, "slice set");
       expect(leaked(JSON.stringify(ran), [NAMED])).toBeNull();
       expect(ran?.["commandTyped"]).toContain("<withheld: a named secret>");
     },

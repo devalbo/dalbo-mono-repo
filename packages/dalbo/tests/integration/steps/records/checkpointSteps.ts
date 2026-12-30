@@ -104,7 +104,8 @@ Then(said.made.pattern, async (world: Scenario, ...words: Captures) => {
 });
 
 Then(said.notMade.pattern, async (world: Scenario) => {
-  expect(await madeByLast(world), saidBy(world.ran)).toStrictEqual([]);
+  const made = await madeByLast(world);
+  expect(made, saidBy(world.ran)).toStrictEqual([]);
 });
 
 Then(said.inCommit.pattern, async (world: Scenario, ...words: Captures) => {
@@ -141,7 +142,8 @@ Then(said.holds.pattern, async (world: Scenario, ...words: Captures) => {
 
 Then(said.holdsNothing.pattern, async (world: Scenario, ...words: Captures) => {
   const { slice } = said.holdsNothing.captured(words);
-  expect(await naming(world, slice), saidBy(world.ran)).toStrictEqual({ logs: [], pages: [] });
+  const named = await naming(world, slice);
+  expect(named, saidBy(world.ran)).toStrictEqual({ logs: [], pages: [] });
 });
 
 Then(said.unstaged.pattern, async (world: Scenario) => {

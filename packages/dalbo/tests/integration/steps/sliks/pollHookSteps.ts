@@ -23,14 +23,13 @@ interface HookSession {
 }
 
 const given = async (world: Scenario, input: ToolInput, session: HookSession): Promise<void> => {
-  world.ranAlready(
-    await pollHook(world.folder, input, {
-      DALBO_STORE: setStoreId(),
-      DALBO_CLANKER: session.clanker,
-      DALBO_AUTHOR: session.author,
-      ...session.more,
-    }),
-  );
+  const ran = await pollHook(world.folder, input, {
+    DALBO_STORE: setStoreId(),
+    DALBO_CLANKER: session.clanker,
+    DALBO_AUTHOR: session.author,
+    ...session.more,
+  });
+  world.ranAlready(ran);
 };
 
 const submitted = (world: Scenario, prompt: Said, session: HookSession): Promise<void> => {

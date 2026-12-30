@@ -224,9 +224,8 @@ describe("R9: a command with no author keeps no row (Design 18)", () => {
       const ran = await dalbo(workspace, ["slices"]);
       expect(ran.code).toBe(2);
       await dalbo(workspace, ["slices"], AS);
-      expect(rowsOf(await ranIn(workspace, {}, ["devalbo"]), "slices")).toMatchObject([
-        { author: "devalbo" },
-      ]);
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
+      expect(rowsOf(rows, "slices")).toMatchObject([{ author: "devalbo" }]);
     },
     SPAWNS_MS,
   );
@@ -250,9 +249,8 @@ describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)
       // An address it takes, in a command read: withheld in both (cl-rv1's review of slice-012b, 3).
       const taken = ["--relay", wsAt("localhost:9/")];
       await expect(dalbo(workspace, ["slices", ...taken], AS)).resolves.toMatchObject({ code: 0 });
-      const read = rowsOf(await ranIn(workspace, {}, ["devalbo"]), "slices").find(
-        (each) => each["refusalCode"] === "",
-      );
+      const later = await ranIn(workspace, {}, ["devalbo"]);
+      const read = rowsOf(later, "slices").find((each) => each["refusalCode"] === "");
       expect(JSON.stringify(read)).not.toContain("localhost:9");
       expect(read?.["commandTyped"]).toContain("<withheld: a relay address>");
       expect(read?.["resolvedToCommand"]).toContain("<withheld: a relay address>");

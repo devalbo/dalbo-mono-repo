@@ -131,10 +131,11 @@ const zipped = async (
 };
 
 /** The rows the step reads: a zip's, named, or the JSON store's logs'. */
-const factsOf = async (world: Scenario, zip: Said | undefined) =>
-  (zip ?? "") === ""
-    ? (await loggedIn(world.folder)).map(({ fact }) => fact)
-    : zipped(world.path(zip ?? ""));
+const factsOf = async (world: Scenario, zip: Said | undefined) => {
+  if ((zip ?? "") !== "") return zipped(world.path(zip ?? ""));
+  const logged = await loggedIn(world.folder);
+  return logged.map(({ fact }) => fact);
+};
 
 Then(
   /^(?:in (\S+\.zip), )?the old (\w+) (\w) is now a (\w+)(?: of relation (\w+))?, labelled migrated by devalbo$/u,

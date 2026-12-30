@@ -89,7 +89,7 @@ Then(
   async (world: Scenario) => {
     const { rows } = await exported(world);
     const written = rows.filter((row) => row.type === "slikWritten");
-    expect(written).not.toEqual([]);
+    expect(written).not.toStrictEqual([]);
     expect(written.filter((row) => String(row.id).startsWith("slik"))).toStrictEqual([]);
     const labelled = new Set(
       rows
@@ -116,7 +116,7 @@ Then("the JSON store's logs hold the export's slik ids", async (world: Scenario)
   const sliks = rows
     .filter((row) => String(row.type).startsWith("slik"))
     .map((row) => String(row.id));
-  expect(sliks).not.toEqual([]);
+  expect(sliks).not.toStrictEqual([]);
   expect(sliks.filter((id) => !logged.has(id))).toStrictEqual([]);
 });
 

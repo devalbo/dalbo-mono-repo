@@ -129,14 +129,17 @@ const checkpointMovedOn = async (at: Count): Promise<MovedOnRun | null> => {
     paths: [],
   });
   if (times() < at) return null;
+  const asAnOpen = await openRefused();
+  const staged = await git.staged();
+  const commits = await git.commits();
   return {
     refused: made.success ? null : made.error.code,
-    asAnOpen: await openRefused(),
+    asAnOpen,
     changed: [...new Set([...files.keys(), ...were.keys()])].filter(
       (path) => files.get(path) !== were.get(path),
     ),
-    staged: await git.staged(),
-    commits: (await git.commits()).length,
+    staged,
+    commits: commits.length,
   };
 };
 

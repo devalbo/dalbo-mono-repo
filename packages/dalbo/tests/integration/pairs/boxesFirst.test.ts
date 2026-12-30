@@ -97,7 +97,8 @@ const sentWorld = async (): Promise<Fake> => {
 /** The looks `words` makes, in order, with nothing sent. */
 const looksOf = async (words: Words): Promise<readonly At[]> => {
   const looks: At[] = [];
-  const fake = looking(await sentWorld(), (at, look) => {
+  const world = await sentWorld();
+  const fake = looking(world, (at, look) => {
     looks.push(at);
     return look();
   });
@@ -163,7 +164,8 @@ describe(
   () => {
     it.each(READS)("B1: %s, at every moment: taken", async (_name, words) => {
       // Act, Assert
-      for (const moment of await everyMoment(words)) {
+      const moments = await everyMoment(words);
+      for (const moment of moments) {
         const sent = await sentAt(words, moment);
         expect(sent, moment.name).toMatchObject({ code: 0 });
       }
@@ -171,7 +173,8 @@ describe(
 
     it.each(READS)("B2: %s, a file truly with no row: still refused", async (_name, words) => {
       // Act, Assert
-      for (const moment of await everyMoment(words)) {
+      const moments = await everyMoment(words);
+      for (const moment of moments) {
         const { code, printed } = await sentBeside(words, moment, shownWords("msg-9.md"));
         expect(code, moment.name).toBe(2);
         expect(printed.join("\n"), moment.name).toContain(

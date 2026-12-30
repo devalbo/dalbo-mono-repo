@@ -47,7 +47,8 @@ export class StressCase extends QuickPickleWorld {
     commands: readonly Typed[],
     fill?: (folder: Folder) => Promise<void>,
   ): Promise<void> {
-    this.startedFrom = await storeMade(this.set, commands, fill ?? null);
+    const made = await storeMade(this.set, commands, fill ?? null);
+    this.startedFrom = made;
   }
 
   /** One try, in a copy of the case's store. Told of as it ends, so the suite's progress is each try (slice-031h2, Design 12). */
@@ -69,7 +70,8 @@ export class StressCase extends QuickPickleWorld {
     locks: (() => LongestLocks) | null,
   ): Promise<void> {
     const of = { case: this.id, storeSet: this.set, dalbosAtOnce: this.atOnce };
-    this.outcome = await rowKept({ ...of, seed: this.firstSeed }, trying, locks);
+    const outcome = await rowKept({ ...of, seed: this.firstSeed }, trying, locks);
+    this.outcome = outcome;
   }
 
   /** The first try that failed, as it's printed; empty where none did. */

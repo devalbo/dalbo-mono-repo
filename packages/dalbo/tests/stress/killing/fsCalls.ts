@@ -35,10 +35,16 @@ const closedAfterSchema = z.looseObject({ close: callSchema });
 const closable = z.custom<AsyncDisposable>((gave) => closedAfterSchema.safeParse(gave).success);
 
 const given = new Map(Object.entries(GIVEN)).get(name.replace(/Sync$/u, ""));
-const module = z.looseObject({}).parse(await import(from));
+const moduleSchema = z.looseObject({});
+const imported: Parameters<typeof moduleSchema.parse>[0] = await import(from);
+const module = moduleSchema.parse(imported);
 const call = callSchema.safeParse(module[name]);
 if (given === undefined || !call.success)
   throw new Error(`fsCalls.ts doesn't say how ${from} ${name} is called`);
-const apply = await Reflect.apply(call.data, undefined, given);
-const gave = closable.safeParse(apply);
+const opened: Parameters<typeof closable.safeParse>[0] = await Reflect.apply(
+  call.data,
+  undefined,
+  given,
+);
+const gave = closable.safeParse(opened);
 if (gave.success) await gave.data[Symbol.asyncDispose]();

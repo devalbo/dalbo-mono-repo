@@ -85,8 +85,10 @@ Then(
 // Refused.
 
 const unchanged = async (world: Scenario) => {
-  for (const { repo, before, run } of triedIn(world))
-    expect(await standing(repo, folders.get(world)), saidBy(run)).toStrictEqual(before);
+  for (const { repo, before, run } of triedIn(world)) {
+    const now = await standing(repo, folders.get(world));
+    expect(now, saidBy(run)).toStrictEqual(before);
+  }
 };
 Then(/^both are refused ([A-Z_]+), exiting 2$/u, (world: Scenario, code: FeatureWord) => {
   for (const { run } of triedIn(world))
@@ -99,8 +101,10 @@ Then("neither changed anything", async (world: Scenario) => {
   // By hand, the folder is made before `slice start` is asked, and it's a person's: only `--in` answers for it.
   const [hand, own] = triedIn(world);
   if (hand === undefined || own === undefined) throw new Error("there aren't two");
-  expect((await standing(hand.repo)).rows).toStrictEqual(hand.before.rows);
-  expect(await standing(own.repo), saidBy(own.run)).toStrictEqual(own.before);
+  const byHand = await standing(hand.repo);
+  expect(byHand.rows).toStrictEqual(hand.before.rows);
+  const byOwn = await standing(own.repo);
+  expect(byOwn, saidBy(own.run)).toStrictEqual(own.before);
 });
 Then("nothing changed", unchanged);
 Then(

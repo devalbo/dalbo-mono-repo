@@ -90,7 +90,7 @@ describe.each(WORLDS)(
       // Act, Assert
       await expect(checkpoints.unstage(top)).resolves.toBe("unstaged");
       await expect(git.staged()).resolves.toStrictEqual([]);
-      expect(await lastFiles(git)).toStrictEqual(names("kept.md"));
+      await expect(lastFiles(git)).resolves.toStrictEqual(names("kept.md"));
       const changed = await checkpoints.changed(top, paths("mine.md", "kept.md"));
       expect(changed).toStrictEqual(paths("mine.md"));
     });

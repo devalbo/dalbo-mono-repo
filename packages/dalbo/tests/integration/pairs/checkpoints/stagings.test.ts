@@ -59,7 +59,8 @@ describe.each(WORLDS)(
       await git.branch(null);
 
       // Act, Assert
-      expect((await checkpoints.state(top)).branch).toBeNull();
+      const { branch } = await checkpoints.state(top);
+      expect(branch).toBeNull();
     });
   },
 );
@@ -203,7 +204,7 @@ describe.each(WORLDS)(
 
       // Act, Assert
       const state = await checkpoints.state(top);
-      expect(state.staged).toStrictEqual(await git.staged());
+      await expect(git.staged()).resolves.toStrictEqual(state.staged);
     });
   },
 );

@@ -54,7 +54,8 @@ After({
 // scenario's store folder empty, then set up by `init --store` with the set's store (slice-003a2c).
 Given("the store is the set's", async (world: Scenario) => {
   const folder = storeOf(world.folder);
-  expect(existsSync(folder) ? await readdir(folder) : []).toStrictEqual([]);
+  const names = await (existsSync(folder) ? readdir(folder) : []);
+  expect(names).toStrictEqual([]);
   expect(existsSync(logsOf(world.folder))).toBe(false);
   await world.setUp(`pnpm dalbo init ${world.initStore()} --author devalbo`);
 });

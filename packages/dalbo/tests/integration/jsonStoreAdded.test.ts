@@ -60,7 +60,8 @@ describe("a JSON store added by hand, on real files", () => {
       );
       const added = await run(workspace, DEVALBO, "slice", "add", "--name", "second");
       expect(added.stdout).toMatch(/to sqlite, evolu and jsonl-fs/u);
-      expect((await run(workspace, DEVALBO, "slices")).stdout).toMatch(/slice-002/u);
+      const listed = await run(workspace, DEVALBO, "slices");
+      expect(listed.stdout).toMatch(/slice-002/u);
       await expect(readdir(join(root, "store"))).resolves.not.toContain("journal.jsonl");
     },
     SPAWNS_MS,

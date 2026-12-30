@@ -73,7 +73,8 @@ describe(
     it("O1: one there only at the second list is opened then, and its rows given (case 5)", async () => {
       // Arrange
       const { seen, others } = othersIn();
-      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      const own = await storeOf(AUTHOR, FIRST);
+      const store = everyEvoluStore(own, others);
 
       // Act, Assert
       await expect(slicesOf(store)).resolves.toStrictEqual(["slice-001"]);
@@ -99,7 +100,8 @@ describe(
         await waiting;
       });
       seen.there = [OTHER];
-      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      const own = await storeOf(AUTHOR, FIRST);
+      const store = everyEvoluStore(own, others);
 
       // Act
       const both = Promise.all([slicesOf(store), slicesOf(store)]);
@@ -125,7 +127,8 @@ describe(
       opening.mockRejectedValueOnce(failure);
       const { seen, others } = othersOpening(opening);
       seen.there = [OTHER];
-      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      const own = await storeOf(AUTHOR, FIRST);
+      const store = everyEvoluStore(own, others);
 
       // Act, Assert
       await expect(slicesOf(store)).rejects.toBe(failure);

@@ -99,7 +99,8 @@ Given(
       `json-log-${FIXTURES[row]}-before-slice-012c.jsonl`,
     );
     await mkdir(dirname(logOf(world)), { recursive: true });
-    await writeFile(logOf(world), await readFile(fixture, "utf8"), { flag: "a" });
+    const contents = await readFile(fixture, "utf8");
+    await writeFile(logOf(world), contents, { flag: "a" });
     world.rowsPutIn(JSONL_FS, LEFT[row]);
   },
 );
@@ -138,7 +139,8 @@ Then(
 );
 
 Then(/^the JSON store's logs hold (\d+) (\w+)$/u, async (world: Scenario, count, type) => {
-  expect((await loggedRows(world)).filter((row) => row.type === type)).toHaveLength(Number(count));
+  const rows = await loggedRows(world);
+  expect(rows.filter((row) => row.type === type)).toHaveLength(Number(count));
 });
 
 // R8's 21: every row naming a changed id rewritten too, so each id a row names is a row there.
@@ -209,7 +211,7 @@ Then(
     const name: unknown =
       typeof claim === "object" && claim !== null ? Reflect.get(claim, "name") : null;
     expect(name).toMatch(/^\d{14}_/u);
-    expect(claim).not.toEqual(BEFORE_012C);
+    expect(name).not.toBe(BEFORE_012C.name);
   },
 );
 

@@ -194,7 +194,8 @@ describe("slice-012a, V1: a scrub's growth (Design 1, A4, 5)", () => {
         AS,
       );
       expect(ran.code).toBe(0);
-      const grown = rowWith(await ranIn(workspace, {}, ["devalbo"]), "cmd", "--author devalbo");
+      const rows = await ranIn(workspace, {}, ["devalbo"]);
+      const grown = rowWith(rows, "cmd", "--author devalbo");
       expect(grown, "the block's row").toBeDefined();
       expect(typed(grown)).not.toContain(wsAt("a"));
       expect(typed(grown)).toContain("<withheld>");

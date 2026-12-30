@@ -20,11 +20,13 @@ describe("R13: a read's row reaches the store at its author's next write (Design
       await expect(dalbo(workspace, ["slices"], AS)).resolves.toMatchObject({ code: 0 });
       const ran = await ranIn(workspace, {}, []);
       expect(rowsOf(ran, "slices")).toHaveLength(0);
-      expect(rowsOf(await ranIn(workspace, {}, ["cl-vk7"]), "slices")).toHaveLength(0);
+      const byAnother = await ranIn(workspace, {}, ["cl-vk7"]);
+      expect(rowsOf(byAnother, "slices")).toHaveLength(0);
       const rows = await ranIn(workspace, {}, ["devalbo"]);
       expect(rowsOf(rows, "slices")).toMatchObject([{ author: "devalbo", commandOutcome: "done" }]);
       expect(rowsOf(rows, "slice add")).toHaveLength(1);
-      expect(rowsOf(await ranIn(workspace, {}, ["devalbo"]), "slices")).toHaveLength(1);
+      const again = await ranIn(workspace, {}, ["devalbo"]);
+      expect(rowsOf(again, "slices")).toHaveLength(1);
     },
     SPAWNS_MS,
   );

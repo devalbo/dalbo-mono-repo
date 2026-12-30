@@ -24,8 +24,10 @@ describe("dalbo init --store jsonl-fs, the real binary (slice-003a3, Design 6)",
       const names = await readdir(storeOf(workspace));
       expect(names.toSorted()).not.toContain("dalbo-db.sqlite");
       await rm(storeOf(workspace), { recursive: true });
-      expect((await run(...set)).stdout).toContain(`dalbo: kept jsonl-fs as it is, at ${store}\n`);
-      expect((await run("slices")).stdout).toMatch(/^slice-001 .*first$/mu);
+      const again = await run(...set);
+      expect(again.stdout).toContain(`dalbo: kept jsonl-fs as it is, at ${store}\n`);
+      const listed = await run("slices");
+      expect(listed.stdout).toMatch(/^slice-001 .*first$/mu);
       const log = await readFile(join(store, "slices/slice-001/slice.log.jsonl"), "utf8");
       expect(log.trimEnd().split("\n")).toHaveLength(1);
     },

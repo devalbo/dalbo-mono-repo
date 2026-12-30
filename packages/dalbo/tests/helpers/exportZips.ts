@@ -8,11 +8,14 @@ import {
   type FactOf,
   type FactSchema,
   fieldNameSchema,
+  type FileText,
+  fileTextSchema,
   type Agent,
 } from "dalbo-facts";
 import { manifestFileOf } from "#src/facts/export/manifest.ts";
 import { filesOf, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import type { Migration } from "dalbo-store-interface";
+import type { z } from "zod";
 import { path, seedBoth } from "./fakeContext.ts";
 import { FAKE_REPO } from "./fakeLayout.ts";
 import { IN_REPO, READ, workspace } from "./sliceCommands.ts";
@@ -23,6 +26,10 @@ import { IN_REPO, READ, workspace } from "./sliceCommands.ts";
  */
 
 export const ZIP = "/repo/packages/p/facts.zip";
+
+/** A zip's files by name, each its text; and as a test gives them, read as they're zipped. */
+type Texts = Readonly<Record<z.input<typeof zipNameSchema>, FileText>>;
+type TextsGiven = Readonly<Record<z.input<typeof zipNameSchema>, z.input<typeof fileTextSchema>>>;
 
 /** The zip a fake store holding `facts`, each its author's, exports. */
 export const exportedOf = async (
@@ -37,24 +44,24 @@ export const exportedOf = async (
 };
 
 /** A zip's files but its manifest, each name to its text. */
-export const textsOf = (zip: Uint8Array): Record<string, string> => {
+export const textsOf = (zip: Uint8Array): Texts => {
   const read = filesOf(zip);
   if (read.is === "refused") throw new Error(read.why);
   return Object.fromEntries(
     read.files
       .filter(({ name }) => name !== "manifest.json")
-      .map(({ name, bytes }) => [name, new TextDecoder().decode(bytes)]),
+      .map(({ name, bytes }) => [name, fileTextSchema.parse(new TextDecoder().decode(bytes))]),
   );
 };
 
 /** Files zipped with a manifest of their own: as an export, from the repo and version given. */
 export const zipWith = async (
-  texts: Readonly<Record<string, string>>,
+  texts: TextsGiven,
   {
     repo = FAKE_REPO,
     version = VERSION_1.at(-1),
   }: {
-    readonly repo?: { readonly id: string | null; readonly name: string };
+    readonly repo?: Parameters<typeof manifestFileOf>[1];
     readonly version?: Migration;
   } = {},
 ): Promise<Uint8Array> => {
@@ -63,7 +70,8 @@ export const zipWith = async (
     bytes: new TextEncoder().encode(text),
     rows: text.split("\r\n").length - 2,
   }));
-  return zipOf([...files, await manifestFileOf(files, repo, version)]);
+  const manifest = await manifestFileOf(files, repo, version);
+  return zipOf([...files, manifest]);
 };
 
 /**
@@ -71,10 +79,7 @@ export const zipWith = async (
  * files, `slikAnswers` and `slikWritten` with `replacesSlikId` among them, holding `rows`, or the
  * text `more` gives a file.
  */
-export const olderTexts = (
-  rows: readonly OldRow[],
-  more: Readonly<Record<string, string>>,
-): Record<string, string> =>
+export const olderTexts = (rows: readonly OldRow[], more: TextsGiven): TextsGiven =>
   Object.fromEntries(
     Object.entries<FactSchema>(OLD_FACTS)
       .filter(([type]) => type !== "slikRelatesTo")

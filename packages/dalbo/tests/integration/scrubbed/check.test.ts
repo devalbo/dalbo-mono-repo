@@ -91,10 +91,12 @@ describe("slice-012a, V8: bin/scrubCheck.ts, empty reads (Design 4)", () => {
       const message = await fileIn(folder, "msg-1.md", CLEAN_MESSAGE);
       const blank = await fileIn(folder, "msg-blank.md", "");
 
-      expect((await scrubCheck([rowless])).code).toBe(2);
-      expect((await scrubCheck([rowless, "--text", message])).code).toBe(2);
-      expect((await scrubCheck([`${folder}/not-there.zip`])).code).toBe(2);
-      expect((await scrubCheck([clean, "--pending", `${folder}/not-there.jsonl`])).code).toBe(2);
+      await expect(scrubCheck([rowless])).resolves.toHaveProperty("code", 2);
+      await expect(scrubCheck([rowless, "--text", message])).resolves.toHaveProperty("code", 2);
+      const noZip = scrubCheck([`${folder}/not-there.zip`]);
+      await expect(noZip).resolves.toHaveProperty("code", 2);
+      const noPending = scrubCheck([clean, "--pending", `${folder}/not-there.jsonl`]);
+      await expect(noPending).resolves.toHaveProperty("code", 2);
       const blankText = await scrubCheck([clean, "--text", blank]);
       expect(blankText.code, blankText.said).toBe(2);
       expect(blankText.said).toContain("msg-blank.md");

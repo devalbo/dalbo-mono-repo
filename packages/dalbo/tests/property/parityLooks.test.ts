@@ -97,12 +97,14 @@ const story = async (random: Random): Promise<void> => {
   const stranded = new Map<Kind, FactId>();
   if (random.below(3) === 0) {
     const kind = pick(random);
-    stranded.set(kind, await strand(factOf(kind, 99)));
+    const id = await strand(factOf(kind, 99));
+    stranded.set(kind, id);
   }
   const listing = listingOver(parity, landed);
   const outside = Array.from({ length: 1 + random.below(4) }, async () => {
     await turnsGone(random.below(12));
-    return [await listing(pick(random))];
+    const listed = await listing(pick(random));
+    return [listed];
   });
   const landings = Array.from({ length: random.below(6) }, async (_, n) => {
     const kind = pick(random);
@@ -114,7 +116,8 @@ const story = async (random: Random): Promise<void> => {
   const bodies = async (): Promise<readonly Listed[]> => {
     const all: Listed[] = [];
     for (const _ of Array.from({ length: random.below(3) }).keys()) {
-      all.push(await bodyOver(random, parity, listing));
+      const listed = await bodyOver(random, parity, listing);
+      all.push(listed);
     }
     return all;
   };

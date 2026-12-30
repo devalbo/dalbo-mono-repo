@@ -50,17 +50,20 @@ Given(
 );
 
 Given("another dalbo holds SQLite's file", async (world: Scenario) => {
-  heldBy(world, await sqliteHeld(sqliteOf(world), "file"));
+  const holder = await sqliteHeld(sqliteOf(world), "file");
+  heldBy(world, holder);
 });
 
 Given("another dalbo has SQLite's file open, holding no lock", async (world: Scenario) => {
-  heldBy(world, await sqliteHeld(sqliteOf(world), "open"));
+  const holder = await sqliteHeld(sqliteOf(world), "open");
+  heldBy(world, holder);
   // An empty `-wal` is looked at another way, which wouldn't show the fault this is for.
   expect(statSync(`${sqliteOf(world)}-wal`).size).toBeGreaterThan(0);
 });
 
 Given("another dalbo is writing to SQLite", async (world: Scenario) => {
-  heldBy(world, await sqliteHeld(sqliteOf(world), "writing"));
+  const holder = await sqliteHeld(sqliteOf(world), "writing");
+  heldBy(world, holder);
 });
 
 Given("another dalbo holds the store's folder", async (world: Scenario) => {

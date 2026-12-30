@@ -229,9 +229,8 @@ describe(
 
       // Assert
       const real = await realpath(copy.cache);
-      expect(real).toBe(
-        join(await realpath(join(copy.src, "..")), "node_modules", ".cache", "dalbo"),
-      );
+      const root = await realpath(join(copy.src, ".."));
+      expect(real).toBe(join(root, "node_modules", ".cache", "dalbo"));
       // Its own files' too, and not only those it links to: some hundreds, where Node keeps one a file.
       const files = await filesIn(copy.cache);
       expect(files.length).toBeGreaterThan(200);

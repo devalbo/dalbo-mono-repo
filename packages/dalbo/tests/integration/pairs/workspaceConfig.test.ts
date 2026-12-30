@@ -50,15 +50,22 @@ const opened = ({ ops, files, root }: Place) => {
     said.push(shownWords(JSON.stringify(words)));
   })(place);
   const path = jsonPathSchema.parse(at.file);
+  const backup = () => ops.read(jsonPathSchema.parse(at.backup));
+  const pages = async () => {
+    const text = await config.read(FEATURE_FLAGS);
+    return text.messagePages;
+  };
   return {
-    said,
     write: (text: z.input<typeof fileTextSchema>) =>
       ops.writeWhole(path, fileTextSchema.parse(text)),
     remove: () => ops.remove(path),
-    backup: () => ops.read(jsonPathSchema.parse(at.backup)),
-    pages: async () => {
-      const text = await config.read(FEATURE_FLAGS);
-      return text.messagePages;
+    backup,
+    pages,
+    /** The flag as it's read, then the copy kept, and what's been said by then. */
+    seen: async () => {
+      const isOn = await pages();
+      const kept = await backup();
+      return [isOn, kept, said];
     },
   };
 };
@@ -69,30 +76,30 @@ describe.each(WAYS)(
   ({ make }) => {
     it("is as shipped with no file, and keeps no copy", async () => {
       // Arrange
-      const { pages, backup, said } = opened(make());
+      const { seen } = opened(make());
 
       // Act, Assert
-      expect([await pages(), await backup(), said]).toStrictEqual([true, null, []]);
+      await expect(seen()).resolves.toStrictEqual([true, null, []]);
     });
 
     it("is read as it's changed, refused while it's wrong or gone, its last right copy kept as it was", async () => {
       // Arrange
-      const { write, remove, pages, backup, said } = opened(make());
+      const { write, remove, pages, backup, seen } = opened(make());
       await write(flag(false));
 
       // Act, Assert
-      expect([await pages(), await backup()]).toStrictEqual([false, flag(false)]);
+      await expect(seen()).resolves.toStrictEqual([false, flag(false), []]);
       await write(flag(true));
-      expect([await pages(), await backup(), said]).toStrictEqual([true, flag(true), []]);
+      await expect(seen()).resolves.toStrictEqual([true, flag(true), []]);
       await write(flag(false));
       await pages();
       await write(flag("maybe"));
       await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
       await remove();
       await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
-      expect(await backup()).toBe(flag(false));
+      await expect(backup()).resolves.toBe(flag(false));
       await write("{}");
-      expect([await pages(), await backup(), said]).toStrictEqual([true, "{}", []]);
+      await expect(seen()).resolves.toStrictEqual([true, "{}", []]);
     });
 
     it.each([

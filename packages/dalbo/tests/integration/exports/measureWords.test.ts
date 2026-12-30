@@ -43,7 +43,8 @@ const throughStore = async (zip: Uint8Array, kind: (typeof STORES)[number]): Pro
   const root = kind === "jsonl-fs" ? ["--root", rootOf(workspace)] : [];
   const ran = await dalbo(workspace, ["facts", "import", "given.zip", ...root], env);
   passed(ran);
-  passed(await dalbo(workspace, ["facts", "export", "again.zip"], env));
+  const exported = await dalbo(workspace, ["facts", "export", "again.zip"], env);
+  passed(exported);
   const contents = await readFile(join(workspace, "again.zip"));
   return textsOf(new Uint8Array(contents));
 };
@@ -110,7 +111,8 @@ describe("the words dalbo and percent (slice-033a, case 10)", () => {
   it.each(STORES)(
     "%s keeps a row by dalbo and one of 250 percent, and gives them back",
     async (kind) => {
-      const { zip, lines } = await withNewWords(textsOf(await older()));
+      const old = await older();
+      const { zip, lines } = await withNewWords(textsOf(old));
       const again = await throughStore(zip, kind);
       expect(rowsOf(again)).toStrictEqual(
         expect.arrayContaining(lines.map((line) => `measured.csv: ${line}`)),
@@ -124,11 +126,8 @@ describe("the words dalbo and percent (slice-033a, case 10)", () => {
     async () => {
       const workspace: FilePath = await freshWorkspace();
       const folder = storeOf(workspace);
-      await storeBefore(
-        folder,
-        join(await freshFolder(), "older"),
-        sliceIdSchema.parse("slice-001"),
-      );
+      const beside = await freshFolder();
+      await storeBefore(folder, join(beside, "older"), sliceIdSchema.parse("slice-001"));
       const env = { ...AS, DALBO_STORE: "sqlite" };
       const ran = await dalbo(workspace, ["init", "--store", "sqlite"], env);
       passed(ran);
@@ -141,10 +140,12 @@ describe("the words dalbo and percent (slice-033a, case 10)", () => {
       expect(() => {
         copied("measure_unit", "percent");
       }).toThrow(/CHECK/u);
-      passed(await dalbo(workspace, ["facts", "migrate"], env));
+      const migrated = await dalbo(workspace, ["facts", "migrate"], env);
+      passed(migrated);
       copied("measured_by", "dalbo");
       copied("measure_unit", "percent");
-      passed(await dalbo(workspace, ["facts", "export", "after.zip"], env));
+      const exported = await dalbo(workspace, ["facts", "export", "after.zip"], env);
+      passed(exported);
       const contents = await readFile(join(workspace, "after.zip"));
       const after = textsOf(new Uint8Array(contents));
       expect(after["measured.csv"]?.split("\r\n")).toHaveLength(3 + 2 + 2);
@@ -160,7 +161,8 @@ describe("an export from before the migration (slice-033a, case 21)", () => {
       const zip = await older();
       const given = rowsOf(textsOf(zip));
       expect(given.length).toBeGreaterThan(20);
-      const again = rowsOf(await throughStore(zip, kind));
+      const texts = await throughStore(zip, kind);
+      const again = rowsOf(texts);
       expect(again).toStrictEqual(expect.arrayContaining([...given]));
       // Only runs are new: the import's own.
       expect(

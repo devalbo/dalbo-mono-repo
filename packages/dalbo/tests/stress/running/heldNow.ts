@@ -23,8 +23,10 @@ import { type OneStore, type Row, rowSchema, storesOf } from "./held.ts";
 const rowsIn = async (opened: FactStore<DalboFacts>): Promise<readonly Row[]> => {
   await using store = opened;
   const rows: Row[] = [];
-  for (const type of FACT_TYPES)
-    for (const row of await store.list(type)) rows.push(rowSchema.parse({ ...row, type }));
+  for (const type of FACT_TYPES) {
+    const listed = await store.list(type);
+    for (const row of listed) rows.push(rowSchema.parse({ ...row, type }));
+  }
   return rows;
 };
 
@@ -44,7 +46,8 @@ const inEvolu = async (store: FilePath): Promise<readonly Row[]> => {
       folder: evoluFolderSchema.parse(folder),
       author,
     });
-    for (const row of await rowsIn(reader)) rows.set(row.id, row);
+    const read = await rowsIn(reader);
+    for (const row of read) rows.set(row.id, row);
   }
   return [...rows.values()];
 };
@@ -61,8 +64,10 @@ const reading: Readonly<Record<OneStore, (workspace: FilePath) => Promise<readon
 const [folder = "", set = ""] = process.argv.slice(2);
 const workspace = filePathSchema.parse(folder);
 const held: (readonly [OneStore, readonly Row[]])[] = [];
-for (const store of storesOf(storeSetNameSchema.parse(set)))
-  held.push([store, await reading[store](workspace)]);
+for (const store of storesOf(storeSetNameSchema.parse(set))) {
+  const rows = await reading[store](workspace);
+  held.push([store, rows]);
+}
 // Evolu leaves a wait running after it's closed, which would hold the process for some seconds.
 process.stdout.write(JSON.stringify(held), () => {
   process.exit();
