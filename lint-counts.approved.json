@@ -1048,7 +1048,7 @@
       "rule": "eslint/prefer-named-capture-group",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 231
+      "most": 230
     },
     {
       "rule": "eslint/prefer-named-capture-group",
