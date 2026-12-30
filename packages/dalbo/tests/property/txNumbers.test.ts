@@ -111,8 +111,8 @@ const sentAtOnce = async (random: Random, kind: StoreKind): Promise<void> => {
   expect(
     sent.filter(({ run }) => run.code !== 0),
     story,
-  ).toEqual([]);
-  expect(numbersOf(sent), story).toEqual(expectedOf(sent));
+  ).toStrictEqual([]);
+  expect(numbersOf(sent), story).toStrictEqual(expectedOf(sent));
 };
 
 /** Processes of the binary, each spawned many times, on a machine as loaded as the full check leaves it. */

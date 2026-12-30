@@ -160,7 +160,7 @@ const heldToOld = (old: OldRows, result: AllClassified): void => {
   const byId = new Map(result.rows.map((row) => [row.id, row]));
   expect(byId.size, "no row made twice").toBe(result.rows.length);
   const expected = expectedOf(old);
-  expect([...result.from.keys()].toSorted()).toEqual(expected.map(({ id }) => id).toSorted());
+  expect([...result.from.keys()].toSorted()).toStrictEqual(expected.map(({ id }) => id).toSorted());
   const made = new Set<FactId>();
   for (const { id, kinds } of expected) {
     const became = result.from.get(id) ?? [];
@@ -169,7 +169,7 @@ const heldToOld = (old: OldRows, result: AllClassified): void => {
     expect(
       rows.map((each) => [each?.fact.type, each?.author]),
       id,
-    ).toEqual(kinds);
+    ).toStrictEqual(kinds);
     for (const each of rows) {
       if (each?.fact.type === "rowLabelled") {
         expect(each.fact.aboutId, `${id}'s label on its first row`).toBe(id);
@@ -200,7 +200,7 @@ describe("P4: the classifier accounts for every old row (slice-003a2a, migration
       const old = await someOld(random);
       const result = await classified(old);
       heldToOld(old, result);
-      expect([...result.notRead].toSorted()).toEqual(notReadOf(old));
+      expect([...result.notRead].toSorted()).toStrictEqual(notReadOf(old));
     });
   });
 });

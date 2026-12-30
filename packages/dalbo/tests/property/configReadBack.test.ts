@@ -202,7 +202,7 @@ describe("P1, a config read back as written (property)", () => {
     generated(300, (random) => {
       const config = aConfig(random);
       const read = readConfig(`${JSON.stringify(config, null, 2)}\n`);
-      expect(read).toEqual({ is: "read", config, repoId: repoIdOf(config) });
+      expect(read).toStrictEqual({ is: "read", config, repoId: repoIdOf(config) });
     });
   });
 
@@ -216,7 +216,7 @@ describe("P1, a config read back as written (property)", () => {
       await writeConfig(folder, config);
       const contents = await readFile(join(folder, STORE_FILES.config), "utf8");
       const read = readConfig(contents);
-      expect(read).toEqual({ is: "read", config, repoId: repoIdOf(config) });
+      expect(read).toStrictEqual({ is: "read", config, repoId: repoIdOf(config) });
     });
   });
 

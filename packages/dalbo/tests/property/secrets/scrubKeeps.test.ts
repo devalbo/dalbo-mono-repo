@@ -76,7 +76,7 @@ describe("slice-012a, V4: nothing that isn't a secret is taken", () => {
       const given = asRead(aLine(random).join(" "));
 
       // Act, Assert
-      expect(scrubWords(given, partsOf(given, READ)), given.join(" ")).toEqual(given);
+      expect(scrubWords(given, partsOf(given, READ)), given.join(" ")).toStrictEqual(given);
     });
   });
 
@@ -94,7 +94,7 @@ describe("slice-012a, V4: nothing that isn't a secret is taken", () => {
     // Act, Assert
     for (const word of KEPT) {
       const given = asRead(word);
-      expect(scrubWords(given, partsOf(given, READ)), word).toEqual(given);
+      expect(scrubWords(given, partsOf(given, READ)), word).toStrictEqual(given);
       expect(scrubText(word), word).toBe(word);
     }
   });

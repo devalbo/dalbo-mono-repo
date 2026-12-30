@@ -133,7 +133,7 @@ const expectKept = (world: PendingWorld, once: ReturnType<typeof seenIn>["seen"]
   expect(new Set(kept).size, `kept twice: ${kept.join(", ")}`).toBe(kept.length);
   const ended = world.went.filter(({ code }) => code !== null).map(({ name }) => name);
   const mustBe = [...once.runs, ...ended].filter((name) => !name.startsWith("closing"));
-  expect(kept, "every run that ended, or whose line was whole").toEqual(
+  expect(kept, "every run that ended, or whose line was whole").toStrictEqual(
     expect.arrayContaining(mustBe),
   );
   for (const each of world.went.filter(({ name }) => !name.startsWith("closing"))) {
@@ -151,7 +151,9 @@ const expectKept = (world: PendingWorld, once: ReturnType<typeof seenIn>["seen"]
     const whole = each.code !== null || once.measured.has(each.name);
     if (whole || about.length > 0) {
       expect(about, `${each.name}'s measures`).toHaveLength(each.measures.length);
-      expect(about, `${each.name}'s measures`).toEqual(expect.arrayContaining([...each.measures]));
+      expect(about, `${each.name}'s measures`).toStrictEqual(
+        expect.arrayContaining([...each.measures]),
+      );
     }
   }
 };
@@ -191,15 +193,15 @@ const oneCase = async (random: Random): Promise<PendingWorld> => {
   for (const each of world.went.slice(-4)) expect(each.code, each.printed.join("\n")).toBe(0);
   expectKept(world, seen);
   const left = world.waiting().filter(({ name }) => !name.startsWith("closing"));
-  expect(left, "left waiting").toEqual([]);
+  expect(left, "left waiting").toStrictEqual([]);
   expect(
     world.files().filter((path) => /\.(?:writing|draining)-/u.test(path)),
     "files of runs that are gone",
-  ).toEqual([]);
+  ).toStrictEqual([]);
   expect(
     world.named().filter((name) => !NAMED.test(name)),
     "names not the contract's",
-  ).toEqual([]);
+  ).toStrictEqual([]);
   return world;
 };
 
@@ -224,6 +226,6 @@ describe("P-PENDING: nothing waiting is lost (slice-033a, case 14)", () => {
 
     // Assert
     const [one, again] = await Promise.all(twice);
-    expect(again).toEqual(one);
+    expect(again).toStrictEqual(one);
   });
 });

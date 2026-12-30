@@ -107,7 +107,7 @@ describe("facts import, then facts export, gives back the zip (done-when 2)", ()
       const imported = await importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP));
       expect(imported, `seed ${String(seed)}`).toMatchObject({ success: true });
       await exportFacts(fake.ctx, IN_REPO, READ, path(AGAIN));
-      expect(fake.bytes.get(AGAIN), `seed ${String(seed)}`).toEqual(zip);
+      expect(fake.bytes.get(AGAIN), `seed ${String(seed)}`).toStrictEqual(zip);
     }
   });
 });

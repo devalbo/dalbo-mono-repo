@@ -136,13 +136,13 @@ describe("P1, a fact kept in a JSON store lists back the same (property)", () =>
         const kept = new Set(
           rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
         );
-        expect(listed.toSorted((one, other) => one.localeCompare(other))).toEqual(
+        expect(listed.toSorted((one, other) => one.localeCompare(other))).toStrictEqual(
           [...kept].toSorted((one, other) => one.localeCompare(other)),
         );
         const logged = await loggedIn(folder);
         expect(logged).toHaveLength(kept.size);
         for (const each of logged) expect(each.line).toBe(canonicalJson(each.fact));
-        expect(said).toEqual([]);
+        expect(said).toStrictEqual([]);
       });
     },
     SEEDS_MS,
