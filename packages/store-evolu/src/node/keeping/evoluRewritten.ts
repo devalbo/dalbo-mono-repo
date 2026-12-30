@@ -80,7 +80,7 @@ const rewrittenBy = async <S extends FactSchemas<S>>(
     );
     await inDatabase(tables, { folder, author }, async (app) => {
       const goneHere = await heldHere(app, tables, gone);
-      await rewriterOver<S>(app.evolu, tables, app.group, author)(goneHere, own);
+      await rewriterOver<S>({ ...app, tables }, author)(goneHere, own);
     });
   }
   return made;

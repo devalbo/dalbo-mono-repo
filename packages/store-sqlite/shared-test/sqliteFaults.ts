@@ -15,10 +15,10 @@ export type Refusal = "ABORT" | "ROLLBACK";
 const tableOf = (type: FactType<DalboFacts>): SqlName =>
   tableNameOf(factTypeNameSchema.parse(type));
 
-const madeIn = (file: SqliteFile, statements: readonly string[]): void => {
-  const raw = new DatabaseSync(file);
-  raw.exec(statements.join("\n"));
-  raw.close();
+/** `make` done on a connection of its own. */
+const madeIn = (file: SqliteFile, make: (raw: Pick<DatabaseSync, "exec">) => void): void => {
+  using raw = new DatabaseSync(file);
+  make(raw);
 };
 
 /**
@@ -31,11 +31,15 @@ export const refusingIn = (
   how: Refusal,
 ): (() => void) => {
   const table = tableOf(type);
-  madeIn(file, [
-    `CREATE TRIGGER refuse_${table} BEFORE INSERT ON ${table} BEGIN SELECT RAISE(${how}, 'refused by the test'); END;`,
-  ]);
+  madeIn(file, (raw) => {
+    raw.exec(
+      `CREATE TRIGGER refuse_${table} BEFORE INSERT ON ${table} BEGIN SELECT RAISE(${how}, 'refused by the test'); END;`,
+    );
+  });
   return () => {
-    madeIn(file, [`DROP TRIGGER refuse_${table};`]);
+    madeIn(file, (raw) => {
+      raw.exec(`DROP TRIGGER refuse_${table};`);
+    });
   };
 };
 
@@ -46,12 +50,18 @@ export const refusingIn = (
  */
 export const failingCommitsIn = (file: SqliteFile, type: FactType<DalboFacts>): (() => void) => {
   const table = tableOf(type);
-  madeIn(file, [
-    "CREATE TABLE IF NOT EXISTS test_trap_target (id TEXT PRIMARY KEY);",
-    "CREATE TABLE IF NOT EXISTS test_trap (ref TEXT REFERENCES test_trap_target (id) DEFERRABLE INITIALLY DEFERRED);",
-    `CREATE TRIGGER trap_${table} AFTER INSERT ON ${table} BEGIN INSERT INTO test_trap VALUES ('nothing'); END;`,
-  ]);
+  madeIn(file, (raw) => {
+    raw.exec("CREATE TABLE IF NOT EXISTS test_trap_target (id TEXT PRIMARY KEY)");
+    raw.exec(
+      "CREATE TABLE IF NOT EXISTS test_trap (ref TEXT REFERENCES test_trap_target (id) DEFERRABLE INITIALLY DEFERRED)",
+    );
+    raw.exec(
+      `CREATE TRIGGER trap_${table} AFTER INSERT ON ${table} BEGIN INSERT INTO test_trap VALUES ('nothing'); END;`,
+    );
+  });
   return () => {
-    madeIn(file, [`DROP TRIGGER trap_${table};`]);
+    madeIn(file, (raw) => {
+      raw.exec(`DROP TRIGGER trap_${table};`);
+    });
   };
 };

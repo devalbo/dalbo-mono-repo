@@ -1,10 +1,12 @@
 import { booleanToSqliteBoolean, type Evolu, FiniteNumber, id, SqliteBoolean } from "@evolu/common";
-import type { Inferred } from "dalbo-brands";
+import type { Row } from "@evolu/common/local-first";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   type FieldKind,
   fieldKindOf,
   fieldKindsOf,
+  type Agent,
   agentSchema,
   type DalboFacts,
   FACTS,
@@ -42,15 +44,15 @@ export const askedInParts = async <R>(
 /** A fact type's fields, by name. */
 type Fields = FactSchema["shape"];
 
+/** Words, as Evolu keeps them. */
+const evoluTextSchema = defaultBranded("EvoluText", z.string()).schema();
+
 /** A value Evolu keeps, as it's given. */
 const evoluValueSchema = z.union([
-  z.string(),
+  evoluTextSchema,
   z.custom<FiniteNumber>((value) => FiniteNumber.is(value)),
   z.null(),
 ]);
-
-/** A row Evolu gives: its columns, by name. */
-const rowSchema = z.record(z.string(), z.unknown());
 
 /**
  * A field's own schema as an Evolu column: it is one when its values are text, numbers or null,
@@ -64,8 +66,11 @@ const evoluValueOf = (field: z.ZodType<FieldValue>): z.ZodType<EvoluValue> =>
 /** Who wrote a row: an agent, or no one said. */
 const authorColumn = agentSchema.nullable();
 
-/** What an Evolu column holds: what SQLite keeps, a number finite, a yes or no as 1 or 0. */
-export type EvoluValue = Inferred<typeof evoluValueSchema> | SqliteBoolean;
+/** What an Evolu column holds: what SQLite keeps, a number finite, a yes or no as 1 or 0, and who wrote the row. */
+export type EvoluValue = Inferred<typeof evoluValueSchema> | SqliteBoolean | Agent;
+
+/** A row Evolu gave, with yes or no in place of its 1 or 0. */
+type RowRead = { readonly [K in keyof Row]: Row[K] | boolean };
 
 /** A fact type's columns in Evolu, by field: each a Standard Schema of what it holds. */
 export type EvoluShape = { readonly [K in keyof Fields]: z.ZodType<EvoluValue> };
@@ -80,7 +85,7 @@ export interface EvoluTable extends EvoluColumns {
 }
 
 /** Evolu's tables for a set of fact types: one per type, by the type's name. */
-export type EvoluTables<S extends FactSchemas<S>> = { readonly [K in FactType<S>]: EvoluTable };
+export type EvoluTables<S extends FactSchemas<S>> = Readonly<Record<FactType<S>, EvoluTable>>;
 
 /** Yes or no, as Evolu keeps it: a raw `true` throws inside Evolu (slice-003a2a, tried). */
 const zeroOrOne = z.custom<SqliteBoolean>((value) => SqliteBoolean.is(value));
@@ -116,10 +121,10 @@ export const toEvolu = (fields: object): { readonly [K in keyof Fields]: EvoluVa
   );
 
 /** A row Evolu gives, its 1 or 0 as yes or no where `schema` has a field of yes or no. */
-export const fromEvolu = (schema: FactSchema, row: unknown): Inferred<typeof rowSchema> => {
+export const fromEvolu = (schema: FactSchema, row: Row): RowRead => {
   const kinds = fieldKindsOf(schema);
   return Object.fromEntries(
-    Object.entries(rowSchema.parse(row)).map(([raw, value]) => [
+    Object.entries(row).map(([raw, value]) => [
       raw,
       kinds.get(fieldNameSchema.parse(raw))?.type === "boolean" && (value === 0 || value === 1)
         ? value === 1

@@ -17,7 +17,7 @@ import { eachOnce } from "#src/reading/eachOnce.ts";
 import { foldersOf } from "#src/reading/logFolders.ts";
 import type { FileOps, JsonPath } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
-import { type LogPath, type LogRead, logOf, placedSchema, readLog } from "./logs.ts";
+import { type LineHeld, type LogPath, type LogRead, logOf, placedSchema, readLog } from "./logs.ts";
 
 /**
  * The JSON store read whole (slice-003a3, Design 3): every log under `store/`, each line a stored
@@ -43,20 +43,13 @@ const headSchema = z.looseObject({
   author: agentSchema.nullable(),
 });
 
-/** The schema of a kind, by its name; undefined when this dalbo has no such kind. */
-const schemaOf = <S extends FactSchemas<S>>(
-  schemas: S,
-  type: OldRow["type"],
-): FactSchema | undefined =>
-  Object.entries<FactSchema>(schemas).find(([name]) => name === type)?.[1];
-
 /** A line's row checked: a kind this dalbo knows, every field as its schema has it; or why not. */
-const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow | ShownWords => {
+const checked = <S extends FactSchemas<S>>(schemas: S, row: LineHeld): LoggedRow | ShownWords => {
   const head = headSchema.safeParse(row);
   if (!head.success)
     return shownWords("not a stored fact: its type, id or author is missing or wrong");
   const { type, id, author, ...fields } = head.data;
-  const schema = schemaOf(schemas, type);
+  const schema = Object.entries<FactSchema>(schemas).find(([name]) => name === type)?.[1];
   if (schema === undefined) return shownWords(`${type} isn't a kind this dalbo knows`);
   const parsed = schema.safeParse(fields);
   if (!parsed.success) return shownWords(`not a valid ${type}: ${z.prettifyError(parsed.error)}`);
@@ -84,12 +77,17 @@ export const saidOnce = (said: (words: Message) => void): ((words: Message) => v
   };
 };
 
+/** A line that can't be read: where it is, and why. */
+interface BadLine {
+  readonly log: LogPath;
+  readonly line: LineUnreadableError["line"];
+  readonly why: ShownWords;
+}
+
 /** A log's line that's no fact, for whoever reads it to refuse (Design 3, amended). */
 export const badLine = (
   { root, fromRoot }: JsonFiles,
-  log: LogPath,
-  line: LineUnreadableError["line"],
-  why: ShownWords,
+  { log, line, why }: BadLine,
 ): LineUnreadableError =>
   new LineUnreadableError(
     { store: "jsonl-fs", root: filePathSchema.parse(root) },
@@ -119,11 +117,13 @@ export const checkerOf = <S extends FactSchemas<S>>(files: JsonFiles, schemas: S
       ? found
       : misplaced(files, found);
   return (log: LogPath, read: LogRead): readonly LoggedRow[] => {
-    if (read.bad !== null) throw badLine(files, log, read.bad.line, shownWords(read.bad.why));
+    if (read.bad !== null) {
+      throw badLine(files, { log, line: read.bad.line, why: shownWords(read.bad.why) });
+    }
     const [folder] = log.split("/");
     return read.rows.map(({ line, row }) => {
       const found = inItsFolder(checked(schemas, row), folder);
-      if (typeof found === "string") throw badLine(files, log, line, found);
+      if (typeof found === "string") throw badLine(files, { log, line, why: found });
       return found;
     });
   };
@@ -182,12 +182,17 @@ export const tornSaid = (
   }
 };
 
+/** What logs read already are checked by: where they are, and what a torn line is said by. */
+interface ReadBy {
+  readonly files: JsonFiles;
+  readonly said: TornSaid;
+}
+
 /** The logs' text, read already, checked; each torn last line said, by `said` when given. */
 export const readIn = <S extends FactSchemas<S>>(
-  files: JsonFiles,
+  { files, said }: ReadBy,
   schemas: S,
   texts: LogTexts,
-  said: TornSaid,
 ): StoreRead => {
   const logs = linesOf(texts);
   const checkedIn = checkerOf(files, schemas);

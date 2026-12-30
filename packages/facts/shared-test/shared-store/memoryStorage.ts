@@ -7,7 +7,7 @@ export const memoryStorage = (): SharedStorage => {
   const rows = new Map<FactId, Row<DalboFacts>>();
   const refusing = new Set<FactType<DalboFacts>>();
   return {
-    open: (author) => Promise.resolve(memoryStore(FACTS, rows, author, { refusing })),
+    open: (author) => Promise.resolve(memoryStore({ facts: FACTS, rows }, author, { refusing })),
     other: null,
     otherApart: null,
     refusing: (type) => {

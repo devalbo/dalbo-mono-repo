@@ -25,12 +25,12 @@ import {
  * wrote before it. Of ten at once, the first does its own, and the second the other nine's.
  */
 
-/** Runs `body` with the pages' lock; thrown, `PagesAfterStore`, where this dalbo has the store's. */
+/** Runs `body` with the pages' lock; thrown, `PagesAfterStoreError`, where this dalbo has the store's. */
 export type HoldingPages = <R>(body: (pages: PagesHold) => Promise<R>) => Promise<R>;
 
 /** The pages' lock asked for with the store's in hand: two would wait for each other, so it's a fault in the code. */
-export class PagesAfterStore extends Error {
-  override readonly name = "PagesAfterStore";
+export class PagesAfterStoreError extends Error {
+  override readonly name = "PagesAfterStoreError";
   constructor() {
     super(
       `the pages' lock comes first: ${STORE_FILES.pagesLock} was asked for with the store's in hand`,
@@ -57,11 +57,17 @@ export interface PagesAfterPorts extends RenderPorts {
 /** Said before every page is rendered, since whoever writes next pays for it. */
 export const EVERY_WORDS = message`dalbo: the store's rows were brought up to date, so every page is rendered again: this write takes longer than most`;
 
+/** The pages' lock, and what was read once it was had. */
+interface ReadHeld {
+  readonly holding: PagesHold;
+  readonly read: ReadForPages;
+}
+
 /** The pages of what was read, written, and the files that asked for them taken away. */
 export const pagesOf = async (
   ports: RenderPorts,
   files: JsonFiles,
-  { holding, read }: { readonly holding: PagesHold; readonly read: ReadForPages },
+  { holding, read }: ReadHeld,
 ): Promise<void> => {
   const { rows, left } = read;
   const from = rowsToPage(left, new Set(rows.map(({ id }) => id)));

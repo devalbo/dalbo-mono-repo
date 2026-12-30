@@ -14,9 +14,9 @@ import {
 } from "dalbo-facts";
 import type { FileOps } from "#src/fileOps.ts";
 import { jsonFileIs } from "#src/keeping/fileIs.ts";
-import type { LeftWords } from "#src/pages/pagesAfter.ts";
 import type { PagesHold, RenderPorts } from "#src/pages/pagesWritten.ts";
-import { type JsonPlace, type JsonStore, openJsonStore } from "#src/jsonStore.ts";
+import { type JsonStore, openJsonStore } from "#src/jsonStore.ts";
+import type { JsonPlace, JsonPorts } from "#src/keeping/storeGiven.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
 import {
   timedBy,
@@ -60,7 +60,9 @@ export interface JsonStorage {
   /** The types whose appends fail, a fault at a write's append. */
   readonly refusing: Set<Refused>;
   /** Everything said, a torn line's words. */
-  readonly said: Message[];
+  readonly said: readonly Message[];
+  /** Something said, kept with the rest. */
+  readonly say: JsonPorts["said"];
   /** The last file operations a store was opened on: stop them, or read what they did. */
   readonly last: () => MemoryFileOps;
   /** A store opened as `author`: its operations stopping as `stopAfter` says, and writing under `held`. */
@@ -71,61 +73,68 @@ export interface JsonStorage {
 export interface PagesGiven {
   readonly pages: PagesOfRows;
   /** What's said where a write's pages couldn't be written. */
-  readonly leftWords: LeftWords;
+  readonly leftWords: JsonPorts["leftWords"];
   readonly flags: (ops: FileOps, at: JsonPlace, say: (words: Message) => void) => PageFlags;
 }
 
 /** Made-up words for pages left, for a store whose own aren't what's tested. */
-export const madeUpLeft: LeftWords = (why) => message`made up: its pages are left (${why})`;
+export const madeUpLeft: JsonPorts["leftWords"] = (why) =>
+  message`made up: its pages are left (${why})`;
 
 /** The pages' lock as whoever writes pages is given it, for a test that writes them itself. */
 export const HOLDING_PAGES: PagesHold = { of: STORE_FILES.pagesLock };
 
 /** Passes: a store just made is still this dalbo's. */
-export const STILL_CURRENT: StillCurrent = () => Promise.resolve();
+export const stillThisDalbos: StillCurrent = () => Promise.resolve();
+
+/** Where a store is opened unless a test says. */
+const USUAL_PLACE: JsonPlace = { root: JSON_ROOT, lockFolder: LOCK_FOLDER };
+
+/** What every store on one storage is opened with. */
+interface Shared extends Pick<JsonStorage, "lock" | "pagesLock" | "say"> {
+  readonly given: PagesGiven;
+}
+
+/** A store's ports over `ops`, on the storage's locks. */
+const portsOver = (
+  { given, lock, pagesLock, say }: Shared,
+  ops: FileOps,
+  { at = USUAL_PLACE, stillCurrent = stillThisDalbos, clock }: OpenOptions,
+): JsonPorts => ({
+  ops,
+  lock: lock.port,
+  pagesLock: pagesLock.port,
+  timing: timedBy(clock ?? steppedClock()),
+  lockWait: TEN_SECONDS,
+  said: say,
+  featureFlags: given.flags(ops, at, say),
+  pages: given.pages,
+  leftWords: given.leftWords,
+  stillCurrent,
+});
 
 export const jsonStorageOf = (given: PagesGiven): JsonStorage => {
   const files: JsonStorage["files"] = new Map();
-  const lock = memoryLock();
-  const pagesLock = memoryLockOf("pages");
   const refusing: JsonStorage["refusing"] = new Set();
   const said: Message[] = [];
   const say = (words: Message) => {
     said.push(words);
   };
-  let last = memoryFileOps(files, refusing);
+  const locks = { lock: memoryLock(), pagesLock: memoryLockOf("pages") };
+  const now = { last: memoryFileOps(files, refusing) };
   return {
     files,
-    lock,
-    pagesLock,
+    ...locks,
     refusing,
     said,
-    last: () => last,
-    open: async (
-      author,
-      {
-        lists,
-        stopAfter,
-        held = null,
-        at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
-        stillCurrent = STILL_CURRENT,
-        clock,
-      } = {},
-    ) => {
-      last = memoryFileOps(files, refusing);
+    say,
+    last: () => now.last,
+    open: async (author, options = {}) => {
+      const { lists, stopAfter, held = null, at = USUAL_PLACE } = options;
+      const last = memoryFileOps(files, refusing);
+      now.last = last;
       if (stopAfter !== undefined) last.stopAfter(stopAfter);
-      const ports = {
-        ops: last.ops,
-        lock: lock.port,
-        pagesLock: pagesLock.port,
-        timing: timedBy(clock ?? steppedClock()),
-        lockWait: TEN_SECONDS,
-        said: say,
-        featureFlags: given.flags(last.ops, at, say),
-        pages: given.pages,
-        leftWords: given.leftWords,
-        stillCurrent,
-      };
+      const ports = portsOver({ given, ...locks, say }, last.ops, options);
       const store = await openJsonStore(FACTS, at, ports, author, held, lists);
       return { ...store, fileIs: jsonFileIs };
     },

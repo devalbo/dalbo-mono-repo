@@ -114,7 +114,9 @@ const TAKERS: readonly Taker[] = [
     heldBy: "folder",
     body: true,
     run: ({ folder }, timing, body, ms) =>
-      holdLock(nodeLock, timing, folder, () => Promise.resolve().then(body), waitOf(ms)),
+      holdLock({ lock: nodeLock, timing, folder, lockWait: waitOf(ms) }, () =>
+        Promise.resolve().then(body),
+      ),
   },
   {
     name: "holdingLock",

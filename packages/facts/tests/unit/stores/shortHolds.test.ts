@@ -25,7 +25,7 @@ const stepsOf = (noted: Noted) => noted.mock.calls.flat();
 
 const opened = () => {
   const rows = new Map<FactId, Row<DalboFacts>>();
-  const inner = memoryStore(FACTS, rows, ME);
+  const inner = memoryStore({ facts: FACTS, rows }, ME);
   const noted: Noted = vi.fn<(step: Step) => null>(() => null);
   const store: typeof inner = {
     ...inner,
@@ -49,7 +49,7 @@ const opened = () => {
     noted("time");
     return AT;
   });
-  return { calls, noted, inner, other: memoryStore(FACTS, rows, OTHER) };
+  return { calls, noted, inner, other: memoryStore({ facts: FACTS, rows }, OTHER) };
 };
 
 type Asked<R> = ReadThenWrite<DalboFacts, "sliceAdded", Files, Slices, R>;
@@ -71,7 +71,7 @@ const command = (noted: Noted, meanwhile: () => Promise<Written | null>): Asked<
     await meanwhile();
     return { is: "hold", found };
   },
-  decide: (rows, atTime, _first, found) => {
+  decide: (rows, { at: atTime, found }) => {
     noted("decide");
     const answer: Counts = [found, slices.parse(rows.list("sliceAdded").length)];
     return Promise.resolve({ facts: [stateSetFact({ atTime })], answer });

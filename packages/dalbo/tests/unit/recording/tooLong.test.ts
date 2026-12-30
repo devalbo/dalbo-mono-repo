@@ -22,7 +22,7 @@ const MOST = mostOf(commandFreeTextSchema);
 const TOKEN = `ghp_${"A".repeat(36)}`;
 
 const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
-  memoryStore(FACTS, fake.rows.sqlite, null).list(type);
+  memoryStore({ facts: FACTS, rows: fake.rows.sqlite }, null).list(type);
 
 /** The `commandRan` row of the command named `name`, once a write has drained the pending file. */
 const ranOf = async (fake: Fake, name: z.input<typeof commandNameSchema> | null) => {

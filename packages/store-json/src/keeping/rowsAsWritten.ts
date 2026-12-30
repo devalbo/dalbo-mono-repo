@@ -27,7 +27,7 @@ const rowAt = (files: JsonFiles, log: LogPath, { line, row }: LineRead): RowAsWr
   const head = headSchema.safeParse(row);
   if (!head.success) {
     const why = shownWords("not a stored fact: its type, id or author is missing or wrong");
-    throw badLine(files, log, line, why);
+    throw badLine(files, { log, line, why });
   }
   const { type, id, author, ...fields } = head.data;
   return { type, id, author, fields, at: { log: files.fromRoot(log), line } };
@@ -48,7 +48,7 @@ export const logsAsWritten = async (
   return [...logs].map(([log, { bad, rows }]) => {
     if (bad !== null) {
       const why: ShownWords = shownWords(bad.why);
-      throw badLine(files, log, bad.line, why);
+      throw badLine(files, { log, line: bad.line, why });
     }
     return { log, rows: rows.map((row) => rowAt(files, log, row)) };
   });

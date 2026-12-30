@@ -2,7 +2,7 @@ import type { RowAsWritten } from "dalbo-store-interface";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { hasItsWrite, isJournalThere, isWrittenIn } from "#tests/helpers/owed/files.ts";
-import { olderLeft, rewroteOld, rowsIn } from "#tests/helpers/owed/older/older.ts";
+import { broughtUp, olderLeft, rewroteOld, rowsIn } from "#tests/helpers/owed/older/older.ts";
 import { isOld, NEW_ID, OLD_ROWS } from "#tests/helpers/owed/older/rows.ts";
 import { tillCutShort } from "#tests/helpers/owed/killing.ts";
 import type { Told } from "#tests/helpers/owed/scene.ts";
@@ -49,6 +49,13 @@ Given(
       return { over, tried };
     });
     scene.other.set(second);
+  },
+);
+Given(
+  "another was doing the same in the second, and had only brought the store up",
+  async ({ scene }: Told) => {
+    const second = scene.other.get();
+    await broughtUp(second.top, onlyOf(second));
   },
 );
 When("I ask the second for the same again", async ({ scene }: Told) => {

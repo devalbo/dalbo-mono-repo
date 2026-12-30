@@ -3,7 +3,7 @@ import { factIdSchema, type LockHold, STORE_FILES } from "dalbo-facts";
 import { stateSetFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "#shared-test/index.ts";
 import { jsonPathSchema } from "#src/fileOps.ts";
-import { EVERY_WORDS, PagesAfterStore } from "#src/pages/pagesAfter.ts";
+import { EVERY_WORDS, PagesAfterStoreError } from "#src/pages/pagesAfter.ts";
 import {
   at,
   AUTHOR,
@@ -73,7 +73,7 @@ describe("the pages' lock asked for with the store's in hand", () => {
 
     // Act
     const inIts = store.exclusive(() => store.everyPage(false));
-    await expect(inIts).rejects.toThrow(PagesAfterStore);
+    await expect(inIts).rejects.toThrow(PagesAfterStoreError);
     const given = store.locking(async (held) => {
       const under = await storage.open(AUTHOR, { held });
       return under.staging(() => Promise.resolve());

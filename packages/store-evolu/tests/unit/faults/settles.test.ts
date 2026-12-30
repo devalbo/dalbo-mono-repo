@@ -5,7 +5,10 @@ import { READ_ONLY } from "./seen.ts";
 describe("settlesBatch", () => {
   it("leaves every mutation but the last alone", () => {
     // Act
-    const first = settlesBatch(0, 2, vi.fn<() => void>(), vi.fn<(error: Error) => void>());
+    const first = settlesBatch(
+      { index: 0, count: 2 },
+      { resolve: vi.fn<() => void>(), reject: vi.fn<(error: Error) => void>() },
+    );
 
     // Assert
     expect(first).toStrictEqual({});
@@ -15,7 +18,7 @@ describe("settlesBatch", () => {
     // Arrange
     const resolve = vi.fn<() => void>();
     const reject = vi.fn<(error: Error) => void>();
-    const last = settlesBatch(1, 2, resolve, reject);
+    const last = settlesBatch({ index: 1, count: 2 }, { resolve, reject });
 
     // Act
     last.onSuccess?.();

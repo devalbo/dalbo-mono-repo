@@ -63,5 +63,5 @@ export const sqliteRowsAsWritten = (
 ): readonly RowAsWritten[] => {
   const waitMs = lockWait.ms();
   using db = openedSqlite(file, { waitMs, readOnly: true });
-  return lockedWhenBusy(file, waitMs, timing, () => rowsOf(db, kinds));
+  return lockedWhenBusy({ file, waitMs, timing }, () => rowsOf(db, kinds));
 };

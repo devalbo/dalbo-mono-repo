@@ -87,23 +87,48 @@ describe("SQLite's lock, told of a write", () => {
   });
 });
 
+describe("SQLite's lock, told of a write after an exclusive body", () => {
+  it("a wait and a hold of its own, whether the body was kept or undone", async () => {
+    // Act
+    const told = await written(async (file, timing) => {
+      await using store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, timing);
+      await store.exclusive(() => Promise.resolve());
+      await store.write([sliceAddedFact()]);
+      await store.exclusive(() => Promise.reject(new Error("a full disk"))).catch(() => null);
+      await store.write([sliceAddedFact({ sliceId: "slice-002" })]);
+    });
+
+    // Assert
+    expect(told).toStrictEqual([
+      "waited",
+      "held",
+      "waited",
+      "held",
+      "waited",
+      "held",
+      "waited",
+      "held",
+    ]);
+  });
+});
+
 describe("SQLite's lock, told of what takes no write lock", () => {
   it("nothing, unless it ends busy", () => {
     // Arrange
     const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
-    const wait = waitOf(20).ms();
+    const waited = { file, waitMs: waitOf(20).ms(), timing };
 
     // Act, Assert
-    expect(lockedWhenBusy(file, wait, timing, () => 7)).toBe(7);
+    expect(lockedWhenBusy(waited, () => 7)).toBe(7);
     expect(() =>
-      lockedWhenBusy(file, wait, timing, () => {
+      lockedWhenBusy(waited, () => {
         throw new Error("not busy");
       }),
     ).toThrow("not busy");
     expect(told).toStrictEqual([]);
     expect(() =>
-      lockedWhenBusy(file, wait, timing, () => {
+      lockedWhenBusy(waited, () => {
         throw busy();
       }),
     ).toThrow(StoreLocked);

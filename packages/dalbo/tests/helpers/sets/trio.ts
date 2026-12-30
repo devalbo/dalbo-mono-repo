@@ -30,7 +30,10 @@ export const trioOf = async (): Promise<Trio> => {
   const storage = jsonStorage();
   const [sqliteRows, evoluRows]: readonly [Rows, Rows] = [new Map(), new Map()];
   const sqlite = sqliteInMemory(sqliteRows, AUTHOR);
-  const evolu = saidAs("evolu", memoryStore(FACTS, evoluRows, AUTHOR, { ownRowsOnly: true }));
+  const evolu = saidAs(
+    "evolu",
+    memoryStore({ facts: FACTS, rows: evoluRows }, AUTHOR, { ownRowsOnly: true }),
+  );
   const json = await storage.open(AUTHOR);
   return { parity: devParityStore(partsBy({ sqlite, evolu, json }), combining()), sqlite, storage };
 };

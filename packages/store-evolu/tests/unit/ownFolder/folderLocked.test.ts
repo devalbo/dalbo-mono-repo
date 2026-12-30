@@ -98,15 +98,12 @@ describe("Evolu alone, its folder's lock held", () => {
 
       // Act, Assert
       await holdLock(
-        lock.port,
-        timedBy(steppedClock()),
-        FOLDER,
+        { lock: lock.port, timing: timedBy(steppedClock()), folder: FOLDER, lockWait: TEN_SECONDS },
         async (hold) => {
           const { store } = lockedUnder(hold, lock);
           await store.exclusive(() => store.write([sliceAddedFact()]));
           expect(lock.tries()).toBe(1);
         },
-        TEN_SECONDS,
       );
     },
   );

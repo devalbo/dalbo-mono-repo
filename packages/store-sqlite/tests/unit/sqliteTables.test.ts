@@ -1,5 +1,7 @@
 import { getTableColumns } from "drizzle-orm";
-import { getTableConfig } from "drizzle-orm/sqlite-core";
+import { getTableConfig, SQLiteDialect } from "drizzle-orm/sqlite-core";
+import { DatabaseSync } from "node:sqlite";
+import { madeFile } from "#tests/helpers/madeFile.ts";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { counted } from "dalbo-brands";
@@ -26,6 +28,34 @@ describe("the SQLite tables, made from the fact schemas", () => {
     expect(getTableConfig(SQLITE_TABLES[type]).checks).toHaveLength(
       Object.keys(FACTS[type].shape).length + 2,
     );
+  });
+});
+
+/** What a made file says of each of its tables. */
+const madeTables = () => {
+  using raw = new DatabaseSync(madeFile(), { readOnly: true });
+  const tables = raw.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table'").all();
+  return new Map(tables.map(({ name, sql }) => [name, String(sql)]));
+};
+const DIALECT = new SQLiteDialect();
+
+describe("the SQLite tables, beside those the migrations make", () => {
+  it("have the same CHECKs, word for word, so a kind that's changed has its migration", () => {
+    // Arrange
+    const made = madeTables();
+
+    // Act
+    const others = TYPES.flatMap((type) => {
+      const { name, checks } = getTableConfig(SQLITE_TABLES[type]);
+      const said = checks.map((check) => {
+        const { sql } = DIALECT.sqlToQuery(check.value);
+        return `CONSTRAINT "${check.name}" CHECK(${sql.replaceAll(`"${name}".`, "")})`;
+      });
+      return said.filter((each) => made.get(name)?.includes(each) !== true);
+    });
+
+    // Assert
+    expect(others).toStrictEqual([]);
   });
 });
 

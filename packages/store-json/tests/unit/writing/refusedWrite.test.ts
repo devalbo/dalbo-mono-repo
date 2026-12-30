@@ -1,4 +1,3 @@
-import { StoreUndoFailedError } from "dalbo-store-interface";
 import { agentSchema } from "dalbo-facts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
@@ -83,6 +82,6 @@ describe("a write that the computer refuses the JSON store at a log", () => {
     const written = store.write([stateSetFact()]);
 
     // Assert
-    await expect(written).rejects.toThrow(StoreUndoFailedError);
+    await expect(written).rejects.toMatchObject({ name: "StoreUndoFailedError", cause: NODES });
   });
 });

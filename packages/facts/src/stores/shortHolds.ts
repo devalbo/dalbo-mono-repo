@@ -46,6 +46,13 @@ export interface Decided<S extends FactSchemas<S>, R> {
   readonly answer: R;
 }
 
+/** What's decided by besides the rows: when, what was read before them, and what `before` found. */
+export interface DecidedBy<F, B> {
+  readonly at: Timestamp;
+  readonly first: F;
+  readonly found: B;
+}
+
 /** A command that reads and then writes, in the order its parts run. */
 export interface ReadThenWrite<
   S extends FactSchemas<S>,
@@ -61,12 +68,7 @@ export interface ReadThenWrite<
    * lock is had, so rows' times go in the order they're written. **It decides all of it again by these rows.** It asks no file and no git,
    * and prints nothing; what those said comes from `before`.
    */
-  readonly decide: (
-    rows: RowsRead<S, T>,
-    at: Timestamp,
-    first: F,
-    found: B,
-  ) => Promise<Decided<S, R>>;
+  readonly decide: (rows: RowsRead<S, T>, by: DecidedBy<F, B>) => Promise<Decided<S, R>>;
 }
 
 /** The one call a command that writes does it by: read together, then the lock, what's new, decided, written, let go. `written` is null where nothing was. */
@@ -103,7 +105,7 @@ export const shortHoldsOver = <S extends FactSchemas<S>>(
       return store.exclusive(async () => {
         const at = now();
         const all = await broughtUp(command.kinds, rows, store.addedSince);
-        const { facts, answer } = await command.decide(all, at, first, next.found);
+        const { facts, answer } = await command.decide(all, { at, first, found: next.found });
         if (facts === null) return { answer, written: null };
         const written = await store.write(facts);
         return { answer, written };

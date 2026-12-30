@@ -1,9 +1,9 @@
 import { type DalboFacts, FACTS, type LockHold, TEN_SECONDS } from "dalbo-facts";
 import { memoryLock, memoryLockOf, steppedClock, timedBy } from "dalbo-facts/shared-test";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
-import { type JsonKeeping, jsonKeeping, type JsonKeepingPorts } from "#src/keeping/jsonKeeping.ts";
-import type { JsonPlace, JsonPorts } from "#src/jsonStore.ts";
-import { JSON_ROOT, LOCK_FOLDER, type PagesGiven, STILL_CURRENT } from "./jsonStores.ts";
+import { type JsonKeeping, jsonKeeping } from "#src/keeping/jsonKeeping.ts";
+import type { JsonKeepingPorts, JsonPlace, JsonPorts } from "#src/keeping/storeGiven.ts";
+import { JSON_ROOT, LOCK_FOLDER, type PagesGiven, stillThisDalbos } from "./jsonStores.ts";
 import type { MemoryFileOps } from "./memoryFileOps.ts";
 
 /** The JSON store in memory looked after as `StoreKeeping` asks, for its tests and dalbo's (slice-062c). */
@@ -22,7 +22,7 @@ const USUAL: Omit<KeepingHow, "lock"> = {
   said: () => {
     // a test that reads what's said gives its own
   },
-  stillCurrent: STILL_CURRENT,
+  stillCurrent: stillThisDalbos,
   at: { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
 };
 

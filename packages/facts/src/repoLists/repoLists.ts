@@ -75,12 +75,20 @@ const listNameSchema = z.enum(["states", "labels", "stages", "measures"]);
 export const listOfBrand = (brand?: BrandName): keyof RepoLists | undefined =>
   listNameSchema.options.find((list) => BRAND_OF_LIST[list] === brand);
 
+/** A field's word that isn't on its list, and the words that are. */
+interface UnknownWord {
+  readonly field: Written;
+  readonly value: Written;
+  readonly list: keyof RepoLists;
+  readonly known: readonly Written[];
+}
+
 /** A row's word not on the repo's list it comes from, refused at write (`VALUE_UNKNOWN`). */
 export class ValueUnknown extends Error {
   readonly field: ShownWords;
   readonly value: ShownWords;
   readonly list: keyof RepoLists;
-  constructor(field: Written, value: Written, list: keyof RepoLists, known: readonly Written[]) {
+  constructor({ field, value, list, known }: UnknownWord) {
     super(
       `${field}: ${value} isn't on the repo's ${list}: ${known.length === 0 ? "the list is empty" : known.join(", ")}`,
     );

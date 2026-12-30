@@ -232,7 +232,10 @@ const portsOver = (course: Course, { port, clock, ops, said }: Given): SharedRen
   featureFlags: () => Promise.resolve({ messagePages: true }),
   said,
   locking: (body) =>
-    holdLock(port, timedBy(clock), LOCK_FOLDER, () => body(HOLDING_PAGES), TEN_SECONDS),
+    holdLock(
+      { lock: port, timing: timedBy(clock), folder: LOCK_FOLDER, lockWait: TEN_SECONDS },
+      () => body(HOLDING_PAGES),
+    ),
   clock,
   sharing: SHARED_LOCK,
   stillCurrent: () => {

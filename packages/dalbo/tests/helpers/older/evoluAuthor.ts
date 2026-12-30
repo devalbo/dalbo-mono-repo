@@ -31,7 +31,7 @@ if (old === "old" || old === "synced") {
     const ids = new Map(
       theirs.map(({ type, id, fields }) => [id, fact.parse({ type, ...fields })]),
     );
-    await writerOver<typeof OLD_FACTS>(app.evolu, OLDER_TABLES, app.group, writer)(ids);
+    await writerOver<typeof OLD_FACTS>({ ...app, tables: OLDER_TABLES }, writer)(ids);
   }
 } else {
   const store = await openEvoluStore(V1_EVOLU, {

@@ -7,9 +7,7 @@ import {
   type FactType,
   type FactTypeName,
   factTypeNameSchema,
-  type LockTiming,
   namedOnce,
-  type LockWait,
   parseStored,
   type Readings,
   type RowsRead,
@@ -21,7 +19,8 @@ import { sql } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/node-sqlite";
 import { z } from "zod";
 import { lockedWhenBusy, type SqliteConnection } from "#src/sqliteFile.ts";
-import type { SqliteFile, SqliteSchema } from "#src/sqliteStore.ts";
+import type { Waited } from "#src/given.ts";
+import type { SqliteSchema } from "#src/sqliteStore.ts";
 import { tableNameOf } from "#src/tables/sqliteTables.ts";
 import { inOneTransaction } from "#src/transactions.ts";
 
@@ -81,11 +80,8 @@ export const readsOf = <S extends FactSchemas<S>>(
 };
 
 /** What a wait for the file's lock is by, and what holds its list. */
-interface Waiting {
+interface Waiting extends Waited {
   readonly hold: () => void;
-  readonly file: SqliteFile;
-  readonly waitMs: ReturnType<LockWait["ms"]>;
-  readonly timing: LockTiming;
 }
 
 /**
@@ -95,15 +91,15 @@ interface Waiting {
 export const readsUnder = <S extends FactSchemas<S>>(
   client: SqliteConnection,
   reads: SqliteReads<S>,
-  { file, waitMs, timing, hold }: Waiting,
+  { hold, ...waited }: Waiting,
 ): Pick<FactStore<S>, "list"> & Omit<Readings<S>, "writeUnderWayEnds"> & AskedById<S> => {
-  const named = <R>(read: Parameters<typeof lockedWhenBusy<R>>[3]): Promise<R> => {
+  const named = <R>(read: Parameters<typeof lockedWhenBusy<R>>[1]): Promise<R> => {
     const held = () => {
       hold();
       return read();
     };
-    return namedOnce(timing, () =>
-      lockedWhenBusy<R>(file, waitMs, timing, () => inOneTransaction(client, held)),
+    return namedOnce(waited.timing, () =>
+      lockedWhenBusy<R>(waited, () => inOneTransaction(client, held)),
     );
   };
   return {

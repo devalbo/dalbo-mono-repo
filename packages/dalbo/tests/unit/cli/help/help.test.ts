@@ -14,7 +14,7 @@ import { workspace } from "#tests/helpers/sliceCommands.ts";
  */
 
 const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
-  memoryStore(FACTS, fake.rows.sqlite, null).list(type);
+  memoryStore({ facts: FACTS, rows: fake.rows.sqlite }, null).list(type);
 
 /** The `commandRan` rows of `help`, once a write has drained the pending file. */
 const helpRuns = async (fake: Fake) => {

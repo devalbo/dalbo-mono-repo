@@ -127,9 +127,12 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
 
     // Act
     const given = await holdLock(
-      storage.lock.port,
-      timedBy(steppedClock()),
-      LOCK_FOLDER,
+      {
+        lock: storage.lock.port,
+        timing: timedBy(steppedClock()),
+        folder: LOCK_FOLDER,
+        lockWait: TEN_SECONDS,
+      },
       async (held) => {
         const json = await storage.open(AUTHOR, { held });
         return endsWithin(
@@ -137,7 +140,6 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
           devParityStore(partsBy({ ...parts, evolu, json }), combining()).list("sliceAdded"),
         );
       },
-      TEN_SECONDS,
     );
 
     // Assert

@@ -21,6 +21,7 @@ import {
 import { type FailedWhere, ONE_DATABASE, saysOfOne } from "dalbo-store-interface";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 import type { SqliteConnection } from "./sqliteFile.ts";
+import type { Transactions } from "./transactions.ts";
 import { tableNameOf } from "#src/tables/sqliteTables.ts";
 
 /**
@@ -30,19 +31,27 @@ import { tableNameOf } from "#src/tables/sqliteTables.ts";
 
 type Db = ReturnType<typeof drizzle>;
 
+/** A row to insert: its id, worked out before or given, its author, and its fact. */
+export interface Inserted<S extends FactSchemas<S>> {
+  readonly id: FactId;
+  readonly author: Agent | null;
+  readonly fact: FactOf<S>;
+}
+/** What adds rows, and gives the ids of those it added. */
+type InsertsAll<S extends FactSchemas<S>> = (rows: readonly Inserted<S>[]) => readonly FactId[];
+
 /**
- * Adds one fact as a row of its table, unless its id is there; true when it added it. One insert
+ * Adds one fact as a row of its type's table, unless its id is there; true when it added it. One insert
  * serves every table: the fact's fields become the table's columns, each through its column's own
  * mapping, so a fact the schema allows always fits its table.
  */
-const insert = (
+const inserted = <S extends FactSchemas<S>>(
   db: Db,
-  table: SQLiteTable,
-  id: FactId,
-  author: Agent | null,
-  fields: object,
+  { tables }: SqliteSchema<S>,
+  { id, author, fact }: Inserted<S>,
 ): boolean => {
-  const row = { ...fields, id, author };
+  const row = { ...fact, id, author };
+  const table: SQLiteTable = tables[fact.type];
   const columns = Object.entries(getTableColumns(table));
   const names = sql.join(
     columns.map(([, column]) => sql.identifier(column.name)),
@@ -58,29 +67,29 @@ const insert = (
   return Number(result.changes) > 0;
 };
 
-/** A row to insert: its id, worked out before or given, its author, and its fact. */
-export interface Inserted<S extends FactSchemas<S>> {
-  readonly id: FactId;
-  readonly author: Agent | null;
-  readonly fact: FactOf<S>;
-}
-
 /** Adds each row not held yet, giving the ids it added; one refused is thrown as sqlite's refusal. */
-export const inserterOver =
-  <S extends FactSchemas<S>>(db: Db, schema: SqliteSchema<S>) =>
-  (rows: readonly Inserted<S>[]): FactId[] => {
-    const taken = ({ id, author, fact }: Inserted<S>) => {
-      const { type, ...rest } = fact;
-      try {
-        return insert(db, schema.tables[type], id, author, rest);
-      } catch (error) {
-        const cause = sqliteReason(error);
-        const refused = new RowRefusedError(whyOf(cause), rowAt(fact, author), { cause });
-        throw new StoreWriteError("sqlite", refused);
-      }
-    };
-    return rows.filter((row) => taken(row)).map(({ id }) => id);
+export const inserterOver = <S extends FactSchemas<S>>(
+  db: Db,
+  schema: SqliteSchema<S>,
+): InsertsAll<S> => {
+  const taken = (row: Inserted<S>) => {
+    try {
+      return inserted(db, schema, row);
+    } catch (error) {
+      const { fact, author } = row;
+      const cause = sqliteReason(error);
+      const refused = new RowRefusedError(whyOf(cause), rowAt(fact, author), { cause });
+      throw new StoreWriteError("sqlite", refused);
+    }
   };
+  return (rows) => rows.filter((row) => taken(row)).map(({ id }) => id);
+};
+
+/** How rows are written: what adds them, and what they're all or none in, asked as each write begins. */
+interface Writing<S extends FactSchemas<S>> {
+  readonly insertAll: InsertsAll<S>;
+  readonly within: () => Transactions["transacted"];
+}
 
 /**
  * A write and a keep, each held until `then` resolves, in the transaction `within` gives: its own,
@@ -89,9 +98,8 @@ export const inserterOver =
  */
 export const heldWrites = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
-  insertAll: (rows: readonly Inserted<S>[]) => FactId[],
-  within: () => <R>(body: () => Promise<R>) => Promise<R>,
   author: Agent | null,
+  { insertAll, within }: Writing<S>,
 ): Pick<SqliteStore<S>, HeldWrite> => {
   const held = (rows: readonly Inserted<S>[], then: () => Promise<void>) =>
     within()(async () => {

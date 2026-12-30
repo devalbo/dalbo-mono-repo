@@ -14,7 +14,7 @@ const HEAD = commitSchema.parse("1".repeat(40));
 
 /** The rows of a kind the fake's SQLite holds, as its store lists them. */
 const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
-  memoryStore(FACTS, fake.rows.sqlite, null).list(type);
+  memoryStore({ facts: FACTS, rows: fake.rows.sqlite }, null).list(type);
 
 /** The fake, git answering each line in turn from `answers`, the arguments it was asked kept. */
 const withGit = (fake: Fake, answers: readonly ProcessOutput[]) => {

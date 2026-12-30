@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import { StoreUndoFailedError } from "dalbo-store-interface";
 import { everyPageOver, jsonStorage } from "#tests/helpers/madeUp.ts";
-import { memoryFileOps, JSON_ROOT, type JsonStorage } from "#shared-test/index.ts";
+import {
+  memoryFileOps,
+  JSON_ROOT,
+  type JsonStorage,
+  operationDoneSchema,
+} from "#shared-test/index.ts";
 import type { JsonStore } from "#src/jsonStore.ts";
 import { type DalboFacts, agentSchema } from "dalbo-facts";
 import { factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
@@ -81,7 +86,7 @@ const journalLeftFrom = async (from: Count): Promise<JsonStorage> => {
 
 /** How many of a write's operations are its facts': those up to its journal's last, then its pages'. */
 const factsOperations = (operations: Operations): Count =>
-  operations.lastIndexOf(`sync ${JOURNAL}`) + 1;
+  operations.lastIndexOf(operationDoneSchema.parse(`sync ${JOURNAL}`)) + 1;
 
 /** The pages under the root, beside `store/`, by path. */
 const pagesIn = (storage: JsonStorage): Files =>

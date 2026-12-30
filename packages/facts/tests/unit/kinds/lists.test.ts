@@ -68,16 +68,22 @@ describe("the lists a repo starts with (slice-003a2a)", () => {
 describe("a repo's words, checked at write (slice-003a2a, V3)", () => {
   it("refuses a word off its list naming the field, the word and the list's words, or that it's empty", () => {
     // Act
-    const refused = new ValueUnknown("label", "frob", "labels", ["nit", "wish"]);
+    const refused = new ValueUnknown({
+      field: "label",
+      value: "frob",
+      list: "labels",
+      known: ["nit", "wish"],
+    });
 
     // Assert
     expect([refused.field, refused.value, refused.list]).toStrictEqual(["label", "frob", "labels"]);
     expect(refused.message).toBe("label: frob isn't on the repo's labels: nit, wish");
 
     // Act, Assert
-    expect(new ValueUnknown("measureName", "check-time", "measures", []).message).toBe(
-      "measureName: check-time isn't on the repo's measures: the list is empty",
-    );
+    expect(
+      new ValueUnknown({ field: "measureName", value: "check-time", list: "measures", known: [] })
+        .message,
+    ).toBe("measureName: check-time isn't on the repo's measures: the list is empty");
   });
 
   it("finds a field's list by its brand, and none for a brand of no list", () => {
