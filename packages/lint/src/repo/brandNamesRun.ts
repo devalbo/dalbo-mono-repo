@@ -13,13 +13,13 @@ const OF_A_PACKAGE = /^packages\/.+(?<!\.d)\.[cm]?tsx?$/u;
 /** Files made to fail a check are never loaded with the rest. */
 const FIXTURE = /\/fixtures\//u;
 
-export const brandNamesRun = (
+export const brandNamesRun = async (
   argv: Readonly<NodeJS.Process["argv"]>,
   portsAt: PortsAt,
-): CheckReport => {
+): Promise<CheckReport> => {
   if (argv.length > 1) return unable([BRAND_NAMES_USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const files = paths
     .filter((path) => OF_A_PACKAGE.test(path) && !FIXTURE.test(path))

@@ -74,18 +74,18 @@ const REFUSED = [
 ];
 
 describe("vitest-configs-by-preset", () => {
-  it.each(ALLOWED)("lets %s by", (_what, path, text) => {
+  it.each(ALLOWED)("lets %s by", async (_what, path, text) => {
     // Act, Assert
-    expect(vitestConfigsRun([], repoOf({ [path]: text }))).toStrictEqual({
+    await expect(vitestConfigsRun([], repoOf({ [path]: text }))).resolves.toStrictEqual({
       exit: 0,
       counts: [],
       lines: ["vitest-configs-by-preset ✓: 1 files"],
     });
   });
 
-  it.each(REFUSED)("refuses %s", (_what, text) => {
+  it.each(REFUSED)("refuses %s", async (_what, text) => {
     // Act, Assert
-    expect(vitestConfigsRun([], repoOf({ [ROOMS]: text }))).toStrictEqual({
+    await expect(vitestConfigsRun([], repoOf({ [ROOMS]: text }))).resolves.toStrictEqual({
       exit: 1,
       counts: [{ of: "made-by-hand", in: ROOMS, many: 1, needsApproval: false }],
       lines: [
@@ -95,9 +95,12 @@ describe("vitest-configs-by-preset", () => {
     });
   });
 
-  it("refuses one with nothing exported for Vitest", () => {
+  it("refuses one with nothing exported for Vitest", async () => {
     // Act
-    const { counts, lines } = vitestConfigsRun([], repoOf({ [ROOMS]: "export const a = 1;" }));
+    const { counts, lines } = await vitestConfigsRun(
+      [],
+      repoOf({ [ROOMS]: "export const a = 1;" }),
+    );
 
     // Assert
     expect(lines[0]).toBe(`✗ ${ROOMS}: has no default export for Vitest to take`);
@@ -106,10 +109,14 @@ describe("vitest-configs-by-preset", () => {
     ]);
   });
 
-  it("reads no config but those at the root and in a package's own folder", () => {
-    // Act, Assert
-    expect(
-      vitestConfigsRun([], repoOf({ "packages/room/tests/vitest.config.ts": "" })).lines,
-    ).toStrictEqual(["✗ vitest-configs-by-preset: no file to read: not judged"]);
+  it("reads no config but those at the root and in a package's own folder", async () => {
+    // Act
+    const { lines } = await vitestConfigsRun(
+      [],
+      repoOf({ "packages/room/tests/vitest.config.ts": "" }),
+    );
+
+    // Assert
+    expect(lines).toStrictEqual(["✗ vitest-configs-by-preset: no file to read: not judged"]);
   });
 });

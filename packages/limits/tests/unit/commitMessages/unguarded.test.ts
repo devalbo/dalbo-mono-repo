@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { commitSchema } from "dalbo-facts";
+import { messageFreeTextSchema } from "dalbo-version-control";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { branchCommitSchema } from "#src/commitMessages/commitMessages.contract.ts";
 import { messagesJudged } from "#src/commitMessages/judge.ts";
 import type { Words } from "#tests/helpers/written.ts";
 
@@ -64,17 +65,15 @@ describe("the bin of commit-messages", () => {
 
   it.each([
     ["fails, saying what it said", "echo 'fatal: broken' >&2; exit 128", "fatal: broken"],
-    ["has nothing to say", "exit 1", `git log had nothing to say of ${MAIN}..${HEAD}`],
+    ["has nothing to say", "exit 1", "(exit 1): it said nothing"],
   ])("exits 2 where git %s", (_what, log, why) => {
     // Act
     const { status, stdout, stderr } = runOver(log);
 
     // Assert
-    expect({ status, stdout, stderr }).toStrictEqual({
-      status: 2,
-      stdout: "",
-      stderr: `commit-messages: couldn't look: ${why}\n`,
-    });
+    expect({ status, stdout }).toStrictEqual({ status: 2, stdout: "" });
+    expect(stderr).toMatch(/^commit-messages: couldn't look: git .+\n$/u);
+    expect(stderr).toContain(why);
   });
 });
 
@@ -95,10 +94,12 @@ describe("a person's own git", () => {
 describe("a trailer that says who else wrote it", () => {
   it("is refused", () => {
     // Arrange
-    const message = "fix: a\n\nCo-Authored-By: A Clanker <noreply@example.com>\n";
+    const message = messageFreeTextSchema.parse(
+      "fix: a\n\nCo-Authored-By: A Clanker <noreply@example.com>\n",
+    );
 
     // Act
-    const { exit } = messagesJudged([branchCommitSchema.parse({ commit: HEAD, message })]);
+    const { exit } = messagesJudged([{ commit: commitSchema.parse(HEAD), message }]);
 
     // Assert
     expect(exit).toBe(1);

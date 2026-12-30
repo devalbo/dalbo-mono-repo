@@ -7,6 +7,7 @@ import type { ConfigAt } from "#src/switchedOff/command.ts";
 import { lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
 import { nodePortsAt } from "./nodePorts.ts";
 import { printReport, toolIn } from "dalbo-brands/print-report";
+import { readAt } from "./versions.ts";
 
 /** switched-off-checks, `node packages/limits/bin/switchedOff.ts [<root>] [--json]` (src/switchedOff/). */
 
@@ -28,6 +29,10 @@ const configAt: ConfigAt = async (root, file) => {
 };
 
 await printReport(
-  { checker: "switched-off-checks", measuredBy: [toolIn(new URL("../", import.meta.url), "vite")] },
+  {
+    checker: "switched-off-checks",
+    measuredBy: [toolIn(new URL("../", import.meta.url), "vite")],
+    readAt,
+  },
   (argv) => switchedOffRun(argv, nodePortsAt, configAt),
 );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Json, Words } from "#tests/helpers/written.ts";
-import { approvedAt, heldOver } from "./heldScene.ts";
+import { approvedAt, heldOver, OVER_ALL } from "./heldScene.ts";
 
 /** Each approved list, a row of it raised (slice-047d, Validation 1): let by with an approval of its own alone. */
 
@@ -33,6 +33,7 @@ const LISTS: readonly (readonly [list: Words, name: Words, held: Row])[] = [
     "lint-counts.approved.json",
     "packages/one src: curly",
     (approvedBy, most) => ({
+      approvedBy: OVER_ALL,
       measured: { leftOut: [] },
       rows: [{ package: PACKAGE, part: "src", rule: "curly", most, approvedBy }],
     }),

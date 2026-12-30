@@ -1,5 +1,8 @@
 tags: ["library"]
 layer: "library"
+# Others use what's in its `shared-test`, so a change there runs their checks again, as one to `src/` does (slice-066a).
+fileGroups:
+  sources: ["src/**/*", "shared-test/**/*"]
 tasks:
   # What ends a program a test started, once its suite is gone, is the preset's own command.
   coverage:

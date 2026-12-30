@@ -59,7 +59,10 @@ interface Said {
   readonly lines: readonly ShownWords[];
 }
 /** What the command says, asked `argv`. */
-export const laterOf = ({ smells, smellsSaid, lintSaid, git }: Given, ...argv: Argv): Said => {
+export const laterOf = (
+  { smells, smellsSaid, lintSaid, git }: Given,
+  ...argv: Argv
+): Promise<Said> => {
   const files = new Map([
     ["packages/p/package.json", ""],
     [STEPS, ""],
@@ -71,7 +74,9 @@ export const laterOf = ({ smells, smellsSaid, lintSaid, git }: Given, ...argv: A
       portsAt: () => ({
         readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),
         listPaths: () =>
-          git === undefined ? [...files.keys()].map((path) => repoPathSchema.parse(path)) : null,
+          Promise.resolve(
+            git === undefined ? [...files.keys()].map((path) => repoPathSchema.parse(path)) : null,
+          ),
       }),
       lintAt: () => smellsSaid ?? printed([found("let", STEPS, 2)], 2),
     },

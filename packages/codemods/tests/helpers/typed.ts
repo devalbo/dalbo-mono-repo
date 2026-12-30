@@ -1,5 +1,5 @@
-import { cp, mkdir, rm, symlink } from "node:fs/promises";
-import { join } from "node:path";
+import { chmod, cp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { delimiter, join } from "node:path";
 import { text } from "node:stream/consumers";
 import { Worker } from "node:worker_threads";
 import { defaultBranded, type Inferred } from "dalbo-brands";
@@ -7,8 +7,8 @@ import { z } from "zod";
 import type { Workspace } from "./onFiles.ts";
 
 /**
- * `pnpm codemod` as it's typed (slice-064a): the program itself, copied into a workspace of a test's own, since it changes the repo it's in. **Never with
- * `--write`:** git is asked then, and no test runs git.
+ * `pnpm codemod` as it's typed (slice-064a): the program itself, copied into a workspace of a test's own, since it changes the repo it's in. **With
+ * `--write`,** what isn't committed is asked of a stand-in put first on the `PATH`, since no test runs git.
  */
 
 const PACKAGE = join(import.meta.dirname, "../..");
@@ -37,10 +37,45 @@ const programIn = async (root: Workspace["root"]): Promise<z.input<typeof output
   return join(home, "bin/codemod.ts");
 };
 
+/** Says that one file is ignored, whatever it's asked, and keeps the words it was asked in. */
+const standIn = (ignored: Words[number]) => `#!/usr/bin/env node
+require("node:fs").writeFileSync(__dirname + "/asked.txt", process.argv.slice(2).join("\\n"));
+process.stdout.write("!! ${ignored}\\0");
+`;
+export interface StoodIn {
+  /** The folder to be first on the `PATH`. */
+  readonly folder: Words[number];
+  readonly asked: () => Promise<Words>;
+}
+/** A stand-in for version control beside the workspace's packages, by which `ignored` isn't committed. */
+export const ignoring = async (
+  { root }: Pick<Workspace, "root">,
+  ignored: Words[number],
+): Promise<StoodIn> => {
+  const folder = join(root, "stand-in");
+  await mkdir(folder);
+  await writeFile(join(folder, "package.json"), '{ "type": "commonjs" }');
+  await writeFile(join(folder, "git"), standIn(ignored));
+  await chmod(join(folder, "git"), 0o755);
+  return {
+    folder,
+    asked: async () => {
+      const words = await readFile(join(folder, "asked.txt"), "utf8");
+      return words.split("\n");
+    },
+  };
+};
+
 /** What came of `pnpm codemod`, typed with these words. In a thread, which ends with the test's own process: nothing is left running. */
-export const typed = async ({ root }: Pick<Workspace, "root">, words: Words): Promise<Typed> => {
+export const typed = async (
+  { root }: Pick<Workspace, "root">,
+  words: Words,
+  stoodIn?: StoodIn,
+): Promise<Typed> => {
   const program = await programIn(root);
-  const thread = new Worker(program, { argv: [...words], stdout: true, stderr: true });
+  const PATH = [stoodIn?.folder ?? [], process.env.PATH ?? ""].flat().join(delimiter);
+  const env = { ...process.env, PATH };
+  const thread = new Worker(program, { argv: [...words], env, stdout: true, stderr: true });
   const ended = new Promise<Output>((done, failed) => {
     thread.once("exit", (code) => {
       done(outputSchema.parse(String(code)));
