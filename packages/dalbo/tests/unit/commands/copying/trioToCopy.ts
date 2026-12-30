@@ -1,3 +1,4 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import {
@@ -6,6 +7,7 @@ import {
   JSONL_FS,
   storeFolderSchema,
   type DalboFacts,
+  type FactId,
   type FactOf,
   type Agent,
   agentSchema,
@@ -45,7 +47,7 @@ export const trioWith = (seen: StoreSeen, more: FakeOptions): Fake =>
   fakeContext({ files: workspaceFiles(), author: ME, seen, ...more });
 export const trio = (seen: StoreSeen): Fake => trioWith(seen, {});
 
-export const copy = (fake: Fake) => cli(fake, "facts", "copy");
+export const copy = (fake: Fake): ReturnType<typeof cli> => cli(fake, "facts", "copy");
 
 /** A fact put in the stores named, as each holds it. */
 export const putIn = async (
@@ -53,17 +55,25 @@ export const putIn = async (
   stores: readonly HeldStore[],
   fact: FactOf<DalboFacts>,
   author: Agent,
-) => {
+): Promise<ShownWords> => {
   const id = idOf(fact, author);
   for (const store of stores) {
     if (store !== JSONL_FS) fake.rows[store].set(id, { fact, author });
   }
   if (stores.includes(JSONL_FS)) await (await fake.json.open(author)).keep([{ id, author, fact }]);
-  return id.slice(0, 8);
+  return shownWords(id.slice(0, 8));
 };
 
+/** A row's id, and whose it is. */
+interface Whose {
+  readonly id: FactId;
+  readonly author: Agent | null;
+}
 /** Every row the JSON store holds of a type: each with whose it is. */
-export const inJson = async (fake: Fake, type: "sliceAdded" | "sliceStateSet") =>
+export const inJson = async (
+  fake: Fake,
+  type: "sliceAdded" | "sliceStateSet",
+): Promise<readonly Whose[]> =>
   (await (await fake.json.open(ME)).list(type)).map(({ id, author }) => ({ id, author }));
 
 export const FIRST = sliceAddedFact();
