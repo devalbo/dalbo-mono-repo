@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importFacts } from "#src/commands/store/import.ts";
-import { repoIdSchema, repoSchema, jsonRootSchema } from "dalbo-facts";
+import { type Agent, repoIdSchema, repoSchema, jsonRootSchema } from "dalbo-facts";
 import { setUpFor } from "#src/facts/layout/setUp.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { exportedOf, textsOf, ZIP, zipWith } from "#tests/helpers/exportZips.ts";
@@ -24,13 +24,14 @@ const held = (rows: ReturnType<typeof workspace>["rows"]["sqlite"]) =>
 type Database = "sqlite" | "evolu";
 
 describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
-  it.each<readonly [Database | "parity", readonly Database[]]>([
-    ["sqlite", ["sqlite"]],
-    ["evolu", ["evolu"]],
-    ["parity", ["sqlite", "evolu"]],
+  // Whoever runs it fills a store that takes anybody's rows; Evolu's, each author their own.
+  it.each<readonly [Database | "parity", readonly Database[], readonly Agent[]]>([
+    ["sqlite", ["sqlite"], [DEVALBO]],
+    ["evolu", ["evolu"], [DEVALBO, CLANKER]],
+    ["parity", ["sqlite", "evolu"], [DEVALBO, DEVALBO, CLANKER]],
   ])(
     "builds %s from the zip, each author's rows theirs, checks it, then writes its config",
-    async (store, over) => {
+    async (store, over, authors) => {
       // Arrange
       const exported = await exportedOf(FACTS);
       const fake = intoWith(exported, { store });
@@ -49,14 +50,12 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
       const made = over.map((one) => `made ${one}`);
       expect(fake.layout.imported).toStrictEqual(["begun", ...made, "done"]);
       expect(fake.layout.written).toStrictEqual([
-        setUpFor([], { store }, fake.ctx.facts.known, {
+        setUpFor([], { store, root: null }, fake.ctx.facts.known, {
           id: repoIdSchema.parse(FAKE_REPO.id),
           name: repoSchema.parse(FAKE_REPO.name),
         }).config,
       ]);
-      expect(new Set(fake.opened.map(({ choice }) => choice.author))).toStrictEqual(
-        new Set([DEVALBO, CLANKER]),
-      );
+      expect(fake.opened.map(({ choice }) => choice.author)).toStrictEqual(authors);
       expect(over.map((one) => held(fake.rows[one]))).toStrictEqual(over.map(() => new Set(FACTS)));
     },
   );

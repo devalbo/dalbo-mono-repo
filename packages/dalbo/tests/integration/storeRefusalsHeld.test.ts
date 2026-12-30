@@ -16,8 +16,13 @@ import {
   sqliteFacts,
   sqlSchema,
 } from "#tests/helpers/heldStores.ts";
-import { dalbo, freshWorkspace, relayForTests, storeOf } from "#tests/helpers/realDalbo.ts";
-import { migrateEach } from "#tests/helpers/rebuilt.ts";
+import {
+  dalbo,
+  freshWorkspace,
+  type RealRun,
+  relayForTests,
+  storeOf,
+} from "#tests/helpers/realDalbo.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 import { wsAt } from "dalbo-facts/shared-test";
@@ -30,22 +35,14 @@ import { wsAt } from "dalbo-facts/shared-test";
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
-const slices = (workspace: FilePath, store: string) =>
+const slices = (workspace: FilePath, store = "") =>
   dalbo(workspace, ["slices", ...viaRelay()], { ...AS, DALBO_STORE: store });
 
-/** Version 1's store set up, then rebuilt by `facts migrate`'s two runs: a store this dalbo opens. */
-const setUpCurrent = async (kind: "parity"): Promise<FilePath> => {
-  const workspace = await setUp(kind);
-  await migrateEach(workspace, kind);
-  return workspace;
-};
-
-/** The backups beside the store: the rebuild's asides, and any a refusal would make. */
-const backupsIn = (workspace: FilePath) => readdir(join(workspace, "backups"));
+/** The backups beside the store: any that a refusal would make. */
+const backupsIn = (workspace: FilePath) => readdir(join(workspace, "backups")).catch(() => []);
 
 /**
- * Each trouble a command meets, made on version 1's pair rebuilt (slice-003a2a: version 1's is
- * older here), and the code it's refused with.
+ * Each trouble a command meets, made on a pair as `init` sets it up, and the code it's refused with.
  */
 const TROUBLES: readonly (readonly [ErrorCode, (workspace: FilePath) => Promise<void> | void])[] = [
   ["STORE_NOT_SET_UP", (workspace) => rm(configAt(workspace))],
@@ -83,29 +80,33 @@ const TROUBLES: readonly (readonly [ErrorCode, (workspace: FilePath) => Promise<
   ["STORE_CONFIG_INVALID", (workspace) => writeFile(configAt(workspace), "{ not json")],
 ];
 
+/** What `facts migrate` puts right, where every other command is refused: its scenarios hold that (slice-062h, Design 3). */
+const MIGRATE_MENDS = new Set<ErrorCode>(["STORE_OLDER", "STORE_MISSING"]);
+
+/** `facts migrate` where it's refused too; none where it isn't. */
+const migrates = async (workspace: FilePath, code: ErrorCode): Promise<readonly RealRun[]> => {
+  if (MIGRATE_MENDS.has(code)) return [];
+  const run = await dalbo(workspace, ["facts", "migrate"], AS);
+  return [run];
+};
+
 describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () => {
   it.each(TROUBLES)(
-    "%s: a read, a write and facts migrate, each file the same after",
+    "%s: a read, a write, and facts migrate where it mends nothing, each file the same after",
     async (code, trouble) => {
-      const workspace = await setUpCurrent("parity");
+      const workspace = await setUp("parity");
       await trouble(workspace);
       const before = held(storeOf(workspace));
       const backups = await backupsIn(workspace);
-      const sqlite = { ...AS, DALBO_STORE: code === "STORE_NOT_SET_UP" ? "" : "sqlite" };
-      const listed = await slices(workspace, "");
-      const ran = await dalbo(workspace, ["slice", "add", "--name", "x", ...viaRelay()], AS);
-      const runs = [
-        listed,
-        ran,
-        // Older is what `facts migrate` is for, so there the pair unnamed is what it refuses.
-        await dalbo(workspace, ["facts", "migrate"], code === "STORE_OLDER" ? AS : sqlite),
-      ];
-      expect(runs.map((run) => run.code)).toStrictEqual([2, 2, 2]);
-      const said = code === "STORE_OLDER" ? runs.slice(0, 2) : runs;
-      for (const run of said) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
+      const read = await slices(workspace);
+      const write = await dalbo(workspace, ["slice", "add", "--name", "x", ...viaRelay()], AS);
+      const migrated = await migrates(workspace, code);
+      const runs = [read, write, ...migrated];
+      expect(new Set(runs.map((run) => run.code))).toStrictEqual(new Set([2]));
+      for (const run of runs) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
       for (const run of runs) expect(run.stderr).not.toMatch(/\n\s+at /u);
-      expect(held(storeOf(workspace))).toStrictEqual(before);
-      await expect(backupsIn(workspace)).resolves.toStrictEqual(backups);
+      expect(held(storeOf(workspace))).toEqual(before);
+      expect(await backupsIn(workspace)).toEqual(backups);
     },
     SPAWNS_MS,
   );
@@ -120,9 +121,8 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       await writeFile(join(store, "facts.sqlite"), "the archive's");
       await writeFile(join(store, "aside-1", "dalbo-db.sqlite"), "aside");
       const before = held(store);
-      const listed = await slices(workspace, "");
-      expect(listed.stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
-      expect(held(store)).toStrictEqual(before);
+      expect((await slices(workspace)).stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
+      expect(held(store)).toEqual(before);
     },
     SPAWNS_MS,
   );
@@ -134,17 +134,16 @@ describe("init, on real files (V6, V14, V20)", () => {
     async () => {
       const workspace = await freshWorkspace();
       await makeVersionOne(storeOf(workspace), "sqlite", NO_RELAY);
-      const listed = await slices(workspace, "");
-      expect(listed.stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
+      expect((await slices(workspace)).stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
       const facts = await sqliteFacts(storeOf(workspace));
-      await expect(init(workspace, "parity")).resolves.toMatchObject({ code: 0 });
-      const config = await configOf(workspace);
-      expect(config.stores.map((entry) => entry.type).toSorted()).toStrictEqual([
+      expect(facts).toHaveLength(2);
+      expect(await init(workspace, "parity")).toMatchObject({ code: 0 });
+      expect((await configOf(workspace)).stores.map((entry) => entry.type).toSorted()).toEqual([
         "evolu",
         "parity",
         "sqlite",
       ]);
-      await expect(sqliteFacts(storeOf(workspace))).resolves.toStrictEqual(facts);
+      expect(await sqliteFacts(storeOf(workspace))).toEqual(facts);
     },
     SPAWNS_MS,
   );
@@ -154,10 +153,8 @@ describe("init, on real files (V6, V14, V20)", () => {
     async () => {
       const workspace = await freshWorkspace();
       const made = await init(workspace, "parity");
-      const contents = await readFile(configAt(workspace), "utf8");
-      const text = `${contents}${made.stdout}${made.stderr}`;
-      const secrets = await secretsIn(storeOf(workspace));
-      for (const secret of secrets) expect(text).not.toContain(secret);
+      const text = `${await readFile(configAt(workspace), "utf8")}${made.stdout}${made.stderr}`;
+      for (const secret of await secretsIn(storeOf(workspace))) expect(text).not.toContain(secret);
     },
     SPAWNS_MS,
   );
@@ -165,7 +162,7 @@ describe("init, on real files (V6, V14, V20)", () => {
 
 /** The pair, its SQLite entry's id `main` and the pair's own `both`, as a person may write them. */
 const otherIds = async (): Promise<FilePath> => {
-  const workspace = await setUpCurrent("parity");
+  const workspace = await setUp("parity");
   await changed(workspace, (config) => {
     for (const entry of config.stores) {
       if (entry.type === "sqlite") entry.id = "main";
@@ -182,8 +179,7 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "unset, opens the pair, whatever its id",
     async () => {
-      const listed = await slices(await otherIds(), "");
-      expect(listed.stdout).toMatch(/slice-001/u);
+      expect((await slices(await otherIds())).stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
   );
@@ -192,8 +188,7 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "opens the store DALBO_STORE names by its id",
     async () => {
-      const listed = await slices(await otherIds(), "main");
-      expect(listed.stdout).toMatch(/slice-001/u);
+      expect((await slices(await otherIds(), "main")).stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
   );

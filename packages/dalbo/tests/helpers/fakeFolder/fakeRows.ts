@@ -8,7 +8,7 @@ import {
   type Written,
 } from "dalbo-facts";
 import { memoryStore, type Row } from "dalbo-facts/shared-test";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
 
 /** SQLite's rows and Evolu's in memory, opened for an author, or read whole. */

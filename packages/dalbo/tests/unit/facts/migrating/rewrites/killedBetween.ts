@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { STORE_FILES, type StoreFolder, storeFolderSchema } from "dalbo-facts";
 import { scratchFolder } from "dalbo-facts/shared-test";
 import { evoluFolderSchema } from "dalbo-store-evolu";
-import type { Making } from "#src/facts/layout/make.ts";
-import type { KeptRewrite } from "#src/facts/migrating/rewriteKept.ts";
+import type { Making } from "#src/adapters/opening/make.ts";
 import { ALBO1, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { evoluOldAuthorMade } from "#tests/helpers/storeFiles.ts";
@@ -38,9 +37,3 @@ export const killedBetween = (): Making => ({
     };
   },
 });
-
-/** What the run that was killed kept, null where that's nothing. */
-export const keptOf = async (folder: StoreFolder): Promise<KeptRewrite | null> => {
-  const left = await MAKING.rewriteFiles.left(folder, "evolu");
-  return left.is === "left" ? left.kept : null;
-};

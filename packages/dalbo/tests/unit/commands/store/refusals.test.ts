@@ -3,6 +3,7 @@ import { message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import { cli } from "#tests/helpers/cli.ts";
+import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { configOf, type FolderSeen, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
@@ -98,7 +99,9 @@ type Command = readonly ("copy" | "facts" | "slices")[];
 /** A command run with every store's opening refused by `thrown`: a relay silent past the wait, but where it's said. */
 const refusedOver = (thrown: Error, command: Command) => {
   const fake = fakeContext({ clock: [0], files: workspaceFiles(), author: "cl-vk7", seen: SET_UP });
-  const facts = { ...fake.ctx.facts, open: () => Promise.reject(thrown) };
+  const open = () => Promise.reject(thrown);
+  // The stores read together, and each made whole.
+  const facts = { ...factsWith(fake.ctx.facts, { open }), open };
   return cli({ ...fake, ctx: { ...fake.ctx, facts } }, ...command);
 };
 

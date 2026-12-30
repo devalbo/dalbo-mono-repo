@@ -27,6 +27,15 @@ const LISTS = [
     says: "packages/one/src/a.ts: 4 counted, and starts-git.approved.json has 3",
   },
   {
+    checker: "subject-uses",
+    list: { rows: [{ subject: "ground", uses: "stores", most: 2 }] },
+    counts: [
+      count("ground uses stores", "packages/dalbo/src/a.ts", 1, true),
+      count("ground uses stores", "packages/dalbo/src/b.ts", 1, true),
+    ],
+    says: "ground uses stores: 3 counted, and subject-uses.approved.json has 2",
+  },
+  {
     checker: "code-smells",
     list: {
       rows: [

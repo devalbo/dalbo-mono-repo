@@ -1,9 +1,17 @@
 import { createQueryBuilder } from "@evolu/common";
-import { type Agent, factIdSchema, type FactSchemas, type Running } from "dalbo-facts";
-import type { GoneRow, Rewriting } from "dalbo-store-interface";
+import {
+  type Agent,
+  factIdSchema,
+  type FactSchemas,
+  factTypeNameSchema,
+  type KeptOf,
+  type Running,
+} from "dalbo-facts";
+import type { GoneRow, Rewriting, SaysWhatItCantTake } from "dalbo-store-interface";
 import { type AnyTables, askedInParts } from "#src/evoluTables.ts";
-import { rewriterOver } from "#src/evoluWriter.ts";
+import { overSizeOf, rewriterOver } from "#src/evoluWriter.ts";
 import { evoluAuthorsIn, type EvoluFolder } from "#src/node/files.ts";
+import { madeApart } from "#src/node/madeApart.ts";
 import { madeWhole } from "#src/node/madeWhole.ts";
 import { inDatabase } from "./inDatabase.ts";
 
@@ -88,4 +96,27 @@ export const evoluRewritten = async <S extends FactSchemas<S>>(
   const asked = away === null ? rewrittenBy(here, into, rewriting) : Promise.reject(away);
   const made = await asked;
   return made;
+};
+
+type CantTake<S extends FactSchemas<S>> = Awaited<ReturnType<SaysWhatItCantTake<S>["cantTake"]>>;
+
+/**
+ * Which rows it can't take, said before any is given to it (slice-062h, Design 3). One over Evolu's size is too big whoever copies it, so that's said first of a row that's another's too. Each is measured by a database made
+ * apart, which measures as any author's does: so none of the store's is opened, and nothing of it is changed.
+ */
+export const evoluCantTake = async <S extends FactSchemas<S>>(
+  { tables, folder }: Omit<RewrittenIn, "running">,
+  runner: Agent,
+  rows: readonly KeptOf<S>[],
+): Promise<CantTake<S>> => {
+  if (rows.length === 0) return [];
+  const authors = await evoluAuthorsIn(folder);
+  const here = new Set([runner, ...authors]);
+  const large = await madeApart(tables, runner, (evolu) => overSizeOf(evolu, rows));
+  const tooBig = new Set(large.map(({ id }) => id));
+  return rows.flatMap(({ id, author, fact }): CantTake<S> => {
+    const row = { type: factTypeNameSchema.parse(fact.type), id, author };
+    if (tooBig.has(id)) return [{ row, why: "too-big" }];
+    return here.has(author) ? [] : [{ row, why: "its-author-isnt-here" }];
+  });
 };

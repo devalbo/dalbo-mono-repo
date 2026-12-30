@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { databaseStoreSchema, type FileText, fileTextSchema, type StoreFolder } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { RewriteLeft } from "#src/facts/migrating/rewriteKept.ts";
-import { REWRITE_KEPT_FILES } from "#src/facts/migrating/rewriteKept.contract.ts";
+import { REWRITE_KEPT_FILES } from "#src/adapters/node/migrating/rewriteFiles.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import { MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { olderHolding } from "./stoppedRun.ts";

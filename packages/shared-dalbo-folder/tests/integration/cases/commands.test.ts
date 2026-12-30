@@ -81,23 +81,29 @@ const SAID = {
   over: 1,
 };
 
+/** Said by each suite as it starts. A command that started none says why in its place, and the whole of that is shown. */
+const A_SUITE_BEGAN = "workers for small made:unit";
+
+/** How each ends here is what its made-up moon makes of it: that leaves no report, so a check can't pass, and runs none of what `quick` asks for, which ends 2 for that too. */
 describe("65: the five commands, as package.json has them, with a git and a moon that stand in", () => {
-  it.each<[keyof typeof COMMANDS, 1 | 2]>([
-    ["check", 1],
-    ["check:all", 1],
-    ["quick", 1],
-    ["daily", 2],
-    ["stress", 1],
-  ])("%s makes one run's row, and every suite it starts is in it", async (name, many) => {
+  it.each<[keyof typeof COMMANDS, 1 | 2, 0 | 1 | 2]>([
+    ["check", 1, 1],
+    ["check:all", 1, 1],
+    ["quick", 1, 2],
+    ["daily", 2, 0],
+    ["stress", 1, 0],
+  ])("%s makes one run's row, and every suite it starts is in it", async (name, many, ends) => {
     // Arrange
     const [home, { root, standIns }] = [aHome(), withItsScripts()];
     const purpose = "the candidate of slice-043";
     const env = { PATH: standIns, DALBO_CLANKER: "cl-ops1", DALBO_CHECK_FOR: purpose };
 
     // Act
-    await started(home, root, ["/bin/sh", "-c", COMMANDS[name]], env).ended;
+    const its = started(home, root, ["/bin/sh", "-c", COMMANDS[name]], env);
+    const exit = await its.ended;
 
     // Assert
+    expect([exit, its.wrote()]).toStrictEqual([ends, expect.stringContaining(A_SUITE_BEGAN)]);
     expect(rowsOf(home, RUNS)).toStrictEqual([{ command: name, who: "cl-ops1", purpose, ...SAID }]);
     expect(rowsOf(home, SUITES)).toStrictEqual(
       Array.from({ length: many }, () => ({ package: "made", command: name })),
@@ -109,9 +115,11 @@ describe("65: the five commands, as package.json has them, with a git and a moon
     const [home, { root, standIns }] = [aHome(), withItsScripts()];
 
     // Act
-    await started(home, root, ["/bin/sh", "-c", COMMANDS.check], { PATH: standIns }).ended;
+    const its = started(home, root, ["/bin/sh", "-c", COMMANDS.check], { PATH: standIns });
+    const exit = await its.ended;
 
     // Assert
+    expect([exit, its.wrote()]).toStrictEqual([1, expect.stringContaining(A_SUITE_BEGAN)]);
     expect(rowsOf(home, RUNS)).toStrictEqual([
       { command: "check", who: null, purpose: null, ...SAID },
     ]);

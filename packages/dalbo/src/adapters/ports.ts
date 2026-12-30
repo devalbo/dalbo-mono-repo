@@ -120,8 +120,6 @@ export interface ContextVersions {
   readonly startLooks: StartLooks;
 }
 
-export type { Facts, JsonChoice } from "./folderPorts.ts";
-
 export interface Environment {
   readonly home: FilePath;
   /** Where dalbo's own code is, its package's folder: asked whether it's released (Design 4). */

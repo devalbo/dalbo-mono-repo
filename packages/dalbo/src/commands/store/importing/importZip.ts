@@ -1,8 +1,8 @@
-import { commandLine, lineBreak, message, value } from "@optique/core/message";
+import { lineBreak, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FilePath } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import { suggested } from "#src/catalog/said.ts";
+import { TOO_OLD_STEPS } from "#src/commands/store/refusals.ts";
 import { checkedZip } from "#src/facts/export/manifest.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
@@ -31,7 +31,7 @@ export const zipOf = async (
   if (read === null) {
     return failed(
       "IMPORT_OLDER",
-      message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate", [], ""))}`,
+      message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${TOO_OLD_STEPS}`,
     );
   }
   if (read.is === "refused") return refused(shownWords(read.why));

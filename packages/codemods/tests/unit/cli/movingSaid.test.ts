@@ -1,0 +1,193 @@
+import { describe, expect, it } from "vitest";
+import { movingSaid } from "#src/cli/moving/said.ts";
+import type { DeepReadonly } from "dalbo-brands";
+import type { z } from "zod";
+import type { Saving } from "#src/codemod.contract.ts";
+import {
+  type mentionSchema,
+  movedReportSchema,
+  renamedReportSchema,
+} from "#src/moving.contract.ts";
+import type { Source } from "#tests/helpers/onFiles.ts";
+
+/** What `move` and `rename` print, line by line (slice-064b, Designs 2, 5 to 10). */
+
+const ONE = "packages/a/src/one.ts";
+const TWO = "packages/c/src/one.ts";
+const MOVED = {
+  asked: { codemod: "move", moves: [{ from: ONE, to: TWO }] },
+  saving: "writes",
+  moved: [{ from: ONE, to: TWO }],
+  changed: [{ file: "packages/a/src/use.ts", places: 2 }],
+  packages: [],
+  rows: [],
+  rules: [],
+  mentions: [],
+};
+const RENAMED: z.input<typeof renamedReportSchema> = {
+  asked: { codemod: "rename", file: ONE, of: null, name: "a", to: "b", withSchemaKeys: false },
+  saving: "only-says",
+  changed: [{ file: ONE, places: 1 }],
+  schemaKeys: [],
+  mentions: [],
+};
+const lines = (...each: readonly Source[]) => each.join("\n");
+const movedPrints = (more: DeepReadonly<Partial<z.input<typeof movedReportSchema>>>) =>
+  movingSaid(movedReportSchema.parse({ ...MOVED, ...more })).join("\n");
+const renamedPrints = (more: DeepReadonly<Partial<z.input<typeof renamedReportSchema>>>) =>
+  movingSaid(renamedReportSchema.parse({ ...RENAMED, ...more })).join("\n");
+
+describe("a move's report", () => {
+  it("begins with the command that makes it again, then what moved and what changed", () => {
+    // Act
+    const said = [movedPrints({}), movedPrints({ saving: "only-says" })];
+
+    // Assert
+    const command = `pnpm codemod move --from ${ONE} --to ${TWO}`;
+    expect(said).toStrictEqual([
+      lines(
+        `${command} --write`,
+        "moved 1 file",
+        `  ${ONE} to ${TWO}`,
+        "changed 2 places in 1 file",
+        "  packages/a/src/use.ts: 2",
+      ),
+      lines(
+        command,
+        "would move 1 file",
+        `  ${ONE} to ${TWO}`,
+        "would change 2 places in 1 file",
+        "  packages/a/src/use.ts: 2",
+      ),
+    ]);
+  });
+});
+
+const PACKAGE: z.input<typeof movedReportSchema>["packages"][number] = {
+  package: "packages/c",
+  dependsOn: [
+    { name: "tidy", in: "devDependencies", ours: false },
+    { name: "a", in: "dependencies", ours: true },
+  ],
+  entries: [{ entry: "./made", file: TWO }],
+  gives: [
+    { name: "one", usedBy: "code" },
+    { name: "two", usedBy: "tests" },
+  ],
+};
+
+const NEXT: readonly { readonly saving: Saving; readonly next: readonly Source[] }[] = [
+  { saving: "writes", next: ["next: pnpm install, since a package depends on something new"] },
+  { saving: "only-says", next: [] },
+];
+
+describe("a move's report of packages", () => {
+  it.each(NEXT)("says what a package comes to need and to give, $saving", ({ saving, next }) => {
+    // Act
+    const said = movedPrints({ saving, packages: [PACKAGE] });
+
+    // Assert
+    expect(said.split("\n").slice(5)).toStrictEqual([
+      "depends on something new:",
+      "  packages/c: tidy, in devDependencies",
+      "  packages/c: a, in dependencies, one of ours: its row in PACKAGE_RULES is written by hand, and somebody who isn't the builder says yes to it",
+      "a package's entry, by itself:",
+      `  packages/c: ${TWO}, as ./made`,
+      "names an entry gives now, since something outside uses them:",
+      "  packages/c: one",
+      "  packages/c: two, used by tests alone: should those tests move too?",
+      ...next,
+    ]);
+  });
+});
+
+describe("a move's report of lists and rules", () => {
+  it("says each row that went, and each rule once with all that leave it", () => {
+    // Arrange
+    const rule = { file: "oxlint.config.ts", line: 9, covers: "packages/a/**" };
+
+    // Act
+    const said = movedPrints({
+      rows: [
+        { list: "x.approved.json", file: ONE, to: TWO, most: 3 },
+        { list: "y.approved.json", file: ONE, to: TWO, most: null },
+      ],
+      rules: [
+        { ...rule, only: "the-old-place", moved: TWO },
+        { ...rule, only: "the-old-place", moved: "packages/c/src/two.ts" },
+        { ...rule, covers: "packages/c", only: "the-new-place", moved: TWO },
+      ],
+    });
+
+    // Assert
+    expect(said.split("\n").slice(5)).toStrictEqual([
+      "rows of approved lists that went too: each is new to lists-held, so devalbo's to approve:",
+      `  x.approved.json: ${ONE} is ${TWO}, at 3`,
+      `  y.approved.json: ${ONE} is ${TWO}`,
+      "rules that cover one place and not the other, and no check says so:",
+      `  oxlint.config.ts:9: packages/a/** had, and doesn't now: ${TWO}, packages/c/src/two.ts`,
+      `  oxlint.config.ts:9: packages/c has now, and didn't: ${TWO}`,
+    ]);
+  });
+});
+
+describe("a rename's report", () => {
+  it("has its command as it was asked, and each key of a schema", () => {
+    // Act
+    const said = renamedPrints({
+      asked: { ...RENAMED.asked, of: "K", withSchemaKeys: true },
+      saving: "writes",
+      schemaKeys: [{ file: ONE, line: 4 }],
+    });
+
+    // Assert
+    expect(said).toBe(
+      lines(
+        `pnpm codemod rename --file ${ONE} --name K.a --to b --with-schema-keys --write`,
+        "changed 1 place in 1 file",
+        `  ${ONE}: 1`,
+        "keys of a schema: what's written has the new name from here on, and what was kept under the old one isn't read:",
+        `  ${ONE}:4`,
+      ),
+    );
+  });
+});
+
+const KINDS: readonly z.input<typeof mentionSchema>["in"][] = [
+  "text",
+  "string",
+  "comment",
+  "key",
+  "by-place",
+  "own-index",
+];
+
+describe("what a report leaves for somebody", () => {
+  it("says what may compile first, whatever order it's found in", () => {
+    // Act
+    const said = renamedPrints({
+      mentions: KINDS.map((where, at) => ({
+        file: ONE,
+        line: at + 1,
+        in: where,
+      })),
+    });
+
+    // Assert
+    expect(said).toBe(
+      lines(
+        `pnpm codemod rename --file ${ONE} --name a --to b`,
+        "would change 1 place in 1 file",
+        `  ${ONE}: 1`,
+        "left as they are, and may well compile, so look at each of these:",
+        `  ${ONE}:2: in a string`,
+        `  ${ONE}:4: a key of an object with no type written, whose value may be lost`,
+        `  ${ONE}:5: a path worked out from where the file is`,
+        `  ${ONE}:6: from its own package's index, which gives this file in turn: take it from the file that has it`,
+        "left as they are, in words:",
+        `  ${ONE}:1: in its text`,
+        `  ${ONE}:3: in a comment`,
+      ),
+    );
+  });
+});

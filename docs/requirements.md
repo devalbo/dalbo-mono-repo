@@ -656,7 +656,7 @@ on devalbo's approval of ts-morph.
     **Amended, 2026-12-13:** its writers' lock is slice-003a2c's `dalbo-store.lock`, let go when its
     holder ends, not a file left as git's `index.lock` is (devalbo, of cl-vk7's msg 35: "yes"): one
     writer's lock for dalbo, taken by every write once this is built.
-44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
+44. **[slice-079, 2026-12-30.]** **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
     plan?", answered by cl-albo1 reading the plan off its branch by hand: "there should be a dalbo
     command for me to see that quickly". One screen, from the store and the plan file read off the
     slice's branch at its head (git read, no checkout): the name, state, owner, parent and

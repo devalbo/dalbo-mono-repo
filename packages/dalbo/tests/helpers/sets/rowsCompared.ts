@@ -21,39 +21,33 @@ const HELD = ["sqlite", "evolu", "jsonl-fs"] as const;
 type Held = (typeof HELD)[number];
 
 /** A store's rows, each as text, by id. */
-type RowId = RowDifference["id"];
-type RowText = NonNullable<RowDifference["rows"][Held]>;
-type Texts = ReadonlyMap<RowId, RowText>;
-
-const { id: rowIdSchema, rows: rowsSchema } = rowDifferenceSchema.shape;
-const rowTextSchema = rowsSchema.valueType.unwrap();
+type Texts = ReadonlyMap<ShownWords, ShownWords>;
 
 /** A row as text: a field that's null left out, its keys in order, as a store may keep either its own way. */
-const textOf = (row: Parameters<typeof Object.entries>[0]): RowText => {
-  const kept = Object.entries(row)
+const textOf = (row: object): ShownWords => {
+  const fields = Object.entries(row)
     .filter(([, value]) => value !== null && value !== undefined)
     .toSorted(([one], [other]) => (one < other ? -1 : 1));
-  return rowTextSchema.parse(JSON.stringify(Object.fromEntries(kept)));
+  return shownWords(JSON.stringify(Object.fromEntries(fields)));
 };
 
 const textsIn = async (store: FactStore<DalboFacts>): Promise<Texts> => {
-  const texts = new Map<RowId, RowText>();
+  const texts = new Map<ShownWords, ShownWords>();
   for (const type of FACT_TYPES) {
-    const rows = await store.list(type);
-    for (const row of rows) texts.set(rowIdSchema.parse(row.id), textOf({ ...row, type }));
+    for (const row of await store.list(type))
+      texts.set(shownWords(row.id), textOf({ ...row, type }));
   }
   return texts;
 };
 
 const heldBy = async (workspace: FilePath): Promise<Readonly<Record<Held, Texts>>> => {
   const store = storeOf(workspace);
-  const sqlite = await ofSqlite(store, textsIn);
-  const evolu = await ofEvolu(store, textsIn);
-  const logged = await loggedIn(workspace);
   return {
-    sqlite: sqlite ?? new Map<RowId, RowText>(),
-    evolu: new Map(evolu.flatMap((texts) => [...texts])),
-    "jsonl-fs": new Map(logged.map(({ fact }) => [rowIdSchema.parse(fact.id), textOf(fact)])),
+    sqlite: (await ofSqlite(store, textsIn)) ?? new Map<ShownWords, ShownWords>(),
+    evolu: new Map((await ofEvolu(store, textsIn)).flatMap((texts) => [...texts])),
+    "jsonl-fs": new Map(
+      (await loggedIn(workspace)).map(({ fact }) => [shownWords(fact.id), textOf(fact)]),
+    ),
   };
 };
 
@@ -69,41 +63,20 @@ const differencesIn = (held: Readonly<Record<Held, Texts>>): readonly RowDiffere
       }),
     );
 
-/** Whether `store` alone has the row. */
-const onlyIn =
-  (store: Held) =>
-  ({ rows }: RowDifference): boolean =>
-    HELD.every((each) => (rows[each] === null) === (each !== store));
-
-/**
- * What the scenario's steps put in one store by hand, let by where it's as many rows as they said: one more or one
- * fewer, and all of them are shown, since a later command wrote to that store alone.
- */
-const lettingBy = (
-  differences: readonly RowDifference[],
-  { putIn }: Pick<EndsApart, "putIn">,
-): readonly RowDifference[] => {
-  if (putIn === null) return differences;
-  const alone = differences.filter(onlyIn(putIn.store));
-  return alone.length === putIn.left
-    ? differences.filter((each) => !alone.includes(each))
-    : differences;
-};
-
-type NotLookedAt = Extract<RowsCompared, { readonly is: "not-looked-at" }>;
-const notLookedAt = (why: NotLookedAt["why"]): RowsCompared =>
+const notLookedAt = (why: ShownWords): RowsCompared =>
   rowsComparedSchema.parse({ is: "not-looked-at", why });
 
 export const rowsCompared = async (
   workspace: FilePath,
-  apart: Pick<EndsApart, "putIn" | "broken">,
+  apart: Pick<EndsApart, "broken">,
 ): Promise<RowsCompared> => {
-  if (apart.broken) return notLookedAt("broken-by-hand");
+  if (apart.broken) return notLookedAt(shownWords("broken-by-hand"));
   const { types, current } = await configuredIn(storeOf(workspace));
-  if (!HELD.every((store) => types.includes(store))) return notLookedAt("not-all-together");
-  if (!current) return notLookedAt("not-current");
+  if (!HELD.every((store) => types.includes(store)))
+    return notLookedAt(shownWords("not-all-together"));
+  if (!current) return notLookedAt(shownWords("not-current"));
   const held = await heldBy(workspace);
-  const differences = lettingBy(differencesIn(held), apart);
+  const differences = differencesIn(held);
   return rowsComparedSchema.parse(
     differences.length === 0
       ? { is: "alike", rows: held.sqlite.size }
@@ -112,12 +85,13 @@ export const rowsCompared = async (
 };
 
 /** The differences as a failed scenario shows them: each id, and its row in each store. */
-export const differencesSaid = (differences: readonly RowDifference[]): ShownWords => {
-  const differ = differences.length === 1 ? "differs" : "differ";
-  const rowsSaid = differences.flatMap(({ id, rows }) => [
-    `  ${id}`,
-    ...HELD.map((store) => `    ${store.padEnd(8)}  ${rows[store] ?? "hasn't it"}`),
-  ]);
-  const first = `the stores don't hold the same rows: ${String(differences.length)} ${differ}`;
-  return shownWords([first, ...rowsSaid].join("\n"));
-};
+export const differencesSaid = (differences: readonly RowDifference[]): ShownWords =>
+  shownWords(
+    [
+      `the stores don't hold the same rows: ${String(differences.length)} ${differences.length === 1 ? "differs" : "differ"}`,
+      ...differences.flatMap(({ id, rows }) => [
+        `  ${id}`,
+        ...HELD.map((store) => `    ${store.padEnd(8)}  ${rows[store] ?? "hasn't it"}`),
+      ]),
+    ].join("\n"),
+  );

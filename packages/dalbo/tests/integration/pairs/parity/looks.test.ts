@@ -1,10 +1,11 @@
+import { SAID_NOTHING } from "#shared-test/opening.ts";
 import { combining, partsBy } from "#shared-test/saidAs.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { timedBy, steppedClock, wsAt, lockedBySomebody } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/opening/parity.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { devParityStore } from "dalbo-store-combined";
 import {
   holdLock,
@@ -187,6 +188,7 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
       relay,
       held: null,
       stillCurrent: JUST_BUILT,
+      met: SAID_NOTHING,
     };
 
     // Act, Assert

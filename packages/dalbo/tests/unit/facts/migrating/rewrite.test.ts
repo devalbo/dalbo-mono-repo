@@ -12,7 +12,7 @@ import {
   agentSchema,
 } from "dalbo-facts";
 import { migrationNameSchema } from "dalbo-store-interface";
-import { NAMING, rewriteOld, RowOfNoKind } from "#src/facts/migrating/rewrite.ts";
+import { NAMING, rewriteOld, RowNotRewritten } from "#src/facts/migrating/rewrite.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 
 const VK7 = agentSchema.parse("cl-vk7");
@@ -74,6 +74,7 @@ const ROWS: readonly OldRow[] = [
   row("sliceAdded", I, VK7, rawRowOf("sliceAdded", {})),
 ];
 
+const NOTHING = { gone: [], written: [], ids: new Map(), madeOf: new Map() };
 /** Ids in order, for two lists compared whatever order they came in. */
 const sorted = (ids: readonly FactId[]) => ids.toSorted();
 
@@ -240,13 +241,13 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
 
     // Act, Assert
     const nothing = await rewriteOld(current, BY);
-    expect(nothing).toStrictEqual({ gone: [], written: [], ids: new Map() });
+    expect(nothing).toStrictEqual(NOTHING);
 
     // Arrange
     const odd = row("slikDreamt", A, VK7, {});
 
     // Act, Assert
-    await expect(rewriteOld([...ROWS, odd], BY)).rejects.toBeInstanceOf(RowOfNoKind);
+    await expect(rewriteOld([...ROWS, odd], BY)).rejects.toBeInstanceOf(RowNotRewritten);
     await expect(rewriteOld([odd], BY)).rejects.toThrow(
       `slikDreamt ${A} is of no kind any dalbo had`,
     );

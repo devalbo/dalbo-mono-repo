@@ -152,6 +152,7 @@ describe("bin/dalbo.ts: validation's commands", { timeout: PROGRAM_LIMIT_MS }, (
       "dalbo-db.sqlite",
       "dalbo-store.json",
       "dalbo-store.lock",
+      "unfinished",
     ]);
   });
 });

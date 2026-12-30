@@ -1,4 +1,4 @@
-import { logsRewritten } from "#src/facts/migrating/logsUp.ts";
+import { logsBroughtUp } from "#tests/helpers/older/bringing/logsUp.ts";
 import { OLD_FACTS, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import {
@@ -7,7 +7,6 @@ import {
   FACTS,
   type FactTypeName,
   factIdSchema,
-  type Rewrite,
   fileTextSchema,
   agentSchema,
   JSON_STORE_FILES,
@@ -82,14 +81,7 @@ const OLD = [
 
 /** Its old rows rewritten, as `facts migrate` asks it of the store. */
 const migrated = (memory: MemoryFileOps) =>
-  logsRewritten(keepingOver(memory, DALBOS, {}), JSON_ROOT, BY);
-/** The same, of rows that all read. */
-const rewrittenIn = async (memory: MemoryFileOps): Promise<Rewrite> => {
-  const up = await migrated(memory);
-  if (up instanceof LineUnreadableError) throw up;
-  return up;
-};
-
+  logsBroughtUp(keepingOver(memory, DALBOS, {}), JSON_ROOT, BY);
 /** The files after a whole run, and the operations it made. */
 const wholeRun = async () => {
   const memory = memoryFileOps(new Map(storeOf(OLD)));
@@ -107,7 +99,7 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
     const memory = memoryFileOps(new Map(storeOf(OLD)));
 
     // Act
-    const rewrite = await rewrittenIn(memory);
+    const rewrite = await migrated(memory);
 
     // Assert
     const expected = await rewriteOld(OLD, BY);
@@ -125,10 +117,10 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
     const memory = memoryFileOps(new Map(files));
 
     // Act
-    const again = await rewrittenIn(memory);
+    const again = await migrated(memory);
 
     // Assert
-    expect(again.gone).toStrictEqual([]);
+    expect(again.ids.size).toBe(0);
     expect(memory.files).toStrictEqual(files);
     expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toStrictEqual([]);
   });
@@ -202,7 +194,7 @@ describe("what a rewrite asks a store for", () => {
     };
 
     // Act
-    await logsRewritten({ ...store, rowsAsWritten }, JSON_ROOT, BY);
+    await logsBroughtUp({ ...store, rowsAsWritten }, JSON_ROOT, BY);
 
     // Assert
     expect([...asked]).toStrictEqual(Object.keys(OLD_FACTS));
@@ -229,8 +221,8 @@ const refusedWith = async (text: ReturnType<typeof lineOf>) => {
     files,
   });
   try {
-    const up = await migrated(memory);
-    return up instanceof LineUnreadableError ? told(up) : null;
+    await migrated(memory);
+    return null;
   } catch (error) {
     if (!(error instanceof LineUnreadableError)) throw error;
     return told(error);

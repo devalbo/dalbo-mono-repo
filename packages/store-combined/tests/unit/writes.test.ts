@@ -179,7 +179,11 @@ const AS_IT_IS: readonly Met[] = [
   },
   {
     what: shownWords("a log's line gone bad"),
-    thrown: new LineUnreadableError(filePathSchema.parse("/records"), LINE, shownWords("no")),
+    thrown: new LineUnreadableError(
+      { store: "jsonl-fs", root: filePathSchema.parse("/records") },
+      LINE,
+      shownWords("no"),
+    ),
   },
 ];
 

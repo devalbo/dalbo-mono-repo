@@ -1,8 +1,10 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
-import { migrationSchema } from "dalbo-store-interface";
+import { type Migration, migrationSchema } from "dalbo-store-interface";
 import { z } from "zod";
 import {
   repoSchema,
+  type DatabaseStore,
+  databaseStoreSchema,
   type HeldStore,
   JSONL_FS,
   repoIdSchema,
@@ -53,6 +55,16 @@ export const storeEntrySchema = z.discriminatedUnion("type", [
   }),
 ]);
 export type StoreEntry = Inferred<typeof storeEntrySchema>;
+/** A store of the folder's, each kept by itself: any entry but the one that puts them together. */
+export type HeldEntry = Exclude<StoreEntry, { readonly type: "parity" }>;
+/** One that's kept in the folder itself, so it's backed up before it's changed. */
+export type OneStore = Extract<StoreEntry, { readonly type: DatabaseStore }>;
+
+/** Whether an entry is one store, and not several put together. */
+export const isHeld = (entry: StoreEntry): entry is HeldEntry => entry.type !== "parity";
+/** Whether an entry's store is kept in the folder itself. */
+export const isInFolder = (entry: StoreEntry): entry is OneStore =>
+  databaseStoreSchema.safeParse(entry.type).success;
 
 type Stores = readonly StoreEntry[];
 
@@ -116,9 +128,26 @@ export const storeConfigSchema = z.strictObject({
 });
 export type StoreConfig = Inferred<typeof storeConfigSchema>;
 
-/** The JSON store's root, as the config's `jsonl-fs` entry names it; null with none (slice-003a3, chosen 9). */
-export const jsonRootOf = (config: StoreConfig): JsonRoot | null =>
-  config.stores.find((entry) => entry.type === JSONL_FS)?.config.root ?? null;
+/** Each store the config names, in its order, but not the entry that puts them together. */
+export const heldEntriesOf = ({ stores }: StoreConfig): readonly HeldEntry[] =>
+  stores.filter((entry) => isHeld(entry));
+/** The entry that puts the stores together; undefined where there's one store. */
+export const togetherIn = ({ stores }: StoreConfig): StoreEntry | undefined =>
+  stores.find((entry) => !isHeld(entry));
+/** The store that keeps its facts in the repo's records folder; undefined where none does. */
+export const recordsEntryOf = ({ stores }: StoreConfig): HeldEntry | undefined =>
+  stores.filter((entry) => isHeld(entry)).find((entry) => entry.type === JSONL_FS);
+
+/** A type that a config named before it was renamed, and what it's called now (slice-022b, B3): refused as a mistake. */
+export const TYPE_RENAMED = {
+  before: z.literal("json").value,
+  now: JSONL_FS,
+  whose: shownWords("the JSON store's"),
+};
+
+/** The folder of the repo's that its records are kept in, where a store of its config keeps any there: settings, message boxes and pages (slice-062e, Design 5). */
+export const recordsFolderOf = (config: StoreConfig | null): JsonRoot | null =>
+  config?.stores.find((entry) => entry.type === JSONL_FS)?.config.root ?? null;
 
 /**
  * The stores the config's facts are in: those its parity entry names, or the one there is. Asked
@@ -132,6 +161,81 @@ export const storesHeldBy = ({ stores }: StoreConfig): readonly HeldStore[] => {
       ? [entry.type]
       : [],
   );
+};
+
+/**
+ * What `init` is asked to keep, in the order it's offered (slice-003a3, Design 6): the JSON store
+ * first (devalbo, 2026-12-13: "The JSON store (Recommended)"), then SQLite or Evolu alone, then the
+ * pair (`parity`) or all three (`trio`), for developing dalbo. The config has no `trio` type: its
+ * `parity` entry names the three (chosen 3).
+ */
+export const initStoreSchema = z.enum([JSONL_FS, "sqlite", "evolu", "parity", "trio"]);
+export const INIT_STORES = initStoreSchema.options;
+/** The one offered first, and shown as the example. */
+export const FIRST_OFFERED: InitStore = JSONL_FS;
+export type InitStore = Inferred<typeof initStoreSchema>;
+
+/** One of them: the stores it holds, in the config's order, and what a person is told it is. */
+interface Offered {
+  readonly holds: readonly HeldStore[];
+  readonly words: ShownWords;
+}
+export const INIT_OFFERS: Readonly<Record<InitStore, Offered>> = {
+  [JSONL_FS]: {
+    holds: [JSONL_FS],
+    words: shownWords(
+      `${JSONL_FS}: files of JSON lines in the repo's system of record, kept in git (recommended)`,
+    ),
+  },
+  sqlite: { holds: ["sqlite"], words: shownWords("sqlite: one SQLite file") },
+  evolu: { holds: ["evolu"], words: shownWords("evolu: Evolu's databases, one an author") },
+  parity: {
+    holds: ["sqlite", "evolu"],
+    words: shownWords("parity: sqlite and evolu, kept equal, for developing dalbo"),
+  },
+  trio: {
+    holds: ["sqlite", "evolu", JSONL_FS],
+    words: shownWords("trio: all three, kept equal, for developing dalbo"),
+  },
+};
+/** What several stores put together are called. */
+export const togetherWords = (stores: readonly StoreId[]): ShownWords =>
+  shownWords(stores.length === 2 ? "pair" : "trio");
+/** What `facts import` builds where nobody says: SQLite and Evolu, kept equal (slice-002a2, Design 1). */
+export const BUILT_UNLESS_SAID: InitStore = "parity";
+/** Whether what's kept is in the repo's records, so its folder is asked for. */
+export const keepsRecords = (store: InitStore): boolean =>
+  INIT_OFFERS[store].holds.includes(JSONL_FS);
+
+/** A store to be written in a config: at which version, and the records folder where it's kept there. */
+interface EntryAsked {
+  readonly store: HeldStore;
+  readonly version: Migration | undefined;
+  readonly root: JsonRoot | null;
+}
+const keptAs = ({ store, root }: EntryAsked) => {
+  if (store === JSONL_FS) return { root };
+  return store === "sqlite" ? { file: STORE_FILES.sqlite } : { folder: STORE_FILES.evolu };
+};
+/** The config that holds these stores, checked: with the entry that puts them together, where there's more than one. */
+export const configHolding = (
+  repo: StoreConfig["repo"],
+  asked: readonly EntryAsked[],
+): StoreConfig => {
+  const stores = asked.map(({ store }) => store);
+  const held = asked.map((each) => ({
+    id: each.store,
+    type: each.store,
+    config: keptAs(each),
+    version: each.version,
+  }));
+  const together = { id: "parity", type: "parity", config: { stores } };
+  return storeConfigSchema.parse({
+    format: 1,
+    repo,
+    stores: stores.length > 1 ? [...held, together] : held,
+    relay: { folder: STORE_FILES.relay },
+  });
 };
 
 /** Where the config's JSON Schema is kept, from the package's folder, for an editor or another reader. */

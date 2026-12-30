@@ -23,7 +23,7 @@ class RefusedFileError extends Error {
 /** An error of ours, thrown by what a store threw. */
 const caused = (cause: Error) => new Error("it failed", { cause });
 const GONE_BAD = new LineUnreadableError(
-  filePathSchema.parse(JSON_ROOT),
+  { store: "jsonl-fs", root: filePathSchema.parse(JSON_ROOT) },
   { log: LOG, line: 1 },
   shownWords("no line"),
 );
@@ -48,8 +48,9 @@ describe("where the JSON store refused a write", () => {
     expect(jsonFailedWhere(thrown, ME)).toStrictEqual(where);
   });
 
-  it("is of a store that keeps pages", () => {
+  it("is of a store that keeps pages, and takes any row", () => {
     // Act, Assert
+    expect(JSON_SAYS.neverTakes()).toBeNull();
     expect(JSON_SAYS.writesTo).toStrictEqual({ stores: [{ shown: "jsonl-fs" }], pages: true });
   });
 });

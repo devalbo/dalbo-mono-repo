@@ -1,5 +1,6 @@
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import type { z } from "zod";
+import type { KilledReport } from "#src/recording/trouble/killed/killed.contract.ts";
 import { type Report, reportSchema } from "#src/recording/trouble/trouble.contract.ts";
 
 /** Reports as a command in trouble leaves them, made up for a test (slice-033d). */
@@ -52,7 +53,9 @@ export const waitOn = (
 export type TroubleWritten = Written["troubles"][number];
 
 /** Each report in a file of its own, `a.json` the first; null for one that couldn't be read. */
-export const filed = (reports: readonly (Report | null)[]): ReadonlyMap<FilePath, Report | null> =>
+export const filed = <T extends Report | KilledReport>(
+  reports: readonly (T | null)[],
+): ReadonlyMap<FilePath, T | null> =>
   new Map(
     reports.map((report, at) => [
       filePathSchema.parse(`/stores/trouble/${String.fromCodePoint(97 + at)}.json`),

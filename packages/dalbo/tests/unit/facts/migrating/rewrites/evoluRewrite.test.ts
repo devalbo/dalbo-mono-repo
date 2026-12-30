@@ -131,9 +131,7 @@ describe(
       await evoluOldAuthorMade(evolu, ALBO1, "synced");
 
       // Act, Assert
-      await expect(broughtUp(folder, "evolu")).rejects.toThrow(
-        /^slikWritten \S+ is cl-vk7's, whose Evolu database isn't here to write it in$/u,
-      );
+      await expect(broughtUp(folder, "evolu")).rejects.toThrow(/^stuck: its-author-isnt-here$/u);
 
       // Assert
       const held = await heldIn(evolu);

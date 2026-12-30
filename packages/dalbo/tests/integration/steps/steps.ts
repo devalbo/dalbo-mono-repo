@@ -1,4 +1,4 @@
-import { counted } from "dalbo-brands";
+import { counted, shownWords } from "dalbo-brands";
 import {
   exitCodeSchema,
   agentSchema,
@@ -41,7 +41,7 @@ import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
  * slice-002a3a's amends it, and one is added only by a plan that names it. A `Given` says the
  * situation and knows the commands that make it (the Gherkin style guide's rule 2). They run the
  * real binary, each scenario in a workspace and store of its own, and never git: the steps
- * of those that need git (`@blocked-by:slice-002e`) are slice-002e's to define.
+ * of those that need git (`@blocked-by:item-436`) are that item's to define.
  */
 
 setWorldConstructor(Scenario);
@@ -210,7 +210,7 @@ Given(
     const file = world.path(path);
     if (world.hasRun) {
       const held = await readFile(file, "utf8");
-      await expectShown(held, text);
+      await expectShown(shownWords(held), shownWords(text));
       return;
     }
     await mkdir(dirname(file), { recursive: true });
@@ -235,11 +235,11 @@ When("I run:", async (world: Scenario, command: DocString) => {
 // What came back.
 
 Then("it prints:", async (world: Scenario, said: DocString) => {
-  await expectShown(withoutCommandsRan(world.ran.stdout), said.toString());
+  await expectShown(shownWords(withoutCommandsRan(world.ran.stdout)), shownWords(said.toString()));
 });
 
 Then("it prints the usage", async (world: Scenario) => {
-  await expectShown(world.ran.stdout, "{{usage}}");
+  await expectShown(shownWords(world.ran.stdout), shownWords("{{usage}}"));
 });
 
 Then("it prints nothing", (world: Scenario) => {
@@ -247,7 +247,7 @@ Then("it prints nothing", (world: Scenario) => {
 });
 
 Then("it says on stderr:", async (world: Scenario, said: DocString) => {
-  await expectShown(world.ran.stderr, said.toString());
+  await expectShown(shownWords(world.ran.stderr), shownWords(said.toString()));
 });
 
 Then(
@@ -265,5 +265,5 @@ Then(NOTHING_WRITTEN, async (world: Scenario) => {
 // A read needs an author since slice-002a2: the maintainer's.
 Then("slices lists:", async (world: Scenario, said: DocString) => {
   const { stdout } = await world.run(`pnpm dalbo slices --author ${MAINTAINER}`);
-  await expectShown(stdout, said.toString());
+  await expectShown(shownWords(stdout), shownWords(said.toString()));
 });

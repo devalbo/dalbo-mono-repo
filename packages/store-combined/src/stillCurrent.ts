@@ -1,6 +1,6 @@
 import type { LockHold, Locked } from "dalbo-facts";
 import type { StillCurrent } from "dalbo-store-interface";
-import type { IsNotTheStores } from "#src/writes.ts";
+import type { IsNotTheStores } from "#src/writing/blamed.ts";
 
 /** The lock, and whether what was thrown is a refusal of a store that has moved on, which is no store's fault. */
 interface OnceCurrent extends Locked {

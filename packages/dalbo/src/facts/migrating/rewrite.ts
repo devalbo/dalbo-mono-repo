@@ -32,13 +32,17 @@ import type { MigrationName } from "dalbo-store-interface";
  * written gets a `migrated` label, its time the row's, its author the migration's runner.
  */
 
-/** A row of no kind any schema had: refused, naming it, nothing changed. */
-export class RowOfNoKind extends Error {
+/** A row that can't be written anew, nothing changed: of no kind any dalbo had; or signed by nobody, where a row written anew is signed as its author. */
+export class RowNotRewritten extends Error {
   readonly row: OldRow;
-  constructor(row: OldRow) {
-    super(`${row.type} ${row.id} is of no kind any dalbo had`);
-    this.name = "RowOfNoKind";
+  readonly why: "no-kind" | "no-author";
+  constructor(row: OldRow, why: RowNotRewritten["why"]) {
+    const said =
+      why === "no-kind" ? "is of no kind any dalbo had" : "has no author, so can't be rewritten";
+    super(`${row.type} ${row.id} ${said}`);
+    this.name = "RowNotRewritten";
     this.row = row;
+    this.why = why;
   }
 }
 
@@ -144,6 +148,12 @@ interface Work extends Rewriter {
   readonly gone: FactId[];
   readonly written: RewrittenRow[];
   readonly ids: Map<FactId, FactId>;
+  readonly madeOf: Map<FactId, FactId>;
+}
+
+/** A rewrite, and which old row each it writes was made of: a relation and a label too, which no old id became. */
+export interface RewriteMade extends Rewrite {
+  readonly madeOf: ReadonlyMap<FactId, FactId>;
 }
 
 /** A fact written in place of `from`, with its `migrated` label. */
@@ -154,8 +164,7 @@ const write = async (
   fields: OldRow["fields"],
 ): Promise<FactId> => {
   const { author } = from;
-  if (author === null)
-    throw new Error(`${from.type} ${from.id} has no author, so can't be rewritten`);
+  if (author === null) throw new RowNotRewritten(from, "no-author");
   const fact = factSchema.parse({ ...fields, type });
   const id = await factId(fact, author);
   work.written.push({ fact, id, author });
@@ -173,6 +182,7 @@ const write = async (
   });
   const labelId = await factId(label, work.runner);
   work.written.push({ fact: label, id: labelId, author: work.runner });
+  work.madeOf.set(id, from.id).set(labelId, from.id);
   return id;
 };
 
@@ -183,8 +193,7 @@ const newId = (work: Work, id: unknown): unknown =>
 const writtenAnew = async (work: Work, rows: readonly OldRow[]): Promise<void> => {
   for (const row of rows.filter(({ type }) => type === "slikWritten")) {
     const { replacesSlikId: _gone, ...fields } = OLD_WRITTEN.parse(row.fields);
-    const id = await write(work, row, "slikWritten", fields);
-    work.ids.set(row.id, id);
+    work.ids.set(row.id, await write(work, row, "slikWritten", fields));
     work.gone.push(row.id);
   }
 };
@@ -201,8 +210,10 @@ const relationsAnew = async (work: Work, rows: readonly OldRow[]): Promise<void>
     } else {
       const { atTime, slikId, answersSlikId } = OLD_ANSWERS.parse(row.fields);
       const relation = { slikId: newId(work, slikId), toSlikId: newId(work, answersSlikId) };
-      const id = await write(work, row, "slikRelatesTo", { atTime, ...relation, relation: "re" });
-      work.ids.set(row.id, id);
+      work.ids.set(
+        row.id,
+        await write(work, row, "slikRelatesTo", { atTime, ...relation, relation: "re" }),
+      );
       work.gone.push(row.id);
     }
   }
@@ -220,35 +231,28 @@ const namingAnew = async (work: Work, rows: readonly OldRow[]): Promise<boolean>
       ...kindsAnew(row.fields),
       ...Object.fromEntries(naming.map((name) => [name, newId(work, row.fields[name])])),
     };
-    const id = await write(work, row, row.type, fields);
-    work.ids.set(row.id, id);
+    work.ids.set(row.id, await write(work, row, row.type, fields));
     work.gone.push(row.id);
     changed = true;
   }
   return changed;
 };
 
-/** Again until no row names an old id: one written anew has a new id itself, which another may name. */
-const namedAnew = async (work: Work, rows: readonly OldRow[]): Promise<void> => {
-  const changed = await namingAnew(work, rows);
-  if (changed) await namedAnew(work, rows);
-};
-
 /**
  * The rewrite of a store's rows: nothing to do for a store with no old row, so every row is read
- * once and the rest kept; a row of no kind any dalbo had refused, `RowOfNoKind`, nothing written.
+ * once and the rest kept; a row of no kind any dalbo had refused, `RowNotRewritten`, nothing written.
  */
-export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise<Rewrite> => {
+export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise<RewriteMade> => {
   const odd = rows.find(({ type }) => type !== "slikAnswers" && !Object.hasOwn(FACTS, type));
-  if (odd !== undefined) throw new RowOfNoKind(odd);
-  const work: Work = { ...by, gone: [], written: [], ids: new Map() };
+  if (odd !== undefined) throw new RowNotRewritten(odd, "no-kind");
+  const work: Work = { ...by, gone: [], written: [], ids: new Map(), madeOf: new Map() };
   const old = inOrder(rows.filter((row) => isOld(row)));
-  if (old.length === 0) return { gone: [], written: [], ids: new Map() };
+  if (old.length === 0) return { gone: [], written: [], ids: new Map(), madeOf: new Map() };
   await writtenAnew(work, old);
   await relationsAnew(work, old);
   const others = inOrder(
     rows.filter(({ type }) => type !== "slikAnswers" && type !== "slikWritten"),
   );
-  await namedAnew(work, others);
-  return { gone: work.gone, written: work.written, ids: work.ids };
+  while (await namingAnew(work, others));
+  return { gone: work.gone, written: work.written, ids: work.ids, madeOf: work.madeOf };
 };

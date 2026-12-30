@@ -207,7 +207,7 @@ Feature: dalbo facts copy
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it prints:
         """
-        dalbo: sliceAdded slice-009 … isn't in evolu, and has no author, so no Evolu database takes it
+        dalbo: sliceAdded slice-009 … isn't in evolu, and has no author, so it won't take it as anyone's
           start the stores again, as a store gone wrong is
         """
       And it exits 0

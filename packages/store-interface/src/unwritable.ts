@@ -2,7 +2,7 @@ import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type HeldStore, StoreLocked } from "dalbo-facts";
 import { storeNamed } from "#src/saying/named.ts";
-import { StoreListDiffersError } from "./listHeldTo.ts";
+import { StoreListDiffersError } from "#src/listing/listHeldTo.ts";
 import type { StoreNamed } from "./storeSays.contract.ts";
 
 /** A store's file dalbo can't write, found before it's opened (slice-031a, item 54): why that's looked for is each store's own. */

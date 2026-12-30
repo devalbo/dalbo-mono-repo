@@ -10,7 +10,7 @@ import { z } from "zod";
 import { Scenario } from "#tests/helpers/featureWorld.ts";
 import { setStore } from "#tests/helpers/sets/setStore.ts";
 import { wrongAtItsEnd } from "#tests/helpers/sets/lookedAt.ts";
-import { setsFor, storeSetupOf } from "#tests/helpers/sets/setsFor.ts";
+import { setsFor, storeSetupOf } from "#tests/helpers/sets/which/setsFor.ts";
 import { testRunOf } from "dalbo-vitest-preset";
 import { logsOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";

@@ -1,15 +1,15 @@
 import { lineBreak, message, text, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Answer, type Choice, type Context } from "#src/adapters/ports.ts";
-import {
-  type FilePath,
-  filePathSchema,
-  JSONL_FS,
-  type JsonRoot,
-  jsonRootSchema,
-} from "dalbo-facts";
+import { type FilePath, filePathSchema, type JsonRoot, jsonRootSchema } from "dalbo-facts";
 import { optionNamed } from "#src/catalog/said.ts";
-import { type Asked, type FoundStore, type InitStore, offersFor } from "#src/facts/layout/setUp.ts";
+import {
+  INIT_OFFERS,
+  INIT_STORES,
+  type InitStore,
+  keepsRecords,
+} from "#src/facts/layout/config.ts";
+import { type Asked, type FoundStore, offersFor } from "#src/facts/layout/setUp.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import type { InitArgs } from "./init.ts";
 
@@ -18,15 +18,11 @@ import type { InitArgs } from "./init.ts";
  * store's root with it. Out of `init.ts` when it passed 300 lines (backlog item 138).
  */
 
-const STORE_WORDS: Readonly<Record<InitStore, ShownWords>> = {
-  [JSONL_FS]: shownWords(
-    `${JSONL_FS}: files of JSON lines in the repo's system of record, kept in git (recommended)`,
-  ),
-  sqlite: shownWords("sqlite: one SQLite file"),
-  evolu: shownWords("evolu: Evolu's databases, one an author"),
-  parity: shownWords("parity: sqlite and evolu, kept equal, for developing dalbo"),
-  trio: shownWords("trio: all three, kept equal, for developing dalbo"),
-};
+/** Them, to be said: `a, b or c`. */
+const orOf = (stores: readonly InitStore[]): ShownWords =>
+  shownWords(stores.join(", ").replace(/, (?=[^,]+$)/u, " or "));
+
+const KEEPING_RECORDS = orOf(INIT_STORES.filter((store) => keepsRecords(store)));
 
 /** The store to keep: `--store`, or asked in a terminal; neither, refused, saying the flag. */
 const storeAsked = async (
@@ -38,12 +34,12 @@ const storeAsked = async (
   if (!ctx.ask.inTerminal) {
     return failed(
       "STORE_REQUIRED",
-      message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionNamed("store")} ${text(JSONL_FS)}, sqlite, evolu, parity or trio`,
+      message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionNamed("store")} ${text(orOf(INIT_STORES))}`,
     );
   }
   const choices: Choice<InitStore>[] = offersFor(found).map((store) => ({
     value: store,
-    words: STORE_WORDS[store],
+    words: INIT_OFFERS[store].words,
   }));
   const choose = await ctx.ask.choose(shownWords("which store should this repo keep?"), choices);
   return succeeded(choose);
@@ -99,14 +95,14 @@ export const askedFor = async (
   const asked = await storeAsked(ctx, args, found);
   if (!asked.success) return asked;
   const store = asked.data;
-  if (store === JSONL_FS || store === "trio") {
+  if (keepsRecords(store)) {
     const root = await rootAsked(ctx, from, args.root);
     return root.success ? succeeded({ store, root: root.data }) : root;
   }
   return args.root === null
-    ? succeeded({ store })
+    ? succeeded({ store, root: null })
     : failed(
         "VALUE_INVALID",
-        message`${optionNamed("root")}: it's the JSON store's, and ${store} keeps none${lineBreak()}leave it out, or give ${optionNamed("store")} ${text(JSONL_FS)} or trio`,
+        message`${optionNamed("root")}: it's the JSON store's, and ${store} keeps none${lineBreak()}leave it out, or give ${optionNamed("store")} ${text(KEEPING_RECORDS)}`,
       );
 };

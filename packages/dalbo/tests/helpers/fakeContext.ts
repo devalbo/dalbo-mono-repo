@@ -130,7 +130,7 @@ const factsOver = (
   { rows, json }: Pick<Fake, "rows" | "json">,
   opened: Opened[],
   held: (judged: JudgedStore) => Promise<void>,
-): Omit<Context["facts"], LayoutPorts> => {
+): Omit<Context["facts"], LayoutPorts | "wholeOf" | "storesOf"> => {
   const noted = (judged: JudgedStore, choice: Opened["choice"]): void => {
     opened.push({ folder: judged.folder, choice });
   };

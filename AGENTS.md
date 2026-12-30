@@ -66,6 +66,12 @@ wanted next is in [the backlog](docs/requirements.md).
    every dalbo command that touches the stores says who runs it.
 4. **[packages/dalbo/README.md](packages/dalbo/README.md)**: what dalbo does now, its commands,
    where its code lives.
+   **Then see what dalbo can do for you, before you plan your work** (devalbo, 2026-12-30T13:33:12.466Z, of clankers
+   looking at dalbo's commands when they start a session: "if it doesn't, it should"): run `pnpm dalbo help`, and read
+   `docs/guide/recipes.md` on `records`, whole. Where there's a command for what you're about to do by hand, use it. **Where
+   there's none, or it's awkward, say so then and there:** a wish,
+   `pnpm dalbo sliks tx "a wish: <what you'd ask dalbo, and what for>" --to nobody --label wish --about <slice>`, and a line in your
+   retro notes.
 5. **The archive's docs**, for what isn't promoted yet: [archive/dalbo/docs/](archive/dalbo/docs/README.md)
    (the design records in `design/`, read 001 first; 019 is the move into this repo), and
    [the hand-off from devalbo](archive/docs/handoff-from-devalbo.md), where the work stood at the
@@ -115,7 +121,7 @@ wanted next is in [the backlog](docs/requirements.md).
   put their questions in that directory for me, one by one"): an ask of kind decide in your own
   `backlogs/for-devalbo/from-<you>.md` on `records`, framed so it can be answered from there alone (how it came up, the
   options and their costs, your recommendation) and naming what waits on it; closed with the answer, quoted. The form is
-  `backlogs/README.md`; the view to come, `dalbo view questions` (backlog item 109).
+  `backlogs/README.md`; `dalbo view questions` shows them.
 - **At a session's start, catch up before saying what's next:** the end of your last session's
   transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you, and only
   yours: another clanker's is read only when devalbo says), `git log` on `main` and `records`, and what's uncommitted. On
@@ -157,7 +163,8 @@ wanted next is in [the backlog](docs/requirements.md).
 - **A design where work can stop partway has a test with two callers at once** (devalbo, 2026-12-28).
 - **As you start your part of a slice, begin your retro notes,** `slices/<slice>/retro-notes/by-<you>.md` on `records`, and add a line whenever something doesn't work as you expected or hoped (the guide's `building.md` 1; devalbo, 2026-12-29T18:38:55.032Z).
 - **After every landing, read `pnpm dalbo --version`** in each folder you work in, and merge `main` into your branch (the guide's `recipes.md`, "Is it the new build?", which has how to go back; devalbo, 2026-12-29T18:28:07.173Z).
-- **Times are kept and shown, never a gate, and nobody goes looking for slow ones** (devalbo, 2026-12-29: "stop being so interested in timings as gates"); **a plan sets no timing limit unless the work is about time** (the same day: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work").
+- **Times are kept and shown, never a gate, and nobody goes looking for slow ones** (devalbo, 2026-12-29: "stop being so interested in timings as gates"); **a plan sets no timing limit unless the work is about time** (the same day: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work"). **A limit that stops a runaway
+  is another thing, and says what it guards against** (devalbo, 2026-12-30T14:11:56.018Z).
 - **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
   trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,
   and written in the slice's `landing.md`.
@@ -178,7 +185,7 @@ wanted next is in [the backlog](docs/requirements.md).
   test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is by its package's name, `#src/…`, `#tests/…`,
   `#shared-test/…` or `#bin/…`, which `pnpm imports:by-name` writes, and a new `let` is made up for in its package. Take one out, and `pnpm lists:today` lowers the row, in the same commit. It's never
   merged by hand: merge `main`, then `pnpm lists:today`. A row rises only with devalbo's words (`packages/lint/README.md`).
-- **No row of an approved list goes up without an approval of its own** (slice-047d): `lists-held` holds all ten `*.approved.json` to `main`'s, a moved file's row too. Every row there is has an approval, its own or one over the whole list (slice-066a). An approval says who, when,
+- **No row of an approved list goes up without an approval of its own** (slice-047d): `lists-held` holds all eleven `*.approved.json` to `main`'s, a moved file's row too. Every row there is has an approval, its own or one over the whole list (slice-066a). An approval says who, when,
   what they were asked and their words, and is devalbo's; once they've given one, `pnpm lists:today --raise <list>` writes it.
 - **What the lint's design rules flag only goes down too** (slice-023b1): `lint-counts` fails where one flags more than its row in
   `lint-counts.approved.json`, or the lint measures less than it did. `pnpm lists:today` lowers it too. A rule that comes to none is named in
@@ -187,6 +194,8 @@ wanted next is in [the backlog](docs/requirements.md).
   config, fails `switched-off-checks` but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve.
 - **A part of dalbo uses only the packages its row allows** (slice-063): `part-rules` fails on an import of a store's package outside `adapters`,
   and no list lets one by: only `PART_TABLE` does, which is a contract; nor names a store as a value, but where its table lets it, till slice-062h.
+- **No part of dalbo uses another's code more than it does now** (slice-049c): `subject-uses` counts it by pair, and `pnpm subject-uses --of <part>`
+  lists it. A new file has its part named in `HOLDS`.
 - **Each package is set up as the rest are** (slice-023f): its `tsconfig.json` extends the base and has the `include` every package has,
   nothing more, and its `package.json` names each of its folders in `imports` (slice-051), and it runs each shared task as they do. `config-by-convention` holds it, by `config-conventions.json`; one that has to
   differ has a row in `config-conventions.approved.json`, which is devalbo's to approve. A task `check` runs in two packages goes in
@@ -380,10 +389,13 @@ pnpm counts:trend <folder>        # each count over the commits kept; --between 
 pnpm scenarios:times              # after check:all, where each scenario's time went, by dalbo's command and by step too; --keep <folder>, for the history: cl-ops1's, at each landing; <folder> --between <commit> <commit>, two landings compared (slice-031i)
 pnpm counts:for-later             # what the lint finds and nobody has judged yet: a scenario's steps, and a message given to `expect`. Counted, and failing nothing; --of <rule> for each line (slice-023k)
 pnpm lists:today                  # every approved list brought to what its check counts today: rows lowered, none raised; --raise <list>, with an approval in its four parts, that one's too (slice-047d)
+pnpm subject-uses                 # what dalbo's parts use of each other and may not, held to its list; --of <part>, each such import of that part's, by the file it uses (slice-049c)
 pnpm imports:by-name              # each import out of its folder, by its package's name for it; --settle, in a merge that's stopped, before any conflict is settled by hand (slice-051)
 pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
+pnpm exec stryker run …           # in a package's folder: small faults planted in the files you name, and those no unit test caught; a list, never a failure. How: docs/guide/planted-faults.md on `records` (slice-069a)
 pnpm codemod <name> --under <dir> # one change made all across the code by a program: says what it would do, and does it with --write; packages/codemods/README.md (slice-064a)
+pnpm codemod move --from <path> --to <path> # files moved, and every import with them; `rename`, a name changed everywhere; each only says what it would do without `--write` (slice-064b)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm workers:reset                # the shared worker record made new when it's broken; refuses while any suite runs, and keeps the old one (slice-031h6)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)

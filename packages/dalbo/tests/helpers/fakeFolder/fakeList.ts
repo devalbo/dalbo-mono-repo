@@ -5,6 +5,7 @@ import {
   type Migration,
   StoreListDiffersError,
 } from "dalbo-store-interface";
+import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import { type FolderSeen, listOf } from "#tests/helpers/storeConfigs.ts";
 
 /** SQLite's own list in the fake folder, and the fake SQLite held to it as the real one is (slice-062, Design 2). */
@@ -31,16 +32,23 @@ interface Where {
 }
 /** SQLite's own list, read, and this dalbo's. */
 interface Listing {
-  readonly sqliteList: (folder: StoreFolder) => Promise<ListFound>;
+  readonly inFolder: FolderPorts["inFolder"];
   readonly known: readonly Migration[];
 }
 
+/** What a store that keeps no list says of it. */
+const NO_LIST = Promise.resolve(null);
+
 /** SQLite's list in the store folder held to this dalbo's; one being built apart is this dalbo's own. */
 export const heldIn =
-  ({ sqliteList, known }: Listing) =>
+  ({ inFolder, known }: Listing) =>
   async ({ folder }: Where): Promise<void> => {
     if ([STORE_FILES.filling, STORE_FILES.importing].some((name) => folder.endsWith(name))) return;
-    const list = await sqliteList(folder);
-    const differs = listHeldTo(list, known);
-    if (differs !== null) throw new StoreListDiffersError("sqlite", differs);
+    const lists = await Promise.all(
+      inFolder(folder).map(({ list }) => list?.listFound() ?? NO_LIST),
+    );
+    for (const found of lists) {
+      const differs = found === null ? null : listHeldTo(found, known);
+      if (differs !== null) throw new StoreListDiffersError("sqlite", differs);
+    }
   };

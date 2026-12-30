@@ -3,14 +3,10 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { type FilePath, relayAddressSchema } from "dalbo-facts";
+import type { FilePath } from "dalbo-facts";
 import { OLDER_ZIP } from "#tests/helpers/older/olderZip.ts";
-import { refusedAs } from "#tests/helpers/older/olderStores.ts";
 import { dalbo, freshWorkspace, storeOf } from "#tests/helpers/realDalbo.ts";
-import { migrateEach } from "#tests/helpers/rebuilt.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
-import { wsAt } from "dalbo-facts/shared-test";
 
 /**
  * What slice-003a2a's release changes beside `facts migrate` (cl-rv1's verification, V30, V31): the
@@ -18,9 +14,6 @@ import { wsAt } from "dalbo-facts/shared-test";
  */
 
 const SPAWNS_MS = 120_000;
-
-/** Never reached: Evolu writes to its own files, with no relay. */
-const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 const init = async (workspace: FilePath, kind: "sqlite" | "parity"): Promise<void> => {
   const run = await dalbo(workspace, ["init", "--store", kind, "--author", "devalbo"]);
@@ -40,9 +33,7 @@ const namesIn = (workspace: FilePath): readonly unknown[] => {
 
 /** The pair's two stores agree, or `slices` would be refused. */
 const agreed = async (workspace: FilePath): Promise<void> => {
-  await expect(dalbo(workspace, ["slices", "--author", "devalbo"])).resolves.toMatchObject({
-    code: 0,
-  });
+  expect(await dalbo(workspace, ["slices", "--author", "devalbo"])).toMatchObject({ code: 0 });
 };
 
 describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
@@ -51,27 +42,12 @@ describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
     async (kind) => {
       const workspace = await freshWorkspace();
       await init(workspace, kind);
-      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo"]);
+      expect(namesIn(workspace)).toEqual(["dalbo-mono-repo"]);
       await init(workspace, kind);
-      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo"]);
+      expect(namesIn(workspace)).toEqual(["dalbo-mono-repo"]);
       await writeFile(join(workspace, "package.json"), JSON.stringify({ name: "another-name" }));
       await init(workspace, kind);
-      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo", "another-name"]);
-      await agreed(workspace);
-    },
-    SPAWNS_MS,
-  );
-
-  it(
-    "a store brought up from version 1 has none, and init writes it",
-    async () => {
-      const workspace = await freshWorkspace();
-      await makeVersionOne(storeOf(workspace), "parity", NO_RELAY);
-      await init(workspace, "parity");
-      await migrateEach(workspace, "parity");
-      expect(namesIn(workspace)).toStrictEqual([]);
-      await init(workspace, "parity");
-      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo"]);
+      expect(namesIn(workspace)).toEqual(["dalbo-mono-repo", "another-name"]);
       await agreed(workspace);
     },
     SPAWNS_MS,
@@ -86,11 +62,31 @@ describe("V31: a zip from before this release (migration.md, the way back)", () 
       await writeFile(join(workspace, "older.zip"), OLDER_ZIP);
       const run = await dalbo(workspace, ["facts", "import", "older.zip", "--author", "devalbo"]);
       // The migration the zip was written at, version 1's fifth, so a person knows which dalbo reads it.
-      refusedAs(run, "IMPORT_OLDER", "20261206171733_facts");
-      expect(run.stdout).toContain("facts migrate");
+      expect(run.code).toBe(2);
+      expect(run.stdout).toMatch(/^dalbo: IMPORT_OLDER: .*20261206171733_facts\n/u);
+      expect(run.stdout).toContain('docs/guide/stores.md, "A store from before 2026-12-14"');
       for (const made of ["dalbo-store.json", "dalbo-db.sqlite", "dalbo-db-evolu"]) {
         expect(existsSync(join(storeOf(workspace), made)), made).toBe(false);
       }
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("V5b: a value over its maximum, refused through a command (Design 3)", () => {
+  it(
+    "slice add with a name of 1,000 characters: VALUE_INVALID, both numbers, nothing written (within slice-012a's command most, A4)",
+    async () => {
+      const workspace = await freshWorkspace();
+      await init(workspace, "parity");
+      const name = "n".repeat(1000);
+      const run = await dalbo(workspace, ["slice", "add", "--name", name, "--author", "devalbo"]);
+      expect(run.code).toBe(2);
+      const words = run.stdout + run.stderr;
+      expect(words).toMatch(/VALUE_INVALID: --name is 1,000 characters, and the most is [\d,]+\n/u);
+      expect(words).not.toContain(name);
+      const listed = await dalbo(workspace, ["slices", "--author", "devalbo"]);
+      expect(listed.stdout).toBe("dalbo: no slices\n");
     },
     SPAWNS_MS,
   );

@@ -1,7 +1,7 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { errorOf } from "#tests/helpers/plainError.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { refusalFor } from "#src/commands/store/refusals.ts";
 import { readConfig, configLineSchema } from "#src/facts/layout/configRead.ts";
 import { migrationSchema } from "dalbo-store-interface";
@@ -40,13 +40,13 @@ describe("a folder with no config (STORE_NOT_SET_UP; V19)", () => {
 });
 
 describe("each store judged, and only those opened (V3, V44; Done when 9)", () => {
-  it("is older one store a run, the pair's each named", async () => {
+  it("is older, and one run brings it up, however many stores there are", async () => {
     // Act
     const { words } = await said({ ...SET_UP, list: OLDER });
 
     // Assert
     expect(words).toMatch(
-      /STORE_OLDER: the store at .* was made by an older dalbo: sqlite lacks 20261206171733_facts\n.*DALBO_STORE=sqlite pnpm dalbo facts migrate/u,
+      /STORE_OLDER: the store at .* was made by an older dalbo: sqlite lacks 20261206171733_facts\n {2}bring it up to date: pnpm dalbo facts migrate$/u,
     );
   });
 
@@ -151,6 +151,8 @@ describe("the verdicts said that the config's read leaves out", () => {
     asMe: shownWords(""),
     repoName: repoSchema.parse("dalbo-mono-repo"),
     now: () => 0,
+    kept: [],
+    newest: null,
   };
   const config = configOf("parity", FAKE_REPO);
   const codeOf = (version: Parameters<typeof refusalFor>[0]) =>

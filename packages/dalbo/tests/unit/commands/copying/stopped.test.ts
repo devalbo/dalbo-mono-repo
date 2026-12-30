@@ -1,19 +1,14 @@
 import { shownWords } from "dalbo-brands";
-import {
-  CommitFailed,
-  factTypeNameSchema,
-  type HeldStore,
-  JSONL_FS,
-  filePathSchema,
-} from "dalbo-facts";
+import { factTypeNameSchema, JSONL_FS, filePathSchema } from "dalbo-facts";
 import { idOf } from "dalbo-facts/shared-test";
 import { LineUnreadableError } from "dalbo-store-interface";
 import { JSON_ROOT, undoFailed } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
-import { CopyStoppedError, type SoFar, stoppingAt } from "#src/commands/copying/stopped.ts";
+import { CopyStoppedError, type SoFar } from "dalbo-store-interface";
+import { writingOfCopy } from "#src/commands/copying/stopped.ts";
 import { stoppedRefusal } from "#src/commands/copying/stoppedRefusal.ts";
 import { writingSchema } from "#src/recording/trouble/storeFault.contract.ts";
-import { IN_JSON, ME, reachedAt } from "./lacking.ts";
+import { IN_JSON, ME } from "./lacking.ts";
 
 /** Where a store refused, which nothing here asks. */
 const noneAsked: Parameters<typeof stoppedRefusal>[2] = () => {
@@ -27,19 +22,14 @@ const SLICE_ADDED = factTypeNameSchema.parse("sliceAdded");
 const FULL = new Error("disk full");
 
 /** One fact on its way to SQLite, which has it, and to the JSON store. */
-const HELD: SoFar["copied"][number]["held"] = {
-  type: SLICE_ADDED,
-  id: idOf(IN_JSON, ME),
-  author: ME,
-  fact: IN_JSON,
-};
+const ROW = { type: SLICE_ADDED, id: idOf(IN_JSON, ME), author: ME };
 const PARTWAY: SoFar = {
   copied: [
-    { held: HELD, to: "sqlite" },
-    { held: HELD, to: JSONL_FS },
+    { row: ROW, fact: IN_JSON, to: "sqlite" },
+    { row: ROW, fact: IN_JSON, to: JSONL_FS },
   ],
   filled: ["sqlite"],
-  sqliteApart: false,
+  apart: [],
 };
 const ONE_IN_SQLITE = writingSchema.parse({
   rows: [{ type: "sliceAdded", many: 1 }],
@@ -49,34 +39,21 @@ const ONE_IN_SQLITE = writingSchema.parse({
   ],
 });
 
-/** What a copy throws where `thrown` is what stops it. */
-const stoppedAt = async (store: HeldStore, thrown: Error, soFar: SoFar) => {
-  try {
-    await stoppingAt(store, reachedAt(soFar), () => Promise.reject(thrown));
-  } catch (error) {
-    if (error instanceof CopyStoppedError) return error;
-    throw error;
-  }
-  // fails loudly: a test's own fault, which it was to throw
-  throw new Error("nothing stopped it");
-};
-
 describe("facts copy, a log gone bad since it was read", () => {
-  it("is refused as the log's, with what the stores before it had", async () => {
+  it("is refused as the log's, with what the stores before it had", () => {
     // Arrange
     const gone = new LineUnreadableError(
-      filePathSchema.parse(JSON_ROOT),
+      { store: JSONL_FS, root: filePathSchema.parse(JSON_ROOT) },
       { log: LOG, line: 2 },
       shownWords("no line"),
     );
-    const { copied, filled } = PARTWAY;
+    const as = { me: ME, asMe: shownWords(""), now: () => 0 };
 
     // Act
-    const stopped = await stoppedAt(JSONL_FS, gone, { copied, filled, sqliteApart: false });
+    const refused = stoppedRefusal(new CopyStoppedError(JSONL_FS, gone, PARTWAY), as, noneAsked);
 
     // Assert
     // The log says where it was itself, so no store is asked.
-    const refused = stoppedRefusal(stopped, { me: ME, asMe: shownWords("") }, noneAsked);
     expect(refused.error.code).toBe("STORE_UNREADABLE");
     expect(refused.error.fault).toStrictEqual({
       stores: [JSONL_FS],
@@ -87,24 +64,12 @@ describe("facts copy, a log gone bad since it was read", () => {
   });
 });
 
-describe("facts copy, SQLite's COMMIT failing", () => {
-  it("says once whose refusal it is, and what's under it", async () => {
+describe("which stores have what was to be copied", () => {
+  it("has nothing in a lost SQLite file still apart, where another store fails", () => {
     // Act
-    const { message, writing } = await stoppedAt("sqlite", new CommitFailed(FULL), {
-      ...PARTWAY,
-      filled: [],
-    });
-
-    // Assert
-    expect(message).toBe("sqlite didn't take them (disk full)");
-    expect(writing?.stores[0]).toStrictEqual({ store: "sqlite", lacked: 1, has: "not-kept" });
-  });
-});
-
-describe("a lost SQLite file being filled, apart", () => {
-  it("has nothing till it's in its place, where another store fails", async () => {
-    // Act
-    const { writing } = await stoppedAt(JSONL_FS, FULL, { ...PARTWAY, sqliteApart: true });
+    const writing = writingOfCopy(
+      new CopyStoppedError(JSONL_FS, FULL, { ...PARTWAY, apart: ["sqlite"] }),
+    );
 
     // Assert
     expect(writing?.stores).toStrictEqual([
@@ -113,10 +78,9 @@ describe("a lost SQLite file being filled, apart", () => {
     ]);
   });
 
-  it("can't be told of a JSON store whose undo failed too", async () => {
+  it("can't be told of a JSON store whose undo failed too", () => {
     // Act
-    const left = undoFailed(FULL);
-    const { writing } = await stoppedAt(JSONL_FS, left, { ...PARTWAY, sqliteApart: false });
+    const writing = writingOfCopy(new CopyStoppedError(JSONL_FS, undoFailed(FULL), PARTWAY));
 
     // Assert
     expect(writing?.stores).toStrictEqual([

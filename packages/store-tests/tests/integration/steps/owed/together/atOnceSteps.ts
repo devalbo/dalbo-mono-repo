@@ -2,10 +2,10 @@ import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { shownWords } from "dalbo-brands";
 import { listedIn, type Met, type Told } from "#tests/helpers/owed/scene.ts";
-import { inTurn, MORE_TRIES } from "#tests/helpers/owed/tries.ts";
+import { inTurn } from "#tests/helpers/owed/tries.ts";
 import { kindOf, type StepWord } from "#tests/helpers/owed/words.ts";
 
-/** Two other dalbos on one store at one moment (slice-062d): once in a check, and on as many stores more as the run tries. */
+/** Two other dalbos on one store at one moment (slice-062d): on a new store for each try. */
 
 const TIMES = 10;
 /** How each was, once both had begun. */
@@ -20,14 +20,14 @@ const metIn = async ({ scene }: Told, store: StepWord): Promise<Met> => {
 };
 
 Given(
-  /^an empty (?:store made of )?(?<store>[a-z ]+?)(?: store|,) that two other dalbos have open$/u,
+  /^for each, an empty (?:store made of )?(?<store>[a-z ]+?)(?: store|,) that two other dalbos have open$/u,
   async (told: Told, store: StepWord) => {
-    const met = await inTurn(Array.from({ length: 1 + MORE_TRIES }), () => metIn(told, store));
+    const met = await inTurn(told.scene.tries.get(), () => metIn(told, store));
     told.scene.met.set(met);
   },
 );
 When(
-  "both, at the same moment, count the slices and write one named by the next number, ten times each",
+  "on each, both at the same moment count the slices and write one named by the next number, ten times",
   async ({ scene }: Told) => {
     const met = await inTurn(scene.met.get(), async ({ both }) => {
       const going = await Promise.all(
@@ -45,7 +45,7 @@ Then("each had begun before the other ended", ({ scene }: Told) => {
   expect(new Set(scene.asBothBegan.get())).toStrictEqual(new Set([GOING]));
 });
 Then(
-  /^(?:the store|each of its stores) has twenty slices, named "1" to "20", each once$/u,
+  /^each time, (?:the store|each of its stores) has twenty slices, named "1" to "20", each once$/u,
   async ({ scene }: Told) => {
     const names = Array.from({ length: 2 * TIMES }, (_, at) => String(at + 1));
     for (const { storage } of scene.met.get()) {

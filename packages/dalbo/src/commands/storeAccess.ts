@@ -1,7 +1,7 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import type { StoreChoice } from "#src/adapters/folderPorts.ts";
+import type { OneChosen } from "#src/adapters/folderPorts.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
@@ -21,7 +21,9 @@ import {
   type RelayPort,
 } from "dalbo-facts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
-import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandStore.ts";
+import type { CommandStore } from "#src/commands/signed/commandStore.ts";
+import type { MeetingWriter } from "#src/commands/signed/met/finishedBefore.ts";
+import { meetingFor } from "#src/commands/signed/met/meetingFor.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
@@ -91,18 +93,15 @@ export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<Store
     return ctx.env.testStoreDir;
   }
   const base = ctx.env.storeDir ?? sharedBaseOf(ctx.env.home);
-  const repoId = await repoIdOf(ctx, root);
-  return storeFolderSchema.parse(join(base, repoId));
+  return storeFolderSchema.parse(join(base, await repoIdOf(ctx, root)));
 };
 
 /** Where a store of `kind` for the repo at `root` is: its folder, the repo id, its kind. */
-export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> => {
-  const folder = await storeFolderOf(ctx, root);
-  return storeWhereSchema.parse({
-    folder,
+export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> =>
+  storeWhereSchema.parse({
+    folder: await storeFolderOf(ctx, root),
     repoId: ctx.env.testStoreDir === null ? await repoIdOf(ctx, root) : null,
   });
-};
 
 /**
  * The repo id a row is written with where git isn't asked, under `TEST_DALBO_STORE_DIR`
@@ -193,20 +192,14 @@ export const withStore = <T>(
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  body: (store: CommandStore, writer: Writer) => Promise<CommandResult<T>>,
-): Promise<CommandResult<T>> =>
-  withOpened(
-    ctx,
-    { from, args },
-    async (judged, choice) => {
-      const opened = await ctx.facts.open(judged, choice);
-      return succeeded(opened);
-    },
-    (store, writer) => body(commandStoreOf(ctx, store), writer),
-  );
+  body: (store: CommandStore, writer: MeetingWriter) => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> => {
+  const { open, during } = meetingFor(ctx, body);
+  return withOpened(ctx, { from, args }, open, during);
+};
 
 /** How a command opens its judged store: the store, or why not. */
-export type Opening<S> = (judged: JudgedStore, choice: StoreChoice) => Promise<CommandResult<S>>;
+export type Opening<S> = (judged: JudgedStore, choice: OneChosen) => Promise<CommandResult<S>>;
 
 /** What's opened: closed after, and it says how far its writes go. */
 type Opens = AsyncDisposable & SaysOfItself;

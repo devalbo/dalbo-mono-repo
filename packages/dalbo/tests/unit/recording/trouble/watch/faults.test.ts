@@ -18,7 +18,7 @@ const ROW: RowAt = {
   dalbo: null,
 };
 const UNREADABLE = new LineUnreadableError(
-  filePathSchema.parse("/records"),
+  { store: "jsonl-fs", root: filePathSchema.parse("/records") },
   { log: shownWords("store/days/d.log.jsonl"), line: 3 },
   shownWords("it's no JSON"),
 );

@@ -12,7 +12,7 @@ pnpm codemod await-alone --under packages/brands --longest-function 50,49 --long
 
 ## What each does, and what it leaves for a person
 
-Run them in this order: the first clears awaits that would otherwise need a name and a line.
+Run these four in this order: the first clears awaits that would otherwise need a name and a line.
 
 | Codemod              | What it does                                                                                         | What it leaves                                                                                                                                                                                                                  |
 | -------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,6 +22,32 @@ Run them in this order: the first clears awaits that would otherwise need a name
 | `required-parameter` | a parameter's default is dropped, and given at each call that left it out                            | where a call can't be seen, or is in a file `--under` hasn't; where the default isn't a literal, or its parameter is taken apart or may be given `undefined`, as one typed `void` or by a `T` may; and any after one that stays |
 
 **What mustn't be worked out sooner:** a call that isn't `pure`, a `new`, another await that stays, a field that's read, by a spread or an `in` too, an object put into words, by a template or a `+`, and a name that's a `let`, or a parameter that's given a new value.
+
+## Moving a file, and changing a name
+
+```sh
+pnpm codemod move --from packages/dalbo/src/facts/export/csv.ts --to packages/facts/src/basics/csv.ts
+pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf --to StoredRowOf
+pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf.author --to writtenBy
+```
+
+`--to` is the whole new path, a file's name with it, and `--from` and `--to` are given once each for every one that moves. Both do all of it or none, and like the rest only say what they'd do without `--write`.
+
+- **`move` rewrites every import** of what moves and in what moves, as `pnpm imports:by-name` writes them. To another package, that package's entry gives the names something outside uses, and no more; `package.json` has what the file needs, and `pnpm install` is next. The rows it has in approved lists go with it, at the same count, and are still new to `lists-held`, so devalbo's to approve.
+- **What would reach back is refused, with every import that does.** To make a part a package, run its move without `--write`: that list is what's to be done first.
+- **`rename` changes a name at the top of a file, or a type's member as `Type.member`,** wherever it's used, and keeps a key that's written out: `{ opened }` becomes `{ opened: openedFor }`.
+- **A fact's key is never renamed so.** What's kept has the old name, and it isn't read any more: that's a migration. A key of any schema is refused, and `--with-schema-keys` goes on where nothing's kept by it.
+
+**Read what it lists as left, a name in a string first:** it may well compile, and mean something else now. **And run the types after a `rename`:** an object that's built with no type written isn't followed, nor listed where the member has to be there, and the types name each.
+
+- `move` lists an old path in a string or a comment, a line that works a path out by `import.meta`, and each folder or pattern of a config or a rule that covers the old place and not the new one, or the other way.
+- It can't see a path that's put together, as `join("src", "facts")`, nor that a test reads every file of a folder one has left. So run the tests of each package it changed, as well as the types.
+- An import that comes to be of its own package's index is written as the file that has each name, since the index gives that file in turn. Where that can't be told, as for `* as`, it's listed. A test keeps the package's name.
+- **An import by a package's name is followed to the file that has each name,** where the file that imports it moves, or comes to be in one package with it. One that stays, in a package the name isn't in, is left: the old entry still gives it.
+- Two imports of one package that come of it are left as two.
+- A change of a letter's case alone is refused, since on some computers that's one file: `git mv` does it.
+
+**A run that's stopped partway is put back by git,** and what it made at a new path is taken away by hand; run again before that, it's refused, and names the files. **One `move` or `rename` with `--write` runs at a time in a checkout:** a second is refused, and changes nothing. It's by a note, `node_modules/.codemod-running`; a run that was killed leaves it, and the next says so, and what to do.
 
 ## `codemods.json`, at the root
 

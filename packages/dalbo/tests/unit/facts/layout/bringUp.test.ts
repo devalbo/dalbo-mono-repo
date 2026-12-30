@@ -12,7 +12,7 @@ import {
   evoluFolderSchema,
   evoluUnsynced,
 } from "dalbo-store-evolu";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import {
   agentSchema,
   type StoreFolder,
@@ -143,7 +143,7 @@ const BY = {
   migration: migrationNameSchema.parse("20261220162356_facts"),
   labelsBlob: blobSchema.parse("edd4f3a3233fe20730f729e954b3c0f47a926edc"),
 };
-const HOW = { by: BY, kept: null, rowsFrom: null };
+const HOW = { by: BY, rowsFrom: null };
 const NONE = { authors: [], ids: new Map() };
 
 /** The kinds whose tables the seventh migration rebuilds, each holding a row (slice-012c, Design 1). */
@@ -177,7 +177,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     // Act, Assert
     // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
     // and labelled `migrated` beside the label written.
-    const bringUp = await bringUpIn(folder, "sqlite", HOW, MAKING);
+    const bringUp = await broughtUpIn(folder, "sqlite", HOW, MAKING);
     expect(bringUp.ids.size).toBe(1);
 
     // Assert
@@ -206,12 +206,12 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
     makeSqliteStore(sqliteUpTo(4), sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
 
     // Act, Assert
-    await expect(bringUpIn(folder, "sqlite", HOW, MAKING)).resolves.toStrictEqual(NONE);
+    await expect(broughtUpIn(folder, "sqlite", HOW, MAKING)).resolves.toStrictEqual(NONE);
     expect(listOnceIn(sqliteIn(folder))).toStrictEqual({
       is: "list",
       migrations: VERSION_4,
     });
-    await expect(bringUpIn(folder, "evolu", HOW, MAKING)).resolves.toStrictEqual(NONE);
+    await expect(broughtUpIn(folder, "evolu", HOW, MAKING)).resolves.toStrictEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {
@@ -220,6 +220,6 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
     writeFileSync(sqliteIn(folder), "x".repeat(4096));
 
     // Act, Assert
-    await expect(bringUpIn(folder, "sqlite", HOW, MAKING)).rejects.toThrow(/./u);
+    await expect(broughtUpIn(folder, "sqlite", HOW, MAKING)).rejects.toThrow(/./u);
   });
 });

@@ -2,9 +2,16 @@ import { merge, object } from "@optique/core";
 import { WHY } from "#src/recording/why.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type Context } from "#src/adapters/ports.ts";
-import { filePathSchema, JSONL_FS, jsonLogsAt } from "dalbo-facts";
-import { initStoreSchema, type FoundStore } from "#src/facts/layout/setUp.ts";
-import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
+import { filePathSchema, jsonLogsAt } from "dalbo-facts";
+import type { FoundStore } from "#src/facts/layout/setUp.ts";
+import {
+  FIRST_OFFERED,
+  togetherWords,
+  initStoreSchema,
+  isHeld,
+  type StoreConfig,
+  type StoreEntry,
+} from "#src/facts/layout/config.ts";
 import { type InitSaid, init, type Named } from "#src/commands/store/init/init.ts";
 import { lineBreak, message, text } from "@optique/core/message";
 import { told } from "./told.ts";
@@ -15,7 +22,7 @@ import { recorded } from "#src/recording/recorded.ts";
 import { nameOf, valuedOf } from "#src/catalog/parsers.ts";
 import { commandWords } from "#src/catalog/said.ts";
 
-const store = valuedOf("store", initStoreSchema, "STORE", JSONL_FS);
+const store = valuedOf("store", initStoreSchema, "STORE", FIRST_OFFERED);
 /** `--root`, the system of record's folder: `init`'s, and `facts import`'s (slice-012c, item 166). */
 export const root = valuedOf("root", filePathSchema, "FOLDER", filePathSchema.parse("docs"));
 const initWords = merge(object({ store, root, author }), WHY);
@@ -24,15 +31,14 @@ const foundWords = (found: readonly FoundStore[]): ShownWords =>
   shownWords(found.map((each) => `${each.store} at ${each.at.name}`).join(", "));
 
 const entryWords = (entry: StoreEntry): ShownWords => {
-  if (entry.type === "parity") {
+  if (!isHeld(entry)) {
     const { stores } = entry.config;
-    const over = stores.length === 2 ? "pair" : "trio";
     return shownWords(
-      `${entry.id}, the ${over} of ${stores.join(", ").replace(/, (?=[^,]+$)/u, " and ")}`,
+      `${entry.id}, the ${togetherWords(stores)} of ${stores.join(", ").replace(/, (?=[^,]+$)/u, " and ")}`,
     );
   }
   const at = `${entry.id} at ${entry.version.name}`;
-  return shownWords(entry.type === JSONL_FS ? `${at}, its root ${entry.config.root}` : at);
+  return shownWords("root" in entry.config ? `${at}, its root ${entry.config.root}` : at);
 };
 
 /** Each of a config's stores, in its order. */
@@ -79,8 +85,8 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): Exit
       ctx,
       shownWords(
         done.json.made
-          ? `made ${JSONL_FS}, whole, at ${at}`
-          : `kept ${JSONL_FS} as it is, at ${at}`,
+          ? `made ${done.json.store}, whole, at ${at}`
+          : `kept ${done.json.store} as it is, at ${at}`,
       ),
     );
   }

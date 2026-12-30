@@ -1,6 +1,7 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { lockedBySomebody, timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 import {
+  type CommandName,
   JSONL_FS,
   STORE_FILES,
   type StoreFolder,
@@ -9,38 +10,32 @@ import {
   lockedOver,
   type LockHold,
   type LockPort,
-  type FactId,
   TEN_SECONDS,
-  type Agent,
   type MeasureValue,
   measureValueSchema,
   type StoreType,
   type JsonRoot,
 } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
-import type { FolderPorts } from "#src/adapters/folderPorts.ts";
-import type { Ask, Facts } from "#src/adapters/ports.ts";
+import type { FolderPorts, Facts } from "#src/adapters/folderPorts.ts";
+import { inFolderBy } from "#src/adapters/opening/inFolder.ts";
+import type { Ask } from "#src/adapters/ports.ts";
+import { fakeNotes } from "#tests/helpers/fakeFolder/fakeNotes.ts";
 import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { Backup } from "#src/facts/layout/backup.ts";
 import type { RewriteLeft } from "#src/facts/migrating/rewriteKept.ts";
+import type { MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
 import type { Kept } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
+import { fakeWholeRun } from "#tests/helpers/fakeFolder/fakeWholeRun.ts";
 import { fakeMigrate } from "#tests/helpers/fakeFolder/fakeMigrate.ts";
 import { fakeAsk } from "#tests/helpers/fakeFolder/fakeAsk.ts";
 import { listIn, unlisted } from "#tests/helpers/fakeFolder/fakeList.ts";
 import { type FolderSeen, SET_UP } from "./storeConfigs.ts";
-import {
-  type FakeRebuild,
-  fakeRebuilding,
-  fakeRebuildOf,
-  type FakeRebuildOptions,
-  stopsAt,
-  type BackedUpAt,
-  type Seeing,
-} from "#tests/helpers/fakeFolder/fakeRebuild.ts";
+import type { BackedUpAt } from "#tests/helpers/fakeFolder/fakeBackups.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -49,6 +44,8 @@ import {
 export interface FakeLayoutOptions {
   /** What's in the store folder: set up as the pair at version 1 unless given. */
   readonly seen?: FolderSeen;
+  /** The command that a write's note names; `slices` unless given (slice-062g). */
+  readonly noted?: CommandName;
   /** A JSON store already under the root given, as a clone of the repo has. */
   readonly jsonThere?: true;
   /** The root can't be written. */
@@ -61,8 +58,6 @@ export interface FakeLayoutOptions {
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
   /** The JSON store's logs not read: the disk's refusal (slice-012c, A). */
   readonly rewriteJsonFails?: "read";
-  /** SQLite's or Evolu's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
-  readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly BackedUpAt[];
   /** A backup left partway already there. */
@@ -73,14 +68,14 @@ export interface FakeLayoutOptions {
   readonly stoppedBackup?: Backup;
   /** What a run that stopped kept of its rewrite (slice-062b, Design 6): nothing, unless given. */
   readonly rewriteLeft?: RewriteLeft;
-  /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
-  readonly evoluAuthors?: readonly Agent[];
+  /** The stores a run of `facts migrate` goes over: each that's there, with no rows in it, unless given (slice-062h). */
+  readonly toMigrate?: FolderPorts["storesToMigrate"];
+  /** What a run of `facts migrate` that stopped kept: nothing, unless given (slice-062h, Design 3). */
+  readonly migrateLeft?: MigrateLeft;
   /** Answers to `ask`, in order, a store or the JSON store's root; given, there's a terminal, and none left is refused. */
   readonly answers?: readonly (StoreType | "docs/record")[];
-  /** This dalbo's migrations: version 1's, unless given (version 2's, for a rebuild). */
+  /** This dalbo's migrations: version 1's, unless given. */
   readonly known?: readonly Migration[];
-  /** The rebuild's version-1 rows, and where it stops (slice-003a2a). */
-  readonly rebuild?: FakeRebuildOptions;
 }
 
 /** The ports of `Facts` the fake folder answers. */
@@ -89,7 +84,7 @@ export type LayoutPorts = keyof FolderPorts;
 export type FolderAlone = Pick<Facts, Exclude<LayoutPorts, "jsonIn">>;
 
 /** What the fake folder did, for a test to see. */
-export interface FakeLayout extends Seeing {
+export interface FakeLayout {
   /** How many times the folder was looked at. */
   looks: MeasureValue;
   readonly made: Kept[];
@@ -103,8 +98,8 @@ export interface FakeLayout extends Seeing {
   readonly imported: ("begun" | "done" | "dropped" | `made ${Kept}`)[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
-  /** `facts migrate`'s rebuild: its files, its moves, where it stops. */
-  readonly rebuild: FakeRebuild;
+  /** The folder as `look` finds it, changed by what's done to it. */
+  seen: FolderSeen;
 }
 
 /** A lost SQLite file filled: begun, then done, the folder's SQLite current once it is. */
@@ -125,21 +120,21 @@ const fakeFill =
 /** The JSON store's folder made: there from now on. */
 const fakeMakeJson =
   (options: FakeLayoutOptions, layout: FakeLayout): Facts["makeJson"] =>
-  ({ jsonRoot }) => {
-    if (jsonRoot === null) return Promise.reject(new Error("no JSON store in the config"));
+  ({ recordsFolder }) => {
+    if (recordsFolder === null) return Promise.reject(new Error("no JSON store in the config"));
     if (options.rootRefused === true) return Promise.reject(new Error("EACCES: permission denied"));
-    layout.jsonMade.push(jsonRoot);
+    layout.jsonMade.push(recordsFolder);
     layout.seen = { ...layout.seen, [JSONL_FS]: "there" };
-    return Promise.resolve({ root: jsonRoot, made: options.jsonThere !== true });
+    return Promise.resolve({ root: recordsFolder, made: options.jsonThere !== true });
   };
 
 /** A store built apart: begun, then put in place, the stores made there now the folder's; or dropped. */
 const fakeImporting =
   (layout: FakeLayout): Facts["importing"] =>
-  (folder) => {
+  (folder, config) => {
     layout.imported.push("begun");
     return Promise.resolve({
-      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`), null),
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`), config),
       done: () => {
         layout.imported.push("done");
         layout.seen = {
@@ -161,7 +156,6 @@ const fakeWriteConfig =
   (options: FakeLayoutOptions, layout: FakeLayout): Facts["writeConfig"] =>
   (_folder, config) => {
     if (options.migrateFails === "writeConfig") return Promise.reject(new Error("disk full"));
-    stopsAt(layout.rebuild, "config");
     layout.written.push(config);
     layout.seen = { ...layout.seen, config: readConfig(JSON.stringify(config)) };
     return Promise.resolve();
@@ -194,7 +188,6 @@ const nothingDone = (options: FakeLayoutOptions): FakeLayout => ({
   migrated: [],
   written: [],
   asked: [],
-  rebuild: fakeRebuildOf(options.rebuild ?? {}),
 });
 
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
@@ -218,7 +211,9 @@ export const fakeLayout = (
         layout.looks = measureValueSchema.parse(layout.looks + 1);
         return Promise.resolve(layout.seen);
       },
-      sqliteList: () => Promise.resolve(listIn(layout.seen, known)),
+      inFolder: inFolderBy(() => ({
+        listFound: () => Promise.resolve(listIn(layout.seen, known)),
+      })),
       holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         const locked = lockedBySomebody(folder, TEN_SECONDS.ms(), "folder");
         if (options.locked === true) return Promise.reject(locked);
@@ -227,13 +222,16 @@ export const fakeLayout = (
       },
       lockedIn: (folder, held) =>
         lockedOver({ folder, held, lock, timing: timedBy(steppedClock()), lockWait: TEN_SECONDS }),
+      writeNotesIn: fakeNotes(options.noted),
+      isThere: (_judged, store) =>
+        layout.seen[store] === "there" || (store === JSONL_FS && options.jsonThere === true),
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
       makeJson: fakeMakeJson(options, layout),
       importing: fakeImporting(layout),
       ...fakeMigrate(options, layout),
+      ...fakeWholeRun(options, layout),
       writeConfig: fakeWriteConfig(options, layout),
-      ...fakeRebuilding(options.rebuild ?? {}, layout.rebuild, layout, known),
     },
     ask: fakeAsk(options.answers, layout),
   };

@@ -13,7 +13,6 @@ import { setStore } from "#tests/helpers/sets/setStore.ts";
 import { filesUnder, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { importOf } from "./sliksSteps.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
-import { rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
 
 import { migrationSchema } from "dalbo-store-interface";
 
@@ -33,8 +32,7 @@ const configFile = (world: Scenario): FilePath =>
 
 /** The config's JSON store entry's claim, read. */
 const jsonClaim = async (world: Scenario): Promise<unknown> => {
-  const contents = await readFile(configFile(world), "utf8");
-  const config: unknown = JSON.parse(contents);
+  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
   const stores: unknown =
     typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
   const entry: unknown = (Array.isArray(stores) ? stores : []).find(
@@ -45,8 +43,7 @@ const jsonClaim = async (world: Scenario): Promise<unknown> => {
 };
 
 Given("the JSON store claims the version before slice-012c's", async (world: Scenario) => {
-  const contents = await readFile(configFile(world), "utf8");
-  const config: unknown = JSON.parse(contents);
+  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
   const stores: unknown =
     typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
   for (const entry of Array.isArray(stores) ? stores : []) {
@@ -71,17 +68,6 @@ const fixtureSchema = z.enum([
   "a message replaced, seen and answered",
 ]);
 
-/**
- * How many rows each leaves in the JSON store alone once it's migrated: each row made anew, a relation made of
- * another, and a label on each (slice-031d). The one refused is never brought up, so is never compared.
- */
-const LEFT = {
-  "a slikAnswers": rowCountSchema.parse(2),
-  "a slikWritten replacing another": rowCountSchema.parse(6),
-  "a row of a kind no dalbo had": rowCountSchema.parse(0),
-  "a message replaced, seen and answered": rowCountSchema.parse(14),
-};
-
 const logOf = (world: Scenario): FilePath =>
   filePathSchema.parse(join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl"));
 
@@ -99,9 +85,7 @@ Given(
       `json-log-${FIXTURES[row]}-before-slice-012c.jsonl`,
     );
     await mkdir(dirname(logOf(world)), { recursive: true });
-    const contents = await readFile(fixture, "utf8");
-    await writeFile(logOf(world), contents, { flag: "a" });
-    world.rowsPutIn(JSONL_FS, LEFT[row]);
+    await writeFile(logOf(world), await readFile(fixture, "utf8"), { flag: "a" });
   },
 );
 
@@ -139,8 +123,7 @@ Then(
 );
 
 Then(/^the JSON store's logs hold (\d+) (\w+)$/u, async (world: Scenario, count, type) => {
-  const rows = await loggedRows(world);
-  expect(rows.filter((row) => row.type === type)).toHaveLength(Number(count));
+  expect((await loggedRows(world)).filter((row) => row.type === type)).toHaveLength(Number(count));
 });
 
 // R8's 21: every row naming a changed id rewritten too, so each id a row names is a row there.
@@ -154,15 +137,14 @@ Then("every id a row in its logs names is a row there", async (world: Scenario) 
       .filter((field) => typeof row[field] === "string")
       .map((field) => `${String(row.type)}.${field} ${String(row[field])}`),
   );
-  expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toStrictEqual([]);
+  expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toEqual([]);
 });
 
 // R8's 24: an export older than the migration, its sliks' rows in the old schema's columns, imported.
 Given("an export from before slice-012c is imported", async (world: Scenario) => {
   const folder = join("..", "..", "docs", "dalbo", "features", "texts", "export-before-slice-012c");
   await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
-  const contents = await readFile(world.path("base.zip"));
-  const read = filesOf(contents);
+  const read = filesOf(await readFile(world.path("base.zip")));
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
   const base = manifestSchema.parse(
     JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),
@@ -199,9 +181,7 @@ Given("an export from before slice-012c is imported", async (world: Scenario) =>
 
 Then("no row in its logs carries replacesSlikId or is a slikAnswers", async (world: Scenario) => {
   const rows = await loggedRows(world);
-  expect(rows.filter((row) => "replacesSlikId" in row || row.type === "slikAnswers")).toStrictEqual(
-    [],
-  );
+  expect(rows.filter((row) => "replacesSlikId" in row || row.type === "slikAnswers")).toEqual([]);
 });
 
 Then(
@@ -211,12 +191,12 @@ Then(
     const name: unknown =
       typeof claim === "object" && claim !== null ? Reflect.get(claim, "name") : null;
     expect(name).toMatch(/^\d{14}_/u);
-    expect(name).not.toBe(BEFORE_012C.name);
+    expect(claim).not.toEqual(BEFORE_012C);
   },
 );
 
 Then("the JSON store still claims the version before slice-012c's", async (world: Scenario) => {
-  await expect(jsonClaim(world)).resolves.toStrictEqual(BEFORE_012C);
+  expect(await jsonClaim(world)).toEqual(BEFORE_012C);
 });
 
 // Each of the set's stores brought up, one a run as a pair or trio has it, stopping at the first refused (G9).
@@ -229,7 +209,7 @@ When("facts migrate is run on each of the set's stores", async (world: Scenario)
   }
 });
 
-// The JSON store's run, one store a run as a pair or trio has it (G4).
+// The JSON store named alone, on a pair or a trio too (G4).
 Given("facts migrate has been run", async (world: Scenario) => {
   await world.setUp("DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo");
 });
@@ -239,7 +219,7 @@ Given("facts migrate has been run", async (world: Scenario) => {
 Then("every slikWritten in its logs has a new id, labelled migrated", async (world: Scenario) => {
   const rows = await loggedRows(world);
   const written = rows.filter((row) => row.type === "slikWritten");
-  expect(written.filter((row) => String(row.id).startsWith("slik"))).toStrictEqual([]);
+  expect(written.filter((row) => String(row.id).startsWith("slik"))).toEqual([]);
   const labelled = new Set(
     rows
       .filter(
@@ -248,7 +228,7 @@ Then("every slikWritten in its logs has a new id, labelled migrated", async (wor
       )
       .map((row) => row.aboutId),
   );
-  expect(written.filter((row) => !labelled.has(row.id))).toStrictEqual([]);
+  expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
 });
 
 // Part 3c's words (cl-albo1 msg 492): after the line it said before, `rewrote <n> rows an older dalbo wrote, each

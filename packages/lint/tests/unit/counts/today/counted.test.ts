@@ -15,7 +15,7 @@ const PACKAGES = [{ folder: filePathSchema.parse("packages/one"), name: shownWor
 const [A, B] = ["packages/one/src/a.ts", "packages/one/src/b.ts"];
 
 interface Given {
-  readonly file: `${"naked-types" | "limits" | "folder-sizes" | "switched-off-checks" | "coverage-exclusions"}.approved.json`;
+  readonly file: `${"naked-types" | "limits" | "folder-sizes" | "subject-uses" | "switched-off-checks" | "coverage-exclusions"}.approved.json`;
   readonly list: Json;
   readonly counts: readonly CountSaid[];
   readonly approval: Parameters<ReturnType<typeof broughtBy>["brought"]>[0];
@@ -171,6 +171,11 @@ describe("a row there wasn't", () => {
       file: "folder-sizes.approved.json",
       counted: count("entries", "packages/one/src", 14, true),
       row: { folder: "packages/one/src", most: 14 },
+    },
+    {
+      file: "subject-uses.approved.json",
+      counted: count("ground uses stores", "packages/dalbo/src/a.ts", 1, true),
+      row: { subject: "ground", uses: "stores", most: 1 },
     },
   ])("says all the rows of $file say", async ({ file, counted, row }) => {
     // Act

@@ -27,18 +27,11 @@ export const FACTS_COMMANDS = [
     id: "facts migrate",
     group: "facts",
     word: "migrate",
-    line: "a store brought to this dalbo: in place, or rebuilt from a review",
-    more: [
-      "its first run reads every store and writes a review beside them; --reviewed runs it",
-      "DALBO_STORE names the store it brings, one a run",
-    ],
+    line: "every store brought to this dalbo, in one run",
+    more: ["DALBO_STORE names one, to bring it up by itself"],
     options: [
       {
         option: "author",
-        needed: false,
-      },
-      {
-        option: "reviewed",
         needed: false,
       },
     ],

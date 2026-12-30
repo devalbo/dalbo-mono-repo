@@ -4,9 +4,8 @@ import type { DeepReadonly, Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
-import { saidOnStdout, sayingWhatWaits } from "#src/expected/atTheRunsEnd.ts";
-import { refusedByExit, refusingExpectedFailures } from "#src/expected/expectedFailures.ts";
-import { refusingWrittenOff } from "#src/expected/writtenOff.ts";
+import { reportersWith } from "#src/expected/reporters.ts";
+import type { NotForThisRun } from "#src/expected/skipsItself.contract.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
 import { kindWithFolderSchema } from "#src/tags/kinds.contract.ts";
 import { tagsOfPackage } from "#src/tags/ofRun.ts";
@@ -69,26 +68,23 @@ export const PROGRAM_LIMIT_HELD = fileURLToPath(
  * a run's `projects` too, each of which takes nothing from the run's own settings.
  */
 export const setupFilesWith = (
-  own: DeepReadonly<NonNullable<TestUserConfig["setupFiles"]>>,
+  own: DeepReadonly<NonNullable<TestUserConfig["setupFiles"]>> = [],
 ): Extract<TestUserConfig["setupFiles"], readonly (typeof TEMP_CLEANUP)[]> => [
   TEMP_CLEANUP,
   PROGRAM_LIMIT_HELD,
   ...[own].flat(),
 ];
 
-/** A run's reporters, `default` unless it names its own, and the three beside them: an expected failure and a test written off are refused, and those let by as not built yet are counted. */
-const reportersWith = ({ reporters: own = "default" }: TestUserConfig) => [
-  ...(Array.isArray(own) ? own : [own]),
-  refusingExpectedFailures(refusedByExit),
-  refusingWrittenOff(refusedByExit),
-  sayingWhatWaits(saidOnStdout, refusedByExit),
-];
-
 /**
  * The settings every run shares, `test` laid over them: its setup files after the cleanup, its
- * reporters beside those that refuse a test expected to fail or written off, and the list of its package's tags.
+ * reporters beside those that judge what it skipped or let by, and the list of its package's tags. `notFor` says which
+ * tests aren't for this run, in the words written beside them; with none every test is, and one that skips itself fails the run.
  */
-export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserConfig =>
+export const settingsOf = (
+  root: PackageRoot,
+  test: TestUserConfig,
+  notFor?: NotForThisRun,
+): ViteUserConfig =>
   defineConfig({
     root,
     test: {
@@ -98,8 +94,8 @@ export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserCon
       // One marked `only` skips the rest of its file, and Vitest lets it by unless told, but on a build machine (slice-040).
       allowOnly: false,
       ...test,
-      setupFiles: setupFilesWith(test.setupFiles ?? []),
-      reporters: reportersWith(test),
+      setupFiles: setupFilesWith(test.setupFiles),
+      reporters: reportersWith(test, notFor),
     },
   });
 
@@ -133,14 +129,18 @@ export const unitFor = (root: PackageRoot, manifest: PackageManifest): ViteUserC
 /**
  * A package's run of one other kind: its folder's tests, no coverage, its files together, as vitest
  * runs them by default (slice-022a, Design 3; devalbo: "we should maybe step it up"), one at a time
- * until then.
+ * until then. `notFor` is `settingsOf`'s.
  */
 export const ownRunFor =
   (kind: OwnKind) =>
-  (root: PackageRoot): ViteUserConfig =>
-    settingsOf(root, {
-      name: kind,
-      include: [`${ownFolderOf(kind)}/**/*.test.ts`],
-      reporters: ["default", "json"],
-      outputFile: { json: testReportOf(kind) },
-    });
+  (root: PackageRoot, notFor?: NotForThisRun): ViteUserConfig =>
+    settingsOf(
+      root,
+      {
+        name: kind,
+        include: [`${ownFolderOf(kind)}/**/*.test.ts`],
+        reporters: ["default", "json"],
+        outputFile: { json: testReportOf(kind) },
+      },
+      notFor,
+    );

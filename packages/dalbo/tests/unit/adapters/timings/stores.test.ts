@@ -7,7 +7,7 @@ import {
 } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { FactsApart } from "#src/adapters/folderPorts.ts";
 import { compileCacheState } from "#src/adapters/node/compileCache/compileCache.ts";
 import { NO_TIMINGS, timingOn, withCompileCache } from "#src/adapters/timings/timings.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
@@ -50,7 +50,7 @@ describe("dalbo's own timings, by store", () => {
   it("time each store's open, writes, lists and close apart, and pass the rest through", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
     const store = await facts.open(JUDGED, {
       kind: "sqlite",
       author: agentSchema.parse("agent-a"),
@@ -69,7 +69,7 @@ describe("dalbo's own timings, by store", () => {
     await store[Symbol.asyncDispose]();
 
     // Arrange
-    const started = vi.fn<Parameters<Facts["serveRelay"]>[2]>();
+    const started = vi.fn<Parameters<FactsApart["serveRelay"]>[2]>();
 
     // Act
     await facts.serveRelay(FOLDER, 4398, started);
@@ -98,7 +98,7 @@ describe("dalbo's own timings of a store folder's look (slice-003a2c)", () => {
   it("gives the judging no line of its own (cl-rv1's Q5), and passes the folder's ports through", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
 
     // Act, Assert
     const look = await facts.look(FOLDER);
@@ -114,7 +114,7 @@ describe("dalbo's own timings of Evolu as parity opens it (slice-033, C18)", () 
   it("times its open and its list, under Evolu's own name", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
 
     // Act
     const evolu = await facts.openEvolu(JUDGED, {
@@ -134,7 +134,7 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
   it("times its open, and its held write beside its write", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
 
     // Act
     const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
@@ -155,7 +155,7 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
   it("times its held keep beside its keep (slice-003a2a, Design 2), and its rewrite (slice-012c, R8)", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
     const sqlite = await facts.openSqlite(JUDGED, author);
     const row = (slice: z.input<typeof sliceIdSchema>) => {
@@ -179,7 +179,7 @@ describe("dalbo's own timings of a command's two readings (slice-033c)", () => {
   it("times SQLite's kinds read together, and what's been added since", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
     const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
 
     // Act
@@ -196,7 +196,7 @@ describe("dalbo's own timings of a command's two readings (slice-033c)", () => {
   it("passes on the wait for a write under way, with no line of its own", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
     const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
 
     // Act
@@ -212,7 +212,7 @@ describe("dalbo's own timings of the store that keeps pages, opened for them alo
   it("times its open", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
     const judged = judgedStoreOf(FOLDER, { is: "current" }, configOf("trio"));
     const author = agentSchema.parse("agent-a");
 
@@ -229,7 +229,7 @@ describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a
   it("times its open, its writes under the hold, not the lock's, and its every page", async () => {
     // Arrange
     const timing = timingOn(stepping());
-    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const facts: FactsApart = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
     const judged = judgedStoreOf(FOLDER, { is: "current" }, configOf("trio"));
     const json = await facts.openJson(judged, { author, held: null, stillCurrent: JUST_BUILT });

@@ -1,8 +1,9 @@
+import { SAID_NOTHING } from "#shared-test/opening.ts";
 import { agentSchema, relayAddressSchema, storeFolderSchema } from "dalbo-facts";
 import { wsAt } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/opening/parity.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts } from "#src/adapters/folderPorts.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
@@ -22,6 +23,7 @@ const CHOICE: Parameters<Facts["open"]>[1] = {
   relay: relayAddressSchema.parse(wsAt("localhost:9/")),
   held: null,
   stillCurrent: JUST_BUILT,
+  met: SAID_NOTHING,
 };
 
 /** The trio's ports, each store's close logged; Evolu's open fails when `evolu` says, and SQLite's close always. */

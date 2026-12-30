@@ -7,7 +7,7 @@ import {
   type Left,
   type Saving,
 } from "#src/codemod.contract.ts";
-import type { Text } from "#src/sweeps/code.ts";
+import { timesOf, under } from "./words.ts";
 
 /** A run's report, or its refusal, in words (slice-064a). Its first line is a command that makes the run again. */
 
@@ -29,11 +29,6 @@ const commandFor = (asked: CodemodAsked, saving: Saving): ShownWords =>
       ...(saving === "writes" ? ["--write"] : []),
     ].join(" "),
   );
-
-type Count = CodemodReport["left"]["length"];
-
-/** `1 place`, `2 places`, `0 places`. */
-const timesOf = (times: Count, what: Text) => `${times} ${what}${times === 1 ? "" : "s"}`;
 
 const whySaid = (left: Left["left"]) => {
   switch (left.why) {
@@ -62,10 +57,6 @@ const unnamed = (left: CodemodReport["left"]): readonly ShownWords[] => {
   );
   return counted.map(([name, each]) => shownWords(`  ${name}: ${each.length}`));
 };
-
-/** A heading and what's under it; nothing where that's nothing. */
-const under = (heading: Text, lines: readonly ShownWords[]): readonly ShownWords[] =>
-  lines.length === 0 ? [] : [shownWords(`${heading}:`), ...lines];
 
 const namesSaid = (names: CodemodReport["names"]): readonly ShownWords[] =>
   under(
@@ -106,7 +97,7 @@ export const reportSaid = (report: CodemodReport): readonly ShownWords[] => {
 };
 
 const USAGE = shownWords(
-  `usage: pnpm codemod ${codemodNameSchema.options.join("|")} --under <folder from the root>, once for each [--write]; for await-alone, --longest-function <most>,<told from> --longest-file <most>,<told from> too`,
+  `usage: pnpm codemod ${codemodNameSchema.options.join("|")} --under <folder from the root>, once for each [--write]; for await-alone, --longest-function <most>,<told from> --longest-file <most>,<told from> too; and move and rename, each of which says what it takes`,
 );
 
 export const refusalSaid = (refusal: CodemodRefused): readonly ShownWords[] => {

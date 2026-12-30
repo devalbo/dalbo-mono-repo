@@ -1,12 +1,21 @@
 import {
   type Agent,
   type FactSchemas,
+  JSONL_FS,
   type JsonRoot,
   lockedOver,
   type LockHold,
   type StoreFolder,
 } from "dalbo-facts";
-import type { KeepsPages, StoreKeeping, WriteUndoingStore } from "dalbo-store-interface";
+import {
+  type KeepsPages,
+  type KeptWhole,
+  type StoreKeeping,
+  type SaysWhatItCantTake,
+  takesAnything,
+  wholeAlone,
+  type WriteUndoingStore,
+} from "dalbo-store-interface";
 import { type JsonFiles, jsonFilesAt } from "#src/jsonFiles.ts";
 import { looksIn } from "#src/jsonLook.ts";
 import { readingAll } from "#src/reading/logsRead.ts";
@@ -21,7 +30,8 @@ import { rowsOnceIn } from "./rowsAsWritten.ts";
 /** The store as it's opened: a write of its that can be undone, and pages kept beside its facts. */
 export interface JsonOpened<S extends FactSchemas<S>> extends WriteUndoingStore<S>, KeepsPages {}
 
-export type JsonKeeping<S extends FactSchemas<S>> = StoreKeeping<S, JsonOpened<S>, Agent>;
+export interface JsonKeeping<S extends FactSchemas<S>>
+  extends StoreKeeping<S, JsonOpened<S>, Agent>, KeptWhole, SaysWhatItCantTake<S> {}
 
 /** What it touches: what an open store does, and its logs' folder. */
 export interface JsonKeepingPorts extends JsonPorts {
@@ -52,11 +62,19 @@ const NOBODYS: readonly Agent[] = [];
 const folderOf = <S extends FactSchemas<S>>({
   ports,
   files,
-}: Kept<S>): Pick<JsonKeeping<S>, "isThere" | "madeFor" | "broughtUp"> => ({
-  isThere: () => ports.isFolder(files.store),
-  madeFor: () => ports.madeFolder(files.store),
-  broughtUp: () => Promise.resolve(NOBODYS),
-});
+}: Kept<S>): Pick<
+  JsonKeeping<S>,
+  "isThere" | "madeFor" | "broughtUp" | "cantTake" | keyof KeptWhole
+> => {
+  const isThere = () => ports.isFolder(files.store);
+  return {
+    isThere,
+    ...wholeAlone(JSONL_FS, isThere),
+    ...takesAnything,
+    madeFor: () => ports.madeFolder(files.store),
+    broughtUp: () => Promise.resolve(NOBODYS),
+  };
+};
 
 /** Its rows for a migration, read under the folder's lock. */
 const readOf =

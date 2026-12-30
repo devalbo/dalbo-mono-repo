@@ -16,7 +16,7 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
  */
 
 const HELPERS = join(import.meta.dirname, "..", "..", "..", "stress", "killing");
-const MODULE = pathToFileURL(join(HELPERS, "killedAtAStep.ts")).href;
+const MODULE = pathToFileURL(join(HELPERS, "../../helpers/git/partway/killedAtAStep.ts")).href;
 /** What changes nothing. A name in neither this nor `fsCalls.ts` fails, so a new one is looked at. */
 const READS = new Set(
   "access constants exists glob lstat readdir readFile readlink realpath stat".split(" "),

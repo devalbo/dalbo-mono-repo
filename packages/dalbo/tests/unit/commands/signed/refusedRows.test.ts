@@ -12,7 +12,8 @@ import { describe, expect, it } from "vitest";
 import { saidTogether } from "#shared-test/saidAs.ts";
 import { parityRefusal, refusalOf } from "#src/commands/signed/storeRefusals.ts";
 import { asMeOf } from "#src/commands/storeChoice.ts";
-import { type ParityGap, StoreParityError } from "dalbo-store-interface";
+import { plainError } from "#tests/helpers/plainError.ts";
+import { noteNameSchema, type ParityGap, StoreParityError } from "dalbo-store-interface";
 
 /** A store's fault carries the row it was over, for its report, and never says it (slice-033d, Design 3). */
 
@@ -43,7 +44,7 @@ const GAP: ParityGap = {
 
 /** What a list is refused with, where its stores differ on these. */
 const parityOf = (gaps: readonly ParityGap[]) =>
-  parityRefusal(new StoreParityError(gaps, PAIR), { me: ME, asMe: AS_ME }).error;
+  parityRefusal(new StoreParityError(gaps, PAIR, []), { me: ME, asMe: AS_ME }).error;
 
 describe("the stores that differ, and by how many facts (slice-033d)", () => {
   const TWO: ParityGap = {
@@ -74,6 +75,25 @@ describe("the stores that differ, and by how many facts (slice-033d)", () => {
       where: null,
       writing: null,
     });
+  });
+});
+
+describe("stores that differ where a note can't be read (slice-062g, Design 9)", () => {
+  it("have it named, by its file in the store's folder, before what to do", () => {
+    // Arrange
+    const name = noteNameSchema.parse("20261229t162100-3f9ab2c1");
+
+    // Act
+    const { error } = parityRefusal(new StoreParityError([GAP], PAIR, [name]), {
+      me: ME,
+      asMe: AS_ME,
+    });
+
+    // Assert
+    expect(plainError(error).message.split("\n").slice(1)).toStrictEqual([
+      "what was being written can't be read, in the store's folder: unfinished/20261229t162100-3f9ab2c1.json",
+      "copy what each is missing: pnpm dalbo facts copy --author cl-vk7",
+    ]);
   });
 });
 

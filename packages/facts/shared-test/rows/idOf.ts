@@ -2,7 +2,7 @@ import { createIdFromString } from "@evolu/common";
 import type { z } from "zod";
 import type { RowGiven } from "#src/basics/rowRefused.ts";
 import type { agentSchema } from "#src/sliceSchema.ts";
-import { canonicalJson } from "#src/factId.ts";
+import { canonicalJson, type IdOf } from "#src/factId.ts";
 import { type FactId, factIdSchema } from "#src/schema.ts";
 
 /**
@@ -14,6 +14,9 @@ import { type FactId, factIdSchema } from "#src/schema.ts";
 export const idOf = (fact: object, author: z.input<typeof agentSchema> | null): FactId =>
   factIdSchema.parse(createIdFromString(canonicalJson({ ...fact, author })));
 
-/** A version-1 fact's id, at once, as `versionOneIdOf` gives it: without its author. */
+/** A version-1 fact's id, worked out version 1's way: its type and fields, without its author (slice-003a2a, implementation 11). */
 export const v1IdOf = (fact: RowGiven): FactId =>
   factIdSchema.parse(createIdFromString(canonicalJson(fact)));
+
+/** The same, as a store's version gives how its ids are made. */
+export const versionOneIdOf: IdOf = (fact) => Promise.resolve(v1IdOf(fact));

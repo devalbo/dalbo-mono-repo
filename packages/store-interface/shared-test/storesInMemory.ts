@@ -22,6 +22,7 @@ import {
 import {
   ONE_DATABASE,
   type SaysOfItself,
+  type SaysWhatItNeverTakes,
   saysOfOne,
   type UndoableWrite,
   type WriteHoldingStore,
@@ -36,9 +37,13 @@ import {
 /** The rows a store in memory has, which others opened on them share. */
 export type RowsInMemory = Parameters<typeof memoryStore<DalboFacts>>[1];
 
-/** A store in memory, saying of itself what one alone does. */
-const saidInMemory = <T>(store: HeldStore, inMemory: T): SaysOfItself & T => ({
+/** What a store says of itself, and what it never takes. */
+type Said = SaysOfItself & SaysWhatItNeverTakes<DalboFacts>;
+
+/** A store in memory, saying of itself what one alone does; it takes whatever it's given. */
+const saidInMemory = <T>(store: HeldStore, inMemory: T): Said & T => ({
   ...inMemory,
+  neverTakes: () => null,
   ...saysOfOne({ store, pages: store === JSONL_FS, failedWhere: () => ONE_DATABASE }),
 });
 
@@ -51,10 +56,7 @@ export const holdsOpen = (
   saidInMemory("sqlite", heldOver(memoryStore(FACTS, rows, author), rows, failing));
 
 /** Takes its author's rows alone, as Evolu does. */
-export const ownRowsOnly = (
-  rows: RowsInMemory,
-  author: Agent,
-): MemoryStore<DalboFacts> & SaysOfItself =>
+export const ownRowsOnly = (rows: RowsInMemory, author: Agent): MemoryStore<DalboFacts> & Said =>
   saidInMemory("evolu", memoryStore(FACTS, rows, author, { ownRowsOnly: true }));
 
 /** One whose write can be taken back, and its lock. */

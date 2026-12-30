@@ -1,9 +1,9 @@
 import { type DeepReadonly, shownWords } from "dalbo-brands";
-import type { TestCase, TestModule, TestSpecification, Vitest } from "vitest/node";
+import type { TestCase, TestModule } from "vitest/node";
 import { reportLineSchema, type TestTag, testTagSchema } from "#src/tags/tags.contract.ts";
 import type { RefuseRun } from "./expectedFailures.ts";
+import { type HearsWhatsAsked, whatsAsked } from "./runAsked.ts";
 import {
-  type RunAsked,
   type WrittenOff,
   type WrittenOffRefused,
   writtenOffSchema,
@@ -26,23 +26,6 @@ export const writtenOffRefused: WrittenOffRefused = (asked, tests, skippedBy) =>
           ),
         );
 
-/** A run's own filters, by a name or a tag, as far as this looks. */
-type Filters = Pick<Vitest["config"], "testNamePattern"> &
-  DeepReadonly<Pick<Vitest["config"], "tagsFilter">>;
-/** A test file of the run, with the lines asked for in it, where some were. */
-type FileAsked = DeepReadonly<Pick<TestSpecification, "testLines">>;
-
-/** A filter by file leaves no test of a file out, so it isn't one. */
-export const askedOf = (
-  { testNamePattern, tagsFilter }: Filters,
-  files: readonly FileAsked[],
-): RunAsked =>
-  testNamePattern !== undefined ||
-  (tagsFilter ?? []).length > 0 ||
-  files.some(({ testLines }) => (testLines ?? []).length > 0)
-    ? "some-by-a-filter"
-    : "every-test";
-
 /** A collected test, and its file, as far as this looks. */
 export type Collected = DeepReadonly<
   Pick<TestCase, "fullName" | "tags"> & { readonly options: Pick<TestCase["options"], "mode"> }
@@ -63,25 +46,18 @@ const writtenOffIn = ({ relativeModuleId, children }: FileCollected): readonly W
       ? [writtenOffSchema.parse({ file: relativeModuleId, test: fullName, mode, tags })]
       : [],
   );
-const skippedByIn = ({ project }: FileCollected): ReadonlySet<TestTag> =>
+/** The tags a file's project was told to skip. */
+export const skippedByIn = ({ project }: Pick<FileCollected, "project">): ReadonlySet<TestTag> =>
   new Set(
     project.config.tags
       .filter(({ skip }) => skip === true)
       .map(({ name }) => testTagSchema.parse(name)),
   );
 
-interface WithFilters {
-  readonly config: Filters;
-}
 /** What Vitest calls of a reporter, as far as this one hears it. */
-interface OfRun {
-  readonly onInit: (vitest: WithFilters) => void;
-  readonly onTestRunStart: (files: readonly FileAsked[]) => void;
+interface OfRun extends HearsWhatsAsked {
   readonly onTestRunEnd: (files: Iterable<FileCollected>) => void;
 }
-
-/** What Vitest told last: a watched run is told of again before its next. */
-const toldFirst = (filters: Filters, asked: RunAsked) => ({ filters, asked });
 
 /** An `only` gives the rest of its file the mode `skip` too, and nothing tells them apart; it fails by its own name. */
 const HEADING =
@@ -89,18 +65,13 @@ const HEADING =
 
 /** Says each such test at a run's end, and has the run fail: `refuse` is told the lines. */
 export const refusingWrittenOff = (refuse: RefuseRun): OfRun => {
-  const told = toldFirst({}, "every-test");
+  const { hears, asked } = whatsAsked();
   return {
-    onInit: ({ config }) => {
-      told.filters = config;
-    },
-    onTestRunStart: (files) => {
-      told.asked = askedOf(told.filters, files);
-    },
+    ...hears,
     onTestRunEnd: (files) => {
       const all = [...files];
       const lines = all.flatMap((file) =>
-        writtenOffRefused(told.asked, writtenOffIn(file), skippedByIn(file)),
+        writtenOffRefused(asked(), writtenOffIn(file), skippedByIn(file)),
       );
       if (lines.length > 0) refuse(shownWords([HEADING, ...lines, ""].join("\n")));
     },

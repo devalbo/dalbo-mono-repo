@@ -155,3 +155,17 @@ describe("an Evolu store read with every author's database, as the runner's own"
     expect(closed).toStrictEqual(["second", "first", "own"]);
   });
 });
+
+describe("what an Evolu store read with every author's database would never take", () => {
+  it("is what the runner's own wouldn't", () => {
+    // Arrange
+    const never = new Error("too big");
+    const own = { ...databaseOf("devalbo"), neverTakes: () => never };
+
+    // Act
+    const said = everyEvoluStore(own, othersOf([databaseOf("cl-x")])).neverTakes([]);
+
+    // Assert
+    expect(said).toBe(never);
+  });
+});

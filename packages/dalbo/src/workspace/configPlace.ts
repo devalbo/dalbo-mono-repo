@@ -3,7 +3,7 @@ import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { configIn } from "#src/commands/store/judged.ts";
 import { rootOf, storeWhereOf } from "#src/commands/storeAccess.ts";
-import { recordsFolderOf } from "#src/facts/layout/recordsFolder.ts";
+import { recordsFolderOf } from "#src/facts/layout/config.ts";
 import type { ConfigPlace, WorkspaceConfig } from "./configPorts.ts";
 import { ConfigInvalid } from "./workspaceConfig.ts";
 

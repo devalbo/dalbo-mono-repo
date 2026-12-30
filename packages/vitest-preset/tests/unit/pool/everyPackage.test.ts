@@ -51,10 +51,19 @@ describe("a run of every package's tests, from the root", () => {
 
 describe("the root's own config", () => {
   it("is a run of every package, with this run's one worker inside a test", () => {
-    // Act, Assert
-    expect(everyPackageConfig(rootOf(packageIn()))).toStrictEqual({
-      test: { projects: [], maxWorkers: 1 },
-    });
+    // Arrange
+    const root = rootOf(packageIn());
+
+    // Act
+    const { test } = everyPackageConfig(root);
+
+    // Assert
+    expect(test).toMatchObject({ projects: [], maxWorkers: 1 });
+    expect(Object.keys({ ...test }).toSorted()).toStrictEqual([
+      "maxWorkers",
+      "projects",
+      "reporters",
+    ]);
   });
 });
 

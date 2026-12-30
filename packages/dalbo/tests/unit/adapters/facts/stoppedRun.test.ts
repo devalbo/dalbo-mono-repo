@@ -15,7 +15,8 @@ describe("factsOver, for a facts migrate that stopped (slice-062, Design 6)", ()
     const stopped = { of: OF, at: versionOnes("second"), by: REWRITER };
 
     // Act
-    const list = await facts.sqliteList(folder);
+    const [kept] = facts.inFolder(folder);
+    const list = await kept?.list?.listFound();
     const backup = await facts.stoppedBackup(folder, stopped);
 
     // Assert

@@ -86,7 +86,16 @@ export const naming = async (world: Scenario, slice: Slice) => {
   };
 };
 
-const HOLD = join(import.meta.dirname, "..", "..", "..", "helpers", "git", "holdJournal.ts");
+const HOLD = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "helpers",
+  "git",
+  "partway",
+  "holdJournal.ts",
+);
 const READY_MS = 30_000;
 
 type Typed = ReturnType<typeof CHECKPOINT_SENTENCES.heldPartway.captured>["command"];

@@ -39,6 +39,7 @@ export const SLIKS_COMMANDS = [
       { option: "relay", needed: false },
     ],
     refuses: [
+      "WRITE_FINISHED",
       "TEXT_REQUIRED",
       "TEXT_TOO_LONG",
       "TX_TO_SELF",
@@ -53,6 +54,7 @@ export const SLIKS_COMMANDS = [
     ],
     reads: ["the repo's stores", "the file given"],
     writes: ["the repo's stores", "the message's page"],
+    makesANewOne: ["atTime", "slikNumber", "slikId", "rowLabelled.aboutId"],
     longest: USUAL,
     concept: "Fact, and document",
     contract: "sliks-tx.feature",
@@ -201,6 +203,7 @@ export const SLIKS_COMMANDS = [
     ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
+    tellsWhatWaits: true,
     longest: SLOWER,
     concept: "Fact, and document",
     contract: "poll.feature",

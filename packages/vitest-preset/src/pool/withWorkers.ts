@@ -39,12 +39,21 @@ const givenIn = (suite: Suite, host: Host): ViteUserConfig => {
 const nameSchema = suiteStartingSchema.shape.package;
 
 type WithWorkers = (root: PackageRoot, kind: TestReport, config: ViteUserConfig) => ViteUserConfig;
-/** `config` for the package at `root`'s tests of `kind`, with as many workers as `host` gives it, and its progress told. */
+/**
+ * `config` for the package at `root`'s tests of `kind`, with as many workers as `host` gives it, and its progress told. It goes by its folder's
+ * name in small letters: StrykerJS's copy of a package is in a folder with capitals (slice-069a).
+ */
 export const withWorkersOf =
   (host: Host): WithWorkers =>
   (root, kind, config) =>
     givenIn(
-      { repo: dirname(dirname(root)), name: nameSchema.parse(basename(root)), root, kind, config },
+      {
+        repo: dirname(dirname(root)),
+        name: nameSchema.parse(basename(root).toLowerCase()),
+        root,
+        kind,
+        config,
+      },
       host,
     );
 /** The same, of this computer. */
