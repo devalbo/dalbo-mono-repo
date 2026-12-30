@@ -124,10 +124,14 @@ const byPath = (ends: Ends, goal: Goal): Decided => {
   return home === now ? rewritten(ends, wordsFor(at, file, home)) : acrossTo(ends, goal, home);
 };
 
-/** One that's come to live in the package it's of. A test keeps the package's name, as `boundaries/entry-exported-in-tests` has it, and no index gives a test. */
+/**
+ * One that's come to live in the package it's of. A test keeps the package's name for what the index gives, as `boundaries/entry-exported-in-tests` has it, and no index gives a test.
+ * What's in the package's own `shared-test/` it takes by the file, as every other file there does (cl-rv1/1127).
+ */
 const cameHome = (ends: Ends, goal: Goal, home: PackageAt, among: Among): Decided => {
   const { each, at } = ends;
-  if (at.startsWith(`${home.folder}/tests/`)) return decided(ends, {});
+  const isTest = at.startsWith(`${home.folder}/tests/`);
+  if (isTest && !goal.file.startsWith(`${home.folder}/shared-test/`)) return decided(ends, {});
   return isIndex(among.sources.get(goal.was))
     ? decided(ends, fromFiles({ each, at, home, index: goal.file }, among))
     : byPath(ends, goal);

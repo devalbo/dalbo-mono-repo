@@ -54,6 +54,7 @@ const placeSchema = z.strictObject({ file: repoPathSchema, line: codeLineSchema 
  * - `key`: the old name as a key of an object with no type written, where what's renamed is an optional member: given on through a variable, its value is lost.
  * - `by-place`: a line of a file that moves which works out a path from where the file is, by `import.meta`.
  * - `own-index`: an import that comes to be of its own package's index, where the file that has the name can't be told: all of it taken, `* as`, or a name the index makes itself. The index gives that file in turn, and a value used as the file loads may not be there yet. **Any other is written as the file that has it, `#src/…`,** and isn't listed (cl-vk7/981).
+ *   A file in `tests/` keeps its package's name, as our tests take what the index gives, and no index gives a test. **From its own package's `shared-test`, a file in `tests/` too is given the file, `#shared-test/…`** (cl-rp1/1027, cl-rv1/1127).
  * - `comment`, and `text` for the old name or path in any other file git has, but the archive's and the records'.
  */
 export const mentionSchema = placeSchema.extend({
