@@ -47,11 +47,9 @@ export const parityRefusal = (error: StoreParityError, writer: SignedAs): Refuse
 
 /**
  * A write refused, said with what to do (slice-003a1, implementation, chosen 3): held by the other
- * stores, SQLite's COMMIT having failed after they stored, copying them to SQLite completes the
- * write, so running it again would make another; the JSON store's undo failed, it may hold them, so
- * the same; anything else wasn't written, undone in every store when one refused, so it's run again
- * (Design 5). For `writeTo`, and for a COMMIT failing at the end of `exclusive`, after the body
- * (`signAndWriteWith`).
+ * stores, or perhaps, its undo having failed, the next write finishes it by its note, so running it again would make
+ * another (slice-062g, Design 9); anything else wasn't written, undone in every store when one refused, so it's run again
+ * (Design 5). For a COMMIT failing at the end of `exclusive` too, after the body.
  */
 export const refusalOf = (error: unknown, asMe: ShownWords, write: Refusing): Refused => {
   if (error instanceof ConfigInvalid) return { success: false, error: error.refusal };
@@ -68,10 +66,8 @@ export const refusalOf = (error: unknown, asMe: ShownWords, write: Refusing): Re
   });
   // Held, or perhaps: written in part, for a command that goes on after its facts to say so.
   switch (after.is) {
-    case "copy-over": {
-      const copying = suggested("facts copy", [], asMe);
-      return refused(shownWords(`${after.since}: ${copying}`), { partly: true });
-    }
+    case "next-write-finishes":
+      return refused(after.since, { partly: true });
     case "look-first": {
       const look = suggested("slices", [], asMe);
       return refused(shownWords(`look for them before running it again: ${look}`), {

@@ -33,7 +33,7 @@ const saidTogether = (stores: readonly HeldStore[]) =>
     "sqlite",
   );
 const failed = (thrown: Error) => saidTogether(TRIO).writeFailed(thrown, ME);
-const since = (words: ShownWords): After => ({ is: "copy-over", since: words });
+const since = (words: ShownWords): After => ({ is: "next-write-finishes", since: words });
 
 /** What failed, which refused it, what each has, and what's to be done. */
 const FAILS: readonly (readonly [
@@ -57,7 +57,7 @@ const FAILS: readonly (readonly [
     ["not-kept", "not-kept", "perhaps"],
     since(
       shownWords(
-        "the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again",
+        "it's kept, and the next write puts it in sqlite and evolu too: don't run it again",
       ),
     ),
   ],
@@ -66,9 +66,7 @@ const FAILS: readonly (readonly [
     new StoreWriteError("sqlite", FULL, [JSONL_FS, "evolu"]),
     ["sqlite"],
     ["not-kept", "kept", "kept"],
-    since(
-      shownWords("jsonl-fs and evolu took them, so copying them to sqlite completes the write"),
-    ),
+    since(shownWords("it's kept, and the next write puts it in sqlite too: don't run it again")),
   ],
   [
     shownWords("the JSON store's undo alone"),
