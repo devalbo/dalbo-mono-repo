@@ -25,7 +25,7 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
 
     // Assert
     const row = await rowLine("a.md", RELAY);
-    expect(said).toEqual({
+    expect(said).toStrictEqual({
       rows: [row, await rowLine("a.md", OTHER)],
       words: [],
       exit: 0,
@@ -45,12 +45,12 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
     const alone = await asked({ "a.md": RELAY }, "a.md:1", list);
 
     // Assert
-    expect(beside).toEqual({
+    expect(beside).toStrictEqual({
       rows: [await rowLine("a.md", OTHER)],
       words: [already],
       exit: 0,
     });
-    expect(alone).toEqual({
+    expect(alone).toStrictEqual({
       rows: [],
       words: [already],
       exit: 0,
@@ -61,7 +61,7 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
 describe("rowsAt, the place it's given", () => {
   it("takes a path with a colon in it, the line after the last", () => {
     // Act, Assert
-    expect(placeSchema.parse("a:1.md:12")).toEqual({ file: "a:1.md", line: 12 });
+    expect(placeSchema.parse("a:1.md:12")).toStrictEqual({ file: "a:1.md", line: 12 });
   });
 
   it.each(["a.md", "a.md:", "a.md:0", "a.md:x", ":3"])("refuses %s as a place", (place) => {
@@ -76,7 +76,7 @@ describe("rowsAt, no row (Design 5)", () => {
     const said = await asked({ "a.md": `clean\n${RELAY}` }, place);
 
     // Assert
-    expect(said).toEqual({
+    expect(said).toStrictEqual({
       rows: [],
       words: [`${place}: nothing the scan would stop on`],
       exit: 1,
@@ -89,7 +89,7 @@ describe("rowsAt, no row (Design 5)", () => {
 
     // Assert
     const row = await rowLine("a.md", RELAY);
-    expect(said).toEqual({
+    expect(said).toStrictEqual({
       rows: [row],
       words: ["a.md:1: a private key is never allowed, so no row"],
       exit: 1,
@@ -104,7 +104,7 @@ describe("rowsAt, no row (Design 5)", () => {
     const said = await asked({ [file]: RELAY }, `${file}:1`);
 
     // Assert
-    expect(said).toEqual({
+    expect(said).toStrictEqual({
       rows: [],
       words: [`${file}:1: a test value is built from its parts, never allowed, so no row`],
       exit: 1,
@@ -120,7 +120,7 @@ describe("rowsAt, what it can't read (Design 5)", () => {
     const badList = await asked({ "a.md": RELAY }, "a.md:1", "{");
 
     // Assert
-    expect(unread).toEqual({
+    expect(unread).toStrictEqual({
       rows: [],
       words: ["scrubCheck: a.md can't be read"],
       exit: 2,

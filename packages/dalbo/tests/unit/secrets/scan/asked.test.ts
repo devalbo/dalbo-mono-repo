@@ -11,13 +11,13 @@ const asked = (...words: readonly z.input<typeof cliWordSchema>[]) =>
 describe("askedOf, the repo and a row (slice-024)", () => {
   it("reads --repo, with a list when it's given", () => {
     // Act, Assert
-    expect(asked("--repo")).toEqual({ is: "repo", list: null });
-    expect(asked("--repo", "--allowed", "l.json")).toEqual({ is: "repo", list: "l.json" });
+    expect(asked("--repo")).toStrictEqual({ is: "repo", list: null });
+    expect(asked("--repo", "--allowed", "l.json")).toStrictEqual({ is: "repo", list: "l.json" });
   });
 
   it("reads --row with its list", () => {
     // Act, Assert
-    expect(asked("--row", "a.md:3", "--allowed", "l.json")).toEqual({
+    expect(asked("--row", "a.md:3", "--allowed", "l.json")).toStrictEqual({
       is: "row",
       place: { file: "a.md", line: 3 },
       list: "l.json",
@@ -35,7 +35,7 @@ describe("askedOf, the repo and a row (slice-024)", () => {
     [["out.zip", "--allowed", "l.json"]],
   ])("refuses %j: the list is read for the repo or a row alone", (words) => {
     // Act, Assert
-    expect(asked(...words)).toEqual({ is: "wrong" });
+    expect(asked(...words)).toStrictEqual({ is: "wrong" });
   });
 });
 
@@ -59,13 +59,15 @@ describe("askedOf, asked for a result (slice-023h)", () => {
 describe("askedOf, the files given (slice-012a, Design 4)", () => {
   it("reads an export, pending files and text files", () => {
     // Act, Assert
-    expect(asked("out.zip", "--pending", "p1", "p2", "--text", "a.md", "--text", "b.md")).toEqual({
+    expect(
+      asked("out.zip", "--pending", "p1", "p2", "--text", "a.md", "--text", "b.md"),
+    ).toStrictEqual({
       is: "files",
       zip: "out.zip",
       pending: ["p1", "p2"],
       texts: ["a.md", "b.md"],
     });
-    expect(asked("--text", "a.md")).toEqual({
+    expect(asked("--text", "a.md")).toStrictEqual({
       is: "files",
       zip: null,
       pending: [],
@@ -75,6 +77,6 @@ describe("askedOf, the files given (slice-012a, Design 4)", () => {
 
   it.each([[[]], [["--text"]], [["--other"]], [["a.zip", "b.zip"]]])("refuses %j", (words) => {
     // Act, Assert
-    expect(asked(...words)).toEqual({ is: "wrong" });
+    expect(asked(...words)).toStrictEqual({ is: "wrong" });
   });
 });

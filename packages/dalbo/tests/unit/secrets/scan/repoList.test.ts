@@ -26,7 +26,7 @@ describe("repoScan, a match accepted (Design 3)", () => {
     // Act, Assert
     await expect(
       repoScan(fakeScan({ "a.md": `x\n${RELAY}`, [LIST]: list }), LIST),
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       lines: ["2 files read", "allowed 1:", "  a.md:2: a relay address", "nothing it would change"],
       counts: [ONE_RELAY],
       exit: 0,
@@ -103,7 +103,7 @@ describe("repoScan, what a row doesn't accept (Design 3)", () => {
     const scan = await repoScan(fakeScan(files), LIST);
 
     // Assert
-    expect(scan.lines.slice(-2)).toEqual(["it would change 1:", "  b.md:1: a relay address"]);
+    expect(scan.lines.slice(-2)).toStrictEqual(["it would change 1:", "  b.md:1: a relay address"]);
   });
 });
 
@@ -127,7 +127,7 @@ describe("repoScan, a row refused (Designs 3 and 9)", () => {
       rowOf("a.md", RELAY),
       shownWords("it matches nothing there now, so take it out"),
     );
-    expect(scan).toEqual({
+    expect(scan).toStrictEqual({
       lines: [
         "2 files read",
         `1 row of ${LIST} refused:`,
@@ -192,7 +192,7 @@ describe("repoScan, what no row can allow (Designs 3 and 9)", () => {
       rowOf("a.md", BEGIN),
       shownWords("a private key is never allowed"),
     );
-    expect(scan).toEqual({
+    expect(scan).toStrictEqual({
       lines: [
         "2 files read",
         `1 row of ${LIST} refused:`,

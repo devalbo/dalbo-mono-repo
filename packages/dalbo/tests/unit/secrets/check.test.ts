@@ -52,7 +52,7 @@ describe("the check over an export (Design 4)", () => {
     const checked = checkOf(zip, [], []);
 
     // Assert
-    expect(checked).toEqual({
+    expect(checked).toStrictEqual({
       is: "read",
       lines: ["rows read, by kind:", "  commandRan: 1", "nothing it would change"],
       changed: 0,
@@ -101,7 +101,7 @@ describe("an export the check refuses (Design 4; C3)", () => {
     const empty = checkOf(none, [], [file("/m/msg-1.md", "a line")]);
 
     // Assert
-    expect(empty).toEqual({
+    expect(empty).toStrictEqual({
       is: "refused",
       why: "the export has no row, so nothing was looked at",
     });
@@ -178,12 +178,12 @@ describe("a file the check refuses (C3)", () => {
     const zip = await exportOf();
 
     // Act, Assert
-    expect(checkOf(zip, [file("/p/gone.jsonl", null)], [])).toEqual({
+    expect(checkOf(zip, [file("/p/gone.jsonl", null)], [])).toStrictEqual({
       is: "refused",
       why: "/p/gone.jsonl can't be read",
     });
     expect(checkOf(zip, [], [file("/m/gone.md", null)])).toMatchObject({ is: "refused" });
-    expect(checkOf(zip, [], [file("/m/empty.md", "")])).toEqual({
+    expect(checkOf(zip, [], [file("/m/empty.md", "")])).toStrictEqual({
       is: "refused",
       why: "/m/empty.md is empty, so nothing was looked at",
     });
@@ -197,12 +197,12 @@ describe("text files alone, no export (slice-022c, Design 4)", () => {
     const leaking = checkOf(null, [], [file("/t/a.ts", "a line"), file("/t/b.ts", `x\n${SECRET}`)]);
 
     // Assert
-    expect(clean).toEqual({
+    expect(clean).toStrictEqual({
       is: "read",
       lines: ["1 files read", "nothing it would change"],
       changed: 0,
     });
-    expect(leaking).toEqual({
+    expect(leaking).toStrictEqual({
       is: "read",
       lines: ["2 files read", "it would change 1:", "  /t/b.ts:2: a relay address"],
       changed: 1,
