@@ -64,28 +64,13 @@ const A_LOCKS_NAME = "sqlite is a lock's name here, and not a store's";
 export const STORE_NAMED_TABLE: StoreNamedTable = storeNamedTableSchema.parse([
   {
     at: "packages/dalbo/src/adapters",
-    till: "slice-062h",
-    why: "it opens the stores",
+    till: "it-stays",
+    why: "it opens the stores, and puts them together",
   },
   {
-    at: "packages/dalbo/src/facts",
-    till: "slice-062h",
-    why: "it makes, judges, copies and brings up a store's folder, store by store",
-  },
-  {
-    at: "packages/dalbo/src/commands/store",
-    till: "slice-062h",
-    why: "it makes stores and brings them up, and every command opens its store by it",
-  },
-  {
-    at: "packages/dalbo/src/commands/copying",
-    till: "slice-062h",
-    why: "it copies one store to another",
-  },
-  {
-    at: "packages/dalbo/src/cli/initCli.ts",
-    till: "slice-062h",
-    why: "it says what making a store did",
+    at: "packages/dalbo/src/facts/layout/config.ts",
+    till: "it-stays",
+    why: "the config's form, where a person names the stores",
   },
   { at: "packages/dalbo/src/recording/usage/lockTimes.ts", till: "it-stays", why: A_LOCKS_NAME },
   {

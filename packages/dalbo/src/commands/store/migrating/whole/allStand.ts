@@ -1,7 +1,13 @@
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { refused } from "#src/commands/store/refusing/verdictRefused.ts";
 import { type BringUp, type Standing, standingOf } from "#src/commands/store/migrating/standing.ts";
-import type { HeldEntry, Under } from "#src/commands/store/migrating/under.ts";
+import type { Under } from "#src/commands/store/migrating/under.ts";
+import {
+  type HeldEntry,
+  heldEntriesOf,
+  isInFolder,
+  type OneStore,
+} from "#src/facts/layout/config.ts";
 import { isTooOld, judge, type StoreVersion } from "#src/facts/layout/version.ts";
 
 /** How every store of a folder stands before a run of `facts migrate`, judged before any is asked for its rows (slice-062h, Design 3). */
@@ -39,7 +45,7 @@ export const allStand = async (
 ): Promise<CommandResult<readonly Stands[]>> => {
   const { ctx, where, seen, set } = under;
   const { known } = ctx.facts;
-  const entries = set.stores.filter((entry): entry is HeldEntry => entry.type !== "parity");
+  const entries = heldEntriesOf(set);
   const ids = entries.map(({ id }) => id);
   const judged = await Promise.all(
     entries.map(async (entry): Promise<Judged> => {
@@ -58,3 +64,12 @@ export const allStand = async (
     }),
   );
 };
+
+/** A store that an older dalbo brought up in place, and what's to be done to it. */
+export interface InPlace extends Pick<Stands, "bringUp"> {
+  readonly entry: OneStore;
+}
+
+/** Those of them that are backed up, and that an older dalbo kept a file of. */
+export const inPlaceOf = (all: readonly Stands[]): readonly InPlace[] =>
+  all.flatMap(({ entry, bringUp }) => (isInFolder(entry) ? [{ entry, bringUp }] : []));

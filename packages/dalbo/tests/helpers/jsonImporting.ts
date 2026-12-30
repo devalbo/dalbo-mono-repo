@@ -2,8 +2,8 @@ import { jsonToMigrate } from "#src/adapters/node/migrating/storesToMigrate.ts";
 import { JSONL_FS, jsonRootSchema } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { jsonPathSchema } from "dalbo-store-json";
-import { jsonRootOf } from "#src/facts/layout/config.ts";
-import { builtApart } from "#src/facts/layout/make.ts";
+import { recordsFolderOf } from "#src/facts/layout/config.ts";
+import { builtApart } from "#src/adapters/opening/make.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import type { JsonStorage } from "dalbo-store-json/shared-test";
 import { fakeJsonIn } from "#tests/helpers/fakeFolder/fakeJson.ts";
@@ -20,7 +20,7 @@ const importingIn = (
 ): Pick<Facts, "importing"> => ({
   importing: async (folder, config) => {
     const importing = await facts.importing(folder, config);
-    const root = jsonRootOf(config);
+    const root = recordsFolderOf(config);
     if (root === null) return importing;
     const built = jsonRootSchema.parse(`${importing.store.folder}/json`);
     return {
@@ -48,12 +48,12 @@ export const withJson = (
   // The JSON store's rows are its files', as `facts migrate` reads them; a test that gives the stores gives all of them.
   const storesToMigrate: Facts["storesToMigrate"] = (asked) =>
     facts.storesToMigrate(asked).map((each) =>
-      each.store !== JSONL_FS || asked.jsonRoot === null || options.toMigrate !== undefined
+      each.store !== JSONL_FS || asked.recordsFolder === null || options.toMigrate !== undefined
         ? each
         : {
-            ...jsonToMigrate(asked.jsonRoot, (root) => jsonIn(asked.folder, root, asked.held)),
+            ...jsonToMigrate(asked.recordsFolder, (root) => jsonIn(asked.folder, root, asked.held)),
             keeping: {
-              ...jsonIn(asked.folder, asked.jsonRoot, asked.held),
+              ...jsonIn(asked.folder, asked.recordsFolder, asked.held),
               isThere: each.keeping.isThere,
             },
           },

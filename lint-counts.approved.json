@@ -820,7 +820,7 @@
       "rule": "eslint/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 28
+      "most": 27
     },
     {
       "rule": "eslint/guard-for-in",
@@ -868,7 +868,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 39
+      "most": 38
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -904,7 +904,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 98
+      "most": 97
     },
     {
       "rule": "eslint/max-params",
@@ -1060,13 +1060,13 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 173
+      "most": 172
     },
     {
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 448
+      "most": 447
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -1270,7 +1270,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 24
+      "most": 23
     },
     {
       "rule": "parameters/no-defaults",
@@ -1480,7 +1480,7 @@
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 25
+      "most": 24
     },
     {
       "rule": "typescript/explicit-module-boundary-types",

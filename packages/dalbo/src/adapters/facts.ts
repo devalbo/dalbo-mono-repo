@@ -26,8 +26,8 @@ import {
   sqliteKeeping,
 } from "dalbo-store-sqlite";
 import { holdingLockBy } from "#src/facts/layout/lock.ts";
-import { configOf, isThereIn, lookAt } from "#src/facts/layout/look.ts";
-import { importingInto, makeJson, writeConfig } from "#src/facts/layout/make.ts";
+import { configOf, isThereIn, lookAt } from "#src/adapters/opening/look.ts";
+import { importingInto, makeJson, writeConfig } from "#src/adapters/opening/make.ts";
 import { backupsOf } from "#src/facts/layout/backup.ts";
 import { jsonKeeping, saidOnce } from "dalbo-store-json";
 import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
@@ -44,6 +44,7 @@ import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
+import { inFolderBy } from "#src/adapters/opening/inFolder.ts";
 import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
 import { writeNotesBy } from "#src/adapters/opening/writeNotes.ts";
 import type { Facts, FactsApart, JsonChoice } from "./ports.ts";
@@ -115,7 +116,7 @@ const jsonInBy =
 
 /** The JSON store opened at the root the judged config names. */
 const openJson = (
-  { folder, jsonRoot: root }: JudgedStore,
+  { folder, recordsFolder: root }: JudgedStore,
   choice: JsonChoice,
   given: JsonGiven,
 ): Promise<PagesStore> =>
@@ -197,7 +198,7 @@ export const factsOver = (asGiven: FactsTimed): FactsApart => {
     configOf,
     configAt: configOver(nodeConfigFiles, given.said),
     look: lookAt,
-    sqliteList: (folder) => sqliteIn(folder).listFound(),
+    inFolder: inFolderBy(sqliteIn),
     holdingLock: holdingOver(lockWait, timing),
     lockedIn: (folder, held) => lockedOver(lockingBy(given)(folder, held)),
     writeNotesIn: writeNotesBy(given, nodeFileOps),

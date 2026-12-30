@@ -1,8 +1,8 @@
-import type { StoreId } from "#src/facts/layout/config.ts";
+import type { HeldEntry, StoreId } from "#src/facts/layout/config.ts";
 import { judge, type StoreVersion, versionFound } from "#src/facts/layout/version.ts";
 import type { MigrateTodo } from "./migrateTodo.contract.ts";
 import { migrateTodoOf } from "./migrateTodo.ts";
-import type { HeldEntry, Under } from "./under.ts";
+import type { Under } from "./under.ts";
 
 /** How a store stands before `facts migrate`: Evolu's by the config's claim, SQLite's by its own file's list beside it (slice-062, Design 5). */
 
@@ -46,8 +46,10 @@ export const standingOf = async (
   const { known } = ctx.facts;
   const version = judge(seen, known, where.repo, [one.id]);
   const isKnown = version.is === "current" || version.is === "older";
-  if (one.type !== "sqlite" || !isKnown) return { version, bringUp: inTheFile(version) };
-  const found = await ctx.facts.sqliteList(where.folder);
+  const kept = ctx.facts.inFolder(where.folder).find(({ store }) => store === one.type);
+  const list = kept?.list ?? null;
+  if (list === null || !isKnown) return { version, bringUp: inTheFile(version) };
+  const found = await list.listFound();
   const todo = migrateTodoOf(found, one.version, known);
   return { version: versionToDo(one.id, todo), bringUp: todo.is === "bring-up" ? todo : null };
 };

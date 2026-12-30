@@ -10,7 +10,7 @@ import {
 } from "dalbo-facts";
 import type { Migration } from "dalbo-store-interface";
 import { z } from "zod";
-import type { StoreConfig } from "#src/facts/layout/config.ts";
+import { heldEntriesOf, type StoreConfig } from "#src/facts/layout/config.ts";
 import { type MigrateKept, migrateKeptSchema } from "./migrateKept.contract.ts";
 
 /** What a run of `facts migrate` brings every store to, kept while it's done, so that one that's stopped is only run again (slice-062h, Design 3). */
@@ -73,10 +73,8 @@ export const migrateKeptText = (kept: KeptRun): FileText =>
   fileTextSchema.parse(JSON.stringify(migrateKeptSchema.parse({ format: 1, ...kept })));
 
 /** Whether the run that kept it had finished: every store that it names, and the config has yet, is at the version it was brought to. */
-export const hadFinished = ({ to }: Pick<KeptRun, "to">, { stores }: StoreConfig): boolean =>
-  stores.every((entry) => {
+export const hadFinished = ({ to }: Pick<KeptRun, "to">, config: StoreConfig): boolean =>
+  heldEntriesOf(config).every((entry) => {
     const brought = to.find(({ store }) => store === entry.type);
-    return (
-      entry.type === "parity" || brought === undefined || brought.version === entry.version.name
-    );
+    return brought === undefined || brought.version === entry.version.name;
   });

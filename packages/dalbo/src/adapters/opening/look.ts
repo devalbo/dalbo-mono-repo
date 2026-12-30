@@ -11,8 +11,9 @@ import {
   jsonLogsAt,
   STORE_FILES,
 } from "dalbo-facts";
-import { type ConfigRead, jsonRootIn, readConfig } from "./configRead.ts";
-import type { JudgedStore, StoreSeen } from "./version.ts";
+import { recordsFolderOf } from "#src/facts/layout/config.ts";
+import { type ConfigRead, readConfig } from "#src/facts/layout/configRead.ts";
+import type { JudgedStore, StoreSeen } from "#src/facts/layout/version.ts";
 
 /** The config's text, or null when there's none. */
 const configText = (folder: StoreFolder) => {
@@ -38,9 +39,9 @@ export const besideSqlite = (folder: StoreFolder): readonly FilePath[] =>
 const presenceOf = (path: FilePath): StoreSeen["evolu"] => (existsSync(path) ? "there" : "absent");
 
 /** Whether one store of a judged folder is there, by its files: the JSON store's at the root the config names. */
-export const isThereIn = ({ folder, jsonRoot }: JudgedStore, store: HeldStore): boolean => {
+export const isThereIn = ({ folder, recordsFolder }: JudgedStore, store: HeldStore): boolean => {
   if (store !== JSONL_FS) return existsSync(join(folder, STORE_FILES[store]));
-  return jsonRoot !== null && existsSync(jsonLogsAt(jsonRoot));
+  return recordsFolder !== null && existsSync(jsonLogsAt(recordsFolder));
 };
 
 /**
@@ -49,7 +50,7 @@ export const isThereIn = ({ folder, jsonRoot }: JudgedStore, store: HeldStore): 
  */
 export const lookAt = (folder: StoreFolder): Promise<StoreSeen> =>
   configOf(folder).then((config) => {
-    const root = jsonRootIn(config);
+    const root = config.is === "read" ? recordsFolderOf(config.config) : null;
     const at = (name: StoreFile) => presenceOf(filePathSchema.parse(join(folder, name)));
     return {
       config,

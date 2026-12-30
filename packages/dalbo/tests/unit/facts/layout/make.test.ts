@@ -12,7 +12,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { factsOver } from "#src/adapters/facts.ts";
-import { configText } from "#src/facts/layout/make.ts";
+import { configText } from "#src/adapters/opening/make.ts";
 import {
   agentSchema,
   JSONL_FS,
@@ -159,7 +159,7 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
     const up = short.holdingLock(folder, (held) =>
       Promise.all(
         short
-          .storesToMigrate({ folder, holds: ["sqlite"], jsonRoot: null, held })
+          .storesToMigrate({ folder, holds: ["sqlite"], recordsFolder: null, held })
           .map(({ keeping }) => keeping.broughtUp()),
       ),
     );

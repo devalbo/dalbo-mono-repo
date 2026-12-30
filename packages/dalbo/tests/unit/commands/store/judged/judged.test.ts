@@ -151,6 +151,8 @@ describe("the verdicts said that the config's read leaves out", () => {
     asMe: shownWords(""),
     repoName: repoSchema.parse("dalbo-mono-repo"),
     now: () => 0,
+    kept: [],
+    newest: null,
   };
   const config = configOf("parity", FAKE_REPO);
   const codeOf = (version: Parameters<typeof refusalFor>[0]) =>

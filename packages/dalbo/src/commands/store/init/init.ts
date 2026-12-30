@@ -11,15 +11,15 @@ import {
   repoNameSchema,
   jsonLogsAt,
 } from "dalbo-facts";
-import type { StoreConfig } from "#src/facts/layout/config.ts";
-import type { JsonMade } from "#src/facts/layout/make.ts";
+import type { InitStore, StoreConfig } from "#src/facts/layout/config.ts";
+import { listsIn } from "#src/commands/store/refusing/keptWhere.ts";
+import type { RecordsMade } from "#src/facts/layout/made.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import {
   type FoundStore,
   type SetUp,
   type Asked,
   foundIn,
-  type InitStore,
   setUpFor,
 } from "#src/facts/layout/setUp.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
@@ -46,7 +46,7 @@ export type InitDone =
       readonly is: "set-up";
       readonly setUp: SetUp;
       /** The JSON store, where it's kept: made, or there already. */
-      readonly json: JsonMade | null;
+      readonly json: RecordsMade | null;
     };
 
 /** What `init` says: the folder, what it found there, and what it did. */
@@ -78,13 +78,13 @@ const madeAt = async (
   root: JsonRoot | null,
   rooted: FolderStore | undefined,
   me: Agent,
-): Promise<CommandResult<JsonMade | null>> => {
+): Promise<CommandResult<RecordsMade | null>> => {
   if (root === null || rooted === undefined) return succeeded(null);
   const { isThere, madeFor } = rooted.keeping;
   const made = !isThere();
   try {
     await madeFor(me);
-    return succeeded({ root, made });
+    return succeeded({ store: rooted.store, root, made });
   } catch (error) {
     return failed(
       "VALUE_INVALID",
@@ -98,11 +98,11 @@ const storesMade = async (
   ctx: Context,
   { folder, me, relay }: Place,
   { config, make }: SetUp,
-): Promise<CommandResult<JsonMade | null>> => {
+): Promise<CommandResult<RecordsMade | null>> => {
   const judged = madeStoreOf(folder, config);
   const stores = ctx.facts.storesOf({ judged, me, relay, held: null, stillCurrent: JUST_BUILT });
   const rooted = stores.find(({ keptAt }) => keptAt.is === "at-a-root");
-  const json = await madeAt(judged.jsonRoot, rooted, me);
+  const json = await madeAt(judged.recordsFolder, rooted, me);
   if (!json.success) return json;
   for (const { store, keeping } of stores) {
     if (make.some((lacking) => lacking === store)) await keeping.madeFor(me);
@@ -119,8 +119,8 @@ const setUpUnderLock = async (
 ): Promise<CommandResult<InitDone>> => {
   const seen = await ctx.facts.look(place.folder);
   if (seen.config.is === "read") return succeeded({ is: "had", config: seen.config.config });
-  const list = await ctx.facts.sqliteList(place.folder);
-  const found = foundIn(seen, list);
+  const lists = await listsIn(ctx, place.folder);
+  const found = foundIn(seen, lists);
   const setUp = setUpFor(found, asked, ctx.facts.known, repo);
   const json = await storesMade(ctx, place, setUp);
   if (!json.success) return json;
@@ -189,14 +189,16 @@ export const init = async (
   const seen = await ctx.facts.look(folder);
   const config = configIn(seen.config, folder, repoId);
   if (!config.success) return config;
-  const sqlite = await ctx.facts.sqliteList(folder);
-  const found = foundIn(seen, sqlite);
+  const lists = await listsIn(ctx, folder);
+  const found = foundIn(seen, lists);
   if (config.data !== null) {
     const had = succeeded({ folder, found, done: { is: "had", config: config.data } } as const);
     return namedUnderLock(ctx, folder, from, args, () => Promise.resolve(had));
   }
-  const refused = await fileRefused(ctx, sqlite, folder);
-  if (refused !== null) return refused;
+  for (const listed of lists) {
+    const refused = await fileRefused(ctx, listed, folder);
+    if (refused !== null) return refused;
+  }
   const asked = await askedFor(ctx, from, args, found);
   if (!asked.success) return asked;
   const repo = repoId === null ? null : { id: repoId, name: place.data.repo };

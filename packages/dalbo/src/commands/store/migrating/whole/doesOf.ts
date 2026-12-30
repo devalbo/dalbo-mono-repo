@@ -4,7 +4,7 @@ import type { RunDoes } from "#src/facts/migrating/workedOut/broughtInOrder.ts";
 import type { Going } from "./going.ts";
 import { keptBy } from "./keptBy.ts";
 import { madeWholeBy } from "./madeWholeBy.ts";
-import { inPlaceOf } from "./olderLeft.ts";
+import { inPlaceOf } from "./allStand.ts";
 import type { Steps } from "./steps.ts";
 import { versionsBy } from "./versions.ts";
 

@@ -1,7 +1,8 @@
 import { type LockTiming, namedOnce } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
+import { copiedBy } from "#src/adapters/opening/copied.ts";
 import { backUp } from "#src/facts/layout/backup.ts";
-import { fillingSqlite, type Making, makeStore } from "#src/facts/layout/make.ts";
+import { fillingSqlite, type Making, makeStore } from "#src/adapters/opening/make.ts";
 import { stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 
 /** What makes, fills, copies, brings up or reads an older store: each waits where nothing can look meanwhile, so who has the lock is looked at once, as it's refused (slice-033d1). */
@@ -15,7 +16,7 @@ export const takersOver = (
       namedOnce(timing, () => makeStore(folder, store, author, given)),
     fillSqlite: (folder, runner) =>
       namedOnce(timing, () => fillingSqlite(folder, runner, sqliteIn)),
-    backUp: (folder, of, now) => namedOnce(timing, () => backUp(folder, of, now, given)),
+    backUp: (folder, of, now) => namedOnce(timing, () => backUp(folder, of, now, copiedBy(given))),
     stoppedBackup: (folder, stopped) =>
       namedOnce(timing, () => stoppedBackupIn(folder, stopped, sqliteIn)),
     rewriteFiles,

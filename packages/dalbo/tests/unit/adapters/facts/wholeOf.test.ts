@@ -69,7 +69,12 @@ describe("SQLite's store, as a run of facts migrate gives it a row", () => {
 
     // Act
     const given = await facts.holdingLock(folder, (held) => {
-      const stores = facts.storesToMigrate({ folder, holds: ["sqlite"], jsonRoot: null, held });
+      const stores = facts.storesToMigrate({
+        folder,
+        holds: ["sqlite"],
+        recordsFolder: null,
+        held,
+      });
       return Promise.all(stores.map((one): ReturnType<typeof gives> => gives(one, row)));
     });
 

@@ -18,6 +18,7 @@ import {
 } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
+import { inFolderBy } from "#src/adapters/opening/inFolder.ts";
 import type { Ask, Facts } from "#src/adapters/ports.ts";
 import { fakeNotes } from "#tests/helpers/fakeFolder/fakeNotes.ts";
 import type { Migration } from "dalbo-store-interface";
@@ -119,12 +120,12 @@ const fakeFill =
 /** The JSON store's folder made: there from now on. */
 const fakeMakeJson =
   (options: FakeLayoutOptions, layout: FakeLayout): Facts["makeJson"] =>
-  ({ jsonRoot }) => {
-    if (jsonRoot === null) return Promise.reject(new Error("no JSON store in the config"));
+  ({ recordsFolder }) => {
+    if (recordsFolder === null) return Promise.reject(new Error("no JSON store in the config"));
     if (options.rootRefused === true) return Promise.reject(new Error("EACCES: permission denied"));
-    layout.jsonMade.push(jsonRoot);
+    layout.jsonMade.push(recordsFolder);
     layout.seen = { ...layout.seen, [JSONL_FS]: "there" };
-    return Promise.resolve({ root: jsonRoot, made: options.jsonThere !== true });
+    return Promise.resolve({ root: recordsFolder, made: options.jsonThere !== true });
   };
 
 /** A store built apart: begun, then put in place, the stores made there now the folder's; or dropped. */
@@ -210,7 +211,9 @@ export const fakeLayout = (
         layout.looks = measureValueSchema.parse(layout.looks + 1);
         return Promise.resolve(layout.seen);
       },
-      sqliteList: () => Promise.resolve(listIn(layout.seen, known)),
+      inFolder: inFolderBy(() => ({
+        listFound: () => Promise.resolve(listIn(layout.seen, known)),
+      })),
       holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         const locked = lockedBySomebody(folder, TEN_SECONDS.ms(), "folder");
         if (options.locked === true) return Promise.reject(locked);

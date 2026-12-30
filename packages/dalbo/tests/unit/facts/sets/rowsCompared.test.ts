@@ -18,7 +18,7 @@ import { evoluFolderSchema } from "dalbo-store-evolu";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { Migration } from "dalbo-store-interface";
-import { writeConfig } from "#src/facts/layout/make.ts";
+import { writeConfig } from "#src/adapters/opening/make.ts";
 import { logsOf, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
 import { evoluAlone, sqliteAs } from "#tests/helpers/sets/parityStores.ts";

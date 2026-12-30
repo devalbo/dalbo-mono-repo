@@ -9,7 +9,7 @@ import {
 } from "dalbo-facts";
 import { storesToMigrate } from "#src/adapters/node/migrating/storesToMigrate.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
-import type { Making } from "#src/facts/layout/make.ts";
+import type { Making } from "#src/adapters/opening/make.ts";
 import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
 import { keptFor, RUN_FILE } from "./runFile.ts";
@@ -40,7 +40,7 @@ export const broughtUpIn = async (
   await writeFile(join(folder, STORE_FILES.config), "", { flag: "a" });
   const left = await RUN_FILE.left(folder);
   const kept = left.is === "left" ? left.kept : null;
-  const [one] = storesToMigrate({ folder, holds: [store], jsonRoot: null }, { ...making, jsonAt });
+  const [one] = storesToMigrate({ folder, holds: [store], recordsFolder: null }, { ...making, jsonAt });
   if (one === undefined) throw new Error("the store asked for is given");
   const rows = await rowsAt(rowsFrom, making);
   const as = kept ?? by;

@@ -1,7 +1,7 @@
 import { JUST_BUILT } from "./judged.ts";
 import { lineBreak, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { FolderStore } from "#src/adapters/folderPorts.ts";
+import type { FolderStore, InFolder } from "#src/adapters/folderPorts.ts";
 import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
@@ -13,10 +13,10 @@ import {
   jsonLogsAt,
 } from "dalbo-facts";
 import { type Manifest } from "#src/facts/export/manifest.ts";
-import type { Importing } from "#src/facts/layout/make.ts";
-import { type Asked, type InitStore, setUpFor } from "#src/facts/layout/setUp.ts";
+import type { Importing } from "#src/facts/layout/made.ts";
+import { type Asked, setUpFor } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
-import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
+import { type InitStore, recordsFolderOf, type StoreConfig } from "#src/facts/layout/config.ts";
 import type { PagesFound } from "dalbo-store-interface";
 import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "#src/commands/store/init/asked.ts";
@@ -61,11 +61,10 @@ export interface Imported {
 type Into = Building & { readonly asked: Asked };
 
 /** What's in a folder that holds a store, said; null when it holds none. */
-const heldIn = (seen: StoreSeen): ShownWords | null => {
+const heldIn = (seen: StoreSeen, kept: readonly InFolder[]): ShownWords | null => {
   const held = [
     ...(seen.config.is === "none" ? [] : ["a config"]),
-    ...(seen.sqlite === "absent" ? [] : ["dalbo-db.sqlite"]),
-    ...(seen.evolu === "absent" ? [] : ["dalbo-db-evolu"]),
+    ...kept.filter(({ store }) => seen[store] === "there").map(({ keptAt }) => keptAt.file),
   ];
   return held.length === 0 ? null : shownWords(held.join(", "));
 };
@@ -75,14 +74,14 @@ const heldIn = (seen: StoreSeen): ShownWords | null => {
  * only (Design 3; slice-012c, item 166).
  */
 const notEmpty = async (ctx: Context, place: Into): Promise<CommandResult<null>> => {
-  const held = heldIn(await ctx.facts.look(place.folder));
+  const held = heldIn(await ctx.facts.look(place.folder), ctx.facts.inFolder(place.folder));
   if (held !== null) {
     return failed(
       "IMPORT_NOT_EMPTY",
       message`${value(place.folder)} holds a store already: ${held}${lineBreak()}import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR`,
     );
   }
-  const store = "root" in place.asked ? jsonLogsAt(place.asked.root) : null;
+  const store = place.asked.root === null ? null : jsonLogsAt(place.asked.root);
   return store === null || !(await ctx.files.exists(filePathSchema.parse(store)))
     ? succeeded(null)
     : failed(
@@ -147,7 +146,7 @@ const importUnderLock = async (
   const { repoId } = await storeWhereOf(ctx, place.root);
   const repo = repoId === null ? null : { id: repoId, name: place.repo };
   const { config } = setUpFor([], place.asked, ctx.facts.known, repo);
-  const root = jsonRootOf(config);
+  const root = recordsFolderOf(config);
   await flagsRead(ctx, place, root);
   const importing = await ctx.facts.importing(place.folder, config);
   let changed;
@@ -188,14 +187,14 @@ const pagesOf = async (
   place: Into,
   { config, root }: Omit<ImportedHeld, "imported">,
 ): Promise<Imported["json"]> => {
-  if (root === null) return null;
   const judged = madeStoreOf(place.folder, config);
   const found = await orLeft(ctx, async () => {
     const as = { author: place.me, held: null, stillCurrent: JUST_BUILT };
-    await using store = await ctx.facts.openJson(judged, as);
-    return await store.everyPage(false);
+    await using store = await ctx.facts.openPages(judged, as);
+    const pages = await store?.everyPage(false);
+    return pages ?? null;
   });
-  return { root, pages: found?.pages ?? [] };
+  return root === null ? null : { root, pages: found?.pages ?? [] };
 };
 
 /** Imported under the folder's lock, and its pages once that's let go. */

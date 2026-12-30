@@ -239,11 +239,9 @@ export default defineConfig({
       files: ["packages/dalbo/src/facts/**/*.ts"],
       rules: refusing("evolu", "node", "store"),
     },
-    // Node's stores: each that uses it, by name.
+    // What uses Node's files in `facts`, by name.
     {
-      files: ["backup", "bringUp", "look", "make"].map(
-        (name) => `packages/dalbo/src/facts/layout/${name}.ts`,
-      ),
+      files: ["packages/dalbo/src/facts/layout/backup.ts"],
       rules: refusing("sqlite", "store", "evolu"),
     },
     // Evolu's store, the one that reads Evolu's own times: free of Node but for the six that use it, by name.

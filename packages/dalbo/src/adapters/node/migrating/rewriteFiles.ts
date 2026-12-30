@@ -10,10 +10,17 @@ import {
   type StoreFolder,
 } from "dalbo-facts";
 import type { Migration } from "dalbo-store-interface";
-import { REWRITE_KEPT_FILES } from "#src/facts/migrating/rewriteKept.contract.ts";
 import { keptFrom, keptText, type RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 
 /** What a rewrite comes of, in files of the store's folder (slice-062b, Design 6). */
+
+/** Its name in the store's folder: one a store, since SQLite's and Evolu's are in one folder and each is migrated by itself. */
+export const REWRITE_KEPT_FILES: {
+  readonly [S in DatabaseStore]: `dalbo-store-rewriting-${S}.json`;
+} = {
+  sqlite: "dalbo-store-rewriting-sqlite.json",
+  evolu: "dalbo-store-rewriting-evolu.json",
+};
 
 /** A folder's leave to be looked in, left out of what a file is given. */
 const FILE_LEAVE = 0o666;

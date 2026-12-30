@@ -1,6 +1,7 @@
 import { slowRefused } from "./refusals.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { FilePath, LockHold } from "dalbo-facts";
+import { isHeld } from "#src/facts/layout/config.ts";
 import { storesIn } from "#src/facts/layout/version.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
@@ -38,7 +39,7 @@ const underLock = async (
   if (set === null) return notSetUp(storesIn(seen), where);
   const entry = entryFor(ctx, set, where.folder);
   if (!entry.success) return entry;
-  const named = entry.data.type === "parity" ? null : entry.data.type;
+  const named = isHeld(entry.data) ? entry.data.type : null;
   const under = { ctx, place, where, hold, seen, set };
   const run = await wholeRun(under, named);
   if (!run.success) return run;

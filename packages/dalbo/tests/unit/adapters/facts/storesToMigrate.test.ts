@@ -19,9 +19,9 @@ const over = <T>(
   run: (stores: readonly StoreToMigrate[]) => Promise<T>,
 ): Promise<T> => {
   const facts = realFacts();
-  const jsonRoot = jsonRootSchema.parse(join(folder, "records"));
+  const recordsFolder = jsonRootSchema.parse(join(folder, "records"));
   return facts.holdingLock(folder, (hold) =>
-    run(facts.storesToMigrate({ folder, holds: HOLDS, jsonRoot, held: hold })),
+    run(facts.storesToMigrate({ folder, holds: HOLDS, recordsFolder, held: hold })),
   );
 };
 const named = (stores: readonly StoreToMigrate[], name: (typeof HOLDS)[number]) =>
@@ -65,7 +65,7 @@ describe("each store of a folder, as it's brought up", () => {
 describe("a store kept in logs, as it's brought up", () => {
   it("is only at a root that the config names, where it's kept in logs", () => {
     // Arrange
-    const holds = { folder: freshFolder(), holds: HOLDS, jsonRoot: null };
+    const holds = { folder: freshFolder(), holds: HOLDS, recordsFolder: null };
     const by = { ...MAKING, jsonAt: () => expect.unreachable() };
 
     // Act, Assert

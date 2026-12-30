@@ -1,18 +1,12 @@
 import type { LockHold } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { Migration } from "dalbo-store-interface";
-import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
+import { isHeld, type StoreConfig, type StoreEntry } from "#src/facts/layout/config.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";
 
 /** What a run of `facts migrate` is given, what it did, and what each way of it shares (slice-003a2c, Design 2). */
-
-/** A store that's brought up in place, backed up first: SQLite's or Evolu's. */
-export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
-
-/** A store of the folder's, each kept by itself: any entry but the one that puts them together. */
-export type HeldEntry = Exclude<StoreEntry, { readonly type: "parity" }>;
 
 /** What every run is given: who, where, the folder as seen, its config, and the store named. */
 export interface Under {
@@ -37,9 +31,7 @@ export const atVersion = (
 ): StoreConfig => ({
   ...config,
   stores: config.stores.map((each) =>
-    each.id === entry.id && each.type !== "parity" && version !== undefined
-      ? { ...each, version }
-      : each,
+    each.id === entry.id && isHeld(each) && version !== undefined ? { ...each, version } : each,
   ),
 });
 

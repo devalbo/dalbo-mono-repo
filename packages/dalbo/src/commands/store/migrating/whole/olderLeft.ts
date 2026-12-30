@@ -3,11 +3,11 @@ import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { tried } from "#src/commands/store/migrating/broughtUpBy.ts";
 import { keptIn } from "#src/commands/store/migrating/rewriter.ts";
 import { oldRowsIn } from "#src/commands/store/migrating/rowsLost.ts";
-import type { OneStore, UnderAll } from "#src/commands/store/migrating/under.ts";
+import type { UnderAll } from "#src/commands/store/migrating/under.ts";
 import type { Backup } from "#src/facts/layout/backup.ts";
 import type { KeptRewrite } from "#src/facts/migrating/rewriteKept.ts";
 import type { RowsOf } from "#src/facts/migrating/workedOut/toHold.ts";
-import type { Stands } from "./allStand.ts";
+import { type InPlace, inPlaceOf, type Stands } from "./allStand.ts";
 
 /** What an older dalbo's `facts migrate` left where it stopped, a store at a time: its own file, or only its backup (slice-062h, Design 3). */
 
@@ -16,17 +16,6 @@ export interface OlderKept {
   readonly store: DatabaseStore;
   readonly kept: KeptRewrite;
 }
-
-/** A store that an older dalbo brought up in place, and what's to be done to it. */
-interface InPlace extends Pick<Stands, "bringUp"> {
-  readonly entry: OneStore;
-}
-
-/** Those of them that are backed up, and that an older dalbo kept a file of. */
-export const inPlaceOf = (all: readonly Stands[]): readonly InPlace[] =>
-  all.flatMap(({ entry, bringUp }) =>
-    entry.type === "sqlite" || entry.type === "evolu" ? [{ entry, bringUp }] : [],
-  );
 
 /** What each store's run kept. */
 export const olderKept = async (
@@ -56,7 +45,7 @@ const rowsIn = (
   { path }: Backup,
 ): Promise<readonly RowsOf[]> => {
   const folder = storeFolderSchema.parse(path);
-  const stores = ctx.facts.storesToMigrate({ folder, holds: [store], jsonRoot: null, held });
+  const stores = ctx.facts.storesToMigrate({ folder, holds: [store], recordsFolder: null, held });
   return Promise.all(
     stores.map(async (one): Promise<RowsOf> => {
       const rows = await one.rowsFound();

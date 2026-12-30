@@ -1,4 +1,4 @@
-import { type HeldStore, JSONL_FS, jsonLogsAt, type LockHold, STORE_FILES } from "dalbo-facts";
+import { type HeldStore, jsonLogsAt, jsonRootSchema, type LockHold } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { SeveralKeptWhole } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
@@ -33,9 +33,14 @@ export interface CopyAsked {
 }
 
 /** Where a store that's made again is, as it's said. */
-const againAt = ({ jsonRoot }: JudgedStore, store: HeldStore): ShownWords => {
-  if (store === JSONL_FS && jsonRoot !== null) return shownWords(jsonLogsAt(jsonRoot));
-  return shownWords(`${store === "sqlite" ? STORE_FILES.sqlite : STORE_FILES.evolu} again`);
+const againAt = (
+  ctx: Context,
+  { folder, recordsFolder }: JudgedStore,
+  store: HeldStore,
+): ShownWords => {
+  const kept = ctx.facts.inFolder(folder).find((each) => each.store === store);
+  if (kept !== undefined) return shownWords(`${kept.keptAt.file} again`);
+  return shownWords(jsonLogsAt(jsonRootSchema.parse(recordsFolder)));
 };
 
 /** What was done, and the stores it was done to: null where there's one. */
@@ -62,7 +67,7 @@ const copiedUnder = async (
   const as = { author: me, relay, held, stillCurrent, isNotTheStores };
   const whole = ctx.facts.wholeOf({ judged, missing, tooBig: [], ...as });
   const { made, ...filled } = await whole.madeWhole(me);
-  const done = { ...filled, made: made.map((store) => againAt(judged, store)) };
+  const done = { ...filled, made: made.map((store) => againAt(ctx, judged, store)) };
   return succeeded({ done, judged });
 };
 

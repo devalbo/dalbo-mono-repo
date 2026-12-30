@@ -21,7 +21,11 @@ const ODD: OldRow = {
 /** What's found in the logs of a store with `rows`. */
 const foundIn = (rows: readonly OldRow[]) => {
   const memory = memoryFileOps(new Map(storeOf(rows)));
-  const holds = { folder: storeFolderSchema.parse("/store"), holds: [LOGS], jsonRoot: JSON_ROOT };
+  const holds = {
+    folder: storeFolderSchema.parse("/store"),
+    holds: [LOGS],
+    recordsFolder: JSON_ROOT,
+  };
   const stores = storesToMigrate(holds, {
     ...MAKING,
     jsonAt: () => keepingOver(memory, DALBOS, {}),

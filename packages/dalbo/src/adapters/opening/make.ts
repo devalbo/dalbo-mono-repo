@@ -15,11 +15,12 @@ import {
   jsonRootSchema,
   jsonLogsAt,
 } from "dalbo-facts";
-import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "./keeping.ts";
-import { jsonRootOf, type StoreConfig, storeConfigSchema } from "./config.ts";
-import type { Kept } from "./setUp.ts";
-import { type JudgedStore, madeStoreOf } from "./version.ts";
-import { timeOf } from "./backup.ts";
+import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "#src/facts/layout/keeping.ts";
+import { recordsFolderOf, type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
+import type { Filling, Importing, JsonMade } from "#src/facts/layout/made.ts";
+import type { Kept } from "#src/facts/layout/setUp.ts";
+import { type JudgedStore, madeStoreOf } from "#src/facts/layout/version.ts";
+import { timeOf } from "#src/facts/layout/backup.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import { besideSqlite } from "./look.ts";
 
@@ -79,12 +80,6 @@ const sqlitePlaced = async (at: StoreFolder, folder: StoreFolder): Promise<void>
   await rename(join(at, STORE_FILES.sqlite), join(folder, STORE_FILES.sqlite));
 };
 
-/** A lost SQLite file being filled, and how it's put in its place once it's closed. */
-export interface Filling {
-  readonly store: JudgedStore;
-  readonly done: () => Promise<void>;
-}
-
 /**
  * A lost SQLite file filled in a folder of its own, `dalbo-store-filling/` (implementation, choice
  * 9): one a stopped copy left is deleted first, and a store made there. Once it's filled and closed,
@@ -108,21 +103,16 @@ export const fillingSqlite = async (
   };
 };
 
-/** The JSON store's folder, there now: its root, and whether this made it. */
-export interface JsonMade {
-  readonly root: JsonRoot;
-  readonly made: boolean;
-}
-
 /**
  * The JSON store's folder made, where the judged config says (slice-003a3, Design 6): empty, the
  * store is there, and holds nothing; one there already is left as it is, whatever it holds. Thrown
  * with no `jsonl-fs` entry.
  */
-export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => {
-  if (jsonRoot === null) throw new Error("the JSON store is made only at a root a config names");
-  const made = await mkdir(jsonLogsAt(jsonRoot), { recursive: true });
-  return { root: jsonRoot, made: made !== undefined };
+export const makeJson = async ({ recordsFolder }: JudgedStore): Promise<JsonMade> => {
+  if (recordsFolder === null)
+    throw new Error("the JSON store is made only at a root a config names");
+  const made = await mkdir(jsonLogsAt(recordsFolder), { recursive: true });
+  return { root: recordsFolder, made: made !== undefined };
 };
 
 /** A folder moved whole, copied then deleted where a rename can't, as across two disks. */
@@ -143,15 +133,6 @@ export const builtApart = (config: StoreConfig, built: JsonRoot): StoreConfig =>
   ),
 });
 
-/** A store being built by `facts import`, and how it's put in place, or dropped. */
-export interface Importing {
-  readonly store: JudgedStore;
-  /** Each store built moved into the folder, then the folder it was built in deleted. */
-  readonly done: () => Promise<void>;
-  /** The folder it was built in deleted, and nothing put in place. */
-  readonly drop: () => Promise<void>;
-}
-
 /**
  * A store built by `facts import` in a folder of its own, `dalbo-store-importing/` (slice-003a2d,
  * Designs 3 and 5), one a stopped import left deleted first. Once it's checked, `done` moves its
@@ -164,7 +145,7 @@ export const importingInto = async (
 ): Promise<Importing> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.importing));
   const built = jsonRootSchema.parse(join(at, "json"));
-  const root = jsonRootOf(config);
+  const root = recordsFolderOf(config);
   const drop = () => rm(at, { recursive: true, force: true });
   await drop();
   await mkdir(at, { recursive: true });

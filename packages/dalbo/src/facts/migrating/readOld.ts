@@ -3,6 +3,7 @@ import {
   type FactSchema,
   factTypeNameSchema,
   filePathSchema,
+  type HeldStore,
   type JsonRoot,
   type OldRow,
 } from "dalbo-facts";
@@ -51,16 +52,22 @@ export const checkedRowsIn = async (store: ReadsRows): Promise<readonly OldRow[]
   return rows.map(({ at: _nowhere, ...row }) => checkedRow(row));
 };
 
+/** Which store's logs, and where. */
+interface LinesAt {
+  readonly store: HeldStore;
+  readonly root: JsonRoot;
+}
+
 /** The first that can't be read, as its older kind had it or as this dalbo's, by its line; null, and they all can. */
 export const lineUnreadable = (
   rows: readonly RowAsWritten[],
-  root: JsonRoot,
+  at: LinesAt,
 ): LineUnreadableError | null => {
   for (const row of rows) {
     const why = rowWhy(row);
     if (why !== null && row.at !== null)
       return new LineUnreadableError(
-        { store: "jsonl-fs", root: filePathSchema.parse(root) },
+        { store: at.store, root: filePathSchema.parse(at.root) },
         row.at,
         why,
       );
@@ -69,12 +76,9 @@ export const lineUnreadable = (
 };
 
 /** The same as `checkedRowsIn`, of a store kept in logs at `root`: one that's no row is thrown by its line, to be put back from git. */
-export const checkedLinesIn = async (
-  store: ReadsRows,
-  root: JsonRoot,
-): Promise<readonly OldRow[]> => {
+export const checkedLinesIn = async (store: ReadsRows, at: LinesAt): Promise<readonly OldRow[]> => {
   const rows = await store.rowsAsWritten(KINDS);
-  const refused = lineUnreadable(rows, root);
+  const refused = lineUnreadable(rows, at);
   return refused === null
     ? rows.map(({ at: _line, ...row }) => row)
     : Promise.reject<readonly OldRow[]>(refused);

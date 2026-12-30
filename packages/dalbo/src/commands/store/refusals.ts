@@ -1,11 +1,9 @@
-import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
-import type { BackupPath } from "#src/facts/layout/backup.ts";
-import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "#src/facts/layout/version.ts";
 import type { Clock, Repo, RepoId, StoreFolder } from "dalbo-facts";
-import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
+import { JSON_STORE_FILES, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   type CommandResult,
@@ -16,19 +14,16 @@ import {
 } from "#src/commands/result.ts";
 import type { NoStore } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
-import {
-  fileWhere,
-  type LineUnreadableError,
-  storeNamed,
-  thrownApart,
-} from "dalbo-store-interface";
+import { fileWhere, type LineUnreadableError, thrownApart } from "dalbo-store-interface";
 import type { JudgedWhere } from "./judged.ts";
+import {
+  filesNamed,
+  missingRefusal,
+  type ToldOf,
+} from "#src/commands/store/refusing/lostRefused.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { lineProblem } from "#src/recording/trouble/problems.ts";
 import { suggested } from "#src/catalog/said.ts";
-
-/** The store whose list is looked at, so the only one a verdict can call no store (slice-062). */
-export const SQLITE = storeNamed("sqlite");
 
 /**
  * What a store folder's refusals say (slice-003a2c, Design 1), each with what to do: the judging's
@@ -64,12 +59,6 @@ export const unknownWords = (unknown: Unknown): ShownWords => {
       ? `its config says format ${String(unknown.format)}`
       : `its config says a store of type ${unknown.storeType}`,
   );
-};
-
-/** A store's file or folder in the store folder, by its entry's id. */
-export const fileOf = (config: StoreConfig, id: StoreId) => {
-  const entry = config.stores.find((each) => each.id === id);
-  return entry?.type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite;
 };
 
 export const olderWords = (why: readonly OlderWhy[]): ShownWords =>
@@ -125,53 +114,6 @@ export const slowRefused = async <T>(
   }
 };
 
-/** The config's stores, its pair left out. */
-export const storesOf = (config: StoreConfig): readonly StoreId[] =>
-  config.stores.filter((entry) => entry.type !== "parity").map((entry) => entry.id);
-
-/** Where there's no store to fill from: the newest backup, or none (choice 8). */
-export const backupWords = (newest: BackupPath | null): Message =>
-  message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}${lineBreak()}move any ${STORE_FILES.sqlite}-wal and -shm aside before one of its is put back: SQLite would write them over it`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
-
-/**
- * A store lost (Design 1): filled from the others by `facts copy`; Evolu's under new secrets, what a
- * relay holds under the old ones lost (cl-vk7's Q4); with none left to fill from, the backup named.
- */
-export const missingRefusal = (
-  stores: readonly StoreId[],
-  config: StoreConfig,
-  { folder, asMe }: JudgedWhere,
-  newest: BackupPath | null,
-): Refused => {
-  const root = jsonRootOf(config);
-  const json = config.stores.find((entry) => entry.type === JSONL_FS)?.id;
-  const inFolder = stores.filter((id) => id !== json);
-  const files = inFolder.map((id) => fileOf(config, id));
-  // the JSON store's folder is under its root, not the store folder (slice-003a3, Design 1), and
-  // its loss is said in the others' words (Design 6, amended 2026-12-15)
-  const jsonLost =
-    root === null || json === undefined || !stores.includes(json)
-      ? null
-      : message`${JSON_STORE_FILES.store} isn't in ${value(root)}, and ${STORE_FILES.config} says it was made`;
-  const folderLost =
-    files.length === 0
-      ? null
-      : message`${files.join(" and ")} ${files.length === 1 ? "isn't" : "aren't"} in ${value(folder)}, and ${STORE_FILES.config} says it was made`;
-  const lost = [folderLost, jsonLost]
-    .filter((part): part is Message => part !== null)
-    .reduce((sofar, part) => message`${sofar}; ${part}`);
-  const copy = commandLine(suggested("facts copy", [], asMe));
-  if (storesOf(config).every((id) => stores.includes(id))) {
-    return failed("STORE_MISSING", message`${lost}${lineBreak()}${backupWords(newest)}`);
-  }
-  return failed(
-    "STORE_MISSING",
-    files.includes(STORE_FILES.evolu)
-      ? message`${lost}${lineBreak()}${newest === null ? message`its secrets went with it, and no backup has them` : message`its secrets went with it; the newest backup has them: ${value(newest)}`}${lineBreak()}or fill it from the others under new secrets, what a relay holds under the old ones lost: ${copy}`
-      : message`${lost}${lineBreak()}fill it from the others: ${copy}`,
-  );
-};
-
 /**
  * A JSON store's line before its last that isn't a fact (slice-003a3, Design 3, amended): never
  * dropped or repaired; put back from git, or the store moved aside and filled from the others.
@@ -180,7 +122,12 @@ export const logUnreadable = (error: LineUnreadableError, asMe: ShownWords): Fau
   faulted(
     "STORE_UNREADABLE",
     message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
-    { stores: [JSONL_FS], problem: lineProblem(error), where: fileWhere(error.log), writing: null },
+    {
+      stores: [error.store],
+      problem: lineProblem(error),
+      where: fileWhere(error.log),
+      writing: null,
+    },
   );
 
 /** Why this dalbo isn't released, as the look at it says. */
@@ -234,10 +181,9 @@ const olderRefusal = (
 export const refusalFor = (
   version: Exclude<StoreVersion, { readonly is: "current" } | NoStore>,
   config: StoreConfig,
-  where: JudgedWhere,
-  newest: BackupPath | null = null,
+  told: ToldOf,
 ): Refused => {
-  const { folder, asMe } = where;
+  const { folder, asMe, repo, kept } = told;
   if (version.is === "older") return olderRefusal(version, folder, asMe);
   if (version.is === "diverged") {
     return failed(
@@ -245,15 +191,16 @@ export const refusalFor = (
       message`the store at ${value(folder)} is from a dalbo this one doesn't know: ${unknownWords(version.unknown)}${lineBreak()}${NEWER_ADVICE}`,
     );
   }
-  if (version.is === "missing") return missingRefusal(version.stores, config, where, newest);
+  if (version.is === "missing") return missingRefusal(version.stores, config, told);
   if (version.is === "unlisted") {
+    const files = filesNamed(kept.filter(({ store }) => version.stores.includes(store)));
     return failed(
       "STORE_UNLISTED",
-      message`${version.stores.map((type) => (type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite)).join(" and ")} is in ${value(folder)}, and ${STORE_FILES.config} doesn't name it${lineBreak()}put its entry back, or move it out of the folder`,
+      message`${files.join(" and ")} is in ${value(folder)}, and ${STORE_FILES.config} doesn't name it${lineBreak()}put its entry back, or move it out of the folder`,
     );
   }
-  if (version.is === "not-set-up") return notSetUp(version.found, where);
+  if (version.is === "not-set-up") return notSetUp(version.found, told);
   return version.is === "wrong-repo"
-    ? wrongRepo(folder, undefined, version.holds, where.repo ?? version.holds)
+    ? wrongRepo(folder, undefined, version.holds, repo ?? version.holds)
     : configInvalid(folder, version.lines);
 };

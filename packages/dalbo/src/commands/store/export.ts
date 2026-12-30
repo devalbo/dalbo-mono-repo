@@ -20,8 +20,8 @@ import { type Counted, manifestFileOf } from "#src/facts/export/manifest.ts";
 import { type ZipName, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { type Place, type ReadArgs, storeWhereOf, withStore } from "#src/commands/storeAccess.ts";
-import type { Importing } from "#src/facts/layout/make.ts";
-import type { InitStore } from "#src/facts/layout/setUp.ts";
+import type { Importing } from "#src/facts/layout/made.ts";
+import type { InitStore } from "#src/facts/layout/config.ts";
 
 const exportedCountSchema = counted("a kind's rows exported", z.int().nonnegative());
 

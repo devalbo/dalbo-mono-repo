@@ -6,7 +6,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { type EnvValue, envValueSchema } from "#src/adapters/ports.ts";
 import { cliWordSchema } from "#src/cli/words.ts";
-import type { InitStore } from "#src/facts/layout/setUp.ts";
+import type { InitStore } from "#src/facts/layout/config.ts";
 import { type FilePath, filePathSchema, JSONL_FS, type RelayAddress } from "dalbo-facts";
 import { commandSchema, type FeatureCommand, readCommand } from "./featureWords.ts";
 import {

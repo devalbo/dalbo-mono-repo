@@ -45,16 +45,16 @@ export const jsonToMigrate = (root: JsonRoot, jsonAt: Migrating["jsonAt"]): Stor
     words: WORDS[JSONL_FS],
     copiedBy: "anybody",
     keeping,
-    rowsFound: () => checkedLinesIn(keeping, root),
+    rowsFound: () => checkedLinesIn(keeping, { store: JSONL_FS, root }),
   };
 };
 
 export const storesToMigrate = (
-  { folder, holds, jsonRoot }: Omit<MigrateAsked, "held">,
+  { folder, holds, recordsFolder }: Omit<MigrateAsked, "held">,
   { sqliteIn, olderEvoluIn, jsonAt }: Migrating,
 ): readonly StoreToMigrate[] =>
   holds.map((store) => {
-    if (store === JSONL_FS) return jsonToMigrate(jsonRootSchema.parse(jsonRoot), jsonAt);
+    if (store === JSONL_FS) return jsonToMigrate(jsonRootSchema.parse(recordsFolder), jsonAt);
     const isOwn = store === "evolu";
     const keeping = isOwn ? withColumnsLeft(olderEvoluIn(folder)) : sqliteIn(folder);
     return {

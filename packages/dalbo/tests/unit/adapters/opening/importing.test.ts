@@ -15,7 +15,8 @@ import {
 } from "dalbo-facts";
 import { factsGiven, UNHELD } from "#shared-test/opening.ts";
 import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
-import { builtApart, type Importing, moved } from "#src/facts/layout/make.ts";
+import { builtApart, moved } from "#src/adapters/opening/make.ts";
+import type { Importing } from "#src/facts/layout/made.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());
@@ -112,7 +113,7 @@ describe("a JSON store built apart by facts import (slice-012c, item 166; msg 50
     const importing = await facts.importing(folder, into.config);
 
     // Assert
-    expect(importing.store.jsonRoot).toBe(join(folder, STORE_FILES.importing, "json"));
+    expect(importing.store.recordsFolder).toBe(join(folder, STORE_FILES.importing, "json"));
 
     // Arrange
     await kept(importing);

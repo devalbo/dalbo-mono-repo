@@ -50,7 +50,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
       const made = over.map((one) => `made ${one}`);
       expect(fake.layout.imported).toStrictEqual(["begun", ...made, "done"]);
       expect(fake.layout.written).toStrictEqual([
-        setUpFor([], { store }, fake.ctx.facts.known, {
+        setUpFor([], { store, root: null }, fake.ctx.facts.known, {
           id: repoIdSchema.parse(FAKE_REPO.id),
           name: repoSchema.parse(FAKE_REPO.name),
         }).config,

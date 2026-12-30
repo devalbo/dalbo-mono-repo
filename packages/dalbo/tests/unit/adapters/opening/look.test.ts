@@ -2,7 +2,7 @@ import { scratchFolder, snapshot } from "dalbo-facts/shared-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { besideSqlite, lookAt } from "#src/facts/layout/look.ts";
+import { besideSqlite, lookAt } from "#src/adapters/opening/look.ts";
 import {
   type StoreFolder,
   JSON_STORE_FILES,

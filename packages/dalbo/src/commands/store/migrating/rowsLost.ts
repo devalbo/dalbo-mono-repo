@@ -4,7 +4,7 @@ import type { Backup } from "#src/facts/layout/backup.ts";
 import type { Stopped, WhoseRun } from "#src/facts/migrating/stoppedBackup.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import { storesOf } from "#src/commands/store/refusals.ts";
+import { filesOf, inFolderOf } from "#src/commands/store/refusing/keptWhere.ts";
 import type { BringUp } from "./standing.ts";
 import { tried } from "./broughtUpBy.ts";
 import type { Under, UnderAll } from "./under.ts";
@@ -17,13 +17,18 @@ const addedPast = ({ ctx }: Pick<Under, "ctx">, { missing }: BringUp, config: St
   return names.slice(names.indexOf(config.name) + 1).filter((name) => !missing.includes(name));
 };
 
-const rowsLost = (under: UnderAll, todo: BringUp, config: Stopped["at"]): CommandResult<never> => {
-  const { set, where } = under;
-  const file = `${where.folder}/${STORE_FILES.sqlite}`;
+const rowsLost = async (
+  under: UnderAll,
+  todo: BringUp,
+  { at: config, of }: Pick<Stopped, "at" | "of">,
+): Promise<CommandResult<never>> => {
+  const { ctx, set, where } = under;
+  const kept = await inFolderOf(ctx, where.folder, of.store);
+  const { file } = await filesOf(ctx, where.folder, kept);
   const added = addedPast(under, todo, config).join(", ");
   const found = message`${value(file)} is past ${STORE_FILES.config}: a run that stopped added ${added}, and no backup of that run's is there, so rows may be missing from it`;
   const advice =
-    storesOf(set).length === 1
+    set.stores.length === 1
       ? message`nothing was changed: it's the one store there is, so put back what you have of it from before that run`
       : message`nothing was changed: bring the other stores up, move that file aside with its -wal and -shm, then fill it from them: ${commandLine(suggested("facts copy", [], where.asMe))}`;
   return failed("MIGRATE_FAILED", message`${found}${lineBreak()}${advice}`);
@@ -41,5 +46,5 @@ export const oldRowsIn = async (
   const found = await tried("the backup a stopped run left", () =>
     ctx.facts.stoppedBackup(where.folder, { ...by, at }),
   );
-  return found.success && found.data === null ? rowsLost(under, todo, at) : found;
+  return found.success && found.data === null ? rowsLost(under, todo, { at, of: by.of }) : found;
 };

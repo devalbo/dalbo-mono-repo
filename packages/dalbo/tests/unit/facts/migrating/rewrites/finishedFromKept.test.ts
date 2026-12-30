@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import { keptAt, RUN_FILE } from "#tests/helpers/older/bringing/runFile.ts";
 import type { ListKeeping } from "#src/facts/layout/keeping.ts";
-import type { Making } from "#src/facts/layout/make.ts";
+import type { Making } from "#src/adapters/opening/make.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import { olderWrites } from "#tests/helpers/older/oldStore.ts";

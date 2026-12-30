@@ -1,7 +1,8 @@
 import { TEN_SECONDS } from "dalbo-facts";
 import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { factsGiven } from "#shared-test/opening.ts";
-import type { Making } from "#src/facts/layout/make.ts";
+import { copiedBy } from "#src/adapters/opening/copied.ts";
+import type { Making } from "#src/adapters/opening/make.ts";
 import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
 import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
 import { rewriteFilesFor } from "#src/adapters/node/migrating/rewriteFiles.ts";
@@ -20,3 +21,5 @@ export const MAKING: Making = {
   relayCopied: relayCopiedWithin(TEN_SECONDS),
   rewriteFiles: rewriteFilesFor(knownMigrations(DALBO_SQLITE.migrations)),
 };
+/** What copies each store for a backup of it, by the same. */
+export const COPYING = copiedBy(MAKING);

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { STORE_FILES, type StoreFolder, storeFolderSchema } from "dalbo-facts";
 import { scratchFolder } from "dalbo-facts/shared-test";
 import { evoluFolderSchema } from "dalbo-store-evolu";
-import type { Making } from "#src/facts/layout/make.ts";
+import type { Making } from "#src/adapters/opening/make.ts";
 import { ALBO1, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { evoluOldAuthorMade } from "#tests/helpers/storeFiles.ts";

@@ -24,9 +24,9 @@ const planned = async (
   { kept, before, by }: LeftBefore,
   steps: Steps,
 ): Promise<CommandResult<MigratePlan>> => {
-  const { holds, jsonRoot } = madeStoreOf(folder, set);
+  const { holds, recordsFolder } = madeStoreOf(folder, set);
   const stores = ctx.facts
-    .storesToMigrate({ folder, holds, jsonRoot, held })
+    .storesToMigrate({ folder, holds, recordsFolder, held })
     .map((each) => steps.over(each));
   const plan = await migratePlan({ stores, before, kept: kept?.rows ?? null, by, runner });
   if (plan.is === "two-authors") return twoAuthorsRefused(plan, folder);

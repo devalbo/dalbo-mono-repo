@@ -1,7 +1,7 @@
 import type { Agent, FactId, HeldStore, OldRow, Timestamp } from "dalbo-facts";
 import type { MigrationName } from "dalbo-store-interface";
 import type { UnderAll } from "#src/commands/store/migrating/under.ts";
-import { inPlaceOf } from "#src/commands/store/migrating/whole/olderLeft.ts";
+import { inPlaceOf } from "#src/commands/store/migrating/whole/allStand.ts";
 import type { RunDone } from "#src/commands/store/migrating/whole/wholeRun.ts";
 import type { Backup, BackupPath, Backups } from "#src/facts/layout/backup.ts";
 import type { StoreToMigrate, StoreWords } from "#src/facts/layout/keeping.ts";

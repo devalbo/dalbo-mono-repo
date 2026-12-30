@@ -6,7 +6,8 @@ import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
 import type { MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
 import type { KeptRewrite } from "#src/facts/migrating/rewriteKept.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
-import type { OneStore, Under } from "./under.ts";
+import type { OneStore } from "#src/facts/layout/config.ts";
+import type { Under } from "./under.ts";
 
 /** Who rewrites an older dalbo's rows, for which migration, its labels naming dalbo's (R8): one that goes on from a run that stopped has that run's instead (slice-062b, Design 6). */
 export const rewriterOf = async (place: Place): Promise<Rewriter> => {

@@ -23,7 +23,6 @@ import type {
 import type {
   EveryRow,
   FailedWhere,
-  ListFound,
   Met,
   Migration,
   SaysOfItself,
@@ -34,7 +33,7 @@ import type { PagesKeeping, PagesStore, StoreToMigrate } from "#src/facts/layout
 import type { MigrateFile } from "#src/facts/migrating/migrateKept.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
-import type { Filling, Importing, JsonMade } from "#src/facts/layout/make.ts";
+import type { Filling, Importing, JsonMade } from "#src/facts/layout/made.ts";
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
 import type { ConfigAt } from "#src/workspace/configPorts.ts";
 import type { StoreSeen, JudgedStore } from "#src/facts/layout/version.ts";
@@ -52,8 +51,8 @@ export interface FolderPorts {
   readonly known: readonly Migration[];
   /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
   readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
-  /** SQLite's own list of migrations: `init`'s and `facts migrate`'s, which put it and the config right (slice-062, Design 5). */
-  readonly sqliteList: (folder: StoreFolder) => Promise<ListFound>;
+  /** Each store that the folder may keep in itself, whatever its config says, or with none: where, and its own list, which `init` and `facts migrate` put right with the config (slice-062, Design 5; slice-062h, Design 8). */
+  readonly inFolder: (folder: StoreFolder) => readonly InFolder[];
   /** The folder's config alone, with no store looked at: where the workspace's own config is (slice-043). */
   readonly configOf: (folder: StoreFolder) => Promise<ConfigRead>;
   /**
@@ -109,7 +108,7 @@ export interface FolderPorts {
 }
 
 /** The stores a folder holds, in the config's order, where the JSON store's files are, and the hold of the folder's lock. */
-export interface MigrateAsked extends Pick<JudgedStore, "folder" | "holds" | "jsonRoot"> {
+export interface MigrateAsked extends Pick<JudgedStore, "folder" | "holds" | "recordsFolder"> {
   readonly held: LockHold;
 }
 
@@ -156,6 +155,16 @@ type OfFolder = StoreOfFolder<DalboFacts, FactStore<DalboFacts>, Agent>;
 /** One store of a folder by itself, with what it can do: what `init` and `facts import` ask of it (slice-062h, Design 8). */
 export interface FolderStore extends Pick<OfFolder, "store" | "keptAt" | "copiedBy"> {
   readonly keeping: Pick<OfFolder["keeping"], "isThere" | "madeFor" | "opened" | "everyRow">;
+}
+
+/** A store that a folder keeps in itself, asked of before it's opened, and where there may be no config (slice-062h, Design 8). */
+export interface InFolder {
+  /** To be shown, and to ask for its backups. */
+  readonly store: DatabaseStore;
+  readonly keptAt: Extract<OfFolder["keptAt"], { readonly is: "in-the-folder" }>;
+  readonly backup: Pick<NonNullable<OfFolder["backup"]>, "holds">;
+  /** Null for one that keeps no list of its migrations: its version is the config's word alone. */
+  readonly list: Pick<NonNullable<OfFolder["list"]>, "listFound"> | null;
 }
 
 /** A row that a store never takes, being over its size. */

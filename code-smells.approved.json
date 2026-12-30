@@ -26,7 +26,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 33,
+      "most": 31,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-24T12:00:00.000Z",
@@ -38,7 +38,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 21
+      "most": 20
     },
     {
       "package": "packages/dalbo",
@@ -62,7 +62,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 43
+      "most": 42
     },
     {
       "package": "packages/dalbo",

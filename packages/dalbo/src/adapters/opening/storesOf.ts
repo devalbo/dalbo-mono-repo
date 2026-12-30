@@ -1,42 +1,25 @@
-import {
-  type DatabaseStore,
-  filePathSchema,
-  type HeldStore,
-  JSONL_FS,
-  STORE_FILES,
-} from "dalbo-facts";
-import { inStoreSchema } from "dalbo-store-interface";
+import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import type { FolderStore, StoresAsked } from "#src/adapters/folderPorts.ts";
 import type { Facts, FactsApart } from "#src/adapters/ports.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { IN_FOLDER_AT } from "./inFolder.ts";
 
 /** Each store of a folder by itself, with what it can do, so that whoever goes over them asks that, and never which it is (slice-062h, Design 8; software principle 21). */
 
 /** What each is made and opened by. */
 type By = Pick<FactsApart, "isThere" | "make" | "makeJson" | "open" | "everyRow">;
 
-const inFolder = (
-  file: (typeof STORE_FILES)[DatabaseStore],
-  beside: readonly ("-wal" | "-shm")[],
-): FolderStore["keptAt"] => ({
-  is: "in-the-folder",
-  file: inStoreSchema.parse(file),
-  beside: beside.map((end) => inStoreSchema.parse(`${file}${end}`)),
-});
-
 /** Where it's kept, and who may copy a row into it: each author's facts are in a database of their own in Evolu's. */
 const kindOf = (
   store: HeldStore,
-  { jsonRoot }: JudgedStore,
+  { recordsFolder }: JudgedStore,
 ): Pick<FolderStore, "keptAt" | "copiedBy"> => {
   if (store === JSONL_FS)
     return {
-      keptAt: { is: "at-a-root", root: filePathSchema.parse(jsonRoot) },
+      keptAt: { is: "at-a-root", root: filePathSchema.parse(recordsFolder) },
       copiedBy: "anybody",
     };
-  return store === "sqlite"
-    ? { keptAt: inFolder(STORE_FILES.sqlite, ["-wal", "-shm"]), copiedBy: "anybody" }
-    : { keptAt: inFolder(STORE_FILES.evolu, []), copiedBy: "its-author" };
+  return { keptAt: IN_FOLDER_AT[store], copiedBy: store === "evolu" ? "its-author" : "anybody" };
 };
 
 const keepingOf = (

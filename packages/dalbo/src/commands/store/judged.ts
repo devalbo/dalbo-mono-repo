@@ -5,7 +5,10 @@ import {
   type StoreConfig,
   type StoreEntry,
   type StoreId,
+  heldEntriesOf,
+  isHeld,
   storeIdSchema,
+  togetherIn,
 } from "#src/facts/layout/config.ts";
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
 import { configInvalid, NEWER_ADVICE, notSetUp, unknownWords, wrongRepo } from "./refusals.ts";
@@ -89,7 +92,7 @@ export const entryFor = (
   const id = storeIdSchema.safeParse(set);
   const named =
     set === null
-      ? (config.stores.find((entry) => entry.type === "parity") ?? config.stores[0])
+      ? (togetherIn(config) ?? config.stores[0])
       : config.stores.find((entry) => id.success && entry.id === id.data);
   return named === undefined
     ? failed(
@@ -101,7 +104,7 @@ export const entryFor = (
 
 /** The stores an entry opens, by their ids: every one parity names. */
 const opensOf = (entry: StoreEntry): readonly StoreId[] =>
-  entry.type === "parity" ? entry.config.stores : [entry.id];
+  isHeld(entry) ? [entry.id] : entry.config.stores;
 
 /** How `facts copy` finds the folder: one store, nothing to copy between; or several, any lost named. */
 export type CopyJudging =
@@ -128,7 +131,7 @@ export const judgedToCopy = async (
   if (set === null) return notSetUp(storesIn(seen), where);
   const entry = entryFor(ctx, set, where.folder);
   if (!entry.success) return entry;
-  if (entry.data.type !== "parity") return succeeded({ is: "one" });
+  if (isHeld(entry.data)) return succeeded({ is: "one" });
   const opens = opensOf(entry.data);
   const version = judge(seen, ctx.facts.known, where.repo, opens);
   if (version.is === "current") {
@@ -141,9 +144,9 @@ export const judgedToCopy = async (
   if (version.is !== "missing" || opens.every((id) => version.stores.includes(id))) {
     return refused(ctx, version, set, where);
   }
-  const missing = set.stores.flatMap((each) =>
-    each.type !== "parity" && version.stores.includes(each.id) ? [each.type] : [],
-  );
+  const missing = heldEntriesOf(set)
+    .filter(({ id }) => version.stores.includes(id))
+    .map(({ type }) => type);
   return succeeded({ is: "several", judged: toFillOf(where.folder, version, set), missing });
 };
 
