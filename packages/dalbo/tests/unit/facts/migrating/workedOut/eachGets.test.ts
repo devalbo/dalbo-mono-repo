@@ -2,7 +2,12 @@ import { type FactId, factTypeNameSchema, heldStoreSchema, type OldRow } from "d
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { cantTakeWhySchema, takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { type Asked, eachGets, type Gets } from "#src/facts/migrating/workedOut/eachGets.ts";
+import {
+  type Asked,
+  askedAs,
+  eachGets,
+  type Gets,
+} from "#src/facts/migrating/workedOut/eachGets.ts";
 import { foundIn, type ToHold, toHold } from "#src/facts/migrating/workedOut/toHold.ts";
 import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 
@@ -37,6 +42,7 @@ const holding = (sqlites: readonly OldRow[], evolus: readonly OldRow[]): Promise
 /** A store with `own` that takes nothing written by `author`, who has no database here. */
 const without = (author: OldRow["author"], own: readonly OldRow[]): Asked => ({
   runner: RUNNER,
+  labelsBy: RUNNER,
   own,
   cantTake: (_runner, rows) =>
     Promise.resolve(
@@ -48,7 +54,12 @@ const without = (author: OldRow["author"], own: readonly OldRow[]): Asked => ({
         })),
     ),
 });
-const takingAll = (own: readonly OldRow[]): Asked => ({ runner: RUNNER, own, ...takesAnything });
+const takingAll = (own: readonly OldRow[]): Asked => ({
+  runner: RUNNER,
+  labelsBy: RUNNER,
+  own,
+  ...takesAnything,
+});
 
 describe("a store that takes anything", () => {
   it("gets each row it lacks, and is rid of each old one it has", async () => {
@@ -104,7 +115,7 @@ describe("a row that a store can't take", () => {
     expect(gets.stuck).toStrictEqual([]);
   });
 
-  it("stops the run where the store holds it as an older dalbo wrote it", async () => {
+  it("stops the run where the store holds it as an older dalbo wrote it, and not for what was made beside it", async () => {
     // Arrange
     const theirs = OLD_MESSAGES.filter(({ author }) => author === VK7);
     const hold = await holding(OLD_MESSAGES, theirs);
@@ -113,15 +124,11 @@ describe("a row that a store can't take", () => {
     const gets = await eachGets(hold, without(VK7, theirs));
 
     // Assert
-    const anew = [...hold.madeOf].filter(([, from]) => theirs.some(({ id }) => id === from));
-    const signed = new Set(hold.rows.filter(({ author }) => author === VK7).map(({ id }) => id));
-    expect(idsOf(gets.stuck)).toStrictEqual(
-      anew
-        .map(([id]) => id)
-        .filter((id) => signed.has(id))
-        .toSorted(),
-    );
-    expect(gets.stuck).not.toStrictEqual([]);
+    const olds = new Set(theirs.map(({ id }) => id));
+    const anew = [...hold.ids].filter(([old]) => olds.has(old)).map(([, id]) => id);
+    expect(theirs).toHaveLength(2);
+    expect(idsOf(gets.stuck)).toStrictEqual(anew.toSorted());
+    expect(gets.left.map(({ row }) => row.type)).toStrictEqual(["slikRelatesTo"]);
   });
 });
 
@@ -140,5 +147,28 @@ describe("a row with no author", () => {
       left: [{ row: NOBODYS, why: "has-no-author" }],
       stuck: [],
     });
+  });
+});
+
+describe("as whom a store is asked", () => {
+  const OWN = [{ author: VK7 }, { author: RUNNER }];
+
+  it("is whoever runs it, where they began it too", () => {
+    // Act
+    const asked = askedAs(OWN, { runner: RUNNER, labelsBy: RUNNER });
+
+    // Assert
+    expect(asked).toStrictEqual([{ as: RUNNER, rows: OWN }]);
+  });
+
+  it("is whoever began it for what's theirs, where another goes on with it", () => {
+    // Act
+    const asked = askedAs(OWN, { runner: VK7, labelsBy: RUNNER });
+
+    // Assert
+    expect(asked).toStrictEqual([
+      { as: VK7, rows: [{ author: VK7 }] },
+      { as: RUNNER, rows: [{ author: RUNNER }] },
+    ]);
   });
 });

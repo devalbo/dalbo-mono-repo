@@ -41,7 +41,7 @@ export const ranOver = async (
   const plan = await planned({ stores: [one], runner, ...from });
   const brought = await broughtInOrder(
     plan,
-    { runner, older: new Set<HeldStore>([one.store]) },
+    { runner, labelsBy: runner, older: new Set<HeldStore>([one.store]) },
     {
       keep: () => keeps.keep(plan),
       forget: keeps.forget,

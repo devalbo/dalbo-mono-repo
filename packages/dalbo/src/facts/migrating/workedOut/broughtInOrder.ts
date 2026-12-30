@@ -1,5 +1,6 @@
 import type { Agent, HeldStore } from "dalbo-facts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
+import { type AskedAs, askedAs } from "./eachGets.ts";
 import type { StorePlan, ToDo } from "./migratePlan.ts";
 
 /** A run of `facts migrate` done, in the one order that lets it be stopped anywhere and only run again (slice-062h, Design 3, its steps 4 to 7). */
@@ -19,32 +20,41 @@ export interface RunDoes {
   readonly forget: () => Promise<void>;
 }
 
-/** Who runs it now, whoever the labels are by, and which stores the config has at an older version, lost ones too. */
-export interface RunBy {
-  readonly runner: Agent;
+/** As whom each store is given its rows, and which the config has at an older version, lost ones too. */
+export interface RunBy extends AskedAs {
   readonly older: ReadonlySet<HeldStore>;
 }
 
 /** Whose part of a store was opened or made, where each author has their own. */
 export type Brought = ReadonlyMap<HeldStore, readonly Agent[]>;
 
-const given = (
+/** The rest first, with what goes, and then the labels: stopped between the two, what was kept has them all still. */
+const given = async (
   { of: { keeping }, gone, rows }: StorePlan,
-  runner: Agent,
-): Promise<readonly Agent[]> =>
-  gone.length + rows.length === 0 ? Promise.resolve([]) : keeping.rewritten({ runner, gone, rows });
+  by: AskedAs,
+): Promise<readonly Agent[]> => {
+  const made: Agent[] = [];
+  for (const [at, { as: runner, rows: theirs }] of askedAs(rows, by).entries()) {
+    const goes = at === 0 ? gone : [];
+    if (goes.length + theirs.length > 0) {
+      const opened = await keeping.rewritten({ runner, gone: goes, rows: theirs });
+      made.push(...opened);
+    }
+  }
+  return made;
+};
 
 /** One store given what it lacks: an older one backed up and brought up before that. */
 const storeBrought = async (
   plan: StorePlan,
-  { runner, older }: RunBy,
+  by: RunBy,
   backUp: RunDoes["backUp"],
 ): Promise<readonly Agent[]> => {
   const { store, keeping } = plan.of;
-  if (!older.has(store)) return given(plan, runner);
+  if (!by.older.has(store)) return given(plan, by);
   await backUp(store);
   const opened = await keeping.broughtUp();
-  const made = await given(plan, runner);
+  const made = await given(plan, by);
   return [...opened, ...made];
 };
 

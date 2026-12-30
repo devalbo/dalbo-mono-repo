@@ -51,7 +51,8 @@ const goneOver = async (
     if (!scope.isPart) await does.forget();
     return succeeded({ ...going, scope, brought: null, backups });
   }
-  const by = { runner: under.place.me, older: olderIn(going.all) };
+  const labelsBy = going.left.by.runner;
+  const by = { runner: under.place.me, labelsBy, older: olderIn(going.all) };
   const kept = scope.isPart ? { ...does, notes: nothing, forget: nothing } : does;
   const brought = await broughtInOrder(scope.plan, by, kept);
   return succeeded({ ...going, scope, brought, backups });

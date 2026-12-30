@@ -33,9 +33,34 @@ export interface Gets extends Omit<Rewriting<DalboFacts>, "runner"> {
   readonly stuck: readonly Stuck[];
 }
 
-/** A store as it's asked: who runs it, the rows it has now, and what it says it can't take. */
-export interface Asked {
+/** As whom a store is asked, and given its rows. Each of the two is given a part of it, where they have none yet. */
+export interface AskedAs {
+  /** Who runs it now. */
   readonly runner: Agent;
+  /** Whose the `migrated` labels are: whoever began it, where a run that stopped is gone on with. */
+  readonly labelsBy: Agent;
+}
+
+/** Rows a store is asked of as one of them. */
+interface AsOne<R> {
+  readonly as: Agent;
+  readonly rows: readonly R[];
+}
+
+/** `rows` by whom the store is asked of them: the labels' author's own, and the rest. */
+export const askedAs = <R extends { readonly author: Agent }>(
+  rows: readonly R[],
+  { runner, labelsBy }: AskedAs,
+): readonly AsOne<R>[] =>
+  runner === labelsBy
+    ? [{ as: runner, rows }]
+    : [
+        { as: runner, rows: rows.filter(({ author }) => author !== labelsBy) },
+        { as: labelsBy, rows: rows.filter(({ author }) => author === labelsBy) },
+      ];
+
+/** A store as it's asked: as whom, the rows it has now, and what it says it can't take. */
+export interface Asked extends AskedAs {
   readonly own: readonly OldRow[];
   readonly cantTake: Asks;
 }
@@ -47,22 +72,21 @@ const keptOf = ({ type, id, author, fields }: OldRow): readonly KeptOf<DalboFact
 /** Why each that it can't take isn't taken, by its id. */
 const whyNot = async (
   lacked: readonly OldRow[],
-  { runner, cantTake }: Asked,
+  { runner, labelsBy, cantTake }: Asked,
 ): Promise<ReadonlyMap<FactId, NotTaken["why"]>> => {
-  const said = await cantTake(
-    runner,
-    lacked.flatMap((row) => keptOf(row)),
-  );
+  const kept = lacked.flatMap((row) => keptOf(row));
+  const asked = askedAs(kept, { runner, labelsBy });
+  const said = await Promise.all(asked.map(({ as, rows }) => cantTake(as, rows)));
   const nobodys = lacked.filter(({ author }) => author === null);
   return new Map<FactId, NotTaken["why"]>([
     ...nobodys.map(({ id }): [FactId, NotTaken["why"]] => [id, "has-no-author"]),
-    ...said.map(({ row, why }): [FactId, NotTaken["why"]] => [row.id, why]),
+    ...said.flat().map(({ row, why }): [FactId, NotTaken["why"]] => [row.id, why]),
   ]);
 };
 
 /** What the store gets of `hold`: all it lacks but what it can't take, and rid of what's gone that it has. */
 export const eachGets = async (
-  { gone, rows, madeOf }: Omit<ToHold, "ids">,
+  { gone, rows, ids }: Omit<ToHold, "madeOf">,
   asked: Asked,
 ): Promise<Gets> => {
   const own = new Set(asked.own.map(({ id }) => id));
@@ -73,12 +97,10 @@ export const eachGets = async (
     const why = refusals.get(row.id);
     return why === undefined ? [] : [{ row, why }];
   });
-  const isHeldOld = (id: FactId): boolean => {
-    const from = madeOf.get(id);
-    return from !== undefined && own.has(from);
-  };
+  // Not a label or a relation made beside one: no store has ever held those.
+  const heldOld = new Set([...ids].flatMap(([old, anew]) => (own.has(old) ? [anew] : [])));
   const stuck = notTaken.flatMap(({ row, why }): readonly Stuck[] =>
-    why !== "has-no-author" && isHeldOld(row.id) ? [{ row, why }] : [],
+    why !== "has-no-author" && heldOld.has(row.id) ? [{ row, why }] : [],
   );
   const isStuck = new Set(stuck.map(({ row }) => row.id));
   return {

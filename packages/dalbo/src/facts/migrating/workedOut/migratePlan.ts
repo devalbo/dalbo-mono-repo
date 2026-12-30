@@ -1,6 +1,6 @@
 import type { Agent, OldRow } from "dalbo-facts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
-import { eachGets, type Gets } from "./eachGets.ts";
+import { type AskedAs, eachGets, type Gets } from "./eachGets.ts";
 import type { Found } from "#src/facts/migrating/migrateKept.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
 import { foundIn, foundSince, lackedOf, type RowsOf, type ToHold, toHold } from "./toHold.ts";
@@ -68,18 +68,18 @@ interface Read extends RowsOf {
 const planOf = async (
   { of, rows: own }: Read,
   { found, hold }: Pick<MigratePlan, "found" | "hold">,
-  runner: Agent,
+  as: AskedAs,
 ): Promise<StorePlan> => {
   const { cantTake } = of.keeping;
-  const gets = await eachGets(hold, { runner, own, cantTake });
+  const gets = await eachGets(hold, { ...as, own, cantTake });
   const left = new Set(gets.left.map(({ row }) => row.id));
   const lacked = lackedOf(of.store, found, hold).filter(({ id }) => !left.has(id));
   return { ...gets, of, lacked };
 };
 
-const lostPlan = async (of: StoreToMigrate, hold: ToHold, runner: Agent): Promise<LostPlan> => {
+const lostPlan = async (of: StoreToMigrate, hold: ToHold, as: AskedAs): Promise<LostPlan> => {
   const { cantTake } = of.keeping;
-  const { left } = await eachGets(hold, { runner, own: [], cantTake });
+  const { left } = await eachGets(hold, { ...as, own: [], cantTake });
   return { of, left };
 };
 
@@ -117,9 +117,10 @@ export const migratePlan = async ({
   const found = await foundBy({ kept, before, by }, reads);
   const held = new Set(reads.flatMap((read) => read.rows.map(({ id }) => id)));
   const hold = await toHold(found, held, by);
-  const each = await Promise.all(reads.map((read) => planOf(read, { found, hold }, runner)));
+  const as = { runner, labelsBy: by.runner };
+  const each = await Promise.all(reads.map((read) => planOf(read, { found, hold }, as)));
   const lost = await Promise.all(
-    stores.filter((store) => !there.includes(store)).map((of) => lostPlan(of, hold, runner)),
+    stores.filter((store) => !there.includes(store)).map((of) => lostPlan(of, hold, as)),
   );
   return { is: "plan", found, hold, each, lost };
 };

@@ -20,6 +20,7 @@ const SLICE: OldRow = {
   fields: rawRowOf("sliceAdded"),
 };
 const LATER: OldRow = { ...SLICE, id: oldIdOf("L") };
+const isLabels = (author: OldRow["author"]): boolean => author === REWRITER.runner;
 const nobody = () => Promise.resolve([]);
 
 /** A store that's there with `rows`; null, and its files are gone. */
@@ -114,30 +115,37 @@ describe("a run that goes on from one that stopped", () => {
 });
 
 describe("what a store can't take", () => {
-  it("is asked as who runs it now, and not as whose the labels are", async () => {
+  it("is asked as whose the labels are for those, and as who runs it now for the rest", async () => {
     // Arrange
-    const asked = new Set<Agent>();
+    const asked = new Map<Agent, readonly OldRow["author"][]>();
     const asks = (store: StoreToMigrate): StoreToMigrate => ({
       ...store,
       keeping: {
         ...store.keeping,
-        cantTake: (runner) => {
-          asked.add(runner);
+        cantTake: (as, rows) => {
+          asked.set(
+            as,
+            rows.map(({ author }) => author),
+          );
           return nobody();
         },
       },
     });
-    const stores = [having(SQLITE, [SLICE]), having(EVOLU, []), having(LOGS, null)];
+    const stores = [having(SQLITE, OLD_MESSAGES), having(LOGS, null)];
 
     // Act
-    await planned(
+    const { hold } = await planned(
       stores.map((store) => asks(store)),
       { runner: ALBO1 },
     );
 
     // Assert
-    expect(REWRITER.runner).not.toBe(ALBO1);
-    expect([...asked]).toStrictEqual([ALBO1]);
+    const authors = hold.rows.map(({ author }) => author);
+    expect([...asked]).toStrictEqual([
+      [ALBO1, authors.filter((author) => !isLabels(author))],
+      [REWRITER.runner, authors.filter((author) => isLabels(author))],
+    ]);
+    expect(authors.some((author) => isLabels(author))).toBe(true);
   });
 
   it("is said of a store that's made again, as of one that's there", async () => {

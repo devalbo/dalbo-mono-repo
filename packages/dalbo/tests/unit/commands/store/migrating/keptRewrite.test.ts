@@ -24,9 +24,12 @@ describe("facts migrate, a stopped run's rewrite kept", () => {
     expect(code).toBe(0);
     expect(fake.layout.migrated).toStrictEqual([
       "kept what each is brought to",
+      // The rest, and then the labels, which are by whoever began it.
+      "gave evolu what it lacked",
       "gave evolu what it lacked",
       "backed up sqlite",
       "brought up sqlite",
+      "gave sqlite what it lacked",
       "gave sqlite what it lacked",
       TAKEN_AWAY,
       EVOLU_TOO,

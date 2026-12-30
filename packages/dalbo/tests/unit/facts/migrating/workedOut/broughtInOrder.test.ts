@@ -86,7 +86,7 @@ const run = async (folder: Folder, lets: Folder["done"]["size"]) => {
   if (plan.is !== "plan") throw new Error("no store differs over an author here");
   const brought = await broughtInOrder(
     plan,
-    { runner: VK7, older: new Set(older) },
+    { runner: VK7, labelsBy: VK7, older: new Set(older) },
     {
       keep: async () => {
         await step("kept");
