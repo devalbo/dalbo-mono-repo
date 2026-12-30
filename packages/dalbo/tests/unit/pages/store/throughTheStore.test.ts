@@ -23,7 +23,8 @@ describe("a write's pages (Design 7)", () => {
     const storage = jsonStorage();
 
     // Act
-    await (await storage.open(AUTHOR)).write([sliceAddedFact(), stateSetFact()]);
+    const opened = await storage.open(AUTHOR);
+    await opened.write([sliceAddedFact(), stateSetFact()]);
 
     // Assert
     expect(storage.files.get(where(SLICE_001))).toContain("- **State:** building");

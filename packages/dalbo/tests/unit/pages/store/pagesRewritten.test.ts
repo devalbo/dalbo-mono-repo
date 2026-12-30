@@ -59,7 +59,8 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     logged(files, EVERY_ROW);
 
     // Act
-    const first = (await everyPageOver(ops, false)).pages;
+    const made = await everyPageOver(ops, false);
+    const first = made.pages;
 
     // Assert
     expect(new Set(first.map(({ found }) => found))).toEqual(

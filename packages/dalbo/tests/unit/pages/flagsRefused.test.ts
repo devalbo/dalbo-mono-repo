@@ -67,7 +67,8 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
     const fake = await flagged("wrong");
 
     // Act, Assert
-    expect((await cli(fake, "slice", "set", "slice-001", "--state", "building")).code).toBe(0);
+    const told = await cli(fake, "slice", "set", "slice-001", "--state", "building");
+    expect(told.code).toBe(0);
     expect((await cli(fake, "slices")).code).toBe(0);
   });
 });
@@ -78,7 +79,8 @@ describe("pages render with the slik pages off (answer 1)", () => {
     const fake = await flagged("off");
 
     // Act, Assert
-    expect((await tx(fake, "hi", "--to", "cl-rv1")).code).toBe(0);
+    const told = await tx(fake, "hi", "--to", "cl-rv1");
+    expect(told.code).toBe(0);
     expect([...fake.json.files.keys()].filter((path) => path.includes("/sliks/"))).toEqual([]);
     const { code, printed } = await cli(fake, "pages", "render", "--check");
     expect([code, printed]).toEqual([0, [OFF, "2 current"]]);
