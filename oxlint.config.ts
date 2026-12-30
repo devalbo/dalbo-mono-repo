@@ -246,10 +246,10 @@ export default defineConfig({
       ),
       rules: refusing("sqlite", "store", "evolu"),
     },
-    // Evolu's store, the one that reads Evolu's own times: free of Node but for the five that use it, by name.
+    // Evolu's store, the one that reads Evolu's own times: free of Node but for the six that use it, by name.
     { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing("node") },
     {
-      files: ["app", "evoluCopied", "evoluRelay", "files", "madeWhole"].map(
+      files: ["app", "evoluCopied", "evoluRelay", "files", "madeApart", "madeWhole"].map(
         (name) => `packages/store-evolu/src/node/${name}.ts`,
       ),
       rules: refusing("sqlite"),
