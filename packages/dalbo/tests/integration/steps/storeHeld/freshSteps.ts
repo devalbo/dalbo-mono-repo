@@ -73,6 +73,7 @@ Given(
       relay: NO_RELAY,
       held: null,
       stillCurrent: JUST_BUILT,
+      met: SAID_NOTHING,
     });
     open.set(world, store);
     await slicesIn(store);

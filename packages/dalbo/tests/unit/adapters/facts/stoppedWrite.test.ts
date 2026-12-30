@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { nodeContext } from "#src/adapters/node.ts";
 import { factsGiven, factsOver, parityOver } from "#shared-test/index.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";
-import { freshFolder, JSON_CHOICE } from "./given.ts";
+import { freshFolder, JSON_CHOICE, TOGETHER } from "./given.ts";
 
 /** Real stores' writes noted in real files, and one that was stopped finished by the next (slice-062g, Design 1 and 3). */
 
@@ -93,7 +93,7 @@ describe("a write that was stopped once one real store had it", () => {
     await evolu.write([STOPPED]);
 
     // Act
-    await using parity = await parityOver(facts).open(judged, { ...JSON_CHOICE, kind: "parity" });
+    await using parity = await parityOver(facts).open(judged, TOGETHER);
     await parity.write([NEXT]);
 
     // Assert

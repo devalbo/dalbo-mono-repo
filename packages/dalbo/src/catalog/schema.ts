@@ -53,6 +53,9 @@ export const argumentWordSchema = defaultBranded(
   z.string().regex(/^[A-Z][A-Z0-9_]*$/u, "an argument's word is in capitals"),
 ).schema();
 
+/** A field that's new each time a row is made, by its name in the schema: `atTime`. */
+const newFieldSchema = defaultBranded("NewField", z.string().regex(/^[a-z][A-Za-z]*$/u)).schema();
+
 /** What a value is, in words; its zod schema stays in the code (slice-016's Design 3): `a slice's id`. */
 export const valueKindSchema = defaultBranded(
   "ValueKind",
@@ -142,6 +145,13 @@ const commandSchema = z.strictObject({
   reads: linesSchema.default([]),
   writes: linesSchema.default([]),
   refuses: z.array(errorCodeSchema).default([]),
+  /**
+   * It makes a new thing each time it's typed, so one typed again after a kill is held to what was kept (slice-062g, Design 8): the fields of its rows
+   * that are never the same twice, its time, its number and each id made from those.
+   */
+  makesANewOne: z.array(newFieldSchema).optional(),
+  /** It says how things stand, so also of a stopped write that waits for somebody else (slice-062g, Design 9). */
+  tellsWhatWaits: z.boolean().default(false),
   /** How long it may take before dalbo reports it, never left out (slice-033d, Design 9). */
   longest: longestSchema,
   concept: catalogLineSchema,

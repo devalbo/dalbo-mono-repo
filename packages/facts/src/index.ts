@@ -27,6 +27,7 @@ export {
   nextTopId,
   parentOf,
   purposeChild,
+  purposeOf,
   purposeSubsliceOf,
   sliceFolderOf,
 } from "#src/basics/sliceIds.ts";

@@ -22,6 +22,7 @@ import type {
   EveryRow,
   FailedWhere,
   ListFound,
+  Met,
   Migration,
   SaysOfItself,
   StillCurrent,
@@ -120,7 +121,7 @@ export interface FolderPorts {
 /**
  * Which store to open, as whom, and the relay its author's Evolu database syncs through.
  */
-export interface StoreChoice {
+export interface OneChosen {
   readonly kind: StoreType;
   readonly author: Agent;
   readonly relay: RelayAddress;
@@ -129,6 +130,17 @@ export interface StoreChoice {
   /** What the JSON store asks before it replays a journal: the judging it was opened by, again (slice-033b). */
   readonly stillCurrent: StillCurrent;
 }
+
+/** The stores together, chosen: they meet the writes that were stopped, and a store opened alone meets none (slice-062g). */
+export interface TogetherChosen extends OneChosen {
+  readonly kind: "parity";
+  /** Told of each write that was stopped, as it's met. */
+  readonly met: (met: Met) => void;
+}
+interface AloneChosen extends OneChosen {
+  readonly kind: Exclude<StoreType, TogetherChosen["kind"]>;
+}
+export type StoreChoice = AloneChosen | TogetherChosen;
 
 /** What of the choice the JSON store is opened with, and what Evolu is. */
 export type JsonChoice = Pick<StoreChoice, "author" | "held" | "stillCurrent">;

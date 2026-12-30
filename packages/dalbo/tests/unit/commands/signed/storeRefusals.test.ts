@@ -100,6 +100,7 @@ const EARLIER: Joined = {
 };
 const nothing = () => {};
 const RECORDING: Omit<Recording, "joining"> = {
+  command: null,
   startedAt: FACT.atTime,
   refused: nothing,
   found: nothing,

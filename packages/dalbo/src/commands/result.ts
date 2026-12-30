@@ -99,6 +99,7 @@ export const ERROR_CODES = [
   "TEXT_TOO_LONG",
   "TX_TO_SELF",
   "VALUE_INVALID",
+  "WRITE_FINISHED",
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;

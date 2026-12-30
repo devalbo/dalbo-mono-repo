@@ -25,4 +25,4 @@ export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
 });
 
 /** A store opened under no hold, by a test that has just made it. */
-export const UNHELD = { held: null, stillCurrent: JUST_BUILT } as const;
+export const UNHELD = { held: null, stillCurrent: JUST_BUILT, met: SAID_NOTHING } as const;

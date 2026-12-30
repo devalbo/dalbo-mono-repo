@@ -10,7 +10,7 @@ import {
 import { idOf, NO_RELAY, readOnly, sliceAddedFact } from "dalbo-facts/shared-test";
 import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it, vi } from "vitest";
-import { factsGiven, UNHELD } from "#shared-test/opening.ts";
+import { factsGiven, SAID_NOTHING, UNHELD } from "#shared-test/opening.ts";
 import { factsOver } from "#src/adapters/facts.ts";
 import { parityOver } from "#src/adapters/opening/parity.ts";
 import { copiedOver, freshStores, putAnew, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
@@ -144,6 +144,7 @@ const movedWhileWaiting = async (put: Way["put"]) => {
     relay: NO_RELAY,
     held: null,
     stillCurrent,
+    met: SAID_NOTHING,
   });
   const movedOn = new Error("moved on");
   const { ended } = await facts().holdingLock(folder, async () => {

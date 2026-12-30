@@ -1,3 +1,4 @@
+import { SAID_NOTHING } from "#shared-test/opening.ts";
 import { combining, partsBy } from "#shared-test/saidAs.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
@@ -186,6 +187,7 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
       relay,
       held: null,
       stillCurrent: JUST_BUILT,
+      met: SAID_NOTHING,
     };
 
     // Act, Assert
