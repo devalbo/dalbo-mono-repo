@@ -20,7 +20,8 @@ describe("58: started with --inspect-brk, and paused, with another waiting", () 
     async () => {
       // Arrange
       const [home, { made }] = [aHome(), madeUpRepo()];
-      const inspect = `--inspect-brk=127.0.0.1:${await freePort()}`;
+      const port = await freePort();
+      const inspect = `--inspect-brk=127.0.0.1:${port}`;
       const paused = suiteIn(home, made, ["run", "one", inspect, "--no-file-parallelism"]);
       await vi.waitFor(
         () => {
@@ -39,11 +40,11 @@ describe("58: started with --inspect-brk, and paused, with another waiting", () 
       // Assert
       const how = rowsOf(home, "select package, had, watching, ended from suites order by asked");
       expect(had).toBe(IN_ALL - 1);
-      expect(how.slice(0, 2)).toEqual([
+      expect(how.slice(0, 2)).toStrictEqual([
         { package: "made", had: 1, watching: 1, ended: null },
         { package: "dalbo", had: IN_ALL - 1, watching: 0, ended: "abandoned" },
       ]);
-      expect([paused.child.exitCode, paused.child.signalCode]).toEqual([null, null]);
+      expect([paused.child.exitCode, paused.child.signalCode]).toStrictEqual([null, null]);
       expect(textAt(made, RAN)).toBe("");
     },
   );

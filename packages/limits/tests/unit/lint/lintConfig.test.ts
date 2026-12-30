@@ -38,7 +38,7 @@ const packages = globSync("packages/*/package.json", { cwd: ROOT }).map((path) =
 describe("the repo's lint, read back", () => {
   it("finds every package", () => {
     // Act, Assert
-    expect(packages.map(({ folder }) => folder)).toEqual(
+    expect(packages.map(({ folder }) => folder)).toStrictEqual(
       expect.arrayContaining(["packages/brands", "packages/dalbo", "packages/limits"]),
     );
   });

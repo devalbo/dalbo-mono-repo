@@ -72,18 +72,18 @@ describe("an edited feature", () => {
     ["a Rule's tag", 11, WHOLE],
   ])("is run by its scenarios' own lines, or whole: %s", (_what, line, runs) => {
     // Act, Assert
-    expect(edited(changed(FEATURE, [line]))).toEqual(runs);
+    expect(edited(changed(FEATURE, [line]))).toStrictEqual(runs);
   });
 
   it("is run once for each scenario, however many of its lines changed", () => {
     // Act, Assert
-    expect(edited(changed(FEATURE, [8, 9, 16, 17]))).toEqual(scenarios(8, 16));
+    expect(edited(changed(FEATURE, [8, 9, 16, 17]))).toStrictEqual(scenarios(8, 16));
   });
 
   it("is run whole when it's new, and not at all when it's deleted", () => {
     // Act, Assert
-    expect(edited(changed(FEATURE, "all"))).toEqual(WHOLE);
-    expect(edited(changed(FEATURE, "deleted"))).toEqual([]);
+    expect(edited(changed(FEATURE, "all"))).toStrictEqual(WHOLE);
+    expect(edited(changed(FEATURE, "deleted"))).toStrictEqual([]);
   });
 
   it("is run whole where it doesn't parse, so what's wrong is said", () => {
@@ -91,7 +91,7 @@ describe("an edited feature", () => {
     const broken = spansIn(TEXT, taggedInSchema.parse({ is: "does-not-parse", line: 3 }));
 
     // Act, Assert
-    expect(editedTests([changed(FEATURE, [15])], () => broken)).toEqual(WHOLE);
+    expect(editedTests([changed(FEATURE, [15])], () => broken)).toStrictEqual(WHOLE);
   });
 
   it("never runs an Outline with rows that are blocked, as its line would run them too", () => {
@@ -99,7 +99,7 @@ describe("an edited feature", () => {
     const blocked = spansIn(TEXT, outline({ "test-phase:by-hand": 17 }));
 
     // Act, Assert
-    expect(editedTests([changed(FEATURE, [20])], () => blocked)).toEqual([]);
+    expect(editedTests([changed(FEATURE, [20])], () => blocked)).toStrictEqual([]);
   });
 });
 
@@ -112,7 +112,7 @@ describe("an edited test in TypeScript", () => {
     }));
 
     // Act, Assert
-    expect(edited(...files.map(({ path }) => changed(path, [1])))).toEqual(
+    expect(edited(...files.map(({ path }) => changed(path, [1])))).toStrictEqual(
       files.map(({ kind, path }) => ({ is: "file", kind, path })),
     );
   });
@@ -122,9 +122,11 @@ describe("an edited test in TypeScript", () => {
     const others = ["tests/unit/a.test.ts", "tests/helpers/a.ts", "tests/integration/steps/a.ts"];
 
     // Act, Assert
-    expect(edited(...others.map((path) => changed(`packages/dalbo/${path}`, "all")))).toEqual([]);
-    expect(edited(changed("packages/dalbo/tests/integration/pairs/a.test.ts", "deleted"))).toEqual(
+    expect(edited(...others.map((path) => changed(`packages/dalbo/${path}`, "all")))).toStrictEqual(
       [],
     );
+    expect(
+      edited(changed("packages/dalbo/tests/integration/pairs/a.test.ts", "deleted")),
+    ).toStrictEqual([]);
   });
 });

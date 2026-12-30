@@ -37,7 +37,7 @@ describe("one whose keepalive stands still", () => {
     const abandoned = looking(looks, []);
 
     // Assert
-    expect(abandoned).toEqual(expected);
+    expect(abandoned).toStrictEqual(expected);
   });
 
   it("starts again from none where it moves", () => {
@@ -48,7 +48,7 @@ describe("one whose keepalive stands still", () => {
     const abandoned = looking(looks, []);
 
     // Assert
-    expect(abandoned).toEqual([]);
+    expect(abandoned).toStrictEqual([]);
   });
 
   it("is found with no row, by its file alone", () => {
@@ -60,7 +60,7 @@ describe("one whose keepalive stands still", () => {
     const abandoned = looking(looks, [ONE]);
 
     // Assert
-    expect(abandoned).toEqual([stray]);
+    expect(abandoned).toStrictEqual([stray]);
   });
 });
 
@@ -73,7 +73,7 @@ describe("a suite", () => {
     const abandoned = looking(looks, [ONE]);
 
     // Assert
-    expect(abandoned).toEqual(files);
+    expect(abandoned).toStrictEqual(files);
   });
 
   it("isn't while that's there", () => {
@@ -84,7 +84,7 @@ describe("a suite", () => {
     const abandoned = looking(looks, [ONE]);
 
     // Assert
-    expect(abandoned).toEqual([]);
+    expect(abandoned).toStrictEqual([]);
   });
 
   it("started by itself is its own run, one file for both", () => {
@@ -95,6 +95,6 @@ describe("a suite", () => {
     const abandoned = looking([files], alone);
 
     // Assert
-    expect(abandoned).toEqual([]);
+    expect(abandoned).toStrictEqual([]);
   });
 });

@@ -46,7 +46,7 @@ describe("a file whose version-1 tables hold a row (slice-003a2a, Design 5)", ()
     // Act, Assert
     expect(making(file)).toThrow(VersionOneRowsHeld);
     expect(making(file)).toThrow("holds 2 rows of version 1");
-    expect(tablesIn(file)).toEqual(["slice"]);
+    expect(tablesIn(file)).toStrictEqual(["slice"]);
   });
 
   it("isn't asked of a schema that keeps them, which goes on to its migrations", () => {
@@ -87,8 +87,9 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
     await store.rewrite(gone, [KEPT]);
 
     // Assert
-    expect(await store.list("sliceAdded")).toHaveLength(1);
-    expect((await store.list("sliceStateSet")).map(({ id }) => id)).toEqual([NEW]);
+    await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
+    const rows = await store.list("sliceStateSet");
+    expect(rows.map(({ id }) => id)).toStrictEqual([NEW]);
     await store[Symbol.asyncDispose]();
   });
 
@@ -96,11 +97,12 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
     // Arrange
     const { file, store } = await holdingTwo();
     refusingIn(file, "sliceStateSet");
-    const gone = (await store.list("sliceAdded")).map(({ id }) => id);
+    const rows = await store.list("sliceAdded");
+    const gone = rows.map(({ id }) => id);
 
     // Act, Assert
     await expect(store.rewrite(gone, [KEPT])).rejects.toThrow("refused by the test");
-    expect(await store.list("sliceAdded")).toHaveLength(2);
+    await expect(store.list("sliceAdded")).resolves.toHaveLength(2);
     await store[Symbol.asyncDispose]();
   });
 });

@@ -51,15 +51,20 @@ const undone = (client: SqliteConnection, statements: Undo): void => {
   if (client.isTransaction) client.exec(statements);
 };
 
-/** `body`, then the COMMIT, in the transaction begun: undone, and thrown on, if either fails. */
-const committed = async <R>(client: SqliteConnection, body: () => Promise<R>): Promise<R> => {
-  let result: Awaited<R>;
+/** What `body` gives: the transaction begun is undone where it throws, and that's thrown on. */
+const bodyRun = async <R>(client: SqliteConnection, body: () => Promise<R>): Promise<R> => {
   try {
-    result = await body();
+    const result = await body();
+    return result;
   } catch (error) {
     undone(client, UNDO.transaction);
     throw error;
   }
+};
+
+/** `body`, then the COMMIT, in the transaction begun: undone, and thrown on, if either fails. */
+const committed = async <R>(client: SqliteConnection, body: () => Promise<R>): Promise<R> => {
+  const result = await bodyRun(client, body);
   try {
     client.exec("COMMIT");
   } catch (thrown) {

@@ -25,7 +25,7 @@ describe("the computer's settings", () => {
     const { settings } = read(places);
 
     // Assert
-    expect(settings).toEqual({ pool: { coresPercent: 95 } });
+    expect(settings).toStrictEqual({ pool: { coresPercent: 95 } });
   });
 
   it("are the file's, one this dalbo doesn't know said and passed over", () => {
@@ -40,10 +40,10 @@ describe("the computer's settings", () => {
     const { settings, said } = read(places);
 
     // Assert
-    expect(settings).toEqual({
+    expect(settings).toStrictEqual({
       pool: { coresPercent: 50, maxCoresAllowed: 8, maxWorkersPerSuite: 5 },
     });
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       `${places.settings}: passed over in settings.pool: Unrecognized key: "light"`,
       `${places.settings}: passed over in settings: Unrecognized key: "log"`,
     ]);

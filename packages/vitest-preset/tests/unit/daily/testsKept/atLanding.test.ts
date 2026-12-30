@@ -79,7 +79,7 @@ describe("git's log, read as landings", () => {
     const landings = landingsIn(empty);
 
     // Assert
-    expect(landings).toEqual([]);
+    expect(landings).toStrictEqual([]);
   });
 
   it("has each in git's order, its subject whole, and the files it changed", () => {
@@ -93,7 +93,7 @@ describe("git's log, read as landings", () => {
     );
 
     // Assert
-    expect(landings).toEqual([
+    expect(landings).toStrictEqual([
       { commit: THIRD, subject: "slice-003 changes nothing: by itself", files: new Set() },
       {
         commit: SECOND,
@@ -127,7 +127,7 @@ describe("a landing beside the last record", () => {
     const at = said.findIndex((line) => line.includes("a goes"));
     expect(said[at]).toContain(ONE);
     expect(said[at + 1]).toMatch(/slice-002 of one.*bbbbbbb/u);
-    expect(said.filter((line) => line.includes("slice-003 of two"))).toEqual([]);
+    expect(said.filter((line) => line.includes("slice-003 of two"))).toStrictEqual([]);
   });
 
   it("says each landing but the newest has no record of its own", () => {
@@ -197,12 +197,12 @@ describe("what's kept of a landing beside the last record", () => {
     const { landing } = keptAtLanding(WAS, NOW, landings);
 
     // Assert
-    expect(landingTestsSchema.parse(landing)).toEqual(landing);
+    expect(landingTestsSchema.parse(landing)).toStrictEqual(landing);
     expect(landing).toMatchObject({
       commit: SECOND,
       before: FIRST,
       compared: { gone: [{ file: ONE, tests: [{ name: "a goes" }] }], added: 0 },
     });
-    expect(landing.counts.map(({ many }) => many)).toEqual([1, 1]);
+    expect(landing.counts.map(({ many }) => many)).toStrictEqual([1, 1]);
   });
 });

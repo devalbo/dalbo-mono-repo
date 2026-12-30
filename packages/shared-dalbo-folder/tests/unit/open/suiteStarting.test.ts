@@ -21,9 +21,9 @@ describe("a suite that starts", () => {
     const { workers, suite } = suiteStarted(processOn(machine, ME), asking());
 
     // Assert
-    expect(workers).toEqual(upTo(13));
+    expect(workers).toStrictEqual(upTo(13));
     expect(machine.record.runs.get(suite.run)).toMatchObject({ command: "vitest", pid: ME });
-    expect(machine.life.living().map(({ id }) => id)).toEqual([suite.id]);
+    expect(machine.life.living().map(({ id }) => id)).toStrictEqual([suite.id]);
   });
 
   it("is in the run it's given where that's going", () => {
@@ -74,7 +74,7 @@ describe("a suite that waits", () => {
 
     // Assert
     expect(seen.at(-1)).toMatchObject({ pid: ME, startedAt: null, had: null });
-    expect(workers).toEqual(upTo(13));
+    expect(workers).toStrictEqual(upTo(13));
     expect(machine.life.seconds()).toBe(10);
   });
 });
@@ -89,7 +89,7 @@ describe("a suite that waits long", () => {
     const { workers } = suiteStarted(processOn(machine, ME), asking({ patienceMs: 30_000 }));
 
     // Assert
-    expect(workers).toEqual([9, 10, 11, 12, 13]);
+    expect(workers).toStrictEqual([9, 10, 11, 12, 13]);
     expect(machine.life.seconds()).toBe(30);
   });
 
@@ -109,7 +109,7 @@ describe("a suite that waits long", () => {
     suiteStarted(processOn(machine, ME), asking());
 
     // Assert
-    expect(machine.lines()).toEqual(
+    expect(machine.lines()).toStrictEqual(
       Array.from({ length: times }, () => "waits for 4 workers, with 2 running"),
     );
   });
@@ -128,7 +128,7 @@ describe("a suite that waits behind one that's working", () => {
     suiteStarted(processOn(machine, ME), asking());
 
     // Assert
-    expect(machine.ended()).toEqual([]);
+    expect(machine.ended()).toStrictEqual([]);
     expect(machine.record.suites.get(other)?.ended).toBe("gone");
   });
 });
@@ -153,9 +153,9 @@ describe("a suite that waits behind one that's stopped", () => {
     const { workers } = suiteStarted(processOn(machine, ME), asking());
 
     // Assert
-    expect(machine.ended()).toEqual([other]);
+    expect(machine.ended()).toStrictEqual([other]);
     expect(machine.life.seconds()).toBe(120);
-    expect(workers).toEqual(upTo(13));
+    expect(workers).toStrictEqual(upTo(13));
     expect(machine.record.suites.get(other)?.ended).toBe("abandoned");
   });
 });
@@ -181,7 +181,7 @@ describe("a suite that waits behind others that wait", () => {
     const { workers } = suiteStarted(processOn(machine, ME), asking({ least: 1 }));
 
     // Assert
-    expect(workers).toEqual([5]);
+    expect(workers).toStrictEqual([5]);
   });
 });
 
@@ -199,7 +199,7 @@ describe("a suite that could never start", () => {
     expect(starting).toThrow(
       "dalbo:unit needs 13 workers and could have 12 at the most: this computer has 13, and dalbo-mono-repo has 13 of them; left open, till somebody closes it: cl-rv1's check in /repo (process 77)",
     );
-    expect(suitesOf(machine.record.running()).map(({ pid }) => pid)).toEqual([OTHER]);
+    expect(suitesOf(machine.record.running()).map(({ pid }) => pid)).toStrictEqual([OTHER]);
     expect([...machine.record.suites.values()].at(-1)?.ended).toBe("refused");
   });
 
@@ -236,6 +236,6 @@ describe("a suite refused in a run that's going", () => {
     expect(starting).toThrow(
       "dalbo:unit needs 5 workers and could have 3 at the most: this computer has 3",
     );
-    expect(machine.record.running()).toEqual([{ run, suites: [] }]);
+    expect(machine.record.running()).toStrictEqual([{ run, suites: [] }]);
   });
 });

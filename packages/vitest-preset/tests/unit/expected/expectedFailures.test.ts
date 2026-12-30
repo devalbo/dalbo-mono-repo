@@ -67,7 +67,7 @@ describe("a test expected to fail, however it's marked", () => {
     // Assert
     expect(status, said).toBe(1);
     const named = said.split("\n").filter((line) => line.startsWith("  planted.test.ts > "));
-    expect(named, said).toEqual(
+    expect(named, said).toStrictEqual(
       ["one", "two 1", "three", "four", "five", "six > inherits it", "seven"].map(
         (name) => `  planted.test.ts > ${name}`,
       ),
@@ -107,7 +107,7 @@ describe("the refusal", () => {
 
   it("names each marked test, and no other", () => {
     // Act, Assert
-    expect(markedToFail([file])).toEqual(["  tests/unit/a.test.ts > marked"]);
+    expect(markedToFail([file])).toStrictEqual(["  tests/unit/a.test.ts > marked"]);
   });
 
   it("is given at a run's end, once, and only when a test is marked", () => {
@@ -121,7 +121,7 @@ describe("the refusal", () => {
     onTestRunEnd([]);
 
     // Assert
-    expect(said).toEqual([]);
+    expect(said).toStrictEqual([]);
 
     // Act
     onTestRunEnd([file]);
@@ -139,6 +139,6 @@ describe("the refusal", () => {
     refusedByExit(shownWords("why"));
 
     // Assert
-    expect([said.mock.calls, process.exitCode]).toEqual([[["why\n"]], 1]);
+    expect([said.mock.calls, process.exitCode]).toStrictEqual([[["why\n"]], 1]);
   });
 });

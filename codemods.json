@@ -1,4 +1,26 @@
 {
-  "names": [],
+  "names": [
+    { "called": "appIn", "gives": "app" },
+    { "called": "everyPage", "gives": "pages" },
+    { "called": "everyPageOver", "gives": "made" },
+    { "called": "evoluAuthorsIn", "gives": "authors" },
+    { "called": "evoluFileOf", "gives": "file" },
+    { "called": "factId", "gives": "id" },
+    { "called": "freePort", "gives": "port" },
+    { "called": "had", "gives": "said" },
+    { "called": "held", "gives": "ids" },
+    { "called": "list", "gives": "rows" },
+    { "called": "logTexts", "gives": "texts" },
+    { "called": "now", "gives": "authors" },
+    { "called": "ok", "gives": "created" },
+    { "called": "operationsOfTheWrite", "gives": "operations" },
+    { "called": "read", "gives": "text" },
+    { "called": "readdir", "gives": "names" },
+    { "called": "relayRunning", "gives": "relay" },
+    { "called": "renderShared", "gives": "rendered" },
+    { "called": "stat", "gives": "stats" },
+    { "called": "textsHeld", "gives": "texts" },
+    { "called": "withIds", "gives": "byId" }
+  ],
   "pure": []
 }

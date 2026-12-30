@@ -14,8 +14,8 @@ describe("a seeded generator (slice-022c, Design 3)", () => {
 
   it("gives the same numbers for a seed, each below its bound", () => {
     // Act, Assert
-    expect(draws(42)).toEqual(draws(42));
-    expect(draws(42)).not.toEqual(draws(43));
+    expect(draws(42)).toStrictEqual(draws(42));
+    expect(draws(42).join(" ")).not.toBe(draws(43).join(" "));
     expect(Math.min(...draws(42))).toBeGreaterThanOrEqual(0);
     expect(Math.max(...draws(42))).toBeLessThan(7);
   });
@@ -74,7 +74,7 @@ describe("the first seed (cl-vk7's finding 1 on slice-022c)", () => {
 
   it("is DALBO_SEED, or 1 unset or empty, and refuses one that isn't a whole number", () => {
     // Act, Assert
-    expect([firstSeed(""), firstSeed("12345")]).toEqual([1, 12_345]);
+    expect([firstSeed(""), firstSeed("12345")]).toStrictEqual([1, 12_345]);
     for (const bad of ["abc", "1.5", "-3", "1e3", "12345678901"]) {
       expect(() => firstSeed(bad), bad).toThrow(`DALBO_SEED is not a whole number: ${bad}`);
     }

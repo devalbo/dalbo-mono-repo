@@ -6,7 +6,7 @@ import {
 } from "ts-morph";
 import type { Code } from "#src/sweeps/code.ts";
 
-/** Which awaits stand alone, as `flow/await-stands-alone` has it: a `const`'s whole value, a statement of its own, a `return`'s, or an arrow's body; brackets and `as` looked through. */
+/** Which awaits stand alone, as `flow/await-stands-alone` has it: a `const`'s whole value, a `using`'s or an `await using`'s, a statement of its own, a `return`'s, or an arrow's body; brackets and `as` looked through. */
 
 const LOOKED_THROUGH: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
   SyntaxKind.ParenthesizedExpression,
@@ -19,11 +19,16 @@ export const standingOf = (code: Code): Code => {
   return LOOKED_THROUGH.has(parent.getKind()) ? standingOf(parent) : code;
 };
 
+/** What declares a name that may be given another value. */
+const CHANGES: ReadonlySet<VariableDeclarationKind | undefined> = new Set<
+  VariableDeclarationKind | undefined
+>([undefined, VariableDeclarationKind.Let, VariableDeclarationKind.Var]);
+
 const isConstValue = (code: Code, parent: Code): boolean => {
   const declaration = parent.asKind(SyntaxKind.VariableDeclaration);
   return (
     declaration?.getInitializer() === code &&
-    declaration.getVariableStatement()?.getDeclarationKind() === VariableDeclarationKind.Const
+    !CHANGES.has(declaration.getVariableStatement()?.getDeclarationKind())
   );
 };
 

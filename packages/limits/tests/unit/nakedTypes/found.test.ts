@@ -61,7 +61,7 @@ describe("a naked type", () => {
     ["an index by Number, with a capital", "export type A = B[Number];", ["n@19"]],
   ])("is found as %s", (_name, text, places) => {
     // Act, Assert
-    expect(at(text)).toEqual(places);
+    expect(at(text)).toStrictEqual(places);
   });
 });
 
@@ -75,7 +75,7 @@ describe("a naked type, in more than one file", () => {
     });
 
     // Assert
-    expect(foundOf(read).toSorted((one, other) => other.line - one.line)).toEqual([
+    expect(foundOf(read).toSorted((one, other) => other.line - one.line)).toStrictEqual([
       nakedTypeSchema.parse({ file: "packages/a/src/a.ts", line: 3, column: 17, word: "string" }),
       nakedTypeSchema.parse({ file: "packages/b/tests/b.ts", line: 2, column: 5, word: "number" }),
     ]);
@@ -100,6 +100,6 @@ describe("what only looks like one", () => {
     ["the index of a list within another's", `export type A = B["c"][number][number];`],
   ])("is let by: %s", (_name, text) => {
     // Act, Assert
-    expect(at(text)).toEqual([]);
+    expect(at(text)).toStrictEqual([]);
   });
 });

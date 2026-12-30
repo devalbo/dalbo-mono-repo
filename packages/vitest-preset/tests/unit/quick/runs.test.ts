@@ -27,8 +27,8 @@ describe("the runs kept", () => {
     const whole = JSON.stringify(kept());
 
     // Act, Assert
-    expect(runsIn(fileOf(`${whole}\n{"at":\n{}\n${whole}\n`))).toEqual([kept(), kept()]);
-    expect(runsIn(fileOf(""))).toEqual([]);
+    expect(runsIn(fileOf(`${whole}\n{"at":\n{}\n${whole}\n`))).toStrictEqual([kept(), kept()]);
+    expect(runsIn(fileOf(""))).toStrictEqual([]);
   });
 
   it("give the times of the last twelve of the same packages that went right", () => {
@@ -41,8 +41,10 @@ describe("the runs kept", () => {
     ];
 
     // Act, Assert
-    expect(tookBefore(runs, named("dalbo-facts"))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    expect(tookBefore(runs, named("dalbo-facts", "dalbo"))).toEqual([92]);
+    expect(tookBefore(runs, named("dalbo-facts"))).toStrictEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ]);
+    expect(tookBefore(runs, named("dalbo-facts", "dalbo"))).toStrictEqual([92]);
   });
 });
 
@@ -61,15 +63,15 @@ describe("a changed package", () => {
     const failed = { right: false, sums: { "dalbo-facts": "two" } };
 
     // Act, Assert
-    expect(whatOf({ "dalbo-facts": "one" }, {}, failed)).toEqual([
+    expect(whatOf({ "dalbo-facts": "one" }, {}, failed)).toStrictEqual([
       { package: "dalbo-facts", what: "internals-only", usedBy: ["dalbo"] },
     ]);
   });
 
   it("has a changed contract where it differs, or there was none, or it has none", () => {
     // Act, Assert
-    expect(whatOf({ "dalbo-facts": "two" }, {})).toEqual(CONTRACT);
-    expect(whatOf({ "dalbo-facts": "one" })).toEqual(CONTRACT);
-    expect(whatOf({}, {})).toEqual(CONTRACT);
+    expect(whatOf({ "dalbo-facts": "two" }, {})).toStrictEqual(CONTRACT);
+    expect(whatOf({ "dalbo-facts": "one" })).toStrictEqual(CONTRACT);
+    expect(whatOf({}, {})).toStrictEqual(CONTRACT);
   });
 });

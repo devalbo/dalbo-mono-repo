@@ -46,8 +46,8 @@ describe("slice id shapes", () => {
     ];
 
     // Act, Assert
-    expect(accepted.filter((id) => !sliceIdSchema.safeParse(id).success)).toEqual([]);
-    expect(refused.filter((id) => sliceIdSchema.safeParse(id).success)).toEqual([]);
+    expect(accepted.filter((id) => !sliceIdSchema.safeParse(id).success)).toStrictEqual([]);
+    expect(refused.filter((id) => sliceIdSchema.safeParse(id).success)).toStrictEqual([]);
   });
 });
 
@@ -69,7 +69,7 @@ describe("the slice facts' fields", () => {
     // Act, Assert
     expect(
       [sliceNameSchema, planPathSchema, noteSchema].map((s) => s.safeParse("").success),
-    ).toEqual([false, false, false]);
+    ).toStrictEqual([false, false, false]);
   });
 });
 
@@ -81,12 +81,15 @@ describe("git's names", () => {
 
     // Act, Assert
     for (const schema of [commitSchema, blobSchema]) {
-      expect([sha1, sha256].map((hash) => schema.safeParse(hash).success)).toEqual([true, true]);
+      expect([sha1, sha256].map((hash) => schema.safeParse(hash).success)).toStrictEqual([
+        true,
+        true,
+      ]);
       expect(
         [sha1.slice(0, 7), sha1.toUpperCase(), `${sha1}0`].map(
           (hash) => schema.safeParse(hash).success,
         ),
-      ).toEqual([false, false, false]);
+      ).toStrictEqual([false, false, false]);
     }
   });
 
@@ -108,15 +111,15 @@ describe("git's names", () => {
     ];
 
     // Act, Assert
-    expect(accepted.filter((name) => !branchNameSchema.safeParse(name).success)).toEqual([]);
-    expect(refused.filter((name) => branchNameSchema.safeParse(name).success)).toEqual([]);
+    expect(accepted.filter((name) => !branchNameSchema.safeParse(name).success)).toStrictEqual([]);
+    expect(refused.filter((name) => branchNameSchema.safeParse(name).success)).toStrictEqual([]);
   });
 });
 
 describe("the slice's state machine", () => {
   it("lets a slice with no state yet take any state", () => {
     // Act, Assert
-    expect(SLICE_STATES.filter((to) => !canMove(null, to))).toEqual([]);
+    expect(SLICE_STATES.filter((to) => !canMove(null, to))).toStrictEqual([]);
   });
 
   it("moves only as the table says, and never out of a landed state", () => {
@@ -136,7 +139,7 @@ describe("the slice's state machine", () => {
     const final: readonly (typeof SLICE_STATES)[number][] = ["landed-on-parent", "landed-on-main"];
 
     // Act, Assert
-    expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
+    expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toStrictEqual([]);
   });
 });
 
@@ -148,7 +151,7 @@ describe("the slice's state machine, its landings and drops", () => {
     );
 
     // Assert
-    expect(smelly.toSorted()).toEqual([
+    expect(smelly.toSorted()).toStrictEqual([
       "backlog landed-on-main",
       "backlog landed-on-parent",
       "planned landed-on-main",
@@ -158,8 +161,10 @@ describe("the slice's state machine, its landings and drops", () => {
 
   it("holds landed-on-parent only for a subslice", () => {
     // Act, Assert
-    expect(SLICE_STATES.filter((state) => !holdsState(state, false))).toEqual(["landed-on-parent"]);
-    expect(SLICE_STATES.filter((state) => !holdsState(state, true))).toEqual([]);
+    expect(SLICE_STATES.filter((state) => !holdsState(state, false))).toStrictEqual([
+      "landed-on-parent",
+    ]);
+    expect(SLICE_STATES.filter((state) => !holdsState(state, true))).toStrictEqual([]);
   });
 
   it("can drop a slice from every state that isn't final, or dropped", () => {
@@ -169,6 +174,6 @@ describe("the slice's state machine, its landings and drops", () => {
     );
 
     // Act, Assert
-    expect(open.filter((state) => !canMove(state, "dropped"))).toEqual([]);
+    expect(open.filter((state) => !canMove(state, "dropped"))).toStrictEqual([]);
   });
 });

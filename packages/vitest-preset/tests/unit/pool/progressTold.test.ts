@@ -55,10 +55,10 @@ describe("a run's progress", () => {
 
       // Assert
       const all = progressed.mock.calls.map(([now]) => now);
-      expect(all[0]).toEqual({ done: 0, of: 1, files: [] });
+      expect(all[0]).toStrictEqual({ done: 0, of: 1, files: [] });
       expect(all.filter(({ done }) => done === 5)).toHaveLength(3);
       expect(all).toContainEqual({ done: 1, of: 3, files: ["a.test.ts"] });
-      expect(all.at(-1)).toEqual({ done: 5, of: 5, files: [] });
+      expect(all.at(-1)).toStrictEqual({ done: 5, of: 5, files: [] });
       expect(waitsForPerson).not.toHaveBeenCalled();
     },
     PROGRAM_LIMIT_MS,
@@ -119,7 +119,7 @@ describe("a run a person has open", () => {
     void reporter.onTestRunEnd?.([], [], "passed");
 
     // Assert
-    expect([before, waitsForPerson.mock.calls.length]).toEqual([0, 1]);
+    expect([before, waitsForPerson.mock.calls.length]).toStrictEqual([0, 1]);
   });
 
   it("waits for them at every moment where it's stepped through", () => {
@@ -141,6 +141,6 @@ describe("a run a person has open", () => {
     void progressReporter(told).onCoverage?.({});
 
     // Assert
-    expect(progressed.mock.calls).toEqual([[{ done: 1, of: 1, files: [] }]]);
+    expect(progressed.mock.calls).toStrictEqual([[{ done: 1, of: 1, files: [] }]]);
   });
 });

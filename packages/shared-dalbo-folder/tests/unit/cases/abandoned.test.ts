@@ -45,8 +45,8 @@ describe("40, 41 and 47: one that's still going", () => {
     const had = opened(machine, 2).suiteStarting(asks());
 
     // Assert
-    expect([had, machine.life.seconds()]).toEqual([13, 600]);
-    expect(machine.ended()).toEqual([]);
+    expect([had, machine.life.seconds()]).toStrictEqual([13, 600]);
+    expect(machine.ended()).toStrictEqual([]);
   });
 
   it("isn't ended where the computer slept three hours between two looks", () => {
@@ -65,7 +65,7 @@ describe("40, 41 and 47: one that's still going", () => {
 
     // Assert
     expect(had).toBe(13);
-    expect(machine.ended()).toEqual([]);
+    expect(machine.ended()).toStrictEqual([]);
   });
 });
 
@@ -83,8 +83,8 @@ describe("42: one whose keepalive stands still", () => {
     const had = opened(machine, 2).suiteStarting(asks());
 
     // Assert
-    expect(there).toEqual([0]);
-    expect(machine.ended()).toEqual([suiteOf(machine, "site").id]);
+    expect(there).toStrictEqual([0]);
+    expect(machine.ended()).toStrictEqual([suiteOf(machine, "site").id]);
     expect(suiteOf(machine, "site").ended).toBe("abandoned");
     expect(had).toBe(13);
     expect(machine.life.seconds()).toBeLessThanOrEqual(121);
@@ -119,7 +119,7 @@ describe("48 and 50: nobody waiting, and tidying by hand", () => {
     machine.seconds.pass(600);
 
     // Assert
-    expect(machine.ended()).toEqual([]);
+    expect(machine.ended()).toStrictEqual([]);
     expect(suiteOf(machine, "site").ended).toBeNull();
   });
 
@@ -135,7 +135,7 @@ describe("48 and 50: nobody waiting, and tidying by hand", () => {
     const tidied = opened(machine, 3).tidyAbandoned();
 
     // Assert
-    expect(tidied).toEqual([]);
+    expect(tidied).toStrictEqual([]);
     expect(machine.record.change()).toBe(before);
   });
 
@@ -151,7 +151,7 @@ describe("48 and 50: nobody waiting, and tidying by hand", () => {
     expect(tidied).toMatchObject([
       { run: { command: "vitest" }, suite: { package: "site" }, freed: [1, 2, 3, 4, 5] },
     ]);
-    expect(machine.record.running()).toEqual([]);
+    expect(machine.record.running()).toStrictEqual([]);
   });
 });
 
@@ -171,7 +171,7 @@ describe("51: what a run's command is told as it ends", () => {
     const told = command.checkRunEnding(1);
 
     // Assert
-    expect(told.map(({ suite }) => suite.package)).toEqual(["stuck"]);
+    expect(told.map(({ suite }) => suite.package)).toStrictEqual(["stuck"]);
   });
 });
 
@@ -194,7 +194,7 @@ describe("56: one a person has open, idle, with another waiting", () => {
 
     // Assert
     expect(had).toBe(12);
-    expect(machine.ended()).toEqual([]);
+    expect(machine.ended()).toStrictEqual([]);
   });
 
   it("is ended where its loop has stopped between two rounds", () => {
@@ -209,6 +209,6 @@ describe("56: one a person has open, idle, with another waiting", () => {
     const tidied = opened(machine, 2).tidyAbandoned();
 
     // Assert
-    expect(tidied.map(({ suite }) => suite.package)).toEqual(["site"]);
+    expect(tidied.map(({ suite }) => suite.package)).toStrictEqual(["site"]);
   });
 });

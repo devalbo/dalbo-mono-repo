@@ -52,7 +52,8 @@ describe("a file opened by its URL", () => {
     const opened = openedSqlite(url, { waitMs: TEN_SECONDS.ms(), readOnly: false });
 
     // Assert
-    expect(opened.prepare("SELECT x FROM t").get()).toEqual({ x: 7 });
+    const rows = opened.prepare("SELECT x FROM t").all();
+    expect(rows.map(({ x }) => x)).toStrictEqual([7]);
 
     // Act, Assert
     expect(() => {

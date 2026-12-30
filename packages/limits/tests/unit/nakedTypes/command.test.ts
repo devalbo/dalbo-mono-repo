@@ -71,13 +71,13 @@ describe("naked-types, over a repo", () => {
     );
 
     // Assert
-    expect(report).toEqual({
+    expect(report).toStrictEqual({
       exit: 0,
       counts: [{ of: "string", in: A, many: 1, needsApproval: true }],
       lines: ["naked-types ✓: 6 files, none with a naked type but the 1 listed, 1 in all"],
     });
     expect(HELD).toHaveLength(6);
-    expect({ roots, asked }).toEqual({
+    expect({ roots, asked }).toStrictEqual({
       roots: ["/a/repo"],
       asked: [{ root: "/a/repo", files: HELD }],
     });
@@ -89,7 +89,7 @@ describe("naked-types, over a repo", () => {
 
     // Assert
     expect(report.exit).toBe(1);
-    expect(report.lines).toEqual([
+    expect(report.lines).toStrictEqual([
       `✗ packages/a/src/c.mts:1:15: a naked string: give it a brand (the style guide's "Every string is branded")`,
       "naked-types ✗: 1 refusal, of 6 files",
     ]);
@@ -157,7 +157,7 @@ describe("naked-types, refused before it asks the lint", () => {
     ],
   ])("says %s", (_name, files, line) => {
     // Act, Assert
-    expect(run(files, never)).toEqual({ exit: 2, counts: [], lines: [line] });
+    expect(run(files, never)).toStrictEqual({ exit: 2, counts: [], lines: [line] });
   });
 });
 
@@ -167,7 +167,7 @@ describe("naked-types, asked of what it can't look at", () => {
     const report = nakedTypesRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
 
     // Assert
-    expect(report).toEqual({ exit: 2, counts: [], lines: [USAGE] });
+    expect(report).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
 
   it("says when git can't list the files", () => {
@@ -175,7 +175,7 @@ describe("naked-types, asked of what it can't look at", () => {
     const report = nakedTypesRun([], fakePortsAt(fakePorts(REPO, "git can't")), never);
 
     // Assert
-    expect(report).toEqual({
+    expect(report).toStrictEqual({
       exit: 2,
       counts: [],
       lines: ["✗ git couldn't list the root's files"],

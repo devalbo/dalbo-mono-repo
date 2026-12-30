@@ -11,7 +11,9 @@ const loadedSchema = z.object({
 /** The package loaded a second time, as a module of its own. */
 export const askedTwice = async (home: FolderPath, asked: Asked): Promise<readonly Workers[]> => {
   const second = new URL("../../../src/node/onThisProcess.ts?again", import.meta.url).href;
-  const other = loadedSchema.parse(await import(second));
+  const other = await import(second).then((loaded: z.input<typeof loadedSchema>) =>
+    loadedSchema.parse(loaded),
+  );
   const given = { home, checked: CHECKED };
   return [onThisProcess, other.onThisProcess].map((opens) =>
     opens(given).suiteStarting(asks(asked)),
