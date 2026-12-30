@@ -142,7 +142,7 @@ export const switchedOffRun = async (
   if (argv.length > 1) return unable([USAGE]);
   const root = folderPathSchema.parse(argv[0] ?? ".");
   const { readText, listPaths } = portsAt(root);
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, SWITCHED_OFF_LIST, switchedOffListSchema);
   if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);

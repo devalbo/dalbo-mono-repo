@@ -1,46 +1,32 @@
 import { shownWords } from "dalbo-brands";
-import { describe, expect, it } from "vitest";
+import { commitSchema } from "dalbo-facts";
+import { messageFreeTextSchema, VersionControlFailedError } from "dalbo-version-control";
+import { describe, expect, it, vi } from "vitest";
 import { commitMessagesRun, USAGE } from "#src/commitMessages/command.ts";
-import { gitPrintedSchema } from "dalbo-limits";
-import type { GitAnswer } from "#src/commitMessages/onBranch.ts";
+import type { AsksCommits } from "#src/commitMessages/commitMessages.contract.ts";
 import type { Words } from "#tests/helpers/written.ts";
 
-/** commit-messages over a git stood in (slice-023g): which commits it reads, and when it can't say. No git is run. */
+/** commit-messages over version control stood in (slice-023g): which commits it reads, and when it can't say. Nothing is started. */
 
-const [MAIN, HEAD, ORIGIN] = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
-const printed = (text: Words): GitAnswer => ({
-  kind: "printed",
-  text: gitPrintedSchema.parse(text),
+const at = (letter: Words) => commitSchema.parse(letter.repeat(40));
+const [MAIN, HEAD, ORIGIN] = [at("a"), at("b"), at("c")];
+const BROKE = "the history couldn't be read";
+const fails = () => Promise.reject(new VersionControlFailedError(shownWords(BROKE)));
+const said = (commit: typeof HEAD, message: Words) => ({
+  commit,
+  message: messageFreeTextSchema.parse(message),
 });
-const NONE: GitAnswer = { kind: "none" };
-const FAILED: GitAnswer = { kind: "failed", why: shownWords("fatal: not a git repository") };
 
-const SHALLOW = "rev-parse --is-shallow-repository";
-const ref = (name: Words) => `rev-parse --verify --quiet ${name}^{commit}`;
-const log = (base: Words, head: Words) =>
-  `--no-replace-objects log -z --no-show-signature --encoding=UTF-8 --format=%H%n%B ${base}..${head} --`;
-
-/** A branch a commit ahead of `main`, each answer by the words it's asked in; `changed` lays others over. */
-type Answers = Readonly<Record<PropertyKey, GitAnswer>>;
-const run = (changed: Answers = {}) => {
-  const answers = new Map(
-    Object.entries<GitAnswer>({
-      [SHALLOW]: printed("false\n"),
-      [ref("HEAD")]: printed(`${HEAD}\n`),
-      [ref("refs/heads/main")]: printed(`${MAIN}\n`),
-      [log(MAIN, HEAD)]: printed(`${HEAD}\nfix: a\n\0${ORIGIN}\nplan: b\n\0`),
-      ...changed,
-    }),
-  );
-  return commitMessagesRun(
-    [],
-    () => (words) =>
-      answers.get(words.join(" ")) ?? {
-        kind: "failed",
-        why: shownWords(`asked ${words.join(" ")}`),
-      },
-  );
-};
+/** A branch two commits ahead of `main`; `changed` lays other answers over. */
+const asking = (changed: Partial<AsksCommits> = {}): AsksCommits => ({
+  isWhole: () => Promise.resolve(true),
+  at: () => Promise.resolve(HEAD),
+  headOf: () => Promise.resolve(MAIN),
+  sharedHeadOf: () => Promise.resolve(ORIGIN),
+  said: () => Promise.resolve([said(HEAD, "fix: a\n"), said(ORIGIN, "plan: b\n")]),
+  ...changed,
+});
+const run = (changed?: Partial<AsksCommits>) => commitMessagesRun([], asking(changed));
 const judged = (passed: boolean, ...lines: readonly Words[]) => ({
   kind: "judged",
   report: {
@@ -51,18 +37,29 @@ const judged = (passed: boolean, ...lines: readonly Words[]) => ({
 });
 const READ_NONE =
   "commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main";
-const ON_MAIN = { [ref("HEAD")]: printed(`${MAIN}\n`) };
-const AT_ORIGIN = { [ref("refs/remotes/origin/main")]: printed(`${ORIGIN}\n`) };
+const ON_MAIN: Partial<AsksCommits> = { at: () => Promise.resolve(MAIN) };
 
 describe("commit-messages, what it reads", () => {
-  it("reads the commits HEAD has and main hasn't", () => {
-    // Act, Assert
-    expect(run()).toStrictEqual(judged(true, "commit-messages ✓: 2 read, each one line"));
+  it("reads the commits HEAD has and main hasn't, asked of the root it's given", async () => {
+    // Arrange
+    const asks = asking();
+    const [between, main] = [vi.spyOn(asks, "said"), vi.spyOn(asks, "headOf")];
+
+    // Act
+    const found = await commitMessagesRun(["packages/one"], asks);
+
+    // Assert
+    expect(found).toStrictEqual(judged(true, "commit-messages ✓: 2 read, each one line"));
+    expect(between).toHaveBeenCalledExactlyOnceWith("packages/one", MAIN, HEAD);
+    expect(main).toHaveBeenCalledExactlyOnceWith("packages/one", "main");
   });
 
-  it("keeps a message whole, blank lines and all", () => {
-    // Act, Assert
-    expect(run({ [log(MAIN, HEAD)]: printed(`${HEAD}\nfix: a\n\nwhy\n\0`) })).toStrictEqual(
+  it("keeps a message whole, blank lines and all", async () => {
+    // Act
+    const found = await run({ said: () => Promise.resolve([said(HEAD, "fix: a\n\nwhy\n")]) });
+
+    // Assert
+    expect(found).toStrictEqual(
       judged(
         false,
         '✗ bbbbbbbb "fix: a" has more than its subject:',
@@ -71,63 +68,81 @@ describe("commit-messages, what it reads", () => {
       ),
     );
   });
+});
 
-  it("on main, reads what origin/main hasn't", () => {
+describe("commit-messages, on main itself", () => {
+  it("reads what the shared main hasn't", async () => {
     // Arrange
-    const pushed = { [log(ORIGIN, MAIN)]: printed(`${MAIN}\nfix: straight on main\n\0`) };
+    const asks = asking({ ...ON_MAIN, said: () => Promise.resolve([said(MAIN, "fix: here")]) });
+    const [between, shared] = [vi.spyOn(asks, "said"), vi.spyOn(asks, "sharedHeadOf")];
 
-    // Act, Assert
-    expect(run({ ...ON_MAIN, ...AT_ORIGIN, ...pushed })).toStrictEqual(
-      judged(true, "commit-messages ✓: 1 read, each one line"),
-    );
+    // Act
+    const found = await commitMessagesRun([], asks);
+
+    // Assert
+    expect(found).toStrictEqual(judged(true, "commit-messages ✓: 1 read, each one line"));
+    expect(between).toHaveBeenCalledExactlyOnceWith(".", ORIGIN, MAIN);
+    expect(shared).toHaveBeenCalledExactlyOnceWith(".", "main");
   });
 
-  it("on main, reads none with no origin/main, or with all of it pushed", () => {
-    // Arrange
-    const nothing = { [log(ORIGIN, MAIN)]: printed("") };
+  it.each<readonly [what: Words, changed: Partial<AsksCommits>]>([
+    ["no shared main", { sharedHeadOf: () => Promise.resolve(null), said: fails }],
+    ["all of it shared", { said: () => Promise.resolve([]) }],
+  ])("reads none with %s", async (_what, changed) => {
+    // Act
+    const found = await run({ ...ON_MAIN, ...changed });
 
-    // Act, Assert
-    expect(run({ ...ON_MAIN, [ref("refs/remotes/origin/main")]: NONE })).toStrictEqual(
-      judged(true, READ_NONE),
-    );
-    expect(run({ ...ON_MAIN, ...AT_ORIGIN, ...nothing })).toStrictEqual(judged(true, READ_NONE));
+    // Assert
+    expect(found).toStrictEqual(judged(true, READ_NONE));
   });
 });
 
-const NOT_A_REPO = "fatal: not a git repository";
-const unable: readonly (readonly [what: Words, changed: Answers, why: Words])[] = [
+const unable: readonly (readonly [what: Words, changed: Partial<AsksCommits>, why: Words])[] = [
   [
     "a clone without its history",
-    { [SHALLOW]: printed("true\n") },
+    { isWhole: () => Promise.resolve(false) },
     "this clone hasn't its whole history: git fetch --unshallow",
   ],
-  ["git silent on that", { [SHALLOW]: NONE }, "git gave no answer"],
-  ["a folder that isn't a repo", { [SHALLOW]: FAILED }, NOT_A_REPO],
-  ["no commit yet", { [ref("HEAD")]: NONE }, "HEAD has no commit"],
-  ["no main", { [ref("refs/heads/main")]: NONE }, "there's no branch main here to compare with"],
   [
-    "git failing on origin/main",
-    { ...ON_MAIN, [ref("refs/remotes/origin/main")]: FAILED },
-    NOT_A_REPO,
+    "no main",
+    { headOf: () => Promise.resolve(null) },
+    "there's no branch main here to compare with",
   ],
-  ["git log failing", { [log(MAIN, HEAD)]: FAILED }, NOT_A_REPO],
-  ["git log silent", { [log(MAIN, HEAD)]: NONE }, `git log had nothing to say of ${MAIN}..${HEAD}`],
+  ["whether it's whole not told", { isWhole: fails }, BROKE],
+  ["no commit yet, or no repo", { at: fails }, BROKE],
+  ["main not told of", { headOf: fails }, BROKE],
+  ["the shared main not told of", { ...ON_MAIN, sharedHeadOf: fails }, BROKE],
+  ["the messages not told", { said: fails }, BROKE],
 ];
 
-describe("commit-messages, when git can't say", () => {
-  it.each(unable)("never passes: %s", (_what, changed, why) => {
-    // Act, Assert
-    expect(run(changed)).toStrictEqual({
+describe("commit-messages, when version control can't say", () => {
+  it.each(unable)("never passes: %s", async (_what, changed, why) => {
+    // Act
+    const found = await run(changed);
+
+    // Assert
+    expect(found).toStrictEqual({
       kind: "unable",
       why: `commit-messages: couldn't look: ${why}`,
     });
   });
 
-  it("refuses a second root", () => {
-    // Act, Assert
-    expect(commitMessagesRun(["a", "b"], () => () => NONE)).toStrictEqual({
-      kind: "unable",
-      why: USAGE,
-    });
+  it("refuses a second root", async () => {
+    // Act
+    const found = await commitMessagesRun(["a", "b"], asking());
+
+    // Assert
+    expect(found).toStrictEqual({ kind: "unable", why: USAGE });
+  });
+
+  it("lets a fault of our own through, as no answer of version control's", async () => {
+    // Arrange
+    const ours = new TypeError("a fault of ours");
+
+    // Act
+    const found = run({ at: () => Promise.reject(ours) });
+
+    // Assert
+    await expect(found).rejects.toBe(ours);
   });
 });

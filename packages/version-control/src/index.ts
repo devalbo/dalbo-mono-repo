@@ -33,6 +33,7 @@ export {
   type Unstaging,
 } from "./checkpoints.contract.ts";
 export { VersionControlFailedError } from "./failedError.ts";
+export { type AsksTree, readAtOf, type TreeAt } from "./readAt.ts";
 export { CommitUnknownError } from "./unknownError.ts";
 export type { BranchHas, StartLooks, Worktree } from "./startLooks.contract.ts";
 export {

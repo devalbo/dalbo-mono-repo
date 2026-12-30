@@ -36,7 +36,9 @@ const repoWith = (
     portsAt: () => ({
       readText: (path) => fileTextSchema.nullable().parse(files.get(path) ?? null),
       listPaths: () =>
-        git === "can't" ? null : [...files.keys()].map((path) => repoPathSchema.parse(path)),
+        Promise.resolve(
+          git === "can't" ? null : [...files.keys()].map((path) => repoPathSchema.parse(path)),
+        ),
     }),
     lintAt: (root, paths) => {
       linted.push({ root, paths });
@@ -48,24 +50,24 @@ const repoWith = (
 };
 
 describe("codeSmellsRun, judging", () => {
-  it("lints each package's TypeScript and the root's, the archive's left out, and passes a count at its row", () => {
+  it("lints each package's TypeScript and the root's, the archive's left out, and passes a count at its row", async () => {
     // Arrange
     const { run, linted } = repoWith(listOf(["let", 1]));
 
     // Act
-    const { exit } = run("/repo");
+    const { exit } = await run("/repo");
 
     // Assert
     expect(exit).toBe(0);
     expect(linted).toStrictEqual([{ root: "/repo", paths: ["packages/p/src/a.ts", "root.ts"] }]);
   });
 
-  it("exits 1 for a count past its row", () => {
+  it("exits 1 for a count past its row", async () => {
     // Arrange
     const { run } = repoWith(listOf());
 
     // Act
-    const { exit } = run();
+    const { exit } = await run();
 
     // Assert
     expect(exit).toBe(1);
@@ -74,9 +76,9 @@ describe("codeSmellsRun, judging", () => {
   it.each([
     [null, `✗ ${LIST}: not there`],
     ["{", `✗ ${LIST}: not JSON`],
-  ])("exits 2, not judged, where the list is %j", (list, line) => {
+  ])("exits 2, not judged, where the list is %j", async (list, line) => {
     // Act
-    const answer = repoWith(list).run();
+    const answer = await repoWith(list).run();
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [line] });
@@ -105,18 +107,18 @@ const later = (row: "a row for let" | "a row for any" | "no rows") => {
 const LATER = { ...LET, of: "for-later/let", needsApproval: false };
 
 describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
-  it("fails nothing for it, counts it by a name of its own, and says how many on the last line", () => {
+  it("fails nothing for it, counts it by a name of its own, and says how many on the last line", async () => {
     // Act
-    const { exit, counts, lines } = repoWith(later("no rows")).run();
+    const { exit, counts, lines } = await repoWith(later("no rows")).run();
 
     // Assert
     expect({ exit, counts }).toStrictEqual({ exit: 0, counts: [LATER] });
     expect(lines.at(-1)).toMatch(/^code-smells ✓: .*; 1 for later: pnpm counts:for-later$/u);
   });
 
-  it("says it on the last line alone, where a row is to come down", () => {
+  it("says it on the last line alone, where a row is to come down", async () => {
     // Act
-    const { exit, lines } = repoWith(later("a row for any")).run();
+    const { exit, lines } = await repoWith(later("a row for any")).run();
 
     // Assert
     expect(exit).toBe(1);
@@ -124,12 +126,12 @@ describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
     expect(lines.filter((line) => line.includes("for later"))).toStrictEqual(lines.slice(-1));
   });
 
-  it("has its row taken off by codeSmellsToday, and leaves it for later", () => {
+  it("has its row taken off by codeSmellsToday, and leaves it for later", async () => {
     // Arrange
     const { brought, written } = repoWith(later("a row for let"));
 
     // Act
-    const { exit, lines } = brought(null);
+    const { exit, lines } = await brought(null);
 
     // Assert
     expect({ exit, lines }).toStrictEqual({
@@ -141,9 +143,9 @@ describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
 });
 
 describe("codeSmellsRun, where it can't", () => {
-  it("exits 2 where git can't list the files", () => {
+  it("exits 2 where git can't list the files", async () => {
     // Act
-    const answer = repoWith(listOf(), ONE_LET, "can't").run();
+    const answer = await repoWith(listOf(), ONE_LET, "can't").run();
 
     // Assert
     expect(answer).toStrictEqual({
@@ -153,12 +155,14 @@ describe("codeSmellsRun, where it can't", () => {
     });
   });
 
-  it("exits 2 where oxlint didn't run, or said something else, neither judged", () => {
+  it("exits 2 where oxlint didn't run, or said something else, neither judged", async () => {
     // Arrange
     const other = printed([{ message: "a slip", labels: [] }], 2);
 
     // Act
-    const answers = [printed(""), other].map((output) => repoWith(listOf(), output).run());
+    const answers = await Promise.all(
+      [printed(""), other].map((output) => repoWith(listOf(), output).run()),
+    );
 
     // Assert
     expect(answers.map(({ exit, lines }) => [exit, lines.at(-1)])).toStrictEqual([
@@ -167,22 +171,25 @@ describe("codeSmellsRun, where it can't", () => {
     ]);
   });
 
-  it.each([[["a", "b"]], [["--write"]], [["--today"]]])("says how it's run, given %j", (argv) => {
-    // Act
-    const answer = repoWith(listOf()).run(...argv);
+  it.each([[["a", "b"]], [["--write"]], [["--today"]]])(
+    "says how it's run, given %j",
+    async (argv) => {
+      // Act
+      const answer = await repoWith(listOf()).run(...argv);
 
-    // Assert
-    expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
-  });
+      // Assert
+      expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
+    },
+  );
 });
 
 describe("codeSmellsToday", () => {
-  it("lowers the list, unasked", () => {
+  it("lowers the list, unasked", async () => {
     // Arrange
     const { brought, written } = repoWith(listOf(["any", 1], ["let", 3]));
 
     // Act
-    const answer = brought(null);
+    const answer = await brought(null);
 
     // Assert
     expect(answer).toStrictEqual({
@@ -193,12 +200,12 @@ describe("codeSmellsToday", () => {
     expect(written).toStrictEqual([listOf(["let", 1])]);
   });
 
-  it("raises no row unasked: it names it, writes nothing, and exits 1", () => {
+  it("raises no row unasked: it names it, writes nothing, and exits 1", async () => {
     // Arrange
     const { brought, written } = repoWith(listOf(["any", 1]));
 
     // Act
-    const { exit, counts, lines } = brought(null);
+    const { exit, counts, lines } = await brought(null);
 
     // Assert
     expect({ exit, counts, written }).toStrictEqual({ exit: 1, counts: [LET], written: [] });
@@ -208,12 +215,12 @@ describe("codeSmellsToday", () => {
     ]);
   });
 
-  it("raises one with an approval, and puts it on the row", () => {
+  it("raises one with an approval, and puts it on the row", async () => {
     // Arrange
     const { brought, written } = repoWith(listOf());
 
     // Act
-    const { exit } = brought(APPROVAL);
+    const { exit } = await brought(APPROVAL);
 
     // Assert
     expect({ exit, written }).toStrictEqual({
@@ -224,13 +231,13 @@ describe("codeSmellsToday", () => {
 });
 
 describe("codeSmellsToday, making the list and refusing one", () => {
-  it("makes the list where there's none, by an approval alone", () => {
+  it("makes the list where there's none, by an approval alone", async () => {
     // Arrange
     const { brought, written } = repoWith(null);
 
     // Act
-    const without = brought(null);
-    const made = brought(APPROVAL);
+    const without = await brought(null);
+    const made = await brought(APPROVAL);
 
     // Assert
     expect([without.exit, made.exit]).toStrictEqual([1, 0]);
@@ -238,15 +245,19 @@ describe("codeSmellsToday, making the list and refusing one", () => {
     expect(written).toStrictEqual([listOf(["let", 1])]);
   });
 
-  it("won't write over a list that has a row twice, or one that can't be read", () => {
+  it("won't write over a list that has a row twice, or one that can't be read", async () => {
     // Arrange
     const twice = repoWith(listOf(["let", 1], ["let", 1]));
     const unread = repoWith("{");
 
     // Act
-    const exits = [twice.brought(null).exit, unread.brought(null).exit];
+    const answers = await Promise.all([twice.brought(null), unread.brought(null)]);
 
     // Assert
-    expect([exits, twice.written, unread.written]).toStrictEqual([[1, 2], [], []]);
+    expect([answers.map(({ exit }) => exit), twice.written, unread.written]).toStrictEqual([
+      [1, 2],
+      [],
+      [],
+    ]);
   });
 });

@@ -1,22 +1,20 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { folderPathSchema, type RepoPath } from "dalbo-limits";
+import { filePathSchema } from "dalbo-facts";
+import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { codemodCommand } from "#src/cli/command.ts";
-import { statusAsked, toldByStatus } from "#src/cli/committed.ts";
+import { folder } from "./versions.ts";
 
 /** `pnpm codemod <name> --under <folder> [--write]` (slice-064a, src/cli/). */
 
 const ROOT = folderPathSchema.parse(join(import.meta.dirname, "..", "..", ".."));
+const ROOT_PATH = filePathSchema.parse(ROOT);
 
-const notCommitted = (files: readonly RepoPath[]): Promise<readonly RepoPath[]> => {
-  const { status, stdout, stderr } = spawnSync("git", statusAsked(files), {
-    cwd: ROOT,
-    encoding: "utf8",
-    maxBuffer: Number.POSITIVE_INFINITY,
-  });
-  return status === 0
-    ? Promise.resolve(toldByStatus(stdout))
-    : Promise.reject(new Error(`git couldn't say what's committed: ${stderr}`));
+/** One that's ignored or not known there is told of too: it couldn't be had back. */
+const notCommitted = async (files: readonly RepoPath[]): Promise<readonly RepoPath[]> => {
+  const within = files.map((file) => filePathSchema.parse(file));
+  const changed = await folder.changed(ROOT_PATH, { within, but: [], ignoredToo: true });
+  return changed.map((file) => repoPathSchema.parse(file));
 };
 
 /** What was saved stays saved where it can't be formatted, and that's said. */

@@ -1,5 +1,6 @@
 import { shownWords } from "dalbo-brands";
-import { fileTextSchema } from "dalbo-facts";
+import { commitSchema, fileTextSchema } from "dalbo-facts";
+import { VersionControlFailedError } from "dalbo-version-control";
 import { describe, expect, it, vi } from "vitest";
 import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
 import { KEEP_USAGE, type KeepPorts, keepRun, type Ran } from "#src/counts/keepCommand.ts";
@@ -24,7 +25,7 @@ const printed = (result: typeof RESULT): Ran => ({
 const portsWith = (over: Partial<KeepPorts> = {}) => {
   const keep = vi.fn<KeepPorts["keep"]>();
   const ports: KeepPorts = {
-    head: () => shownWords(`${FIRST}\n`),
+    head: () => Promise.resolve(commitSchema.parse(FIRST)),
     isHere: () => true,
     run: () => Promise.resolve(printed(RESULT)),
     kept: () => null,
@@ -189,9 +190,9 @@ describe("counts:keep, run again", () => {
 describe("counts:keep, where it can't begin", () => {
   it.each([
     {
-      what: "git can't say the commit",
-      over: { head: () => null },
-      says: "git couldn't say which commit this is",
+      what: "the commit can't be told",
+      over: { head: () => Promise.reject(new VersionControlFailedError(shownWords("it broke"))) },
+      says: "it can't be told which commit this is",
     },
     {
       what: "no checker is there",
@@ -204,6 +205,17 @@ describe("counts:keep, where it can't begin", () => {
 
     // Assert
     expect(said).toStrictEqual({ exit: 2, lines: [says] });
+  });
+
+  it("lets a fault of our own through, as no answer of version control's", async () => {
+    // Arrange
+    const ours = new TypeError("a fault of ours");
+
+    // Act
+    const { answer } = kept({ head: () => Promise.reject(ours) });
+
+    // Assert
+    await expect(answer).rejects.toBe(ours);
   });
 
   it.each([[[]], [["--json"]], [["runs", "more"]]])("gives its usage for %j", async (argv) => {

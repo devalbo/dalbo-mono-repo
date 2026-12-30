@@ -1,3 +1,4 @@
+import { chmodSync } from "node:fs";
 import { join } from "node:path";
 import { checkResultSchema, shownWords } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
@@ -20,7 +21,7 @@ const repo = () => {
   made.set("repo", one);
   return one;
 };
-const checkerOf = (name: "naked-types" | "test-tags"): Checker => {
+const checkerOf = (name: "folder-sizes" | "naked-types" | "test-tags"): Checker => {
   const one = CHECKERS.find(({ checker }) => String(checker) === name);
   if (one === undefined) throw new Error(`${name} isn't in the list`);
   return one;
@@ -69,6 +70,20 @@ describe("one checker of ours", () => {
 
     // Assert
     expect(checkResultSchema.parse(JSON.parse(stdout)).commit).toBe(HEAD);
+  });
+
+  it("can't look where the files can't be listed, and never passes for having none", async () => {
+    // Arrange
+    const git = tempFolder("dalbo-no-list-");
+    write(join(git, "git"), shownWords("#!/bin/sh\nexit 128\n"));
+    chmodSync(join(git, "git"), 0o755);
+
+    // Act
+    const { exit, stdout } = await ranOver({ ...repo(), git }, checkerOf("folder-sizes"));
+
+    // Assert
+    expect(exit).toBe("2");
+    expect(stdout).not.toContain("✓");
   });
 
   it("test-tags reads a package's own features, as it does dalbo's", async () => {

@@ -628,7 +628,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/limits",
       "part": "tests",
-      "most": 31,
+      "most": 29,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-28T12:00:00.000Z",
@@ -1276,7 +1276,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 134
+      "most": 133
     },
     {
       "rule": "parameters/no-defaults",
@@ -1366,7 +1366,7 @@
       "rule": "parameters/no-defaults",
       "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 32
+      "most": 31
     },
     {
       "rule": "processes/no-child-process",
@@ -1378,7 +1378,7 @@
       "rule": "processes/no-child-process",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 17
+      "most": 16
     },
     {
       "rule": "processes/no-child-process",
@@ -1810,7 +1810,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/vitest-preset",
       "part": "src",
-      "most": 34
+      "most": 33
     },
     {
       "rule": "vitest/consistent-test-it",
@@ -1888,7 +1888,7 @@
       "rule": "vitest/require-hook",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 24
+      "most": 23
     },
     {
       "rule": "vitest/require-hook",

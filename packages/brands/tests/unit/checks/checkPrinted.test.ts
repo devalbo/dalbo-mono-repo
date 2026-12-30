@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
-  type AsksGit,
   checkResultSchema,
   countsOf,
   type JudgedReport,
   printedAsJson,
   printedInWords,
+  type SaysReadAt,
   shownWords,
   withoutJson,
 } from "#src/index.ts";
@@ -20,20 +20,17 @@ const FAILED: JudgedReport = {
 };
 const WORDS = "✗ a.ts: a let\nlets ✗: 1\n";
 
-/** git, at `COMMIT`, with nothing changed unless said. */
-const clean: AsksGit = (question) => shownWords(question === "rev-parse HEAD" ? `${COMMIT}\n` : "");
-const changed: AsksGit = (question) =>
-  question === "status --porcelain" ? shownWords("?? b.ts\n") : clean(question);
-/** git, unable to say what `fails` asks. */
-const cantSay = (fails: Parameters<AsksGit>[0]): AsksGit => {
-  const git: AsksGit = (question) => (question === fails ? null : clean(question));
-  return git;
-};
-const from = (git: AsksGit) => ({
+/** What the files were read at: `COMMIT`, all of them as committed. */
+const clean: SaysReadAt = () => Promise.resolve({ commit: COMMIT, isChanged: false });
+const changed: SaysReadAt = () => Promise.resolve({ commit: COMMIT, isChanged: true });
+/** The folder can't say, or says half a commit. */
+const cantSay: SaysReadAt = () => Promise.reject(new Error("no such folder"));
+const short: SaysReadAt = () => Promise.resolve({ commit: "abc123", isChanged: false });
+const from = (readAt: SaysReadAt) => ({
   checker: "lets",
   countedAt: "2026-12-26T23:30:00Z",
   measuredBy: ["oxc-parser 0.164.0"],
-  git,
+  readAt,
 });
 
 describe("a checker's words", () => {
@@ -44,9 +41,9 @@ describe("a checker's words", () => {
 });
 
 describe("a checker's --json", () => {
-  it("is one result on stdout, of the shape, with the words on stderr and the same exit", () => {
+  it("is one result on stdout, of the shape, with the words on stderr and the same exit", async () => {
     // Act
-    const { exit, stdout, stderr } = printedAsJson(FAILED, from(clean));
+    const { exit, stdout, stderr } = await printedAsJson(FAILED, from(clean));
 
     // Assert
     expect({ exit, stderr }).toStrictEqual({ exit: 1, stderr: WORDS });
@@ -62,9 +59,9 @@ describe("a checker's --json", () => {
     });
   });
 
-  it("says it passed where it did, what's let by counted still", () => {
+  it("says it passed where it did, what's let by counted still", async () => {
     // Act
-    const { exit, stdout } = printedAsJson({ ...FAILED, exit: 0 }, from(clean));
+    const { exit, stdout } = await printedAsJson({ ...FAILED, exit: 0 }, from(clean));
 
     // Assert
     expect(exit).toBe(0);
@@ -74,9 +71,9 @@ describe("a checker's --json", () => {
     });
   });
 
-  it("says files not committed were read, where git has any", () => {
+  it("says files not committed were read, where there are any", async () => {
     // Act
-    const { stdout } = printedAsJson(FAILED, from(changed));
+    const { stdout } = await printedAsJson(FAILED, from(changed));
 
     // Assert
     expect(checkResultSchema.parse(JSON.parse(stdout)).readFrom).toStrictEqual({
@@ -86,28 +83,54 @@ describe("a checker's --json", () => {
 });
 
 describe("a checker's --json, with no result to give", () => {
-  it("prints nothing on stdout where it couldn't look, which is never none found", () => {
+  it("prints nothing on stdout where it couldn't look, which is never none found", async () => {
     // Act
-    const printed = printedAsJson({ ...FAILED, exit: 2, counts: [] }, from(clean));
+    const printed = await printedAsJson({ ...FAILED, exit: 2, counts: [] }, from(clean));
 
     // Assert
     expect(printed).toStrictEqual({ exit: 2, stdout: "", stderr: WORDS });
   });
 
-  it.each<Parameters<AsksGit>[0]>(["rev-parse HEAD", "status --porcelain"])(
-    "nor where git can't say: %s",
-    (fails) => {
-      // Act
-      const printed = printedAsJson({ ...FAILED, exit: 0 }, from(cantSay(fails)));
+  it("doesn't ask what was read where it couldn't look", async () => {
+    // Arrange
+    const asked = vi.fn<SaysReadAt>(clean);
 
-      // Assert
-      expect(printed).toStrictEqual({
-        exit: 2,
-        stdout: "",
-        stderr: `${WORDS}✗ git couldn't say which commit lets read, so there's no result\n`,
-      });
-    },
-  );
+    // Act
+    await printedAsJson({ ...FAILED, exit: 2, counts: [] }, from(asked));
+
+    // Assert
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("nor where it can't be told what was read, and says why", async () => {
+    // Act
+    const printed = await printedAsJson({ ...FAILED, exit: 0 }, from(cantSay));
+
+    // Assert
+    expect(printed).toStrictEqual({
+      exit: 2,
+      stdout: "",
+      stderr: `${WORDS}✗ it can't be told which commit lets read, so there's no result: Error: no such folder\n`,
+    });
+  });
+
+  it("nor where the commit it's told isn't a whole one", async () => {
+    // Act
+    const { exit, stdout } = await printedAsJson({ ...FAILED, exit: 0 }, from(short));
+
+    // Assert
+    expect({ exit, stdout }).toStrictEqual({ exit: 2, stdout: "" });
+  });
+});
+
+describe("a checker's --json, its own count wrong", () => {
+  it("fails as that, and never as a commit that can't be told", async () => {
+    // Arrange
+    const wrong = { ...FAILED, counts: FAILED.counts.map((count) => ({ ...count, many: -1 })) };
+
+    // Act, Assert
+    await expect(printedAsJson(wrong, from(clean))).rejects.toThrow(/"many"/u);
+  });
 });
 
 describe("a checker's own words", () => {

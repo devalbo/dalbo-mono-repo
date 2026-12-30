@@ -9,14 +9,14 @@ const NAMES_ONE = 'if (store === "sqlite") a();';
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 describe("part-rules, of a store's name", () => {
-  it("passes where only what's let by names one", () => {
+  it("passes where only what's let by names one", async () => {
     // Act, Assert
-    expect(ranOver({ [A]: "" }).exit).toBe(0);
+    await expect(ranOver({ [A]: "" })).resolves.toMatchObject({ exit: 0 });
   });
 
-  it.each([A, "packages/dalbo/bin/other.ts"])("fails one in %s", (file) => {
+  it.each([A, "packages/dalbo/bin/other.ts"])("fails one in %s", async (file) => {
     // Act
-    const report = ranOver({ [file]: NAMES_ONE });
+    const report = await ranOver({ [file]: NAMES_ONE });
 
     // Assert
     expect(report.exit).toBe(1);
@@ -27,15 +27,15 @@ describe("part-rules, of a store's name", () => {
 
   it.each(["packages/facts/src/a.ts", "packages/dalbo/tests/unit/a.test.ts"])(
     "lets one be in %s, which isn't held",
-    (file) => {
+    async (file) => {
       // Act, Assert
-      expect(ranOver({ [file]: NAMES_ONE }).exit).toBe(0);
+      await expect(ranOver({ [file]: NAMES_ONE })).resolves.toMatchObject({ exit: 0 });
     },
   );
 
-  it("says it beside a package that the part may not use, each counted", () => {
+  it("says it beside a package that the part may not use, each counted", async () => {
     // Act
-    const report = ranOver({ [A]: `import "dalbo-store-json";\n${NAMES_ONE}` });
+    const report = await ranOver({ [A]: `import "dalbo-store-json";\n${NAMES_ONE}` });
 
     // Assert
     expect(report.exit).toBe(1);

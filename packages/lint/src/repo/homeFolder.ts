@@ -79,5 +79,5 @@ const CHECK: SyntaxCheck = {
   toDo: shownWords("go through dalbo-shared-dalbo-folder, the one way there"),
 };
 
-export const homeFolderRun = (argv: Argv, portsAt: PortsAt): CheckReport =>
+export const homeFolderRun = (argv: Argv, portsAt: PortsAt): Promise<CheckReport> =>
   syntaxCheckRun(CHECK, argv, portsAt);

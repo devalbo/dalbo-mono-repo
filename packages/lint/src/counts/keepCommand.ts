@@ -5,7 +5,8 @@ import {
   type ShownWords,
   shownWords,
 } from "dalbo-brands";
-import type { FilePath, FileText } from "dalbo-facts";
+import type { Commit, FilePath, FileText } from "dalbo-facts";
+import { VersionControlFailedError } from "dalbo-version-control";
 import type { Checker } from "#src/checkers/checkers.ts";
 import { disagreements } from "#src/counts/approved.ts";
 import type { PackageKnown } from "#src/counts/approvedLists.ts";
@@ -23,8 +24,8 @@ export interface Ran {
   readonly stderr: FileText;
 }
 export interface KeepPorts {
-  /** The commit checked out, or null where git can't say. */
-  readonly head: () => ShownWords | null;
+  /** The commit checked out. */
+  readonly head: () => Promise<Commit>;
   /** Whether the checker's program is in this repo. */
   readonly isHere: (checker: Checker) => boolean;
   readonly run: (checker: Checker) => Promise<Ran>;
@@ -128,6 +129,17 @@ const worstOf = (each: readonly Kept[]): Answer["exit"] => {
   return ends.has(1) ? 1 : 0;
 };
 
+/** The commit it's all kept under; null where that can't be told. */
+const headIn = async ({ head }: KeepPorts): Promise<CheckResult["commit"] | null> => {
+  try {
+    const at = await head();
+    return countedCommitSchema.parse(at);
+  } catch (error) {
+    if (error instanceof VersionControlFailedError) return null;
+    throw error;
+  }
+};
+
 /**
  * Every checker of the list run, the lot at once, and written only when the last has ended: one written sooner would be a file that isn't
  * committed to those still running, where the folder is in the repo.
@@ -138,8 +150,8 @@ export const keepRun = async (
   ports: KeepPorts,
 ): Promise<Answer> => {
   if (argv.length !== 1 || argv.some((word) => word.startsWith("-"))) return refused(KEEP_USAGE);
-  const head = countedCommitSchema.safeParse(ports.head()?.trim()).data;
-  if (head === undefined) return refused(shownWords("git couldn't say which commit this is"));
+  const head = await headIn(ports);
+  if (head === null) return refused(shownWords("it can't be told which commit this is"));
   const here = checkers.filter((one) => ports.isHere(one));
   if (here.length === 0) return refused(shownWords("no checker of the list is in this repo"));
   const each = await Promise.all(here.map((one) => countedBy(one, head, ports)));

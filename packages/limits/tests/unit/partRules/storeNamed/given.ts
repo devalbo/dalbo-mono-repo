@@ -82,7 +82,7 @@ const MANIFESTS = {
 };
 
 /** The whole of `part-rules` over a made-up repo, git stood in and the lint real. `FILE` is let name a store, and does. */
-export const ranOver = (files: FakeFiles): CheckReport => {
+export const ranOver = (files: FakeFiles): Promise<CheckReport> => {
   const repo = { [FILE]: 'const a = "sqlite";', "packages/facts/src/a.ts": "", ...files };
   const ports = {
     portsAt: fakePortsAt(fakePorts({ ...MANIFESTS, "packages/dalbo/bin/dalbo.ts": "", ...repo })),

@@ -10,6 +10,8 @@ export const repoOf =
     return {
       readText: (path) => fileTextSchema.nullable().parse(texts.get(path) ?? null),
       listPaths: () =>
-        git === "can't" ? null : [...texts.keys()].map((path) => repoPathSchema.parse(path)),
+        Promise.resolve(
+          git === "can't" ? null : [...texts.keys()].map((path) => repoPathSchema.parse(path)),
+        ),
     };
   };

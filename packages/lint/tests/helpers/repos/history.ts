@@ -1,11 +1,11 @@
-import { type Commit, commitSchema } from "dalbo-facts";
-import { fileTextSchema } from "dalbo-limits";
+import { type Commit, commitSchema, filePathSchema, fileTextSchema } from "dalbo-facts";
+import { messageFreeTextSchema } from "dalbo-version-control";
 import { codeSmellsDailySchema } from "#src/codeSmells/codeSmells.contract.ts";
 import type { CodeSmellsDaily } from "#src/codeSmells/codeSmells.contract.ts";
-import { codeSmellsDaily, logTextSchema } from "#src/codeSmells/daily/command.ts";
+import { type AsksDaily, codeSmellsDaily } from "#src/codeSmells/daily/command.ts";
 import type { Count, Json, Words } from "#tests/helpers/written.ts";
 
-/** `main`'s history as the dailies' part reads it, git stood in: each land with the list it left, and what else it changed. */
+/** `main`'s history as the dailies' part reads it, version control stood in: each land with the list it left, and what else it changed. */
 
 /** A list as it was written at some commit, by whichever schema there was then: its smells any words, its approval a sentence or in parts. */
 interface ListWritten {
@@ -26,11 +26,8 @@ type AtCommit = readonly [at: Words, text: Words | null];
 /** The commit of the land at `at`, from 0. */
 export const commitAt = (at: Count): Commit => commitSchema.parse(String(at).padStart(40, "0"));
 
-/** The report over `lands`, oldest first, from after the land at `since`, or from the first. */
-export const reportOver = (
-  lands: readonly Land[],
-  since: Count | null = null,
-): ReturnType<typeof codeSmellsDaily> => {
+/** What version control says of `lands`, oldest first. */
+export const asksOver = (lands: readonly Land[]): AsksDaily => {
   const texts = new Map(
     lands.flatMap(({ list, oxlint = "1.98.0", limits }, at): readonly AtCommit[] => [
       [
@@ -47,22 +44,39 @@ export const reportOver = (
       ],
     ]),
   );
-  const log = lands
-    .map(({ changed = ["packages/p/src/a.ts"] }, at) =>
-      [`\u0001${commitAt(at)}${at === 0 ? " " : ` ${commitAt(at - 1)}`}`, "", ...changed, ""].join(
-        "\n",
-      ),
-    )
-    .slice(since === null ? 0 : since + 1)
+  const steps = lands
+    .map(({ changed = ["packages/p/src/a.ts"] }, at) => ({
+      commit: commitAt(at),
+      parents: at === 0 ? [] : [commitAt(at - 1)],
+      message: messageFreeTextSchema.parse("a land"),
+      files: changed.map((file) => filePathSchema.parse(file)),
+    }))
     .toReversed();
-  return codeSmellsDaily(since === null ? [] : ["--since", commitAt(since)], {
-    head: () => commitAt(lands.length - 1),
-    logSince: () => logTextSchema.parse(log.join("")),
-    textAt: (commit, path) =>
-      fileTextSchema.nullable().parse(texts.get(`${commit}:${path}`) ?? null),
-  });
+  return {
+    at: () => Promise.resolve(commitAt(lands.length - 1)),
+    steps: (_root, after) =>
+      Promise.resolve(after === null ? steps : steps.slice(0, lands.length - 1 - Number(after))),
+    textsAt: (_root, commit, paths) =>
+      Promise.resolve(
+        paths.map((path) =>
+          fileTextSchema.nullable().parse(texts.get(`${commit}:${path}`) ?? null),
+        ),
+      ),
+  };
 };
 
+/** The report over `lands`, oldest first, from after the land at `since`, or from the first. */
+export const reportOver = (
+  lands: readonly Land[],
+  since: Count | null = null,
+): ReturnType<typeof codeSmellsDaily> =>
+  codeSmellsDaily(since === null ? [] : ["--since", commitAt(since)], asksOver(lands));
+
 /** The day's object, where the report gave one. */
-export const dailyOver = (lands: readonly Land[], since: Count | null = null): CodeSmellsDaily =>
-  codeSmellsDailySchema.parse(JSON.parse(reportOver(lands, since).lines.join("\n")));
+export const dailyOver = async (
+  lands: readonly Land[],
+  since: Count | null = null,
+): Promise<CodeSmellsDaily> => {
+  const { lines } = await reportOver(lands, since);
+  return codeSmellsDailySchema.parse(JSON.parse(lines.join("\n")));
+};
