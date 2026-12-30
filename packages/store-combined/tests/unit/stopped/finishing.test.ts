@@ -41,11 +41,14 @@ describe("my own write, stopped", () => {
   });
 });
 
-describe("my own write, stopped, with no SQLite among the stores", () => {
-  it("is in both after my next write", async () => {
+describe("my own write, stopped between two stores that are all there are", () => {
+  it.each<readonly [HeldStore, HeldStore]>([
+    [JSONL_FS, "evolu"],
+    ["evolu", "sqlite"],
+  ])("once %s had it, is in %s too after my next write", async (first, second) => {
     // Arrange
-    const over: readonly HeldStore[] = ["evolu", JSONL_FS];
-    const { parity, notes, holders } = await stoppedBy(ME, [JSONL_FS], { ...ALL, over });
+    const over: readonly HeldStore[] = [first, second];
+    const { parity, notes, holders } = await stoppedBy(ME, [first], { ...ALL, over });
 
     // Act
     await parity.write([NEXT]);
