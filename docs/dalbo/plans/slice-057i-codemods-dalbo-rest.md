@@ -22,7 +22,7 @@ What a command can clean here is clean, and each place it left was read by someb
 
 ## Done when
 
-- [ ] **None of these is left here,** but a place named at the hand-off with why:
+- [x] **None of these is left here,** but a place named at the hand-off with why:
 
   | The codemod          | The lint's rule          | Here now                                        |
   | -------------------- | ------------------------ | ----------------------------------------------- |
@@ -31,9 +31,16 @@ What a command can clean here is clean, and each place it left was read by someb
   | `strict-equal`       | `prefer-strict-equal`    | 231 of 1,444                                    |
   | `required-parameter` | `no-defaults`            | 349, all there are, in every package            |
 
-- [ ] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less.
+  _Shown by:_ the four commands without `--write` at `3b26e731f`: 0 places to change; 0, 16, 1 and 0 left. The 17 are under What went differently, each with why. `no-defaults` counts 52 still, which are another thing: a field's value where an object of options is taken apart.
+
+- [x] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less.
+
+  _Shown by:_ `pnpm tests:kept`, in `quick`: 0 weaker. 24 are called gone: 23 are under a `describe` that was split or renamed, with their own titles, and one was taken out by slice-062h's words, `a88aebec2`, and not here. Ten tests had what they expect changed, and each failed.
+
 - [ ] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
-- [ ] No count of any list has risen, and none is loosened.
+- [x] No count of any list has risen, and none is loosened.
+
+  _Shown by:_ the three lists beside the candidate's, row by row: none risen. The lint's finds went from 3,491 to 2,119, plain types from 219 to 154, and smells from 423 to 422.
 
 ## Design and contracts
 
@@ -94,12 +101,24 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 `pnpm check`'s own time before and after, once each: a strict comparison costs next to nothing. Said at the hand-off.
 
+No whole `pnpm check` was timed before and after: its parts were run apart, and in this slice's hours other suites shared the computer, so a time would say more of them than of this.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                      | Commit                                     | Verified by     | Came back |
+| ----------------------------------------- | ------------------------------------------ | --------------- | --------- |
+| 0 to 2, by hand after, and the second run | `3b26e731fefd93b62312d402e8a4c16f43e3a7a6` | not yet: cl-vk7 |           |
 
 ## What went differently from the plan, and why
+
+- **It was built in two runs,** as Design 11 has it: the first on `4c8cbe9b7`, the second on the candidate once slices 062h, 049c, 064b and 057f were in it. The second run's codemods are `f71a62daa`, `6ca8cf2f1`, `e28400bc4` and `0425a2f9a`, 42 places in all.
+- **48 defaults were left by the second run,** since the codemod can't see what a call means by leaving one out. A program written for the once, kept in the slice's `ready/given.ts.txt`, gave 35 of them to their calls. Six came to be worked out inside the function, where the type already let the argument be left out, and seven were given by hand.
+- **16 awaits stay, and one `toEqual`.** In one arm of a condition, or behind `&&` or `??`, where a line before would run it when it isn't to be: `slicePlan.ts` 197; `run.ts` 119, 130, 144, 146; `parity.ts` 85, 99; `import.ts` 86; `backup.ts` 101, 113; `going.ts` 43; `gitProcess.ts` 197. In a loop's condition: `rewrite.ts` 257. What it gives has no name of its own: `run.ts` 218, `import.ts` 156, `ranOn.ts` 51. The `toEqual` is after `.not`, in `migrateSteps.ts` 201, where strict is easier to pass.
+- **`commands/store/ranOn.ts` is new,** what `storeAccess.ts` did on a store once it's opened: that file was at its limit. It has its row in `HOLDS`.
+- **Some functions are two now,** where a default stood for another way to call it: `dalboFed` and `dalboAt`, `sharedDalboFolderFor` and `sharedDalboFolder`, `toldOf` and `endsWithSuite`, `withWorkersOf` and `withWorkers`, `testRunNamed` and `testRunOf`, `fakeScanOf` and `fakeScan`, `byHandUnheld` and `byHand`, `aboutTheTrio` and `aboutThePair`, `changedIn` and `changed`, `saidByRows` and `saidOf`, `onSo` and `on`.
+- **`codemods.json` has no `pure` row,** so no place rests on one, and Design 5's reading has nothing to read.
+- **One test more, for a planted fault that got by:** where a `slice start` stopped once its plan was committed, going on with it says the commit its branch was cut from, and not the plan's. The code was right.
+- **No `pnpm check` as one command:** every static check, unit, integration and property test, and every one of dalbo's scenarios was run, each by itself.
 
 ## Closeout
 
@@ -113,4 +132,5 @@ This is one. A builder, and a reviewer who isn't the builder.
 - **2026-12-28 (UTC):** agreed by cl-ops1 (1091), cl-rp1 (806), cl-rv1 (880) and cl-vk7 (716). 45 lines put right to 49, and 294 for a file.
 - **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
 - **2026-12-30T04:18:27.730Z:** its build begun, by devalbo's word through cl-ops1 (1543), before slice-062h is in; and `required-parameter` mended in it, found by cl-rp1 (1025) by writing the whole on a clone. The plan as it was approved is `reviews/plan.approved.md`.
-- **Next:** the mend, then the codemods.
+- **2026-12-30 (UTC):** built in two runs, the second on the candidate with slice-057f in it, and joined last.
+- **Next:** cl-vk7's review.
