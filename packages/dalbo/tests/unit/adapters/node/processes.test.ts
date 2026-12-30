@@ -58,14 +58,14 @@ describe("nodeProcesses", () => {
 describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
   it("says its own process runs, and one that's ended doesn't, and one not its to signal does", async () => {
     // Act, Assert
-    expect(await nodeProcesses.running(nodeProcesses.pid)).toBe(true);
+    await expect(nodeProcesses.running(nodeProcesses.pid)).resolves.toBe(true);
 
     // Arrange
     const { stdout } = await nodeProcesses.run(NODE, args("-p", "process.pid"), HERE);
     const ended = pidSchema.parse(Number(stdout));
 
     // Act, Assert
-    expect(await nodeProcesses.running(ended)).toBe(false);
+    await expect(nodeProcesses.running(ended)).resolves.toBe(false);
 
     // Arrange
     vi.spyOn(process, "kill").mockImplementationOnce(() => {
@@ -73,6 +73,6 @@ describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
     });
 
     // Act, Assert
-    expect(await nodeProcesses.running(pidSchema.parse(1))).toBe(true);
+    await expect(nodeProcesses.running(pidSchema.parse(1))).resolves.toBe(true);
   });
 });

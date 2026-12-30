@@ -24,7 +24,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     const fact = sliceAddedFact();
 
     // Act, Assert
-    expect(await store.write([fact])).toMatchObject({ written: 1 });
+    await expect(store.write([fact])).resolves.toMatchObject({ written: 1 });
 
     // Assert
     const log = join(root, "store", "slices", fact.sliceId, "slice.log.jsonl");
@@ -53,10 +53,10 @@ describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
     const store = await facts.open(judged, JSON_CHOICE);
 
     // Act, Assert
-    expect(await store.list("agentAdded")).toEqual([]);
-    expect(await store.list("agentAdded")).toEqual([]);
+    await expect(store.list("agentAdded")).resolves.toEqual([]);
+    await expect(store.list("agentAdded")).resolves.toEqual([]);
     const again = await facts.openJson(judged, JSON_CHOICE);
-    expect(await again.list("agentAdded")).toEqual([]);
+    await expect(again.list("agentAdded")).resolves.toEqual([]);
 
     // Assert
     expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([

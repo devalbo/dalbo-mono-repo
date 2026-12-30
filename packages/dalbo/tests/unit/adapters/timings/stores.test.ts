@@ -64,8 +64,8 @@ describe("dalbo's own timings, by store", () => {
     await store.write([sliceAddedFact()]);
 
     // Act, Assert
-    expect(await store.list("sliceAdded")).toHaveLength(1);
-    expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
+    await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
+    await expect(store.exclusive(() => Promise.resolve("held"))).resolves.toBe("held");
     await store[Symbol.asyncDispose]();
 
     // Arrange

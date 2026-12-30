@@ -33,16 +33,19 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     const parity = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind: "parity" });
 
     // Act, Assert
-    expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await expect(parity.write([sliceAddedFact()])).resolves.toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
     await parity[Symbol.asyncDispose]();
     for (const kind of PAIR) {
       const one = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind });
-      expect(await one.list("sliceAdded")).toHaveLength(1);
+      await expect(one.list("sliceAdded")).resolves.toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
     for (const kind of PAIR) {
       const every = await facts.everyRow(await judgedAt(folder), kind);
-      expect(await every.list("sliceAdded")).toMatchObject([{ author: "agent-a" }]);
+      await expect(every.list("sliceAdded")).resolves.toMatchObject([{ author: "agent-a" }]);
       await every[Symbol.asyncDispose]();
     }
     await expect(
@@ -67,7 +70,7 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
       const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
 
       // Act, Assert
-      expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      await expect(pair.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
 
       // Assert
       expect(opened.map(({ choice }) => choice.kind)).toStrictEqual(inOrder);
@@ -104,14 +107,14 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
     const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
 
     // Act, Assert
-    expect(await trio.exclusive(() => trio.write([sliceAddedFact()]))).toMatchObject({
+    await expect(trio.exclusive(() => trio.write([sliceAddedFact()]))).resolves.toMatchObject({
       written: 1,
     });
-    expect(await trio.list("sliceAdded")).toHaveLength(1);
+    await expect(trio.list("sliceAdded")).resolves.toHaveLength(1);
     await trio[Symbol.asyncDispose]();
     for (const kind of TRIO) {
       const one = await facts.open(judged, { ...JSON_CHOICE, kind });
-      expect(await one.list("sliceAdded")).toHaveLength(1);
+      await expect(one.list("sliceAdded")).resolves.toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
   });

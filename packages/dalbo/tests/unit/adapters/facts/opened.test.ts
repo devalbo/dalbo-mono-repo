@@ -29,7 +29,10 @@ describe("factsOver", () => {
     const store = await realFacts().open(judged, { ...JSON_CHOICE, kind: "sqlite" });
 
     // Act, Assert
-    expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
     await store[Symbol.asyncDispose]();
   });
 
@@ -41,7 +44,7 @@ describe("factsOver", () => {
     const store = await facts.open(judged, { ...JSON_CHOICE, kind: "evolu" });
 
     // Act, Assert
-    expect(await store.list("sliceAdded")).toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toEqual([]);
     await store[Symbol.asyncDispose]();
   });
 
@@ -57,7 +60,10 @@ describe("factsOver", () => {
     const store = await facts.open(judged, { ...JSON_CHOICE, kind: "evolu", relay: address });
 
     // Act, Assert
-    expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
     await store[Symbol.asyncDispose]();
     emit("SIGTERM");
   });
