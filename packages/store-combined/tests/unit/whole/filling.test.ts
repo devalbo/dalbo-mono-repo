@@ -46,8 +46,7 @@ describe("what's said of a store made whole", () => {
 
     // Assert
     expect(copied).toMatchObject([{ row: said(MINE), to: JSONL_FS, fact: { sliceName: "mine" } }]);
-    const [{ row, to } = { row: null, to: null }] = copied;
-    expect(copiedSchema.safeParse({ row, to }).success).toBe(true);
+    expect(copied.map((each) => copiedSchema.safeParse(each).success)).toStrictEqual([true]);
   });
 
   it("is nothing at all where the stores agree, and each is closed", async () => {
@@ -99,8 +98,7 @@ describe("a row that a store can't be given", () => {
       ["evolu", "has-no-author"],
       [JSONL_FS, "has-no-author"],
     ]);
-    const [{ fact: _fact, ...first } = { fact: null }] = left;
-    expect(leftSchema.safeParse(first).success).toBe(true);
+    expect(left.map((each) => leftSchema.safeParse(each).success)).toStrictEqual([true, true]);
   });
 });
 

@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
 import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
 import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
-import { copyTold, eachLacking, whole, wroteAs, factsWith } from "./lacking.ts";
+import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
+import { copyTold, eachLacking, whole, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where a store won't take what it lacks: which stores had theirs, and what running it again does (slice-033d2, Design 2). */
 

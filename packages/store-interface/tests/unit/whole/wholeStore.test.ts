@@ -15,15 +15,20 @@ import { describe, expect, it } from "vitest";
 
 const ROW = { type: "sliceAdded", id: "14a-evJl0Kz9OiZcZLOoZg", author: "cl-b" };
 const NOBODYS = { ...ROW, author: null };
-const LEFT = { row: ROW, missingFrom: "evolu", why: "its-authors-to-copy" };
-const COPIED = { is: "several", made: ["sqlite"], copied: [{ row: ROW, to: "sqlite" }] };
+const FACT = { sliceId: "slice-001", sliceName: "one" };
+const LEFT = { row: ROW, fact: FACT, missingFrom: "evolu", why: "its-authors-to-copy" };
+const COPIED = {
+  is: "several",
+  made: ["sqlite"],
+  copied: [{ row: ROW, fact: FACT, to: "sqlite" }],
+};
 const FILE = { is: "in-the-folder", file: "dalbo-db.sqlite", beside: ["dalbo-db.sqlite-wal"] };
 
 describe("what a store made whole says", () => {
   it.each([
     { what: "somebody's row", schema: rowOfASchema, given: ROW },
     { what: "nobody's row", schema: rowOfASchema, given: NOBODYS },
-    { what: "a row copied", schema: copiedSchema, given: { row: ROW, to: "sqlite" } },
+    { what: "a row copied", schema: copiedSchema, given: { row: ROW, fact: FACT, to: "sqlite" } },
     { what: "a row left to its author", schema: leftSchema, given: LEFT },
     {
       what: "a row left for having none",
@@ -53,8 +58,21 @@ describe("what a store made whole never says", () => {
       schema: rowOfASchema,
       given: { ...ROW, author: "" },
     },
-    { what: "nobody's row, copied", schema: copiedSchema, given: { row: NOBODYS, to: "sqlite" } },
-    { what: "a row copied to the pair", schema: copiedSchema, given: { row: ROW, to: "parity" } },
+    {
+      what: "nobody's row, copied",
+      schema: copiedSchema,
+      given: { row: NOBODYS, fact: FACT, to: "sqlite" },
+    },
+    {
+      what: "a row copied, without its fields",
+      schema: copiedSchema,
+      given: { row: ROW, to: "sqlite" },
+    },
+    {
+      what: "a row copied to the pair",
+      schema: copiedSchema,
+      given: { row: ROW, fact: FACT, to: "parity" },
+    },
     {
       what: "nobody's row, left to its author",
       schema: leftSchema,
@@ -71,6 +89,14 @@ describe("what a store made whole never says", () => {
       given: { is: "one", copied: [] },
     },
     { what: "several, not saying what's left", schema: madeWholeSchema, given: COPIED },
+  ])("$what", ({ schema, given }) => {
+    // Act, Assert
+    expect(schema.safeParse(given).success).toBe(false);
+  });
+});
+
+describe("what a store by itself never says", () => {
+  it.each([
     { what: "a row that's lost", schema: cantTakeWhySchema, given: "lost" },
     { what: "a backup of a store's name", schema: backupHoldsSchema, given: "evolu" },
     {

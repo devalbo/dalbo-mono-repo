@@ -9,7 +9,7 @@ type Several = Extract<MadeWhole, { readonly is: "several" }>;
 /** A row as a store holds it: which it is, and its fields as stored, to keep it again and to say it by. */
 export interface HeldRowOf extends RowOfA, Pick<ParityGap, "fact"> {}
 
-/** The row's own fields beside what's said of it. */
+/** The row's own fields as a store gave them, `ParityGap`'s, where the contract lets a field be anything. */
 type WithFact<Said> = Said & Pick<HeldRowOf, "fact">;
 /** What was copied, and what was left. */
 export interface Filled {

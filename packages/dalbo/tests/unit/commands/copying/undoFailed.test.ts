@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
-import { copyTold, eachLacking, ME, wroteAs, factsWith } from "./lacking.ts";
+import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
+import { copyTold, eachLacking, ME, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where the JSON store fails, and can't undo what it had begun (slice-033d2, Design 2; cl-vk7/818#19). */
 

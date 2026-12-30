@@ -4,7 +4,8 @@ import { evoluFolderSchema, evoluUnreadable } from "dalbo-store-evolu";
 import { describe, expect, it } from "vitest";
 import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
-import { copyTold, eachLacking, whole, wroteAs, factsWith } from "./lacking.ts";
+import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
+import { copyTold, eachLacking, whole, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where a store has what it lacked, and fails only as it closes (slice-033d2, Design 2; cl-vk7/802#3). */
 

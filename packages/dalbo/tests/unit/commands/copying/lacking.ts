@@ -2,7 +2,6 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { agentSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { vi } from "vitest";
-import { parityOver } from "#src/adapters/opening/parity.ts";
 import { type Writing, writingSchema } from "#src/recording/trouble/storeFault.contract.ts";
 import type { StoreFault } from "#src/recording/trouble/watch/troublePorts.ts";
 import { cli } from "#tests/helpers/cli.ts";
@@ -30,12 +29,6 @@ export const eachLacking = async (options: FakeOptions): Promise<Fake> => {
   }
   return fake;
 };
-
-/** The stores with one of their ports changed, put together again so that what's asked of them all meets the change. */
-export const factsWith = (
-  facts: Parameters<typeof parityOver>[0],
-  changed: Partial<Parameters<typeof parityOver>[0]>,
-): Fake["ctx"]["facts"] => parityOver({ ...facts, ...changed });
 
 interface CopyTold {
   readonly code: Awaited<ReturnType<typeof cli>>["code"];

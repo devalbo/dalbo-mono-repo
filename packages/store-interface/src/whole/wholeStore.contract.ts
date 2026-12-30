@@ -31,15 +31,20 @@ export const rowOfASchema = z.strictObject({
 });
 export type RowOfA = Inferred<typeof rowOfASchema>;
 
+/** The row's fields as stored, as `ParityGap` has them: a store knows nothing of slices, and whoever prints says the row by them, `sliceAdded slice-001 …`, as today (cl-rv1/1118). */
+const fieldsSchema = z.looseObject({});
+
 /** A row copied is somebody's, always. */
 export const copiedSchema = z.strictObject({
   row: rowOfASchema.extend({ author: agentSchema }),
+  fact: fieldsSchema,
   to: heldStoreSchema,
 });
 /** `why`: its author's to copy, as Evolu takes a row from its author alone; or it has none, and no store takes it. */
 export const leftSchema = z
   .strictObject({
     row: rowOfASchema,
+    fact: fieldsSchema,
     missingFrom: heldStoreSchema,
     why: z.enum(["its-authors-to-copy", "has-no-author"]),
   })
@@ -75,7 +80,7 @@ export interface SaysWhatItCantTake<S extends FactSchemas<S>> {
 
 /**
  * **Asked under the folder's lock.** `madeWhole` fills each store with what the others have and it hasn't, a lost one first, made apart and put in its place once whole, and takes away the notes of stopped writes that it leaves
- * nothing of. Stopped partway it throws `CopyStoppedError`, which moves from `dalbo` as it is; asked again, it goes on. It never makes a page: that's for whoever took the lock, once it's let go.
+ * nothing of. Stopped partway it throws `CopyStoppedError`, which moves from `dalbo` with which store stopped, why, what there was to copy and which had theirs, `dalbo` making its trouble report's `Writing` of that; asked again, it goes on. It never makes a page: that's for whoever took the lock, once it's let go.
  */
 export interface KeptWhole {
   /** Of the stores it's made of, those whose files aren't there: for one store, none or itself. */

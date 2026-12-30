@@ -45,6 +45,16 @@ export interface Stopping {
   readonly isNotTheStores: IsNotTheStores;
 }
 
+/** SQLite's failed COMMIT is a store's refusal already: what's under it is said, and not twice whose it is. */
+const stoppedAt = (
+  store: HeldStore,
+  thrown: StoreWriteError["cause"],
+  soFar: SoFar,
+): Promise<never> =>
+  Promise.reject(
+    new CopyStoppedError(store, thrown instanceof StoreWriteError ? thrown.cause : thrown, soFar),
+  );
+
 /** `run`, what the store threw said with how far it had got by then. Thrown on as it is where every command says it: a store held, or not writable. */
 export const stoppingAt = async <T>(
   { store, reached, isNotTheStores }: Stopping,
@@ -54,8 +64,6 @@ export const stoppingAt = async <T>(
     return await run();
   } catch (error) {
     if (isForEveryCommand(error) || (error instanceof Error && isNotTheStores(error))) throw error;
-    // SQLite's failed COMMIT is a store's refusal already: what's under it is said, and not twice whose it is
-    const cause = error instanceof StoreWriteError ? error.cause : error;
-    return Promise.reject(new CopyStoppedError(store, cause, reached.soFar()));
+    return stoppedAt(store, error, reached.soFar());
   }
 };
