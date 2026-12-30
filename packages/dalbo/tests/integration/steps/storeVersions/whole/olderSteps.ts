@@ -33,10 +33,10 @@ Given(
 );
 
 // SQLite's next tables have no place for an answer, so once it's brought up only what the run kept has this one.
-Given(`${EVERY}, but the answer E is in SQLite alone`, async (world: Scenario) => {
+Given(`${EVERY}, but the answer D is in SQLite alone`, async (world: Scenario) => {
   await everyOlder(world);
-  await olderEvolu(world, { ...EACH_ITS_OWN, lacks: ["E"] });
-  await olderJson(world, ["E"]);
+  await olderEvolu(world, { ...EACH_ITS_OWN, lacks: ["D"] });
+  await olderJson(world, ["D"]);
   await storesMade(world);
 });
 

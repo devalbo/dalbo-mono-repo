@@ -192,7 +192,7 @@ Feature: dalbo facts migrate, every store in one run
 
     @slice:062h @test-id:MIGRATE-46 @store-setup:all-together
     Scenario: an answer that SQLite alone had, killed once its table was gone
-      Given every store is an older dalbo's, with its five old rows, but the answer E is in SQLite alone
+      Given every store is an older dalbo's, with its five old rows, but the answer D is in SQLite alone
       And cl-b's facts migrate was killed once SQLite was only brought up
       When cl-c runs "pnpm dalbo facts migrate"
       Then it exits 0
