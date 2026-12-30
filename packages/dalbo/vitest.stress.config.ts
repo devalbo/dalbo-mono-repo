@@ -11,6 +11,7 @@ import {
 } from "dalbo-vitest-preset";
 import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
+import { stressNotForThisRun } from "#tests/helpers/sets/which/notForThisRun.ts";
 
 /**
  * Many dalbos at once, each case tried many times over, on each store set (slice-031e): `pnpm stress`, and each daily,
@@ -90,17 +91,21 @@ const ROOT = packageRootSchema.parse(import.meta.dirname);
 export default withWorkers(
   ROOT,
   "stress",
-  settingsOf(ROOT, {
-    reporters: ["default", "json"],
-    outputFile: { json: testReportOf("stress") },
-    // How many files at a time is `stress.ts`' to say, from the setting; the gate it opens holds them to it.
-    projects: [
-      stressOn("stress-on-sqlite-store"),
-      stressOn("stress-on-evolu-store"),
-      stressOn("stress-on-jsonl-fs-store"),
-      stressOn("stress-on-all-together"),
-      fullStoreOn("stress-on-full-sqlite-store"),
-      fullStoreOn("stress-on-full-all-together"),
-    ],
-  }),
+  settingsOf(
+    ROOT,
+    {
+      reporters: ["default", "json"],
+      outputFile: { json: testReportOf("stress") },
+      // How many files at a time is `stress.ts`' to say, from the setting; the gate it opens holds them to it.
+      projects: [
+        stressOn("stress-on-sqlite-store"),
+        stressOn("stress-on-evolu-store"),
+        stressOn("stress-on-jsonl-fs-store"),
+        stressOn("stress-on-all-together"),
+        fullStoreOn("stress-on-full-sqlite-store"),
+        fullStoreOn("stress-on-full-all-together"),
+      ],
+    },
+    stressNotForThisRun,
+  ),
 );

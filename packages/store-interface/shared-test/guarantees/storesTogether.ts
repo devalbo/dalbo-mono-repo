@@ -4,9 +4,9 @@ import { PRINCIPLES, type Rows } from "./sources.ts";
 export const STORES_TOGETHER: Rows = {
   "together-or-told": {
     inFull:
-      "If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+      "If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it",
     leftOut:
-      "It doesn't put them right, which facts copy does; and a reader of other kinds of fact isn't told.",
+      "Where no note says so, or it can't be read, the next to read is told which store lacks it, and facts copy puts it right. A row that only its author's own dalbo can put in Evolu waits for that author's next write.",
     from: [
       {
         is: "devalbo",

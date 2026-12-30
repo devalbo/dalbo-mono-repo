@@ -45,15 +45,16 @@ describe("a test skipped where it's written, with no tag that says why", () => {
     );
   });
 
-  it("isn't found in a run with none, or with one that skips itself as it runs", () => {
+  it("isn't one that skips itself as it runs, which fails its run by its own name", () => {
     // Act
     const { status, said, refused } = runOver({
       "a.test.ts": `${PASSES}it("itself", (context) => { context.skip(); });\n`,
     });
 
     // Assert
-    expect(status, said).toBe(0);
+    expect(status, said).toBe(1);
     expect(refused).toStrictEqual([]);
+    expect(said).toContain(`${A} > itself: it skipped itself, and nothing beside it says so`);
   });
 });
 

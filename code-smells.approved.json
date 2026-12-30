@@ -26,7 +26,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 42,
+      "most": 30,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-24T12:00:00.000Z",
@@ -38,19 +38,19 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "hand-narrowing",
-      "most": 25
+      "most": 20
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "let",
-      "most": 37
+      "most": 32
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "loose-shape",
-      "most": 4
+      "most": 2
     },
     {
       "package": "packages/dalbo",
@@ -62,19 +62,19 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 58
+      "most": 42
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "untyped-argument",
-      "most": 28
+      "most": 24
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 43
+      "most": 39
     },
     {
       "package": "packages/dalbo",
@@ -86,7 +86,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 36
+      "most": 30
     },
     {
       "package": "packages/dalbo",
@@ -98,13 +98,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 76
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "tests",
-      "smell": "no-aaa",
-      "most": 21
+      "most": 67
     },
     {
       "package": "packages/dalbo",
@@ -122,7 +116,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 66,
+      "most": 58,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-24T12:00:00.000Z",
@@ -134,7 +128,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 10
+      "most": 8
     },
     {
       "package": "packages/facts",

@@ -15,7 +15,7 @@ const THROWERS: readonly FilePath[] = [
   "store-sqlite/src",
   "store-json/src",
   "store-evolu/src",
-  "dalbo/src/facts/parity",
+  "store-combined/src",
 ].map((folder) => filePathSchema.parse(folder));
 
 /** What a write says of these is its store's to answer: `writeFailed`, or a refusal every command meets the same way. */
@@ -41,6 +41,7 @@ const MET = [
 
 /** What no command's write meets, and why. */
 const NOT_MET = {
+  CopyStoppedError: "stores being made whole, by facts copy",
   PagesAfterStore: "two locks asked for the wrong way round: a fault in the code",
   StoreNeverStillError: "a store being copied for a backup, by facts migrate",
   VersionOneRowsHeld: "a store being brought up, by facts migrate",

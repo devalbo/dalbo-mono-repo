@@ -71,7 +71,8 @@ describe("a run's id", () => {
   it("never starts with a dash, which a command line reads as an option", () => {
     // Arrange
     const drawn = vi.spyOn(crypto, "getRandomValues");
-    drawn.mockImplementationOnce(startingWith(0xf8)).mockImplementationOnce(startingWith(0xfb));
+    // The third too: left to chance, one in 64 starts with a dash, and a fourth is drawn.
+    for (const first of [0xf8, 0xfb, 0x00]) drawn.mockImplementationOnce(startingWith(first));
 
     // Act
     const run = outside.newRun();

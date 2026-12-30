@@ -55,12 +55,6 @@ const idOfJson = async (json: CanonicalJson): Promise<FactId> => {
 export const factId = (fact: RowGiven, author: Agent | null): Promise<FactId> =>
   idOfJson(canonicalJson({ ...fact, author }));
 
-/**
- * A version-1 fact's id, worked out version 1's way: its type and fields, without its author
- * (slice-003a2a, implementation 11). Only the tests' old stores are made with it.
- */
-export const versionOneIdOf = (fact: RowGiven): Promise<FactId> => idOfJson(canonicalJson(fact));
-
 /** How a store's version makes a fact's id: this version's `factId`, or version 1's. */
 export type IdOf = (fact: RowGiven, author: Agent | null) => Promise<FactId>;
 

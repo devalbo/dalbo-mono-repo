@@ -24,7 +24,7 @@ describe("a step of facts migrate where what of Evolu's failed is told", () => {
     const thrown = new StoreUnreadableError(which, shownWords("it can't be read"));
 
     // Act
-    const result = await tried(STEP, null, () => Promise.reject(thrown));
+    const result = await tried(STEP, () => Promise.reject(thrown));
 
     // Assert
     expect(plainResult(result)).toStrictEqual({
@@ -44,7 +44,7 @@ describe("a backup that never held still (slice-062b, Design 8)", () => {
     const never = new StoreNeverStillError({ store: "evolu", of: AUTHOR, waitMs });
 
     // Act
-    const result = await tried("backing up", null, () => Promise.reject(never));
+    const result = await tried("backing up", () => Promise.reject(never));
 
     // Assert
     expect(plainResult(result)).toStrictEqual({

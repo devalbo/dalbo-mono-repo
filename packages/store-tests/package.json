@@ -11,6 +11,7 @@
     "dalbo": "workspace:*",
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
+    "dalbo-store-combined": "workspace:*",
     "dalbo-store-evolu": "workspace:*",
     "dalbo-store-interface": "workspace:*",
     "dalbo-store-json": "workspace:*",

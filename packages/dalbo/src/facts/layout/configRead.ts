@@ -1,14 +1,7 @@
 import { counted, defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { type StoreConfig, jsonRootOf, storeConfigSchema } from "./config.ts";
-import {
-  fileTextSchema,
-  JSONL_FS,
-  type RepoId,
-  STORE_TYPES,
-  repoIdSchema,
-  type JsonRoot,
-} from "dalbo-facts";
+import { type StoreConfig, storeConfigSchema, TYPE_RENAMED } from "./config.ts";
+import { fileTextSchema, type RepoId, STORE_TYPES, repoIdSchema } from "dalbo-facts";
 
 /**
  * A config's text read, told apart three ways before the strict parse (implementation, choice 6):
@@ -68,19 +61,17 @@ const newerIn = (loose: Loose): Newer | null => {
 };
 
 /**
- * The JSON store's type before slice-022b: refused as a mistake, naming the type it's become, not
- * read as a newer dalbo's (slice-022b, B3). The one place the old name is kept.
+ * Each entry still of a type's old name, said as its field and the type it should be: a mistake, not
+ * a newer dalbo's (slice-022b, B3).
  */
-const JSON_BEFORE = "json";
-
-/** Each entry still of the JSON store's old type, said as its field and the type it should be. */
 const renamedIn = (loose: Loose): readonly ConfigLine[] => {
+  const { before, now, whose } = TYPE_RENAMED;
   const stores = looseTypesSchema.safeParse(loose.stores);
   return (stores.success ? stores.data : []).flatMap((entry, at) =>
-    entry.type === JSON_BEFORE
+    entry.type === before
       ? [
           configLineSchema.parse(
-            `stores[${at}].type: should be "${JSONL_FS}": "${JSON_BEFORE}" is the JSON store's old name`,
+            `stores[${at}].type: should be "${now}": "${before}" is ${whose} old name`,
           ),
         ]
       : [],
@@ -168,7 +159,3 @@ export const readConfig = (given: unknown): ConfigRead => {
     ? { is: "read", config: strict.data, repoId }
     : { is: "invalid", lines: strict.error.issues.map(lineOf(data)), repoId };
 };
-
-/** The JSON store's root, as a config read names it; null with none, or with no config read. */
-export const jsonRootIn = (config: ConfigRead): JsonRoot | null =>
-  config.is === "read" ? jsonRootOf(config.config) : null;

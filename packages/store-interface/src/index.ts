@@ -33,8 +33,13 @@ export {
 } from "./unwritable.ts";
 export { sqliteNumberSchema, type StoreProblem, storeProblemSchema } from "./storeProblem.ts";
 export { nameOfError, problemIn, sqliteNumberIn } from "./problemIn.ts";
-export { listHeldTo, StoreListDiffersError } from "./listHeldTo.ts";
-export { type ListDiffers, listDiffersSchema, type ListHeldStore } from "./storeList.contract.ts";
+export { listHeldTo, StoreListDiffersError } from "#src/listing/listHeldTo.ts";
+export {
+  type ListDiffers,
+  listDiffersSchema,
+  type ListHeldStore,
+} from "#src/listing/storeList.contract.ts";
+export { thrownApart } from "#src/errors/thrownApart.ts";
 export { LineUnreadableError } from "#src/errors/lineUnreadable.ts";
 export { StoreUndoFailedError } from "#src/errors/storeUndoFailed.ts";
 export {
@@ -47,6 +52,8 @@ export {
   pagesFoundSchema,
   type PagesStaged,
   pathFromRootSchema,
+  type RowToTake,
+  type SaysWhatItNeverTakes,
   type StillCurrent,
   type UndoableWrite,
   type WriteUndoingStore,
@@ -61,6 +68,7 @@ export {
   type PagesOfRows,
   type PagesRead,
 } from "./pagesOfRows.contract.ts";
+export { type ParityGap, StoreParityError } from "#src/errors/storeParity.ts";
 export {
   type StoreFailed,
   StoreUnreadableError,
@@ -74,7 +82,6 @@ export { noneHasIt, saysOfOne } from "#src/saying/oneStore.ts";
 export { evoluWhere, fileWhere, ONE_DATABASE } from "#src/saying/where.ts";
 export {
   type AfterFailure,
-  copiedBySchema,
   type FailedWhere,
   inStoreSchema,
   keptInSchema,
@@ -88,4 +95,39 @@ export {
   type WritesTo,
   writesToSchema,
 } from "./storeSays.contract.ts";
+export {
+  backupHoldsSchema,
+  cantTakeWhySchema,
+  copiedSchema,
+  keptAtSchema,
+  type KeptWhole,
+  leftSchema,
+  type MadeWhole,
+  madeWholeSchema,
+  type RowOfA,
+  rowOfASchema,
+  type SaysWhatItCantTake,
+  type StoreOfFolder,
+} from "#src/whole/wholeStore.contract.ts";
+export type { CopiedWhole, Filled, HeldRowOf, SeveralKeptWhole } from "#src/whole/filled.ts";
+export { CopyStoppedError, type SoFar } from "#src/errors/copyStopped.ts";
+export { takesAnything, wholeAlone } from "#src/whole/wholeAlone.ts";
 export { problemSaid } from "#src/saying/problemSaid.ts";
+export { storesSaid } from "#src/saying/storesSaid.ts";
+export { writesToOf } from "#src/saying/writesTo.ts";
+export {
+  type EndedNote,
+  type EndedNotes,
+  type FinishedNote,
+  type GoingNote,
+  type Met,
+  metSchema,
+  type Note,
+  type NotedRow,
+  type NoteFound,
+  type NoteName,
+  noteNameSchema,
+  noteSchema,
+  type NotesUnderTheLock,
+  type SameThing,
+} from "#src/saying/stoppedWrite.contract.ts";

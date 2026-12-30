@@ -1,4 +1,6 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FilePath } from "dalbo-facts";
+import type { QuickPickleWorldInterface } from "quickpickle";
 import type { EndsApart } from "#tests/helpers/sets/world/endsApart.ts";
 import { differencesSaid, rowsCompared } from "./rowsCompared.ts";
 import type { RowsCompared, StoreSetup } from "./sets.contract.ts";
@@ -12,7 +14,7 @@ import type { RowsCompared, StoreSetup } from "./sets.contract.ts";
 type Why = Extract<RowsCompared, { is: "not-looked-at" }>["why"];
 
 /** Each by its `test-id`. Those of `sqlite-and-evolu` and `none` need no row, having no third store or none at all. */
-const NOT_LOOKED_AT: Readonly<Partial<Record<string, Why>>> = {
+const NOT_LOOKED_AT: Readonly<Partial<Record<PropertyKey, Why>>> = {
   // No store set up, or one lost, or made by version 1, or a config that can't be read.
   "ALL-03": "not-all-together",
   "ALL-20": "not-all-together",
@@ -32,28 +34,33 @@ const NOT_LOOKED_AT: Readonly<Partial<Record<string, Why>>> = {
   "IMPORT-R9d": "not-all-together",
   // Left a migration behind, by a refusal or by what's asked.
   "MIGRATE-12": "not-current",
-  "MIGRATE-13": "not-current",
+  "MIGRATE-61": "not-current",
   "MIGRATE-J4": "not-current",
 };
 
 const NEVER_ALL: readonly StoreSetup[] = ["sqlite-and-evolu", "none"];
 
-const idIn = (tags: readonly string[]): string =>
-  tags.find((tag) => tag.startsWith("@test-id:"))?.slice("@test-id:".length) ?? "no test-id";
+type Tags = Readonly<QuickPickleWorldInterface["info"]["tags"]>;
+const idIn = (tags: Tags): ShownWords =>
+  shownWords(
+    tags.find((tag) => tag.startsWith("@test-id:"))?.slice("@test-id:".length) ?? "no test-id",
+  );
 
 /** What's wrong with how a scenario's stores ended, in words; null where nothing is. */
 export const wrongAtItsEnd = async (
   workspace: FilePath,
-  apart: Pick<EndsApart, "putIn" | "broken">,
-  { setup, tags }: { readonly setup: StoreSetup; readonly tags: readonly string[] },
-): Promise<string | null> => {
+  apart: Pick<EndsApart, "broken">,
+  { setup, tags }: { readonly setup: StoreSetup; readonly tags: Tags },
+): Promise<ShownWords | null> => {
   if (NEVER_ALL.includes(setup)) return null;
   const id = idIn(tags);
   const found = await rowsCompared(workspace, apart);
   if (found.is === "differ") return differencesSaid(found.differences);
   const why = found.is === "alike" || found.why === "broken-by-hand" ? undefined : found.why;
   if (why === NOT_LOOKED_AT[id]) return null;
-  return why === undefined
-    ? `${id}'s rows were compared, so it needs no row in tests/helpers/sets/lookedAt.ts`
-    : `${id}'s rows weren't compared: ${why}. If it's meant to end so, give it a row in tests/helpers/sets/lookedAt.ts`;
+  return shownWords(
+    why === undefined
+      ? `${id}'s rows were compared, so it needs no row in tests/helpers/sets/lookedAt.ts`
+      : `${id}'s rows weren't compared: ${why}. If it's meant to end so, give it a row in tests/helpers/sets/lookedAt.ts`,
+  );
 };

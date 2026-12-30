@@ -4,6 +4,8 @@ import type { ViteUserConfig } from "vitest/config";
 import type { z } from "zod";
 import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
 import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
+import { reportersWith } from "#src/expected/reporters.ts";
+import type { NotForThisRun } from "#src/expected/skipsItself.contract.ts";
 import { everyPackageWithWorkers, withWorkers } from "#src/pool/withWorkers.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
@@ -19,18 +21,26 @@ export const packageConfig = (given: Given): ViteUserConfig => {
   return withWorkers(root, "unit", unitFor(root, manifestIn(root)));
 };
 
-/** The root's `vitest.config.ts`, a run of every package's unit tests: `export default everyPackageConfig(import.meta.dirname);`. */
-export const everyPackageConfig = (given: Given): ViteUserConfig =>
-  everyPackageWithWorkers(packageRootSchema.parse(given));
-
-const ownRun = (given: Given, kind: OwnKind): ViteUserConfig => {
-  const root = packageRootSchema.parse(given);
-  return withWorkers(root, kind, ownRunFor(kind)(root));
+/**
+ * The root's `vitest.config.ts`, a run of every package's unit tests: `export default everyPackageConfig(import.meta.dirname);`.
+ * Vitest takes no reporter from a project, so the run has those that judge each package's own (slice-040b).
+ */
+export const everyPackageConfig = (given: Given): ViteUserConfig => {
+  const config = everyPackageWithWorkers(packageRootSchema.parse(given));
+  return { ...config, test: { ...config.test, reporters: reportersWith({}) } };
 };
 
-/** A package's `vitest.integration.config.ts`, for its tests/integration. */
-export const packageIntegrationConfig = (root: Given): ViteUserConfig =>
-  ownRun(root, "integration");
+const ownRun = (given: Given, kind: OwnKind, notFor?: NotForThisRun): ViteUserConfig => {
+  const root = packageRootSchema.parse(given);
+  return withWorkers(root, kind, ownRunFor(kind)(root, notFor));
+};
+
+/**
+ * A package's `vitest.integration.config.ts`, for its tests/integration. `notFor` says which of its tests aren't for this run, in the
+ * words written beside them (slice-040b); with none every test is, and one that skips itself fails the run.
+ */
+export const packageIntegrationConfig = (root: Given, notFor?: NotForThisRun): ViteUserConfig =>
+  ownRun(root, "integration", notFor);
 
 /** A package's `vitest.property.config.ts`, for its tests/property. */
 export const packagePropertyConfig = (root: Given): ViteUserConfig => ownRun(root, "property");
@@ -65,6 +75,7 @@ export { atTheRunsEnd } from "#src/expected/atTheRunsEnd.ts";
 export { endOf, letBy, NothingBuiltError } from "#src/expected/letBy.ts";
 export { broughtBySchema } from "#src/expected/letBy.contract.ts";
 export type { LetByMark } from "#src/expected/letBy.contract.ts";
+export { type NotForThisRun, testInRunSchema } from "#src/expected/skipsItself.contract.ts";
 export { tempFolder } from "#src/inTests/tempFolders.ts";
 
 export { endsWithSuite } from "#src/inTests/endsWithSuite.ts";

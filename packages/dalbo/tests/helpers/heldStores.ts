@@ -1,4 +1,4 @@
-import { snapshot, wsAt } from "dalbo-facts/shared-test";
+import { snapshot } from "dalbo-facts/shared-test";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -6,24 +6,22 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import {
+  factTypeNameSchema,
   type FilePath,
   filePathSchema,
   type OldRow,
-  relayAddressSchema,
   storeFolderSchema,
 } from "dalbo-facts";
-import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
+import { V1_FACTS } from "#tests/helpers/older/v1Schemas.ts";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
-import { sqliteIn, VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { keptIn } from "#tests/helpers/sqlite/kept.ts";
-import { makeVersionOne } from "#tests/helpers/older/versionOne.ts";
 
 /**
- * Stores on real files for slice-003a2c's checks (cl-rv1's verification): version 1's, by two
- * authors, set up by `init`, and what's in them read without changing them.
+ * Stores on real files for slice-003a2c's checks (cl-rv1's verification): two authors' slices in
+ * one set up by `init`, and what's in them read without changing them.
  */
 
-const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 export const AS = { DALBO_AUTHOR: "devalbo" };
 
 type Kind = "sqlite" | "evolu" | "parity";
@@ -56,11 +54,16 @@ export const changed = async (
 export const init = (workspace: FilePath, kind: Kind) =>
   dalbo(workspace, ["init", "--store", kind], AS);
 
-/** Version 1's store, its two authors' facts in it, set up by `init`. */
-export const setUp = async (kind: Kind, migrations = VERSION_1.length): Promise<FilePath> => {
+/** A store set up by `init`, two authors' slices in it. */
+export const setUp = async (kind: Kind): Promise<FilePath> => {
   const workspace = await freshWorkspace();
-  await makeVersionOne(storeOf(workspace), kind, NO_RELAY, migrations);
   expect(await init(workspace, kind)).toMatchObject({ code: 0 });
+  for (const author of ["devalbo", "cl-x"]) {
+    const added = await dalbo(workspace, ["slice", "add", "--name", `${author}'s`], {
+      DALBO_AUTHOR: author,
+    });
+    expect(added.code, added.stdout + added.stderr).toBe(0);
+  }
   return workspace;
 };
 
@@ -72,8 +75,9 @@ export const held = (folder: FilePath): ReturnType<typeof snapshot> =>
 
 /** Version 1's slices in SQLite, as a refused bring-up leaves them: read as they are, since no store opens on its list. */
 export const sqliteFacts = async (folder: FilePath): Promise<readonly OldRow[]> => {
-  const rows = await checkedRowsIn(keptIn(storeFolderSchema.parse(folder)));
-  return rows.filter(({ type }) => type === "slice").toSorted((a, b) => a.id.localeCompare(b.id));
+  const kinds = new Map([[factTypeNameSchema.parse("slice"), V1_FACTS.slice]]);
+  const rows = await keptIn(storeFolderSchema.parse(folder)).rowsAsWritten(kinds);
+  return rows.toSorted((a, b) => a.id.localeCompare(b.id));
 };
 
 const secretSchema = defaultBranded("HeldSecret", z.string()).schema();

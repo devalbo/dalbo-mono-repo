@@ -39,10 +39,9 @@ Given("the store hasn't been set up", async (world: Scenario) => {
 Given("the store is version 1's", async (world: Scenario) => {
   await emptied(world);
   const store = setStoreId();
-  // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make.
-  if (store === JSONL_FS) {
-    world.context.skip();
-  }
+  // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make, so its scenario says where it's done.
+  if (store === JSONL_FS)
+    throw new Error("version 1 had no JSON store: tag the scenario @store-setup:not-json-alone");
   world.aboutThePair();
   await makeVersionOne(storeOf(world.folder), store, world.relay);
 });
@@ -79,20 +78,6 @@ Given("the store has been set up", async (world: Scenario) => {
 // The command a scenario is about, `init` told the set's store (`--store sqlite`, and so on).
 When("I run init for the set's store", async (world: Scenario) => {
   await world.runAsAsked(`pnpm dalbo init ${world.initStore()} --author ${MAINTAINER}`);
-});
-
-// The set's store rebuilt (slice-003a2a): the first run, then the second for each store it names,
-// with the hash it printed, as a person reads it at the end of the review.
-When("the store is rebuilt by facts migrate's two runs", async (world: Scenario) => {
-  const review = await world.setUp(`pnpm dalbo facts migrate --author ${MAINTAINER}`);
-  const [, hash] = /--reviewed ([0-9a-f]+)/u.exec(review.stdout) ?? [];
-  if (hash === undefined) throw new Error(`no --reviewed <hash> printed: ${review.stdout}`);
-  const stores = setStore() === "all-together" ? ["sqlite", "evolu"] : [setStore()];
-  for (const store of stores) {
-    await world.setUp(
-      `DALBO_STORE=${store} pnpm dalbo facts migrate --reviewed ${hash} --author ${MAINTAINER}`,
-    );
-  }
 });
 
 // What a refusal names, in whatever words carry them (where the design gives the names, not the line).

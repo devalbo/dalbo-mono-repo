@@ -1,4 +1,5 @@
-import { type Agent, JSONL_FS } from "dalbo-facts";
+import type { Agent } from "dalbo-facts";
+import { recordsEntryOf } from "#src/facts/layout/config.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import { judge, madeStoreOf, storesIn } from "#src/facts/layout/version.ts";
 import { pagesLeft } from "#src/pages/pagesLeft.ts";
@@ -22,7 +23,7 @@ export const pagesOfRewritten = async (
     const config = configIn(seen.config, where.folder, where.repo);
     if (!config.success) return config;
     const set = config.data;
-    const json = set?.stores.find(({ type }) => type === JSONL_FS);
+    const json = set === null ? undefined : recordsEntryOf(set);
     if (set === null || json === undefined) return notSetUp(storesIn(seen), where);
     const version = judge(seen, ctx.facts.known, where.repo, [json.id]);
     return version.is === "current" ? succeeded(set) : refused(ctx, version, set, where);

@@ -29,8 +29,7 @@ export const jsonFailedWhere: FailedWhere = (thrown) =>
     .map((each) => whereOf(each))
     .find((at) => at !== null) ?? null;
 
-export const JSON_SAYS = saysOfOne({
-  store: JSONL_FS,
-  pages: true,
-  failedWhere: jsonFailedWhere,
-});
+export const JSON_SAYS = {
+  ...saysOfOne({ store: JSONL_FS, pages: true, failedWhere: jsonFailedWhere }),
+  neverTakes: (): null => null,
+};

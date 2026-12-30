@@ -10,7 +10,7 @@ import {
 } from "dalbo-facts";
 import { failed } from "#src/commands/result.ts";
 import { storeFolderOf } from "#src/commands/storeAccess.ts";
-import { recordsFolderOf } from "#src/facts/layout/recordsFolder.ts";
+import { recordsFolderOf } from "#src/facts/layout/config.ts";
 import type { BoxFiles, BoxFilesRefusal } from "#src/facts/storeHolding.contract.ts";
 import { BOXES_FOLDER } from "#src/pages/paths.ts";
 import { slikNamedSchema } from "#src/pages/templates/slikShapes.ts";

@@ -125,10 +125,11 @@ Feature: dalbo usage
       And it exits 0
 
     @slice:033 @test-id:LOCKS-04 @store-setup:sqlite-and-evolu
-    Scenario: a write on SQLite and Evolu together takes SQLite's lock alone
+    Scenario: a write on SQLite and Evolu together takes the folder's lock, and SQLite's
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
-      Then it lists slice add on the sqlite lock alone
+      Then it lists slice add on the folder lock
+      And it lists slice add on the sqlite lock
       And it exits 0
 
     @slice:033 @test-id:LOCKS-05 @store-setup:all-together

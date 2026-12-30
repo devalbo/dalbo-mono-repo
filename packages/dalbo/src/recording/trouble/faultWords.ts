@@ -1,6 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { storesSaid } from "#src/facts/storesSaid.ts";
-import type { Where } from "dalbo-store-interface";
+import { type Where, storesSaid } from "dalbo-store-interface";
 import type { Writing } from "./storeFault.contract.ts";
 import type { Trouble } from "./trouble.contract.ts";
 

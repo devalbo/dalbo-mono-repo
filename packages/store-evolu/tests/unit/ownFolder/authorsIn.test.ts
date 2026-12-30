@@ -32,10 +32,32 @@ describe("whose databases a folder holds", () => {
       // Arrange
       const folder = await oneSlice();
       await writeFile(join(folder, "authors", "cl-rv1.secret"), "a secret");
+      await writeFile(join(folder, "authors", ".DS_Store"), "a Mac's own");
 
       // Act, Assert
       await expect(evoluFileOf(folder, agentSchema.parse("cl-rv1"))).resolves.toBeNull();
       await expect(evoluAuthorsIn(folder)).resolves.toStrictEqual([VK7]);
+    },
+  );
+});
+
+describe("an author's database, found by its name", () => {
+  it(
+    "is the author's own, not one whose name only begins with theirs",
+    { tags: ["test-id:U-EVOLU-AUTHORS-05"] },
+    async () => {
+      // Arrange
+      const folder = await oneSlice();
+
+      // Act
+      const [shorter, own] = await Promise.all([
+        evoluFileOf(folder, agentSchema.parse("cl")),
+        evoluFileOf(folder, VK7),
+      ]);
+
+      // Assert
+      expect(shorter).toBeNull();
+      expect(own).toMatch(/\/dalbo-db-cl-vk7-[\w-]{22}\.db$/u);
     },
   );
 });
@@ -53,6 +75,7 @@ describe("a database open to read", () => {
       // Act, Assert
       await expect(reader.write([stateSetFact()])).rejects.toThrow(refused);
       await expect(reader.keep([])).rejects.toThrow(refused);
+      expect(reader.neverTakes([])?.message).toBe(refused);
       await expect(reader.exclusive(() => reader.list("sliceAdded"))).resolves.toHaveLength(1);
       await expect(reader.list("sliceStateSet")).resolves.toStrictEqual([]);
       await reader[Symbol.asyncDispose]();

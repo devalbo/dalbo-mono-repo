@@ -7,7 +7,7 @@ usage:
   dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]
   dalbo facts: the facts themselves
     dalbo facts copy [--author AGENT] [--relay URL]
-    dalbo facts migrate [--author AGENT] [--reviewed HASH]
+    dalbo facts migrate [--author AGENT]
     dalbo facts export [--author AGENT] [--relay URL] ZIP
     dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
   dalbo pages: the pages rendered from the rows

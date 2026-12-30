@@ -19,19 +19,15 @@
     },
     {
       "folder": "packages/dalbo/tests/helpers",
-      "most": 34
+      "most": 32
     },
     {
       "folder": "packages/dalbo/tests/integration",
-      "most": 20
+      "most": 17
     },
     {
       "folder": "packages/dalbo/tests/unit/commands",
       "most": 19
-    },
-    {
-      "folder": "packages/dalbo/tests/unit/commands/store",
-      "most": 13
     }
   ]
 }

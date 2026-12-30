@@ -10,11 +10,11 @@ import {
 import { wsAt } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { factsOver } from "#src/adapters/facts.ts";
-import type { Facts } from "#src/adapters/ports.ts";
+import type { Facts, FactsApart } from "#src/adapters/ports.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
-import { factsGiven } from "#shared-test/opening.ts";
+import { factsGiven, SAID_NOTHING } from "#shared-test/opening.ts";
 
 /** Real stores opened in folders of their own, for the tests of `factsOver`. */
 
@@ -45,7 +45,7 @@ const freshFolder = (): StoreFolder =>
   storeFolderSchema.parse(join(tempFolder("dalbo-facts-"), "store"));
 
 /** The facts a real dalbo opens, over a process nobody signals. */
-const realFacts = (): Facts => factsOver(factsGiven({ stopper: stopper() }));
+const realFacts = (): FactsApart => factsOver(factsGiven({ stopper: stopper() }));
 
 /** How the JSON store is opened, by an author; with another kind, how that one is. */
 const JSON_CHOICE: Parameters<Facts["open"]>[1] = {
@@ -54,6 +54,13 @@ const JSON_CHOICE: Parameters<Facts["open"]>[1] = {
   relay: relayAddressSchema.parse(wsAt("localhost:9/")),
   held: null,
   stillCurrent: JUST_BUILT,
+};
+
+/** How the stores together are. */
+const TOGETHER: Parameters<Facts["open"]>[1] = {
+  ...JSON_CHOICE,
+  kind: "parity",
+  met: SAID_NOTHING,
 };
 
 /** The trio's config, its JSON store's root `root`. */
@@ -67,4 +74,4 @@ const trioAt = (root: FilePath): StoreConfig => {
   });
 };
 
-export { freshFolder, JSON_CHOICE, realFacts, stopper, trioAt };
+export { freshFolder, JSON_CHOICE, realFacts, stopper, TOGETHER, trioAt };

@@ -30,8 +30,7 @@ const READ_AND_WRITTEN: Rows = {
   },
   "waits-then-says": {
     inFull: "A dalbo that can't have the store waits, and then says so and has written nothing",
-    leftOut:
-      "Of SQLite with Evolu: a dalbo with Evolu alone open, by DALBO_STORE=evolu or facts copy, isn't waited for (item 205).",
+    leftOut: null,
     from: [PRINCIPLES.failLoudly, SQLITE.waits],
     neededBy: ["every-write"],
   },

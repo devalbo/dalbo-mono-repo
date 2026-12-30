@@ -1,17 +1,13 @@
 import type { Message } from "@optique/core/message";
 import {
-  type AskedById,
   withIds,
   DEFAULT_LISTS,
   type RepoLists,
   type FactId,
-  type FactOf,
   type FactSchemas,
-  type Readings,
   type Agent,
   checkFacts,
   checkKept,
-  type FactStore,
   type KeptOf,
   type Written,
   writtenOf,
@@ -34,7 +30,12 @@ import { leave, type LeftFile } from "#src/pages/leftToPage.ts";
 import { bothLocks, thenPages } from "#src/pages/letGo.ts";
 import { type LeftWords, type ReadForPages, writesPages } from "#src/pages/pagesAfter.ts";
 import { pagesAfterPorts, type StorePages, storePagesOf } from "#src/pages/storePages.ts";
-import type { PageFlags, PagesOfRows, SaysOfItself, StillCurrent } from "dalbo-store-interface";
+import type {
+  PageFlags,
+  PagesOfRows,
+  StillCurrent,
+  WriteUndoingStore,
+} from "dalbo-store-interface";
 import { JSON_SAYS } from "#src/writing/failedWhere.ts";
 
 /**
@@ -78,17 +79,9 @@ export interface JsonWritten extends Written {
   readonly undo: Undo;
 }
 
-export interface JsonStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S>, StorePages, SaysOfItself {
+export interface JsonStore<S extends FactSchemas<S>> extends WriteUndoingStore<S>, StorePages {
   /** The folder its `store/` and its pages are in. */
   readonly root: JsonRoot;
-  readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>;
-  readonly keepHeld: (rows: readonly KeptOf<S>[], hold: LockHold) => Promise<JsonWritten>;
-  /**
-   * Runs `body` under its folder's lock, given the hold: the one it was opened with, the running
-   * `exclusive`'s, or the lock taken for it. The trio takes it before SQLite's write opens.
-   */
-  readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
 }
 
 /** Nothing written, so nothing to undo. */

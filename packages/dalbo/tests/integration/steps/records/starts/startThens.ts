@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import { Then } from "quickpickle";
 import { expect } from "vitest";
 import { branchNameSchema } from "dalbo-facts";
@@ -171,7 +172,7 @@ Then("cl-vk7's slice was added before the install ended", async (world: Scenario
   );
 });
 Then("it prints what slice start prints now", (world: Scenario) =>
-  expectShown(lastTried(world).run.stdout, "{{started-slice-001}}"),
+  expectShown(shownWords(lastTried(world).run.stdout), shownWords("{{started-slice-001}}")),
 );
 Then("what it prints has the start's git commands", (world: Scenario) => {
   expect(lastTried(world).run.stdout).toContain(`git switch -c ${OWN}`);

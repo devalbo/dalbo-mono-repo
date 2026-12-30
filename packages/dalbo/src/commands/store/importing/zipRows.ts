@@ -38,6 +38,6 @@ export const rowsAt = async (
   if (at === known.length - 1) return rowsOf(checked.files);
   if (rewrites === -1 || at < rewrites - 1) return null;
   if (at >= rewrites) return rowsOf(checked.files);
-  const rewriter = await rewriterOf(place, null);
+  const rewriter = await rewriterOf(place);
   return olderRowsOf(checked.files, rewriter);
 };

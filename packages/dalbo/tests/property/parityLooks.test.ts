@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { StoreParityError } from "dalbo-store-interface";
 import type { DalboFacts, FactId, FactOf } from "dalbo-facts";
 import { ownerSetFact, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { partsInMemory } from "#tests/helpers/across/partsInMemory.ts";
