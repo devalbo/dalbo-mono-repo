@@ -1,5 +1,5 @@
 import { counted, type Inferred, nonEmptyFreeText } from "dalbo-brands";
-import { repoPathSchema } from "dalbo-limits";
+import { type RepoPath, repoPathSchema } from "dalbo-limits";
 import { z } from "zod";
 import {
   type CodemodAround,
@@ -53,10 +53,12 @@ const placeSchema = z.strictObject({ file: repoPathSchema, line: codeLineSchema 
  * - `string`: the old name as the code's own string. A stale `Omit<K, "opened">`, `Exclude<keyof K, "opened">` or `"opened" in k` compiles, and means something else.
  * - `key`: the old name as a key of an object with no type written, where what's renamed is an optional member: given on through a variable, its value is lost.
  * - `by-place`: a line of a file that moves which works out a path from where the file is, by `import.meta`.
+ * - `own-index`: an import that comes to be of its own package's index, where the file that has the name can't be told: all of it taken, `* as`, or a name the index makes itself. The index gives that file in turn, and a value used as the file loads may not be there yet. **Any other is written as the file that has it, `#src/…`,** and isn't listed (cl-vk7/981).
+ *   A file in `tests/` keeps its package's name, as our tests take what the index gives, and no index gives a test. **From its own package's `shared-test`, a file in `tests/` too is given the file, `#shared-test/…`** (cl-rp1/1027, cl-rv1/1127).
  * - `comment`, and `text` for the old name or path in any other file git has, but the archive's and the records'.
  */
 export const mentionSchema = placeSchema.extend({
-  in: z.enum(["string", "key", "by-place", "comment", "text"]),
+  in: z.enum(["string", "key", "by-place", "own-index", "comment", "text"]),
 });
 
 /** A folder or a pattern, in a config or in the source of `limits` or `lint`, that covers a file's old place and not its new one, or the other way: **a rule it leaves, or comes under, and no check says so.** */
@@ -116,12 +118,27 @@ export const renamedReportSchema = z.strictObject({
   mentions: z.array(mentionSchema),
 });
 
+/**
+ * Another `move` or `rename` was begun with `--write` in this checkout and hasn't ended: `note` is the file that says so. `running` is whether its process is still there. Where it isn't, it was stopped, and what to do is said:
+ * git puts back what it changed, what it made is taken away, and then the note.
+ */
+export const anotherRunningSchema = z.strictObject({
+  refused: z.literal("another-is-running"),
+  note: repoPathSchema,
+  running: z.boolean(),
+});
+export type AnotherRunning = Inferred<typeof anotherRunningSchema>;
+
 /** Why nothing was done, beside slice-064a's own. **Everything that's in the way is said at once,** in a dry run too: it's the list of what to do first. */
 export const movingRefusedSchema = z.discriminatedUnion("refused", [
+  anotherRunningSchema,
   /** The file has no such name at its top, or `of` has no such member. */
   z.strictObject({ refused: z.literal("no-such-name"), file: repoPathSchema }),
   /** A file is there already, or two would go to one place. Where git doesn't know it, a run that was stopped may have left it, and that's said: take it away, once git has put the rest back. */
-  z.strictObject({ refused: z.literal("already-there"), files: z.array(repoPathSchema).min(1) }),
+  z.strictObject({
+    refused: z.literal("already-there"),
+    files: z.array(z.strictObject({ file: repoPathSchema, inGit: z.boolean() })).min(1),
+  }),
   /** `to` is in no package: a package is made by hand, first. */
   z.strictObject({ refused: z.literal("no-such-package"), to: repoPathSchema }),
   /** What moves to another package imports what stays behind. */
@@ -156,9 +173,27 @@ export type MovingRefused =
   | Inferred<typeof movingRefusedSchema>
   | Inferred<typeof codemodRefusedSchema>;
 
+/**
+ * **Each file is named by where it is as the report is read:** with `--write` by where it went, and without it, or refused, by where it still is (cl-rp1/1022).
+ * `moved`, and a rule's `moved`, say where each goes either way.
+ */
+
+/** What these two are given besides what slice-064a's four are, each asked in a dry run too. `packages/version-control` has both, by these names (cl-rv1/1107, 1109). */
+export interface MovingAround extends CodemodAround {
+  /** Each file git keeps, and each new one, none that's ignored: where the old name or path is looked for as `text`. One that's gone from the disk is passed over. */
+  readonly files: () => Promise<readonly RepoPath[]>;
+  /** Whether git keeps this one: asked of each file that's in the way, since one it doesn't may be what a stopped run left. */
+  readonly keeps: (file: RepoPath) => Promise<boolean>;
+  /**
+   * Runs `run` with nobody else's going on, or says who's in the way. **With `--write` alone, and before any file is read,** since what one read before the other saved would be written over it.
+   * The note is made in one step, only where there's none, in a place git ignores, and is taken away however `run` ends. A run that's killed leaves it.
+   */
+  readonly alone: <R>(run: () => Promise<R>) => Promise<R | AnotherRunning>;
+}
+
 /** One run, in `src/run/runMoving.ts`. Every file it would change is looked at, and git asked of them all, before the first is saved. A report ends 0 and a refusal 2, as slice-064a's. */
 export type RunMoving = (
   asked: MovingAsked,
   saving: Saving,
-  around: CodemodAround,
+  around: MovingAround,
 ) => Promise<MovingReport | MovingRefused>;

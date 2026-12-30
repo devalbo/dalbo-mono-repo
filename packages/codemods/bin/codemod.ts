@@ -3,9 +3,10 @@ import { join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { codemodCommand } from "#src/cli/command.ts";
+import { aloneIn } from "#src/run/alone.ts";
 import { folder } from "./versions.ts";
 
-/** `pnpm codemod <name> --under <folder> [--write]` (slice-064a, src/cli/). */
+/** `pnpm codemod <name> --under <folder> [--write]` (slice-064a, src/cli/), and `move` and `rename` (slice-064b). */
 
 const ROOT = folderPathSchema.parse(join(import.meta.dirname, "..", "..", ".."));
 const ROOT_PATH = filePathSchema.parse(ROOT);
@@ -16,6 +17,12 @@ const notCommitted = async (files: readonly RepoPath[]): Promise<readonly RepoPa
   const changed = await folder.changed(ROOT_PATH, { within, but: [], ignoredToo: true });
   return changed.map((file) => repoPathSchema.parse(file));
 };
+
+const allFiles = async (): Promise<readonly RepoPath[]> => {
+  const all = await folder.files(ROOT_PATH);
+  return all.map((file) => repoPathSchema.parse(file));
+};
+const keeps = (file: RepoPath) => folder.keeps(ROOT_PATH, filePathSchema.parse(file));
 
 /** What was saved stays saved where it can't be formatted, and that's said. */
 const format = (files: readonly RepoPath[]): Promise<void> => {
@@ -33,6 +40,9 @@ try {
     root: ROOT,
     notCommitted,
     format,
+    files: allFiles,
+    keeps,
+    alone: aloneIn(ROOT),
   });
   const say = exit === 0 ? console.log : console.error;
   for (const line of lines) say(line);

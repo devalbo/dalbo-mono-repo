@@ -22,11 +22,16 @@ Moving code, or giving it a better name, is a command and a review, and never an
 
 ## Done when
 
-- [ ] **One command moves a file or folder, even into another package, and every import still works.**
-- [ ] **One command renames something everywhere it's used.**
-- [ ] **Each shows what it would do first, and changes nothing until told to.**
-- [ ] **Anything it can't do safely, it leaves alone and lists for a person.**
-- [ ] **The approved lists follow the moved files, and no count goes up.**
+- [x] **One command moves a file or folder, even into another package, and every import still works.**
+      _Shown by:_ two moves on a clone, a folder inside `dalbo` and a file from `dalbo` to `facts`, whose types pass each time; one test names the old folder in a string, and is listed. `slices/slice-064b/trials/`.
+- [x] **One command renames something everywhere it's used.**
+      _Shown by:_ `StoreKeeping`, 17 places in 8 files, and `rowsAsWritten`, 33 in 15, as cl-albo1's trial found them; ten small cases that each compile after.
+- [x] **Each shows what it would do first, and changes nothing until told to.**
+      _Shown by:_ a run without `--write` returns before `savedMove` or `saved`, the only two that write; a dry run of `move` in the small cases left every file as it was.
+- [x] **Anything it can't do safely, it leaves alone and lists for a person.**
+      _Shown by:_ each of `move`'s seven refusals met in the small cases, every file as it was after; the 124 imports of `src/sliks` that reach back, counted the same as cl-albo1's; a half-moved folder, refused. `slices/slice-064b/trials/`.
+- [x] **The approved lists follow the moved files, and no count goes up.**
+      _Shown by:_ `naked-types.approved.json`'s row for `csv.ts` and for `bodyError.ts`, each at its new path and the same count. `lint-counts` and `code-smells` are by package, so what comes to one is counted there, and whoever moves it mends that.
 
 ## Design and contracts
 
@@ -66,7 +71,9 @@ nothing was changed: move those files too, or take these imports out first
 3. **It refuses a name that's taken, and a key of a schema:**
    - `name-taken`, where the new name means something else in a file that would have it: TypeScript's rename doesn't look, and two of one name may still compile;
    - `a-schemas-key`, where the member is worked out from a schema: the key goes with it, all compiles, and what was kept under the old name isn't read any more (cl-rv1/1092#2). Most of our types are worked out from one, and most are never kept, so `--with-schema-keys` goes on, and the report names each. **The README says that a fact's key is never renamed so:** that's a migration.
-4. **`move` takes all that goes together, in one run,** each `--from` with its `--to`. **It works out each import afresh, by where the two files are once all have moved:** `./x.ts` in one folder, `#src/x.ts` in one package, and the package's name from another. So it's as `pnpm imports:by-name` writes it, by the same rule, and that finds nothing to do after. **They're found by `ts-morph`'s `getImportStringLiterals`,** which has re-exports, `import()`, a type's `import()` and an import for its effect alone; `getImportDeclarations` has none of the first three (tried by cl-vk7, 963).
+4. **`move` takes all that goes together, in one run,** each `--from` with its `--to`. **It works out each import afresh, by where the two files are once all have moved:** `./x.ts` in one folder, `#src/x.ts` in one package, and the package's name from another. **One that would be of its own package's index is written as the file that has the name,** and `own-index` where that can't be told (cl-vk7/981); but a file in `tests/` keeps its package's name, and takes what's in its own `shared-test` by the file, `#shared-test/…` (cl-rp1/1027, cl-rv1/1127). **An import by a package's name is worked out by the file that has the name, where the importing file moves, or comes to be in one package with it** (cl-vk7/987#1): so a test that goes along with its file isn't refused, and a file of the new package doesn't take its own file by way of the old one. An index that gives the name on is such a file too. Of several names in one import, each is by itself. An importer that stays where it is, in a package the name isn't in, is left: the old index still gives it. So it's as `pnpm imports:by-name` writes it, by the same rule, and that finds nothing to do after. **They're found by `ts-morph`'s `getImportStringLiterals`,** which has re-exports, `import()`, a type's `import()` and an import for its effect alone; `getImportDeclarations` has none of the first three (tried by cl-vk7, 963).
+   - **A path is put straight as it's read:** a `/` at its end, or `./` before it, changes nothing (cl-vk7/987#2).
+   - **Two ways of asking are refused, `asked-wrongly`, in words of their own** (cl-vk7/987#3): a file whose `--to` is a folder that's there, which says to give the file's whole new path; and a move that changes only the letters' case, which on a Mac is the same file, and says to use `git mv`. Neither is `already-there`, whose words say to take a file away.
 5. **To another package, three more things are done, and said, since each is somebody's to read:**
    - its `package.json` depends on what the moved files import, at the version the old package had, in `devDependencies` where only tests do; and whoever imports them now depends on it. One of our own is marked, as it needs its row in `PACKAGE_RULES` and a yes from somebody who isn't the builder;
    - **a file that goes to a place the package's `exports` names is that entry,** as messages' `./made`: whoever imports it takes it by that name. Put through `src/index.ts` with the rest, a rule on who may use it would be lost, and all would compile;
@@ -77,7 +84,7 @@ nothing was changed: move those files too, or take these imports out first
 8. **The approved lists:** a row that's kept by file goes to the file's new path, at the same count. **`lists-held` still holds it as a new row, and this changes nothing of that check:** it's devalbo's to approve, or the file is brought to none before it moves, as slice-049's parts are to be. The lists kept by package are `pnpm lists:today`'s, run after. A count that would rise in the new package is seen there, and is brought down first. A row of `folder-sizes` goes with a folder that's moved whole to a place where there was none; else it's `pnpm lists:today`'s (cl-rp1/1007#4).
 9. **A rule that goes by a folder is said, where a file leaves it or comes under it** (cl-rp1/1007#1, cl-vk7/963#3). A file under `packages/dalbo/src` is held by `store-named`; in a package of its own it isn't, and every check passes. So the report lists each folder or pattern that covers one of the two places and not the other: from every string with a `/` in the root's configs and in the source of `packages/limits` and `packages/lint`, read from the root and from the file's own package. It's told, and not refused: whether the new place should be held is somebody's to decide. **For slice-049's third step: `store-named` looks in every package but the stores' own, before messages moves.**
 10. **Two more kinds of path are listed and left:** the old path as it's written, in a string, as `vi.mock`, in a comment, a config, a README or a feature, but not in `archive/` nor the records; and **each line of a moved file that works a path out from where it is,** by `import.meta` (cl-vk7/963#2, cl-rv1/1092#4). `adapters/node.ts:34` does, with `"../.."`: it compiles after a move, and looks in the wrong folder.
-11. **Two at once, or one that's stopped partway.** Every file it changes was committed, so git puts each back; what was made at a new path is new to git, and is taken away by hand. `already-there` says so where it meets one. **A second run, asked once the first has saved half its files, is refused, `not-committed`, and saves none:** there's a test of it. No lock is made for it.
+11. **Two at once, or one that's stopped partway.** Every file it changes was committed, so git puts each back; what was made at a new path is new to git, and is taken away by hand. `already-there` says so where it meets one. **Only one runs at a time in a checkout, by a note that's made before anything is read** (cl-rp1/1024, tried: two begun together, and the second fell over as it moved a file that was gone, with no refusal said). The second is refused, `another-is-running`. A run that's killed leaves its note, and the next says so, and what to do.
 12. **A move is a commit of its own, with nothing by hand in it,** as slice-064a's are, so a review reads the command and its report. In conflict, it's never merged by hand: `main`'s side is taken, and the command run again.
 
 ### What it rests on
@@ -111,7 +118,8 @@ nothing was changed: move those files too, or take these imports out first
 - **`move`:** a file, a folder, and two files that use each other to another package; an import within the folder, out of it, and into it, and one of each kind the finder has; a test moved with its file; an import for types alone, which stays so; a name that only tests use, marked; a file in `exports`, both ways; a line with `import.meta`, listed; each refusal, with everything in the way named.
 - **A package with two entries:** a file moved to each, and who imports it takes it by that one's name.
 - **A rule left, and one come under:** a file moved out of `store-named`'s reach, and out of `oxlint.config.ts`'s on Evolu's own times, which goes by `packages/dalbo/src/**` (cl-rp1/1013), and one into `packages/dalbo/src/adapters`, each said.
-- **A second run while the first has half its files saved:** refused, and none saved. **A run stopped there,** then put back by the two steps, and run again: the same as one run.
+- **Two begun together:** one finishes, and the other is refused, `another-is-running`, and saves none; and the same of a `move` with a `rename`. **A note whose process is gone:** refused, and says what to do.
+- **A file that takes two names from a package's index, from two files, moved into it:** each is written as its own file; one that takes `* as` is listed. **A test moved, that takes a name from the index and one from `shared-test`:** the first stays, and the second is the file. **A run stopped there,** then put back by the two steps, and run again: the same as one run.
 - **After a move, `pnpm imports:by-name` finds nothing to write,** and run again the move is refused, as there's nothing there.
 - **A row by file goes with its file,** and `lists-held` still asks for its approval.
 - **Without `--write` nothing is saved.** Git is given, never run.
@@ -124,10 +132,25 @@ No limit is set.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step            | Commit      | Verified by           | Came back                                                                                                                        |
+| --------------- | ----------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| built           | `ad61b7900` | cl-rp1, its own       | every static check, `pnpm quick`, `codemods`' 262 unit and 90 integration tests; a run killed on a clone, put back and run again |
+| built           | `ad61b7900` | cl-vk7, an early read | three found (987), each by a trial, and mended                                                                                   |
+| the three mends | `2996ad35f` | cl-rp1, its own       | cl-vk7's trials and four more, compiled before and after; the same checks and tests                                              |
 
 ## What went differently from the plan, and why
+
+- **`rename` had to be told of a comment on a line of its own:** `ts-morph` has it as a piece by itself, so 3 of 8 were found in a trial. Mended at `f2d9129b4`.
+- **An old path is looked for in a third way, from the folder the packages are in,** as `"dalbo/src/facts/parity"`: a test on the clone failed by it, and the report hadn't said so.
+- **git is asked of what's gone from the folder that moves, too:** run again on a folder half moved, it had moved the rest and said all was well.
+- **A report names a file by where it is as it's read** (cl-rp1/1022, cl-albo1/2534): the new path only with `--write`.
+- **An import of a file in no package, as the root's own configs, is written by the way there:** the design didn't say.
+- **Two at the very same moment weren't both told why:** one ended 2 with the file system's own words, `ENOENT`. The design had no lock; Design 11 has one now (cl-albo1/2539, ask 308).
+- **The trials were on clones of this branch,** which has the open candidate in it, not of `main`.
+- **One run at a time, by a note** (Design 11): two at once had ended with an error that said nothing. Tried on a clone: one ends 0, and the other is refused; one killed as it saved is said by the next, and put back by its steps and run again gives the same tree as one run. `slices/slice-064b/trials/move-killed.txt`.
+- **A moved test takes what's in its package's `shared-test` by the file** (cl-rv1/1127), and a name that the index gives by another name than its file has is listed, `own-index`, as one whose file can't be told.
+- **Back from cl-vk7's early read (987), and mended:** an import by a package's name is followed, name by name, to the file that has each; a path is put straight, `rename`'s `--file` too; and a file sent to a folder that's there, and a change of case alone, are refused in words of their own. Each was tried again by cl-vk7's own trials, and by four more, compiled before and after: `trials/followed-by-name.txt` in the slice's folder. What reaches back is named by its own file now, and no more by the index that gave it.
+- **Back from cl-vk7's real renames (1016), and mended:** a member taken apart, `const { author } = row`, left its variable's name and changed its uses. Each use keeps its name now, and so does an import of the variable by another file. What's left is said to "may well compile", as a `Pick` of the old name doesn't; and the README says to run the types after a `rename`.
 
 ## Closeout
 
@@ -141,4 +164,6 @@ No limit is set.
 - **2026-12-30 (UTC), the second draft:** a written key is kept; a schema's is refused; what compiles and means something else is listed; a rule that a file leaves is said; two callers at once are tried. The first is `reviews/design/plan.first.md`.
 - **2026-12-30 (UTC), the third draft:** a package's second entry, found as slice-049's third step was planned; and a fact's key tried. The second is `reviews/design/plan.second.md`. All three agree.
 - **2026-12-30T03:06:57.893Z:** approved by devalbo, with its contract (ask 304), and in cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-30 (UTC):** begun by cl-rp1, at `f7b00088f`. A run is given `files` and `keeps` too, and `already-there` says of each file whether git has it: found by cl-rv1 as the tests were written (1107, 1109), agreed by cl-rp1 (1017). Approved: devalbo, 2026-12-30T03:28:05.051Z: "yes" (ask 305).
+- **2026-12-30 (UTC):** `rename` and `move` built, and tried on clones.
+- **Next:** cl-rv1's tests joined to it, and cl-vk7's review.

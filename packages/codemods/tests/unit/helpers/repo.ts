@@ -8,14 +8,14 @@ import {
   repoPathSchema,
 } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
-import type { CodemodAround } from "#src/codemod.contract.ts";
+import type { MovingAround } from "#src/moving.contract.ts";
 import type { Text } from "#src/sweeps/code.ts";
 
 /** A file of a made-up repo: its path from the root, and what's in it. */
 export type Written = readonly [path: Text, text: Text];
 
 /** What a run did to a made-up repo besides its files: what it asked and had formatted, each time. */
-export interface MadeRepo extends CodemodAround {
+export interface MadeRepo extends MovingAround {
   readonly asked: readonly (readonly RepoPath[])[];
   readonly formatted: readonly (readonly RepoPath[])[];
   readonly textOf: (path: Text) => FileText;
@@ -44,6 +44,9 @@ export const madeRepo = (files: readonly Written[], dirty: readonly RepoPath[]):
       asked.push(paths);
       return Promise.resolve(paths.filter((path) => dirty.includes(path)));
     },
+    files: () => Promise.resolve(all.map(([path]) => repoPathSchema.parse(path))),
+    keeps: (path) => Promise.resolve(all.some(([each]) => each === path)),
+    alone: (run) => run(),
     format: (paths) => {
       formatted.push(paths);
       return Promise.resolve();
