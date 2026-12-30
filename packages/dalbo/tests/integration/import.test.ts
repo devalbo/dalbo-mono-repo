@@ -94,7 +94,7 @@ describe("facts import, on real stores (slice-003a2d, done-when 2, 3 and 5)", ()
         if (store !== "evolu") {
           const again = await dalbo(into, ["facts", "export", "again.zip", ...viaRelay()], env);
           expect(again).toMatchObject({ code: 0 });
-          expect(await readFile(join(into, "again.zip"))).toEqual(given);
+          await expect(readFile(join(into, "again.zip"))).resolves.toEqual(given);
         }
         const refused = await dalbo(into, ["facts", "import", "given.zip", ...viaRelay()], env);
         expect(refused).toMatchObject({ code: 2 });

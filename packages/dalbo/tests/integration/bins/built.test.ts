@@ -82,7 +82,7 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     passed(await buildInto(folder, "changed"));
 
     // Assert
-    expect(await buildIn(folder)).toMatchObject({ commit: COMMIT, from: "uncommitted" });
+    await expect(buildIn(folder)).resolves.toMatchObject({ commit: COMMIT, from: "uncommitted" });
   });
 
   it("is never made in a folder that holds something, which is left as it was", async () => {
@@ -96,7 +96,7 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     // Assert
     expect(code).toBe(1);
     expect(stderr).toContain("isn't empty");
-    expect(await readdir(folder)).toEqual(["mine.txt"]);
+    await expect(readdir(folder)).resolves.toEqual(["mine.txt"]);
   });
 });
 
@@ -132,8 +132,8 @@ describe(
 
         // Assert
         expect(slices.stdout).toBe("slice-001  -  -  one\n");
-        expect(await filesIn(dist)).toEqual(before);
-        expect(await git.asked(), "git was run").toEqual([]);
+        await expect(filesIn(dist)).resolves.toEqual(before);
+        await expect(git.asked(), "git was run").resolves.toEqual([]);
       },
     );
   },

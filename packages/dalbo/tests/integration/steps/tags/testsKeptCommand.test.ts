@@ -37,7 +37,10 @@ const wordsFor = ({ records, root }: KeptRepo): readonly ToolArg[] =>
 /** A repo whose first landing has its record, the second then landed with a test gone. */
 const afterFirst = async (log = landingLogged(SECOND, "slice-002 takes one out", ONE)) => {
   const repo = repoOf();
-  expect(await testsKept(repo, ...wordsFor(repo))).toMatchObject({ exit: "0", refused: "" });
+  await expect(testsKept(repo, ...wordsFor(repo))).resolves.toMatchObject({
+    exit: "0",
+    refused: "",
+  });
   const before = recordsIn(repo);
   repo.write(ONE, TESTS);
   repo.landed(SECOND, log);

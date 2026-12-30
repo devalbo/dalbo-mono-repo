@@ -35,7 +35,7 @@ describe.each(WORLDS)(
       const { checkpoints, git, top } = await make();
 
       // Act, Assert
-      expect(await checkpoints.state(top)).toEqual({
+      await expect(checkpoints.state(top)).resolves.toEqual({
         branch: "records",
         merging: false,
         staged: [],
@@ -125,7 +125,7 @@ describe.each(WORLDS)(
 
       // Assert
       expect(commitOf(made)).toMatch(/^[0-9a-f]{40}$/u);
-      expect(await git.staged()).toEqual([]);
+      await expect(git.staged()).resolves.toEqual([]);
       const last = (await git.commits()).at(-1);
       expect(last?.subject).toBe(subject());
       expect(Object.fromEntries(last?.files ?? [])).toEqual({
@@ -148,10 +148,12 @@ describe.each(WORLDS)(
       await written(git, "store/journal.jsonl", "store/a.log.jsonl", "store/deep/b.log.jsonl");
 
       // Act, Assert
-      expect(await checkpoints.stage(top, paths("store/journal.jsonl"), notTheJournal)).toEqual({
+      await expect(
+        checkpoints.stage(top, paths("store/journal.jsonl"), notTheJournal),
+      ).resolves.toEqual({
         is: "nothing",
       });
-      expect(await git.staged()).toEqual([]);
+      await expect(git.staged()).resolves.toEqual([]);
 
       // Act
       await treeOfWhat(world, paths("store", "store/journal.jsonl"), notTheJournal);
@@ -169,8 +171,8 @@ describe.each(WORLDS)(
 
       // Act, Assert
       for (const asked of [paths("docs"), paths("none"), []]) {
-        expect(await checkpoints.stage(top, asked, anyFile)).toEqual({ is: "nothing" });
-        expect(await git.staged()).toEqual([]);
+        await expect(checkpoints.stage(top, asked, anyFile)).resolves.toEqual({ is: "nothing" });
+        await expect(git.staged()).resolves.toEqual([]);
       }
     });
   },

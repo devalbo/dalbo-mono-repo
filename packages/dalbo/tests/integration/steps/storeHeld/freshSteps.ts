@@ -78,7 +78,7 @@ Given(
 );
 
 Then(/^\S+'s open store lists (slice-\d+)$/u, async (world: Scenario, slice: SliceId) => {
-  expect(await slicesIn(openOf(world))).toContain(slice);
+  await expect(slicesIn(openOf(world))).resolves.toContain(slice);
 });
 
 // As a command reads before it writes: the list inside the store's own `exclusive`.
@@ -86,6 +86,6 @@ Then(
   /^\S+'s open store lists (slice-\d+), every other writer held off$/u,
   async (world: Scenario, slice: SliceId) => {
     const store = openOf(world);
-    expect(await store.exclusive(() => slicesIn(store))).toContain(slice);
+    await expect(store.exclusive(() => slicesIn(store))).resolves.toContain(slice);
   },
 );

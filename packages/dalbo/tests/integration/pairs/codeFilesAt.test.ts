@@ -183,7 +183,9 @@ describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_
 
   it("gives a folder with no files none", async () => {
     // Act, Assert
-    expect(await (await make())(KNOWN, filePathSchema.parse("docs/none-here"))).toEqual([]);
+    await expect((await make())(KNOWN, filePathSchema.parse("docs/none-here"))).resolves.toEqual(
+      [],
+    );
   });
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {

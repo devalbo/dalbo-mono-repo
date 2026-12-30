@@ -40,7 +40,7 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
       const workspace = await timed.step("a version-1 store made", () => versionOneIn(kind));
       const hash = await migrateEach(workspace, kind);
       expect(await readsOf(workspace, kind, AUTHORS)).toEqual(readsExpected(ROWS, kind, AUTHORS));
-      expect(await zipsUnder(workspace)).not.toHaveLength(0);
+      await expect(zipsUnder(workspace)).resolves.not.toHaveLength(0);
       const settled = await snapshotOf(workspace);
       for (const store of storesOfKind(kind)) {
         const current = `dalbo: ${store}: already current\n`;
@@ -51,7 +51,7 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
         const reviewed = await reviewedRun(workspace, store, hash);
         expect([reviewed.code, reviewed.stdout.includes(current)]).toEqual([0, true]);
       }
-      expect(await snapshotOf(workspace)).toEqual(settled);
+      await expect(snapshotOf(workspace)).resolves.toEqual(settled);
     },
     SPAWNS_MS,
   );
@@ -70,7 +70,7 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
         expect(seen.endsWith(" 600"), path).toBe(true);
         expect(old.has(seen), path).toBe(false);
       }
-      expect(await asideOf(workspace, before)).not.toBeNull();
+      await expect(asideOf(workspace, before)).resolves.not.toBeNull();
     },
     SPAWNS_MS,
   );

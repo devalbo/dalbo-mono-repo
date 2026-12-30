@@ -84,9 +84,13 @@ describe("one of the pair not stopped by the other's trouble (V44; Done when 9)"
       const workspace = await setUpWorkspace();
       await trouble(workspace);
       const alone = { ...AS, DALBO_STORE: "sqlite" };
-      expect(await dalbo(workspace, [...ADD, ...viaRelay()], alone)).toMatchObject({ code: 0 });
+      await expect(dalbo(workspace, [...ADD, ...viaRelay()], alone)).resolves.toMatchObject({
+        code: 0,
+      });
       expect((await dalbo(workspace, ["slices"], alone)).stdout).toMatch(/slice-001/u);
-      expect(await dalbo(workspace, ["slices", ...viaRelay()], AS)).toMatchObject({ code: 2 });
+      await expect(dalbo(workspace, ["slices", ...viaRelay()], AS)).resolves.toMatchObject({
+        code: 2,
+      });
     },
     SPAWNS_MS,
   );
@@ -97,11 +101,15 @@ describe("one of the pair not stopped by the other's trouble (V44; Done when 9)"
       const workspace = await setUpWorkspace();
       await trouble(workspace);
       const alone = { ...AS, DALBO_STORE: "evolu" };
-      expect(await dalbo(workspace, [...ADD, ...viaRelay()], alone)).toMatchObject({ code: 0 });
+      await expect(dalbo(workspace, [...ADD, ...viaRelay()], alone)).resolves.toMatchObject({
+        code: 0,
+      });
       expect((await dalbo(workspace, ["slices", ...viaRelay()], alone)).stdout).toMatch(
         /slice-001/u,
       );
-      expect(await dalbo(workspace, ["slices", ...viaRelay()], AS)).toMatchObject({ code: 2 });
+      await expect(dalbo(workspace, ["slices", ...viaRelay()], AS)).resolves.toMatchObject({
+        code: 2,
+      });
     },
     SPAWNS_MS,
   );

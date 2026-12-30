@@ -99,7 +99,10 @@ describe("bin/dalbo.ts", { timeout: PROGRAM_LIMIT_MS }, () => {
 
     // Act, Assert
     try {
-      expect(await dalbo(await freshWorkspace(), ["help"])).toMatchObject({ code: 0, stderr: "" });
+      await expect(dalbo(await freshWorkspace(), ["help"])).resolves.toMatchObject({
+        code: 0,
+        stderr: "",
+      });
     } finally {
       vi.unstubAllEnvs();
     }
@@ -180,7 +183,7 @@ describe("bin/dalbo.ts: refusals", { timeout: PROGRAM_LIMIT_MS }, () => {
     const unsigned = ["slice", "set", "slice-001", "--state", "planned"];
 
     // Act, Assert
-    expect(await dalbo(workspace, unsigned)).toEqual({
+    await expect(dalbo(workspace, unsigned)).resolves.toEqual({
       code: 2,
       stdout:
         "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>\n",
@@ -198,12 +201,12 @@ describe("bin/dalbo.ts: refusals", { timeout: PROGRAM_LIMIT_MS }, () => {
     const missing = ["slice", "set", "slice-999", "--state", "building", "--author", "devalbo"];
 
     // Act, Assert
-    expect(await dalbo(workspace, [...missing, ...viaRelay()])).toEqual({
+    await expect(dalbo(workspace, [...missing, ...viaRelay()])).resolves.toEqual({
       code: 2,
       stdout: "dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it\n",
       stderr: "",
     });
-    expect(await dalbo(workspace, [...setTo("landed-on-parent"), ...viaRelay()])).toEqual({
+    await expect(dalbo(workspace, [...setTo("landed-on-parent"), ...viaRelay()])).resolves.toEqual({
       code: 2,
       stdout:
         "dalbo: SLICE_MOVE_INVALID: slice-001 has no parent to land on\n  a slice at the top lands on main\n",

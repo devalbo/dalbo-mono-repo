@@ -58,7 +58,7 @@ describe("a filter", () => {
     "lists what's skipped, but for a shared test's, which a run can't tell apart: %s",
     async (filter, titles) => {
       // Act, Assert
-      expect(await small.listed(filter)).toEqual(titles);
+      await expect(small.listed(filter)).resolves.toEqual(titles);
     },
   );
 });

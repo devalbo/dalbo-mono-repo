@@ -53,13 +53,13 @@ describe("a JSON store added by hand, on real files", () => {
       const log = await readFile(join(root, "store/slices/slice-001/slice.log.jsonl"), "utf8");
       expect(log).toMatch(/"author":"devalbo".*"type":"sliceAdded"/u);
       expect(log).toMatch(/"author":"cl-b".*"type":"sliceOwnerSet"/u);
-      expect(await readFile(join(root, "slices/slice-001/slice.md"), "utf8")).toContain(
+      await expect(readFile(join(root, "slices/slice-001/slice.md"), "utf8")).resolves.toContain(
         "- **Owner:** cl-b\n",
       );
       const added = await run(workspace, DEVALBO, "slice", "add", "--name", "second");
       expect(added.stdout).toMatch(/to sqlite, evolu and jsonl-fs/u);
       expect((await run(workspace, DEVALBO, "slices")).stdout).toMatch(/slice-002/u);
-      expect(await readdir(join(root, "store"))).not.toContain("journal.jsonl");
+      await expect(readdir(join(root, "store"))).resolves.not.toContain("journal.jsonl");
     },
     SPAWNS_MS,
   );

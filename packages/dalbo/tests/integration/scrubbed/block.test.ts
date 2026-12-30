@@ -62,7 +62,7 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       const workspace = await setUpWorkspace("sqlite");
       await dalbo(workspace, ["cmd", "verify-3", "--author", "devalbo", "--", ...RUN_LINES], AS);
       const refused = ["cmd", "verify-4", "--author", "devalbo", "--", ...REFUSED_LINES];
-      expect(await dalbo(workspace, refused, AS)).toMatchObject({ code: 2 });
+      await expect(dalbo(workspace, refused, AS)).resolves.toMatchObject({ code: 2 });
       const rows = await ranIn(workspace);
 
       const ran = cmdRow(rows, "verify-3 ");
@@ -97,7 +97,7 @@ describe("slice-012a, V7: only the command's record is scrubbed (Design 2)", () 
       await dalbo(workspace, ["slice", "add", "--name", "one"], AS);
       const note = `rotate ${NAMED.words.join(" ")} soon`;
       const set = ["slice", "set", "slice-001", "--state", "building", "--note", note];
-      expect(await dalbo(workspace, set, AS)).toMatchObject({ code: 0 });
+      await expect(dalbo(workspace, set, AS)).resolves.toMatchObject({ code: 0 });
 
       const [stateSet] = (await exportedRows(workspace, "sliceStateSet")).filter(
         (row) => row["sliceState"] === "building",

@@ -70,12 +70,12 @@ describe(
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toEqual(without);
         expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toEqual(without);
-        expect(await dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"])).toStrictEqual(
-          slices,
-        );
+        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toEqual(without);
+        await expect(
+          dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"]),
+        ).resolves.toStrictEqual(slices);
       },
     );
 
@@ -93,7 +93,7 @@ describe(
         await damage(files);
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
       },
     );
   },
@@ -115,8 +115,8 @@ describe(
         await chmod(copy.cache, 0o555);
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
-        expect(await readdir(copy.cache)).toEqual([]);
+        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
+        await expect(readdir(copy.cache)).resolves.toEqual([]);
 
         // Arrange
         const other = await copyOfDalbo();
@@ -126,7 +126,7 @@ describe(
         );
 
         // Act, Assert
-        expect(await dalboAt(other.bin, workspace, ["help"])).toEqual(without);
+        await expect(dalboAt(other.bin, workspace, ["help"])).resolves.toEqual(without);
       },
     );
   },
@@ -154,7 +154,7 @@ describe(
         expect(runs).toEqual(runs.map(() => without));
 
         // Act, Assert
-        expect(await dalboAt(copy.bin, workspace, ["help"])).toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
       },
     );
   },
@@ -230,7 +230,7 @@ describe(
       );
       // Its own files' too, and not only those it links to: some hundreds, where Node keeps one a file.
       expect((await filesIn(copy.cache)).length).toBeGreaterThan(200);
-      expect(await readdir(workspace)).not.toContain("node_modules");
+      await expect(readdir(workspace)).resolves.not.toContain("node_modules");
     });
   },
 );
@@ -253,9 +253,9 @@ describe(
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
 
         // Act, Assert
-        expect(await dalboAt(bin, workspace, [])).toEqual(without);
+        await expect(dalboAt(bin, workspace, [])).resolves.toEqual(without);
         expect((await filesIn(copy.cache)).length).toBeGreaterThan(0);
-        expect(await dalboAt(bin, workspace, [])).toEqual(without);
+        await expect(dalboAt(bin, workspace, [])).resolves.toEqual(without);
       },
     );
   },

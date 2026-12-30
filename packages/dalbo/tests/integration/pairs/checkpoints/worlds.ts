@@ -82,7 +82,7 @@ const refusalOf = (made: Made): SystemWords | null =>
 const committed = async (world: World, ...files: readonly Raw[]): Promise<void> => {
   await written(world.git, ...files);
   const tree = await stagedTree(world, paths(...files));
-  expect(await world.checkpoints.commit(world.top, BEFORE, tree)).toMatchObject({
+  await expect(world.checkpoints.commit(world.top, BEFORE, tree)).resolves.toMatchObject({
     is: "committed",
   });
 };

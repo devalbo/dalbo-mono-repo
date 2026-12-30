@@ -46,7 +46,7 @@ describe("init makes a JSON store at its root (J1)", () => {
       expect(JSON.parse(config)).toMatchObject({
         stores: [{ type: JSONL_FS, config: { root: rootOf(workspace) } }],
       });
-      expect(await besideConfig(workspace)).toEqual([]);
+      await expect(besideConfig(workspace)).resolves.toEqual([]);
       // There when `<root>/store/` is (Design 6): the next command finds it.
       passed(await dalbo(workspace, ["slices"], AS));
     },
@@ -60,8 +60,8 @@ describe("init makes a JSON store at its root (J1)", () => {
       const refused = await dalbo(workspace, ["init", "--store", "jsonl-fs"], AS);
       expect(refused.code, saidBy(refused)).toBe(2);
       expect(refused.stdout, saidBy(refused)).toMatch(/^dalbo: ROOT_REQUIRED: .*--root <folder>/su);
-      expect(await filesUnder(rootOf(workspace))).toEqual({});
-      expect(await filesUnder(storeOf(workspace))).toEqual({});
+      await expect(filesUnder(rootOf(workspace))).resolves.toEqual({});
+      await expect(filesUnder(storeOf(workspace))).resolves.toEqual({});
     },
     SPAWNS_MS,
   );
@@ -148,7 +148,7 @@ describe("the trio (J4)", () => {
       expect(gap.stdout).toMatch(/facts copy/u);
       passed(await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS));
       expect(withoutRan(await loggedIn(workspace))).toEqual(before);
-      expect(await dalbo(workspace, ["slices", ...viaRelay()], AS)).toEqual(read);
+      await expect(dalbo(workspace, ["slices", ...viaRelay()], AS)).resolves.toEqual(read);
     },
     SPAWNS_MS,
   );
@@ -196,11 +196,11 @@ describe("the pages, on every write (J5)", () => {
       const said = saidBy(unwritten);
       expect(said).toMatch(/slices\/slice-001\/slice\.md/u);
       expect(withoutRan(await loggedIn(workspace)).join("\n")).toContain("kept all the same");
-      expect(await readFile(page, "utf8"), said).not.toContain("cl-rv1");
-      expect(await readFile(stale, "utf8"), said).toContain("slices/slice-001/slice.md");
+      await expect(readFile(page, "utf8"), said).resolves.not.toContain("cl-rv1");
+      await expect(readFile(stale, "utf8"), said).resolves.toContain("slices/slice-001/slice.md");
       // Another slice's write rewrites the stale page first (Design 7).
       passed(await dalbo(workspace, ["slice", "add", "--name", "another"], AS));
-      expect(await readFile(page, "utf8")).toContain("cl-rv1");
+      await expect(readFile(page, "utf8")).resolves.toContain("cl-rv1");
       expect((await filesUnder(logsOf(workspace)))["pages-stale.jsonl"] ?? "").toBe("");
     },
     SPAWNS_MS,

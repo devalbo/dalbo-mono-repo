@@ -35,7 +35,7 @@ const keptZip = async (workspace: FilePath, name: KeptZip): Promise<Uint8Array> 
   const [first, ...rest] = found;
   if (first === undefined) throw new Error(`no ${name} kept in backups/`);
   const bytes = await readFile(first);
-  for (const other of rest) expect(await readFile(other), other).toEqual(bytes);
+  for (const other of rest) await expect(readFile(other), other).resolves.toEqual(bytes);
   return bytes;
 };
 

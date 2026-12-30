@@ -52,7 +52,7 @@ describe("facts copy fills a lost store, on real files (choice 9)", () => {
       await mkdir(left);
       await writeFile(join(left, "dalbo-db.sqlite"), "part of a store");
       expect((await slices(workspace)).stdout).toMatch(/STORE_MISSING: dalbo-db.sqlite isn't in/u);
-      expect(await copy(workspace)).toMatchObject({ code: 0 });
+      await expect(copy(workspace)).resolves.toMatchObject({ code: 0 });
       expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
       expect(existsSync(left)).toBe(false);
     },
@@ -73,7 +73,7 @@ describe("facts copy on real files: a file set aside (choice 9)", () => {
         ["", "-wal", "-shm"].map((beside) => `${sqliteOf(workspace)}${beside}`),
       );
       await Promise.all(moves.map((move) => rename(move[1] ?? "", move[2] ?? "")));
-      expect(await copy(workspace)).toMatchObject({ code: 0 });
+      await expect(copy(workspace)).resolves.toMatchObject({ code: 0 });
       expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,

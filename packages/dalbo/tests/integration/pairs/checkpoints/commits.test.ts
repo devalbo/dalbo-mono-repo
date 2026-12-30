@@ -37,9 +37,9 @@ describe.each(WORLDS)(
       await git.beforeCommit(() => git.stage(name("theirs.md")));
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toEqual({ is: "changed" });
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toEqual({ is: "changed" });
       expect(await git.staged()).toEqual(names("mine.md", "theirs.md"));
-      expect(await git.commits()).toEqual([]);
+      await expect(git.commits()).resolves.toEqual([]);
     });
 
     it("commit: a file changed in the folder since it was staged: committed as it was staged", async () => {
@@ -51,7 +51,9 @@ describe.each(WORLDS)(
       await git.beforeCommit(() => git.file(name("mine.md"), text("written since\n")));
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toMatchObject({ is: "committed" });
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toMatchObject({
+        is: "committed",
+      });
       expect((await git.commits()).at(-1)?.files.get(name("mine.md"))).toContain(
         "as first written",
       );
@@ -82,8 +84,8 @@ describe.each(WORLDS)(
       expect(await git.staged()).toEqual(names("mine.md"));
 
       // Act, Assert
-      expect(await checkpoints.unstage(top)).toBe("unstaged");
-      expect(await git.staged()).toEqual([]);
+      await expect(checkpoints.unstage(top)).resolves.toBe("unstaged");
+      await expect(git.staged()).resolves.toEqual([]);
       expect(await lastFiles(git)).toEqual(names("kept.md"));
       expect(await checkpoints.changed(top, paths("mine.md", "kept.md"))).toEqual(paths("mine.md"));
     });
@@ -102,11 +104,11 @@ describe.each(WORLDS)(
       await git.busy(true);
 
       // Act, Assert
-      expect(await checkpoints.stage(top, paths("mine.md"), anyFile)).toEqual({
+      await expect(checkpoints.stage(top, paths("mine.md"), anyFile)).resolves.toEqual({
         is: "busy",
         stillStaged: false,
       });
-      expect(await git.staged()).toEqual([]);
+      await expect(git.staged()).resolves.toEqual([]);
       // Looking takes no lock of git's.
       expect(await checkpoints.changed(top, paths("mine.md"))).toEqual(paths("mine.md"));
 
@@ -116,15 +118,17 @@ describe.each(WORLDS)(
       await git.busy(true);
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toEqual({ is: "busy" });
-      expect(await checkpoints.unstage(top)).toBe("busy");
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toEqual({ is: "busy" });
+      await expect(checkpoints.unstage(top)).resolves.toBe("busy");
       expect(await git.staged()).toEqual(names("mine.md"));
 
       // Arrange
       await git.busy(false);
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toMatchObject({ is: "committed" });
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toMatchObject({
+        is: "committed",
+      });
     });
   },
 );

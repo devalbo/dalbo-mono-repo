@@ -17,7 +17,7 @@ describe("R13: a read's row reaches the store at its author's next write (Design
     async () => {
       const workspace = await setUpWorkspace("sqlite");
       await dalbo(workspace, ["slice", "add", "--name", "one"], AS);
-      expect(await dalbo(workspace, ["slices"], AS)).toMatchObject({ code: 0 });
+      await expect(dalbo(workspace, ["slices"], AS)).resolves.toMatchObject({ code: 0 });
       expect(rowsOf(await ranIn(workspace, {}, []), "slices")).toHaveLength(0);
       expect(rowsOf(await ranIn(workspace, {}, ["cl-vk7"]), "slices")).toHaveLength(0);
       const rows = await ranIn(workspace);

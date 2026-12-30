@@ -44,7 +44,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
         "MIGRATE_NOT_REVIEWED",
         `${other} isn't the review in `,
       );
-      expect(await storeFilesOf(workspace)).toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
     },
     SPAWNS_MS,
   );
@@ -62,8 +62,8 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
         "MIGRATE_STORE_CHANGED",
         "sqlite was written to since the review made at ",
       );
-      expect(await storeFilesOf(workspace)).toEqual(before);
-      expect(await reviewHash(workspace)).not.toBe(hash);
+      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
+      await expect(reviewHash(workspace)).resolves.not.toBe(hash);
     },
     SPAWNS_MS,
   );
@@ -80,7 +80,7 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
         "MIGRATE_NOT_STARTED",
         "there's nothing reviewed to build from in ",
       );
-      expect(await storeFilesOf(workspace)).toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
     },
     SPAWNS_MS,
   );
@@ -98,7 +98,7 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
         "MIGRATE_HALF_DONE",
         "sqlite is rebuilt already, from the review made at ",
       );
-      expect(await storeFilesOf(workspace)).toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
       await rebuild(workspace, "evolu", hash);
     },
     SPAWNS_MS,
@@ -117,7 +117,7 @@ describe("V29: a pair whose two stores hold different rows", () => {
         "MIGRATE_STORES_DIFFER",
         "sqlite and evolu don't hold the same rows: 0 only in sqlite, 1 only in evolu",
       );
-      expect(await storeFilesOf(workspace)).toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
     },
     SPAWNS_MS,
   );

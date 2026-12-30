@@ -44,7 +44,7 @@ describe.each(OVERS)(
       const { parity, taken } = passing(over);
 
       // Act, Assert
-      expect(await endsWithin(TURNS, parity.list("sliceAdded"))).toHaveLength(1);
+      await expect(endsWithin(TURNS, parity.list("sliceAdded"))).resolves.toHaveLength(1);
       expect(taken()).toBe(1);
     });
 
@@ -78,7 +78,7 @@ describe.each(OVERS)(
       await land(FACT.sliceAdded);
 
       // Act, Assert
-      expect(await parity.list("sliceAdded")).toHaveLength(1);
+      await expect(parity.list("sliceAdded")).resolves.toHaveLength(1);
       expect({ listed: total(listed), taken: taken() }).toEqual({
         listed: storesIn(over),
         taken: 0,

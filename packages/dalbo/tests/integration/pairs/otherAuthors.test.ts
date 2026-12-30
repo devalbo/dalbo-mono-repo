@@ -74,14 +74,14 @@ describe(
       const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
 
       // Act, Assert
-      expect(await slicesOf(store)).toEqual(["slice-001"]);
+      await expect(slicesOf(store)).resolves.toEqual(["slice-001"]);
 
       // Arrange
       seen.there = [OTHER];
 
       // Act, Assert
-      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
-      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
+      await expect(slicesOf(store)).resolves.toEqual(["slice-001", "slice-002"]);
+      await expect(slicesOf(store)).resolves.toEqual(["slice-001", "slice-002"]);
 
       // Act
       await store[Symbol.asyncDispose]();
@@ -105,7 +105,7 @@ describe(
       // Assert
       open(null);
       const whole = ["slice-001", "slice-002"];
-      expect(await both).toEqual([whole, whole]);
+      await expect(both).resolves.toEqual([whole, whole]);
       await store[Symbol.asyncDispose]();
       expect(seen).toMatchObject({ opened: 1, closed: 1 });
     });
@@ -127,7 +127,7 @@ describe(
 
       // Act, Assert
       await expect(slicesOf(store)).rejects.toBe(failure);
-      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
+      await expect(slicesOf(store)).resolves.toEqual(["slice-001", "slice-002"]);
 
       // Act
       await store[Symbol.asyncDispose]();

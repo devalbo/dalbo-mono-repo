@@ -103,7 +103,7 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       for (const run of said) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
       for (const run of runs) expect(run.stderr).not.toMatch(/\n\s+at /u);
       expect(held(storeOf(workspace))).toEqual(before);
-      expect(await backupsIn(workspace)).toEqual(backups);
+      await expect(backupsIn(workspace)).resolves.toEqual(backups);
     },
     SPAWNS_MS,
   );
@@ -133,13 +133,13 @@ describe("init, on real files (V6, V14, V20)", () => {
       await makeVersionOne(storeOf(workspace), "sqlite", NO_RELAY);
       expect((await slices(workspace)).stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
       const facts = await sqliteFacts(storeOf(workspace));
-      expect(await init(workspace, "parity")).toMatchObject({ code: 0 });
+      await expect(init(workspace, "parity")).resolves.toMatchObject({ code: 0 });
       expect((await configOf(workspace)).stores.map((entry) => entry.type).toSorted()).toEqual([
         "evolu",
         "parity",
         "sqlite",
       ]);
-      expect(await sqliteFacts(storeOf(workspace))).toEqual(facts);
+      await expect(sqliteFacts(storeOf(workspace))).resolves.toEqual(facts);
     },
     SPAWNS_MS,
   );

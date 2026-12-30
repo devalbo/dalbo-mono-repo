@@ -209,7 +209,7 @@ Then(
 );
 
 Then("the JSON store still claims the version before slice-012c's", async (world: Scenario) => {
-  expect(await jsonClaim(world)).toEqual(BEFORE_012C);
+  await expect(jsonClaim(world)).resolves.toEqual(BEFORE_012C);
 });
 
 // Each of the set's stores brought up, one a run as a pair or trio has it, stopping at the first refused (G9).

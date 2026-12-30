@@ -76,8 +76,8 @@ describe.each(OVERS)(
       });
 
       // Assert
-      expect(await endsWithin(TURNS, body)).toEqual({ inside: 0, endedInside: [] });
-      expect(await endsWithin(TURNS, list)).toHaveLength(1);
+      await expect(endsWithin(TURNS, body)).resolves.toEqual({ inside: 0, endedInside: [] });
+      await expect(endsWithin(TURNS, list)).resolves.toHaveLength(1);
     });
   },
 );

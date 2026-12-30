@@ -52,7 +52,7 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
         expect(added).toMatchObject({ code: 0 });
       }
       const set = ["slice", "set", "slice-001", "--state", "building", ...viaRelay()];
-      expect(await dalbo(workspace, set, as("cl-vk7"))).toMatchObject({ code: 0 });
+      await expect(dalbo(workspace, set, as("cl-vk7"))).resolves.toMatchObject({ code: 0 });
       const zips = [];
       for (const store of STORES) {
         const zip = `${store}.zip`;
@@ -92,9 +92,11 @@ describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verific
         ["cl-vk7", ["slice", "add", "--name", "two"]],
         ["cl-vk7", ["slice", "set", "slice-001", "--state", "building"]],
       ] as const) {
-        expect(await dalbo(workspace, [...args, ...viaRelay()], as(author))).toMatchObject({
-          code: 0,
-        });
+        await expect(dalbo(workspace, [...args, ...viaRelay()], as(author))).resolves.toMatchObject(
+          {
+            code: 0,
+          },
+        );
       }
       const zips = [];
       for (const store of [JSONL_FS, "sqlite", "evolu", "parity"]) {

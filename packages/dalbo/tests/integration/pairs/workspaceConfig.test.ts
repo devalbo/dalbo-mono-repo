@@ -103,7 +103,7 @@ describe.each(WAYS)(
 
       // Act, Assert
       await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
-      expect(await backup()).toBeNull();
+      await expect(backup()).resolves.toBeNull();
     });
   },
 );
