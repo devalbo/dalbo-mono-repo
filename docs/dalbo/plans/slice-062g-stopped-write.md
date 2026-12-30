@@ -174,6 +174,13 @@ A note costs 9 ms, the middle of 200, by a trial on this computer at a load of 9
 
 ## What went differently from the plan, and why
 
+- **A write got somewhere only where one store has every row of it** (Design 3 says "no store had any of"). Its note has the author's waiting runs too, and one of those may be in a store from before. By "any", a `slice add` killed before any store had it was told as finished, of a slice that was never kept. Found by the killed log on the real program, after step 3 was built with tests of one row each.
+- **`settled.had` in `killed.contract.ts` is each store that had the write whole,** for the same reason (asked of cl-albo1, cl-vk7/980).
+- **The killed log is in `recording/trouble/killed/`,** since the folder it was to be in is full; and what's in `trouble/` is read by a port of its own, `ReportsThere`, since only the reader has both kinds (980).
+- **A killed command's report says its last write under the lock,** where a block had several.
+- **Two cases of the Validation can't arise:** a noted row with no author, since a row is kept only with one; and an `ended` note's gap filled by an older dalbo's `facts copy` says nothing to anybody else, but its author is told at their next write that it's in every store, as Design 3 has it.
+- **STORE-39 is rewritten:** a read gives the row now, and the next write finishes it. A scenario of a gap with no note was written and taken out again, since `I-TOGETHER-01` tries it.
+
 ## Closeout
 
 ## Retro
@@ -195,4 +202,4 @@ A note costs 9 ms, the middle of 200, by a trial on this computer at a load of 9
 - **2026-12-30T02:16:24.520Z:** devalbo's "yes" to starting it. Built by cl-vk7, on slice-062f's `8e638f1f`; its scenarios by cl-rv1, on a branch of their own.
 - **2026-12-30T02:44:25.920Z:** devalbo: "can't we keep the 62's with the current candidate?" So it's in the open one (cl-ops1/1509).
 - **2026-12-30:** cl-albo1's five answers on what's printed are in 9 (2513).
-- **Next:** finishing a stopped write under the lock, step 2.
+- **2026-12-30:** all four steps and 10 are built; what's left is the tests that stop a real dalbo, the planted faults, cl-rv1's scenarios, and the hand-off.

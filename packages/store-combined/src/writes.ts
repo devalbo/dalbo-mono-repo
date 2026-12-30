@@ -147,14 +147,14 @@ const outermostOf = <S extends FactSchemas<S>>(parts: ParityParts<S>): HeldStore
 /** Their writes noted, for each of them; what the store held open has of a body is kept at its end. */
 const notedOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  noting: Noting<S> | null,
+  { noting, isNotTheStores }: Told<S>,
 ): NotesWrites<S> => {
   if (noting === null) return UNNOTED;
   const { heldOpen } = parts;
   return notedBy(noting, {
     into: [...othersOf(parts), ...(heldOpen === null ? [] : [nameOf(heldOpen)])],
     keptAtTheEnd: heldOpen !== null,
-    finish: finishingBy(parts, noting),
+    finish: finishingBy(parts, { noting, isNotTheStores }),
   });
 };
 
@@ -220,7 +220,7 @@ export const writesOf = <S extends FactSchemas<S>>(
 ): Writes<S> => {
   const blame: Blame = { store: outermostOf(parts), isNotTheStores };
   const inBody = new Set<HeldStore>();
-  const noted = notedOf(parts, noting);
+  const noted = notedOf(parts, { noting, isNotTheStores });
   const through = takenBy(parts, { isNotTheStores, locked, noted });
   const taken = refusedBy(through, othersOf(parts), {
     blame,

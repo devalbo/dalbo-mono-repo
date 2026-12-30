@@ -1,6 +1,7 @@
 import {
   closeSync,
   copyFileSync,
+  mkdirSync,
   openSync,
   readdirSync,
   readFileSync,
@@ -162,6 +163,21 @@ describe("how many reports are kept (slice-033d)", () => {
     expect(readdirSync(folder).toSorted()).toStrictEqual(
       [basename(younger), basename(today)].toSorted(),
     );
+  });
+});
+
+describe("an old report that can't be taken away (slice-033d)", () => {
+  it("stays, and the new one's kept", async () => {
+    // Arrange
+    const { folder, reports } = reportsFolder();
+    const old = "2026-01-01T00-00-00.000Z-1.json";
+    mkdirSync(join(folder, old), { recursive: true });
+
+    // Act
+    const file = await kept(reports, reportWith({ at: noon(0) }));
+
+    // Assert
+    expect(readdirSync(folder).toSorted()).toStrictEqual([old, basename(file)]);
   });
 });
 

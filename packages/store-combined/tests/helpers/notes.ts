@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import {
   agentSchema,
   commandNameSchema,
@@ -76,6 +77,14 @@ const endedOf = (one: NoteFound<Note>): readonly NoteFound<EndedNote>[] => {
   return one.note.is === "ended" ? [{ is: "note", note: one.note }] : [];
 };
 
+/** Of dalbo's own kinds, each note's file where dalbo has it. */
+const OF_FACTS: Pick<Noting<DalboFacts>, "kinds" | "factIn" | "fileOf"> = {
+  kinds: FACT_TYPES,
+  factIn: ({ type, fact: { id: _id, author: _author, ...fields } }) =>
+    ANY_FACT.parse({ type, ...fields }),
+  fileOf: (name) => shownWords(`unfinished/${name}.json`),
+};
+
 export const notesInMemory = (steps: Partial<NoteSteps>): NotesInMemory => {
   const { beginning, takingAway, lookingAt }: NoteSteps = { ...ALL_WELL, ...steps };
   const begun: GoingNote[] = [];
@@ -94,9 +103,7 @@ export const notesInMemory = (steps: Partial<NoteSteps>): NotesInMemory => {
     noting: {
       by: ME,
       begun: () => Promise.resolve(begunAs(begun.length)),
-      kinds: FACT_TYPES,
-      factIn: ({ type, fact: { id: _id, author: _author, ...fields } }) =>
-        ANY_FACT.parse({ type, ...fields }),
+      ...OF_FACTS,
       met: (one) => {
         met.push(one);
       },

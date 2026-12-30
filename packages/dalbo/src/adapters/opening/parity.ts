@@ -7,6 +7,7 @@ import {
 } from "dalbo-store-combined";
 import type { TogetherChosen } from "#src/adapters/folderPorts.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { noteFileOf } from "#src/adapters/node/kept/unfinishedNotes.ts";
 import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { type DalboFacts, FACT_TYPES, factOfSchema, FACTS, JSONL_FS } from "dalbo-facts";
@@ -24,6 +25,7 @@ const notingOf = (
 ): Noting<DalboFacts> => ({
   notes,
   begun,
+  fileOf: noteFileOf,
   by,
   settled: settledBy(by),
   kinds: FACT_TYPES,

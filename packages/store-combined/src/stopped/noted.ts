@@ -1,3 +1,4 @@
+import type { ShownWords } from "dalbo-brands";
 import {
   type Agent,
   type FactOf,
@@ -32,6 +33,8 @@ export interface Noting<S extends FactSchemas<S>> {
   /** The fact again that a gap is of, by its kind's own schema. */
   readonly factIn: (gap: ParityGap) => FactOf<S>;
   readonly kinds: readonly FactType<S>[];
+  /** A note's file, from the store's folder, for whoever is told of it. */
+  readonly fileOf: (name: NoteName) => ShownWords;
   /** Told of each stopped write that's met. */
   readonly met: (met: Met) => void;
   /** Told once of each stopped write that was dealt with under the lock, and which stores had it as it was found: none, where it never reached one. */

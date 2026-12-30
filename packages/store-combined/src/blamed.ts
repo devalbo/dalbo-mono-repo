@@ -1,9 +1,11 @@
+import type { ShownWords } from "dalbo-brands";
 import {
   CommitFailed,
   type HeldStore,
   LabelRefused,
   StoreWriteError,
   ValueUnknown,
+  whyOf,
 } from "dalbo-facts";
 import {
   isForEveryCommand,
@@ -46,6 +48,17 @@ export const firstRefusal = (
         thrown,
         thrown instanceof StoreUndoFailedError ? [thrown.store] : [],
       );
+
+/** What a store threw as a stopped write was finished in it, `file` its note: the command's own rows are in no store, so it's held by none (slice-062g, Design 5). */
+export const finishingRefused = (
+  thrown: Error,
+  file: ShownWords,
+  { store, isNotTheStores }: Blame,
+): Error => {
+  if (saidAsItIs(thrown, isNotTheStores)) return thrown;
+  const cause = new Error(`as it finished ${file}: ${whyOf(thrown)}`, { cause: thrown });
+  return new StoreWriteError(store, cause, []);
+};
 
 /** Whose a throw is that no store has said for itself, and what's no store's. */
 export interface Blame {

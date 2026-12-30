@@ -25,13 +25,21 @@ describe("the killed commands among the reports", () => {
     expect(notRead).toBe(1);
   });
 
-  it("have the latest file whichever order they're read in", () => {
+  it("are the same whichever order they're read in", () => {
     // Arrange
-    const files = [...filed([KILLED, KILLED])].toReversed();
+    const files = [
+      ...filed([KILLED, killedWith({ command: "poll" }), KILLED, killedWith({ command: "label" })]),
+    ];
 
-    // Act, Assert
-    expect(bothAddedUp(new Map(files)).killed).toMatchObject([
-      { latest: "/stores/trouble/b.json" },
+    // Act
+    const [read, backwards] = [files, files.toReversed()].map((each) => bothAddedUp(new Map(each)));
+
+    // Assert
+    expect(read?.killed).toMatchObject([
+      { command: "slice add", latest: "/stores/trouble/c.json" },
+      { command: "label" },
+      { command: "poll" },
     ]);
+    expect(backwards?.killed).toStrictEqual(read?.killed);
   });
 });

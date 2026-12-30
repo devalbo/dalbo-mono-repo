@@ -16,6 +16,7 @@ import type {
   NoteName,
   ParityGap,
 } from "dalbo-store-interface";
+import { finishingRefused, type IsNotTheStores, refusedAs } from "#src/blamed.ts";
 import { gapsIn } from "#src/gaps.ts";
 import type { Noting } from "#src/stopped/noted.ts";
 import { ANYBODY, type ParityParts } from "#src/parts.ts";
@@ -65,12 +66,20 @@ const headOf = ({ format, name, command, by, at, process, dalbo, rows, into }: N
   into,
 });
 
+/** How it's noted, and what a throw is that's no store's. */
+export interface FinishedBy<S extends FactSchemas<S>> {
+  readonly noting: Noting<S>;
+  readonly isNotTheStores: IsNotTheStores;
+}
+
 class Finishing<S extends FactSchemas<S>> {
   readonly #sides: readonly Side<S>[];
   readonly #noting: Noting<S>;
+  readonly #isNotTheStores: IsNotTheStores;
   readonly #kinds: ReadonlyMap<FactTypeName, FactType<S>>;
 
-  constructor(parts: ParityParts<S>, noting: Noting<S>) {
+  constructor(parts: ParityParts<S>, { noting, isNotTheStores }: FinishedBy<S>) {
+    this.#isNotTheStores = isNotTheStores;
     this.#sides = sidesOf(parts);
     this.#noting = noting;
     this.#kinds = new Map<FactTypeName, FactType<S>>(
@@ -94,7 +103,7 @@ class Finishing<S extends FactSchemas<S>> {
     // Two stores that hold it as two authors' is no stopped write: it's refused as any such gap is.
     const lacked = gaps.flatMap((gap) => lackedIn(gap));
     if (lacked.length < gaps.length) return null;
-    const lacking = await this.#fill(lacked, hold);
+    const lacking = await this.#fill(note, lacked, hold);
     // One that waits for its author was told of as it was first looked at.
     if (note.is === "going") await this.#noting.settled(note, had);
     if (lacking.length > 0) return this.#waits(note, lacking);
@@ -151,12 +160,16 @@ class Finishing<S extends FactSchemas<S>> {
   }
 
   /** Each store given what it lacks, in turn, and what's left for a row's own author. */
-  async #fill(gaps: readonly Lacked[], hold: LockHold): Promise<readonly Lacked[]> {
+  async #fill({ name }: Note, gaps: readonly Lacked[], hold: LockHold): Promise<readonly Lacked[]> {
     for (const { store, keep } of this.#sides) {
       const rows = gaps
         .filter((gap) => gap.missingFrom === store)
         .flatMap((gap) => this.#keptOf(gap));
-      if (rows.length > 0) await keep(rows, hold);
+      if (rows.length > 0) {
+        const file = this.#noting.fileOf(name);
+        const blame = { store, isNotTheStores: this.#isNotTheStores };
+        await keep(rows, hold).catch(refusedAs((error) => finishingRefused(error, file, blame)));
+      }
     }
     return gaps.filter((gap) => this.#keptOf(gap).length === 0);
   }
@@ -189,9 +202,10 @@ class Finishing<S extends FactSchemas<S>> {
 
 /** Every write that was stopped, finished: the oldest first, one at a time, each told. */
 export const finishingBy =
-  <S extends FactSchemas<S>>(parts: ParityParts<S>, noting: Noting<S>) =>
+  <S extends FactSchemas<S>>(parts: ParityParts<S>, by: FinishedBy<S>) =>
   async (hold: LockHold): Promise<void> => {
-    const finishing = new Finishing<S>(parts, noting);
+    const finishing = new Finishing<S>(parts, by);
+    const { noting } = by;
     const all = await noting.notes.all();
     for (const found of all) {
       if (found.is === "note") {
