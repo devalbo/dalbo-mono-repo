@@ -390,6 +390,7 @@ pnpm lists:today                  # every approved list brought to what its chec
 pnpm imports:by-name              # each import out of its folder, by its package's name for it; --settle, in a merge that's stopped, before any conflict is settled by hand (slice-051)
 pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold as an error, its own plugins' too, by folder, for the dailies: counts, never a failure; `lint-counts` holds the design rules' (slices 023b, 023d, 023b1)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
+pnpm exec stryker run …           # in a package's folder: small faults planted in the files you name, and those no unit test caught; a list, never a failure. How: docs/guide/planted-faults.md on `records` (slice-069a)
 pnpm codemod <name> --under <dir> # one change made all across the code by a program: says what it would do, and does it with --write; packages/codemods/README.md (slice-064a)
 pnpm workers:tidy                 # ends the test suites on this computer that have stopped, and frees their workers; nothing where there are none (slice-031h2)
 pnpm workers:reset                # the shared worker record made new when it's broken; refuses while any suite runs, and keeps the old one (slice-031h6)
