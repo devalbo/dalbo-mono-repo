@@ -142,6 +142,8 @@ No limit is set.
 - **An import of a file in no package, as the root's own configs, is written by the way there:** the design didn't say.
 - **Two at the very same moment weren't both told why:** one ended 2 with the file system's own words, `ENOENT`. The design had no lock; Design 11 has one now (cl-albo1/2539, ask 308).
 - **The trials were on clones of this branch,** which has the open candidate in it, not of `main`.
+- **One run at a time, by a note** (Design 11): two at once had ended with an error that said nothing. Tried on a clone: one ends 0, and the other is refused; one killed as it saved is said by the next, and put back by its steps and run again gives the same tree as one run. `slices/slice-064b/trials/move-killed.txt`.
+- **A moved test takes what's in its package's `shared-test` by the file** (cl-rv1/1127), and a name that the index gives by another name than its file has is listed, `own-index`, as one whose file can't be told.
 
 ## Closeout
 
