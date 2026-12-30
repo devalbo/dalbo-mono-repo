@@ -46,6 +46,7 @@ describe("--self naming another than the author (answer 27)", () => {
     const fake = await txWorld("sqlite", "cl-vk7");
 
     // Act, Assert
-    expect((await cli(fake, "sliks", word, "cl-rv1")).code).toBe(0);
+    const told = await cli(fake, "sliks", word, "cl-rv1");
+    expect(told.code).toBe(0);
   });
 });

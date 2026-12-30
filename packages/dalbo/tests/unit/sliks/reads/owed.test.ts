@@ -51,9 +51,8 @@ describe("sliks owed", () => {
     const anonymous = { ...fake, ctx: { ...fake.ctx, env: { ...fake.ctx.env, author: null } } };
 
     // Act, Assert
-    expect((await cli(anonymous, "sliks", word, "cl-vk7")).printed[0]).toMatch(
-      /^dalbo: AUTHOR_REQUIRED/u,
-    );
+    const told = await cli(anonymous, "sliks", word, "cl-vk7");
+    expect(told.printed[0]).toMatch(/^dalbo: AUTHOR_REQUIRED/u);
   });
 
   it("refuses no agent, nothing read", async () => {

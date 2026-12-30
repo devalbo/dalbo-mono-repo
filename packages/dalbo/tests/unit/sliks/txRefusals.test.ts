@@ -92,7 +92,8 @@ describe("each refusal alone, nothing written (TX-04)", () => {
     fake.files.set("/most.md", "😀".repeat(64_000));
 
     // Act, Assert
-    expect((await tx(fake, "--file", "/most.md", "--to", "cl-rv1")).code).toBe(0);
+    const told = await tx(fake, "--file", "/most.md", "--to", "cl-rv1");
+    expect(told.code).toBe(0);
   });
 });
 
@@ -120,7 +121,8 @@ describe("the writer's box imported (TX-07)", () => {
     const fake = await txWorld("trio");
 
     // Act, Assert
-    expect((await tx(fake, "first", "--to", "cl-rv1")).code).toBe(0);
+    const told = await tx(fake, "first", "--to", "cl-rv1");
+    expect(told.code).toBe(0);
 
     // Arrange
     // the page as the records' files hold it: the fake keeps the JSON store's apart
@@ -145,8 +147,10 @@ describe("the first refusal of the order alone (TX-10)", () => {
     fake.files.set(`${ROOT}/sliks/messages/by-cl-vk7/msg-7.md`, "old");
 
     // Act
-    const firstOf = async (...words: Words) =>
-      (await refusedWith(fake, ...words)).printed[0]?.split(":")[1]?.trim();
+    const firstOf = async (...words: Words) => {
+      const refused = await refusedWith(fake, ...words);
+      return refused.printed[0]?.split(":")[1]?.trim();
+    };
 
     // Assert
     await expect(firstOf("--to", "cl-vk7")).resolves.toBe("TEXT_REQUIRED");
@@ -178,6 +182,7 @@ describe("usage errors, exit 2, nothing written (Design 1)", () => {
     );
 
     // Act, Assert
-    expect((await refusedWith(fake, "hi", "--file", "/x.md", "--to", "cl-rv1")).code).toBe(2);
+    const refused = await refusedWith(fake, "hi", "--file", "/x.md", "--to", "cl-rv1");
+    expect(refused.code).toBe(2);
   });
 });

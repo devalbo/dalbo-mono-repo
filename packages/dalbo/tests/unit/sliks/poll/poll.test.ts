@@ -122,7 +122,8 @@ describe("poll --exit-code (POLL-05, as a unit)", () => {
     const fake = await asked();
 
     // Act, Assert
-    expect((await poll(fake, "cl-vk7", "--exit-code")).code).toBe(1);
+    const told = await poll(fake, "cl-vk7", "--exit-code");
+    expect(told.code).toBe(1);
 
     // Arrange
     await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1");
@@ -136,7 +137,8 @@ describe("poll --exit-code (POLL-05, as a unit)", () => {
     const fake = await asked();
 
     // Act, Assert
-    expect((await poll(fake, "cl-rv1", "--exit-code")).code).toBe(2);
+    const told = await poll(fake, "cl-rv1", "--exit-code");
+    expect(told.code).toBe(2);
   });
 
   it("neither an agent nor --self: AGENT_REQUIRED, 2, nothing written", async () => {
@@ -163,6 +165,7 @@ describe("poll --check (POLL-09, as a unit)", () => {
     // Act, Assert
     await expect(poll(fake, "cl-vk7", "--check")).resolves.toEqual({ code: 0, printed: [FIRST] });
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
-    expect((await poll(fake, "cl-vk7")).printed).toEqual([FIRST]);
+    const told = await poll(fake, "cl-vk7");
+    expect(told.printed).toEqual([FIRST]);
   });
 });

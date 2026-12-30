@@ -93,8 +93,10 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
     const fake = await withBoth();
 
     // Act
-    const first = async (...words: Words) =>
-      (await tx(fake, "hi", "--to", "cl-rv1", ...words)).printed[0]?.split(":")[1]?.trim();
+    const first = async (...words: Words) => {
+      const told = await tx(fake, "hi", "--to", "cl-rv1", ...words);
+      return told.printed[0]?.split(":")[1]?.trim();
+    };
 
     // Assert
     await expect(first("--re", "x/1", "--about", "slice-009")).resolves.toBe("SLIK_NOT_FOUND");

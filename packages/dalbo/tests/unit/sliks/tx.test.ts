@@ -22,7 +22,8 @@ describe("a message to one agent (TX-01)", () => {
       code: 0,
       printed: [`cl-vk7 → cl-rv1 ${HEADER} [msg 1]: hello\n  poll cl-rv1`],
     });
-    expect((await tx(fake, "again", "--to", "cl-rv1")).printed[0]).toMatch(/\[msg 2\]: again/u);
+    const told = await tx(fake, "again", "--to", "cl-rv1");
+    expect(told.printed[0]).toMatch(/\[msg 2\]: again/u);
     expect(rowsOf(fake, "slikWritten").map((row) => [row["slikNumber"], row["slikText"]])).toEqual([
       [1, "hello\n\nthe body"],
       [2, "again"],
@@ -36,7 +37,8 @@ describe("a message to one agent (TX-01)", () => {
     await tx(fake, "theirs again", "--to", "cl-vk7", "--author", "cl-rv1");
 
     // Act, Assert
-    expect((await tx(fake, "mine", "--to", "cl-rv1")).printed[0]).toMatch(/\[msg 1\]: mine/u);
+    const told = await tx(fake, "mine", "--to", "cl-rv1");
+    expect(told.printed[0]).toMatch(/\[msg 1\]: mine/u);
   });
 });
 
@@ -60,9 +62,8 @@ describe("a message's page, and its text from a file (TX-01)", () => {
     fake.files.set("/repo/packages/p/words.md", "from a file\nits body");
 
     // Act, Assert
-    expect((await tx(fake, "--file", "words.md", "--to", "cl-rv1")).printed[0]).toMatch(
-      /\]: from a file\n/u,
-    );
+    const told = await tx(fake, "--file", "words.md", "--to", "cl-rv1");
+    expect(told.printed[0]).toMatch(/\]: from a file\n/u);
 
     // Arrange
     fake.files.set("/elsewhere/words.md", "from afar");
@@ -96,9 +97,8 @@ describe("whom it's to (TX-02, TX-09)", () => {
     const fake = await txWorld();
 
     // Act, Assert
-    expect((await tx(fake, "a note", "--to", "nobody")).printed).toEqual([
-      `cl-vk7 → nobody ${HEADER} [msg 1]: a note`,
-    ]);
+    const told = await tx(fake, "a note", "--to", "nobody");
+    expect(told.printed).toEqual([`cl-vk7 → nobody ${HEADER} [msg 1]: a note`]);
     expect(rowsOf(fake, "slikAddressedTo")).toEqual([]);
   });
 });
@@ -109,7 +109,8 @@ describe("a request to two (TX-02, TX-09)", () => {
     const fake = await txWorld();
 
     // Act, Assert
-    expect((await tx(fake, "please", "--to", "cl-rv1,cl-albo1", "--asks")).printed).toEqual([
+    const told = await tx(fake, "please", "--to", "cl-rv1,cl-albo1", "--asks");
+    expect(told.printed).toEqual([
       [
         `cl-vk7 → cl-rv1 ${HEADER} [msg 1, also asked of cl-albo1]: please`,
         "  poll cl-rv1",

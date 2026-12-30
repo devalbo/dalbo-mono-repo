@@ -52,7 +52,8 @@ describe("the poll hook at poll's 0 (POLL-08)", () => {
     const { ran, poll } = pollSaying("nothing new for cl-vk7 since cl-rv1/1\n", 0);
 
     // Act, Assert
-    expect(await hookDecision(prompt("/dalbo poll cl-vk7"), SESSION, poll)).toEqual({
+    const decision = await hookDecision(prompt("/dalbo poll cl-vk7"), SESSION, poll);
+    expect(decision).toEqual({
       ...BLOCK,
       reason: `${FIRED}\nnothing new for cl-vk7 since cl-rv1/1`,
     });
@@ -67,7 +68,8 @@ describe("the poll hook by poll's old name (POLL-08)", () => {
     const { ran, poll } = pollSaying("nothing new for cl-vk7 since cl-rv1/1\n", 0);
 
     // Act, Assert
-    expect(await hookDecision(prompt("/dalbo ping cl-vk7"), SESSION, poll)).toEqual({
+    const decision = await hookDecision(prompt("/dalbo ping cl-vk7"), SESSION, poll);
+    expect(decision).toEqual({
       ...BLOCK,
       reason: `${FIRED}\nnothing new for cl-vk7 since cl-rv1/1\nping is poll's old name, being retired`,
     });
@@ -79,7 +81,8 @@ describe("the poll hook by poll's old name (POLL-08)", () => {
     const { poll } = pollGiving(0);
 
     // Act, Assert
-    expect(await hookDecision(prompt("/dalbo ping --self"), SESSION, poll)).toEqual({
+    const decision = await hookDecision(prompt("/dalbo ping --self"), SESSION, poll);
+    expect(decision).toEqual({
       ...BLOCK,
       reason: `${BLOCK.reason}\nping is poll's old name, being retired`,
     });

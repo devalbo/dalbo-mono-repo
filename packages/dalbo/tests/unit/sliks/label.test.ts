@@ -130,7 +130,10 @@ describe("label, said twice", () => {
     // Arrange
     const fake = withMessage();
     const by = as("cl-rv1");
-    const said = async (given: LabelAsked) => codeOf(await labelSlik(fake.ctx, IN_REPO, by, given));
+    const said = async (given: LabelAsked) => {
+      const labelled = await labelSlik(fake.ctx, IN_REPO, by, given);
+      return codeOf(labelled);
+    };
 
     // Act, Assert
     await expect(said(asked("questioned"))).resolves.toBe("written");
@@ -149,13 +152,14 @@ describe("label, by anyone (slice-012c, Design 1 and 7)", () => {
   it("takes a label anyone gives from anyone, the message to no one, one no one signed not counted", async () => {
     // Arrange
     const fake = messageTo([]);
+    const labelsBlob = await defaultLabelsBlob();
     const unsigned = {
       type: "rowLabelled",
       atTime: AT,
       aboutKind: "slikWritten",
       aboutId: MESSAGE_ID,
       label: "comment",
-      labelsBlob: await defaultLabelsBlob(),
+      labelsBlob,
       labelledAtEntry: false,
       labelledBecause: "noted",
     };

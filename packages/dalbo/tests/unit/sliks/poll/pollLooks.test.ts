@@ -66,7 +66,8 @@ describe("poll --check (POLL-09)", () => {
     const fake = await seenByRv1();
 
     // Act, Assert
-    expect((await poll(fake, "cl-vk7", "--check")).printed.join("\n")).toContain(SAW);
+    const told = await poll(fake, "cl-vk7", "--check");
+    expect(told.printed.join("\n")).toContain(SAW);
     expect((await poll(at(fake, 3000), "cl-vk7")).printed.join("\n")).toContain(SAW);
   });
 });

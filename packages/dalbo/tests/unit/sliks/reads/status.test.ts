@@ -23,7 +23,8 @@ describe("view clankers, and status", () => {
     const before = countOf(fake);
 
     // Act
-    const [view, status] = [await cli(fake, "view", "clankers"), await cli(fake, "status")];
+    const view = await cli(fake, "view", "clankers");
+    const status = await cli(fake, "status");
 
     // Assert
     expect(status).toEqual(view);
@@ -67,10 +68,8 @@ describe("status --agent", () => {
     const fake = await world();
 
     // Act
-    const said = [
-      (await cli(fake, "status", "--agent", "devalbo")).printed,
-      (await cli(fake, "status", "--agent", "cl-zz9")).printed,
-    ];
+    const told = await cli(fake, "status", "--agent", "devalbo");
+    const said = [told.printed, (await cli(fake, "status", "--agent", "cl-zz9")).printed];
 
     // Assert
     expect(said).toEqual([

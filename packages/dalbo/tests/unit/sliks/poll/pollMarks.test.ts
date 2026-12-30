@@ -37,7 +37,8 @@ describe("poll stopped while showing (POLL-03)", () => {
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
 
     // Act, Assert
-    expect((await cli(fake, "poll", "cl-vk7")).printed[0]).toMatch(/^## new\npong: 2 new\n/u);
+    const told = await cli(fake, "poll", "cl-vk7");
+    expect(told.printed[0]).toMatch(/^## new\npong: 2 new\n/u);
   });
 });
 

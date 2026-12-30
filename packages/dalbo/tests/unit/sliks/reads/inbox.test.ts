@@ -29,7 +29,8 @@ describe("inbox --unread (INBOX-01)", () => {
 
   it("none unseen: nothing unseen", async () => {
     // Act, Assert
-    await expect(cli(await txWorld(), "inbox", "--unread")).resolves.toEqual({
+    const fake = await txWorld();
+    await expect(cli(fake, "inbox", "--unread")).resolves.toEqual({
       code: 0,
       printed: ["nothing unseen"],
     });
@@ -39,7 +40,8 @@ describe("inbox --unread (INBOX-01)", () => {
 describe("a bare inbox (INBOX-02)", () => {
   it("the parser's usage error, naming --unread, exit 2", async () => {
     // Act
-    const ran = await cli(await txWorld(), "inbox");
+    const fake = await txWorld();
+    const ran = await cli(fake, "inbox");
 
     // Assert
     expect(ran.code).toBe(2);

@@ -28,7 +28,9 @@ const world = async (): Promise<Fake> => {
 describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
   it("each header, its notes, and a line each agent it's to", async () => {
     // Act, Assert
-    expect(await sliks(await world())).toEqual({
+    const at = await world();
+    const told = await sliks(at);
+    expect(told).toEqual({
       code: 0,
       printed: [
         [
@@ -53,7 +55,8 @@ describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
     await tx(fake, "two", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
 
     // Act
-    const [printed] = (await sliks(fake, "--from", "cl-vk7")).printed;
+    const told = await sliks(fake, "--from", "cl-vk7");
+    const [printed] = told.printed;
 
     // Assert
     expect(printed).toBe(
@@ -90,7 +93,8 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
     await expect(firsts("--from", "cl-albo1")).resolves.toEqual(["cl-albo1/1"]);
     await expect(firsts("--to", "devalbo")).resolves.toEqual(["cl-vk7/2"]);
     await expect(firsts("--to", "cl-rv1", "--unseen")).resolves.toEqual(["cl-vk7/3"]);
-    expect((await sliks(fake, "--to", "cl-rv1", "--owed")).printed).toEqual(["no messages"]);
+    const told = await sliks(fake, "--to", "cl-rv1", "--owed");
+    expect(told.printed).toEqual(["no messages"]);
 
     // Arrange
     await rx(fake, "cl-rv1", "--author", "cl-rv1");
@@ -101,7 +105,8 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
 
   it.each(["--unseen", "--owed"])("%s without --to: AGENT_REQUIRED, naming --to", async (word) => {
     // Act, Assert
-    await expect(sliks(await txWorld(), word)).resolves.toEqual({
+    const fake = await txWorld();
+    await expect(sliks(fake, word)).resolves.toEqual({
       code: 2,
       printed: [`dalbo: AGENT_REQUIRED: ${word} needs --to: the agent whose messages it means`],
     });
@@ -109,6 +114,8 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
 
   it("a command of the group still read first", async () => {
     // Act, Assert
-    expect((await sliks(await world(), "owed", "cl-rv1")).printed).toEqual(["nothing owed"]);
+    const at = await world();
+    const told = await sliks(at, "owed", "cl-rv1");
+    expect(told.printed).toEqual(["nothing owed"]);
   });
 });

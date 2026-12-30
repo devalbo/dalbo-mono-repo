@@ -97,7 +97,8 @@ describe("sliks rx, nothing new (RX-04)", () => {
     await tx(fake, "done already", "--to", "cl-rv1", "--re", "cl-rv1/1");
 
     // Act
-    const printed = (await rx(fake, "cl-vk7")).printed.join("\n");
+    const told = await rx(fake, "cl-vk7");
+    const printed = told.printed.join("\n");
 
     // Assert
     expect(printed).toContain("[msg 1]: please look");
