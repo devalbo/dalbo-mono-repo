@@ -99,7 +99,7 @@ Feature: dalbo facts migrate, every store in one run
       When cl-c runs "pnpm dalbo facts migrate"
       Then it prints these lines together:
         """
-        dalbo: a run that stopped at … is finished
+        dalbo: what was begun at … is finished
         """
       And it exits 0
       And every store's version is this dalbo's
