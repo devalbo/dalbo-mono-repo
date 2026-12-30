@@ -6,11 +6,13 @@ import {
   type StoreFolder,
   JSON_STORE_FILES,
   type StoreFile,
+  type HeldStore,
   JSONL_FS,
+  jsonLogsAt,
   STORE_FILES,
 } from "dalbo-facts";
 import { type ConfigRead, jsonRootIn, readConfig } from "./configRead.ts";
-import type { StoreSeen } from "./version.ts";
+import type { JudgedStore, StoreSeen } from "./version.ts";
 
 /** The config's text, or null when there's none. */
 const configText = (folder: StoreFolder) => {
@@ -34,6 +36,12 @@ export const besideSqlite = (folder: StoreFolder): readonly FilePath[] =>
 
 /** Whether a store's file or folder is there. */
 const presenceOf = (path: FilePath): StoreSeen["evolu"] => (existsSync(path) ? "there" : "absent");
+
+/** Whether one store of a judged folder is there, by its files: the JSON store's at the root the config names. */
+export const isThereIn = ({ folder, jsonRoot }: JudgedStore, store: HeldStore): boolean => {
+  if (store !== JSONL_FS) return existsSync(join(folder, STORE_FILES[store]));
+  return jsonRoot !== null && existsSync(jsonLogsAt(jsonRoot));
+};
 
 /**
  * What's in a store folder, for `judge`: its config read, and whether each store's files are there. It opens no store, so it

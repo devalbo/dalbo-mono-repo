@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsOver } from "#src/adapters/facts.ts";
 import {
   agentSchema,
@@ -10,11 +11,11 @@ import {
   type StoreFolder,
   storeFolderSchema,
   jsonRootSchema,
+  JSONL_FS,
 } from "dalbo-facts";
 import { factsGiven, UNHELD } from "#shared-test/opening.ts";
 import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
-import { migrationSchema } from "dalbo-store-interface";
-import { type Importing, moved } from "#src/facts/layout/make.ts";
+import { builtApart, type Importing, moved } from "#src/facts/layout/make.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());
@@ -28,7 +29,7 @@ describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", 
     const folder = storeFolder();
 
     // Act
-    const importing = await facts.importing(folder, null);
+    const importing = await facts.importing(folder, configOf("parity", null));
 
     // Assert
     expect(importing.store.folder).toBe(join(folder, STORE_FILES.importing));
@@ -47,7 +48,7 @@ describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", 
   it("moves only what was built", async () => {
     // Arrange
     const folder = storeFolder();
-    const importing = await facts.importing(folder, null);
+    const importing = await facts.importing(folder, configOf("parity", null));
     await facts.make(importing.store.folder, "sqlite", AUTHOR);
 
     // Act
@@ -67,7 +68,7 @@ describe("a store built apart by facts import, dropped (slice-003a2d, Designs 3 
     writeFileSync(join(left, "stale"), "");
 
     // Act
-    const importing = await facts.importing(folder, null);
+    const importing = await facts.importing(folder, configOf("parity", null));
 
     // Assert
     expect(existsSync(join(left, "stale"))).toBe(false);
@@ -83,11 +84,11 @@ describe("a store built apart by facts import, dropped (slice-003a2d, Designs 3 
   });
 });
 
-/** Where a JSON store built apart in `folder` goes, at the newest version this dalbo knows. */
-const json = (folder: StoreFolder) => ({
-  root: jsonRootSchema.parse(join(folder, "records")),
-  version: facts.known.at(-1) ?? migrationSchema.parse({ name: "none", hash: "none" }),
-});
+/** The root a JSON store built apart in `folder` goes to, and the config that names it. */
+const json = (folder: StoreFolder) => {
+  const root = jsonRootSchema.parse(join(folder, "records"));
+  return { root, config: builtApart(configOf(JSONL_FS, null), root) };
+};
 
 /** A slice's row kept in the JSON store being built. */
 const kept = async (importing: Importing) => {
@@ -107,7 +108,7 @@ describe("a JSON store built apart by facts import (slice-012c, item 166; msg 50
     mkdirSync(into.root);
 
     // Act
-    const importing = await facts.importing(folder, into);
+    const importing = await facts.importing(folder, into.config);
 
     // Assert
     expect(importing.store.jsonRoot).toBe(join(folder, STORE_FILES.importing, "json"));
@@ -129,7 +130,7 @@ describe("a JSON store built apart by facts import (slice-012c, item 166; msg 50
     const folder = storeFolder();
     const into = json(folder);
     mkdirSync(into.root);
-    const importing = await facts.importing(folder, into);
+    const importing = await facts.importing(folder, into.config);
     await kept(importing);
 
     // Act

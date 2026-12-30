@@ -15,9 +15,8 @@ import {
   jsonRootSchema,
   jsonLogsAt,
 } from "dalbo-facts";
-import type { Migration } from "dalbo-store-interface";
 import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "./keeping.ts";
-import { type StoreConfig, storeConfigSchema } from "./config.ts";
+import { jsonRootOf, type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 import { timeOf } from "./backup.ts";
@@ -126,12 +125,6 @@ export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => 
   return { root: jsonRoot, made: made !== undefined };
 };
 
-/** Where `facts import`'s JSON store goes once it's checked, and the version its config names. */
-export interface ImportingJson {
-  readonly root: JsonRoot;
-  readonly version: Migration;
-}
-
 /** A folder moved whole, copied then deleted where a rename can't, as across two disks. */
 export const moved = async (from: FilePath, to: FilePath, renaming = rename): Promise<void> => {
   try {
@@ -142,14 +135,13 @@ export const moved = async (from: FilePath, to: FilePath, renaming = rename): Pr
   }
 };
 
-/** The config of a store built apart whose JSON store is at `root`, at `version`. */
-export const jsonBuiltAt = (root: JsonRoot, version: Migration): StoreConfig =>
-  storeConfigSchema.parse({
-    format: 1,
-    repo: null,
-    stores: [{ id: JSONL_FS, type: JSONL_FS, config: { root }, version }],
-    relay: { folder: STORE_FILES.relay },
-  });
+/** `config` as its stores are built apart, its JSON store's root `built`. */
+export const builtApart = (config: StoreConfig, built: JsonRoot): StoreConfig => ({
+  ...config,
+  stores: config.stores.map((entry) =>
+    entry.type === JSONL_FS ? { ...entry, config: { root: built } } : entry,
+  ),
+});
 
 /** A store being built by `facts import`, and how it's put in place, or dropped. */
 export interface Importing {
@@ -168,21 +160,22 @@ export interface Importing {
  */
 export const importingInto = async (
   folder: StoreFolder,
-  json: ImportingJson | null,
+  config: StoreConfig,
 ): Promise<Importing> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.importing));
   const built = jsonRootSchema.parse(join(at, "json"));
+  const root = jsonRootOf(config);
   const drop = () => rm(at, { recursive: true, force: true });
   await drop();
   await mkdir(at, { recursive: true });
   return {
-    store: madeStoreOf(at, json === null ? null : jsonBuiltAt(built, json.version)),
+    store: madeStoreOf(at, builtApart(config, built)),
     done: async () => {
       if (existsSync(join(at, STORE_FILES.sqlite))) await sqlitePlaced(at, folder);
       if (existsSync(join(at, STORE_FILES.evolu)))
         await rename(join(at, STORE_FILES.evolu), join(folder, STORE_FILES.evolu));
-      if (json !== null) {
-        const [from, to] = [jsonLogsAt(built), jsonLogsAt(json.root)];
+      if (root !== null) {
+        const [from, to] = [jsonLogsAt(built), jsonLogsAt(root)];
         await moved(filePathSchema.parse(from), filePathSchema.parse(to));
       }
       await drop();

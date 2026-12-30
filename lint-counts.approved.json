@@ -910,7 +910,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 100
+      "most": 99
     },
     {
       "rule": "eslint/max-params",
@@ -1072,7 +1072,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 176
+      "most": 175
     },
     {
       "rule": "flow/await-stands-alone",

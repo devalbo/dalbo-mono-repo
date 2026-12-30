@@ -1,5 +1,5 @@
 import type { FilledWith } from "dalbo-store-combined";
-import type { SeveralKeptWhole } from "dalbo-store-interface";
+import type { SeveralKeptWhole, StoreOfFolder } from "dalbo-store-interface";
 import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type {
@@ -32,7 +32,7 @@ import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
-import type { Filling, Importing, ImportingJson, JsonMade } from "#src/facts/layout/make.ts";
+import type { Filling, Importing, JsonMade } from "#src/facts/layout/make.ts";
 import type { ConfigRead } from "#src/facts/layout/configRead.ts";
 import type { ConfigAt } from "#src/workspace/configPorts.ts";
 import type { StoreSeen, JudgedStore } from "#src/facts/layout/version.ts";
@@ -65,6 +65,8 @@ export interface FolderPorts {
   readonly lockedIn: (folder: StoreFolder, held: LockHold | null) => Locked;
   /** The notes of the folder's writes, for the stores put together: a store opened alone makes none (slice-062g, Design 1). */
   readonly writeNotesIn: (folder: StoreFolder) => WriteNotes;
+  /** Whether one store's files are there: it opens nothing. */
+  readonly isThere: (judged: JudgedStore, store: HeldStore) => boolean;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: DatabaseStore, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
@@ -72,11 +74,10 @@ export interface FolderPorts {
   /** The JSON store's folder, `<root>/store`, made where the judged config says, or left as it is. */
   readonly makeJson: (store: JudgedStore) => Promise<JsonMade>;
   /**
-   * A store built apart by `facts import`, then put in place, or dropped (slice-003a2d); with
-   * `json`, a JSON store too, built at a root of its own there, at `json.version`, and its `store/`
-   * moved to `<json.root>/store/` once done (slice-012c, item 166; cl-albo1 msg 504).
+   * The stores `config` names built apart by `facts import`, then put in place, or dropped (slice-003a2d): the JSON
+   * store's at a root of its own there, and its `store/` moved to the config's root once done (slice-012c, item 166; cl-albo1 msg 504).
    */
-  readonly importing: (folder: StoreFolder, json: ImportingJson | null) => Promise<Importing>;
+  readonly importing: (folder: StoreFolder, config: StoreConfig) => Promise<Importing>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** One store backed up under `backups/` beside the folder, `-partial` until whole (choice 8). */
@@ -130,6 +131,17 @@ export type EvoluChoice = Pick<StoreChoice, "author" | "relay">;
 /** A store as it's opened: what a command's two calls are made of, with it (slice-033c). */
 export type OpenedStore = FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself;
 
+/** The folder's stores, each to be made, filled or read: who asks, and how each is opened. */
+export interface StoresAsked extends Omit<StoreChoice, "kind" | "author"> {
+  readonly judged: JudgedStore;
+  readonly me: Agent;
+}
+type OfFolder = StoreOfFolder<DalboFacts, FactStore<DalboFacts>, Agent>;
+/** One store of a folder by itself, with what it can do: what `init` and `facts import` ask of it (slice-062h, Design 8). */
+export interface FolderStore extends Pick<OfFolder, "store" | "keptAt" | "copiedBy"> {
+  readonly keeping: Pick<OfFolder["keeping"], "isThere" | "madeFor" | "opened" | "everyRow">;
+}
+
 /** The folder's stores to be made whole, and by whom: asked under its lock, so its hold is given. */
 export interface WholeAsked extends Omit<StoreChoice, "kind" | "held"> {
   readonly judged: JudgedStore;
@@ -173,6 +185,8 @@ export interface Facts extends FolderPorts {
   readonly everyRow: (store: JudgedStore, of: DatabaseStore) => Promise<EveryRow<DalboFacts>>;
   /** The stores a folder holds, two or three, made whole together: each given what it lacks (slice-062h, Design 2). */
   readonly wholeOf: (asked: WholeAsked) => SeveralKeptWhole;
+  /** Each store the judged config holds, by itself (slice-062h, Design 8). */
+  readonly storesOf: (asked: StoresAsked) => readonly FolderStore[];
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -180,5 +194,5 @@ export interface Facts extends FolderPorts {
     started: (address: RelayAddress) => void,
   ) => Promise<void>;
 }
-/** The same, before its stores are put together: `parityOver` gives what's asked of them all. */
-export type FactsApart = Omit<Facts, "wholeOf">;
+/** The same, before its stores are put together: `parityOver` gives what's asked of them all, or of each. */
+export type FactsApart = Omit<Facts, "wholeOf" | "storesOf">;

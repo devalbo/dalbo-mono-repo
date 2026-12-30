@@ -1,22 +1,22 @@
 import { JUST_BUILT } from "./judged.ts";
 import { lineBreak, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
+import type { FolderStore } from "#src/adapters/folderPorts.ts";
 import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
   type FactId,
   type Agent,
-  JSONL_FS,
   type StoreFolder,
   type JsonRoot,
   jsonLogsAt,
 } from "dalbo-facts";
 import { type Manifest } from "#src/facts/export/manifest.ts";
 import type { Importing } from "#src/facts/layout/make.ts";
-import { type Asked, type InitStore, keptBy, setUpFor } from "#src/facts/layout/setUp.ts";
+import { type Asked, type InitStore, setUpFor } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
-import type { StoreConfig } from "#src/facts/layout/config.ts";
+import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
 import type { PagesFound } from "dalbo-store-interface";
 import { optionNamed } from "#src/catalog/said.ts";
 import { askedFor } from "#src/commands/store/init/asked.ts";
@@ -91,43 +91,33 @@ const notEmpty = async (ctx: Context, place: Into): Promise<CommandResult<null>>
       );
 };
 
+/** A store's rows as they're given to it: each author's as theirs, where only they may keep them, and else all at once. */
+const givenTo = (
+  { copiedBy }: FolderStore,
+  me: Agent,
+  { byAuthor }: ZipRows,
+): ZipRows["byAuthor"] =>
+  copiedBy === "its-author" ? byAuthor : new Map([[me, [...byAuthor.values()].flat()]]);
+
 /**
- * Each store kept made in the folder it's built in, then each author's rows kept as theirs; and
- * the JSON store, where it's built with one, every row kept at once (slice-012c, item 166).
+ * Each store the config names made in the folder it's built in, then its rows kept (slice-012c, item 166). Under a hold of that
+ * folder's own, so the pages of the one that has them are left, and go with its logs to where they're made (slice-033c, Design 13a).
  */
-export const build = async (
+export const build = (
   ctx: Context,
-  place: Building,
-  importing: Importing,
+  { me, relay }: Building,
+  { store: judged }: Importing,
   rows: ZipRows,
-): Promise<void> => {
-  for (const store of keptBy(place.kind)) {
-    await ctx.facts.make(importing.store.folder, store, place.me);
-    for (const [author, kept] of rows.byAuthor) {
-      await using opened = await ctx.facts.open(importing.store, {
-        kind: store,
-        author,
-        relay: place.relay,
-        held: null,
-        stillCurrent: JUST_BUILT,
-      });
-      await opened.keep(kept);
+): Promise<void> =>
+  ctx.facts.holdingLock(judged.folder, async (held) => {
+    for (const each of ctx.facts.storesOf({ judged, me, relay, held, stillCurrent: JUST_BUILT })) {
+      await each.keeping.madeFor(me);
+      for (const [author, kept] of givenTo(each, me, rows)) {
+        await using opened = await each.keeping.opened(author);
+        await opened.keep(kept);
+      }
     }
-  }
-  if (importing.store.jsonRoot === null) return;
-  const { me: author, relay } = place;
-  // Under a hold of its own folder's, so its pages are left, and go with its logs to where they're made (slice-033c, Design 13a).
-  await ctx.facts.holdingLock(importing.store.folder, async (held) => {
-    await using json = await ctx.facts.open(importing.store, {
-      kind: JSONL_FS,
-      author,
-      relay,
-      held,
-      stillCurrent: JUST_BUILT,
-    });
-    await json.keep([...rows.byAuthor.values()].flat());
   });
-};
 
 /** The zip, and what was read of it. */
 interface Importable {
@@ -157,12 +147,9 @@ const importUnderLock = async (
   const { repoId } = await storeWhereOf(ctx, place.root);
   const repo = repoId === null ? null : { id: repoId, name: place.repo };
   const { config } = setUpFor([], place.asked, ctx.facts.known, repo);
-  const [json = null] = config.stores.flatMap((entry) =>
-    entry.type === JSONL_FS ? [{ root: entry.config.root, version: entry.version }] : [],
-  );
-  const root = json?.root ?? null;
+  const root = jsonRootOf(config);
   await flagsRead(ctx, place, root);
-  const importing = await ctx.facts.importing(place.folder, json);
+  const importing = await ctx.facts.importing(place.folder, config);
   let changed;
   try {
     await build(ctx, place, importing, read.rows);

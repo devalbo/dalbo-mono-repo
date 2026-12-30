@@ -127,10 +127,10 @@ const fakeMakeJson =
 /** A store built apart: begun, then put in place, the stores made there now the folder's; or dropped. */
 const fakeImporting =
   (layout: FakeLayout): Facts["importing"] =>
-  (folder) => {
+  (folder, config) => {
     layout.imported.push("begun");
     return Promise.resolve({
-      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`), null),
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`), config),
       done: () => {
         layout.imported.push("done");
         layout.seen = {
@@ -217,6 +217,8 @@ export const fakeLayout = (
       lockedIn: (folder, held) =>
         lockedOver({ folder, held, lock, timing: timedBy(steppedClock()), lockWait: TEN_SECONDS }),
       writeNotesIn: fakeNotes(),
+      isThere: (_judged, store) =>
+        layout.seen[store] === "there" || (store === JSONL_FS && options.jsonThere === true),
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
       makeJson: fakeMakeJson(options, layout),

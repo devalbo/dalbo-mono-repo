@@ -1,7 +1,8 @@
 import { jsonRootSchema } from "dalbo-facts";
 import type { Facts } from "#src/adapters/ports.ts";
 import { jsonPathSchema } from "dalbo-store-json";
-import { jsonBuiltAt } from "#src/facts/layout/make.ts";
+import { jsonRootOf } from "#src/facts/layout/config.ts";
+import { builtApart } from "#src/facts/layout/make.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import type { JsonStorage } from "dalbo-store-json/shared-test";
 import { fakeJsonIn } from "#tests/helpers/fakeFolder/fakeJson.ts";
@@ -16,18 +17,19 @@ const importingIn = (
   facts: Pick<Facts, "importing">,
   storage: JsonStorage,
 ): Pick<Facts, "importing"> => ({
-  importing: async (folder, json) => {
-    const importing = await facts.importing(folder, null);
-    if (json === null) return importing;
+  importing: async (folder, config) => {
+    const importing = await facts.importing(folder, config);
+    const root = jsonRootOf(config);
+    if (root === null) return importing;
     const built = jsonRootSchema.parse(`${importing.store.folder}/json`);
     return {
       ...importing,
-      store: madeStoreOf(importing.store.folder, jsonBuiltAt(built, json.version)),
+      store: madeStoreOf(importing.store.folder, builtApart(config, built)),
       done: async () => {
         for (const [path, text] of storage.files) {
           if (!path.startsWith(`${built}/store/`)) continue;
           storage.files.delete(path);
-          storage.files.set(jsonPathSchema.parse(`${json.root}${path.slice(built.length)}`), text);
+          storage.files.set(jsonPathSchema.parse(`${root}${path.slice(built.length)}`), text);
         }
         await importing.done();
       },

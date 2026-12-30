@@ -211,7 +211,7 @@ describe("a lost SQLite file's own -wal, still beside it (slice-033d2)", () => {
     {
       what: "facts import",
       built: async (folder: StoreFolder) => {
-        const importing = await facts.importing(folder, null);
+        const importing = await facts.importing(folder, configOf("parity", null));
         await facts.make(importing.store.folder, "sqlite", AUTHOR);
         return importing;
       },

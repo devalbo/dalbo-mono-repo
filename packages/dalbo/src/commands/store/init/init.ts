@@ -1,14 +1,17 @@
 import { lineBreak, message, value } from "@optique/core/message";
+import type { FolderStore } from "#src/adapters/folderPorts.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import {
+  type Agent,
   type FilePath,
+  type JsonRoot,
   whyOf,
   type RepoId,
   type StoreFolder,
   repoNameSchema,
   jsonLogsAt,
 } from "dalbo-facts";
-import { jsonRootOf, type StoreConfig } from "#src/facts/layout/config.ts";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { JsonMade } from "#src/facts/layout/make.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
 import {
@@ -20,7 +23,7 @@ import {
   setUpFor,
 } from "#src/facts/layout/setUp.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "#src/commands/result.ts";
-import { configIn } from "#src/commands/store/judged.ts";
+import { configIn, JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
 import { newestFirst, ofRepo } from "#src/commands/factRows.ts";
 import type { Signed } from "#src/commands/signing.ts";
@@ -70,22 +73,41 @@ export interface InitArgs extends WriteArgs {
   readonly root: FilePath | null;
 }
 
-/** The JSON store's folder made, before any other store, so a root that can't be leaves nothing made. */
-const jsonMade = async (
-  ctx: Context,
-  folder: StoreFolder,
-  config: StoreConfig,
+/** One kept at a root of its own made there, or left as it is, and which; null with none. Refused, as the root is what was typed. */
+const madeAt = async (
+  root: JsonRoot | null,
+  rooted: FolderStore | undefined,
+  me: Agent,
 ): Promise<CommandResult<JsonMade | null>> => {
-  const root = jsonRootOf(config);
-  if (root === null) return succeeded(null);
+  if (root === null || rooted === undefined) return succeeded(null);
+  const { isThere, madeFor } = rooted.keeping;
+  const made = !isThere();
   try {
-    return succeeded(await ctx.facts.makeJson(madeStoreOf(folder, config)));
+    await madeFor(me);
+    return succeeded({ root, made });
   } catch (error) {
     return failed(
       "VALUE_INVALID",
       message`${optionNamed("root")}: ${value(jsonLogsAt(root))} can't be made: ${whyOf(error)}${lineBreak()}give a folder you can write in`,
     );
   }
+};
+
+/** The stores to make made, one there with no list among them, as its making was stopped: first one with a root, so a root that can't be leaves nothing made. */
+const storesMade = async (
+  ctx: Context,
+  { folder, me, relay }: Place,
+  { config, make }: SetUp,
+): Promise<CommandResult<JsonMade | null>> => {
+  const judged = madeStoreOf(folder, config);
+  const stores = ctx.facts.storesOf({ judged, me, relay, held: null, stillCurrent: JUST_BUILT });
+  const rooted = stores.find(({ keptAt }) => keptAt.is === "at-a-root");
+  const json = await madeAt(judged.jsonRoot, rooted, me);
+  if (!json.success) return json;
+  for (const { store, keeping } of stores) {
+    if (make.some((lacking) => lacking === store)) await keeping.madeFor(me);
+  }
+  return json;
 };
 
 /** Under the lock: a second look, then the stores made and the config written. */
@@ -100,9 +122,8 @@ const setUpUnderLock = async (
   const list = await ctx.facts.sqliteList(place.folder);
   const found = foundIn(seen, list);
   const setUp = setUpFor(found, asked, ctx.facts.known, repo);
-  const json = await jsonMade(ctx, place.folder, setUp.config);
+  const json = await storesMade(ctx, place, setUp);
   if (!json.success) return json;
-  for (const store of setUp.make) await ctx.facts.make(place.folder, store, place.me);
   await ctx.facts.writeConfig(place.folder, setUp.config);
   return succeeded({ is: "set-up", setUp, json: json.data });
 };

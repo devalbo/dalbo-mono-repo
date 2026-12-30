@@ -26,7 +26,7 @@ import {
   sqliteKeeping,
 } from "dalbo-store-sqlite";
 import { holdingLockBy } from "#src/facts/layout/lock.ts";
-import { configOf, lookAt } from "#src/facts/layout/look.ts";
+import { configOf, isThereIn, lookAt } from "#src/facts/layout/look.ts";
 import { importingInto, makeJson, writeConfig } from "#src/facts/layout/make.ts";
 import { backupsOf } from "#src/facts/layout/backup.ts";
 import { jsonKeeping, saidOnce } from "dalbo-store-json";
@@ -195,6 +195,7 @@ export const factsOver = (asGiven: FactsTimed): FactsApart => {
     lockedIn: (folder, held) => lockedOver(lockingBy(given)(folder, held)),
     writeNotesIn: writeNotesBy(given, nodeFileOps),
     makeJson,
+    isThere: isThereIn,
     importing: importingInto,
     backups: backupsOf,
     jsonIn: (folder, root, held) =>

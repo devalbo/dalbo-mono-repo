@@ -14,16 +14,14 @@ import {
   timestampSchema,
   type FactStore,
   type KeptOf,
-  JSONL_FS,
 } from "dalbo-facts";
 import { csvOf, type CsvRow, type CsvText, csvTextSchema } from "#src/facts/export/csv.ts";
 import { type Counted, manifestFileOf } from "#src/facts/export/manifest.ts";
 import { type ZipName, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { type Place, type ReadArgs, storeWhereOf, withStore } from "#src/commands/storeAccess.ts";
-import type { EveryRow } from "dalbo-store-interface";
 import type { Importing } from "#src/facts/layout/make.ts";
-import { type InitStore, type Kept, keptBy } from "#src/facts/layout/setUp.ts";
+import type { InitStore } from "#src/facts/layout/setUp.ts";
 
 const exportedCountSchema = counted("a kind's rows exported", z.int().nonnegative());
 
@@ -156,23 +154,6 @@ export const exportFacts = (
 /** Where `facts import` and a rebuild build, and which stores: those kept, by what was asked. */
 export type Building = Place & { readonly kind: InitStore };
 
-/** A store built, read as an export reads it: SQLite's and Evolu's whole, whoever wrote each row; the JSON store, as the runner. */
-const openedToCheck = (
-  { facts }: Context,
-  { me, relay }: Building,
-  { store: built }: Importing,
-  store: Kept | typeof JSONL_FS,
-): Promise<EveryRow<DalboFacts>> =>
-  store === JSONL_FS
-    ? facts.open(built, {
-        kind: store,
-        author: me,
-        relay,
-        held: null,
-        stillCurrent: JUST_BUILT,
-      })
-    : facts.everyRow(built, store);
-
 /** Whether two files are the same, byte for byte. */
 const same = (a: Uint8Array, b: Uint8Array | undefined): boolean =>
   b !== undefined && a.length === b.length && a.every((byte, at) => byte === b[at]);
@@ -187,9 +168,10 @@ export const differing = async (
   importing: Importing,
   files: ReadonlyMap<ZipName, Uint8Array>,
 ): Promise<ShownWords | null> => {
-  const json = importing.store.jsonRoot === null ? [] : [JSONL_FS];
-  for (const store of [...keptBy(place.kind), ...json]) {
-    await using opened = await openedToCheck(ctx, place, importing, store);
+  const { me, relay } = place;
+  const asked = { judged: importing.store, me, relay, held: null, stillCurrent: JUST_BUILT };
+  for (const { store, keeping } of ctx.facts.storesOf(asked)) {
+    await using opened = await keeping.everyRow();
     const again = await kindFiles(opened);
     const changed = again.find(({ name, bytes }) => !same(bytes, files.get(name)));
     if (changed !== undefined) return shownWords(`${store}'s ${changed.name}`);

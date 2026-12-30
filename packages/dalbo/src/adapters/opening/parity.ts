@@ -8,6 +8,7 @@ import {
 import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { factIn, wholeBy } from "#src/adapters/opening/whole.ts";
+import { storesBy } from "#src/adapters/opening/storesOf.ts";
 import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
 import type { Facts, FactsApart } from "#src/adapters/ports.ts";
 import { type Agent, type DalboFacts, FACT_TYPES, JSONL_FS } from "dalbo-facts";
@@ -66,6 +67,7 @@ const togetherOf = (
 export const parityOver = (facts: FactsApart): Facts => ({
   ...facts,
   wholeOf: wholeBy(facts),
+  storesOf: storesBy(facts),
   open: async (judged, choice) => {
     if (choice.kind !== "parity") {
       return facts.open(judged, choice);
