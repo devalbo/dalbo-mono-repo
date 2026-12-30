@@ -22,6 +22,8 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const USES = 'import "#src/stores/a.ts";';
 const RUNS = fileOf("runs");
+const PARTS = "program|messages|slices|runs|stores|workspace|ground|words";
+const UNAPPROVED = { subject: "runs", uses: "stores", most: 1, approvedBy: "yes" };
 
 describe("a file and the paths that hold them", () => {
   it("is refused by name where nobody holds it, and nothing's counted, so no row is lowered by it", async () => {
@@ -81,6 +83,7 @@ describe("what it goes by", () => {
     ["a row for a pair that may be", LIST, listText(["runs", "ground", 1])],
     ["a row of none", LIST, listText(["runs", "stores", 0])],
     ["a pair that's there twice", LIST, listText(["runs", "stores", 1], ["runs", "stores", 1])],
+    ["an approval that isn't one", LIST, JSON.stringify({ approvedBy: [], rows: [UNAPPROVED] })],
     ["a package.json that isn't JSON", MANIFEST, "{"],
     ["a package.json with no names of its own", MANIFEST, "{}"],
     [
@@ -127,7 +130,7 @@ describe("what it reads", () => {
 
   it("is refused where the files can't be listed", async () => {
     // Act
-    const { exit } = await subjectUsesRun([], {
+    const { exit, lines } = await subjectUsesRun([], {
       portsAt: fakePortsAt(fakePorts({}, "git can't")),
       lintAt: () => {
         throw new Error("the lint was asked");
@@ -136,7 +139,19 @@ describe("what it reads", () => {
     });
 
     // Assert
-    expect(exit).toBe(2);
+    expect({ exit, lines }).toStrictEqual({
+      exit: 2,
+      lines: ["✗ git couldn't list the root's files"],
+    });
+  });
+});
+
+describe("its usage", () => {
+  it("names each part that can be listed", () => {
+    // Act, Assert
+    expect(USAGE).toBe(
+      `usage: pnpm subject-uses [<root>] [--json] | pnpm subject-uses --of <${PARTS}>`,
+    );
   });
 });
 

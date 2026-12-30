@@ -10,16 +10,19 @@ import type { Count, Words } from "#tests/helpers/written.ts";
 const FILE = "packages/dalbo/src/sliks/a.ts";
 const NAMES = ownNamesSchema.parse({ imports: { "#src/*.ts": "./src/*.ts" } }).imports;
 
-const said = (message: Words, ...lines: readonly Count[]) => {
+const saidBy = (code: Words, message: Words, ...lines: readonly Count[]) => {
   const labels = lines.map((line) => ({ span: { line, column: 1 } }));
   const text = JSON.stringify({
-    diagnostics: [{ message, code: "parts(what-it-uses)", filename: FILE, labels }],
+    diagnostics: [{ message, code, filename: FILE, labels }],
     number_of_files: 1,
     number_of_rules: 2,
   });
   const printed = lintOutputSchema.parse(text);
   return importsIn(printed, pathsOf(FILE), NAMES);
 };
+
+const said = (message: Words, ...lines: readonly Count[]) =>
+  saidBy("parts(what-it-uses)", message, ...lines);
 
 describe("what the lint's rule says of a file", () => {
   it.each([
@@ -46,13 +49,33 @@ describe("what the lint's rule says of a file", () => {
       expect(read).toStrictEqual({ is: "read", found: [] });
     },
   );
+});
 
+describe("what else the lint says", () => {
   it("can't be believed where it's anything else", () => {
     // Act
     const read = said("uses: #src/poll/a.ts", 3);
 
     // Assert
-    expect(read.is).toBe("not-read");
+    expect(read).toStrictEqual({
+      is: "not-read",
+      report: {
+        exit: 2,
+        counts: [],
+        lines: [
+          `✗ ${FILE}: the lint said something else: uses: #src/poll/a.ts`,
+          "subject-uses ✗: not judged",
+        ],
+      },
+    });
+  });
+
+  it("is nothing where it's the other rule's, which part-rules reads", () => {
+    // Act
+    const read = saidBy("parts(store-named)", "a store by its name", 3);
+
+    // Assert
+    expect(read).toStrictEqual({ is: "read", found: [] });
   });
 
   it("can't be believed where it doesn't say on which line", () => {
