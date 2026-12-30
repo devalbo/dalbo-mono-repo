@@ -106,7 +106,7 @@ const expectUnwrittenSaid = (run: Rendered, pages: PagesFound["pages"]): void =>
 
 const endedWell = async (run: Rendered, { pages }: PagesFound): Promise<void> => {
   const { records, world } = run;
-  expect(await lost(run, () => true)).toEqual([]);
+  await expect(lost(run, () => true)).resolves.toEqual([]);
   expect(pages.map(({ page }) => page)).toEqual(expect.arrayContaining([...records.states.keys()]));
   expectUnwrittenSaid(run, pages);
   if (world.writes.stopped > 0) return;
@@ -122,7 +122,7 @@ const stoppedByANewer = async (run: Extract<Ran, { readonly is: "refused" }>): P
   const { course, touched } = run.world;
   expect(run.error).toBe(course.movedOn?.thrown);
   expect(new Map(run.records.storage.files)).toEqual(course.movedOn?.files);
-  expect(await lost(run, (page) => touched.has(page))).toEqual([]);
+  await expect(lost(run, (page) => touched.has(page))).resolves.toEqual([]);
 };
 
 const endedRight = (run: Ran): Promise<void> =>
