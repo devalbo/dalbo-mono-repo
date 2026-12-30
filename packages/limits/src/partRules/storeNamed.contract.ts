@@ -88,11 +88,6 @@ export const STORE_NAMED_TABLE: StoreNamedTable = storeNamedTableSchema.parse([
     why: "it says what making a store did",
   },
   {
-    at: "packages/dalbo/src/cli/factsCli.ts",
-    till: "slice-062h",
-    why: "it says what copying the stores did",
-  },
-  {
     at: "packages/dalbo/src/cli/migrateCli.ts",
     till: "slice-062h",
     why: "it says what bringing the stores up did",

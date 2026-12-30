@@ -10,3 +10,4 @@ export {
   severalWhole,
   type ToFill,
 } from "#src/whole/madeWhole.ts";
+export { combinedKeeping, type KeptApart } from "#src/whole/combinedKeeping.ts";

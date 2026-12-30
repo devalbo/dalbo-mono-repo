@@ -4,7 +4,7 @@ import { WHY } from "#src/recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Context } from "#src/adapters/ports.ts";
-import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
+import { filePathSchema } from "dalbo-facts";
 import type { CopyDone } from "#src/commands/copying/filling.ts";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
@@ -23,13 +23,6 @@ import { suggested } from "#src/catalog/said.ts";
 /** What was copied between several stores. */
 type Copied = Extract<CopyDone, { readonly is: "several" }>;
 
-/** Why a store doesn't take a fact with no author. */
-const NOBODYS: Readonly<Record<HeldStore, Message>> = {
-  sqlite: message`SQLite won't take it as anyone's`,
-  evolu: message`no Evolu database takes it`,
-  [JSONL_FS]: message`the JSON store won't take it as anyone's`,
-};
-
 /**
  * A fact another author's Evolu database lacks, and who's to copy it there: the command names them,
  * since run as anyone else it copies nothing (cl-rv1's validation, 2026-12-11).
@@ -40,8 +33,8 @@ const leftWords = ({
   missingFrom,
 }: Copied["left"][number]): Message =>
   by === null
-    ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so ${NOBODYS[missingFrom]}${lineBreak()}start the stores again, as a store gone wrong is`
-    : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(suggested("facts copy", [["author", by]]))}`;
+    ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so it won't take it as anyone's${lineBreak()}start the stores again, as a store gone wrong is`
+    : message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(suggested("facts copy", [["author", by]]))}`;
 
 /**
  * Rows counted by kind, naming only the kinds with rows (slice-003a2a, implementation 6: there are

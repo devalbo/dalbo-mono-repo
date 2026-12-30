@@ -74,7 +74,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     expect(await cli(fake, ...COPY)).toEqual({
       code: 0,
       printed: [
-        `dalbo: sliceAdded slice-009 ${short(nobodys, null)} isn't in evolu, and has no author, so no Evolu database takes it\n  start the stores again, as a store gone wrong is`,
+        `dalbo: sliceAdded slice-009 ${short(nobodys, null)} isn't in evolu, and has no author, so it won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
         `dalbo: sliceStateSet slice-001 ${short(theirs, OTHER)} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
       ],
     });
@@ -89,7 +89,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
 
     // Act, Assert
     expect((await cli(fake, ...COPY)).printed).toEqual([
-      `dalbo: sliceAdded slice-001 ${short(nobodys, null)} isn't in sqlite, and has no author, so SQLite won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
+      `dalbo: sliceAdded slice-001 ${short(nobodys, null)} isn't in sqlite, and has no author, so it won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
     ]);
     expect(fake.opened.map(({ choice }) => `${choice.kind} ${choice.author}`)).toEqual([
       "sqlite devalbo",
