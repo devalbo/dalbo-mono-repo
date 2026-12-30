@@ -71,6 +71,26 @@ describe("a row that rose and that nobody approved", () => {
     expect(counts.map((count) => count.of)).toStrictEqual(["raised-with-no-approval"]);
   });
 
+  it("doesn't hide another row of its list that nobody approved", async () => {
+    // Arrange
+    const other = { ...SMELL, smell: "class" };
+    const was = { [LIST]: { approvedBy: [], rows: [other] } };
+    const now = { [LIST]: { approvedBy: [], rows: [SMELL, other] } };
+
+    // Act
+    const { lines, counts } = await heldOver({ was, now });
+
+    // Assert
+    expect(lines.filter((line) => line.startsWith("✗"))).toStrictEqual([
+      expect.stringContaining(`${NAME}: new, at 2: `),
+      `✗ ${LIST}: packages/one src: class: nobody has approved it, by itself or with the whole list`,
+    ]);
+    expect(counts.map((count) => count.of)).toStrictEqual([
+      "raised-with-no-approval",
+      "approved-by-nobody",
+    ]);
+  });
+
   it("still needs one of its own where the whole list has one", async () => {
     // Act
     const { exit, lines } = await heldOver({ now: listed(OVER_ALL) });

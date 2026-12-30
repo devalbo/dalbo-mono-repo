@@ -82,6 +82,39 @@ describe("a task's inputs", () => {
   });
 });
 
+/** The folders a package gives others an entry in, by its manifest; and those its `sources` name, `src/` where it says none. */
+const entryFolders = (manifest: ShownWords) => {
+  const entries = /"exports": \{[^}]*\}/u.exec(manifest)?.[0] ?? "";
+  return filesNamed(shownWords(entries), /(?<=": "\.\/)[\w-]+(?=\/)/gu);
+};
+const sourceFolders = (moon: ShownWords) => {
+  const sources = /^ {2}sources: \[.*\]$/mu.exec(moon)?.[0] ?? '"src/**/*"';
+  return filesNamed(shownWords(sources), /(?<=")[\w-]+(?=\/\*\*\/\*")/gu);
+};
+
+describe("what a package's `sources` name, which others' checks run again for", () => {
+  // Named in `src/` alone, what starts git could be broken and every check of it still pass from the cache (cl-rv1/1090#1).
+  it("are every folder it gives an entry in", () => {
+    // Arrange
+    const all = globSync("packages/*/package.json", { cwd: ROOT }).map((manifest) => ({
+      manifest,
+      entries: entryFolders(read(manifest)),
+      named: sourceFolders(read(manifest.replace("package.json", "moon.yml"))),
+    }));
+
+    // Act
+    const unnamed = all.flatMap(({ manifest, entries, named }) =>
+      entries.filter((folder) => !named.includes(folder)).map((folder) => `${manifest}: ${folder}`),
+    );
+
+    // Assert
+    expect(new Set(all.flatMap(({ entries }) => entries))).toStrictEqual(
+      new Set<(typeof FILES)[number]>(["bin", "shared-test", "src"]),
+    );
+    expect(unnamed).toStrictEqual([]);
+  });
+});
+
 describe("the folders of tests a unit run's inputs leave out", () => {
   // moon's files can't import, so they're written there, and held to the kinds here (slice-047g).
   it.each<[file: (typeof FILES)[number], wanted: Wanted]>([

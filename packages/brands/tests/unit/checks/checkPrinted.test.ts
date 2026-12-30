@@ -123,6 +123,16 @@ describe("a checker's --json, with no result to give", () => {
   });
 });
 
+describe("a checker's --json, its own count wrong", () => {
+  it("fails as that, and never as a commit that can't be told", async () => {
+    // Arrange
+    const wrong = { ...FAILED, counts: FAILED.counts.map((count) => ({ ...count, many: -1 })) };
+
+    // Act, Assert
+    await expect(printedAsJson(wrong, from(clean))).rejects.toThrow(/"many"/u);
+  });
+});
+
 describe("a checker's own words", () => {
   it("are what's left without --json, wherever it's put", () => {
     // Act, Assert

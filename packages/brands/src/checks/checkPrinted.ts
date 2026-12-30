@@ -1,6 +1,11 @@
 import type { z } from "zod";
 import type { CheckExit } from "./checkExit.ts";
-import { type CheckCount, type CheckResult, checkResultSchema } from "./checkResult.contract.ts";
+import {
+  type CheckCount,
+  type CheckResult,
+  checkResultSchema,
+  countedCommitSchema,
+} from "./checkResult.contract.ts";
 import { type ShownWords, shownWords } from "#src/declaredLeaves.ts";
 
 /** What a checker's program prints, in words or, with `--json`, as one `CheckResult` (slice-023h): worked out here, and written by its `bin/`. */
@@ -70,16 +75,28 @@ const resultOf = (
     counts: report.counts,
   });
 
+type Told =
+  | { readonly is: "told"; readonly at: ReadAt }
+  | { readonly is: "cant-say"; readonly why: ShownWords };
+/** What was read, a whole commit; or why that can't be said. A result that's wrong in another way isn't this one's to say. */
+const toldAt = async ({ checker, readAt }: ResultFrom): Promise<Told> => {
+  try {
+    const { commit, isChanged } = await readAt();
+    return { is: "told", at: { commit: countedCommitSchema.parse(commit), isChanged } };
+  } catch (error) {
+    const why = `✗ it can't be told which commit ${checker} read, so there's no result: ${String(error)}`;
+    return { is: "cant-say", why: shownWords(why) };
+  }
+};
+
 /** The object alone on stdout and the words on stderr; nothing on stdout where it couldn't look, or it can't be told at which commit. */
 export const printedAsJson = async (report: JudgedReport, from: ResultFrom): Promise<Printed> => {
   const stderr = linesSaid(report.lines);
   if (report.exit === 2) return { exit: 2, stdout: NOTHING, stderr };
-  try {
-    const { commit, isChanged } = await from.readAt();
-    const result = resultOf(report, from, { commit, isChanged });
-    return { exit: report.exit, stdout: linesSaid([shownWords(JSON.stringify(result))]), stderr };
-  } catch (error) {
-    const why = `✗ it can't be told which commit ${from.checker} read, so there's no result: ${String(error)}`;
-    return { exit: 2, stdout: NOTHING, stderr: linesSaid([...report.lines, shownWords(why)]) };
+  const told = await toldAt(from);
+  if (told.is === "cant-say") {
+    return { exit: 2, stdout: NOTHING, stderr: linesSaid([...report.lines, told.why]) };
   }
+  const result = resultOf(report, from, told.at);
+  return { exit: report.exit, stdout: linesSaid([shownWords(JSON.stringify(result))]), stderr };
 };
