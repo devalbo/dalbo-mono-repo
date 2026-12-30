@@ -23,10 +23,10 @@ After the landing, somebody who has changed a package runs one line in it, and r
 
 ## Done when
 
-- [ ] **It runs from a fresh checkout of the candidate,** in a package whose tests stay in their folder, and in one whose tests reach outside it.
-- [ ] **The guide says** what it's for, how it's run, how its list is read, and what it can't find, as it does for Gherkin.
-- [ ] **What the trial didn't answer is said to be unknown.**
-- [ ] **No check runs it,** and nothing of dalbo's that's shipped has it.
+- [x] **It runs from a fresh checkout of the candidate,** in a package whose tests stay in their folder, and in one whose tests reach outside it. _Shown by:_ one run in `packages/brands` and one in `packages/limits`, in this slice's folder, cut from the candidate and installed by its lock file.
+- [x] **The guide says** what it's for, how it's run, how its list is read, and what it can't find, as it does for Gherkin. _Shown by:_ `docs/guide/planted-faults.md` on `records`, cl-albo1's, whose line is the one that ran.
+- [x] **What the trial didn't answer is said to be unknown.** _Shown by:_ the same page.
+- [x] **No check runs it,** and nothing of dalbo's that's shipped has it. _Shown by:_ no task in any `moon.yml` and no script names it; and a build of dalbo at `c3c06ad07` with no file naming it.
 
 **When:** with the open candidate, before slice-057i. Whether the landing waits for it, if it isn't ready by then, is devalbo's to say.
 
@@ -82,10 +82,22 @@ None is taken.
 
 ## Verification record
 
-| What | Command | Result | When |
-| ---- | ------- | ------ | ---- |
+| What                                      | Command                                                                                         | Result                                                                             | When                       |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------- |
+| it runs in `brands`                       | `HOME=<a new folder> pnpm exec stryker run ../../stryker.config.json --mutate "src/nfcText.ts"` | 17 faults, 16 caught, 1 left; no copy left                                         | 2026-12-30                 |
+| it runs in `limits`                       | the same, `--mutate "src/partRules/against.ts"`                                                 | 39 faults, 32 caught, 7 left; at most 8 processes; none left running, no copy left | 2026-12-30                 |
+| `git status` after each                   | `git status --short`                                                                            | neither the copy nor the list                                                      | 2026-12-30                 |
+| `vitest-preset`'s unit tests              | `moon run vitest-preset:coverage`                                                               | 1,084 passed, 100%                                                                 | 2026-12-30, at `c3c06ad07` |
+| `shared-dalbo-folder`'s integration tests | `moon run shared-dalbo-folder:integration`                                                      | 79 passed                                                                          | 2026-12-30, at `c3c06ad07` |
+| dalbo with the checks' programs           | `vitest run --config vitest.integration.config.ts tests/integration/pairs/checks`               | 21 passed                                                                          | 2026-12-30, at `c3c06ad07` |
+| the name's small letters taken out        | the new test, in a throwaway copy                                                               | that test alone fails                                                              | 2026-12-30                 |
+| a build of dalbo                          | `node packages/dalbo/bin/build.ts <a new folder>`, searched                                     | no file names Stryker                                                              | 2026-12-30, at `c3c06ad07` |
 
 ## What went differently from the plan, and why
+
+- **`knip.jsonc` isn't changed** (Design 8). knip knows StrykerJS and reads `stryker.config.json`, so it counts both packages as used: `pnpm dead-code` names neither.
+- **`secrets-scan-allowed.approved.json` has a new row.** The scan took the version of `@inquirer/password`, a package StrykerJS brings, for a password. devalbo, 2026-12-30T15:41:36.469Z: "yes" (cl-vk7's ask 23). When that version changes, the row has to be asked for again.
+- **How many processes one comes to was counted in `limits` only.** In `brands` the count followed the wrong thing and saw pnpm alone; its one run was used, so there's no number for it.
 
 ## Closeout
 
@@ -98,3 +110,4 @@ None is taken.
 - 2026-12-30, cl-albo1: asked for by devalbo, by cl-ops1/1586, 1589, 1592 and 1594; added and drafted, with its pages of the guide.
 - 2026-12-30, cl-albo1: what cl-vk7 ran, and its numbers, by cl-vk7/1004 and 1006. What's to be done is as it was.
 - 2026-12-30T15:29:00.784Z, devalbo: approved.
+- 2026-12-30T15:43Z, cl-vk7: built. The eight faults left by the two runs aren't sorted: they're slice-069b's.
