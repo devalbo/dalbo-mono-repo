@@ -120,7 +120,9 @@ export const migratePlan = async ({
   const as = { runner, labelsBy: by.runner };
   const each = await Promise.all(reads.map((read) => planOf(read, { found, hold }, as)));
   const lost = await Promise.all(
-    stores.filter((store) => !there.includes(store)).map((of) => lostPlan(of, hold, as)),
+    stores
+      .filter((store) => !there.includes(store))
+      .map((of) => lostPlan(of, hold, { runner, labelsBy: runner })),
   );
   return { is: "plan", found, hold, each, lost };
 };

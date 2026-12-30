@@ -32,33 +32,41 @@ const nobody = () => Promise.resolve([]);
 
 /** SQLite with `rows`, and an older Evolu that has none and says `why` it won't take them. */
 const givenRows =
-  (rows: readonly OldRow[], why: CantTakeWhy): FolderPorts["storesToMigrate"] =>
+  (rows: readonly OldRow[], why: CantTakeWhy, isThere: boolean): FolderPorts["storesToMigrate"] =>
   ({ holds }) =>
     holds.map((store) => {
       const own = store === "sqlite" ? rows : [];
-      const there = { isThere: () => true, broughtUp: nobody, rewritten: nobody };
+      const there = {
+        isThere: () => store === "sqlite" || isThere,
+        broughtUp: nobody,
+        rewritten: nobody,
+      };
       const one = fakeStore(store, there, () => Promise.resolve(own));
       return { ...one, keeping: { ...one.keeping, cantTake: saying(why) } };
     });
 
 /** What's said of them at the end. */
 const saidLast = async (rows: readonly OldRow[], why: CantTakeWhy) => {
-  const { code, words } = await migrated(EVOLU_OLDER, { toMigrate: givenRows(rows, why) });
+  const { code, words } = await migrated(EVOLU_OLDER, { toMigrate: givenRows(rows, why, true) });
   const lines = words.split("\n");
   return { code, last: lines.slice(lines.findIndex((line) => line.includes(" isn't in "))) };
 };
 
 /** What whoever makes the stores whole is told no store of theirs will ever take. */
-const toldTooBig = async (rows: readonly OldRow[], why: CantTakeWhy) => {
+const toldTooBig = async (rows: readonly OldRow[], why: CantTakeWhy, isThere: boolean) => {
   const told: TooBig[] = [];
-  await underOf(EVOLU_OLDER, { toMigrate: givenRows(rows, why) }, (under) => {
-    const { ctx } = under;
-    const wholeOf: typeof ctx.facts.wholeOf = (asked) => {
-      told.push(...asked.tooBig);
-      return ctx.facts.wholeOf(asked);
-    };
-    return wholeRun({ ...under, ctx: { ...ctx, facts: { ...ctx.facts, wholeOf } } }, null);
-  });
+  await underOf(
+    { ...EVOLU_OLDER, evolu: isThere ? "there" : "absent" },
+    { toMigrate: givenRows(rows, why, isThere) },
+    (under) => {
+      const { ctx } = under;
+      const wholeOf: typeof ctx.facts.wholeOf = (asked) => {
+        told.push(...asked.tooBig);
+        return ctx.facts.wholeOf(asked);
+      };
+      return wholeRun({ ...under, ctx: { ...ctx, facts: { ...ctx.facts, wholeOf } } }, null);
+    },
+  );
   return told;
 };
 
@@ -68,10 +76,18 @@ describe("rows left, as the stores are made whole", () => {
     { why: "its-author-isnt-here", told: [] },
   ])("are named where they're $why only if no copy could give them", async (at) => {
     // Act
-    const told = await toldTooBig([sliceOf("A", ALBO1)], at.why);
+    const told = await toldTooBig([sliceOf("A", ALBO1)], at.why, true);
 
     // Assert
     expect(told).toStrictEqual(at.told);
+  });
+
+  it("are named where the store is made again too", async () => {
+    // Act
+    const told = await toldTooBig([sliceOf("A", ALBO1)], "too-big", false);
+
+    // Assert
+    expect(told).toStrictEqual([{ store: "evolu", id: oldIdOf("A") }]);
   });
 });
 
