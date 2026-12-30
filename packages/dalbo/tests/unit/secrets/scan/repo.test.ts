@@ -11,7 +11,9 @@ const NAMED = joined("p", "assword: x");
 describe("repoScan, the files read (Design 2)", () => {
   it("counts the files read, with nothing to stop on, and exits 0", async () => {
     // Act, Assert
-    expect(await repoScan(fakeScan({ "a.ts": "a line", "b.ts": "another" }), null)).toEqual({
+    await expect(
+      repoScan(fakeScan({ "a.ts": "a line", "b.ts": "another" }), null),
+    ).resolves.toEqual({
       lines: ["2 files read", "nothing it would change"],
       counts: [],
       exit: 0,
@@ -23,7 +25,7 @@ describe("repoScan, the files read (Design 2)", () => {
     const ports = fakeScan({ "a.ts": "a line", "empty.ts": "" }, ["a.ts", "empty.ts", "gone.ts"]);
 
     // Act, Assert
-    expect(await repoScan(ports, null)).toEqual({
+    await expect(repoScan(ports, null)).resolves.toEqual({
       lines: ["1 files read", "left out: 1 empty, 1 gone", "nothing it would change"],
       counts: [],
       exit: 0,
@@ -107,7 +109,7 @@ describe("repoScan, what it can't read (Design 2)", () => {
     ],
   ])("exits 2 when %s", async (_, ports, why) => {
     // Act, Assert
-    expect(await repoScan(ports, null)).toEqual({
+    await expect(repoScan(ports, null)).resolves.toEqual({
       lines: [`scrubCheck: ${why}`],
       exit: 2,
       counts: [],

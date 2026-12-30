@@ -23,7 +23,9 @@ describe("repoScan, a match accepted (Design 3)", () => {
     const list = listOf(await rowOf("a.md", RELAY));
 
     // Act, Assert
-    expect(await repoScan(fakeScan({ "a.md": `x\n${RELAY}`, [LIST]: list }), LIST)).toEqual({
+    await expect(
+      repoScan(fakeScan({ "a.md": `x\n${RELAY}`, [LIST]: list }), LIST),
+    ).resolves.toEqual({
       lines: ["2 files read", "allowed 1:", "  a.md:2: a relay address", "nothing it would change"],
       counts: [ONE_RELAY],
       exit: 0,
