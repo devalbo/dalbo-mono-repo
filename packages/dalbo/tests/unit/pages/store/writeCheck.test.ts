@@ -23,7 +23,7 @@ describe("the write check (slice-012c, Design 2)", () => {
     const rewriting = { holding: HOLDING_PAGES, pages: [MESSAGE_1], rows: SLIK_ROWS };
 
     // Act, Assert
-    expect(await rewritePages(pagePortsOver(ops), FILES, rewriting)).toEqual([]);
+    await expect(rewritePages(pagePortsOver(ops), FILES, rewriting)).resolves.toStrictEqual([]);
     expect(files.get(where(MESSAGE_1))).toContain("[msg 1]: the parent merged in");
   });
 

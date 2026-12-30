@@ -33,13 +33,14 @@ const asked = async (answers: readonly Parameters<PassThrough["end"]>[0][]) => {
   const ask = askOver(input, output);
   const picked = ask.choose(shownWords("which store?"), CHOICES);
   input.end(answers.map((answer) => `${String(answer)}\n`).join(""));
-  return { picked: await picked, shown: shown() };
+  const chosen = await picked;
+  return { picked: chosen, shown: shown() };
 };
 
 describe("ask, over readline (choice 11)", () => {
   it("shows the question and the choices numbered, and takes a number", async () => {
     // Act, Assert
-    expect(await asked(["2"])).toEqual({
+    await expect(asked(["2"])).resolves.toStrictEqual({
       picked: "evolu",
       shown:
         "which store?\n  1. sqlite: one SQLite file\n  2. evolu: Evolu's databases\nwhich, 1 to 2? ",
@@ -72,7 +73,7 @@ describe("ask for a text, and where there's a terminal (choice 11)", () => {
     input.end("\n  docs/record \n");
 
     // Assert
-    expect(await answer).toBe("docs/record");
+    await expect(answer).resolves.toBe("docs/record");
     expect(shown()).toBe("which folder? which folder? ");
   });
 

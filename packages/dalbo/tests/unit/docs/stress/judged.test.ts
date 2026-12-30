@@ -57,7 +57,7 @@ const sends = () => sendsWith({});
 describe("a try of sends at once", () => {
   it("is right with each message once, each number once, whatever the order, and by two authors", () => {
     // Act, Assert
-    expect(sends()).toEqual([]);
+    expect(sends()).toStrictEqual([]);
 
     // Arrange
     const theirs = sent("cl-c", "one", 2);
@@ -68,7 +68,7 @@ describe("a try of sends at once", () => {
         asked: [...SENDS.asked, { by: "cl-c", words: "one" }],
         held: { sqlite: [ONE, TWO, theirs], evolu: [theirs, ONE, TWO] },
       }),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 });
 
@@ -107,14 +107,14 @@ describe("a try of sends at once gone wrong", () => {
     ],
   ])("fails on %s", (_name, sqlite, faults) => {
     // Act, Assert
-    expect(sendsWith({ held: { ...SENDS.held, sqlite } }).toSorted()).toEqual(faults);
+    expect(sendsWith({ held: { ...SENDS.held, sqlite } }).toSorted()).toStrictEqual(faults);
   });
 });
 
 describe("a try of sends at once gone wrong in every store", () => {
   it("fails on a message every store lost, and a number twice in every store, the stores agreeing", () => {
     // Act, Assert
-    expect(sendsWith({ held: { sqlite: [ONE], evolu: [ONE] } })).toEqual([
+    expect(sendsWith({ held: { sqlite: [ONE], evolu: [ONE] } })).toStrictEqual([
       "lost in sqlite",
       "lost in evolu",
     ]);
@@ -123,7 +123,7 @@ describe("a try of sends at once gone wrong in every store", () => {
     const twice = [ONE, sent("cl-b", "two", 2)];
 
     // Act, Assert
-    expect(sendsWith({ held: { sqlite: twice, evolu: twice } })).toEqual([
+    expect(sendsWith({ held: { sqlite: twice, evolu: twice } })).toStrictEqual([
       "number-twice in sqlite",
       "number-twice in evolu",
     ]);
@@ -139,7 +139,7 @@ describe("a try's commands", () => {
     ["right, with something on stderr", { stderr: "(node:1) Warning" }, "said-on-stderr"],
   ])("fail it when one is %s, though every message is there", (_name, over, fault) => {
     // Act, Assert
-    expect(sendsWith({ ran: [FIRST, ranAs("slices", over)] })).toEqual([fault]);
+    expect(sendsWith({ ran: [FIRST, ranAs("slices", over)] })).toStrictEqual([fault]);
   });
 
   it("each say so, and which it was", () => {
@@ -166,7 +166,7 @@ describe("a try's commands", () => {
     ["no message", { asked: [], held: { sqlite: [] } }],
   ])("aren't right with %s looked at", (_name, over) => {
     // Act, Assert
-    expect(sendsWith(over)).toEqual(["nothing-looked-at"]);
+    expect(sendsWith(over)).toStrictEqual(["nothing-looked-at"]);
   });
 });
 
@@ -179,13 +179,13 @@ const after = (slices: After["slices"], copied: After["copied"], write: After["w
 describe("what comes after a kill", () => {
   it("worked, or did once facts copy, which it names, had run", () => {
     // Act, Assert
-    expect(after(OK, null, OK)).toEqual({ is: "worked" });
+    expect(after(OK, null, OK)).toStrictEqual({ is: "worked" });
 
     // Arrange
     const worked = { is: "worked-by-its-advice", code: "STORE_PARITY" };
 
     // Act, Assert
-    expect(after(PARITY, { copy: OK, slices: OK }, OK)).toEqual(worked);
+    expect(after(PARITY, { copy: OK, slices: OK }, OK)).toStrictEqual(worked);
   });
 
   it.each([
@@ -232,32 +232,32 @@ const killed = (held: Parameters<typeof killedThen>[1]) => killedThen(WORKED, he
 describe("a killed writer's try", () => {
   it("is right with its write whole, or not there, in every store", () => {
     // Act, Assert
-    expect(killed({ sqlite: 3, evolu: 3 })).toEqual([]);
-    expect(killed({ sqlite: 0, evolu: 0 })).toEqual([]);
-    expect(killedThen({ is: "worked-by-its-advice", code: "STORE_PARITY" }, { sqlite: 3 })).toEqual(
-      [],
-    );
+    expect(killed({ sqlite: 3, evolu: 3 })).toStrictEqual([]);
+    expect(killed({ sqlite: 0, evolu: 0 })).toStrictEqual([]);
+    expect(
+      killedThen({ is: "worked-by-its-advice", code: "STORE_PARITY" }, { sqlite: 3 }),
+    ).toStrictEqual([]);
   });
 
   it("fails on a slice half there, or more than there", () => {
     // Act, Assert
-    expect(killed({ sqlite: 2, evolu: 2 })).toEqual([
+    expect(killed({ sqlite: 2, evolu: 2 })).toStrictEqual([
       "half-there in sqlite",
       "half-there in evolu",
     ]);
-    expect(killed({ sqlite: 4 })).toEqual(["half-there in sqlite"]);
+    expect(killed({ sqlite: 4 })).toStrictEqual(["half-there in sqlite"]);
   });
 
   it("fails where it's whole in one store and not there in another", () => {
     // Act, Assert
-    expect(killed({ sqlite: 3, evolu: 0 })).toEqual(["stores-differ"]);
+    expect(killed({ sqlite: 3, evolu: 0 })).toStrictEqual(["stores-differ"]);
   });
 
   it("fails where nothing worked after, though it's whole, and where no store was looked at", () => {
     // Act, Assert
-    expect(killedThen({ is: "broken", printed: "STORE_LOCKED" }, { sqlite: 3 })).toEqual([
+    expect(killedThen({ is: "broken", printed: "STORE_LOCKED" }, { sqlite: 3 })).toStrictEqual([
       "broken",
     ]);
-    expect(killed({})).toEqual(["nothing-looked-at"]);
+    expect(killed({})).toStrictEqual(["nothing-looked-at"]);
   });
 });

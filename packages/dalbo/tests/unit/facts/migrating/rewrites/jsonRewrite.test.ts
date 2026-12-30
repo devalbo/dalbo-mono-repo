@@ -111,11 +111,11 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
 
     // Assert
     const expected = await rewriteOld(OLD, BY);
-    expect(rewrite.ids).toEqual(expected.ids);
+    expect(rewrite.ids).toStrictEqual(expected.ids);
     const read = await readingAll(memory.ops, FILES, FACTS, null)();
     const ids = read.rows.map(({ stored }) => stored.id).toSorted();
     const kept = [idOf("E"), idOf("G"), ...expected.written.map(({ id }) => id)];
-    expect(ids).toEqual(kept.toSorted());
+    expect(ids).toStrictEqual(kept.toSorted());
     expect(memory.files.has(FILES.journal)).toBe(false);
   });
 
@@ -128,15 +128,16 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
     const again = await rewrittenIn(memory);
 
     // Assert
-    expect(again.gone).toEqual([]);
-    expect(memory.files).toEqual(files);
-    expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toEqual([]);
+    expect(again.gone).toStrictEqual([]);
+    expect(memory.files).toStrictEqual(files);
+    expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toStrictEqual([]);
   });
 });
 
 /** The first row the rewrite writes. */
 const firstWritten = async () => {
-  const [first] = (await rewriteOld(OLD, BY)).written;
+  const rewrite = await rewriteOld(OLD, BY);
+  const [first] = rewrite.written;
   if (first === undefined) throw new Error("a row written");
   return first;
 };

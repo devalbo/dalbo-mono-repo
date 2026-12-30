@@ -63,9 +63,9 @@ describe("a store made whole (choice 3)", () => {
     await facts.make(folder, "sqlite", AUTHOR);
 
     // Assert
-    expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
+    expect(readdirSync(folder)).toStrictEqual([STORE_FILES.sqlite]);
     expect(listOnceIn(sqliteIn(folder))).toStrictEqual({ is: "list", migrations: VERSION_4 });
-    expect(facts.known).toEqual(VERSION_4);
+    expect(facts.known).toStrictEqual(VERSION_4);
   });
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
@@ -77,7 +77,7 @@ describe("a store made whole (choice 3)", () => {
 
     // Assert
     const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-    await expect(evoluAuthorsIn(evolu)).resolves.toEqual([AUTHOR]);
+    await expect(evoluAuthorsIn(evolu)).resolves.toStrictEqual([AUTHOR]);
     expect(existsSync(join(folder, STORE_FILES.sqlite))).toBe(false);
   });
 });
@@ -96,8 +96,9 @@ describe("the config written (choice 10)", () => {
     expect(text).toBe(configText(configOf("parity")));
     expect(text).toMatch(/^\{\n {2}"format": 1,\n {2}"repo": \{/u);
     expect(text.endsWith("}\n")).toBe(true);
-    expect(readdirSync(folder)).toEqual([STORE_FILES.config]);
-    expect((await facts.look(folder)).config).toMatchObject({
+    expect(readdirSync(folder)).toStrictEqual([STORE_FILES.config]);
+    const look = await facts.look(folder);
+    expect(look.config).toMatchObject({
       is: "read",
       config: configOf("parity"),
     });
@@ -110,7 +111,7 @@ describe("the lock through the facts (choice 2)", () => {
     const folder = storeFolder();
 
     // Act, Assert
-    expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toBe(7);
+    await expect(facts.holdingLock(folder, () => Promise.resolve(7))).resolves.toBe(7);
 
     // Arrange
     const short = factsOver(factsGiven({ lockWait: waitOf(50) }));
@@ -153,13 +154,15 @@ describe("the wait, given to what else waits for the store (slice-033, Design 1)
 
     // Act, Assert
     await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
-    expect((await short.backups(folder, of)).whole).toEqual([]);
+    const backups = await short.backups(folder, of);
+    expect(backups.whole).toStrictEqual([]);
 
     // Arrange
+    const labelsBlob = await defaultLabelsBlob();
     const by = {
       runner: AUTHOR,
       migration: migrationNameSchema.parse("20261220162356_facts"),
-      labelsBlob: await defaultLabelsBlob(),
+      labelsBlob,
     };
 
     // Act, Assert
@@ -191,7 +194,7 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     await filling.done();
 
     // Assert
-    expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
+    expect(readdirSync(folder)).toStrictEqual([STORE_FILES.sqlite]);
     expect(listOnceIn(sqliteIn(folder))).toStrictEqual({ is: "list", migrations: VERSION_4 });
   });
 });
@@ -259,13 +262,21 @@ describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
     const root = jsonRootSchema.parse(join(folder, "records"));
     const config = jsonConfigAt(root);
     await facts.writeConfig(folder, config);
-    expect((await facts.look(folder))[JSONL_FS]).toBe("absent");
+    const look = await facts.look(folder);
+    expect(look[JSONL_FS]).toBe("absent");
 
     // Act, Assert
-    expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: true });
-    expect((await facts.look(folder))[JSONL_FS]).toBe("there");
-    expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: false });
-    expect(readdirSync(join(root, "store"))).toEqual([]);
+    await expect(facts.makeJson(madeStoreOf(folder, config))).resolves.toStrictEqual({
+      root,
+      made: true,
+    });
+    const seen = await facts.look(folder);
+    expect(seen[JSONL_FS]).toBe("there");
+    await expect(facts.makeJson(madeStoreOf(folder, config))).resolves.toStrictEqual({
+      root,
+      made: false,
+    });
+    expect(readdirSync(join(root, "store"))).toStrictEqual([]);
   });
 
   it("is refused where no config names a root", async () => {

@@ -17,7 +17,8 @@ const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789a
 const THERE: FakeOptions = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
 const said = async (seen: FolderSeen, more: FakeOptions) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
-  return (await cli(fake, "slices")).printed.join("\n");
+  const told = await cli(fake, "slices");
+  return told.printed.join("\n");
 };
 const oneSqlite = (sqlite: Pick<FolderSeen, "sqlite" | "list">): FolderSeen => ({
   config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
@@ -29,7 +30,8 @@ const oneSqlite = (sqlite: Pick<FolderSeen, "sqlite" | "list">): FolderSeen => (
 describe("refusals naming the newest backup (choice 8)", () => {
   it("a lost Evolu: its secrets are in the newest backup", async () => {
     // Act, Assert
-    expect(await said({ ...SET_UP, evolu: "absent" }, THERE)).toMatch(
+    const outcome = await said({ ...SET_UP, evolu: "absent" }, THERE);
+    expect(outcome).toMatch(
       new RegExp(
         `\\n {2}its secrets went with it; the newest backup has them: ${BACKUPS}-evolu-2026-12-12T08-00-00Z\\n`,
         "u",
@@ -42,10 +44,10 @@ describe("refusals naming the newest backup (choice 8)", () => {
     const newest = `\\n {2}the newest backup: ${BACKUPS}-sqlite-2026-12-12T08-00-00Z\\n {2}move any dalbo-db.sqlite-wal and -shm aside before one of its is put back: SQLite would write them over it\\n {2}or start with an empty store`;
 
     // Act, Assert
-    expect(await said(oneSqlite({ sqlite: "absent" }), THERE)).toMatch(new RegExp(newest, "u"));
-    expect(await said(oneSqlite({ sqlite: "there", list: UNREADABLE }), THERE)).toMatch(
-      new RegExp(newest, "u"),
-    );
+    const outcome = await said(oneSqlite({ sqlite: "absent" }), THERE);
+    expect(outcome).toMatch(new RegExp(newest, "u"));
+    const unread = await said(oneSqlite({ sqlite: "there", list: UNREADABLE }), THERE);
+    expect(unread).toMatch(new RegExp(newest, "u"));
   });
 
   it("puts the mv's paths in double quotes, escaping what a shell would read", async () => {
@@ -108,14 +110,17 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
     // Act, Assert
     for (const command of commands) {
       const ran = await refusedOver(SLOW, command);
-      expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);
+      expect([ran.code, ran.printed.join("\n")], command.join(" ")).toStrictEqual([2, RELAY_SLOW]);
     }
   });
 
   it("refuses a command under its lock the same, and lets anything else through", async () => {
     // Act, Assert
-    expect(await slowRefused(now, () => Promise.reject(SLOW))).toMatchObject({ success: false });
-    expect(await slowRefused(now, () => Promise.resolve(succeeded(1)))).toEqual(succeeded(1));
+    await expect(slowRefused(now, () => Promise.reject(SLOW))).resolves.toMatchObject({
+      success: false,
+    });
+    const passed = await slowRefused(now, () => Promise.resolve(succeeded(1)));
+    expect(passed).toStrictEqual(succeeded(1));
     await expect(slowRefused(now, () => Promise.reject(new Error("other")))).rejects.toThrow(
       "other",
     );
@@ -212,6 +217,6 @@ describe("no config to read a setting from, under a command's lock: CONFIG_INVAL
     const refused = await slowRefused(now, () => Promise.reject(new ConfigInvalid(refusal)));
 
     // Assert
-    expect(refused).toEqual({ success: false, error: refusal });
+    expect(refused).toStrictEqual({ success: false, error: refusal });
   });
 });

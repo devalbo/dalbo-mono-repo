@@ -14,13 +14,13 @@ describe("the author (slice-002a2, Design 2)", () => {
     const shell = inWorkspace({ author: "cl-vk7" });
 
     // Act, Assert
-    expect(authorOf(shell.ctx, ME)).toEqual(succeeded(ME));
-    expect(authorOf(shell.ctx, null)).toEqual(succeeded("cl-vk7"));
+    expect(authorOf(shell.ctx, ME)).toStrictEqual(succeeded(ME));
+    expect(authorOf(shell.ctx, null)).toStrictEqual(succeeded("cl-vk7"));
   });
 
   it("is refused with neither, saying how to set it for the shell", () => {
     // Act, Assert
-    expect(plainResult(authorOf(inWorkspace({}).ctx, null))).toEqual({
+    expect(plainResult(authorOf(inWorkspace({}).ctx, null))).toStrictEqual({
       success: false,
       error: {
         code: "AUTHOR_REQUIRED",
@@ -34,7 +34,7 @@ describe("the author (slice-002a2, Design 2)", () => {
 describe("the author, as DALBO_AUTHOR gives it (slice-002a2, Design 2)", () => {
   it("refuses a DALBO_AUTHOR that isn't an agent, in dalbo's words", () => {
     // Act, Assert
-    expect(plainResult(authorOf(inWorkspace({ author: "Not An Agent" }).ctx, null))).toEqual({
+    expect(plainResult(authorOf(inWorkspace({ author: "Not An Agent" }).ctx, null))).toStrictEqual({
       success: false,
       error: {
         code: "VALUE_INVALID",

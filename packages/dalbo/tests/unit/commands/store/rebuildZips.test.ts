@@ -19,7 +19,7 @@ describe("two sets of a zip's files compared, a row at a time", () => {
     const second = [file("slice.csv", `${head}b,"two\r\nlines"\r\nc,three\r\nd,four\r\n`)];
 
     // Act, Assert
-    expect(differingOf(first, second)).toEqual({ onlyFirst: 1, onlySecond: 2 });
+    expect(differingOf(first, second)).toStrictEqual({ onlyFirst: 1, onlySecond: 2 });
   });
 
   it("leaves the manifest out, and takes a file with no rows, or none at all, as none", () => {
@@ -27,7 +27,7 @@ describe("two sets of a zip's files compared, a row at a time", () => {
     const manifest = [file("manifest.json", "{}\n"), file("slice.csv", "")];
 
     // Act, Assert
-    expect(differingOf(manifest, [file("manifest.json", "[]\n")])).toEqual({
+    expect(differingOf(manifest, [file("manifest.json", "[]\n")])).toStrictEqual({
       onlyFirst: 0,
       onlySecond: 0,
     });
@@ -40,8 +40,8 @@ describe("a zip's files, and two zips' bytes", () => {
     const files = [file("slice.csv", "id\r\n")];
 
     // Act, Assert
-    expect(zipFilesOf(zipOf(files))).toEqual(files);
-    expect(zipFilesOf(new TextEncoder().encode("not a zip"))).toEqual([]);
+    expect(zipFilesOf(zipOf(files))).toStrictEqual(files);
+    expect(zipFilesOf(new TextEncoder().encode("not a zip"))).toStrictEqual([]);
   });
 
   it("holds two zips the same only byte for byte", () => {

@@ -10,13 +10,13 @@ describe("findRoot", () => {
     const { ctx } = fakeContext({ files: workspaceFiles() });
 
     // Act, Assert
-    expect(await findRoot(ctx, path("/repo/packages/p/src"))).toBe("/repo");
-    expect(await findRoot(ctx, path("/repo"))).toBe("/repo");
+    await expect(findRoot(ctx, path("/repo/packages/p/src"))).resolves.toBe("/repo");
+    await expect(findRoot(ctx, path("/repo"))).resolves.toBe("/repo");
   });
 
   it("finds nothing outside a workspace", async () => {
     // Act, Assert
-    expect(await findRoot(fakeContext().ctx, path("/elsewhere/deep"))).toBeNull();
+    await expect(findRoot(fakeContext().ctx, path("/elsewhere/deep"))).resolves.toBeNull();
   });
 });
 
@@ -26,7 +26,7 @@ const withRoot = (manifest: z.input<typeof fileTextSchema>) =>
 describe("repoOf", () => {
   it("names the repo by its root package.json's name", async () => {
     // Act, Assert
-    expect(await repoOf(fakeContext({ files: workspaceFiles() }).ctx, path("/repo"))).toBe(
+    await expect(repoOf(fakeContext({ files: workspaceFiles() }).ctx, path("/repo"))).resolves.toBe(
       "dalbo-mono-repo",
     );
   });
@@ -36,11 +36,11 @@ describe("repoOf", () => {
     const commit = "0123456789ab";
 
     // Act, Assert
-    expect(await repoOf(fakeContext({ files: workspaceFiles(null) }).ctx, path("/repo"))).toBe(
-      commit,
-    );
+    await expect(
+      repoOf(fakeContext({ files: workspaceFiles(null) }).ctx, path("/repo")),
+    ).resolves.toBe(commit);
     for (const manifest of ["{}", "[]", JSON.stringify({ name: "Not A Name" }), "{ not json"]) {
-      expect(await repoOf(withRoot(manifest), path("/repo"))).toBe(commit);
+      await expect(repoOf(withRoot(manifest), path("/repo"))).resolves.toBe(commit);
     }
   });
 });

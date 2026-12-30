@@ -19,7 +19,7 @@ const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFile
 describe("storeWhereOf", () => {
   it("puts the stores under the home folder, by the repo's id", async () => {
     // Act, Assert
-    expect(await storeWhereOf(inWorkspace({}).ctx, path("/repo"))).toEqual({
+    await expect(storeWhereOf(inWorkspace({}).ctx, path("/repo"))).resolves.toStrictEqual({
       folder: "/home/me/.local/share/dalbo/0123456789ab",
       repoId: "0123456789ab",
     });
@@ -30,7 +30,8 @@ describe("storeWhereOf", () => {
     const { ctx } = inWorkspace({ storeDir: "/shared" });
 
     // Act, Assert
-    expect((await storeWhereOf(ctx, path("/repo"))).folder).toBe("/shared/0123456789ab");
+    const storeWhere = await storeWhereOf(ctx, path("/repo"));
+    expect(storeWhere.folder).toBe("/shared/0123456789ab");
   });
 
   it("takes TEST_DALBO_STORE_DIR as the folder itself, with no repo id", async () => {
@@ -38,7 +39,7 @@ describe("storeWhereOf", () => {
     const { ctx } = inWorkspace({ testStoreDir: "/test-store" });
 
     // Act, Assert
-    expect(await storeWhereOf(ctx, path("/repo"))).toEqual({
+    await expect(storeWhereOf(ctx, path("/repo"))).resolves.toStrictEqual({
       folder: "/test-store",
       repoId: null,
     });
@@ -56,7 +57,7 @@ describe("withStore (slice-002a2, Design 1)", () => {
     );
 
     // Assert
-    expect(seen).toEqual(
+    expect(seen).toStrictEqual(
       succeeded([
         { stores: [{ shown: "sqlite" }, { shown: "evolu" }], pages: false, lacks: [] },
         "dalbo-mono-repo",
@@ -77,7 +78,7 @@ describe("withStore (slice-002a2, Design 1)", () => {
     // Assert
     // Parity is SQLite (through openSqlite, which takes no relay) and the author's own Evolu,
     // opened over the fake's stores (parityOver).
-    expect(fake.opened.map(({ choice }) => choice)).toEqual([
+    expect(fake.opened.map(({ choice }) => choice)).toStrictEqual([
       { kind: "sqlite", author: ME },
       { kind: "evolu", author: ME, relay: DALBO_RELAY, held: null, stillCurrent: JUST_BUILT },
       { kind: "sqlite", author: ME },
@@ -89,19 +90,19 @@ describe("withStore (slice-002a2, Design 1)", () => {
 describe("withStore, refused before a store is opened", () => {
   it("refuses outside a workspace, without an author, and with a DALBO_STORE it can't read", async () => {
     // Act, Assert
-    expect(await withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).toMatchObject({
+    await expect(withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).resolves.toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
-    expect(
-      await withStore(inWorkspace({}).ctx, IN_REPO, { author: null, relay: null }, nothing),
-    ).toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
-    expect(await withStore(inWorkspace({ store: "x" }).ctx, IN_REPO, WRITE, nothing)).toMatchObject(
-      {
-        success: false,
-        error: { code: "VALUE_INVALID" },
-      },
-    );
+    await expect(
+      withStore(inWorkspace({}).ctx, IN_REPO, { author: null, relay: null }, nothing),
+    ).resolves.toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
+    await expect(
+      withStore(inWorkspace({ store: "x" }).ctx, IN_REPO, WRITE, nothing),
+    ).resolves.toMatchObject({
+      success: false,
+      error: { code: "VALUE_INVALID" },
+    });
   });
 });
 
@@ -113,12 +114,13 @@ describe("withStore: stores that differ", () => {
     fake.rows.evolu.clear();
 
     // Act
-    const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) =>
-      succeeded(await store.list("sliceAdded")),
-    );
+    const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
+      const rows = await store.list("sliceAdded");
+      return succeeded(rows);
+    });
 
     // Assert
-    expect(plainResult(listed)).toEqual({
+    expect(plainResult(listed)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
@@ -142,12 +144,15 @@ describe("withStore: what it says of a gap, or of any other failure", () => {
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("sliceAdded")),
+      async (store) => {
+        const rows = await store.list("sliceAdded");
+        return succeeded(rows);
+      },
     );
 
     // Assert
     const short = (fact: typeof theirs) => idOf(fact, OTHER).slice(0, 8);
-    expect(plainResult(listed)).toEqual({
+    expect(plainResult(listed)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
@@ -180,12 +185,15 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("sliceAdded")),
+      async (store) => {
+        const rows = await store.list("sliceAdded");
+        return succeeded(rows);
+      },
     );
 
     // Assert
     const short = (fact: typeof nobodysInSqlite) => idOf(fact, OTHER).slice(0, 8);
-    expect(plainResult(listed)).toEqual({
+    expect(plainResult(listed)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
@@ -208,7 +216,7 @@ describe("a write a store refuses", () => {
       ]);
 
       // Assert
-      expect(plainResult(result)).toEqual({
+      expect(plainResult(result)).toStrictEqual({
         success: false,
         error: {
           code: "STORE_WRITE_FAILED",
@@ -227,7 +235,7 @@ describe("a write a store refuses", () => {
     const result = await writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [sliceAddedFact()]);
 
     // Assert
-    expect(plainResult(result)).toEqual({
+    expect(plainResult(result)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -235,7 +243,7 @@ describe("a write a store refuses", () => {
           "sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
       },
     });
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 1]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([0, 1]);
   });
 });
 
@@ -246,17 +254,16 @@ describe("serveRelay", () => {
     const heard: RelayAddress[] = [];
 
     // Act, Assert
-    expect(
-      await serveRelay(fake.ctx, IN_REPO, 4398, (address) => {
-        heard.push(address);
-      }),
-    ).toEqual(succeeded({ port: 4398 }));
-    expect(heard).toEqual([DALBO_RELAY]);
+    const served = await serveRelay(fake.ctx, IN_REPO, 4398, (address) => {
+      heard.push(address);
+    });
+    expect(served).toStrictEqual(succeeded({ port: 4398 }));
+    expect(heard).toStrictEqual([DALBO_RELAY]);
   });
 
   it("refuses outside a workspace", async () => {
     // Act, Assert
-    expect(await serveRelay(fakeContext().ctx, IN_REPO, 4398, () => {})).toMatchObject({
+    await expect(serveRelay(fakeContext().ctx, IN_REPO, 4398, () => {})).resolves.toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });

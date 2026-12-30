@@ -48,9 +48,9 @@ const STOPPED: readonly Stopped[] = [
 describe("a checkpoint refused, nothing committed", () => {
   it("for a store with no JSON store", async () => {
     // Act, Assert
-    expect(await refusing(await recordsOver("sqlite", () => ({})))).toMatch(
-      refused("JSON_STORE_REQUIRED"),
-    );
+    const pair = await recordsOver("sqlite", () => ({}));
+    const refusal = await refusing(pair);
+    expect(refusal).toMatch(refused("JSON_STORE_REQUIRED"));
   });
 
   it.each(STOPPED)("for %s", async (_what, change, code, words) => {
@@ -64,12 +64,13 @@ describe("a checkpoint refused, nothing committed", () => {
     // Assert
     expect(refusal).toMatch(refused(code));
     expect(refusal).toContain(words);
-    expect(await at.git.commits()).toEqual([]);
+    await expect(at.git.commits()).resolves.toStrictEqual([]);
   });
 
   it("for a path with no change, each named, however many times it was given", async () => {
     // Act
-    const refusal = await refusing(await records(), "docs/none.md", "docs/none.md", "docs/also.md");
+    const fake = await records();
+    const refusal = await refusing(fake, "docs/none.md", "docs/none.md", "docs/also.md");
 
     // Assert
     expect(refusal).toMatch(refused("PATH_NOT_CHANGED"));
@@ -84,7 +85,8 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
     await cli(at.fake, ...LINE);
 
     // Act, Assert
-    expect(await refusing(at)).toMatch(refused("CHECKPOINT_NOTHING"));
+    const refusal = await refusing(at);
+    expect(refusal).toMatch(refused("CHECKPOINT_NOTHING"));
   });
 
   it("in the hook's own words, a line each, nothing staged", async () => {
@@ -93,10 +95,10 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
     await at.git.refusing(systemWordsSchema.parse("one\ntwo"));
 
     // Act, Assert
-    expect(await refusing(at)).toBe(
+    await expect(refusing(at)).resolves.toBe(
       "dalbo: COMMIT_REFUSED: git refused the commit, and nothing is staged:\n  one\n  two",
     );
-    expect(await at.git.staged()).toEqual([]);
+    await expect(at.git.staged()).resolves.toStrictEqual([]);
   });
 
   it("for something else staged as it ran, all of it left", async () => {
@@ -107,8 +109,9 @@ describe("a checkpoint with nothing to commit, or refused its commit", () => {
     await at.git.beforeCommit(() => at.git.stage(other));
 
     // Act, Assert
-    expect(await refusing(at)).toMatch(refused("CHECKPOINT_CHANGED"));
-    expect(await at.git.staged()).toContain(other);
+    const refusal = await refusing(at);
+    expect(refusal).toMatch(refused("CHECKPOINT_CHANGED"));
+    await expect(at.git.staged()).resolves.toContain(other);
   });
 });
 

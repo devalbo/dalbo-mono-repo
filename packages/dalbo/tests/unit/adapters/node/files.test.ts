@@ -13,14 +13,14 @@ describe("nodeFiles", () => {
     const file = path(join(folder, "a.txt"));
 
     // Act, Assert
-    expect(await nodeFiles.exists(file)).toBe(false);
+    await expect(nodeFiles.exists(file)).resolves.toBe(false);
 
     // Arrange
     await writeFile(file, "one");
 
     // Act, Assert
-    expect(await nodeFiles.exists(file)).toBe(true);
-    expect(await nodeFiles.readText(file)).toBe("one");
+    await expect(nodeFiles.exists(file)).resolves.toBe(true);
+    await expect(nodeFiles.readText(file)).resolves.toBe("one");
   });
 
   it("follows a link to where it points, and makes a path absolute where there's none", async () => {
@@ -31,10 +31,9 @@ describe("nodeFiles", () => {
     const real = await realpath(join(folder, "real"));
 
     // Act, Assert
-    expect(await nodeFiles.realPath(path(join(folder, "link", "..", "link")))).toBe(real);
-    expect(await nodeFiles.realPath(path(join(folder, "none", "..", "nor")))).toBe(
-      join(folder, "nor"),
-    );
+    await expect(nodeFiles.realPath(path(join(folder, "link", "..", "link")))).resolves.toBe(real);
+    const realPath = await nodeFiles.realPath(path(join(folder, "none", "..", "nor")));
+    expect(realPath).toBe(join(folder, "nor"));
   });
 });
 
@@ -48,7 +47,7 @@ describe("nodeFiles, writing", () => {
     await nodeFiles.writeText(file, fileTextSchema.parse("two"));
 
     // Assert
-    expect(await nodeFiles.readText(file)).toBe("two");
+    await expect(nodeFiles.readText(file)).resolves.toBe("two");
   });
 
   it("writes bytes to a new file, making its folders, and refuses one there", async () => {
@@ -60,12 +59,15 @@ describe("nodeFiles, writing", () => {
     await nodeFiles.writeBytes(file, new Uint8Array([0x50, 0x4b]));
 
     // Assert
-    expect(await readFile(file)).toEqual(Buffer.from([0x50, 0x4b]));
+    const written = await readFile(file);
+    expect(written).toStrictEqual(Buffer.from([0x50, 0x4b]));
 
     // Act, Assert
     await expect(nodeFiles.writeBytes(file, new Uint8Array([1]))).rejects.toThrow(/EEXIST/u);
-    expect(await readFile(file)).toEqual(Buffer.from([0x50, 0x4b]));
-    expect(await nodeFiles.readBytes(file)).toEqual(new Uint8Array([0x50, 0x4b]));
+    const after = await readFile(file);
+    expect(after).toStrictEqual(Buffer.from([0x50, 0x4b]));
+    const bytes = await nodeFiles.readBytes(file);
+    expect(bytes).toStrictEqual(new Uint8Array([0x50, 0x4b]));
   });
 });
 
@@ -81,15 +83,15 @@ describe("nodeFiles, for the pending file (slice-013a)", () => {
     await nodeFiles.rename(file, aside);
 
     // Assert
-    expect(await nodeFiles.exists(file)).toBe(false);
-    expect(await nodeFiles.readText(aside)).toBe("one\n");
+    await expect(nodeFiles.exists(file)).resolves.toBe(false);
+    await expect(nodeFiles.readText(aside)).resolves.toBe("one\n");
 
     // Act
     await nodeFiles.remove(aside);
     await nodeFiles.remove(aside);
 
     // Assert
-    expect(await nodeFiles.exists(aside)).toBe(false);
+    await expect(nodeFiles.exists(aside)).resolves.toBe(false);
 
     // Act, Assert
     await expect(nodeFiles.rename(file, aside)).rejects.toThrow(/ENOENT/u);
@@ -102,10 +104,11 @@ describe("nodeFiles, for the pending file (slice-013a)", () => {
     await nodeFiles.writeText(path(join(pending, "a.jsonl")), fileTextSchema.parse("a\n"));
 
     // Act, Assert
-    expect(await nodeFiles.list(pending)).toEqual([join(pending, "a.jsonl")]);
-    expect(await nodeFiles.list(path(join(folder, "none")))).toEqual([]);
-    expect(await nodeFiles.isFolder(pending)).toBe(true);
-    expect(await nodeFiles.isFolder(path(join(pending, "a.jsonl")))).toBe(false);
-    expect(await nodeFiles.isFolder(path(join(folder, "none")))).toBe(false);
+    const rows = await nodeFiles.list(pending);
+    expect(rows).toStrictEqual([join(pending, "a.jsonl")]);
+    await expect(nodeFiles.list(path(join(folder, "none")))).resolves.toStrictEqual([]);
+    await expect(nodeFiles.isFolder(pending)).resolves.toBe(true);
+    await expect(nodeFiles.isFolder(path(join(pending, "a.jsonl")))).resolves.toBe(false);
+    await expect(nodeFiles.isFolder(path(join(folder, "none")))).resolves.toBe(false);
   });
 });

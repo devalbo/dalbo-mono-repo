@@ -52,18 +52,22 @@ type Told = readonly [run: RanStored, tell: ReturnType<typeof took>];
 describe("the lines", () => {
   it("one a command and lock: its runs, those refused, the lower middle and the longest of each", async () => {
     // Arrange
+    const kept = await stored("sliks tx", DONE, 1);
+    const second = await stored("sliks tx", DONE, 2);
+    const third = await stored("sliks tx", DONE, 3);
+    const init = await stored("init", DONE, 4);
     const told: readonly Told[] = [
-      [await stored("sliks tx", DONE, 1), took("sqlite", 0, 31)],
-      [await stored("sliks tx", DONE, 2), took("sqlite", 3, 40)],
-      [await stored("sliks tx", DONE, 3), took("sqlite", 200, null)],
-      [await stored("init", DONE, 4), took("folder", 9, 8)],
+      [kept, took("sqlite", 0, 31)],
+      [second, took("sqlite", 3, 40)],
+      [third, took("sqlite", 200, null)],
+      [init, took("folder", 9, 8)],
     ];
     const runs = told.map(([run]) => run);
     const measures = await Promise.all(told.map(([run, tell]) => measuresOf(run, tell)));
 
     // Act, Assert
     // a run listed twice, in the store and waiting, counts once
-    expect(locksUsageOf([...runs, ...runs], measures.flat(), ALL)).toEqual([
+    expect(locksUsageOf([...runs, ...runs], measures.flat(), ALL)).toStrictEqual([
       {
         command: "init",
         lock: "folder",
@@ -104,7 +108,7 @@ describe("which runs and measures count", () => {
         refused,
         longestHold,
       ]),
-    ).toEqual([
+    ).toStrictEqual([
       ["folder", 0, 5],
       ["sqlite", 1, null],
     ]);
@@ -118,22 +122,22 @@ describe("which runs and measures count", () => {
     const asked = { ...ALL, agent: agentSchema.parse("cl-rv1") };
 
     // Act, Assert
-    expect(locksUsageOf([], measures, ALL)).toEqual([]);
-    expect(locksUsageOf([run], measures, asked)).toEqual([]);
+    expect(locksUsageOf([], measures, ALL)).toStrictEqual([]);
+    expect(locksUsageOf([run], measures, asked)).toStrictEqual([]);
     expect(
       locksUsageOf(
         [run],
         measures.map((row) => ({ ...row, aboutId: about })),
         ALL,
       ),
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(
       locksUsageOf(
         [run],
         measures.map((row) => ({ ...row, measuredBy: "by-hand" })),
         ALL,
       ),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 });
 
@@ -173,7 +177,8 @@ describe("dalbo usage --locks, through the CLI", () => {
     const asked = ["usage", "--locks", "--command", "slice add"];
 
     // Act
-    const before = (await cli(fake, ...asked)).printed;
+    const told = await cli(fake, ...asked);
+    const before = told.printed;
 
     // Assert
     expect(before[0]).toContain("slice add  folder     1        0         5 ms");
@@ -183,7 +188,8 @@ describe("dalbo usage --locks, through the CLI", () => {
     fake.printed.length = 0;
 
     // Act, Assert
-    expect((await cli(fake, ...asked)).printed).toEqual(before);
+    const after = await cli(fake, ...asked);
+    expect(after.printed).toStrictEqual(before);
   });
 
   it("says none has, where none has", async () => {
@@ -193,7 +199,8 @@ describe("dalbo usage --locks, through the CLI", () => {
     fake.printed.length = 0;
 
     // Act, Assert
-    expect((await cli(fake, "usage", "--locks")).printed).toEqual([NONE]);
+    const told = await cli(fake, "usage", "--locks");
+    expect(told.printed).toStrictEqual([NONE]);
   });
 
   it("isn't asked with --block: a usage error", async () => {
@@ -221,8 +228,9 @@ describe("the id a measure names", () => {
     const [row] = await measuredRows(fact, by, take());
 
     // Assert
+    const id = await factId(fact, by);
     expect(row).toMatchObject({
-      aboutId: await factId(fact, by),
+      aboutId: id,
       atTime: fact.atTime,
       repoId: fact.repoId,
     });

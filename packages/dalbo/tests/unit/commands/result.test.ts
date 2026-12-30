@@ -7,8 +7,8 @@ import { message, value } from "@optique/core/message";
 describe("a command's result", () => {
   it("carries its data when it succeeds, and its code and words when it fails", () => {
     // Act, Assert
-    expect(succeeded(3)).toEqual({ success: true, data: 3 });
-    expect(plainResult(failed("SLICE_NOT_FOUND", shownWords("no slice slice-999")))).toEqual({
+    expect(succeeded(3)).toStrictEqual({ success: true, data: 3 });
+    expect(plainResult(failed("SLICE_NOT_FOUND", shownWords("no slice slice-999")))).toStrictEqual({
       success: false,
       error: { code: "SLICE_NOT_FOUND", message: "no slice slice-999" },
     });
@@ -17,7 +17,7 @@ describe("a command's result", () => {
     const said = failed("SLICE_NOT_FOUND", message`no slice ${value("slice-999")}`);
 
     // Assert
-    expect(errorOf(said).message).toEqual(message`no slice ${value("slice-999")}`);
+    expect(errorOf(said).message).toStrictEqual(message`no slice ${value("slice-999")}`);
   });
 
   it("knows only its own codes", () => {

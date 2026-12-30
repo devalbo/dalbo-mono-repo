@@ -13,7 +13,7 @@ const ran = async (run: Parameters<typeof exitOf>[0]) => {
 describe("a run's exit", () => {
   it("is its own, nothing printed, when it ends", async () => {
     // Act, Assert
-    expect(await ran(() => Promise.resolve(exitCodeSchema.parse(1)))).toEqual({
+    await expect(ran(() => Promise.resolve(exitCodeSchema.parse(1)))).resolves.toStrictEqual({
       code: 1,
       said: "",
     });

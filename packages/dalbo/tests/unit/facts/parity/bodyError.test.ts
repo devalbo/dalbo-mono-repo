@@ -24,7 +24,7 @@ describe("a body's error, its stores closed after it", () => {
     const thrown = await thrownBy(failing);
 
     // Act, Assert
-    expect([bodyError(thrown), closeErrorOf(thrown)]).toEqual([BODY, null]);
+    expect([bodyError(thrown), closeErrorOf(thrown)]).toStrictEqual([BODY, null]);
     expect(bodyError("no error")).toBe("no error");
   });
 
@@ -39,7 +39,9 @@ describe("a body's error, its stores closed after it", () => {
 
   it("is none when the body worked: what's thrown is all the closes'", async () => {
     // Act, Assert
-    expect(closesSaid(await thrownBy(worked, "the only one"))).toBe("Error: the only one");
-    expect(closesSaid(await thrownBy(worked, "first", "last"))).toBe("Error: last\nError: first");
+    const thrown = await thrownBy(worked, "the only one");
+    expect(closesSaid(thrown)).toBe("Error: the only one");
+    const both = await thrownBy(worked, "first", "last");
+    expect(closesSaid(both)).toBe("Error: last\nError: first");
   });
 });
