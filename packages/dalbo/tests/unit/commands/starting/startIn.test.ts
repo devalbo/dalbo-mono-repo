@@ -111,6 +111,10 @@ describe("the two ways compared", () => {
   });
 });
 
+/** The commit a start says its branch was cut from; null where it was stopped or refused. */
+const fromOf = (each: Awaited<ReturnType<typeof byIn>>) =>
+  each.success && each.data.is === "ran" ? each.data.from : null;
+
 const grown = new Map([[path("more.md"), fileTextSchema.parse("more")]]);
 
 describe("a start by --in, stopped and run again as typed", () => {
@@ -146,6 +150,7 @@ describe("a start by --in, stopped and run again as typed", () => {
       { data: { at } },
     ]);
     for (const each of agains) ok(each);
+    expect(agains.map((each) => fromOf(each))).toStrictEqual([fromOf(by), fromOf(by)]);
     const { steps: _steps, ...end } = endOf(whole);
     expect(endOf(still)).toMatchObject(end);
     expect(endOf(moved)).toMatchObject({ ...end, branches: [expect.anything(), end.branches[1]] });
