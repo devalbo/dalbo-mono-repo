@@ -10,6 +10,7 @@ import {
 import { idOf, sliceAddedFact, UNNAMED } from "dalbo-facts/shared-test";
 import type { GoingNote } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
+import { nodeContext } from "#src/adapters/node.ts";
 import { factsGiven, factsOver, parityOver } from "#shared-test/index.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";
 import { freshFolder, JSON_CHOICE } from "./given.ts";
@@ -25,12 +26,11 @@ const HOLDER = {
   ...UNNAMED.me(),
   process: pidSchema.parse(4242),
   command: commandNameSchema.parse("slice add"),
+  since: AT,
 };
-const { clock } = factsGiven();
 
 const facts = factsOver(
   factsGiven({
-    clock: { ...clock, now: () => Date.parse(AT) },
     naming: { ...UNNAMED, me: () => HOLDER },
     version: () => Promise.resolve(VERSION),
   }),
@@ -55,6 +55,21 @@ describe("a write's note, as a command makes it", () => {
     });
     expect(name).toMatch(/^20261229t161900123-[0-9a-f]{8}$/u);
     expect(other.name).not.toBe(name);
+  });
+
+  it("is of this process, now, and of no known dalbo under a test's store", async () => {
+    // Arrange
+    const folder = freshFolder();
+    const before = Date.now();
+    const unknown = await factsGiven().version();
+    const real = nodeContext({ TEST_DALBO_STORE_DIR: folder });
+
+    // Act
+    const { at, process: pid, dalbo } = await real.facts.writeNotesIn(folder).begun();
+
+    // Assert
+    expect(Date.parse(at)).toBeGreaterThanOrEqual(before);
+    expect({ pid, dalbo }).toStrictEqual({ pid: process.pid, dalbo: unknown });
   });
 });
 

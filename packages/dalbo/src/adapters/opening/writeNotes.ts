@@ -1,4 +1,4 @@
-import { type DalboFacts, type StoreFolder, timestampSchema } from "dalbo-facts";
+import type { DalboFacts, StoreFolder } from "dalbo-facts";
 import type { Noting } from "dalbo-store-combined";
 import { type EndedNotes, noteNameSchema, type NotesUnderTheLock } from "dalbo-store-interface";
 import type { FileOps } from "dalbo-store-json";
@@ -11,15 +11,14 @@ export interface WriteNotes extends Pick<Noting<DalboFacts>, "begun"> {
   readonly notes: EndedNotes & NotesUnderTheLock;
 }
 
-/** By the process and the command that the lock's own note names, so the two are known for one. */
+/** By the process, the command and the time that the lock's own note names, so the two are known for one. The time is the day's: a store's `clock` counts from the process's start. */
 export const writeNotesBy =
-  ({ naming, clock, version }: Pick<FactsTimed, "naming" | "clock" | "version">, ops: FileOps) =>
+  ({ naming, version }: Pick<FactsTimed, "naming" | "version">, ops: FileOps) =>
   (folder: StoreFolder): WriteNotes => ({
     notes: unfinishedNotes(folder, ops),
     begun: async () => {
       const dalbo = await version();
-      const { process, command } = naming.me();
-      const at = timestampSchema.parse(new Date(clock.now()).toISOString());
+      const { process, command, since: at } = naming.me();
       const time = at.toLowerCase().replaceAll(/[^0-9t]/gu, "");
       // Two writes of one moment are told apart by chance.
       const name = noteNameSchema.parse(`${time}-${crypto.randomUUID().slice(0, 8)}`);
