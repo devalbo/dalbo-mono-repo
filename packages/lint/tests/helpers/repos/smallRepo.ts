@@ -114,8 +114,14 @@ const FILES = {
   "packages/one/src/relay.ts": `export const at = "${["ws", "://localhost:4000/"].join("")}";\n`,
   "packages/one/src/started.ts": `export const started = "git";\n`,
   "packages/one/tests/unit/one.test.ts": `import { it } from "vitest";\nit("one", () => {});\n`,
-  "packages/dalbo/package.json": { name: "dalbo", type: "module", coverageMinimum: 100 },
-  "packages/dalbo/src/commands/one.ts": `import "dalbo-store-json";\n`,
+  "packages/dalbo/package.json": {
+    name: "dalbo",
+    type: "module",
+    imports: { "#src/*.ts": "./src/*.ts" },
+    coverageMinimum: 100,
+  },
+  "packages/dalbo/src/commands/check/one.ts": `import "dalbo-store-json";\nimport "#src/sliks/one.ts";\n`,
+  "packages/dalbo/src/sliks/one.ts": "export const one = 1;\n",
   "docs/dalbo/features/one.feature": FEATURE,
   "packages/one/tests/features/two.feature": FEATURE,
 };
