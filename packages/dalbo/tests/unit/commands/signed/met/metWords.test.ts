@@ -117,7 +117,7 @@ describe("the line of a write that was stopped, and isn't in every store yet", (
   });
 });
 
-const listRefused = () => Promise.reject(new Error("the stores differ"));
+const cannotBeRead = () => Promise.reject(new Error("not a database"));
 
 /** What's printed of one that waits for cl-b, by `me` running `command`. */
 const printedBy = async (command: ReturnType<typeof String.raw>, me: Agent) => {
@@ -131,7 +131,7 @@ const printedBy = async (command: ReturnType<typeof String.raw>, me: Agent) => {
     joining: () => Promise.reject(new Error("nothing is written here")),
   };
   const met: Met = { is: "waits-for-its-author", note: lackedIn("evolu") };
-  await metSaid({ ...fake.ctx, recording }, { list: listRefused }, { all: [met], me });
+  await metSaid({ ...fake.ctx, recording }, { everyRowOf: cannotBeRead }, { all: [met], me });
   return fake.printedError;
 };
 

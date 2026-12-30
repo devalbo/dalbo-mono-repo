@@ -26,7 +26,7 @@ interface Kept {
 
 /** Who asks, and the store they ask it of. */
 interface By {
-  readonly store: Pick<CommandStore, "list">;
+  readonly store: Pick<CommandStore, "everyRowOf">;
   readonly writer: Pick<MeetingWriter, "me" | "meetings">;
 }
 

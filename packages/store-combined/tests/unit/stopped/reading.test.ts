@@ -5,10 +5,11 @@ import {
   JSONL_FS,
   type Readings,
 } from "dalbo-facts";
+import { idOf } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { OTHER } from "#tests/helpers/notes.ts";
-import { ME, TRIO } from "#tests/helpers/together.ts";
-import { ALL, NEXT, STOPPED, stoppedBy, type StoppedIn } from "#tests/helpers/stopped.ts";
+import { combining, ME, togetherBy, TRIO } from "#tests/helpers/together.ts";
+import { ALL, NEXT, rowBy, STOPPED, stoppedBy, type StoppedIn } from "#tests/helpers/stopped.ts";
 
 /** What a read gives where a write was stopped: its rows, by its note, and nothing written (slice-062g, Design 6). */
 
@@ -78,5 +79,25 @@ describe("a read, with a write that was stopped", () => {
 
     // Assert
     expect(since.rows).toHaveLength(2);
+  });
+});
+
+describe("rows asked for by their ids", () => {
+  it("are given under the lock, whichever store has them, though another row is a gap", async () => {
+    // Arrange
+    const { parity, alone } = togetherBy({}, TRIO, combining());
+    await alone.evolu.keep([rowBy(ME)]);
+    const next = { id: idOf(NEXT, ME), author: ME, fact: NEXT };
+    await alone.sqlite.keep([next]);
+
+    // Act
+    const mine = await parity.exclusive(() =>
+      parity.everyRowOf("sliceAdded", new Set([rowBy(ME).id])),
+    );
+    const both = await parity.everyRowOf("sliceAdded", new Set([rowBy(ME).id, next.id]));
+
+    // Assert
+    expect(mine).toMatchObject([{ id: rowBy(ME).id, sliceName: "stopped" }]);
+    expect(both).toHaveLength(2);
   });
 });

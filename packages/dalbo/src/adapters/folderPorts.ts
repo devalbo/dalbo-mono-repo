@@ -2,6 +2,7 @@ import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type {
   Agent,
+  AskedById,
   Clock,
   LockHold,
   Locked,
@@ -146,8 +147,11 @@ export type StoreChoice = AloneChosen | TogetherChosen;
 export type JsonChoice = Pick<StoreChoice, "author" | "held" | "stillCurrent">;
 export type EvoluChoice = Pick<StoreChoice, "author" | "relay">;
 
-/** A store as it's opened: what a command's two calls are made of, with it (slice-033c). */
-export type OpenedStore = FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself;
+/** A store as it's opened: what a command's two calls are made of, with it (slice-033c), and its rows by their ids (slice-062g). */
+export type OpenedStore = FactStore<DalboFacts> &
+  Readings<DalboFacts> &
+  AskedById<DalboFacts> &
+  SaysOfItself;
 
 /** The store that keeps pages, and the folder it keeps them in. */
 export interface PagesStoreAt extends PagesStore {

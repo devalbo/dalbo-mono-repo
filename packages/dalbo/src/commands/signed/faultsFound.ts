@@ -2,7 +2,7 @@ import { lineBreak, type Message, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { HeldStore } from "dalbo-facts";
 import { z } from "zod";
-import { noteFileOf } from "#src/adapters/node/kept/unfinishedNotes.ts";
+import { noteFileOf } from "#src/facts/noteFile.ts";
 import { type FaultFound, storesAtFault } from "#src/recording/trouble/problems.ts";
 import { storeProblemSchema, type ParityGap, type StoreParityError } from "dalbo-store-interface";
 
