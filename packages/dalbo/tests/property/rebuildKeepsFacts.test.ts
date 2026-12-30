@@ -94,7 +94,8 @@ describe("P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration
         expect(set.code, set.stdout + set.stderr).toBe(0);
         const authors = [...new Set(rows.map((row) => row.author))];
         await migrateEach(workspace, kind);
-        expect(await readsOf(workspace, kind, authors)).toEqual(readsExpected(rows, kind, authors));
+        const reads = await readsOf(workspace, kind, authors);
+        expect(reads).toEqual(readsExpected(rows, kind, authors));
         await annotate("one more store rebuilt");
       });
     },

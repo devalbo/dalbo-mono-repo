@@ -97,11 +97,10 @@ const sentAtOnce = async (random: Random, kind: StoreKind): Promise<void> => {
     writer: oneWriter ? ONE_WRITER : pick(random, WRITERS),
     sends: 1 + random.below(5),
   }));
-  const sent = (
-    await Promise.all(
-      processes.map(({ process, writer, sends }) => sendsOf(workspace, { process, writer }, sends)),
-    )
-  ).flat();
+  const all = await Promise.all(
+    processes.map(({ process, writer, sends }) => sendsOf(workspace, { process, writer }, sends)),
+  );
+  const sent = all.flat();
   // What every process did, its writer, exit and output, when it fails (the style guide, 3).
   const story = sent
     .map(

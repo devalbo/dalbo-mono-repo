@@ -214,7 +214,8 @@ describe("P1, a config read back as written (property)", () => {
     await generatedAsync(60, async (random) => {
       const config = storeConfigSchema.parse(aConfig(random));
       await writeConfig(folder, config);
-      const read = readConfig(await readFile(join(folder, STORE_FILES.config), "utf8"));
+      const contents = await readFile(join(folder, STORE_FILES.config), "utf8");
+      const read = readConfig(contents);
       expect(read).toEqual({ is: "read", config, repoId: repoIdOf(config) });
     });
   });

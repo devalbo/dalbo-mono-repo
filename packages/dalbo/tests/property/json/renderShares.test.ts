@@ -79,7 +79,8 @@ const lost = async (run: Rendered, only: (page: PagePath) => boolean) => {
   const { records } = run;
   const stale = new Set(records.stale());
   const asked = await askedFor(run);
-  return (await records.made())
+  const made = await records.made();
+  return made
     .filter(({ page, text }) => records.storage.files.get(pathOf(page)) !== text)
     .map(({ page }) => page)
     .filter((page) => only(page) && !stale.has(page) && !asked.has(page));
@@ -111,7 +112,8 @@ const endedWell = async (run: Rendered, { pages }: PagesFound): Promise<void> =>
   expectUnwrittenSaid(run, pages);
   if (world.writes.stopped > 0) return;
   // A name's taken out once its page is right, written or not.
-  for (const { page, text } of await records.made()) {
+  const made = await records.made();
+  for (const { page, text } of made) {
     if (records.storage.files.get(pathOf(page)) === text) {
       expect(records.stale(), `${page} is right, and still named`).not.toContain(page);
     }

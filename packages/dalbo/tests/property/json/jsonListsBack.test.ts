@@ -122,13 +122,15 @@ describe("P1, a fact kept in a JSON store lists back the same (property)", () =>
           Array.from({ length: 1 + random.below(12) }, async () => {
             const fact = aFact(random);
             const author = pick(random, AUTHORS);
-            return { id: await factId(fact, author), author, fact };
+            const id = await factId(fact, author);
+            return { id, author, fact };
           }),
         );
         await store.keep(rows);
         const listed = [];
         for (const type of FACT_TYPES) {
-          for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
+          const list = await store.list(type);
+          for (const row of list) listed.push(canonicalJson({ type, ...row }));
         }
         await store[Symbol.asyncDispose]();
         const kept = new Set(
