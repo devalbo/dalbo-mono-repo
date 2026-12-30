@@ -26,7 +26,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
-      "most": 42,
+      "most": 40,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-24T12:00:00.000Z",
@@ -44,7 +44,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "let",
-      "most": 37
+      "most": 33
     },
     {
       "package": "packages/dalbo",
@@ -62,7 +62,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 58
+      "most": 44
     },
     {
       "package": "packages/dalbo",
@@ -74,7 +74,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 43
+      "most": 39
     },
     {
       "package": "packages/dalbo",
@@ -86,7 +86,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "let",
-      "most": 36
+      "most": 30
     },
     {
       "package": "packages/dalbo",
@@ -98,13 +98,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 76
-    },
-    {
-      "package": "packages/dalbo",
-      "part": "tests",
-      "smell": "no-aaa",
-      "most": 21
+      "most": 73
     },
     {
       "package": "packages/dalbo",
@@ -122,7 +116,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 66,
+      "most": 58,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-24T12:00:00.000Z",
@@ -134,7 +128,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 10
+      "most": 9
     },
     {
       "package": "packages/facts",

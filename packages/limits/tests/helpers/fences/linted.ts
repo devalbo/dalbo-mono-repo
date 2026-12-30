@@ -20,6 +20,10 @@ export type LintRefusal = Inferred<typeof refusalSchema>;
 /** By the row's place in the list: what refused it, none where it was let by. */
 export type Linted = readonly (readonly LintRefusal[])[];
 
+/** All it printed. */
+const printedSchema = defaultBranded("LintPrinted", z.string()).schema();
+type LintPrinted = Inferred<typeof printedSchema>;
+
 const saidSchema = z.object({
   diagnostics: z.array(
     z.object({
@@ -51,6 +55,19 @@ export default {
 };
 `;
 
+/** What the lint said of each row; its own words, where it couldn't use the config. */
+const refusalsIn = (printed: LintPrinted, rows: readonly FenceRow[]): Linted => {
+  if (!printed.trimStart().startsWith("{")) throw new Error(`the lint didn't run: ${printed}`);
+  const said = saidSchema
+    .parse(JSON.parse(printed))
+    .diagnostics.filter(({ code }) => code.includes(RULE));
+  return rows.map((_row, index) =>
+    said
+      .filter(({ filename }) => filename.startsWith(`${String(index)}/`))
+      .map(({ message, help }) => refusalSchema.parse(`${message} ${help}`)),
+  );
+};
+
 /** Every row's file written, and a run of the lint over them all, `without` a fence or whole. */
 export const linting = (
   rows: readonly FenceRow[],
@@ -65,24 +82,16 @@ export const linting = (
   return (without) => {
     const config = join(folder, `${without?.replaceAll(/\W/gu, "-") ?? "whole"}.config.ts`);
     writeFileSync(config, configOf(without));
-    const { promise, resolve } = Promise.withResolvers<Linted>();
+    const { promise, resolve } = Promise.withResolvers<LintPrinted>();
     execFile(
       join(ROOT, "node_modules", ".bin", "oxlint"),
       ["-c", config, "--format", "json", "."],
       { cwd: folder, maxBuffer: 64 * 1024 * 1024 },
       (_exit, stdout) => {
-        const said = saidSchema
-          .parse(JSON.parse(stdout))
-          .diagnostics.filter(({ code }) => code.includes(RULE));
-        resolve(
-          rows.map((_row, index) =>
-            said
-              .filter(({ filename }) => filename.startsWith(`${index}/`))
-              .map(({ message, help }) => refusalSchema.parse(`${message} ${help}`)),
-          ),
-        );
+        resolve(printedSchema.parse(stdout));
       },
     );
-    return promise;
+    // Read here, not as the lint ends: what throws there fails nothing, and the test waits for good (slice-062f).
+    return promise.then((printed) => refusalsIn(printed, rows));
   };
 };

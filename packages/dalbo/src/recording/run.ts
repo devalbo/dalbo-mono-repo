@@ -17,8 +17,7 @@ import type { Joined, Placed, Recording } from "#src/adapters/recordingPorts.ts"
 import { findRoot } from "#src/commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "#src/commands/result.ts";
 import { lockedError, unwritableError } from "#src/commands/signed/lockedWords.ts";
-import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { StoreUnwritableError, type WritesTo } from "dalbo-store-interface";
+import { StoreUnwritableError, type WritesTo, thrownApart } from "dalbo-store-interface";
 import { authorOf } from "#src/commands/storeChoice.ts";
 import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
 import type { refuse } from "#src/cli/args.ts";
@@ -177,11 +176,10 @@ const saidWhenHeldOff = async (
   try {
     return await run();
   } catch (thrown) {
-    const error = bodyError(thrown);
-    const said = saidOf(error);
+    const { body, closes: closeError } = thrownApart(thrown);
+    const said = saidOf(body);
     if (said === null) throw thrown;
     faultTold(ctx, said, null);
-    const closeError = closeErrorOf(thrown);
     return refuse(ctx, { ...said, ...(closeError === null ? {} : { closeError }) });
   }
 };

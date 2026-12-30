@@ -1,7 +1,6 @@
 import { type CommandName, commandNameSchema, type FilePath } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import { bodyError } from "#src/facts/parity/bodyError.ts";
-import { problemSaid } from "dalbo-store-interface";
+import { problemSaid, thrownApart } from "dalbo-store-interface";
 import type { Trouble } from "#src/recording/trouble/trouble.contract.ts";
 import type { AsItEnds } from "./telling.ts";
 import type { StoreFault, TroublePorts } from "./troublePorts.ts";
@@ -70,7 +69,7 @@ export const watching = async <R>(
   try {
     return await run({ ...ctx, storeFault });
   } catch (error) {
-    const thrown = bodyError(error);
+    const { body: thrown } = thrownApart(error);
     seen.push(...thrownOnce(thrown instanceof Error ? thrown : new Error("not an error")));
     throw error;
   } finally {

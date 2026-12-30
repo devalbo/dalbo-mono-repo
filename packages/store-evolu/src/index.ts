@@ -1,6 +1,6 @@
 /**
  * dalbo-store-evolu: dalbo's facts in Evolu, each author's in a database of its own, synced by a relay (slice-031b).
- * Only here is Evolu imported. For its tests and dalbo's, `dalbo-store-evolu/shared-test`.
+ * Only here is Evolu imported.
  */
 export { everyEvoluStore, openEvoluReader } from "./evoluReader.ts";
 export { evoluFailedWhere } from "#src/faults/says.ts";

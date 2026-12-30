@@ -1,9 +1,8 @@
-import { StoreListDiffersError } from "dalbo-store-interface";
+import { StoreListDiffersError, thrownApart } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import type { CommandResult } from "#src/commands/result.ts";
 import { storeIdSchema } from "#src/facts/layout/config.ts";
 import { versionFound } from "#src/facts/layout/version.ts";
-import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { configIn, type JudgedWhere } from "#src/commands/store/judged.ts";
 import { refused } from "./verdictRefused.ts";
 import { closedAfter, notSetUp } from "#src/commands/store/refusals.ts";
@@ -24,7 +23,7 @@ export const listRefused = async <T>(
   try {
     return await run();
   } catch (error) {
-    const own = bodyError(error);
+    const { body: own, closes } = thrownApart(error);
     if (!(own instanceof StoreListDiffersError)) throw error;
     const read = await ctx.facts.configOf(where.folder);
     const config = configIn(read, where.folder, where.repo);
@@ -32,6 +31,6 @@ export const listRefused = async <T>(
     if (config.data === null) return notSetUp(["sqlite"], where);
     const version = versionFound(SQLITE_ID, own.differs);
     const refusal = await refused(ctx, version, config.data, where);
-    return closedAfter(refusal, closeErrorOf(error));
+    return closedAfter(refusal, closes);
   }
 };

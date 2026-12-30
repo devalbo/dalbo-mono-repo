@@ -1,12 +1,15 @@
-import { isForEveryCommand, type LineUnreadableError } from "dalbo-store-interface";
+import {
+  isForEveryCommand,
+  type LineUnreadableError,
+  type MigrationName,
+  thrownApart,
+} from "dalbo-store-interface";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "#src/adapters/ports.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
-import type { MigrationName } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import type { GivenHash, RebuiltStore, ReviewHash, Steps } from "#src/facts/migrating/steps.ts";
-import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { closedAfter } from "#src/commands/store/refusals.ts";
 import { type FactId, type FilePath, whyOf, type StoreFolder } from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
@@ -149,7 +152,7 @@ export const migrateFailed = (
   error: unknown,
   backup: BackupPath | null,
 ): CommandResult<never> => {
-  const own = bodyError(error);
+  const { body: own, closes } = thrownApart(error);
   if (isForEveryCommand(own)) throw error;
   const refusal = {
     success: false,
@@ -158,7 +161,7 @@ export const migrateFailed = (
       message: message`${step}: ${whyOf(own)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
     },
   } as const;
-  return closedAfter(refusal, closeErrorOf(error));
+  return closedAfter(refusal, closes);
 };
 
 /**

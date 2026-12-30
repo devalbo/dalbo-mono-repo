@@ -9,9 +9,13 @@ import {
   JSONL_FS,
   namedOnce,
   STORE_FILES,
+  type LockHold,
+  lockedOver,
+  type Locking,
   type LockWait,
   type LockTiming,
   type JsonRoot,
+  type StoreFolder,
   FACTS,
 } from "dalbo-facts";
 import {
@@ -134,6 +138,17 @@ const openEvoluOver =
     return evoluIn(judged.folder).opened(author);
   };
 
+/** What the folder's lock is taken by, under `held` where it's given. */
+const lockingBy =
+  (given: FactsTimed) =>
+  (folder: StoreFolder, held: LockHold | null): Locking => ({
+    folder,
+    held,
+    lock: nodeLock,
+    timing: timingOf(given),
+    lockWait: given.lockWait,
+  });
+
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
 const openerOver =
   (given: FactsTimed): Facts["open"] =>
@@ -143,14 +158,8 @@ const openerOver =
       return openSqliteOver(given.lockWait, timingOf(given))(judged, author);
     }
     if (kind === JSONL_FS) return openJson(judged, choice, given);
-    const by = {
-      folder: judged.folder,
-      held: choice.held,
-      lock: nodeLock,
-      timing: timingOf(given),
-      lockWait: given.lockWait,
-    };
     if (kind === "evolu") {
+      const by = lockingBy(given)(judged.folder, choice.held);
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
     }
     return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
@@ -183,6 +192,7 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     look: lookAt,
     sqliteList: (folder) => sqliteIn(folder).listFound(),
     holdingLock: holdingOver(lockWait, timing),
+    lockedIn: (folder, held) => lockedOver(lockingBy(given)(folder, held)),
     makeJson,
     importing: importingInto,
     backups: backupsOf,
