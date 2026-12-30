@@ -3,6 +3,7 @@ import type { Files } from "./files.ts";
 import type { Many } from "#tests/helpers/owed/running/told.ts";
 import { type Slot, slot } from "./slots.ts";
 import type { OnDisk } from "./storage.ts";
+import type { Try } from "./tries.ts";
 import type { StepWord } from "./words.ts";
 
 /** What the scenarios of stores that were stopped, copied, or an older dalbo's have besides (slice-062d). */
@@ -33,6 +34,8 @@ export interface LaterSlots {
   /** Other folders there are, and whether a store was there in each of two. */
   readonly other: Slot<OnDisk>;
   readonly tried: Slot<readonly OnDisk[]>;
+  /** Which tries this scenario does, each on a store of its own. */
+  readonly tries: Slot<readonly Try[]>;
   readonly there: Slot<AreThere>;
   /** Stores whose writers were killed, by when. */
   readonly killed: Slot<readonly Killed[]>;
@@ -54,6 +57,7 @@ export interface LaterSlots {
 export const laterSlots = (): LaterSlots => ({
   other: slot<OnDisk>("another folder"),
   tried: slot<readonly OnDisk[]>("stores made by two at once"),
+  tries: slot<readonly Try[]>("which tries these are"),
   there: slot<AreThere>("whether a store is there"),
   killed: slot<readonly Killed[]>("stores whose writers were killed"),
   before: slot<Many>("how much was written before"),
