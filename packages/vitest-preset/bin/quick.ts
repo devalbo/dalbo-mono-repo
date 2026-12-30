@@ -16,6 +16,8 @@ import { type StepRun, stepRunOf } from "#src/runs/steps.ts";
  */
 
 const started = Date.now();
+/** What it exits with where it ran nothing, having nothing to go by. */
+const NOT_STARTED = 2;
 
 const quick = async ({ rest, toldIn }: Handed, run: StepRun) => {
   const { values, positionals } = parseArgs({
@@ -26,7 +28,12 @@ const quick = async ({ rest, toldIn }: Handed, run: StepRun) => {
   const telling = quickTelling(toldIn, run);
   const asked = askedOf(positionals);
   const base = branchSchema.parse(values.base);
-  const { from, files } = await changedSince(base);
+  const changed = await changedSince(base);
+  if (changed === null) {
+    say(shownWords(`quick: ${base} is no branch here: --base takes a branch's name, as main`));
+    return NOT_STARTED;
+  }
+  const { from, files } = changed;
   if (files.length > 0 || asked.length > 0)
     return runAll({ base, asked, files, runs: run.runs, started }, telling);
   telling.unchanged(from);
@@ -35,7 +42,6 @@ const quick = async ({ rest, toldIn }: Handed, run: StepRun) => {
   return 0;
 };
 
-const NOT_STARTED = 2;
 const handed = handedIn(process.argv.slice(2));
 const { reviewing } = handed;
 const run = stepRunOf({ before: "next-edit", reviewing, cached: false, stopsAtFirst: false });

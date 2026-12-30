@@ -6,7 +6,7 @@ import { sliceAddedFact, snapshot } from "dalbo-facts/shared-test";
 import type { ListDiffers } from "dalbo-store-interface";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { parityOver } from "#shared-test/index.ts";
-import { JSON_CHOICE, realFacts } from "./given.ts";
+import { JSON_CHOICE, realFacts, TOGETHER } from "./given.ts";
 import { listShortened, trioWithJournal } from "./trioStopped.ts";
 
 /** Each way SQLite's own list can differ, by real files, on each set of stores (slice-062, Design 4's table). */
@@ -65,8 +65,8 @@ describe("SQLite's file not as its config says, on each set of stores", () => {
     // Act
     const opened = await Promise.allSettled([
       facts.open(judged, { ...JSON_CHOICE, kind: "sqlite" }),
-      facts.open(pair, { ...JSON_CHOICE, kind: "parity" }),
-      facts.open(judged, { ...JSON_CHOICE, kind: "parity" }),
+      facts.open(pair, TOGETHER),
+      facts.open(judged, TOGETHER),
     ]);
 
     // Assert
@@ -81,7 +81,7 @@ describe("an older dalbo that has the three open, its SQLite file brought up by 
     // Arrange
     const { folder, root, judged } = await trioWithJournal();
     const facts = parityOver(realFacts());
-    await using trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+    await using trio = await facts.open(judged, TOGETHER);
     const before = kept(root);
     listLengthened(folder);
 

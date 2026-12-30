@@ -1,4 +1,5 @@
 import {
+  type AskedById,
   type DalboFacts,
   type FactStore,
   type HeldStore,
@@ -41,6 +42,8 @@ export interface Steps {
   readonly undoing: () => Promise<void>;
   /** Whether SQLite's COMMIT fails. */
   readonly failingCommit: () => boolean;
+  /** What Evolu would never take of a write. */
+  readonly neverInEvolu: () => Error | null;
 }
 
 const goesOn = (): Promise<void> => Promise.resolve();
@@ -51,12 +54,16 @@ const ALL_WELL: Steps = {
   afterOthers: goesOn,
   undoing: goesOn,
   failingCommit: () => false,
+  neverInEvolu: () => null,
 };
 
 export interface Together {
   /** What it's made of. */
   readonly parts: ParityParts<DalboFacts>;
-  readonly parity: FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself;
+  readonly parity: FactStore<DalboFacts> &
+    Readings<DalboFacts> &
+    AskedById<DalboFacts> &
+    SaysOfItself;
   /** Each asked alone, with nothing in its way. */
   readonly alone: Readonly<Record<HeldStore, FactStore<DalboFacts>>>;
   /** Those that hold a row, whatever it is. */
@@ -75,9 +82,10 @@ const sqliteAsked = (held: Sqlite, { atSqlite, afterOthers }: Steps): Sqlite => 
   exclusive: (body) => atSqlite().then(() => held.exclusive(body)),
 });
 
-type Evolu = MemoryStore<DalboFacts> & SaysOfItself;
-const evoluAsked = (own: Evolu, { atEvolu }: Steps): Evolu => ({
+type Evolu = ReturnType<typeof ownRowsOnly>;
+const evoluAsked = (own: Evolu, { atEvolu, neverInEvolu }: Steps): Evolu => ({
   ...own,
+  neverTakes: neverInEvolu,
   write: (facts) => atEvolu().then(() => own.write(facts)),
   keep: (rows) => atEvolu().then(() => own.keep(rows)),
 });
@@ -101,7 +109,7 @@ const emptyRows = (): RowsInMemory => new Map();
 export const togetherBy = (
   steps: Partial<Steps>,
   over: readonly HeldStore[],
-  told: Combining,
+  told: Combining<DalboFacts>,
 ): Together => {
   const each: Steps = { ...ALL_WELL, ...steps };
   const rows = { sqlite: emptyRows(), evolu: emptyRows(), [JSONL_FS]: emptyRows() };
@@ -127,9 +135,10 @@ export const togetherBy = (
 };
 
 /** Put together as a test does it: said SQLite first, whatever one throws its own fault, and the folder's lock one that nobody else has. */
-export const combining = (): Combining => ({
+export const combining = (): Combining<DalboFacts> => ({
   order: TRIO,
   isNotTheStores: () => false,
+  noting: null,
   locked: lockedInMemory(),
   stillCurrent: () => Promise.resolve(),
 });

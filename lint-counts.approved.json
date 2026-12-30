@@ -604,7 +604,7 @@
       "rule": "boundaries/entry-exported-in-tests",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 66,
+      "most": 65,
       "approvedBy": {
         "approver": "devalbo",
         "at": "2026-12-28T12:00:00.000Z",
@@ -1060,7 +1060,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 197
+      "most": 196
     },
     {
       "rule": "flow/await-stands-alone",

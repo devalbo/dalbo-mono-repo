@@ -133,9 +133,8 @@ export const removedFrom = <S extends FactSchemas<S>>(
 /** Whatever failed was its one database (slice-062e). */
 export const sqliteFailedWhere: FailedWhere = () => ONE_DATABASE;
 
-/** What it says of its own writes: it keeps no pages. */
-export const SQLITE_SAYS = saysOfOne({
-  store: "sqlite",
-  pages: false,
-  failedWhere: sqliteFailedWhere,
-});
+/** What it says of its own writes: it keeps no pages, and takes a row of any size. */
+export const SQLITE_SAYS = {
+  ...saysOfOne({ store: "sqlite", pages: false, failedWhere: sqliteFailedWhere }),
+  neverTakes: (): null => null,
+};

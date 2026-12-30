@@ -21,7 +21,7 @@ import { start, starting } from "#tests/helpers/sliceStarting.ts";
 const PLAN_PATH = "docs/dalbo/plans/slice-001-plan-the-start.md";
 
 const PLAN_LINE =
-  "slice-001's plan isn't written to docs/dalbo/plans/slice-001-plan-the-start.md, nor git's commands printed: once they're copied, run this slice start again, which writes it and gives them (its text is on stdout, this on stderr)";
+  "slice-001's plan isn't written to docs/dalbo/plans/slice-001-plan-the-start.md, nor git's commands printed: run this slice start again all the same, which adds nothing twice, writes it and gives them (its text is on stdout, this on stderr)";
 
 /** slice-001 added, then started on `fake`; its refusal, with what it gives on stdout. */
 const refusedStart = async (fake: ReturnType<typeof starting>) => {
@@ -112,7 +112,7 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
     // Assert
     expect([fake.startsAsked, plainError(errorOf(result)).message]).toStrictEqual([
       [],
-      `sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author devalbo\n${PLAN_LINE}`,
+      `sqlite didn't take them (disk full)\nit's kept, and the next write puts it in sqlite too: don't run it again\n${PLAN_LINE}`,
     ]);
     expect(errorOf(result).output).toMatch(/^# slice-001: /u);
     expect([typesIn(fake.rows.sqlite), typesIn(fake.rows.evolu)]).toStrictEqual([

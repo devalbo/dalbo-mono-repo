@@ -1,4 +1,5 @@
 import {
+  type AskedById,
   type FactSchemas,
   type FactType,
   factTypeNameSchema,
@@ -8,13 +9,14 @@ import {
   type Readings,
   type StoredOf,
 } from "dalbo-facts";
-import { gapsIn, type ListedIn } from "#src/gaps.ts";
+import { everyRowIn, gapsIn, type ListedIn } from "#src/gaps.ts";
 import { type Looked, looksOver } from "#src/looks.ts";
+import { explainedBy } from "#src/stopped/explained.ts";
 import { shortReadsOver } from "#src/shortReads.ts";
 import { saysTogether } from "#src/says.ts";
 import { ANYBODY, nameOf, type ParityParts } from "#src/parts.ts";
-import { type IsNotTheStores, writesOf } from "#src/writes.ts";
 import { onceCurrent } from "#src/stillCurrent.ts";
+import { type Told, writesOf } from "#src/writes.ts";
 import type { SaysOfItself, StillCurrent } from "dalbo-store-interface";
 
 /** One of them as it's listed: its name, and who may copy into it. */
@@ -58,17 +60,20 @@ const lookAt =
       each.map(({ from, ...of }) => from.list(type).then((rows) => ({ ...of, rows }))),
     );
     const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
-    return { rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])), gaps };
+    return {
+      rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])),
+      gaps,
+      every: everyRowIn(lists.map(({ rows }) => rows)),
+    };
   };
 
 /** For a lock taken only to know that it could be. */
 const ended = (): Promise<void> => Promise.resolve();
 
 /** What the stores together are told, beside the stores. */
-export interface Combining {
+export interface Combining<S extends FactSchemas<S>> extends Told<S> {
   /** How they're said: the config's order. */
   readonly order: readonly HeldStore[];
-  readonly isNotTheStores: IsNotTheStores;
   /** The store folder's lock, for a set with no store that takes it itself: every write of any set takes it first (slice-062f, Design 2). */
   readonly locked: Locked;
   /** Asked once the lock is had, before a write or a look under it: whether the stores are still those that were opened (`stillCurrent.ts`). */
@@ -94,21 +99,24 @@ export interface Combining {
  */
 export const devParityStore = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  { order, isNotTheStores, locked, stillCurrent }: Combining,
-): FactStore<S> & Readings<S> & SaysOfItself => {
+  { order, isNotTheStores, noting, locked, stillCurrent }: Combining<S>,
+): FactStore<S> & Readings<S> & AskedById<S> & SaysOfItself => {
   const outer = parts.takenBack ?? { ...locked, writeUnderWayEnds: () => locked.locking(ended) };
   const { hasMovedOn, ...current } = onceCurrent(outer, stillCurrent);
   const isNobodys = (thrown: Error) => hasMovedOn(thrown) || isNotTheStores(thrown);
-  const { write, keep, exclusive } = writesOf(parts, isNobodys, current);
+  const told: Told<S> = { isNotTheStores: isNobodys, noting };
+  const { write, keep, exclusive, looking } = writesOf(parts, told, current);
   const says = saysInOrder(parts, order);
-  const looks = looksOver<S>(lookAt(eachOf(parts)), exclusive, says.writesTo.stores);
+  const refusing = { compared: says.writesTo.stores, explained: explainedBy(noting) };
+  const looks = looksOver<S>(lookAt(eachOf(parts)), { exclusive, looking }, refusing);
   return {
     batches: "completable",
     ...says,
     write,
     keep,
-    ...looks,
-    ...shortReadsOver(parts, looks.exclusive, says.writesTo.stores),
+    list: looks.list,
+    exclusive: looks.exclusive,
+    ...shortReadsOver(parts, looks.looking, refusing),
     writeUnderWayEnds: () => outer.writeUnderWayEnds(),
     [Symbol.asyncDispose]: async () => {
       // Each closed, though another's close fails.

@@ -240,7 +240,7 @@ describe("a write a store refuses", () => {
       error: {
         code: "STORE_WRITE_FAILED",
         message:
-          "sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
+          "sqlite didn't take them (disk full)\nit's kept, and the next write puts it in sqlite too: don't run it again",
       },
     });
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([0, 1]);

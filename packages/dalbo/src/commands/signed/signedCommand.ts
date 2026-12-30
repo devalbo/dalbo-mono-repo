@@ -25,6 +25,7 @@ import {
 } from "#src/commands/signing.ts";
 import { type WriteArgs, type Writer, withStore } from "#src/commands/storeAccess.ts";
 import type { CommandStore } from "./commandStore.ts";
+import { finishedBefore, type MeetingWriter } from "#src/commands/signed/met/finishedBefore.ts";
 import { toldOf } from "#src/recording/trouble/watch/faults.ts";
 import {
   got,
@@ -96,7 +97,7 @@ const signedBy = async (
 /** The command's store, and who writes to it. */
 interface Opened {
   readonly store: CommandStore;
-  readonly writer: Writer;
+  readonly writer: MeetingWriter;
 }
 
 /** Where a command runs, and what it was given. */
@@ -166,6 +167,8 @@ const run = async <T extends Kind, F, B, M extends SomeMade>(
     decide: async (rows, at, first, { found, carried }) => {
       const made = await command.decide({ who, rows, at, first, found });
       if (!made.success || made.data.facts === null) return { facts: null, answer: made };
+      const again = await finishedBefore(ctx, { store, writer }, made.data.facts);
+      if (again !== null) return { facts: null, answer: again };
       const facts: SomeFacts = [...made.data.facts, ...carried];
       reached.add({
         is: "given",

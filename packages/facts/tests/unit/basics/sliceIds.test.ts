@@ -5,6 +5,7 @@ import {
   nextTopId,
   parentOf,
   purposeChild,
+  purposeOf,
   purposeSubsliceOf,
   sliceFolderOf,
   type SliceId,
@@ -12,7 +13,6 @@ import {
 } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { purposeOf } from "#src/basics/sliceIds.ts";
 
 type Written = z.input<typeof sliceIdSchema>;
 

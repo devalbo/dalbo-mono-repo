@@ -1,8 +1,10 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { type DataTable, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema, type FeatureCommand } from "#tests/helpers/featureWords.ts";
 import type { RealRun } from "#tests/helpers/realDalbo.ts";
+import { linesStarting } from "#tests/integration/steps/storeHeld/stopped/linesStarting.ts";
 
 /** Commands started together (slice-033's contract, cases 14 and 18): each one's exit and words kept. */
 
@@ -30,4 +32,12 @@ Then("each of them exits 0", (world: Scenario) => {
     runs.filter(({ code }) => code !== 0).map(({ command }) => command),
     story,
   ).toEqual([]);
+});
+
+/** Of them all, since which of them did it is by chance. */
+Then(/^one of them says once on stderr "(?<words>.+)"$/u, (world: Scenario, words: ShownWords) => {
+  const said = (together.get(world) ?? []).flatMap(({ stderr }) =>
+    linesStarting(shownWords(stderr), words),
+  );
+  expect(said).toHaveLength(1);
 });
