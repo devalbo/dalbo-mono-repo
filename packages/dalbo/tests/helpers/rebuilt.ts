@@ -159,7 +159,7 @@ export const rebuild = async (
 export const migrateEach = async (workspace: FilePath, kind: Kind): Promise<string> => {
   const before = await storeFilesOf(workspace);
   const hash = await reviewHash(workspace);
-  await expect(changedSince(workspace, before)).resolves.toEqual([]);
+  await expect(changedSince(workspace, before)).resolves.toStrictEqual([]);
   for (const store of storesOfKind(kind)) await rebuild(workspace, store, hash);
   return hash;
 };
