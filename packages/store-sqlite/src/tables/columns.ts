@@ -1,6 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
-import type { EnumLiteral } from "dalbo-facts";
+import type { EnumLiteral, FieldKind } from "dalbo-facts";
 
 /**
  * The CHECKs the SQLite tables put on their columns: Drizzle has no STRICT tables, so each
@@ -19,8 +19,10 @@ export const oneOf = (column: SQLiteColumn, values: readonly EnumLiteral[]): SQL
   sql`${column} IN (${sql.raw(values.map((value) => `'${value}'`).join(", "))})`;
 
 /** A whole number, at least `minimum`. */
-export const isInteger = (column: SQLiteColumn, minimum: number): SQL =>
-  sql`typeof(${column}) = 'integer' AND ${column} >= ${sql.raw(String(minimum))}`;
+export const isInteger = (
+  column: SQLiteColumn,
+  { minimum }: Extract<FieldKind, { readonly type: "integer" }>,
+): SQL => sql`typeof(${column}) = 'integer' AND ${column} >= ${sql.raw(String(minimum))}`;
 
 /** Yes or no, as 1 or 0. */
 export const isBoolean = (column: SQLiteColumn): SQL =>

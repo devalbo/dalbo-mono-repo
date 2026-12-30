@@ -181,43 +181,7 @@
     {
       "package": "packages/store-sqlite",
       "part": "src",
-      "smell": "as-const",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
-      "smell": "hand-narrowing",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
-      "smell": "let",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
-      "smell": "loose-shape",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
       "smell": "unknown",
-      "most": 5
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
-      "smell": "untyped-argument",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "smell": "ts-suppression",
       "most": 1
     },
     {

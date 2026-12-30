@@ -168,18 +168,6 @@
     {
       "file": "packages/dalbo/tests/helpers/storeCounts.ts",
       "most": 5
-    },
-    {
-      "file": "packages/store-sqlite/shared-test/sqliteFaults.ts",
-      "most": 1
-    },
-    {
-      "file": "packages/store-sqlite/shared-test/sqliteIn.ts",
-      "most": 1
-    },
-    {
-      "file": "packages/store-sqlite/src/tables/columns.ts",
-      "most": 1
     }
   ],
   "forGood": []

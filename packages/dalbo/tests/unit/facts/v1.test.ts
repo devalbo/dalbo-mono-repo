@@ -15,7 +15,7 @@ import {
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
-  VersionOneRowsHeld,
+  VersionOneRowsHeldError,
 } from "dalbo-store-sqlite";
 import { V1_FACTS } from "#tests/helpers/older/v1Schemas.ts";
 import { sqliteUpTo } from "#tests/helpers/invented.ts";
@@ -105,7 +105,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     // Act, Assert
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
-    }).toThrow(VersionOneRowsHeld);
+    }).toThrow(VersionOneRowsHeldError);
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(/holds 2 rows of version 1/u);

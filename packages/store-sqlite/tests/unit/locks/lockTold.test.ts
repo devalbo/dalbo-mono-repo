@@ -92,18 +92,18 @@ describe("SQLite's lock, told of what takes no write lock", () => {
     // Arrange
     const file = unmadeFile();
     const { timing, told } = toldBy(ticking());
-    const wait = waitOf(20).ms();
+    const waited = { file, waitMs: waitOf(20).ms(), timing };
 
     // Act, Assert
-    expect(lockedWhenBusy(file, wait, timing, () => 7)).toBe(7);
+    expect(lockedWhenBusy(waited, () => 7)).toBe(7);
     expect(() =>
-      lockedWhenBusy(file, wait, timing, () => {
+      lockedWhenBusy(waited, () => {
         throw new Error("not busy");
       }),
     ).toThrow("not busy");
     expect(told).toStrictEqual([]);
     expect(() =>
-      lockedWhenBusy(file, wait, timing, () => {
+      lockedWhenBusy(waited, () => {
         throw busy();
       }),
     ).toThrow(StoreLocked);

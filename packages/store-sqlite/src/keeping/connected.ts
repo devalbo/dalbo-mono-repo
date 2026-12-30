@@ -3,7 +3,8 @@ import { type FactSchemas, type Moment, msSince } from "dalbo-facts";
 import { isBusy } from "#src/reason.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "#src/sqliteFile.ts";
 import type { SqliteSchema } from "#src/sqliteStore.ts";
-import { migrated, type Waited } from "#src/transactions.ts";
+import type { Waited } from "#src/given.ts";
+import { migrated } from "#src/transactions.ts";
 import { holdingTo, openedHeld, ownListOf } from "./held.ts";
 
 /** A connection to SQLite's file, as every read, write and making of a store has it. */
@@ -32,7 +33,7 @@ const inWal = (
  * writes to an empty file, and to somebody else's, so whose the file is has been asked as it's opened.
  */
 export const connectedTo = (waited: Waited, opened: () => SqliteConnection): SqliteConnection =>
-  lockedWhenBusy(waited.file, waited.waitMs, waited.timing, () => {
+  lockedWhenBusy(waited, () => {
     const client = opened();
     try {
       inWal(client, waited, waited.timing.clock.now());
@@ -47,7 +48,7 @@ export const connectedTo = (waited: Waited, opened: () => SqliteConnection): Sql
 const MEMORY = ":memory:";
 
 /** A connection, and what holds its list to this dalbo's: asked by each read and each write. */
-interface ConnectedHeld {
+export interface ConnectedHeld {
   readonly client: SqliteConnection;
   readonly db: ReturnType<typeof drizzle>;
   readonly hold: () => void;
@@ -73,7 +74,7 @@ export const connectedHeld = <S extends FactSchemas<S>>(
   };
   const stillItsList = (): Promise<void> =>
     Promise.resolve().then(() => {
-      lockedWhenBusy(file, waitMs, waited.timing, hold);
+      lockedWhenBusy(waited, hold);
     });
   return { client, db: drizzle({ client }), hold, stillItsList };
 };

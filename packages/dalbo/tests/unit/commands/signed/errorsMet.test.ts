@@ -44,7 +44,7 @@ const NOT_MET = {
   CopyStoppedError: "stores being made whole, by facts copy",
   PagesAfterStoreError: "two locks asked for the wrong way round: a fault in the code",
   StoreNeverStillError: "a store being copied for a backup, by facts migrate",
-  VersionOneRowsHeld: "a store being brought up, by facts migrate",
+  VersionOneRowsHeldError: "a store being brought up, by facts migrate",
 };
 
 const errorsIn = (folder: FilePath) => {

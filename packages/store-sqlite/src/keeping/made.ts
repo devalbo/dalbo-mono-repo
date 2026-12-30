@@ -24,12 +24,12 @@ const rowCountSchema = counted("version 1's rows", z.int().nonnegative());
 type RowCount = Inferred<typeof rowCountSchema>;
 
 /** A store whose version-1 rows a migration would drop: rebuilt, never brought up in place. */
-export class VersionOneRowsHeld extends Error {
+export class VersionOneRowsHeldError extends Error {
   constructor(rows: RowCount) {
     super(
       `this store holds ${String(rows)} rows of version 1, which this dalbo's migration would drop: an older dalbo brings it up first`,
     );
-    this.name = "VersionOneRowsHeld";
+    this.name = "VersionOneRowsHeldError";
   }
 }
 
@@ -50,7 +50,7 @@ const refuseVersionOneRows = (client: SqliteConnection): void => {
       sum + Number(client.prepare(`SELECT count(*) AS rows FROM \`${table}\``).get()?.rows),
     0,
   );
-  if (rows > 0) throw new VersionOneRowsHeld(rows);
+  if (rows > 0) throw new VersionOneRowsHeldError(rows);
 };
 
 /**
@@ -68,18 +68,18 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
   const waitMs = lockWait.ms();
   const waited = { file, waitMs, timing };
   using client = connectedTo(waited, () => openedSqlite(file, { waitMs, readOnly: false }));
-  lockedWhenBusy(file, waitMs, timing, () => {
+  lockedWhenBusy(waited, () => {
     if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
   });
-  const letGo = writeLocked(file, waitMs, timing, () => {
+  const letGo = writeLocked(waited, () => {
     client.exec("BEGIN IMMEDIATE; ROLLBACK");
   });
   try {
     migrated(client, schema, waited);
-  } catch (thrown) {
+  } catch (error) {
     // refused after all, by one that got in between: never held, so no hold is told
-    if (!(thrown instanceof StoreLocked)) letGo();
-    throw thrown;
+    if (!(error instanceof StoreLocked)) letGo();
+    throw error;
   }
   letGo();
 };

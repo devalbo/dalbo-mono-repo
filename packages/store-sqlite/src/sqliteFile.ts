@@ -8,7 +8,6 @@ import {
   type FilePath,
   filePathSchema,
   StoreLocked,
-  type LockTiming,
   type LockWaitMs,
   msSince,
   NEVER,
@@ -16,7 +15,7 @@ import {
   storeFolderSchema,
   type WaitSeen,
 } from "dalbo-facts";
-import type { HoldingSqliteTimed, OpenedSqlite } from "./given.ts";
+import type { HoldingSqliteTimed, OpenedSqlite, Waited } from "./given.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
 import {
   StoreUnwritableError,
@@ -124,22 +123,20 @@ export const sqliteLocked = (
  * drizzle's round it (slice-031b).
  */
 export const lockedWhenBusy = <R>(
-  file: SqliteFile,
-  waitMs: LockWaitMs,
-  { clock, times }: LockTiming,
-  run: () => R extends PromiseLike<unknown> ? never : R,
+  { file, waitMs, timing: { clock, times } }: Waited,
+  run: () => R extends Awaited<R> ? R : never,
 ): R => {
   const from = clock.now();
   try {
     return run();
-  } catch (thrown) {
+  } catch (error) {
     const refused = () => {
       const waitedMs = msSince(clock, from);
       times.waited(unseenWait(waitedMs));
       times.refused("sqlite");
       return sqliteLocked(file, waitMs, waitedMs);
     };
-    throw isBusy(thrown) ? refused() : sqliteReason(thrown);
+    throw isBusy(error) ? refused() : sqliteReason(error);
   }
 };
 
@@ -147,15 +144,10 @@ export const lockedWhenBusy = <R>(
  * `take`, the statement that takes SQLite's write lock: its wait told, had or refused. Gives what
  * tells the hold, called once the lock is let go.
  */
-export const writeLocked = (
-  file: SqliteFile,
-  waitMs: LockWaitMs,
-  timing: LockTiming,
-  take: () => void,
-): (() => void) => {
-  const { clock, times } = timing;
+export const writeLocked = (waited: Waited, take: () => void): (() => void) => {
+  const { clock, times } = waited.timing;
   const from = clock.now();
-  lockedWhenBusy(file, waitMs, timing, () => {
+  lockedWhenBusy(waited, () => {
     take();
   });
   times.waited(unseenWait(msSince(clock, from)));
@@ -167,17 +159,17 @@ export const writeLocked = (
 
 /** `body` with every other writer of the file held off, for the backup's copy. */
 export const holdingSqlite: HoldingSqliteTimed = (file, waitMs, body, timing) => {
-  let letGo: (() => void) | null = null;
-  try {
-    // Closing ends the hold: its transaction wrote nothing, so there's nothing to keep or undo.
-    using holder = openedSqlite(file, { waitMs, readOnly: false });
-    letGo = writeLocked(file, waitMs, timing, () => {
-      holder.exec("BEGIN IMMEDIATE");
-    });
-    return body();
-  } finally {
-    letGo?.();
-  }
+  using ending = new DisposableStack();
+  const holder = ending.use(openedSqlite(file, { waitMs, readOnly: false }));
+  const letGo = writeLocked({ file, waitMs, timing }, () => {
+    holder.exec("BEGIN IMMEDIATE");
+  });
+  ending.defer(() => {
+    // Closing ends the hold, which is told after: its transaction wrote nothing, so there's nothing to keep or undo.
+    holder.close();
+    letGo();
+  });
+  return body();
 };
 
 /** All of a file's pages in one step: in more, another's write between two begins the copy again, and one that's written often enough never ends (sqlite.org/backup.html). */
