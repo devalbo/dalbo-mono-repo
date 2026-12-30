@@ -22,11 +22,16 @@ When a run passes, every test it was to do was done, and anybody can see which w
 
 ## Done when
 
-- [ ] **A test is expected to pass.** One that skips itself, with nothing written beside it to say so, fails its run, by name.
-- [ ] **A skip is written where the test is,** beside its setup, so that a reader sees both and can say whether they make sense. No step decides one alone.
-- [ ] **What's written and what happens agree.** One that's written as not for this run, and passes in it, fails the run too.
-- [ ] **A run says at its end what it didn't do:** how many were skipped, by what's written, and apart from them how many were for another run.
-- [ ] **cl-rv1's fault fails,** in `dalbo` and in `store-tests`; so does a step that skips on one store alone.
+- [x] **A test is expected to pass.** One that skips itself, with nothing written beside it to say so, fails its run, by name.
+      _Shown by:_ `tests/unit/expected/skips/planted.test.ts`, real runs on two stores: a test that skips itself on both, on one alone, or by a hook fails its run, by name.
+- [x] **A skip is written where the test is,** beside its setup, so that a reader sees both and can say whether they make sense. No step decides one alone.
+      _Shown by:_ the skip is out of `storeVersionSteps.ts`, which throws and says which tag to write; ALL-21, ALL-23 and INIT-02 have `@store-setup:not-json-alone`. What's left are the steps that ask `setsFor`, `isDoneIn` and `store-setup:with-evolu`, each of them written beside the scenario.
+- [x] **What's written and what happens agree.** One that's written as not for this run, and passes in it, fails the run too.
+      _Shown by:_ the same file, "passes where it isn't for"; and in `dalbo`, the step made to leave none out: the run fails, and names the scenario with `store-setup`.
+- [x] **A run says at its end what it didn't do:** how many were skipped, by what's written, and apart from them how many were for another run.
+      _Shown by:_ the same file, "passes, and says after Vitest's own count what it didn't do"; `skipsJudged.test.ts`.
+- [x] **cl-rv1's fault fails,** in `dalbo` and in `store-tests`; so does a step that skips on one store alone.
+      _Shown by:_ planted in a copy of `890820442ad7055e273cdb190c53f51acc5548f4`, whose steps are as now: every scenario skipping, all 8 of those run named; every row, all 13 that an ordinary check does; a step that skips on Evolu alone, the 2 on `scenarios-on-evolu-store` and no other.
 - [ ] **Every run that passes today still passes,** with as many tests done as before.
 
 ## Design and contracts
@@ -119,10 +124,22 @@ None is taken.
 
 ## Verification record
 
-| What | Command | Result | When |
-| ---- | ------- | ------ | ---- |
+| What                                                                                        | Command                                                                  | Result                                                                                                                                                                  | When       |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| the unit tests of `vitest-preset` and `dalbo`, coverage at 100%                             | `vitest run --coverage`, in each                                         | passed, 1,118 and 3,255, on the files as committed at `81e968b54`                                                                                                       | 2026-12-30 |
+| faults in the reporter, its judge, and the three rules: 16, then 7 of the approved change's | by a script, in throwaway copies, a control with each                    | 22 caught; one got by, a check that refuses any name with a digit, and has a test since, seen to fail on it                                                             | 2026-12-30 |
+| the faults of Done when, in the steps: 5, and 2 controls                                    | the same, by real runs of the scenarios and the rows                     | each fails its run, by name; the controls pass                                                                                                                          | 2026-12-30 |
+| every static check                                                                          | `static-checks.sh`                                                       | passed at `3561130e6`                                                                                                                                                   | 2026-12-30 |
+| every scenario of an ordinary run, before and after, by name and by set of stores           | the scenarios, on `d68980cd7` and on this branch, each test's state kept | none that passed before is missing or skipped: 42, 37 and 47 on one store and 873 on them together before; 42, 37, 48 and 914 after, the rest being the candidate's own | 2026-12-30 |
+| every row of `store-tests`, before and after, in an ordinary run and a whole one            | its integration tests, the same way                                      | 512 and 512, 532 and 532; 11 have a new name, which is slice-062g's, by the merge                                                                                       | 2026-12-30 |
 
 ## What went differently from the plan, and why
+
+- **A project with no name isn't always `""`.** In a run's list of projects Vitest calls it by its place, as `0`. A planted run found it, and the contract says so since (cl-rp1/1052, cl-albo1/2607).
+- **A scenario is counted once for each set of stores,** as Vitest counts it: the 28 are 112 in a run of all four.
+- **`setsFor.ts` moved** to `tests/helpers/sets/which/`, beside the new rule that asks it: its folder was full, at 12.
+- **Two listed files came down to no plain types,** `featureWords.ts` and `sets/shown.ts`: a comment in the first named the tag that changed. Five step files give them branded words for it.
+- **What one run was asked for is a file of its own,** `runAsked.ts`, out of `writtenOff.ts`, as two reporters ask it now.
 
 ## Closeout
 
@@ -138,3 +155,4 @@ None is taken.
 - 2026-12-30, cl-albo1: read by its builder, cl-rp1 (1051), and its reviewer, cl-vk7 (997). Four cases added in which it says nothing, and the 28 given what they wait for.
 - 2026-12-30T14:48:23.956Z, devalbo: approved again, but for a project with no name, which I'd let be, and which now fails its run. So the shape is as it was first approved.
 - 2026-12-30, cl-albo1: a project's name of digits alone is none, by cl-rp1/1052: Vitest calls one with no name by its place in the list.
+- 2026-12-30, cl-rp1: built, by the contract at `87c2608f8320e2d1c533a4992c68a06af5fa5202`, with the candidate at `3e4db83228c40e24af755e5c64d703db3b7d801e` in it.
