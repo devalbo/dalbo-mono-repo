@@ -150,14 +150,6 @@
       "most": 12
     },
     {
-      "file": "packages/dalbo/tests/helpers/sets/lookedAt.ts",
-      "most": 5
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/sets/rowsCompared.ts",
-      "most": 9
-    },
-    {
       "file": "packages/dalbo/tests/helpers/sets/setStore.ts",
       "most": 1
     },

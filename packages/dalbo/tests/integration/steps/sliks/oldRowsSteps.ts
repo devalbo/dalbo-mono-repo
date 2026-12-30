@@ -10,7 +10,7 @@ import { loggedIn, logsOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { NAMING } from "#src/facts/migrating/rewrite.ts";
 import { agentSchema, FACT_TYPES, factIdSchema, factOfSchema, FACTS } from "dalbo-facts";
-import { rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
+import type { rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
 import { columnsOf } from "#src/commands/store/export.ts";
 import { csvRowsOf, csvTextSchema } from "#src/facts/export/csv.ts";
 import { filesOf } from "#src/facts/export/zip.ts";
