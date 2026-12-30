@@ -78,6 +78,14 @@ describe("dalbo's command line: validation's commands", () => {
         "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
       ],
     });
+  });
+});
+
+describe("dalbo's command line: validation's commands, refused", () => {
+  it("refuses a slice there isn't, and a landing on a parent there isn't", async () => {
+    // Arrange
+    const fake = workspace();
+    for (const args of [ADD, ASSIGN, setTo("building")]) await cli(fake, ...args);
 
     // Act, Assert
     expect(

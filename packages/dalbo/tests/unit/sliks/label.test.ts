@@ -123,7 +123,9 @@ describe("label (slice-012c, Design 1 and 7)", () => {
       },
     });
   });
+});
 
+describe("label, said twice", () => {
   it("writes an agent's one response, and refuses a second, ALREADY_SAID (R11)", async () => {
     // Arrange
     const fake = withMessage();

@@ -1,74 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
-import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
-import { readConfig } from "#src/facts/layout/configRead.ts";
-import {
-  type HeldStore,
-  JSON_STORE_FILES,
-  JSONL_FS,
-  storeFolderSchema,
-  type DalboFacts,
-  type FactOf,
-  type Agent,
-  agentSchema,
-} from "dalbo-facts";
+import { type HeldStore, JSONL_FS } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
-import {
-  type Fake,
-  fakeContext,
-  type FakeOptions,
-  workspaceFiles,
-} from "#tests/helpers/fakeContext.ts";
-import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { SET_UP } from "#tests/helpers/fakeLayout.ts";
+import { idOf, stateSetFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
-
+import {
+  added,
+  copy,
+  FIRST,
+  inJson,
+  JUST_ADDED,
+  ME,
+  OTHER,
+  putIn,
+  SECOND,
+  STORE,
+  TRIO,
+  trio,
+} from "./trioToCopy.ts";
 /** `dalbo facts copy` over three stores, and a JSON store added by hand (slice-003a3, Designs 5 and 6). */
-
-const ME = agentSchema.parse("devalbo");
-const OTHER = agentSchema.parse("cl-albo1");
-const STORE = `${JSON_ROOT}/${JSON_STORE_FILES.store}`;
-const LOCK_FOLDER = storeFolderSchema.parse("/home/me/.local/share/dalbo/0123456789ab");
-
-type StoreSeen = NonNullable<FakeOptions["seen"]>;
-
-/** The pair's config with the JSON store's entry added, as Design 6's words have a person do it. */
-const added = (to: "sqlite" | "evolu" | "parity"): StoreSeen["config"] => {
-  const [entry] = configOf(JSONL_FS, FAKE_REPO).stores;
-  if (entry === undefined) throw new Error("a config of the JSON store has its entry");
-  const config = withStoreAdded(configOf(to, FAKE_REPO), entry);
-  return readConfig(JSON.stringify(config));
-};
-const TRIO: StoreSeen = { ...SET_UP, config: added("parity"), [JSONL_FS]: "there" };
-const JUST_ADDED: StoreSeen = { ...TRIO, [JSONL_FS]: "absent" };
-
-const trioWith = (seen: StoreSeen, more: FakeOptions): Fake =>
-  fakeContext({ files: workspaceFiles(), author: ME, seen, ...more });
-const trio = (seen: StoreSeen): Fake => trioWith(seen, {});
-
-const copy = (fake: Fake) => cli(fake, "facts", "copy");
-
-/** A fact put in the stores named, as each holds it. */
-const putIn = async (
-  fake: Fake,
-  stores: readonly HeldStore[],
-  fact: FactOf<DalboFacts>,
-  author: Agent,
-) => {
-  const id = idOf(fact, author);
-  for (const store of stores) {
-    if (store !== JSONL_FS) fake.rows[store].set(id, { fact, author });
-  }
-  if (stores.includes(JSONL_FS)) await (await fake.json.open(author)).keep([{ id, author, fact }]);
-  return id.slice(0, 8);
-};
-
-/** Every row the JSON store holds of a type: each with whose it is. */
-const inJson = async (fake: Fake, type: "sliceAdded" | "sliceStateSet") =>
-  (await (await fake.json.open(ME)).list(type)).map(({ id, author }) => ({ id, author }));
-
-const FIRST = sliceAddedFact();
-const SECOND = sliceAddedFact({ sliceId: "slice-002" });
 
 describe("facts copy over the trio: what each store takes", () => {
   it.each<readonly [HeldStore, readonly HeldStore[]]>([
@@ -228,57 +178,5 @@ describe("a JSON store added by hand, with no fact to fill it or a lost file bes
       `dalbo: copied sliceAdded slice-001 ${id} to sqlite`,
       `dalbo: copied sliceAdded slice-001 ${id} to jsonl-fs`,
     ]);
-  });
-});
-
-/** Each log the JSON store has, a line that isn't a fact put first. */
-const spoilt = ({ json: { files } }: Fake) => {
-  for (const [log, text] of files) files.set(log, `not a fact\n${text}`);
-};
-
-describe("facts copy and a JSON store it can't use", () => {
-  it("is refused, STORE_UNREADABLE, for a log's line gone bad, nothing written", async () => {
-    // Arrange
-    const fake = trio(TRIO);
-    await putIn(fake, [JSONL_FS], FIRST, ME);
-    spoilt(fake);
-
-    // Act
-    const { code, printed } = await copy(fake);
-
-    // Assert
-    expect(code).toBe(2);
-    expect(printed.join("\n")).toMatch(/^dalbo: STORE_UNREADABLE: store\/.*, line 1: /u);
-    expect(fake.rows.sqlite.size).toBe(0);
-  });
-
-  it("is refused, STORE_LOCKED, when another dalbo holds the lock past the JSON store's wait", async () => {
-    // Arrange
-    const fake = trio(TRIO);
-    await putIn(fake, ["sqlite", "evolu"], FIRST, ME);
-    await fake.json.lock.port.tryTake(LOCK_FOLDER);
-
-    // Act
-    const { code, printed } = await copy(fake);
-
-    // Assert
-    expect(code).toBe(2);
-    expect(printed.join("\n")).toMatch(/^dalbo: STORE_LOCKED: /u);
-    expect(fake.json.files.size).toBe(0);
-  });
-
-  it("says a store that won't take them, as a write is, and not as a bare error", async () => {
-    // Arrange
-    const fake = trioWith(TRIO, { failing: "sqlite" });
-    await putIn(fake, [JSONL_FS], FIRST, ME);
-
-    // Act
-    const { code, printed } = await copy(fake);
-
-    // Assert
-    expect(code).toBe(2);
-    expect(printed.join("\n")).toMatch(
-      /^dalbo: STORE_WRITE_FAILED: sqlite didn't take them \(disk full\)\n {2}nothing was kept: /u,
-    );
   });
 });

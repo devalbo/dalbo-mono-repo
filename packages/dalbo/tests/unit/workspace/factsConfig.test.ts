@@ -71,7 +71,9 @@ describe("factsOver, the workspace's config (slice-043)", () => {
       expect.stringContaining("config.json is right, and its copy"),
     ]);
   });
+});
 
+describe("factsOver, a config that isn't right", () => {
   it("reads no setting from a file that isn't right, its copy there or not", async () => {
     // Arrange
     const { file, judged } = await placed("{}");

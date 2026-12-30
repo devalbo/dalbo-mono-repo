@@ -1,0 +1,70 @@
+import { withStoreAdded } from "#tests/helpers/across/storeAdded.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import {
+  type HeldStore,
+  JSON_STORE_FILES,
+  JSONL_FS,
+  storeFolderSchema,
+  type DalboFacts,
+  type FactOf,
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
+import { cli } from "#tests/helpers/cli.ts";
+import {
+  type Fake,
+  fakeContext,
+  type FakeOptions,
+  workspaceFiles,
+} from "#tests/helpers/fakeContext.ts";
+import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
+
+/** Three stores to copy between, the JSON store's added by hand or not, and what's put in each. */
+
+export const ME = agentSchema.parse("devalbo");
+export const OTHER = agentSchema.parse("cl-albo1");
+export const STORE = `${JSON_ROOT}/${JSON_STORE_FILES.store}`;
+export const LOCK_FOLDER = storeFolderSchema.parse("/home/me/.local/share/dalbo/0123456789ab");
+
+export type StoreSeen = NonNullable<FakeOptions["seen"]>;
+
+/** The pair's config with the JSON store's entry added, as Design 6's words have a person do it. */
+export const added = (to: "sqlite" | "evolu" | "parity"): StoreSeen["config"] => {
+  const [entry] = configOf(JSONL_FS, FAKE_REPO).stores;
+  if (entry === undefined) throw new Error("a config of the JSON store has its entry");
+  const config = withStoreAdded(configOf(to, FAKE_REPO), entry);
+  return readConfig(JSON.stringify(config));
+};
+export const TRIO: StoreSeen = { ...SET_UP, config: added("parity"), [JSONL_FS]: "there" };
+export const JUST_ADDED: StoreSeen = { ...TRIO, [JSONL_FS]: "absent" };
+
+export const trioWith = (seen: StoreSeen, more: FakeOptions): Fake =>
+  fakeContext({ files: workspaceFiles(), author: ME, seen, ...more });
+export const trio = (seen: StoreSeen): Fake => trioWith(seen, {});
+
+export const copy = (fake: Fake) => cli(fake, "facts", "copy");
+
+/** A fact put in the stores named, as each holds it. */
+export const putIn = async (
+  fake: Fake,
+  stores: readonly HeldStore[],
+  fact: FactOf<DalboFacts>,
+  author: Agent,
+) => {
+  const id = idOf(fact, author);
+  for (const store of stores) {
+    if (store !== JSONL_FS) fake.rows[store].set(id, { fact, author });
+  }
+  if (stores.includes(JSONL_FS)) await (await fake.json.open(author)).keep([{ id, author, fact }]);
+  return id.slice(0, 8);
+};
+
+/** Every row the JSON store holds of a type: each with whose it is. */
+export const inJson = async (fake: Fake, type: "sliceAdded" | "sliceStateSet") =>
+  (await (await fake.json.open(ME)).list(type)).map(({ id, author }) => ({ id, author }));
+
+export const FIRST = sliceAddedFact();
+export const SECOND = sliceAddedFact({ sliceId: "slice-002" });

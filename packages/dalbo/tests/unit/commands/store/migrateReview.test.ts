@@ -138,7 +138,9 @@ describe("the first run refused by release, or once a store is rebuilt", () => {
       /\n {2}make the review its rebuild is made from, then run the command at its end: pnpm dalbo facts migrate$/u,
     );
   });
+});
 
+describe("the first run, once a store is rebuilt", () => {
   it("refuses a first run once a store is rebuilt, MIGRATE_HALF_DONE", async () => {
     // Arrange
     const fake = rebuildFake(await oldRows());

@@ -47,7 +47,9 @@ describe("repoScan, a match accepted (Design 3)", () => {
     // Act, Assert
     expect((await repoScan(fakeScan({ "a.md": text, [LIST]: list }), LIST)).exit).toBe(0);
   });
+});
 
+describe("repoScan, a match accepted, and what it goes by", () => {
   it("still holds when the rest of its line changes, and when it moves in its file", async () => {
     // Arrange
     const list = listOf(await rowOf("a.md", RELAY));
@@ -182,7 +184,9 @@ describe("repoScan, what no row can allow (Designs 3 and 9)", () => {
       counts: [{ of: "a private key", in: "a.md", many: 2, needsApproval: true }],
     });
   });
+});
 
+describe("repoScan, in a file that has made-up secrets", () => {
   it.each(["packages/dalbo/tests/unit/a.test.ts", "docs/dalbo/features/a.feature"])(
     "refuses a row for a test value's file, and stops there: %s",
     async (file) => {

@@ -51,7 +51,9 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
       exit: 0,
     });
   });
+});
 
+describe("rowsAt, the place it's given", () => {
   it("takes a path with a colon in it, the line after the last", () => {
     // Act, Assert
     expect(placeSchema.parse("a:1.md:12")).toEqual({ file: "a:1.md", line: 12 });

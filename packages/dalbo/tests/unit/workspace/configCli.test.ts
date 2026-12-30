@@ -102,7 +102,9 @@ describe("dalbo config, asked for what isn't there", () => {
       "there's no JSON store here, so there's nowhere to set one yet: init --root sets one up",
     ]);
   });
+});
 
+describe("dalbo config, where there's nothing to read it from", () => {
   it("is as shipped where no store's set up, and refused where the store's own config isn't right", async () => {
     // Act, Assert
     const none = await cli(fakeContext({ files: workspaceFiles(), seen: seen(null) }), "config");
@@ -166,7 +168,9 @@ describe("a config that isn't right", () => {
     expect([code, printed[0]?.startsWith(REFUSED), fake.json.said]).toEqual([2, true, []]);
     expect((await cli(fake, "slices", "--author", "cl-vk7")).code).toBe(0);
   });
+});
 
+describe("a config put right", () => {
   it("put back by hand from its copy, is as it was", async () => {
     // Arrange
     const fake = await holding(OFF);

@@ -56,7 +56,9 @@ describe("pages render (slice-012c, R1)", () => {
       expect(fake.json.files.get(SLICE)).toBe(before);
     }
   });
+});
 
+describe("pages render, over a page somebody changed", () => {
   it("writes over a rendered page changed, and leaves one kept by hand, counting it", async () => {
     // Arrange
     const fake = await withSlice();
