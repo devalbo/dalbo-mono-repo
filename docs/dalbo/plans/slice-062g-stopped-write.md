@@ -22,11 +22,11 @@ A write that was stopped is finished by the stores themselves, and whoever made 
 
 ## Done when
 
-- [ ] **A write killed between two stores is finished by the stores themselves,** before the next write, and a line says so.
-- [ ] **A store that's lost, or a fact that two of them hold differently, is still a person's to look at.**
-- [ ] **A command that was killed while it had a lock is in the log,** once, for later: which, whose, when, and how far it got (devalbo, 2026-12-29T17:09:48.164Z).
-- [ ] **Two slices added alike, or two messages sent alike, can be found afterwards,** from the rows alone, however they came about (devalbo, 2026-12-29T17:40:31.718Z).
-- [ ] **Where only an author's own dalbo may finish it, in their Evolu database,** everybody else's commands go on meanwhile, and `poll`, `status` and the author's own commands say so.
+- [x] **A write killed between two stores is finished by the stores themselves,** before the next write, and a line says so. _Shown by:_ STOPPED-01 to 07, on real programs killed partway; `writeKilled.test.ts`, at seven moments; the finishing in each pair of stores, in `store-tests`.
+- [x] **A store that's lost, or a fact that two of them hold differently, is still a person's to look at.** _Shown by:_ STOPPED-40 to 42; `store-combined`'s `stopped/finishing.test.ts`.
+- [x] **A command that was killed while it had a lock is in the log,** once, for later: which, whose, when, and how far it got (devalbo, 2026-12-29T17:09:48.164Z). _Shown by:_ TROUBLE-30 to 38; `recording/trouble/killed/`'s tests and `killedLog.test.ts`.
+- [x] **Two slices added alike, or two messages sent alike, can be found afterwards,** from the rows alone, however they came about (devalbo, 2026-12-29T17:40:31.718Z). _Shown by:_ `duplicates.py`, by hand on a store of real programs: a `slice add` and a `sliks tx`, each killed, stopped once and typed a third time. Both pairs found, and neither the slice of another name nor the message to somebody else.
+- [x] **Where only an author's own dalbo may finish it, in their Evolu database,** everybody else's commands go on meanwhile, and `poll`, `status` and the author's own commands say so. _Shown by:_ STOPPED-20 and 21; `metWords.test.ts`.
 
 ## Design and contracts
 
@@ -167,21 +167,45 @@ Nothing more is offered for this job, by our own three stores, at `6aed73c1`: no
 
 A note costs 9 ms, the middle of 200, by a trial on this computer at a load of 9. `slice add`, `label` and `slices`, before and after, kept and shown.
 
+Kept, on the trio, the middle of nine each, taken in turn, at a load of 21 to 23 with other suites running. Before is `816ec4ac`, after is `f67fd136`. Each difference is smaller than its own spread:
+
+| Command     | Before              | After               |
+| ----------- | ------------------- | ------------------- |
+| `slice add` | 709 ms (667 to 751) | 741 ms (665 to 775) |
+| `label`     | 723 ms (660 to 881) | 700 ms (642 to 822) |
+| `slices`    | 596 ms (528 to 709) | 566 ms (555 to 663) |
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                    | Commit                 | Verified by                        | Came back                                                                                                          |
+| ----------------------- | ---------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1                       | `3cc0fe7a`             | cl-vk7's tests; cl-rv1's scenarios | nothing                                                                                                            |
+| 2                       | `365c1303`, `3d66e759` | the same                           | a half-written note was never cleared: `5a545db3`                                                                  |
+| 3                       | `98ef19df`             | the same                           | nothing                                                                                                            |
+| 4                       | `d13dbc4d`             | the same                           | a write no store had was told as finished: `88ad0bae`; a refused finishing didn't name its note's file: `92b4575d` |
+| Design 10               | `fe831409`             | the same                           | nothing                                                                                                            |
+| the two halves together | `f67fd136`             | cl-rv1 (1130)                      | five scenarios asked for what the design doesn't have, and were changed                                            |
 
 ## What went differently from the plan, and why
 
 - **A write got somewhere only where one store has every row of it** (Design 3 says "no store had any of"). Its note has the author's waiting runs too, and one of those may be in a store from before. By "any", a `slice add` killed before any store had it was told as finished, of a slice that was never kept. Found by the killed log on the real program, after step 3 was built with tests of one row each.
-- **`settled.had` in `killed.contract.ts` is each store that had the write whole,** for the same reason (asked of cl-albo1, cl-vk7/980).
+- **`settled.had` in `killed.contract.ts` is each store that had the write whole,** for the same reason (asked in cl-vk7/980, agreed in cl-albo1/2540).
 - **The killed log is in `recording/trouble/killed/`,** since the folder it was to be in is full; and what's in `trouble/` is read by a port of its own, `ReportsThere`, since only the reader has both kinds (980).
 - **A killed command's report says its last write under the lock,** where a block had several.
 - **Two cases of the Validation can't arise:** a noted row with no author, since a row is kept only with one; and an `ended` note's gap filled by an older dalbo's `facts copy` says nothing to anybody else, but its author is told at their next write that it's in every store, as Design 3 has it.
 - **STORE-39 is rewritten:** a read gives the row now, and the next write finishes it. A scenario of a gap with no note was written and taken out again, since `I-TOGETHER-01` tries it.
+- **A note that was only half written is cleared as the next write is begun.** The design had no word on it: a command killed as it wrote its note left a file that nothing took away. Found by killing a real one at each step.
+- **`tests/helpers/git/partway/`** has the helpers that stop a real dalbo, moved from `tests/stress/killing/` and `tests/helpers/git/`, since two kinds of test use them now.
+- **Five of cl-rv1's scenarios were changed when they met the code,** agreed by them (1130): STOPPED-01, 05 and 36, and TROUBLE-30 and 34. A command that finishes a write and is then refused has no scenario, as it would take a race: `finishing.test.ts` holds it.
 
 ## Closeout
+
+At `f67fd136bdbf5270940031afa06056bcbb3e129a`, the last commit that changes code; what's after it is this plan alone.
+
+- **Passed, every test of each package changed:** `facts` 274, `store-interface` 119, `store-combined` 165, `store-evolu` 191, `store-json` 492, `store-sqlite` 237, `dalbo` 3,240, `vitest-preset` 1,083, `store-tests` 10, each with its coverage; `property` in `dalbo` 104; `integration` in `dalbo` 367, `lint` 115, `store-tests` 512.
+- **Scenarios, on every set:** 1,107 passed, of `slice add`, `sliks tx`, `poll`, `status`, `facts copy`, `store-held`, `store-read-only`, `store-stopped`, `trouble`, `common`, `usage`, `view` and `slice start`.
+- **20 planted faults, from `5dd7c129`:** 18 caught, and the other two after a test was added for each (`37639574`).
+- **`pnpm dead-code`:** nothing new.
 
 ## Retro
 
@@ -203,3 +227,5 @@ A note costs 9 ms, the middle of 200, by a trial on this computer at a load of 9
 - **2026-12-30T02:44:25.920Z:** devalbo: "can't we keep the 62's with the current candidate?" So it's in the open one (cl-ops1/1509).
 - **2026-12-30:** cl-albo1's five answers on what's printed are in 9 (2513).
 - **2026-12-30:** all four steps and 10 are built; what's left is the tests that stop a real dalbo, the planted faults, cl-rv1's scenarios, and the hand-off.
+- **2026-12-30:** cl-rv1's scenarios met the code, and five of them were changed (983, 1130). Every run named in the Validation has passed.
+- **Next:** cl-rp1's review.
