@@ -129,6 +129,7 @@ const PATHS: Readonly<Record<Exclude<Subject, "program">, readonly Path[]>> = {
     "commands/result.ts",
     "commands/signed",
     "commands/signing.ts",
+    "commands/store/ranOn.ts",
     "commands/storeAccess.ts",
     "facts/noteFile.ts",
     "pages/marks.ts",

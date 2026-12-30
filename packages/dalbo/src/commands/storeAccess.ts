@@ -10,7 +10,6 @@ import {
   type Agent,
   type Repo,
   type LockHold,
-  type HeldStore,
   type RepoId,
   type StoreFolder,
   type StoreWhere,
@@ -27,29 +26,10 @@ import { meetingFor } from "#src/commands/signed/met/meetingFor.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
-import {
-  LineUnreadableError,
-  type SaysOfItself,
-  type WritesTo,
-  writesToOf,
-  thrownApart,
-  StoreParityError,
-} from "dalbo-store-interface";
-import {
-  closedAfter,
-  refusedBy,
-  slowOrConfig,
-  logUnreadable,
-} from "#src/commands/store/refusals.ts";
-import {
-  type JudgedWhere,
-  judgedFor,
-  stillCurrentBy,
-  StoreMovedOn,
-} from "#src/commands/store/judged.ts";
+import type { SaysOfItself, WritesTo } from "dalbo-store-interface";
+import { type Opens, ranOn } from "#src/commands/store/ranOn.ts";
+import { type JudgedWhere, judgedFor, stillCurrentBy } from "#src/commands/store/judged.ts";
 import { listRefused } from "#src/commands/store/refusing/listRefused.ts";
-import { toldOf } from "#src/recording/trouble/watch/faults.ts";
-import { parityRefusal } from "#src/commands/signed/storeRefusals.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -124,7 +104,7 @@ export const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResul
 };
 
 /** Who runs the command, and about which repo: its moniker and its folder. */
-interface Runner {
+export interface Runner {
   readonly me: Agent;
   /** What a suggested command takes to run as `me` (`asMeOf`). */
   readonly asMe: ShownWords;
@@ -203,48 +183,6 @@ export const withStore = <T>(
 
 /** How a command opens its judged store: the store, or why not. */
 export type Opening<S> = (judged: JudgedStore, choice: OneChosen) => Promise<CommandResult<S>>;
-
-/** What's opened: closed after, and it says how far its writes go. */
-type Opens = AsyncDisposable & SaysOfItself;
-
-/** Who runs it, and the stores the workspace's config holds. */
-interface Runs {
-  readonly runner: Runner;
-  readonly holds: readonly HeldStore[];
-}
-
-/** A store to be opened, and what's done on it. */
-interface OnStore<S, T> {
-  readonly opening: () => Promise<CommandResult<S>>;
-  readonly body: (store: S, writer: Writer) => Promise<CommandResult<T>>;
-}
-
-/** `body` run on the store `opening` gives, and closed after; what either threw refused, where it's a refusal. */
-const ranOn = async <S extends Opens, T>(
-  ctx: Context,
-  { runner, holds }: Runs,
-  { opening, body }: OnStore<S, T>,
-): Promise<CommandResult<T>> => {
-  let done: CommandResult<T> | null = null;
-  try {
-    const opened = await opening();
-    if (!opened.success) return opened;
-    await using store = opened.data;
-    const { writesTo, writeFailed } = store;
-    done = await body(store, { ...runner, writeFailed, writesTo: writesToOf(writesTo, holds) });
-    return done;
-  } catch (thrown) {
-    // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
-    if (done?.success === false) return closedAfter(done, thrownApart(thrown).every);
-    return refusedBy(thrown, (error) => {
-      if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
-      if (error instanceof StoreParityError)
-        return toldOf(ctx, parityRefusal(error, runner), runner.me);
-      if (error instanceof LineUnreadableError) return logUnreadable(error, runner.asMe);
-      return slowOrConfig(error, ctx.now);
-    });
-  }
-};
 
 /** `withStore`, the store opened by `open`: the JSON store alone, for `pages render` (slice-012c). */
 export const withOpened = async <S extends Opens, T>(

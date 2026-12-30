@@ -35,7 +35,7 @@ import { wsAt } from "dalbo-facts/shared-test";
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
-const slices = (workspace: FilePath, store: string) =>
+const slices = (workspace: FilePath, store: "" | "main" | "sqlite") =>
   dalbo(workspace, ["slices", ...viaRelay()], { ...AS, DALBO_STORE: store });
 
 /** The backups beside the store: any that a refusal would make. */
