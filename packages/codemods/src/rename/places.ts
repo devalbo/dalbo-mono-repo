@@ -53,7 +53,22 @@ const textFor = (node: Named, { of, name, to }: RenameAsked) => {
   return isGivenShort || isTakenShort(node) ? `${to}: ${name}` : to;
 };
 
-/** A place TypeScript gave, or none where it has another name. */
+/**
+ * A use of the variable that a member was taken apart into, `author` after `const { author } = row`: it keeps its name, as the variable does. An import of
+ * it stands for the same one.
+ */
+const isVariablesUse = (
+  node: Pick<Identifier | StringLiteral, "getParentIfKind" | "getSymbol">,
+): boolean => {
+  const symbol = node.getSymbol();
+  const its = symbol?.getAliasedSymbol() ?? symbol;
+  return (
+    !isTakenShort(node) &&
+    its?.getDeclarations().some((each) => each.isKind(SyntaxKind.BindingElement)) === true
+  );
+};
+
+/** A place TypeScript gave, or none where it has another name, or is a variable's that a member was taken apart into. */
 const placeAt = (
   location: Pick<RenameLocation, "getSourceFile" | "getTextSpan">,
   asked: RenameAsked,
@@ -64,7 +79,9 @@ const placeAt = (
   const to = span.getEnd();
   const piece = file.getDescendantAtPos(from);
   const node = piece?.asKind(SyntaxKind.Identifier) ?? piece?.asKind(SyntaxKind.StringLiteral);
-  return node === undefined || file.getFullText().slice(from, to) !== asked.name
+  return node === undefined ||
+    file.getFullText().slice(from, to) !== asked.name ||
+    (asked.of !== null && isVariablesUse(node))
     ? []
     : [{ file, node, edit: { from, to, text: textFor(node, asked) } }];
 };

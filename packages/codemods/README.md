@@ -38,7 +38,7 @@ pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf.auth
 - **`rename` changes a name at the top of a file, or a type's member as `Type.member`,** wherever it's used, and keeps a key that's written out: `{ opened }` becomes `{ opened: openedFor }`.
 - **A fact's key is never renamed so.** What's kept has the old name, and it isn't read any more: that's a migration. A key of any schema is refused, and `--with-schema-keys` goes on where nothing's kept by it.
 
-**Read what it lists as left, a name in a string first:** all of it compiles, and may mean something else now.
+**Read what it lists as left, a name in a string first:** it may well compile, and mean something else now. **And run the types after a `rename`:** an object that's built with no type written isn't followed, nor listed where the member has to be there, and the types name each.
 
 - `move` lists an old path in a string or a comment, a line that works a path out by `import.meta`, and each folder or pattern of a config or a rule that covers the old place and not the new one, or the other way.
 - It can't see a path that's put together, as `join("src", "facts")`, nor that a test reads every file of a folder one has left. So run the tests of each package it changed, as well as the types.

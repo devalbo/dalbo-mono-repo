@@ -150,6 +150,7 @@ No limit is set.
 - **One run at a time, by a note** (Design 11): two at once had ended with an error that said nothing. Tried on a clone: one ends 0, and the other is refused; one killed as it saved is said by the next, and put back by its steps and run again gives the same tree as one run. `slices/slice-064b/trials/move-killed.txt`.
 - **A moved test takes what's in its package's `shared-test` by the file** (cl-rv1/1127), and a name that the index gives by another name than its file has is listed, `own-index`, as one whose file can't be told.
 - **Back from cl-vk7's early read (987), and mended:** an import by a package's name is followed, name by name, to the file that has each; a path is put straight, `rename`'s `--file` too; and a file sent to a folder that's there, and a change of case alone, are refused in words of their own. Each was tried again by cl-vk7's own trials, and by four more, compiled before and after: `trials/followed-by-name.txt` in the slice's folder. What reaches back is named by its own file now, and no more by the index that gave it.
+- **Back from cl-vk7's real renames (1016), and mended:** a member taken apart, `const { author } = row`, left its variable's name and changed its uses. Each use keeps its name now, and so does an import of the variable by another file. What's left is said to "may well compile", as a `Pick` of the old name doesn't; and the README says to run the types after a `rename`.
 
 ## Closeout
 

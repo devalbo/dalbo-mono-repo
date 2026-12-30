@@ -17,8 +17,8 @@ const WHERE: Readonly<Record<Mention["in"], Text>> = {
   comment: "in a comment",
   text: "in its text",
 };
-/** What compiles as it's left, and may mean something else. */
-const COMPILES: ReadonlySet<Mention["in"]> = new Set<Mention["in"]>([
+/** What may well compile as it's left, and mean something else. */
+const MAY_COMPILE: ReadonlySet<Mention["in"]> = new Set<Mention["in"]>([
   "string",
   "key",
   "by-place",
@@ -28,15 +28,15 @@ const COMPILES: ReadonlySet<Mention["in"]> = new Set<Mention["in"]>([
 const mentionSaid = ({ file, line, in: where }: Mention): ShownWords =>
   shownWords(`  ${file}:${line}: ${WHERE[where]}`);
 
-/** What's left for a person: what compiles and may mean something else, and then the rest. */
+/** What's left for a person: what may compile and mean something else, and then the rest. */
 export const mentionsSaid = (mentions: MovingReport["mentions"]): readonly ShownWords[] => [
   ...under(
-    "left as they are, and all compiles, so look at each of these",
-    mentions.filter((each) => COMPILES.has(each.in)).map((each) => mentionSaid(each)),
+    "left as they are, and may well compile, so look at each of these",
+    mentions.filter((each) => MAY_COMPILE.has(each.in)).map((each) => mentionSaid(each)),
   ),
   ...under(
     "left as they are, in words",
-    mentions.filter((each) => !COMPILES.has(each.in)).map((each) => mentionSaid(each)),
+    mentions.filter((each) => !MAY_COMPILE.has(each.in)).map((each) => mentionSaid(each)),
   ),
 ];
 
