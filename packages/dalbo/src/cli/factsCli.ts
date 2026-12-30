@@ -111,7 +111,7 @@ export const FACTS_COPY = recorded(
     settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
 );
 
-/** `dalbo facts migrate` (slice-003a2c, Design 2): a store brought to this dalbo's version. */
+/** `dalbo facts migrate` (slice-062h, Design 5): every store brought to this dalbo's version, in one run. */
 export const FACTS_MIGRATE = recorded(
   nameOf("facts migrate"),
   merge(object({ author }), WHY),

@@ -102,13 +102,13 @@ describe("a run that names one store, where what an earlier one kept is there st
     expect(fake.layout.migrated).toStrictEqual([]);
   });
 
-  it("doesn't call that a run that stopped, as one that names none does", async () => {
+  it("says nothing of what was begun before it, as one that names none does", async () => {
     // Act
     const last = await migrated(EVOLU_OLDER, { ...BEGUN, store: EVOLU });
     const all = await migrated(EVOLU_OLDER, BEGUN);
 
     // Assert
     expect(last.words).toMatch(/^dalbo: evolu is the last to be brought up/u);
-    expect(all.words).toMatch(/^dalbo: a run that stopped at \S+ is finished\n/u);
+    expect(all.words).toMatch(/^dalbo: what was begun at \S+ is finished\n/u);
   });
 });

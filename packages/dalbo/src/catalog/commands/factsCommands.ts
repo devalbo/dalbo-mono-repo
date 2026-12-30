@@ -27,8 +27,8 @@ export const FACTS_COMMANDS = [
     id: "facts migrate",
     group: "facts",
     word: "migrate",
-    line: "a store brought to this dalbo, in place",
-    more: ["DALBO_STORE names the store it brings, one a run"],
+    line: "every store brought to this dalbo, in one run",
+    more: ["DALBO_STORE names one, to bring it up by itself"],
     options: [
       {
         option: "author",

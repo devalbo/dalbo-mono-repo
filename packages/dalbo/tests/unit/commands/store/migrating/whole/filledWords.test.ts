@@ -77,6 +77,6 @@ describe("a run that finished one that stopped", () => {
     });
 
     // Assert
-    expect(said).toStrictEqual([["a run that stopped at 14:19 is finished"]]);
+    expect(said).toStrictEqual([["what was begun at 14:19 is finished"]]);
   });
 });

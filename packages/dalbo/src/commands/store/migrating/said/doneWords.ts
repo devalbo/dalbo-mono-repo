@@ -51,11 +51,11 @@ export const doneWords = (store: HeldStore, done: StoreDone): Said => {
   }
 };
 
-/** A run that stopped, which this one finished; and the one store named, where it was the last to be. */
+/** What an earlier run began and this one finished, whether that one stopped or named one store; and the one store named, where it was the last to be. */
 export const beforeWords = ({ finished, last }: Pick<MigrateSaid, "finished" | "last">): Said => [
   ...(finished === null
     ? []
-    : [[shownWords(`a run that stopped at ${hourOf({ at: finished })} is finished`)]]),
+    : [[shownWords(`what was begun at ${hourOf({ at: finished })} is finished`)]]),
   ...(last === null
     ? []
     : [[shownWords(`${last} is the last to be brought up, so every store is made whole with it`)]]),

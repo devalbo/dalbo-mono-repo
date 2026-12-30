@@ -46,7 +46,7 @@ export interface StoreSaid {
 export interface MigrateSaid {
   /** The repo's name, as its backups are named. */
   readonly repo: UnderAll["place"]["repo"];
-  /** When the run that this one finished had begun, if one had stopped. */
+  /** When what an earlier run began, and this one finished, was begun, if any was. */
   readonly finished: Timestamp | null;
   /** In the config's order: the one that was named, where another is still to be brought up. */
   readonly each: readonly StoreSaid[];
