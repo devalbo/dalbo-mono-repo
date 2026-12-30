@@ -31,21 +31,26 @@ const asksUnder = async (
   files: Context["files"],
   folder: FilePath,
 ): Promise<readonly AsksFile[]> => {
+  const rows = await files.list(folder);
   const found = await Promise.all(
-    (await files.list(folder)).flatMap((path) =>
-      agentIn(path, /^for-(?<agent>.+)$/u).map(async (askedOf) =>
-        (await files.list(path)).flatMap((at) =>
+    rows.flatMap((path) =>
+      agentIn(path, /^for-(?<agent>.+)$/u).map(async (askedOf) => {
+        const list = await files.list(path);
+        return list.flatMap((at) =>
           agentIn(at, /^from-(?<agent>.+)\.md$/u).map((askedBy) => ({ askedOf, askedBy, at })),
-        ),
-      ),
+        );
+      }),
     ),
   );
   return Promise.all(
-    found.flat().map(async ({ askedOf, askedBy, at }) => ({
-      askedOf,
-      askedBy,
-      text: await files.readText(at),
-    })),
+    found.flat().map(async ({ askedOf, askedBy, at }) => {
+      const text = await files.readText(at);
+      return {
+        askedOf,
+        askedBy,
+        text,
+      };
+    }),
   );
 };
 

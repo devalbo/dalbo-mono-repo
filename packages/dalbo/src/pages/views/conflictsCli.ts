@@ -73,7 +73,8 @@ export const VIEW_CONFLICTS = recorded(
   ),
   async (ctx, asked, cwd) => {
     const read = await withStore(ctx, cwd, writeOf(asked), async (store, { repoId, root }) => {
-      const slices = slicesToTry(await sliceFactsOf(store.list, repoId), asked.slices);
+      const sliceFacts = await sliceFactsOf(store.list, repoId);
+      const slices = slicesToTry(sliceFacts, asked.slices);
       return slices.success ? succeeded({ slices: slices.data, root }) : slices;
     });
     if (!read.success) return refuse(ctx, read.error);
