@@ -21,8 +21,8 @@ A test suite doesn't stop for a fault in the shared worker record that isn't one
 
 ## Done when
 
-- [ ] **Every kind of SQLite's "busy" is waited for.** Today only code 5 is, and others, as 261, when another program is recovering the log, stop the suite with an error.
-- [ ] **A run's end reads its own suites alone.** Today it reads every run's and then picks, so one bad row of another's stops it.
+- [x] **Every kind of SQLite's "busy" is waited for.** Today only code 5 is, and others, as 261, when another program is recovering the log, stop the suite with an error.
+- [x] **A run's end reads its own suites alone.** Today it reads every run's and then picks, so one bad row of another's stops it.
 
 ## Design and contracts
 
@@ -67,6 +67,10 @@ None asked.
 
 ## What went differently from the plan, and why
 
+- **The second fault was mended in one place, not two.** `endedOf` read every run's suites that have ended, and picked. The other place that picks by a run, `runningIn`, reads what's open, and puts each suite under its run. A change needs all of that: who has which worker is worked out from it. So another run's **open** row that can't be read still stops a run's end, as it stops every suite, naming `pnpm workers:reset` (slice-031h6).
+- **The tests are written again and not brought over.** The busy one asked by a stand-in for the whole file `sqlite.ts`; it asks `isBusy` itself now.
+- **No test was taken out or made weaker.**
+
 ## Closeout
 
 ## Retro
@@ -77,4 +81,5 @@ None asked.
 
 - **2026-12-30 (UTC):** found as slice-031h1 was dropped, added, and planned.
 - **2026-12-30T23:08:19.432Z:** approved by devalbo, for the open candidate, and given to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-30:** built by cl-rv1, both mends.
+- **Next:** its review, by cl-rp1.

@@ -13,11 +13,15 @@ export type RowValue = Exclude<SQLInputValue, NodeJS.ArrayBufferView>;
 export interface Connection {
   readonly exec: (sql: ShownWords) => void;
   readonly run: (sql: ShownWords, values: readonly RowValue[]) => void;
-  readonly all: (sql: ShownWords) => readonly RawRow[];
+  /** `values` go in place of its `?`s; none where it has none. */
+  readonly all: (sql: ShownWords, values?: readonly RowValue[]) => readonly RawRow[];
   readonly close: () => void;
 }
 
-const BUSY = z.object({ errcode: z.literal(5) });
+/** SQLite's number for busy is the low byte; the rest says which kind, as 261, while another recovers the log (slice-031h7). */
+const BUSY = z.object({
+  errcode: counted("SQLite's number for what's wrong", z.int()).refine((code) => code % 256 === 5),
+});
 /** Whether another has the lock that `work` needs; anything else that's wrong is thrown as it was. */
 export const isBusy = (work: () => void): boolean => {
   try {
@@ -48,7 +52,7 @@ const opened = (file: FolderPath, options: Opening): Connection => {
     run: (sql, values) => {
       database.prepare(sql).run(...values);
     },
-    all: (sql) => database.prepare(sql).all(),
+    all: (sql, values) => database.prepare(sql).all(...(values ?? [])),
     close: () => {
       database.close();
     },
