@@ -144,6 +144,12 @@ interface Work extends Rewriter {
   readonly gone: FactId[];
   readonly written: RewrittenRow[];
   readonly ids: Map<FactId, FactId>;
+  readonly madeOf: Map<FactId, FactId>;
+}
+
+/** A rewrite, and which old row each it writes was made of: a relation and a label too, which no old id became. */
+export interface RewriteMade extends Rewrite {
+  readonly madeOf: ReadonlyMap<FactId, FactId>;
 }
 
 /** A fact written in place of `from`, with its `migrated` label. */
@@ -171,7 +177,9 @@ const write = async (
       `${from.type} ${from.id}, rewritten by ${work.migration}`,
     ),
   });
-  work.written.push({ fact: label, id: await factId(label, work.runner), author: work.runner });
+  const labelId = await factId(label, work.runner);
+  work.written.push({ fact: label, id: labelId, author: work.runner });
+  work.madeOf.set(id, from.id).set(labelId, from.id);
   return id;
 };
 
@@ -231,17 +239,17 @@ const namingAnew = async (work: Work, rows: readonly OldRow[]): Promise<boolean>
  * The rewrite of a store's rows: nothing to do for a store with no old row, so every row is read
  * once and the rest kept; a row of no kind any dalbo had refused, `RowOfNoKind`, nothing written.
  */
-export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise<Rewrite> => {
+export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise<RewriteMade> => {
   const odd = rows.find(({ type }) => type !== "slikAnswers" && !Object.hasOwn(FACTS, type));
   if (odd !== undefined) throw new RowOfNoKind(odd);
-  const work: Work = { ...by, gone: [], written: [], ids: new Map() };
+  const work: Work = { ...by, gone: [], written: [], ids: new Map(), madeOf: new Map() };
   const old = inOrder(rows.filter((row) => isOld(row)));
-  if (old.length === 0) return { gone: [], written: [], ids: new Map() };
+  if (old.length === 0) return { gone: [], written: [], ids: new Map(), madeOf: new Map() };
   await writtenAnew(work, old);
   await relationsAnew(work, old);
   const others = inOrder(
     rows.filter(({ type }) => type !== "slikAnswers" && type !== "slikWritten"),
   );
   while (await namingAnew(work, others));
-  return { gone: work.gone, written: work.written, ids: work.ids };
+  return { gone: work.gone, written: work.written, ids: work.ids, madeOf: work.madeOf };
 };

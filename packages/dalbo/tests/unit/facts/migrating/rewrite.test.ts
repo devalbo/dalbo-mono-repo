@@ -74,6 +74,7 @@ const ROWS: readonly OldRow[] = [
   row("sliceAdded", I, VK7, rawRowOf("sliceAdded")),
 ];
 
+const NOTHING = { gone: [], written: [], ids: new Map(), madeOf: new Map() };
 /** Ids in order, for two lists compared whatever order they came in. */
 const sorted = (ids: readonly FactId[]) => ids.toSorted();
 
@@ -239,7 +240,7 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
     const current = ROWS.filter((one) => isCurrent(one));
 
     // Act, Assert
-    expect(await rewriteOld(current, BY)).toEqual({ gone: [], written: [], ids: new Map() });
+    expect(await rewriteOld(current, BY)).toEqual(NOTHING);
 
     // Arrange
     const odd = row("slikDreamt", A, VK7, {});
