@@ -11,6 +11,11 @@ const ORDER = mentionSchema.shape.in.options;
 const inOrder = (mentions: Mentions): Mentions =>
   ORDER.flatMap((kind) => mentions.filter((mention) => mention.in === kind));
 
+/** A line once for each kind, however often it's said there. */
+const once = (mentions: Mentions): Mentions => [
+  ...new Map(mentions.map((each) => [`${each.file}:${each.line} ${each.in}`, each])).values(),
+];
+
 /** What's looked in, and for what. */
 interface Asked extends LookedFor {
   readonly around: MovingAround;
@@ -25,5 +30,5 @@ export const withOthers = async (
   const all = await around.files();
   const others = all.filter((file) => !isCode(file));
   const inOthers = await inText(around.root, others, lookedFor);
-  return inOrder([...inCode, ...inOthers]);
+  return inOrder(once([...inCode, ...inOthers]));
 };
