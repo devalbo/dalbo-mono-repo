@@ -86,8 +86,8 @@ times over, by `pnpm stress` and each daily.
   write's line says `to {{store}}` (`sqlite`, `evolu`, `jsonl-fs`, or `sqlite, evolu and jsonl-fs`); `the
   stores hold N` counts the scenario's stores, and any other none; and after each scenario the store's
   folder, and the JSON store's root, hold none of the set's others, so a set whose store didn't reach
-  dalbo fails. In the JSON set, a scenario that starts from version 1 is skipped, as the JSON store
-  has none. `nothing was written` compares the stores' facts when they're current, and the folder's
+  dalbo fails. A scenario that starts from version 1 is tagged `not-json-alone`, or for the pair, as
+  version 1 had no JSON store. `nothing was written` compares the stores' facts when they're current, and the folder's
   files, by name, size and content, when they aren't, since opening one would change it (slice-003a2c,
   G1). `Given
   DALBO_STORE is unset` runs dalbo's own default instead (ALL-19).
@@ -100,6 +100,11 @@ times over, by `pnpm stress` and each daily.
   steps said. A step that puts rows in one store by hand says how many, `world.rowsPutIn`; one that breaks a store,
   `world.brokenByHand`. A scenario that ends with no three current stores has a row in
   [`lookedAt.ts`](../../../packages/dalbo/tests/helpers/sets/lookedAt.ts), or it fails.
+- **A scenario is expected to pass, and a skip is written beside it** (slice-040b). It's one of three things, by its tags: with none that
+  says otherwise, it's done, and one that skips itself fails its run; `@blocked-by:` and `@test-phase:by-hand` skip it on purpose, and
+  `@not-built:` has it run and let by; and `@store-setup:`, a row's tries, `@test-phase:daily+` and `@test-type:stress` say which runs and sets
+  it's for, so another isn't told that it was skipped. A run's last lines count the last two apart. Whoever reviews a change reads each skip it
+  adds or leaves, with the scenario's setup, and says whether the two make sense together.
 - **`@store-setup:` says which stores a scenario is about,** and so which sets it runs in:
 
   | `@store-setup:`                          | In an ordinary check  | In a whole one, and a daily       |

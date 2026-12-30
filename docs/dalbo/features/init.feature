@@ -38,7 +38,7 @@ Feature: dalbo init
 
   # S15: stores version 1 made, kept at the version read, unchanged; then older, as slice-003a2a's
   # migration rebuilds them, and current once rebuilt.
-  @test-id:INIT-02
+  @test-id:INIT-02 @store-setup:not-json-alone
   Scenario: a store version 1 made, set up
     Given the store is version 1's
     When I run init for the set's store
