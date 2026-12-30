@@ -163,7 +163,8 @@ wanted next is in [the backlog](docs/requirements.md).
 - **A design where work can stop partway has a test with two callers at once** (devalbo, 2026-12-28).
 - **As you start your part of a slice, begin your retro notes,** `slices/<slice>/retro-notes/by-<you>.md` on `records`, and add a line whenever something doesn't work as you expected or hoped (the guide's `building.md` 1; devalbo, 2026-12-29T18:38:55.032Z).
 - **After every landing, read `pnpm dalbo --version`** in each folder you work in, and merge `main` into your branch (the guide's `recipes.md`, "Is it the new build?", which has how to go back; devalbo, 2026-12-29T18:28:07.173Z).
-- **Times are kept and shown, never a gate, and nobody goes looking for slow ones** (devalbo, 2026-12-29: "stop being so interested in timings as gates"); **a plan sets no timing limit unless the work is about time** (the same day: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work").
+- **Times are kept and shown, never a gate, and nobody goes looking for slow ones** (devalbo, 2026-12-29: "stop being so interested in timings as gates"); **a plan sets no timing limit unless the work is about time** (the same day: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work"). **A limit that stops a runaway
+  is another thing, and says what it guards against** (devalbo, 2026-12-30T14:11:56.018Z).
 - **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
   trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,
   and written in the slice's `landing.md`.
