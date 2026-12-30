@@ -117,7 +117,8 @@ describe("dalbo config, of a file that isn't right", () => {
     const fake = await world();
 
     // Act, Assert
-    expect((await cli(fake, "config")).code).toBe(1);
+    const told = await cli(fake, "config");
+    expect(told.code).toBe(1);
     expect(fake.json.said).toEqual([]);
   });
 
@@ -136,7 +137,8 @@ describe("dalbo config, of a file that isn't right", () => {
 
   it("suggests a name that's far from what was typed, but shares something with it", async () => {
     // Act
-    const { printed } = await cli(await world(), "config", "featureFlag.pages");
+    const at = await world();
+    const { printed } = await cli(at, "config", "featureFlag.pages");
 
     // Assert
     expect(printed[0]).toContain("did you mean featureFlags");

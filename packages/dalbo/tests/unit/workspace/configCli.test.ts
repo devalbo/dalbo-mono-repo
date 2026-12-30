@@ -54,9 +54,8 @@ describe("dalbo config", () => {
     const fake = await holding(OFF);
 
     // Act, Assert
-    expect((await cli(fake, "config", "featureFlags")).printed.join("\n").split("\n")).toHaveLength(
-      2,
-    );
+    const told = await cli(fake, "config", "featureFlags");
+    expect(told.printed.join("\n").split("\n")).toHaveLength(2);
     expect((await cli(fake, "config", "featureFlags.messagePages")).printed).toEqual([
       [
         "featureFlags.messagePages",
@@ -154,7 +153,8 @@ describe("a config that isn't right", () => {
     );
     expect(backupIn(fake)).toEqual([at, OFF]);
     fake.json.files.delete(FILE);
-    expect((await cli(fake, "config")).printed[1]).toContain("  it's gone, and there was one");
+    const told = await cli(fake, "config");
+    expect(told.printed[1]).toContain("  it's gone, and there was one");
   });
 
   it("refuses a command that needs a setting, saying it nowhere else, and one that needs none goes on", async () => {
@@ -166,7 +166,8 @@ describe("a config that isn't right", () => {
     // Act, Assert
     const { code, printed } = await cli(fake, "pages", "render", "--check");
     expect([code, printed[0]?.startsWith(REFUSED), fake.json.said]).toEqual([2, true, []]);
-    expect((await cli(fake, "slices", "--author", "cl-vk7")).code).toBe(0);
+    const told = await cli(fake, "slices", "--author", "cl-vk7");
+    expect(told.code).toBe(0);
   });
 });
 
@@ -178,7 +179,8 @@ describe("a config put right", () => {
     fake.json.files.delete(FILE);
 
     // Act, Assert
-    expect((await cli(fake, "pages", "render", "--check")).code).toBe(2);
+    const told = await cli(fake, "pages", "render", "--check");
+    expect(told.code).toBe(2);
     fake.json.files.set(FILE, (backupIn(fake) ?? expect.fail("no copy kept"))[1]);
     const { code, printed } = await cli(fake, "pages", "render", "--check");
     expect([code, printed.at(-2)?.includes("the slik pages are off")]).toEqual([0, true]);
@@ -199,9 +201,8 @@ describe("a config that isn't right, with no copy", () => {
     expect(printed[1]).toContain("  nameRules isn't a section or a setting here");
     expect(printed[1]).toContain("  featureFlags.messagePages is 1: ");
     expect(printed[1]).toContain("\nthere's no copy of a right one; {} has everything as shipped");
-    expect((await cli(fake, "config", "featureFlags.messagePages")).printed[0]).toContain(
-      "  now: nobody can say",
-    );
+    const told = await cli(fake, "config", "featureFlags.messagePages");
+    expect(told.printed[0]).toContain("  now: nobody can say");
   });
 
   it("of names alone it doesn't know, says this dalbo may be older, in the refusal too", async () => {
@@ -210,7 +211,8 @@ describe("a config that isn't right, with no copy", () => {
     const older = "this dalbo may be older than the file: use main's";
 
     // Act, Assert
-    expect((await cli(fake, "config")).printed[1]).toContain(older);
+    const told = await cli(fake, "config");
+    expect(told.printed[1]).toContain(older);
     const { code, printed } = await cli(fake, "pages", "render", "--check");
     expect(code).toBe(2);
     expect(printed[0]).toMatch(/^dalbo: CONFIG_INVALID: config\.json is wrong, clankerMonitor/u);

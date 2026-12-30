@@ -43,7 +43,8 @@ describe("factsOver, the workspace's config (slice-043)", () => {
     await using store = await facts.openJson(judged, CHOICE);
 
     // Act, Assert
-    expect((await store.everyPage(true)).messagePages).toBe(false);
+    const pages = await store.everyPage(true);
+    expect(pages.messagePages).toBe(false);
     await expect(readFile(join(folder, STORE_FILES.configBackup), "utf8")).resolves.toContain(
       "false",
     );
