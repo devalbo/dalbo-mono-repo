@@ -8,6 +8,7 @@ import {
   type Ended,
   endedSchema,
   type NotForThisRun,
+  projectNameSchema,
   type TestInRun,
   testInRunSchema,
 } from "./skipsItself.contract.ts";
@@ -82,12 +83,12 @@ const endedIn = (file: FileFinished, { asked, isStopped }: RunSoFar): readonly E
   });
 };
 
-/** What Vitest calls a project that its config gives no name: "", or its place among the run's projects, as "0" (tried on 5.1.2). */
-const NO_NAME = /^\d*$/u;
+/** Whether its config names it: Vitest calls one that has no name "", or its place among the run's projects, as "0". */
+const isNamed = ({ project }: FileFinished) => projectNameSchema.safeParse(project.name).success;
 /** Each file of one: a run of several has an outer project with no name either, and no file. */
 const unnamedIn = (files: readonly FileFinished[]): readonly ShownWords[] =>
   files
-    .filter(({ project }) => NO_NAME.test(project.name))
+    .filter((file) => !isNamed(file))
     .map(({ relativeModuleId }) =>
       shownWords(`  ${relativeModuleId}: its project has no name: give its config one`),
     );
@@ -114,7 +115,7 @@ export const judgingSkips = (notFor: NotForThisRun, say: SaysRun, refuse: Refuse
       const each = [...files];
       const unnamed = unnamedIn(each);
       const run = { asked: asked(), isStopped: how === "interrupted" };
-      const named = each.filter(({ project }) => !NO_NAME.test(project.name));
+      const named = each.filter((file) => isNamed(file));
       const { refused, ...rest } = skipsJudged(
         notFor,
         named.flatMap((file) => endedIn(file, run)),

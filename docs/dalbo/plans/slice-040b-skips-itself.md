@@ -137,3 +137,4 @@ None is taken.
 - 2026-12-30T14:27:37.042Z, devalbo: approved, with its contract.
 - 2026-12-30, cl-albo1: read by its builder, cl-rp1 (1051), and its reviewer, cl-vk7 (997). Four cases added in which it says nothing, and the 28 given what they wait for.
 - 2026-12-30T14:48:23.956Z, devalbo: approved again, but for a project with no name, which I'd let be, and which now fails its run. So the shape is as it was first approved.
+- 2026-12-30, cl-albo1: a project's name of digits alone is none, by cl-rp1/1052: Vitest calls one with no name by its place in the list.

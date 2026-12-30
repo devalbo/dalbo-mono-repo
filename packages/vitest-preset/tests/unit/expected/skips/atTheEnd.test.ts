@@ -128,6 +128,14 @@ describe("a run whose project has no name", () => {
       ],
     });
   });
+
+  it("isn't one whose name has a digit in it", () => {
+    // Act, Assert
+    expect(saidIn({ project: "on-3-stores" }, [finished("run", "passed")])).toStrictEqual({
+      said: [],
+      refused: [],
+    });
+  });
 });
 
 describe("a run that was stopped", () => {

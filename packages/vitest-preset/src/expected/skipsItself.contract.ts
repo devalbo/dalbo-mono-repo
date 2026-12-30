@@ -10,9 +10,12 @@ import { type reportLineSchema, testFileSchema, testTagSchema } from "#src/tags/
 
 /**
  * A Vitest project's name, as "scenarios-on-evolu-store". Every project has one (devalbo, 2026-12-30T14:48:23.956Z: "i don't think an unnamed test project should be valid"). Vitest gives "" for
- * one that has none, and a run with such a project fails, whatever its tests did, with a line for each of its files: `  <file>: its project has no name: give its config one`.
+ * one that has none, or its place in the run's list of projects, as "0", so a name of digits alone is taken as none too (cl-rp1/1052). A run with such a project fails, whatever its tests did, with a line for each of its files: `  <file>: its project has no name: give its config one`.
  */
-export const projectNameSchema = defaultBranded("TestProjectName", z.string().min(1)).schema();
+export const projectNameSchema = defaultBranded(
+  "TestProjectName",
+  z.string().regex(/\D/u),
+).schema();
 
 export const testInRunSchema = z.strictObject({
   project: projectNameSchema,
