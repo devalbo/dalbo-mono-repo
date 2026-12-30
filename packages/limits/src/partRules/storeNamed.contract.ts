@@ -14,7 +14,7 @@ import { type CheckReport, repoPathSchema } from "#src/report.ts";
 export const storeWordSchema = z.enum(["sqlite", "evolu", "jsonl-fs", "parity", "trio"]);
 
 /** `it-stays`, for one that names no store, or that says one as a person would. */
-export const tillSchema = z.enum(["slice-062h", "it-stays"]);
+export const tillSchema = z.enum(["it-stays"]);
 
 /** What's let by: one file, or all in a folder, by its whole path. A row that lets by nothing, its file or folder gone or with no finding in it, is refused by its `at`. */
 export const letBySchema = z.strictObject({

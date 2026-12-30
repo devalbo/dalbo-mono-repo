@@ -26,13 +26,7 @@ export const FOLDER = `${SOURCE}/commands/store`;
 export const FILE = `${SOURCE}/cli/initCli.ts`;
 
 export const tableOf = (...places: readonly Words[]): StoreNamedTable =>
-  storeNamedTableSchema.parse(
-    places.map((at, turn) => ({
-      at,
-      till: turn === 0 ? "slice-062h" : "it-stays",
-      why: "a test's",
-    })),
-  );
+  storeNamedTableSchema.parse(places.map((at) => ({ at, till: "it-stays", why: "a test's" })));
 
 export const naming = (file: Words, line: Count, is: StoreNaming["is"]): StoreNaming =>
   storeNamingSchema.parse({ is, file, line, named: "sqlite" });
