@@ -19,7 +19,7 @@ const SECRET = wsAt(joined("someone", ":a-secret@localhost:9/"));
 type Fields = Parameters<typeof rawRowOf>[1];
 
 /** A row of `kind`, `fields` over the fixture's, as `ME`'s. */
-const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Fields = {}) => ({
+const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Fields) => ({
   fact: ANY_FACT.parse({ type: kind, ...rawRowOf(kind, fields) }),
   author: ME,
 });
@@ -73,7 +73,7 @@ describe("the check over an export (Design 4)", () => {
       kept("runStarted", { targetsTyped: 'blk-2 -- "dalbo slices"' }),
       kept("runEnded", { errorMessage: `refused ${SECRET}` }),
       kept("runEnded", { errorMessage: null }),
-      kept("repoNamed"),
+      kept("repoNamed", {}),
     ]);
 
     // Act

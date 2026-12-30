@@ -35,7 +35,7 @@ import { wsAt } from "dalbo-facts/shared-test";
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
-const slices = (workspace: FilePath, store = "") =>
+const slices = (workspace: FilePath, store: string) =>
   dalbo(workspace, ["slices", ...viaRelay()], { ...AS, DALBO_STORE: store });
 
 /** The backups beside the store: any that a refusal would make. */
@@ -98,7 +98,7 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       await trouble(workspace);
       const before = held(storeOf(workspace));
       const backups = await backupsIn(workspace);
-      const read = await slices(workspace);
+      const read = await slices(workspace, "");
       const write = await dalbo(workspace, ["slice", "add", "--name", "x", ...viaRelay()], AS);
       const migrated = await migrates(workspace, code);
       const runs = [read, write, ...migrated];
@@ -121,7 +121,7 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       await writeFile(join(store, "facts.sqlite"), "the archive's");
       await writeFile(join(store, "aside-1", "dalbo-db.sqlite"), "aside");
       const before = held(store);
-      const listed = await slices(workspace);
+      const listed = await slices(workspace, "");
       expect(listed.stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
       expect(held(store)).toStrictEqual(before);
     },
@@ -135,7 +135,7 @@ describe("init, on real files (V6, V14, V20)", () => {
     async () => {
       const workspace = await freshWorkspace();
       await makeVersionOne(storeOf(workspace), "sqlite", NO_RELAY);
-      const listed = await slices(workspace);
+      const listed = await slices(workspace, "");
       expect(listed.stdout).toMatch(/STORE_NOT_SET_UP: .*it holds sqlite/u);
       const facts = await sqliteFacts(storeOf(workspace));
       expect(facts).toHaveLength(2);
@@ -184,7 +184,7 @@ describe("an id is an id, not its store's type (V20)", () => {
   it(
     "unset, opens the pair, whatever its id",
     async () => {
-      const listed = await slices(await otherIds());
+      const listed = await slices(await otherIds(), "");
       expect(listed.stdout).toMatch(/slice-001/u);
     },
     SPAWNS_MS,
