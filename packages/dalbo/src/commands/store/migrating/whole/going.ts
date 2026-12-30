@@ -20,7 +20,7 @@ export interface Going {
 
 /** What every store is brought to; or the refusal of what no run can work out. */
 const planned = async (
-  { ctx, where: { folder }, hold: held, set }: UnderAll,
+  { ctx, place: { me: runner }, where: { folder }, hold: held, set }: UnderAll,
   { kept, before, by }: LeftBefore,
   steps: Steps,
 ): Promise<CommandResult<MigratePlan>> => {
@@ -28,7 +28,7 @@ const planned = async (
   const stores = ctx.facts
     .storesToMigrate({ folder, holds, jsonRoot, held })
     .map((each) => steps.over(each));
-  const plan = await migratePlan({ stores, before, kept: kept?.rows ?? null, by });
+  const plan = await migratePlan({ stores, before, kept: kept?.rows ?? null, by, runner });
   if (plan.is === "two-authors") return twoAuthorsRefused(plan, folder);
   const stuck = stuckRefused(plan.each);
   return stuck.success ? succeeded(plan) : stuck;

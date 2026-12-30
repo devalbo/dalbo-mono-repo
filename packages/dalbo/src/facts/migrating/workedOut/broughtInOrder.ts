@@ -19,7 +19,7 @@ export interface RunDoes {
   readonly forget: () => Promise<void>;
 }
 
-/** Who runs it, and which stores the config has at an older version, lost ones too. */
+/** Who runs it now, whoever the labels are by, and which stores the config has at an older version, lost ones too. */
 export interface RunBy {
   readonly runner: Agent;
   readonly older: ReadonlySet<HeldStore>;

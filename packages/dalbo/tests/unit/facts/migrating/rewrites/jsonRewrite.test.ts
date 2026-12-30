@@ -1,4 +1,4 @@
-import { logsBroughtUp } from "#tests/helpers/older/runOver.ts";
+import { logsBroughtUp } from "#tests/helpers/older/bringing/logsUp.ts";
 import { OLD_FACTS, rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import {

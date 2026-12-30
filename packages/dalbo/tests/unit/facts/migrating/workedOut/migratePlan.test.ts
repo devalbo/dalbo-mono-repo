@@ -1,8 +1,7 @@
-import { heldStoreSchema, type HeldStore, type OldRow } from "dalbo-facts";
+import { type Agent, heldStoreSchema, type HeldStore, type OldRow } from "dalbo-facts";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import { takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
+import { fakeStore } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import {
   type MigratePlan,
@@ -13,7 +12,7 @@ import { ALBO1, OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "#tests/helpers/olde
 
 /** What a run is to do, worked out from every store at once (slice-062h, Design 3). */
 
-const { sqlite: SQLITE, evolu: EVOLU } = heldStoreSchema.enum;
+const { sqlite: SQLITE, evolu: EVOLU, "jsonl-fs": LOGS } = heldStoreSchema.enum;
 const SLICE: OldRow = {
   type: "sliceAdded",
   id: oldIdOf("S"),
@@ -24,28 +23,26 @@ const LATER: OldRow = { ...SLICE, id: oldIdOf("L") };
 const nobody = () => Promise.resolve([]);
 
 /** A store that's there with `rows`; null, and its files are gone. */
-const having = (store: HeldStore, rows: readonly OldRow[] | null): StoreToMigrate => ({
-  store,
-  words: WORDS[store],
-  copiedBy: "anybody",
-  keeping: {
-    isThere: () => rows !== null,
-    broughtUp: nobody,
-    rewritten: nobody,
-    ...takesAnything,
-  },
-  rowsFound: () =>
+const having = (store: HeldStore, rows: readonly OldRow[] | null): StoreToMigrate =>
+  fakeStore(store, { isThere: () => rows !== null, broughtUp: nobody, rewritten: nobody }, () =>
     rows === null
       ? Promise.reject(new Error(`${store} isn't there to read`))
       : Promise.resolve(rows),
-});
+  );
 
 /** A plan of a first run over `stores`, with `more` of what it goes by. */
 const planned = async (
   stores: readonly StoreToMigrate[],
   more: Partial<PlannedFrom>,
 ): Promise<MigratePlan> => {
-  const plan = await migratePlan({ stores, before: [], kept: null, by: REWRITER, ...more });
+  const plan = await migratePlan({
+    stores,
+    before: [],
+    kept: null,
+    by: REWRITER,
+    runner: VK7,
+    ...more,
+  });
   if (plan.is !== "plan") throw new Error("two stores have a row as two authors'");
   return plan;
 };
@@ -116,6 +113,47 @@ describe("a run that goes on from one that stopped", () => {
   });
 });
 
+describe("what a store can't take", () => {
+  it("is asked as who runs it now, and not as whose the labels are", async () => {
+    // Arrange
+    const asked = new Set<Agent>();
+    const asks = (store: StoreToMigrate): StoreToMigrate => ({
+      ...store,
+      keeping: {
+        ...store.keeping,
+        cantTake: (runner) => {
+          asked.add(runner);
+          return nobody();
+        },
+      },
+    });
+    const stores = [having(SQLITE, [SLICE]), having(EVOLU, []), having(LOGS, null)];
+
+    // Act
+    await planned(
+      stores.map((store) => asks(store)),
+      { runner: ALBO1 },
+    );
+
+    // Assert
+    expect(REWRITER.runner).not.toBe(ALBO1);
+    expect([...asked]).toStrictEqual([ALBO1]);
+  });
+
+  it("is said of a store that's made again, as of one that's there", async () => {
+    // Arrange
+    const nobodys = { ...SLICE, author: null };
+
+    // Act
+    const plan = await planned([having(SQLITE, [nobodys]), having(EVOLU, null)], {});
+
+    // Assert
+    expect(plan.lost.map(({ left }) => left)).toStrictEqual([
+      [{ row: nobodys, why: "has-no-author" }],
+    ]);
+  });
+});
+
 describe("a row that two stores have", () => {
   it("as two authors' is said with whose it is in each, and nothing's worked out", async () => {
     // Arrange
@@ -123,7 +161,7 @@ describe("a row that two stores have", () => {
     const stores = [having(SQLITE, [SLICE, LATER]), having(EVOLU, [theirs, LATER])];
 
     // Act
-    const plan = await migratePlan({ stores, before: [], kept: null, by: REWRITER });
+    const plan = await migratePlan({ stores, before: [], kept: null, by: REWRITER, runner: VK7 });
 
     // Assert
     expect(plan).toStrictEqual({

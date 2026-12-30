@@ -9,7 +9,7 @@ import {
   storeFolderSchema,
 } from "dalbo-facts";
 import { type BackupOf, type BackupPath, backUp } from "#src/facts/layout/backup.ts";
-import { broughtUpIn } from "#tests/helpers/older/runOver.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import { checkedRowsIn } from "#src/facts/migrating/readOld.ts";
 import { type Stopped, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";

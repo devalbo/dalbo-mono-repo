@@ -2,8 +2,7 @@ import { shownWords } from "dalbo-brands";
 import { type HeldStore, heldStoreSchema } from "dalbo-facts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { listOf } from "#tests/helpers/storeConfigs.ts";
-import { takesAnything } from "dalbo-store-interface";
-import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
+import { fakeStore } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import type { MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
@@ -18,25 +17,25 @@ const emptyStore = (
   layout: FakeLayout,
   options: FakeLayoutOptions,
 ): StoreToMigrate => ({
-  store,
-  words: WORDS[store],
+  ...fakeStore(
+    store,
+    {
+      isThere: () => layout.seen[store] === "there",
+      broughtUp: () => {
+        const failed = failureOf(options, store);
+        if (failed !== null) return Promise.reject(failed);
+        layout.migrated.push(shownWords(`brought up ${store}`));
+        if (store === "sqlite") layout.seen = { ...layout.seen, list: listOf(VERSION_1) };
+        return Promise.resolve([]);
+      },
+      rewritten: () => {
+        layout.migrated.push(shownWords(`gave ${store} what it lacked`));
+        return Promise.resolve([]);
+      },
+    },
+    () => Promise.resolve([]),
+  ),
   copiedBy: store === heldStoreSchema.enum.evolu ? "its-author" : "anybody",
-  keeping: {
-    ...takesAnything,
-    isThere: () => layout.seen[store] === "there",
-    broughtUp: () => {
-      const failed = failureOf(options, store);
-      if (failed !== null) return Promise.reject(failed);
-      layout.migrated.push(shownWords(`brought up ${store}`));
-      if (store === "sqlite") layout.seen = { ...layout.seen, list: listOf(VERSION_1) };
-      return Promise.resolve([]);
-    },
-    rewritten: () => {
-      layout.migrated.push(shownWords(`gave ${store} what it lacked`));
-      return Promise.resolve([]);
-    },
-  },
-  rowsFound: () => Promise.resolve([]),
 });
 
 const NOTHING_KEPT: MigrateLeft = { is: "none" };

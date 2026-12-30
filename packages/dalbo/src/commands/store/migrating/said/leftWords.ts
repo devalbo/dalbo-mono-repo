@@ -15,9 +15,12 @@ const notIn = ({ row, store }: LeftRow, why: ShownWords): ShownWords =>
   shownWords(`${oldRowWords(row)} isn't in ${store}${why}`);
 
 /** What's said of one, and what's said once after them all. */
-const WHY: Readonly<
-  Record<LeftRow["why"], (one: LeftRow) => { readonly why: ShownWords; readonly after: Lines }>
-> = {
+interface WhyLeft {
+  readonly why: ShownWords;
+  readonly after: Lines;
+}
+
+const WHY: Readonly<Record<LeftRow["why"], (one: LeftRow) => WhyLeft>> = {
   "its-author-isnt-here": ({ row, isNoted }) => {
     const by = authorOf(row);
     const till = isNoted

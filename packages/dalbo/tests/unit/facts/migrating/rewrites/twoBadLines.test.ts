@@ -2,7 +2,7 @@ import { agentSchema, defaultLabelsBlob, factIdSchema, fileTextSchema } from "da
 import { jsonPathSchema } from "dalbo-store-json";
 import { JSON_ROOT, keepingOver, memoryFileOps } from "dalbo-store-json/shared-test";
 import { describe, expect, it } from "vitest";
-import { logsBroughtUp } from "#tests/helpers/older/runOver.ts";
+import { logsBroughtUp } from "#tests/helpers/older/bringing/logsUp.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
 import { DALBOS } from "#tests/helpers/jsonStores.ts";
 import { storeOf } from "#tests/helpers/older/oldInLogs.ts";

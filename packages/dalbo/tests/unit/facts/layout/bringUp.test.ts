@@ -12,7 +12,7 @@ import {
   evoluFolderSchema,
   evoluUnsynced,
 } from "dalbo-store-evolu";
-import { broughtUpIn } from "#tests/helpers/older/runOver.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import {
   agentSchema,
   type StoreFolder,

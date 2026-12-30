@@ -808,7 +808,7 @@
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 14
+      "most": 13
     },
     {
       "rule": "complexity/complexity",
@@ -868,7 +868,7 @@
       "rule": "eslint/max-lines-per-function",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 41
+      "most": 39
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -904,7 +904,7 @@
       "rule": "eslint/max-params",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 99
+      "most": 98
     },
     {
       "rule": "eslint/max-params",

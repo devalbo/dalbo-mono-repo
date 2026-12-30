@@ -87,11 +87,6 @@ export const STORE_NAMED_TABLE: StoreNamedTable = storeNamedTableSchema.parse([
     till: "slice-062h",
     why: "it says what making a store did",
   },
-  {
-    at: "packages/dalbo/src/cli/migrateCli.ts",
-    till: "slice-062h",
-    why: "it says what bringing the stores up did",
-  },
   { at: "packages/dalbo/src/recording/usage/lockTimes.ts", till: "it-stays", why: A_LOCKS_NAME },
   {
     at: "packages/dalbo/src/recording/usage/lockTimings.contract.ts",

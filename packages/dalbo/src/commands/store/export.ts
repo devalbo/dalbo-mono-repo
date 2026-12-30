@@ -151,7 +151,7 @@ export const exportFacts = (
     });
   });
 
-/** Where `facts import` and a rebuild build, and which stores: those kept, by what was asked. */
+/** Where `facts import` builds, and which stores: those kept, by what was asked. */
 export type Building = Place & { readonly kind: InitStore };
 
 /** Whether two files are the same, byte for byte. */

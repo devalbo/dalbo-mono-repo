@@ -1,5 +1,5 @@
 import { type HeldStore, heldStoreSchema } from "dalbo-facts";
-import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { VERSION_1, VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { allStand } from "#src/commands/store/migrating/whole/allStand.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -88,6 +88,22 @@ describe("how every store of a folder stands", () => {
   });
 });
 
+const newestOf = (migrations: typeof VERSION_4) => {
+  const last = migrations.at(-1);
+  if (last === undefined) throw new Error("a version has a migration");
+  return last;
+};
+const TRIO = configOf("trio", FAKE_REPO);
+/** Evolu as version 1 left it, and the others at a later dalbo's newest. */
+const EVOLU_TOO_OLD: typeof TRIO = {
+  ...TRIO,
+  stores: TRIO.stores.map((entry) =>
+    entry.type === "parity"
+      ? entry
+      : { ...entry, version: newestOf(entry.type === EVOLU ? VERSION_1 : VERSION_4) },
+  ),
+};
+
 describe("what no run mends", () => {
   it("is refused as it is for any command: stores that are all lost, with nothing to fill them from", async () => {
     // Act
@@ -104,7 +120,34 @@ describe("what no run mends", () => {
     // Assert
     expect(errorOf(stands).code).toBe("STORE_UNREADABLE");
   });
+});
 
+describe("a store from before this dalbo can bring one up", () => {
+  it("is refused as one from too long ago, though the others are current", async () => {
+    // Arrange
+    const seen: FolderSeen = {
+      config: readConfig(JSON.stringify(EVOLU_TOO_OLD)),
+      sqlite: "there",
+      evolu: "there",
+      [LOGS]: "there",
+      list: listOf(VERSION_4),
+    };
+    const { ctx } = fakeContext({
+      files: workspaceFiles(),
+      author: "cl-vk7",
+      seen,
+      known: VERSION_4,
+    });
+
+    // Act
+    const stands = await allStand({ ctx, set: EVOLU_TOO_OLD, seen, where: WHERE });
+
+    // Assert
+    expect(errorOf(stands).code).toBe("STORE_TOO_OLD");
+  });
+});
+
+describe("a config that isn't this repo's", () => {
   it("is refused where the config is another repo's", async () => {
     // Arrange
     const config = readConfig(JSON.stringify(configOf("trio")));

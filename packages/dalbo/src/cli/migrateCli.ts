@@ -2,16 +2,14 @@ import { lineBreak, type Message, message, value } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Context } from "#src/adapters/ports.ts";
 import type { Backups } from "#src/facts/layout/backup.ts";
-import { hourOf } from "#src/commands/signed/met/metWords.ts";
+import { beforeWords, doneWords, type Said } from "#src/commands/store/migrating/said/doneWords.ts";
 import { leftWords } from "#src/commands/store/migrating/said/leftWords.ts";
 import type {
   MigrateSaid,
-  StoreDone,
   StoreSaid,
   UpFromBackup,
 } from "#src/commands/store/migrating/said/outcome.ts";
 import { filledWords } from "#src/commands/store/migrating/whole/filledWords.ts";
-import type { HeldStore } from "dalbo-facts";
 import { PASSED } from "./args.ts";
 import { printWarning } from "./slicePrint.ts";
 
@@ -41,10 +39,6 @@ export const sayRewritten = (ctx: Context, { ids }: Pick<MigrateSaid, "ids">): v
     ...[...ids].map(([old, now]) => shownWords(`${old} is now ${now}`)),
   ]);
 };
-
-/** The migrations added; none, where a run that stopped had added them all (slice-062, Design 6). */
-const addedWords = (added: UpFromBackup["added"]): ShownWords =>
-  shownWords(added.length === 0 ? "its migrations all there already" : `added ${added.join(", ")}`);
 
 /** What to know of the backups there are: one a stopped run left, one that's none, and a list once there are over three. */
 const warnOfBackups = (
@@ -77,59 +71,14 @@ const warnOfBackups = (
   }
 };
 
-/** Backed up, and brought up: for everybody, or for each whose part of it there is. */
-const upWords = (store: HeldStore, { backup, added, authors }: UpFromBackup): Said => {
-  const holds = authors === null ? "the store" : "the store's secrets";
-  const whose = authors?.length === 0 ? "no author yet" : authors?.join(", ");
-  return [
-    [
-      shownWords(`backed up ${store} to ${backup}`),
-      shownWords(`it holds ${holds}, as the store does: yours to delete once you've checked it`),
-    ],
-    [shownWords(`${store}: current, ${authors === null ? addedWords(added) : `for ${whose}`}`)],
-  ];
-};
-
-/** Each thing said, by its lines. */
-type Said = readonly (readonly ShownWords[])[];
-
-const doneWords = (store: HeldStore, done: StoreDone): Said => {
-  switch (done.is) {
-    case "current":
-      return [[shownWords(`${store}: already current`)]];
-    case "read":
-      return [
-        [
-          shownWords(
-            `${store}: current, added ${done.added.join(", ")}: every row read, no backup, its history being git's`,
-          ),
-        ],
-      ];
-    case "made-again":
-      return [
-        [
-          shownWords(
-            `${store}'s ${done.was} was gone: it's made again, and filled from ${done.from.join(" and ")}`,
-          ),
-        ],
-      ];
-    case "brought-up":
-      return upWords(store, done);
-  }
-};
-
 const sayEach = (ctx: Context, lines: Said): void => {
   for (const one of lines) say(ctx, one);
 };
 
 /** What there was before the stores were gone over: a run that stopped, and the backup its rows were in. */
-const printBefore = (ctx: Context, { finished, last, rowsFrom }: MigrateSaid): void => {
-  if (finished !== null)
-    say(ctx, [shownWords(`a run that stopped at ${hourOf({ at: finished })} is finished`)]);
-  if (last !== null)
-    say(ctx, [
-      shownWords(`${last} is the last to be brought up, so every store is made whole with it`),
-    ]);
+const printBefore = (ctx: Context, said: MigrateSaid): void => {
+  sayEach(ctx, beforeWords(said));
+  const { rowsFrom } = said;
   if (rowsFrom !== null) {
     printWarning(
       ctx,

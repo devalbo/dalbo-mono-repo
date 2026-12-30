@@ -1,10 +1,9 @@
 import { type HeldStore, heldStoreSchema, type OldRow, storeFolderSchema } from "dalbo-facts";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import { takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { stuckRefused, twoAuthorsRefused } from "#src/commands/store/refusing/planRefused.ts";
-import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
-import type { NotTaken } from "#src/facts/migrating/workedOut/eachGets.ts";
+import { fakeStore } from "#tests/helpers/fakeFolder/storeWords.ts";
+import type { Stuck } from "#src/facts/migrating/workedOut/eachGets.ts";
 import type { StorePlan, TwoAuthors } from "#src/facts/migrating/workedOut/migratePlan.ts";
 import { ALBO1, oldIdOf, VK7 } from "#tests/helpers/older/oldMessages.ts";
 import { errorOf, plainError } from "#tests/helpers/plainError.ts";
@@ -20,14 +19,8 @@ const rowOf = (letter: Parameters<typeof oldIdOf>[0]): OldRow => ({
   fields: rawRowOf("sliceAdded", { sliceId: "slice-014" }),
 });
 const nobody = () => Promise.resolve([]);
-const planWith = (store: HeldStore, stuck: readonly NotTaken[]): StorePlan => ({
-  of: {
-    store,
-    words: WORDS[store],
-    copiedBy: "anybody",
-    keeping: { ...takesAnything, isThere: () => true, broughtUp: nobody, rewritten: nobody },
-    rowsFound: nobody,
-  },
+const planWith = (store: HeldStore, stuck: readonly Stuck[]): StorePlan => ({
+  of: fakeStore(store, { isThere: () => true, broughtUp: nobody, rewritten: nobody }, nobody),
   gone: [],
   rows: [],
   left: [],
@@ -110,10 +103,9 @@ describe("a row that a store holds in its old form and can't take anew", () => {
     expect(refused).toStrictEqual({ success: true, data: null });
   });
 
-  it.each<[NotTaken["why"], Parameters<typeof expect.stringContaining>[0]]>([
+  it.each<[Stuck["why"], Parameters<typeof expect.stringContaining>[0]]>([
     ["its-author-isnt-here", "it's cl-vk7's, who has no database on this computer"],
     ["too-big", "written anew it's over the size evolu takes"],
-    ["has-no-author", "it has no author, so it can't be written anew as anyone's"],
   ])("is said with why: %s", (why, said) => {
     // Act
     const refused = stuckRefused([

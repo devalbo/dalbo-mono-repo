@@ -1,7 +1,6 @@
 import { heldStoreSchema, type OldRow, timestampSchema } from "dalbo-facts";
-import { takesAnything } from "dalbo-store-interface";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
-import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
+import { fakeStore } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import { type Backup, backupTimeSchema } from "#src/facts/layout/backup.ts";
 import type { KeptRun } from "#src/facts/migrating/migrateKept.ts";
@@ -40,13 +39,9 @@ const nobody = () => Promise.resolve([]);
 export const withRows =
   (rows: () => Promise<readonly OldRow[]>): FolderPorts["storesToMigrate"] =>
   ({ holds }) =>
-    holds.map((store) => ({
-      store,
-      words: WORDS[store],
-      copiedBy: "anybody",
-      keeping: { ...takesAnything, isThere: () => true, broughtUp: nobody, rewritten: nobody },
-      rowsFound: rows,
-    }));
+    holds.map((store) =>
+      fakeStore(store, { isThere: () => true, broughtUp: nobody, rewritten: nobody }, rows),
+    );
 export const BACKUP: Backup = {
   path: backupOf(SQLITE, MADE_AT),
   time: backupTimeSchema.parse(MADE_AT),

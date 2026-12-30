@@ -17,7 +17,7 @@ import {
   tableNameOf,
 } from "dalbo-store-sqlite";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { broughtUpIn } from "#tests/helpers/older/runOver.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import { migrationsUpTo } from "#tests/helpers/invented.ts";
 import { REWRITER } from "./oldMessages.ts";
 

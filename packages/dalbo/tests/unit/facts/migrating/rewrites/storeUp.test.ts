@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RewritesRows } from "#src/facts/layout/keeping.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
-import { broughtUpIn, RUN_FILE } from "#tests/helpers/older/runOver.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
+import { RUN_FILE } from "#tests/helpers/older/bringing/runFile.ts";
 import { MAKING } from "#tests/helpers/sqlite/kept.ts";
 import { olderHolding } from "./stoppedRun.ts";
 

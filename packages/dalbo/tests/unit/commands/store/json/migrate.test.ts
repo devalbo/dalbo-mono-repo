@@ -1,3 +1,4 @@
+import type { ShownWords } from "dalbo-brands";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { type Migration } from "dalbo-store-interface";
@@ -5,9 +6,14 @@ import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { agentSchema, factIdSchema, fileTextSchema, JSONL_FS } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { idsNow, OLD_MESSAGES, storeOf } from "#tests/helpers/older/oldInLogs.ts";
-import { configOf, readBack } from "#tests/helpers/storeConfigs.ts";
+import {
+  configOf,
+  FAKE_REPO,
+  type FolderSeen,
+  readBack,
+  SET_UP,
+} from "#tests/helpers/storeConfigs.ts";
 
 /**
  * `facts migrate` bringing the JSON store up, its old rows rewritten, or refusing it (slice-012c,
@@ -90,13 +96,14 @@ describe("facts migrate brings the JSON store up, every row read (slice-012c, De
   });
 });
 
+/** The first eight letters of the new id that a line ends with. */
+const shownIdOf = (line: ShownWords) => line.slice(line.indexOf(" is now ") + 8).slice(0, 8);
+
 describe("facts migrate on the JSON store, its old rows rewritten (slice-012c, R8)", () => {
   it("rewrites its old rows, signed by the runner, and says each old id's new one (R8)", async () => {
     // Arrange
     const now = await idsNow();
-    const each = now.map(
-      (line) => `  slikWritten ${line.split(" is now ").at(-1)?.slice(0, 8) ?? ""}`,
-    );
+    const each = now.map((line) => `  slikWritten ${shownIdOf(line)}`);
     const lacked = (store: "sqlite" | "evolu") => [
       `dalbo: ${store} lacked 2 rows the others had, and has them now: 2 slikWritten`,
       ...each,
@@ -203,7 +210,7 @@ describe("facts migrate refuses the JSON store before it's read", () => {
 
   it("refuses it missing as any command does, where it's the one store there is", async () => {
     // Arrange
-    const alone = { ...trioAt(NEWEST, JSONL_FS), [JSONL_FS]: "absent" } as const;
+    const alone: FolderSeen = { ...trioAt(NEWEST, JSONL_FS), [JSONL_FS]: "absent" };
 
     // Act
     const { words } = await migrated(alone, {});

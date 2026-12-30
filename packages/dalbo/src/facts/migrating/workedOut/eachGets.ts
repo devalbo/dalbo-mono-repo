@@ -20,12 +20,17 @@ export interface NotTaken {
   readonly why: Awaited<ReturnType<Asks>>[number]["why"] | "has-no-author";
 }
 
+/** One that a store holds in its old form, and can't take anew: never one of no author, which isn't written anew. */
+export interface Stuck extends Pick<NotTaken, "row"> {
+  readonly why: Exclude<NotTaken["why"], "has-no-author">;
+}
+
 /** What's done to one store. */
 export interface Gets extends Omit<Rewriting<DalboFacts>, "runner"> {
   /** Rows that it lacks and can't take: said, and the rest goes on. */
   readonly left: readonly NotTaken[];
   /** Rows that it holds in their old form and can't take anew: the run is refused, nothing changed. */
-  readonly stuck: readonly NotTaken[];
+  readonly stuck: readonly Stuck[];
 }
 
 /** A store as it's asked: who runs it, the rows it has now, and what it says it can't take. */
@@ -68,16 +73,20 @@ export const eachGets = async (
     const why = refusals.get(row.id);
     return why === undefined ? [] : [{ row, why }];
   });
-  const isHeldOld = ({ row: { id } }: NotTaken): boolean => {
+  const isHeldOld = (id: FactId): boolean => {
     const from = madeOf.get(id);
     return from !== undefined && own.has(from);
   };
+  const stuck = notTaken.flatMap(({ row, why }): readonly Stuck[] =>
+    why !== "has-no-author" && isHeldOld(row.id) ? [{ row, why }] : [],
+  );
+  const isStuck = new Set(stuck.map(({ row }) => row.id));
   return {
     gone: asked.own
       .filter(({ id }) => goes.has(id))
       .map(({ type, id }) => ({ type: factTypeNameSchema.parse(type), id })),
     rows: lacked.filter(({ id }) => !refusals.has(id)).flatMap((row) => keptOf(row)),
-    left: notTaken.filter((each) => !isHeldOld(each)),
-    stuck: notTaken.filter((each) => isHeldOld(each)),
+    left: notTaken.filter(({ row }) => !isStuck.has(row.id)),
+    stuck,
   };
 };

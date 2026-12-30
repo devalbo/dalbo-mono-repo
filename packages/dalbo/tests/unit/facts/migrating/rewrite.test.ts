@@ -12,7 +12,7 @@ import {
   agentSchema,
 } from "dalbo-facts";
 import { migrationNameSchema } from "dalbo-store-interface";
-import { NAMING, rewriteOld, RowOfNoKind } from "#src/facts/migrating/rewrite.ts";
+import { NAMING, rewriteOld, RowNotRewritten } from "#src/facts/migrating/rewrite.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 
 const VK7 = agentSchema.parse("cl-vk7");
@@ -247,7 +247,7 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
     const odd = row("slikDreamt", A, VK7, {});
 
     // Act, Assert
-    await expect(rewriteOld([...ROWS, odd], BY)).rejects.toBeInstanceOf(RowOfNoKind);
+    await expect(rewriteOld([...ROWS, odd], BY)).rejects.toBeInstanceOf(RowNotRewritten);
     await expect(rewriteOld([odd], BY)).rejects.toThrow(
       `slikDreamt ${A} is of no kind any dalbo had`,
     );

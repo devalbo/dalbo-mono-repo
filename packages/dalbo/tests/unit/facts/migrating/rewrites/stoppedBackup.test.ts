@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
-import { broughtUpIn } from "#tests/helpers/older/runOver.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { goneOf, leftOf, stoppedBackupIn } from "#src/facts/migrating/stoppedBackup.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";

@@ -32,6 +32,8 @@ export interface Asked {
   /** Lost, and how it's made again. */
   readonly again?: Partial<Pick<MadeAgain<DalboFacts>, "placed" | "isApart">>;
   readonly begins?: () => Promise<never>;
+  /** Rows it's known never to take. */
+  readonly neverTakes?: readonly Row[];
 }
 
 export interface Filling {
@@ -82,6 +84,7 @@ const fillOf = (
   return {
     store,
     copiedBy: store === "evolu" ? "its-author" : "anybody",
+    neverTakes: new Set((told?.neverTakes ?? []).map(({ fact, author }) => idOf(fact, author))),
     opened,
     lost:
       again === undefined && told?.begins === undefined

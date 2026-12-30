@@ -32,13 +32,17 @@ import type { MigrationName } from "dalbo-store-interface";
  * written gets a `migrated` label, its time the row's, its author the migration's runner.
  */
 
-/** A row of no kind any schema had: refused, naming it, nothing changed. */
-export class RowOfNoKind extends Error {
+/** A row that can't be written anew, nothing changed: of no kind any dalbo had; or signed by nobody, where a row written anew is signed as its author. */
+export class RowNotRewritten extends Error {
   readonly row: OldRow;
-  constructor(row: OldRow) {
-    super(`${row.type} ${row.id} is of no kind any dalbo had`);
-    this.name = "RowOfNoKind";
+  readonly why: "no-kind" | "no-author";
+  constructor(row: OldRow, why: RowNotRewritten["why"]) {
+    const said =
+      why === "no-kind" ? "is of no kind any dalbo had" : "has no author, so can't be rewritten";
+    super(`${row.type} ${row.id} ${said}`);
+    this.name = "RowNotRewritten";
     this.row = row;
+    this.why = why;
   }
 }
 
@@ -160,8 +164,7 @@ const write = async (
   fields: OldRow["fields"],
 ): Promise<FactId> => {
   const { author } = from;
-  if (author === null)
-    throw new Error(`${from.type} ${from.id} has no author, so can't be rewritten`);
+  if (author === null) throw new RowNotRewritten(from, "no-author");
   const fact = factSchema.parse({ ...fields, type });
   const id = await factId(fact, author);
   work.written.push({ fact, id, author });
@@ -237,11 +240,11 @@ const namingAnew = async (work: Work, rows: readonly OldRow[]): Promise<boolean>
 
 /**
  * The rewrite of a store's rows: nothing to do for a store with no old row, so every row is read
- * once and the rest kept; a row of no kind any dalbo had refused, `RowOfNoKind`, nothing written.
+ * once and the rest kept; a row of no kind any dalbo had refused, `RowNotRewritten`, nothing written.
  */
 export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise<RewriteMade> => {
   const odd = rows.find(({ type }) => type !== "slikAnswers" && !Object.hasOwn(FACTS, type));
-  if (odd !== undefined) throw new RowOfNoKind(odd);
+  if (odd !== undefined) throw new RowNotRewritten(odd, "no-kind");
   const work: Work = { ...by, gone: [], written: [], ids: new Map(), madeOf: new Map() };
   const old = inOrder(rows.filter((row) => isOld(row)));
   if (old.length === 0) return { gone: [], written: [], ids: new Map(), madeOf: new Map() };

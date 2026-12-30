@@ -49,7 +49,9 @@ describe("facts migrate, every store in one run", () => {
     ]);
     expect(fake.layout.written).toStrictEqual([pairWith(["evolu"]), pairWith([])]);
   });
+});
 
+describe("facts migrate, with none that's older", () => {
   it("says each is already current where they are, and writes nothing", async () => {
     // Act
     const { fake, code, words } = await migrated(SET_UP, {});
@@ -117,8 +119,10 @@ describe("facts migrate, the one store that DALBO_STORE names (slice-062h, Desig
     );
     expect(fake.layout.migrated.at(-1)).toBe(DONE);
   });
+});
 
-  it("is refused where it's lost and another is still to be brought up: it's filled from them", async () => {
+describe("facts migrate, the one that DALBO_STORE names lost", () => {
+  it("is refused where another is still to be brought up: it's filled from them", async () => {
     // Act
     const { fake, code, words } = await migrated(
       { ...EVOLU_OLDER, sqlite: "absent" },

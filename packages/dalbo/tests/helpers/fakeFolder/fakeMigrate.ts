@@ -1,10 +1,8 @@
 import { shownWords } from "dalbo-brands";
-import { agentSchema, type FactId, filePathSchema, type HeldStore } from "dalbo-facts";
-import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
+import { agentSchema, filePathSchema, type HeldStore } from "dalbo-facts";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import { StoreUnreadableError, type Unreadable } from "dalbo-store-interface";
 import type { FakeLayout, FakeLayoutOptions } from "#tests/helpers/fakeLayout.ts";
-import { listOf } from "#tests/helpers/storeConfigs.ts";
 import { backupOf, backupsOf, MADE_AT } from "./fakeBackups.ts";
 
 /** An author's Evolu database that can't be read. */

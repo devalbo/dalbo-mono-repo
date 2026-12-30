@@ -14,7 +14,10 @@ export interface PlannedFrom {
   readonly before: readonly RowsOf[];
   /** What a run that stopped had found; null where none did. */
   readonly kept: readonly Found[] | null;
+  /** Whose the `migrated` labels are: the stopped run's runner, where one goes on. */
   readonly by: Rewriter;
+  /** Who runs it now, who is given a part of each store: theirs is never a row whose author isn't here. */
+  readonly runner: Agent;
 }
 
 /** One store that's there, and what it gets. */
@@ -62,7 +65,7 @@ interface Read extends RowsOf {
 const planOf = async (
   { of, rows: own }: Read,
   { found, hold }: Pick<MigratePlan, "found" | "hold">,
-  { runner }: Rewriter,
+  runner: Agent,
 ): Promise<StorePlan> => {
   const { cantTake } = of.keeping;
   const gets = await eachGets(hold, { runner, own, cantTake });
@@ -71,11 +74,7 @@ const planOf = async (
   return { ...gets, of, lacked };
 };
 
-const lostPlan = async (
-  of: StoreToMigrate,
-  hold: ToHold,
-  { runner }: Rewriter,
-): Promise<LostPlan> => {
+const lostPlan = async (of: StoreToMigrate, hold: ToHold, runner: Agent): Promise<LostPlan> => {
   const { cantTake } = of.keeping;
   const { left } = await eachGets(hold, { runner, own: [], cantTake });
   return { of, left };
@@ -88,7 +87,7 @@ export interface NoPlan {
 }
 
 const foundBy = (
-  { kept, before, by }: Omit<PlannedFrom, "stores">,
+  { kept, before, by }: Omit<PlannedFrom, "stores" | "runner">,
   reads: readonly RowsOf[],
 ): Promise<readonly Found[]> => {
   const all = [...before, ...reads];
@@ -101,6 +100,7 @@ export const migratePlan = async ({
   before,
   kept,
   by,
+  runner,
 }: PlannedFrom): Promise<MigratePlan | NoPlan> => {
   const there = stores.filter(({ keeping }) => keeping.isThere());
   const reads = await Promise.all(
@@ -114,9 +114,9 @@ export const migratePlan = async ({
   const found = await foundBy({ kept, before, by }, reads);
   const held = new Set(reads.flatMap((read) => read.rows.map(({ id }) => id)));
   const hold = await toHold(found, held, by);
-  const each = await Promise.all(reads.map((read) => planOf(read, { found, hold }, by)));
+  const each = await Promise.all(reads.map((read) => planOf(read, { found, hold }, runner)));
   const lost = await Promise.all(
-    stores.filter((store) => !there.includes(store)).map((of) => lostPlan(of, hold, by)),
+    stores.filter((store) => !there.includes(store)).map((of) => lostPlan(of, hold, runner)),
   );
   return { is: "plan", found, hold, each, lost };
 };

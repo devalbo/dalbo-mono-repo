@@ -1,7 +1,7 @@
 import type { OldRow, StoreFolder } from "dalbo-facts";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
-import { broughtUpIn } from "#tests/helpers/older/runOver.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
 import { checkedRowsIn, withColumnsLeft } from "#src/facts/migrating/readOld.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";

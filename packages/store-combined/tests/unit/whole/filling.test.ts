@@ -102,6 +102,23 @@ describe("a row that a store can't be given", () => {
   });
 });
 
+describe("a row that a store is known never to take", () => {
+  it("is neither given to it nor said to be left, and the others are given it", async () => {
+    // Arrange
+    const had = { sqlite: [MINE], evolu: [], [JSONL_FS]: [] };
+    const asked: readonly Asked[] = [{ at: "evolu", neverTakes: [MINE] }];
+    const { whole, holding } = filling(had, asked, isAlwaysTheStores);
+
+    // Act
+    const { copied, left } = await whole.madeWhole(ME);
+
+    // Assert
+    expect(holding(MINE)).toStrictEqual(["sqlite", JSONL_FS]);
+    expect(copied.map(({ to }) => to)).toStrictEqual([JSONL_FS]);
+    expect(left).toStrictEqual([]);
+  });
+});
+
 describe("a store that was lost", () => {
   it("is named as missing, and as made, filled from the others and put in its place last", async () => {
     // Arrange

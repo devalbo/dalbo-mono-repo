@@ -8,7 +8,7 @@ import { jsonFilesAt, journalOf } from "dalbo-store-json";
 import { factsOver } from "#src/adapters/facts.ts";
 import { migrationNameSchema } from "dalbo-store-interface";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
-import { logsBroughtUp } from "#tests/helpers/older/runOver.ts";
+import { logsBroughtUp } from "#tests/helpers/older/bringing/logsUp.ts";
 import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { factsGiven } from "#shared-test/opening.ts";
 import { freshFolder, JSON_CHOICE, realFacts, trioAt } from "./given.ts";

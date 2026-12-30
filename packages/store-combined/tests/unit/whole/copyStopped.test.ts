@@ -87,6 +87,21 @@ describe("a store that has what it lacked, and fails as it closes", () => {
   });
 });
 
+describe("a store that lacked nothing, and fails as it closes", () => {
+  it("stops it all the same, with which had theirs by then", async () => {
+    // Arrange
+    const had = { sqlite: [], evolu: [MINE], [JSONL_FS]: [] };
+
+    // Act
+    const { stopped, holding } = await stoppedBy(had, [{ at: "evolu", closes: fails }]);
+
+    // Assert
+    expect(stopped.refused.store).toBe("evolu");
+    expect(stopped.soFar.filled).toStrictEqual(["sqlite", "evolu"]);
+    expect(holding(MINE)).toStrictEqual(["sqlite", "evolu"]);
+  });
+});
+
 describe("a lost store", () => {
   it("that can't be begun again, stops it before anything's compared", async () => {
     // Act

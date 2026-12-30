@@ -65,3 +65,22 @@ describe("which step failed", () => {
     );
   });
 });
+
+describe("an older dalbo's row that nobody signed", () => {
+  it("is refused in its own words, and never told to be run again", async () => {
+    // Arrange
+    const nobodys = OLD_MESSAGES.map((row) => ({ ...row, author: null }));
+
+    // Act
+    const { layout, said } = await refusedBy(EVOLU_OLDER, {
+      toMigrate: withRows(() => Promise.resolve(nobodys)),
+    });
+
+    // Assert
+    expect(said.code).toBe("MIGRATE_FAILED");
+    expect(said.message).toMatch(
+      /^slikWritten .* is as an older dalbo wrote it, and it has no author, so it can't be written anew as anyone's\nnothing was changed, and dalbo has no way on for this yet$/u,
+    );
+    expect(layout.migrated).toStrictEqual([]);
+  });
+});

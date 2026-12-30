@@ -9,6 +9,8 @@ import {
   runFailed,
   type Thrown,
 } from "#src/commands/store/refusing/migrateRefusals.ts";
+import { nobodysRefused } from "#src/commands/store/refusing/planRefused.ts";
+import { RowNotRewritten } from "#src/facts/migrating/rewrite.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 
@@ -65,6 +67,7 @@ export class Steps {
   /** The step it was on refused as failed, or whose part of a store it was. */
   failed(error: Thrown): CommandResult<never> {
     if (error instanceof LineUnreadableError && !this.#hasBegun) return jsonRowInvalid(error);
+    if (error instanceof RowNotRewritten && error.why === "no-author") return nobodysRefused(error);
     const whose = error instanceof StoreUnreadableError ? whoseOf(error) : null;
     const reached = { hasBegun: this.#hasBegun, backups: [...this.#backups.values()] };
     return runFailed(whose ?? this.#failed ?? BETWEEN, error, reached);

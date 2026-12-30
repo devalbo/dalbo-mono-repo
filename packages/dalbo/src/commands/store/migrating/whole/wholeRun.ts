@@ -31,12 +31,18 @@ const isDone = ({ all, left }: Going, { plan }: Scope): boolean => {
 };
 
 const olderIn = (all: Going["all"]): ReadonlySet<HeldStore> =>
-  new Set(all.flatMap(({ entry, isOlder }) => (isOlder ? [entry.type] : [])));
+  new Set<HeldStore>(all.flatMap(({ entry, isOlder }) => (isOlder ? [entry.type] : [])));
+
+/** What's changed, and each step of it named. */
+interface Stepping {
+  readonly scope: Scope;
+  readonly steps: Steps;
+}
 
 const goneOver = async (
   under: UnderAll,
   going: Going,
-  { scope, steps }: { readonly scope: Scope; readonly steps: Steps },
+  { scope, steps }: Stepping,
 ): Promise<CommandResult<RunDone>> => {
   const does = doesOf(under, going, steps);
   const { backups } = steps;

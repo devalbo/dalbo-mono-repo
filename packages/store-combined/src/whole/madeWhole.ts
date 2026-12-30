@@ -91,23 +91,19 @@ class Whole<S extends FactSchemas<S>> {
     return [...sides];
   }
 
-  /** One given what it takes and closed, so one that fails as it closes is said to have them. */
+  /** One given what it takes, if anything, and closed: one that fails as it closes is said to have them, and which others have theirs. */
   async #fill({ side, takes }: Lacking<Side<S>>): Promise<void> {
     const { store, from, closing } = side;
-    if (takes.length > 0) {
-      await this.#stoppingAt(store, async () => {
-        await from.keep(
-          takes.map((held) => ({
-            id: held.id,
-            author: held.author,
-            fact: this.#with.factIn(held),
-          })),
-        );
-        this.#reached.add({ is: "filled", store });
-        await closing.disposeAsync();
-      });
-    }
-    await closing.disposeAsync();
+    const rows = takes.map((held) => ({
+      id: held.id,
+      author: held.author,
+      fact: this.#with.factIn(held),
+    }));
+    await this.#stoppingAt(store, async () => {
+      if (rows.length > 0) await from.keep(rows);
+      this.#reached.add({ is: "filled", store });
+      await closing.disposeAsync();
+    });
   }
 
   /** Those made again put in their place, once all are filled. */

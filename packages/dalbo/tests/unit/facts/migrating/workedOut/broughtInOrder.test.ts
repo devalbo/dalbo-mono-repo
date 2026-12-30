@@ -1,9 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type FactId, type HeldStore, heldStoreSchema, type OldRow } from "dalbo-facts";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import { takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
+import { fakeStore } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import type { Found } from "#src/facts/migrating/migrateKept.ts";
 import { broughtInOrder } from "#src/facts/migrating/workedOut/broughtInOrder.ts";
@@ -52,31 +51,29 @@ const stepping =
     return Promise.resolve();
   };
 
-const storeIn = ({ rows }: Folder, store: HeldStore, step: Step): StoreToMigrate => ({
-  store,
-  words: WORDS[store],
-  copiedBy: "anybody",
-  keeping: {
-    ...takesAnything,
-    isThere: () => rows.has(store),
-    broughtUp: async () => {
-      await step(`${store} brought up`);
-      return [];
+const storeIn = ({ rows }: Folder, store: HeldStore, step: Step): StoreToMigrate =>
+  fakeStore(
+    store,
+    {
+      isThere: () => rows.has(store),
+      broughtUp: async () => {
+        await step(`${store} brought up`);
+        return [];
+      },
+      rewritten: async ({ gone, rows: given }) => {
+        await step(`${store} given its rows`);
+        const held = new Map(rows.get(store));
+        for (const { id } of gone) held.delete(id);
+        for (const { id, author, fact } of given) {
+          const { type, ...fields } = fact;
+          held.set(id, { type, id, author, fields });
+        }
+        rows.set(store, held);
+        return [VK7];
+      },
     },
-    rewritten: async ({ gone, rows: given }) => {
-      await step(`${store} given its rows`);
-      const held = new Map(rows.get(store));
-      for (const { id } of gone) held.delete(id);
-      for (const { id, author, fact } of given) {
-        const { type, ...fields } = fact;
-        held.set(id, { type, id, author, fields });
-      }
-      rows.set(store, held);
-      return [VK7];
-    },
-  },
-  rowsFound: () => Promise.resolve([...(rows.get(store)?.values() ?? [])]),
-});
+    () => Promise.resolve([...(rows.get(store)?.values() ?? [])]),
+  );
 
 /** A run over the folder that does `lets` things and is stopped; what each store there was said to lack. */
 const run = async (folder: Folder, lets: Folder["done"]["size"]) => {
@@ -85,7 +82,7 @@ const run = async (folder: Folder, lets: Folder["done"]["size"]) => {
   const [kept = null] = folder.kept;
   const step = stepping(folder, lets);
   const stores = STORES.map((store) => storeIn(folder, store, step));
-  const plan = await migratePlan({ stores, before: [], kept, by: REWRITER });
+  const plan = await migratePlan({ stores, before: [], kept, by: REWRITER, runner: VK7 });
   if (plan.is !== "plan") throw new Error("no store differs over an author here");
   const brought = await broughtInOrder(
     plan,
@@ -161,6 +158,45 @@ describe("a run over a current store, an older one and a lost one", () => {
 
     // Assert
     expect([...folder.done]).toStrictEqual(["kept", "the notes", "forgotten"]);
+  });
+});
+
+describe("a run over an older store that comes before a current one", () => {
+  it("gives the current one its rows first", async () => {
+    // Arrange
+    const folder: Folder = { ...folderOf(), older: new Set([SQLITE]) };
+    folder.rows.set(LOGS, rowsOf([...OLD_MESSAGES, SLICE]));
+
+    // Act
+    await run(folder, 20);
+
+    // Assert
+    expect([...folder.done].slice(1, 5)).toStrictEqual([
+      "evolu given its rows",
+      "jsonl-fs given its rows",
+      "sqlite backed up",
+      "sqlite brought up",
+    ]);
+  });
+});
+
+describe("a run with two stores lost, both of them older", () => {
+  it("writes each one's version, the last after the notes", async () => {
+    // Arrange
+    const folder = folderOf();
+    folder.rows.delete(EVOLU);
+
+    // Act
+    await run(folder, 20);
+
+    // Assert
+    expect([...folder.done].slice(-5)).toStrictEqual([
+      "the lost filled",
+      "evolu's version",
+      "the notes",
+      "jsonl-fs's version",
+      "forgotten",
+    ]);
   });
 });
 
