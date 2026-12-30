@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { Inferred } from "dalbo-brands";
 import { type Mock, vi } from "vitest";
 import type { z } from "zod";
@@ -64,6 +64,14 @@ export const packageIn = (
   for (const file of TEST_FILES) writeFileSync(join(root, file), "");
   if (settings !== undefined)
     writeFileSync(join(repo, "check-workers.json"), JSON.stringify(settings));
+  return packageRootSchema.parse(root);
+};
+/** One in a folder as StrykerJS names its copy of a package, with capitals (slice-069a). */
+export const packageCopied = (
+  settings: Readonly<z.input<typeof checkWorkersSchema>>,
+): Inferred<typeof packageRootSchema> => {
+  const root = join(dirname(packageIn(settings)), "sandbox-wkbBzF");
+  mkdirSync(root);
   return packageRootSchema.parse(root);
 };
 export const RULES = { workspace: "a-repo", longFromSeconds: 120, leastForLong: 4 };
