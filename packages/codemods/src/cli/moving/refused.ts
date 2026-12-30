@@ -103,7 +103,8 @@ const anotherRunning = ({ note, running }: Of<"another-is-running">): readonly S
         shownWords("then take the note away, and run this again"),
       ];
 
-const ownSaid = (refusal: Exclude<OwnRefused, Of<"a-schemas-key">>): readonly ShownWords[] => {
+type Apart = Of<"a-schemas-key" | "another-is-running">;
+const ownSaid = (refusal: Exclude<OwnRefused, Apart>): readonly ShownWords[] => {
   switch (refusal.refused) {
     case "no-such-name":
       return noSuchName(refusal);
@@ -119,8 +120,6 @@ const ownSaid = (refusal: Exclude<OwnRefused, Of<"a-schemas-key">>): readonly Sh
       return cantBeGiven(refusal);
     case "is-an-entry":
       return isAnEntry(refusal);
-    case "another-is-running":
-      return anotherRunning(refusal);
   }
 };
 
@@ -128,5 +127,6 @@ export const movingRefusalSaid = (refusal: MovingRefused): readonly ShownWords[]
   const shared = codemodRefusedSchema.safeParse(refusal);
   if (shared.success) return sharedSaid(shared.data);
   const own = movingRefusedSchema.parse(refusal);
+  if (own.refused === "another-is-running") return anotherRunning(own);
   return own.refused === "a-schemas-key" ? schemasKey(own) : ownSaid(own);
 };
