@@ -7,7 +7,7 @@ import {
   type PlannedFrom,
 } from "#src/facts/migrating/workedOut/migratePlan.ts";
 
-/** One real store brought up as a run of `facts migrate` brings it, with no config and no backup of its own (slice-062h, Design 3). */
+/** Real stores brought up as a run of `facts migrate` brings them, with no config and no backup of their own (slice-062h, Design 3). */
 
 export const nothing = (): Promise<void> => Promise.resolve();
 
@@ -24,24 +24,25 @@ export interface KeepsRun {
 
 const planned = async (from: PlannedFrom): Promise<MigratePlan> => {
   const plan = await migratePlan(from);
-  if (plan.is !== "plan") throw new Error("one store has no row as two authors'");
+  if (plan.is !== "plan") throw new Error("no row is in two stores as two authors'");
   // The command refuses these before anything is kept: `stuckRefused`.
   const [stuck] = plan.each.flatMap((one) => one.stuck);
   if (stuck !== undefined) throw new Error(`stuck: ${stuck.why}`);
   return plan;
 };
 
-/** `one` gone over by itself, and what's kept of it done by `keeps`. */
-export const ranOver = async (
-  one: StoreToMigrate,
+/** `stores` gone over in one run, each of them older, and what's kept of it done by `keeps`. */
+export const allRanOver = async (
+  stores: readonly StoreToMigrate[],
   from: Omit<PlannedFrom, "stores" | "runner">,
   keeps: KeepsRun,
 ): Promise<RanOver> => {
   const { runner } = from.by;
-  const plan = await planned({ stores: [one], runner, ...from });
+  const plan = await planned({ stores, runner, ...from });
+  const older = new Set<HeldStore>(stores.map(({ store }) => store));
   const brought = await broughtInOrder(
     plan,
-    { runner, labelsBy: runner, older: new Set<HeldStore>([one.store]) },
+    { runner, labelsBy: runner, older },
     {
       keep: () => keeps.keep(plan),
       forget: keeps.forget,
@@ -51,5 +52,12 @@ export const ranOver = async (
       notes: nothing,
     },
   );
-  return { authors: brought.get(one.store) ?? [], ids: plan.hold.ids };
+  return { authors: [...brought.values()].flat(), ids: plan.hold.ids };
 };
+
+/** `one` gone over by itself, so. */
+export const ranOver = (
+  one: StoreToMigrate,
+  from: Omit<PlannedFrom, "stores" | "runner">,
+  keeps: KeepsRun,
+): Promise<RanOver> => allRanOver([one], from, keeps);

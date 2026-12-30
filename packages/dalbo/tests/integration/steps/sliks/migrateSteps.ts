@@ -209,7 +209,7 @@ When("facts migrate is run on each of the set's stores", async (world: Scenario)
   }
 });
 
-// The JSON store's run, one store a run as a pair or trio has it (G4).
+// The JSON store named alone, on a pair or a trio too (G4).
 Given("facts migrate has been run", async (world: Scenario) => {
   await world.setUp("DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo");
 });
