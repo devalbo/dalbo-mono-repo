@@ -81,8 +81,6 @@ When("I run init for the set's store", async (world: Scenario) => {
   await world.runAsAsked(`pnpm dalbo init ${world.initStore()} --author ${MAINTAINER}`);
 });
 
-// The set's store rebuilt (slice-003a2a): the first run, then the second for each store it names,
-// with the hash it printed, as a person reads it at the end of the review.
 // What a refusal names, in whatever words carry them (where the design gives the names, not the line).
 Then(/^what it prints names (.+)$/u, (world: Scenario, names: ShownWords) => {
   const shown = `${world.ran.stdout}${world.ran.stderr}`;
