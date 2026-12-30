@@ -60,7 +60,8 @@ const stagedUnder = async (
   { paths }: CheckpointAsked,
   { pages, keptAmong }: PagesStaged,
 ): Promise<CommandResult<Staging>> => {
-  const refused = stateRefused(await ctx.checkpoints.state(top));
+  const state = await ctx.checkpoints.state(top);
+  const refused = stateRefused(state);
   if (refused !== null) return refused;
   // Only a page git says has changed can be staged, so no other page's file is read under the lock.
   const paged = pages.map((page) => pageFrom(from, page));
@@ -70,14 +71,15 @@ const stagedUnder = async (
   const left = kept.map((page) => pageFrom(from, page)).filter((path) => !asked.has(path));
   const files = { from, fileIs: store.fileIs };
   const may = mayStage(files, new Set(left.map((path) => changedFileSchema.parse(path))));
-  return succeeded(await ctx.checkpoints.stage(top, [...alwaysStaged(from, pages), ...paths], may));
+  const stage = await ctx.checkpoints.stage(top, [...alwaysStaged(from, pages), ...paths], may);
+  return succeeded(stage);
 };
 
 /** What this staged, taken out: null, or what's still there when another git holds the index. */
-const takenOut = async ({ ctx, top }: Records): Promise<CommandResult<never> | null> =>
-  (await ctx.checkpoints.unstage(top)) === "unstaged"
-    ? null
-    : gitBusy((await ctx.checkpoints.state(top)).staged);
+const takenOut = async ({ ctx, top }: Records): Promise<CommandResult<never> | null> => {
+  const unstage = await ctx.checkpoints.unstage(top);
+  return unstage === "unstaged" ? null : gitBusy((await ctx.checkpoints.state(top)).staged);
+};
 
 /** A commit not made, said, and nothing of this one left staged but what another staged beside it. */
 const notCommitted = async (
@@ -95,7 +97,8 @@ const checkpointed = async (
   asked: CheckpointAsked,
 ): Promise<CommandResult<CheckpointMade>> => {
   const { ctx, top, store } = records;
-  const refused = stateRefused(await ctx.checkpoints.state(top));
+  const state = await ctx.checkpoints.state(top);
+  const refused = stateRefused(state);
   if (refused !== null) return refused;
   const unchanged = await unchangedOf(records, asked);
   if (unchanged.length > 0) return notChanged(unchanged);
