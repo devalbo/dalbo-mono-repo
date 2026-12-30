@@ -42,7 +42,7 @@ const holding = (...rows: readonly (typeof OLD)[]) => {
 };
 
 const becoming: Becoming = (rows) => {
-  const gone = rows.filter(({ fields }) => fields["sliceName"] === "old");
+  const gone = rows.filter(({ fields }) => fields.sliceName === "old");
   return { gone: gone.map(({ type, id }) => goneRowSchema.parse({ type, id })), rows: NEW };
 };
 

@@ -21,7 +21,7 @@ import { SQLITE_TABLES, type SqliteTables } from "#src/tables/sqliteTables.ts";
 import { readsOf, readsUnder } from "#src/tables/sqliteReads.ts";
 import { heldWrites, inserterOver, removedFrom, SQLITE_SAYS } from "./sqliteWrites.ts";
 import { type Transactions, transactionsOn } from "./transactions.ts";
-import { connectedHeld } from "#src/keeping/connected.ts";
+import { type ConnectedHeld, connectedHeld } from "#src/keeping/connected.ts";
 import type { ListHeldStore } from "dalbo-store-interface";
 
 /** SQLite's own name for a database in memory, with no file (tests). */
@@ -86,20 +86,63 @@ export interface SqliteStore<S extends FactSchemas<S>> extends ListHeldStore<S> 
 }
 
 /** Nothing to do before a write is kept. */
-const NOTHING = (): Promise<void> => Promise.resolve();
+const nothing = (): Promise<void> => Promise.resolve();
 
-/** `body` in one transaction, `held.locked` while it runs, so each write in it is a savepoint. */
-const underLockOf =
-  (transacted: Transactions["transacted"], held: { locked: boolean }) =>
-  <R>(body: () => Promise<R>): Promise<R> =>
-    transacted(async () => {
-      held.locked = true;
-      try {
-        return await body();
-      } finally {
-        held.locked = false;
-      }
-    });
+/** The store's lock, and what each write is all or none in: under the lock a savepoint, else a transaction of its own. */
+interface Locking {
+  readonly underLock: Transactions["transacted"];
+  readonly within: () => Transactions["transacted"];
+}
+
+const lockingOver = ({ transacted, savepointed }: Transactions): Locking => {
+  const held = new Set<"locked">();
+  return {
+    within: () => (held.has("locked") ? savepointed : transacted),
+    underLock: (body) =>
+      transacted(async () => {
+        held.add("locked");
+        try {
+          return await body();
+        } finally {
+          held.delete("locked");
+        }
+      }),
+  };
+};
+
+/** What it's opened with, and whose its writes are. */
+interface Whose<S extends FactSchemas<S>> {
+  readonly schema: SqliteSchema<S>;
+  readonly author: Agent | null;
+}
+
+/** Its writes, and what else is done under its lock. */
+type SqliteWriting<S extends FactSchemas<S>> = Pick<
+  SqliteStore<S>,
+  "write" | "writeHeld" | "keep" | "keepHeld" | "rewrite" | "exclusive" | "writeUnderWayEnds"
+>;
+
+const writingOver = <S extends FactSchemas<S>>(
+  { client, db }: Pick<ConnectedHeld, "client" | "db">,
+  { schema, author }: Whose<S>,
+  { underLock, within }: Locking,
+): SqliteWriting<S> => {
+  const insertAll = inserterOver(db, schema);
+  const { writeHeld, keepHeld } = heldWrites(schema, author, { insertAll, within });
+  return {
+    write: (facts) => writeHeld(facts, nothing),
+    writeHeld,
+    keep: (rows) => keepHeld(rows, nothing),
+    keepHeld,
+    rewrite: (gone, rows) =>
+      underLock(async () => {
+        removedFrom(client, schema, gone);
+        await keepHeld(rows, nothing);
+      }),
+    exclusive: (body) => underLock(body),
+    writeUnderWayEnds: () => underLock(() => Promise.resolve()),
+  };
+};
 
 /**
  * The facts in one SQLite file, through Drizzle on Node's own `node:sqlite`. Every agent on the
@@ -121,33 +164,15 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   timing: LockTiming,
 ): SqliteStore<S> => {
   const waited = { file, waitMs: lockWait.ms(), timing };
-  const { client, db, hold, stillItsList } = connectedHeld(waited, schema);
-  const held = { locked: false };
-  const transactions = transactionsOn(client, waited, hold);
-  const { transacted } = transactions;
-  const underLock = underLockOf(transacted, held);
-  const { writeHeld, keepHeld } = heldWrites(
-    schema,
-    inserterOver(db, schema),
-    () => (held.locked ? transactions.savepointed : transacted),
-    author,
-  );
+  const connected = connectedHeld(waited, schema);
+  const { client, db, hold, stillItsList } = connected;
+  const locking = lockingOver(transactionsOn(client, waited, hold));
   return {
     batches: "all-or-none",
     ...SQLITE_SAYS,
-    write: (facts) => writeHeld(facts, NOTHING),
-    writeHeld,
-    keep: (rows) => keepHeld(rows, NOTHING),
-    keepHeld,
+    ...writingOver(connected, { schema, author }, locking),
     ...readsUnder(client, readsOf(client, db, schema), { ...waited, hold }),
     stillItsList,
-    rewrite: (gone, rows) =>
-      underLock(async () => {
-        removedFrom(client, schema, gone);
-        await keepHeld(rows, NOTHING);
-      }),
-    exclusive: (body) => underLock(body),
-    writeUnderWayEnds: () => underLock(() => Promise.resolve()),
     [Symbol.asyncDispose]: () => {
       client.close();
       return Promise.resolve();

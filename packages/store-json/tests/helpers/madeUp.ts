@@ -69,24 +69,24 @@ const MADE_UP_ROWS: readonly PageRow[] = [
 
 /** The page a row is on, if it's on one: an answer's is named by the message it answers, looked for in `all`. */
 const pageOf = (row: PageRow, all: readonly PageRow[]): readonly PagePath[] => {
-  if (row["type"] === "slikRelatesTo")
+  if (row.type === "slikRelatesTo")
     return all
-      .filter(({ id }) => id === row["toSlikId"])
+      .filter(({ id }) => id === row.toSlikId)
       .map((to) =>
         pagePathSchema.parse(
-          `sliks/answers/by-${String(to["writtenByAgent"])}/msg-${String(to["slikNumber"])}.md`,
+          `sliks/answers/by-${String(to.writtenByAgent)}/msg-${String(to.slikNumber)}.md`,
         ),
       );
-  if (row["type"] === "slikWritten")
-    return [messagePage(String(row["writtenByAgent"]), String(row["slikNumber"]))];
-  return typeof row["sliceId"] === "string" ? [slicePage(row["sliceId"])] : [];
+  if (row.type === "slikWritten")
+    return [messagePage(String(row.writtenByAgent), String(row.slikNumber))];
+  return typeof row.sliceId === "string" ? [slicePage(row.sliceId)] : [];
 };
 
 const madeFrom = (rows: readonly PageRow[]): readonly PageMade[] => {
   const lines = new Map<PagePath, FileText>();
   for (const row of rows) {
     for (const page of pageOf(row, rows)) {
-      const line = `${String(row["type"])} ${String(row["id"])}\n`;
+      const line = `${String(row.type)} ${String(row.id)}\n`;
       lines.set(page, fileTextSchema.parse(`${lines.get(page) ?? `${MADE_UP_LINE}\n`}${line}`));
     }
   }

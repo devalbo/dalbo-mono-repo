@@ -150,12 +150,11 @@ const writeIn = async <S extends FactSchemas<S>>(
 
 /** A FactStore in memory, over rows shared by everything opened on the same `rows`. */
 export const memoryStore = <S extends FactSchemas<S>>(
-  facts: S,
-  rows: Map<FactId, Row<S>>,
+  memory: InMemory<S>,
   author: Agent | null,
   { refusing = new Set(), ownRowsOnly = false, lists }: MemoryOptions = {},
 ): MemoryStore<S> => {
-  const memory = { facts, rows };
+  const { facts, rows } = memory;
   const look = lookIn(facts, rows);
   return {
     batches: "all-or-none",

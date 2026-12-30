@@ -218,7 +218,10 @@ export const fakeLayout = (
         const locked = lockedBySomebody(folder, TEN_SECONDS.ms(), "folder");
         if (options.locked === true) return Promise.reject(locked);
         options.underLock?.(layout);
-        return holdLock(lock, timedBy(steppedClock()), folder, body, TEN_SECONDS);
+        return holdLock(
+          { lock, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+          body,
+        );
       },
       lockedIn: (folder, held) =>
         lockedOver({ folder, held, lock, timing: timedBy(steppedClock()), lockWait: TEN_SECONDS }),

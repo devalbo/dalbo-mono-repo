@@ -19,7 +19,7 @@ export const sqliteCopied = async (
   const into = join(to, STORE_FILES.sqlite);
   const copied = () => {
     using copier = openedSqlite(file, { waitMs, readOnly: true });
-    lockedWhenBusy(file, waitMs, timing, () => {
+    lockedWhenBusy({ file, waitMs, timing }, () => {
       copier.exec(`VACUUM INTO '${into.replaceAll("'", "''")}'`);
     });
   };

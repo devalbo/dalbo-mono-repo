@@ -20,7 +20,7 @@ describe("a platform apart, that a database is being made by", () => {
     const { at, owners, whose } = await spoiltIn("making-a");
     using watch = watchingWorkers(whose);
     await using platform = platformApart(whose, at);
-    await using app = await appAt(tables, AGENT_A, owners, platform.deps);
+    await using app = await appAt(tables, { author: AGENT_A, owners }, platform.deps);
 
     // Act
     void app.evolu.loadQuery(anId());
@@ -36,12 +36,12 @@ describe("a platform that has stopped", () => {
     const { folder, owners, whose } = await spoiltIn("");
     using watch = watchingWorkers(whose);
     const deps = nodeEvoluDeps(folder, AGENT_A);
-    await using first = await appAt(tables, AGENT_A, owners, deps);
+    await using first = await appAt(tables, { author: AGENT_A, owners }, deps);
     void first.evolu.loadQuery(anId());
     await expect(watch.stopped).rejects.toMatchObject({ errcode: 26 });
 
     // Act
-    await using second = await appAt(tables, AGENT_A, owners, deps);
+    await using second = await appAt(tables, { author: AGENT_A, owners }, deps);
     const asked = second.evolu.loadQuery(anId()).then(() => "answered");
     const came = await Promise.race([asked, setTimeout(200, "let go")]);
 

@@ -171,7 +171,7 @@ const AS_IT_IS: readonly Met[] = [
   },
   {
     what: shownWords("a word off the repo's list"),
-    thrown: new ValueUnknown("sliceState", "nowhere", "states", []),
+    thrown: new ValueUnknown({ field: "sliceState", value: "nowhere", list: "states", known: [] }),
   },
   {
     what: shownWords("a label its rules refuse"),

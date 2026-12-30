@@ -152,7 +152,11 @@ export const partsInMemory = (
   const lock = gate();
   let landings = 0;
   const countedOf = (name: HeldStore): MemoryStore<DalboFacts> =>
-    listingCounted(memoryStore(FACTS, rows[name], AUTHOR), { name, listed, pause });
+    listingCounted(memoryStore({ facts: FACTS, rows: rows[name] }, AUTHOR), {
+      name,
+      listed,
+      pause,
+    });
   const names: readonly HeldStore[] =
     over === "trio" ? ["sqlite", "evolu", JSONL_FS] : ["sqlite", "evolu"];
   const parts = partsOf(over, countedOf, rows.sqlite, askedOnce(lock, refusing));

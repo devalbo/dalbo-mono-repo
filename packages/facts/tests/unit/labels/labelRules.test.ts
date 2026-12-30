@@ -87,12 +87,16 @@ describe("a label's on and because, as checkFacts asks (slice-012c, Design 7, B)
 describe("a label's by, and what's said already, before a writer writes (Design 7, B)", () => {
   it("refuses a response from an agent the message isn't to, and takes one from an addressee", () => {
     // Act, Assert
-    expect(writerRefusal(onSlik("accepted"), ALBO1, [VK7, RV1], [])).toMatchObject({
+    expect(
+      writerRefusal(onSlik("accepted"), { agent: ALBO1, addressees: [VK7, RV1], said: [] }),
+    ).toMatchObject({
       code: "LABEL_NOT_YOURS",
       message: "accepted: only an agent the message is to gives it, and cl-albo1 isn't one",
     });
-    expect(writerRefusal(onSlik("accepted"), VK7, [VK7, RV1], [])).toBeNull();
-    expect(writerRefusal(onSlik("nit"), ALBO1, [], [])).toBeNull();
+    expect(
+      writerRefusal(onSlik("accepted"), { agent: VK7, addressees: [VK7, RV1], said: [] }),
+    ).toBeNull();
+    expect(writerRefusal(onSlik("nit"), { agent: ALBO1, addressees: [], said: [] })).toBeNull();
   });
 
   it("refuses any second response by an agent, the same or another (R11); takes another agent's", () => {
@@ -100,18 +104,29 @@ describe("a label's by, and what's said already, before a writer writes (Design 
     const rows = [said("questioned", VK7)];
 
     // Act, Assert
-    expect(writerRefusal(onSlik("questioned"), VK7, [VK7, RV1], rows)).toMatchObject({
+    expect(
+      writerRefusal(onSlik("questioned"), { agent: VK7, addressees: [VK7, RV1], said: rows }),
+    ).toMatchObject({
       code: "ALREADY_SAID",
       message:
         "questioned: cl-vk7 has responded already, questioned; a change of mind is a new message re it",
     });
-    expect(writerRefusal(onSlik("accepted"), VK7, [VK7, RV1], rows)?.code).toBe("ALREADY_SAID");
-    expect(writerRefusal(onSlikWhy("declined", "too big"), VK7, [VK7], rows)?.code).toBe(
-      "ALREADY_SAID",
-    );
-    expect(writerRefusal(onSlik("accepted"), RV1, [VK7, RV1], rows)).toBeNull();
     expect(
-      writerRefusal(onSlik("accepted"), VK7, [VK7], [saidWhy("status", VK7, "on it")]),
+      writerRefusal(onSlik("accepted"), { agent: VK7, addressees: [VK7, RV1], said: rows })?.code,
+    ).toBe("ALREADY_SAID");
+    expect(
+      writerRefusal(onSlikWhy("declined", "too big"), { agent: VK7, addressees: [VK7], said: rows })
+        ?.code,
+    ).toBe("ALREADY_SAID");
+    expect(
+      writerRefusal(onSlik("accepted"), { agent: RV1, addressees: [VK7, RV1], said: rows }),
+    ).toBeNull();
+    expect(
+      writerRefusal(onSlik("accepted"), {
+        agent: VK7,
+        addressees: [VK7],
+        said: [saidWhy("status", VK7, "on it")],
+      }),
     ).toBeNull();
   });
 });
@@ -122,10 +137,13 @@ describe("a label's by, given again by its agent (Design 7, B)", () => {
     const rows = [saidWhy("status", VK7, "reading"), saidWhy("status", VK7, "building")];
 
     // Act, Assert
-    expect(writerRefusal(onSlikWhy("status", "building"), VK7, [], rows)?.code).toBe(
-      "ALREADY_SAID",
-    );
-    expect(writerRefusal(onSlikWhy("status", "reading"), VK7, [], rows)).toBeNull();
+    expect(
+      writerRefusal(onSlikWhy("status", "building"), { agent: VK7, addressees: [], said: rows })
+        ?.code,
+    ).toBe("ALREADY_SAID");
+    expect(
+      writerRefusal(onSlikWhy("status", "reading"), { agent: VK7, addressees: [], said: rows }),
+    ).toBeNull();
   });
 
   it("refuses a label of each kind the agent gave already, the same words, and takes it with others", () => {
@@ -133,12 +151,18 @@ describe("a label's by, given again by its agent (Design 7, B)", () => {
     const rows = [saidWhy("nit", VK7, "a typo"), saidWhy("nit", RV1, "a typo")];
 
     // Act, Assert
-    expect(writerRefusal(onSlikWhy("nit", "a typo"), VK7, [], rows)).toMatchObject({
+    expect(
+      writerRefusal(onSlikWhy("nit", "a typo"), { agent: VK7, addressees: [], said: rows }),
+    ).toMatchObject({
       code: "ALREADY_SAID",
       message: "nit: cl-vk7 has said it already",
     });
-    expect(writerRefusal(onSlikWhy("nit", "another"), VK7, [], rows)).toBeNull();
-    expect(writerRefusal(onSlikWhy("nit", "a typo"), ALBO1, [], rows)).toBeNull();
+    expect(
+      writerRefusal(onSlikWhy("nit", "another"), { agent: VK7, addressees: [], said: rows }),
+    ).toBeNull();
+    expect(
+      writerRefusal(onSlikWhy("nit", "a typo"), { agent: ALBO1, addressees: [], said: rows }),
+    ).toBeNull();
   });
 });
 
@@ -173,11 +197,16 @@ describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", 
     const rows = [saidWhy("status", VK7, "on part 6"), said("accepted", VK7)];
 
     // Act, Assert
-    expect(writerRefusal(onSlikWhy("status", "on part 6"), VK7, [], rows)?.code).toBe(
-      "ALREADY_SAID",
-    );
-    expect(writerRefusal(onSlikWhy("status", "on part 7"), VK7, [], rows)).toBeNull();
-    expect(writerRefusal(onSlik("accepted"), VK7, [VK7], rows)?.code).toBe("ALREADY_SAID");
+    expect(
+      writerRefusal(onSlikWhy("status", "on part 6"), { agent: VK7, addressees: [], said: rows })
+        ?.code,
+    ).toBe("ALREADY_SAID");
+    expect(
+      writerRefusal(onSlikWhy("status", "on part 7"), { agent: VK7, addressees: [], said: rows }),
+    ).toBeNull();
+    expect(
+      writerRefusal(onSlik("accepted"), { agent: VK7, addressees: [VK7], said: rows })?.code,
+    ).toBe("ALREADY_SAID");
   });
 });
 

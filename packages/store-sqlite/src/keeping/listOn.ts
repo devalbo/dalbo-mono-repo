@@ -95,7 +95,7 @@ export const walBeside = (file: SqliteFile): boolean => existsSync(`${file}-wal`
 /** The list in `file`, on a connection of its own. */
 export const listIn = (file: SqliteFile, { lockWait, timing }: SqliteWaiting): ListFound => {
   const waitMs = lockWait.ms();
-  return lockedWhenBusy(file, waitMs, timing, () => {
+  return lockedWhenBusy({ file, waitMs, timing }, () => {
     const opened = openedThere({ file, waitMs }, walBeside(file) ? "ro" : "rw");
     if (opened.client === null) return opened.found;
     using db = opened.client;

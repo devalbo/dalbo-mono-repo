@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { fileTextSchema } from "dalbo-facts";
 import { jsonPathSchema } from "#src/fileOps.ts";
-import { memoryFileOps, Stopped } from "#shared-test/memoryFileOps.ts";
+import { memoryFileOps, StoppedError } from "#shared-test/memoryFileOps.ts";
 
 const log = jsonPathSchema.parse("/root/store/slices/slice-1/slice.log.jsonl");
 const journal = jsonPathSchema.parse("/root/store/journal.jsonl");
@@ -53,7 +53,7 @@ describe("file operations in memory (Design 11)", () => {
     for (const { count, left } of STOPS) {
       const memory = memoryFileOps();
       memory.stopAfter(count);
-      await expect(write(memory.ops)).rejects.toThrow(Stopped);
+      await expect(write(memory.ops)).rejects.toThrow(StoppedError);
       expect(memory.done).toHaveLength(count);
       const reopened = memoryFileOps(memory.files);
       await expect(reopened.ops.read(journal)).resolves.toBe(left);

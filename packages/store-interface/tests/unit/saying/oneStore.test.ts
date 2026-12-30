@@ -38,7 +38,7 @@ describe("one store's write that failed", () => {
   });
 
   it.each([
-    new ValueUnknown("label", "frob", "labels", []),
+    new ValueUnknown({ field: "label", value: "frob", list: "labels", known: [] }),
     new LabelRefused("REASON_NEEDED", labelSchema.parse("deferred"), shownWords("say why")),
   ])("is nowhere for $message, which is the row's and not the store's", (thrown) => {
     // Act

@@ -164,7 +164,7 @@ const run = async <T extends Kind, F, B, M extends SomeMade>(
     kinds: command.kinds,
     first: () => command.first(who),
     before: beforeOf(ctx, { writer, who }, { command, reached }),
-    decide: async (rows, at, first, { found, carried }) => {
+    decide: async (rows, { at, first, found: { found, carried } }) => {
       const made = await command.decide({ who, rows, at, first, found });
       if (!made.success || made.data.facts === null) return { facts: null, answer: made };
       const again = await finishedBefore(ctx, { store, writer }, made.data.facts);

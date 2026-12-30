@@ -1,6 +1,9 @@
+import { counted } from "dalbo-brands";
 import { z } from "zod";
-import { type FileText, fileTextSchema, factIdSchema } from "dalbo-facts";
+import { type FactId, type FileText, fileTextSchema, factIdSchema } from "dalbo-facts";
 import {
+  type LineGiven,
+  type LineHeld,
   type LogPath,
   type LogRead,
   lineOf,
@@ -17,16 +20,20 @@ import {
  */
 
 /** A journal's last line: how many rows are before it. */
-const endSchema = z.strictObject({ rows: z.int().nonnegative() });
+const endSchema = z.strictObject({
+  rows: counted("a journal's rows before its last line", z.int().nonnegative()),
+});
 
 /** A rewrite's journal's last line: how many logs are before it (slice-012c, R8). */
-const logsEndSchema = z.strictObject({ logs: z.int().nonnegative() });
+const logsEndSchema = z.strictObject({
+  logs: counted("a rewrite's logs before its journal's last line", z.int().nonnegative()),
+});
 
 /** A rewrite's journal's line: a log and the whole text it's to hold. */
 const wholeSchema = z.strictObject({ log: logPathSchema, text: fileTextSchema });
 
 /** A write's journal: each row's line, then the count. */
-export const journalOf = (rows: readonly object[]): FileText =>
+export const journalOf = (rows: readonly LineGiven[]): FileText =>
   fileTextSchema.parse(
     `${rows.map((row) => lineOf(row)).join("")}${lineOf({ rows: rows.length })}`,
   );
@@ -42,7 +49,7 @@ export const rewriteJournalOf = (logs: ReadonlyMap<LogPath, FileText>): FileText
 
 /** What a replay does: logs cut back to their last newline, lines appended, the journal's state. */
 export interface Replay {
-  readonly cuts: readonly { readonly log: LogPath; readonly to: number }[];
+  readonly cuts: readonly { readonly log: LogPath; readonly to: LogRead["length"] }[];
   readonly appends: readonly { readonly log: LogPath; readonly lines: FileText }[];
   /** A rewrite's: each log written whole. */
   readonly wholes: readonly { readonly log: LogPath; readonly text: FileText }[];
@@ -53,7 +60,7 @@ export interface Replay {
 const TORN: Replay = { cuts: [], appends: [], wholes: [], whole: false };
 
 /** A row the journal holds, placed and with its id; null when it isn't one. */
-const journalRow = (row: unknown) => {
+const journalRow = (row: LineHeld) => {
   const placed = placedSchema.safeParse(row);
   const id = z.looseObject({ id: factIdSchema }).safeParse(row);
   return placed.success && id.success
@@ -62,7 +69,7 @@ const journalRow = (row: unknown) => {
 };
 
 /** The ids a log holds already. */
-const idsIn = (read: LogRead | undefined): ReadonlySet<string> =>
+const idsIn = (read: LogRead | undefined): ReadonlySet<FactId> =>
   new Set(
     (read?.rows ?? []).flatMap(({ row }) => {
       const held = z.looseObject({ id: factIdSchema }).safeParse(row);
@@ -102,13 +109,15 @@ export const replayOf = (journal: FileText, logs: ReadonlyMap<LogPath, LogRead>)
   if (wholes !== null) return { cuts: [], appends: [], wholes, whole: true };
   const rows = wholeRows(journal);
   if (rows === null) return TORN;
-  const byLog = new Map<LogPath, string>();
+  const byLog = new Map<LogPath, FileText>();
   for (const { log, id, row } of rows) {
-    if (!idsIn(logs.get(log)).has(id)) byLog.set(log, `${byLog.get(log) ?? ""}${lineOf(row)}`);
+    if (!idsIn(logs.get(log)).has(id)) {
+      byLog.set(log, fileTextSchema.parse(`${byLog.get(log) ?? ""}${lineOf(row)}`));
+    }
   }
   const cuts = [...logs].flatMap(([log, read]) =>
     read.torn === null ? [] : [{ log, to: read.torn.keep }],
   );
-  const appends = [...byLog].map(([log, lines]) => ({ log, lines: fileTextSchema.parse(lines) }));
+  const appends = [...byLog].map(([log, lines]) => ({ log, lines }));
   return { cuts, appends, wholes: [], whole: true };
 };

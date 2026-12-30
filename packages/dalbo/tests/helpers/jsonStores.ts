@@ -38,10 +38,8 @@ export const configFilesOver = (ops: Pick<FileOps, "read" | "writeWhole">): Conf
 });
 
 /** A storage's own config, what it says kept with the rest the storage said. */
-export const configIn = ({ files, said }: JsonStorage): ConfigAt =>
-  configOver(configFilesOver(memoryFileOps(files).ops), (words) => {
-    said.push(words);
-  });
+export const configIn = ({ files, say }: JsonStorage): ConfigAt =>
+  configOver(configFilesOver(memoryFileOps(files).ops), say);
 
 export const DALBOS: PagesGiven = {
   pages: PAGES,

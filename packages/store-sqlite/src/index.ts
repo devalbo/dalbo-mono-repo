@@ -8,7 +8,7 @@ export {
   type OpenSqliteStoreTimed,
 } from "./given.ts";
 export { knownMigrations } from "#src/keeping/known.ts";
-export { makeSqliteStore, VersionOneRowsHeld } from "#src/keeping/made.ts";
+export { makeSqliteStore, VersionOneRowsHeldError } from "#src/keeping/made.ts";
 export { sqliteFailedWhere } from "./sqliteWrites.ts";
 export { sqliteKeeping } from "#src/keeping/sqliteKeeping.ts";
 export { nodeLock, nodePagesLock } from "./nodeLock.ts";

@@ -2,7 +2,6 @@ import {
   CommitFailed,
   type FactSchemas,
   LOOKS_EVERY_MS,
-  type LockTiming,
   type LockWaitMs,
   lockWaitMsSchema,
   msSince,
@@ -15,7 +14,8 @@ import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { folderOf, lockedWhenBusy, type SqliteConnection } from "./sqliteFile.ts";
 import { isBusy } from "./reason.ts";
-import type { SqliteFile, SqliteSchema } from "./sqliteStore.ts";
+import type { SqliteSchema } from "./sqliteStore.ts";
+import type { Waited } from "./given.ts";
 
 /** `read` within one read transaction, or the write's it's in. */
 export const inOneTransaction = <R>(client: SqliteConnection, read: () => R): R => {
@@ -31,13 +31,6 @@ export const inOneTransaction = <R>(client: SqliteConnection, read: () => R): R 
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
 const SAVEPOINT = "dalbo_write";
 
-/** What undoes a transaction, and what undoes a savepoint, leaving its transaction open. */
-const UNDO = {
-  transaction: "ROLLBACK",
-  savepoint: `ROLLBACK TO ${SAVEPOINT}; RELEASE ${SAVEPOINT}`,
-} as const;
-type Undo = (typeof UNDO)[keyof typeof UNDO];
-
 /** How the SQLite store runs a body all or none: its own transaction, or a savepoint within one. */
 export interface Transactions {
   /** `body` in a transaction of its own: committed once it resolves, undone if it throws. */
@@ -46,9 +39,12 @@ export interface Transactions {
   readonly savepointed: <R>(body: () => Promise<R>) => Promise<R>;
 }
 
-/** Undone only while it's still open: a failure can end the transaction itself. */
-const undone = (client: SqliteConnection, statements: Undo): void => {
-  if (client.isTransaction) client.exec(statements);
+/** Undone only while it's still open: a failure can end the transaction itself. A savepoint undone leaves its transaction open. */
+const undone = (client: SqliteConnection, what: "transaction" | "savepoint"): void => {
+  if (!client.isTransaction) return;
+  client.exec(
+    what === "transaction" ? "ROLLBACK" : `ROLLBACK TO ${SAVEPOINT}; RELEASE ${SAVEPOINT}`,
+  );
 };
 
 /** What `body` gives: the transaction begun is undone where it throws, and that's thrown on. */
@@ -57,7 +53,7 @@ const bodyRun = async <R>(client: SqliteConnection, body: () => Promise<R>): Pro
     const result = await body();
     return result;
   } catch (error) {
-    undone(client, UNDO.transaction);
+    undone(client, "transaction");
     throw error;
   }
 };
@@ -67,19 +63,12 @@ const committed = async <R>(client: SqliteConnection, body: () => Promise<R>): P
   const result = await bodyRun(client, body);
   try {
     client.exec("COMMIT");
-  } catch (thrown) {
-    undone(client, UNDO.transaction);
-    throw new CommitFailed(thrown);
+  } catch (error) {
+    undone(client, "transaction");
+    throw new CommitFailed(error);
   }
   return result;
 };
-
-/** Which file, and what its lock is waited for by. */
-export interface Waited {
-  readonly file: SqliteFile;
-  readonly waitMs: LockWaitMs;
-  readonly timing: LockTiming;
-}
 
 /** One try that waits for nothing, so that who has it is looked at from the start; then the whole wait in turns of 200 ms, the last what's left. */
 const turnsOf = (waitMs: LockWaitMs): readonly LockWaitMs[] => [
@@ -174,7 +163,7 @@ export const transactionsOn = (
       client.exec(`RELEASE ${SAVEPOINT}`);
       return result;
     } catch (error) {
-      undone(client, UNDO.savepoint);
+      undone(client, "savepoint");
       throw error;
     }
   },
@@ -188,12 +177,12 @@ export const transactionsOn = (
 export const migrated = <S extends FactSchemas<S>>(
   client: SqliteConnection,
   { migrations }: SqliteSchema<S>,
-  { file, waitMs, timing }: Waited,
+  waited: Waited,
 ): void => {
   const run = () => {
     migrate(drizzle({ client }), { migrationsFolder: migrations });
   };
-  lockedWhenBusy(file, waitMs, timing, () => {
+  lockedWhenBusy(waited, () => {
     try {
       run();
     } catch (error) {

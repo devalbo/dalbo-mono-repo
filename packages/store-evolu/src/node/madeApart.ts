@@ -9,12 +9,12 @@ import {
 } from "@evolu/common";
 import { type Agent, filePathSchema } from "dalbo-facts";
 import type { AnyTables, FactsEvolu } from "#src/evoluTables.ts";
-import { appAt } from "./app.ts";
+import { appAt, type Owners } from "./app.ts";
 import { platformApart } from "./evoluNode.ts";
 import { tablesMade } from "./madeWhole.ts";
 
 /** Secrets that nobody keeps, for a database that nobody does. */
-const nobodysOwners = () => {
+const nobodysOwners = (): Owners => {
   const random = { randomBytes: createRandomBytes() };
   return {
     appOwner: createAppOwner(createOwnerSecret(random)),
@@ -35,7 +35,7 @@ export const madeApart = async <R>(
   const apart = filePathSchema.parse(made);
   try {
     await using platform = platformApart(filePathSchema.parse(join(apart, author)), apart);
-    await using app = await appAt(tables, author, nobodysOwners(), platform.deps);
+    await using app = await appAt(tables, { author, owners: nobodysOwners() }, platform.deps);
     await tablesMade(tables, app);
     return act(app.evolu);
   } finally {

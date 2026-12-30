@@ -71,10 +71,12 @@ export const leftCalled = (name: StepWord | undefined): readonly OlderRow[] => {
   return found[1];
 };
 
+/** One as a store has it: SQLite's has lost the field once the store's brought up. */
+const LEFT_WRITTEN = OLD_WRITTEN.partial({ replacesSlikId: true });
 /** What an old message becomes: the same without the field, its id made afresh of what's left. */
 export const newOf = ({ author, fields }: RowAsWritten): KeptOf<DalboFacts> => {
   if (author === null) throw new Error("an old message has somebody who wrote it");
-  const { replacesSlikId: _gone, ...left } = OLD_WRITTEN.parse(fields);
+  const { replacesSlikId: _gone, ...left } = LEFT_WRITTEN.parse(fields);
   const now = factOf("slikWritten", left);
   return { id: idOf(now, author), author, fact: now };
 };

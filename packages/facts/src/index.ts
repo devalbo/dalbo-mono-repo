@@ -197,6 +197,7 @@ export {
   type DisposableStore,
   type FactStore,
   type KeptOf,
+  type WritesOnly,
   type Written,
   writtenOf,
 } from "#src/stores/store.ts";

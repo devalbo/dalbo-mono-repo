@@ -37,8 +37,13 @@ const ANY_FACT = factOfSchema(FACTS);
 const listOf = (rows: readonly RowAsWritten[]): FactStore<DalboFacts>["list"] => {
   const lists = rows.map(
     ({ type, id, author, fields }) =>
-      memoryStore(FACTS, new Map([[id, { author, fact: ANY_FACT.parse({ type, ...fields }) }]]), ME)
-        .list,
+      memoryStore(
+        {
+          facts: FACTS,
+          rows: new Map([[id, { author, fact: ANY_FACT.parse({ type, ...fields }) }]]),
+        },
+        ME,
+      ).list,
   );
   return async (kind) => {
     const each = await Promise.all(lists.map((list) => list(kind)));

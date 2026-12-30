@@ -63,7 +63,7 @@ const checkListed = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>, list
     const list = kind.type === "string" ? listOfBrand(kind.brand) : undefined;
     const value = Object.entries<FieldValue>(fields).find(([name]) => name === field)?.[1];
     if (list !== undefined && typeof value === "string" && !isKnown(value, lists[list], list)) {
-      throw new ValueUnknown(field, value, list, lists[list]);
+      throw new ValueUnknown({ field, value, list, known: lists[list] });
     }
   }
 };
@@ -157,6 +157,9 @@ export interface FactStore<S extends FactSchemas<S>> extends AsyncDisposable {
    */
   readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
 }
+
+/** The two ways a row is written. */
+export type WritesOnly<S extends FactSchemas<S>> = Pick<FactStore<S>, "write" | "keep">;
 
 /** A store closed by `await using`: `close` goes, the rest is as it is. */
 export type DisposableStore<S extends FactSchemas<S>> = Omit<FactStore<S>, "close"> &

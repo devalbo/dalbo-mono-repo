@@ -12,7 +12,7 @@ type Undone = NonNullable<ParityParts<DalboFacts>["takenBack"]>;
 describe("the trio's store written first", () => {
   it("is one whose write can be undone: another doesn't compile there", () => {
     // Arrange
-    const plain = memoryStore(FACTS, new Map(), ME);
+    const plain = memoryStore({ facts: FACTS, rows: new Map() }, ME);
 
     // Act, Assert
     expect(plain).not.toHaveProperty("locking");

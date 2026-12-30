@@ -14,13 +14,7 @@ export const passedIn = (
   body: () => void,
   lockWait: LockWait,
 ): Promise<void> =>
-  holdLock(
-    nodeLock,
-    timing,
-    folder,
-    (held) => {
-      const store = lockedOver({ folder, held, lock: nodeLock, timing, lockWait });
-      return store.exclusive(() => store.locking(() => Promise.resolve().then(body)));
-    },
-    lockWait,
-  );
+  holdLock({ lock: nodeLock, timing, folder, lockWait }, (held) => {
+    const store = lockedOver({ folder, held, lock: nodeLock, timing, lockWait });
+    return store.exclusive(() => store.locking(() => Promise.resolve().then(body)));
+  });

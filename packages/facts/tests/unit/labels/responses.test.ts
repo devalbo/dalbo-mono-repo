@@ -53,7 +53,9 @@ describe("a second response refused, naming the one given and the way on (slice-
     const rows = [saidWhy("declined", VK7, "not mine")];
 
     // Act, Assert
-    expect(writerRefusal(asking("accepted"), VK7, [VK7], rows)).toMatchObject({
+    expect(
+      writerRefusal(asking("accepted"), { agent: VK7, addressees: [VK7], said: rows }),
+    ).toMatchObject({
       code: "ALREADY_SAID",
       message:
         "accepted: cl-vk7 has responded already, declined: not mine; a change of mind is a new message re it",
@@ -65,7 +67,9 @@ describe("a second response refused, naming the one given and the way on (slice-
     const rows = [said("questioned", RV1)];
 
     // Act, Assert
-    expect(writerRefusal(asking("questioned"), RV1, [RV1], rows)?.message).toBe(
+    expect(
+      writerRefusal(asking("questioned"), { agent: RV1, addressees: [RV1], said: rows })?.message,
+    ).toBe(
       "questioned: cl-rv1 has responded already, questioned; a change of mind is a new message re it",
     );
   });

@@ -14,19 +14,21 @@ type SqliteCode = Inferred<typeof sqliteCodeSchema>;
 /** SQLite's busy: another connection holds what's asked for. */
 const BUSY = 5;
 
-/** SQLite's result code, or null for what isn't SQLite's error. */
-export const errcodeOf = (thrown: unknown): SqliteCode | null => {
-  const code = sqliteCodeSchema.safeParse(
-    thrown instanceof Error && "errcode" in thrown ? thrown.errcode : null,
-  );
-  return code.success ? code.data : null;
-};
+/** SQLite's own error, which has its code. */
+const sqliteErrorSchema = z
+  .object({ errcode: sqliteCodeSchema })
+  .transform(({ errcode }) => errcode);
+/** The code of SQLite's error, or of the one that's under it, since drizzle throws its own round SQLite's. */
+const codeWithinSchema = z.union([
+  sqliteErrorSchema,
+  z.object({ cause: sqliteErrorSchema }).transform(({ cause }) => cause),
+]);
 
 /** A result code without what extends it, its low byte: 261, busy while the `-wal` is recovered, is 5. */
-export const primary = (code: SqliteCode): SqliteCode => sqliteCodeSchema.parse(code % 256);
+const primary = (code: SqliteCode): SqliteCode => sqliteCodeSchema.parse(code % 256);
 
-/** Whether SQLite was busy: by the error's code, or its cause's, since Drizzle throws its own round SQLite's. */
+/** Whether SQLite was busy, by the code of what was caught: what has none wasn't. */
 export const isBusy: IsBusy = (thrown) => {
-  const code = errcodeOf(thrown) ?? errcodeOf(thrown instanceof Error ? thrown.cause : null);
-  return code !== null && primary(code) === BUSY;
+  const { data } = codeWithinSchema.safeParse(thrown);
+  return data !== undefined && primary(data) === BUSY;
 };

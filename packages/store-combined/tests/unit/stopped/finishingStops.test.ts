@@ -24,6 +24,14 @@ const UNREADABLE: NoteFound<Note> = {
   name: noteNameSchema.parse("20261229t161900-bad"),
 };
 
+/** A word that's on none of the repo's states. */
+const NO_STATE = new ValueUnknown({
+  field: "sliceState",
+  value: "nowhere",
+  list: "states",
+  known: [],
+});
+
 describe("a finishing that can't go on", () => {
   it("refuses the write after it, and leaves the note for the next to try", async () => {
     // Arrange
@@ -47,14 +55,13 @@ describe("a finishing that can't go on", () => {
 
   it("is said as it is, where what was wrong is no store's", async () => {
     // Arrange
-    const thrown = new ValueUnknown("sliceState", "nowhere", "states", []);
     const { parity } = await stoppedBy(ME, [JSONL_FS], {
       ...ALL,
-      steps: { atEvolu: () => Promise.reject(thrown) },
+      steps: { atEvolu: () => Promise.reject(NO_STATE) },
     });
 
     // Act, Assert
-    await expect(parity.write([NEXT])).rejects.toBe(thrown);
+    await expect(parity.write([NEXT])).rejects.toBe(NO_STATE);
   });
 
   it.each<readonly [Agent, Partial<NoteSteps>]>([

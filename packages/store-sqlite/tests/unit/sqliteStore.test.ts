@@ -66,7 +66,7 @@ describe("the sqlite store's migrations", () => {
       raw
         .prepare(`SELECT name FROM pragma_table_info(?)`)
         .all(table)
-        .map((row) => String(row["name"]))
+        .map((row) => String(row.name))
         .toSorted();
     for (const type of OF_A_SLICE) {
       expect(columnsOf(tableNameOf(factTypeNameSchema.parse(type)))).toStrictEqual(

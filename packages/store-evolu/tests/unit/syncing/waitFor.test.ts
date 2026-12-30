@@ -9,6 +9,15 @@ const SHORT = durationMsSchema.parse(5);
 /** How far along it is. */
 type Step = 0 | 1 | 2;
 
+/** Done at `step`, whether it comes to it or is there already. */
+const doneAt = (step: Step) => {
+  const isDone = (now: Step) => now === step;
+  return { isDone, isDoneNow: isDone };
+};
+
+/** Never done. */
+const NEVER = { isDone: () => false, isDoneNow: () => false };
+
 /** A watched step the test changes. */
 const watched = (start: Step) => {
   const listeners = new Set<() => void>();
@@ -37,9 +46,9 @@ describe("waitFor", () => {
     const { store, listeners } = watched(1);
 
     // Act, Assert
-    await expect(
-      waitFor(store, (n) => n === 1, { waitMs: LONG, clock: steppedClock() }),
-    ).resolves.toBe("done");
+    await expect(waitFor(store, doneAt(1), { waitMs: LONG, clock: steppedClock() })).resolves.toBe(
+      "done",
+    );
     expect(listeners.size).toBe(0);
   });
 
@@ -49,7 +58,7 @@ describe("waitFor", () => {
     const done = vi.fn<() => void>();
 
     // Act
-    const waiting = waitFor(store, (n) => n === 2, { waitMs: LONG, clock: steppedClock() }).then(
+    const waiting = waitFor(store, doneAt(2), { waitMs: LONG, clock: steppedClock() }).then(
       (how) => {
         done();
         return how;
@@ -77,7 +86,7 @@ describe("waitFor, never done", () => {
     const clock = steppedClock();
 
     // Act
-    const waiting = waitFor(store, () => false, { waitMs: SHORT, clock });
+    const waiting = waitFor(store, NEVER, { waitMs: SHORT, clock });
     await clock.sleep(4);
 
     // Assert

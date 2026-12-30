@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { createRun, Name, Port } from "@evolu/common";
+import { installPolyfills } from "@evolu/common/polyfills";
 import { createRelay, createRelayDeps } from "@evolu/nodejs";
 import {
   type RelayFolder,
@@ -10,7 +11,8 @@ import {
 } from "dalbo-facts";
 import type { z } from "zod";
 import { drivenIn } from "./drivenIn.ts";
-import "./evoluNode.ts";
+
+installPolyfills();
 
 /**
  * Serves an Evolu relay on this machine, for the authors' databases to meet through. It keeps what
@@ -25,9 +27,10 @@ export const startRelay = async (
   await mkdir(folder, { recursive: true });
   const deps = createRelayDeps();
   const run = createRun({ ...deps, createSqliteDriver: drivenIn(folder, deps.createSqliteDriver) });
+  const asked = relayPortSchema.parse(port);
   const relay = await run.ok(
     createRelay({
-      port: Port.orThrow(relayPortSchema.parse(port)),
+      port: Port.orThrow(asked),
       name: Name.orThrow(STORE_FILES.relay),
       isOwnerWithinQuota: () => true,
     }),

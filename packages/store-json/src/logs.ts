@@ -1,6 +1,7 @@
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
+  type FieldValue,
   type FileText,
   fileTextSchema,
   canonicalJson,
@@ -8,6 +9,7 @@ import {
   sliceIdSchema,
   timestampSchema,
   factTypeNameSchema,
+  type OldRow,
 } from "dalbo-facts";
 import { folderOf } from "#src/reading/logFolders.ts";
 
@@ -42,8 +44,11 @@ export const logOf = (row: Placed): LogPath => {
   return logPathSchema.parse(`${folder}/${name}.log.jsonl`);
 };
 
+/** What a line is made of: its fields, by name. */
+export type LineGiven = OldRow["fields"];
+
 /** A row's line: its canonical JSON, keys in RFC 8785's order, its type, id and author with it. */
-export const lineOf = (row: object): FileText => fileTextSchema.parse(`${canonicalJson(row)}\n`);
+export const lineOf = (row: LineGiven): FileText => fileTextSchema.parse(`${canonicalJson(row)}\n`);
 
 const lineNumberSchema = counted("a line of a log, from 1", z.int().positive());
 type LineNumber = Inferred<typeof lineNumberSchema>;
@@ -55,9 +60,29 @@ type WhyBad = Inferred<typeof whyBadSchema>;
 /** Text of a log: whole, or a line of it. */
 type LogText = ReturnType<FileText["slice"]>;
 
+/** An object in a line, by its fields' names. */
+interface ObjectHeld {
+  readonly [name: OldRow["type"]]: LineHeld;
+}
+
+/** What a line holds, before it's known for a row: any JSON. */
+export type LineHeld = FieldValue | readonly LineHeld[] | ObjectHeld;
+
+/**
+ * What `JSON.parse` gives, which is JSON by what it is, so nothing is looked at again: checking each line would make every
+ * command's read of the store three times as long.
+ */
+const parsedSchema = z.custom<LineHeld>(() => true);
+
+/** A line that's JSON, and which it is; whether it's a row is for its schema to say. */
+interface LineRead {
+  readonly line: LineNumber;
+  readonly row: LineHeld;
+}
+
 /** A log read: each whole line parsed, a torn last line's bytes, and the first line not JSON. */
 export interface LogRead {
-  readonly rows: readonly { readonly line: LineNumber; readonly row: unknown }[];
+  readonly rows: readonly LineRead[];
   /** Its whole lines' bytes, to its last newline: where a write's undo cuts it back to. */
   readonly length: ByteCount;
   /** Bytes to the last newline, kept, and after it, dropped; null when the log ends whole. */
@@ -69,12 +94,15 @@ const encoder = new TextEncoder();
 const bytesOf = (text: LogText): ByteCount => encoder.encode(text).length;
 
 /** A line parsed as JSON, or why it isn't. */
-const parsed = (line: LogText): { readonly row: unknown } | { readonly why: WhyBad } => {
+type LineParsed =
+  | { readonly is: "json"; readonly row: LineRead["row"] }
+  | { readonly is: "bad"; readonly why: WhyBad };
+
+const parsed = (line: LogText): LineParsed => {
   try {
-    const row: unknown = JSON.parse(line);
-    return { row };
+    return { is: "json", row: parsedSchema.parse(JSON.parse(line)) };
   } catch (error) {
-    return { why: whyBadSchema.parse(`not JSON: ${String(error)}`) };
+    return { is: "bad", why: whyBadSchema.parse(`not JSON: ${String(error)}`) };
   }
 };
 
@@ -88,10 +116,10 @@ export const readLog = (text: FileText): LogRead => {
   const lines = end === -1 ? [] : text.slice(0, end).split("\n");
   const torn = last === "" ? null : { keep: bytesOf(text) - bytesOf(last), dropped: bytesOf(last) };
   const length = bytesOf(text) - bytesOf(last);
-  const rows: { readonly line: LineNumber; readonly row: unknown }[] = [];
+  const rows: LineRead[] = [];
   for (const [index, line] of lines.entries()) {
     const read = parsed(line);
-    if ("why" in read) return { rows, length, torn, bad: { line: index + 1, why: read.why } };
+    if (read.is === "bad") return { rows, length, torn, bad: { line: index + 1, why: read.why } };
     rows.push({ line: index + 1, row: read.row });
   }
   return { rows, length, torn, bad: null };

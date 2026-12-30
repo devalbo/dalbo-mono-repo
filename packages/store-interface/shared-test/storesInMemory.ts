@@ -35,7 +35,7 @@ import {
  */
 
 /** The rows a store in memory has, which others opened on them share. */
-export type RowsInMemory = Parameters<typeof memoryStore<DalboFacts>>[1];
+export type RowsInMemory = Parameters<typeof memoryStore<DalboFacts>>[0]["rows"];
 
 /** What a store says of itself, and what it never takes. */
 type Said = SaysOfItself & SaysWhatItNeverTakes<DalboFacts>;
@@ -53,11 +53,11 @@ export const holdsOpen = (
   author: Agent,
   failing: () => boolean,
 ): MemoryStore<DalboFacts> & WriteHoldingStore<DalboFacts> =>
-  saidInMemory("sqlite", heldOver(memoryStore(FACTS, rows, author), rows, failing));
+  saidInMemory("sqlite", heldOver(memoryStore({ facts: FACTS, rows }, author), rows, failing));
 
 /** Takes its author's rows alone, as Evolu does. */
 export const ownRowsOnly = (rows: RowsInMemory, author: Agent): MemoryStore<DalboFacts> & Said =>
-  saidInMemory("evolu", memoryStore(FACTS, rows, author, { ownRowsOnly: true }));
+  saidInMemory("evolu", memoryStore({ facts: FACTS, rows }, author, { ownRowsOnly: true }));
 
 /** One whose write can be taken back, and its lock. */
 interface TakesBack {
@@ -87,7 +87,7 @@ export const takesBack = (
   author: Agent,
   undoing: () => Promise<void>,
 ): TakesBack => {
-  const inner = memoryStore(FACTS, rows, author);
+  const inner = memoryStore({ facts: FACTS, rows }, author);
   const { lock, locking, exclusive } = lockedInMemory();
   const undoable = (written: Written): UndoableWrite => ({
     ...written,

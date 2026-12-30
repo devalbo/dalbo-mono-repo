@@ -1,6 +1,5 @@
 import { createOwnerWebSocketTransport, RelayUrl, type SharedOwner } from "@evolu/common";
 import {
-  type EvoluDeps,
   relaySyncStateToStatus,
   type SyncState,
   syncStateToRelaySyncStates,
@@ -10,20 +9,24 @@ import { syncsAtSchema, RelaySyncSlowError } from "dalbo-store-interface";
 import type { FactsEvolu } from "#src/evoluTables.ts";
 import type { WorkerWatch } from "#src/faults/workerFaults.ts";
 import type { EvoluStoreGiven } from "#src/given.ts";
-import { type TimedWait, type Waited, waitFor } from "./waitFor.ts";
+import { type TimedWait, type Waited, waitFor, type Watched } from "./waitFor.ts";
 
 /** An Evolu store's group, synced by its relay: asked for, waited for, and refused where the relay is reached and says nothing. */
 
 /** How long a store waits for the relay before it reads, or before it closes after a write. */
 const SYNC_WAIT_MS = durationMsSchema.parse(5000);
 
+/** The group that's synced, and the app it's synced by. */
+interface SyncedGroup {
+  readonly evolu: Pick<FactsEvolu, "name" | "useOwner" | "requestSync">;
+  readonly group: SharedOwner;
+}
+interface Synced extends SyncedGroup {
+  readonly deps: { readonly syncState: Watched<SyncState | null> };
+}
+
 /** This relay's status for the group: syncing, synced, unreachable, or failed. */
-const relayStatus = (
-  state: SyncState | null,
-  evolu: FactsEvolu,
-  group: SharedOwner,
-  url: RelayUrl,
-) =>
+const relayStatus = (state: SyncState | null, { evolu, group }: SyncedGroup, url: RelayUrl) =>
   syncStateToRelaySyncStates(state, evolu.name, group.id)
     .filter(({ transport }) => transport.label === url)
     .map((relay) => relaySyncStateToStatus(relay))[0]?.type;
@@ -35,8 +38,7 @@ const relayStatus = (
  */
 const connected = (
   state: SyncState | null,
-  evolu: FactsEvolu,
-  group: SharedOwner,
+  { evolu, group }: SyncedGroup,
   url: RelayUrl,
 ): boolean =>
   syncStateToRelaySyncStates(state, evolu.name, group.id)
@@ -46,13 +48,6 @@ const connected = (
 type Status = ReturnType<typeof relaySyncStateToStatus>["type"] | "";
 const OFFLINE: ReadonlySet<Status> = new Set<Status>(["Disconnected", "Error"]);
 const SETTLED: ReadonlySet<Status> = new Set<Status>(["Synced", ...OFFLINE]);
-
-/** The app whose group is synced. */
-interface Synced {
-  readonly evolu: FactsEvolu;
-  readonly deps: EvoluDeps;
-  readonly group: SharedOwner;
-}
 
 /** A wait for the relay, that ends as done once Evolu's worker has stopped: then nothing syncs, and each call is told why. */
 interface SyncWait extends TimedWait {
@@ -68,12 +63,14 @@ interface SyncWait extends TimedWait {
 const syncedOver =
   ({ evolu, deps, group }: Synced, url: RelayUrl, wait: SyncWait) =>
   (): Promise<Waited> => {
-    const status = (state: SyncState | null) => relayStatus(state, evolu, group, url) ?? "";
+    const status = (state: SyncState | null) => relayStatus(state, { evolu, group }, url) ?? "";
     const waiting = waitFor(
       deps.syncState,
-      (state) => SETTLED.has(status(state)),
+      {
+        isDone: (state) => SETTLED.has(status(state)),
+        isDoneNow: (state) => OFFLINE.has(status(state)),
+      },
       wait,
-      (state) => OFFLINE.has(status(state)),
     );
     evolu.requestSync(group.id);
     return Promise.race([waiting, wait.over]);
@@ -88,7 +85,7 @@ interface GroupSynced {
 /** The group synced by the relay `options` names, from `app`. */
 export const groupSynced = (
   app: Synced,
-  { relay, clock, syncWaitMs }: EvoluStoreGiven,
+  { relay, clock, syncWaitMs }: Pick<EvoluStoreGiven, "relay" | "clock" | "syncWaitMs">,
   over: WorkerWatch["over"],
 ): GroupSynced => {
   const { evolu, deps, group } = app;
@@ -102,7 +99,7 @@ export const groupSynced = (
     // Reached and silent past the wait: refused, never read without the other authors' facts (A17);
     // a connection still being made is a relay not reached, and goes on as an unreachable one does.
     const waited = await synced();
-    if (waited === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
+    if (waited === "timed out" && connected(deps.syncState.get(), app, url)) {
       throw new RelaySyncSlowError({
         store: "evolu",
         at: syncsAtSchema.parse(relay),

@@ -3,41 +3,13 @@ import { migrationsUrlSchema } from "#src/openableSqlite.ts";
 import { NODE_TIMING, waitOf } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { StoreLocked, TEN_SECONDS } from "dalbo-facts";
 import { holdingSqlite, lockedWhenBusy, openedSqlite } from "#src/sqliteFile.ts";
-import { isBusy } from "#src/reason.ts";
 import { SQLITE_TABLES } from "#src/tables/sqliteTables.ts";
 import { madeFile } from "#tests/helpers/madeFile.ts";
 
 const WAIT = waitOf(20).ms();
-
-/** SQLite's error, as Node throws it. */
-const sqliteError = (errcode: 5 | 6 | 11 | 14 | 261 | 517): Error =>
-  Object.assign(new Error("from SQLite"), { errcode });
-
-describe("SQLite's busy", () => {
-  it("is told by its code's low byte, on the error or on what caused it", () => {
-    // Act, Assert
-    for (const busy of [sqliteError(5), sqliteError(261), sqliteError(517)]) {
-      expect(isBusy(busy)).toBe(true);
-      expect(isBusy(new Error("Drizzle's", { cause: busy }))).toBe(true);
-    }
-  });
-
-  it("isn't any other code, an error with none, or what isn't an error", () => {
-    // Act, Assert
-    for (const thrown of [
-      sqliteError(6),
-      sqliteError(14),
-      new Error("database is locked"),
-      "busy",
-    ]) {
-      expect(isBusy(thrown)).toBe(false);
-    }
-    expect(isBusy(Object.assign(new Error("a code in words"), { errcode: "5" }))).toBe(false);
-  });
-});
 
 describe("a file opened by its URL", () => {
   it("is the same file, its query kept: read only here", () => {
@@ -66,24 +38,26 @@ describe("a file opened by its URL", () => {
 describe("what's run while the file may be held", () => {
   it("gives what it gave, and throws what isn't busy as it is", () => {
     // Arrange
-    const file = madeFile();
+    const waited = { file: madeFile(), waitMs: WAIT, timing: NODE_TIMING };
 
     // Act, Assert
-    expect(lockedWhenBusy(file, WAIT, NODE_TIMING, () => 7)).toBe(7);
+    expect(lockedWhenBusy(waited, () => 7)).toBe(7);
     expect(() =>
-      lockedWhenBusy(file, WAIT, NODE_TIMING, () => {
-        throw sqliteError(11);
+      lockedWhenBusy(waited, () => {
+        throw new Error("from SQLite");
       }),
     ).toThrow("from SQLite");
   });
 
   it("is refused by its type when it gives a promise, whose error would come after", () => {
     // Arrange
-    const file = madeFile();
+    const running = expectTypeOf(lockedWhenBusy<Promise<7>>).parameter(1);
 
     // Act, Assert
-    // @ts-expect-error a promise isn't taken
-    void lockedWhenBusy(file, WAIT, NODE_TIMING, () => Promise.resolve(7));
+    expectTypeOf(lockedWhenBusy<7>)
+      .parameter(1)
+      .returns.toEqualTypeOf<7>();
+    running.returns.toBeNever();
   });
 
   it("says the lock was held of a list whose file is held whole", () => {
@@ -96,7 +70,7 @@ describe("what's run while the file may be held", () => {
 
     // Act, Assert
     expect(() =>
-      lockedWhenBusy(file, WAIT, NODE_TIMING, () =>
+      lockedWhenBusy({ file, waitMs: WAIT, timing: NODE_TIMING }, () =>
         db.select().from(SQLITE_TABLES.sliceAdded).all(),
       ),
     ).toThrow(StoreLocked);

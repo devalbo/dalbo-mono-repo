@@ -63,7 +63,7 @@ const fillOf = (
   rows: RowsInMemory,
   { told, step }: Looked,
 ): ToFill<DalboFacts> => {
-  const kept = memoryStore(FACTS, rows, ME, { ownRowsOnly: store === "evolu" });
+  const kept = memoryStore({ facts: FACTS, rows }, ME, { ownRowsOnly: store === "evolu" });
   const opened = (): Promise<FactStore<DalboFacts>> => {
     step(`${store} opened`);
     return Promise.resolve({

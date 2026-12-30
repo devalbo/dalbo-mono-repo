@@ -11,7 +11,7 @@ import {
   JSON_ROOT,
   type JsonStorage,
   LOCK_FOLDER,
-  STILL_CURRENT,
+  stillThisDalbos,
 } from "#shared-test/jsonStores.ts";
 import { type MemoryFileOps, memoryFileOps } from "#shared-test/memoryFileOps.ts";
 import { openJsonStore } from "#src/jsonStore.ts";
@@ -39,7 +39,7 @@ export const freshStorage: FreshStorage = () => {
       featureFlags: given.flags(ops, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, () => {}),
       pages: given.pages,
       leftWords: given.leftWords,
-      stillCurrent: STILL_CURRENT,
+      stillCurrent: stillThisDalbos,
     };
     return openJsonStore(FACTS, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, ports, author, null);
   };

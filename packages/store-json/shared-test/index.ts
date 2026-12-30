@@ -10,9 +10,10 @@ export {
   pagePortsOf,
   type PagesGiven,
 } from "./jsonStores.ts";
-export { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
+export { type MemoryFileOps, memoryFileOps, operationDoneSchema } from "./memoryFileOps.ts";
 export { type KeepingOptions, keepingOver } from "./keepings.ts";
 export { jsonFileIs } from "#src/keeping/fileIs.ts";
 export { undoFailed } from "#src/writing/jsonWrite.ts";
 export { staleNamesIn } from "./staleNamesIn.ts";
-export { everyPageOf, logged, renderingOf } from "./rendering.ts";
+export { logged } from "./logged.ts";
+export { everyPageOf, renderingOf } from "./rendering.ts";

@@ -3,7 +3,7 @@ import {
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
-  VersionOneRowsHeld,
+  VersionOneRowsHeldError,
 } from "dalbo-store-sqlite";
 import { DrizzleQueryError } from "drizzle-orm";
 import { sqliteReason } from "#src/reason.ts";
@@ -31,7 +31,7 @@ const tablesIn = (file: SqliteFile) => {
   const raw = new DatabaseSync(file);
   const names = raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
   raw.close();
-  return names.map((row) => String(row["name"]));
+  return names.map((row) => String(row.name));
 };
 
 const making = (file: SqliteFile) => () => {
@@ -44,7 +44,7 @@ describe("a file whose version-1 tables hold a row (slice-003a2a, Design 5)", ()
     const file = versionOneWith(2);
 
     // Act, Assert
-    expect(making(file)).toThrow(VersionOneRowsHeld);
+    expect(making(file)).toThrow(VersionOneRowsHeldError);
     expect(making(file)).toThrow("holds 2 rows of version 1");
     expect(tablesIn(file)).toStrictEqual(["slice"]);
   });

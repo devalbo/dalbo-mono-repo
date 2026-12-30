@@ -84,7 +84,7 @@ describe("a row with no author beside an author's own (cl-rv1's finding 1)", () 
     const unsignedRows = new Map<FactId, Row<DalboFacts>>([
       [idOf(fact, "cl-x"), { fact, author: null }],
     ]);
-    const none = { ...memoryStore(FACTS, unsignedRows, null), ...EVOLU_SAYS };
+    const none = { ...memoryStore({ facts: FACTS, rows: unsignedRows }, null), ...EVOLU_SAYS };
     const theirs = databaseOf("cl-x");
     await theirs.write([fact]);
     const unsigned = await none.list("sliceAdded");
