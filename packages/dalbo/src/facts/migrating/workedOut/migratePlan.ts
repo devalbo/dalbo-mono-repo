@@ -24,6 +24,9 @@ export interface StorePlan extends Gets {
   readonly lacked: readonly OldRow[];
 }
 
+/** One that's made again, and the rows it can't be filled with. */
+export type LostPlan = Pick<StorePlan, "of" | "left">;
+
 /** What every store is brought to, and by what each. */
 export interface MigratePlan {
   readonly is: "plan";
@@ -31,7 +34,7 @@ export interface MigratePlan {
   readonly hold: ToHold;
   readonly each: readonly StorePlan[];
   /** Those whose files aren't there: made again, and filled from the others. */
-  readonly lost: readonly StoreToMigrate[];
+  readonly lost: readonly LostPlan[];
 }
 
 /** A row that two stores have as two authors': one of them has gone wrong, and nothing says which. */
@@ -68,6 +71,16 @@ const planOf = async (
   return { ...gets, of, lacked };
 };
 
+const lostPlan = async (
+  of: StoreToMigrate,
+  hold: ToHold,
+  { runner }: Rewriter,
+): Promise<LostPlan> => {
+  const { cantTake } = of.keeping;
+  const { left } = await eachGets(hold, { runner, own: [], cantTake });
+  return { of, left };
+};
+
 /** No plan: the rows that two stores have as two authors'. */
 export interface NoPlan {
   readonly is: "two-authors";
@@ -102,5 +115,8 @@ export const migratePlan = async ({
   const held = new Set(reads.flatMap((read) => read.rows.map(({ id }) => id)));
   const hold = await toHold(found, held, by);
   const each = await Promise.all(reads.map((read) => planOf(read, { found, hold }, by)));
-  return { is: "plan", found, hold, each, lost: stores.filter((store) => !there.includes(store)) };
+  const lost = await Promise.all(
+    stores.filter((store) => !there.includes(store)).map((of) => lostPlan(of, hold, by)),
+  );
+  return { is: "plan", found, hold, each, lost };
 };

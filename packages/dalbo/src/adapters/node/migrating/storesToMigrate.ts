@@ -1,10 +1,12 @@
-import { type JsonRoot, jsonRootSchema, JSONL_FS } from "dalbo-facts";
+import { type HeldStore, type JsonRoot, jsonRootSchema, JSONL_FS } from "dalbo-facts";
 import type { FolderPorts, MigrateAsked } from "#src/adapters/folderPorts.ts";
+import { shownWords } from "dalbo-brands";
 import type {
   EvoluKeepings,
   ListKeepingIn,
   PagesKeeping,
   StoreToMigrate,
+  StoreWords,
 } from "#src/facts/layout/keeping.ts";
 import { migrateFileFor } from "./migrateFile.ts";
 import { checkedLinesIn, checkedRowsIn, withColumnsLeft } from "#src/facts/migrating/readOld.ts";
@@ -18,10 +20,17 @@ interface Migrating extends Pick<EvoluKeepings, "olderEvoluIn"> {
   readonly jsonAt: (root: JsonRoot) => PagesKeeping;
 }
 
+const WORDS: Readonly<Record<HeldStore, StoreWords>> = {
+  sqlite: { bringingUp: shownWords("sqlite's migrations"), was: "file" },
+  evolu: { bringingUp: shownWords("evolu's databases"), was: "folder" },
+  [JSONL_FS]: { bringingUp: shownWords("the JSON store's logs"), was: "folder" },
+};
+
 const jsonToMigrate = (root: JsonRoot, jsonAt: Migrating["jsonAt"]): StoreToMigrate => {
   const keeping = jsonAt(root);
   return {
     store: JSONL_FS,
+    words: WORDS[JSONL_FS],
     copiedBy: "anybody",
     keeping,
     rowsFound: () => checkedLinesIn(keeping, root),
@@ -38,6 +47,7 @@ export const storesToMigrate = (
     const keeping = isOwn ? withColumnsLeft(olderEvoluIn(folder)) : sqliteIn(folder);
     return {
       store,
+      words: WORDS[store],
       copiedBy: isOwn ? "its-author" : "anybody",
       keeping,
       rowsFound: () => checkedRowsIn(keeping),

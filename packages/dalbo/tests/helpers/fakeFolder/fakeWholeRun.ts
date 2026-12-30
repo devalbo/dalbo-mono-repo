@@ -3,6 +3,7 @@ import { type HeldStore, heldStoreSchema } from "dalbo-facts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { listOf } from "#tests/helpers/storeConfigs.ts";
 import { takesAnything } from "dalbo-store-interface";
+import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import type { MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
@@ -18,6 +19,7 @@ const emptyStore = (
   options: FakeLayoutOptions,
 ): StoreToMigrate => ({
   store,
+  words: WORDS[store],
   copiedBy: store === heldStoreSchema.enum.evolu ? "its-author" : "anybody",
   keeping: {
     ...takesAnything,

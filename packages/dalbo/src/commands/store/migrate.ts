@@ -1,43 +1,54 @@
 import { slowRefused } from "./refusals.ts";
 import type { Context } from "#src/adapters/ports.ts";
-import type { FilePath } from "dalbo-facts";
-import { JSONL_FS } from "dalbo-facts";
+import type { FilePath, LockHold } from "dalbo-facts";
 import { storesIn } from "#src/facts/layout/version.ts";
-import type { CommandResult } from "#src/commands/result.ts";
-import { placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
-import { configIn, entryFor, notSetUp } from "./judged.ts";
+import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { type Place, placeOf, whereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
+import { configIn, entryFor, type JudgedWhere, notSetUp } from "./judged.ts";
 import { listRefused } from "#src/commands/store/refusing/listRefused.ts";
-import { oneAtATime } from "#src/commands/store/refusing/migrateRefusals.ts";
-import { inPlace } from "#src/commands/store/migrating/inPlace.ts";
-import { jsonBroughtUp } from "#src/commands/store/migrating/json/jsonMigrated.ts";
 import { pagesOfRewritten } from "#src/commands/store/migrating/rewrittenPages.ts";
-import type { MigrateSaid, Under } from "#src/commands/store/migrating/under.ts";
+import { type MigrateSaid, outcomeOf } from "#src/commands/store/migrating/said/outcome.ts";
+import { type RunDone, wholeRun } from "#src/commands/store/migrating/whole/wholeRun.ts";
 
-/** Under the lock: judged again, then the one store named brought up (Design 2, 1). */
-const underLock = async ({
-  ctx,
-  place,
-  where,
-  hold,
-}: Pick<Under, "ctx" | "place" | "where" | "hold">): Promise<CommandResult<MigrateSaid>> => {
+interface Asked {
+  readonly ctx: Context;
+  readonly place: Place;
+  readonly where: JudgedWhere;
+}
+
+interface Did {
+  readonly said: MigrateSaid;
+  /** Rows were given to a store, or taken from it, so its pages are to be made. */
+  readonly hasChangedRows: boolean;
+}
+
+const changedRows = ({ brought, scope: { plan } }: RunDone): boolean =>
+  brought !== null &&
+  plan.lost.length + plan.each.flatMap(({ gone, rows }) => [...gone, ...rows]).length > 0;
+
+/** Under the lock: judged again, then brought up; the one store that `DALBO_STORE` names, where it names one. */
+const underLock = async (
+  { ctx, place, where }: Asked,
+  hold: LockHold,
+): Promise<CommandResult<Did>> => {
   const seen = await ctx.facts.look(where.folder);
   const config = configIn(seen.config, where.folder, where.repo);
   if (!config.success) return config;
-  const set = config.data;
+  const { data: set } = config;
   if (set === null) return notSetUp(storesIn(seen), where);
   const entry = entryFor(ctx, set, where.folder);
   if (!entry.success) return entry;
-  const under = { ctx, place, where, hold, seen, set, entry: entry.data };
-  if (entry.data.type === "parity") return oneAtATime(set, where.asMe);
-  return entry.data.type === JSONL_FS
-    ? jsonBroughtUp(under, entry.data)
-    : inPlace(under, entry.data);
+  const named = entry.data.type === "parity" ? null : entry.data.type;
+  const under = { ctx, place, where, hold, seen, set };
+  const run = await wholeRun(under, named);
+  if (!run.success) return run;
+  const said = await outcomeOf(under, run.data, named);
+  return succeeded({ said, hasChangedRows: changedRows(run.data) });
 };
 
 /**
- * `dalbo facts migrate` (slice-003a2c, Design 2): brings the store `DALBO_STORE` names to this
- * dalbo's version, one store a run, under the folder's lock: backed up, its migrations added (each
- * author's Evolu database opened), then its version written in the config. Writes no fact.
+ * `dalbo facts migrate` (slice-062h, Design 3): brings every store of the folder to this dalbo's version in one run, under its lock, and leaves them
+ * the same as each other: each older one backed up, its migrations added, given the rows it lacks, and its version written in the config last.
  */
 export const migrate = async (
   ctx: Context,
@@ -47,12 +58,12 @@ export const migrate = async (
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
+  const asked = { ctx, place: place.data, where };
   const done = await ctx.facts.holdingLock(where.folder, (hold) =>
-    listRefused(ctx, where, () =>
-      slowRefused(where.now, () => underLock({ ctx, place: place.data, where, hold })),
-    ),
+    listRefused(ctx, where, () => slowRefused(where.now, () => underLock(asked, hold))),
   );
-  if (done.success && done.data.done.is === "read" && done.data.done.ids.size > 0)
-    await pagesOfRewritten(ctx, where, place.data.me);
-  return done;
+  if (!done.success) return done;
+  const { said, hasChangedRows } = done.data;
+  if (hasChangedRows) await pagesOfRewritten(ctx, where, place.data.me);
+  return succeeded(said);
 };

@@ -1,3 +1,4 @@
+import type { ShownWords } from "dalbo-brands";
 import type { Agent, DalboFacts, FactStore, HeldStore, OldRow, StoreFolder } from "dalbo-facts";
 import type {
   CopiesItself,
@@ -43,10 +44,17 @@ export type RewritesRows = Pick<AuthorsKeeping, "rowsAsWritten" | "broughtUp" | 
 export interface MigratesRows
   extends RewritesRows, Pick<AuthorsKeeping, "isThere">, SaysWhatItCantTake<DalboFacts> {}
 
+/** What's said of one store: what its bringing up is called, and what it was that's gone where it's lost. */
+export interface StoreWords {
+  readonly bringingUp: ShownWords;
+  readonly was: "file" | "folder";
+}
+
 /** One store of a folder that's brought up, whatever its version. */
 export interface StoreToMigrate extends Pick<ParityGap, "copiedBy"> {
   /** To be shown, and never decided by. */
   readonly store: HeldStore;
+  readonly words: StoreWords;
   readonly keeping: Pick<MigratesRows, "isThere" | "broughtUp" | "rewritten" | "cantTake">;
   /** Each row as its writer had it, checked: one that's no row of its kind is thrown, named by its line where it has one. */
   readonly rowsFound: () => Promise<readonly OldRow[]>;

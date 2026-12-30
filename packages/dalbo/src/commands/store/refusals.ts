@@ -218,18 +218,15 @@ export const tooOld = (folder: StoreFolder): Refused =>
     message`the store at ${value(folder)} was last written by a dalbo from before 2026-12-14, and this one can't bring it up${lineBreak()}nothing was changed: dalbo at commit ${LAST_FOR_TOO_OLD} can, and then this one goes on from there${lineBreak()}how, step by step: ${TOO_OLD_STEPS}`,
   );
 
-/** An older store: brought up a store a run. */
+/** An older store: one run brings up every store of the folder (slice-062h, Design 9). */
 const olderRefusal = (
   version: Extract<StoreVersion, { readonly is: "older" }>,
   folder: StoreFolder,
   asMe: ShownWords,
 ): Refused => {
-  const runs = version.why.map(
-    (each) => `DALBO_STORE=${each.store} ${suggested("facts migrate", [], asMe)}`,
-  );
   return failed(
     "STORE_OLDER",
-    message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}bring it up to date, one store a run, the pair refused until both are: ${commandLine(runs.join(", then "))}`,
+    message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}bring it up to date: ${commandLine(suggested("facts migrate", [], asMe))}`,
   );
 };
 

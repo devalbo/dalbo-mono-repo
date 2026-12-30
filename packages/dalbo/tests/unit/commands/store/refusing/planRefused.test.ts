@@ -3,6 +3,7 @@ import { rawRowOf } from "dalbo-facts/shared-test";
 import { takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { stuckRefused, twoAuthorsRefused } from "#src/commands/store/refusing/planRefused.ts";
+import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { NotTaken } from "#src/facts/migrating/workedOut/eachGets.ts";
 import type { StorePlan, TwoAuthors } from "#src/facts/migrating/workedOut/migratePlan.ts";
 import { ALBO1, oldIdOf, VK7 } from "#tests/helpers/older/oldMessages.ts";
@@ -22,6 +23,7 @@ const nobody = () => Promise.resolve([]);
 const planWith = (store: HeldStore, stuck: readonly NotTaken[]): StorePlan => ({
   of: {
     store,
+    words: WORDS[store],
     copiedBy: "anybody",
     keeping: { ...takesAnything, isThere: () => true, broughtUp: nobody, rewritten: nobody },
     rowsFound: nobody,

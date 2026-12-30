@@ -17,7 +17,9 @@ describe("what no run can go through", () => {
     const seen: typeof SET_UP = { ...SET_UP, [SQLITE]: "absent", [EVOLU]: "absent" };
 
     // Act
-    const { fake, result } = await underOf(SET_UP, {}, (under) => wholeRun({ ...under, seen }));
+    const { fake, result } = await underOf(SET_UP, {}, (under) =>
+      wholeRun({ ...under, seen }, null),
+    );
 
     // Assert
     expect(errorOf(result).code).toBe("STORE_MISSING");
@@ -48,17 +50,20 @@ describe("a dalbo that isn't released", () => {
 
     // Act
     const { result, fake } = await underOf(seen, {}, (under) =>
-      wholeRun({
-        ...under,
-        ctx: {
-          ...under.ctx,
-          files: { ...under.ctx.files, realPath: () => Promise.resolve(shared) },
-          itself: {
-            ...under.ctx.itself,
-            landed: () => Promise.resolve({ is: "not-landed", why: "commit" }),
+      wholeRun(
+        {
+          ...under,
+          ctx: {
+            ...under.ctx,
+            files: { ...under.ctx.files, realPath: () => Promise.resolve(shared) },
+            itself: {
+              ...under.ctx.itself,
+              landed: () => Promise.resolve({ is: "not-landed", why: "commit" }),
+            },
           },
         },
-      }),
+        null,
+      ),
     );
 
     // Assert

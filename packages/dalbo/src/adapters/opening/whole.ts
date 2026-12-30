@@ -42,13 +42,14 @@ const againBy = (
 });
 
 const toFill = (facts: By, asked: WholeAsked, kind: HeldStore): ToFill<DalboFacts> => {
-  const { judged, missing, author, relay, held, stillCurrent } = asked;
+  const { judged, missing, tooBig, author, relay, held, stillCurrent } = asked;
   const choice: StoreChoice = { kind, author, relay, held, stillCurrent };
   const openedIn = (at: JudgedStore) => () => facts.open(at, choice);
   return {
     store: kind,
     // Each author's facts are in a database of their own there.
     copiedBy: kind === "evolu" ? "its-author" : "anybody",
+    neverTakes: new Set(tooBig.filter(({ store }) => store === kind).map(({ id }) => id)),
     opened: openedIn(judged),
     lost: missing.includes(kind) ? againBy(facts, asked, openedIn)[kind] : null,
   };

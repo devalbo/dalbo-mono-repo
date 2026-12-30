@@ -16,12 +16,6 @@ export interface Going {
   readonly plan: MigratePlan;
 }
 
-/** Every store current and with every row it can have, and no run that stopped: there's nothing to do. */
-export const isAllDone = ({ all, left, plan }: Going): boolean =>
-  left.kept === null &&
-  all.every(({ isLost, isOlder }) => !isLost && !isOlder) &&
-  plan.each.every(({ gone, rows }) => gone.length + rows.length === 0);
-
 /** What every store is brought to; or the refusal of what no run can work out. */
 const planned = async (
   { ctx, where: { folder }, hold: held, set }: UnderAll,

@@ -3,6 +3,7 @@ import { type FactId, type HeldStore, heldStoreSchema, type OldRow } from "dalbo
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
+import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import type { Found } from "#src/facts/migrating/migrateKept.ts";
 import { broughtInOrder } from "#src/facts/migrating/workedOut/broughtInOrder.ts";
@@ -53,6 +54,7 @@ const stepping =
 
 const storeIn = ({ rows }: Folder, store: HeldStore, step: Step): StoreToMigrate => ({
   store,
+  words: WORDS[store],
   copiedBy: "anybody",
   keeping: {
     ...takesAnything,
@@ -97,7 +99,10 @@ const run = async (folder: Folder, lets: Folder["done"]["size"]) => {
       backUp: (store) => step(`${store} backed up`),
       fill: async () => {
         await step("the lost filled");
-        for (const { store } of plan.lost) rows.set(store, new Map(rows.get(SQLITE)));
+        for (const {
+          of: { store },
+        } of plan.lost)
+          rows.set(store, new Map(rows.get(SQLITE)));
       },
       version: async (store) => {
         await step(`${store}'s version`);

@@ -11,7 +11,7 @@ import { type Stepped, underOf } from "./underOf.ts";
 type Ran = Stepped<RunDone>;
 
 export const ran = (seen: FolderSeen, more: FakeOptions): Promise<Ran> =>
-  underOf(seen, more, (under) => wholeRun(under));
+  underOf(seen, more, (under) => wholeRun(under, null));
 
 type Versions = readonly (readonly [HeldStore, MigrationName])[];
 

@@ -2,6 +2,7 @@ import { heldStoreSchema, type HeldStore, type OldRow } from "dalbo-facts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
+import { WORDS } from "#tests/helpers/fakeFolder/storeWords.ts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import {
   type MigratePlan,
@@ -25,6 +26,7 @@ const nobody = () => Promise.resolve([]);
 /** A store that's there with `rows`; null, and its files are gone. */
 const having = (store: HeldStore, rows: readonly OldRow[] | null): StoreToMigrate => ({
   store,
+  words: WORDS[store],
   copiedBy: "anybody",
   keeping: {
     isThere: () => rows !== null,
@@ -83,7 +85,7 @@ describe("a run over stores that differ", () => {
     const plan = await planned([having(SQLITE, [SLICE]), having(EVOLU, null)], {});
 
     // Assert
-    expect(plan.lost.map(({ store }) => store)).toStrictEqual([EVOLU]);
+    expect(plan.lost.map(({ of }) => of.store)).toStrictEqual([EVOLU]);
     expect(plan.each.map(({ of }) => of.store)).toStrictEqual([SQLITE]);
   });
 });

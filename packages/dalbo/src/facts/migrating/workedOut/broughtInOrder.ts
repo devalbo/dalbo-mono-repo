@@ -83,8 +83,8 @@ export const broughtInOrder = async (
   by: RunBy,
   does: RunDoes,
 ): Promise<Brought> => {
-  const [last, ...sooner] = [...each.map(({ of }) => of), ...lost]
-    .map(({ store }) => store)
+  const [last, ...sooner] = [...each, ...lost]
+    .map(({ of: { store } }) => store)
     .filter((store) => by.older.has(store))
     .toReversed();
   const versionsOf: WritesVersions = async (stores) => {
@@ -93,7 +93,7 @@ export const broughtInOrder = async (
   await does.keep();
   const brought = await thereBrought(each, by, { backUp: does.backUp, versionsOf });
   if (lost.length > 0) await does.fill();
-  await versionsOf(lost);
+  await versionsOf(lost.map(({ of }) => of));
   await does.notes();
   if (last !== undefined) await does.version(last);
   await does.forget();

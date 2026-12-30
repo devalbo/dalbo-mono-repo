@@ -18,6 +18,7 @@ import type {
   RelayPort,
   DatabaseStore,
   JsonRoot,
+  FactId,
 } from "dalbo-facts";
 import type { BringingUp } from "#src/facts/layout/bringUp.ts";
 import type { BroughtUp } from "#src/facts/migrating/storeUp.ts";
@@ -168,10 +169,18 @@ export interface FolderStore extends Pick<OfFolder, "store" | "keptAt" | "copied
   readonly keeping: Pick<OfFolder["keeping"], "isThere" | "madeFor" | "opened" | "everyRow">;
 }
 
+/** A row that a store never takes, being over its size. */
+export interface TooBig {
+  readonly store: HeldStore;
+  readonly id: FactId;
+}
+
 /** The folder's stores to be made whole, and by whom: asked under its lock, so its hold is given. */
 export interface WholeAsked extends Omit<StoreChoice, "kind" | "held"> {
   readonly judged: JudgedStore;
   readonly missing: readonly HeldStore[];
+  /** Rows found over a store's size, whoever copies them: it isn't given them (slice-062h, Design 3). */
+  readonly tooBig: readonly TooBig[];
   readonly held: LockHold;
   /** Whether what's thrown is no store's fault, so it's thrown on as it is. */
   readonly isNotTheStores: FilledWith<DalboFacts>["isNotTheStores"];

@@ -60,7 +60,7 @@ describe("when there's a run to do", () => {
     });
 
     // Assert
-    expect(dataOf(result).did.is).toBe("brought-up");
+    expect(dataOf(result).brought).not.toBeNull();
   });
 });
 

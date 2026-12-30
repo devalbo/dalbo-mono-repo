@@ -14,13 +14,6 @@ import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 
 /** Which step a run of `facts migrate` is on, so that one that fails is named, and what it had done by then (slice-062h, Design 3). */
 
-/** What a store's bringing up is called, where it isn't said whose failed. */
-const OF_STORE: Readonly<Record<HeldStore, MigrateStep>> = {
-  sqlite: shownWords("sqlite's migrations"),
-  evolu: shownWords("evolu's databases"),
-  "jsonl-fs": "the JSON store's logs",
-};
-
 /** What failed outside every step. */
 const BETWEEN = shownWords("working out what each store is to hold");
 
@@ -56,7 +49,7 @@ export class Steps {
 
   /** `each`, its own steps named as they're done. */
   over({ keeping, ...each }: StoreToMigrate): StoreToMigrate {
-    const step = OF_STORE[each.store];
+    const step = each.words.bringingUp;
     return {
       ...each,
       keeping: {

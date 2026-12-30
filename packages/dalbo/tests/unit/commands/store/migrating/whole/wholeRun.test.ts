@@ -35,10 +35,9 @@ describe("one run over every store", () => {
         [EVOLU, LAST],
       ],
     ]);
-    expect(dataOf(done.result).did).toMatchObject({
-      is: "brought-up",
-      backups: new Map([[at.older, backupOf(at.older, MADE_AT)]]),
-    });
+    expect(dataOf(done.result).backups).toStrictEqual(
+      new Map([[at.older, backupOf(at.older, MADE_AT)]]),
+    );
   });
 
   it("backs up no JSON store, whose history is git's", async () => {
@@ -51,7 +50,7 @@ describe("one run over every store", () => {
       `brought up ${JSONL_FS}`,
       "took away what was kept",
     ]);
-    expect(dataOf(result).did).toMatchObject({ backups: new Map() });
+    expect(dataOf(result).backups).toStrictEqual(new Map());
   });
 });
 
@@ -63,7 +62,7 @@ describe("what's done but to bring one up", () => {
     // Assert
     expect(fake.layout.migrated).toStrictEqual(["took away what was kept"]);
     expect(fake.layout.written).toStrictEqual([]);
-    expect(dataOf(result).did).toStrictEqual({ is: "current" });
+    expect(dataOf(result).brought).toBeNull();
   });
 
   it("puts the config back to an old file's own version first, where the file is behind it", async () => {
@@ -98,10 +97,7 @@ describe("a store that's lost", () => {
       "kept what each is brought to",
       "took away what was kept",
     ]);
-    expect(dataOf(result)).toMatchObject({
-      plan: { lost: [{ store: SQLITE }] },
-      did: { whole: new Set([{ is: "several", made: [SQLITE], copied: [], left: [] }]) },
-    });
+    expect(dataOf(result).plan.lost.map(({ of }) => of.store)).toStrictEqual([SQLITE]);
   });
 });
 
@@ -125,6 +121,6 @@ describe("a run that goes on from one that stopped", () => {
     });
 
     // Assert
-    expect(dataOf(result).did.is).toBe("brought-up");
+    expect(dataOf(result).brought).not.toBeNull();
   });
 });

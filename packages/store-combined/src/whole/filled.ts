@@ -17,6 +17,8 @@ import { ANYBODY } from "#src/parts.ts";
 export interface Lists extends Pick<ParityGap, "copiedBy"> {
   readonly store: HeldStore;
   readonly rows: readonly HeldRowOf[];
+  /** Rows that whoever asks knows it never takes, one over its size: it's neither given them nor said to lack them. */
+  readonly neverTakes: ReadonlySet<FactId>;
 }
 
 /** A row that says who wrote it. */
@@ -74,9 +76,9 @@ export const lackedBy = <L extends Lists>(
 ): readonly Lacking<L>[] => {
   const all = onceIn(stores);
   return stores.map((side) => {
-    const { copiedBy, rows } = side;
+    const { copiedBy, rows, neverTakes } = side;
     const had = new Set<FactId>(rows.map(({ id }) => id));
-    const lacked = all.filter(({ id }) => !had.has(id));
+    const lacked = all.filter(({ id }) => !had.has(id) && !neverTakes.has(id));
     const takes = lacked
       .filter((row) => isSigned(row))
       .filter(({ author }) => copiedBy === ANYBODY || author === runner);

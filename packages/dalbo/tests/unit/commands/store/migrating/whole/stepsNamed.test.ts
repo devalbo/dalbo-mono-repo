@@ -56,7 +56,7 @@ describe("which step failed", () => {
         ...facts.wholeOf(asked),
         madeWhole: fails,
       });
-      return wholeRun({ ...under, ctx: { ...under.ctx, facts: { ...facts, wholeOf } } });
+      return wholeRun({ ...under, ctx: { ...under.ctx, facts: { ...facts, wholeOf } } }, null);
     });
 
     // Assert

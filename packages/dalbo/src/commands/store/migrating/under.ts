@@ -1,45 +1,12 @@
-import type { Agent, FactId, JSONL_FS, LockHold, StoreFolder } from "dalbo-facts";
+import type { LockHold } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
-import type { Backup, BackupPath, Backups } from "#src/facts/layout/backup.ts";
-import type { Migration, MigrationName } from "dalbo-store-interface";
+import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig, StoreEntry } from "#src/facts/layout/config.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";
 
 /** What a run of `facts migrate` is given, what it did, and what each way of it shares (slice-003a2c, Design 2). */
-
-/** What `facts migrate` did, for the CLI to say (Design 2). */
-export interface MigrateSaid {
-  readonly folder: StoreFolder;
-  readonly store: "sqlite" | "evolu" | typeof JSONL_FS;
-  readonly done:
-    | { readonly is: "current" }
-    /**
-     * The JSON store's: every row read, its old rows rewritten, each old id's new one (R8), its
-     * config's claim moved, nothing backed up.
-     */
-    | {
-        readonly is: "read";
-        readonly added: readonly MigrationName[];
-        readonly ids: ReadonlyMap<FactId, FactId>;
-      }
-    | {
-        readonly is: "brought-up";
-        readonly backup: BackupPath;
-        readonly added: readonly MigrationName[];
-        readonly authors: readonly Agent[];
-        /** Each old row's new id, its older dalbo's rows rewritten (slice-012c, R8). */
-        readonly ids: ReadonlyMap<FactId, FactId>;
-        readonly backups: Backups;
-        /** A whole backup a stopped run left: the store as it was before, the one to keep. */
-        readonly before: BackupPath | null;
-        /** The backup its old rows were taken from, where a stopped run left SQLite's file past its config (slice-062, Design 6). */
-        readonly rowsFrom: Backup | null;
-        /** The repo's name, as its backups are named. */
-        readonly repo: Place["repo"];
-      };
-}
 
 /** A store that's brought up in place, backed up first: SQLite's or Evolu's. */
 export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;

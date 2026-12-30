@@ -7,7 +7,7 @@ import type { Going } from "./going.ts";
 
 /** Every store at this dalbo's newest, and those that were lost, by the run that stopped too. */
 export const keptBy = ({ ctx }: UnderAll, { all, left: { by, kept }, plan }: Going): KeptRun => {
-  const lost = new Set([...(kept?.lost ?? []), ...plan.lost.map(({ store }) => store)]);
+  const lost = new Set([...(kept?.lost ?? []), ...plan.lost.map(({ of: { store } }) => store)]);
   return {
     at: timestampSchema.parse(new Date(ctx.now()).toISOString()),
     runner: by.runner,

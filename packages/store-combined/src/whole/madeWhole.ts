@@ -7,7 +7,7 @@ import {
   type FactTypeName,
   type HeldStore,
 } from "dalbo-facts";
-import type { CopiedWhole, Note, ParityGap, SeveralKeptWhole } from "dalbo-store-interface";
+import type { CopiedWhole, Note, SeveralKeptWhole } from "dalbo-store-interface";
 import { type FactIn, filledBy, heldIn, type Lacking, lackedBy, type Lists } from "./filled.ts";
 import { type Reached, reachedNothing, stoppingAt } from "./copyStopped.ts";
 import { type NotesSeen, notesSeenTo } from "./notesSeenTo.ts";
@@ -25,7 +25,7 @@ export interface MadeAgain<S extends FactSchemas<S>> {
 }
 
 /** One of the stores, as it's filled. */
-export interface ToFill<S extends FactSchemas<S>> extends Pick<ParityGap, "copiedBy"> {
+export interface ToFill<S extends FactSchemas<S>> extends Pick<Lists, "copiedBy" | "neverTakes"> {
   readonly store: HeldStore;
   readonly opened: () => Promise<FactStore<S>>;
   /** How it's made again; null for one that's there. */
@@ -80,13 +80,13 @@ class Whole<S extends FactSchemas<S>> {
   ): Promise<readonly Side<S>[]> {
     const sides = new Set<Side<S>>();
     for (const each of stores) {
-      const { store, copiedBy, lost } = each;
+      const { store, copiedBy, neverTakes, lost } = each;
       const again = await this.#stoppingAt(store, () => lost?.(runner) ?? Promise.resolve(null));
       const from = await (again ?? each).opened();
       const closing = open.use(new AsyncDisposableStack());
       closing.use(from);
       const rows = await heldIn(from.list, this.#with.kinds);
-      sides.add({ store, copiedBy, from, closing, again, rows });
+      sides.add({ store, copiedBy, neverTakes, from, closing, again, rows });
     }
     return [...sides];
   }

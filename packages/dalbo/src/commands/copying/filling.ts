@@ -60,7 +60,7 @@ const copiedUnder = async (
   const { judged, missing } = judging.data;
   const stillCurrent = stillCurrentBy(() => judgedToCopy(ctx, where));
   const as = { author: me, relay, held, stillCurrent, isNotTheStores };
-  const whole = ctx.facts.wholeOf({ judged, missing, ...as });
+  const whole = ctx.facts.wholeOf({ judged, missing, tooBig: [], ...as });
   const { made, ...filled } = await whole.madeWhole(me);
   const done = { ...filled, made: made.map((store) => againAt(judged, store)) };
   return succeeded({ done, judged });

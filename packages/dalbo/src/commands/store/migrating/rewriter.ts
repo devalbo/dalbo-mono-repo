@@ -6,7 +6,7 @@ import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
 import type { MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
 import type { KeptRewrite } from "#src/facts/migrating/rewriteKept.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
-import type { MigrateSaid, OneStore, Under } from "./under.ts";
+import type { OneStore, Under } from "./under.ts";
 
 /** Who rewrites an older dalbo's rows, for which migration, its labels naming dalbo's (R8): the run that stopped's, where one did, so its rows are the same ones (slice-062b, Design 6). */
 export const rewriterOf = async (place: Place, kept: KeptRewrite | null): Promise<Rewriter> => {
@@ -31,14 +31,4 @@ export const keptIn = async (
 ): Promise<CommandResult<KeptRewrite | null>> => {
   const left = await ctx.facts.rewriteFiles.left(where.folder, type);
   return left.is === "unusable" ? unusable(left) : succeeded(left.is === "left" ? left.kept : null);
-};
-
-/** Nothing to do. What a stopped run kept is taken away: it stopped once its config was written, all of it done, and the next migration would do an old rewrite again. */
-export const isCurrent = async (
-  { ctx, where: { folder } }: Under,
-  { type: store }: OneStore,
-  kept: KeptRewrite | null,
-): Promise<CommandResult<MigrateSaid>> => {
-  if (kept !== null) await ctx.facts.rewriteFiles.forget(folder, store);
-  return succeeded({ folder, store, done: { is: "current" } });
 };
