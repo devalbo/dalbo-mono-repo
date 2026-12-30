@@ -52,7 +52,7 @@ describe("what a start by --in says", () => {
 
     // Assert
     expect(code).toBe(0);
-    expect(printed).toEqual([
+    expect(printed).toStrictEqual([
       expect.stringMatching(/^dalbo: slice-001 sliceStartedOnBranch /u),
       expect.stringMatching(/^dalbo: slice-001 sliceStateSet /u),
       `dalbo: slice-001 starts on ${BRANCH}, from main, with docs/dalbo/plans/${BRANCH}.md`,
@@ -111,7 +111,7 @@ describe("what a start by --in says, stopped", () => {
 
     // Assert
     expect(stopped.code).toBe(2);
-    expect(stopped.printed).toEqual([
+    expect(stopped.printed).toStrictEqual([
       `dalbo: slice-001's start stopped at add-plan: stopped here\n  what was made stays, in ${FOLDER}: run this again as typed, and it goes on from there`,
     ]);
     expect(again.printed[0]).toMatch(/^dalbo: done by an earlier try, and kept: folder, .*branch/u);

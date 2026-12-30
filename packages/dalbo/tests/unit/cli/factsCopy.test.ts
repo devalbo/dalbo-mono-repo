@@ -21,9 +21,9 @@ const short = (...of: Parameters<typeof idOf>) => idOf(...of).slice(0, 8);
 describe("dalbo's facts, made again from a stored row", () => {
   it("covers every fact type in the schema, each parsed back as it was", () => {
     // Act, Assert
-    expect(FACT_TYPES).toEqual(Object.keys(FACTS));
+    expect(FACT_TYPES).toStrictEqual(Object.keys(FACTS));
     for (const fact of [sliceAddedFact(), stateSetFact(), sliceStartedOnBranchFact()]) {
-      expect(ANY_FACT.parse(fact)).toEqual(fact);
+      expect(ANY_FACT.parse(fact)).toStrictEqual(fact);
     }
   });
 });
@@ -35,7 +35,7 @@ describe("dalbo facts copy", () => {
     await cli(fake, "slice", "add", "--name", "agreed");
 
     // Act, Assert
-    await expect(cli(fake, ...COPY)).resolves.toEqual({
+    await expect(cli(fake, ...COPY)).resolves.toStrictEqual({
       code: 0,
       printed: ["dalbo: nothing to copy"],
     });
@@ -51,7 +51,7 @@ describe("dalbo facts copy", () => {
 
     // Act, Assert
     const told = await cli(fake, ...COPY);
-    expect(told).toEqual({
+    expect(told).toStrictEqual({
       code: 0,
       printed: [
         `dalbo: copied sliceAdded slice-001 ${short(theirs, OTHER)} to sqlite`,
@@ -61,7 +61,7 @@ describe("dalbo facts copy", () => {
     expect(fake.rows.sqlite.get(idOf(theirs, OTHER))?.author).toBe(OTHER);
     expect(fake.rows.evolu.get(idOf(mine, DEVALBO))?.author).toBe(DEVALBO);
     expect((await cli(fake, "slices")).code).toBe(0);
-    expect((await cli(fake, ...COPY)).printed).toEqual(["dalbo: nothing to copy"]);
+    expect((await cli(fake, ...COPY)).printed).toStrictEqual(["dalbo: nothing to copy"]);
   });
 });
 
@@ -76,7 +76,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
 
     // Act, Assert
     const told = await cli(fake, ...COPY);
-    expect(told).toEqual({
+    expect(told).toStrictEqual({
       code: 0,
       printed: [
         `dalbo: sliceAdded slice-009 ${short(nobodys, null)} isn't in evolu, and has no author, so no Evolu database takes it\n  start the stores again, as a store gone wrong is`,
@@ -94,10 +94,10 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
 
     // Act, Assert
     const told = await cli(fake, ...COPY);
-    expect(told.printed).toEqual([
+    expect(told.printed).toStrictEqual([
       `dalbo: sliceAdded slice-001 ${short(nobodys, null)} isn't in sqlite, and has no author, so SQLite won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
     ]);
-    expect(fake.opened.map(({ choice }) => `${choice.kind} ${choice.author}`)).toEqual([
+    expect(fake.opened.map(({ choice }) => `${choice.kind} ${choice.author}`)).toStrictEqual([
       "sqlite devalbo",
       "evolu devalbo",
     ]);

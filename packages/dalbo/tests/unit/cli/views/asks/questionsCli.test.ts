@@ -37,7 +37,7 @@ describe("dalbo view questions", () => {
         .join("\n")
         .match(/\S+ \S+\?$/gmu)
         ?.toSorted(),
-    ).toEqual(["build it?", "land it?"]);
+    ).toStrictEqual(["build it?", "land it?"]);
   });
 
   it("is one agent's, with --for", async () => {
@@ -74,7 +74,7 @@ describe("dalbo view questions, one named", () => {
     const ran = await cli(fake, "view", "questions", "cl-rp1/9");
 
     // Assert
-    expect(ran).toEqual({
+    expect(ran).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: ASK_NOT_FOUND: no ask cl-rp1/9 in backlogs\n  pnpm dalbo view questions lists those there are",
@@ -92,7 +92,7 @@ describe("dalbo view questions, with nothing to read", () => {
     const ran = await cli(fake, "view", "questions");
 
     // Assert
-    expect(ran).toEqual({ code: 0, printed: ["nothing outstanding"] });
+    expect(ran).toStrictEqual({ code: 0, printed: ["nothing outstanding"] });
   });
 
   it("is refused with no JSON store, and outside a repo", async () => {
@@ -105,8 +105,8 @@ describe("dalbo view questions, with nothing to read", () => {
     const ran = [told, await cli(outside, "view", "questions")];
 
     // Assert
-    expect(ran.map(({ code }) => code)).toEqual([2, 2]);
-    expect(ran.map(({ printed }) => /[A-Z_]{6,}/u.exec(printed[0] ?? "")?.[0])).toEqual([
+    expect(ran.map(({ code }) => code)).toStrictEqual([2, 2]);
+    expect(ran.map(({ printed }) => /[A-Z_]{6,}/u.exec(printed[0] ?? "")?.[0])).toStrictEqual([
       "JSON_STORE_REQUIRED",
       "ROOT_NOT_FOUND",
     ]);

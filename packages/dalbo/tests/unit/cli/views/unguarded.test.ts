@@ -16,7 +16,7 @@ describe("the roadmap, where nothing held it", () => {
     );
 
     // Act, Assert
-    expect(shown(roadmapRowsOf(facts, askedOf({ owner: "cl-rv1" })))).toEqual([
+    expect(shown(roadmapRowsOf(facts, askedOf({ owner: "cl-rv1" })))).toStrictEqual([
       "slice-001",
       "slice-001a1",
     ]);
@@ -34,7 +34,7 @@ describe("the roadmap, where nothing held it", () => {
     const rows = roadmapRowsOf(facts, askedOf());
 
     // Assert
-    expect(shown(rows)).toEqual(["slice-001", "slice-002"]);
+    expect(shown(rows)).toStrictEqual(["slice-001", "slice-002"]);
     expect(rows[0]?.name).toBe("as it is");
   });
 });
@@ -53,7 +53,7 @@ describe("the roadmap's columns and names, where nothing held them", () => {
     );
 
     // Assert
-    expect(overdue.map((hole) => broughtSaid(hole))).toEqual([
+    expect(overdue.map((hole) => broughtSaid(hole))).toStrictEqual([
       "slice-020, landed: overdue",
       "slice-002c, landed: overdue",
     ]);

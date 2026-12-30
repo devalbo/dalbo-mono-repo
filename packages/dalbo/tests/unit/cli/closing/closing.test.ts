@@ -36,7 +36,7 @@ describe("a close that fails after a command's refusal (C8)", () => {
     // Assert
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n")).toMatch(/^dalbo: SLICE_NOT_FOUND: /u);
-    expect(fake.printedError).toEqual([CLOSED]);
+    expect(fake.printedError).toStrictEqual([CLOSED]);
   });
 
   it("leaves a lock held past its wait, thrown by the body, the refusal said for it", async () => {
@@ -47,8 +47,8 @@ describe("a close that fails after a command's refusal (C8)", () => {
     const ran = await cli(fake, "slices");
 
     // Assert
-    expect([ran.code, ran.printed[0]?.split(": ")[1]]).toEqual([2, "STORE_LOCKED"]);
-    expect(fake.printedError).toEqual([CLOSED]);
+    expect([ran.code, ran.printed[0]?.split(": ")[1]]).toStrictEqual([2, "STORE_LOCKED"]);
+    expect(fake.printedError).toStrictEqual([CLOSED]);
   });
 
   it("is thrown, a crash, when the command did all it was asked", async () => {

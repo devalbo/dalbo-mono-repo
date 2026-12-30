@@ -70,7 +70,13 @@ describe("when a clanker was polled, and did something", () => {
     const row = clankerRowOf(factsOf({ runs }), RV1);
 
     // Assert
-    expect(row).toEqual({ agent: RV1, polledAt: at(5), unread: 0, didAt: at(9), lastAbout: null });
+    expect(row).toStrictEqual({
+      agent: RV1,
+      polledAt: at(5),
+      unread: 0,
+      didAt: at(9),
+      lastAbout: null,
+    });
   });
 
   it("is neither by a hook's poll --check", () => {
@@ -122,7 +128,7 @@ describe("what a clanker's last message is about", () => {
     const row = clankerRowOf(facts, RV1);
 
     // Assert
-    expect(row.lastAbout).toEqual({ slice: "slice-007", state: "building" });
+    expect(row.lastAbout).toStrictEqual({ slice: "slice-007", state: "building" });
   });
 
   it("has no state where the slice has none", () => {
@@ -133,7 +139,7 @@ describe("what a clanker's last message is about", () => {
     const row = clankerRowOf(facts, RV1);
 
     // Assert
-    expect(row.lastAbout).toEqual({ slice: "slice-008", state: null });
+    expect(row.lastAbout).toStrictEqual({ slice: "slice-008", state: null });
   });
 
   it("is none where the last names none, though one before it does, and for one that wrote none", () => {
@@ -144,7 +150,7 @@ describe("what a clanker's last message is about", () => {
     const rows = [clankerRowOf(facts, RV1), clankerRowOf(facts, ALBO1)];
 
     // Assert
-    expect(rows.map(({ lastAbout }) => lastAbout)).toEqual([null, null]);
+    expect(rows.map(({ lastAbout }) => lastAbout)).toStrictEqual([null, null]);
   });
 });
 
@@ -170,7 +176,7 @@ describe("who's shown", () => {
     const rows = clankersSince(facts, at(10));
 
     // Assert
-    expect(rows.map(({ agent, unread }) => [agent, unread])).toEqual([
+    expect(rows.map(({ agent, unread }) => [agent, unread])).toStrictEqual([
       ["cl-rv1", 0],
       ["cl-new", 1],
     ]);
@@ -201,7 +207,7 @@ describe("their order", () => {
     const ordered = clankersInOrder(rows);
 
     // Assert
-    expect(ordered.map(({ agent }) => agent)).toEqual([
+    expect(ordered.map(({ agent }) => agent)).toStrictEqual([
       "cl-y",
       "cl-rv1",
       "cl-z",

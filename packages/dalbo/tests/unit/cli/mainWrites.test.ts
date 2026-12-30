@@ -47,13 +47,13 @@ describe("dalbo's command line: slice assign --owner", () => {
     const neither = await cli(fake, "slice", "assign", "slice-001", "--author", "devalbo");
 
     // Assert
-    expect(both).toEqual({
+    expect(both).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: AGENT_INVALID: the agent is given twice, as clanker-d-albo-2 and as --owner clanker-d-albo-1\n  give it once",
       ],
     });
-    expect(neither).toEqual({
+    expect(neither).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: AGENT_INVALID: no agent to assign\n  give it after the slice, or as --owner",
@@ -71,7 +71,7 @@ describe("dalbo's command line: slice set to the state it's in", () => {
 
     // Act, Assert
     // The state it's in already passes, writing nothing (Design 18).
-    await expect(cli(fake, ...setTo("building"))).resolves.toEqual({
+    await expect(cli(fake, ...setTo("building"))).resolves.toStrictEqual({
       code: 0,
       printed: ["dalbo: slice-001 is building already: nothing written"],
     });
@@ -128,7 +128,7 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
     expect(started.code).toBe(2);
     expect(started.printed).toHaveLength(1);
     expect(started.printed[0]).toMatch(/^# slice-001: Kept\n/u);
-    expect(fake.printedError).toEqual([
+    expect(fake.printedError).toStrictEqual([
       expect.stringMatching(
         /^dalbo: PLAN_WRITE_FAILED: \[as stderr wants\] slice-001 is started, but its plan couldn't be written/u,
       ),
@@ -152,7 +152,7 @@ describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Desig
     );
     // Each write's own commandRan left out, as every count of what was written does (slice-013a, Design 15).
     const written = [...fake.rows.sqlite.values()].filter(({ fact }) => fact.type !== "commandRan");
-    expect(written.map((row) => row.author)).toEqual(["cl-vk7", "cl-vk7", "cl-vk7"]);
+    expect(written.map((row) => row.author)).toStrictEqual(["cl-vk7", "cl-vk7", "cl-vk7"]);
   });
 
   it("keeps --author in what it suggests when --author was given, over DALBO_AUTHOR", async () => {
@@ -163,7 +163,7 @@ describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Desig
     const assigned = await cli(fake, "slice", "assign", "slice-009", "x", "--author", "devalbo");
 
     // Assert
-    expect(assigned.printed).toEqual([
+    expect(assigned.printed).toStrictEqual([
       'dalbo: SLICE_NOT_FOUND: no slice slice-009\n  add it before assigning it: pnpm dalbo slice add --name "<name>" --author devalbo',
     ]);
   });
@@ -179,7 +179,7 @@ describe("dalbo's command line: slice add --owner (slice-012c, item 160)", () =>
 
     // Assert
     expect(code).toBe(0);
-    expect(printed).toEqual([
+    expect(printed).toStrictEqual([
       expect.stringMatching(/^dalbo: slice-001 added \S{8} to sqlite and evolu$/u),
       expect.stringMatching(/^dalbo: slice-001 assigned \S{8} to sqlite and evolu$/u),
     ]);

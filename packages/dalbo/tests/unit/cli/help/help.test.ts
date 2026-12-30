@@ -97,7 +97,7 @@ describe("--help (slice-016a, Design 7)", () => {
           .filter(({ word, line }) => shown.get(word) !== line)
           .map(({ word, line }) => `${word}: ${line}`),
       ];
-      expect({ words, code, missing }).toEqual({ words, code: 0, missing: [] });
+      expect({ words, code, missing }).toStrictEqual({ words, code: 0, missing: [] });
     }
   });
 });
