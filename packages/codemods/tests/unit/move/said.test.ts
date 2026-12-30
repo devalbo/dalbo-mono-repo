@@ -107,6 +107,29 @@ describe("move, the rules that go by a folder", () => {
     expect(rules).toStrictEqual([{ file: "oxlint.config.ts", line: 2, covers, only, moved: TO }]);
   });
 
+  it("reads those in the source of limits, from the root and from the file's package", async () => {
+    // Arrange
+    const table = "packages/limits/src/held.ts";
+    const files = {
+      [FROM]: ONE,
+      [table]: 'export const held = ["packages/a/src"];\nexport const parts = ["src/one.ts/"];\n',
+    };
+
+    // Act
+    const { rules } = await saidOf(files, INSIDE, "only-says");
+
+    // Assert
+    expect(rules).toStrictEqual([
+      {
+        file: table,
+        line: 2,
+        covers: "src/one.ts/",
+        only: "the-old-place",
+        moved: "packages/a/src/deep/one.ts",
+      },
+    ]);
+  });
+
   it("says nothing of one that covers both places", async () => {
     // Arrange
     const files = {

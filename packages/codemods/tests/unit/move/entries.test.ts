@@ -37,6 +37,31 @@ describe("a package with two entries", () => {
     expect(after["packages/c/src/index.ts"]).toBe("export const other = 0;\n");
   });
 
+  it("is asked by its own name where the file has gone to the main one", async () => {
+    // Arrange
+    const files = {
+      [FROM]: ONE,
+      "packages/a/src/use.ts": USE,
+      "packages/c/src/made.ts": "export const made = 0;\n",
+      [C]: TWO,
+    };
+
+    // Act
+    const { report, after } = await movedWith(
+      files,
+      [{ from: FROM, to: "packages/c/src/index.ts" }],
+      A,
+    );
+
+    // Assert
+    const into = report.packages.find((each) => each.package === "packages/c");
+    expect(into).toMatchObject({
+      entries: [{ entry: ".", file: "packages/c/src/index.ts" }],
+      gives: [],
+    });
+    expect(after["packages/a/src/use.ts"]).toBe(USE.replace("./one.ts", "c"));
+  });
+
   it("keeps an entry whose file moves within the package, at its new place", async () => {
     // Arrange
     const files = { "packages/c/src/made.ts": ONE, [C]: TWO };

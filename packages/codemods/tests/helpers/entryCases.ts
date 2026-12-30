@@ -82,4 +82,24 @@ export const BY_ENTRY: readonly EntryCase[] = [
     at: "packages/a/src/use.ts",
     text: taking("./shared.ts"),
   },
+  {
+    title:
+      "one name of a package's index and one of its shared-test, in a test that comes to be its own",
+    moves: [{ from: "packages/b/tests/use.ts", to: "packages/a/tests/use.ts" }],
+    files: {
+      [FILE]: ONE,
+      [INDEX]: GIVEN,
+      "packages/a/package.json": JSON.stringify({
+        name: "a",
+        type: "module",
+        exports: { ".": "./src/index.ts", "./shared-test": "./shared-test/index.ts" },
+      }),
+      "packages/a/shared-test/made.ts": "export const made = 2;\n",
+      "packages/a/shared-test/index.ts": 'export { made } from "./made.ts";\n',
+      "packages/b/tests/use.ts":
+        'import { one } from "a";\nimport { made } from "a/shared-test";\nexport const use = one + made;\n',
+    },
+    at: "packages/a/tests/use.ts",
+    text: 'import { one } from "a";\nimport { made } from "#shared-test/made.ts";\nexport const use = one + made;\n',
+  },
 ];
