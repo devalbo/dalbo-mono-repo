@@ -22,11 +22,16 @@ Moving code, or giving it a better name, is a command and a review, and never an
 
 ## Done when
 
-- [ ] **One command moves a file or folder, even into another package, and every import still works.**
-- [ ] **One command renames something everywhere it's used.**
-- [ ] **Each shows what it would do first, and changes nothing until told to.**
-- [ ] **Anything it can't do safely, it leaves alone and lists for a person.**
-- [ ] **The approved lists follow the moved files, and no count goes up.**
+- [x] **One command moves a file or folder, even into another package, and every import still works.**
+      _Shown by:_ two moves on a clone, a folder inside `dalbo` and a file from `dalbo` to `facts`, whose types pass each time; one test names the old folder in a string, and is listed. `slices/slice-064b/trials/`.
+- [x] **One command renames something everywhere it's used.**
+      _Shown by:_ `StoreKeeping`, 17 places in 8 files, and `rowsAsWritten`, 33 in 15, as cl-albo1's trial found them; ten small cases that each compile after.
+- [x] **Each shows what it would do first, and changes nothing until told to.**
+      _Shown by:_ a run without `--write` returns before `savedMove` or `saved`, the only two that write; cl-rv1's tests hold it.
+- [x] **Anything it can't do safely, it leaves alone and lists for a person.**
+      _Shown by:_ each refusal met in the small cases, with nothing changed after; the 124 imports of `src/sliks` that reach back, counted the same as cl-albo1's; a half-moved folder, refused. `slices/slice-064b/trials/`.
+- [x] **The approved lists follow the moved files, and no count goes up.**
+      _Shown by:_ `naked-types.approved.json`'s row for `csv.ts` and for `bodyError.ts`, each at its new path and the same count. `lint-counts` and `code-smells` are by package, so what comes to one is counted there, and whoever moves it mends that.
 
 ## Design and contracts
 
@@ -129,6 +134,14 @@ No limit is set.
 
 ## What went differently from the plan, and why
 
+- **`rename` had to be told of a comment on a line of its own:** `ts-morph` has it as a piece by itself, so 3 of 8 were found in a trial. Mended at `f2d9129b4`.
+- **An old path is looked for in a third way, from the folder the packages are in,** as `"dalbo/src/facts/parity"`: a test on the clone failed by it, and the report hadn't said so.
+- **git is asked of what's gone from the folder that moves, too:** run again on a folder half moved, it had moved the rest and said all was well.
+- **A report names a file by where it is as it's read** (cl-rp1/1022, cl-albo1/2534): the new path only with `--write`.
+- **An import of a file in no package, as the root's own configs, is written by the way there:** the design didn't say.
+- **Two at the very same moment aren't both told why:** one ends 2 with the file system's own words, `ENOENT`, and nothing else of it is saved. One begun once files have moved is refused, `not-committed`, as designed.
+- **The trials were on clones of this branch,** which has the open candidate in it, not of `main`.
+
 ## Closeout
 
 ## Retro
@@ -141,4 +154,6 @@ No limit is set.
 - **2026-12-30 (UTC), the second draft:** a written key is kept; a schema's is refused; what compiles and means something else is listed; a rule that a file leaves is said; two callers at once are tried. The first is `reviews/design/plan.first.md`.
 - **2026-12-30 (UTC), the third draft:** a package's second entry, found as slice-049's third step was planned; and a fact's key tried. The second is `reviews/design/plan.second.md`. All three agree.
 - **2026-12-30T03:06:57.893Z:** approved by devalbo, with its contract (ask 304), and in cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-30 (UTC):** begun by cl-rp1, at `f7b00088f`. A run is given `files` and `keeps` too, and `already-there` says of each file whether git has it: found by cl-rv1 as the tests were written (1107, 1109), agreed by cl-rp1 (1017). Approved: devalbo, 2026-12-30T03:28:05.051Z: "yes" (ask 305).
+- **2026-12-30 (UTC):** `rename` and `move` built, and tried on clones.
+- **Next:** cl-rv1's tests joined to it, and cl-vk7's review.
