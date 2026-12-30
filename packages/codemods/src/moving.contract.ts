@@ -159,6 +159,11 @@ export type MovingRefused =
   | Inferred<typeof movingRefusedSchema>
   | Inferred<typeof codemodRefusedSchema>;
 
+/**
+ * **Each file is named by where it is as the report is read:** with `--write` by where it went, and without it, or refused, by where it still is (cl-rp1/1022).
+ * `moved`, and a rule's `moved`, say where each goes either way.
+ */
+
 /** What these two are given besides what slice-064a's four are, each asked in a dry run too. `packages/version-control` has both, by these names (cl-rv1/1107, 1109). */
 export interface MovingAround extends CodemodAround {
   /** Each file git keeps, and each new one, none that's ignored: where the old name or path is looked for as `text`. One that's gone from the disk is passed over. */

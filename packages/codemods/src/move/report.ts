@@ -1,4 +1,5 @@
 import type { Inferred } from "dalbo-brands";
+import type { RepoPath } from "dalbo-limits";
 import { placeCountSchema, type Saving } from "#src/codemod.contract.ts";
 import type { Among } from "#src/move/among.ts";
 import type { Changes } from "#src/move/changes.ts";
@@ -7,12 +8,13 @@ import { rulesLeft } from "#src/move/told/rules.ts";
 import type { Worked } from "#src/move/workedOut.ts";
 import type { moveAskedSchema, MovingAround, MovingReport } from "#src/moving.contract.ts";
 
-/** What a move says it did, or would: each file by where it is after it (slice-064b). */
+/** What a move says it did, or would: each file by where it is as the report's read (slice-064b). */
 
 export interface Asked {
   readonly asked: Inferred<typeof moveAskedSchema>;
   readonly saving: Saving;
 }
+type PlaceOf = (file: RepoPath) => RepoPath;
 /** All that's been worked out. */
 interface Out {
   readonly among: Among;
@@ -20,10 +22,16 @@ interface Out {
   readonly changes: Changes;
 }
 
-const changedIn = ({ decided }: Worked, { moved }: Among): MovingReport["changed"] => {
+/** Where a file is once this run's over: where it went, or where it still is where nothing's saved. */
+const placedBy =
+  ({ saving }: Asked, { moved }: Among): PlaceOf =>
+  (file) =>
+    saving === "writes" ? (moved.get(file) ?? file) : file;
+
+const changedIn = ({ decided }: Worked, placeOf: PlaceOf): MovingReport["changed"] => {
   const files = decided
     .filter(({ words }) => words !== null)
-    .map(({ import: { file } }) => moved.get(file) ?? file);
+    .map(({ import: { file } }) => placeOf(file));
   return [...Map.groupBy(files, (file) => file)].map(([file, each]) => ({
     file,
     places: placeCountSchema.parse(each.length),
@@ -35,14 +43,15 @@ export const reportFor = async (
   { among, worked, changes }: Out,
   around: MovingAround,
 ): Promise<MovingReport> => {
+  const placeOf = placedBy(asked, among);
   const mentions = await mentionsLeft(among, changes, around);
   return {
     ...asked,
     moved: [...among.moved].map(([from, to]) => ({ from, to })),
-    changed: changedIn(worked, among),
+    changed: changedIn(worked, placeOf),
     packages: changes.packages.map(({ told }) => told),
     rows: changes.lists.flatMap(({ rows }) => rows),
     rules: rulesLeft(among),
-    mentions,
+    mentions: mentions.map((each) => ({ ...each, file: placeOf(each.file) })),
   };
 };
