@@ -258,3 +258,102 @@ Feature: What goes wrong leaves a report
         dalbo: no trouble reported
         """
       And it exits 0
+
+  Rule: A command that was killed with a lock is logged, once, by the next to have that lock
+
+    A killed command can say nothing itself. So whoever has the lock next, and finds its note there, logs it: which command, whose, and how far its
+    write got. Nothing more is said on stderr. **`killed` means that it ended with a lock:** a crash or a power cut looks the same (slice-062g, Design 10).
+
+    @slice:062g @test-id:TROUBLE-30 @store-setup:all-together
+    Scenario: a slice add killed between two stores, found by a write
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b's "pnpm dalbo slice add --name second" was killed once every store but SQLite had it
+      When cl-c runs "pnpm dalbo slice add --name third"
+      Then cl-b's slice add is reported as killed, once, found by cl-c's slice add
+      And the report says:
+        | locks        | folder            |
+        | was writing  | sliceAdded        |
+        | had it       | evolu, jsonl-fs   |
+        | found out by | cl-c              |
+      And it doesn't say "trouble" on stderr
+      And the report hasn't "second" in it
+
+    @slice:062g @test-id:TROUBLE-31 @store-setup:all-together
+    Scenario: found by a read, and how far it got put in by the next write
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b's "pnpm dalbo slice add --name second" was killed once every store but SQLite had it
+      When cl-c runs "pnpm dalbo slices"
+      Then cl-b's slice add is reported as killed, once, found by cl-c's slices
+      And the report says:
+        | had it       | not known yet |
+        | found out by | nobody yet    |
+      When cl-d runs "pnpm dalbo slice add --name third"
+      Then cl-b's slice add is reported as killed, once, found by cl-c's slices
+      And the report says:
+        | had it       | evolu, jsonl-fs |
+        | found out by | cl-d            |
+
+    @slice:062g @test-id:TROUBLE-32 @store-setup:all-together
+    Scenario: a message killed before any store had it
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b's "pnpm dalbo sliks tx "tell nobody" --to cl-d" was killed before any store had it
+      When cl-c runs "pnpm dalbo slice add --name second"
+      Then cl-b's sliks tx is reported as killed, once, found by cl-c's slice add
+      And the report says:
+        | had it       | none |
+        | found out by | cl-c |
+      And the report hasn't "tell nobody" in it
+
+    @slice:062g @test-id:TROUBLE-33 @store-setup:all-together
+    Scenario: one that had two locks, as it wrote its pages, is one report
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b's "pnpm dalbo slice add --name second" was killed as it wrote its pages
+      When cl-c runs "pnpm dalbo slice add --name third"
+      Then cl-b's slice add is reported as killed, once, found by cl-c's slice add
+      And the report says:
+        | locks | folder, pages |
+
+    @slice:062g @test-id:TROUBLE-34 @store-setup:sqlite-only
+    Scenario: one killed on SQLite alone, which had no write between stores
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b's "pnpm dalbo slice add --name second" was killed before SQLite kept it
+      When cl-c runs "pnpm dalbo slice add --name third"
+      Then cl-b's slice add is reported as killed, once, found by cl-c's slice add
+      And the report says:
+        | locks       | sqlite |
+        | was writing | none   |
+
+    @slice:062g @test-id:TROUBLE-35 @store-setup:all-together
+    Scenario: two that find it at once leave one report
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b's "pnpm dalbo slice add --name second" was killed as it wrote its pages
+      When these are run at once:
+        | pnpm dalbo slice add --name third --author cl-c  |
+        | pnpm dalbo slice add --name fourth --author cl-d |
+      Then each of them exits 0
+      And one killed command is reported
+
+    @slice:062g @test-id:TROUBLE-36 @store-setup:all-together
+    Scenario: usage --trouble has it, under the command that was killed
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b's "pnpm dalbo sliks tx "on it" --to cl-c" was killed once every store but SQLite had it
+      And cl-c has run "pnpm dalbo slice add --name second"
+      When I run "pnpm dalbo usage --trouble --author devalbo"
+      Then what it prints names killed and sliks tx
+      And it exits 0
+
+    @slice:062g @test-id:TROUBLE-38 @store-setup:all-together
+    Scenario: a poll killed as it kept what it had shown
+      Given dalbo reports what takes more than 60000 ms
+      And cl-c has run "pnpm dalbo sliks tx "on it" --to cl-b"
+      And cl-b's "pnpm dalbo poll --self" was killed once every store but SQLite had it
+      When cl-c runs "pnpm dalbo slice add --name second"
+      Then cl-b's poll is reported as killed, once, found by cl-c's slice add
+      And the report hasn't "on it" in it
+
+    @slice:062g @test-id:TROUBLE-37 @store-setup:all-together
+    Scenario: one that ended as it should is no killed command
+      Given dalbo reports what takes more than 60000 ms
+      And cl-b has run "pnpm dalbo slice add --name second"
+      When cl-c runs "pnpm dalbo slice add --name third"
+      Then no killed command is reported
