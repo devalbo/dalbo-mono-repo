@@ -91,6 +91,22 @@ describe("a slice add that was stopped, typed again by its author", () => {
   });
 });
 
+describe("a slice add that was stopped, typed again in a block", () => {
+  it("stops the block at its line, and the lines after it aren't run", async () => {
+    // Arrange
+    const fake = await stoppedAdd();
+    const lines = ["dalbo slice add --name first", "dalbo slice add --name after"];
+
+    // Act
+    const { code, printed } = await cli(fake, "cmd", "blk-1", ...lines);
+
+    // Assert
+    expect(code).toBe(2);
+    expect(printed.join("\n")).toContain("dalbo: WRITE_FINISHED: your slice add of 00:00");
+    expect(slicesIn(fake)).toStrictEqual(["first"]);
+  });
+});
+
 describe("a slice add that was stopped, met by somebody else", () => {
   it("is finished by the same one of theirs, which goes on, and stops its author once all the same", async () => {
     // Arrange

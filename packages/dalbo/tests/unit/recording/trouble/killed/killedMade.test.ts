@@ -1,3 +1,4 @@
+import { reportSchema } from "#src/recording/trouble/trouble.contract.ts";
 import type { NoteFound } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import {
@@ -71,6 +72,16 @@ describe("a killed command's report", () => {
 });
 
 const FINISHED: Pick<ReturnType<typeof goingWith>, "is"> = { is: "finished" };
+
+describe("a killed command's report, to an older dalbo", () => {
+  it("is no report it can read, so its `usage --trouble` counts it as not read", () => {
+    // Act
+    const { success } = reportSchema.safeParse(KILLED);
+
+    // Assert
+    expect(success).toBe(false);
+  });
+});
 
 describe("what a killed command was writing", () => {
   it("is the last of its writes under the lock", () => {

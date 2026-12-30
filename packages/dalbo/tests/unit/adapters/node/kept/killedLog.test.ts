@@ -85,6 +85,22 @@ describe("a killed command that more than one finds", () => {
     expect(at.read(FILE).locks).toHaveLength(2);
   });
 
+  it("is one report, the second finding its later lock once the first has let go of the other", async () => {
+    // Arrange
+    const at = scene([]);
+    at.leave("folder", HOLDER);
+    at.leave("pages", holderWith({ since: "2026-12-29T16:19:00.300Z" }));
+    const [one, other] = [at.finder(LIVES), at.finder(pidSchema.parse(72))];
+    await one.notes.had("folder", one.me);
+    await one.notes.letGo("folder");
+
+    // Act
+    await other.log.found("pages");
+
+    // Assert
+    expect(at.files()).toStrictEqual([FILE]);
+  });
+
   it("isn't written over, where one has its name and says nothing of this lock", async () => {
     // Arrange
     const at = scene([]);
