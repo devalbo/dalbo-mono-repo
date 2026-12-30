@@ -214,3 +214,92 @@ describe("a list that's kept by folder", () => {
     expect(report.rows).toStrictEqual([]);
   });
 });
+
+describe("a folder that isn't moved whole", () => {
+  it("keeps its row where one file of it goes somewhere else", async () => {
+    // Arrange
+    const list = [{ folder: "packages/a/src/old", most: 14 }];
+    const files = {
+      "packages/a/src/old/one.ts": ONE,
+      "packages/a/src/old/two.ts": "export const two = 2;\n",
+      "own.approved.json": JSON.stringify(list),
+    };
+    const moves = [
+      { from: "packages/a/src/old", to: "packages/a/src/new" },
+      { from: "packages/a/src/old/two.ts", to: "packages/a/src/two.ts" },
+    ];
+
+    // Act
+    const { left } = await movedWith(files, moves, "own.approved.json");
+
+    // Assert
+    expect(left).toStrictEqual(list);
+  });
+});
+
+describe("a package.json, however its package gives and needs", () => {
+  const two =
+    'import { tidy } from "tidy";\nimport { neat } from "neat";\nexport const one = tidy(neat);\n';
+  const NEAT: Files = {
+    ...TIDY,
+    "node_modules/neat/package.json": JSON.stringify({ name: "neat", types: "index.d.ts" }),
+    "node_modules/neat/index.d.ts": "export declare const neat: string;\n",
+  };
+
+  it("has what it needs in order, among what it had", async () => {
+    // Arrange
+    const files = {
+      ...NEAT,
+      [FROM]: two,
+      [A]: packageIs("a", { dependencies: { tidy: "1.2.3", neat: "2.0.0" } }),
+      [C]: packageIs("c", { dependencies: { other: "1.0.0" } }),
+    };
+
+    // Act
+    const { report, left } = await movedWith(
+      files,
+      [{ from: FROM, to: "packages/c/src/one.ts" }],
+      C,
+    );
+
+    // Assert
+    expect(Object.keys(left.dependencies)).toStrictEqual(["neat", "other", "tidy"]);
+    expect(report.packages[0]?.dependsOn.map(({ name }) => name)).toStrictEqual(["neat", "tidy"]);
+  });
+
+  it.each([
+    { title: "one file", exports: "./src/index.ts" },
+    {
+      title: "a file for each condition",
+      exports: { ".": { types: "./src/index.ts", default: "./src/index.ts" } },
+    },
+  ])("is followed where it gives $title", async ({ exports }) => {
+    // Arrange
+    const files = { "packages/c/src/index.ts": ONE, [C]: packageIs("c", { exports }) };
+    const moves = [{ from: "packages/c/src/index.ts", to: "packages/c/src/deep/index.ts" }];
+
+    // Act
+    const { left } = await movedWith(files, moves, C);
+
+    // Assert
+    expect(JSON.stringify(left.exports)).toBe(
+      JSON.stringify(exports).replaceAll("./src/index.ts", "./src/deep/index.ts"),
+    );
+  });
+});
+
+describe("a list that's rows alone", () => {
+  it("has a file's row at its new place, and one that's kept by neither as it was", async () => {
+    // Arrange
+    const rows = (file: Source) => [{ file }, { rule: "a rule of its own" }];
+    const files = { [FROM]: ONE, "own.approved.json": JSON.stringify(rows(FROM)) };
+    const to = "packages/a/src/deep/one.ts";
+
+    // Act
+    const { left, report } = await movedWith(files, [{ from: FROM, to }], "own.approved.json");
+
+    // Assert
+    expect(left).toStrictEqual(rows(to));
+    expect(report.rows).toStrictEqual([{ list: "own.approved.json", file: FROM, to, most: null }]);
+  });
+});

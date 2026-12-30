@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { movingRefusalSaid } from "#src/cli/moving/refused.ts";
 import { movingSaid } from "#src/cli/moving/said.ts";
+import { codemodRefusedSchema } from "#src/codemod.contract.ts";
 import {
   movedReportSchema,
   movingRefusedSchema,
@@ -242,5 +243,31 @@ describe("a refusal's words", () => {
 
     // Assert
     expect(says.filter((each) => !said.includes(each))).toStrictEqual([]);
+  });
+});
+
+describe("what either's refused for, as every codemod is", () => {
+  it("says how these two are typed, where it was typed wrongly", () => {
+    // Act
+    const said = movingRefusalSaid(
+      codemodRefusedSchema.parse({ refused: "asked-wrongly", because: "it's half typed" }),
+    );
+
+    // Assert
+    expect(said).toStrictEqual([
+      "codemod: it's half typed",
+      expect.stringContaining("usage: pnpm codemod move --from"),
+      expect.stringContaining("usage: pnpm codemod rename --file"),
+    ]);
+  });
+
+  it("says what isn't committed as the others do", () => {
+    // Act
+    const said = movingRefusalSaid(
+      codemodRefusedSchema.parse({ refused: "not-committed", files: [ONE] }),
+    );
+
+    // Assert
+    expect(said).toStrictEqual([expect.stringContaining("not committed"), `  ${ONE}`]);
   });
 });

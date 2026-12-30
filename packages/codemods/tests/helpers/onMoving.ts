@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { CodemodAround, Saving } from "#src/codemod.contract.ts";
@@ -43,12 +44,17 @@ const AROUND: Files = {
   "packages/c/tsconfig.json": CONFIG,
 };
 
+/** The real zod: a schema's known by a mark that only it makes. */
+const ZOD = dirname(fileURLToPath(import.meta.resolve("zod")));
+
 /** `a` where `b` and `c` find it by name, as pnpm links one of our own: the root is a real path, or TypeScript has each file of `a` twice. */
 const linked = async (root: CodemodAround["root"]): Promise<void> => {
   for (const user of ["packages/b/node_modules", "packages/c/node_modules"]) {
     await mkdir(join(root, user), { recursive: true });
     await symlink(join(root, "packages/a"), join(root, user, "a"));
   }
+  await mkdir(join(root, "node_modules"), { recursive: true });
+  await symlink(ZOD, join(root, "node_modules/zod"));
 };
 
 export interface MovingRan {
@@ -68,6 +74,8 @@ export interface MovingHow {
   readonly notCommitted?: readonly RepoPath[];
   /** Files there that git doesn't keep, as a run that was stopped leaves them. */
   readonly unkept?: readonly RepoPath[];
+  /** Files git still has that aren't on the disk, as half a move leaves them. */
+  readonly gone?: readonly RepoPath[];
   /** What a run with `--write` is told of whoever else is running. Nobody is, where it isn't given. */
   readonly alone?: MovingAround["alone"];
 }
@@ -118,7 +126,10 @@ export const movingWorkspace = async (files: Files): Promise<MovingWorkspace> =>
           formatted.push(saved);
           return Promise.resolve();
         },
-        files: () => listed(root),
+        files: async () => {
+          const there = await listed(root);
+          return [...there, ...(how?.gone ?? [])];
+        },
         keeps: (file) => Promise.resolve(!(how?.unkept?.includes(file) ?? false)),
         alone: how?.alone ?? ((alone) => alone()),
       });

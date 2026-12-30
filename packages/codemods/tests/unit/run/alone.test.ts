@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { folderPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -96,5 +96,30 @@ describe("two in one checkout", () => {
     // Assert
     expect(told).toStrictEqual({ refused: "another-is-running", note: NOTE, running });
     await expect(readFile(join(root, NOTE), "utf8")).resolves.toBe(text);
+  });
+
+  it("takes a note that's gone once it's looked at for one that was there a moment ago", async () => {
+    // Arrange
+    const { root, alone } = checkout();
+    await mkdir(join(root, "node_modules"));
+    await symlink("gone", join(root, NOTE));
+
+    // Act
+    const told = await alone(() => Promise.reject(new Error("it ran")));
+
+    // Assert
+    expect(told).toStrictEqual({ refused: "another-is-running", note: NOTE, running: true });
+  });
+
+  it("falls over, and runs nothing, where the note can't be read at all", async () => {
+    // Arrange
+    const { root, alone } = checkout();
+    await mkdir(join(root, NOTE), { recursive: true });
+
+    // Act
+    const running = alone(() => Promise.resolve("ran"));
+
+    // Assert
+    await expect(running).rejects.toThrow("EISDIR");
   });
 });
