@@ -11,7 +11,7 @@ import { refusingWrittenOff } from "./writtenOff.ts";
 /** A run's reporters, `default` unless it names its own, and the four beside them: an expected failure, a test written off and one that skips itself unsaid are refused, and those skipped, or let by as not built yet, are counted. */
 export const reportersWith = (
   { reporters: own = "default" }: TestUserConfig,
-  notFor: NotForThisRun | undefined,
+  notFor?: NotForThisRun,
 ): NonNullable<TestUserConfig["reporters"]> => [
   ...(Array.isArray(own) ? own : [own]),
   refusingExpectedFailures(refusedByExit),

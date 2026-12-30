@@ -141,6 +141,7 @@ None is taken.
 - **`setsFor.ts` moved** to `tests/helpers/sets/which/`, beside the new rule that asks it: its folder was full, at 12.
 - **Two listed files came down to no plain types,** `featureWords.ts` and `sets/shown.ts`: a comment in the first named the tag that changed. Five step files give them branded words for it.
 - **What one run was asked for is a file of its own,** `runAsked.ts`, out of `writtenOff.ts`, as two reporters ask it now.
+- **The run of every package from the repo's root is judged too,** by all four reporters (cl-vk7/1015). It had none, since slice-031h2 made it: Vitest takes no reporter from a project. So a test expected to fail, or skipped with no tag, passed there as well.
 
 ## Closeout
 
@@ -157,3 +158,4 @@ None is taken.
 - 2026-12-30T14:48:23.956Z, devalbo: approved again, but for a project with no name, which I'd let be, and which now fails its run. So the shape is as it was first approved.
 - 2026-12-30, cl-albo1: a project's name of digits alone is none, by cl-rp1/1052: Vitest calls one with no name by its place in the list.
 - 2026-12-30, cl-rp1: built, by the contract at `87c2608f8320e2d1c533a4992c68a06af5fa5202`, with the candidate at `3e4db83228c40e24af755e5c64d703db3b7d801e` in it.
+- 2026-12-30, cl-vk7: sent back with two (1015): a test of `lint`'s that held the blocked to no line, and the root's run. Both mended by cl-rp1.

@@ -4,6 +4,7 @@ import type { ViteUserConfig } from "vitest/config";
 import type { z } from "zod";
 import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
 import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
+import { reportersWith } from "#src/expected/reporters.ts";
 import type { NotForThisRun } from "#src/expected/skipsItself.contract.ts";
 import { everyPackageWithWorkers, withWorkers } from "#src/pool/withWorkers.ts";
 
@@ -20,9 +21,14 @@ export const packageConfig = (given: Given): ViteUserConfig => {
   return withWorkers(root, "unit", unitFor(root, manifestIn(root)));
 };
 
-/** The root's `vitest.config.ts`, a run of every package's unit tests: `export default everyPackageConfig(import.meta.dirname);`. */
-export const everyPackageConfig = (given: Given): ViteUserConfig =>
-  everyPackageWithWorkers(packageRootSchema.parse(given));
+/**
+ * The root's `vitest.config.ts`, a run of every package's unit tests: `export default everyPackageConfig(import.meta.dirname);`.
+ * Vitest takes no reporter from a project, so the run has those that judge each package's own (slice-040b).
+ */
+export const everyPackageConfig = (given: Given): ViteUserConfig => {
+  const config = everyPackageWithWorkers(packageRootSchema.parse(given));
+  return { ...config, test: { ...config.test, reporters: reportersWith({}) } };
+};
 
 const ownRun = (given: Given, kind: OwnKind, notFor?: NotForThisRun): ViteUserConfig => {
   const root = packageRootSchema.parse(given);
