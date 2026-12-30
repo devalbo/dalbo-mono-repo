@@ -7,6 +7,7 @@ import {
   type KeptOf,
   type FactSchemas,
   type FactStore,
+  type WritesOnly,
   type Written,
   withIds,
   writtenOf,
@@ -99,9 +100,6 @@ const takenBy =
       return noted.write({ hold, rows, put: () => through(first), isInOthers: inOthers.has });
     });
   };
-
-/** The two ways a row is written. */
-type WritesOnly<S extends FactSchemas<S>> = Pick<FactStore<S>, "write" | "keep">;
 
 /** A write and a keep of the stores together, each through every one of them by `taken`. */
 const writingBy = <S extends FactSchemas<S>>(

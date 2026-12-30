@@ -1,4 +1,4 @@
-import { appIn, type OpenApp } from "#src/node/app.ts";
+import { appIn, type OpenGroup } from "#src/node/app.ts";
 import { type AnyTables, EVOLU_TABLES, type EvoluTables } from "./evoluTables.ts";
 import { madeWhole } from "#src/node/madeWhole.ts";
 import type { EvoluStoreGiven } from "./given.ts";
@@ -16,6 +16,7 @@ import {
   checkKept,
   type KeptOf,
   writtenOf,
+  type WritesOnly,
 } from "dalbo-facts";
 import { EVOLU_SAYS } from "#src/faults/says.ts";
 import type { WorkerWatch } from "#src/faults/workerFaults.ts";
@@ -56,7 +57,7 @@ const writesOf = <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   author: Agent,
   { writeFresh, synced }: WritesWith<S>,
-): Pick<EvoluDatabase<S>, "write" | "keep"> => ({
+): WritesOnly<S> => ({
   write: async (facts) => {
     checkFacts(schema.facts, facts, schema.lists);
     const byId = await withIds(facts, author, schema.idOf);
@@ -74,7 +75,7 @@ const writesOf = <S extends FactSchemas<S>>(
 });
 
 /** An author's app open, its database there whole and its group reached: `synced` syncs it again. */
-interface ReachedApp extends Pick<OpenApp, "evolu" | "group">, AsyncDisposable {
+interface ReachedApp extends OpenGroup, AsyncDisposable {
   readonly synced: ReturnType<typeof groupSynced>["synced"];
 }
 

@@ -16,19 +16,17 @@ import { type TimedWait, type Waited, waitFor, type Watched } from "./waitFor.ts
 /** How long a store waits for the relay before it reads, or before it closes after a write. */
 const SYNC_WAIT_MS = durationMsSchema.parse(5000);
 
-/** The app whose group is synced. */
-interface Synced {
+/** The group that's synced, and the app it's synced by. */
+interface SyncedGroup {
   readonly evolu: Pick<FactsEvolu, "name" | "useOwner" | "requestSync">;
-  readonly deps: { readonly syncState: Watched<SyncState | null> };
   readonly group: SharedOwner;
+}
+interface Synced extends SyncedGroup {
+  readonly deps: { readonly syncState: Watched<SyncState | null> };
 }
 
 /** This relay's status for the group: syncing, synced, unreachable, or failed. */
-const relayStatus = (
-  state: SyncState | null,
-  { evolu, group }: Pick<Synced, "evolu" | "group">,
-  url: RelayUrl,
-) =>
+const relayStatus = (state: SyncState | null, { evolu, group }: SyncedGroup, url: RelayUrl) =>
   syncStateToRelaySyncStates(state, evolu.name, group.id)
     .filter(({ transport }) => transport.label === url)
     .map((relay) => relaySyncStateToStatus(relay))[0]?.type;
@@ -40,7 +38,7 @@ const relayStatus = (
  */
 const connected = (
   state: SyncState | null,
-  { evolu, group }: Pick<Synced, "evolu" | "group">,
+  { evolu, group }: SyncedGroup,
   url: RelayUrl,
 ): boolean =>
   syncStateToRelaySyncStates(state, evolu.name, group.id)

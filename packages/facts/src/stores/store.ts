@@ -158,6 +158,9 @@ export interface FactStore<S extends FactSchemas<S>> extends AsyncDisposable {
   readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
 }
 
+/** The two ways a row is written. */
+export type WritesOnly<S extends FactSchemas<S>> = Pick<FactStore<S>, "write" | "keep">;
+
 /** A store closed by `await using`: `close` goes, the rest is as it is. */
 export type DisposableStore<S extends FactSchemas<S>> = Omit<FactStore<S>, "close"> &
   AsyncDisposable;

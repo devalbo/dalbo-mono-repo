@@ -1,5 +1,5 @@
 import type { GoneRow, RowToTake } from "dalbo-store-interface";
-import { createQueryBuilder, maxMutationSize, type SharedOwner, sqliteTrue } from "@evolu/common";
+import { createQueryBuilder, maxMutationSize, sqliteTrue } from "@evolu/common";
 import {
   type AnyTables,
   askedInParts,
@@ -16,6 +16,7 @@ import {
   factTypeNameSchema,
 } from "dalbo-facts";
 import { settlesBatch } from "#src/faults/settles.ts";
+import type { OpenGroup } from "#src/node/app.ts";
 
 /**
  * The Evolu store's write (evoluStore.ts): the facts the group doesn't hold yet, measured, then
@@ -23,10 +24,8 @@ import { settlesBatch } from "#src/faults/settles.ts";
  */
 
 /** The app a store's rows are written with, and its tables. */
-interface WrittenIn {
-  readonly evolu: FactsEvolu;
+interface WrittenIn extends OpenGroup {
   readonly tables: AnyTables;
-  readonly group: SharedOwner;
 }
 
 /**
@@ -113,7 +112,7 @@ interface OneBatch<S extends FactSchemas<S>> {
 
 /** `batch` done, all or none: its last mutation settles it. */
 const batchDone = <S extends FactSchemas<S>>(
-  { evolu, group }: Pick<WrittenIn, "evolu" | "group">,
+  { evolu, group }: OpenGroup,
   { gone, fresh, author }: OneBatch<S>,
 ): Promise<void> => {
   const count = gone.length + fresh.length;

@@ -65,11 +65,14 @@ interface OpenedAs {
   readonly owners: Owners;
 }
 
-/** An author's Evolu app, open: the platform it's on, and the group its rows go into. */
-export interface OpenApp extends AsyncDisposable {
+/** An app of Evolu's, and the group its rows go into. */
+export interface OpenGroup {
   readonly evolu: FactsEvolu;
-  readonly deps: EvoluDeps;
   readonly group: SharedOwner;
+}
+/** An author's Evolu app, open: the platform it's on too. */
+export interface OpenApp extends OpenGroup, AsyncDisposable {
+  readonly deps: EvoluDeps;
 }
 
 /** An author's Evolu app over their database, on the platform that keeps it, their owners given; ended by `await using`. */
