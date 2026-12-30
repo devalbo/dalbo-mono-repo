@@ -215,7 +215,7 @@ Feature: What every store on disk owes
       | STORE-20b | evolu  |
       | STORE-20c | json   |
 
-  @slice:057f @test-id:STORE-40 @guarantee:store/rewritten-whole
+  @slice:057f @test-id:STORE-40
   Scenario Outline: <store>: Old rows are written again whole, where the last to try was stopped before it had written one
 
     Given two <store> stores as an older dalbo left them, the same old rows in each, some signed cl-vk7 and some cl-rv1

@@ -32,7 +32,7 @@ Whoever opens one of these files finds nothing in it that somebody has to think 
   _Shown by:_ the three lists, and "What's left" below, each with why. Of the smells there are 2, from 46 the day it began. No file of the stores has a plain type.
 
 - [x] **A store reads, writes and locks as it did,** and what it leaves on disk is the same.
-      _Shown by:_ a program a store kind, run on the code before (`a2977a384`) and on `d198bc3d9`: SQLite's 209 lines, JSON's 1,778 with every byte of its files, Evolu's 1,103. All are the same but for the names of three errors, which now end in `Error`. The stress cases are in the hand-off's message
+      _Shown by:_ a program a store kind, run on the code before (`a2977a384`) and on `d198bc3d9`: SQLite's 209 lines, JSON's 1,778 with every byte of its files, Evolu's 1,103. All are the same but for the names of three errors, which now end in `Error`. The stress cases are the next daily's (below).
 - [x] **No test says anything else than it did:** no expected value or title is changed, and `same-tests.mjs`, slice-055a's, finds each the same.
       _Shown by:_ `slices/slice-057f/expected.mjs` on `records`, in place of `same-tests.mjs` (below): of 2,664 titles and values held to in the seven packages, 2,660 are the same, and the other four are names that were changed.
 - [x] No count of any list has risen, and none is loosened.
@@ -106,6 +106,7 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 
 - **18 tests more, in `store-sqlite` and `store-json`,** for what StrykerJS changed and no unit test caught. Most of it is older than this slice: which lock is said, no note for a store in memory, a file closed, the last turn of a wait, which names are SQLite's; and for the JSON store, two reads of the logs told apart, a journal's row with no id, which rows a write notes and asks the flags for, and a row given twice. Its run on `store-evolu` was stopped, to leave the computer to the stress cases.
 - **A test's own fault, found on `main` as the integration tests were run again and again, and mended here.** `STORE-20a` fails once in a while: its rewriter is killed after SQLite's migration is committed and before a row is, so the old rows have lost `replacesSlikId`, and the test's helper wanted it. dalbo's own `facts migrate` keeps the rows before it changes a store. `STORE-40` makes that state each time.
+- **No whole stress run at the hand-off: the next daily has it.** devalbo was asked by cl-ops1 (1658), "Shall I tell cl-rp1 to drop the full stress run from 057f's hand-off, and leave it to the next daily?", and said "yes" (2026-12-30T20:19:36.230Z). One was begun, at `249377d54`, with StrykerJS and other suites beside it: `STRESS-03` failed on `all-together` and on `evolu`, and the run ended itself after two minutes with no progress, before it said why. By itself, at the same commit, `STRESS-03` passed on both, in 190 s and 285 s.
 
 ### What's left, and why
 
