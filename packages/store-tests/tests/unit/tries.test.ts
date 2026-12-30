@@ -74,6 +74,10 @@ const rowsThere = () =>
     // By their outlines' numbers: which file is read first is the disk's to say.
     .toSorted((one, other) => one.of.localeCompare(other.of));
 
+/** The first try's row is called by its store alone. */
+const titleOf = ({ keptIn, words }: ReturnType<typeof rowsThere>[number]) =>
+  words === "1" ? keptIn : `${keptIn}, tries ${words}`;
+
 describe("the rows of each store in an outline that's tried more often", () => {
   it("have every try of a daily between them, once, and no row that a run ends inside", () => {
     // Arrange
@@ -109,9 +113,7 @@ describe("a row of an outline that's tried more often", () => {
       ...["01", "04", "05"].flatMap((outline) => alone.map((store) => `${outline}${store}`)),
       ...sets.map((store) => `36${store}`),
     ]);
-    expect(titles).toStrictEqual(
-      rows.map(({ keptIn, words }) => (words === "1" ? keptIn : `${keptIn}, tries ${words}`)),
-    );
+    expect(titles).toStrictEqual(rows.map((row) => titleOf(row)));
   });
 });
 
