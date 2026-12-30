@@ -12,7 +12,7 @@ pnpm codemod await-alone --under packages/brands --longest-function 50,49 --long
 
 ## What each does, and what it leaves for a person
 
-Run them in this order: the first clears awaits that would otherwise need a name and a line.
+Run these four in this order: the first clears awaits that would otherwise need a name and a line.
 
 | Codemod              | What it does                                                                                         | What it leaves                                                                                                                                                                                                                  |
 | -------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,6 +22,29 @@ Run them in this order: the first clears awaits that would otherwise need a name
 | `required-parameter` | a parameter's default is dropped, and given at each call that left it out                            | where a call can't be seen, or is in a file `--under` hasn't; where the default isn't a literal, or its parameter is taken apart or may be given `undefined`, as one typed `void` or by a `T` may; and any after one that stays |
 
 **What mustn't be worked out sooner:** a call that isn't `pure`, a `new`, another await that stays, a field that's read, by a spread or an `in` too, an object put into words, by a template or a `+`, and a name that's a `let`, or a parameter that's given a new value.
+
+## Moving a file, and changing a name
+
+```sh
+pnpm codemod move --from packages/dalbo/src/facts/export/csv.ts --to packages/facts/src/basics/csv.ts
+pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf --to StoredRowOf
+pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf.author --to by
+```
+
+`--to` is the whole new path, a folder's too, and `--from` and `--to` are given once each for every one that moves. Both do all of it or none, and like the rest only say what they'd do without `--write`.
+
+- **`move` rewrites every import** of what moves and in what moves, as `pnpm imports:by-name` writes them. To another package, that package's entry gives the names something outside uses, and no more; `package.json` has what the file needs, and `pnpm install` is next. The rows it has in approved lists go with it, at the same count, and are still new to `lists-held`, so devalbo's to approve.
+- **What would reach back is refused, with every import that does.** To make a part a package, run its move without `--write`: that list is what's to be done first.
+- **`rename` changes a name at the top of a file, or a type's member as `Type.member`,** wherever it's used, and keeps a key that's written out: `{ opened }` becomes `{ opened: openedFor }`.
+- **A fact's key is never renamed so.** What's kept has the old name, and it isn't read any more: that's a migration. A key of any schema is refused, and `--with-schema-keys` goes on where nothing's kept by it.
+
+**Read what it lists as left, a name in a string first:** all of it compiles, and may mean something else now.
+
+- `move` lists an old path in a string or a comment, a line that works a path out by `import.meta`, and each folder or pattern of a config or a rule that covers the old place and not the new one, or the other way.
+- It can't see a path that's put together, as `join("src", "facts")`, nor that a test reads every file of a folder one has left. So run the tests of each package it changed, as well as the types.
+- Two imports of one package that come of it are left as two.
+
+**A run that's stopped partway is put back by git,** and what it made at a new path is taken away by hand; run again before that, it's refused, and names the files. Two runs at once aren't kept apart: one of them ends 2, and `git status` says what's there.
 
 ## `codemods.json`, at the root
 
