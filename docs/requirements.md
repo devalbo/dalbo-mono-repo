@@ -947,7 +947,7 @@ on devalbo's approval of ts-morph.
 
 56. ~~**A command's facts written all or none.**~~ **Closed by slice-003a1** (2026-12-12, its
     steps 1 to 4 and 6): each store's write all or none, the pair's held open; and a start run
-    again finishes what's missing (START-31a, START-31b, START-32, `@e2e` until slice-002e; their
+    again finishes what's missing (START-31a, START-31b, START-32, run in a check since item 436; their
     cases unit tests now). In the SQLite set, START-31b waits for item 54, as ALL-09c does. cl-vk7's first finding on slice-002a2 (tried in a
     scratch unit test; cl-rv1's X3 and X4): a command that writes several facts writes them one at a
     time, so a store refusing a later one leaves the earlier ones written, and the refusal's "they
@@ -1296,7 +1296,7 @@ on devalbo's approval of ts-morph.
     (`sqliteStore.ts`, `connectedTo`), which writes. Older than slice-003a1: the same at `a75a22d`.
     A refusal that says what's wrong and what to do, and a scenario that follows its advice and
     succeeds. Beside item 54, whose crash is a later one, at `BEGIN IMMEDIATE` with the `-shm` left
-    read-only; likely one fix. Until then, slice-002e's "the store is read-only" makes the SQLite
+    read-only; likely one fix. Until then, item 436's "the store is read-only" makes the SQLite
     file read-only, not its folder, or START-31a's SQLite run fails for this and not for what it
     checks (cl-rv1's ask).
 78. **`dalbo facts restore`: a backup put back.** devalbo, 2026-12-13, asked whether a store's backup

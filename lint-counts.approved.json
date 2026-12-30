@@ -964,7 +964,7 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 447
+      "most": 446
     },
     {
       "rule": "flow/calls-nest-three-deep",

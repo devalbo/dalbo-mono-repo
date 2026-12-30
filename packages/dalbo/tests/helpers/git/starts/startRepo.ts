@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { delimiter, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
+import { envValueSchema } from "#src/adapters/ports.ts";
 import { MAIN } from "#src/commands/sliceStart.ts";
 import { type Scenario } from "#tests/helpers/featureWorld.ts";
 import { commandSchema, type FeatureCommand, readCommand } from "#tests/helpers/featureWords.ts";
@@ -75,32 +76,57 @@ const begun = (main: FilePath): State => {
   };
 };
 
-const typedIn = (env: NodeJS.ProcessEnv) => async (at: FilePath, line: FeatureCommand) => {
-  const child = programTimed(
-    null,
-    spawn("/bin/sh", ["-c", line], { cwd: at, env, stdio: ["ignore", "ignore", "pipe"] }),
-  );
-  const said: Buffer[] = [];
-  child.stderr.on("data", (chunk: Buffer) => {
-    said.push(chunk);
-  });
-  const code = await new Promise<RealRun["code"]>((resolve) => {
-    child.on("close", resolve);
-  });
-  if (code !== 0)
-    throw new Error(`${line}, exit ${String(code)}: ${Buffer.concat(said).toString()}`);
-};
+const typedIn =
+  (env: NodeJS.ProcessEnv): StartRepo["typed"] =>
+  async (at, line) => {
+    const child = programTimed(
+      null,
+      spawn("/bin/sh", ["-c", line], { cwd: at, env, stdio: ["ignore", "ignore", "pipe"] }),
+    );
+    const said: Buffer[] = [];
+    child.stderr.on("data", (chunk: Buffer) => {
+      said.push(chunk);
+    });
+    const code = await new Promise<RealRun["code"]>((resolve) => {
+      child.on("close", resolve);
+    });
+    if (code !== 0)
+      throw new Error(`${line}, exit ${String(code)}: ${Buffer.concat(said).toString()}`);
+  };
 
-export const startRepo = async (world: Scenario): Promise<StartRepo> => {
-  const main = filePathSchema.parse(await realpath(await freshWorkspace()));
-  const plans = join(main, "docs", "dalbo", "plans");
-  await mkdir(plans, { recursive: true });
-  await copyFile(TEMPLATE, join(plans, "TEMPLATE.md"));
+/** A folder in git, as the stand-ins have it: what they keep, and the `PATH` they're first on. */
+export interface InGit extends Pick<StartRepo, "main" | "kept" | "state" | "change" | "typed"> {
+  readonly path: ReturnType<typeof envValueSchema.parse>;
+}
+
+/** `folder` in git, on `main`, with what it holds committed. */
+export const inGit = async (folder: FilePath): Promise<InGit> => {
+  const main = filePathSchema.parse(await realpath(folder));
   const kept = filePathSchema.parse(await realpath(tempFolder("dalbo-start-git-")));
   await programsAt(kept);
   writeState(kept, begun(main));
+  const path = envValueSchema.parse(`${kept}${delimiter}${process.env["PATH"] ?? ""}`);
+  return {
+    main,
+    kept,
+    path,
+    typed: typedIn(envIn(main, { PATH: path })),
+    state: () => readState(kept),
+    change: (how) => {
+      writeState(kept, how(readState(kept)));
+    },
+  };
+};
+
+export const startRepo = async (world: Scenario): Promise<StartRepo> => {
+  const workspace = await freshWorkspace();
+  const plans = join(workspace, "docs", "dalbo", "plans");
+  await mkdir(plans, { recursive: true });
+  await copyFile(TEMPLATE, join(plans, "TEMPLATE.md"));
+  const { path, ...git } = await inGit(workspace);
+  const { main } = git;
   const more = {
-    PATH: `${kept}${delimiter}${process.env["PATH"] ?? ""}`,
+    PATH: path,
     TEST_DALBO_STORE_DIR: storeOf(main),
     DALBO_STORE: setStoreId(),
     CI: "",
@@ -113,13 +139,8 @@ export const startRepo = async (world: Scenario): Promise<StartRepo> => {
   const store = world.initStore().replace(rootOf(world.folder), rootOf(main));
   passed(await dalbo(main, commandSchema.parse(`pnpm dalbo init ${store} --author devalbo`)));
   return {
-    main,
+    ...git,
     folder: filePathSchema.parse(join(await realpath(tempFolder("dalbo-start-in-")), "folder")),
-    kept,
-    state: () => readState(kept),
-    change: (how) => {
-      writeState(kept, how(readState(kept)));
-    },
     dalbo,
     typed: typedIn(envIn(main, more)),
   };
