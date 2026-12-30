@@ -59,16 +59,17 @@ describe("a run", () => {
   });
 });
 
-/** A row's outline and store, `04a`, and its last column, the tries. */
-const ROW = /\| STORE-(?<of>\d+[a-z])\d* +\|.*\| (?<tries>\d+(?: to \d+)?) +\|$/gmu;
+/** A row: its outline and store in its id, `04a`, then its title, the store it's kept in, and its tries. */
+const ROW =
+  /\| STORE-(?<of>\d+[a-z])\d* +\| (?<title>[^|]+?) +\| (?<keptIn>[^|]+?) +\| (?<tries>\d+(?: to \d+)?) +\|$/gmu;
 
 const FEATURES = join(import.meta.dirname, "..", "features");
 const rowsThere = () =>
   globSync("*.feature", { cwd: FEATURES })
     .flatMap((file) => [...readFileSync(join(FEATURES, file), "utf8").matchAll(ROW)])
     .map(({ groups }) => {
-      const { of = "", tries = "" } = groups ?? {};
-      return { of, tries: triesOf(tries) };
+      const { of = "", title = "", keptIn = "", tries = "" } = groups ?? {};
+      return { of, title, keptIn, words: tries, tries: triesOf(tries) };
     })
     // By their outlines' numbers: which file is read first is the disk's to say.
     .toSorted((one, other) => one.of.localeCompare(other.of));
@@ -89,6 +90,28 @@ describe("the rows of each store in an outline that's tried more often", () => {
     const every = Array.from({ length: 31 }, (_, at) => at + 1);
     expect(tried).toStrictEqual([...each, ...together].map((of) => [of, every]));
     expect(inAWhole.flatMap(({ tries }) => tries)).toHaveLength(11 * tried.length);
+  });
+});
+
+describe("a row of an outline that's tried more often", () => {
+  it("is kept in the store that its id's letter is of, one for each letter, and has it and its tries as its title", () => {
+    // Arrange
+    const rows = rowsThere();
+
+    // Act
+    const stores = [...new Set(rows.map(({ of, keptIn }) => `${of} ${keptIn}`))];
+    const titles = rows.map(({ title }) => title);
+
+    // Assert
+    const alone = ["a sqlite", "b evolu", "c json"];
+    const sets = ["a sqlite and evolu", "b sqlite and json", "c evolu and json", "d all three"];
+    expect(stores).toStrictEqual([
+      ...["01", "04", "05"].flatMap((outline) => alone.map((store) => `${outline}${store}`)),
+      ...sets.map((store) => `36${store}`),
+    ]);
+    expect(titles).toStrictEqual(
+      rows.map(({ keptIn, words }) => (words === "1" ? keptIn : `${keptIn}, tries ${words}`)),
+    );
   });
 });
 
