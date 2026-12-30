@@ -22,6 +22,6 @@ export const moveRun = async (
   const changes = changesFor(out.worked, among);
   const report = await reportFor({ asked, saving }, { among, changes, worked: out.worked }, around);
   if (saving === "only-says") return report;
-  const unsaved = await savedMove(among.moved, changes.texts, around);
+  const unsaved = await savedMove(among, changes, around);
   return unsaved ?? report;
 };

@@ -14,6 +14,8 @@ export interface Workspace {
   readonly root: FolderPath;
   /** Every file there is, but those git ignores. */
   readonly files: readonly RepoPath[];
+  /** Each that git keeps and that's gone from the disk, as a run that was stopped leaves one it had moved. */
+  readonly gone: readonly RepoPath[];
   readonly sources: Sources;
   readonly packages: readonly PackageAt[];
   /** The package a path's in; none for one that's in none. */
@@ -38,6 +40,7 @@ export const workspaceAt = async (
   return {
     root,
     files: [...new Set([...there, ...sources.keys()])],
+    gone: kept.filter((file) => !isThere(root, file)),
     sources,
     packages,
     homeOf: (path) => packageOf(packages, path),
