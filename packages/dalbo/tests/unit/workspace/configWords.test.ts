@@ -47,7 +47,7 @@ const settingsOf = (file: ConfigFileFound): ConfigShown["settings"] =>
 describe("where the last right one is", () => {
   it("is said for one that's there, and that there's none for one that isn't", () => {
     // Act, Assert
-    expect([copySaid({ copy: COPY }), copySaid({ copy: null })]).toEqual([AT, NO_COPY]);
+    expect([copySaid({ copy: COPY }), copySaid({ copy: null })]).toStrictEqual([AT, NO_COPY]);
   });
 });
 
@@ -82,7 +82,7 @@ describe("what a command refused by the file says", () => {
     ],
   ])("%s", (_case, file, lines) => {
     // Act, Assert
-    expect(refusalOf(file)).toEqual([...lines, AT]);
+    expect(refusalOf(file)).toStrictEqual([...lines, AT]);
   });
 
   it("says so where there's no copy to put back", () => {
@@ -173,7 +173,7 @@ describe("a right file whose copy can't be written", () => {
 
     // Act, Assert
     expect((await config.judged()).inForce).toBe("file");
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       "dalbo: config.json is right, and its copy, dalbo-config.backup.json, can't be written: EACCES. After a slip in it there'd be no right one to put back",
     ]);
   });
@@ -201,6 +201,6 @@ describe("the copy a refusal points to", () => {
     ["one cut short", holding("{"), null],
   ])("%s", async (_case, copy, pointed) => {
     // Act, Assert
-    expect((await over(holding("{"), copy).config.judged()).copy).toEqual(pointed);
+    expect((await over(holding("{"), copy).config.judged()).copy).toStrictEqual(pointed);
   });
 });

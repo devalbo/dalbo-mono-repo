@@ -34,7 +34,7 @@ describe("dalbo config", () => {
 
     // Assert
     expect(code).toBe(0);
-    expect(printed.join("\n").split("\n")).toEqual([
+    expect(printed.join("\n").split("\n")).toStrictEqual([
       expect.stringMatching(/^SETTING +NOW +SHIPPED +FROM +WHAT IT DOES$/u),
       expect.stringMatching(
         /^featureFlags\.messagePages +false +true +file +each message has a page of its own$/u,
@@ -56,7 +56,7 @@ describe("dalbo config", () => {
     // Act, Assert
     const told = await cli(fake, "config", "featureFlags");
     expect(told.printed.join("\n").split("\n")).toHaveLength(2);
-    expect((await cli(fake, "config", "featureFlags.messagePages")).printed).toEqual([
+    expect((await cli(fake, "config", "featureFlags.messagePages")).printed).toStrictEqual([
       [
         "featureFlags.messagePages",
         "  what it does: each message has a page of its own",
@@ -80,7 +80,7 @@ describe("dalbo config, asked for what isn't there", () => {
 
     // Act, Assert
     const { code, printed } = await cli(fake, "config", "featureFlags.messagePage");
-    expect([code, printed[0]]).toEqual([
+    expect([code, printed[0]]).toStrictEqual([
       2,
       "dalbo: SETTING_NOT_FOUND: there's no setting or section featureFlags.messagePage: did you mean featureFlags.messagePages?",
     ]);
@@ -96,7 +96,7 @@ describe("dalbo config, asked for what isn't there", () => {
     const { code, printed } = await cli(fake, "config");
 
     // Assert
-    expect([code, printed[1]]).toEqual([
+    expect([code, printed[1]]).toStrictEqual([
       0,
       "there's no JSON store here, so there's nowhere to set one yet: init --root sets one up",
     ]);
@@ -107,12 +107,15 @@ describe("dalbo config, where there's nothing to read it from", () => {
   it("is as shipped where no store's set up, and refused where the store's own config isn't right", async () => {
     // Act, Assert
     const none = await cli(fakeContext({ files: workspaceFiles(), seen: seen(null) }), "config");
-    expect([none.code, none.printed.length]).toEqual([0, 2]);
+    expect([none.code, none.printed.length]).toStrictEqual([0, 2]);
     const { code, printed } = await cli(
       fakeContext({ files: workspaceFiles(), seen: seen("{}") }),
       "config",
     );
-    expect([code, printed[0]?.startsWith("dalbo: STORE_CONFIG_INVALID: ")]).toEqual([2, true]);
+    expect([code, printed[0]?.startsWith("dalbo: STORE_CONFIG_INVALID: ")]).toStrictEqual([
+      2,
+      true,
+    ]);
   });
 
   it("is refused outside a repo", async () => {
@@ -120,7 +123,7 @@ describe("dalbo config, where there's nothing to read it from", () => {
     const { code, printed } = await cli(fakeContext(), "config");
 
     // Assert
-    expect([code, printed[0]?.startsWith("dalbo: ROOT_NOT_FOUND: ")]).toEqual([2, true]);
+    expect([code, printed[0]?.startsWith("dalbo: ROOT_NOT_FOUND: ")]).toStrictEqual([2, true]);
   });
 });
 
@@ -131,7 +134,7 @@ describe("a command's own config", () => {
     const config = workspaceConfigFrom(ctx, path("/repo/packages/p"));
 
     // Act, Assert
-    await expect(config.read(FEATURE_FLAGS)).resolves.toEqual({ messagePages: false });
+    await expect(config.read(FEATURE_FLAGS)).resolves.toStrictEqual({ messagePages: false });
   });
 });
 
@@ -151,7 +154,7 @@ describe("a config that isn't right", () => {
     expect(printed[1]).toBe(
       `\n${FILE} isn't right, and a command that needs a setting is refused till it is:\n  line 1: a comma is missing\nthe last right one, of Dec 23 18:20 UTC, is at ${at}`,
     );
-    expect(backupIn(fake)).toEqual([at, OFF]);
+    expect(backupIn(fake)).toStrictEqual([at, OFF]);
     fake.json.files.delete(FILE);
     const told = await cli(fake, "config");
     expect(told.printed[1]).toContain("  it's gone, and there was one");
@@ -165,7 +168,7 @@ describe("a config that isn't right", () => {
 
     // Act, Assert
     const { code, printed } = await cli(fake, "pages", "render", "--check");
-    expect([code, printed[0]?.startsWith(REFUSED), fake.json.said]).toEqual([2, true, []]);
+    expect([code, printed[0]?.startsWith(REFUSED), fake.json.said]).toStrictEqual([2, true, []]);
     const told = await cli(fake, "slices", "--author", "cl-vk7");
     expect(told.code).toBe(0);
   });
@@ -183,7 +186,7 @@ describe("a config put right", () => {
     expect(told.code).toBe(2);
     fake.json.files.set(FILE, (backupIn(fake) ?? expect.fail("no copy kept"))[1]);
     const { code, printed } = await cli(fake, "pages", "render", "--check");
-    expect([code, printed.at(-2)?.includes("the slik pages are off")]).toEqual([0, true]);
+    expect([code, printed.at(-2)?.includes("the slik pages are off")]).toStrictEqual([0, true]);
   });
 });
 

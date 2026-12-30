@@ -56,7 +56,7 @@ describe("which dalbo is running", { tags: ["slice:045b"] }, () => {
     );
 
     // Act, Assert
-    await expect(running(FOLDER)).resolves.toEqual({ kind: "source", commit: OF_CHECKOUT });
+    await expect(running(FOLDER)).resolves.toStrictEqual({ kind: "source", commit: OF_CHECKOUT });
   });
 
   it("is what its build.json says, and the checkout it's installed in is never asked", async () => {
@@ -64,7 +64,7 @@ describe("which dalbo is running", { tags: ["slice:045b"] }, () => {
     const { running, sourceCommit } = await builtWith(BUILD);
 
     // Assert
-    expect(running).toEqual({ kind: "built", build: BUILD });
+    expect(running).toStrictEqual({ kind: "built", build: BUILD });
     expect(sourceCommit).not.toHaveBeenCalled();
   });
 
@@ -111,7 +111,7 @@ describe("dalbo --version", { tags: ["slice:045b"] }, () => {
     const said = await versionSaid(running);
 
     // Assert
-    expect(said).toEqual({ code: 0, printed: [line] });
+    expect(said).toStrictEqual({ code: 0, printed: [line] });
     expect(versionLine(running)).toBe(line);
   });
 

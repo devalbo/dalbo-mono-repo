@@ -33,7 +33,7 @@ describe("a missing comma", () => {
     ["true", "[\n1\ntrue]"],
   ])("is said on the line it should end, before %s", (_what, text) => {
     // Act, Assert
-    expect(problemsOf(holding(text))).toEqual([
+    expect(problemsOf(holding(text))).toStrictEqual([
       { is: "not-json", why: "line 2: a comma is missing" },
     ]);
   });
@@ -53,7 +53,7 @@ describe("what's wrong, all of it said", () => {
     const file = written({ testWaiting: { looks: 21, lookz: 1 } });
 
     // Act, Assert
-    expect(problemsOf(file).map(({ is }) => is)).toEqual(["not-known", "not-together"]);
+    expect(problemsOf(file).map(({ is }) => is)).toStrictEqual(["not-known", "not-together"]);
   });
 
   it("has each thing wrong in one setting", () => {
@@ -79,7 +79,11 @@ describe("what's wrong, all of it said", () => {
     const both = problemsOf(written({ testPage: {}, testPages: { shown: 1 } }));
 
     // Assert
-    expect([both.length, maybeOlder(both), maybeOlder(both.slice(0, 1))]).toEqual([2, false, true]);
+    expect([both.length, maybeOlder(both), maybeOlder(both.slice(0, 1))]).toStrictEqual([
+      2,
+      false,
+      true,
+    ]);
   });
 });
 
@@ -119,7 +123,7 @@ describe("dalbo config, of a file that isn't right", () => {
     // Act, Assert
     const told = await cli(fake, "config");
     expect(told.code).toBe(1);
-    expect(fake.json.said).toEqual([]);
+    expect(fake.json.said).toStrictEqual([]);
   });
 
   it("is kept as a run that was done, not refused", async () => {
@@ -173,7 +177,7 @@ describe("the copy, on Node's files", () => {
 
     // Act, Assert
     await expect(nodeConfigFiles.keep(backup, TEXT)).rejects.toThrow(/EISDIR|ENOTEMPTY|EEXIST/u);
-    await expect(nodeFileOps.list(jsonPathSchema.parse(root))).resolves.toEqual([]);
+    await expect(nodeFileOps.list(jsonPathSchema.parse(root))).resolves.toStrictEqual([]);
   });
 
   it("is written under a name of this run's own, so another's half-written one is let be", async () => {
