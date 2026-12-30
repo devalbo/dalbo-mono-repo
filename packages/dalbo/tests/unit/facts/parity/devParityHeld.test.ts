@@ -52,7 +52,7 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
     await parity[Symbol.asyncDispose]();
     await writable();
     const sqlite = sqliteAs(stores.sqliteFile, AGENT_A);
-    expect(await sqlite.list("sliceAdded")).toEqual([]);
+    await expect(sqlite.list("sliceAdded")).resolves.toEqual([]);
     await sqlite[Symbol.asyncDispose]();
   });
 });

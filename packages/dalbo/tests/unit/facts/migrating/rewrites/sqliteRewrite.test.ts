@@ -95,7 +95,7 @@ describe("SQLite's rewrite, run again or refused (slice-012c, R8)", () => {
 
     // Act, Assert
     await expect(store.rewrite([oldIdOf("A")], [relation])).rejects.toThrow(/refused by the test/u);
-    expect(await store.list("slikWritten")).toHaveLength(1);
+    await expect(store.list("slikWritten")).resolves.toHaveLength(1);
     await store[Symbol.asyncDispose]();
   });
 });

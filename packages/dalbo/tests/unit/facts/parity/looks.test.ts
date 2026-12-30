@@ -99,14 +99,14 @@ const gapsOf = async (listing: Promise<unknown>) => {
 describe("a gap found by a read", () => {
   it("that's another command's write landing between two lists isn't one: the second look agrees", async () => {
     const made = pair({ between: () => writtenBy([made.sqlite, made.evolu]) });
-    expect(await made.store.list("sliceAdded")).toHaveLength(1);
+    await expect(made.store.list("sliceAdded")).resolves.toHaveLength(1);
     expect(made.log).toEqual(["list", "exclusive", "list"]);
   });
 
   it("that's truly there is thrown, named, after two looks", async () => {
     const { store, evolu, log } = pair();
     await evolu.write([TWO]);
-    expect(await gapsOf(store.list("sliceAdded"))).toEqual(["slice-002 not in sqlite"]);
+    await expect(gapsOf(store.list("sliceAdded"))).resolves.toEqual(["slice-002 not in sqlite"]);
     expect(log).toEqual(["list", "exclusive", "list"]);
   });
 
@@ -119,7 +119,7 @@ describe("a gap found by a read", () => {
   it("is none when the stores agree, and no lock is taken", async () => {
     const { store, sqlite, evolu, log } = pair();
     await writtenBy([sqlite, evolu]);
-    expect(await store.list("sliceAdded")).toHaveLength(1);
+    await expect(store.list("sliceAdded")).resolves.toHaveLength(1);
     expect(log).toEqual(["list"]);
   });
 });
@@ -145,7 +145,7 @@ describe("a list begun by something else while a command's body runs (C21; case 
     const { listing, open, sqlite, evolu, log } = await begunInABody();
     await writtenBy([sqlite, evolu]);
     open();
-    expect(await listing).toHaveLength(1);
+    await expect(listing).resolves.toHaveLength(1);
     expect(log).toEqual(["exclusive", "list", "exclusive", "list"]);
   });
 
@@ -157,7 +157,7 @@ describe("a list begun by something else while a command's body runs (C21; case 
       // The first look ends in here: turns of promises alone, no time.
       for (let turn = 0; turn < 50; turn += 1) await Promise.resolve();
     });
-    expect(await listing).toHaveLength(1);
+    await expect(listing).resolves.toHaveLength(1);
   });
 });
 
@@ -182,9 +182,9 @@ describe("several at once in one store", () => {
     const refused = gapsOf(store.list("sliceAdded"));
     const failed = store.exclusive(() => Promise.reject(new Error("the body's own")));
     const kept = store.exclusive(() => Promise.resolve("kept"));
-    expect(await refused).toHaveLength(1);
+    await expect(refused).resolves.toHaveLength(1);
     await expect(failed).rejects.toThrow("the body's own");
-    expect(await kept).toBe("kept");
+    await expect(kept).resolves.toBe("kept");
     expect(now.most).toBe(1);
   });
 });

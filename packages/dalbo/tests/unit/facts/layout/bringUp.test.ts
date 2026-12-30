@@ -84,7 +84,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
 
     // Assert
     expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_1 });
-    expect(await slicesIn(file, v1Sqlite())).toEqual(before);
+    await expect(slicesIn(file, v1Sqlite())).resolves.toEqual(before);
     expect(before).toHaveLength(1);
   });
 
@@ -124,9 +124,9 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
     const { size } = statSync(file);
 
     // Act, Assert
-    expect(await withInvented(folder).broughtUp()).toEqual([AUTHOR]);
+    await expect(withInvented(folder).broughtUp()).resolves.toEqual([AUTHOR]);
     expect(statSync(file).size).toBeGreaterThanOrEqual(size);
-    expect(await evoluAuthorsIn(evolu)).toEqual([AUTHOR]);
+    await expect(evoluAuthorsIn(evolu)).resolves.toEqual([AUTHOR]);
 
     // Assert
     const reader = await openEvoluReader(INVENTED_EVOLU, { folder: evolu, author: AUTHOR });
@@ -193,7 +193,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     });
     expect(listOnceIn(file)).toEqual({ is: "list", migrations: VERSION_4 });
     await now.write([factOf("slikRelatesTo")]);
-    expect(await now.list("slikRelatesTo")).toHaveLength(1);
+    await expect(now.list("slikRelatesTo")).resolves.toHaveLength(1);
     await now[Symbol.asyncDispose]();
   });
 });
@@ -205,12 +205,12 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
     makeSqliteStore(sqliteUpTo(4), sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
 
     // Act, Assert
-    expect(await bringUpIn(folder, "sqlite", HOW, MAKING)).toEqual(NONE);
+    await expect(bringUpIn(folder, "sqlite", HOW, MAKING)).resolves.toEqual(NONE);
     expect(listOnceIn(sqliteIn(folder))).toEqual({
       is: "list",
       migrations: VERSION_4,
     });
-    expect(await bringUpIn(folder, "evolu", HOW, MAKING)).toEqual(NONE);
+    await expect(bringUpIn(folder, "evolu", HOW, MAKING)).resolves.toEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {

@@ -110,7 +110,7 @@ describe("the lock through the facts (choice 2)", () => {
     const folder = storeFolder();
 
     // Act, Assert
-    expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toBe(7);
+    await expect(facts.holdingLock(folder, () => Promise.resolve(7))).resolves.toBe(7);
 
     // Arrange
     const short = factsOver(factsGiven({ lockWait: waitOf(50) }));
@@ -262,9 +262,15 @@ describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
     expect((await facts.look(folder))[JSONL_FS]).toBe("absent");
 
     // Act, Assert
-    expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: true });
+    await expect(facts.makeJson(madeStoreOf(folder, config))).resolves.toEqual({
+      root,
+      made: true,
+    });
     expect((await facts.look(folder))[JSONL_FS]).toBe("there");
-    expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: false });
+    await expect(facts.makeJson(madeStoreOf(folder, config))).resolves.toEqual({
+      root,
+      made: false,
+    });
     expect(readdirSync(join(root, "store"))).toEqual([]);
   });
 

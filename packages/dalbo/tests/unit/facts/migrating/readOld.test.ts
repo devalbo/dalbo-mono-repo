@@ -51,7 +51,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
     expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
     expect(old.sliceStarted).toEqual([]);
-    expect(await snapshotOf(store)).toEqual(before);
+    await expect(snapshotOf(store)).resolves.toEqual(before);
   });
 });
 
@@ -105,7 +105,7 @@ describe("a version-1 Evolu store read for its rebuild", () => {
     // Assert
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
     expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
-    expect(await snapshotOf(store)).toEqual(before);
+    await expect(snapshotOf(store)).resolves.toEqual(before);
   });
 
   it("reads a row both authors' databases hold once, as the first author's by name", async () => {

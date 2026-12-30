@@ -67,9 +67,9 @@ const WAYS = [
 describe.each(WAYS)("%s through the trio (slice-003a3, chosen 1)", (_way, write) => {
   it("goes into all three, and is listed once", async () => {
     const trio = await trioOf();
-    expect(await write(trio.parity)).toMatchObject({ written: 1, skipped: 0 });
-    expect(await holding(trio)).toEqual(["sqlite", "evolu", JSONL_FS]);
-    expect(await trio.parity.list("sliceAdded")).toHaveLength(1);
+    await expect(write(trio.parity)).resolves.toMatchObject({ written: 1, skipped: 0 });
+    await expect(holding(trio)).resolves.toEqual(["sqlite", "evolu", JSONL_FS]);
+    await expect(trio.parity.list("sliceAdded")).resolves.toHaveLength(1);
     expect(trio.storage.lock.held.size).toBe(0);
     await trio.parity[Symbol.asyncDispose]();
   });
@@ -94,25 +94,31 @@ describe.each(WAYS)("%s refused by one of the trio (slice-003a3, chosen 1)", (_w
   it("refused by the JSON store, is in none", async () => {
     const trio = await trioOf();
     trio.storage.refusing.add("sliceAdded");
-    expect(await thrownBy(write(trio.parity))).toMatchObject({ store: JSONL_FS, heldBy: [] });
-    expect(await holding(trio)).toEqual([]);
+    await expect(thrownBy(write(trio.parity))).resolves.toMatchObject({
+      store: JSONL_FS,
+      heldBy: [],
+    });
+    await expect(holding(trio)).resolves.toEqual([]);
     expect(trio.storage.files.has(JOURNAL)).toBe(false);
   });
 
   it("refused by Evolu, is in none, the JSON store's undone under the lock", async () => {
     const trio = await trioOf({ atEvolu: full });
-    expect(await thrownBy(write(trio.parity))).toMatchObject({ store: "evolu", heldBy: [] });
-    expect(await holding(trio)).toEqual([]);
+    await expect(thrownBy(write(trio.parity))).resolves.toMatchObject({
+      store: "evolu",
+      heldBy: [],
+    });
+    await expect(holding(trio)).resolves.toEqual([]);
     expect(trio.storage.files.has(JOURNAL)).toBe(false);
   });
 
   it("not kept by SQLite's COMMIT, is held by the JSON store and Evolu, said", async () => {
     const trio = await trioOf({ failingCommit: () => true });
-    expect(await thrownBy(write(trio.parity))).toMatchObject({
+    await expect(thrownBy(write(trio.parity))).resolves.toMatchObject({
       store: "sqlite",
       heldBy: [JSONL_FS, "evolu"],
     });
-    expect(await holding(trio)).toEqual(["evolu", JSONL_FS]);
+    await expect(holding(trio)).resolves.toEqual(["evolu", JSONL_FS]);
   });
 });
 
@@ -155,11 +161,11 @@ describe("an undo that fails too (slice-003a3, chosen 1)", () => {
     await whole.parity.write([FACT]);
     const journal = whole.ops.done.slice(from).findIndex((done) => done.startsWith("append"));
     trio.ops.stopAfter(journal + 1);
-    expect(await thrownBy(trio.parity.write([FACT]))).toMatchObject({
+    await expect(thrownBy(trio.parity.write([FACT]))).resolves.toMatchObject({
       store: JSONL_FS,
       heldBy: [JSONL_FS],
     });
-    expect(await holding(trio)).toEqual([JSONL_FS]);
+    await expect(holding(trio)).resolves.toEqual([JSONL_FS]);
   });
 });
 
@@ -167,18 +173,18 @@ describe("what the trio passes on as it is", () => {
   it("a lock held past the wait, nothing written", async () => {
     const trio = await trioOf();
     await trio.storage.lock.port.tryTake(LOCK_FOLDER);
-    expect(await thrownBy(trio.parity.write([FACT]))).toBeInstanceOf(StoreLocked);
-    expect(await holding(trio)).toEqual([]);
+    await expect(thrownBy(trio.parity.write([FACT]))).resolves.toBeInstanceOf(StoreLocked);
+    await expect(holding(trio)).resolves.toEqual([]);
   });
 
   it("a log's line gone bad, and a word off the repo's list", async () => {
     const trio = await trioOf({ over: ["evolu", JSONL_FS] });
     const unknown = stateSetFact({ sliceState: "nowhere" });
-    expect(await thrownBy(trio.parity.write([unknown]))).toBeInstanceOf(ValueUnknown);
+    await expect(thrownBy(trio.parity.write([unknown]))).resolves.toBeInstanceOf(ValueUnknown);
     const log = jsonPathSchema.parse(`${JSON_ROOT}/store/agents/agents.log.jsonl`);
     trio.storage.files.set(log, "<<<<<<< HEAD\n{}\n");
-    expect(await thrownBy(trio.parity.write([FACT]))).toBeInstanceOf(LineUnreadableError);
-    expect(await trio.evolu.list("sliceAdded")).toEqual([]);
+    await expect(thrownBy(trio.parity.write([FACT]))).resolves.toBeInstanceOf(LineUnreadableError);
+    await expect(trio.evolu.list("sliceAdded")).resolves.toEqual([]);
   });
 
   it("anything else a body throws", async () => {
@@ -194,20 +200,22 @@ describe("parity over two, the JSON store one of them (Design 5)", () => {
     "over %j writes to both and no other, the same again skipped",
     async (over) => {
       const trio = await trioOf({ over });
-      expect(await trio.parity.write([FACT])).toMatchObject({ written: 1, skipped: 0 });
-      expect(await trio.parity.exclusive(() => trio.parity.write([FACT]))).toMatchObject({
+      await expect(trio.parity.write([FACT])).resolves.toMatchObject({ written: 1, skipped: 0 });
+      await expect(trio.parity.exclusive(() => trio.parity.write([FACT]))).resolves.toMatchObject({
         written: 0,
         skipped: 1,
       });
-      expect(await holding(trio)).toEqual(over);
-      expect(await trio.parity.list("sliceAdded")).toHaveLength(1);
+      await expect(holding(trio)).resolves.toEqual(over);
+      await expect(trio.parity.list("sliceAdded")).resolves.toHaveLength(1);
       await trio.parity[Symbol.asyncDispose]();
     },
   );
 
   it("over SQLite and the JSON store, a COMMIT that fails is held by the JSON store alone", async () => {
     const trio = await trioOf({ over: ["sqlite", JSONL_FS], failingCommit: () => true });
-    expect(await thrownBy(trio.parity.write([FACT]))).toMatchObject({ heldBy: [JSONL_FS] });
+    await expect(thrownBy(trio.parity.write([FACT]))).resolves.toMatchObject({
+      heldBy: [JSONL_FS],
+    });
   });
 });
 

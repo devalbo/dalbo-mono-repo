@@ -115,7 +115,7 @@ describe("every row, across the three stores", () => {
     });
 
     // Act, Assert
-    expect(await rowsCompared(workspace, AS_THEY_ARE)).toEqual({ is: "alike", rows: 2 });
+    await expect(rowsCompared(workspace, AS_THEY_ARE)).resolves.toEqual({ is: "alike", rows: 2 });
   });
 
   it.each(STORES)("differs where %s keeps a field wrongly", async (one) => {
@@ -164,9 +164,9 @@ describe("a scenario that ends with its stores apart", () => {
     const workspace = await holding(APART);
 
     // Act, Assert
-    expect(await rowsCompared(workspace, putIn(2))).toEqual({ is: "alike", rows: 1 });
-    expect(await rowsCompared(workspace, putIn(1))).toMatchObject({ is: "differ" });
-    expect(await rowsCompared(workspace, putIn(3))).toMatchObject({ is: "differ" });
+    await expect(rowsCompared(workspace, putIn(2))).resolves.toEqual({ is: "alike", rows: 1 });
+    await expect(rowsCompared(workspace, putIn(1))).resolves.toMatchObject({ is: "differ" });
+    await expect(rowsCompared(workspace, putIn(3))).resolves.toMatchObject({ is: "differ" });
   });
 
   it("is still held to every row in two or more", async () => {
@@ -191,19 +191,19 @@ describe("a store that isn't looked at", () => {
     };
 
     // Act, Assert
-    expect(await looked({ ...AS_THEY_ARE, broken: true })).toBe("broken-by-hand");
+    await expect(looked({ ...AS_THEY_ARE, broken: true })).resolves.toBe("broken-by-hand");
 
     // Arrange
     await configuredAs(workspace, "parity", VERSION_4.at(-1));
 
     // Act, Assert
-    expect(await looked(AS_THEY_ARE)).toBe("not-all-together");
+    await expect(looked(AS_THEY_ARE)).resolves.toBe("not-all-together");
 
     // Arrange
     await configuredAs(workspace, "trio", VERSION_3.at(-1));
 
     // Act, Assert
-    expect(await looked(AS_THEY_ARE)).toBe("not-current");
+    await expect(looked(AS_THEY_ARE)).resolves.toBe("not-current");
 
     // Arrange
     await configured(workspace);

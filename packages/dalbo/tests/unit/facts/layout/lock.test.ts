@@ -51,11 +51,11 @@ describe("the lock, in one process (choice 2)", () => {
     const folder = storeFolder();
 
     // Act, Assert
-    expect(await took(folder, 0)).toBe("took it");
+    await expect(took(folder, 0)).resolves.toBe("took it");
     await expect(
       holdingLock(folder, () => Promise.reject(new Error("refused")), TEN_SECONDS, NODE_TIMING),
     ).rejects.toThrow("refused");
-    expect(await took(folder, 0)).toBe("took it");
+    await expect(took(folder, 0)).resolves.toBe("took it");
 
     // Assert
     onlyTheLock(folder);
@@ -74,7 +74,7 @@ describe("the lock, in one process (choice 2)", () => {
     await first.letGo();
 
     // Assert
-    expect(await second).toBe("took it");
+    await expect(second).resolves.toBe("took it");
   });
 });
 
@@ -115,7 +115,7 @@ describe("the lock, between two processes (choice 2)", () => {
     } finally {
       await other.release();
     }
-    expect(await took(folder, 0)).toBe("took it");
+    await expect(took(folder, 0)).resolves.toBe("took it");
 
     // Assert
     onlyTheLock(folder);
@@ -133,7 +133,7 @@ describe("the lock, between two processes (choice 2)", () => {
     await other.kill();
 
     // Act, Assert
-    expect(await took(folder, 1000)).toBe("took it");
+    await expect(took(folder, 1000)).resolves.toBe("took it");
 
     // Assert
     onlyTheLock(folder);

@@ -124,7 +124,7 @@ describe("a rebuild's folder for an old store, and its zips", () => {
     await rm(join(rebuilding.at, "new.zip"));
 
     // Act, Assert
-    expect(await rebuilding.zips()).toBeNull();
+    await expect(rebuilding.zips()).resolves.toBeNull();
   });
 });
 
@@ -159,11 +159,11 @@ describe("a rebuild's moves", () => {
     await rebuildingIn(folder).moves({ store: "evolu", aside });
 
     // Assert
-    expect(await text(join(aside, "dalbo-db-evolu", "authors", "devalbo.secret"))).toBe(
+    await expect(text(join(aside, "dalbo-db-evolu", "authors", "devalbo.secret"))).resolves.toBe(
       "old secret",
     );
-    expect(await text(join(folder, "dalbo-db-evolu", "new"))).toBe("new evolu");
-    expect(await text(join(folder, "dalbo-db.sqlite"))).toBe("old sqlite");
+    await expect(text(join(folder, "dalbo-db-evolu", "new"))).resolves.toBe("new evolu");
+    await expect(text(join(folder, "dalbo-db.sqlite"))).resolves.toBe("old sqlite");
   });
 });
 
@@ -190,8 +190,8 @@ describe("a rebuild's moves, stopped between them (G11)", () => {
     await rebuildingIn(folder).moves({ store: "evolu", aside });
 
     // Assert
-    expect(await text(join(folder, "dalbo-db-evolu", "new"))).toBe("new evolu");
-    expect(await text(join(aside, "dalbo-db-evolu", "authors", "devalbo.secret"))).toBe(
+    await expect(text(join(folder, "dalbo-db-evolu", "new"))).resolves.toBe("new evolu");
+    await expect(text(join(aside, "dalbo-db-evolu", "authors", "devalbo.secret"))).resolves.toBe(
       "old secret",
     );
   });

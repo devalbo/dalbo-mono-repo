@@ -37,7 +37,7 @@ describe("a store folder, looked at (Design 1)", () => {
     const folder = storeFolder();
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    await expect(lookAt(folder)).resolves.toEqual({
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
@@ -49,7 +49,7 @@ describe("a store folder, looked at (Design 1)", () => {
     writeFileSync(at(folder, STORE_FILES.lock), "");
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    await expect(lookAt(folder)).resolves.toEqual({
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
@@ -84,7 +84,7 @@ describe("a store folder that can't be read, looked at (Design 1)", () => {
     writeFileSync(sqliteIn(folder), "x".repeat(200));
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    await expect(lookAt(folder)).resolves.toEqual({
       config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
       sqlite: "there",
       evolu: "absent",

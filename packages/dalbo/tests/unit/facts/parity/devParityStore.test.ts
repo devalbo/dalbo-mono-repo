@@ -49,9 +49,12 @@ describe("DevParityStore over stores in memory", () => {
     const { parity, own, other } = over();
 
     // Act, Assert
-    expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
-    expect(await own.list("sliceAdded")).toHaveLength(1);
-    expect(await other.list("sliceAdded")).toHaveLength(0);
+    await expect(parity.write([sliceAddedFact()])).resolves.toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
+    await expect(own.list("sliceAdded")).resolves.toHaveLength(1);
+    await expect(other.list("sliceAdded")).resolves.toHaveLength(0);
     expect((await parity.list("sliceAdded")).map((row) => row.id)).toEqual([
       idOf(sliceAddedFact(), AGENT_A),
     ]);
@@ -64,7 +67,7 @@ describe("DevParityStore over stores in memory", () => {
     await sqlite.write([sliceAddedFact()]);
 
     // Act, Assert
-    expect(await gapsOf(parity)).toEqual([]);
+    await expect(gapsOf(parity)).resolves.toEqual([]);
 
     // Arrange
     const onlyOther = sliceAddedFact({ sliceId: "slice-003" });
@@ -102,7 +105,7 @@ describe("DevParityStore over stores in memory: a write refused, and one exclusi
     const { parity } = over();
 
     // Act, Assert
-    expect(await parity.exclusive(() => Promise.resolve(7))).toBe(7);
+    await expect(parity.exclusive(() => Promise.resolve(7))).resolves.toBe(7);
     await parity[Symbol.asyncDispose]();
   });
 });
@@ -185,7 +188,7 @@ describe("DevParityStore on the real stores: another author's database", () => {
     await expect(reader.keep([row])).rejects.toThrow(
       "agent-b's Evolu database is open to read: it's never written",
     );
-    expect(await reader.exclusive(() => Promise.resolve("ran"))).toBe("ran");
+    await expect(reader.exclusive(() => Promise.resolve("ran"))).resolves.toBe("ran");
     await reader[Symbol.asyncDispose]();
 
     // Act
@@ -210,9 +213,9 @@ describe("DevParityStore on the real stores: an author with no database", () => 
     const parity = await openAs(stores)(AGENT_A);
 
     // Assert
-    expect(await parity.list("sliceAdded")).toEqual([]);
+    await expect(parity.list("sliceAdded")).resolves.toEqual([]);
     await parity[Symbol.asyncDispose]();
-    expect(await evoluFileOf(stores.evoluFolder, ghost)).toBeNull();
+    await expect(evoluFileOf(stores.evoluFolder, ghost)).resolves.toBeNull();
     expect((await readdir(stores.evoluFolder)).filter((name) => name.includes("ghost"))).toEqual(
       [],
     );
@@ -222,7 +225,7 @@ describe("DevParityStore on the real stores: an author with no database", () => 
 describe("an author's Evolu database, found by its name", () => {
   it("is none, for any author, in a folder no author has opened", async () => {
     // Act, Assert
-    expect(await evoluAuthorsIn((await freshStores()).evoluFolder)).toEqual([]);
+    await expect(evoluAuthorsIn((await freshStores()).evoluFolder)).resolves.toEqual([]);
   });
 
   it("is the author's own, not one whose name only begins with theirs", async () => {
@@ -232,8 +235,8 @@ describe("an author's Evolu database, found by its name", () => {
     await longer[Symbol.asyncDispose]();
 
     // Act, Assert
-    expect(await evoluFileOf(stores.evoluFolder, agentSchema.parse("cl"))).toBeNull();
-    expect(await evoluFileOf(stores.evoluFolder, agentSchema.parse("cl-vk7"))).toMatch(
+    await expect(evoluFileOf(stores.evoluFolder, agentSchema.parse("cl"))).resolves.toBeNull();
+    await expect(evoluFileOf(stores.evoluFolder, agentSchema.parse("cl-vk7"))).resolves.toMatch(
       /\/dalbo-db-cl-vk7-[\w-]{22}\.db$/u,
     );
   });

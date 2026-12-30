@@ -167,8 +167,8 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
         "u",
       ),
     );
-    expect(await store.list("slice")).toEqual([]);
-    expect(await store.list("sliceUpdate")).toEqual([]);
+    await expect(store.list("slice")).resolves.toEqual([]);
+    await expect(store.list("sliceUpdate")).resolves.toEqual([]);
     await store[Symbol.asyncDispose]();
   });
 });
