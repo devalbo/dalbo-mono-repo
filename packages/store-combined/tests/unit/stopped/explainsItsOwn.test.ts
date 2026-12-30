@@ -39,7 +39,7 @@ const lackedBySqlite = async (facts: readonly Fact[], found: readonly Note[]) =>
   const { alone, parity } = togetherBy({}, NO_EVOLU, { ...combining(), noting: notes.noting });
   await alone[JSONL_FS].write(facts);
   for (const note of found) notes.leave({ is: "note", note });
-  return { parity, notes };
+  return { alone, parity, notes };
 };
 
 const EITHER: readonly Stopped[] = ["going", "ended"];
@@ -135,12 +135,15 @@ describe("a stopped write of two kinds", () => {
     // Arrange
     const later = { ...noted(STOPPED), type: factTypeNameSchema.parse("somethingLater") };
     const note = noteOf("going", "later", [noted(STOPPED), later]);
-    const { parity, notes } = await lackedBySqlite([STOPPED], [note]);
+    const { alone, parity, notes } = await lackedBySqlite([STOPPED], [note]);
 
     // Act
     await parity.write([NEXT]);
 
     // Assert
     expect(notes.found()).toStrictEqual([{ is: "note", note }]);
+    await expect(alone.sqlite.list("sliceAdded")).resolves.toMatchObject([
+      { sliceId: NEXT.sliceId },
+    ]);
   });
 });
