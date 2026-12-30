@@ -215,6 +215,22 @@ Feature: What every store on disk owes
       | STORE-20b | evolu  |
       | STORE-20c | json   |
 
+  @slice:057f @test-id:STORE-40 @guarantee:store/rewritten-whole
+  Scenario Outline: <store>: Old rows are written again whole, where the last to try was stopped before it had written one
+
+    Given two <store> stores as an older dalbo left them, the same old rows in each, some signed cl-vk7 and some cl-rv1
+    And another dalbo has written the old rows of the first again, from beginning to end
+    And another brought the second up to this dalbo's version, and was stopped before it wrote a row again
+    When I ask the second for the same again
+    Then neither store has an old row left
+    And the two hold the same rows, each once
+
+    Examples: every store on disk
+      | id        | store  |
+      | STORE-40a | sqlite |
+      | STORE-40b | evolu  |
+      | STORE-40c | json   |
+
   @slice:062d @test-id:STORE-21 @guarantee:store/trouble-names-the-store
   Scenario Outline: <store>: A store that can't be read or written says which store it is and why, and is unchanged
 

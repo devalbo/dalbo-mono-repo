@@ -119,6 +119,8 @@ By slices 055c to 055f a section took minutes to clean and longer to check. Said
 | the four packages' tests              | `require-hook` 14                             | Calls at a test file's top that set up what `it.each` is given                                        |
 | all                                   | Design 4's, and `entry-exported-in-tests`     | The codemods', over the whole repo at once                                                            |
 
+- **A test's own fault, found on `main` as the integration tests were run again and again, and mended here.** `STORE-20a` fails once in a while: its rewriter is killed after SQLite's migration is committed and before a row is, so the old rows have lost `replacesSlikId`, and the test's helper wanted it. dalbo's own `facts migrate` keeps the rows before it changes a store. `STORE-40` makes that state each time.
+
 ## Closeout
 
 ## Retro
