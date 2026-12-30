@@ -29,9 +29,10 @@ const NOTHING: Changes = { depends: [], entries: [], moved: new Map() };
 
 /** Each package's text once `changes` are made, read again. */
 const after = (exports: Source, changesFor: (by: PackageAt) => Changes) =>
-  having(exports).map((by) =>
-    wholeSchema.parse(JSON.parse(manifestText(by, changesFor(by)) ?? "null")),
-  );
+  having(exports).map((by) => {
+    const text = manifestText(by, changesFor(by)) ?? "null";
+    return wholeSchema.parse(JSON.parse(text));
+  });
 
 /** An entry for what's in its `shared-test/`, which it hasn't. */
 const oneMore = (by: PackageAt): Changes => {

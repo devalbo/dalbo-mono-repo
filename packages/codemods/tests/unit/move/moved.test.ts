@@ -26,11 +26,13 @@ const packageOf = (name: Source): readonly Written[] => [
 ];
 const TWO: readonly Written[] = [...packageOf("a"), ...packageOf("c")];
 
+interface Move {
+  readonly from: Source;
+  readonly to: Source;
+}
+
 /** A repo with `files`, once `moves` are made. */
-const movedIn = async (
-  files: readonly Written[],
-  moves: readonly { readonly from: Source; readonly to: Source }[],
-) => {
+const movedIn = async (files: readonly Written[], moves: readonly Move[]) => {
   const repo = madeRepo([...TWO, ...files], []);
   const asked = moveAskedSchema.parse({ codemod: "move", moves });
   const answer = await runMoving(asked, "writes", repo);
