@@ -21,9 +21,9 @@ Every scenario we've written of these two commands is run, and what it says they
 
 ## Done when
 
-- [ ] **None of the 28 is skipped.**
-- [ ] **Each one passes, or is gone** since a newer scenario covers it, with why written down.
-- [ ] **Where the words a scenario has aren't today's, it's said which is right:** the slice that changed them is named, or it's a fault, and is mended.
+- [x] **None of the 28 is skipped.** _Shown by: no `@blocked-by:` left in any feature, and each run by name in `slice-start.feature` and `slices.feature`, on every set its tags name._
+- [x] **Each one passes, or is gone** since a newer scenario covers it, with why written down. _Shown by: the same run. None is gone._
+- [x] **Where the words a scenario has aren't today's, it's said which is right:** the slice that changed them is named, or it's a fault, and is mended. _Shown by: the table under What went differently. No fault of dalbo's was found._
 
 **When:** with the open candidate if it's signed off by the time slice-057i is ready to join, and with the next landing if not. The landing isn't held for it (devalbo, 2026-12-30T14:51:14.624Z: "yes").
 
@@ -78,6 +78,26 @@ None is taken.
 
 ## What went differently from the plan, and why
 
+**Each of the 28,** by its first run with git's stand-in there:
+
+| Scenario                 | What came of it                                                                                                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| START-01, 02, 03         | pass as they were; slice-044 had put its two last lines in the text that 01 and 03 share                                                                                                      |
+| START-04, 05, 06, 07     | pass with today's words: slice-044 ends a start with where it is, and the merge to do first                                                                                                   |
+| START-11, 14, 15, 16, 17 | pass as they were                                                                                                                                                                             |
+| START-30, 31b            | pass as they were                                                                                                                                                                             |
+| START-31a                | the scenario's mistake: `nothing was written` counts the stores before the command, and they can't be opened to be counted while they're read-only. It's counted after, once they're writable |
+| START-32                 | passes with today's words: slice-044's, as START-04                                                                                                                                           |
+| START-33, 38             | the scenario's mistake: the first slice added is slice-001, not slice-003a1. And slice-044's two lines, as START-04                                                                           |
+| SLICES-04 to 12          | pass as they were                                                                                                                                                                             |
+| SLICES-14                | its step is three: another machine that has the slices, the start here, and the start there. It's in a Rule of its own, since the other machine has to be there before the first start        |
+
+- **Slices 062e to 062h changed none of these words,** which Design 6 expected of START-30 to 32.
+- **The stand-in had more to learn than two things.** After a merge, `merge-base` and `rev-list` count what came by the second parent, as real git does; they went by first parents alone.
+- **The steps that make a slice's branch type the very lines its start printed,** in a shell, where Design 4 has them change what the stand-in keeps. So those lines are tried as a person uses them, and the stand-in learned no word for it. A branch made from another, merged or deleted changes what it keeps.
+- **`Refused, nothing written` has the repo in git for all its scenarios,** its Background's, though only five need it.
+- **SLICES-14's other machine is given the config and the maintainer's two secrets, and makes a database of its own.** It gets the slices by the relay, starts with the relay not reached, then syncs.
+
 ## Closeout
 
 ## Retro
@@ -89,3 +109,4 @@ None is taken.
 - 2026-12-30, cl-albo1: found by slice-040b's rule (cl-ops1/1575); what done means agreed by devalbo; drafted.
 - 2026-12-30T14:54:18.954Z, devalbo: approved.
 - 2026-12-30, cl-albo1: what the stand-in has to learn, by cl-vk7/1000. What's to be done is as it was approved.
+- 2026-12-30, cl-vk7: built, steps 1 to 4; the 28 pass, and no fault of dalbo's was found.
