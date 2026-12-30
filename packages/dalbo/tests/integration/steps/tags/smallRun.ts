@@ -86,7 +86,7 @@ const inOrder = (names: readonly Title[]): readonly Title[] =>
 
 /** `files`, by their paths, and what a run of the package `a` needs beside them. */
 const written = (files: Files): FilePath => {
-  const packages = realpathSync(tempFolder("tagged-"));
+  const packages = join(realpathSync(tempFolder("tagged-")), "packages");
   const all = { "a/vitest.config.ts": CONFIG, "a/steps.ts": STEPS, ...files };
   for (const [path, text] of Object.entries(all)) {
     const at = filePathSchema.parse(join(packages, path));
