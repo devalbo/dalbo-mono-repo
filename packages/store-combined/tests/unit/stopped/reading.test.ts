@@ -83,12 +83,13 @@ describe("a read, with a write that was stopped", () => {
 });
 
 describe("rows asked for by their ids", () => {
-  it("are given under the lock, whichever store has them, though another row is a gap", async () => {
+  it("are given once each under the lock, whichever stores have them, though another row is a gap", async () => {
     // Arrange
     const { parity, alone } = togetherBy({}, TRIO, combining());
     await alone.evolu.keep([rowBy(ME)]);
     const next = { id: idOf(NEXT, ME), author: ME, fact: NEXT };
     await alone.sqlite.keep([next]);
+    await alone[JSONL_FS].keep([next]);
 
     // Act
     const mine = await parity.exclusive(() =>
