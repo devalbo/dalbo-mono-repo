@@ -3,13 +3,8 @@ import type { FilePath } from "dalbo-facts";
 import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { rootOf } from "#src/commands/storeAccess.ts";
-import { bothAddedUp } from "#src/recording/trouble/killed/bothAddedUp.ts";
-import type { BothAddedUp, KilledReport } from "#src/recording/trouble/killed/killed.contract.ts";
-import type {
-  Report,
-  TroubleAddedUp,
-  TroubleRow,
-} from "#src/recording/trouble/trouble.contract.ts";
+import { bothAddedUp, type Shown, shownOf } from "#src/recording/trouble/killed/bothAddedUp.ts";
+import type { BothAddedUp, EitherReport } from "#src/recording/trouble/killed/killed.contract.ts";
 import { troubleFolderOf } from "#src/recording/trouble/watch/ending.ts";
 import { type Column, tableOf } from "./table.ts";
 import type { UsageAsked } from "./usage.ts";
@@ -20,7 +15,7 @@ import type { UsageAsked } from "./usage.ts";
  */
 
 /** Whether a report's one of those asked for; one that can't be read is, since nobody can say it isn't. */
-const isAsked = (report: Report | KilledReport | null, { command, agent }: UsageAsked): boolean =>
+const isAsked = (report: EitherReport | null, { command, agent }: UsageAsked): boolean =>
   report === null ||
   ((command === null || report.command === command) &&
     (agent === null || report.clanker === agent));
@@ -38,26 +33,6 @@ export const readTrouble = async (
   return succeeded(bothAddedUp(new Map(chosen)));
 };
 
-/** A row of either kind as the table has it: of a killed command, neither how long nor who held the lock is known. */
-interface Shown extends Omit<TroubleRow, "longestMs"> {
-  readonly longestMs: TroubleRow["longestMs"] | null;
-}
-
-const KILLED = shownWords("killed");
-
-const shownOf = ({ rows, killed }: BothAddedUp): readonly Shown[] => [
-  ...rows,
-  ...killed.map(({ command, reports, latest }) => ({
-    trouble: KILLED,
-    command,
-    reports,
-    longestMs: null,
-    heldMost: null,
-    heldMostBy: null,
-    worst: latest,
-  })),
-];
-
 const COLUMNS: readonly Column<Shown>[] = [
   { head: "trouble", cell: ({ trouble }) => trouble, flush: "left" },
   { head: "command", cell: ({ command }) => command, flush: "left" },
@@ -72,7 +47,7 @@ const COLUMNS: readonly Column<Shown>[] = [
   { head: "the worst", cell: ({ worst }) => worst, flush: "left" },
 ];
 
-const notReadLine = (notRead: TroubleAddedUp["notRead"]): readonly ShownWords[] =>
+const notReadLine = (notRead: BothAddedUp["notRead"]): readonly ShownWords[] =>
   notRead === 0 ? [] : [shownWords(`dalbo: ${notRead} not read: half written, or a newer dalbo's`)];
 
 /** How it's to be said: whole, as JSON, or as a table. */

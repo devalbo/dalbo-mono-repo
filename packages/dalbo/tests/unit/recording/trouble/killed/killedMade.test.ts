@@ -6,16 +6,16 @@ import {
   killedMade,
   wasWriting,
 } from "#src/recording/trouble/killed/killedMade.ts";
-import { DALBO, goingWith, holderWith, killedWith } from "./left.ts";
+import { DALBO, GOING, HOLDER, KILLED, goingWith, holderWith } from "./left.ts";
 
 /** What a killed command's report is made of (slice-062g, Design 10). */
 
-const { found } = killedWith();
-const FOLDER: AllLeft = { first: { lock: "folder", holder: holderWith() }, others: [] };
+const { found } = KILLED;
+const FOLDER: AllLeft = { first: { lock: "folder", holder: HOLDER }, others: [] };
 const TWO: AllLeft = {
   first: { lock: "pages", holder: holderWith({ since: "2026-12-29T16:19:00.300Z" }) },
   others: [
-    { lock: "folder", holder: holderWith() },
+    { lock: "folder", holder: HOLDER },
     { lock: "sqlite", holder: holderWith({ since: "2026-12-29T16:19:00.200Z" }) },
   ],
 };
@@ -43,14 +43,14 @@ describe("a killed command's report", () => {
       writing: null,
       found,
       inWords:
-        "cl-a's `slice add` ended with the pages' lock and the folder's lock and SQLite's lock. Found by a dalbo run by nobody named, its `poll`",
+        "cl-a's `slice add` ended with the pages lock and the folder lock and the sqlite lock. Found by a dalbo run by nobody named, its `poll`",
     });
     expect(earliestOf(TWO)).toBe("2026-12-29T16:19:00.000Z");
   });
 
   it("says what it was writing, by kind and how many", () => {
     // Act
-    const writing = wasWriting(noted(goingWith()), FOLDER);
+    const writing = wasWriting(noted(GOING), FOLDER);
     const { inWords } = killedMade({ left: FOLDER, writing, found });
 
     // Assert
@@ -65,10 +65,12 @@ describe("a killed command's report", () => {
       settled: null,
     });
     expect(inWords).toBe(
-      "cl-a's `slice add` ended with the folder's lock, while it was writing 1 sliceAdded, 2 commandRan. Found by a dalbo run by nobody named, its `poll`",
+      "cl-a's `slice add` ended with the folder lock, while it was writing 1 sliceAdded, 2 commandRan. Found by a dalbo run by nobody named, its `poll`",
     );
   });
 });
+
+const FINISHED: Pick<ReturnType<typeof goingWith>, "is"> = { is: "finished" };
 
 describe("what a killed command was writing", () => {
   it("is the last of its writes under the lock", () => {
@@ -76,13 +78,13 @@ describe("what a killed command was writing", () => {
     const later = goingWith({ at: "2026-12-29T16:19:00.900Z" });
 
     // Act, Assert
-    expect(wasWriting(noted(goingWith(), later), FOLDER)).toMatchObject({ at: later.at });
+    expect(wasWriting(noted(GOING, later), FOLDER)).toMatchObject({ at: later.at });
   });
 
   it.each([
     ["of another process", { process: 71 }],
     ["from before it had the lock, refused and said so", { at: "2026-12-29T16:18:59.999Z" }],
-    ["finished by somebody already", { is: "finished" as const }],
+    ["finished by somebody already", FINISHED],
   ])("isn't a note %s", (_which, over) => {
     // Act, Assert
     expect(wasWriting(noted(goingWith(over)), FOLDER)).toBeNull();
@@ -90,7 +92,7 @@ describe("what a killed command was writing", () => {
 
   it("is none where the note can't be read, or there's none", () => {
     // Arrange
-    const { name } = goingWith();
+    const { name } = GOING;
 
     // Act, Assert
     expect(wasWriting([{ is: "unreadable", name }], FOLDER)).toBeNull();

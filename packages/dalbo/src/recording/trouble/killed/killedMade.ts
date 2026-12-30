@@ -29,12 +29,6 @@ export const earliestOf = ({ first, others }: AllLeft): LockLeft["since"] =>
     .map(({ holder }) => holder.since)
     .reduce((one, next) => (next < one ? next : one), first.holder.since);
 
-const LOCK_SAID: Readonly<Record<HeldLock, ShownWords>> = {
-  folder: shownWords("the folder's lock"),
-  pages: shownWords("the pages' lock"),
-  sqlite: shownWords("SQLite's lock"),
-};
-
 /**
  * What it was writing as it ended: its last write under the locks it left. One from before it had them was refused and said so, which
  * leaves a note too.
@@ -63,7 +57,7 @@ interface Killed extends Pick<KilledReport, "writing" | "found"> {
 
 const inWords = ({ left, writing, found }: Killed): ShownWords => {
   const { first, others } = left;
-  const locks = [first, ...others].map(({ lock }) => LOCK_SAID[lock]).join(" and ");
+  const locks = [first, ...others].map(({ lock }) => `the ${lock} lock`).join(" and ");
   const rows = writing?.rows.map(({ type, many }) => `${many} ${type}`).join(", ");
   const wrote = rows === undefined ? "" : `, while it was writing ${rows}`;
   return shownWords(

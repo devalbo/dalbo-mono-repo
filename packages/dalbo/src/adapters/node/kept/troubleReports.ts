@@ -15,6 +15,7 @@ import {
 import {
   inNames,
   isDayFull,
+  isFrom,
   isWhole,
   namesIn,
   oldTakenAway,
@@ -72,9 +73,7 @@ export const nodeReports = (folder: FilePath): TroubleReports & ReportsThere => 
   again: (file, report) => putTimed(file, report).catch(nothing),
   all: async (since) => {
     const names = await namesIn(folder).catch(() => []);
-    const asked = names.filter(
-      (name) => isWhole(name) && (since === null || name >= inNames(since)),
-    );
+    const asked = names.filter((name) => isWhole(name) && (since === null || isFrom(name, since)));
     const files = asked.map((name) => placedIn(folder, name));
     const reports = await Promise.all(files.map((file) => readIn(file, eitherSchema)));
     return new Map(files.map((file, at) => [file, reports[at] ?? null]));

@@ -4,14 +4,20 @@ import { agentSchema, type HeldLock, holderSchema, pidSchema } from "dalbo-facts
 import { describe, expect, it } from "vitest";
 import type { KilledLog } from "#src/recording/trouble/killed/killed.contract.ts";
 import { REPORTS_A_DAY } from "#src/recording/trouble/trouble.contract.ts";
-import { DALBO, goingWith, holderWith } from "#tests/unit/recording/trouble/killed/left.ts";
+import {
+  DALBO,
+  GOING,
+  HOLDER,
+  goingWith,
+  holderWith,
+} from "#tests/unit/recording/trouble/killed/left.ts";
 import { type FileName, type KilledScene, killedScene as scene, LIVES } from "./killedScene.ts";
 
 /** The log of killed commands, as files (slice-062g, Design 10). */
 
 const FILE = "2026-12-29T16-19-00.000Z-4242.json";
-const HOW = {
-  had: ["jsonl-fs" as const],
+const HOW: Parameters<KilledLog["settled"]>[1] = {
+  had: ["jsonl-fs"],
   by: agentSchema.parse("cl-b"),
   at: holderWith({ since: "2026-12-29T16:20:00.000Z" }).since,
 };
@@ -24,7 +30,7 @@ describe("a command that ended with a lock", () => {
     async (lock) => {
       // Arrange
       const at = scene([]);
-      at.leave(lock, holderWith());
+      at.leave(lock, HOLDER);
       const { notes, me } = at.finder(LIVES);
 
       // Act
@@ -38,16 +44,15 @@ describe("a command that ended with a lock", () => {
         writing: null,
         found: { process: LIVES, clanker: "cl-b", command: "poll", dalbo: DALBO },
       });
-      expect(holderSchema.parse(JSON.parse(readFileSync(at.besideOf(lock), "utf8")))).toStrictEqual(
-        me,
-      );
+      const beside = readFileSync(at.besideOf(lock), "utf8");
+      expect(holderSchema.parse(JSON.parse(beside))).toStrictEqual(me);
     },
   );
 
   it("is one report of all it left, named by the first it had, and by nobody else's", async () => {
     // Arrange
-    const at = scene([goingWith()]);
-    at.leave("folder", holderWith());
+    const at = scene([GOING]);
+    at.leave("folder", HOLDER);
     at.leave("pages", holderWith({ since: "2026-12-29T16:19:00.300Z" }));
     at.leave("sqlite", holderWith({ process: 5151 }));
 
@@ -68,8 +73,8 @@ describe("a killed command that more than one finds", () => {
   it("is one report, two finding it at once under two locks", async () => {
     // Arrange
     const at = scene([]);
-    at.leave("folder", holderWith());
-    at.leave("pages", holderWith());
+    at.leave("folder", HOLDER);
+    at.leave("pages", HOLDER);
     const [one, other] = [at.finder(LIVES), at.finder(pidSchema.parse(72))];
 
     // Act
@@ -83,7 +88,7 @@ describe("a killed command that more than one finds", () => {
   it("isn't written over, where one has its name and says nothing of this lock", async () => {
     // Arrange
     const at = scene([]);
-    at.leave("folder", holderWith());
+    at.leave("folder", HOLDER);
     mkdirSync(at.trouble);
     writeFileSync(join(at.trouble, FILE), "somebody else's");
 
@@ -125,11 +130,13 @@ describe("what isn't logged as killed", () => {
     await expect(filedNone(old)).resolves.toStrictEqual([]);
     await expect(filedNone(kept)).resolves.toHaveLength(1);
   });
+});
 
-  it("is one more on a day that has all it may, by when it had the lock", async () => {
+describe("a day that has all the reports it may", () => {
+  it("has no killed command more, by when it had the lock", async () => {
     // Arrange
     const at = scene([]);
-    at.leave("folder", holderWith());
+    at.leave("folder", HOLDER);
     mkdirSync(at.trouble);
     const first = join(at.trouble, "2026-12-29T00-00-00.000Z-1.json");
     writeFileSync(first, "{}");
@@ -144,12 +151,12 @@ describe("what isn't logged as killed", () => {
   it("is anything, where the folder can't be written, and nothing is thrown", async () => {
     // Arrange
     const at = scene([]);
-    at.leave("folder", holderWith());
+    at.leave("folder", HOLDER);
     writeFileSync(at.trouble, "a file");
 
     // Act, Assert
     await expect(at.finder(LIVES).log.found("folder")).resolves.toBeUndefined();
-    await expect(at.finder(LIVES).log.settled(goingWith(), HOW)).resolves.toBeUndefined();
+    await expect(at.finder(LIVES).log.settled(GOING, HOW)).resolves.toBeUndefined();
   });
 });
 
@@ -157,7 +164,7 @@ describe("the old reports, as a killed command is filed", () => {
   it("are taken away, one that was still being written by a finder that was killed too", async () => {
     // Arrange
     const at = scene([]);
-    at.leave("folder", holderWith());
+    at.leave("folder", HOLDER);
     mkdirSync(at.trouble);
     const old = "2026-12-01T16-19-00.000Z-9.json";
     writeFileSync(join(at.trouble, old), "{}");
@@ -171,13 +178,16 @@ describe("the old reports, as a killed command is filed", () => {
   });
 });
 
-/** A killed `slice add` filed with what it was writing. */
-const filedWriting = async (): Promise<{
+/** The scene, and who found it. */
+interface Writing {
   readonly at: KilledScene;
   readonly log: KilledLog;
-}> => {
-  const at = scene([goingWith()]);
-  at.leave("folder", holderWith());
+}
+
+/** A killed `slice add` filed with what it was writing. */
+const filedWriting = async (): Promise<Writing> => {
+  const at = scene([GOING]);
+  at.leave("folder", HOLDER);
   const { log } = at.finder(LIVES);
   await log.found("folder");
   return { at, log };
@@ -189,8 +199,8 @@ describe("what came of a killed command's write", () => {
     const { at, log } = await filedWriting();
 
     // Act
-    await log.settled(goingWith(), HOW);
-    await log.settled(goingWith(), { ...HOW, had: [] });
+    await log.settled(GOING, HOW);
+    await log.settled(GOING, { ...HOW, had: [] });
 
     // Assert
     expect(at.files()).toStrictEqual([FILE]);
@@ -201,13 +211,13 @@ describe("what came of a killed command's write", () => {
     // Arrange
     const { at, log } = await filedWriting();
     const reading = scene([]);
-    reading.leave("folder", holderWith());
+    reading.leave("folder", HOLDER);
     await reading.finder(LIVES).log.found("folder");
 
     // Act
     await log.settled(goingWith({ process: 242 }), HOW);
     await log.settled(goingWith({ at: "2026-12-29T16:19:00.101Z" }), HOW);
-    await reading.finder(LIVES).log.settled(goingWith(), HOW);
+    await reading.finder(LIVES).log.settled(GOING, HOW);
 
     // Assert
     expect(at.read(FILE).writing?.settled).toBeNull();
@@ -221,11 +231,11 @@ describe("what came of a killed command's write", () => {
     mkdirSync(at.trouble);
 
     // Act
-    await log.settled(goingWith(), HOW);
+    await log.settled(GOING, HOW);
     rmSync(at.trouble, { recursive: true });
 
     // Assert
-    await expect(log.settled(goingWith(), HOW)).resolves.toBeUndefined();
+    await expect(log.settled(GOING, HOW)).resolves.toBeUndefined();
     expect(at.files()).toStrictEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema, type Timestamp, timestampSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { KilledReport } from "#src/recording/trouble/killed/killed.contract.ts";
@@ -31,7 +31,10 @@ export const namesIn = async (folder: FilePath): Promise<readonly ReportName[]> 
 };
 
 /** A moment as names begin with it, so that they sort by when they're from. */
-export const inNames = (at: Timestamp) => at.replaceAll(":", "-");
+export const inNames = (at: Timestamp): ShownWords => shownWords(at.replaceAll(":", "-"));
+
+/** Whether a report is from `at` or later, by its name. */
+export const isFrom = (name: ReportName, at: Timestamp): boolean => shownWords(name) >= inNames(at);
 
 export const placedIn = (folder: FilePath, name: ReportName): FilePath =>
   filePathSchema.parse(join(folder, name));
@@ -83,7 +86,7 @@ export const oldTakenAway = async (
   names: readonly ReportName[],
   now: Timestamp,
 ): Promise<void> => {
-  const tooOld = names.filter((name) => name < inNames(oldestKept(now)));
+  const tooOld = names.filter((name) => !isFrom(name, oldestKept(now)));
   await Promise.all(
     tooOld.map((name) => rm(placedIn(folder, name), { force: true }).catch(nothing)),
   );

@@ -12,9 +12,8 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import { UNNAMED } from "dalbo-facts/shared-test";
+import { scratchFolder, UNNAMED } from "dalbo-facts/shared-test";
 import type { Note } from "dalbo-store-interface";
-import { tempFolder } from "dalbo-vitest-preset";
 import { nodeHolderNotes } from "#src/adapters/node/kept/holderNotes.ts";
 import { nodeKilledIn } from "#src/adapters/node/kept/killedLog.ts";
 import {
@@ -78,7 +77,7 @@ export interface KilledScene {
 }
 
 export const killedScene = (writes: readonly Note[]): KilledScene => {
-  const folder = storeFolderSchema.parse(tempFolder("dalbo-killed-"));
+  const folder = storeFolderSchema.parse(scratchFolder().folder);
   const trouble = filePathSchema.parse(join(folder, "trouble"));
   const besideOf = (lock: HeldLock) =>
     filePathSchema.parse(join(folder, `${lockFileOf(lock)}.holder.json`));
@@ -91,6 +90,9 @@ export const killedScene = (writes: readonly Note[]): KilledScene => {
       writeFileSync(besideOf(lock), JSON.stringify(holder));
     },
     files: () => (existsSync(trouble) ? readdirSync(trouble).toSorted() : []),
-    read: (name) => killedReportSchema.parse(JSON.parse(readFileSync(join(trouble, name), "utf8"))),
+    read: (name) => {
+      const text = readFileSync(join(trouble, name), "utf8");
+      return killedReportSchema.parse(JSON.parse(text));
+    },
   };
 };

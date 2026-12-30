@@ -98,8 +98,11 @@ export const killedRowSchema = z.strictObject({
 });
 export type KilledRow = Inferred<typeof killedRowSchema>;
 
+/** A report of either kind. */
+export type EitherReport = Report | KilledReport;
+
 /** Each file of either kind, by its name; null for one that couldn't be read. */
-export type BothKinds = ReadonlyMap<FilePath, Report | KilledReport | null>;
+export type BothKinds = ReadonlyMap<FilePath, EitherReport | null>;
 
 /** What's in the folder: each file from a time on, by its name's. It never throws. */
 export interface ReportsThere {

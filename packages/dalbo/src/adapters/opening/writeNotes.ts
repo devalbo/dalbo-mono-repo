@@ -7,6 +7,9 @@ import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 
 /** The notes of the writes to one store folder, and what a new one says of the command that writes (slice-062g, Design 1). */
 
+/** Who a note says is writing, by which dalbo, and the log of those killed at it. */
+export type NotedBy = Pick<FactsTimed, "naming" | "version" | "killedIn">;
+
 export interface WriteNotes extends Pick<Noting<DalboFacts>, "begun"> {
   readonly notes: EndedNotes & NotesUnderTheLock;
   /** What came of a stopped write, told to the log of the command that was killed at it: by whom it was dealt with, now. */
@@ -15,10 +18,7 @@ export interface WriteNotes extends Pick<Noting<DalboFacts>, "begun"> {
 
 /** By the process, the command and the time that the lock's own note names, so the two are known for one. The time is the day's: a store's `clock` counts from the process's start. */
 export const writeNotesBy =
-  (
-    { naming, version, killedIn }: Pick<FactsTimed, "naming" | "version" | "killedIn">,
-    ops: FileOps,
-  ) =>
+  ({ naming, version, killedIn }: NotedBy, ops: FileOps) =>
   (folder: StoreFolder): WriteNotes => ({
     notes: unfinishedNotes(folder, ops),
     settledBy: (by) => (note, had) =>

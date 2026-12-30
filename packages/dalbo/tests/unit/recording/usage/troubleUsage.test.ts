@@ -10,7 +10,7 @@ import {
 import { cli, type Ran } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext } from "#tests/helpers/fakeContext.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
-import { killedWith } from "#tests/unit/recording/trouble/killed/left.ts";
+import { KILLED } from "#tests/unit/recording/trouble/killed/left.ts";
 import { filed, refusedBy, reportWith } from "#tests/unit/recording/trouble/reports.ts";
 
 /** `dalbo usage --trouble`: the reports on this computer, added up, with no store opened (slice-033d, Design 10). */
@@ -87,7 +87,7 @@ describe("dalbo usage --trouble (slice-033d)", () => {
 describe("the killed commands in dalbo usage --trouble (slice-062g)", () => {
   it("has the killed commands after them, with neither how long nor who, and as JSON apart", async () => {
     // Arrange
-    const { fake } = withReports([killedWith(), ...THREE]);
+    const { fake } = withReports([KILLED, ...THREE]);
 
     // Act
     const { printed } = await usage(fake);

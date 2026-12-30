@@ -1,8 +1,10 @@
+import { shownWords } from "dalbo-brands";
 import type { FilePath } from "dalbo-facts";
 import { addedUp } from "#src/recording/trouble/addedUp.ts";
-import { reportSchema } from "#src/recording/trouble/trouble.contract.ts";
+import { reportSchema, type TroubleRow } from "#src/recording/trouble/trouble.contract.ts";
 import {
   type AddedUpWithKilled,
+  type BothAddedUp,
   type KilledReport,
   killedReportSchema,
   type KilledRow,
@@ -49,3 +51,23 @@ export const bothAddedUp: AddedUpWithKilled = (files) => {
     ),
   };
 };
+
+/** A row of either kind as the table has it: of a killed command, neither how long nor who held the lock is known. */
+export interface Shown extends Omit<TroubleRow, "longestMs"> {
+  readonly longestMs: TroubleRow["longestMs"] | null;
+}
+
+const KILLED = shownWords("killed");
+
+export const shownOf = ({ rows, killed }: BothAddedUp): readonly Shown[] => [
+  ...rows,
+  ...killed.map(({ command, reports, latest }) => ({
+    trouble: KILLED,
+    command,
+    reports,
+    longestMs: null,
+    heldMost: null,
+    heldMostBy: null,
+    worst: latest,
+  })),
+];
